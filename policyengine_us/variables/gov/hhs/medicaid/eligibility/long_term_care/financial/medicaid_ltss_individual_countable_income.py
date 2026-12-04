@@ -259,11 +259,36 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         & (person("medicaid_ltss_reported_gross_unearned_income", period) == -1)
         & (not in_direct_unearned_override)
     )
+    batch3_state = (state == states.GA) | (state == states.IN) | (state == states.ID)
+
+    def _month_scoped_batch3(var_name, raw_values):
+        holder = (
+            person.get_holder(var_name)
+            if getattr(person, "simulation", None) is not None
+            else None
+        )
+        input_periods = (
+            holder.get_input_periods(branch_name=branch_name)
+            if holder is not None
+            else ()
+        )
+        if period in input_periods or period.this_year in input_periods:
+            return raw_values
+        return where(batch3_state, np.zeros_like(raw_values), raw_values)
+
     if np.any(in_used_annual_earned):
         earned_sources = parameters(year).gov.ssa.ssi.income.sources.earned
         all_earned_vars = all(source in tbs_vars for source in earned_sources)
+        p_payroll = parameters(year).gov.irs.payroll
+        nese_factor = (
+            1.0
+            - float(p_payroll.social_security.rate.employer)
+            - float(p_payroll.medicare.rate.employer)
+        )
+        se_source_names = {"self_employment_income", "sstb_self_employment_income"}
         raw_earned_sum = np.zeros_like(earned, dtype=np.float64)
-        in_earned_sum = np.zeros_like(earned, dtype=np.float64)
+        non_se_sum = np.zeros_like(earned, dtype=np.float64)
+        se_sum = np.zeros_like(earned, dtype=np.float64)
         for source in earned_sources:
             val = (
                 _exact_annual_64(source)
@@ -279,7 +304,12 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                 )
             )
             raw_earned_sum = raw_earned_sum + val
-            in_earned_sum = in_earned_sum + np.maximum(val, 0.0)
+            if source in se_source_names:
+                se_sum = se_sum + val
+            else:
+                non_se_sum = non_se_sum + val
+        nese_se_sum = np.where(se_sum > 0.0, se_sum * nese_factor, se_sum)
+        batch3_earned_sum = non_se_sum + nese_se_sum
         if "employment_income" in earned_sources:
             wages = np.maximum(_exact_annual_64("employment_income"), 0.0)
             pretax = np.maximum(
@@ -288,8 +318,8 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             )
             pretax_offset = np.minimum(wages, pretax)
             raw_earned_sum = raw_earned_sum - pretax_offset
-            in_earned_sum = np.maximum(in_earned_sum - pretax_offset, 0.0)
-        selected_earned_sum = where(state == states.IN, in_earned_sum, raw_earned_sum)
+            batch3_earned_sum = batch3_earned_sum - pretax_offset
+        selected_earned_sum = where(batch3_state, batch3_earned_sum, raw_earned_sum)
         ssi_e_overridden = _has_direct_input(
             "ssi_earned_income", year
         ) or not _is_unmodified_baseline("ssi_earned_income", year)
@@ -326,15 +356,23 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             np.maximum(
                 _recover_cents(
                     max_(
-                        person("medicaid_ltss_earned_income_deposited_to_qit", period),
+                        _month_scoped_batch3(
+                            "medicaid_ltss_earned_income_deposited_to_qit",
+                            person(
+                                "medicaid_ltss_earned_income_deposited_to_qit", period
+                            ),
+                        ),
                         0,
                     )
                 )
                 - _recover_cents(
                     max_(
-                        person(
+                        _month_scoped_batch3(
                             "medicaid_ltss_exempt_earned_income_deposited_to_qit",
-                            period,
+                            person(
+                                "medicaid_ltss_exempt_earned_income_deposited_to_qit",
+                                period,
+                            ),
                         ),
                         0,
                     )
@@ -411,17 +449,23 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             np.maximum(
                 _recover_cents(
                     max_(
-                        person(
-                            "medicaid_ltss_unearned_income_deposited_to_qit", period
+                        _month_scoped_batch3(
+                            "medicaid_ltss_unearned_income_deposited_to_qit",
+                            person(
+                                "medicaid_ltss_unearned_income_deposited_to_qit", period
+                            ),
                         ),
                         0,
                     )
                 )
                 - _recover_cents(
                     max_(
-                        person(
+                        _month_scoped_batch3(
                             "medicaid_ltss_exempt_unearned_income_deposited_to_qit",
-                            period,
+                            person(
+                                "medicaid_ltss_exempt_unearned_income_deposited_to_qit",
+                                period,
+                            ),
                         ),
                         0,
                     )
@@ -511,7 +555,13 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     oregon_excluded = _recover_cents(person("or_medicaid_ltss_excluded_income", period))
     states = state.possible_values
     va_aa_raw = _recover_cents(
-        max_(person("medicaid_ltss_va_aid_and_attendance_income", period), 0)
+        max_(
+            _month_scoped_batch3(
+                "medicaid_ltss_va_aid_and_attendance_income",
+                person("medicaid_ltss_va_aid_and_attendance_income", period),
+            ),
+            0,
+        )
     )
     va_aa_state = (
         (state == states.OH)
@@ -529,7 +579,15 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         ),
         0.0,
     )
-    in_ssi_raw = _recover_cents(max_(person("medicaid_ltss_ssi_income", period), 0))
+    in_ssi_raw = _recover_cents(
+        max_(
+            _month_scoped_batch3(
+                "medicaid_ltss_ssi_income",
+                person("medicaid_ltss_ssi_income", period),
+            ),
+            0,
+        )
+    )
     in_ssi_excluded = where(
         state == states.IN,
         np.minimum(in_ssi_raw, np.maximum(unearned - va_aa_excluded, 0.0)),
@@ -599,9 +657,57 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     p_id = parameters(period).gov.hhs.medicaid.eligibility.long_term_care.financial.id
     ssi_fbr = parameters(period).gov.ssa.ssi.amount.individual
     id_sil_default = round(float(ssi_fbr * p_id.special_income_limit.rate), 2)
-    id_sil_overridden = _has_direct_input(
-        "medicaid_ltss_special_income_limit", period
-    ) or not _is_unmodified_baseline("medicaid_ltss_special_income_limit", period)
+    id_sil_direct = _has_direct_input("medicaid_ltss_special_income_limit", period)
+    # Check whether medicaid_ltss_special_income_limit has an actual formula or
+    # structural reform (not merely default_value/defined_for metadata) so
+    # composing metadata-only reforms on both income and SIL never triggers a
+    # CycleError in mixed ID+DE simulations.
+    id_sil_structural_reform = False
+    id_sil_defined_for = None
+    id_sil_default_meta = 0.0
+    if getattr(person, "simulation", None) is not None:
+        from policyengine_us.system import system as _baseline_system
+
+        _sv = tbs_vars.get("medicaid_ltss_special_income_limit")
+        _sb = _baseline_system.variables.get("medicaid_ltss_special_income_limit")
+        if _sv is None or _sb is None:
+            id_sil_structural_reform = True
+        else:
+            _sv_fn = _sv.get_formula(period)
+            _sb_fn = _sb.get_formula(period)
+            _sv_ab = False
+            try:
+                _abs = parameters(period).gov.abolitions
+                _sv_ab = "medicaid_ltss_special_income_limit" in _abs and bool(
+                    _abs["medicaid_ltss_special_income_limit"]
+                )
+            except Exception:
+                pass
+            _sv_end = getattr(_sv, "end", None)
+            _sb_end = getattr(_sb, "end", None)
+            _sv_end_changed = _sv_end != _sb_end and (
+                _sv_end is not None and str(_sv_end) < str(period.start)
+            ) != (_sb_end is not None and str(_sb_end) < str(period.start))
+            id_sil_defined_for = getattr(_sv, "defined_for", None)
+            id_sil_default_meta = float(getattr(_sv, "default_value", 0) or 0)
+            id_sil_structural_reform = (
+                getattr(_sv, "is_neutralized", False)
+                or getattr(_sv, "is_deleted", False)
+                or _sv_ab
+                or _sv_end_changed
+                or getattr(_sv, "adds", None) is not None
+                or getattr(_sv, "subtracts", None) is not None
+                or (
+                    _sv_fn is not _sb_fn
+                    and (
+                        _sv_fn is None
+                        or _sb_fn is None
+                        or getattr(_sv_fn, "__code__", None)
+                        != getattr(_sb_fn, "__code__", None)
+                    )
+                )
+            )
+    id_sil_overridden = id_sil_direct or id_sil_structural_reform
     if np.any(state == states.ID) and (
         not np.any(state == states.DE) or id_sil_overridden
     ):
@@ -614,7 +720,11 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             else where(id_sil_var > 0.0, id_sil_var, id_sil_default)
         )
     else:
-        id_sil = id_sil_default
+        if id_sil_defined_for is not None:
+            _df_mask = np.asarray(person(id_sil_defined_for, period), dtype=bool)
+            id_sil = np.where(_df_mask, id_sil_default, max(id_sil_default_meta, 0.0))
+        else:
+            id_sil = id_sil_default
         if np.any(state == states.ID):
             _sh = getattr(person.simulation, "_store_history", None)
             if _sh is not None:
@@ -679,7 +789,10 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         (setting == setting.possible_values.INSTITUTIONAL)
         & (waiver == waiver.possible_values.NONE)
         & person("is_ssi_aged_blind_disabled", period.this_year)
-        & ~person("medicaid_ltss_is_hospital_inpatient", period)
+        & ~_month_scoped_batch3(
+            "medicaid_ltss_is_hospital_inpatient",
+            person("medicaid_ltss_is_hospital_inpatient", period),
+        )
         & (id_au_size == 1)
     )
     # IDAPA 16.03.05.762: for a non-FSI married couple (no community
@@ -757,7 +870,13 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         ~id_has_cs
         & id_two_spouse_unit
         & person.marital_unit.any(
-            (person("medicaid_ltss_ssi_income", period) > 0)
+            (
+                _month_scoped_batch3(
+                    "medicaid_ltss_ssi_income",
+                    person("medicaid_ltss_ssi_income", period),
+                )
+                > 0
+            )
             | id_receives_ssi
             | id_aabd_explicit
             | person(
@@ -816,7 +935,16 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     id_res_limit64 = _recover_cents(
         parameters(period).gov.ssa.ssi.eligibility.resources.limit.individual
     )
-    id_cp_resources64 = person.marital_unit.sum(id_resources64) / 2.0
+    # IDAPA 16.03.05.764: split only marital community resources 50/50
+    # while each spouse retains 100% of legally separate resources.
+    id_sep_res64 = np.minimum(
+        _recover_cents(
+            max_(person("medicaid_ltss_applicant_separate_resources", period), 0)
+        ),
+        id_resources64,
+    )
+    id_comm_res64 = np.maximum(id_resources64 - id_sep_res64, 0.0)
+    id_cp_resources64 = person.marital_unit.sum(id_comm_res64) / 2.0 + id_sep_res64
     id_fsi_eligible_count = person.marital_unit.sum(
         id_institutional
         & (np.round(non_de_budget, 6) <= id_sil)

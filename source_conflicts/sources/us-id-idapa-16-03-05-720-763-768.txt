@@ -168,3 +168,13 @@ funds in the accounts. (7-1-24)
 d. The trust is irrevocable. (7-1-24)
 e. Upon the person’s death, the amount not distributed by the trust must first be paid to the State of
 Idaho, up to the amount Medicaid has paid on the person’s behalf. (7-1-24)
+
+=== CMS MACPro Implementation Guide: Individuals in Institutions Eligible under a Special Income Level, p. 2 (https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-individuals-in-institutions-eligible-under-a-special-income-level.pdf#page=2) ===
+Institutionalization
+To qualify for the special income level group, an individual must be continuously
+institutionalized for 30 days. It is not necessary that the individual be in the same institution for
+the consecutive 30 day period. For example, an individual who is in a hospital for seven
+consecutive days and then transferred to a skilled nursing facility for the next 23 days would
+meet the 30 day requirement. However, if the same individual left the hospital and returned
+home for two days before moving to the skilled nursing facility, the 30 day clock would start
+over on the first day in the skilled nursing facility.

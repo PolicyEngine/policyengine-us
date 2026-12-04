@@ -19833,6 +19833,35 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11745
   state: ruled
   note: Statute-first caller contract. Supplying medicaid_ltss_setting = INSTITUTIONAL asserts that the federal 30-consecutive-day institutionalization requirement in 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c) is met; callers must not supply INSTITUTIONAL for stays under 30 consecutive days.
+- id: us-in:medicaid-ltss-self-employment-loss-offset
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does an Indiana institutional Medicaid applicant's net self-employment loss offset wages under 405 IAC 2-1.1-5(a), 42 U.S.C. section 1382a(a)(1)(B), and 20 C.F.R. section 416.1111(b), or is the loss floored at $0 under Indiana Medicaid Policy Manual PM 3400 page 14?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1382a(a)(1)(B) and 405 IAC 2-1.1-5(a)
+    url: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5
+  - kind: regulation
+    citation: 20 C.F.R. section 416.1111(b)
+    url: https://www.law.cornell.edu/cfr/text/20/416.1111
+  - kind: manual
+    citation: Indiana Medicaid Policy Manual PM 3400, page 14 (MED 1 self-employment loss example)
+    url: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3400.pdf#page=14
+  readings:
+    statute: 405 IAC 2-1.1-5(a) incorporates 42 U.S.C. section 1382a and 20 C.F.R. Part 416, Subpart K for aged, blind, and disabled Medicaid income; 20 C.F.R. section 416.1111(b) deducts net losses from self-employment from other earned income (wages).
+    other: Indiana Medicaid Policy Manual PM 3400 page 14 floors a MED 1 applicant's self-employment loss at $0 so it does not offset separate wages.
+  example: In 2026, an Indiana nursing-facility applicant with $3,400/month in wages and a $500/month net self-employment loss has $2,900 countable earned income and passes the $2,982 special income limit under 405 IAC 2-1.1-5(a) and 20 C.F.R. section 416.1111(b), versus $3,400 and failing under Indiana Medicaid PM 3400 page 14.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_gross_earned_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first rule applies. Indiana's binding regulation (405 IAC 2-1.1-5(a)) incorporates 42 U.S.C. section 1382a and 20 C.F.R. Part 416 Subpart K, so net self-employment losses offset wages and positive net self-employment earnings use the 0.9235 NESE factor.
 - id: us-ga:medicaid-ltss-30-day-early-death
   program: medicaid-ltss
   years:
@@ -19973,3 +20002,35 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11745
   state: ruled
   note: Statute-first fail-closed rule applies. No state may bar payment at or below the $752,000 federal floor, and higher equity fails closed while Idaho's current State Plan election between floor and $1,130,000 maximum remains unverified.
+- id: us-id:medicaid-ltss-hospital-to-nf-30-day-period
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does a continuous inpatient hospital stay immediately preceding direct transfer to a nursing facility count toward Idaho's 30-consecutive-day special-income-level institutionalization period under 42 U.S.C. section 1396a(a)(10)(A)(ii)(V), 42 C.F.R. section 435.236, and CMS MACPro IG page 2, or do hospital stays fail to count under IDAPA 16.03.05.720.02-.03?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm
+  - kind: regulation
+    citation: 42 C.F.R. section 435.236
+    url: https://www.law.cornell.edu/cfr/text/42/435.236
+  - kind: guidance
+    citation: CMS MACPro Implementation Guide, Individuals in Institutions Eligible Under a Special Income Level, page 2
+    url: https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-individuals-in-institutions-eligible-under-a-special-income-level.pdf#page=2
+  - kind: regulation
+    citation: IDAPA 16.03.05.720.02 and 16.03.05.720.03
+    url: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=47
+  readings:
+    statute: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V), 42 C.F.R. section 435.236, and CMS MACPro IG page 2 allow a continuous 30-day stay across consecutive medical institutions (e.g., 7 days in a hospital followed directly by 23 days in a skilled nursing facility) to satisfy the 30-day requirement.
+    other: IDAPA 16.03.05.720 defines a long-term care facility as a nursing facility or ICF/IID and states that pre-LTC living situations do not include hospital stays, while separate acute-hospital-only stays remain unmodeled.
+  example: An Idaho applicant hospitalized for 7 consecutive days and transferred directly to a nursing facility for 23 consecutive days meets the 30-consecutive-day institutionalization requirement under federal statute and CMS MACPro IG page 2 (with medicaid_ltss_is_hospital_inpatient = false once in the nursing facility), whereas an acute-hospital-only stay (medicaid_ltss_is_hospital_inpatient = true) stays UNMODELED under IDAPA 16.03.05.720.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_is_hospital_inpatient.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first rule applies for continuous hospital-to-nursing-facility stays (callers pass medicaid_ltss_setting = INSTITUTIONAL and medicaid_ltss_is_hospital_inpatient = false once the applicant is in the nursing facility), while acute-hospital-only stays (medicaid_ltss_is_hospital_inpatient = true) remain UNMODELED.

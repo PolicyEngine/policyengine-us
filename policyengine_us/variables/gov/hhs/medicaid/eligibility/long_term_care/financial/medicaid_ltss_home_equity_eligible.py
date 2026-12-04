@@ -268,10 +268,27 @@ class medicaid_ltss_home_equity_eligible(Variable):
         )
         # 42 USC 1396p(f)(1)(A) & CMS DRA enclosure (p. 23): the home-equity
         # payment bar applies to nursing-facility services and other LTSS, not
-        # acute-only hospital inpatient stays.
-        in_acute_hospital = (state == states.IN) & person(
-            "medicaid_ltss_is_hospital_inpatient", period
+        # acute-only hospital inpatient stays. Scope Indiana's hospital flag
+        # to the input month so a June hospital stay resets in a July NF month
+        # without altering Batch 2 carry-forward in prior states.
+        raw_hosp = person("medicaid_ltss_is_hospital_inpatient", period)
+        branch_name = getattr(person.simulation, "branch_name", "default")
+        hosp_holder = (
+            person.get_holder("medicaid_ltss_is_hospital_inpatient")
+            if getattr(person, "simulation", None) is not None
+            else None
         )
+        hosp_periods = (
+            hosp_holder.get_input_periods(branch_name=branch_name)
+            if hosp_holder is not None
+            else ()
+        )
+        in_hosp_flag = (
+            raw_hosp
+            if (period in hosp_periods or period.this_year in hosp_periods)
+            else False
+        )
+        in_acute_hospital = (state == states.IN) & in_hosp_flag
         exception = (
             (
                 add(

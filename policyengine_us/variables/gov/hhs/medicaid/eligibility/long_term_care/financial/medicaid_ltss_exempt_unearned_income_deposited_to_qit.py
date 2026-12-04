@@ -21,7 +21,3 @@ class medicaid_ltss_exempt_unearned_income_deposited_to_qit(Variable):
         "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-713",
         "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
     )
-
-    def formula(person, period, parameters):
-        # A formula stops a one-month exempt deposit from carrying into later months.
-        return 0

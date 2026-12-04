@@ -46,7 +46,3 @@ class medicaid_ltss_unearned_income_deposited_to_qit(Variable):
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/f-6800-qualified-income-trust",
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=54",
     )
-
-    def formula(person, period, parameters):
-        # A formula stops a one-month QIT deposit from carrying into later months.
-        return 0

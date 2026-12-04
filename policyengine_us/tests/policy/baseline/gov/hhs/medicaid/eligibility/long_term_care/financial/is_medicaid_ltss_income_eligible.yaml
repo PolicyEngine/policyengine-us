@@ -3141,8 +3141,8 @@
         taxable_pension_income: {2026: 25_000.01}
         veterans_benefits: {2026: 10_783.99}
       in_business_loss_no_wage_offset_fails:
-        # 20 CFR 416.1110(b); IN Medicaid PM § 3410.15: $36,000 wages + (-$1,200) SE loss
-        # floors SE loss at $0 -> $3,000/mo > $2,982 -> fails.
+        # 405 IAC 2-1.1-5(a), 42 USC 1382a(a)(1)(B), 20 CFR 416.1111(b) (statute-first over
+        # IN PM 3400 p. 14): $36,000 wages + (-$1,200) SE loss = $34,800/yr = $2,900/mo <= $2,982 -> passes.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
@@ -3213,7 +3213,7 @@
         2_970,
         2_982,
         2_982,
-        3_000,
+        2_900,
         2_485,
       ]
     is_medicaid_ltss_income_eligible:
@@ -3227,7 +3227,7 @@
         true,
         false,
         true,
-        false,
+        true,
         true,
       ]
 
@@ -3757,3 +3757,115 @@
     is_medicaid_ltss_income_eligible: [true, true, false, true, true, true]
     medicaid_ltss_csra_resource_eligible: [true, true, true, false, false, false]
     is_medicaid_ltss_financial_threshold_eligible: [true, true, false, false, false, false]
+
+- name: Case 60, Round-24 GA Schedule C NESE 0.9235 factor, IN QIT above-$131k float32 ULP guard, IN LTCI restricted advance vs unrestricted cash, Batch 2 carry-forward preservation (WA SSI, OH VA A&A) vs GA reset, and ID separate resources under CP.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ga_sched_c_nese_passes:
+        # 42 USC 1382a(a)(1)(B): $37,200 Schedule C profit * 0.9235 / 12 = $2,862.85 < $2,982 -> passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        self_employment_income: {2026: 37_200}
+      in_high_qit_ulp_passes:
+        # Above $131,072 float32 ULP boundary: $132,000.015625 - $129,018.015625 = $2,982.00 -> passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 132_000.015625
+        medicaid_ltss_unearned_income_deposited_to_qit: 129_018.015625
+      in_ltci_restricted_advance_passes:
+        # 20 CFR 416.1103(a)(5): restricted future medical advance reported in LTCI input excluded -> $2,950 passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_150
+        medicaid_ltss_long_term_care_insurance_income: 200
+      in_ltci_unrestricted_cash_fails:
+        # Unrestricted cash indemnity is NOT excluded -> $3,150 fails.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_150
+      wa_june_ssi_carries_forward_passes:
+        # Batch 0 carry-forward preserved: WA June-only SSI $500 carries into July -> $3,400 - $500 = $2,900 passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_400, 2026-07: 3_400}
+        medicaid_ltss_ssi_income: {2026-06: 500}
+      oh_june_va_aa_carries_forward_passes:
+        # Batch 2 carry-forward preserved: OH June-only VA A&A $300 carries into July -> $3,200 - $300 = $2,900 passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_200, 2026-07: 3_200}
+        medicaid_ltss_va_aid_and_attendance_income: {2026-06: 300}
+      ga_june_va_aa_resets_fails:
+        # Batch 3 month-scoping: GA June-only VA A&A $300 resets in July -> $3,100 fails.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_100, 2026-07: 3_100}
+        medicaid_ltss_va_aid_and_attendance_income: {2026-06: 300}
+      id_sep_res_a:
+        # IDAPA 16.03.05.764: A holds $3,000 separate resources, B holds $0; $0 community -> under CP A retains $3,000 (fails) and B has $0 (passes).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_individual_countable_resources: 3_000
+        medicaid_ltss_applicant_separate_resources: 3_000
+      id_sep_res_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_individual_countable_resources: 0
+        medicaid_ltss_applicant_separate_resources: 0
+    marital_units:
+      m1: {members: [ga_sched_c_nese_passes]}
+      m2: {members: [in_high_qit_ulp_passes]}
+      m3: {members: [in_ltci_restricted_advance_passes]}
+      m4: {members: [in_ltci_unrestricted_cash_fails]}
+      m5: {members: [wa_june_ssi_carries_forward_passes]}
+      m6: {members: [oh_june_va_aa_carries_forward_passes]}
+      m7: {members: [ga_june_va_aa_resets_fails]}
+      m_id_sep:
+        members: [id_sep_res_a, id_sep_res_b]
+        id_medicaid_ltss_elects_community_property_method: true
+    households:
+      h_ga: {members: [ga_sched_c_nese_passes, ga_june_va_aa_resets_fails], state_code: {2026: GA}}
+      h_in:
+        members:
+          [
+            in_high_qit_ulp_passes,
+            in_ltci_restricted_advance_passes,
+            in_ltci_unrestricted_cash_fails,
+          ]
+        state_code: {2026: IN}
+      h_wa: {members: [wa_june_ssi_carries_forward_passes], state_code: {2026: WA}}
+      h_oh: {members: [oh_june_va_aa_carries_forward_passes], state_code: {2026: OH}}
+      h_id: {members: [id_sep_res_a, id_sep_res_b], state_code: {2026: ID}}
+  output:
+    medicaid_ltss_individual_countable_income:
+      [2_862.85, 2_982, 2_950, 3_150, 2_900, 2_900, 3_100, 1_000, 1_000]
+    is_medicaid_ltss_income_eligible: [true, true, true, false, true, true, false, true, true]
+    medicaid_ltss_csra_resource_eligible: [true, true, true, true, true, true, true, false, true]
+    is_medicaid_ltss_financial_threshold_eligible:
+      [true, true, true, false, true, true, false, false, true]

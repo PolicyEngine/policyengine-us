@@ -54,10 +54,15 @@ class medicaid_ltss_financial_pathway(Variable):
         "applies even across different facilities during the admission "
         "month) fail closed when flagged via "
         "ga_medicaid_ltss_is_month_of_admission (which resets each month). "
-        "Idaho restricts the 300% long-term care "
-        "pathway to nursing facilities and ICF/IIDs and does not start the "
-        "30-day period in a hospital (IDAPA 16.03.05.720 and .735.03), so "
-        "hospital inpatient stays fail closed; Idaho's PAARR disability "
+        "Idaho restricts the 300% long-term care pathway to nursing "
+        "facilities and ICF/IIDs, so active hospital-only inpatient stays "
+        "fail closed (IDAPA 16.03.05.720); under federal 42 CFR 435.622(c) "
+        "and CMS MACPro IG p. 2 (overriding IDAPA 16.03.05.735.03; see "
+        "us-id:medicaid-ltss-hospital-to-nf-30-day-period), continuous "
+        "hospital days immediately preceding a nursing-facility transfer "
+        "count toward the 30-day stay, so callers who have transitioned to "
+        "a nursing facility leave medicaid_ltss_is_hospital_inpatient "
+        "false; Idaho's PAARR disability "
         "deeming for skilled-nursing residents (§ 720.05) and 6-month "
         "same-room couple election (§ 720.01) are unmodeled (assistance "
         "unit size 2 fails closed). For New Jersey and Colorado, "
@@ -135,33 +140,88 @@ class medicaid_ltss_financial_pathway(Variable):
             & ((state == states.TX) | (state == states.DE))
             & ((assistance_unit_size == 1) | (assistance_unit_size == 2))
         )
-        same_facility_unmodeled_couple = (
-            ((state == states.NJ) | (state == states.GA))
-            & (person.marital_unit.nb_persons() == 2)
-            & (
-                person.marital_unit(
+        branch_name = getattr(person.simulation, "branch_name", "default")
+        # Preserve Batch 2 carry-forward on medicaid_ltss_is_hospital_inpatient
+        # for NJ/CO while scoping it to the input month for Batch 3 (GA/IN/ID).
+        raw_hospital = person("medicaid_ltss_is_hospital_inpatient", period)
+        hosp_holder = (
+            person.get_holder("medicaid_ltss_is_hospital_inpatient")
+            if getattr(person, "simulation", None) is not None
+            else None
+        )
+        hosp_input_periods = (
+            hosp_holder.get_input_periods(branch_name=branch_name)
+            if hosp_holder is not None
+            else ()
+        )
+        hosp_has_period_input = (
+            period in hosp_input_periods or period.this_year in hosp_input_periods
+        )
+        batch3_state = (
+            (state == states.GA) | (state == states.IN) | (state == states.ID)
+        )
+        effective_hospital = (
+            raw_hospital
+            if hosp_has_period_input
+            else where(batch3_state, False, raw_hospital)
+        )
+        # Georgia PAMMS §§ 2502, 2503, 2510: during the admission month,
+        # dual-institutional couples use an unmodeled $3,000 couple resource
+        # limit and fail closed; after admission, individual $2,000 resource
+        # and strict < 300% income caps apply first, so same-facility couples
+        # only fail closed when at least one spouse fails the individual
+        # income cap (invoking the unmodeled same-facility couple income cap).
+        ga_same_facility_needs_couple_cap = (
+            (state == states.GA)
+            & person.marital_unit(
+                "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
+                period,
+            )
+            & person.marital_unit.any(
+                np.round(np.asarray(income, dtype=np.float64), 6)
+                >= np.round(np.asarray(special_income_limit, dtype=np.float64), 6)
+            )
+        )
+        same_facility_unmodeled_couple = (person.marital_unit.nb_persons() == 2) & (
+            (
+                (state == states.NJ)
+                & person.marital_unit(
                     "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
                     period,
                 )
-                | (
-                    (state == states.GA)
-                    & person.marital_unit(
+            )
+            | (
+                (state == states.GA)
+                & (
+                    person.marital_unit(
                         "ga_medicaid_ltss_is_month_of_admission",
                         period,
                     )
+                    | ga_same_facility_needs_couple_cap
                 )
             )
         )
+        # GA PAMMS § 2502 and IN Medicaid PM § 2635.10.00 (p. 66): parental
+        # resource deeming applies in the admission month for an unmarried
+        # minor under age 18 entering institutional care from an ineligible
+        # parent's home. Fail closed as UNMODELED for initial determinations
+        # for unmarried minors under 18; continuing months evaluate the child
+        # individually.
+        ga_in_unmodeled_admission_month_minor = (
+            ((state == states.GA) | (state == states.IN))
+            & (person("monthly_age", period) < 18)
+            & (person.marital_unit.nb_persons() == 1)
+            & person("medicaid_ltss_is_initial_eligibility_determination", period)
+        )
         unmodeled_hospital_inpatient = (
             (state == states.NJ) | (state == states.GA) | (state == states.ID)
-        ) & person("medicaid_ltss_is_hospital_inpatient", period)
+        ) & effective_hospital
         # IDAPA 16.03.05.762: for a non-FSI married couple (no community
         # spouse) where either spouse receives SSI/AABD cash or has an
         # approved SSI/AABD application, income and resources are mutually
         # available in the separation month (unmodeled couple SSI budget);
         # fail closed for entry-month cases and model post-separation
         # continuing months individually without CP splitting.
-        branch_name = getattr(person.simulation, "branch_name", "default")
         id_aabd_holder = (
             person.get_holder("id_aabd")
             if getattr(person, "simulation", None) is not None
@@ -283,6 +343,7 @@ class medicaid_ltss_financial_pathway(Variable):
                 | (state == states.OH)
             )
             & ~same_facility_unmodeled_couple
+            & ~ga_in_unmodeled_admission_month_minor
             & ~unmodeled_hospital_inpatient
             & ~id_unmodeled_separation_month_couple
             & (assistance_unit_size == 1)

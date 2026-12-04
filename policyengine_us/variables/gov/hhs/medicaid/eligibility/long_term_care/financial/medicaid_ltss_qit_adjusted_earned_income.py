@@ -48,17 +48,54 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
             arr64 = arr32.astype(np.float64)
             rounded = np.round(arr64, 2)
             half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
-            return np.where(np.abs(arr64 - rounded) <= half_ulp * 1.01, rounded, arr64)
+            return np.where(
+                (half_ulp < 0.005) & (np.abs(arr64 - rounded) <= half_ulp * 1.01),
+                rounded,
+                arr64,
+            )
+
+        state = person.household("state_code", period)
+        states = state.possible_values
+        batch3_state = (
+            (state == states.GA) | (state == states.IN) | (state == states.ID)
+        )
+        branch_name = getattr(person.simulation, "branch_name", "default")
+
+        def _month_scoped_batch3(var_name, raw_values):
+            holder = (
+                person.get_holder(var_name)
+                if getattr(person, "simulation", None) is not None
+                else None
+            )
+            input_periods = (
+                holder.get_input_periods(branch_name=branch_name)
+                if holder is not None
+                else ()
+            )
+            if period in input_periods or period.this_year in input_periods:
+                return raw_values
+            return where(batch3_state, 0.0, raw_values)
 
         income = _recover_cents(
             max_(person("medicaid_ltss_gross_earned_income", period), 0)
         )
         raw_deposits = _recover_cents(
-            max_(person("medicaid_ltss_earned_income_deposited_to_qit", period), 0)
+            max_(
+                _month_scoped_batch3(
+                    "medicaid_ltss_earned_income_deposited_to_qit",
+                    person("medicaid_ltss_earned_income_deposited_to_qit", period),
+                ),
+                0,
+            )
         )
         exempt_deposits = _recover_cents(
             max_(
-                person("medicaid_ltss_exempt_earned_income_deposited_to_qit", period),
+                _month_scoped_batch3(
+                    "medicaid_ltss_exempt_earned_income_deposited_to_qit",
+                    person(
+                        "medicaid_ltss_exempt_earned_income_deposited_to_qit", period
+                    ),
+                ),
                 0,
             )
         )
