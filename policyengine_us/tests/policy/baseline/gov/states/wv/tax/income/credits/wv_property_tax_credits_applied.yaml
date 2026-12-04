@@ -1,0 +1,509 @@
+# Conditional application tests keep statutory entitlement separate from use.
+
+# CONDITIONAL UNIT TEST: S/H/L are upstream entitlements/liability, not public award
+# inputs. Sections 21(a)(2)-(3)/23(a)-(b) support offset/refund restrictions.
+# SCTC offsets tax first. Each remainder has its own refund minimum.
+# Rows 5 and 6 test two $9 credits against $10 and $0 of tax. Row 10
+# offsets $195 and suppresses the $5 remainder. Row 11 offsets $5 and
+# refunds $200 of HEPTC. Row 12 offsets $5 and refunds $195 of SCTC.
+- name: Case 1, independently thresholded credits share one liability pool.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+      person2:
+        age: 70
+      person3:
+        age: 70
+      person4:
+        age: 70
+      person5:
+        age: 70
+      person6:
+        age: 70
+      person7:
+        age: 70
+      person8:
+        age: 70
+      person9:
+        age: 70
+      person10:
+        age: 70
+      person11:
+        age: 70
+      person12:
+        age: 70
+      person13:
+        age: 70
+      person14:
+        age: 70
+    tax_units:
+      tax_unit1:
+        members:
+        - person1
+        wv_sctc: 9
+        wv_homestead_excess_property_tax_credit: 0
+        wv_income_tax_before_refundable_credits: 0
+        wv_heptc_coordination_available: true
+      tax_unit2:
+        members:
+        - person2
+        wv_sctc: 9
+        wv_homestead_excess_property_tax_credit: 0
+        wv_income_tax_before_refundable_credits: 20
+        wv_heptc_coordination_available: true
+      tax_unit3:
+        members:
+        - person3
+        wv_sctc: 0
+        wv_homestead_excess_property_tax_credit: 9
+        wv_income_tax_before_refundable_credits: 0
+        wv_heptc_coordination_available: true
+      tax_unit4:
+        members:
+        - person4
+        wv_sctc: 0
+        wv_homestead_excess_property_tax_credit: 9
+        wv_income_tax_before_refundable_credits: 20
+        wv_heptc_coordination_available: true
+      tax_unit5:
+        members:
+        - person5
+        wv_sctc: 9
+        wv_homestead_excess_property_tax_credit: 9
+        wv_income_tax_before_refundable_credits: 10
+        wv_heptc_coordination_available: true
+      tax_unit6:
+        members:
+        - person6
+        wv_sctc: 9
+        wv_homestead_excess_property_tax_credit: 9
+        wv_income_tax_before_refundable_credits: 0
+        wv_heptc_coordination_available: true
+      tax_unit7:
+        members:
+        - person7
+        wv_sctc: 10
+        wv_homestead_excess_property_tax_credit: 0
+        wv_income_tax_before_refundable_credits: 0
+        wv_heptc_coordination_available: true
+      tax_unit8:
+        members:
+        - person8
+        wv_sctc: 0
+        wv_homestead_excess_property_tax_credit: 10
+        wv_income_tax_before_refundable_credits: 0
+        wv_heptc_coordination_available: true
+      tax_unit9:
+        members:
+        - person9
+        wv_sctc: 200
+        wv_homestead_excess_property_tax_credit: 200
+        wv_income_tax_before_refundable_credits: 0
+        wv_heptc_coordination_available: true
+      tax_unit10:
+        members:
+        - person10
+        wv_sctc: 200
+        wv_homestead_excess_property_tax_credit: 0
+        wv_income_tax_before_refundable_credits: 195
+        wv_heptc_coordination_available: true
+      tax_unit11:
+        members:
+        - person11
+        wv_sctc: 9
+        wv_homestead_excess_property_tax_credit: 200
+        wv_income_tax_before_refundable_credits: 5
+        wv_heptc_coordination_available: true
+      tax_unit12:
+        members:
+        - person12
+        wv_sctc: 200
+        wv_homestead_excess_property_tax_credit: 9
+        wv_income_tax_before_refundable_credits: 5
+        wv_heptc_coordination_available: true
+      tax_unit13:
+        members:
+        - person13
+        wv_sctc: 200
+        wv_homestead_excess_property_tax_credit: 200
+        wv_income_tax_before_refundable_credits: 500
+        wv_heptc_coordination_available: true
+      tax_unit14:
+        members:
+        - person14
+        wv_sctc: 0
+        wv_homestead_excess_property_tax_credit: 0
+        wv_income_tax_before_refundable_credits: 20
+        wv_heptc_coordination_available: true
+    spm_units:
+      spm_unit1:
+        members:
+        - person1
+      spm_unit2:
+        members:
+        - person2
+      spm_unit3:
+        members:
+        - person3
+      spm_unit4:
+        members:
+        - person4
+      spm_unit5:
+        members:
+        - person5
+      spm_unit6:
+        members:
+        - person6
+      spm_unit7:
+        members:
+        - person7
+      spm_unit8:
+        members:
+        - person8
+      spm_unit9:
+        members:
+        - person9
+      spm_unit10:
+        members:
+        - person10
+      spm_unit11:
+        members:
+        - person11
+      spm_unit12:
+        members:
+        - person12
+      spm_unit13:
+        members:
+        - person13
+      spm_unit14:
+        members:
+        - person14
+    households:
+      household1:
+        members:
+        - person1
+        state_code: WV
+      household2:
+        members:
+        - person2
+        state_code: WV
+      household3:
+        members:
+        - person3
+        state_code: WV
+      household4:
+        members:
+        - person4
+        state_code: WV
+      household5:
+        members:
+        - person5
+        state_code: WV
+      household6:
+        members:
+        - person6
+        state_code: WV
+      household7:
+        members:
+        - person7
+        state_code: WV
+      household8:
+        members:
+        - person8
+        state_code: WV
+      household9:
+        members:
+        - person9
+        state_code: WV
+      household10:
+        members:
+        - person10
+        state_code: WV
+      household11:
+        members:
+        - person11
+        state_code: WV
+      household12:
+        members:
+        - person12
+        state_code: WV
+      household13:
+        members:
+        - person13
+        state_code: WV
+      household14:
+        members:
+        - person14
+        state_code: WV
+  output:
+    wv_property_tax_credits_applied:
+    - 0
+    - 9
+    - 0
+    - 9
+    - 10
+    - 0
+    - 10
+    - 10
+    - 400
+    - 195
+    - 205
+    - 200
+    - 400
+    - 0
+    wv_refundable_credits:
+    - 0
+    - 9
+    - 0
+    - 9
+    - 10
+    - 0
+    - 10
+    - 10
+    - 400
+    - 195
+    - 205
+    - 200
+    - 400
+    - 0
+    wv_income_tax:
+    - 0
+    - 11
+    - 0
+    - 11
+    - 0
+    - 0
+    - -10
+    - -10
+    - -400
+    - 0
+    - -200
+    - -195
+    - 100
+    - 20
+
+# Conditional helper-only guard: the native upstream liability already floors at 0.
+# Clamp this finite override to 0; only the $200 HEPTC refund applies. No native
+# final-tax claim is made from a negative upstream override.
+- name: Case 2, a finite negative raw liability is clamped for application.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WV
+    wv_sctc: 9
+    wv_homestead_excess_property_tax_credit: 200
+    wv_income_tax_before_refundable_credits: -5
+    wv_heptc_coordination_available: true
+  output:
+    wv_property_tax_credits_applied: 200
+
+# Counterfactual SCTC minimum 5 versus unchanged HEPTC minimum 10. Only SCTC 6 is
+# refundable; HEPTC 9 has no liability to offset. A shared minimum would incorrectly
+# produce 15.
+- name: Case 3, reforming the SCTC refund threshold leaves the HEPTC threshold separate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WV
+    wv_sctc: 6
+    wv_homestead_excess_property_tax_credit: 9
+    wv_income_tax_before_refundable_credits: 0
+    wv_heptc_coordination_available: true
+    gov.states.wv.tax.income.credits.sctc.refund_minimum: 5
+  output:
+    wv_property_tax_credits_applied: 6
+    wv_refundable_credits: 6
+    wv_income_tax: -6
+
+# Counterfactual HEPTC minimum 5 versus unchanged SCTC minimum 10. Only HEPTC 9 is
+# refundable. Asymmetric 6/9 amounts detect swapped parameter ownership.
+- name: Case 4, reforming the HEPTC refund threshold leaves the SCTC threshold separate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WV
+    wv_sctc: 6
+    wv_homestead_excess_property_tax_credit: 9
+    wv_income_tax_before_refundable_credits: 0
+    wv_heptc_coordination_available: true
+    gov.states.wv.tax.income.credits.heptc.refund_minimum: 5
+  output:
+    wv_property_tax_credits_applied: 9
+    wv_refundable_credits: 9
+    wv_income_tax: -9
+
+# The new helper is inactive before 2025 while the historical refundable list contains
+# both entitlements. Conditional list-routing coverage does not rewrite the historical
+# SCTC formula.
+- name: Case 5, earlier refund-list routing remains unchanged.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: WV
+    wv_sctc: 200
+    wv_homestead_excess_property_tax_credit: 200
+    wv_income_tax_before_refundable_credits: 0
+    wv_heptc_coordination_available: true
+  output:
+    wv_property_tax_credits_applied: 0
+    wv_refundable_credits: 400
+    wv_income_tax: -400
+
+# Unavailable coordination and invalid amounts produce a diagnostic $0.
+# The availability variable distinguishes that result from a determined $0.
+# Infinity reaches the policy guard; Core rejects NaN inputs before evaluation.
+- name: Case 6, unavailable or invalid application returns a diagnostic zero.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+      person2:
+        age: 70
+      person3:
+        age: 70
+    tax_units:
+      tax_unit1:
+        members:
+        - person1
+        wv_sctc: 9
+        wv_homestead_excess_property_tax_credit: 0
+        wv_income_tax_before_refundable_credits: 20
+        wv_heptc_coordination_available: false
+      tax_unit2:
+        members:
+        - person2
+        wv_sctc: .inf
+        wv_homestead_excess_property_tax_credit: 0
+        wv_income_tax_before_refundable_credits: 0
+        wv_heptc_coordination_available: true
+      tax_unit3:
+        members:
+        - person3
+        wv_sctc: 0
+        wv_homestead_excess_property_tax_credit: .inf
+        wv_income_tax_before_refundable_credits: 0
+        wv_heptc_coordination_available: true
+    spm_units:
+      spm_unit1:
+        members:
+        - person1
+      spm_unit2:
+        members:
+        - person2
+      spm_unit3:
+        members:
+        - person3
+    households:
+      household1:
+        members:
+        - person1
+        state_code: WV
+      household2:
+        members:
+        - person2
+        state_code: WV
+      household3:
+        members:
+        - person3
+        state_code: WV
+  output:
+    wv_property_tax_credits_applied:
+    - 0
+    - 0
+    - 0
+
+# A fully paid uniform levy gives SCTC = $1,000 × $20,000 / $100,000 = $200.
+# HEPTC = $1,000 - $200 - 4% of $15,000 = $200. Both apply for $400.
+- name: Case 7, verified property tax credits use paid tax and apply once each.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WV
+    tenure_type: OWNED_OUTRIGHT
+    age: 70
+    adjusted_gross_income: 15_000
+    alternative_minimum_tax: 0
+    real_estate_taxes: 1_000
+    wv_gross_household_income: 15_000
+    wv_sctc_homestead_qualified: true
+    wv_sctc_family_unit_size: 1
+    wv_sctc_homestead_facts_available: true
+    wv_sctc_income_facts_available: true
+    wv_sctc_disabled_veteran_credit_claim_status: NOT_CLAIMED
+    wv_sctc_payment_facts_available: true
+    wv_sctc_taxable_assessed_value: 100_000
+    wv_sctc_qualified_property_taxes_paid: 1_000
+  output:
+    wv_sctc: 200
+    wv_homestead_excess_property_tax_credit: 200
+    wv_property_tax_credits_applied: 400
+    wv_refundable_credits: 400
+
+# $109 - $100 = $9, which is suppressed. $110 - $100 = $10, which is refunded.
+# Run each remainder through SCTC and HEPTC separately.
+- name: Each verified minimum applies to the post-liability remainder
+  period: 2025
+  input:
+    people:
+      s9: {age: 70}
+      h9: {age: 45}
+      s10: {age: 70}
+      h10: {age: 45}
+    tax_units:
+      s9:
+        members: [s9]
+        wv_sctc: 109
+        wv_homestead_excess_property_tax_credit: 0
+        wv_income_tax_before_refundable_credits: 100
+        wv_heptc_coordination_available: true
+      h9:
+        members: [h9]
+        wv_sctc: 0
+        wv_homestead_excess_property_tax_credit: 109
+        wv_income_tax_before_refundable_credits: 100
+        wv_heptc_coordination_available: true
+      s10:
+        members: [s10]
+        wv_sctc: 110
+        wv_homestead_excess_property_tax_credit: 0
+        wv_income_tax_before_refundable_credits: 100
+        wv_heptc_coordination_available: true
+      h10:
+        members: [h10]
+        wv_sctc: 0
+        wv_homestead_excess_property_tax_credit: 110
+        wv_income_tax_before_refundable_credits: 100
+        wv_heptc_coordination_available: true
+    households:
+      s9: {members: [s9], state_code: WV}
+      h9: {members: [h9], state_code: WV}
+      s10: {members: [s10], state_code: WV}
+      h10: {members: [h10], state_code: WV}
+  output:
+    wv_property_tax_credits_applied: [100, 100, 110, 110]
+    wv_refundable_credits: [100, 100, 110, 110]
+    wv_income_tax: [0, 0, -10, -10]
+
+# $609 - 4% of $15,000 = $9 of HEPTC. With $0 of tax, the entire $9
+# is below the refund minimum and neither WV nor state tax becomes negative.
+- name: Ordinary HEPTC of nine dollars cannot generate a refund
+  period: 2025
+  input:
+    state_code: WV
+    age: 45
+    tenure_type: OWNED_OUTRIGHT
+    adjusted_gross_income: 15000
+    wv_gross_household_income: 15000
+    real_estate_taxes: 609
+    wv_income_tax_before_refundable_credits: 0
+  output:
+    wv_homestead_excess_property_tax_credit: 9
+    wv_property_tax_credits_applied: 0
+    wv_refundable_credits: 0
+    wv_income_tax: 0
+    state_income_tax: 0

@@ -1,0 +1,12 @@
+description: West Virginia requires homeowners without a permanent and total disability to reach this age to qualify for the homestead exemption required for the Senior Citizens Tax Credit.
+values:
+  2025-01-01: 65
+metadata:
+  period: year
+  unit: year
+  label: West Virginia SCTC minimum age
+  reference:
+  - title: W. Va. Const. art. X, § 1b(C)
+    href: https://www.wvlegislature.gov/WVCODE/WV_CON.cfm
+  - title: W. Va. Code § 11-6B-3
+    href: https://code.wvlegislature.gov/11-6B-3/
