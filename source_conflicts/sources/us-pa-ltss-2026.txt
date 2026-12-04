@@ -35,3 +35,11 @@ Spousal Impoverishment - Spousal Share:
 - Maximum Monthly Maintenance Needs Allowance (MaxMMNA): Effective 1/1/2026: $4,066.50 | Effective 1/1/2027: $4,218.00
 - Excess Monthly Shelter Standard: Effective 7/1/2025: $794.00 | Effective 7/1/2026: $812.00
 - Excess Home Equity Limit: Effective 1/1/2026: $752,000 | Effective 1/1/2027: $780,000
+
+---
+VERBATIM CAPTURE: 55 Pa. Code § 178.62a (https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter178/s178.62a.html)
+§ 178.62a. Clarification of disqualification for payment of long-term care services due to substantial home equity—statement of policy.
+(a) Consistent with section 1917(f) of the Social Security Act (42 U.S.C.A. § 1396p(f)), regarding liens, adjustments and recoveries, and transfers of assets, effective for an application made on or after March 3, 2007, an individual with equity value in the home in excess of $500,000 is ineligible for payment of long-term care services unless one of the following circumstances exist:
+(1) The home is the residence of the community spouse.
+(2) The home is the residence of a child who is under 21 years of age or a child who is blind or permanently and totally disabled as defined in section 1611(a)(3) of the Social Security Act (42 U.S.C.A. § 1382c(a)(3)), regarding definitions.
+(d) Consistent with section 1917(f)(1)(C) of the Social Security Act, the dollar amount specified in subsection (a) shall be increased, beginning January 1, 2011, from year to year based on the percentage increase in the Consumer Price Index for all urban consumers (all items; United States city average), rounded to the nearest $1,000.

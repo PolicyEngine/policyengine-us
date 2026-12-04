@@ -41,3 +41,27 @@ Applicants must meet a 30-day requirement by any of the following:
 - Not completing the 30-day requirement due to death.
 - Verified as SSI eligible.
 - Receive Home and Community Based Waiver Services immediately prior to entering the nursing home [M1001A only].
+
+---
+VERBATIM CAPTURE: Wyo. Stat. § 42-2-405 (https://www.wyoleg.gov/statutes/compress/title42.pdf#page=34)
+42-2-405. Individuals with substantial home equity; disqualification.
+(a) An applicant shall not be eligible for long-term care services under this article if the applicant's equity interest in the applicant's home exceeds five hundred thousand dollars ($500,000.00).
+(b) Beginning on July 1, 2011 and annually thereafter, the dollar amount in subsection (a) of this section shall be adjusted based on the consumer price index for urban consumers published by the United States department of labor, bureau of labor statistics, for the preceding calendar year.
+(c) Subsection (a) of this section shall not apply to an individual whose spouse, or child under age twenty-one (21), is lawfully residing in the individual's home and is blind or disabled as defined in 42 U.S.C. 1382c.
+
+---
+VERBATIM CAPTURE: WY State Plan Attachment 2.6-A Supplement 8a, Page 3 (TN No. 05-004, eff. 7/1/2005; https://health.wyo.gov/wp-content/uploads/2018/04/ATT-2.6-A-SUP-1.pdf#page=28)
+Veteran's Service Connected Disability
+In determining eligibility for the following eligibility groups:
+- qualified pregnant women 1902(a)(10)(A)(i)(III)
+- qualified children 1902(a)(10)(A)(i)(III)
+- poverty level pregnant women and infants 1902(a)(10)(A)(i)(IV)
+- poverty level children under 6 1902(a)(10)(A)(i)(VI)
+- poverty level children 6-19 1902(a)(10)(A)(i)(VII)
+- QMB 1902(a)(10)(E)(i)
+- SLMB 1902(a)(10)(E)(iii)
+- QIs 1902(a)(10)(E)(iv)(I)
+- individuals would be eligible for cash assistance (AFDC or SSI) if they were not in a medical institution 1902(a)(10)(A)(ii)(IV)
+- individuals under 21 who are under State adoption assistance agreements 1902(a)(10)(A)(ii)(VIII)
+- working disabled individuals who buy into Medicaid under TWWIIA Basic Coverage group 1902(a)(10)(A)(ii)(XV)
+Income received monthly for Veteran's Service Connected Disability, other than income already disregarded or exempted under federal law, shall be disregarded if the income is at or below 100% of the monthly Federal Poverty Level.

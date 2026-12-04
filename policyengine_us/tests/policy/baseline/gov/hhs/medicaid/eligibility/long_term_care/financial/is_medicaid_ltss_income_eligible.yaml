@@ -5359,6 +5359,7 @@
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
+        va_medicaid_ltss_locality_group: GROUP_II
         medicaid_ltss_reported_gross_unearned_income: 4_000
         medicaid_ltss_cost_of_care: 3_506.86
       va_g3_jun_pass:
@@ -5366,6 +5367,7 @@
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
+        va_medicaid_ltss_locality_group: GROUP_III
         medicaid_ltss_reported_gross_unearned_income: 4_000
         medicaid_ltss_cost_of_care: 3_364.92
       pa_mn_unearned_pass:
@@ -5425,15 +5427,12 @@
       h_va1:
         members: [va_g1_jun_pass, va_g1_jun_fail]
         state_code: {2026: VA}
-        va_medicaid_ltss_locality_group: GROUP_I
       h_va2:
         members: [va_g2_jun_pass]
         state_code: {2026: VA}
-        va_medicaid_ltss_locality_group: GROUP_II
       h_va3:
         members: [va_g3_jun_pass]
         state_code: {2026: VA}
-        va_medicaid_ltss_locality_group: GROUP_III
       h_pa:
         members:
           [
@@ -5500,6 +5499,7 @@
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
+        va_medicaid_ltss_locality_group: GROUP_II
         medicaid_ltss_reported_gross_unearned_income: 4_000
         medicaid_ltss_cost_of_care: 3_494.42
       va_g3_jul_pass:
@@ -5507,6 +5507,7 @@
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
+        va_medicaid_ltss_locality_group: GROUP_III
         medicaid_ltss_reported_gross_unearned_income: 4_000
         medicaid_ltss_cost_of_care: 3_348.74
       va_earned_disregard_pass:
@@ -5526,14 +5527,194 @@
       h_va1:
         members: [va_g1_jul_pass, va_g1_jul_fail, va_earned_disregard_pass]
         state_code: {2026: VA}
-        va_medicaid_ltss_locality_group: GROUP_I
       h_va2:
         members: [va_g2_jul_pass]
         state_code: {2026: VA}
-        va_medicaid_ltss_locality_group: GROUP_II
       h_va3:
         members: [va_g3_jul_pass]
         state_code: {2026: VA}
-        va_medicaid_ltss_locality_group: GROUP_III
   output:
     is_medicaid_ltss_income_eligible: [true, false, true, true, true]
+
+- name: Case 76, Round-2 PA six-month MNO spenddown ($2,550 limit), VA/PA state-local needs-based assistance, prohibited QIT needs-based guard, WY Hospice QIT bar, VA float64 precision above $131k, and VA direct countable_income override isolated from WY.
+  period: 2026-07
+  input:
+    people:
+      pa_6mo_fail:
+        # July $380 + Aug-Dec 5*$480 = $2,780 > $2,550 six-month MNO limit.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_cost_of_care:
+          2026-07: 2_600
+          2026-08: 2_500
+          2026-09: 2_500
+          2026-10: 2_500
+          2026-11: 2_500
+          2026-12: 2_500
+      pa_state_nb_pass:
+        # 6 months of $2,960 earned + $40 wholly state-funded needs-based unearned + $1,050 expenses -> $20 disregard on unearned -> $417.50/mo ($2,505 <= $2,550).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 2_960
+        medicaid_ltss_reported_gross_unearned_income: 40
+        medicaid_ltss_state_local_needs_based_assistance: 40
+        medicaid_ltss_medically_needy_expenses:
+          2026-07: 1_050
+          2026-08: 1_050
+          2026-09: 1_050
+          2026-10: 1_050
+          2026-11: 1_050
+          2026-12: 1_050
+      pa_fed_nb_fail:
+        # Federally funded $40 needs-based barred from $20 unearned disregard -> $427.50/mo ($2,565 > $2,550).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 2_960
+        medicaid_ltss_reported_gross_unearned_income: 40
+        medicaid_ltss_needs_based_income: 40
+        medicaid_ltss_medically_needy_expenses:
+          2026-07: 1_050
+          2026-08: 1_050
+          2026-09: 1_050
+          2026-10: 1_050
+          2026-11: 1_050
+          2026-12: 1_050
+      pa_prohibited_qit_nb_fail:
+        # Prohibited $10 QIT deposit must not expand $20 disregard ($430/mo * 6 = $2,580 > $2,550).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_needs_based_income: 2_990
+        medicaid_ltss_unearned_income_deposited_to_qit: 10
+        medicaid_ltss_needs_based_income_deposited_to_qit: 10
+        medicaid_ltss_cost_of_care: 2_560
+      wy_hospice_qit_barred:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        wy_medicaid_ltss_is_hospice: true
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_unearned_income_deposited_to_qit: 1_018
+      va_float64_high_pass:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        va_medicaid_ltss_locality_group: GROUP_I
+        medicaid_ltss_reported_gross_unearned_income: 140_441.95
+        medicaid_ltss_medically_needy_expenses: 140_000.01
+      va_float64_high_fail:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        va_medicaid_ltss_locality_group: GROUP_I
+        medicaid_ltss_reported_gross_unearned_income: 140_441.96
+        medicaid_ltss_medically_needy_expenses: 140_000.01
+      va_direct_ci_pass:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        va_medicaid_ltss_locality_group: GROUP_I
+        medicaid_ltss_countable_income: 3_000
+        medicaid_ltss_cost_of_care: 2_600
+      wy_hosp_unzeroed_fail:
+        # Must stay $4,000 countable and FAIL despite va_direct_ci_pass overriding medicaid_ltss_countable_income.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+    marital_units:
+      m1: {members: [pa_6mo_fail]}
+      m2: {members: [pa_state_nb_pass]}
+      m3: {members: [pa_fed_nb_fail]}
+      m4: {members: [pa_prohibited_qit_nb_fail]}
+      m5: {members: [wy_hospice_qit_barred]}
+      m6: {members: [va_float64_high_pass]}
+      m7: {members: [va_float64_high_fail]}
+      m8: {members: [va_direct_ci_pass]}
+      m9: {members: [wy_hosp_unzeroed_fail]}
+    households:
+      h_pa:
+        members:
+          [
+            pa_6mo_fail,
+            pa_state_nb_pass,
+            pa_fed_nb_fail,
+            pa_prohibited_qit_nb_fail,
+          ]
+        state_code: {2026: PA}
+      h_wy:
+        members: [wy_hospice_qit_barred, wy_hosp_unzeroed_fail]
+        state_code: {2026: WY}
+      h_va:
+        members: [va_float64_high_pass, va_float64_high_fail, va_direct_ci_pass]
+        state_code: {2026: VA}
+  output:
+    medicaid_ltss_countable_income:
+      [3_000, 3_000, 3_000, 3_000, 4_000, 140_441.95, 140_441.96, 3_000, 4_000]
+    is_medicaid_ltss_income_eligible:
+      [false, true, false, false, false, true, false, true, false]
+
+- name: Case 77, Round-2 VA June state/local needs-based exclusion, prohibited QIT needs-based guard, and June-only medical expense non-carry-forward into July.
+  input:
+    people:
+      va_state_nb_jun_pass:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1}
+        va_medicaid_ltss_locality_group: {2026-06: GROUP_I}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_100}
+        medicaid_ltss_state_local_needs_based_assistance: {2026-06: 100}
+        medicaid_ltss_cost_of_care: {2026-06: 2_600}
+      va_prohibited_qit_nb_jun_fail:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1}
+        va_medicaid_ltss_locality_group: {2026-06: GROUP_I}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_000}
+        medicaid_ltss_needs_based_income: {2026-06: 2_990}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-06: 10}
+        medicaid_ltss_needs_based_income_deposited_to_qit: {2026-06: 10}
+        medicaid_ltss_cost_of_care: {2026-06: 2_575}
+      va_jun_only_expense:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        va_medicaid_ltss_locality_group: {2026-06: GROUP_I, 2026-07: GROUP_I}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_100, 2026-07: 3_100}
+        medicaid_ltss_cost_of_care: {2026-06: 2_000, 2026-07: 2_000}
+        medicaid_ltss_medically_needy_expenses: {2026-06: 700}
+    marital_units:
+      m1: {members: [va_state_nb_jun_pass]}
+      m2: {members: [va_prohibited_qit_nb_jun_fail]}
+      m3: {members: [va_jun_only_expense]}
+    households:
+      h_va:
+        members:
+          [
+            va_state_nb_jun_pass,
+            va_prohibited_qit_nb_jun_fail,
+            va_jun_only_expense,
+          ]
+        state_code: {2026: VA}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-06: [true, false, true]
+      2026-07: [false, false, false]

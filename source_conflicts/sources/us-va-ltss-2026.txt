@@ -37,3 +37,17 @@ D. ABD Medically Needy (Family Unit Size 1):
 - Group I: 7/1/25-6/30/26 Monthly $410.05 (Semi-annual $2,460.34); 7/1/26 Monthly $421.94 (Semi-annual $2,531.64)
 - Group II: 7/1/25-6/30/26 Monthly $473.14 (Semi-annual $2,838.87); 7/1/26 Monthly $485.58 (Semi-annual $2,913.53)
 - Group III: 7/1/25-6/30/26 Monthly $615.08 (Semi-annual $3,690.53); 7/1/26 Monthly $631.26 (Semi-annual $3,787.59)
+
+---
+VERBATIM CAPTURE: 12VAC30-110-720 (https://law.lis.virginia.gov/admincode/title12/agency30/chapter110/section720/)
+"At the beginning of the first continuous period of institutionalization" means the first calendar month of a continuous period of institutionalization in a medical institution or of receipt of a Medicaid community-based care waiver service or hospice.
+"First continuous period of institutionalization" means the first day of the first month of the first continuous period of institutionalization, which began on or after September 30, 1989.
+
+---
+VERBATIM CAPTURE: 12VAC30-110-831 (https://law.lis.virginia.gov/admincode/title12/agency30/chapter110/section831/)
+A. Undue hardship can be claimed when the value of resources owned on the first day of the first month of the first continuous period of institutionalization cannot be verified after both spouses have exhausted all avenues to document the value of the resources owned on that day. When hardship is claimed, the spousal resource standard shall be used as a substitute for the spousal share when calculating the spousal protected resource amount.
+B. Undue hardship can also be claimed if each of the following criteria are met:
+1. The applicant establishes by affidavit specific facts sufficient to demonstrate:
+a. That he has taken all steps reasonable under the circumstances to locate the spouse, to obtain relevant information about the resources of the spouse, and to obtain financial support from the spouse; and
+b. That he has been unsuccessful in doing so.
+Absent extraordinary circumstances, determined by DMAS, the requirement ... cannot be met unless the spouses have lived separate and apart without cohabitation for at least 36 uninterrupted months.

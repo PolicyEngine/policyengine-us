@@ -21111,23 +21111,100 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
   note: Federal statute-first rule applies. Any resident child under age 21 (medicaid_ltss_home_occupied_by_child_under_21) exempts excess home equity.
+- id: us-wy:medicaid-ltss-home-equity-statutory-baseline-and-resident-exceptions
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Wyoming's substantial home-equity payment bar follow federal 42 U.S.C. section 1396p(f) and approved SPA WY-26-0004 ($752,000 Jan-Jun 2026; $1,000,000 eff. July 1, 2026; exempting any resident spouse, any child under 21, or any blind/disabled child), or Wyo. Stat. section 42-2-405(a)-(c) ($500,000 July-indexed baseline and resident-spouse/child exception limited to blind or disabled residents)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(1)-(2) and CMS-approved SPA WY-26-0004 (approved June 12, 2026, eff. July 1, 2026)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/WY-26-0004.pdf
+  - kind: statute
+    citation: Wyo. Stat. section 42-2-405(a)-(c)
+    url: https://www.wyoleg.gov/statutes/compress/title42.pdf#page=34
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(1)-(2) exempts any home occupied by a spouse, a child under age 21, or a blind/disabled child of any age, and CMS-approved SPA WY-26-0004 raises Wyoming's home-equity limit from the $752,000 CPI-indexed floor to $1,000,000 effective July 1, 2026.
+    other: Wyo. Stat. section 42-2-405(a)-(b) states a $500,000 baseline indexed on July 1, and section 42-2-405(c) exempts a home only when the resident spouse or child under 21 is blind or disabled under 42 U.S.C. section 1382c.
+  example: In July 2026, a Wyoming applicant with $950,000 home equity (or $1,200,000 equity with a non-disabled resident spouse) passes under 42 U.S.C. section 1396p(f) and approved SPA WY-26-0004 versus failing under Wyo. Stat. section 42-2-405.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/wy/home_equity/limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute-first rule and approved SPA WY-26-0004 govern over unamended Wyo. Stat. section 42-2-405.
+- id: us-wy:medicaid-ltss-service-connected-disability-exclusion
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Wyoming exclude monthly VA service-connected disability compensation up to 100% FPL for the 300% special-income institutional group, or count it under 42 U.S.C. section 1396b(f)(4)(C) and approved WY State Plan Attachment 2.6-A Supplement 8a p. 3 (TN 05-004)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C) and approved WY State Plan Attachment 2.6-A Supplement 8a p. 3 (TN 05-004)
+    url: https://health.wyo.gov/wp-content/uploads/2018/04/ATT-2.6-A-SUP-1.pdf#page=28
+  - kind: manual
+    citation: Wyoming Medicaid Eligibility Online Manual POL M901 (Counting Income)
+    url: https://ecom.wyo.gov/m900-income/m901-counting-income
+  readings:
+    statute: Approved WY State Plan Attachment 2.6-A Supplement 8a p. 3 (TN 05-004) applies the 1902(r)(2) VA service-connected disability disregard (at or below 100% FPL) only to enumerated non-300%-cap eligibility groups and omits the section 1902(a)(10)(A)(ii)(V) 300% institutional special-income group, which 42 U.S.C. section 1396b(f)(4)(C) evaluates on gross income without section 1382a(b) disregards.
+    other: Wyoming EOM POL M901 describes VA service-connected disability exclusions broadly without explicitly excluding the 300% institutional special-income group.
+  example: A Wyoming nursing-facility applicant with $2,200 Social Security plus $1,000 VA service-connected disability compensation ($3,200 gross, no QIT) exceeds the $2,982 cap under 42 U.S.C. section 1396b(f)(4)(C) and Supplement 8a p. 3 versus passing at $2,200 if excluded.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute-first rule and approved State Plan Supplement 8a p. 3 govern; ordinary VA service-connected disability compensation remains countable toward Wyoming's 300% special income cap (only federally excluded VA Aid & Attendance/UME is excluded).
+- id: us-va:medicaid-ltss-first-of-month-csra-snapshot
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is Virginia's spousal resource snapshot valued as of the beginning of the first continuous period of institutionalization under 42 U.S.C. section 1396r-5(c)(1)(A), or as of the first day of the first calendar month of institutionalization under 12VAC30-110-720 and 12VAC30-110-831(A)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(1)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_1_A
+  - kind: regulation
+    citation: 12VAC30-110-720 and 12VAC30-110-831(A)
+    url: https://law.lis.virginia.gov/admincode/title12/agency30/chapter110/section720/
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A) computes the spousal share as one-half of combined countable resources as of the beginning of the first continuous period of institutionalization.
+    other: 12VAC30-110-720 defines "first continuous period of institutionalization" as the first day of the first month of the first continuous period of institutionalization (and 12VAC30-110-831(A) values resources owned on that first day).
+  example: For a July 20, 2026 Virginia admission where the couple held $100,000 on July 1 and $200,000 on July 20, the federal start-of-stay snapshot produces a $100,000 CSRA versus $50,000 under Virginia's first-of-month agency rule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_couple_countable_resources_at_first_institutionalization.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute-first rule applies. Callers supply combined countable resources as of the actual start of the first continuous period of institutionalization per 42 U.S.C. section 1396r-5(c)(1)(A).
 - id: us-va:medicaid-ltss-spousal-refusal-36-month-separation
   program: medicaid-ltss
   years:
     from: 2026
     type: calendar
-  question: Does Virginia's spousal refusal / undue-hardship exception under 42 U.S.C. section 1396r-5(c)(3) apply whenever the statutory support-assignment or undue-hardship conditions are met, or require 36 months of uninterrupted physical separation per Virginia DMAS M1480.225?
+  question: Does Virginia's spousal refusal / undue-hardship exception under 42 U.S.C. section 1396r-5(c)(3) apply whenever the statutory support-assignment or undue-hardship conditions are met, or require 36 months of uninterrupted physical separation per 12VAC30-110-831 and Virginia DMAS M1480.225?
   sources:
   - kind: statute
     citation: 42 U.S.C. section 1396r-5(c)(3)
     url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_3
-  - kind: manual
-    citation: Virginia DMAS Medical Assistance Eligibility Manual M1480.225 (Rev. Oct. 2024)
-    url: https://www.dmas.virginia.gov/media/6482/m14-long-term-care.pdf
+  - kind: regulation
+    citation: 12VAC30-110-831(B) and Virginia DMAS Medical Assistance Eligibility Manual M1480.225 (Rev. Oct. 2024)
+    url: https://law.lis.virginia.gov/admincode/title12/agency30/chapter110/section831/
   readings:
     statute: 42 U.S.C. section 1396r-5(c)(3) bars denial based on community-spouse resources when the institutionalized spouse assigns support rights, lacks capacity to assign, or denial would work an undue hardship, without a 36-month separation prerequisite.
-    other: Virginia DMAS M1480.225 states that absent extraordinary circumstances the inability-to-complete-assessment exception cannot be met unless the spouses have lived separate and apart without cohabitation for at least 36 uninterrupted months.
-  example: A Virginia institutionalized spouse with $1,500 in own resources who lived with their spouse until admission and assigns support rights while the community spouse refuses to contribute $200,000 passes under 42 U.S.C. section 1396r-5(c)(3) versus failing under M1480.225's 36-month separation rule.
+    other: 12VAC30-110-831(B) and Virginia DMAS M1480.225 state that absent extraordinary circumstances the undue-hardship / inability-to-complete-assessment exception cannot be met unless the spouses have lived separate and apart without cohabitation for at least 36 uninterrupted months.
+  example: A Virginia institutionalized spouse with $1,500 in own resources who lived with their spouse until admission and assigns support rights while the community spouse refuses to contribute $200,000 passes under 42 U.S.C. section 1396r-5(c)(3) versus failing under 12VAC30-110-831(B) and M1480.225's 36-month separation rule.
   pe_us:
     follows: statute
     code:
@@ -21135,7 +21212,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
-  note: Federal statute-first rule applies. The screen honors the federal 42 U.S.C. section 1396r-5(c)(3) refusal exception without importing a 36-month separation bar.
+  note: Federal statute-first rule applies. The screen honors the federal 42 U.S.C. section 1396r-5(c)(3) refusal exception without importing the 12VAC30-110-831(B) / M1480.225 36-month separation bar.
 - id: us-va:medicaid-ltss-first-half-excess-shelter-rounding
   program: medicaid-ltss
   years:
@@ -21191,18 +21268,18 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Does Pennsylvania's home-equity grandfathering exempt beneficiaries who applied before January 1, 2006 under DRA 2005 section 6014(b), or also beneficiaries who applied between January 1, 2006 and March 4, 2007 per PA LTC Handbook Chapter 440.422?
+  question: Does Pennsylvania's home-equity grandfathering exempt beneficiaries who applied before January 1, 2006 under DRA 2005 section 6014(b), or also beneficiaries who applied between January 1, 2006 and March 2/4, 2007 per 55 Pa. Code section 178.62a and PA LTC Handbook Chapter 440.422?
   sources:
   - kind: statute
     citation: Deficit Reduction Act of 2005, Pub. L. 109-171, section 6014(b), 120 Stat. 65
     url: https://www.govinfo.gov/content/pkg/PLAW-109publ171/pdf/PLAW-109publ171.pdf#page=63
-  - kind: manual
-    citation: Pennsylvania DHS Long-Term Care Handbook Chapter 440.422 (Excess Home Equity)
-    url: null
+  - kind: regulation
+    citation: 55 Pa. Code section 178.62a (eff. March 3, 2007) and PA LTC Handbook Chapter 440.422
+    url: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter178/s178.62a.html
   readings:
     statute: DRA 2005 section 6014(b) mandates that 42 U.S.C. section 1396p(f) apply to individuals determined eligible based on an application filed on or after January 1, 2006.
-    other: PA LTC Handbook Chapter 440.422 applies the excess home-equity bar only to applicants who applied on or after March 5, 2007, grandfathering continuous recipients who began before March 5, 2007.
-  example: A Pennsylvania beneficiary who filed an LTSS application in June 2006 with $900,000 home equity is subject to the $752,000 home-equity bar (ineligible) under DRA section 6014(b) versus grandfathered under PA Handbook Chapter 440.422.
+    other: 55 Pa. Code section 178.62a applies the substantial home-equity bar only to applications made on or after March 3, 2007 (and PA LTC Handbook Chapter 440.422 cites March 5, 2007).
+  example: A Pennsylvania beneficiary who filed an LTSS application in June 2006 with $900,000 home equity is subject to the $752,000 home-equity bar (ineligible) under DRA section 6014(b) versus grandfathered under 55 Pa. Code section 178.62a and PA Handbook Chapter 440.422.
   pe_us:
     follows: statute
     code:
@@ -21211,4 +21288,4 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
-  note: Federal statute-first rule applies. The shared medicaid_ltss_grandfathered_pre_2006_home_equity input follows DRA section 6014(b)'s January 1, 2006 federal cutoff.
+  note: Federal statute-first rule applies. The shared medicaid_ltss_grandfathered_pre_2006_home_equity input follows DRA section 6014(b)'s January 1, 2006 federal cutoff over 55 Pa. Code section 178.62a.

@@ -181,12 +181,19 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 ),
             ),
         )
-        home_value = person("medicaid_ltss_home_market_value", period)
+        home_market_value = person("medicaid_ltss_home_market_value", period)
+        va_tax_assessed = person("va_medicaid_ltss_home_tax_assessed_value", period)
+        va_tax_res = person(
+            "va_medicaid_ltss_home_tax_assessed_value_precision_residual", period
+        )
+        use_va_tax = (state == states.VA) & (va_tax_assessed >= 0)
+        home_value = where(use_va_tax, va_tax_assessed, home_market_value)
         home_value_cents = person("medicaid_ltss_home_market_value_cents", period)
         encumbrances = person("medicaid_ltss_home_encumbrances", period)
         encumbrances_cents = person("medicaid_ltss_home_encumbrances_cents", period)
         has_hv_cents = home_value_cents >= 0
         has_enc_cents = encumbrances_cents >= 0
+        has_va_tax_res = use_va_tax & (va_tax_res != 0)
         ownership_share = person("medicaid_ltss_home_ownership_share", period)
         share_num = person("medicaid_ltss_home_ownership_share_numerator", period)
         share_den = person("medicaid_ltss_home_ownership_share_denominator", period)
@@ -246,12 +253,15 @@ class medicaid_ltss_home_equity_eligible(Variable):
             np.where(is_de, any_rational_in_unit, has_rational_share)
             | has_hv_cents
             | has_enc_cents
+            | has_va_tax_res
         )
         if np.any(use_exact_fraction):
             from fractions import Fraction
 
             within_limit = np.array(within_limit, dtype=bool, copy=True)
             hv_arr = np.asarray(home_value, dtype=np.float32)
+            va_tax_res_arr = np.asarray(va_tax_res, dtype=np.float32)
+            has_va_tax_res_arr = np.asarray(has_va_tax_res, dtype=bool)
             enc_arr = np.asarray(encumbrances, dtype=np.float32)
             share_num_arr = np.asarray(share_num, dtype=np.int64)
             share_den_arr = np.asarray(share_den, dtype=np.int64)
@@ -326,7 +336,13 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 hv_frac = (
                     Fraction(int(hv_cents_arr[idx]), 100)
                     if has_hv_cents_arr[idx]
-                    else _currency_to_exact_fraction(hv_arr[idx])
+                    else (
+                        Fraction(
+                            f"{float(hv_arr[idx]) + float(va_tax_res_arr[idx]):.2f}"
+                        )
+                        if has_va_tax_res_arr[idx]
+                        else _currency_to_exact_fraction(hv_arr[idx])
+                    )
                 )
                 enc_frac = (
                     Fraction(int(enc_cents_arr[idx]), 100)

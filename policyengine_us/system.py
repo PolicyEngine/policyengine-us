@@ -53,6 +53,10 @@ from .tools.social_security_inputs import (
 )
 from .tools.section_911 import validate_section_911_batch_inputs
 from .tools.unemployment_compensation_inputs import install_start_month_validation
+from .tools.ltss_mn_inputs import (
+    install_ltss_mn_input_hooks,
+    preprocess_ltss_mn_situation,
+)
 from .tools.per_capita_uprating import (
     add_per_capita_parameters_for_parameter_uprating,
     add_per_capita_uprating,
@@ -84,6 +88,7 @@ from policyengine_us.spm import (
 
 install_social_security_input_compatibility()
 install_start_month_validation()
+install_ltss_mn_input_hooks()
 
 COUNTRY_DIR = Path(__file__).parent
 
@@ -165,7 +170,8 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     modelled_policies = COUNTRY_DIR / "programs.yaml"
 
     def preprocess_situation(self, situation, default_period=None):
-        return infer_missing_marital_units(situation, default_period, self)
+        situation = infer_missing_marital_units(situation, default_period, self)
+        return preprocess_ltss_mn_situation(situation, default_period)
 
     def __init__(
         self,

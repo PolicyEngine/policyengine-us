@@ -1840,3 +1840,58 @@
         UNMODELED,
         UNMODELED,
       ]
+
+
+- name: Case 34, Round-2 WY admission-month minor fails closed (POL M901 #14) while continuing minor passes, and VA direct medicaid_ltss_countable_income override routes to INSTITUTIONAL_MEDICALLY_NEEDY without zeroing WY.
+  period: 2026-07
+  input:
+    people:
+      wy_minor_admission_unmodeled:
+        age: {2026: 16}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+      wy_minor_continuing_special:
+        age: {2026: 16}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+      va_direct_ci_mn:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_income: 3_000
+        medicaid_ltss_cost_of_care: 2_600
+      wy_other_special:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+    marital_units:
+      m1: {members: [wy_minor_admission_unmodeled]}
+      m2: {members: [wy_minor_continuing_special]}
+      m3: {members: [va_direct_ci_mn]}
+      m4: {members: [wy_other_special]}
+    households:
+      h_wy:
+        members:
+          [
+            wy_minor_admission_unmodeled,
+            wy_minor_continuing_special,
+            wy_other_special,
+          ]
+        state_code: {2026: WY}
+      h_va:
+        members: [va_direct_ci_mn]
+        state_code: {2026: VA}
+  output:
+    medicaid_ltss_financial_pathway:
+      [UNMODELED, SPECIAL_INCOME, INSTITUTIONAL_MEDICALLY_NEEDY, SPECIAL_INCOME]
+    is_medicaid_ltss_income_eligible: [false, true, true, false]

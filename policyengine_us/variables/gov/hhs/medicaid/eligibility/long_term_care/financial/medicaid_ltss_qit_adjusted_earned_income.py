@@ -109,12 +109,16 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
                 & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
             )
         ) & person("medicaid_ltss_is_hospital_inpatient", period)
+        wy_hospice_no_qit = (state == states.WY) & person(
+            "wy_medicaid_ltss_is_hospice", period
+        )
         return where(
             invalid_opening_deposit
             | or_invalid_trust
             | ok_invalid_trust
             | ia_invalid_trust
             | hospital_no_qit
+            | wy_hospice_no_qit
             | (state == states.WA)
             | (state == states.VA)
             | (state == states.PA)

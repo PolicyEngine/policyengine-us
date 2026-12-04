@@ -62,7 +62,11 @@ class medicaid_ltss_csra_resources_awaiting_transfer(Variable):
         "documented good-cause extensions) under NV MAM F-115.2.6 (p. 8); "
         "and South "
         "Carolina's 30-day notice transfer period under SC DHHS Form 3229 "
-        "(p. 1)). Callers must supply the state-determined protected amount "
+        "(p. 1); Wyoming's transfer window through the first periodic review "
+        "under WY POL M806 #6; Virginia's 90-day protected transfer period "
+        "from approval under 12VAC30-110-860 and DMAS M1480.240; and "
+        "Pennsylvania's 90-day protected transfer period under 55 Pa. Code "
+        "§ 178.125 and PA LTC Handbook 440.93). Callers must supply the state-determined protected amount "
         "only for months within the applicable transfer window; the screen "
         "caps this input at the modeled CSRA and does not independently "
         "adjudicate those state timing, written-intent, or community-spouse "
@@ -91,6 +95,9 @@ class medicaid_ltss_csra_resources_awaiting_transfer(Variable):
         "https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-for-care-in-nursing-facility.html",
         "https://apps.legislature.ky.gov/law/kar/titles/907/020/035/",
         "https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=276",
+        "https://ecom.wyo.gov/m800-resources/m806-assessing-spousal-resources",
+        "https://law.lis.virginia.gov/admincode/title12/agency30/chapter110/section860/",
+        "https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter178/s178.125.html",
     )
 
     def formula(person, period, parameters):

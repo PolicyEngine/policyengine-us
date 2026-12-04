@@ -1,0 +1,188 @@
+"""Precision residual capture and sparse override preprocessing for LTSS MN inputs."""
+
+from contextvars import ContextVar
+from copy import deepcopy
+from functools import wraps
+
+import numpy as np
+from policyengine_core.holders import Holder
+from policyengine_core.simulations.simulation_builder import SimulationBuilder
+from policyengine_core.tools import eval_expression
+
+_IN_BUILDER_LOAD = ContextVar("_ltss_mn_in_builder_load", default=False)
+
+PRECISION_RESIDUAL_MAP = {
+    "medicaid_ltss_reported_gross_unearned_income": (
+        "medicaid_ltss_reported_gross_unearned_income_precision_residual"
+    ),
+    "medicaid_ltss_gross_unearned_income": (
+        "medicaid_ltss_reported_gross_unearned_income_precision_residual"
+    ),
+    "medicaid_ltss_reported_gross_earned_income": (
+        "medicaid_ltss_reported_gross_earned_income_precision_residual"
+    ),
+    "medicaid_ltss_gross_earned_income": (
+        "medicaid_ltss_reported_gross_earned_income_precision_residual"
+    ),
+    "medicaid_ltss_medically_needy_expenses": (
+        "medicaid_ltss_medically_needy_expenses_precision_residual"
+    ),
+    "medicaid_ltss_cost_of_care": "medicaid_ltss_cost_of_care_precision_residual",
+    "medicaid_ltss_countable_income_override": (
+        "medicaid_ltss_countable_income_precision_residual"
+    ),
+    "medicaid_ltss_countable_income": (
+        "medicaid_ltss_countable_income_precision_residual"
+    ),
+    "va_medicaid_ltss_home_tax_assessed_value": (
+        "va_medicaid_ltss_home_tax_assessed_value_precision_residual"
+    ),
+}
+
+COUNTABLE_INCOME_VAR = "medicaid_ltss_countable_income"
+COUNTABLE_INCOME_OVERRIDE_VAR = "medicaid_ltss_countable_income_override"
+
+
+def _scalar_residual(val):
+    if val is None or isinstance(val, bool):
+        return 0.0
+    try:
+        if isinstance(val, str):
+            val = eval_expression(val)
+        v64 = float(val)
+        if not np.isfinite(v64):
+            return 0.0
+        v32_64 = float(np.float32(v64))
+        diff = v64 - v32_64
+        return float(np.float32(diff)) if np.isfinite(diff) else 0.0
+    except (TypeError, ValueError, OverflowError, SyntaxError):
+        return 0.0
+
+
+def _to_float64_array(raw):
+    if isinstance(raw, str):
+        raw = eval_expression(raw)
+    arr = np.asarray(raw)
+    if arr.dtype.kind in "OSU":
+        evaluated = [
+            float(eval_expression(x)) if isinstance(x, str) else float(x)
+            for x in arr.flat
+        ]
+        return np.array(evaluated, dtype=np.float64).reshape(arr.shape)
+    return arr.astype(np.float64)
+
+
+def preprocess_ltss_mn_situation(situation, default_period=None):
+    """Preprocess LTSS MN inputs before SimulationBuilder casts floats to float32.
+
+    1. Redirect explicit per-person medicaid_ltss_countable_income inputs into
+       medicaid_ltss_countable_income_override so Core does not skip the
+       derived formula for non-overridden rows in mixed-person simulations.
+    2. Compute float64-minus-float32 precision residuals for currency inputs so
+       cent-exact thresholds above $131,072 are preserved automatically.
+    """
+    if not isinstance(situation, dict):
+        return situation
+    people = situation.get("people")
+    if not isinstance(people, dict):
+        return situation
+    axes = situation.get("axes")
+    ci_in_axes = False
+    if isinstance(axes, (list, tuple)):
+        for dim in axes:
+            if not isinstance(dim, (list, tuple)):
+                continue
+            for ax in dim:
+                if isinstance(ax, dict) and ax.get("name") == COUNTABLE_INCOME_VAR:
+                    ci_in_axes = True
+    needs_copy = False
+    for p_data in people.values():
+        if not isinstance(p_data, dict):
+            continue
+        if (not ci_in_axes and COUNTABLE_INCOME_VAR in p_data) or any(
+            k in p_data for k in PRECISION_RESIDUAL_MAP
+        ):
+            needs_copy = True
+            break
+    if not needs_copy:
+        return situation
+    out = deepcopy(situation)
+    for p_data in out["people"].values():
+        if not isinstance(p_data, dict):
+            continue
+        if not ci_in_axes and COUNTABLE_INCOME_VAR in p_data:
+            raw_val = p_data.pop(COUNTABLE_INCOME_VAR)
+            if COUNTABLE_INCOME_OVERRIDE_VAR not in p_data:
+                p_data[COUNTABLE_INCOME_OVERRIDE_VAR] = raw_val
+        for var_name, res_name in PRECISION_RESIDUAL_MAP.items():
+            if var_name not in p_data:
+                continue
+            raw_val = p_data[var_name]
+            if isinstance(raw_val, dict):
+                res_dict = (
+                    dict(p_data.get(res_name, {}))
+                    if isinstance(p_data.get(res_name), dict)
+                    else {}
+                )
+                for k, v in raw_val.items():
+                    r = _scalar_residual(v)
+                    if r != 0.0 or k not in res_dict:
+                        res_dict[k] = r
+                if res_dict:
+                    p_data[res_name] = res_dict
+            else:
+                r = _scalar_residual(raw_val)
+                if r != 0.0:
+                    p_data[res_name] = r
+    return out
+
+
+def install_ltss_mn_input_hooks():
+    """Capture float64-minus-float32 precision residuals on post-build set_input calls."""
+    build_from_entities = SimulationBuilder.build_from_entities
+    if not getattr(build_from_entities, "_tracks_ltss_mn_builder_load", False):
+
+        @wraps(build_from_entities)
+        def wrapped_build_from_entities(self, *args, **kwargs):
+            token = _IN_BUILDER_LOAD.set(True)
+            try:
+                return build_from_entities(self, *args, **kwargs)
+            finally:
+                _IN_BUILDER_LOAD.reset(token)
+
+        wrapped_build_from_entities._tracks_ltss_mn_builder_load = True
+        SimulationBuilder.build_from_entities = wrapped_build_from_entities
+
+    set_input = Holder.set_input
+    if getattr(set_input, "_captures_ltss_mn_precision", False):
+        return
+
+    @wraps(set_input)
+    def set_input_with_ltss_precision(holder, period, array, branch_name="default"):
+        var_name = holder.variable.name
+        res_name = PRECISION_RESIDUAL_MAP.get(var_name)
+        residual = None
+        if (
+            res_name is not None
+            and not _IN_BUILDER_LOAD.get()
+            and not holder.variable.is_neutralized
+        ):
+            try:
+                arr64 = _to_float64_array(array)
+                arr32_64 = arr64.astype(np.float32).astype(np.float64)
+                diff = arr64 - arr32_64
+                diff = np.where(np.isfinite(diff), diff, 0.0)
+                residual = diff.astype(np.float32)
+            except (TypeError, ValueError, OverflowError, SyntaxError):
+                residual = None
+        result = set_input(holder, period, array, branch_name)
+        if residual is not None:
+            sim = getattr(holder, "simulation", None)
+            if sim is not None and res_name in sim.tax_benefit_system.variables:
+                res_holder = sim.get_holder(res_name)
+                if not res_holder.variable.is_neutralized:
+                    set_input(res_holder, period, residual, branch_name)
+        return result
+
+    set_input_with_ltss_precision._captures_ltss_mn_precision = True
+    Holder.set_input = set_input_with_ltss_precision

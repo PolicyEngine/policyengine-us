@@ -491,6 +491,16 @@ class medicaid_ltss_financial_pathway(Variable):
             & person("medicaid_ltss_is_initial_eligibility_determination", period)
             & person("id_medicaid_ltss_applying_in_separation_month", period)
         )
+        # WY POL M901 #14: Wyoming considers available parental income in the
+        # calendar month of institutional admission/separation for unmarried
+        # minors under age 18 (unmodeled parental deeming -> UNMODELED).
+        wy_unmodeled_entry_month_minor = (
+            (state == states.WY)
+            & (monthly_age < 18)
+            & (person.marital_unit.nb_persons() == 1)
+            & person("medicaid_ltss_is_initial_eligibility_determination", period)
+            & person("wy_medicaid_ltss_is_month_of_separation_from_parents", period)
+        )
         individual_income_cap_institutional = (
             institutional
             & (
@@ -528,6 +538,7 @@ class medicaid_ltss_financial_pathway(Variable):
             & ~sd_unmodeled_entry_month_minor
             & ~ky_unmodeled_entry_month_minor
             & ~ok_unmodeled_entry_month_minor
+            & ~wy_unmodeled_entry_month_minor
             & ~ky_unmodeled_icf_iid
             & ~ia_unmodeled_icf_iid
             & ~ia_nv_sc_unmodeled_minor
@@ -540,6 +551,37 @@ class medicaid_ltss_financial_pathway(Variable):
         # Handbook 468.21-468.22) use 300% SSI SPECIAL_INCOME at or below the
         # special income limit and route over-cap applicants to
         # INSTITUTIONAL_MEDICALLY_NEEDY spenddown (no Miller Trust).
+        ci_override = person("medicaid_ltss_countable_income_override", period)
+        ci_override_res = person(
+            "medicaid_ltss_countable_income_precision_residual", period
+        )
+        pathway_income64 = np.where(
+            ci_override >= 0,
+            np.asarray(ci_override, dtype=np.float32).astype(np.float64)
+            + np.asarray(ci_override_res, dtype=np.float32).astype(np.float64),
+            np.asarray(income, dtype=np.float32).astype(np.float64),
+        )
+        countable_h = (
+            person.get_holder("medicaid_ltss_countable_income")
+            if getattr(person, "simulation", None) is not None
+            else None
+        )
+        if countable_h is not None and period in countable_h.get_input_periods(
+            branch_name=branch_name
+        ):
+            direct_ci = np.asarray(
+                person("medicaid_ltss_countable_income", period), dtype=np.float32
+            ).astype(np.float64) + np.asarray(ci_override_res, dtype=np.float32).astype(
+                np.float64
+            )
+            pathway_income64 = np.where(
+                (ci_override < 0) & (pathway_income64 == 0.0) & (direct_ci > 0.0),
+                direct_ci,
+                pathway_income64,
+            )
+        special_limit64 = np.asarray(special_income_limit, dtype=np.float32).astype(
+            np.float64
+        )
         medically_needy_modeled_setting = (
             aged_blind_disabled
             & (assistance_unit_size == 1)
@@ -551,10 +593,10 @@ class medicaid_ltss_financial_pathway(Variable):
             )
         )
         mn_special_income = medically_needy_modeled_setting & (
-            income <= special_income_limit
+            np.round(pathway_income64, 9) <= np.round(special_limit64, 9)
         )
         mn_medically_needy = medically_needy_modeled_setting & (
-            income > special_income_limit
+            np.round(pathway_income64, 9) > np.round(special_limit64, 9)
         )
 
         return select(

@@ -1393,3 +1393,36 @@
   output:
     medicaid_ltss_home_equity_eligible:
       [true, false, true, true, true, true, true, false, true]
+
+
+- name: Case 39, Round-2 Virginia home equity uses DMAS M1460.150 tax-assessed value over market value (including exact cent boundary above $131k).
+  period: 2026-07
+  input:
+    people:
+      va_tax_assessed_pass:
+        va_medicaid_ltss_home_tax_assessed_value: 740_000
+        medicaid_ltss_home_market_value: 760_000
+        medicaid_ltss_home_ownership_share: 1.0
+      va_tax_assessed_exact_pass:
+        va_medicaid_ltss_home_tax_assessed_value: 752_000.00
+        medicaid_ltss_home_market_value: 800_000
+        medicaid_ltss_home_ownership_share: 1.0
+      va_tax_assessed_cent_over_fail:
+        va_medicaid_ltss_home_tax_assessed_value: 752_000.01
+        medicaid_ltss_home_market_value: 700_000
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m1: {members: [va_tax_assessed_pass]}
+      m2: {members: [va_tax_assessed_exact_pass]}
+      m3: {members: [va_tax_assessed_cent_over_fail]}
+    households:
+      h_va:
+        members:
+          [
+            va_tax_assessed_pass,
+            va_tax_assessed_exact_pass,
+            va_tax_assessed_cent_over_fail,
+          ]
+        state_code: {2026: VA}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, true, false]
