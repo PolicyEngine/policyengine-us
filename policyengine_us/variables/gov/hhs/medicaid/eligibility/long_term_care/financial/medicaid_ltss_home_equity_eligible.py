@@ -179,5 +179,8 @@ class medicaid_ltss_home_equity_eligible(Variable):
 
         return exception | (
             valid_ownership_share
-            & (applicant_home_equity <= np.asarray(home_equity_limit, dtype=np.float64))
+            & (
+                np.round(applicant_home_equity, 6)
+                <= np.round(np.asarray(home_equity_limit, dtype=np.float64), 6)
+            )
         )

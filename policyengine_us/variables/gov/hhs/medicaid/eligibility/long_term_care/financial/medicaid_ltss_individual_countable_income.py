@@ -50,6 +50,7 @@ class medicaid_ltss_individual_countable_income(Variable):
         "and Housebound allowances reported in "
         "medicaid_ltss_va_aid_and_attendance_income (20 CFR "
         "416.1103(b)(1); GA § 2499; Indiana Medicaid PM 2840.10.10; IDAPA "
+        "16.03.05.720.04(c)). "
         "Indiana also excludes separately reported SSI receipts "
         "(medicaid_ltss_ssi_income) under 405 IAC 2-1.1-5(g). Qualifying "
         "Nazi persecution restitution payments (Pub. L. 103-286 § 1(a); "
@@ -256,19 +257,50 @@ class medicaid_ltss_individual_countable_income(Variable):
         id_cp_budget = np.maximum(id_cp_share - id_qit_excluded, 0.0)
         # IDAPA 16.03.05.761: when both spouses in a two-spouse marital unit
         # are institutionalized (neither has a community spouse) and one
-        # elects the CP method, both spouses must use the shared CP method
-        # rather than mixing CP for one spouse and name-on-check for the other.
+        # institutional spouse elects the CP method because it lowers an
+        # over-cap name-on-check budget, both institutional spouses must use
+        # the shared CP method rather than mixing CP and name-on-check. If
+        # the second spouse omitted the reciprocal spouse-income input (-1),
+        # infer their spouse's community income from the marital unit.
+        setting = person("medicaid_ltss_setting", period)
+        waiver = person("medicaid_ltss_waiver", period)
+        id_institutional = (setting == setting.possible_values.INSTITUTIONAL) & (
+            waiver == waiver.possible_values.NONE
+        )
+        id_over_sil = np.round(non_de_budget, 6) > id_sil
+        id_cp_helps = np.round(id_cp_budget, 6) < np.round(non_de_budget, 6)
+        id_cp_elects = (
+            (state == states.ID)
+            & id_institutional
+            & id_has_cs_income
+            & id_over_sil
+            & id_cp_helps
+        )
         id_shared_cp_unit = (
             (state == states.ID)
+            & id_institutional
             & ~id_has_cs
             & id_two_spouse_unit
-            & person.marital_unit.any((non_de_budget > id_sil) & id_has_cs_income)
+            & person.marital_unit.any(id_cp_elects)
+        )
+        id_inferred_spouse_community = np.maximum(
+            person.marital_unit.sum(id_community_applicant) - id_community_applicant,
+            0.0,
+        )
+        id_effective_cs_income = where(
+            id_has_cs_income, id_cs_income, id_inferred_spouse_community
+        )
+        id_shared_cp_budget = np.maximum(
+            (id_community_applicant + id_effective_cs_income) / 2.0
+            + id_separate
+            - id_qit_excluded,
+            0.0,
         )
         non_de_budget = where(
-            id_shared_cp_unit & id_has_cs_income,
-            id_cp_budget,
+            id_shared_cp_unit,
+            id_shared_cp_budget,
             where(
-                id_married & id_has_cs_income & (non_de_budget > id_sil),
+                id_married & id_has_cs_income & id_over_sil,
                 np.minimum(non_de_budget, id_cp_budget),
                 non_de_budget,
             ),
