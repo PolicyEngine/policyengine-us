@@ -262,11 +262,16 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     batch3_state = (state == states.GA) | (state == states.IN) | (state == states.ID)
 
     def _month_scoped_batch3(var_name, raw_values):
-        holder = (
-            person.get_holder(var_name)
-            if getattr(person, "simulation", None) is not None
-            else None
-        )
+        sim = getattr(person, "simulation", None)
+        if sim is not None:
+            v_obj = sim.tax_benefit_system.variables.get(var_name)
+            if v_obj is not None and (
+                v_obj.get_formula(period) is not None
+                or getattr(v_obj, "adds", None) is not None
+                or getattr(v_obj, "subtracts", None) is not None
+            ):
+                return raw_values
+        holder = person.get_holder(var_name) if sim is not None else None
         input_periods = (
             holder.get_input_periods(branch_name=branch_name)
             if holder is not None
@@ -294,6 +299,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         se_tax_threshold = float(
             parameters(year).gov.irs.self_employment.net_earnings_exemption
         )
+        ss_wage_base = float(parameters(year).gov.irs.payroll.social_security.cap)
         raw_earned_sum = np.zeros_like(earned, dtype=np.float64)
         non_se_sum = np.zeros_like(earned, dtype=np.float64)
         se_sum = np.zeros_like(earned, dtype=np.float64)
@@ -322,19 +328,23 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         ):
             if extra_se_source not in earned_sources and extra_se_source in tbs_vars:
                 se_sum = se_sum + _exact_annual_64(extra_se_source)
+        wages_for_fica = np.maximum(_exact_annual_64("employment_income"), 0.0)
+        pretax_for_fica = np.maximum(
+            _exact_annual_64("pre_tax_health_insurance_premiums"),
+            0.0,
+        )
+        pretax_offset = np.minimum(wages_for_fica, pretax_for_fica)
+        covered_wages = np.maximum(wages_for_fica - pretax_offset, 0.0)
+        apply_nese = ((se_sum * nese_factor) >= se_tax_threshold) & (
+            (state != states.ID) | (covered_wages < ss_wage_base)
+        )
         nese_se_sum = np.where(
-            (se_sum * nese_factor) >= se_tax_threshold,
+            apply_nese,
             se_sum * nese_factor,
             se_sum,
         )
         batch3_earned_sum = non_se_sum + nese_se_sum
         if "employment_income" in earned_sources:
-            wages = np.maximum(_exact_annual_64("employment_income"), 0.0)
-            pretax = np.maximum(
-                _exact_annual_64("pre_tax_health_insurance_premiums"),
-                0.0,
-            )
-            pretax_offset = np.minimum(wages, pretax)
             raw_earned_sum = raw_earned_sum - pretax_offset
             batch3_earned_sum = batch3_earned_sum - pretax_offset
         selected_earned_sum = where(batch3_state, batch3_earned_sum, raw_earned_sum)
@@ -732,6 +742,24 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                 )
             )
     id_sil_overridden = id_sil_direct or id_sil_structural_reform
+    if id_sil_defined_for is not None:
+        _df_var = tbs_vars.get(id_sil_defined_for)
+        _df_entity_key = getattr(getattr(_df_var, "entity", None), "key", "person")
+        _df_period = (
+            period.this_year
+            if getattr(_df_var, "definition_period", None) == YEAR
+            else period
+        )
+        if _df_entity_key == "person":
+            _df_raw = person(id_sil_defined_for, _df_period)
+        else:
+            _df_raw = getattr(person, _df_entity_key)(id_sil_defined_for, _df_period)
+        _df_mask = np.asarray(_df_raw, dtype=bool)
+        id_sil_effective_default = np.where(
+            _df_mask, id_sil_default, max(id_sil_default_meta, 0.0)
+        )
+    else:
+        id_sil_effective_default = id_sil_default
     if np.any(state == states.ID) and (
         not np.any(state == states.DE) or id_sil_overridden
     ):
@@ -741,27 +769,10 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         id_sil = (
             np.maximum(id_sil_var, 0.0)
             if id_sil_overridden
-            else where(id_sil_var > 0.0, id_sil_var, id_sil_default)
+            else where(id_sil_var > 0.0, id_sil_var, id_sil_effective_default)
         )
     else:
-        if id_sil_defined_for is not None:
-            _df_var = tbs_vars.get(id_sil_defined_for)
-            _df_entity_key = getattr(getattr(_df_var, "entity", None), "key", "person")
-            _df_period = (
-                period.this_year
-                if getattr(_df_var, "definition_period", None) == YEAR
-                else period
-            )
-            if _df_entity_key == "person":
-                _df_raw = person(id_sil_defined_for, _df_period)
-            else:
-                _df_raw = getattr(person, _df_entity_key)(
-                    id_sil_defined_for, _df_period
-                )
-            _df_mask = np.asarray(_df_raw, dtype=bool)
-            id_sil = np.where(_df_mask, id_sil_default, max(id_sil_default_meta, 0.0))
-        else:
-            id_sil = id_sil_default
+        id_sil = id_sil_effective_default
         if np.any(state == states.ID):
             _sh = getattr(person.simulation, "_store_history", None)
             if _sh is not None:

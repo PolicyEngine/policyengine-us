@@ -2796,7 +2796,7 @@
       2026-06: [false, true]
       2026-07: [false, true]
 
-- name: Case 40, Round-25 GA initial CSRA float64 addition ($2,000.0234375 + $162,659.984375 fails) and GA/IN/ID $33,587.93 + $131,072.08 fails (migrated from Python).
+- name: Case 40, Round-25/26 GA initial CSRA exact-cap ($2,000.02 + $162,659.98 passes), binary over-cap ($2,000.0234375 + $162,659.984375 fails), exact-cents ($162,659.98 vs $162,659.99), and GA/IN/ID $33,587.93 + $131,072.08 fails.
   period: 2026-07
   input:
     people:
@@ -2810,6 +2810,36 @@
         medicaid_ltss_is_initial_eligibility_determination: true
         medicaid_ltss_individual_countable_resources: 2_000.0234375
         medicaid_ltss_non_delaware_community_spouse_countable_resources: 162_659.984375
+      ga_exact_cap_float_passes:
+        # $2,000.02 + $162,659.98 = exact $164,660.00 -> passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_individual_countable_resources: 2_000.02
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: 162_659.98
+      ga_exact_cap_cents_passes:
+        # Exact integer cents: 200,002 + 16,265,998 = 16,466,000 cents ($164,660.00) -> passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_countable_resources_cents: 200_002
+        medicaid_ltss_community_spouse_countable_resources_cents: 16_265_998
+      ga_one_cent_over_cents_fails:
+        # Exact integer cents: 200,002 + 16,265,999 = 16,466,001 cents ($164,660.01) -> fails despite float32 aliasing.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_countable_resources_cents: 200_002
+        medicaid_ltss_community_spouse_countable_resources_cents: 16_265_999
       ga_one_cent_over_cap:
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
@@ -2842,12 +2872,24 @@
         medicaid_ltss_non_delaware_community_spouse_countable_resources: 131_072.08
     marital_units:
       m_ga1: {members: [ga_f64_add_over_cap]}
+      m_ga1b: {members: [ga_exact_cap_float_passes]}
+      m_ga1c: {members: [ga_exact_cap_cents_passes]}
+      m_ga1d: {members: [ga_one_cent_over_cents_fails]}
       m_ga2: {members: [ga_one_cent_over_cap]}
       m_in: {members: [in_one_cent_over_cap]}
       m_id2: {members: [id_one_cent_over_cap]}
     households:
-      h_ga: {members: [ga_f64_add_over_cap, ga_one_cent_over_cap], state_code: {2026: GA}}
+      h_ga:
+        members:
+          [
+            ga_f64_add_over_cap,
+            ga_exact_cap_float_passes,
+            ga_exact_cap_cents_passes,
+            ga_one_cent_over_cents_fails,
+            ga_one_cent_over_cap,
+          ]
+        state_code: {2026: GA}
       h_in: {members: [in_one_cent_over_cap], state_code: {2026: IN}}
       h_id: {members: [id_one_cent_over_cap], state_code: {2026: ID}}
   output:
-    medicaid_ltss_csra_resource_eligible: [false, false, false, false]
+    medicaid_ltss_csra_resource_eligible: [false, true, true, false, false, false, false]

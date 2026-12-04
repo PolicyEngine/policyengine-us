@@ -51,11 +51,16 @@ class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
         branch_name = getattr(person.simulation, "branch_name", "default")
 
         def _month_scoped_batch3(var_name, raw_values):
-            holder = (
-                person.get_holder(var_name)
-                if getattr(person, "simulation", None) is not None
-                else None
-            )
+            sim = getattr(person, "simulation", None)
+            if sim is not None:
+                v_obj = sim.tax_benefit_system.variables.get(var_name)
+                if v_obj is not None and (
+                    v_obj.get_formula(period) is not None
+                    or getattr(v_obj, "adds", None) is not None
+                    or getattr(v_obj, "subtracts", None) is not None
+                ):
+                    return raw_values
+            holder = person.get_holder(var_name) if sim is not None else None
             input_periods = (
                 holder.get_input_periods(branch_name=branch_name)
                 if holder is not None
