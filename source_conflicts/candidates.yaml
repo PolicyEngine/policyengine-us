@@ -21404,12 +21404,15 @@ candidates:
   - kind: plan
     citation: Wyoming Medicaid State Plan Section 2, Item 5 (1902(a)(10)(A)(ii)(VII) Hospice Group)
     url: https://health.wyo.gov/wp-content/uploads/2025/03/2-State-Plan-Section-2-Printable-PDF.pdf
+  - kind: regulation
+    citation: Wyoming Medicaid Rules Chapter 18, Section 8(a)(iv) (Special Income Level / Hospice)
+    url: https://health.wyo.gov/wp-content/uploads/2025/12/Chapter-18-1.pdf#page=8
   - kind: manual
     citation: Wyoming Medicaid Eligibility Online Manual (EOM) POL M1001C Hospice Care (eff. June 1, 2022)
     url: https://sites.google.com/wyo.gov/ecom/m1000-aged-blind-or-disabled-program/m1001-institutional-related/m1001c-hospice-care
   readings:
     statute: 42 U.S.C. section 1396a(a)(10)(A)(ii)(VII) and Wyoming State Plan Section 2 cover terminally ill individuals electing hospice only if they "would be eligible for Medicaid under the plan if they were in a medical institution," requiring an independent institutional categorical eligibility basis (e.g. ABD under the 300% special-income group).
-    other: Wyoming EOM POL M1001C lists hospice requirements without requiring aged, blind, or disabled status as a separate eligibility factor, implying a standalone non-ABD hospice category.
+    other: Wyoming Medicaid Rules Chapter 18 section 8(a)(iv) expressly lists qualifying hospice election as an alternative category alongside aged, blind, or disabled status, and Wyoming EOM POL M1001C lists hospice requirements without requiring aged, blind, or disabled status as a separate eligibility factor, implying a standalone non-ABD hospice category.
   example: A 50-year-old non-ABD Wyoming institutional hospice applicant with $2,500 monthly income fails closed as UNMODELED in the ABD institutional screen under 42 U.S.C. section 1396a(a)(10)(A)(ii)(VII) and Wyoming State Plan Section 2, versus qualifying for the 300% special-income hospice group under a standalone non-ABD reading of EOM POL M1001C.
   pe_us:
     follows: statute

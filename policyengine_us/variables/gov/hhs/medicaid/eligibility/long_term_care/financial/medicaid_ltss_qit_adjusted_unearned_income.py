@@ -127,13 +127,39 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         )
         rep_u = person("medicaid_ltss_reported_gross_unearned_income", period)
         gross_f32 = np.asarray(gross_raw, dtype=np.float32)
+        sim_q = getattr(person, "simulation", None)
+        bn_q = (
+            getattr(sim_q, "branch_name", "default") if sim_q is not None else "default"
+        )
+        gu_h_q = (
+            person.get_holder("medicaid_ltss_gross_unearned_income")
+            if sim_q is not None
+            else None
+        )
+        gross_u_direct = gu_h_q is not None and period in gu_h_q.get_input_periods(
+            branch_name=bn_q
+        )
+        gross_u_reformed = False
+        if sim_q is not None:
+            from policyengine_us.tools.ltss_mn_inputs import _is_var_reformed
+
+            gross_u_reformed = _is_var_reformed(
+                sim_q.tax_benefit_system,
+                "medicaid_ltss_gross_unearned_income",
+                period_obj=period,
+            )
         use_ov_res = (
-            (ov_u >= 0)
+            (not gross_u_reformed)
             & (ov_res != 0)
-            & (gross_f32 == np.asarray(ov_u, dtype=np.float32))
+            & (
+                ((ov_u >= 0) & (gross_f32 == np.asarray(ov_u, dtype=np.float32)))
+                | gross_u_direct
+            )
         )
         use_rep_res = (
-            (ov_u < 0)
+            (not gross_u_reformed)
+            & (not gross_u_direct)
+            & (ov_u < 0)
             & (rep_res != 0)
             & (gross_f32 == np.asarray(rep_u, dtype=np.float32))
         )

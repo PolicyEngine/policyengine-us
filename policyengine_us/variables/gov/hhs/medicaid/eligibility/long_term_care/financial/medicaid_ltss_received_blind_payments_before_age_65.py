@@ -1,0 +1,26 @@
+from policyengine_us.model_api import *
+
+
+class medicaid_ltss_received_blind_payments_before_age_65(Variable):
+    value_type = bool
+    entity = Person
+    label = "Medicaid LTSS applicant received blindness-based SSI or state-plan payments before age 65"
+    definition_period = MONTH
+    default_value = False
+    documentation = (
+        "Month-scoped indicator that a blind Medicaid LTSS applicant age 65 "
+        "or older received SSI or approved state-plan payments based on "
+        "blindness for the month before attaining age 65, qualifying for "
+        "continued Blind Work Expenses (BWE) after age 65 under 20 CFR "
+        "§ 416.1112(c)(8) and POMS SI 00820.535. Distinct from "
+        "medicaid_ltss_received_disability_payments_before_age_65, which "
+        "governs nonblind disability-based payment history for post-65 IRWE. "
+        "A monthly formula resets this input to False in unspecified months."
+    )
+    reference = (
+        "https://www.ssa.gov/OP_Home/cfr20/416/416-1112.htm",
+        "https://secure.ssa.gov/poms.NSF/LNX/0500820535",
+    )
+
+    def formula(person, period, parameters):
+        return False

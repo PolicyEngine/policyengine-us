@@ -5862,7 +5862,7 @@
         pa_medicaid_ltss_mno_budget_months: {2026-07: 9}
       pa_jan2026_retro_pass:
         # Retroactive offset=1 in 2026-01 evaluates 2025-12 without ParameterNotFoundError.
-        # Shortened 2-month window (Dec 2025 + Jan 2026) with shortened_budget_permitted=true: 3,400 - 20 - 3,000 = 380/mo -> 760 <= 816.67 -> pass.
+        # Shortened 2-month window (Dec 2025 + Jan 2026) with shortened_budget_permitted=true: 3,400 - 20 - 3,000 = 380/mo -> 760 <= 2,450 (full 6-month Appendix F limit per 55 Pa. Code § 181.12(c)) -> pass.
         is_ssi_aged_blind_disabled: {2025: true, 2026: true}
         medicaid_ltss_setting: {2025-12: INSTITUTIONAL, 2026-01: INSTITUTIONAL}
         medicaid_ltss_waiver: {2025-12: NONE, 2026-01: NONE}

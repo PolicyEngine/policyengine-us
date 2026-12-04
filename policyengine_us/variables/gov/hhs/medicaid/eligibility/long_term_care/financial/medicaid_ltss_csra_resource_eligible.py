@@ -178,11 +178,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             transfer_window_state & (state != states.MS) & (state != states.PA)
         )
         # Virginia Families & Children institutional group (DMAS M1460.200,
-        # M0330.501, & M0310.105): non-ABD children under age 18 have NO
+        # M0330.501, & M0310.105): children under age 18 (including disabled
+        # children who qualify under the F&C under-18 covered group) have NO
         # resource test; unmarried non-ABD individuals ages 18-20 in an
         # ICF/IID or qualifying foster care have a $1,000 resource limit.
-        # Applies DMAS M0310.105 birthday-month rule (eligible through birthday
-        # month unless birthday falls on the 1st of the month).
+        # Applies DMAS M0310.105 birthday-month rule per person (eligible
+        # through birthday month unless birthday falls on the 1st of the month).
         va_non_abd_under_18 = np.zeros_like(assistance_unit_size, dtype=bool)
         va_non_abd_18_to_20_unmarried = np.zeros_like(assistance_unit_size, dtype=bool)
         if np.any(state == states.VA):
@@ -202,12 +203,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                         by_h.get_input_periods(branch_name=va_bn)
                     )
             va_age = person("age", period.this_year)
-            if va_has_by_input and not va_has_age_input:
-                va_age = period.start.year - person("birth_year", period.this_year)
-            va_valid_age = (va_age > 0) | va_has_age_input | va_has_by_input
+            va_has_by_row = np.zeros_like(assistance_unit_size, dtype=bool)
+            if va_has_by_input:
+                va_by = person("birth_year", period.this_year)
+                va_has_by_row = va_by > 0
+                va_age = np.where(va_has_by_row, period.start.year - va_by, va_age)
+            va_valid_age = (va_age > 0) | va_has_age_input | va_has_by_row
             va_bm = person("social_security_birth_month", period.this_year)
             va_bd = person("social_security_birth_day", period.this_year)
-            va_has_bm = (va_bm > 0) | (va_has_by_input and not va_has_age_input)
+            va_has_bm = (va_bm > 0) | va_has_by_row
             va_eff_bm = np.where(va_bm > 0, va_bm, 7)
             va_eff_bd = np.where(va_bm > 0, np.where(va_bd > 0, va_bd, 2), 1)
             cur_m = period.start.month
@@ -219,7 +223,11 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 person("va_medicaid_ltss_is_qualifying_foster_care_18_to_20", period)
             )
             va_non_abd_under_18 = (
-                (state == states.VA) & (~va_abd) & va_valid_age & (va_eff_age < 18)
+                (state == states.VA)
+                & va_valid_age
+                & (va_eff_age < 18)
+                & (assistance_unit_size == 1)
+                & ~person("medicaid_ltss_has_community_spouse", period)
             )
             va_non_abd_18_to_20_unmarried = (
                 (state == states.VA)

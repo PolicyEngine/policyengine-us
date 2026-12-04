@@ -172,7 +172,35 @@ class is_medicaid_ltss_income_eligible(Variable):
         #   ($2,450 for 6 months in 2026 under PA State Plan Attachment 2.6-A).
         branch_name = getattr(person.simulation, "branch_name", "default")
 
-        def _abd_mn_month_balance(target_period, in_budget_mask=None):
+        def _ssa_month_age(p_target):
+            """Compute SSA birthday-month-aware age for p_target (under age N through
+            the month age N is attained; age N is attained the day before the Nth birthday)."""
+            yr_t = p_target.this_year
+            base_age = person("age", yr_t)
+            sim_a = getattr(person, "simulation", None)
+            has_by_row = np.zeros_like(base_age, dtype=bool)
+            if sim_a is not None and "birth_year" in sim_a.tax_benefit_system.variables:
+                by_h = person.get_holder("birth_year")
+                if by_h is not None and bool(
+                    by_h.get_input_periods(branch_name=branch_name)
+                ):
+                    by_v = person("birth_year", yr_t)
+                    has_by_row = by_v > 0
+                    base_age = np.where(
+                        has_by_row, p_target.start.year - by_v, base_age
+                    )
+            bm_v = person("social_security_birth_month", yr_t)
+            bd_v = person("social_security_birth_day", yr_t)
+            has_bm = (bm_v > 0) | has_by_row
+            eff_bm = np.where(bm_v > 0, bm_v, 7)
+            eff_bd = np.where(bm_v > 0, np.where(bd_v > 0, bd_v, 2), 1)
+            cm = p_target.start.month
+            before_attained = (cm < eff_bm) | ((cm == eff_bm) & (eff_bd > 1))
+            return np.where(has_bm & before_attained, base_age - 1, base_age)
+
+        def _abd_mn_month_balance(
+            target_period, in_budget_mask=None, budget_start_period=None
+        ):
             ssi_ex = parameters(target_period).gov.ssa.ssi.income.exclusions
             st_t = person.household("state_code", target_period)
             st_vals = st_t.possible_values
@@ -376,25 +404,37 @@ class is_medicaid_ltss_income_eligible(Variable):
             if np.any(stu_state_mask):
                 stu_p = ssi_ex.blind_or_disabled_working_student
                 tp_yr = target_period.this_year
-                reg_att_cur = person(
-                    "medicaid_ltss_is_ssi_regularly_attending_student",
-                    target_period,
+                reg_att_cur = np.asarray(
+                    person(
+                        "medicaid_ltss_is_ssi_regularly_attending_student",
+                        target_period,
+                    ),
+                    dtype=bool,
+                )
+                reg_exp_cur = np.asarray(
+                    person(
+                        "medicaid_ltss_is_ssi_regularly_attending_student_explicit_marker",
+                        target_period,
+                    ),
+                    dtype=bool,
                 )
                 set_cur = person("medicaid_ltss_setting", target_period)
                 in_elig_cur = set_cur == set_cur.possible_values.INSTITUTIONAL
-                if in_budget_mask is not None:
+                if in_budget_mask is not None and (
+                    budget_start_period is None
+                    or target_period.start >= budget_start_period.start
+                ):
                     in_elig_cur = in_elig_cur | in_budget_mask
                 ft_cur = person("is_full_time_student", tp_yr) & in_elig_cur
-                stu_att_cur = reg_att_cur | ft_cur
-                is_stu_bd_age = (
-                    stu_state_mask
-                    & (person("age", tp_yr) < stu_p.age_limit)
-                    & (
-                        person("is_blind", tp_yr)
-                        | person("meets_ssi_disability_criteria", tp_yr)
-                    )
+                stu_att_cur = np.where(reg_exp_cur, reg_att_cur, reg_att_cur | ft_cur)
+                is_stu_bd = stu_state_mask & (
+                    person("is_blind", tp_yr)
+                    | person("meets_ssi_disability_criteria", tp_yr)
                 )
-                is_mn_student = is_stu_bd_age & stu_att_cur
+                is_stu_bd_age_cur = is_stu_bd & (
+                    _ssa_month_age(target_period) < stu_p.age_limit
+                )
+                is_mn_student = is_stu_bd_age_cur & stu_att_cur
                 if np.any(is_mn_student):
                     stu_mo = float(stu_p.amount)
                     stu_cap = float(stu_p.cap)
@@ -402,22 +442,40 @@ class is_medicaid_ltss_income_eligible(Variable):
                     cur_m = target_period.start.month
                     for prev_m in range(1, cur_m):
                         prev_p = target_period.offset(prev_m - cur_m, "month")
-                        prev_reg = person(
-                            "medicaid_ltss_is_ssi_regularly_attending_student",
-                            prev_p,
+                        prev_reg = np.asarray(
+                            person(
+                                "medicaid_ltss_is_ssi_regularly_attending_student",
+                                prev_p,
+                            ),
+                            dtype=bool,
+                        )
+                        prev_reg_exp = np.asarray(
+                            person(
+                                "medicaid_ltss_is_ssi_regularly_attending_student_explicit_marker",
+                                prev_p,
+                            ),
+                            dtype=bool,
                         )
                         prev_set = person("medicaid_ltss_setting", prev_p)
                         prev_in_elig = (
                             prev_set == prev_set.possible_values.INSTITUTIONAL
                         )
-                        if in_budget_mask is not None:
+                        if (
+                            in_budget_mask is not None
+                            and budget_start_period is not None
+                            and prev_p.start >= budget_start_period.start
+                        ):
                             prev_in_elig = prev_in_elig | in_budget_mask
-                        prev_qual = is_stu_bd_age & (
-                            prev_reg
-                            | (
-                                person("is_full_time_student", prev_p.this_year)
-                                & prev_in_elig
-                            )
+                        prev_ft = (
+                            person("is_full_time_student", prev_p.this_year)
+                            & prev_in_elig
+                        )
+                        prev_att = np.where(prev_reg_exp, prev_reg, prev_reg | prev_ft)
+                        prev_qual = (
+                            is_stu_bd
+                            & (_ssa_month_age(prev_p) < stu_p.age_limit)
+                            & prev_att
+                            & prev_in_elig
                         )
                         if not np.any(prev_qual):
                             continue
@@ -460,6 +518,33 @@ class is_medicaid_ltss_income_eligible(Variable):
                 - mn_irwe,
                 0.0,
             ) * (1.0 - float(ssi_ex.earned_share))
+            # 20 CFR § 416.1112(c)(8), 55 Pa. Code § 181.132, & DMAS S0820.535:
+            # Blind Work Expenses (BWE) are deducted AFTER the 1/2 earned-income
+            # reduction for blind applicants under age 65 (or age 65+ who
+            # received blindness-based SSI/state-plan payments before age 65).
+            if np.any(stu_state_mask):
+                bwe_raw = _recover_cents(
+                    max_(
+                        person("medicaid_ltss_blind_work_expenses", target_period),
+                        0,
+                    )
+                )
+                bwe_aged_thr = float(
+                    parameters(target_period).gov.ssa.ssi.eligibility.aged_threshold
+                )
+                bwe_elig = (
+                    stu_state_mask
+                    & person("is_blind", target_period.this_year)
+                    & (
+                        (_ssa_month_age(target_period) < bwe_aged_thr)
+                        | person(
+                            "medicaid_ltss_received_blind_payments_before_age_65",
+                            target_period,
+                        )
+                    )
+                )
+                mn_bwe = np.where(bwe_elig, bwe_raw, 0.0)
+                mn_countable_earned = np.maximum(mn_countable_earned - mn_bwe, 0.0)
             abd_mn_ci = mn_unearned - mn_unearned_disregard + mn_countable_earned
 
             ov_t = person("medicaid_ltss_countable_income_override", target_period)
@@ -486,6 +571,15 @@ class is_medicaid_ltss_income_eligible(Variable):
                 ind_h is not None
                 and target_period in ind_h.get_input_periods(branch_name=branch_name)
             )
+            ci_reformed_t = False
+            if getattr(person, "simulation", None) is not None:
+                from policyengine_us.tools.ltss_mn_inputs import _is_var_reformed
+
+                ci_reformed_t = _is_var_reformed(
+                    person.simulation.tax_benefit_system,
+                    "medicaid_ltss_countable_income",
+                    period_obj=target_period,
+                )
             no_gross = (mn_earned == 0.0) & (mn_unearned_gross == 0.0)
             if np.any(has_ov):
                 abd_mn_ci = np.where(
@@ -493,10 +587,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                     np.maximum(ov64 - float(ssi_ex.general), 0.0),
                     abd_mn_ci,
                 )
-            elif direct_holder_override:
-                inc_t = _with_residual64(
-                    person("medicaid_ltss_countable_income", target_period),
-                    ov_res_t,
+            elif direct_holder_override or ci_reformed_t:
+                raw_inc_t = person("medicaid_ltss_countable_income", target_period)
+                inc_t = (
+                    _with_residual64(raw_inc_t, ov_res_t)
+                    if (direct_holder_override and not ci_reformed_t)
+                    else _recover_cents(raw_inc_t)
                 )
                 per_person_direct = no_gross & (inc_t > 0.0)
                 abd_mn_ci = np.where(
@@ -609,7 +705,6 @@ class is_medicaid_ltss_income_eligible(Variable):
             )
             pa_budget_balance = np.zeros(person.count, dtype=np.float64)
             pa_budget_limit = np.zeros(person.count, dtype=np.float64)
-            month_cache = {0: cur_month_balance}
             limit_cache = {0: float(p.pa.medically_needy.income_level)}
             unique_windows = {
                 (int(pa_start_offsets[i]), int(pa_budget_lens[i]))
@@ -621,16 +716,17 @@ class is_medicaid_ltss_income_eligible(Variable):
                     & (pa_start_offsets == start_off)
                     & (pa_budget_lens == b_len)
                 )
+                win_start_period = period.offset(-start_off, "month")
                 win_bal = np.zeros(person.count, dtype=np.float64)
                 for k in range(b_len):
                     rel = k - start_off
-                    if rel not in month_cache:
-                        m_period = period.offset(rel, "month")
-                        m_ci, m_exp, m_coc = _abd_mn_month_balance(
-                            m_period, in_budget_mask=win_mask
-                        )
-                        month_cache[rel] = m_ci - m_exp - m_coc
-                    win_bal = win_bal + month_cache[rel]
+                    m_period = period.offset(rel, "month")
+                    m_ci, m_exp, m_coc = _abd_mn_month_balance(
+                        m_period,
+                        in_budget_mask=win_mask,
+                        budget_start_period=win_start_period,
+                    )
+                    win_bal = win_bal + (m_ci - m_exp - m_coc)
                 # 55 Pa. Code § 181.1(b) & § 181.12(c): even when a deceased
                 # applicant's retroactive MNO income period is shortened below
                 # 6 months, the full 6-month Appendix F MNIL ($2,450) still

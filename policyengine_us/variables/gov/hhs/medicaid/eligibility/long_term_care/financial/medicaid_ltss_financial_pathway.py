@@ -574,14 +574,27 @@ class medicaid_ltss_financial_pathway(Variable):
             if getattr(person, "simulation", None) is not None
             else None
         )
-        if countable_h is not None and period in countable_h.get_input_periods(
-            branch_name=branch_name
-        ):
+        ci_direct_input = (
+            countable_h is not None
+            and period in countable_h.get_input_periods(branch_name=branch_name)
+        )
+        ci_reformed_path = False
+        if getattr(person, "simulation", None) is not None:
+            from policyengine_us.tools.ltss_mn_inputs import _is_var_reformed
+
+            ci_reformed_path = _is_var_reformed(
+                person.simulation.tax_benefit_system,
+                "medicaid_ltss_countable_income",
+                period_obj=period,
+            )
+        if ci_direct_input or ci_reformed_path:
             direct_ci = np.asarray(
                 person("medicaid_ltss_countable_income", period), dtype=np.float32
-            ).astype(np.float64) + np.asarray(ci_override_res, dtype=np.float32).astype(
-                np.float64
-            )
+            ).astype(np.float64)
+            if ci_direct_input and not ci_reformed_path:
+                direct_ci = direct_ci + np.asarray(
+                    ci_override_res, dtype=np.float32
+                ).astype(np.float64)
             pathway_income64 = np.where(
                 ci_override < 0,
                 direct_ci,
@@ -616,12 +629,15 @@ class medicaid_ltss_financial_pathway(Variable):
                         by_h.get_input_periods(branch_name=va_bn)
                     )
             va_age = person("age", period.this_year)
-            if va_has_by_input and not va_has_age_input:
-                va_age = period.start.year - person("birth_year", period.this_year)
-            va_valid_age = (va_age > 0) | va_has_age_input | va_has_by_input
+            va_has_by_row = np.zeros_like(aged_blind_disabled, dtype=bool)
+            if va_has_by_input:
+                va_by = person("birth_year", period.this_year)
+                va_has_by_row = va_by > 0
+                va_age = np.where(va_has_by_row, period.start.year - va_by, va_age)
+            va_valid_age = (va_age > 0) | va_has_age_input | va_has_by_row
             va_bm = person("social_security_birth_month", period.this_year)
             va_bd = person("social_security_birth_day", period.this_year)
-            va_has_bm = (va_bm > 0) | (va_has_by_input and not va_has_age_input)
+            va_has_bm = (va_bm > 0) | va_has_by_row
             va_eff_bm = np.where(va_bm > 0, va_bm, 7)
             va_eff_bd = np.where(va_bm > 0, np.where(va_bd > 0, va_bd, 2), 1)
             cur_m = period.start.month
