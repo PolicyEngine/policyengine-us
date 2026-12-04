@@ -27,26 +27,85 @@ class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
     )
 
     def formula(person, period, parameters):
-        gross_unearned = max_(person("medicaid_ltss_gross_unearned_income", period), 0)
-        gross_needs_based = min_(
-            max_(person("medicaid_ltss_needs_based_income", period), 0), gross_unearned
+        def _recover_cents(values):
+            arr32 = np.asarray(values, dtype=np.float32)
+            arr64 = arr32.astype(np.float64)
+            rounded = np.round(arr64, 2)
+            half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
+            return np.where(np.abs(arr64 - rounded) <= half_ulp * 1.01, rounded, arr64)
+
+        gross_unearned = np.maximum(
+            _recover_cents(person("medicaid_ltss_gross_unearned_income", period)), 0.0
         )
-        unearned_deposits = min_(
-            max_(person("medicaid_ltss_unearned_income_deposited_to_qit", period), 0),
+        gross_needs_based = np.minimum(
+            np.maximum(
+                _recover_cents(person("medicaid_ltss_needs_based_income", period)), 0.0
+            ),
             gross_unearned,
         )
-        needs_based_deposits = min_(
-            max_(
-                person("medicaid_ltss_needs_based_income_deposited_to_qit", period), 0
-            ),
-            min_(gross_needs_based, unearned_deposits),
-        )
         state = person.household("state_code", period)
+        states = state.possible_values
+        batch3_state = (
+            (state == states.GA) | (state == states.IN) | (state == states.ID)
+        )
+        branch_name = getattr(person.simulation, "branch_name", "default")
+
+        def _month_scoped_batch3(var_name, raw_values):
+            sim = getattr(person, "simulation", None)
+            if sim is not None:
+                v_obj = sim.tax_benefit_system.variables.get(var_name)
+                if v_obj is not None and (
+                    v_obj.get_formula(period) is not None
+                    or getattr(v_obj, "adds", None) is not None
+                    or getattr(v_obj, "subtracts", None) is not None
+                ):
+                    return raw_values
+            holder = person.get_holder(var_name) if sim is not None else None
+            input_periods = (
+                holder.get_input_periods(branch_name=branch_name)
+                if holder is not None
+                else ()
+            )
+            if period in input_periods or period.this_year in input_periods:
+                return raw_values
+            return where(batch3_state, np.zeros_like(raw_values), raw_values)
+
+        unearned_deposits = np.minimum(
+            np.maximum(
+                _recover_cents(
+                    _month_scoped_batch3(
+                        "medicaid_ltss_unearned_income_deposited_to_qit",
+                        person(
+                            "medicaid_ltss_unearned_income_deposited_to_qit", period
+                        ),
+                    )
+                ),
+                0.0,
+            ),
+            gross_unearned,
+        )
+        needs_based_deposits = np.minimum(
+            np.maximum(
+                _recover_cents(
+                    _month_scoped_batch3(
+                        "medicaid_ltss_needs_based_income_deposited_to_qit",
+                        person(
+                            "medicaid_ltss_needs_based_income_deposited_to_qit", period
+                        ),
+                    )
+                ),
+                0.0,
+            ),
+            np.minimum(gross_needs_based, unearned_deposits),
+        )
+        qit_adjusted_unearned = _recover_cents(
+            person("medicaid_ltss_qit_adjusted_unearned_income", period)
+        )
         return where(
-            state == state.possible_values.WA,
+            state == states.WA,
             gross_needs_based,
-            min_(
-                max_(gross_needs_based - needs_based_deposits, 0),
-                person("medicaid_ltss_qit_adjusted_unearned_income", period),
+            np.minimum(
+                np.maximum(gross_needs_based - needs_based_deposits, 0.0),
+                qit_adjusted_unearned,
             ),
         )

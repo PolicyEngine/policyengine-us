@@ -1,0 +1,46 @@
+from policyengine_us.model_api import *
+
+
+class medicaid_ltss_excluded_non_income(Variable):
+    value_type = float
+    entity = Person
+    label = "Medicaid LTSS federally excluded non-income receipts"
+    unit = USD
+    definition_period = MONTH
+    default_value = 0
+    documentation = (
+        "Monthly federally excluded non-income receipts included within a "
+        "person's reported gross monthly unearned income: (1) medical care "
+        "or social services reimbursements for verified, already-paid "
+        "medical services under 20 CFR 416.1103(a)(3) and restricted "
+        "payments or reimbursements for medical services under "
+        "20 CFR 416.1103(a)(5) (including qualifying Indiana long-term "
+        "care insurance medical reimbursements or restricted future "
+        "medical advances under IHCPPM § 2840.50.00); (2) Veterans Affairs Unusual Medical "
+        "Expense (UME) reimbursements under 20 CFR 416.1103(a)(7) "
+        "(including Georgia PAMMS § 2499); (3) qualifying payments based "
+        "on status as a victim of Nazi persecution under Pub. L. 103-286 "
+        "§ 1(a) (applicable across all federally assisted need-based "
+        "programs, including Georgia PAMMS § 2499, Indiana Medicaid PM "
+        "3400 p. 30, and Idaho IDAPA 16.03.05.720); and (4) an "
+        "already-reduced $90 VA nursing-facility pension award under "
+        "38 USC 5503(d) (Indiana Medicaid PM 2800 p. 32). Report only "
+        "amounts included within gross unearned income without duplicating "
+        "VA Aid and Attendance or Housebound allowances "
+        "(medicaid_ltss_va_aid_and_attendance_income), Indiana long-term "
+        "care insurance reimbursements reported in "
+        "medicaid_ltss_long_term_care_insurance_income, or SSI receipts "
+        "(medicaid_ltss_ssi_income). Defaults to zero."
+    )
+    reference = (
+        "https://www.ssa.gov/OP_Home/cfr20/416/416-1103.htm",
+        "https://www.govinfo.gov/content/pkg/STATUTE-108/pdf/STATUTE-108-Pg1450.pdf#page=1",
+        "https://www.law.cornell.edu/uscode/text/38/5503#d",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2499/",
+        "https://www.in.gov/fssa/ompp/files/Medicaid_PM_3400.pdf#page=30",
+        "https://www.in.gov/fssa/ompp/files/Medicaid_PM_2800.pdf#page=38",
+        "https://www.in.gov/dA/0080ff1385/Medicaid_PM_2800.pdf?language_id=1#page=32",
+    )
+
+    def formula(person, period, parameters):
+        return 0

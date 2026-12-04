@@ -17,10 +17,12 @@ class medicaid_ltss_special_income_limit(Variable):
         "(WAC 182-513-1100), New Jersey (N.J.A.C. 10:71-5.6(c)5 Table B "
         "Row V), Florida (Fla. Admin. Code Ann. R. 65A-1.716(5)(b)), "
         "Colorado (10 CCR 2505-10 § 8.100.7.A), Ohio (Ohio Admin. Code "
-        "5160:1-6-03.1(B)), Oregon (OAR 461-155-0250(2)), and Alabama "
-        "(Ala. Admin. Code r. 560-X-25-.10(1)) apply 300% of the individual "
-        "rate; couples in those states and all other states are unmodeled "
-        "and receive zero."
+        "5160:1-6-03.1(B)), Oregon (OAR 461-155-0250(2)), Alabama "
+        "(Ala. Admin. Code r. 560-X-25-.10(1)), Georgia (GA DHS Medicaid "
+        "Policy Manual § 2510 and Appendix A1 Chart A1.2), Indiana "
+        "(405 IAC 2-1.1-5(g)), and Idaho (IDAPA 16.03.05.720.02) apply "
+        "300% of the individual rate; couples in those states and all "
+        "other states are unmodeled and receive zero."
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.1005",
@@ -33,6 +35,9 @@ class medicaid_ltss_special_income_limit(Variable):
         "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-03.1",
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-155-0250",
         "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.10",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2510/",
+        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=47",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -56,6 +61,9 @@ class medicaid_ltss_special_income_limit(Variable):
                 (state == states.OH) & (assistance_unit_size == 1),
                 (state == states.OR) & (assistance_unit_size == 1),
                 (state == states.AL) & (assistance_unit_size == 1),
+                (state == states.GA) & (assistance_unit_size == 1),
+                (state == states.IN) & (assistance_unit_size == 1),
+                (state == states.ID) & (assistance_unit_size == 1),
             ],
             [
                 texas_individual_limit,
@@ -69,6 +77,9 @@ class medicaid_ltss_special_income_limit(Variable):
                 p.oh.special_income_limit.rate * fbr.individual,
                 getattr(p, "or").special_income_limit.rate * fbr.individual,
                 p.al.special_income_limit.rate * fbr.individual,
+                p.ga.special_income_limit.rate * fbr.individual,
+                getattr(p, "in").special_income_limit.rate * fbr.individual,
+                p.id.special_income_limit.rate * fbr.individual,
             ],
             default=0,
         )

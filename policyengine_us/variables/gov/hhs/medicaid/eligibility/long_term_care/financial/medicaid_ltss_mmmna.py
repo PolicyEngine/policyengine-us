@@ -10,14 +10,21 @@ class medicaid_ltss_mmmna(Variable):
     default_value = 0
     documentation = (
         "Calculates the community spouse minimum monthly maintenance needs "
-        "allowance standard for the modeled states. Texas pays the federal "
-        "maximum as a flat spousal allowance (TX Appendix XXXI; MEPD "
-        "J-7200). Delaware, New Jersey (N.J.A.C. 10:71-5.7(c); DMAHS "
+        "allowance standard for the modeled states. Texas (TX Appendix XXXI; "
+        "MEPD J-7200) and Georgia (GA DHS Medicaid Policy Manual § 2554 and "
+        "Appendix A1 Chart A1.10) pay the federal maximum as a flat spousal "
+        "allowance. Delaware, New Jersey (N.J.A.C. 10:71-5.7(c); DMAHS "
         "Medicaid Communication No. 26-05), Florida (Fla. Admin. Code Ann. "
         "R. 65A-1.716(5)(c)2-5), Colorado (10 CCR 2505-10 § 8.100.7.Q), "
         "Ohio (Ohio Admin. Code 5160:1-6-01.1 and 5160:1-6-07(I)(4)), "
-        "Oregon (OAR 461-160-0620(3)(d)(A)), and Alabama (42 USC "
-        "1396r-5(d)(3)-(4); Ala. Admin. Code r. 560-X-25-.16(7)) "
+        "Oregon (OAR 461-160-0620(3)(d)(A)), Alabama (42 USC "
+        "1396r-5(d)(3)-(4); Ala. Admin. Code r. 560-X-25-.16(7)), Indiana "
+        "(405 IAC 2-3-17(b)(2), following exact federal arithmetic rather "
+        "than FSSA's rounded table figures), and Idaho (IDAPA "
+        "16.03.05.725.01-.02, using the SNAP utility allowance reduced for "
+        "utilities already included in condo or co-op fees; Idaho rounds "
+        "only the later spousal income allocation after subtracting spouse "
+        "income) "
         "use the federal statutory arithmetic (150% FPL minimum and 30% "
         "shelter threshold under 42 USC 1396r-5(d)(3)-(4); Ohio follows the "
         "federal statutory minimum on actual qualifying shelter expenses "
@@ -61,6 +68,10 @@ class medicaid_ltss_mmmna(Variable):
         "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-07",
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-160-0620",
         "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.16",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2554/",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a1/2026-abd-limits/",
+        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-17",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=50",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -91,7 +102,7 @@ class medicaid_ltss_mmmna(Variable):
             p.federal.mmmna.maximum,
         )
         mmmna = where(
-            state == states.TX,
+            (state == states.TX) | (state == states.GA),
             p.federal.mmmna.maximum,
             formula_mmmna,
         )

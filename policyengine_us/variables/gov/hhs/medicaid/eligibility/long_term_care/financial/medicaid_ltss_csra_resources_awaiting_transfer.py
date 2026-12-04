@@ -20,8 +20,24 @@ class medicaid_ltss_csra_resources_awaiting_transfer(Variable):
         "redetermination under 10 CCR 2505-10 § 8.100.7.M.3; Ohio's 12-month "
         "transfer period from initial approval under Ohio Admin. Code "
         "5160:1-6-04(E)(8); Oregon's 90-day transfer period with good-cause "
-        "extensions under OAR 461-160-0580(3); and Alabama's 12-month "
-        "transfer period under Ala. Admin. Code r. 560-X-25-.16(12)). "
+        "extensions under OAR 461-160-0580(3); Alabama's 12-month "
+        "transfer period under Ala. Admin. Code r. 560-X-25-.16(12); "
+        "Georgia's transfer period through the first annual review under "
+        "GA DHS Medicaid Policy Manual § 2502 (which separately requires "
+        "reassessment of new assets before the first annual review and a "
+        "90-day grace period for qualifying assets received afterward, "
+        "unmodeled here); Indiana's 90-day transfer period from approval "
+        "notice with extensions for delays beyond the spouse's control "
+        "under 42 USC 1396r-5(f)(1) and Indiana Medicaid PM § 2635.10.10.15 "
+        "(limited to the CSRA less assets already owned by the community "
+        "spouse); and Idaho's 60-day RTA protected transfer period from "
+        "approval with prior written intent and extensions under IDAPA "
+        "16.03.05.746-.748 (limited to the CSRA less assets already owned "
+        "by the community spouse; untransferred assets count back to "
+        "admission if the deadline is missed). Callers must supply the "
+        "state-determined protected amount; the screen caps this input at "
+        "the modeled CSRA and does not independently adjudicate those "
+        "state timing, written-intent, or community-spouse offset rules. "
         "Eligibility for the transfer window assumes any state procedural "
         "prerequisites are met (such as New Jersey's written intent-to-"
         "transfer attestation under N.J.A.C. 10:71-4.8(a)3, Oregon's intent-"
@@ -39,4 +55,7 @@ class medicaid_ltss_csra_resources_awaiting_transfer(Variable):
         "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-04",
         "https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=329896",
         "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.16",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2502/",
+        "https://www.in.gov/fssa/ompp/files/Medicaid_PM_2600.pdf#page=72",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=55",
     )
