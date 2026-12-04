@@ -265,14 +265,16 @@
     is_tax_unit_head: true
     employment_income: 5_000
     state_code: MI
-  output: # 2000 - (5000 + 8102) * 0.032 < 1600
-    ssi: 8_102
+  output:
+    # $841 - ($5,000 / 12 - $85) / 2 = $675.166..., which pays $675.17 x 12.
+    # $2,000 - ($5,000 + $8,102.04) x 0.032 = $1,580.73472.
+    ssi: 8_102.04
     mi_homestead_property_tax_credit_countable_property_tax: 2_000
-    mi_homestead_property_tax_credit_household_resource_exemption: 1_580.736
+    mi_homestead_property_tax_credit_household_resource_exemption: 1_580.73472
     mi_homestead_property_tax_credit_eligible: true
-    mi_allowable_homestead_property_tax_credit: 1_580.736
-    mi_homestead_property_tax_credit_pre_alternate_senior_amount: 1_580.736
-    mi_homestead_property_tax_credit: 1_580.736
+    mi_allowable_homestead_property_tax_credit: 1_580.73472
+    mi_homestead_property_tax_credit_pre_alternate_senior_amount: 1_580.73472
+    mi_homestead_property_tax_credit: 1_580.73472
 
 - name: senior, disabled, 2% not refundable percent, 100% credit
   period: 2022

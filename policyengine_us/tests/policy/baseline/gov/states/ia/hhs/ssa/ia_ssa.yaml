@@ -4214,3 +4214,47 @@
     ia_ssa_eligible: [true, true]
     ia_ssa_care_countable_income: [994, 994]
     ia_ssa: [1_192.57, 1_192.57]
+
+- name: Iowa SMME excludes an aged spouse with a positive federal entitlement below one mill.
+  period: 2026-04
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      person1:
+        age: {2026: 50}
+        meets_ssi_disability_criteria: {2026: true}
+        employment_income: {2026: 54_695.99}
+        ia_ssa_category: SMME
+        ia_ssa_smme_coverage_eligible: true
+      person2:
+        age: {2026: 70}
+        ia_ssa_category: SMME
+        ia_ssa_smme_coverage_eligible: true
+        ssi_if_takes_up: {2026-05: 0}
+      person3: {age: {2026: 10}}
+      person4: {age: {2026: 10}}
+      person5: {age: {2026: 10}}
+    marital_units:
+      couple: {members: [person1, person2]}
+      child1: {members: [person3]}
+      child2: {members: [person4]}
+      child3: {members: [person5]}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3, person4, person5]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4, person5]}
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5]
+        state_code: {2026: IA}
+  output:
+    # Three $497 child allocations leave $4,557.999167 - $1,491.
+    # SSI before rounding is $1,491 - ($3,066.999167 - $20 - $65) / 2
+    # = $0.000417. SSA pays $1 in April because SMME is state-paid.
+    # Set the May federal payment to zero to check that SMME uses entitlement.
+    ia_ssa:
+      2026-04: [1, 0, 0, 0, 0]
+      2026-05: [1, 0, 0, 0, 0]
+    ssi:
+      2026-04: [0, 1, 0, 0, 0]
+      2026-05: [0, 0, 0, 0, 0]

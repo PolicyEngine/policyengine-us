@@ -582,15 +582,18 @@ def test_couple_food_pmv_uses_payment_rate_and_splits_countable_income(month):
         [943 / 3 + 20, 1_415 / 3 + 20, (1_415 / 3 + 20) / 2],
     )
     # Through November each spouse counts (491.666667 - 20) / 2 =
-    # 235.833333, then receives 1,415 / 2 - 235.833333 = 471.666667.
+    # 235.833333, then rounds 1,415 / 2 - 235.833333 up to 471.67.
     # December excludes food, so each spouse receives 1,415 / 2 = 707.50.
     countable = 0 if month == 12 else 1_415 / 6
     assert values["ssi_countable_income_monthly"][1] == pytest.approx(countable)
     assert values["ssi_amount_if_eligible"][1] == pytest.approx(1_415 / 2)
-    assert values["ssi_if_takes_up"][1] == pytest.approx(1_415 / 2 - countable)
+    assert values["ssi_if_takes_up"][1] == pytest.approx(
+        707.50 if month == 12 else 471.67
+    )
     # Under deeming, 416.1163(e)(2) limits the payment to the individual rate
     # less the claimant's own income, with the individual PMV of 943 / 3 + 20
-    # (POMS SI 01320.150 B.1.b): 943 - 943 / 3 = 628.666667 through November
+    # (POMS SI 01320.150 B.1.b): 943 - 943 / 3 = 628.666667 through November,
+    # which pays 628.67 after rounding,
     # and 943 once October income excludes food. The deeming computation
     # leaves 1,415 - 225.833333 through November and 1,415 in December, more
     # than that limit in each month.
@@ -598,7 +601,7 @@ def test_couple_food_pmv_uses_payment_rate_and_splits_countable_income(month):
     assert values["uncapped_ssi_without_spousal_deeming"][2] == pytest.approx(
         individual
     )
-    assert values["ssi_if_takes_up"][2] == pytest.approx(individual)
+    assert values["ssi_if_takes_up"][2] == pytest.approx(943 if month == 12 else 628.67)
 
 
 def test_annual_countable_income_input_reaches_each_month():
