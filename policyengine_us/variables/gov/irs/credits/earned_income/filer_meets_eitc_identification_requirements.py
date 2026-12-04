@@ -19,4 +19,6 @@ class filer_meets_eitc_identification_requirements(Variable):
             "meets_eitc_identification_requirements", period
         )
         ineligible_head_or_spouse = is_head_or_spouse & ~eligible_ssn_card_type
-        return tax_unit.sum(ineligible_head_or_spouse) == 0
+        has_valid_filer_cards = ~tax_unit.any(ineligible_head_or_spouse)
+        override = tax_unit("filer_eitc_identification_override", period)
+        return where(override == -1, has_valid_filer_cards, override == 1)
