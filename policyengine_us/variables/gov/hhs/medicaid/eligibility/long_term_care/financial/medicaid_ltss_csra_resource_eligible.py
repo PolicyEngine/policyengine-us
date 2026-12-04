@@ -268,15 +268,68 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             if getattr(person, "simulation", None) is not None
             else None
         )
-        direct_csra_override = (
+        direct_csra_period = (
             csra_holder is not None
             and period in csra_holder.get_input_periods(branch_name=branch_name)
         )
-        # If a caller supplies a direct dollar override on medicaid_ltss_csra,
-        # Core returns that dollar override directly for medicaid_ltss_csra;
-        # honor the same precedence here so medicaid_ltss_csra and
-        # medicaid_ltss_csra_resource_eligible never disagree.
-        has_csra_cents = (csra_cents >= 0) & (not direct_csra_override)
+        csra_f32 = np.asarray(csra, dtype=np.float32)
+        direct_csra_override_mask = np.zeros(person.count, dtype=bool)
+        if direct_csra_period:
+            # Isolate direct dollar medicaid_ltss_csra overrides per person so
+            # one household's dollar override does not suppress an unrelated
+            # household's medicaid_ltss_csra_cents or snapshot-cents allowance.
+            sit = getattr(person.simulation, "situation_input", None)
+            sit_people = sit.get("people") if isinstance(sit, dict) else None
+            if (
+                isinstance(sit_people, dict)
+                and hasattr(person, "ids")
+                and len(person.ids) == len(sit_people)
+            ):
+                from policyengine_core import periods as pe_periods
+
+                default_input_period = getattr(
+                    person.simulation, "default_input_period", None
+                )
+                sit_mask = np.zeros(person.count, dtype=bool)
+                any_sit_entry = False
+                for idx, pid in enumerate(person.ids):
+                    p_entry = sit_people.get(pid)
+                    if not isinstance(p_entry, dict):
+                        continue
+                    if "medicaid_ltss_csra" not in p_entry:
+                        continue
+                    val = p_entry["medicaid_ltss_csra"]
+                    if isinstance(val, dict):
+                        for raw_p in val:
+                            try:
+                                if pe_periods.period(str(raw_p)) == period:
+                                    sit_mask[idx] = True
+                                    any_sit_entry = True
+                                    break
+                            except Exception:
+                                continue
+                    elif val is not None and default_input_period is not None:
+                        try:
+                            dp = pe_periods.period(str(default_input_period))
+                            if dp == period or (
+                                dp.unit == "year" and dp.start.year == period.start.year
+                            ):
+                                sit_mask[idx] = True
+                                any_sit_entry = True
+                        except Exception:
+                            pass
+                if any_sit_entry:
+                    direct_csra_override_mask = sit_mask | (csra_f32 != 0.0)
+                else:
+                    direct_csra_override_mask = np.ones(person.count, dtype=bool)
+            else:
+                direct_csra_override_mask = (csra_f32 != 0.0) | np.signbit(csra_f32)
+        # If a caller supplies a direct dollar override on medicaid_ltss_csra
+        # for a person, Core returns that dollar override directly for
+        # medicaid_ltss_csra; honor the same precedence per person here so
+        # simultaneous inputs agree without suppressing unrelated households'
+        # medicaid_ltss_csra_cents allowances.
+        has_csra_cents = (csra_cents >= 0) & ~direct_csra_override_mask
         # Use half_ulp < 0.005 legacy recovery on the float32 CSRA so half-cent
         # legacy snapshots (e.g. $300,000.15 -> $150,000.075) are not rounded up,
         # while exact-cent integer overrides (medicaid_ltss_csra_cents) preserve
@@ -397,7 +450,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & ~ky_pre_1989
             & ~ar_pre_1989
             & ~has_csra_cents
-            & (not direct_csra_override)
+            & ~direct_csra_override_mask
             & (not csra_reformed)
         )
         csra64 = where(

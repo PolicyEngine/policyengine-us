@@ -4250,3 +4250,62 @@ def test_batch5_reformed_csra_not_bypassed_by_exact_snapshot():
         100_000.0, abs=0.01
     )
     assert not bool(sim.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+
+
+def test_batch6_round8_per_person_direct_csra_override_isolation():
+    """Guard Batch 6 Round-8 P1: one household's direct medicaid_ltss_csra dollar
+    override (including an explicit $0 override) must not suppress an unrelated
+    household's medicaid_ltss_csra_cents allowance or financial eligibility."""
+    for h1_csra, h1_elig in [(100_000, True), (0, False)]:
+        sim = Simulation(
+            situation={
+                "people": {
+                    "h1_applicant": {
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                        "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                        "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                        "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                        "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                        "medicaid_ltss_is_initial_eligibility_determination": {
+                            PERIOD: True
+                        },
+                        "medicaid_ltss_csra": {PERIOD: h1_csra},
+                        "medicaid_ltss_csra_cents": {PERIOD: 9_000_000},
+                        "medicaid_ltss_countable_resources": {PERIOD: 2_000},
+                        "medicaid_ltss_community_spouse_countable_resources": {
+                            PERIOD: 100_000
+                        },
+                    },
+                    "h2_cents_only": {
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                        "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                        "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                        "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                        "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                        "medicaid_ltss_is_initial_eligibility_determination": {
+                            PERIOD: True
+                        },
+                        "medicaid_ltss_csra_cents": {PERIOD: 9_000_000},
+                        "medicaid_ltss_countable_resources": {PERIOD: 2_000},
+                        "medicaid_ltss_community_spouse_countable_resources": {
+                            PERIOD: 90_000
+                        },
+                    },
+                },
+                "marital_units": {
+                    "m1": {"members": ["h1_applicant"]},
+                    "m2": {"members": ["h2_cents_only"]},
+                },
+                "households": {
+                    "h1": {"members": ["h1_applicant"], "state_code": {YEAR: "OK"}},
+                    "h2": {"members": ["h2_cents_only"], "state_code": {YEAR: "OK"}},
+                },
+            }
+        )
+        assert list(sim.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)) == [
+            h1_elig,
+            True,
+        ]
+        assert list(
+            sim.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)
+        ) == [h1_elig, True]

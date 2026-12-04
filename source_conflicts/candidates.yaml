@@ -21100,8 +21100,8 @@ candidates:
     url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=196
   readings:
     statute: 42 U.S.C. section 1396b(f)(4)(C) enforces the 300% SSI FBR special income ceiling against gross income under section 1382a without subsection (b) disregards; section 1382a(a)(2)(F) counts interest and dividends and permits no community-spouse Medicaid-scale deduction above the 300% gross cap.
-    other: Kentucky DCBS Operations Manual MS 2470(4)(NN) excludes all interest, MS 2470(5)(UU) excludes dividends conditioned on specified holdings or reinvestment, and MS 3550(A)(1) deducts the Medicaid scale for 1 from gross income for applicants with a community spouse.
-  example: In 2026, (a) a single Kentucky nursing-facility applicant with $2,950 pension and $60 monthly bank interest counts $3,010 and fails the $2,982 federal cap under 42 U.S.C. section 1396b(f)(4)(C) versus passing under MS 2470(4)(NN), and (b) a Kentucky applicant with a community spouse and $3,010 pension counts $3,010 and fails under 42 U.S.C. section 1396b(f)(4)(C) versus passing after MS 3550(A)(1)'s Medicaid-scale deduction.
+    other: Kentucky DCBS Operations Manual MS 2470(4)(NN) conditionally excludes dividends from specified holdings or reinvestment, MS 2470(5)(UU) excludes all interest, and MS 3550(A)(1) deducts the Medicaid scale for 1 from gross income for applicants with a community spouse.
+  example: In 2026, (a) a single Kentucky nursing-facility applicant with $2,950 pension and $60 monthly bank interest counts $3,010 and fails the $2,982 federal cap under 42 U.S.C. section 1396b(f)(4)(C) versus passing under MS 2470(5)(UU), and (b) a Kentucky applicant with a community spouse and $3,010 pension counts $3,010 and fails under 42 U.S.C. section 1396b(f)(4)(C) versus passing after MS 3550(A)(1)'s Medicaid-scale deduction.
   pe_us:
     follows: statute
     code:

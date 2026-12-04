@@ -5499,7 +5499,7 @@
         medicaid_ltss_reported_gross_unearned_income: 3_050
         ky_medicaid_ltss_temporary_ssi_and_supplements: 100
       ky_interest_and_no_medicaid_scale_fails:
-        # Conflict us-ky:medicaid-ltss-medicaid-scale-and-investment-disregards (MS 2470(4)(NN) interest):
+        # Conflict us-ky:medicaid-ltss-medicaid-scale-and-investment-disregards (MS 2470(5)(UU) interest; MS 2470(4)(NN) conditional dividends):
         # $2,950 pension + $60 bank interest = $3,010 gross > $2,982 (no interest exclusion above federal 300% cap).
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
