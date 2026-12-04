@@ -795,6 +795,10 @@
         # $1,068,745 * 0.703629 = $751,999.975605 <= $752,000 -> true.
         medicaid_ltss_home_market_value: 1_068_745
         medicaid_ltss_home_ownership_share: 0.703629
+      tx_47_65_share_exact_cap_passes:
+        # Round-11 regression: 47/65 interest in $1,040,000 home = exact $752,000 -> true.
+        medicaid_ltss_home_market_value: 1_040_000
+        medicaid_ltss_home_ownership_share: 0.72307694
     marital_units:
       m1: {members: [ga_pass]}
       m2: {members: [ga_fail]}
@@ -811,6 +815,7 @@
       m6: {members: [id_fail_closed_above_federal_floor]}
       m7: {members: [tx_unique_float32_cent_mortgage_41_44_passes]}
       m8: {members: [tx_six_digit_decimal_share_0_703629_passes]}
+      m9: {members: [tx_47_65_share_exact_cap_passes]}
     households:
       h_ga: {members: [ga_pass, ga_fail], state_code: {2026: GA}}
       h_in:
@@ -833,7 +838,8 @@
           [
             tx_unique_float32_cent_mortgage_41_44_passes,
             tx_six_digit_decimal_share_0_703629_passes,
+            tx_47_65_share_exact_cap_passes,
           ]
         state_code: {2026: TX}
   output:
-    medicaid_ltss_home_equity_eligible: [true, false, true, false, false, false, true, true, true, true, true, true, false, true, true]
+    medicaid_ltss_home_equity_eligible: [true, false, true, false, false, false, true, true, true, true, true, true, false, true, true, true]
