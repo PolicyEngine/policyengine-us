@@ -177,3 +177,41 @@
     # Capped assessed value = 33,600 * 25% = 8,400.
     # Relief = 1,000 * 8,400 / 25,000.
     tn_elderly_property_tax_relief: 336
+
+- name: Tennessee counts a SNAP-exempt VA book allowance for elderly property tax relief.
+  period: 2026
+  input:
+    state_code: TN
+    age: 65
+    employment_income: 38_000
+    assessed_property_value: 40_000
+    real_estate_taxes: 500
+    educational_assistance: 1_000
+    va_educational_assistance_cash: 1_000
+  output:
+    # $38,000 wages + $1,000 book aid = $39,000, above the $38,470 limit.
+    tn_elderly_property_tax_relief_income: 39_000
+    tn_elderly_property_tax_relief: 0
+    # SNAP counts $0 of the book aid.
+    snap_unearned_income:
+      2026-01: 0
+
+- name: Tennessee counts both VA education payments when SNAP counts only room and board.
+  period: 2026
+  input:
+    state_code: TN
+    age: 65
+    employment_income: 36_000
+    assessed_property_value: 40_000
+    real_estate_taxes: 500
+    educational_assistance: 1_000
+    va_educational_assistance_cash: 1_000
+    veterans_benefits: 1_200
+  output:
+    # $36,000 wages + $1,000 books + $1,200 room and board = $38,200.
+    # It is below the $38,470 limit. Relief is $500 x ($33,600 x 25%) / $40,000.
+    tn_elderly_property_tax_relief_income: 38_200
+    tn_elderly_property_tax_relief: 105
+    # SNAP counts $1,200 / 12 = $100.
+    snap_unearned_income:
+      2026-01: 100

@@ -42,6 +42,7 @@ values:
     - adjusted_gross_income
     - tax_exempt_interest_income
     - veterans_benefits
+    - state_sales_tax_table_va_educational_assistance
     # Nontaxable combat pay - not available.
     - workers_compensation
     # Nontaxable part of social security and railroad retirement benefits;

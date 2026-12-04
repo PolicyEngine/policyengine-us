@@ -53,6 +53,8 @@ values:
     # armed forces". Line 9d: "Include veterans' pensions, disability
     # payments"; line 9h: military compensation.
     - veterans_benefits
+    # Line 9h also includes Veterans Educational Assistance and GI Bill payments.
+    - capped_va_educational_assistance_cash
     # "the gross amount of any pension or annuity". Line 9d: "nontaxable IRA,
     # SEP, SIMPLE, and qualified plan distributions. Both taxable and
     # nontaxable amounts must be included in household income." Adjusted

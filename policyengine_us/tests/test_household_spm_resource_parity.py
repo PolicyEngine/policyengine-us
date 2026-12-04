@@ -147,7 +147,7 @@ MARKET_SOURCES = [
     GAMBLING_WINNINGS,
 ]
 
-# Cash payments, with the state that pays each and a year it pays.
+# Cash payments, with a state and a year in which they are paid.
 CASH_PAYMENTS = [
     ("ak_energy_relief", "person", "AK", 2024),
     ("ak_energy_relief", "person", "AK", 2026),
@@ -159,6 +159,8 @@ CASH_PAYMENTS = [
     ("ma_eaedc", "spm_unit", "MA", 2026),
     ("nj_property_tax_relief", "tax_unit", "NJ", 2026),
     ("ny_drive_clean_rebate", "household", "NY", 2026),
+    ("veterans_benefits", "person", "TX", 2026),
+    ("railroad_benefits", "person", "VA", 2026),
     # Property tax and rent refunds paid outside the income tax.
     ("mn_homestead_credit_refund", "tax_unit", "MN", 2026),
     ("mt_property_tax_rebate", "tax_unit", "MT", 2024),

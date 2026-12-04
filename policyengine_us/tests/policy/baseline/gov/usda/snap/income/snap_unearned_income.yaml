@@ -67,3 +67,33 @@
         state_code: TX
   output:
     snap_unearned_income: 1_000
+
+- name: VA education assistance for qualifying books is excluded from SNAP.
+  period: 2026
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 500_000
+    educational_assistance: 1_000
+  output:
+    # The full $1,000 qualifies, so SNAP counts $0 / 12 in January.
+    snap_unearned_income_person:
+      2026-01: 0
+    household_benefits: 1_000
+    spm_unit_benefits: 1_000
+
+- name: SNAP counts the ordinary room and board portion of VA education aid.
+  period: 2026
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 500_000
+    educational_assistance: 1_000
+    veterans_benefits: 1_200
+  output:
+    # SNAP counts $1,200 / 12 = $100 in January. Both totals count
+    # $1,000 for qualifying books + $1,200 for ordinary room and board.
+    snap_unearned_income_person:
+      2026-01: 100
+    household_benefits: 2_200
+    spm_unit_benefits: 2_200
