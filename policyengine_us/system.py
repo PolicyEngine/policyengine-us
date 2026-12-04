@@ -175,6 +175,16 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 isinstance(p_data, dict) and num_key in p_data
                 for p_data in people.values()
             ):
+                from policyengine_core import periods as pe_periods
+                from policyengine_core import tools as pe_tools
+
+                def _parse_period(raw_p):
+                    if raw_p is None:
+                        return None
+                    try:
+                        return pe_periods.period(str(raw_p))
+                    except Exception:
+                        return None
 
                 def _as_period_dict(raw_val):
                     if isinstance(raw_val, dict):
@@ -186,6 +196,11 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 def _try_float(val):
                     if val is None or isinstance(val, bool):
                         return None
+                    if isinstance(val, str):
+                        try:
+                            return float(pe_tools.eval_expression(val))
+                        except Exception:
+                            pass
                     try:
                         return float(val)
                     except (TypeError, ValueError):
@@ -194,19 +209,34 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 for p_data in people.values():
                     if not isinstance(p_data, dict):
                         continue
+                    for k_var in (num_key, den_key, ord_key):
+                        raw_d = p_data.get(k_var)
+                        if isinstance(raw_d, dict):
+                            canon_d = {}
+                            needs_canon = False
+                            for k, v in raw_d.items():
+                                pk = _parse_period(k)
+                                ck = str(pk) if pk is not None else str(k)
+                                if ck != str(k):
+                                    needs_canon = True
+                                canon_d[ck] = v
+                            if needs_canon:
+                                p_data[k_var] = canon_d
                     ord_in = _as_period_dict(p_data.get(ord_key))
                     num_in_raw = p_data.get(num_key)
                     num_in = _as_period_dict(num_in_raw)
                     if ord_in is None or num_in is None:
                         continue
-                    rat_periods = [
-                        str(k)
-                        for k, v in num_in.items()
-                        if (fv := _try_float(v)) is not None and fv >= 0
-                    ]
-                    if not rat_periods:
+                    rat_starts = []
+                    for k, v in num_in.items():
+                        fv = _try_float(v)
+                        if fv is not None and fv >= 0:
+                            pk = _parse_period(k)
+                            if pk is not None:
+                                rat_starts.append(pk.start)
+                    if not rat_starts:
                         continue
-                    earliest_rat = min(rat_periods)
+                    earliest_rat_start = min(rat_starts)
                     den_in_raw = p_data.get(den_key)
                     if isinstance(den_in_raw, dict):
                         den_in = den_in_raw
@@ -217,20 +247,71 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                     num_dict = (
                         num_in_raw if isinstance(num_in_raw, dict) else dict(num_in)
                     )
+                    num_canon = {
+                        pk
+                        for k, v in num_dict.items()
+                        if v is not None and (pk := _parse_period(k)) is not None
+                    }
+                    den_canon = {
+                        pk
+                        for k, v in den_in.items()
+                        if v is not None and (pk := _parse_period(k)) is not None
+                    }
                     changed = False
                     for p_str, val in list(ord_in.items()):
+                        if _try_float(val) != 0.0:
+                            continue
+                        p_obj = _parse_period(p_str)
                         if (
-                            _try_float(val) == 0.0
-                            and str(p_str) > earliest_rat
-                            and p_str not in num_dict
-                            and p_str not in den_in
+                            p_obj is not None
+                            and p_obj.start > earliest_rat_start
+                            and p_obj not in num_canon
+                            and p_obj not in den_canon
                         ):
-                            num_dict[p_str] = 0
-                            den_in[p_str] = 1
+                            canon_str = str(p_obj)
+                            num_dict[canon_str] = 0
+                            den_in[canon_str] = 1
+                            num_canon.add(p_obj)
+                            den_canon.add(p_obj)
                             changed = True
                     if changed:
                         p_data[num_key] = num_dict
                         p_data[den_key] = den_in
+            if any(
+                isinstance(p_data, dict) and "medicaid_ltss_setting" in p_data
+                for p_data in people.values()
+            ):
+                from policyengine_core import tools as pe_tools
+
+                def _is_explicit_zero(v):
+                    if v is None or isinstance(v, bool):
+                        return False
+                    if isinstance(v, str):
+                        try:
+                            return float(pe_tools.eval_expression(v)) == 0.0
+                        except Exception:
+                            return False
+                    try:
+                        return float(v) == 0.0
+                    except (TypeError, ValueError):
+                        return False
+
+                for ssi_key in ("ssi_earned_income", "ssi_unearned_income"):
+                    if not any(
+                        isinstance(p_data, dict) and ssi_key in p_data
+                        for p_data in people.values()
+                    ):
+                        continue
+                    for p_data in people.values():
+                        if not isinstance(p_data, dict) or ssi_key not in p_data:
+                            continue
+                        raw_ssi = p_data[ssi_key]
+                        if isinstance(raw_ssi, dict):
+                            for k, v in list(raw_ssi.items()):
+                                if _is_explicit_zero(v):
+                                    raw_ssi[k] = -0.0
+                        elif _is_explicit_zero(raw_ssi):
+                            p_data[ssi_key] = -0.0
         return situation
 
     def __init__(
@@ -679,6 +760,25 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         _backfill_state_code_from_str(self)
         _sync_input_variables(self)
         _rebuild_baseline_branch(self)
+        self._ltss_init_done = True
+
+    def set_input(self, variable_name, period, value):
+        super().set_input(variable_name, period, value)
+        if getattr(self, "_ltss_init_done", False) or (
+            getattr(self, "parent_branch", None) is not None
+        ):
+            from policyengine_core import periods as pe_periods
+
+            try:
+                holder = self.get_holder(variable_name)
+                if holder is not None:
+                    rec = getattr(holder, "_ltss_set_inputs", None)
+                    if rec is None:
+                        rec = set()
+                        holder._ltss_set_inputs = rec
+                    rec.add((self.branch_name, pe_periods.period(period)))
+            except Exception:
+                pass
 
 
 def _download_or_explain(dataset_str, download):
@@ -909,6 +1009,25 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         _backfill_state_code_from_str(self)
         _sync_input_variables(self)
         _rebuild_baseline_branch(self)
+        self._ltss_init_done = True
+
+    def set_input(self, variable_name, period, value):
+        super().set_input(variable_name, period, value)
+        if getattr(self, "_ltss_init_done", False) or (
+            getattr(self, "parent_branch", None) is not None
+        ):
+            from policyengine_core import periods as pe_periods
+
+            try:
+                holder = self.get_holder(variable_name)
+                if holder is not None:
+                    rec = getattr(holder, "_ltss_set_inputs", None)
+                    if rec is None:
+                        rec = set()
+                        holder._ltss_set_inputs = rec
+                    rec.add((self.branch_name, pe_periods.period(period)))
+            except Exception:
+                pass
 
 
 class IndividualSim(CoreIndividualSim):  # Deprecated

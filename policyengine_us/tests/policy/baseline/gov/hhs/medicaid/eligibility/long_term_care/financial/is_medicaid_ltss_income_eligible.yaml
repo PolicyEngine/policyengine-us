@@ -3896,7 +3896,7 @@
     is_medicaid_ltss_financial_threshold_eligible:
       [true, true, true, true, true, false, true, true, false, false, true]
 
-- name: Case 61, Round-25/27 statutory 42 USC 1382a/411(a)(11) NESE factor (IN passes $425 SE while ID disallows under IDAPA 16.03.05.401.04), ID OASDI wage base with payroll HSA, Schedule F farm and K-1 partnership SE, and IN high-QIT exempt cent.
+- name: Case 61, Round-25/28 statutory 42 USC 1396a(r)(2)/1382a/411(a)(11) NESE factor (GA, IN, and ID all pass $425 SE and ID passes above OASDI wage base), Schedule F farm and K-1 partnership SE, and IN high-QIT annual & monthly cent precision.
   period: 2026-07
   absolute_error_margin: 0.01
   input:
@@ -3910,8 +3910,18 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         self_employment_income: {2026: 425}
         medicaid_ltss_reported_gross_unearned_income: 2_948
-      id_small_se_no_tax_fails:
-        # IDAPA 16.03.05.401.04 & 26 USC 1402(b)(2): $425 * 0.9235 = $392.49 < $400 -> no SE OASDI tax payable -> no 7.65% deduction; $2,948 + $425/12 = $2,983.42 fails.
+      ga_small_se_statute_passes:
+        # Round-28 P2 #6: GA SSI-criteria statute-first (42 USC 1396a(r)(2), 1382a(a)(1)(B), 411(a)(11) over PAMMS § 2415 & POMS SI 00820.210):
+        # ($35,376 + $425 * 0.9235) / 12 = $2,980.71 < $2,982 passes (vs $2,983.42 fail without 0.9235).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 35_376}
+        self_employment_income: {2026: 425}
+      id_small_se_statute_passes:
+        # Round-28 P1 #3: ID SSI-criteria statute-first (42 USC 1396a(r)(2), 1382a(a)(1)(B), 411(a)(11) over IDAPA 16.03.05.401.04):
+        # $425 * 0.9235 / 12 + $2,948 = $2,980.71 <= $2,982 passes (vs $2,983.42 fail under IDAPA 401.04).
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
@@ -3941,8 +3951,9 @@
         taxable_private_pension_income: {2026: 32_780.19}
         tax_exempt_private_pension_income: {2026: 32_760.21}
         medicaid_ltss_unearned_income_deposited_to_qit: 2_479.70
-      id_se_above_oasdi_cap_fails:
-        # IDAPA 16.03.05.401.04 & 26 USC 1402(b)(1): $185,000 covered wages >= $184,500 OASDI wage base -> no 7.65% deduction; ($185,000 + $1,200)/12 - $12,530 = $2,986.67 fails.
+      id_se_above_oasdi_cap_statute_passes:
+        # Round-28 P1 #3: under federal SSI statute 42 USC 1396a(r)(2) & 411(a)(11), 0.9235 applies regardless of OASDI wage cap:
+        # ($185,000 + $1,200 * 0.9235) / 12 - $12,530 = $2,979.02 <= $2,982 passes.
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
@@ -3950,18 +3961,18 @@
         employment_income: {2026: 185_000}
         self_employment_income: {2026: 1_200}
         medicaid_ltss_earned_income_deposited_to_qit: 12_530
-      id_se_hsa_reduces_covered_wages_passes:
-        # IDAPA 16.03.05.401.04 & IRC § 3121(a)(20): $185,000 wages - $501 payroll HSA = $184,499 covered wages < $184,500 cap -> 0.9235 applies; ($185,000 + $1,200*0.9235)/12 - $12,530 = $2,979.02 passes.
+      id_se_at_oasdi_cap_hsa_statute_passes:
+        # Round-28 P1 #2/#3: $185,000.08 wages - $500.08 HSA + $1,200 SE -> 0.9235 applies under federal statute -> $2,979.02 passes.
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
-        employment_income: {2026: 185_000}
-        health_savings_account_payroll_contributions: {2026: 501}
+        employment_income: {2026: 185_000.08}
+        health_savings_account_payroll_contributions: {2026: 500.08}
         self_employment_income: {2026: 1_200}
         medicaid_ltss_earned_income_deposited_to_qit: 12_530
       id_se_below_oasdi_cap_passes:
-        # IDAPA 16.03.05.401.04: $184,499 covered wages < $184,500 OASDI cap -> 0.9235 applies; ($184,499 + $1,200*0.9235)/12 - $12,490 = $2,977.27 passes.
+        # ($184,499 + $1,200 * 0.9235) / 12 - $12,490 = $2,977.27 passes.
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
@@ -3978,24 +3989,24 @@
         medicaid_ltss_reported_gross_earned_income: 265_982
         medicaid_ltss_earned_income_deposited_to_qit: 263_000
         medicaid_ltss_exempt_earned_income_deposited_to_qit: 0.01
-      in_unrelated_3m_wages_isolation:
-        # Round-27 P1 #1: unrelated high-wage Indiana person ($3M + $0.06 HSA) must not taint Idaho's per-person OASDI gate.
+      in_annual_earned_134054_qit_exact_passes:
+        # Round-28 P1 #1 (annual earned): ($1,608,649 - $0.04 pre-tax health) / 12 = exact $134,054.08 - $131,072.08 QIT = exact $2,982.00 passes.
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
-        employment_income: {2026: 3_000_000}
-        health_savings_account_payroll_contributions: {2026: 0.06}
-      id_se_hsa_isolated_from_3m_passes:
-        # Round-27 P1 #1: $185,000.01 - $500.02 HSA = $184,499.99 < $184,500 -> 0.9235 applies -> $2,979.02 passes even alongside $3M IN row.
+        employment_income: {2026: 1_608_649}
+        pre_tax_health_insurance_premiums: {2026: 0.04}
+        medicaid_ltss_earned_income_deposited_to_qit: 131_072.08
+      in_annual_unearned_134054_qit_exact_passes:
+        # Round-28 P1 #1 (annual unearned): ($1,608,648 + $0.96) / 12 = exact $134,054.08 - $131,072.08 QIT = exact $2,982.00 passes.
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
-        employment_income: {2026: 185_000.01}
-        health_savings_account_payroll_contributions: {2026: 500.02}
-        self_employment_income: {2026: 1_200}
-        medicaid_ltss_earned_income_deposited_to_qit: 12_530
+        taxable_private_pension_income: {2026: 1_608_648}
+        tax_exempt_private_pension_income: {2026: 0.96}
+        medicaid_ltss_unearned_income_deposited_to_qit: 131_072.08
       in_131072_earned_qit_exact_passes:
         # Round-27 P1 #2 (earned): $131,072 - ($128,090.01 - $0.01) = exact $2,982.00 passes.
         is_ssi_aged_blind_disabled: {2026: true}
@@ -4016,25 +4027,73 @@
         medicaid_ltss_exempt_unearned_income_deposited_to_qit: 0.01
     marital_units:
       m1: {members: [in_small_se_statute_passes]}
-      m1b: {members: [id_small_se_no_tax_fails]}
+      m1a: {members: [ga_small_se_statute_passes]}
+      m1b: {members: [id_small_se_statute_passes]}
       m2: {members: [ga_farm_se_fails]}
       m3: {members: [ga_partnership_se_fails]}
       m4: {members: [in_composite_pensions_passes]}
-      m5: {members: [id_se_above_oasdi_cap_fails]}
-      m5b: {members: [id_se_hsa_reduces_covered_wages_passes]}
+      m5: {members: [id_se_above_oasdi_cap_statute_passes]}
+      m5b: {members: [id_se_at_oasdi_cap_hsa_statute_passes]}
       m6: {members: [id_se_below_oasdi_cap_passes]}
       m7: {members: [in_high_earned_qit_exempt_cent_fails]}
-      m8: {members: [in_unrelated_3m_wages_isolation]}
-      m9: {members: [id_se_hsa_isolated_from_3m_passes]}
+      m8: {members: [in_annual_earned_134054_qit_exact_passes]}
+      m9: {members: [in_annual_unearned_134054_qit_exact_passes]}
       m10: {members: [in_131072_earned_qit_exact_passes]}
       m11: {members: [in_131072_unearned_qit_exact_passes]}
     households:
-      h_in: {members: [in_small_se_statute_passes, in_composite_pensions_passes, in_high_earned_qit_exempt_cent_fails, in_unrelated_3m_wages_isolation, in_131072_earned_qit_exact_passes, in_131072_unearned_qit_exact_passes], state_code: {2026: IN}}
-      h_ga: {members: [ga_farm_se_fails, ga_partnership_se_fails], state_code: {2026: GA}}
-      h_id: {members: [id_small_se_no_tax_fails, id_se_above_oasdi_cap_fails, id_se_hsa_reduces_covered_wages_passes, id_se_below_oasdi_cap_passes, id_se_hsa_isolated_from_3m_passes], state_code: {2026: ID}}
+      h_in: {members: [in_small_se_statute_passes, in_composite_pensions_passes, in_high_earned_qit_exempt_cent_fails, in_annual_earned_134054_qit_exact_passes, in_annual_unearned_134054_qit_exact_passes, in_131072_earned_qit_exact_passes, in_131072_unearned_qit_exact_passes], state_code: {2026: IN}}
+      h_ga: {members: [ga_small_se_statute_passes, ga_farm_se_fails, ga_partnership_se_fails], state_code: {2026: GA}}
+      h_id: {members: [id_small_se_statute_passes, id_se_above_oasdi_cap_statute_passes, id_se_at_oasdi_cap_hsa_statute_passes, id_se_below_oasdi_cap_passes], state_code: {2026: ID}}
   output:
-    medicaid_ltss_individual_countable_income: [2_980.71, 2_983.42, 3_694, 3_694, 2_982, 2_986.67, 2_979.02, 2_977.27, 2_982.01, 250_000, 2_979.02, 2_982, 2_982]
-    is_medicaid_ltss_income_eligible: [true, false, false, false, true, false, true, true, false, false, true, true, true]
+    medicaid_ltss_individual_countable_income: [2_980.71, 2_980.71, 2_980.71, 3_694, 3_694, 2_982, 2_979.02, 2_979.02, 2_977.27, 2_982.01, 2_982, 2_982, 2_982, 2_982]
+    is_medicaid_ltss_income_eligible: [true, true, true, false, false, true, true, true, true, false, true, true, true, true]
+
+- name: Case 61c, Round-28 Idaho exact-cent auto-CP resource selection ([$2,000.01, $0] via cents selects CP -> [true, true]) and sparse ssi_earned_income isolation for GA ($36,000 wages stays $3,000 -> false).
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      id_cp_cent_a:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_countable_resources_cents: 200_001
+      id_cp_cent_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_countable_resources_cents: 0
+      ga_wages_unaffected_fails:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 36_000}
+      unrelated_ssi_override:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ssi_earned_income: {2026: 12}
+    marital_units:
+      m_id: {members: [id_cp_cent_a, id_cp_cent_b]}
+      m_ga: {members: [ga_wages_unaffected_fails]}
+      m_other: {members: [unrelated_ssi_override]}
+    households:
+      h_id: {members: [id_cp_cent_a, id_cp_cent_b], state_code: {2026: ID}}
+      h_ga: {members: [ga_wages_unaffected_fails], state_code: {2026: GA}}
+      h_other: {members: [unrelated_ssi_override], state_code: {2026: IN}}
+  output:
+    medicaid_ltss_individual_countable_income: [1_000, 1_000, 3_000, 1]
+    is_medicaid_ltss_income_eligible: [true, true, false, true]
+    medicaid_ltss_csra_resource_eligible: [true, true, true, true]
+    is_medicaid_ltss_financial_threshold_eligible: [true, true, false, true]
 
 - name: Case 61b, Round-25 Idaho direct medicaid_ltss_assistance_unit_size=1 shared CP (migrated from Python).
   period: 2026-07

@@ -151,10 +151,31 @@ class medicaid_ltss_home_equity_eligible(Variable):
             )
 
         if sim is not None:
+            from policyengine_core import periods as pe_periods
 
             def _period_ord(p):
                 return p.start.year * 10000 + p.start.month * 100 + p.start.day
 
+            def _parse_period(raw_p):
+                if raw_p is None:
+                    return None
+                try:
+                    return pe_periods.period(str(raw_p))
+                except Exception:
+                    return None
+
+            def _branch_ancestors(sim_obj):
+                names = []
+                cur = sim_obj
+                while cur is not None:
+                    b = getattr(cur, "branch_name", "default")
+                    if b not in names:
+                        names.append(b)
+                    cur = getattr(cur, "parent_branch", None)
+                return names
+
+            ancestor_branches = _branch_ancestors(sim)
+            default_in_p = _parse_period(getattr(sim, "default_input_period", None))
             sit_people = (
                 sim.situation_input.get("people", {})
                 if isinstance(getattr(sim, "situation_input", None), dict)
@@ -174,44 +195,80 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 else set()
             )
 
-            def _explicit_mask(holder, var_name, p_in, arr_np):
-                # A named branch override written via branch.set_input supplies
-                # a full vector for that branch; treat all elements as explicit.
-                if (
-                    branch_name != "default"
-                    and holder._get_array_from_storage(p_in, branch_name) is not None
-                ):
-                    return np.ones(n_people, dtype=bool), True
-                # A default-branch set_input overwrite on this exact variable
-                # and period advances its stored sequence number past the
-                # initial _first_stored sequence number without being affected
-                # by overwrites to unrelated variables.
-                if var_name == "medicaid_ltss_home_ownership_share":
-                    seq_map = getattr(
-                        getattr(holder, "_memory_storage", None),
-                        "_sequence_numbers",
-                        {},
-                    )
-                    cur_seq = seq_map.get(f"{branch_name}:{p_in}")
-                    first_seq = first_stored.get(var_name, {}).get(p_in)
+            def _explicit_mask(holder, var_name, p_in, arr_np, prior_rat_latest=None):
+                # Any non-default branch or ancestor branch override written via
+                # branch.set_input supplies a full vector; treat all elements as
+                # explicit so child branches inherit parent branch overwrites.
+                for anc_branch in ancestor_branches:
+                    if (
+                        anc_branch != "default"
+                        and holder._get_array_from_storage(p_in, anc_branch) is not None
+                    ):
+                        return np.ones(n_people, dtype=bool), True
+                # Persisted post-init set_input record (survives
+                # drop_computed_arrays() and propagates to child branches).
+                recorded_set = getattr(holder, "_ltss_set_inputs", None)
+                if recorded_set:
+                    for anc_branch in ancestor_branches:
+                        if (anc_branch, p_in) in recorded_set:
+                            return np.ones(n_people, dtype=bool), True
+                # Fallback for direct CoreSimulation overwrites before any
+                # drop_computed_arrays(): compare sequence number vs
+                # _first_stored and persist on the holder.
+                seq_map = getattr(
+                    getattr(holder, "_memory_storage", None),
+                    "_sequence_numbers",
+                    {},
+                )
+                first_seq = first_stored.get(var_name, {}).get(p_in)
+                for anc_branch in ancestor_branches:
+                    cur_seq = seq_map.get(f"{anc_branch}:{p_in}")
                     if (
                         cur_seq is not None
                         and first_seq is not None
                         and cur_seq > first_seq
                     ):
+                        rec = getattr(holder, "_ltss_set_inputs", None)
+                        if rec is None:
+                            rec = set()
+                            holder._ltss_set_inputs = rec
+                        rec.add((anc_branch, p_in))
                         return np.ones(n_people, dtype=bool), True
                 if len(person_ids) == n_people and sit_people:
-                    p_str = str(p_in)
-                    y_str = str(p_in.start.year)
                     mask = np.zeros(n_people, dtype=bool)
                     any_sit_for_period = False
                     for idx, pid in enumerate(person_ids):
                         p_data = sit_people.get(pid)
                         if not isinstance(p_data, dict):
                             continue
+                        if var_name not in p_data:
+                            continue
                         v_in = p_data.get(var_name)
-                        if isinstance(v_in, dict) and (
-                            p_str in v_in or (p_in.unit == YEAR and y_str in v_in)
+                        if v_in is None:
+                            continue
+                        if isinstance(v_in, dict):
+                            for k, val in v_in.items():
+                                if val is None:
+                                    continue
+                                pk = _parse_period(k)
+                                if pk is not None and (
+                                    pk == p_in
+                                    or (
+                                        p_in.unit == YEAR
+                                        and pk.unit == YEAR
+                                        and pk.start.year == p_in.start.year
+                                    )
+                                ):
+                                    mask[idx] = True
+                                    any_sit_for_period = True
+                                    break
+                        elif default_in_p is not None and (
+                            default_in_p == p_in
+                            or (
+                                p_in.unit == YEAR
+                                and default_in_p.unit == YEAR
+                                and default_in_p.start.year == p_in.start.year
+                            )
                         ):
                             mask[idx] = True
                             any_sit_for_period = True
@@ -230,20 +287,30 @@ class medicaid_ltss_home_equity_eligible(Variable):
                             return non_default, False
                     return np.ones(n_people, dtype=bool), True
                 # When built via SimulationBuilder without situation_input (e.g.
-                # YAML test runner), infer sparse per-person entries from
-                # non-default values. For medicaid_ltss_home_ownership_share
-                # all-zero arrays at a period where preprocess_situation already
-                # recorded explicit zero overrides on numerator/denominator,
-                # defer to the exact per-person rational mask unless overwritten.
+                # YAML test runner): for ordinary shares, only treat zero entries
+                # as padded for people who have an earlier rational share
+                # (explicit July zeros for rational holders are already mirrored
+                # to num=0/den=1 by preprocess_situation). People without earlier
+                # rational shares preserve explicit zeros normally.
                 default_val = holder.variable.default_value
+                if var_name == "medicaid_ltss_home_ownership_share":
+                    p_ord_cur = _period_ord(p_in)
+                    has_prior_rat = (
+                        (prior_rat_latest >= 0) & (prior_rat_latest < p_ord_cur)
+                        if prior_rat_latest is not None
+                        else np.zeros(n_people, dtype=bool)
+                    )
+                    if not np.any(has_prior_rat):
+                        return np.ones(n_people, dtype=bool), False
+                    non_default = arr_np != default_val
+                    if np.any(non_default):
+                        return non_default | (~has_prior_rat), False
+                    if p_in in num_periods_set:
+                        return ~has_prior_rat, False
+                    return np.ones(n_people, dtype=bool), True
                 non_default = arr_np != default_val
                 if np.any(non_default):
                     return non_default, False
-                if (
-                    var_name == "medicaid_ltss_home_ownership_share"
-                    and p_in in num_periods_set
-                ):
-                    return np.zeros(n_people, dtype=bool), False
                 return np.ones(n_people, dtype=bool), True
 
             cur_ord = _period_ord(period)
@@ -279,7 +346,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
                         rat_latest = np.where(
                             exp_mask & (arr_np >= 0),
                             np.maximum(rat_latest, p_ord),
-                            rat_latest,
+                            np.where(exp_mask & (arr_np < 0), -1, rat_latest),
                         )
                 if in_periods:
                     eff_share_num = tracked_num
@@ -306,9 +373,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
                         )
                         tracked_den = np.where(exp_mask, arr_np, tracked_den)
                         rat_latest = np.where(
-                            exp_mask & (arr_np != 0),
+                            exp_mask & (arr_np > 0),
                             np.maximum(rat_latest, p_ord),
-                            rat_latest,
+                            np.where(exp_mask & (arr_np <= 0), -1, rat_latest),
                         )
                 if in_periods:
                     eff_share_den = tracked_den
@@ -332,6 +399,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
                             "medicaid_ltss_home_ownership_share",
                             p_in,
                             arr_np,
+                            prior_rat_latest=rat_latest,
                         )
                         tracked_ord = np.where(exp_mask, arr_np, tracked_ord)
                         ord_latest = np.where(

@@ -19902,8 +19902,11 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Do positive net earnings from self-employment below $400 receive the 0.9235 NESE deduction for a Georgia institutional Medicaid applicant under 42 U.S.C. section 1382a(a)(1)(B) and section 411(a)(11), or does SSA POMS SI 00820.210 withhold the 0.9235 deduction unless adjusted NESE is at least $400 under 42 U.S.C. section 411(b)(2)?
+  question: Do positive net earnings from self-employment receive the 0.9235 NESE deduction (including below $400) for a Georgia institutional Medicaid applicant under 42 U.S.C. section 1396a(r)(2), section 1382a(a)(1)(B), and section 411(a)(11), or do Georgia PAMMS section 2415 (disallowing portions of self-employment taxes) and SSA POMS SI 00820.210 (withholding the 0.9235 deduction below $400 under section 411(b)(2)) disallow the deduction?
   sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(r)(2)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm
   - kind: statute
     citation: 42 U.S.C. section 1382a(a)(1)(B)
     url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXVI-partA-sec1382a.htm
@@ -19911,15 +19914,15 @@ candidates:
     citation: 42 U.S.C. section 411(a)(11) and (b)(2)
     url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapII-sec411.htm
   - kind: manual
-    citation: Georgia DHS Medicaid Policy Manual section 2499 (Treatment of Income)
-    url: https://pamms.dhs.ga.gov/dfcs/medicaid/2499/
+    citation: Georgia DHS Medicaid Policy Manual section 2415 (Self-Employment) and section 2499 (Treatment of Income)
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/2415/
   - kind: manual
     citation: SSA POMS SI 00820.210 (Net Earnings from Self-Employment)
     url: https://secure.ssa.gov/poms.nsf/lnx/0500820210
   readings:
     statute: Under 42 U.S.C. section 1396a(r)(2) and section 1382a(a)(1)(B), SSI earned income includes net earnings from self-employment as defined in 42 U.S.C. section 411(a), which incorporates paragraph (a)(11)'s 0.9235 deduction for all positive net earnings without importing section 411(b)(2)'s $400 taxable-income floor.
-    other: SSA POMS SI 00820.210 withholds the 0.9235 deduction unless net earnings multiplied by 0.9235 are at least $400.
-  example: In 2026, a Georgia nursing-facility applicant with $35,376/year in wages and $425/year in positive self-employment income has $2,980.71/month countable earned income and passes the $2,982 special income limit under 42 U.S.C. section 1382a(a)(1)(B) and section 411(a)(11), versus $2,983.42/month and failing under SSA POMS SI 00820.210.
+    other: Georgia PAMMS section 2415 lists portions of self-employment taxes as non-allowable expenses, and SSA POMS SI 00820.210 withholds the 0.9235 deduction unless net earnings multiplied by 0.9235 are at least $400.
+  example: In 2026, a Georgia nursing-facility applicant with $35,376/year in wages and $425/year in positive self-employment income has $2,980.71/month countable earned income and passes the $2,982 special income limit under 42 U.S.C. section 1382a(a)(1)(B) and section 411(a)(11), versus $2,983.42/month and failing under Georgia PAMMS section 2415 or SSA POMS SI 00820.210.
   pe_us:
     follows: statute
     code:
@@ -19928,7 +19931,42 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11745
   state: ruled
-  note: Statute-first rule applies. Georgia follows federal SSI earned-income methodology under 42 U.S.C. section 1382a(a)(1)(B) and section 411(a)(11) (0.9235 NESE deduction on all positive net earnings) without SSA POMS SI 00820.210's $400 threshold.
+  note: Statute-first rule applies. Georgia is an SSI-criteria state under 42 U.S.C. section 1396a(r)(2) and follows federal SSI earned-income methodology under 42 U.S.C. section 1382a(a)(1)(B) and section 411(a)(11) (0.9235 NESE deduction on all positive net earnings) over GA PAMMS section 2415 and SSA POMS SI 00820.210.
+- id: us-id:medicaid-ltss-self-employment-nese-tax-paid-gate
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: May Idaho restrict the 7.65% (0.9235) self-employment net-earnings deduction to applicants with more than $400 of net self-employment income who pay Social Security self-employment tax under IDAPA 16.03.05.401.04, or does 42 U.S.C. section 1396a(r)(2), section 1382a(a)(1)(B), and section 411(a)(11) require granting the 0.9235 deduction to all positive net self-employment earnings in an SSI-criteria state?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(r)(2)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm
+  - kind: statute
+    citation: 42 U.S.C. section 1382a(a)(1)(B)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXVI-partA-sec1382a.htm
+  - kind: statute
+    citation: 42 U.S.C. section 411(a)(11)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapII-sec411.htm
+  - kind: manual
+    citation: SSA POMS SI 01715.020 (List of State Medicaid Programs for the Aged, Blind and Disabled — Idaho SSI-criteria classification)
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501715020%21opendocument
+  - kind: regulation
+    citation: IDAPA 16.03.05.401.04 (Net Self-Employment Income Seven and Sixty-Five Hundredths Percent Deduction)
+    url: https://files.dfm.idaho.gov/dfm-admin-website/rules/current/16/160305.pdf#page=34
+  readings:
+    statute: Idaho is an SSI-criteria state under 42 U.S.C. section 1396a(r)(2), which prohibits income methodologies more restrictive than SSI. Federal SSI earned income under 42 U.S.C. section 1382a(a)(1)(B) incorporates 42 U.S.C. section 411(a)(11)'s 0.9235 NESE deduction for all positive net self-employment earnings without a $400 floor or Social Security tax-paid condition.
+    other: IDAPA 16.03.05.401.04 allows the 7.65% deduction only if net self-employment income exceeds $400/year and self-employment Social Security tax is paid (disallowing the deduction below $400 or at/above the OASDI wage base).
+  example: In 2026, an Idaho nursing-facility applicant with $2,948/month in unearned income and $425/year in positive self-employment income has $2,980.71/month countable income and passes the $2,982 special income limit under 42 U.S.C. sections 1396a(r)(2), 1382a(a)(1)(B), and 411(a)(11), versus $2,983.42/month and failing under IDAPA 16.03.05.401.04.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_gross_earned_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first rule applies. As an SSI-criteria state barred by 42 U.S.C. section 1396a(r)(2) from using a more restrictive income methodology than SSI, Idaho follows 42 U.S.C. section 1382a(a)(1)(B) and section 411(a)(11) (0.9235 NESE deduction on all positive net self-employment earnings) over IDAPA 16.03.05.401.04's $400 / Social Security tax-paid gate.
 - id: us-ga:medicaid-ltss-30-day-early-death
   program: medicaid-ltss
   years:

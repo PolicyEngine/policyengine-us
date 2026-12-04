@@ -281,14 +281,125 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             return raw_values
         return where(batch3_state, np.zeros_like(raw_values), raw_values)
 
+    def _recover_unique_cent(values):
+        arr32 = np.asarray(values, dtype=np.float32)
+        arr64 = arr32.astype(np.float64)
+        rounded = np.round(arr64, 2)
+        unique_cent = (
+            (rounded.astype(np.float32) == arr32)
+            & (np.round(rounded - 0.01, 2).astype(np.float32) != arr32)
+            & (np.round(rounded + 0.01, 2).astype(np.float32) != arr32)
+        )
+        return np.where(unique_cent, rounded, arr64)
+
+    def _ssi_direct_override_mask(var_name, target_period):
+        n_people = len(earned)
+        if not _is_unmodified_baseline(var_name, target_period):
+            return np.ones(n_people, dtype=bool)
+        if not _has_direct_input(var_name, target_period):
+            return np.zeros(n_people, dtype=bool)
+        sim = getattr(person, "simulation", None)
+        holder = person.get_holder(var_name) if sim is not None else None
+        if holder is None:
+            return np.zeros(n_people, dtype=bool)
+        arr = holder.get_array(target_period, branch_name=branch_name)
+        arr_np = (
+            np.asarray(arr, dtype=np.float64)
+            if arr is not None
+            else np.zeros(n_people, dtype=np.float64)
+        )
+        cur = sim
+        anc_branches = []
+        while cur is not None:
+            b = getattr(cur, "branch_name", "default")
+            if b not in anc_branches:
+                anc_branches.append(b)
+            cur = getattr(cur, "parent_branch", None)
+        for anc_b in anc_branches:
+            if (
+                anc_b != "default"
+                and holder._get_array_from_storage(target_period, anc_b) is not None
+            ):
+                return np.ones(n_people, dtype=bool)
+        recorded_set = getattr(holder, "_ltss_set_inputs", None)
+        if recorded_set:
+            for anc_b in anc_branches:
+                if (anc_b, target_period) in recorded_set:
+                    return np.ones(n_people, dtype=bool)
+        sit_people = (
+            sim.situation_input.get("people", {})
+            if isinstance(getattr(sim, "situation_input", None), dict)
+            else {}
+        )
+        person_ids = list(getattr(person, "ids", ()))
+        if len(person_ids) == n_people and sit_people:
+            from policyengine_core import periods as pe_periods
+
+            default_in_p = None
+            raw_def = getattr(sim, "default_input_period", None)
+            if raw_def is not None:
+                try:
+                    default_in_p = pe_periods.period(str(raw_def))
+                except Exception:
+                    default_in_p = None
+            mask = np.zeros(n_people, dtype=bool)
+            any_sit = False
+            for idx, pid in enumerate(person_ids):
+                p_data = sit_people.get(pid)
+                if not isinstance(p_data, dict) or var_name not in p_data:
+                    continue
+                v_in = p_data.get(var_name)
+                if v_in is None:
+                    continue
+                if isinstance(v_in, dict):
+                    for k, val in v_in.items():
+                        if val is None:
+                            continue
+                        try:
+                            pk = pe_periods.period(str(k))
+                        except Exception:
+                            continue
+                        if pk == target_period or (
+                            target_period.unit == YEAR
+                            and pk.unit == YEAR
+                            and pk.start.year == target_period.start.year
+                        ):
+                            mask[idx] = True
+                            any_sit = True
+                            break
+                elif default_in_p is not None and (
+                    default_in_p == target_period
+                    or (
+                        target_period.unit == YEAR
+                        and default_in_p.unit == YEAR
+                        and default_in_p.start.year == target_period.start.year
+                    )
+                ):
+                    mask[idx] = True
+                    any_sit = True
+            if any_sit:
+                omitted = ~mask
+                default_val = holder.variable.default_value
+                if np.any(omitted) and np.any(arr_np[omitted] != default_val):
+                    return np.ones(n_people, dtype=bool)
+                return mask
+            return np.ones(n_people, dtype=bool)
+        arr_f32 = (
+            np.asarray(arr, dtype=np.float32)
+            if arr is not None
+            else np.zeros(n_people, dtype=np.float32)
+        )
+        non_default = (arr_f32 != holder.variable.default_value) | np.signbit(arr_f32)
+        if np.any(non_default):
+            return non_default
+        return np.ones(n_people, dtype=bool)
+
     if np.any(in_used_annual_earned):
         earned_sources = parameters(year).gov.ssa.ssi.income.sources.earned
         all_earned_vars = all(source in tbs_vars for source in earned_sources)
-        p_payroll = parameters(year).gov.irs.payroll
-        nese_factor = (
-            1.0
-            - float(p_payroll.social_security.rate.employer)
-            - float(p_payroll.medicare.rate.employer)
+        p_se = parameters(year).gov.irs.self_employment
+        nese_factor = 1.0 - 0.5 * (
+            float(p_se.rate.social_security) + float(p_se.rate.medicare)
         )
         se_source_names = {
             "self_employment_income",
@@ -296,10 +407,6 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             "farm_operations_income",
             "partnership_self_employment_net_earnings",
         }
-        se_tax_threshold = float(
-            parameters(year).gov.irs.self_employment.net_earnings_exemption
-        )
-        ss_wage_base = float(parameters(year).gov.irs.payroll.social_security.cap)
         raw_earned_sum = np.zeros_like(earned, dtype=np.float64)
         non_se_sum = np.zeros_like(earned, dtype=np.float64)
         se_sum = np.zeros_like(earned, dtype=np.float64)
@@ -334,41 +441,8 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             0.0,
         )
         pretax_offset = np.minimum(wages_for_fica, pretax_for_fica)
-        fica_deductions_64 = np.zeros_like(earned, dtype=np.float64)
-        try:
-            fica_contrib_sources = parameters(
-                year
-            ).gov.irs.gross_income.fica_pre_tax_contributions
-            for f_src in fica_contrib_sources:
-                if f_src in tbs_vars:
-                    fica_deductions_64 = fica_deductions_64 + _exact_annual_64(f_src)
-            covered_wages = np.maximum(wages_for_fica - fica_deductions_64, 0.0)
-        except Exception:
-            covered_wages = np.maximum(_exact_annual_64("payroll_tax_gross_wages"), 0.0)
-        if "payroll_tax_gross_wages" in tbs_vars:
-            payroll_wages_64 = np.maximum(
-                _exact_annual_64("payroll_tax_gross_wages"), 0.0
-            )
-            wage_tol = np.maximum(
-                0.05,
-                2.0
-                * np.spacing(np.abs(payroll_wages_64.astype(np.float32))).astype(
-                    np.float64
-                ),
-            )
-            covered_wages = np.where(
-                np.abs(payroll_wages_64 - covered_wages) > wage_tol,
-                payroll_wages_64,
-                covered_wages,
-            )
-        apply_nese = np.where(
-            state == states.ID,
-            ((se_sum * nese_factor) >= se_tax_threshold)
-            & (covered_wages < ss_wage_base),
-            se_sum > 0.0,
-        )
         nese_se_sum = np.where(
-            apply_nese,
+            se_sum > 0.0,
             se_sum * nese_factor,
             se_sum,
         )
@@ -377,10 +451,9 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             raw_earned_sum = raw_earned_sum - pretax_offset
             batch3_earned_sum = batch3_earned_sum - pretax_offset
         selected_earned_sum = where(batch3_state, batch3_earned_sum, raw_earned_sum)
-        ssi_e_overridden = _has_direct_input(
-            "ssi_earned_income", year
-        ) or not _is_unmodified_baseline("ssi_earned_income", year)
-        if all_earned_vars or ssi_e_overridden:
+        ssi_e_override_mask = _ssi_direct_override_mask("ssi_earned_income", year)
+        ssi_e_any_overridden = bool(np.any(ssi_e_override_mask))
+        if all_earned_vars or ssi_e_any_overridden:
             try:
                 ssi_e_val = _recover_cents(person("ssi_earned_income", year))
             except AttributeError:
@@ -402,7 +475,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
 
                 _sh.record_store("ssi_earned_income", year, next_sequence_number())
         in_gross_earned = np.maximum(
-            (ssi_e_val if ssi_e_overridden else selected_earned_sum)
+            where(ssi_e_override_mask, ssi_e_val, selected_earned_sum)
             / float(MONTHS_IN_YEAR),
             0.0,
         )
@@ -411,7 +484,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         )
         in_e_dep = np.minimum(
             np.maximum(
-                _recover_cents(
+                _recover_unique_cent(
                     max_(
                         _month_scoped_batch3(
                             "medicaid_ltss_earned_income_deposited_to_qit",
@@ -422,7 +495,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                         0,
                     )
                 )
-                - _recover_cents(
+                - _recover_unique_cent(
                     max_(
                         _month_scoped_batch3(
                             "medicaid_ltss_exempt_earned_income_deposited_to_qit",
@@ -439,13 +512,13 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             in_gross_earned,
         )
         e_covered = np.minimum(
-            _recover_cents(
+            _recover_unique_cent(
                 max_(person("medicaid_ltss_qit_covered_earned_income", period), 0)
             ),
             in_gross_earned,
         )
         e_covered_dep = np.minimum(
-            _recover_cents(
+            _recover_unique_cent(
                 max_(
                     person("medicaid_ltss_qit_covered_earned_income_deposited", period),
                     0,
@@ -490,12 +563,10 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                 )
             )
             in_unearned_sum = in_unearned_sum + np.maximum(val, 0.0)
-        ssi_u_overridden = _has_direct_input(
-            "ssi_unearned_income", year
-        ) or not _is_unmodified_baseline("ssi_unearned_income", year)
+        ssi_u_override_mask = _ssi_direct_override_mask("ssi_unearned_income", year)
         ssi_u_val = _recover_cents(person("ssi_unearned_income", year))
         in_gross_unearned = np.maximum(
-            (ssi_u_val if ssi_u_overridden else in_unearned_sum)
+            where(ssi_u_override_mask, ssi_u_val, in_unearned_sum)
             / float(MONTHS_IN_YEAR),
             0.0,
         )
@@ -504,7 +575,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         )
         in_u_dep = np.minimum(
             np.maximum(
-                _recover_cents(
+                _recover_unique_cent(
                     max_(
                         _month_scoped_batch3(
                             "medicaid_ltss_unearned_income_deposited_to_qit",
@@ -515,7 +586,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                         0,
                     )
                 )
-                - _recover_cents(
+                - _recover_unique_cent(
                     max_(
                         _month_scoped_batch3(
                             "medicaid_ltss_exempt_unearned_income_deposited_to_qit",
@@ -532,13 +603,13 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             in_gross_unearned,
         )
         u_covered = np.minimum(
-            _recover_cents(
+            _recover_unique_cent(
                 max_(person("medicaid_ltss_qit_covered_unearned_income", period), 0)
             ),
             in_gross_unearned,
         )
         u_covered_dep = np.minimum(
-            _recover_cents(
+            _recover_unique_cent(
                 max_(
                     person(
                         "medicaid_ltss_qit_covered_unearned_income_deposited",
@@ -1013,6 +1084,10 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                     period,
                     next_sequence_number(),
                 )
+    id_res_cents = np.asarray(
+        person("medicaid_ltss_countable_resources_cents", period), dtype=np.int64
+    )
+    id_resources64 = where(id_res_cents >= 0, id_res_cents / 100.0, id_resources64)
     id_res_limit64 = _recover_cents(
         parameters(period).gov.ssa.ssi.eligibility.resources.limit.individual
     )
