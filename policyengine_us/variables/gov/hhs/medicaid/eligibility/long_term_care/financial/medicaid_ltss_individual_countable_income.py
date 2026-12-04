@@ -1173,6 +1173,23 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                             dtype=np.float32,
                         )
                 ar_ltci_val = where(ar_ltci_exp_mask, ar_ltci_val, ar_ltci_fb)
+    elif (
+        not ar_ltci_has_calc
+        and period in ar_ltci_periods
+        and period.this_year not in ar_ltci_periods
+    ):
+        ar_ltci_m_h = (
+            person.get_holder("medicaid_ltss_ltci_explicit_input_marker")
+            if getattr(person, "simulation", None) is not None
+            else None
+        )
+        if ar_ltci_m_h is not None and period in ar_ltci_m_h.get_input_periods(
+            branch_name=branch_name
+        ):
+            ar_ltci_exp_mask = np.asarray(
+                person("medicaid_ltss_ltci_explicit_input_marker", period), dtype=bool
+            )
+            ar_ltci_val = where(ar_ltci_exp_mask, ar_ltci_val, np.float32(0.0))
     ar_ltci_raw = _recover_cents(
         max_(ar_ltci_val if ar_ltci_has_period else np.zeros_like(ar_ltci_val), 0)
     )

@@ -6533,3 +6533,316 @@ def test_batch6_round21_regressions():
             )[0]
         )
         assert r_base == r_sparse == expected
+
+
+def test_batch6_round22_regressions():
+    """Verify all 6 Batch 6 Round-22 P1 fixes."""
+    from policyengine_core.periods import MONTH
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import Variable
+    from policyengine_us.model_api import USD, Person
+
+    # 1 (P1 #1): Mixed DE+OK with direct DE qit_adjusted_earned_income avoids CycleError under baseline & $2,500 SIL reform.
+    class _Sil2500Reform(Reform):
+        def apply(self):
+            class medicaid_ltss_special_income_limit(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "Fixed $2,500 SIL"
+
+                def formula(person, period, parameters):
+                    return np.full(person.count, 2_500.0, dtype=np.float32)
+
+            self.update_variable(medicaid_ltss_special_income_limit)
+
+    de_ok_sit = {
+        "people": {
+            "de_p": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_qit_adjusted_earned_income": {PERIOD: 500},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_500},
+            },
+            "ok_p": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_500},
+                "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 1_000},
+            },
+        },
+        "marital_units": {"m1": {"members": ["de_p"]}, "m2": {"members": ["ok_p"]}},
+        "households": {
+            "h1": {"members": ["de_p"], "state_code": {YEAR: "DE"}},
+            "h2": {"members": ["ok_p"], "state_code": {YEAR: "OK"}},
+        },
+    }
+    for ref in (None, _Sil2500Reform):
+        s_do = Simulation(reform=ref, situation=de_ok_sit)
+        assert list(s_do.calculate("medicaid_ltss_assistance_unit_size", PERIOD)) == [
+            1,
+            1,
+        ]
+
+    # 2 (P1 #2): TX couple at exact $5,964 via annual income + QIT keeps [2, 2] with unrelated OK household.
+    tx_base = {
+        "a": {
+            "age": {YEAR: 75},
+            "is_ssi_aged_blind_disabled": {YEAR: True},
+            "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+            "medicaid_ltss_waiver": {PERIOD: "NONE"},
+            "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 2},
+            "taxable_private_pension_income": {YEAR: 500_000},
+            "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 37_036},
+        },
+        "b": {
+            "age": {YEAR: 75},
+            "is_ssi_aged_blind_disabled": {YEAR: True},
+            "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+            "medicaid_ltss_waiver": {PERIOD: "NONE"},
+            "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 2},
+            "taxable_private_pension_income": {YEAR: 16_000},
+        },
+    }
+    s_tx_ok = Simulation(
+        situation={
+            "people": {
+                **tx_base,
+                "c": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000},
+                },
+            },
+            "marital_units": {
+                "m_tx": {"members": ["a", "b"]},
+                "m_ok": {"members": ["c"]},
+            },
+            "households": {
+                "h_tx": {"members": ["a", "b"], "state_code": {YEAR: "TX"}},
+                "h_ok": {"members": ["c"], "state_code": {YEAR: "OK"}},
+            },
+        }
+    )
+    assert list(
+        s_tx_ok.calculate("medicaid_ltss_assistance_unit_size", PERIOD)[:2]
+    ) == [
+        2,
+        2,
+    ]
+    assert list(
+        s_tx_ok.calculate("is_medicaid_ltss_income_eligible", PERIOD)[:2].astype(bool)
+    ) == [True, True]
+
+    # 3 (P1 #3): Sparse KY timing preserves Core carry-over (June True -> July True) under formula-free reform.
+    class _KyFormulaFreeReform(Reform):
+        def apply(self):
+            class ky_medicaid_ltss_is_month_of_separation_from_parents(Variable):
+                value_type = bool
+                entity = Person
+                definition_period = MONTH
+                label = "KY formula-free minor sep"
+                default_value = False
+
+            self.replace_variable(ky_medicaid_ltss_is_month_of_separation_from_parents)
+
+    s_ky_co = Simulation(
+        reform=_KyFormulaFreeReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 15},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-06": "INSTITUTIONAL",
+                        PERIOD: "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-06": "NONE", PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-06": 1,
+                        PERIOD: 1,
+                    },
+                    "ky_medicaid_ltss_is_month_of_separation_from_parents": {
+                        "2026-06": True
+                    },
+                },
+                "b": {
+                    "age": {YEAR: 15},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "ky_medicaid_ltss_is_month_of_separation_from_parents": {
+                        PERIOD: False
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "KY"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "KY"}},
+            },
+        },
+    )
+    assert list(
+        s_ky_co.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+    ) == ["UNMODELED", "SPECIAL_INCOME"]
+
+    # 4 (P1 #4): set_input(is_initial_eligibility_determination=False) invalidates cached KY minor separation flag.
+    s_ky_inv = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 15},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                }
+            },
+            "marital_units": {"m1": {"members": ["a"]}},
+            "households": {"h1": {"members": ["a"], "state_code": {YEAR: "KY"}}},
+        }
+    )
+    assert (
+        s_ky_inv.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[0]
+        == "UNMODELED"
+    )
+    s_ky_inv.set_input(
+        "medicaid_ltss_is_initial_eligibility_determination", PERIOD, [False]
+    )
+    assert (
+        s_ky_inv.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[0]
+        == "SPECIAL_INCOME"
+    )
+
+    # 5 (P1 #5): Unrelated same-month LTCI input does not activate a reformed $1,000 formula-free default for omitted AR applicant.
+    class _ArLtciDefault1000Reform(Reform):
+        def apply(self):
+            class medicaid_ltss_long_term_care_insurance_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "AR LTCI default 1000"
+                default_value = 1_000.0
+
+            self.replace_variable(medicaid_ltss_long_term_care_insurance_income)
+
+    s_ar_def = Simulation(
+        reform=_ArLtciDefault1000Reform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_500},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000},
+                    "medicaid_ltss_long_term_care_insurance_income": {PERIOD: 100},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "AR"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "AR"}},
+            },
+        },
+    )
+    assert not bool(s_ar_def.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 6 (P1 #6): Sparse KY CSRA default $150,000.02 with all-false defined_for uses Core's float32 cast (matching alone=False).
+    class _KyCsraDefCastReform(Reform):
+        def apply(self):
+            class ky_always_false(Variable):
+                value_type = bool
+                entity = Person
+                definition_period = MONTH
+                label = "Always false"
+                default_value = False
+
+            if "ky_always_false" not in self.variables:
+                self.add_variable(ky_always_false)
+
+            class medicaid_ltss_csra(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "KY CSRA default 150000.02"
+                default_value = 150_000.02
+                defined_for = "ky_always_false"
+
+                def formula(person, period, parameters):
+                    return np.full(person.count, 50_000.0, dtype=np.float32)
+
+            self.replace_variable(medicaid_ltss_csra)
+
+    ky_csra_alone = {
+        "people": {
+            "a": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                "medicaid_ltss_is_initial_eligibility_determination": {PERIOD: True},
+                "medicaid_ltss_countable_resources_cents": {PERIOD: 15_200_002},
+            }
+        },
+        "marital_units": {"m1": {"members": ["a"]}},
+        "households": {"h1": {"members": ["a"], "state_code": {YEAR: "KY"}}},
+    }
+    ky_csra_sparse = {
+        "people": {
+            **ky_csra_alone["people"],
+            "b": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_csra": {PERIOD: 50_000.0},
+            },
+        },
+        "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+        "households": {
+            "h1": {"members": ["a"], "state_code": {YEAR: "KY"}},
+            "h2": {"members": ["b"], "state_code": {YEAR: "KY"}},
+        },
+    }
+    assert (
+        bool(
+            Simulation(reform=_KyCsraDefCastReform, situation=ky_csra_alone).calculate(
+                "medicaid_ltss_csra_resource_eligible", PERIOD
+            )[0]
+        )
+        == bool(
+            Simulation(reform=_KyCsraDefCastReform, situation=ky_csra_sparse).calculate(
+                "medicaid_ltss_csra_resource_eligible", PERIOD
+            )[0]
+        )
+        is False
+    )

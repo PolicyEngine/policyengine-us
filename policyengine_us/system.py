@@ -864,6 +864,10 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
                     "medicaid_ltss_gross_earned_income",
                     "medicaid_ltss_gross_unearned_income",
                     "medicaid_ltss_needs_based_income",
+                    "ar_medicaid_ltss_is_month_of_institutional_entry",
+                    "ok_medicaid_ltss_is_month_of_separation_from_parents",
+                    "ky_medicaid_ltss_is_month_of_separation_from_parents",
+                    "ky_medicaid_ltss_is_month_of_institutional_separation",
                     "medicaid_ltss_assistance_unit_size",
                     "medicaid_ltss_special_income_limit",
                     "tx_medicaid_ltss_qit_opening_month_exclusion_applies",
@@ -972,6 +976,51 @@ def _resolve_sparse_initial_flag(simulation, variable_name, period, raw):
                 _formula_simulation.reset(token)
             if fb_raw is None:
                 fb_raw = flag_h.default_array()
+                if (
+                    getattr(
+                        simulation.tax_benefit_system,
+                        "auto_carry_over_input_variables",
+                        False,
+                    )
+                    and variable.calculate_output is None
+                ):
+                    earlier_inputs = sorted(
+                        (
+                            kp
+                            for kp in flag_h.get_input_periods(branch_name=branch)
+                            if kp != period and kp.start <= period.start
+                        ),
+                        key=lambda p: (
+                            p.unit == variable.definition_period,
+                            p.start,
+                            p.stop,
+                        ),
+                        reverse=True,
+                    )
+                    if earlier_inputs:
+                        fb_arr = np.array(fb_raw, copy=True)
+                        resolved = np.array(explicit_mask, dtype=bool, copy=True)
+                        marker_inputs = set(
+                            marker_h.get_input_periods(branch_name=branch)
+                        )
+                        for kp in earlier_inputs:
+                            if np.all(resolved):
+                                break
+                            kp_vals = flag_h.get_array(kp, branch_name=branch)
+                            if kp_vals is None:
+                                continue
+                            if kp in marker_inputs:
+                                kp_exp = np.asarray(
+                                    marker_h.get_array(kp, branch_name=branch),
+                                    dtype=bool,
+                                )
+                            else:
+                                kp_exp = np.ones(fb_arr.shape, dtype=bool)
+                            take = (~resolved) & kp_exp
+                            if np.any(take):
+                                fb_arr = np.where(take, kp_vals, fb_arr)
+                                resolved = resolved | take
+                        fb_raw = fb_arr
             if df_mask is not None:
                 fb_raw = np.where(df_mask, fb_raw, variable.default_value)
             fallback = simulation._cast_formula_result(fb_raw, variable)
@@ -1351,6 +1400,10 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
                     "medicaid_ltss_gross_earned_income",
                     "medicaid_ltss_gross_unearned_income",
                     "medicaid_ltss_needs_based_income",
+                    "ar_medicaid_ltss_is_month_of_institutional_entry",
+                    "ok_medicaid_ltss_is_month_of_separation_from_parents",
+                    "ky_medicaid_ltss_is_month_of_separation_from_parents",
+                    "ky_medicaid_ltss_is_month_of_institutional_separation",
                     "medicaid_ltss_assistance_unit_size",
                     "medicaid_ltss_special_income_limit",
                     "tx_medicaid_ltss_qit_opening_month_exclusion_applies",

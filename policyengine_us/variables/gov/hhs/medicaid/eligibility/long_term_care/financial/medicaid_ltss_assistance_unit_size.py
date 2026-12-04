@@ -209,145 +209,326 @@ class medicaid_ltss_assistance_unit_size(Variable):
         # In mixed DE/TX + OK simulations, calling QIT-adjusted or countable
         # income invokes ok_medicaid_ltss_income_trust_invalid ->
         # medicaid_ltss_special_income_limit, which cycles if SIL reads
-        # assistance_unit_size. Compute DE/TX QIT-adjusted income directly
-        # without invoking OK's trust check whenever the upstream vars are
-        # unmodified baseline without direct inputs.
-        use_direct_de_tx_qit = (
-            has_ok
-            and _var_is_unmodified_baseline("medicaid_ltss_qit_adjusted_earned_income")
-            and _var_is_unmodified_baseline(
-                "medicaid_ltss_qit_adjusted_unearned_income"
-            )
-            and _var_is_unmodified_baseline(
-                "medicaid_ltss_qit_adjusted_needs_based_income"
-            )
-        )
+        # assistance_unit_size. Compute each unmodified DE/TX QIT-adjusted
+        # component independently without invoking OK's trust check (including
+        # exact float64 annual/12 totals for non-DE states matching
+        # medicaid_ltss_couple_countable_income bit-for-bit).
         direct_de_tx_qit = None
-        if use_direct_de_tx_qit:
+        if has_ok:
+            year = period.this_year
+            tbs_vars = (
+                person.simulation.tax_benefit_system.variables
+                if getattr(person, "simulation", None) is not None
+                else {}
+            )
+
+            def _var_is_unmod_for_period(var_name, tgt_p):
+                if getattr(person, "simulation", None) is None:
+                    return False
+                from policyengine_us.system import system as _b_sys
+
+                vh = person.get_holder(var_name)
+                if vh is not None and tgt_p in vh.get_input_periods(
+                    branch_name=branch_name
+                ):
+                    return False
+                vo = tbs_vars.get(var_name)
+                bo = _b_sys.variables.get(var_name)
+                if vo is None or bo is None:
+                    return False
+                if getattr(vo, "is_neutralized", False) or getattr(
+                    vo, "is_deleted", False
+                ):
+                    return False
+                try:
+                    ab_t = parameters(tgt_p).gov.abolitions
+                    if var_name in ab_t and bool(ab_t[var_name]):
+                        return False
+                except Exception:
+                    pass
+                vfn = vo.get_formula(tgt_p)
+                bfn = bo.get_formula(tgt_p)
+                if vfn is not bfn and (
+                    vfn is None
+                    or bfn is None
+                    or getattr(vfn, "__code__", None) != getattr(bfn, "__code__", None)
+                ):
+                    return False
+                return (
+                    getattr(vo, "defined_for", None) == getattr(bo, "defined_for", None)
+                    and getattr(vo, "default_value", None)
+                    == getattr(bo, "default_value", None)
+                    and getattr(vo, "adds", None) == getattr(bo, "adds", None)
+                    and getattr(vo, "subtracts", None) == getattr(bo, "subtracts", None)
+                )
+
+            def _exact_annual_64_local(var_name):
+                val = _recover_cents_local(person(var_name, year))
+                if not _var_is_unmod_for_period(var_name, year):
+                    return val
+                vo = tbs_vars.get(var_name)
+                adds_list = getattr(vo, "adds", None) if vo is not None else None
+                if (
+                    vo is not None
+                    and vo.get_formula(year) is None
+                    and adds_list
+                    and isinstance(adds_list, (list, tuple))
+                    and not getattr(vo, "subtracts", None)
+                ):
+                    tot = np.zeros_like(val, dtype=np.float64)
+                    for sub_name in adds_list:
+                        if sub_name in tbs_vars:
+                            tot = tot + _exact_annual_64_local(sub_name)
+                        else:
+                            tot = tot + float(
+                                person.simulation.tax_benefit_system.parameters.get_child(
+                                    sub_name
+                                )(year)
+                            )
+                    return tot
+                return val
+
+            _tx_open = person(
+                "tx_medicaid_ltss_qit_opening_month_exclusion_applies", period
+            )
+            _tx_inv_qit = person(
+                "tx_medicaid_ltss_qit_opening_month_deposit_invalid", period
+            )
             _g_e = np.maximum(
                 _recover_cents_local(
                     person("medicaid_ltss_gross_earned_income", period)
                 ),
                 0.0,
             )
-            _e_raw_dep = np.maximum(
-                _recover_cents_local(
-                    person("medicaid_ltss_earned_income_deposited_to_qit", period)
-                ),
-                0.0,
-            )
-            _e_ex_dep = np.maximum(
-                _recover_cents_local(
-                    person(
-                        "medicaid_ltss_exempt_earned_income_deposited_to_qit", period
+            if _var_is_unmodified_baseline("medicaid_ltss_qit_adjusted_earned_income"):
+                _used_ann_e = (
+                    (state != state.possible_values.DE)
+                    & (
+                        person("medicaid_ltss_reported_gross_earned_income", period)
+                        == -1
                     )
-                ),
-                0.0,
-            )
-            _e_dep = np.minimum(np.maximum(_e_raw_dep - _e_ex_dep, 0.0), _g_e)
-            _e_cov = np.minimum(
-                np.maximum(
+                    & _var_is_unmodified_baseline("medicaid_ltss_gross_earned_income")
+                )
+                if np.any(_used_ann_e):
+                    _e_sources = parameters(year).gov.ssa.ssi.income.sources.earned
+                    _all_e_vars = all(s in tbs_vars for s in _e_sources)
+                    _raw_e_sum = np.zeros_like(_g_e, dtype=np.float64)
+                    for _src in _e_sources:
+                        _v = (
+                            _exact_annual_64_local(_src)
+                            if _src in tbs_vars
+                            else np.full_like(
+                                _g_e,
+                                float(
+                                    person.simulation.tax_benefit_system.parameters.get_child(
+                                        _src
+                                    )(year)
+                                ),
+                                dtype=np.float64,
+                            )
+                        )
+                        _raw_e_sum = _raw_e_sum + _v
+                    if "employment_income" in _e_sources:
+                        _w = np.maximum(
+                            _exact_annual_64_local("employment_income"), 0.0
+                        )
+                        _pt = np.maximum(
+                            _exact_annual_64_local("pre_tax_health_insurance_premiums"),
+                            0.0,
+                        )
+                        _raw_e_sum = _raw_e_sum - np.minimum(_w, _pt)
+                    _ssi_e_ov = not _var_is_unmod_for_period("ssi_earned_income", year)
+                    if _all_e_vars or _ssi_e_ov:
+                        try:
+                            _ssi_e_val = _recover_cents_local(
+                                person("ssi_earned_income", year)
+                            )
+                        except AttributeError:
+                            _ssi_e_val = _raw_e_sum
+                    else:
+                        _ssi_e_val = _raw_e_sum
+                    _ann_g_e = np.maximum(
+                        (_ssi_e_val if _ssi_e_ov else _raw_e_sum)
+                        / float(MONTHS_IN_YEAR),
+                        0.0,
+                    )
+                    _g_e = where(_used_ann_e, _ann_g_e, _g_e)
+                _e_raw_dep = np.maximum(
                     _recover_cents_local(
-                        person("medicaid_ltss_qit_covered_earned_income", period)
+                        person("medicaid_ltss_earned_income_deposited_to_qit", period)
                     ),
                     0.0,
-                ),
-                _g_e,
-            )
-            _e_cov_dep = np.minimum(
-                np.maximum(
+                )
+                _e_ex_dep = np.maximum(
                     _recover_cents_local(
                         person(
-                            "medicaid_ltss_qit_covered_earned_income_deposited", period
+                            "medicaid_ltss_exempt_earned_income_deposited_to_qit",
+                            period,
                         )
                     ),
                     0.0,
-                ),
-                np.minimum(_e_cov, _e_dep),
-            )
-            _tx_open = person(
-                "tx_medicaid_ltss_qit_opening_month_exclusion_applies", period
-            )
-            _tx_inv = person(
-                "tx_medicaid_ltss_qit_opening_month_deposit_invalid", period
-            )
-            _qit_e = where(
-                _tx_inv,
-                _g_e,
-                np.maximum(
-                    _g_e - _e_dep - where(_tx_open, _e_cov - _e_cov_dep, 0.0), 0.0
-                ),
-            )
+                )
+                _e_dep = np.minimum(np.maximum(_e_raw_dep - _e_ex_dep, 0.0), _g_e)
+                _e_cov = np.minimum(
+                    np.maximum(
+                        _recover_cents_local(
+                            person("medicaid_ltss_qit_covered_earned_income", period)
+                        ),
+                        0.0,
+                    ),
+                    _g_e,
+                )
+                _e_cov_dep = np.minimum(
+                    np.maximum(
+                        _recover_cents_local(
+                            person(
+                                "medicaid_ltss_qit_covered_earned_income_deposited",
+                                period,
+                            )
+                        ),
+                        0.0,
+                    ),
+                    np.minimum(_e_cov, _e_dep),
+                )
+                _qit_e = where(
+                    _tx_inv_qit,
+                    _g_e,
+                    np.maximum(
+                        _g_e - _e_dep - where(_tx_open, _e_cov - _e_cov_dep, 0.0), 0.0
+                    ),
+                )
+            else:
+                _qit_e = _recover_cents_local(
+                    person("medicaid_ltss_qit_adjusted_earned_income", period)
+                )
+
             _g_u = np.maximum(
                 _recover_cents_local(
                     person("medicaid_ltss_gross_unearned_income", period)
                 ),
                 0.0,
             )
-            _u_raw_dep = np.maximum(
-                _recover_cents_local(
-                    person("medicaid_ltss_unearned_income_deposited_to_qit", period)
-                ),
-                0.0,
-            )
-            _u_ex_dep = np.maximum(
-                _recover_cents_local(
-                    person(
-                        "medicaid_ltss_exempt_unearned_income_deposited_to_qit", period
+            _u_dep = np.zeros_like(_g_u, dtype=np.float64)
+            if _var_is_unmodified_baseline(
+                "medicaid_ltss_qit_adjusted_unearned_income"
+            ):
+                _used_ann_u = (
+                    (state != state.possible_values.DE)
+                    & (
+                        person("medicaid_ltss_reported_gross_unearned_income", period)
+                        == -1
                     )
-                ),
-                0.0,
-            )
-            _u_dep = np.minimum(np.maximum(_u_raw_dep - _u_ex_dep, 0.0), _g_u)
-            _u_cov = np.minimum(
-                np.maximum(
+                    & _var_is_unmodified_baseline("medicaid_ltss_gross_unearned_income")
+                )
+                if np.any(_used_ann_u):
+                    _u_sources = parameters(year).gov.ssa.ssi.income.sources.unearned
+                    _raw_u_sum = np.zeros_like(_g_u, dtype=np.float64)
+                    for _src in _u_sources:
+                        _v = (
+                            _exact_annual_64_local(_src)
+                            if _src in tbs_vars
+                            else np.full_like(
+                                _g_u,
+                                float(
+                                    person.simulation.tax_benefit_system.parameters.get_child(
+                                        _src
+                                    )(year)
+                                ),
+                                dtype=np.float64,
+                            )
+                        )
+                        _raw_u_sum = _raw_u_sum + np.maximum(_v, 0.0)
+                    _ssi_u_ov = not _var_is_unmod_for_period(
+                        "ssi_unearned_income", year
+                    )
+                    _ssi_u_val = _recover_cents_local(
+                        person("ssi_unearned_income", year)
+                    )
+                    _ann_g_u = np.maximum(
+                        (_ssi_u_val if _ssi_u_ov else _raw_u_sum)
+                        / float(MONTHS_IN_YEAR),
+                        0.0,
+                    )
+                    _g_u = where(_used_ann_u, _ann_g_u, _g_u)
+                _u_raw_dep = np.maximum(
                     _recover_cents_local(
-                        person("medicaid_ltss_qit_covered_unearned_income", period)
+                        person("medicaid_ltss_unearned_income_deposited_to_qit", period)
                     ),
                     0.0,
-                ),
-                _g_u,
-            )
-            _u_cov_dep = np.minimum(
-                np.maximum(
+                )
+                _u_ex_dep = np.maximum(
                     _recover_cents_local(
                         person(
-                            "medicaid_ltss_qit_covered_unearned_income_deposited",
+                            "medicaid_ltss_exempt_unearned_income_deposited_to_qit",
                             period,
                         )
                     ),
                     0.0,
-                ),
-                np.minimum(_u_cov, _u_dep),
-            )
-            _qit_u = where(
-                _tx_inv,
-                _g_u,
-                np.maximum(
-                    _g_u - _u_dep - where(_tx_open, _u_cov - _u_cov_dep, 0.0), 0.0
-                ),
-            )
-            _g_nb = np.minimum(
-                np.maximum(
-                    _recover_cents_local(
-                        person("medicaid_ltss_needs_based_income", period)
+                )
+                _u_dep = np.minimum(np.maximum(_u_raw_dep - _u_ex_dep, 0.0), _g_u)
+                _u_cov = np.minimum(
+                    np.maximum(
+                        _recover_cents_local(
+                            person("medicaid_ltss_qit_covered_unearned_income", period)
+                        ),
+                        0.0,
                     ),
-                    0.0,
-                ),
-                _g_u,
-            )
-            _nb_dep = np.minimum(
-                np.maximum(
-                    _recover_cents_local(
-                        person(
-                            "medicaid_ltss_needs_based_income_deposited_to_qit", period
-                        )
+                    _g_u,
+                )
+                _u_cov_dep = np.minimum(
+                    np.maximum(
+                        _recover_cents_local(
+                            person(
+                                "medicaid_ltss_qit_covered_unearned_income_deposited",
+                                period,
+                            )
+                        ),
+                        0.0,
                     ),
-                    0.0,
-                ),
-                np.minimum(_g_nb, _u_dep),
-            )
-            _qit_nb = np.minimum(np.maximum(_g_nb - _nb_dep, 0.0), _qit_u)
+                    np.minimum(_u_cov, _u_dep),
+                )
+                _qit_u = where(
+                    _tx_inv_qit,
+                    _g_u,
+                    np.maximum(
+                        _g_u - _u_dep - where(_tx_open, _u_cov - _u_cov_dep, 0.0), 0.0
+                    ),
+                )
+            else:
+                _qit_u = _recover_cents_local(
+                    person("medicaid_ltss_qit_adjusted_unearned_income", period)
+                )
+
+            if _var_is_unmodified_baseline(
+                "medicaid_ltss_qit_adjusted_needs_based_income"
+            ):
+                _g_nb = np.minimum(
+                    np.maximum(
+                        _recover_cents_local(
+                            person("medicaid_ltss_needs_based_income", period)
+                        ),
+                        0.0,
+                    ),
+                    _g_u,
+                )
+                _nb_dep = np.minimum(
+                    np.maximum(
+                        _recover_cents_local(
+                            person(
+                                "medicaid_ltss_needs_based_income_deposited_to_qit",
+                                period,
+                            )
+                        ),
+                        0.0,
+                    ),
+                    np.minimum(_g_nb, _u_dep),
+                )
+                _qit_nb = np.minimum(np.maximum(_g_nb - _nb_dep, 0.0), _qit_u)
+            else:
+                _qit_nb = _recover_cents_local(
+                    person("medicaid_ltss_qit_adjusted_needs_based_income", period)
+                )
+
             direct_de_tx_qit = (_qit_e, _qit_u, _qit_nb)
             if _var_is_unmodified_baseline(
                 "medicaid_ltss_excluded_impairment_related_work_expenses"
