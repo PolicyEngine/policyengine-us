@@ -55,3 +55,9 @@ SIX-MONTH PERIOD MEDICALLY NEEDY INCOME LIMITS (MNIL)
 ---
 VERBATIM CAPTURE: 55 Pa. Code § 181.14(e)(7) (https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.14.html)
 (7) For an applicant/recipient receiving skilled nursing care or intermediate care, the projected cost of his care, for a period not to exceed 6 months, at the private rate for the appropriate level of care anticipated to be received by the applicant/recipient in the skilled nursing or intermediate care facility.
+
+---
+VERBATIM CAPTURE: 55 Pa. Code § 181.131(b)(1)-(2) (https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.131.html)
+(b) First $20 of income in a month other than income based on need. The first $20 of income received in a calendar month by an applicant/recipient group is deducted after allowable expense deductions in subsection (a) are deducted. The application of the deduction is as follows:
+(1) The deduction does not apply to unearned income based on need and funded in whole or in part by the Federal government or by a nongoverment agency.
+(2) The deduction applies to income based on need and funded wholly by the State.

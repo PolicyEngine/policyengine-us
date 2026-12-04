@@ -588,8 +588,13 @@ class medicaid_ltss_financial_pathway(Variable):
         special_limit64 = np.asarray(special_income_limit, dtype=np.float32).astype(
             np.float64
         )
+        va_icf_iid_under_21 = (
+            (state == states.VA)
+            & person("va_medicaid_ltss_is_icf_iid", period)
+            & (person("age", period.this_year) < 21)
+        )
         medically_needy_modeled_setting = (
-            aged_blind_disabled
+            (aged_blind_disabled | va_icf_iid_under_21)
             & (assistance_unit_size == 1)
             & ~same_facility_unmodeled_couple
             & ~unmodeled_hospital_inpatient
@@ -606,6 +611,7 @@ class medicaid_ltss_financial_pathway(Variable):
         )
         mn_medically_needy = (
             medically_needy_modeled_setting
+            & aged_blind_disabled
             & ~va_unmodeled_mn_icf_iid
             & (np.round(pathway_income64, 9) > np.round(special_limit64, 9))
         )

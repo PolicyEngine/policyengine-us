@@ -5846,3 +5846,49 @@
     is_medicaid_ltss_income_eligible:
       2026-07: [true, false, true, true]
       2026-08: [true, false, false, true]
+
+- name: Case 79, Round-4 PA lawful 6-month MNO cap (budget_months > 6 clamped to 6), PA Jan 2026 retroactive offset into Dec 2025 without ParameterNotFoundError, and PA projected-care rate conflict (42 CFR § 435.831(g)(1) Medicaid rate vs 55 Pa. Code § 181.14(e)(7) private rate).
+  input:
+    people:
+      pa_cap_6mo_fail:
+        # 62 P.S. § 442.1(c) & 42 CFR § 435.831(b): budget_months=9 is clamped to 6.
+        # Monthly balance = 3,470 - 20 - 3,000 = 450/mo -> 6 * 450 = 2,700 > 2,450 (MUST FAIL even with 3 zero-balance months after Dec).
+        is_ssi_aged_blind_disabled: {2026: true, 2027: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_470, 2027-01: 0}
+        medicaid_ltss_cost_of_care: {2026-07: 3_000}
+        pa_medicaid_ltss_mno_budget_months: {2026-07: 9}
+      pa_jan2026_retro_pass:
+        # Retroactive offset=1 in 2026-01 evaluates 2025-12 without ParameterNotFoundError.
+        # 2-month window (Dec 2025 + Jan 2026): 3,400 - 20 - 3,000 = 380/mo -> 760 <= 816.67 -> pass.
+        is_ssi_aged_blind_disabled: {2025: true, 2026: true}
+        medicaid_ltss_setting: {2025-12: INSTITUTIONAL, 2026-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2025-12: NONE, 2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2025-12: 1, 2026-01: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2025-12: 3_400, 2026-01: 3_400}
+        medicaid_ltss_cost_of_care: {2025-12: 3_000, 2026-01: 3_000}
+        pa_medicaid_ltss_mno_budget_start_offset: {2026-01: 1}
+        pa_medicaid_ltss_mno_budget_months: {2026-01: 2}
+      pa_medicaid_rate_conflict_fail:
+        # Conflict us-pa:medicaid-ltss-projected-cost-of-care-rate:
+        # $5,000 gross unearned -> $4,980 SSI net; Medicaid reimbursement rate $4,400/mo leaves $580/mo ($3,480 > $2,450) -> FAIL (vs $9,000 private rate -> $0 -> PASS).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 5_000}
+        medicaid_ltss_cost_of_care: {2026-07: 4_400}
+    marital_units:
+      m1: {members: [pa_cap_6mo_fail]}
+      m2: {members: [pa_jan2026_retro_pass]}
+      m3: {members: [pa_medicaid_rate_conflict_fail]}
+    households:
+      h1: {members: [pa_cap_6mo_fail], state_code: {2026: PA, 2027: PA}}
+      h2: {members: [pa_jan2026_retro_pass], state_code: {2025: PA, 2026: PA}}
+      h3: {members: [pa_medicaid_rate_conflict_fail], state_code: {2026: PA}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-01: [false, true, false]
+      2026-07: [false, false, false]

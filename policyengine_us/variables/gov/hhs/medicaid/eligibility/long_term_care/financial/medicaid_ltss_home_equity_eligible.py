@@ -253,7 +253,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
             np.where(is_de, any_rational_in_unit, has_rational_share)
             | has_hv_cents
             | has_enc_cents
-            | has_va_tax_res
+            | use_va_tax
         )
         if np.any(use_exact_fraction):
             from fractions import Fraction

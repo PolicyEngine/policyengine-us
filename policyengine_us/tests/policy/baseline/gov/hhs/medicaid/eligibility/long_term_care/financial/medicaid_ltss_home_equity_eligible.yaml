@@ -1432,3 +1432,23 @@
         state_code: {2026: VA}
   output:
     medicaid_ltss_home_equity_eligible: [true, true, false, false]
+
+- name: Case 40, Round-4 Virginia tax-assessed home equity uses exact Fraction arithmetic ($752,001 - $0.99 = $752,000.01 fails even with ordinary dollar encumbrances).
+  period: 2026-07
+  input:
+    people:
+      va_one_cent_over_fail:
+        va_medicaid_ltss_home_tax_assessed_value: 752_001
+        medicaid_ltss_home_encumbrances: 0.99
+        medicaid_ltss_home_ownership_share: 1.0
+      va_exact_cap_pass:
+        va_medicaid_ltss_home_tax_assessed_value: 752_001
+        medicaid_ltss_home_encumbrances: 1.00
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m1: {members: [va_one_cent_over_fail]}
+      m2: {members: [va_exact_cap_pass]}
+    households:
+      h1: {members: [va_one_cent_over_fail, va_exact_cap_pass], state_code: {2026: VA}}
+  output:
+    medicaid_ltss_home_equity_eligible: [false, true]

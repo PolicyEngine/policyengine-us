@@ -1948,3 +1948,40 @@
       ]
     is_medicaid_ltss_income_eligible:
       [false, false, true, true, true, false, true, false]
+
+- name: Case 35, Round-4 Virginia under-21 non-ABD ICF/IID resident qualifies for Families & Children 300% SPECIAL_INCOME (DMAS M1460.200) while over-cap or age-21+ non-ABD ICF/IID remains UNMODELED.
+  period: 2026-07
+  input:
+    people:
+      va_u21_icf_si:
+        age: {2026: 19}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        va_medicaid_ltss_is_icf_iid: true
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      va_u21_icf_overcap:
+        age: {2026: 19}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        va_medicaid_ltss_is_icf_iid: true
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+      va_adult_nonabd_icf:
+        age: {2026: 25}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        va_medicaid_ltss_is_icf_iid: true
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+    marital_units:
+      m1: {members: [va_u21_icf_si]}
+      m2: {members: [va_u21_icf_overcap]}
+      m3: {members: [va_adult_nonabd_icf]}
+    households:
+      h1: {members: [va_u21_icf_si, va_u21_icf_overcap, va_adult_nonabd_icf], state_code: {2026: VA}}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, UNMODELED, UNMODELED]

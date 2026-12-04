@@ -16,11 +16,12 @@ class medicaid_ltss_state_local_needs_based_assistance(Variable):
         "Virginia DMAS M1460.611 and 20 CFR 416.1124(c)(2), wholly state- "
         "or locally-funded needs-based assistance is excluded from countable "
         "unearned income in the SSI-related ABD Medically Needy spenddown "
-        "budget. Under Pennsylvania 55 Pa. Code § 181.131(b), wholly state- "
-        "or locally-funded needs-based assistance remains countable unearned "
-        "income in the MNO spenddown budget, but—unlike federally funded "
-        "needs-based income—remains eligible for the $20 monthly general "
-        "income disregard."
+        "budget. Under federal SSI methodology (20 CFR § 416.1124(c)(2) and "
+        "42 U.S.C. § 1396a(r)(2), governing over 55 Pa. Code § 181.131(b); "
+        "see us-pa:medicaid-ltss-state-local-needs-based-aid), Pennsylvania "
+        "likewise excludes wholly state- or locally-funded needs-based "
+        "assistance from countable unearned income in the MNO spenddown "
+        "budget."
     )
     reference = (
         "https://www.dmas.virginia.gov/media/hvka3cem/chapter-m14-long-term-care.pdf#page=195",

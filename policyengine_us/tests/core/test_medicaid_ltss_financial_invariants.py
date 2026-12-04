@@ -5226,3 +5226,127 @@ def test_batch8_round3_non_yaml_regressions():
         }
     )
     assert bool(sim_res_iso.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+
+def test_batch8_round3_regressions():
+    """Verify Batch 8 Round-3 fixes (P1 #3, P1 #4, P2 #1)."""
+    import numpy as np
+
+    # 1 (P1 #3): Unrelated household's August VA Aid & Attendance must NOT carry
+    # another applicant's July-only VA Aid & Attendance into August.
+    sim_wy = Simulation(
+        situation={
+            "people": {
+                "wy_a": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 3_500,
+                        "2026-08": 3_500,
+                    },
+                    "medicaid_ltss_va_aid_and_attendance_income": {"2026-07": 1_000},
+                },
+                "wy_b": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-08": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-08": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {"2026-08": 3_500},
+                    "medicaid_ltss_va_aid_and_attendance_income": {"2026-08": 1_000},
+                },
+            },
+            "marital_units": {"m1": {"members": ["wy_a"]}, "m2": {"members": ["wy_b"]}},
+            "households": {
+                "h1": {"members": ["wy_a"], "state_code": {YEAR: "WY"}},
+                "h2": {"members": ["wy_b"], "state_code": {YEAR: "WY"}},
+            },
+        }
+    )
+    assert bool(sim_wy.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0])
+    assert not bool(sim_wy.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0])
+
+    # 2 (P1 #4a): Updating PA August countable_income invalidates cached July MNO eligibility.
+    sim_pa = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {"2026-07": 3_400},
+                    "medicaid_ltss_cost_of_care": {"2026-07": 3_000},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        }
+    )
+    assert bool(sim_pa.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0])
+    sim_pa.set_input(
+        "medicaid_ltss_reported_gross_unearned_income", "2026-08", np.array([4_400.0])
+    )
+    assert not bool(sim_pa.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0])
+
+    # 3 (P1 #4b): Direct Holder.set_input with string period must NOT erase explicit eligibility override.
+    sim_ov = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "is_medicaid_ltss_income_eligible": {"2026-07": True},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        }
+    )
+    sim_ov.get_holder("medicaid_ltss_countable_income").set_input(
+        "2026-07", np.array([9_999.0])
+    )
+    assert bool(sim_ov.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0])
+
+    # 4 (P2 #1): Reported-income axis must NOT overwrite direct gross residual.
+    sim_ax = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "va_medicaid_ltss_locality_group": {PERIOD: "GROUP_I"},
+                    "medicaid_ltss_gross_unearned_income": {PERIOD: 4_000.00},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 3_558.06},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "VA"}}},
+            "axes": [
+                [
+                    {
+                        "name": "medicaid_ltss_reported_gross_unearned_income",
+                        "period": PERIOD,
+                        "min": 140_441.96,
+                        "max": 140_441.98,
+                        "count": 2,
+                    }
+                ]
+            ],
+        }
+    )
+    assert list(sim_ax.calculate("is_medicaid_ltss_income_eligible", PERIOD)) == [
+        True,
+        True,
+    ]

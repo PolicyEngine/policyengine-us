@@ -53,9 +53,12 @@ class is_medicaid_ltss_income_eligible(Variable):
         "300% SSI SPECIAL_INCOME without Miller Trusts and route over-cap "
         "institutional applicants to SSI-related ABD Medically Needy "
         "spenddown ($20 general to non-needs-based unearned then earned, "
-        "$65 + IRWE + 1/2 earned, less medical expenses and cost of care "
-        "against Virginia's Group I/II/III or Pennsylvania's $425/month "
-        "medically needy income limit)."
+        "$65 + IRWE + 1/2 earned, excluding state/local needs-based "
+        "assistance per 20 CFR § 416.1124(c)(2), less medical expenses and "
+        "cost of care against Virginia's Group I/II/III monthly limits or "
+        "Pennsylvania's codified $2,450 six-month MNO limit ($408.33/month "
+        "over a 1-6 month prospective or retroactive+prospective budget "
+        "period under 55 Pa. Code § 181.14 and Chapter 181 Appendix F))."
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.236",
@@ -378,20 +381,21 @@ class is_medicaid_ltss_income_eligible(Variable):
             & (pathway == pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
         )
         if np.any(pa_mn_active):
-            pa_start_offsets = np.maximum(
-                np.asarray(
-                    person("pa_medicaid_ltss_mno_budget_start_offset", period),
-                    dtype=int,
-                ),
-                0,
-            )
             pa_budget_lens = np.clip(
                 np.asarray(
                     person("pa_medicaid_ltss_mno_budget_months", period),
                     dtype=int,
                 ),
                 1,
-                9,
+                6,
+            )
+            pa_start_offsets = np.clip(
+                np.asarray(
+                    person("pa_medicaid_ltss_mno_budget_start_offset", period),
+                    dtype=int,
+                ),
+                0,
+                np.maximum(pa_budget_lens - 1, 0),
             )
             pa_budget_balance = np.zeros(person.count, dtype=np.float64)
             pa_budget_limit = np.zeros(person.count, dtype=np.float64)

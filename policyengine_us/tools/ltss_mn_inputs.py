@@ -51,14 +51,9 @@ DIRECT_GROSS_SUPERSEDES = {
 CARRY_FORWARD_MONTHLY_VARS = (
     "medicaid_ltss_reported_gross_unearned_income",
     "medicaid_ltss_reported_gross_earned_income",
-    "medicaid_ltss_gross_unearned_income",
-    "medicaid_ltss_gross_earned_income",
     "medicaid_ltss_cost_of_care",
-    "medicaid_ltss_va_aid_and_attendance_income",
-    "medicaid_ltss_excluded_non_income",
     "medicaid_ltss_state_local_needs_based_assistance",
     "medicaid_ltss_needs_based_income",
-    "medicaid_ltss_excluded_impairment_related_work_expenses",
 )
 
 COUNTABLE_INCOME_VAR = "medicaid_ltss_countable_income"
@@ -373,6 +368,25 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
                 res_name = PRECISION_RESIDUAL_MAP.get(ax_name)
                 if res_name is None:
                     continue
+                sup_var = DIRECT_GROSS_SUPERSEDES.get(ax_name)
+                if sup_var is not None:
+                    ax_idx = ax.get("index", 0)
+                    ax_p = ax.get("period") or default_period
+                    if (
+                        isinstance(ax_idx, (int, np.integer))
+                        and not isinstance(ax_idx, bool)
+                        and 0 <= int(ax_idx) < len(person_keys)
+                    ):
+                        target_p_data = out_people.get(person_keys[int(ax_idx)], {})
+                        if isinstance(target_p_data, dict) and sup_var in target_p_data:
+                            sup_raw = target_p_data[sup_var]
+                            if isinstance(sup_raw, dict):
+                                if ax_p is not None and str(ax_p) in {
+                                    str(k) for k, v in sup_raw.items() if v is not None
+                                }:
+                                    continue
+                            elif sup_raw is not None:
+                                continue
                 ax_cnt = ax.get("count", 1)
                 ax_min = ax.get("min")
                 ax_max = ax.get("max", ax_min)
@@ -433,13 +447,17 @@ def install_ltss_mn_input_hooks():
         result = set_input(holder, period, array, branch_name)
         sim = getattr(holder, "simulation", None)
         if sim is not None and post_build:
+            try:
+                period_obj = pe_periods.period(period)
+            except Exception:
+                period_obj = period
             if residual is not None and res_name in sim.tax_benefit_system.variables:
                 # Do not overwrite direct gross residual with reported gross residual.
                 skip_res = False
                 sup_var = DIRECT_GROSS_SUPERSEDES.get(var_name)
                 if sup_var is not None and sup_var in sim.tax_benefit_system.variables:
                     sup_h = sim.get_holder(sup_var)
-                    if sup_h is not None and period in sup_h.get_input_periods(
+                    if sup_h is not None and period_obj in sup_h.get_input_periods(
                         branch_name=branch_name
                     ):
                         skip_res = True
@@ -458,7 +476,7 @@ def install_ltss_mn_input_hooks():
             if (
                 var_name == COUNTABLE_INCOME_VAR
                 and arr64 is not None
-                and _is_2026_or_later(str(period))
+                and _is_2026_or_later(str(period_obj))
                 and COUNTABLE_INCOME_OVERRIDE_VAR in sim.tax_benefit_system.variables
             ):
                 ov_holder = sim.get_holder(COUNTABLE_INCOME_OVERRIDE_VAR)
@@ -469,17 +487,40 @@ def install_ltss_mn_input_hooks():
                         arr64.astype(np.float32),
                         branch_name,
                     )
+            if (
+                var_name == COUNTABLE_INCOME_VAR
+                or var_name in PRECISION_RESIDUAL_MAP
+                or var_name in CARRY_FORWARD_MONTHLY_VARS
+                or var_name == MN_EXPENSES_VAR
+            ):
+                invalidate_periods = [period_obj]
+                if getattr(period_obj, "unit", None) == pe_periods.MONTH:
+                    invalidate_periods = [
+                        period_obj.offset(rel, "month") for rel in range(-5, 6)
+                    ]
                 for dep in (
+                    "medicaid_ltss_gross_unearned_income",
+                    "medicaid_ltss_gross_earned_income",
+                    "medicaid_ltss_qit_adjusted_unearned_income",
+                    "medicaid_ltss_qit_adjusted_earned_income",
+                    "medicaid_ltss_qit_adjusted_needs_based_income",
+                    "medicaid_ltss_qit_adjusted_income",
+                    "medicaid_ltss_individual_countable_income",
+                    "medicaid_ltss_countable_income",
                     "medicaid_ltss_financial_pathway",
                     "is_medicaid_ltss_income_eligible",
+                    "medicaid_ltss_csra_resource_eligible",
                     "is_medicaid_ltss_financial_threshold_eligible",
                 ):
                     if dep in sim.tax_benefit_system.variables:
                         dep_h = sim.get_holder(dep)
-                        if dep_h is not None and period not in dep_h.get_input_periods(
-                            branch_name=branch_name
-                        ):
-                            dep_h.delete_arrays(period)
+                        if dep_h is not None:
+                            dep_inputs = set(
+                                dep_h.get_input_periods(branch_name=branch_name)
+                            )
+                            for p_del in invalidate_periods:
+                                if p_del not in dep_inputs:
+                                    dep_h.delete_arrays(p_del)
         return result
 
     set_input_with_ltss_precision._captures_ltss_mn_precision = True
