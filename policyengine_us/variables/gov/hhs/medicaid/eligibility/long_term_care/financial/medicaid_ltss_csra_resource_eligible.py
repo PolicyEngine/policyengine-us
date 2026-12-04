@@ -326,14 +326,13 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     end_changed = (
                         var_end is not None and str(var_end) < period_start
                     ) != (base_end is not None and str(base_end) < period_start)
-                csra_reformed = (
+                csra_reformed_body = (
                     getattr(var_obj, "is_neutralized", False)
                     or getattr(var_obj, "is_deleted", False)
                     or csra_abolished
                     or end_changed
-                    or getattr(var_obj, "defined_for", None) is not None
-                    or getattr(var_obj, "adds", None) is not None
-                    or getattr(var_obj, "subtracts", None) is not None
+                    or bool(getattr(var_obj, "adds", None))
+                    or bool(getattr(var_obj, "subtracts", None))
                     or (
                         var_fn is not base_fn
                         and (
@@ -344,6 +343,21 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                         )
                     )
                 )
+                csra_df_mask = np.ones_like(csra, dtype=bool)
+                var_df_name = getattr(var_obj, "defined_for", None)
+                if var_df_name is not None:
+                    csra_df_mask = (
+                        np.asarray(
+                            person.simulation.calculate(
+                                var_df_name, period, map_to="person"
+                            ),
+                            dtype=np.float64,
+                        )
+                        > 0
+                    )
+                csra_reformed = csra_reformed_body
+        else:
+            csra_df_mask = np.ones_like(csra, dtype=bool)
         csra_abolished = bool(
             parameters(period).gov.abolitions.medicaid_ltss_csra
         ) or bool(getattr(var_obj, "is_neutralized", False))
@@ -352,40 +366,68 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & ~direct_csra_override_mask
             & (not csra_abolished)
             & (not csra_reformed)
+            & csra_df_mask
         )
         base_csra64 = _recover_cents_legacy(csra)
         if direct_csra_period and np.any(~direct_csra_override_mask):
+            var_default = float(getattr(var_obj, "default_value", 0.0))
+            var_end = getattr(var_obj, "end", None)
+            var_adds = getattr(var_obj, "adds", None)
+            var_subs = getattr(var_obj, "subtracts", None)
             if csra_abolished:
                 fallback_csra64 = np.zeros_like(base_csra64, dtype=np.float64)
+            elif var_end is not None and str(var_end) < str(period.start):
+                fallback_csra64 = np.full_like(
+                    base_csra64, var_default, dtype=np.float64
+                )
             elif var_fn is not None:
-                var_default = float(getattr(var_obj, "default_value", 0.0))
-                var_end = getattr(var_obj, "end", None)
-                if var_end is not None and str(var_end) < str(period.start):
-                    fallback_csra64 = np.full_like(
-                        base_csra64, var_default, dtype=np.float64
-                    )
-                else:
-                    import inspect
+                import inspect
 
-                    _n_args = len(inspect.signature(var_fn).parameters)
-                    _fn_out = (
-                        var_fn(person, period)
-                        if _n_args == 2
-                        else var_fn(person, period, parameters)
+                _sig = inspect.signature(var_fn)
+                _pos = [
+                    pr
+                    for pr in _sig.parameters.values()
+                    if pr.kind
+                    in (
+                        inspect.Parameter.POSITIONAL_ONLY,
+                        inspect.Parameter.POSITIONAL_OR_KEYWORD,
                     )
-                    fallback_csra64 = _recover_cents_legacy(_fn_out)
-                    var_df = getattr(var_obj, "defined_for", None)
-                    if var_df is not None:
-                        df_mask = (
-                            np.asarray(
-                                person.simulation.calculate(
-                                    var_df, period, map_to="person"
-                                ),
-                                dtype=np.float64,
-                            )
-                            > 0
-                        )
-                        fallback_csra64 = where(df_mask, fallback_csra64, var_default)
+                ]
+                _has_varargs = any(
+                    pr.kind == inspect.Parameter.VAR_POSITIONAL
+                    for pr in _sig.parameters.values()
+                )
+                _fn_out = (
+                    var_fn(person, period, parameters)
+                    if (len(_pos) >= 3 or _has_varargs)
+                    else var_fn(person, period)
+                )
+                fallback_csra64 = _recover_cents_legacy(_fn_out)
+                if getattr(var_obj, "defined_for", None) is not None:
+                    fallback_csra64 = where(csra_df_mask, fallback_csra64, var_default)
+            elif bool(var_adds) or bool(var_subs):
+                tbs_v = person.simulation.tax_benefit_system.variables
+                tbs_p = person.simulation.tax_benefit_system.parameters
+
+                def _sum_list(spec):
+                    tot = np.zeros_like(base_csra64, dtype=np.float64)
+                    if not spec:
+                        return tot
+                    items = (
+                        list(tbs_p.get_child(spec)(period))
+                        if isinstance(spec, str)
+                        else list(spec)
+                    )
+                    for item in items:
+                        if item in tbs_v:
+                            tot = tot + _recover_cents_legacy(person(item, period))
+                        else:
+                            tot = tot + float(tbs_p.get_child(item)(period))
+                    return tot
+
+                fallback_csra64 = _sum_list(var_adds) - _sum_list(var_subs)
+                if getattr(var_obj, "defined_for", None) is not None:
+                    fallback_csra64 = where(csra_df_mask, fallback_csra64, var_default)
             else:
                 fallback_csra64 = base_csra64
             base_csra64 = where(

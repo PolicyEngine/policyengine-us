@@ -180,8 +180,6 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
                     == getattr(b_obj, "subtracts", None)
                     and getattr(v_obj, "defined_for", None)
                     == getattr(b_obj, "defined_for", None)
-                    and getattr(v_obj, "default_value", None)
-                    == getattr(b_obj, "default_value", None)
                 )
 
             ssi_e_h = person.get_holder("ssi_earned_income")

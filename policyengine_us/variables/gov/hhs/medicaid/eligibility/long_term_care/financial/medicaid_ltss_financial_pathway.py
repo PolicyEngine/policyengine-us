@@ -231,12 +231,53 @@ class medicaid_ltss_financial_pathway(Variable):
                 and period in marker_h.get_input_periods(branch_name=b_name)
             ):
                 explicit_mask = np.asarray(person(marker_name, period), dtype=bool)
+                fallback_val = person(
+                    "medicaid_ltss_is_initial_eligibility_determination", period
+                )
+                if flag_var is not None:
+                    from policyengine_us.system import system as _base_sys
+
+                    b_fvar = _base_sys.variables.get(flag_name)
+                    f_fn = flag_var.get_formula(period)
+                    b_fn = b_fvar.get_formula(period) if b_fvar is not None else None
+                    if (
+                        f_fn is not None
+                        and f_fn is not b_fn
+                        and (
+                            b_fn is None
+                            or getattr(f_fn, "__code__", None)
+                            != getattr(b_fn, "__code__", None)
+                        )
+                    ):
+                        import inspect as _insp
+
+                        _fsig = _insp.signature(f_fn)
+                        _fpos = [
+                            pr
+                            for pr in _fsig.parameters.values()
+                            if pr.kind
+                            in (
+                                _insp.Parameter.POSITIONAL_ONLY,
+                                _insp.Parameter.POSITIONAL_OR_KEYWORD,
+                            )
+                        ]
+                        _fva = any(
+                            pr.kind == _insp.Parameter.VAR_POSITIONAL
+                            for pr in _fsig.parameters.values()
+                        )
+                        fallback_val = np.broadcast_to(
+                            np.asarray(
+                                f_fn(person, period, parameters)
+                                if (len(_fpos) >= 3 or _fva)
+                                else f_fn(person, period),
+                                dtype=bool,
+                            ),
+                            raw_flag.shape,
+                        )
                 return where(
                     explicit_mask,
                     raw_flag,
-                    person(
-                        "medicaid_ltss_is_initial_eligibility_determination", period
-                    ),
+                    fallback_val,
                 )
             return raw_flag
 

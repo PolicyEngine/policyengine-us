@@ -1077,8 +1077,22 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         if ar_ltci_holder is not None
         else ()
     )
+    ar_ltci_var = (
+        person.simulation.tax_benefit_system.variables.get(
+            "medicaid_ltss_long_term_care_insurance_income"
+        )
+        if getattr(person, "simulation", None) is not None
+        else None
+    )
+    ar_ltci_has_calc = ar_ltci_var is not None and (
+        ar_ltci_var.get_formula(period) is not None
+        or bool(getattr(ar_ltci_var, "adds", None))
+        or bool(getattr(ar_ltci_var, "subtracts", None))
+    )
     ar_ltci_has_period = (
-        period in ar_ltci_periods or period.this_year in ar_ltci_periods
+        ar_ltci_has_calc
+        or period in ar_ltci_periods
+        or period.this_year in ar_ltci_periods
     )
     ar_ltci_val = person("medicaid_ltss_long_term_care_insurance_income", period)
     ar_ltci_raw = _recover_cents(

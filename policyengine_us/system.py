@@ -919,8 +919,7 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
                 except Exception:
                     pass
             _invalidation_deps = None
-            if variable_name in (
-                "medicaid_ltss_csra",
+            if variable_name in _explicit_markers or variable_name in (
                 "medicaid_ltss_csra_cents",
                 "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents",
                 "medicaid_ltss_countable_resources_cents",
@@ -954,6 +953,26 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
         simulation._drop_values_that_may_depend_on(variable_name, p_obj)
     branch = simulation.branch_name
     _fast_cache = getattr(simulation, "_fast_cache", None)
+    # Also clear carried-over non-input arrays for later months on variable_name
+    # itself (e.g., setting July home_market_value after August was cached from June).
+    self_h = simulation.get_holder(variable_name)
+    if self_h is not None:
+        self_inputs = set(self_h.get_input_periods(branch_name=branch))
+        if _fast_cache is not None:
+            for k in [
+                ck
+                for ck in list(_fast_cache.keys())
+                if ck[0] == variable_name
+                and ck[1] not in self_inputs
+                and ck[1].start > p_obj.start
+            ]:
+                _fast_cache.pop(k, None)
+        for kp in [
+            p_k
+            for p_k in list(self_h.get_known_periods())
+            if p_k not in self_inputs and p_k.start > p_obj.start
+        ]:
+            self_h.delete_arrays(kp)
     for dep in deps:
         if dep == variable_name:
             continue
@@ -967,8 +986,10 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
                 for k in list(_fast_cache.keys())
                 if k[0] == dep
                 and k[1] not in input_periods
-                and k[1].start <= p_obj.stop
-                and p_obj.start <= k[1].stop
+                and (
+                    (k[1].start <= p_obj.stop and p_obj.start <= k[1].stop)
+                    or k[1].start >= p_obj.start
+                )
             ]
             for k in fc_keys:
                 _fast_cache.pop(k, None)
@@ -976,8 +997,10 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
             kp
             for kp in list(dep_h.get_known_periods())
             if kp not in input_periods
-            and kp.start <= p_obj.stop
-            and p_obj.start <= kp.stop
+            and (
+                (kp.start <= p_obj.stop and p_obj.start <= kp.stop)
+                or kp.start >= p_obj.start
+            )
         ]
         if not to_delete:
             continue
@@ -1264,8 +1287,7 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
                 except Exception:
                     pass
             _invalidation_deps = None
-            if variable_name in (
-                "medicaid_ltss_csra",
+            if variable_name in _explicit_markers or variable_name in (
                 "medicaid_ltss_csra_cents",
                 "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents",
                 "medicaid_ltss_countable_resources_cents",
