@@ -1,3 +1,10 @@
+## [2.166.5] - 2026-12-04
+
+### Fixed
+
+- Removed Delaware's dependent personal credits, Michigan's filing-exception dependent exemptions, Massachusetts's Part B dependent exemption and Indiana's qualifying-child and adoption exemptions in years when the contributed repeal applies and corrected Delaware EITC reporting to use the credit applied on the selected return.
+
+
 ## [2.166.4] - 2026-12-04
 
 ### Fixed
