@@ -57,7 +57,14 @@ class medicaid_ltss_gross_unearned_income(Variable):
         # float32 ULP (or when another person's simulation-level override
         # leaves this person's ssi_unearned_income slot at its default 0).
         tol = np.maximum(
-            0.05, 2.0 * np.spacing(np.abs(ssi_unearned_raw)).astype(np.float64)
+            1e-5,
+            2.0
+            * np.spacing(
+                np.maximum(
+                    np.abs(ssi_unearned_raw),
+                    np.abs(np.asarray(component_total, dtype=np.float32)),
+                )
+            ).astype(np.float64),
         )
         use_override = (ssi_unearned > 0.0) & (
             np.abs(ssi_unearned - component_total) > tol

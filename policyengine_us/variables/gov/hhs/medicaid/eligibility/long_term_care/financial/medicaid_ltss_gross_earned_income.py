@@ -68,7 +68,14 @@ class medicaid_ltss_gross_earned_income(Variable):
         # when another person's simulation-level override leaves this person's
         # ssi_earned_income slot at its default 0).
         tol = np.maximum(
-            0.05, 2.0 * np.spacing(np.abs(ssi_earned_raw)).astype(np.float64)
+            1e-5,
+            2.0
+            * np.spacing(
+                np.maximum(
+                    np.abs(ssi_earned_raw),
+                    np.abs(np.asarray(raw_component_total, dtype=np.float32)),
+                )
+            ).astype(np.float64),
         )
         use_override = (ssi_earned > 0.0) & (
             np.abs(ssi_earned - raw_component_total) > tol

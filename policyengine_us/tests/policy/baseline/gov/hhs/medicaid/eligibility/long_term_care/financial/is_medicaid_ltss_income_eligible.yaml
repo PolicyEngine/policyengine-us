@@ -3299,3 +3299,78 @@
   output:
     medicaid_ltss_countable_income: [3_000, 3_000, 2_900, 2_900, 2_800, 5_770]
     is_medicaid_ltss_income_eligible: [false, false, true, true, true, false]
+
+- name: Case 52, Round-6 regressions for small positive SSI overrides, Idaho omitted-spouse shared CP, and exact-limit Idaho CP non-trigger.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ga_small_ssi_earned_override_fails:
+        # $35,783.96 wages + explicit ssi_earned_income $35,784.00 -> $2,982.00 fails GA strict cap.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 35_783.96}
+        ssi_earned_income: {2026: 35_784.00}
+      ga_small_ssi_unearned_override_fails:
+        # $35,783.96 pension + explicit ssi_unearned_income $35,784.00 -> $2,982.00 fails GA strict cap.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        pension_income: {2026: 35_783.96}
+        ssi_unearned_income: {2026: 35_784.00}
+      id_shared_omitted_a_passes:
+        # IDAPA 16.03.05.761: Spouse A elects CP; Spouse B omits reciprocal input (-1)
+        # and still inherits the shared CP method ($5,770 -> false).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        medicaid_ltss_reported_gross_unearned_income: 5_600
+        medicaid_ltss_community_spouse_countable_income: 0
+      id_shared_omitted_b_fails:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        medicaid_ltss_reported_gross_unearned_income: 2_970
+        medicaid_ltss_applicant_separate_income: 2_970
+      id_exact_cap_a_passes:
+        # $1,000 + $1,982.14 - $0.14 = exact $2,982.00 must NOT trigger shared CP.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        medicaid_ltss_reported_gross_earned_income: 1_000
+        medicaid_ltss_reported_gross_unearned_income: 1_982.14
+        medicaid_ltss_unearned_income_deposited_to_qit: 0.14
+        medicaid_ltss_community_spouse_countable_income: 0
+      id_exact_cap_b_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        medicaid_ltss_reported_gross_unearned_income: 2_970
+        medicaid_ltss_applicant_separate_income: 2_970
+        medicaid_ltss_community_spouse_countable_income: 2_982
+    marital_units:
+      m1: {members: [ga_small_ssi_earned_override_fails]}
+      m2: {members: [ga_small_ssi_unearned_override_fails]}
+      m3: {members: [id_shared_omitted_a_passes, id_shared_omitted_b_fails]}
+      m4: {members: [id_exact_cap_a_passes, id_exact_cap_b_passes]}
+    households:
+      h_ga:
+        members: [ga_small_ssi_earned_override_fails, ga_small_ssi_unearned_override_fails]
+        state_code: {2026: GA}
+      h_id:
+        members: [id_shared_omitted_a_passes, id_shared_omitted_b_fails, id_exact_cap_a_passes, id_exact_cap_b_passes]
+        state_code: {2026: ID}
+  output:
+    medicaid_ltss_countable_income: [2_982, 2_982, 2_800, 5_770, 2_982, 2_970]
+    is_medicaid_ltss_income_eligible: [false, false, true, false, true, true]

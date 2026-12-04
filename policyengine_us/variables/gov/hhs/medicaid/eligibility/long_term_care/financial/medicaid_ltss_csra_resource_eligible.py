@@ -145,7 +145,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
 
         resources64 = _recover_cents(resources)
         resource_limit64 = _recover_cents(resource_limit)
-        no_community_spouse_eligible = resources64 <= resource_limit64
+        no_community_spouse_eligible = np.round(resources64, 6) <= np.round(
+            resource_limit64, 6
+        )
 
         csra = person("medicaid_ltss_csra", period)
         csra64 = _recover_cents(csra)
@@ -201,16 +203,18 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             _recover_cents(oh_solely_owned),
             resources64,
         )
-        ordinary_initial_eligible = (
-            current_couple_resources <= csra64 + resource_limit64
+        ordinary_initial_eligible = np.round(current_couple_resources, 6) <= np.round(
+            csra64 + resource_limit64, 6
         )
         initial_community_spouse_eligible = ordinary_initial_eligible | (
-            spousal_refusal_exception & (refusal_tested_resources <= resource_limit64)
+            spousal_refusal_exception
+            & (np.round(refusal_tested_resources, 6) <= np.round(resource_limit64, 6))
         )
         community_spouse_eligible = (assistance_unit_size == 1) & where(
             is_initial_determination,
             initial_community_spouse_eligible,
-            continuing_applicant_resources <= resource_limit64,
+            np.round(continuing_applicant_resources, 6)
+            <= np.round(resource_limit64, 6),
         )
         start_year = person(
             "wa_medicaid_ltss_most_recent_institutionalization_start_year", period
