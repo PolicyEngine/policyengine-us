@@ -103,3 +103,21 @@
         state_code: GA
   output:
     ga_cash_tip_exclusion: 1_750
+
+- name: Federal transition preserves Georgia's separate qualification
+  period: 2026
+  input:
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    state_code: GA
+    employment_income: 100_000
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    adjusted_gross_income: 100_000
+    treasury_tipped_occupation_code: 102
+    business_is_sstb: true
+    tip_income: 5_000
+  output:
+    # Federal: min($5,000, $25,000) with no phase-out is $5,000.
+    # Georgia: the SSTB proxy excludes the tips, giving min($0, $1,750).
+    tip_income_deduction: 5_000
+    ga_cash_tip_exclusion: 0
