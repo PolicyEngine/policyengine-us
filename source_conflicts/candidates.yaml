@@ -19432,3 +19432,31 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11703
   state: ruled
   note: For 2021, Form 40 Standard Deduction Worksheet line 6 expressly took Schedule A line 11 when the taxpayer itemized federally. TY2026 Form 40 instructions are not yet published; revisit when released.
+- id: us-de:tax-itemized-medical-expense-agi-floor
+  program: de-income-tax
+  years:
+    from: 2021
+    type: calendar
+  question: Does Delaware's itemized medical and dental expense deduction apply the 7.5 percent federal AGI floor or the 10 percent figure mentioned in the resident booklet introduction?
+  sources:
+  - kind: statute
+    citation: 30 Del. C. section 1109(a) and 26 U.S.C. section 213(a)
+    url: https://delcode.delaware.gov/title30/c011/sc02/index.html
+  - kind: form
+    citation: Delaware Form PIT-RSA lines 1-4 (2021-2025)
+    url: https://revenuefiles.delaware.gov/2022/TY22_PIT-RSA_2022-02_PaperInteractive.pdf
+  - kind: instructions
+    citation: 2025 Delaware Resident Individual Income Tax Return Instructions, page 12
+    url: https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf#page=12
+  readings:
+    statute: 30 Del. C. section 1109(a) incorporates federal Schedule A deductions permitted under the IRC, where 26 U.S.C. section 213(a) sets a permanent 7.5 percent AGI floor (matching Form PIT-RSA line 3).
+    other: The introductory note on page 12 of the 2025 PIT-RES booklet mentions a 10 percent floor, contradicting both statute and line 3 of the same instructions.
+  example: A single Delaware resident with $50,000 federal AGI and $20,000 of eligible medical expenses deducts $16,250 under the 7.5 percent statutory floor rather than $15,000 under 10 percent.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/de/tax/income/deductions/itemized/sources.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11736
+  state: ruled
+  note: Statute-first rule applies. Both 30 Del. C. section 1109(a) / 26 U.S.C. section 213(a) and Form PIT-RSA line 3 apply 7.5 percent.
