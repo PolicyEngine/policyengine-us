@@ -1,3 +1,210 @@
+## [2.165.8] - 2026-12-04
+
+### Fixed
+
+- Count the earned income credits received during the year, not the credits on the year's own return, in Oklahoma gross household income for the sales tax and property tax credits.
+- Give Guam, Puerto Rico and the Virgin Islands the 48-state poverty guideline and their published reimbursement rates for school meals.
+- Repay Direct Consolidation Loans that entered repayment on or after July 1, 2006 over the 10-to-30-year standard plan term, flagged by a new federal_student_loan_is_consolidated input.
+
+
+## [2.165.7] - 2026-12-03
+
+### Fixed
+
+- Reject a mistyped county in a reform simulation's baseline arm again under policyengine-core 3.41.0, which builds the current-law copy on demand, and fix the Social Security input state-machine test helper for that release.
+
+
+## [2.165.6] - 2026-12-03
+
+### Fixed
+
+- Apply the federal non-itemizer charitable deduction to Idaho standard-deduction filers.
+- Base New Jersey ANCHOR on NJ-1040 line 29 income, and leave dependents' income and the double-counted disability pension out of Stay NJ application income.
+- Count interest on U.S. obligations, life insurance proceeds, nontaxable scholarships and grants, and cash from persons outside the household in Pennsylvania tax forgiveness eligibility income.
+
+
+## [2.165.5] - 2026-12-03
+
+### Fixed
+
+- The marginal tax rates, `marginal_tax_rate_on_capital_gains`, `employer_ss_tax_income_tax_revenue` and `employer_medicare_tax_income_tax_revenue` now calculate in a branch opened with policyengine-core's `Simulation.temporary_branch` (policyengine-core 3.40.0 or later), so they calculate on a read-only simulation instead of raising `KeyError`, and leave no branch registered when a calculation in their branch raises.
+
+
+## [2.165.4] - 2026-12-03
+
+### Changed
+
+- Update Mississippi LIHEAP to the FY2027 benefit matrix income bands.
+
+
+## [2.165.3] - 2026-12-03
+
+### Fixed
+
+- Use the July 1 one-person SNAP maximum for Minnesota Supplemental Aid housing assistance from July 2016 through June 2020 and half the July 1 individual federal SSI rate from July 2020.
+- Withheld the Texas SSI facility supplement when the federal community benefit rate continues during temporary institutionalization.
+
+
+## [2.165.2] - 2026-12-03
+
+### Fixed
+
+- Included negative adjusted gross income in California’s lowest estimated use tax band starting in 2025 and clarified the lookup’s fixed amounts and top-band rate for eligible purchases.
+- Counted monthly nonexempt real estate equity toward Wyoming POWER’s assistance-unit resource limit and corrected the historical cap.
+
+
+## [2.165.1] - 2026-12-03
+
+### Fixed
+
+- Counted each Massachusetts EAEDC rest-home filing unit's reported non-home real-estate equity, used household totals for households with one filing unit, and rounded the standard including the approved per diem to cents before testing eligibility and calculating the grant.
+
+
+## [2.165.0] - 2026-12-03
+
+### Added
+
+- Added Wisconsin’s Veterans and Surviving Spouses Property Tax Credit with coordinated credit and retirement elections and corrected historical School Property Tax Credit caps for married separate and married head-of-household filers. Aligned historical School ceiling availability with the calculated caps, excluded the School credit from returns claiming the retirement income exclusion, and corrected whole-dollar rounding under decimal-rate reforms.
+
+
+## [2.164.0] - 2026-12-03
+
+### Added
+
+- Added Wisconsin’s qualifying transportation services credit for blind workers from 2024, with per-claimant limits, statutory credit ordering, and state credit totals that reflect the retirement subtraction election.
+
+
+## [2.163.0] - 2026-12-03
+
+### Added
+
+- Allow North Carolina taxpayers to itemize wagering losses under the state's adopted federal rules starting in tax year 2025.
+
+
+## [2.162.5] - 2026-12-03
+
+### Changed
+
+- Cited Colorado's Proposition MM implementation and consolidated references for the federal deduction addback exemption.
+
+
+## [2.162.4] - 2026-12-03
+
+### Fixed
+
+- Corrected the refundable Child Tax Credit payroll subtotal from 2017 and accounted for unreported Medicare wages and tips when supplied.
+- Corrected the federal and state split for Qualified Medicare Beneficiary and Specified Low-Income Medicare Beneficiary costs using each month's regular FMAP and the temporary FFCRA increases through December 2023. FY 2027 regular rates are tracked in #10891.
+
+
+## [2.162.3] - 2026-12-03
+
+### Fixed
+
+- Include DC General Assistance for Children in baseline and reform SPM unit benefits and in household state benefits.
+
+
+## [2.162.2] - 2026-12-03
+
+### Fixed
+
+- Without Form 2555 inputs, the foreign earned income exclusion uprates every tax unit's amount directly from one shared, supplied input period. It uses the latest earlier period visible to the active branch. If periods start together, it uses the one that ends later.
+- SSI state supplements honor Medicaid enrollment through a supplied SNAP or TANF community engagement exclusion, regardless of calculation order. When the exclusion needs to be calculated, the supplement's Medicaid calculation avoids the SNAP dependency.
+
+
+## [2.162.1] - 2026-12-01
+
+### Changed
+
+- Hawaii LIHEAP FY2027 rules: income limits that income must fall below, flat benefits of $400, $450 and $500, the end of categorical eligibility, and the flat benefit for households with no rent or mortgage.
+
+
+## [2.162.0] - 2026-12-01
+
+### Added
+
+- Add Illinois LIHEAP electricity and natural gas provider inputs, provider-related heating payment matrices and PY2027 provider-related income limits, and set payment bands from monthly income against the matrix's printed band tops from 2026.
+
+
+## [2.161.0] - 2026-12-01
+
+### Added
+
+- Deduct Nevada LIHEAP vendor service fees from energy costs for households that report an electricity or natural gas provider listed in Appendix A of the Energy Assistance Program Manual.
+
+
+## [2.160.1] - 2026-12-01
+
+### Fixed
+
+- Fix the Social Security input state-machine test helper for policyengine-core 3.39.0, which adds read-only simulations.
+
+
+## [2.160.0] - 2026-12-01
+
+### Added
+
+- Use named northern utilities, Avista gas and Rocky Mountain Power provider columns for Idaho LIHEAP heating benefits and historical heating-cost estimates.
+
+
+## [2.159.0] - 2026-12-01
+
+### Added
+
+- Add a Rhode Island LIHEAP electricity provider input (`ri_liheap_electricity_provider`) and exclude Block Island and Clear River electric accounts from the utility enhancement.
+
+
+## [2.158.1] - 2026-12-01
+
+### Changed
+
+- Alaska Heating Assistance Program community heating points now fall back to `zip_code`, and then to the borough or census area from `county`, for a household with no listed `place_fips`.
+
+
+## [2.158.0] - 2026-12-01
+
+### Added
+
+- Add `liheap_eligible`, a national output that is true when a household is eligible for its state's regular LIHEAP heating or cooling benefit, with `ak_hap_eligible` for Alaska and `wv_lieap_eligible` for West Virginia.
+
+
+## [2.157.1] - 2026-12-01
+
+### Fixed
+
+- Use historical employer unemployment insurance rates and wage bases in all 53 jurisdictions. Apply each quarterly rate to wages still taxable under the annual cap. Include Alaska’s employee unemployment contribution, New Jersey’s employer disability and workforce contributions, Rhode Island’s 2019 Job Development Fund adjustment, and Minnesota’s 2025 unemployment assessment. Apply Georgia’s May 2023 new-employer rate and the Georgia and Ohio rate sunsets.
+
+
+## [2.157.0] - 2026-12-01
+
+### Added
+
+- Add the annual `unemployment_compensation_start_month` input. Datasets can store a whole month from 1 to 12 for each person. Datasets without the column keep the legacy `person_id` hash for now. Household situations can supply a month or use the person’s household position. The first 12 positions retain the prior months for households without explicit IDs. The 13th position starts the sequence again in January. Explicit IDs no longer choose start months. A code-health check detects recognized engine-time draw, sampling and entity-hash patterns.
+
+  In a household situation, zero selects the month for the person's household position. If a dataset supplies the column, zero raises a missing-month error. Receipt checks that values it reads from restored inputs or reform formulas are whole numbers from 0 to 12.
+
+
+## [2.156.9] - 2026-12-01
+
+### Fixed
+
+- Applied the 2026 section 68 reduction to Oregon, Mississippi and Kentucky itemized deductions, used the phased federal cap for Oregon and Mississippi property taxes, and included Oregon local income taxes unless the federal amount exactly identifies a sales tax election.
+
+
+## [2.156.8] - 2026-12-01
+
+### Changed
+
+- The Medicare Part B premium uprater glides from its 2034–2035 growth rate after 2035. The Medicare spending per enrollee uprater glides from its 2031–2032 growth rate after 2034. Each reaches the 2026 Medicare Trustees' long-range rates and holds its 2100 value in later years.
+
+### Fixed
+
+- Fixed crashes in the Washington senior and disabled property tax exemption for households outside Washington and Washington households with an unknown or out-of-state county.
+- Correct California's 2015–2020 renter-credit income limits and clarify that filers at the limit meet the income requirement.
+- Keep every baseline benefit in SPM resources under the Texas rebate, the End Child Poverty Act, its Economic Dignity for All Agenda version and the BOOST Act. Each reform copied the `spm_unit_benefits` program list, and the copies had fallen behind: Texas dropped 19 state SSI supplements, and the three Tlaib reforms dropped 42 supplements, Washington's State Family Assistance and Refugee Cash Assistance and the Washington and West Virginia child care subsidies, and counted ACP and EBB twice. The list now lives in the `gov.household.spm_unit_benefits` parameter, and each reform adds its own benefit there and to `gov.household.household_benefits` with the new `add_to_list_parameter` helper. The End Child Poverty Act and BOOST Act household totals now count CSFP and household health benefits too. A new `boost_middle_class_tax_credit_paid_through_ssa` variable holds the BOOST credit when the Social Security Administration pays it. With the UBI Center flat tax's `deduct_ptc` switch on, the three Tlaib reforms now count `assigned_aca_ptc` in SPM resources, as current law does, in place of the `aca_ptc` their copies counted. `test_reform_benefit_lists.py` checks each of these reforms against current law: every list parameter must hold the baseline list plus the reform's own benefit on every day, and the reform may not neutralize or redefine any variable that sums a benefit list. A new check in `test_aggregate_list_integrity.py` fails when a reform module names one of those variables or lists and `test_reform_benefit_lists.py` does not check it.
+
+  BOOST contributes zero to benefit totals when SSA payment is off. The list helper preserves metadata on each dated value.
+
+
 ## [2.156.7] - 2026-12-01
 
 ### Fixed

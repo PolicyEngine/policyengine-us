@@ -34,6 +34,18 @@ programs:
     verified_start_year: 2021
     notes: Validated against NBER TAXSIM for 2021+
 
+  - id: wi_blind_worker_transportation_credit
+    name: Wisconsin blind worker transportation credit
+    full_name: Wisconsin Qualifying Transportation Services Credit
+    category: Taxes
+    agency: Wisconsin Department of Revenue
+    status: partial
+    coverage: WI
+    variable: wi_blind_worker_transportation_credit
+    parameter_prefix: gov.states.wi.tax.income.credits.blind_worker_transportation
+    verified_years: "2024-2025"
+    notes: Uses claimant-supplied qualified net expenses on the standard tax path and the model's single-state geography.
+
   - id: payroll_taxes
     name: Payroll taxes
     full_name: Payroll taxes
@@ -45,6 +57,18 @@ programs:
     parameter_prefix: gov.irs.payroll
     verified_start_year: 2018
     notes: Social Security and Medicare
+
+  - id: wi_veterans_property_tax_credit
+    name: Wisconsin veterans property tax credit
+    full_name: Wisconsin Veterans and Surviving Spouses Property Tax Credit
+    category: Taxes
+    agency: Wisconsin Department of Revenue
+    status: partial
+    coverage: Wisconsin
+    variable: wi_veterans_property_tax_credit
+    parameter_prefix: gov.states.wi.tax.income.credits.veterans_property_tax_credit
+    verified_start_year: 2025
+    notes: Requires source-qualified claimant, election, and municipal payment facts, including a qualified net property tax amount.
 
   # --- USDA programs ---
   - id: snap
@@ -1138,7 +1162,7 @@ programs:
         full_name: Hawaii Low Income Home Energy Assistance Program
         variable: hi_liheap
         parameter_prefix: gov.states.hi.dhs.liheap
-        notes: FY2026 Energy Credit on a gas (heating) or electric (cooling) account, with a flat benefit for subsidized dwellings and photovoltaic households with net billed electricity usage. Private-dwelling points use an estimated $140 per point, the benefit matrix's example value. Crisis, weatherization and equipment assistance are out of scope.
+        notes: FY2026-FY2027 Energy Credit on a gas (heating) or electric (cooling) account, with a flat benefit for subsidized dwellings and photovoltaic households with net billed electricity usage. Private-dwelling points use an estimated $140 per point, the benefit matrix's example value. Crisis, weatherization and equipment assistance are out of scope.
       - state: OH
         status: partial
         name: Ohio HEAP
@@ -1177,7 +1201,7 @@ programs:
         variable: ri_liheap
         parameter_prefix: gov.states.ri.dhs.liheap
         verified_years: "2026"
-        notes: FY2026 regular heating, including heat-in-rent grants and the utility enhancement ($350; $400 in FY2027), assuming a qualifying utility account. Earlier years and FY2027 grants reuse FY2026 amounts as unverified estimates; Rhode Island plans no regular cooling payment in FY2026 or FY2027, and crisis and weatherization are out of scope.
+        notes: FY2026 regular heating, including heat-in-rent grants and the utility enhancement ($350; $400 in FY2027), which Block Island and Clear River electric accounts do not receive. Earlier years and FY2027 grants reuse FY2026 amounts as unverified estimates; Rhode Island plans no regular cooling payment in FY2026 or FY2027, and crisis and weatherization are out of scope.
       - state: DC
         status: complete
         name: DC LIHEAP
@@ -1323,8 +1347,8 @@ programs:
         full_name: Mississippi Low Income Home Energy Assistance Program
         variable: ms_liheap
         parameter_prefix: gov.states.ms.mdhs.liheap
-        verified_years: "2026"
-        notes: FY2026 regular assistance for heating fuel and electric bills in any season, so it also covers cooling bills, using the published matrix as printed. Crisis assistance and energy equipment are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular assistance for heating fuel and electric bills in any season, so it also covers cooling bills, using the published matrices as printed. Crisis assistance and energy equipment are out of scope.
       - state: MT
         status: partial
         name: Montana LIHEAP

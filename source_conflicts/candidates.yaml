@@ -41,6 +41,39 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10836
   state: open
   note: PolicyEngine pays $900 in every placement from January 2022 through June 2026, as ACL 21-123 directs. From July 2026 it pays $1,429 in group homes and short-term residential therapeutic programs. ACL 26-44 lists that amount for short-term residential therapeutic programs and no amount for group homes. PolicyEngine applies it to group homes as an interpretation of subdivision (d)(2). PolicyEngine has recorded no ruling.
+- id: us-ak:hap-fort-wainwright-military-base
+  program: liheap
+  years:
+    from: 2027
+    to: 2027
+    type: federal-fiscal
+  question: Is a household living on Fort Wainwright ineligible for heating assistance as a household residing on a
+    military base, although Addendum A does not mark Fort Wainwright 0/USA as it marks four other installations?
+  sources:
+  - kind: regulation
+    citation: 7 AAC 44.040(b)(3)(B)
+    url: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.44.010&secEnd=7.44.9001
+  - kind: manual
+    citation: Alaska HAP Manual Addendum A, FFY2027 Community Listing, 99703 Fort Wainwright
+    url: null
+  readings:
+    statute: No statute is supplied; 7 AAC 44.040(b)(3)(B) makes a household ineligible if it "resides ... on a
+      military base".
+    other: Addendum A lists Fort Wainwright with a blank Served By column ("99703 Fort Wainwright/10/00/"), which its
+      key gives to communities the Division of Public Assistance serves. It marks Eilson AFB, Elmendorf AFB, Fort
+      Greely and Fort Richardson 0/USA ("Service members living on base do not qualify").
+  example: A Fort Wainwright adult aged 40 with no income, a two-bedroom house and an oil bill receives nothing under
+    7 AAC 44.040(b)(3)(B), and 10 points, $1,750, if the blank Served By column makes the household state-served.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ak/dpa/hap/benefit/military_base_zip_codes.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11229
+  state: unreviewed
+  note: The code pays nothing to a household whose ZIP code is 99703. The 2020 Census puts all 8,749 residents of that
+    ZIP Code Tabulation Area in special land-use tract 9800 of the Fairbanks North Star Borough. The manual is served
+    only over http, at http://dpaweb.hss.state.ak.us/manuals/HAP/addendum/addendum_a.htm.
 - id: us-ak:hap-general-relief-assistance
   program: liheap
   years:
@@ -141,7 +174,8 @@ candidates:
   state: unreviewed
   note: The code gives Loring Appendix A's 5 oil points. Tetlin also differs (Addendum A 12, Appendix A 16), and the
     code uses Appendix A's 16; its residents are routed to their tribal program, so that value does not change
-    results. The manual is served only over http, at
+    results. A household that sends only ZIP 99901 or 99780, with no Census place, takes the points of Ketchikan (4)
+    or Tok (12), where most of each ZIP code's residents live. The manual is served only over http, at
     http://dpaweb.hss.state.ak.us/manuals/HAP/addendum/addendum_a.htm.
 - id: us-ak:hap-one-person-lowest-income-limit
   program: liheap
@@ -3619,6 +3653,49 @@ candidates:
     rent shows through a heating bill or a direct electric bill, and the comment records that FY2026 plan item 2.3
     answers No to differing policies for subsidized renters (ga_liheap_eligible.py, eligibility/_ga_liheap_housing.py).
     Verify that the plan addresses the same circumstances.'
+- id: us-ga:ui-new-employer-rate-2023
+  program: unemployment-insurance
+  years:
+    from: 2023
+    to: 2023
+    type: calendar
+  question: Does Senate Bill 160 (2023), which extended the 2.64% new-employer rate through 2026 and took effect on May
+    1, 2023, lower the 2023 rate from the 2.7% that the Department of Labor assigned in January 2023?
+  sources:
+  - kind: statute
+    citation: O.C.G.A. 34-8-151(a), (d), as amended by Ga. L. 2023, p. 288, § 1/SB 160, effective May 1, 2023
+    url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t34-(v26)-pdf.pdf#page=53
+  - kind: statute
+    citation: Senate Bill 160 (2023), as passed, sections 1 and 4
+    url: https://www.legis.ga.gov/api/legislation/document/20232024/219961#page=2
+  - kind: agency-practice
+    citation: Georgia Department of Labor, Employer Tax Rates Released (January 3, 2023)
+    url: https://web.archive.org/web/20230126225531/https://dol.georgia.gov/blog-post/2023-01-03/employer-tax-rates-released
+  - kind: agency-practice
+    citation: U.S. Department of Labor, State UI Tax Measures Report, 2023, new employer tax rates
+    url: https://oui.doleta.gov/unemploy/pdf/sigmeasures/sigmeasuitaxsys23.pdf#page=66
+  readings:
+    statute: Senate Bill 160 moves the end of subsection (d)'s 2.64% rate, which covers "periods on or after January 1,
+      2017," from December 31, 2022 to December 31, 2026, and takes effect on the Governor's approval (May 1, 2023, by
+      the Code's history note). On its face it sets 2.64% for all of 2023; from its effective date, for wages paid from
+      May 1. It has no transition rule for the 2023 rates already assigned.
+    other: The Department of Labor released its 2023 rate notices on January 3, 2023, under the tables the Code then set
+      for periods after 2022, and the U.S. Department of Labor's 2023 tax measures report lists Georgia's
+      new-employer rate as 2.70%.
+  example: At $100,000 paid evenly through 2023, the employer pays the whole $9,500 base by February, so it owes
+    $256.50 at 2.7% or $250.80 if 2.64% applies from January 1. An employer first covered in May that pays one worker
+    $9,500 in 2023 owes $256.50 at 2.7% or $250.80 if the extension applies from May 1.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ga/tax/payroll/unemployment/default_rate.yaml
+    - policyengine_us/variables/gov/states/ga/tax/payroll/unemployment/ga_unemployment_employer_first_covered_month.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10700
+  state: ruled
+  note: Employers already covered before May 1 use the 2.7% rate assigned in January. The statute sets 2.64% for
+    employers first covered on or after May 1. When the first coverage month is unknown, PE-US uses January's rate.
+    The readings differ by at most 0.06% of the $9,500 base, $5.70 a worker.
 - id: us-hi:abd-spouse-income-household-size
   program: medicaid
   years:
@@ -3647,6 +3724,7 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10640
   state: ruled
   note: "Budgets the couple together, in the aged, blind and disabled pathway and in medically needy. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10640"
+
 - id: us-hi:claim-of-right-credit-agi-addback
   program: income-tax
   years:
@@ -6013,6 +6091,72 @@ candidates:
   state: unreviewed
   note: PE-US follows the regulation; the October 2016-September 2024 span is approximate and needs contemporaneous-source
     verification.
+- id: us-ma:ui-new-employer-schedule-in-force
+  program: unemployment-insurance
+  years:
+    from: 2018
+    to: 2022
+    type: calendar
+  question: In 2018, 2019, 2021 and 2022, when session laws set the experience-rate column, do newly subject employers
+    pay on that column, as the Department of Unemployment Assistance applies, or on the column that the fund reserve
+    percentage heads under Section 14(i)(2)?
+  sources:
+  - kind: statute
+    citation: M.G.L. c. 151A, § 14(i)(1) and (2)
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section14
+  - kind: statute
+    citation: Acts of 2017, c. 63, § 11 (column D for 2018 and column E for 2019)
+    url: https://malegislature.gov/Laws/SessionLaws/Acts/2017/Chapter63
+  - kind: statute
+    citation: Acts of 2021, c. 9, § 10 (column E for 2021 and 2022)
+    url: https://malegislature.gov/Laws/SessionLaws/Acts/2021/Chapter9
+  - kind: guidance
+    citation: Department of Unemployment Assistance, Employer Handbook (January 2018), p. 30
+    url: https://web.archive.org/web/20180315155606/https://www.mass.gov/files/documents/2018/01/17/Employer%20Handbook_01-11-18.pdf#page=30
+  - kind: guidance
+    citation: Department of Unemployment Assistance, The Employer's Guide to Unemployment Insurance, p. 30 (archived June
+      3, 2021)
+    url: https://web.archive.org/web/20210603052604/https://www.mass.gov/doc/the-employers-guide-to-unemployment-insurance-2/download#page=30
+  - kind: agency-practice
+    citation: Department of Unemployment Assistance, Learn about unemployment insurance (UI) contributions (archived
+      February 4, 2020)
+    url: https://web.archive.org/web/20200204012720/https://www.mass.gov/service-details/learn-about-unemployment-insurance-ui-contributions
+  - kind: agency-practice
+    citation: Department of Unemployment Assistance, Learn about unemployment insurance (UI) contributions (archived
+      January 7, 2022)
+    url: https://web.archive.org/web/20220107130439/https://www.mass.gov/service-details/learn-about-unemployment-insurance-ui-contributions
+  - kind: agency-practice
+    citation: Department of Unemployment Assistance, Unemployment Insurance Trust Fund Outlook Report, October 2016, p. 5
+    url: https://s3lmipub-prod.s3.amazonaws.com/prod/trustfund/Trust_Fund_Report_1017.pdf#page=5
+  - kind: agency-practice
+    citation: Department of Unemployment Assistance, Unemployment Insurance Trust Fund Outlook Report, February 2021, p. 1
+    url: https://s3lmipub-prod.s3.amazonaws.com/prod/trustfund/Trust_Fund_Report_0221.pdf#page=1
+  - kind: agency-practice
+    citation: DUA, October 2020 Unemployment Insurance Trust Fund Outlook Report, page 3
+    url: https://s3lmipub-prod.s3.amazonaws.com/prod/trustfund/Trust_Fund_Report_1020.pdf#page=3
+  readings:
+    statute: Section 14(i)(2) puts a newly subject employer in "the column headed by the unemployment compensation fund
+      reserve percentage as of the applicable computation date," on the 10.5 to 11.0 line. The session laws set columns
+      D and E for "the experience rate of an employer qualifying under subsection (b)." The September 30, 2020
+      fund balance was negative, so schedule G's 3.12% applies in 2021. The cited projections suggest schedule G
+      in 2022 and schedule F in 2018 and 2019. The actual fund reserve columns for those years remain unverified.
+    other: The Department's employer guide puts a new employer at the 10.5 to 11.0 line "on the rate schedule currently
+      in effect," so "this rate changes any time the rate schedule changes." Its February 2020 page gives 2.42%
+      "according to UI Tax Rate Schedule E in effect for 2019 and 2020," and its January 2022 page still gives 2.42% as
+      the current rate for new employers.
+  example: At the $15,000 base in 2021, a new employer outside construction pays $363 at column E's 2.42% or $468 at
+    column G's 3.12%.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/ma/tax/payroll/unemployment/default_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10700
+  state: open
+  note: PE-US follows Section 14(i)(2) and the reported September 2020 balance for 2021. The agency schedules
+    remain the defaults for 2018, 2019 and 2022 until the fund reserve percentages for their computation dates are
+    established. Both readings use schedule E for 2020.
+
 - id: us-md:ccs-copay-flat-schedule
   program: child-care-assistance
   years:
@@ -7111,6 +7255,31 @@ candidates:
   note: Ruled 2026-11-02 for the statute. Subd. 2 sends the person to subd. 3(b) with no arrangement test, and the
     manual's single-person lists do give the upgrade on arrangement B. mn_msa_payment_category reads the federal
     arrangement only for the facility test.
+- id: us-mn:msa-housing-allowance-2020-rounding
+  program: msa
+  years:
+    from: 2020
+    to: 2020
+    type: calendar
+  question: Does the Minnesota Supplemental Aid housing allowance use the exact statutory half of the July 2020 SSI rate or the whole-dollar amount published by DHS?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. § 256D.44, subd. 5(g)(1)
+    url: https://www.revisor.mn.gov/statutes/cite/256D.44#stat.256D.44.5
+  - kind: manual
+    citation: Minnesota DHS Combined Manual, July 2020, section 0023.24 (PDF page 5)
+    url: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/dhs-321673.pdf#page=5
+  readings:
+    statute: The allowance is half of the July 1 federal SSI rate for an individual. The housing provision has no rounding instruction.
+    other: The July 2020 manual lists a $392 allowance.
+  example: An approved recipient in July 2020 gets $391.50 under the statute ($783 divided by two) or $392 under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dhs/msa/payment/mn_msa_housing_assistance.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11427
+  state: ruled
 - id: us-mn:paid-leave-small-employer-average-wage
   program: paid-family-medical-leave
   years:
@@ -8074,6 +8243,37 @@ candidates:
     comment records the 2023 form''s "equal to or greater than" wording and says the 2024 and 2025 forms use "greater
     than" (mo_wftc_eligible.py, wftc/investment_income_limit.yaml). Confirm the documented maintainer choice''s
     date.'
+- id: us-ms:salt-cap-state-income-tax
+  program: income-tax
+  years:
+    from: 2018
+    type: tax
+  question: When the federal limit on state and local taxes binds, how much of the limited deduction does Mississippi remove as the deduction for state income taxes?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. section 27-7-17(3)(a)(i), as reprinted in 2023 House Bill 1125, section 6
+    url: https://billstatus.ls.state.ms.us/documents/2023/html/HB/1100-1199/HB1125SG.htm
+  - kind: regulation
+    citation: 35 Miss. Admin. Code Pt. III, 2.11.100, 101 and 103 (PDF page 20)
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000158c.pdf#page=20
+  - kind: form
+    citation: 2025 Form 80-108, Schedule A, lines 3a-3c (PDF page 1)
+    url: https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80108258%201.pdf#page=1
+  - kind: instructions
+    citation: 2025 Form 80-100 instructions, lines 3a through 3c (PDF page 15)
+    url: https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf#page=15
+  readings:
+    statute: Mississippi starts from the amount allowable for federal purposes and excepts the deduction for state income taxes paid. Neither the statute nor the rule says how the federal limit divides between state income tax and other taxes. Rule 2.11.103 reduces Mississippi deductions "correspondingly" when federal deductions are limited by federal adjusted gross income, which could support a proportional share.
+    other: Form 80-108 subtracts line 3b (state income taxes) from line 3a ("Total taxes paid") to reach line 3c ("Total taxes paid deduction"), and the instructions state a $40,000 limitation "on this deduction". They name no federal line for 3a and give no zero floor for 3c. If 3a holds taxes paid, the limit applies to what remains after state income tax. If 3a holds the limited federal total, line 3b comes off the limited amount.
+  example: A 2025 single filer with $550,000 of wages, $20,000 of state income tax and $30,000 of real estate tax has a $25,000 federal limit. The limit on what remains gives $25,000. Subtracting state income tax from the limited total gives $5,000. A proportional share gives $15,000.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ms/tax/income/deductions/itemized/ms_itemized_deductions_unit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11293
+  state: unreviewed
+  note: PE-US applies the federal limit, after its phase-down, to the real estate taxes that remain once state income tax is removed. The 2018 and 2022-2024 instructions carry the same $10,000 sentence without a line number, and the code before this pull request also limited real estate tax alone.
 - id: us-ms:liheap-110-percent-poverty-floor
   program: liheap
   years:
@@ -8093,23 +8293,84 @@ candidates:
   - kind: plan
     citation: FY2026 plan assurance (2), page 44
     url: https://liheapch.acf.gov/docs/2026/state-plans/MS_Plan_2026.pdf#page=44
+  - kind: plan
+    citation: Mississippi FY2027 LIHEAP State Plan, 2027 LIHEAP Benefit Matrix (Revision 1), "Over" rows, PDF pages 49-52
+    url: https://www.mdhs.ms.gov/wp-content/uploads/2026/10/FY-2027-LIHEAP-State-Plan-Final-Unmarked.pdf#page=52
   readings:
     statute: A household below 110% of the lagged poverty guideline cannot be excluded solely on income.
-    other: Apply the manual's 60% SMI limit at every household size.
+    other: Apply the manual's 60% SMI limit at every household size. The FY2027 matrix prints a $0 row above each
+      size's last band, for example "Over $90,745.49 for HH of 18".
   example: In FY2026, a household of 11 with $77,000 exceeds the $75,593 manual limit but falls below the $77,715
-    floor; PE-US awards $650 for propane.
+    floor; PE-US awards $650 for propane. In FY2027, a household of 18 with $100,000 exceeds the $90,745 limit but
+    falls below the $123,772 floor; PE-US awards $1,300 for electric heat from the last printed band.
   pe_us:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ms/mdhs/liheap/ms_liheap_eligible.py
+    - policyengine_us/variables/gov/states/ms/mdhs/liheap/ms_liheap.py
     - policyengine_us/parameters/gov/hhs/liheap/fpg_floor.yaml
     - policyengine_us/parameters/gov/states/ms/mdhs/liheap/fpg_year_lag.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10279
-  state: unreviewed
+    - https://github.com/PolicyEngine/policyengine-us/pull/11665
+  state: ruled
   note: 'Changed by #10279: PE-US now follows the statute. A household with income below 110% of the prior year''s
     poverty guideline is income-eligible even above the manual''s 60% SMI limit, which the comment finds below that
-    floor from size 11 in FY2026 and FY2027 (ms_liheap_eligible.py, gov/hhs/liheap/fpg_floor.yaml, ms/mdhs/liheap/fpg_year_lag.yaml).'
+    floor from size 11 in FY2026 and FY2027 (ms_liheap_eligible.py, gov/hhs/liheap/fpg_floor.yaml, ms/mdhs/liheap/fpg_year_lag.yaml).
+    Eligibility is ruled for both years by the 2026-10-19 statute-first rule, which PR 10279 applied to FY2026. The
+    payment amount is a gap-fill, because the statute sets none. Ruled 2026-12-02 by the PR author for FY2027 (PR
+    11665): the floor still governs where the FY2027 matrix prints $0 above each size''s top, and a household that
+    qualifies only through the floor is paid from the last printed band, which extends PR 10279''s last-band
+    treatment, because no other amount is published for it. From FY2027 this also pays sizes 18 and 20, where the
+    FY2026 matrix printed no band above $84,849 and $60,075. The FY2026 amounts stay as PR 10279 set them and were
+    not ruled separately.'
+- id: us-ms:liheap-income-limit-matrix-top-rounding
+  program: liheap
+  years:
+    from: 2027
+    to: 2027
+    type: program
+    note: program year as the program defines it
+  question: Is Mississippi's FY2027 LIHEAP income limit HHS's 60% state median income amount, or the last-band top
+    that the FY2027 benefit matrix prints $1 higher at eight household sizes?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 8624(b)(2)(B)
+    url: https://www.law.cornell.edu/uscode/text/42/8624#b_2_B
+  - kind: guidance
+    citation: HHS LIHEAP Attachment 4, State Median Income by Household Size for Mandatory Use in LIHEAP for FY27,
+      Mississippi, PDF pages 2 and 5
+    url: https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_Att4SMITable_States_FY2027.pdf#page=2
+  - kind: plan
+    citation: Mississippi FY2027 LIHEAP State Plan, item 2.1 (PDF page 8) and Eligibility and Benefit Determination
+      attachment (PDF page 54)
+    url: https://www.mdhs.ms.gov/wp-content/uploads/2026/10/FY-2027-LIHEAP-State-Plan-Final-Unmarked.pdf#page=54
+  - kind: plan
+    citation: Mississippi FY2027 LIHEAP State Plan, 2027 LIHEAP Benefit Matrix (Revision 1), PDF pages 49-52
+    url: https://www.mdhs.ms.gov/wp-content/uploads/2026/10/FY-2027-LIHEAP-State-Plan-Final-Unmarked.pdf#page=49
+  readings:
+    statute: Payments go only to households whose income does not exceed the greater of 150% of the poverty guideline
+      and 60% of the state median income that HHS publishes and adjusts for household size.
+    other: The plan sets eligibility "at or below 60% of the State Median Income guidelines that are in effect". HHS
+      prints $28,087, $71,299, $74,540 and $77,781 for sizes 1, 6, 8 and 10. The matrix prints each last band through
+      $28,088, $71,300, $74,541 and $77,782, and is also $1 higher at sizes 13, 15, 17 and 19.
+  example: In FY2027, one person with $28,088 is inside the matrix's last band, 23,941-28,088, and above HHS's $28,087
+    (52% of $54,015 is $28,087.80); PE-US pays $0. At $28,087 PE-US pays up to $900 for electric heat.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ms/mdhs/liheap/ms_liheap_income_limit.py
+    - policyengine_us/parameters/gov/states/ms/mdhs/liheap/income_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11665
+  state: ruled
+  note: 'Ruled 2026-12-02 by the PR author: keep the limit at HHS''s amounts. For sizes 1 to 6 this follows the
+    2026-10-19 statute-first rule: 60% of state median income is the federal maximum there, so the statute bars the
+    extra dollar. For sizes 8 and 10, 150% of the poverty guideline is the higher federal maximum, so the statute
+    allows either amount and the plan''s "at or below 60% of the State Median Income guidelines" text sets the
+    limit; the matrix''s own size-8 cutoff row, "Over $74,540.49", agrees with HHS. At sizes 13 and above the 110%
+    poverty floor makes the printed top eligible in any case. ms_liheap_income_limit floors each product, which
+    reproduces HHS''s FY2027 Attachment 4 for sizes 1 to 12 and the manual''s 20 FY2026 rows.'
 - id: us-ms:liheap-unearned-income-sources
   program: liheap
   years:
@@ -9436,6 +9697,41 @@ candidates:
     prs: []
   state: unreviewed
   note: Verify whether the still-listed ruling applies during these years despite its obsolete tax base.
+- id: us-ne:ui-new-employer-rate-2022
+  program: unemployment-insurance
+  years:
+    from: 2022
+    to: 2022
+    type: calendar
+  question: Is Nebraska's 2022 combined tax rate for new employers outside construction 1.25%, the statutory minimum,
+    or the 1.39% that the Department of Labor's combined tax rate table lists?
+  sources:
+  - kind: statute
+    citation: Neb. Rev. Stat. 48-649.02(1)(a) and (2)
+    url: https://nebraskalegislature.gov/laws/statutes.php?statute=48-649.02
+  - kind: agency-practice
+    citation: Nebraska Department of Labor, Combined Tax Rates (new employer rates, CY 2022 to CY 2026)
+    url: https://dol.nebraska.gov/UITax/UnemploymentInsuranceTax/CombinedTaxRates
+  - kind: agency-practice
+    citation: Nebraska Department of Labor, Unemployment Insurance Annual Report, fiscal year 2021-2022, page 5
+    url: https://govdocs.nebraska.gov/epubs/L1100/A001-202122.pdf#page=5
+  readings:
+    statute: Section 48-649.02(1)(a) sets a new non-construction employer's combined tax rate at the lesser of the
+      state's average combined tax rate and 2.5%, and (2) adds that "In no event shall the combined tax rate under
+      subsection (1) of this section be less than one and twenty-five hundredths percent." The 2022 average combined
+      tax rate was 0.49%, so the rate is 1.25%.
+    other: The Department's combined tax rate table lists 1.39% for new non-construction employers in CY 2022; its
+      fiscal year 2021-2022 annual report lists 1.25% for every year from 2018 to 2022.
+  example: At $100,000 of 2022 wages, the $9,000 taxable wage base gives $112.50 at 1.25% and $125.10 at 1.39%.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ne/tax/payroll/unemployment/default_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10700
+  state: ruled
+  note: The annual report gives the 2022 average combined tax rate as 0.49% ("a reduction from the 2022 rate of
+    0.49%").
 - id: us-ne:medically-needy-unit-size
   program: medicaid
   years:
@@ -9465,6 +9761,7 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10640
   state: ruled
   note: "Follows the specific unit-size rule. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6591157776"
+
 - id: us-nh:fanf-resource-limit-equality
   program: tanf
   years:
@@ -11716,6 +12013,58 @@ candidates:
   note: The model takes the federal in-kind support and maintenance value, so it follows POMS. The NOTE in _ok_ssp_income.py
     adds that federal SSI also runs a couple computation for an aged, blind or disabled spouse who is not eligible
     (issue 10243), so the deeming value applies even when 317:35-5-42(m)(4) deems nothing.
+- id: us-ok:ui-taxable-wage-base-2026
+  program: unemployment-insurance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: For 2026, is Oklahoma's unemployment insurance taxable wage base the $25,000 that the Oklahoma Employment Security
+    Commission (OESC) publishes, or $24,200, the 41.25% share that Senate Bill 911 set for conditional factor A from November
+    1, 2025, applied to the $58,765.95 average annual wage that OESC lists?
+  sources:
+  - kind: statute
+    citation: 40 O.S. § 1-201(48), taxable wages
+    url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=23
+  - kind: statute
+    citation: 40 O.S. § 1-223, taxable wages, conditional factors and percentages
+    url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=44
+  - kind: statute
+    citation: Laws 2025, chapter 140 (Senate Bill 911), section 1, amending § 1-223
+    url: https://www.oklegislature.gov/cf_pdf/2025-26%20ENR/SB/SB911%20ENR.PDF#page=1
+  - kind: statute
+    citation: Laws 2025, chapter 140 (Senate Bill 911), section 5, effective date
+    url: https://www.oklegislature.gov/cf_pdf/2025-26%20ENR/SB/SB911%20ENR.PDF#page=25
+  - kind: agency-practice
+    citation: Oklahoma Employment Security Commission, Important Numbers for 2026
+    url: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2026.pdf#page=1
+  - kind: agency-practice
+    citation: Oklahoma Employment Security Commission, Important Numbers for 2025
+    url: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Important-Numbers-2025.pdf#page=1
+  - kind: agency-practice
+    citation: Oklahoma Employment Security Commission, Important Numbers for 2024
+    url: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Important-Numbers-2024.pdf#page=1
+  readings:
+    statute: Section 1-201(48) sets taxable wages at "the applicable percentage of the state's average annual wage for the
+      second preceding calendar year as determined by the Commission, rounded to the nearest multiple of One Hundred Dollars."
+      Section 1-223, as Senate Bill 911 amended it from November 1, 2025, sets "Forty-one and one-quarter percent (41.25%)
+      during calendar years in which condition 'a' exists." OESC's 2026 notice gives conditional factor A and a $58,765.95
+      average annual wage, and 41.25% of that is $24,240.95, or $24,200.
+    other: OESC's 2026 notice gives a $25,000 base, which equals 42.5% of $58,765.95 ($24,975.53) rounded to the nearest
+      $100, the share Section 1-223 gave condition A before Senate Bill 911. Each of OESC's 2022 to 2025 notices gives a
+      base equal to 50% of the average annual wage it lists, the share for condition D before Senate Bill 911, so the
+      listed wage is the one OESC uses.
+  example: At 1.5%, a new employer pays $375 on a worker earning at least $25,000, or $363 on the $24,200 base.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ok/tax/payroll/unemployment/taxable_wage_base.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10700
+  state: ruled
+  note: PE-US uses $24,200 for 2026. Section 1-223 picks the share by the conditional factor in place during the year,
+    and OESC's notice gives factor A for 2026, so the 41.25% share applies; OESC's $25,000 matches the share that factor
+    A carried before Senate Bill 911 took effect.
 - id: us-or:2026-standard-deduction-agency-figures
   program: income-tax
   years:
@@ -14797,6 +15146,119 @@ candidates:
   note: Transmittal 71 (July 1, 2021) removed Appendix 3, so the agency schedule applied only in state fiscal year
     2021 (July 2020 to June 2021). The 7/20 Chapter 900, Appendix II, Example 6 (a TANF-UP household of four in Group II) uses the $499 TANF
     standard. Before July 2020 and from July 2021 the manual has one schedule for all units.
+- id: us-va:ui-new-employer-rate-2018-pool-charge
+  program: unemployment-insurance
+  years:
+    from: 2018
+    to: 2018
+    type: calendar
+  question: For 2018, does a new Virginia employer pay the 2.53% that the Virginia Employment Commission's (VEC) rate table
+    lists, or 2.51%, the 2.5% of Code of Virginia Section 60.2-526(B) plus the 0.01% pool cost charge that the same table
+    and the Governor's release give for 2018?
+  sources:
+  - kind: statute
+    citation: Code of Virginia § 60.2-526(B), rate for newly subject employers
+    url: https://law.lis.virginia.gov/vacode/title60.2/chapter5/section60.2-526/
+  - kind: statute
+    citation: Code of Virginia § 60.2-532, pool cost charges
+    url: https://law.lis.virginia.gov/vacode/title60.2/chapter5/section60.2-532/
+  - kind: statute
+    citation: Code of Virginia § 60.2-533(C), fund building rate
+    url: https://law.lis.virginia.gov/vacode/title60.2/chapter5/section60.2-533/
+  - kind: agency-practice
+    citation: Office of the Governor of Virginia, release on 2018 unemployment insurance tax rates (December 21, 2017)
+    url: https://web.archive.org/web/20180111075003/https://governor.virginia.gov/newsroom/newsarticle?articleId=22020
+  - kind: agency-practice
+    citation: Virginia Employment Commission, Forms and Publications, Employer Tax Rates table (2017 to 2024)
+    url: https://web.archive.org/web/20240125230128/https://www.vec.virginia.gov/forms-publications
+  - kind: agency-practice
+    citation: Virginia Employment Commission, presentation to the Commission on Unemployment Compensation (July 9, 2026),
+      p. 11
+    url: https://apps.dlas.virginia.gov/User_db/frmView.aspx?ViewId=7243&s=11#page=11
+  readings:
+    statute: Section 60.2-526(B) sets 2.5% for each employer newly subject to the act, and Section 60.2-532 adds each year's
+      pool cost charge to that rate. The Governor's December 2017 release says "The pool cost charge for 2018 will be 0.01
+      percent, down from the 2017 cost of 0.03 percent." VEC's table gives the same 0.01% in its pool row, and its July 2026
+      presentation charts a $0.80 pool tax per employee for 2018, 0.01% of the $8,000 base. The table's fund building row
+      reads 0.00% for 2018, so Section 60.2-533(C) adds nothing. That makes 2.51%.
+    other: VEC's table lists the 2018 new employer rate as 2.53% and the 2018 maximum as 6.23%, the figures it gives for 2017,
+      when the pool charge was 0.03%. Its 2019 column, with the same 0.01% pool charge, gives 2.51% and 6.21%.
+  example: At the $8,000 base, a new employer pays $200.80 at 2.51% or $202.40 at 2.53%.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/va/tax/payroll/unemployment/default_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10700
+  state: ruled
+  note: PE-US uses 2.51% for 2018 and 2019.
+- id: us-vi:ui-new-employer-rate-payroll-variation
+  program: unemployment-insurance
+  years:
+    from: 2024
+    to: 2026
+    type: calendar
+  question: From 2024, when the Virgin Islands Department of Labor (VIDOL) began assigning payroll variation rates to experience-rated
+    employers, does a new employer pay the 2% in 24 V.I.C. Section 308(b)(2), or a new-employer rate that the Commissioner
+    of Labor publishes each year under Act 8209?
+  sources:
+  - kind: statute
+    citation: Act No. 7410 (2012), section 1(2), amending 24 V.I.C. § 308(b)(2)
+    url: https://billtracking.legvi.org/view-pdf/?pdf_path=RTpcaW5ldHB1Ylx3d3dyb290XEJpbGxUcmFja2luZzIwMnhCYWNrZW5kXEJpbGxUcmFja2luZ1BERlxBY3RcNzQxMC5wZGY=#page=1
+  - kind: statute
+    citation: Act No. 8209 (2019), section 1(b), defining "new employer rate" in 24 V.I.C. § 302, and section 2, rewriting
+      § 308(b)(3) to (8)
+    url: https://billtracking.legvi.org/view-pdf/?pdf_path=RTpcaW5ldHB1Ylx3d3dyb290XEJpbGxUcmFja2luZzIwMnhCYWNrZW5kXEJpbGxUcmFja2luZ1BERlxBY3RcODIwOS5wZGY=#page=3
+  - kind: statute
+    citation: Act No. 8827 (2024), section 1(c), amending 24 V.I.C. § 308(b)(6) and (7)
+    url: https://billtracking.legvi.org/view-pdf/?pdf_path=RTpcaW5ldHB1Ylx3d3dyb290XEJpbGxUcmFja2luZzIwMnhCYWNrZW5kXEJpbGxUcmFja2luZ1BERlxBY3RcODgyNy5wZGY=#page=2
+  - kind: agency-practice
+    citation: Virgin Islands Department of Labor, Virgin Islands 2020 Unemployment Tax Rate (December 27, 2019)
+    url: https://www.vidol.gov/2019/12/27/virgin-islands-2020-unemployment-tax-rate/
+  - kind: agency-practice
+    citation: Virgin Islands Department of Labor, VIDOL Reminds Employers of New Payroll Tax Rate in Effect for Quarterly
+      Reports (May 15, 2024)
+    url: https://www.vidol.gov/2024/05/16/new-payroll-tax-rate-2024/
+  - kind: agency-practice
+    citation: Virgin Islands Department of Labor, VIDOL Announces 2025 Unemployment Insurance (UI) Tax Rates, update (January
+      22, 2025)
+    url: https://www.vidol.gov/2025/02/05/virgin-islands-department-of-labor-vidol-announces-2025-unemployment-insurance-ui-tax-rates-2/
+  - kind: guidance
+    citation: Virgin Islands Department of Labor, 2025 Unemployment Insurance Tax Rates flyer (February 2025)
+    url: https://www.vidol.gov/wp-content/uploads/2025/02/UI-Tax-Rate-Flyer.pdf
+  - kind: agency-practice
+    citation: Virgin Islands Department of Labor, VIDOL Announces 2026 Unemployment Insurance Tax Rates (December 29, 2025)
+    url: https://www.vidol.gov/2025/12/30/vidol-announces-2026-unemployment-insurance-tax-rates/
+  - kind: guidance
+    citation: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, July 2024, p. 5
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2024.pdf#page=5
+  - kind: guidance
+    citation: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, July 2025, p. 5
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2025.pdf#page=5
+  - kind: guidance
+    citation: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, July 2026, p. 6
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=6
+  readings:
+    statute: In Act 7410 the Legislature raised the rate in Section 308(b)(2) from "one percent (1%)" to "two percent (2%)".
+      In Act 8209 it rewrote paragraphs (3) to (8) for a payroll variation system, and in Act 8827 it moved the system's start
+      to 2024. It left paragraph (2) as Act 7410 set it. In its December 2019 notice for 2020, VIDOL kept new employers at
+      2.0% "under Act 8209 (24 V.I.C. §308(b)(2))."
+    other: In Act 8209 the Legislature defined the "new employer rate" as "the initial contribution rate for new employers
+      without an unemployment insurance history" and directed the Commissioner of Labor to publish it yearly. In a February
+      2025 flyer, VIDOL introduced "the new employer tax rates" for 2025 as an average contribution rate of 4.06% and a range
+      of 2.46% to 5.4%. For 2026 it gave an average of 4.04% and a range of 2.43% to 5.4%. The U.S. Department of Labor lists
+      4.04% as the Virgin Islands new-employer rate in its July 2026 Significant Provisions report, after listing 2.00% in
+      July 2024 and July 2025.
+  example: At the $32,100 base in 2026, a new employer pays $642 at 2% or $1,297 at 4.04%.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/territories/vi/tax/payroll/unemployment/default_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10700
+  state: ruled
+  note: PE-US applies Section 308(b)(2)'s 2% from 2024 to 2026. The Department of Labor's 4.04% for 2026 equals VIDOL's 2026
+    average contribution rate.
 - id: us-vt:ccfap-family-share-below-state-rate
   program: child-care-assistance
   years:
@@ -15431,6 +15893,49 @@ candidates:
   state: unreviewed
   note: 'PE-US follows the rounded standards as a disputable gap-fill; verify statutory rounding requirements and
     applicability of the undated precedent. Code not yet on main: medicaid_ltss_mmmna.'
+- id: us-wa:ui-new-employer-minimum-rate
+  program: unemployment-insurance
+  years:
+    from: 2018
+    to: 2026
+    type: calendar
+  question: Does Washington's 1% minimum for new employers apply to the experience part of the rate alone, as RCW
+    50.29.025(1)(d) and WAC 192-320-025 provide, or to the whole rate, as the Employment Security Department's rate
+    pages describe it?
+  sources:
+  - kind: statute
+    citation: RCW 50.29.025(1)(d)
+    url: https://app.leg.wa.gov/rcw/default.aspx?cite=50.29.025
+  - kind: regulation
+    citation: WAC 192-320-025(4)
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=192-320-025
+  - kind: guidance
+    citation: Employment Security Department, Determining your tax rates (new employer share for 2021)
+    url: https://web.archive.org/web/20210420235439/https://esd.wa.gov/employer-taxes/determining-rates
+  - kind: guidance
+    citation: Employment Security Department, How we determine tax rates (new employer share for 2026)
+    url: https://web.archive.org/web/20260205010135/https://esd.wa.gov/employer-requirements/unemployment-taxes/how-we-determine-tax-rates
+  readings:
+    statute: RCW 50.29.025(1)(d)(i) sets a new employer's array calculation factor rate at the industry average times
+      the history factor, "but not less than one percent," and (1)(d)(ii) sets its social cost factor rate at the
+      industry average times the history factor, with a cap but no minimum. WAC 192-320-025(4) rounds each to two
+      decimal places and requires an experience tax of at least 1.00 percent.
+    other: The Department's pages say new employers pay the history factor times "the average rate for all businesses
+      in their respective industries, with the minimum rate being 1.00%" (2021 to 2024), or that federal law sets the
+      minimum rate at 1% (2025 and 2026), a minimum on the whole rate.
+  example: For 2025, statewide averages of 0.76% (experience) and 1.17% (total) with a 90% history factor give 1.00% +
+    0.37% = 1.37% under the statute and 1.05% under the Department's description; at the $72,800 base that is $997.36
+    against $764.40.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/wa/tax/payroll/unemployment/default_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10700
+  state: ruled
+  note: PE-US applies the rule to the statewide averages in the Department's first trust fund forecast of each year.
+    The readings agree in 2022, when the experience part exceeds 1%, and differ by 0.07 to 0.32 point in the other
+    years. The 2018 and 2019 pages state no minimum.
 - id: us-wa:pte-veteran-pathway-pre-2016
   program: property-tax-exemption
   years:
@@ -15505,6 +16010,7 @@ candidates:
   note: 'PE-US allows $250 for each filer aged 65 or older, as main did before this PR (wi_additional_exemption.py).
     Only the 2025 instructions were read. The official statute site was unavailable, so the statute text came from a
     LawServer copy. The $700 exemption is a separate item (us-wi:personal-exemption-claimable-filer).'
+
 - id: us-wi:claim-of-right-itemized-deduction-credit
   program: income-tax
   years:
@@ -15832,6 +16338,36 @@ candidates:
   note: 'PE-US follows the handbook: only liquid assets are tested against the limit, and the comment says the statutory
     home-value and vehicle-equity limits are not part of the operational test (wi_shares_asset_eligible.py). The
     statute-first rule requires implementing the omitted home-value and vehicle-equity limits.'
+- id: us-wi:veterans-property-tax-credit-principal-dwelling-acreage
+  program: wi_veterans_property_tax_credit
+  years:
+    from: 2025
+    type: tax
+  question: Can the veterans property tax credit include more than one acre of land reasonably necessary for the
+    claimant's principal dwelling?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. § 71.07(6e)(a)4 and § 71.07(9)(a)2
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/71/i/07/9/a/2
+  - kind: instructions
+    citation: 2025 Wisconsin Form 1 instructions, line 34, pp. 28–29
+    url: https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf#page=28
+  readings:
+    statute: The principal dwelling includes surrounding land reasonably necessary for use as the claimant's primary
+      dwelling, with no fixed acreage cap.
+    other: The instructions cap surrounding land at one acre. Worksheet 1 apportions the taxes when a parcel exceeds
+      one acre.
+  example: If both acres of a two-acre parcel are reasonably necessary for the principal dwelling, the statute includes
+    both acres and the instructions allow one acre.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/wi/tax/income/credits/veterans_property_tax_credit/wi_veterans_property_tax_credit_qualified_property_taxes.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10926
+  state: open
+  note: The credit uses source-qualified net property taxes supplied as an input. Disputed acreage allocations remain
+    unavailable.
 - id: us-wv:claim-of-right-subtraction-authority
   program: income-tax
   years:
@@ -16454,6 +16990,54 @@ candidates:
     unearned_sources.yaml) and for categorical eligibility (wy_lieap_eligible.py). It follows rule 8(a)(ii)(L) over
     the plan in excluding lump sums and has no lottery-winnings input. It deducts child support paid only from the
     payer's own earnings (wy_lieap_countable_income.py), since rule 8(a)(iii) does not say whose earnings.
+- id: us-wy:ui-new-employer-rate-2023-average
+  program: unemployment-insurance
+  years:
+    from: 2018
+    to: 2023
+    type: calendar
+  question: For Wyoming's new employers from 2018 to 2023, does the default rate follow W.S. 27-3-503(f), the industry's
+    average rate but at least 1% plus the adjustment factors of W.S. 27-3-505, or the averages that the Department of
+    Workforce Services (DWS) reports for employers with the new employer rate, 1.01% for 2023 in its July 2023 slides
+    and 1.59% to 2.92% for 2018 to 2023 in the Legislative Service Office's June 2023 Table 1?
+  sources:
+  - kind: statute
+    citation: W.S. 27-3-503(b) and (f), base rates and the new employer rate
+    url: https://wyoleg.gov/statutes/compress/title27.pdf#page=69
+  - kind: statute
+    citation: W.S. 27-3-505(a), (b), (d) and (h), adjustment factors
+    url: https://wyoleg.gov/statutes/compress/title27.pdf#page=73
+  - kind: agency-practice
+    citation: Department of Workforce Services, Unemployment Insurance Overview, presentation to the Joint
+      Appropriations Committee (July 10, 2023), slides 11 to 13
+    url: https://www.wyoleg.gov/InterimCommittee/2023/02-2023071010-03_UIOverviewJuly2023JACSlides.pdf#page=11
+  - kind: agency-practice
+    citation: Legislative Service Office, Unemployment Insurance Trust Fund memorandum (June 8, 2023), Table 1 of
+      Department of Workforce Services figures
+    url: https://wyoleg.gov/InterimCommittee/2023/02-2023071010-01_UnemploymentInsuranceTrust_JAC_Final.pdf#page=3
+  readings:
+    statute: Section 27-3-503(f) gives each new employer its major industrial classification's average rate for the
+      preceding year, and "In no case, however, will any new employer be assigned a rate of less than one percent (1%),
+      plus the adjustment factors computed under W.S. 27-3-505." New employers share the positive fund balance factor
+      (27-3-505(b)), never take the negative one (27-3-505(d)), and the factors of subsections (a) and (b) stop at 1.5%
+      (27-3-505(h)). Table 1 puts experience-rated employers' average base rate at 0.63% to 0.96%, so a new employer at
+      the statewide average takes the 1% minimum. Its factor columns give new employers 0.28, 0.22, 0.20, 1.28, 0.35
+      and 0.14 point for 2018 to 2023, and they match DWS's published minimum rates (0.23 + 0.15 + 0.10 = 0.48% for
+      2021). That makes 1.14% for 2023.
+    other: DWS's July 2023 slides give an "Average total tax rate for employers with new employer rate" of "0.0101
+      (1.01%)", below the statute's floor of 1% plus the 2023 factors. Table 1's new employer totals, 1.59% to 2.92%, exceed the
+      sum of its own base and factor columns, because they average the industry rates that new employers took.
+  example: At the $29,100 base for 2023, a new employer pays $331.74 at 1.14%, $293.91 at 1.01% or $500.52 at 1.72%.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/wy/tax/payroll/unemployment/default_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10700
+  state: ruled
+  note: PE-US applies the statute's rule to DWS's published inputs. For 2025 it uses 2.5%, the 1% minimum plus the
+    1.5% cap on the factors, since DWS's October 2025 memo puts 396 employers at the 10% maximum (8.5% plus 1.5%). DWS
+    has published no factors for 2024 or 2026, so PE-US uses the bare 1% there.
 - id: us:additional-child-credit-2021-abode-section-911
   program: income-tax
   years:
@@ -17931,11 +18515,14 @@ candidates:
     - policyengine_us/variables/gov/ed/student_loans/standard_repayment/combined_standard_repayment_payment.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10599
+    - https://github.com/PolicyEngine/policyengine-us/pull/11696
   state: ruled
   note: combined_standard_repayment_payment adds standard_repayment_payment and parent_plus_standard_repayment_payment
-    where federal_parent_plus_loan_is_consolidated is true. This narrows the per-borrower reading in
-    us:standard-plan-minimum-per-borrower to borrowers whose loans are all under (b)(1). The 2017 and 2025 CFR editions
-    hold these two plans at 685.208(b) and (c).
+    where exactly one of federal_student_loan_is_consolidated and federal_parent_plus_loan_is_consolidated is true, so
+    the borrower's loans are under two plans. Where both are true, both loans are under (b)(2) and share one (b)(2)(ii)
+    minimum, as under (b)(1). This narrows the per-borrower reading in us:standard-plan-minimum-per-borrower to
+    borrowers whose loans are all under one of (b)(1) or (b)(2). The 2017 and 2025 CFR editions hold these two plans at
+    685.208(b) and (c).
 - id: us:standard-plan-minimum-per-borrower
   program: student-loans
   years:
@@ -18752,3 +19339,96 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11130
   state: open
   note: PolicyEngine follows the regulation. Before pull request 11130 the model passed every undocumented Massachusetts resident at every age. No source read for this candidate names a federal law that requires the coverage, or says whether Massachusetts claims federal match for it. A regulation that flatly contradicts its statute goes to the project lead (CONTRIBUTING.md, "Source conflicts").
+
+- id: us-ca:renter-credit-2016-joint-income-limit
+  program: income-tax
+  years:
+    from: 2016
+    to: 2016
+    type: tax
+  question: Does the 2016 joint, head-of-household and surviving-spouse renter-credit
+    income limit follow the statutory twice-single rule at $78,124 or the FTB booklet at $78,125?
+  sources:
+  - kind: statute
+    citation: RTC 17053.5(j)(4), existing prior-law text in SB 1005 as introduced February 10, 2016, section 74, PDF pp.103-104
+    url: https://www.leginfo.ca.gov/pub/15-16/bill/sen/sb_1001-1050/sb_1005_bill_20160210_introduced.pdf#page=104
+  - kind: form
+    citation: 2016 Form 540 booklet, Nonrefundable Renter's Credit Qualification Record, question 2, PDF p.21
+    url: https://www.ftb.ca.gov/forms/2016/16_540bk.pdf#page=21
+  readings:
+    statute: RTC 17053.5(j)(4) doubles the single amount. Twice $39,062 equals $78,124.
+    other: The FTB booklet gives $78,125 for joint, head-of-household and qualifying widow(er) returns.
+  example: An otherwise qualified joint renter with $78,125 California AGI and enough
+    tax gets $0 under the statutory threshold or $120 under the booklet threshold.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ca/tax/income/credits/renter/income_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11041
+  state: ruled
+  note: The introduced bill leaves paragraph (j)(4) unchanged in its existing-law markup.
+    Chaptered SB 1005 section 125 expressly describes the act as technical and nonsubstantive.
+    This entry records the 2016 threshold only; the existing 2025 choice remains unchanged.
+- id: us-id:standard-charitable-2021-schedule-a-line-11
+  program: income-tax
+  years:
+    from: 2021
+    to: 2021
+    type: tax
+  question: For tax year 2021, does Idaho's standard-side charitable deduction restrict cash gifts to IRC section
+    170(b)(1)(A) 50-percent organizations under Idaho Code section 63-3022(j)(1), or also allow non-50-percent
+    cash gifts reported on federal Schedule A line 11 per the 2021 Form 40 Standard Deduction Worksheet?
+  sources:
+  - kind: statute
+    citation: Idaho Code 63-3022(j)(1) (incorporating 26 U.S.C. 63(b)(4) and 170(p))
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3022/
+  - kind: guidance
+    citation: Idaho State Tax Commission press release, January 27, 2022
+    url: https://tax.idaho.gov/pressrelease/idaho-taxpayers-can-claim-some-2021-charitable-contributions-without-itemizing/
+  - kind: worksheet
+    citation: 2021 Form 40 instructions, Standard Deduction Worksheet, line 6 (PDF page 10)
+    url: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_11-15-2021.pdf#page=10
+  readings:
+    statute: Section 63-3022(j)(1) incorporates the IRC section 63 standard deduction, whose section 170(p) allowance covers only cash contributions to IRC section 170(b)(1)(A) organizations.
+    other: Standard Deduction Worksheet line 6 directs taxpayers to take cash contributions from Form 1040 line 12b or federal Schedule A line 11 without separating 50-percent organizations.
+  example: In tax year 2021, a single federal itemizer with $400 of cash gifts exclusively to a non-50-percent organization receives a $12,550 Idaho standard deduction under the statute, versus $12,850 if Schedule A line 11 gifts qualified.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/_id_non_itemizer_charity.py
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/id_deductions.py
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/id_itemizes.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11703
+  state: ruled
+  note: Statute-first rule applies. Idaho Code section 63-3022(j)(1) incorporates IRC section 63 and 170(p), and the Commission's January 2022 press release similarly describes cash contributions to qualifying organizations; the 2021 worksheet shorthand cannot expand eligible donee categories.
+- id: us-id:non-itemizer-charity-federal-itemizer-split
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: When a taxpayer itemizes on the federal return but claims Idaho's standard deduction under Idaho Code
+    section 63-3022(j), does Idaho include the IRC section 63(b)(4) / 170(p) non-itemizer charitable deduction in
+    the Idaho standard deduction election and amount?
+  sources:
+  - kind: statute
+    citation: Idaho Code 63-3022(j)
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3022/
+  - kind: worksheet
+    citation: 2021 Form 40 instructions, Standard Deduction Worksheet, line 6 (PDF page 10)
+    url: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_11-15-2021.pdf#page=10
+  readings:
+    statute: Section 63-3022(j) grants an independent Idaho election between the standard deduction defined in IRC section 63 and Idaho itemized deductions, evaluated on Idaho's return without binding to federal itemization.
+    other: Reading IRC section 170(p) strictly by the taxpayer's federal return election would deny the deduction on Idaho's standard route whenever the taxpayer itemized federally.
+  example: In tax year 2026, a single filer who itemizes federally because of high state taxes but elects Idaho's standard deduction with a $1,000 qualifying cash gift receives $17,100 in Idaho deductions, versus $16,100 if federal itemization disqualified Idaho's standard-side charitable deduction.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/_id_non_itemizer_charity.py
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/id_deductions.py
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/id_itemizes.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11703
+  state: ruled
+  note: For 2021, Form 40 Standard Deduction Worksheet line 6 expressly took Schedule A line 11 when the taxpayer itemized federally. TY2026 Form 40 instructions are not yet published; revisit when released.
