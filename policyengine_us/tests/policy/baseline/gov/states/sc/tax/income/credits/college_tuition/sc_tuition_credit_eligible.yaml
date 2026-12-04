@@ -1,0 +1,23 @@
+- name: Case 1, full-time college student in South Carolina is eligible.
+  period: 2025
+  input:
+    is_full_time_college_student: true
+    state_code: SC
+  output:
+    sc_tuition_credit_eligible: true
+
+- name: Case 2, part-time student in South Carolina is ineligible.
+  period: 2025
+  input:
+    is_full_time_college_student: false
+    state_code: SC
+  output:
+    sc_tuition_credit_eligible: false
+
+- name: Case 3, full-time college student outside South Carolina is ineligible.
+  period: 2025
+  input:
+    is_full_time_college_student: true
+    state_code: NC
+  output:
+    sc_tuition_credit_eligible: false
