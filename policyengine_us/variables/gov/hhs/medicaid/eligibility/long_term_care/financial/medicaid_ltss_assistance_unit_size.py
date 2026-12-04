@@ -140,11 +140,332 @@ class medicaid_ltss_assistance_unit_size(Variable):
         if not has_de and not has_tx:
             return reported_unit
 
+        has_ok = bool(np.any(state == state.possible_values.OK))
+
+        def _var_is_unmodified_baseline(var_name):
+            if getattr(person, "simulation", None) is None:
+                return False
+            from policyengine_us.system import system as _baseline_system
+
+            v_h = person.get_holder(var_name)
+            if v_h is not None and period in v_h.get_input_periods(
+                branch_name=branch_name
+            ):
+                return False
+            v_obj = person.simulation.tax_benefit_system.variables.get(var_name)
+            b_obj = _baseline_system.variables.get(var_name)
+            if v_obj is None or b_obj is None:
+                return False
+            v_fn = v_obj.get_formula(period)
+            b_fn = b_obj.get_formula(period)
+            v_abol = False
+            try:
+                ab = parameters(period).gov.abolitions
+                v_abol = var_name in ab and bool(ab[var_name])
+            except Exception:
+                pass
+            v_end = getattr(v_obj, "end", None)
+            b_end = getattr(b_obj, "end", None)
+            e_changed = False
+            if v_end != b_end:
+                ps = str(period.start)
+                e_changed = (v_end is not None and str(v_end) < ps) != (
+                    b_end is not None and str(b_end) < ps
+                )
+            return not (
+                getattr(v_obj, "is_neutralized", False)
+                or getattr(v_obj, "is_deleted", False)
+                or v_abol
+                or e_changed
+                or getattr(v_obj, "defined_for", None)
+                != getattr(b_obj, "defined_for", None)
+                or getattr(v_obj, "default_value", None)
+                != getattr(b_obj, "default_value", None)
+                or getattr(v_obj, "adds", None) != getattr(b_obj, "adds", None)
+                or getattr(v_obj, "subtracts", None)
+                != getattr(b_obj, "subtracts", None)
+                or (
+                    v_fn is not b_fn
+                    and (
+                        v_fn is None
+                        or b_fn is None
+                        or getattr(v_fn, "__code__", None)
+                        != getattr(b_fn, "__code__", None)
+                    )
+                )
+            )
+
+        def _recover_cents_local(values):
+            arr32 = np.asarray(values, dtype=np.float32)
+            arr64 = arr32.astype(np.float64)
+            rounded = np.round(arr64, 2)
+            half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
+            return np.where(
+                (half_ulp < 0.005) & (np.abs(arr64 - rounded) <= half_ulp * 1.01),
+                rounded,
+                arr64,
+            )
+
+        # In mixed DE/TX + OK simulations, calling QIT-adjusted or countable
+        # income invokes ok_medicaid_ltss_income_trust_invalid ->
+        # medicaid_ltss_special_income_limit, which cycles if SIL reads
+        # assistance_unit_size. Compute DE/TX QIT-adjusted income directly
+        # without invoking OK's trust check whenever the upstream vars are
+        # unmodified baseline without direct inputs.
+        use_direct_de_tx_qit = (
+            has_ok
+            and _var_is_unmodified_baseline("medicaid_ltss_qit_adjusted_earned_income")
+            and _var_is_unmodified_baseline(
+                "medicaid_ltss_qit_adjusted_unearned_income"
+            )
+            and _var_is_unmodified_baseline(
+                "medicaid_ltss_qit_adjusted_needs_based_income"
+            )
+        )
+        direct_de_tx_qit = None
+        if use_direct_de_tx_qit:
+            _g_e = np.maximum(
+                _recover_cents_local(
+                    person("medicaid_ltss_gross_earned_income", period)
+                ),
+                0.0,
+            )
+            _e_raw_dep = np.maximum(
+                _recover_cents_local(
+                    person("medicaid_ltss_earned_income_deposited_to_qit", period)
+                ),
+                0.0,
+            )
+            _e_ex_dep = np.maximum(
+                _recover_cents_local(
+                    person(
+                        "medicaid_ltss_exempt_earned_income_deposited_to_qit", period
+                    )
+                ),
+                0.0,
+            )
+            _e_dep = np.minimum(np.maximum(_e_raw_dep - _e_ex_dep, 0.0), _g_e)
+            _e_cov = np.minimum(
+                np.maximum(
+                    _recover_cents_local(
+                        person("medicaid_ltss_qit_covered_earned_income", period)
+                    ),
+                    0.0,
+                ),
+                _g_e,
+            )
+            _e_cov_dep = np.minimum(
+                np.maximum(
+                    _recover_cents_local(
+                        person(
+                            "medicaid_ltss_qit_covered_earned_income_deposited", period
+                        )
+                    ),
+                    0.0,
+                ),
+                np.minimum(_e_cov, _e_dep),
+            )
+            _tx_open = person(
+                "tx_medicaid_ltss_qit_opening_month_exclusion_applies", period
+            )
+            _tx_inv = person(
+                "tx_medicaid_ltss_qit_opening_month_deposit_invalid", period
+            )
+            _qit_e = where(
+                _tx_inv,
+                _g_e,
+                np.maximum(
+                    _g_e - _e_dep - where(_tx_open, _e_cov - _e_cov_dep, 0.0), 0.0
+                ),
+            )
+            _g_u = np.maximum(
+                _recover_cents_local(
+                    person("medicaid_ltss_gross_unearned_income", period)
+                ),
+                0.0,
+            )
+            _u_raw_dep = np.maximum(
+                _recover_cents_local(
+                    person("medicaid_ltss_unearned_income_deposited_to_qit", period)
+                ),
+                0.0,
+            )
+            _u_ex_dep = np.maximum(
+                _recover_cents_local(
+                    person(
+                        "medicaid_ltss_exempt_unearned_income_deposited_to_qit", period
+                    )
+                ),
+                0.0,
+            )
+            _u_dep = np.minimum(np.maximum(_u_raw_dep - _u_ex_dep, 0.0), _g_u)
+            _u_cov = np.minimum(
+                np.maximum(
+                    _recover_cents_local(
+                        person("medicaid_ltss_qit_covered_unearned_income", period)
+                    ),
+                    0.0,
+                ),
+                _g_u,
+            )
+            _u_cov_dep = np.minimum(
+                np.maximum(
+                    _recover_cents_local(
+                        person(
+                            "medicaid_ltss_qit_covered_unearned_income_deposited",
+                            period,
+                        )
+                    ),
+                    0.0,
+                ),
+                np.minimum(_u_cov, _u_dep),
+            )
+            _qit_u = where(
+                _tx_inv,
+                _g_u,
+                np.maximum(
+                    _g_u - _u_dep - where(_tx_open, _u_cov - _u_cov_dep, 0.0), 0.0
+                ),
+            )
+            _g_nb = np.minimum(
+                np.maximum(
+                    _recover_cents_local(
+                        person("medicaid_ltss_needs_based_income", period)
+                    ),
+                    0.0,
+                ),
+                _g_u,
+            )
+            _nb_dep = np.minimum(
+                np.maximum(
+                    _recover_cents_local(
+                        person(
+                            "medicaid_ltss_needs_based_income_deposited_to_qit", period
+                        )
+                    ),
+                    0.0,
+                ),
+                np.minimum(_g_nb, _u_dep),
+            )
+            _qit_nb = np.minimum(np.maximum(_g_nb - _nb_dep, 0.0), _qit_u)
+            direct_de_tx_qit = (_qit_e, _qit_u, _qit_nb)
+            if _var_is_unmodified_baseline(
+                "medicaid_ltss_excluded_impairment_related_work_expenses"
+            ):
+                _irwe_elig = (
+                    person("meets_ssi_disability_criteria", period.this_year)
+                    & ~person("is_blind", period.this_year)
+                    & (
+                        (
+                            person("age", period.this_year)
+                            < parameters(period).gov.ssa.ssi.eligibility.aged_threshold
+                        )
+                        | person(
+                            "medicaid_ltss_received_disability_payments_before_age_65",
+                            period,
+                        )
+                    )
+                )
+                _irwe_raw = np.maximum(
+                    _recover_cents_local(
+                        person("medicaid_ltss_impairment_related_work_expenses", period)
+                    ),
+                    0.0,
+                )
+                _direct_irwe_person = where(
+                    _irwe_elig, np.minimum(_irwe_raw, _qit_e), 0.0
+                )
+            else:
+                _direct_irwe_person = _recover_cents_local(
+                    person(
+                        "medicaid_ltss_excluded_impairment_related_work_expenses",
+                        period,
+                    )
+                )
+        else:
+            _direct_irwe_person = None
+
+        if direct_de_tx_qit is not None and _var_is_unmodified_baseline(
+            "medicaid_ltss_couple_countable_income"
+        ):
+            _sh = getattr(person.simulation, "_store_history", None)
+            if _sh is not None:
+                from policyengine_core.data_storage.store_history import (
+                    next_sequence_number,
+                )
+
+                _sh.record_store(
+                    "medicaid_ltss_couple_countable_income",
+                    period,
+                    next_sequence_number(),
+                )
+            _q_e, _q_u, _q_nb = direct_de_tx_qit
+            _c_e = person.marital_unit.sum(_q_e)
+            _c_u = person.marital_unit.sum(_q_u)
+            _c_nb = person.marital_unit.sum(_q_nb)
+            _ssi_x = parameters(period).gov.ssa.ssi.income.exclusions
+            _c_ud = np.minimum(np.maximum(_c_u - _c_nb, 0.0), float(_ssi_x.general))
+            _c_rg = np.maximum(float(_ssi_x.general) - _c_ud, 0.0)
+            _c_irwe = person.marital_unit.sum(_direct_irwe_person)
+            _c_ce = np.maximum(_c_e - _c_rg - float(_ssi_x.earned) - _c_irwe, 0.0) * (
+                1.0 - float(_ssi_x.earned_share)
+            )
+            _de_cpl = _c_u - _c_ud + _c_ce
+            if has_tx:
+                if _var_is_unmodified_baseline(
+                    "tx_medicaid_ltss_excluded_interest_and_dividends"
+                ):
+                    _tx_inv = np.maximum(
+                        _recover_cents_local(
+                            person("medicaid_ltss_interest_income", period)
+                        ),
+                        0.0,
+                    ) + np.maximum(
+                        _recover_cents_local(
+                            person("medicaid_ltss_dividend_income", period)
+                        ),
+                        0.0,
+                    )
+                    _tx_cnt = np.maximum(
+                        _recover_cents_local(
+                            person(
+                                "tx_medicaid_ltss_countable_interest_and_dividends",
+                                period,
+                            )
+                        ),
+                        0.0,
+                    )
+                    _tx_ex_p = where(
+                        state == state.possible_values.TX,
+                        np.minimum(np.maximum(_tx_inv - _tx_cnt, 0.0), _q_u),
+                        0.0,
+                    )
+                else:
+                    _tx_ex_p = _recover_cents_local(
+                        person(
+                            "tx_medicaid_ltss_excluded_interest_and_dividends", period
+                        )
+                    )
+                _tx_ex = person.marital_unit.sum(_tx_ex_p)
+            else:
+                _tx_ex = 0.0
+            _direct_couple_income = np.asarray(
+                where(
+                    state == state.possible_values.DE,
+                    _de_cpl,
+                    np.maximum(_c_e + _c_u - _tx_ex, 0.0),
+                ),
+                dtype=np.float32,
+            )
+        else:
+            _direct_couple_income = None
+
         if has_de:
             if (
                 not np.any(
                     (state == state.possible_values.ID)
                     | (state == state.possible_values.AZ)
+                    | (state == state.possible_values.OK)
                 )
                 or indiv_direct_input
                 or indiv_reformed
@@ -168,36 +489,28 @@ class medicaid_ltss_assistance_unit_size(Variable):
 
                 # Compute Delaware's individual SSI-disregard budget in float64
                 # with exact cent recovery matching
-                # medicaid_ltss_individual_countable_income so mixed ID+DE
+                # medicaid_ltss_individual_countable_income so mixed ID/AZ/OK+DE
                 # simulations never diverge or create a cycle.
-                def _recover_cents(values):
-                    arr32 = np.asarray(values, dtype=np.float32)
-                    arr64 = arr32.astype(np.float64)
-                    rounded = np.round(arr64, 2)
-                    half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
-                    return np.where(
-                        (half_ulp < 0.005)
-                        & (np.abs(arr64 - rounded) <= half_ulp * 1.01),
-                        rounded,
-                        arr64,
-                    )
-
                 ssi_excl = parameters(period).gov.ssa.ssi.income.exclusions
-                de_e = _recover_cents(
-                    person("medicaid_ltss_qit_adjusted_earned_income", period)
-                )
-                de_u = _recover_cents(
-                    person("medicaid_ltss_qit_adjusted_unearned_income", period)
-                )
-                de_nb = _recover_cents(
-                    person("medicaid_ltss_qit_adjusted_needs_based_income", period)
-                )
-                de_irwe = _recover_cents(
-                    person(
-                        "medicaid_ltss_excluded_impairment_related_work_expenses",
-                        period,
+                if direct_de_tx_qit is not None:
+                    de_e, de_u, de_nb = direct_de_tx_qit
+                    de_irwe = _direct_irwe_person
+                else:
+                    de_e = _recover_cents_local(
+                        person("medicaid_ltss_qit_adjusted_earned_income", period)
                     )
-                )
+                    de_u = _recover_cents_local(
+                        person("medicaid_ltss_qit_adjusted_unearned_income", period)
+                    )
+                    de_nb = _recover_cents_local(
+                        person("medicaid_ltss_qit_adjusted_needs_based_income", period)
+                    )
+                    de_irwe = _recover_cents_local(
+                        person(
+                            "medicaid_ltss_excluded_impairment_related_work_expenses",
+                            period,
+                        )
+                    )
                 de_u_dis = np.minimum(
                     np.maximum(de_u - de_nb, 0.0), float(ssi_excl.general)
                 )
@@ -222,7 +535,11 @@ class medicaid_ltss_assistance_unit_size(Variable):
                 individual_income <= p.de.special_income_limit.rate * fbr.individual
             ) & (individual_resources <= resources_limit.individual)
             individual_eligible_spouses = person.marital_unit.sum(individual_passes)
-            couple_income = person("medicaid_ltss_couple_countable_income", period)
+            couple_income = (
+                _direct_couple_income
+                if _direct_couple_income is not None
+                else person("medicaid_ltss_couple_countable_income", period)
+            )
             couple_resources = person.marital_unit.sum(individual_resources)
             couple_passes = (
                 couple_income <= p.de.special_income_limit.rate * fbr.couple
@@ -252,7 +569,11 @@ class medicaid_ltss_assistance_unit_size(Variable):
             delaware_unit = where(same_address_hcbs | institutional_couple, 2, 1)
         else:
             delaware_unit = np.ones(person.count, dtype=np.int32)
-            couple_income = person("medicaid_ltss_couple_countable_income", period)
+            couple_income = (
+                _direct_couple_income
+                if _direct_couple_income is not None
+                else person("medicaid_ltss_couple_countable_income", period)
+            )
             couple_resources = person.marital_unit.sum(individual_resources)
 
         if has_tx:

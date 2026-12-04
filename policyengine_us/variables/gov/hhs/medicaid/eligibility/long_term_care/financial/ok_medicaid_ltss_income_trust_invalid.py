@@ -97,10 +97,7 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
                 )
             )
             sil_direct_or_reformed = sil_direct or sil_reformed
-        has_de_or_tx = bool(np.any((state == states.DE) | (state == states.TX)))
-        if not sil_in_stack and (
-            sil_direct_or_reformed or (not aus_in_stack and not has_de_or_tx)
-        ):
+        if not sil_in_stack:
             eff_sil = _recover_cents(
                 person("medicaid_ltss_special_income_limit", period)
             )

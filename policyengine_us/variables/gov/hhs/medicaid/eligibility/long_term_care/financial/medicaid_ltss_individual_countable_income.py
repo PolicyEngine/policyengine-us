@@ -1128,80 +1128,50 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                 person("medicaid_ltss_ltci_explicit_input_marker", period), dtype=bool
             )
             if np.any(~ar_ltci_exp_mask):
-                ar_ltci_fn = ar_ltci_var.get_formula(period)
-                ar_ltci_adds = getattr(ar_ltci_var, "adds", None)
-                ar_ltci_subs = getattr(ar_ltci_var, "subtracts", None)
-                ar_ltci_fb = np.zeros_like(ar_ltci_val, dtype=np.float64)
-                if ar_ltci_fn is not None:
-                    import inspect as _ltci_insp
-
-                    _lsig = _ltci_insp.signature(ar_ltci_fn)
-                    _lpos = [
-                        pr
-                        for pr in _lsig.parameters.values()
-                        if pr.kind
-                        in (
-                            _ltci_insp.Parameter.POSITIONAL_ONLY,
-                            _ltci_insp.Parameter.POSITIONAL_OR_KEYWORD,
+                ar_ltci_end = getattr(ar_ltci_var, "end", None)
+                ar_ltci_default = float(getattr(ar_ltci_var, "default_value", 0.0))
+                if ar_ltci_end is not None and str(ar_ltci_end) < str(period.start):
+                    ar_ltci_fb = np.full(
+                        ar_ltci_val.shape, ar_ltci_default, dtype=np.float32
+                    )
+                else:
+                    ar_ltci_df = getattr(ar_ltci_var, "defined_for", None)
+                    ar_ltci_df_mask = None
+                    ar_ltci_skip = False
+                    if ar_ltci_df is not None:
+                        ar_ltci_df_mask = (
+                            ar_ltci_sim.calculate(ar_ltci_df, period, map_to="person")
+                            > 0
                         )
-                    ]
-                    _lva = any(
-                        pr.kind == _ltci_insp.Parameter.VAR_POSITIONAL
-                        for pr in _lsig.parameters.values()
-                    )
-                    ar_ltci_fb = np.broadcast_to(
-                        np.asarray(
-                            ar_ltci_fn(person, period, parameters)
-                            if (len(_lpos) >= 3 or _lva)
-                            else ar_ltci_fn(person, period),
-                            dtype=np.float64,
-                        ),
-                        ar_ltci_val.shape,
-                    )
-                elif bool(ar_ltci_adds) or bool(ar_ltci_subs):
-                    _ltbs_v = ar_ltci_sim.tax_benefit_system.variables
-                    _ltbs_p = ar_ltci_sim.tax_benefit_system.parameters
-
-                    def _ltci_sum(spec):
-                        tot = np.zeros_like(ar_ltci_val, dtype=np.float64)
-                        if not spec:
-                            return tot
-                        items = (
-                            list(_ltbs_p.get_child(spec)(period))
-                            if isinstance(spec, str)
-                            else list(spec)
+                        ar_ltci_skip = bool(np.all(~ar_ltci_df_mask))
+                    if ar_ltci_skip:
+                        ar_ltci_fb = np.full(
+                            ar_ltci_val.shape, ar_ltci_default, dtype=np.float32
                         )
-                        for item in items:
-                            if item in _ltbs_v:
-                                iv = _ltbs_v[item]
-                                ek = getattr(
-                                    getattr(iv, "entity", None), "key", "person"
-                                )
-                                iv_val = (
-                                    person(item, period)
-                                    if ek == "person"
-                                    else getattr(person, ek)(item, period)
-                                )
-                                tot = tot + np.asarray(iv_val, dtype=np.float64)
-                            else:
-                                tot = tot + float(_ltbs_p.get_child(item)(period))
-                        return tot
-
-                    ar_ltci_fb = _ltci_sum(ar_ltci_adds) - _ltci_sum(ar_ltci_subs)
-                ar_ltci_df = getattr(ar_ltci_var, "defined_for", None)
-                if ar_ltci_df is not None:
-                    ar_ltci_df_mask = (
-                        np.asarray(
-                            ar_ltci_sim.calculate(ar_ltci_df, period, map_to="person"),
-                            dtype=np.float64,
+                    else:
+                        from policyengine_core.simulations.simulation import (
+                            _formula_simulation,
                         )
-                        > 0
-                    )
-                    ar_ltci_fb = where(
-                        ar_ltci_df_mask,
-                        ar_ltci_fb,
-                        float(getattr(ar_ltci_var, "default_value", 0.0)),
-                    )
+
+                        _ltci_tok = _formula_simulation.set(ar_ltci_sim)
+                        try:
+                            _ltci_raw_fb = ar_ltci_sim._run_formula(
+                                ar_ltci_var, person, period
+                            )
+                        finally:
+                            _formula_simulation.reset(_ltci_tok)
+                        if _ltci_raw_fb is None:
+                            _ltci_raw_fb = np.full(
+                                ar_ltci_val.shape, ar_ltci_default, dtype=np.float32
+                            )
+                        if ar_ltci_df_mask is not None:
+                            _ltci_raw_fb = np.where(
+                                ar_ltci_df_mask, _ltci_raw_fb, ar_ltci_default
+                            )
+                        ar_ltci_fb = np.asarray(
+                            ar_ltci_sim._cast_formula_result(_ltci_raw_fb, ar_ltci_var),
+                            dtype=np.float32,
+                        )
                 ar_ltci_val = where(ar_ltci_exp_mask, ar_ltci_val, ar_ltci_fb)
     ar_ltci_raw = _recover_cents(
         max_(ar_ltci_val if ar_ltci_has_period else np.zeros_like(ar_ltci_val), 0)

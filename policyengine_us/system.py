@@ -313,14 +313,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                     if changed:
                         p_data[init_key] = out_d
 
-            initial_default_flag_keys = frozenset(
-                (
-                    "ar_medicaid_ltss_is_month_of_institutional_entry",
-                    "ok_medicaid_ltss_is_month_of_separation_from_parents",
-                    "ky_medicaid_ltss_is_month_of_separation_from_parents",
-                    "ky_medicaid_ltss_is_month_of_institutional_separation",
-                )
-            )
             for var_key, marker_key in sparse_marker_pairs:
                 all_periods = set()
                 person_periods = {}
@@ -377,76 +369,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         for cp in all_periods:
                             m_dict[cp] = cp in supplied
                         p_data[marker_key] = m_dict
-                        if var_key in initial_default_flag_keys:
-                            v_cur = self.variables.get(var_key)
-                            v_is_reformed = v_cur is not None and (
-                                getattr(v_cur, "defined_for", None) is not None
-                                or bool(getattr(v_cur, "adds", None))
-                                or bool(getattr(v_cur, "subtracts", None))
-                                or getattr(v_cur, "is_neutralized", False)
-                                or getattr(v_cur, "is_deleted", False)
-                            )
-                            if not v_is_reformed:
-                                raw_f = p_data.get(var_key)
-                                if isinstance(raw_f, dict):
-                                    f_dict = dict(raw_f)
-                                elif raw_f is not None and default_period is not None:
-                                    f_dict = {str(default_period): raw_f}
-                                else:
-                                    f_dict = {}
-                                f_changed = False
-                                p_init = person_init_map.get(pid, {})
-                                p_axes = person_init_axes.get(pid, {})
-                                for cp in all_periods:
-                                    if cp in supplied:
-                                        continue
-                                    swept_source = None
-                                    resolved = True
-                                    try:
-                                        cp_obj = pe_periods.period(cp)
-                                        if cp_obj in p_axes:
-                                            swept_source = p_axes[cp_obj]
-                                        elif cp_obj in p_init:
-                                            resolved = p_init[cp_obj]
-                                        else:
-                                            earlier_static = [
-                                                ep
-                                                for ep in p_init.keys()
-                                                if ep.start < cp_obj.start
-                                            ]
-                                            earlier_swept = [
-                                                ep
-                                                for ep in p_axes.keys()
-                                                if ep.start < cp_obj.start
-                                            ]
-                                            earlier_all = earlier_static + earlier_swept
-                                            if earlier_all:
-                                                latest_ep = max(
-                                                    earlier_all,
-                                                    key=lambda ep: ep.start,
-                                                )
-                                                if latest_ep in p_axes:
-                                                    swept_source = p_axes[latest_ep]
-                                                else:
-                                                    resolved = p_init[latest_ep]
-                                            else:
-                                                resolved = True
-                                    except Exception:
-                                        resolved = True
-                                    if (
-                                        swept_source is not None
-                                        and axes_list is not None
-                                    ):
-                                        dim_idx, src_ax = swept_source
-                                        axes_list[dim_idx].append(
-                                            {**src_ax, "name": var_key, "period": cp}
-                                        )
-                                        axes_changed = True
-                                    else:
-                                        f_dict[cp] = resolved
-                                        f_changed = True
-                                if f_changed:
-                                    p_data[var_key] = f_dict
             if axes_changed and axes_list is not None:
                 situation["axes"] = axes_list
         return situation
@@ -939,6 +861,9 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
             _invalidation_deps = None
             if "medicaid_ltss" in variable_name:
                 _invalidation_deps = (
+                    "medicaid_ltss_gross_earned_income",
+                    "medicaid_ltss_gross_unearned_income",
+                    "medicaid_ltss_needs_based_income",
                     "medicaid_ltss_assistance_unit_size",
                     "medicaid_ltss_special_income_limit",
                     "tx_medicaid_ltss_qit_opening_month_exclusion_applies",
@@ -964,6 +889,120 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
                 _invalidate_ltss_computed_dependents(
                     self, variable_name, p_obj, _invalidation_deps
                 )
+
+
+_INITIAL_DEFAULT_FLAG_MARKERS = {
+    "ar_medicaid_ltss_is_month_of_institutional_entry": "ar_medicaid_ltss_entry_month_explicit_marker",
+    "ok_medicaid_ltss_is_month_of_separation_from_parents": "ok_medicaid_ltss_minor_separation_explicit_marker",
+    "ky_medicaid_ltss_is_month_of_separation_from_parents": "ky_medicaid_ltss_minor_separation_explicit_marker",
+    "ky_medicaid_ltss_is_month_of_institutional_separation": "ky_medicaid_ltss_institutional_separation_explicit_marker",
+}
+
+
+def _resolve_sparse_initial_flag(simulation, variable_name, period, raw):
+    """Evaluate current variable semantics for persons who omitted a sparse timing flag."""
+    marker_name = _INITIAL_DEFAULT_FLAG_MARKERS.get(variable_name)
+    if marker_name is None:
+        return raw
+    variable = simulation.tax_benefit_system.variables.get(variable_name)
+    if (
+        variable is None
+        or getattr(variable, "is_neutralized", False)
+        or getattr(variable, "is_deleted", False)
+    ):
+        return raw
+    try:
+        ab = simulation.tax_benefit_system.parameters(period).gov.abolitions
+        if variable_name in ab and bool(ab[variable_name]):
+            return raw
+    except Exception:
+        pass
+    branch = getattr(simulation, "branch_name", "default")
+    flag_h = simulation.get_holder(variable_name)
+    marker_h = simulation.get_holder(marker_name)
+    if (
+        flag_h is None
+        or marker_h is None
+        or period not in flag_h.get_input_periods(branch_name=branch)
+        or period not in marker_h.get_input_periods(branch_name=branch)
+    ):
+        return raw
+    import numpy as np
+
+    explicit_mask = np.asarray(simulation.calculate(marker_name, period), dtype=bool)
+    if np.all(explicit_mask):
+        return raw
+    in_flight = getattr(simulation, "_ltss_sparse_flag_in_flight", None)
+    if in_flight is None:
+        in_flight = set()
+        simulation._ltss_sparse_flag_in_flight = in_flight
+    key = (variable_name, period)
+    if key in in_flight:
+        return raw
+    in_flight.add(key)
+    try:
+        if variable.end is not None and str(variable.end) < str(period.start):
+            fallback = simulation._cast_formula_result(flag_h.default_array(), variable)
+        else:
+            df_mask = None
+            if variable.defined_for is not None:
+                df_var = simulation.tax_benefit_system.get_variable(
+                    variable.defined_for
+                )
+                if df_var is not None:
+                    variable.check_defined_for_variable(df_var)
+                df_mask = (
+                    simulation.calculate(
+                        variable.defined_for, period, map_to=variable.entity.key
+                    )
+                    > 0
+                )
+                if np.all(~df_mask):
+                    fallback = simulation._cast_formula_result(
+                        flag_h.default_array(), variable
+                    )
+                    return np.where(explicit_mask, raw, fallback)
+            from policyengine_core.simulations.simulation import _formula_simulation
+
+            population = simulation.get_variable_population(variable_name)
+            token = _formula_simulation.set(simulation)
+            try:
+                fb_raw = simulation._run_formula(variable, population, period)
+            finally:
+                _formula_simulation.reset(token)
+            if fb_raw is None:
+                fb_raw = flag_h.default_array()
+            if df_mask is not None:
+                fb_raw = np.where(df_mask, fb_raw, variable.default_value)
+            fallback = simulation._cast_formula_result(fb_raw, variable)
+        return np.where(explicit_mask, raw, fallback)
+    finally:
+        in_flight.discard(key)
+
+
+def _install_sparse_initial_flag_hook():
+    orig_calc = CoreSimulation._calculate
+    if getattr(orig_calc, "_resolves_ltss_sparse_initial_flags", False):
+        return
+
+    from functools import wraps
+
+    @wraps(orig_calc)
+    def _calculate_with_sparse_initial_flags(self, variable_name, period=None):
+        result = orig_calc(self, variable_name, period)
+        if (
+            period is not None
+            and variable_name in _INITIAL_DEFAULT_FLAG_MARKERS
+            and getattr(period, "unit", None) == "month"
+        ):
+            return _resolve_sparse_initial_flag(self, variable_name, period, result)
+        return result
+
+    _calculate_with_sparse_initial_flags._resolves_ltss_sparse_initial_flags = True
+    CoreSimulation._calculate = _calculate_with_sparse_initial_flags
+
+
+_install_sparse_initial_flag_hook()
 
 
 def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps):
@@ -993,7 +1032,7 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
         ]:
             self_h.delete_arrays(kp)
     for dep in deps:
-        if dep == variable_name:
+        if dep == variable_name or dep not in simulation.tax_benefit_system.variables:
             continue
         dep_h = simulation.get_holder(dep)
         if dep_h is None:
@@ -1309,6 +1348,9 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
             _invalidation_deps = None
             if "medicaid_ltss" in variable_name:
                 _invalidation_deps = (
+                    "medicaid_ltss_gross_earned_income",
+                    "medicaid_ltss_gross_unearned_income",
+                    "medicaid_ltss_needs_based_income",
                     "medicaid_ltss_assistance_unit_size",
                     "medicaid_ltss_special_income_limit",
                     "tx_medicaid_ltss_qit_opening_month_exclusion_applies",
