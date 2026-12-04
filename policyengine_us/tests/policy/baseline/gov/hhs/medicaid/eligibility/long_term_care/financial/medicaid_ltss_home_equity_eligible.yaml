@@ -1174,7 +1174,7 @@
         medicaid_ltss_is_hospital_inpatient: true
         ms_medicaid_ltss_is_acute_care_only_hospital_stay: true
       ms_swing_bed_hospital_not_exempt_fails:
-        # MS State Plan Attachment 3.1-A p. 18 & R. 6.3(A)(2): hospital swing-bed
+        # MS DOM Eligibility Manual Ch. 500 § 500.12 (p. 101) & R. 6.3(A)(2): hospital swing-bed
         # LTSS stays remain subject to the $752,000 home-equity payment bar.
         medicaid_ltss_home_market_value: 900_000
         medicaid_ltss_home_ownership_share: 1

@@ -48,8 +48,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "6.3(A)(2) and 42 USC 1396p(f) when both "
         "medicaid_ltss_is_hospital_inpatient and "
         "ms_medicaid_ltss_is_acute_care_only_hospital_stay are true; "
-        "hospital swing-bed LTSS stays under MS State Plan Attachment 3.1-A "
-        "p. 18 remain subject to the $752,000 home-equity bar) apply the "
+        "hospital swing-bed LTSS stays under MS DOM Eligibility Manual "
+        "Ch. 500 § 500.12 (Revised July 2025, p. 101) remain subject to the "
+        "$752,000 home-equity bar) apply the "
         "CPI-indexed federal minimum, which from 2028 cannot exceed the "
         "$1,000,000 non-agricultural maximum set by P.L. 119-21 section "
         "71108. Pre-2006/2007 continuous-eligibility grandfathering "
@@ -326,8 +327,8 @@ class medicaid_ltss_home_equity_eligible(Variable):
         # SD Swing Bed Manual p. 2), and Mississippi (23 Miss. Admin. Code
         # Pt. 105, R. 6.3(A)(2), requiring
         # ms_medicaid_ltss_is_acute_care_only_hospital_stay=True so hospital
-        # swing-bed LTSS stays covered under MS State Plan Attachment 3.1-A
-        # p. 18 remain subject to § 1396p(f)) provide no LTSS and are exempt
+        # swing-bed LTSS stays under MS DOM Eligibility Manual Ch. 500
+        # § 500.12 (p. 101) remain subject to § 1396p(f)) provide no LTSS and are exempt
         # from § 1396p(f).
         acute_hospital_only_exempt = (
             (state == states.IN)

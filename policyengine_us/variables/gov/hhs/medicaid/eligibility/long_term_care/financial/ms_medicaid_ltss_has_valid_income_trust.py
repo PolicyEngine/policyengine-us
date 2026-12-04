@@ -35,8 +35,9 @@ class ms_medicaid_ltss_has_valid_income_trust(Variable):
         "hospitalization (medicaid_ltss_is_hospital_inpatient=True and "
         "ms_medicaid_ltss_is_acute_care_only_hospital_stay=True), where "
         "Income Trusts are disallowed under R. 5.17(B) and Pt. 105, "
-        "R. 6.3(A)(2); hospital swing-bed LTSS stays covered under MS State "
-        "Plan Attachment 3.1-A (p. 18) remain eligible for Income Trusts. "
+        "R. 6.3(A)(2); hospital swing-bed LTSS stays under MS DOM "
+        "Eligibility Manual Ch. 500 § 500.12 (Revised July 2025, p. 101) "
+        "remain eligible for Income Trusts. "
         "Defaults to False."
     )
     reference = (

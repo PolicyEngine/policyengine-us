@@ -4673,7 +4673,7 @@
         medicaid_ltss_reported_gross_unearned_income: 5_000
         ms_medicaid_ltss_has_valid_income_trust: true
       ms_swing_bed_valid_income_trust_passes:
-        # MS State Plan Attachment 3.1-A p. 18 & R. 6.3(A)(2): hospital swing-bed LTSS stays remain eligible for Income Trusts.
+        # MS DOM Eligibility Manual Ch. 500 § 500.12 (p. 101) & R. 6.3(A)(2): hospital swing-bed LTSS stays remain eligible for Income Trusts.
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_is_hospital_inpatient: true
         is_ssi_aged_blind_disabled: {2026: true}

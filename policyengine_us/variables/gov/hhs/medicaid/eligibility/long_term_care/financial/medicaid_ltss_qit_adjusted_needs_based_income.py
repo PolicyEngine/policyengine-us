@@ -18,7 +18,10 @@ class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
         "Washington has no qualified income trust exception under "
         "42 USC 1396p(d)(4)(B)(iii), and WAC 182-513-1340 lists no trust "
         "deposit among its exclusions, so deposits leave its needs-based "
-        "income unchanged."
+        "income unchanged; Tennessee hospital inpatients and Mississippi "
+        "explicitly flagged acute-care-only hospital stays likewise disallow "
+        "qualified income trusts and leave gross needs-based income "
+        "unchanged."
     )
     reference = (
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=9",
