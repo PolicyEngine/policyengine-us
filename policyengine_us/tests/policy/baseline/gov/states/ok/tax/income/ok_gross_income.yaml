@@ -6,9 +6,12 @@
 # compensation, public assistance payments, alimony, support money, workers'
 # compensation, loss-of-time insurance payments, capital gains and any other
 # type of income received; and excluding gifts.
-# Form 538-S line 9 counts the federal earned income credit and, from 2022,
-# when it became refundable, the Oklahoma credit. Cases that isolate another
-# source set both credits (eitc and ok_eitc) to 0.
+# Forms 538-S and 538-H line 9 count the earned income credit "received in"
+# the year: federal and, from 2023 (the first refundable Oklahoma credits,
+# on 2022 returns, were paid in 2023), Oklahoma. The credits on the year's
+# own return (eitc and ok_eitc) are paid after the year ends and don't count;
+# the credits received come from ok_gross_income_federal_eitc_received and
+# ok_gross_income_state_eitc_received, which default to 0.
 
 - name: OK gross income unit test 1
   period: 2021
@@ -16,12 +19,13 @@
   input:
     employment_income: 12_000
     social_security: 2_000
-    eitc: 800
+    # The federal credit received in 2021 (on the 2020 return).
+    ok_gross_income_federal_eitc_received: 800
     state_code: OK
   output:
-    # The Oklahoma earned income credit was nonrefundable in 2021 (it became
-    # refundable in 2022), so it lowers tax rather than counting as income;
-    # only the federal credit counts.
+    # Line 9 counts the federal credit received. The 2021 return's own
+    # credits are paid in 2022 and don't count. The Oklahoma credit was
+    # nonrefundable through 2021, so none was received in 2021.
     # 12,000 + 2,000 + 800 = 14,800.
     ok_gross_income: 14_800
 
@@ -51,7 +55,6 @@
     age: 40
     irs_employment_income: 18_000
     estate_income: 3_000
-    eitc: 0
     state_code: OK
   output:
     # Form 538-S line 11: 18,000 + 3,000 = 21,000, over the 20,000 limit
@@ -65,13 +68,13 @@
     age: 40
     irs_employment_income: 18_000
     estate_income: -3_000
-    # The loss lowers federal AGI into the childless EITC range, and line 9
-    # counts the EITC; set it to zero to isolate line 11.
-    eitc: 0
     state_code: OK
   output:
     # Line 11 takes gross (positive) income only: 18,000 + max(-3,000, 0).
-    # 18,000 is within the 20,000 limit, so the credit is 40 for one person.
+    # The loss brings federal AGI into the childless earned income credit
+    # range, but line 9 counts only the credit received during the year
+    # (none here), not the credit on this return. 18,000 is within the
+    # 20,000 limit, so the credit is 40 for one person.
     ok_gross_income: 18_000
     ok_stc: 40
 
@@ -114,12 +117,8 @@
     tax_units:
       parent_unit:
         members: [parent]
-        eitc: 0
-        ok_eitc: 0
       child_unit:
         members: [adult_child]
-        eitc: 0
-        ok_eitc: 0
     households:
       household:
         members: [parent, adult_child]
@@ -250,8 +249,6 @@
     # 17,000. With no qualifying person the 3,000 is taxable on Form 2441,
     # but box 1 plus box 10 is 20,000 either way.
     dependent_care_employer_benefits: 3_000
-    eitc: 0
-    ok_eitc: 0
     state_code: OK
   output:
     # Form 538-S line 1: wages "(including nontaxable income from your
@@ -265,8 +262,6 @@
     age: 40
     irs_employment_income: 10_000
     taxable_ira_distributions: 15_000
-    eitc: 0
-    ok_eitc: 0
     state_code: OK
   output:
     # Form 538-S line 6: "Other pensions, annuities, and Individual
@@ -281,8 +276,6 @@
     age: 40
     irs_employment_income: 5_000
     tanf: 2_400
-    eitc: 0
-    ok_eitc: 0
     state_code: OK
   output:
     # "public assistance payments".
@@ -326,8 +319,6 @@
     age: 40
     irs_employment_income: 10_000
     veterans_benefits: 12_000
-    eitc: 0
-    ok_eitc: 0
     state_code: OK
   output:
     # "veterans' disability compensation".
@@ -340,8 +331,6 @@
     age: 40
     irs_employment_income: 10_000
     disability_benefits: 6_000
-    eitc: 0
-    ok_eitc: 0
     state_code: OK
   output:
     # "loss-of-time insurance payments".
@@ -354,8 +343,6 @@
     age: 40
     irs_employment_income: 10_000
     educational_assistance: 4_000
-    eitc: 0
-    ok_eitc: 0
     state_code: OK
   output:
     # Forms 538-S and 538-H: gross household income "includes, but is not
@@ -369,33 +356,33 @@
     age: 40
     irs_employment_income: 10_000
     gambling_winnings: 3_000
-    eitc: 0
-    ok_eitc: 0
     state_code: OK
   output:
     # "income of every type, regardless of the source".
     # 10,000 + 3,000 = 13,000.
     ok_gross_income: 13_000
 
-- name: OK gross income counts the earned income credit on the year's own return
+- name: OK gross income counts the earned income credit received in the year, not this year's credit
   period: 2025
+  absolute_error_margin: 0.01
   input:
     age: 40
     irs_employment_income: 10_000
-    # The credit on the 2025 return.
+    # The credit on the 2025 return, paid in 2026.
     eitc: 3_000
-    # The Oklahoma credit is set to zero here; the next case covers it.
-    ok_eitc: 0
     state_code: OK
   output:
-    # Form 538-S line 9 asks for the "Earned Income Credit (EIC) received in
-    # 2025", and the 2025 credit is paid in 2026. PolicyEngine follows the
-    # current-year convention (as TAXSIM does): it counts the credit on the
-    # year's own return, so the 2025 credit counts as 2025 income.
-    # 10,000 + 3,000 = 13,000.
-    ok_gross_income: 13_000
+    # Form 538-S line 9: "Earned Income Credit (EIC) received in 2025". The
+    # 2025 credits are received in 2026, so they are not 2025 income. That
+    # holds for the federal credit (3,000) and for the Oklahoma credit on
+    # this return: under 2020 rules, min(538, 10,000 x 7.65%) = 538, less
+    # 7.65% x (10,000 - 8,790) = 92.57, gives 445.43, and 5% of that is
+    # 22.27. Nothing was received during 2025.
+    # 10,000.
+    ok_eitc: 22.27
+    ok_gross_income: 10_000
 
-- name: OK gross income combines the federal and Oklahoma earned income credits
+- name: OK gross income combines the federal and Oklahoma earned income credits received
   period: 2025
   input:
     people:
@@ -408,6 +395,12 @@
     tax_units:
       tax_unit:
         members: [parent, child]
+        # Received in 2025: the credits on the 2024 return for the same
+        # 10,000 of wages. Federal: 10,000 x 34% = 3,400 (below the 4,213
+        # maximum and the 22,720 phase-out start). Oklahoma: 5% of the same
+        # 3,400 under 2020 rules, 170.
+        ok_gross_income_federal_eitc_received: 3_400
+        ok_gross_income_state_eitc_received: 170
     spm_units:
       spm_unit:
         members: [parent, child]
@@ -417,14 +410,14 @@
         state_code: OK
   output:
     # Form 538-S line 9: "if applicable, combine federal and Oklahoma
-    # amounts". Federal 2025 credit with one child: 10,000 x 34% = 3,400
-    # (below the 4,328 maximum; income is under the 23,350 phase-out start).
-    # Oklahoma: 5% of the credit under 2020 rules, 10,000 x 34% = 3,400
-    # (below the 3,584 maximum and the 19,330 phase-out start), so 170.
+    # amounts". The 2025 return's own credits (federal 10,000 x 34% =
+    # 3,400, below the 4,328 maximum and the 23,350 phase-out start;
+    # Oklahoma 5% of 3,400 under 2020 rules, below the 3,584 maximum and
+    # the 19,330 phase-out start, so 170) are paid in 2026 and don't count.
     # No TANF: 833.33 a month of wages, less the 120 or 240 work expense
     # and the 50% disregard, leaves at least 296.67 of countable income,
     # above the 225 payment standard for two.
-    # 10,000 + 3,400 + 170 = 13,570.
+    # 10,000 + 3,400 + 170 = 13,570, from the 2024 credits received.
     eitc: 3_400
     ok_eitc: 170
     ok_gross_income: 13_570
@@ -436,11 +429,171 @@
     irs_employment_income: 10_000
     # Wage inputs are the amounts left after the IRC 911 exclusion.
     foreign_earned_income_exclusion: 10_000
-    eitc: 0
-    ok_eitc: 0
     state_code: OK
   output:
     # Income counts "whether such income was taxable or nontaxable for
     # federal or state income tax purposes".
     # 10,000 + 10,000 = 20,000.
     ok_gross_income: 20_000
+
+- name: OK gross income leaves out an Oklahoma earned income credit received in 2022
+  period: 2022
+  input:
+    age: 40
+    irs_employment_income: 10_000
+    ok_gross_income_state_eitc_received: 150
+    state_code: OK
+  output:
+    # The Oklahoma credit on a 2021 return was nonrefundable, so no Oklahoma
+    # credit was received in 2022; the first refundable credits, on 2022
+    # returns, were paid in 2023 (2022 Form 511 packet, "What's new").
+    # 10,000.
+    ok_gross_income: 10_000
+
+- name: OK gross income counts an Oklahoma earned income credit received from 2023
+  period: 2023
+  input:
+    age: 40
+    irs_employment_income: 10_000
+    ok_gross_income_state_eitc_received: 150
+    state_code: OK
+  output:
+    # The refundable Oklahoma credit on the 2022 return, received in 2023.
+    # 10,000 + 150 = 10,150.
+    ok_gross_income: 10_150
+
+- name: OK sales tax credit at exactly the 20,000 limit with the earned income credit received
+  period: 2025
+  input:
+    age: 40
+    irs_employment_income: 18_000
+    ok_gross_income_federal_eitc_received: 2_000
+    state_code: OK
+  output:
+    # Line 9: 18,000 + 2,000 received = 20,000, at the 20,000 limit for a
+    # filer with no dependents who is under 65 and not disabled: 1 x 40.
+    # The 2025 return's own federal credit, 649 - 7.65% x (18,000 - 10,620)
+    # = 84.43, is paid in 2026 and doesn't count.
+    ok_gross_income: 20_000
+    ok_stc: 40
+
+- name: OK sales tax credit just above the 20,000 limit with the earned income credit received
+  period: 2025
+  input:
+    age: 40
+    irs_employment_income: 18_000
+    ok_gross_income_federal_eitc_received: 2_001
+    state_code: OK
+  output:
+    # 18,000 + 2,001 = 20,001, over the 20,000 limit.
+    ok_gross_income: 20_001
+    ok_stc: 0
+
+- name: OK sales tax credit is not lost to the earned income credits on the same year's return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        irs_employment_income: 19_500
+      person2:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: OK
+  output:
+    # A married couple with no dependents files jointly. Their 2025 credits,
+    # paid in 2026: federal 649 - 7.65% x (19,500 - 17,730) = 513.60;
+    # Oklahoma, under 2020 rules, 538 - 7.65% x (19,500 - 14,680) = 169.27,
+    # times 5% = 8.46. Neither counts, so gross household income is 19,500,
+    # within the 20,000 limit: 2 x 40 = 80. Counting them would give
+    # 20,022.06 and no credit.
+    eitc: 513.60
+    ok_eitc: 8.46
+    ok_gross_income: 19_500
+    ok_stc: 80
+
+- name: OK property tax credit is not lost to the earned income credits on the same year's return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 50
+    is_disabled: true
+    irs_employment_income: 11_500
+    # Savings above the 2,000 SSI resource limit, so no SSI or state
+    # supplement is computed.
+    bank_account_assets: 10_000
+    real_estate_taxes: 500
+    state_code: OK
+  output:
+    # The 2025 credits, paid in 2026: federal 649 - 7.65% x (11,500 -
+    # 10,620) = 581.68; Oklahoma, under 2020 rules, 538 - 7.65% x (11,500 -
+    # 8,790) = 330.69, times 5% = 16.53. Neither counts, so gross household
+    # income is 11,500, within the 12,000 limit:
+    # min(200, 500 - 1% x 11,500) = 200. Counting them would give 12,098.21
+    # and no credit.
+    eitc: 581.68
+    ok_eitc: 16.53
+    ok_gross_income: 11_500
+    ok_ptc: 200
+
+- name: OK property tax credit at exactly the 12,000 limit with the earned income credit received
+  period: 2025
+  input:
+    age: 50
+    is_disabled: true
+    irs_employment_income: 11_400
+    bank_account_assets: 10_000
+    real_estate_taxes: 500
+    ok_gross_income_federal_eitc_received: 600
+    state_code: OK
+  output:
+    # 11,400 + 600 received = 12,000, at the limit:
+    # min(200, 500 - 1% x 12,000) = 200.
+    ok_gross_income: 12_000
+    ok_ptc: 200
+
+- name: OK property tax credit just above the 12,000 limit with the earned income credit received
+  period: 2025
+  input:
+    age: 50
+    is_disabled: true
+    irs_employment_income: 11_400
+    bank_account_assets: 10_000
+    real_estate_taxes: 500
+    ok_gross_income_federal_eitc_received: 601
+    state_code: OK
+  output:
+    # 11,400 + 601 = 12,001, over the 12,000 limit.
+    ok_gross_income: 12_001
+    ok_ptc: 0
+
+- name: OK gross household income counts the earned income credit another return in the household received
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 70
+        social_security_retirement: 18_000
+      adult_child:
+        age: 40
+        irs_employment_income: 30_000
+    tax_units:
+      parent_unit:
+        members: [parent]
+      child_unit:
+        members: [adult_child]
+        ok_gross_income_federal_eitc_received: 500
+    households:
+      household:
+        members: [parent, adult_child]
+        state_code: OK
+  output:
+    # Income received by all persons in the household: 18,000 + 30,000 +
+    # 500 = 48,500 on either claim.
+    ok_gross_income: [48_500, 48_500]
