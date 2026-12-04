@@ -5890,3 +5890,280 @@ def test_batch6_round19_regressions():
     br6 = sim6.get_branch("low_sil")
     br6.set_input("medicaid_ltss_special_income_limit", PERIOD, np.array([2_500.0]))
     assert bool(br6.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+
+def test_batch6_round20_regressions():
+    """Verify all 5 Batch 6 Round-20 P1 fixes (OK deposit update cache invalidation, mixed DE+OK order independence with reformed SIL, KY adds/defined_for sparse timing, AR abolished LTCI fallback, and KY float32 sparse CSRA sum parity)."""
+    from policyengine_core.parameters import Parameter
+    from policyengine_core.reforms import Reform
+    from policyengine_us.model_api import (
+        Variable,
+        Person,
+        MaritalUnit,
+        Household,
+        MONTH,
+        USD,
+    )
+
+    YEAR = 2026
+    PERIOD = "2026-07"
+
+    # 1 (P1 #1): Updating OK QIT deposit via set_input invalidates cached trust & eligibility.
+    sim1 = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_500},
+                    "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 3_500},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "OK"}}},
+        }
+    )
+    assert bool(
+        sim1.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    sim1.set_input(
+        "medicaid_ltss_unearned_income_deposited_to_qit", PERIOD, np.array([3_499.0])
+    )
+    assert not bool(
+        sim1.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+
+    # 2 (P1 #2): Mixed DE+OK with reformed $2,500 SIL is calculation-order-independent.
+    class _LowSilReform(Reform):
+        def apply(self):
+            class medicaid_ltss_special_income_limit(Variable):
+                def formula(person, period, parameters):
+                    return np.full(person.count, 2_500.0)
+
+            self.update_variable(medicaid_ltss_special_income_limit)
+
+    mixed_sit = {
+        "people": {
+            "ok_p": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_750},
+                "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 2_750},
+            },
+            "de_p": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000},
+            },
+        },
+        "marital_units": {"m1": {"members": ["ok_p"]}, "m2": {"members": ["de_p"]}},
+        "households": {
+            "h1": {"members": ["ok_p"], "state_code": {YEAR: "OK"}},
+            "h2": {"members": ["de_p"], "state_code": {YEAR: "DE"}},
+        },
+    }
+    sim2a = Simulation(reform=_LowSilReform, situation=mixed_sit)
+    assert bool(
+        sim2a.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    sim2b = Simulation(reform=_LowSilReform, situation=mixed_sit)
+    sim2b.calculate("medicaid_ltss_special_income_limit", PERIOD)
+    assert bool(
+        sim2b.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+
+    # 3 (P1 #3): Sparse KY timing respects adds=['is_blind'] AND defined_for on direct calc.
+    class _KyAddsReform(Reform):
+        def apply(self):
+            class ky_medicaid_ltss_is_month_of_separation_from_parents(Variable):
+                adds = ["is_blind"]
+
+            self.update_variable(ky_medicaid_ltss_is_month_of_separation_from_parents)
+
+    ky_sparse_sit = {
+        "people": {
+            "minor": {
+                "age": {YEAR: 15},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_is_initial_eligibility_determination": {PERIOD: True},
+            },
+            "other": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "ky_medicaid_ltss_is_month_of_separation_from_parents": {PERIOD: False},
+            },
+        },
+        "marital_units": {
+            "m1": {"members": ["minor"]},
+            "m2": {"members": ["other"]},
+        },
+        "households": {
+            "h1": {"members": ["minor"], "state_code": {YEAR: "KY"}},
+            "h2": {"members": ["other"], "state_code": {YEAR: "KY"}},
+        },
+    }
+    sim3a = Simulation(reform=_KyAddsReform, situation=ky_sparse_sit)
+    assert (
+        sim3a.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[0]
+        == "SPECIAL_INCOME"
+    )
+
+    class _KyDefForReform(Reform):
+        def apply(self):
+            class ky_medicaid_ltss_is_month_of_separation_from_parents(Variable):
+                defined_for = "is_blind"
+
+            self.update_variable(ky_medicaid_ltss_is_month_of_separation_from_parents)
+
+    sim3b = Simulation(reform=_KyDefForReform, situation=ky_sparse_sit)
+    assert not bool(
+        sim3b.calculate("ky_medicaid_ltss_is_month_of_separation_from_parents", PERIOD)[
+            0
+        ]
+    )
+
+    # 4 (P1 #4): Sparse AR LTCI fallback does NOT restore an abolished formula.
+    class _ArLtciAbolishedReform(Reform):
+        def apply(self):
+            class medicaid_ltss_long_term_care_insurance_income(Variable):
+                def formula(person, period, parameters):
+                    return np.full(person.count, 1_000.0)
+
+            self.update_variable(medicaid_ltss_long_term_care_insurance_income)
+            abol_p = Parameter(
+                "gov.abolitions.medicaid_ltss_long_term_care_insurance_income",
+                data={"values": {"2026-01-01": True}},
+            )
+            if (
+                "medicaid_ltss_long_term_care_insurance_income"
+                not in self.parameters.gov.abolitions.children
+            ):
+                self.parameters.gov.abolitions.add_child(
+                    "medicaid_ltss_long_term_care_insurance_income", abol_p
+                )
+
+    sim4 = Simulation(
+        reform=_ArLtciAbolishedReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_500},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_long_term_care_insurance_income": {PERIOD: 0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "AR"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "AR"}},
+            },
+        },
+    )
+    assert not bool(sim4.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 5 (P1 #5): Sparse CSRA adds matches Core's float32 sum ($150,000.015625 -> fail at $152,000.02).
+    class _KyCsraAddsReform(Reform):
+        def apply(self):
+            class ky_mu_comp(Variable):
+                value_type = float
+                entity = MaritalUnit
+                definition_period = MONTH
+                unit = USD
+                label = "KY MU CSRA component"
+                default_value = 100_000.01
+
+            class ky_hh_comp(Variable):
+                value_type = float
+                entity = Household
+                definition_period = MONTH
+                unit = USD
+                label = "KY HH CSRA component"
+                default_value = 50_000.01
+
+            class medicaid_ltss_csra(Variable):
+                adds = ["ky_mu_comp", "ky_hh_comp"]
+
+            if "ky_mu_comp" not in self.variables:
+                self.add_variable(ky_mu_comp)
+            if "ky_hh_comp" not in self.variables:
+                self.add_variable(ky_hh_comp)
+            self.update_variable(medicaid_ltss_csra)
+
+    sim5_base = Simulation(
+        reform=_KyCsraAddsReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_countable_resources_cents": {PERIOD: 15_200_002},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}},
+            "households": {"h1": {"members": ["a"], "state_code": {YEAR: "KY"}}},
+        },
+    )
+    sim5_sparse = Simulation(
+        reform=_KyCsraAddsReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_countable_resources_cents": {PERIOD: 15_200_002},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_csra": {PERIOD: 100_000.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "KY"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "KY"}},
+            },
+        },
+    )
+    assert bool(
+        sim5_base.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
+    ) == bool(sim5_sparse.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+    assert not bool(
+        sim5_sparse.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
+    )

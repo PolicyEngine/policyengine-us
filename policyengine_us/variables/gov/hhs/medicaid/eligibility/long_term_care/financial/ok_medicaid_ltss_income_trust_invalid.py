@@ -51,9 +51,14 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
         ssi_fbr = float(parameters(period).gov.ssa.ssi.amount.individual)
         ok_sil_base = round(ssi_fbr * float(p_ok.special_income_limit.rate), 2)
         sim_sil = getattr(person, "simulation", None)
+        tracer_stack = getattr(getattr(sim_sil, "tracer", None), "stack", ())
         aus_in_stack = sim_sil is not None and any(
             frame.get("name") == "medicaid_ltss_assistance_unit_size"
-            for frame in getattr(getattr(sim_sil, "tracer", None), "stack", ())
+            for frame in tracer_stack
+        )
+        sil_in_stack = sim_sil is not None and any(
+            frame.get("name") == "medicaid_ltss_special_income_limit"
+            for frame in tracer_stack
         )
         sil_direct_or_reformed = False
         if sim_sil is not None:
@@ -93,7 +98,9 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
             )
             sil_direct_or_reformed = sil_direct or sil_reformed
         has_de_or_tx = bool(np.any((state == states.DE) | (state == states.TX)))
-        if not aus_in_stack and (sil_direct_or_reformed or not has_de_or_tx):
+        if not sil_in_stack and (
+            sil_direct_or_reformed or (not aus_in_stack and not has_de_or_tx)
+        ):
             eff_sil = _recover_cents(
                 person("medicaid_ltss_special_income_limit", period)
             )

@@ -410,7 +410,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 tbs_p = person.simulation.tax_benefit_system.parameters
 
                 def _sum_list(spec):
-                    tot = np.zeros_like(base_csra64, dtype=np.float64)
+                    tot = np.zeros_like(base_csra64, dtype=np.float32)
                     if not spec:
                         return tot
                     items = (
@@ -428,12 +428,14 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                                 item_val = person(item, period)
                             else:
                                 item_val = getattr(person, ent_key)(item, period)
-                            tot = tot + _recover_cents_legacy(item_val)
+                            tot = tot + np.asarray(item_val, dtype=np.float32)
                         else:
-                            tot = tot + float(tbs_p.get_child(item)(period))
+                            tot = tot + np.float32(float(tbs_p.get_child(item)(period)))
                     return tot
 
-                fallback_csra64 = _sum_list(var_adds) - _sum_list(var_subs)
+                fallback_csra64 = (_sum_list(var_adds) - _sum_list(var_subs)).astype(
+                    np.float64
+                )
                 if getattr(var_obj, "defined_for", None) is not None:
                     fallback_csra64 = where(csra_df_mask, fallback_csra64, var_default)
             else:

@@ -378,62 +378,75 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                             m_dict[cp] = cp in supplied
                         p_data[marker_key] = m_dict
                         if var_key in initial_default_flag_keys:
-                            raw_f = p_data.get(var_key)
-                            if isinstance(raw_f, dict):
-                                f_dict = dict(raw_f)
-                            elif raw_f is not None and default_period is not None:
-                                f_dict = {str(default_period): raw_f}
-                            else:
-                                f_dict = {}
-                            f_changed = False
-                            p_init = person_init_map.get(pid, {})
-                            p_axes = person_init_axes.get(pid, {})
-                            for cp in all_periods:
-                                if cp in supplied:
-                                    continue
-                                swept_source = None
-                                resolved = True
-                                try:
-                                    cp_obj = pe_periods.period(cp)
-                                    if cp_obj in p_axes:
-                                        swept_source = p_axes[cp_obj]
-                                    elif cp_obj in p_init:
-                                        resolved = p_init[cp_obj]
-                                    else:
-                                        earlier_static = [
-                                            ep
-                                            for ep in p_init.keys()
-                                            if ep.start < cp_obj.start
-                                        ]
-                                        earlier_swept = [
-                                            ep
-                                            for ep in p_axes.keys()
-                                            if ep.start < cp_obj.start
-                                        ]
-                                        earlier_all = earlier_static + earlier_swept
-                                        if earlier_all:
-                                            latest_ep = max(
-                                                earlier_all, key=lambda ep: ep.start
-                                            )
-                                            if latest_ep in p_axes:
-                                                swept_source = p_axes[latest_ep]
-                                            else:
-                                                resolved = p_init[latest_ep]
-                                        else:
-                                            resolved = True
-                                except Exception:
-                                    resolved = True
-                                if swept_source is not None and axes_list is not None:
-                                    dim_idx, src_ax = swept_source
-                                    axes_list[dim_idx].append(
-                                        {**src_ax, "name": var_key, "period": cp}
-                                    )
-                                    axes_changed = True
+                            v_cur = self.variables.get(var_key)
+                            v_is_reformed = v_cur is not None and (
+                                getattr(v_cur, "defined_for", None) is not None
+                                or bool(getattr(v_cur, "adds", None))
+                                or bool(getattr(v_cur, "subtracts", None))
+                                or getattr(v_cur, "is_neutralized", False)
+                                or getattr(v_cur, "is_deleted", False)
+                            )
+                            if not v_is_reformed:
+                                raw_f = p_data.get(var_key)
+                                if isinstance(raw_f, dict):
+                                    f_dict = dict(raw_f)
+                                elif raw_f is not None and default_period is not None:
+                                    f_dict = {str(default_period): raw_f}
                                 else:
-                                    f_dict[cp] = resolved
-                                    f_changed = True
-                            if f_changed:
-                                p_data[var_key] = f_dict
+                                    f_dict = {}
+                                f_changed = False
+                                p_init = person_init_map.get(pid, {})
+                                p_axes = person_init_axes.get(pid, {})
+                                for cp in all_periods:
+                                    if cp in supplied:
+                                        continue
+                                    swept_source = None
+                                    resolved = True
+                                    try:
+                                        cp_obj = pe_periods.period(cp)
+                                        if cp_obj in p_axes:
+                                            swept_source = p_axes[cp_obj]
+                                        elif cp_obj in p_init:
+                                            resolved = p_init[cp_obj]
+                                        else:
+                                            earlier_static = [
+                                                ep
+                                                for ep in p_init.keys()
+                                                if ep.start < cp_obj.start
+                                            ]
+                                            earlier_swept = [
+                                                ep
+                                                for ep in p_axes.keys()
+                                                if ep.start < cp_obj.start
+                                            ]
+                                            earlier_all = earlier_static + earlier_swept
+                                            if earlier_all:
+                                                latest_ep = max(
+                                                    earlier_all,
+                                                    key=lambda ep: ep.start,
+                                                )
+                                                if latest_ep in p_axes:
+                                                    swept_source = p_axes[latest_ep]
+                                                else:
+                                                    resolved = p_init[latest_ep]
+                                            else:
+                                                resolved = True
+                                    except Exception:
+                                        resolved = True
+                                    if (
+                                        swept_source is not None
+                                        and axes_list is not None
+                                    ):
+                                        dim_idx, src_ax = swept_source
+                                        axes_list[dim_idx].append(
+                                            {**src_ax, "name": var_key, "period": cp}
+                                        )
+                                        axes_changed = True
+                                    else:
+                                        f_dict[cp] = resolved
+                                        f_changed = True
+                                if f_changed:
+                                    p_data[var_key] = f_dict
             if axes_changed and axes_list is not None:
                 situation["axes"] = axes_list
         return situation
@@ -927,6 +940,16 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
             if "medicaid_ltss" in variable_name:
                 _invalidation_deps = (
                     "medicaid_ltss_assistance_unit_size",
+                    "medicaid_ltss_special_income_limit",
+                    "tx_medicaid_ltss_qit_opening_month_exclusion_applies",
+                    "tx_medicaid_ltss_qit_opening_month_deposit_invalid",
+                    "co_medicaid_ltss_income_trust_invalid",
+                    "or_medicaid_ltss_income_trust_invalid",
+                    "ok_medicaid_ltss_income_trust_invalid",
+                    "medicaid_ltss_qit_adjusted_earned_income",
+                    "medicaid_ltss_qit_adjusted_unearned_income",
+                    "medicaid_ltss_qit_adjusted_needs_based_income",
+                    "medicaid_ltss_qit_adjusted_income",
                     "medicaid_ltss_individual_countable_income",
                     "medicaid_ltss_countable_income",
                     "medicaid_ltss_financial_pathway",
@@ -1287,6 +1310,16 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
             if "medicaid_ltss" in variable_name:
                 _invalidation_deps = (
                     "medicaid_ltss_assistance_unit_size",
+                    "medicaid_ltss_special_income_limit",
+                    "tx_medicaid_ltss_qit_opening_month_exclusion_applies",
+                    "tx_medicaid_ltss_qit_opening_month_deposit_invalid",
+                    "co_medicaid_ltss_income_trust_invalid",
+                    "or_medicaid_ltss_income_trust_invalid",
+                    "ok_medicaid_ltss_income_trust_invalid",
+                    "medicaid_ltss_qit_adjusted_earned_income",
+                    "medicaid_ltss_qit_adjusted_unearned_income",
+                    "medicaid_ltss_qit_adjusted_needs_based_income",
+                    "medicaid_ltss_qit_adjusted_income",
                     "medicaid_ltss_individual_countable_income",
                     "medicaid_ltss_countable_income",
                     "medicaid_ltss_financial_pathway",

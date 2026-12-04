@@ -1084,10 +1084,33 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         if getattr(person, "simulation", None) is not None
         else None
     )
-    ar_ltci_has_calc = ar_ltci_var is not None and (
-        ar_ltci_var.get_formula(period) is not None
-        or bool(getattr(ar_ltci_var, "adds", None))
-        or bool(getattr(ar_ltci_var, "subtracts", None))
+    ar_ltci_abolished = False
+    if ar_ltci_var is not None:
+        if getattr(ar_ltci_var, "is_neutralized", False) or getattr(
+            ar_ltci_var, "is_deleted", False
+        ):
+            ar_ltci_abolished = True
+        else:
+            ar_ltci_end = getattr(ar_ltci_var, "end", None)
+            if ar_ltci_end is not None and str(ar_ltci_end) < str(period.start):
+                ar_ltci_abolished = True
+    if not ar_ltci_abolished:
+        try:
+            _ab_ltci = parameters(period).gov.abolitions
+            if "medicaid_ltss_long_term_care_insurance_income" in _ab_ltci and bool(
+                _ab_ltci["medicaid_ltss_long_term_care_insurance_income"]
+            ):
+                ar_ltci_abolished = True
+        except Exception:
+            pass
+    ar_ltci_has_calc = (
+        ar_ltci_var is not None
+        and not ar_ltci_abolished
+        and (
+            ar_ltci_var.get_formula(period) is not None
+            or bool(getattr(ar_ltci_var, "adds", None))
+            or bool(getattr(ar_ltci_var, "subtracts", None))
+        )
     )
     ar_ltci_has_period = (
         ar_ltci_has_calc

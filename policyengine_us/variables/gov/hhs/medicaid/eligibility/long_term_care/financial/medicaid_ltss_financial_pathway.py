@@ -240,7 +240,35 @@ class medicaid_ltss_financial_pathway(Variable):
                     b_fvar = _base_sys.variables.get(flag_name)
                     f_fn = flag_var.get_formula(period)
                     b_fn = b_fvar.get_formula(period) if b_fvar is not None else None
-                    if (
+                    f_adds = getattr(flag_var, "adds", None)
+                    f_subs = getattr(flag_var, "subtracts", None)
+                    if bool(f_adds) or bool(f_subs):
+                        _ftbs_v = sim_obj.tax_benefit_system.variables
+                        _ftbs_p = sim_obj.tax_benefit_system.parameters
+
+                        def _flag_sum(spec):
+                            tot = np.zeros(raw_flag.shape, dtype=np.float64)
+                            if not spec:
+                                return tot
+                            items = (
+                                list(_ftbs_p.get_child(spec)(period))
+                                if isinstance(spec, str)
+                                else list(spec)
+                            )
+                            for item in items:
+                                if item in _ftbs_v:
+                                    tot = tot + np.asarray(
+                                        sim_obj.calculate(
+                                            item, period, map_to="person"
+                                        ),
+                                        dtype=np.float64,
+                                    )
+                                else:
+                                    tot = tot + float(_ftbs_p.get_child(item)(period))
+                            return tot
+
+                        fallback_val = (_flag_sum(f_adds) - _flag_sum(f_subs)) > 0
+                    elif (
                         f_fn is not None
                         and f_fn is not b_fn
                         and (
