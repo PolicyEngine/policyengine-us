@@ -5187,3 +5187,61 @@ def test_batch9_round2_regressions():
     assert not bool(
         sim_mi_null.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0]
     )
+
+
+def test_batch9_round4_regressions():
+    """Verify Batch 9 Round-4 P1 #8 (WI explicit countable_income overrides gross) and P1 #9 (delete_arrays clears override)."""
+    import numpy as np
+
+    # 1 (P1 #8): Start with $3,500 pension and $3,500 care, then set July
+    # medicaid_ltss_countable_income = $4,000 -> must FAIL against $3,555 need.
+    sim_wi_ov = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_500},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 3_500},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "WI"}}},
+        }
+    )
+    assert bool(sim_wi_ov.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    sim_wi_ov.set_input("medicaid_ltss_countable_income", PERIOD, np.array([4_000.0]))
+    assert (
+        float(sim_wi_ov.calculate("medicaid_ltss_countable_income", PERIOD)[0])
+        == 4_000.0
+    )
+    assert not bool(sim_wi_ov.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 2 (P1 #9): Deleting a post-build countable_income input clears the
+    # override and restores derived $0 income and eligibility.
+    sim_wi_del = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 100},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "WI"}}},
+        }
+    )
+    sim_wi_del.set_input("medicaid_ltss_countable_income", PERIOD, np.array([4_000.0]))
+    assert not bool(sim_wi_del.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    sim_wi_del.delete_arrays("medicaid_ltss_countable_income", PERIOD)
+    assert (
+        float(sim_wi_del.calculate("medicaid_ltss_countable_income", PERIOD)[0]) == 0.0
+    )
+    assert bool(sim_wi_del.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])

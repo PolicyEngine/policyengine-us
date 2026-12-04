@@ -21471,6 +21471,31 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
   note: Federal statute-first rule applies. The shared medicaid_ltss_grandfathered_pre_2006_home_equity input follows DRA section 6014(b)'s January 1, 2006 statutory cutoff.
+- id: us-wi:medicaid-ltss-monthly-need-vs-ssi-methodology
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Must Wisconsin institutional medically needy eligibility permit federal SSI income disregards under 42 U.S.C. section 1396a(a)(10)(C)(i)(III), 42 U.S.C. section 1396a(r)(2), Wis. Stat. section 49.47(4)(c)1.-2., and Approved State Plan WI-25-0005 p. 88, or restrict applicants to gross countable income against Monthly Need under DHS Worksheet 04 and WI MEH sections 27.5.2 and 27.6.1?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. sections 1396a(a)(10)(C)(i)(III) and 1396a(r)(2); Wis. Stat. section 49.47(4)(c)1.-2.; Approved WI State Plan SPA WI-25-0005 (approved June 9, 2025, p. 88)
+    url: https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=88
+  - kind: manual
+    citation: Wisconsin DHS Worksheet 04 (F-01297) and WI MEH sections 27.5.2 and 27.6.1
+    url: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/27/27.6.htm
+  readings:
+    statute: 42 U.S.C. sections 1396a(a)(10)(C)(i)(III) and 1396a(r)(2), Wis. Stat. section 49.47(4)(c)1.-2., and Approved State Plan WI-25-0005 p. 88 require ABD medically needy income methodology to be no more restrictive than SSI methodology (applying the $20 general disregard, $65 plus one-half earned income disregard, student earned-income exclusion, IRWE, and post-halving BWE before deducting incurred unreimbursed care and medical expenses).
+    other: WI DHS Worksheet 04 (F-01297) and WI MEH sections 27.5.2 and 27.6.1 test gross countable monthly income without SSI earned or general disregards against Total Monthly Need ($55 PNA plus institutional care cost, medical expenses, and qualifying work expenses).
+  example: A 67-year-old Wisconsin institutional applicant with $6,000 monthly wages and $4,000 incurred unreimbursed institutional care passes under SSI methodology ($2,957.50 countable income fully absorbed by $4,000 care) versus failing DHS Worksheet 04 gross comparison ($6,000 > $4,055 Monthly Need).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal/state statute and Approved State Plan WI-25-0005 govern over more-restrictive manual worksheets. Wisconsin institutional medically needy passes when either the statutory SSI-method spenddown or the Worksheet 04 Monthly Need test (including full post-65 IRWE and optional strict-< combined couple need) is satisfied.
 - id: us-ri:medicaid-ltss-csra-first-of-month-snapshot
   program: medicaid-ltss
   years:
@@ -21562,9 +21587,9 @@ candidates:
     citation: 210-RICR-50-00-6 sections 6.4(C)(2)(b)-(c)
     url: https://rules.sos.ri.gov/regulations/part/210-50-00-6
   readings:
-    statute: 42 U.S.C. section 1396b(f)(4)(C) and 42 C.F.R. section 435.1005 cap federal financial participation for the 300% special income group at gross countable income without applying section 1382a(b) SSI income disregards ($20 general or $65 + 1/2 earned); applicants above the gross cap automatically route to Rhode Island's SSI-method medically needy pathway under section 6.4(C)(3) and 210-RICR-50-00-2 section 2.5.
+    statute: 42 U.S.C. section 1396b(f)(4)(C) and 42 C.F.R. section 435.1005 cap federal financial participation for the 300% special income group at gross countable income without applying section 1382a(b) SSI income disregards ($20 general or $65 + 1/2 earned); applicants whose SSI-method countable income also exceeds $2,982 route to Rhode Island's SSI-method medically needy pathway under section 6.4(C)(3) and 210-RICR-50-00-2 section 2.5(B)(1), while applicants in the $2,982 gross-to-SSI gap fail closed as UNMODELED.
     other: 210-RICR-50-00-6 sections 6.4(C)(2)(b)-(c) describe the 300% SSI threshold as "countable income up to three hundred percent (300%) of the SSI rate based on the SSI method in Part 40-00-3 of this Title."
-  example: A Rhode Island nursing-facility applicant with $2,990 gross unearned income exceeds the $2,982 gross 300% special income cap under 42 U.S.C. section 1396b(f)(4)(C) and routes to INSTITUTIONAL_MEDICALLY_NEEDY (where the $20 SSI disregard applies), rather than qualifying under SPECIAL_INCOME at $2,970.
+  example: A Rhode Island nursing-facility applicant with $3,010 gross unearned income exceeds the $2,982 gross 300% special income cap under 42 U.S.C. section 1396b(f)(4)(C) and routes to INSTITUTIONAL_MEDICALLY_NEEDY (where the $20 SSI disregard yields $2,990 > $2,982), while a $2,990 gross unearned applicant ($2,970 SSI-method) falls below 210-RICR-50-00-2 section 2.5(B)(1)'s floor and fails closed as UNMODELED rather than qualifying under SPECIAL_INCOME.
   pe_us:
     follows: statute
     code:
@@ -21573,4 +21598,4 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
-  note: Federal statute-first rule applies. The 300% SPECIAL_INCOME cap tests gross countable income per 42 U.S.C. section 1396b(f)(4)(C) (excluding non-income items such as qualifying LTCI under § 6.4(F)); over-cap applicants flow automatically into RI's SSI-method INSTITUTIONAL_MEDICALLY_NEEDY pathway.
+  note: Federal statute-first rule applies. The 300% SPECIAL_INCOME cap tests gross countable income per 42 U.S.C. section 1396b(f)(4)(C) (excluding non-income items such as qualifying LTCI under § 6.4(F)); over-cap applicants whose SSI-method countable income exceeds $2,982 route into RI's SSI-method INSTITUTIONAL_MEDICALLY_NEEDY pathway, while those in the $2,982 gross-to-SSI gap fail closed as UNMODELED.

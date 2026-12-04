@@ -1949,7 +1949,7 @@
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
-        medicaid_ltss_reported_gross_unearned_income: 2_982.01
+        medicaid_ltss_reported_gross_unearned_income: 3_002.01
       mi_same_fac_1:
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
@@ -2038,10 +2038,52 @@
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 3_003
+      ri_va_aa_floor_unmodeled:
+        # $3,400 gross incl. $400 VA A&A -> $3,000 - $20 = $2,980 <= $2,982 -> UNMODELED.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_400
+        medicaid_ltss_va_aid_and_attendance_income: 400
+      ri_exact_cent_floor_unmodeled:
+        # $1,000.07 pension + $4,068.86 wages -> $980.07 + $2,001.93 = exact $2,982.00 <= $2,982 -> UNMODELED.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_000.07
+        medicaid_ltss_reported_gross_earned_income: 4_068.86
+      ri_student_floor_unmodeled:
+        # RI § 3.4.3(A)(6): blind 20yo student with $2,000 wages (excluded) + $2,500 pension -> $2,480 <= $2,982 -> UNMODELED.
+        age: {2026: 20}
+        is_blind: {2026: true}
+        is_full_time_student: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 2_000
+        medicaid_ltss_reported_gross_unearned_income: 2_500
     marital_units:
       m1: {members: [ri_below_mn_floor_unmodeled]}
       m2: {members: [ri_above_mn_floor_mn]}
+      m3: {members: [ri_va_aa_floor_unmodeled]}
+      m4: {members: [ri_exact_cent_floor_unmodeled]}
+      m5: {members: [ri_student_floor_unmodeled]}
     households:
-      h_ri: {members: [ri_below_mn_floor_unmodeled, ri_above_mn_floor_mn], state_code: {2026: RI}}
+      h_ri:
+        members:
+          [
+            ri_below_mn_floor_unmodeled,
+            ri_above_mn_floor_mn,
+            ri_va_aa_floor_unmodeled,
+            ri_exact_cent_floor_unmodeled,
+            ri_student_floor_unmodeled,
+          ]
+        state_code: {2026: RI}
   output:
-    medicaid_ltss_financial_pathway: [UNMODELED, INSTITUTIONAL_MEDICALLY_NEEDY]
+    medicaid_ltss_financial_pathway:
+      [UNMODELED, INSTITUTIONAL_MEDICALLY_NEEDY, UNMODELED, UNMODELED, UNMODELED]

@@ -618,70 +618,149 @@ class medicaid_ltss_financial_pathway(Variable):
             & (state == states.RI)
             & (np.round(pathway_income64, 9) > np.round(special_limit64, 9))
         ):
+
+            def _ri_recover_cents(values):
+                arr32 = np.asarray(values, dtype=np.float32)
+                arr64 = arr32.astype(np.float64)
+                rounded = np.round(arr64, 2)
+                half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
+                return np.where(
+                    (half_ulp < 0.005) & (np.abs(arr64 - rounded) <= half_ulp * 1.01),
+                    rounded,
+                    arr64,
+                )
+
+            def _ri_with_res64(values, residual):
+                val64 = np.asarray(values, dtype=np.float32).astype(np.float64)
+                res64 = np.asarray(residual, dtype=np.float32).astype(np.float64)
+                return np.where(res64 != 0.0, val64 + res64, _ri_recover_cents(values))
+
             ssi_ex = parameters(period).gov.ssa.ssi.income.exclusions
+            ri_rep_u_res = person(
+                "medicaid_ltss_reported_gross_unearned_income_precision_residual",
+                period,
+            )
+            ri_rep_e_res = person(
+                "medicaid_ltss_reported_gross_earned_income_precision_residual",
+                period,
+            )
             ri_unearned_gross = np.maximum(
-                np.asarray(
+                _ri_with_res64(
                     person("medicaid_ltss_qit_adjusted_unearned_income", period),
-                    dtype=np.float64,
+                    ri_rep_u_res,
                 ),
                 0.0,
             )
             ri_earned = np.maximum(
-                np.asarray(
+                _ri_with_res64(
                     person("medicaid_ltss_qit_adjusted_earned_income", period),
-                    dtype=np.float64,
+                    ri_rep_e_res,
                 ),
                 0.0,
             )
-            ri_nb_aid = np.maximum(
-                np.asarray(
+            ri_va_aa = _ri_recover_cents(
+                max_(person("medicaid_ltss_va_aid_and_attendance_income", period), 0)
+            )
+            ri_fed_non_inc = _ri_recover_cents(
+                max_(person("medicaid_ltss_excluded_non_income", period), 0)
+            )
+            ri_nb_aid = _ri_recover_cents(
+                max_(
                     person("medicaid_ltss_state_local_needs_based_assistance", period),
-                    dtype=np.float64,
-                ),
-                0.0,
+                    0,
+                )
             )
-            ri_ltci = np.maximum(
-                np.asarray(
+            ri_ltci = _ri_recover_cents(
+                max_(
                     person("ri_medicaid_ltss_qualifying_ltci_distributions", period),
-                    dtype=np.float64,
-                ),
-                0.0,
+                    0,
+                )
             )
-            ri_unearned = np.maximum(ri_unearned_gross - ri_nb_aid - ri_ltci, 0.0)
-            ri_nb_bar = np.maximum(
-                np.asarray(
+            ri_unearned_base = np.maximum(
+                ri_unearned_gross - ri_va_aa - ri_fed_non_inc - ri_ltci, 0.0
+            )
+            ri_nb_aid_eff = np.minimum(ri_nb_aid, ri_unearned_base)
+            ri_unearned = np.maximum(ri_unearned_base - ri_nb_aid_eff, 0.0)
+            ri_nb_bar = _ri_recover_cents(
+                max_(
                     person("medicaid_ltss_qit_adjusted_needs_based_income", period),
-                    dtype=np.float64,
-                ),
-                0.0,
+                    0,
+                )
             )
-            ri_nb_bar = np.maximum(ri_nb_bar - ri_nb_aid, 0.0)
+            ri_nb_bar = np.maximum(ri_nb_bar - ri_nb_aid_eff, 0.0)
             ri_gen_excl = float(ssi_ex.general)
             ri_u_dis = np.minimum(np.maximum(ri_unearned - ri_nb_bar, 0.0), ri_gen_excl)
             ri_rem_gen = np.maximum(ri_gen_excl - ri_u_dis, 0.0)
-            ri_irwe = np.maximum(
-                np.asarray(
+            # 210-RICR-40-00-3 § 3.4.3(A)(6) & 20 CFR § 416.1112(c)(3): apply
+            # the SSI student earned-income exclusion consecutively from
+            # January up to the annual cap before $20/$65/IRWE/half/BWE.
+            ri_stu_p = ssi_ex.blind_or_disabled_working_student
+            ri_yr = period.this_year
+            ri_is_student = (
+                (state == states.RI)
+                & person("is_full_time_student", ri_yr)
+                & (person("age", ri_yr) < ri_stu_p.age_limit)
+                & (
+                    person("is_blind", ri_yr)
+                    | person("meets_ssi_disability_criteria", ri_yr)
+                )
+            )
+            ri_student_excl = np.zeros_like(ri_earned, dtype=np.float64)
+            if np.any(ri_is_student):
+                stu_mo = float(ri_stu_p.amount)
+                stu_cap = float(ri_stu_p.cap)
+                used_excl = np.zeros_like(ri_earned, dtype=np.float64)
+                cur_m = period.start.month
+                for prev_m in range(1, cur_m):
+                    prev_p = period.offset(prev_m - cur_m, "month")
+                    prev_e = _ri_recover_cents(
+                        max_(
+                            person("medicaid_ltss_qit_adjusted_earned_income", prev_p),
+                            0,
+                        )
+                    )
+                    prev_ex = np.minimum(
+                        np.minimum(stu_mo, prev_e),
+                        np.maximum(stu_cap - used_excl, 0.0),
+                    )
+                    used_excl = used_excl + prev_ex
+                cur_stu_ex = np.minimum(
+                    np.minimum(stu_mo, ri_earned),
+                    np.maximum(stu_cap - used_excl, 0.0),
+                )
+                ri_student_excl = np.where(ri_is_student, cur_stu_ex, 0.0)
+            ri_earned_after_student = np.maximum(ri_earned - ri_student_excl, 0.0)
+            ri_irwe = _ri_recover_cents(
+                max_(
                     person(
                         "medicaid_ltss_excluded_impairment_related_work_expenses",
                         period,
                     ),
-                    dtype=np.float64,
-                ),
-                0.0,
+                    0,
+                )
+            )
+            ri_aged_thr = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
+            ri_bwe_elig = person("is_blind", ri_yr) & (
+                (person("age", ri_yr) < ri_aged_thr)
+                | person(
+                    "medicaid_ltss_received_disability_payments_before_age_65", period
+                )
             )
             ri_bwe = np.where(
-                person("is_blind", period.this_year),
-                np.maximum(
-                    np.asarray(
-                        person("medicaid_ltss_blind_work_expenses", period),
-                        dtype=np.float64,
-                    ),
-                    0.0,
+                ri_bwe_elig,
+                _ri_recover_cents(
+                    max_(person("medicaid_ltss_blind_work_expenses", period), 0)
                 ),
                 0.0,
             )
             ri_c_earned = np.maximum(
-                np.maximum(ri_earned - ri_irwe - ri_rem_gen - float(ssi_ex.earned), 0.0)
+                np.maximum(
+                    ri_earned_after_student
+                    - ri_irwe
+                    - ri_rem_gen
+                    - float(ssi_ex.earned),
+                    0.0,
+                )
                 * (1.0 - float(ssi_ex.earned_share))
                 - ri_bwe,
                 0.0,

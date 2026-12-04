@@ -280,7 +280,62 @@ def install_ltss_mn_input_hooks():
                                 dep_h.get_input_periods(branch_name=branch_name)
                             ):
                                 dep_h.delete_arrays(p_obj)
+                    fc = getattr(sim, "_fast_cache", None)
+                    if isinstance(fc, dict):
+                        fc.clear()
         return result
 
     set_input_with_ltss_precision._captures_ltss_mn_precision = True
     Holder.set_input = set_input_with_ltss_precision
+
+    delete_arrays = Holder.delete_arrays
+    if not getattr(delete_arrays, "_clears_ltss_mn_overrides", False):
+
+        @wraps(delete_arrays)
+        def delete_arrays_with_ltss_cleanup(holder, period=None, *args, **kwargs):
+            result = delete_arrays(holder, period, *args, **kwargs)
+            var_name = holder.variable.name
+            sim = getattr(holder, "simulation", None)
+            if sim is None:
+                return result
+            cleanup_vars = []
+            if var_name == COUNTABLE_INCOME_VAR:
+                cleanup_vars.extend(
+                    [
+                        COUNTABLE_INCOME_OVERRIDE_VAR,
+                        "medicaid_ltss_countable_income_precision_residual",
+                    ]
+                )
+            elif var_name == COST_OF_CARE_VAR:
+                cleanup_vars.extend(
+                    [
+                        COST_OF_CARE_MARKER_VAR,
+                        "medicaid_ltss_cost_of_care_precision_residual",
+                    ]
+                )
+            elif var_name in PRECISION_RESIDUAL_MAP:
+                cleanup_vars.append(PRECISION_RESIDUAL_MAP[var_name])
+            for cv in cleanup_vars:
+                if cv in sim.tax_benefit_system.variables:
+                    ch = sim.get_holder(cv)
+                    if ch is not None:
+                        delete_arrays(ch, period, *args, **kwargs)
+            if cleanup_vars:
+                for dep in (
+                    "medicaid_ltss_countable_income",
+                    "medicaid_ltss_financial_pathway",
+                    "is_medicaid_ltss_income_eligible",
+                    "medicaid_ltss_csra_resource_eligible",
+                    "is_medicaid_ltss_financial_threshold_eligible",
+                ):
+                    if dep != var_name and dep in sim.tax_benefit_system.variables:
+                        dep_h = sim.get_holder(dep)
+                        if dep_h is not None:
+                            delete_arrays(dep_h, period, *args, **kwargs)
+                fc = getattr(sim, "_fast_cache", None)
+                if isinstance(fc, dict):
+                    fc.clear()
+            return result
+
+        delete_arrays_with_ltss_cleanup._clears_ltss_mn_overrides = True
+        Holder.delete_arrays = delete_arrays_with_ltss_cleanup

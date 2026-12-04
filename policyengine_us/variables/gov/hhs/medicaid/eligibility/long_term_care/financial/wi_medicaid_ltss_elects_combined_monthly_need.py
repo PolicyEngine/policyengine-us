@@ -14,7 +14,7 @@ class wi_medicaid_ltss_elects_combined_monthly_need(Variable):
         "Wisconsin Medicaid Eligibility Handbook §§ 27.5.2 and 27.6.3. When "
         "True and both spouses are in institutional medically needy "
         "evaluation, both spouses pass income eligibility if combined gross "
-        "countable monthly income is at or below combined Monthly Need. A "
+        "countable monthly income is strictly below combined Monthly Need. A "
         "monthly formula resets this flag to False in unspecified months."
     )
     reference = (

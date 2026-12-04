@@ -347,6 +347,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.SC)
             | (state == states.VA)
             | (state == states.PA)
+            | (state == states.MI)
             | (state == states.WI)
             | (state == states.RI)
         )
@@ -806,13 +807,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             (state == states.WI) & (pathway == pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
         ):
             wi_age = person("age", period.this_year)
-            age_h = person.get_holder("age")
-            bd_h = person.get_holder("birth_date")
             wi_sim = getattr(person, "simulation", None)
             wi_bn = getattr(wi_sim, "branch_name", "default")
-            age_supplied = (
-                age_h is not None and bool(age_h.get_input_periods(branch_name=wi_bn))
-            ) or (bd_h is not None and bool(bd_h.get_input_periods(branch_name=wi_bn)))
+            wi_vars = wi_sim.tax_benefit_system.variables if wi_sim is not None else {}
+            age_supplied = any(
+                vname in wi_vars
+                and (vh := person.get_holder(vname)) is not None
+                and bool(vh.get_input_periods(branch_name=wi_bn))
+                for vname in ("age", "birth_year")
+            )
             wi_mn_child_exempt = (
                 (state == states.WI)
                 & (pathway == pathways.INSTITUTIONAL_MEDICALLY_NEEDY)

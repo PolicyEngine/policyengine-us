@@ -19,3 +19,14 @@ In response to the DRA, Wisconsin enacted a fixed LTC home equity limit of $750,
 The Wisconsin Department of Health Services (DHS) is updating the LTC home equity limit effective January 1, 2026, so it is not lower than the federal minimum, and will make necessary adjustments in the future.
 POLICY
 Effective January 1, 2026, the LTC home equity limit is $752,000.
+
+=== Approved Wisconsin Medicaid State Plan SPA WI-25-0005 (Approved 06/09/2025, PDF p. 88, verbatim, https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=88) — Medically Needy Populations Based on Age, Blindness or Disability ===
+C. Financial Methodologies
+1. The state uses the same financial methodology for all individuals covered. Yes
+2. The financial methodology used is:
+a. SSI methodologies. Please refer as necessary to Non-MAGI Methodologies, completed by the state.
+b. Less restrictive methodologies are used in calculating countable income. Yes
+
+=== Wis. Stat. § 49.47(4)(c)1.-2. (verbatim, https://docs.legis.wisconsin.gov/statutes/statutes/49/iv/47/4/c) ===
+In this subdivision "income" includes earned or unearned income that would be included in determining eligibility for the individual or family under s. 49.19 or 49.77, or for the aged, blind or disabled under 42 USC 1381 to 1385. "Income" does not include earned or unearned income which would be excluded in determining eligibility for the individual or family under s. 49.19 or 49.77, or for the aged, blind or disabled individual under 42 USC 1381 to 1385.
+Whenever an applicant has excess income under subd. 1. or par. (am), no certification may be issued until the excess income above the applicable limits has been obligated or expended for medical care or for any other type of remedial care recognized under state law or for personal health insurance premiums or both.
