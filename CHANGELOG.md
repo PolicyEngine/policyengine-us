@@ -1,3 +1,10 @@
+## [2.166.6] - 2026-12-04
+
+### Fixed
+
+- Apply the federal non-itemizer charitable deduction to eligible Oregon returns, count minor filers' own gifts, and limit qualifying cash by federal or Hawaii income as applicable. Compare Oregon deduction amounts before adding eligible charity. Apply Oregon's zero-standard-deduction rule to linked spouses filing separately when either spouse itemizes, including years outside 2021.
+
+
 ## [2.166.5] - 2026-12-04
 
 ### Fixed
