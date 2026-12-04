@@ -41,17 +41,17 @@
     spm_unit_benefits: 1_052
     household_benefits: 1_052
 
-- name: Under ECPA, West Virginia's child care subsidy counts in SPM benefits.
+- name: Under ECPA, West Virginia's child care subsidy counts in SPM benefits before 2024.
   period: 2026
   reforms: policyengine_us.reforms.congress.tlaib.end_child_poverty_act.end_child_poverty_act
   input:
     gov.contrib.congress.tlaib.end_child_poverty_act.in_effect: true
-    age: 40
-    employment_income: 500_000
-    wv_child_care_subsidies: 3_000
-    state_code: WV
+    age: {2023: 40, 2026: 40}
+    employment_income: {2023: 500_000, 2026: 500_000}
+    wv_child_care_subsidies: {2023: 3_000, 2026: 3_000}
+    state_code: {2023: WV, 2026: WV}
   output:
-    spm_unit_benefits: 3_000
+    spm_unit_benefits: {2023: 3_000, 2026: 0}
 
 - name: Under ECPA, the Affordable Connectivity Program counts once in SPM net income.
   period: 2023

@@ -48,6 +48,7 @@ from .tools.marital_units import infer_missing_marital_units
 from .tools.tob import TobCalculationMixin
 from .tools.period_branch import delete_input_values
 from .tools.social_security_inputs import (
+    holds_dataset_inputs,
     install_social_security_input_compatibility,
     migrate_social_security_inputs,
 )
@@ -518,9 +519,30 @@ def _rebuild_baseline_branch(simulation):
     ``weekly_hours_worked_before_lsr`` empty, and kept the stale
     ``input_variables``. Its TANF counted no earnings, and the baseline
     marginal tax rate that labor supply responses compare against erased
-    pre-response wages. Branching again from the simulation, as core's
-    ``subsample`` does, gives the baseline the same inputs as the reform.
+    pre-response wages. Branching again from the simulation gives the
+    baseline the same initial inputs as the reform,
+    except those the reform stored for its own definition of a variable in
+    another entity or with other ``ETERNITY`` storage, which core's branch
+    dropped too. Where it would drop such an input, it raises instead,
+    naming the variable (``_refuse_inputs_baseline_policy_drops``).
+
+    A simulation built from a situation marked as a dataset's
+    (``holds_dataset_inputs`` without ``is_over_dataset``) that holds an arm
+    raises ``ValueError`` here, before anything changes.
+    PolicyEngine/policyengine-us#11284 tracks that case.
     """
+    if (
+        simulation.branches.get("baseline") is not None
+        and holds_dataset_inputs(simulation)
+        and not simulation.is_over_dataset
+    ):
+        raise ValueError(
+            "A simulation built from a situation marked `_dataset_inputs: true`, "
+            "such as a snapshot or extracted situation of a dataset simulation, "
+            "does not yet take reform=. Build the dataset simulation with "
+            "reform=, or build this one without it. "
+            "See PolicyEngine/policyengine-us#11284."
+        )
     baseline = simulation.branches.pop("baseline", None)
     if baseline is None:
         return
@@ -532,7 +554,15 @@ def _rebuild_baseline_branch(simulation):
     rebuilt.tracer = simulation.tracer
     rebuilt.tax_benefit_system = baseline.tax_benefit_system
     # Cloning bound holders to reform variables. Restoring policy must also
-    # restore those bindings and remove inputs that exist only in the reform.
+    # drop holders whose entity or storage the baseline's variables cannot
+    # use, restore the other bindings and remove inputs that exist only in
+    # the reform. A kept holder would hand the baseline the reform's input:
+    # under a reform that stores ``child_care_subsidies`` for all time, the
+    # baseline read that input in place of its own formula. A dropped holder
+    # takes its inputs with it, and the baseline would calculate one the
+    # caller gave, so it refuses such an input first.
+    rebuilt._refuse_inputs_baseline_policy_drops()
+    rebuilt._drop_holders_built_for_another_policy()
     rebuilt._rebind_holders()
     rebuilt._isolate_parameter_tracing()
     simulation.baseline = rebuilt

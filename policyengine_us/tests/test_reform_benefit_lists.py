@@ -42,8 +42,9 @@ for every input:
 5. For any household, spm_unit_benefits and household_benefits equal the sum
    of the baseline list's programs and the reform's own additions, each as the
    simulation computes it; spm_unit_benefits also adds the SPM's capped housing
-   subsidy. A program that a copy drops, or that it counts twice, breaks the
-   sum.
+   subsidy. Beginning in 2024 it excludes the three child care subsidies
+   accounted for in the child care expense. A program that a copy drops, or
+   that it counts twice, breaks the sum.
 6. A dollar of ACP or EBB adds a dollar to spm_unit_net_income, under current
    law and under each reform.
 """
@@ -102,6 +103,11 @@ OWN_BENEFITS = sorted({benefit for _, benefit in REFORMS.values() if benefit})
 # law. The housing subsidy stays out of the parameter so that no other
 # aggregate reads an SPM valuation cap.
 SPM_FORMULA_BENEFITS = ["spm_unit_capped_housing_subsidy"]
+CHILD_CARE_SUBSIDIES = {
+    "co_ccap_subsidy": 1_000,
+    "wa_child_care_subsidies": 2_000,
+    "wv_child_care_subsidies": 4_000,
+}
 
 
 # additions() changes only on January 1 of these years.
@@ -532,6 +538,8 @@ ROUNDING = 0.5
 @example(household=("WY", 2027, {"wy_ssp": 240, "tx_rebate": 1_500}))
 @example(household=("WA", 2026, {"wa_sfa": 1_000, "wa_rca": 500, "wa_ssp": 300}))
 @example(household=("NY", 2024, {"ny_ssp": 1_052, "acp": 360, "ebb": 120}))
+@example(household=("WV", 2023, CHILD_CARE_SUBSIDIES))
+@example(household=("WV", 2024, CHILD_CARE_SUBSIDIES))
 @example(household=("CA", 2026, {"ca_state_supplement": 2_000, "ssi": 4_000}))
 def test_benefit_totals_sum_the_baseline_lists_and_own_additions(policy, household):
     name, reformed = policy
@@ -546,6 +554,10 @@ def test_benefit_totals_sum_the_baseline_lists_and_own_additions(policy, househo
         + additions(name, SPM, year)
         + SPM_FORMULA_BENEFITS
     )
+    if year >= 2024:
+        spm_programs = [
+            name for name in spm_programs if name not in CHILD_CARE_SUBSIDIES
+        ]
     assert float(simulation.calculate("spm_unit_benefits", year).sum()) == (
         pytest.approx(summed(simulation, spm_programs, year), abs=ROUNDING)
     )
