@@ -5057,7 +5057,7 @@
   input:
     people:
       ia_retained_trust_interest_fails:
-        # Iowa Code § 633C.1(12): $11,990 pension + $20 retained trust interest = $12,010 >= $12,002.50 -> MAIT invalid.
+        # Iowa Code § 633C.1(12) & § 633C.3(2)(b): $11,990 pension + $20 retained trust interest = $12,010 >= $12,002.50 -> MAIT invalid & retained earnings made available ($12,010).
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
@@ -5075,14 +5075,14 @@
         taxable_private_pension_income: {2026: 125_830}
         medicaid_ltss_unearned_income_deposited_to_qit: 10_000
       ia_above_ceiling_payout_single_count:
-        # Iowa HHS Manual 8-E p. 22: $12,300 deposited in full & $12,290 paid out after $10 fee -> $12,290 countable (not $24,590).
+        # Iowa Code § 633C.3(2)(a)-(b): $12,300 deposited in full & $10 authorized trustee fee -> $12,290 countable.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 12_300
         medicaid_ltss_unearned_income_deposited_to_qit: 12_300
-        medicaid_ltss_qit_countable_distributions: 12_290
+        ia_medicaid_ltss_mait_trustee_expense: 10
       nv_equal_div_qit_before_halving_fails:
         # NV MAM F-110.1(d) & Appendix F: ($4,000 - $800 QIT = $3,200) + $3,000 spouse = $6,200 / 2 = $3,100 > $2,982 -> false.
         medicaid_ltss_setting: INSTITUTIONAL
@@ -5137,24 +5137,33 @@
         state_code: {2026: NV}
       h_sc: {members: [sc_continuing_variable_average_passes], state_code: {2026: SC}}
   output:
-    medicaid_ltss_countable_income: [11_990, 12_002.50, 12_290, 3_100, 3_500, 2_900]
+    medicaid_ltss_countable_income: [12_010, 12_002.50, 12_290, 3_100, 3_500, 2_900]
     is_medicaid_ltss_income_eligible: [false, false, false, false, false, true]
 
 
-- name: Case 73, Round-3 Iowa above-ceiling MAIT short payout fails, current trust earnings paid out in-month breach ceiling, Nevada Equal Division living-apart & spouse-income-made-available guards, and South Carolina continuing averaging with earned-income QIT deposit.
+- name: Case 73, Round-3/4 Iowa above-ceiling MAIT retained earnings, trustee fee cap, prior-principal payouts, current distributed earnings, NV spouse-made-available & Equal Division, and SC swing-bed vs NF continuing averaging earned QIT.
   period: 2026-07
   absolute_error_margin: 0.01
   input:
     people:
-      ia_short_payout_fails:
-        # Iowa Code § 633C.3(2)(a)-(b): $12,300 deposit with $100 short payout cannot shelter income ($12,290 countable -> fails).
+      ia_above_ceiling_retained_earnings_fails:
+        # Iowa Code § 633C.3(2)(b): $2,900 pension + $9,110 retained trust earnings = $12,010 >= $12,002.50 -> all retained trust earnings made available ($12,010 fails).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_900
+        ia_medicaid_ltss_mait_retained_trust_earnings: 9_110
+      ia_trustee_fee_cap_and_prior_principal_fails:
+        # Iowa Code § 633C.3(2)(a)-(b): $12,300 deposit - $10 capped fee (even if $100 reported) + $500 separate prior-principal payout = $12,790 (prior principal NOT absorbed).
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 12_300
         medicaid_ltss_unearned_income_deposited_to_qit: 12_300
-        medicaid_ltss_qit_countable_distributions: 100
+        ia_medicaid_ltss_mait_trustee_expense: 100
+        medicaid_ltss_qit_countable_distributions: 500
       ia_current_earnings_paid_out_breaches_fails:
         # Iowa Code § 633C.1(12): $11,990 pension + $20 current trust earnings paid out = $12,010 >= $12,002.50 -> MAIT invalid ($12,010 fails).
         medicaid_ltss_setting: INSTITUTIONAL
@@ -5184,16 +5193,25 @@
       nv_sharing_room_spouse:
         age: {2026: 70}
       nv_apart_with_available_income_passes:
-        # NV MAM E-210.3: living apart due to institutionalization -> ($3,500 + $1,500)/2 + $200 made available = $2,700 passes.
+        # NV MAM E-210.3: living apart due to institutionalization -> ($3,500 + $1,500)/2 + $450 made available = $2,950 passes.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 3_500
         medicaid_ltss_community_spouse_countable_income: 1_500
-        nv_medicaid_ltss_spouse_income_made_available: 200
+        nv_medicaid_ltss_spouse_income_made_available: 450
       nv_apart_spouse:
         age: {2026: 70}
+      nv_below_cap_own_plus_available_fails:
+        # NV MAM E-210.3: $2,800 own income + $450 actual spouse contribution = $3,250 > $2,982 (no spouse income supplied -> fails, never false pass).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_reported_gross_unearned_income: 2_800
+        nv_medicaid_ltss_spouse_income_made_available: 450
       sc_continuing_avg_earned_qit_passes:
         # SC Reg. 126-365(H): continuing NF $3,100 average - $600 earned QIT deposit = $2,500 passes.
         medicaid_ltss_setting: INSTITUTIONAL
@@ -5204,20 +5222,36 @@
         sc_medicaid_ltss_continuing_averaged_monthly_income: 3_100
         medicaid_ltss_reported_gross_earned_income: 600
         medicaid_ltss_earned_income_deposited_to_qit: 600
+      sc_swing_bed_continuing_avg_earned_qit_passes:
+        # SC Nursing Manual: swing-bed hospital stay (is_hospital_inpatient=true, acute_care_only=false) allows QIT ($3,100 - $600 = $2,500 passes).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        sc_medicaid_ltss_is_acute_care_only_hospital_stay: false
+        medicaid_ltss_is_initial_eligibility_determination: false
+        sc_medicaid_ltss_continuing_averaged_monthly_income: 3_100
+        medicaid_ltss_reported_gross_earned_income: 600
+        medicaid_ltss_earned_income_deposited_to_qit: 600
     marital_units:
-      m1: {members: [ia_short_payout_fails]}
+      m1a: {members: [ia_above_ceiling_retained_earnings_fails]}
+      m1b: {members: [ia_trustee_fee_cap_and_prior_principal_fails]}
       m2: {members: [ia_current_earnings_paid_out_breaches_fails]}
       m3: {members: [ia_prior_principal_dist_passes]}
       m4: {members: [nv_sharing_room_no_equal_div_fails, nv_sharing_room_spouse]}
       m5:
         members: [nv_apart_with_available_income_passes, nv_apart_spouse]
         nv_medicaid_ltss_spouses_living_apart_due_to_institutionalization: true
+      m5b: {members: [nv_below_cap_own_plus_available_fails]}
       m6: {members: [sc_continuing_avg_earned_qit_passes]}
+      m7: {members: [sc_swing_bed_continuing_avg_earned_qit_passes]}
     households:
       h_ia:
         members:
           [
-            ia_short_payout_fails,
+            ia_above_ceiling_retained_earnings_fails,
+            ia_trustee_fee_cap_and_prior_principal_fails,
             ia_current_earnings_paid_out_breaches_fails,
             ia_prior_principal_dist_passes,
           ]
@@ -5229,11 +5263,16 @@
             nv_sharing_room_spouse,
             nv_apart_with_available_income_passes,
             nv_apart_spouse,
+            nv_below_cap_own_plus_available_fails,
           ]
         state_code: {2026: NV}
       h_sc:
-        members: [sc_continuing_avg_earned_qit_passes]
+        members:
+          [
+            sc_continuing_avg_earned_qit_passes,
+            sc_swing_bed_continuing_avg_earned_qit_passes,
+          ]
         state_code: {2026: SC}
   output:
-    medicaid_ltss_countable_income: [12_290, 12_010, 2_010, 3_500, 0, 2_700, 0, 2_500]
-    is_medicaid_ltss_income_eligible: [false, false, true, false, false, true, false, true]
+    medicaid_ltss_countable_income: [12_010, 12_790, 12_010, 2_010, 3_500, 0, 2_950, 0, 3_250, 2_500, 2_500]
+    is_medicaid_ltss_income_eligible: [false, false, false, true, false, false, true, false, false, true, true]

@@ -154,7 +154,10 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         hospital_no_qit = (
             (state == state.possible_values.TN)
             | (state == state.possible_values.MS)
-            | (state == state.possible_values.SC)
+            | (
+                (state == state.possible_values.SC)
+                & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
+            )
         ) & person("medicaid_ltss_is_hospital_inpatient", period)
         # NV MAM F-520.6: a Nevada Miller Trust must be funded exclusively with
         # unearned income; depositing any earned income invalidates the entire

@@ -609,7 +609,14 @@ class medicaid_ltss_individual_countable_income(Variable):
             )
             e_additional = where(e_opening_month, e_covered - e_covered_dep, 0.0)
             hospital_no_qit = (
-                (state == states.TN) | (state == states.MS) | (state == states.SC)
+                (state == states.TN)
+                | (state == states.MS)
+                | (
+                    (state == states.SC)
+                    & person(
+                        "sc_medicaid_ltss_is_acute_care_only_hospital_stay", period
+                    )
+                )
             ) & person("medicaid_ltss_is_hospital_inpatient", period)
             e_no_qit = (
                 person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
@@ -740,7 +747,14 @@ class medicaid_ltss_individual_countable_income(Variable):
             )
             u_additional = where(u_opening_month, u_covered - u_covered_dep, 0.0)
             hospital_no_qit_u = (
-                (state == states.TN) | (state == states.MS) | (state == states.SC)
+                (state == states.TN)
+                | (state == states.MS)
+                | (
+                    (state == states.SC)
+                    & person(
+                        "sc_medicaid_ltss_is_acute_care_only_hospital_stay", period
+                    )
+                )
             ) & person("medicaid_ltss_is_hospital_inpatient", period)
             nv_mixed_earned_qit_invalid = (state == states.NV) & (
                 person("medicaid_ltss_earned_income_deposited_to_qit", period) > 0
@@ -1302,22 +1316,33 @@ class medicaid_ltss_individual_countable_income(Variable):
             ),
             sc_avg_raw,
         )
-        sc_hosp_no_qit = (state == states.SC) & person(
-            "medicaid_ltss_is_hospital_inpatient", period
+        sc_hosp_no_qit = (
+            (state == states.SC)
+            & person("medicaid_ltss_is_hospital_inpatient", period)
+            & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
         )
         effective_gross = where(
             sc_use_avg,
             where(sc_hosp_no_qit, sc_avg_raw, np.maximum(sc_avg_raw - sc_qit_dep, 0.0)),
             gross,
         )
-        # Iowa Code § 633C.3(2)(a)-(b) and Iowa HHS Employee Manual 8-I p. 22:
-        # when an above-ceiling MAIT pays out deposited income minus authorized
-        # trustee expenses (capped at $10/month without court approval), avoid
-        # double-counting the returned deposit while ensuring a short payout
-        # cannot shelter above-ceiling trust income. Current-month trust
-        # earnings paid out in the same month count under § 633C.1(12).
+        # Iowa Code § 633C.3(2)(a)-(b) and Iowa HHS Employee Manual 8-I p. 46:
+        # when an Iowa MAIT breaches the strict 125% ceiling, all current-month
+        # trust receipts (deposited income plus retained and distributed trust
+        # earnings under § 633C.1(12)) must be paid or made available to the
+        # beneficiary, less only actual authorized trustee expenses capped at
+        # $10/month without court approval (ia_medicaid_ltss_mait_trustee_expense).
+        # Separately countable prior-principal distributions in
+        # medicaid_ltss_qit_countable_distributions are always counted in full.
         ia_mait_invalid = (state == states.IA) & person(
             "ia_medicaid_ltss_mait_invalid", period
+        )
+        ia_retained_earnings = where(
+            state == states.IA,
+            _recover_cents(
+                max_(person("ia_medicaid_ltss_mait_retained_trust_earnings", period), 0)
+            ),
+            0.0,
         )
         ia_current_dist_earnings = where(
             state == states.IA,
@@ -1361,18 +1386,21 @@ class medicaid_ltss_individual_countable_income(Variable):
             ),
             0.0,
         )
-        ia_authorized_fee_reduction = where(
-            ia_mait_invalid & (sd_ak_qit_distributions > 0.0),
-            np.minimum(
-                np.maximum(ia_total_qit_dep - sd_ak_qit_distributions, 0.0),
-                10.0,
+        ia_invalid_retained = where(ia_mait_invalid, ia_retained_earnings, 0.0)
+        ia_current_trust_receipts = (
+            ia_total_qit_dep + ia_retained_earnings + ia_current_dist_earnings
+        )
+        ia_trustee_fee_raw = where(
+            ia_mait_invalid,
+            _recover_cents(
+                max_(person("ia_medicaid_ltss_mait_trustee_expense", period), 0)
             ),
             0.0,
         )
-        ia_non_duplicate_dist = where(
+        ia_authorized_fee_reduction = where(
             ia_mait_invalid,
-            np.maximum(sd_ak_qit_distributions - ia_total_qit_dep, 0.0),
-            sd_ak_qit_distributions,
+            np.minimum(np.minimum(ia_trustee_fee_raw, 10.0), ia_current_trust_receipts),
+            0.0,
         )
         base_after_exclusions = np.maximum(
             effective_gross
@@ -1390,10 +1418,15 @@ class medicaid_ltss_individual_countable_income(Variable):
             0.0,
         )
         non_de_budget = (
-            np.maximum(base_after_exclusions - ia_authorized_fee_reduction, 0.0)
+            np.maximum(
+                base_after_exclusions
+                + ia_invalid_retained
+                + ia_current_dist_earnings
+                - ia_authorized_fee_reduction,
+                0.0,
+            )
             + az_trust_distributions
-            + ia_non_duplicate_dist
-            + ia_current_dist_earnings
+            + sd_ak_qit_distributions
         )
         # Community-property initial-eligibility income attribution (activates
         # only when spouse community income is explicitly supplied >= 0;
@@ -1706,16 +1739,20 @@ class medicaid_ltss_individual_countable_income(Variable):
             ),
             0.0,
         )
+        nv_name_on_check = non_de_budget + nv_spouse_made_available
         nv_equal_division = np.minimum(
             (non_de_budget + cs_income) / 2.0 + nv_spouse_made_available,
             non_de_budget + cs_income,
         )
         non_de_budget = where(
-            (state == states.NV)
-            & nv_living_apart
-            & has_cs_income
-            & (np.round(non_de_budget, 6) > nv_sil),
-            np.minimum(non_de_budget, nv_equal_division),
+            state == states.NV,
+            where(
+                nv_living_apart
+                & has_cs_income
+                & (np.round(nv_name_on_check, 6) > nv_sil),
+                np.minimum(nv_name_on_check, nv_equal_division),
+                nv_name_on_check,
+            ),
             non_de_budget,
         )
         return where(

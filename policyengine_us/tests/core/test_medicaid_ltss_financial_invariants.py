@@ -4770,3 +4770,90 @@ def test_batch7_round2_ia_mait_reform_compatibility():
         sim.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_700.0, abs=0.01)
     assert bool(sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # Round-3 P2 #1: Neutralizing pension_income must not reconstruct pension in IA MAIT ceiling.
+    class NeutralizePensionReform(Reform):
+        def apply(self):
+            self.neutralize_variable("pension_income")
+
+    sim_neut = Simulation(
+        reform=NeutralizePensionReform,
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 145_200},
+                    "social_security_retirement": {YEAR: 42_000},
+                    "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 800},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "IA"}}},
+        },
+    )
+    assert not bool(sim_neut.calculate("ia_medicaid_ltss_mait_invalid", PERIOD)[0])
+    assert float(
+        sim_neut.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(2_700.0, abs=0.01)
+    assert bool(sim_neut.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # Round-3 P1 #5: Ohio carry-forward on a branch invalidates August when July refusal is set later.
+    oh_sim = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "medicaid_ltss_has_community_spouse": {
+                        "2026-07": True,
+                        "2026-08": True,
+                    },
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        "2026-07": True,
+                        "2026-08": True,
+                    },
+                    "medicaid_ltss_individual_countable_resources": {
+                        "2026-07": 2_000,
+                        "2026-08": 2_000,
+                    },
+                    "medicaid_ltss_non_delaware_community_spouse_countable_resources": {
+                        "2026-07": 300_000,
+                        "2026-08": 300_000,
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "OH"}}},
+        }
+    )
+    oh_branch = oh_sim.get_branch("oh_refusal_update")
+    assert not bool(
+        oh_branch.calculate(
+            "medicaid_ltss_community_spouse_refusal_exception", "2026-08"
+        )[0]
+    )
+    assert not bool(
+        oh_branch.calculate("medicaid_ltss_csra_resource_eligible", "2026-08")[0]
+    )
+    oh_branch.set_input(
+        "medicaid_ltss_community_spouse_refusal_exception", "2026-07", [True]
+    )
+    assert bool(
+        oh_branch.calculate(
+            "medicaid_ltss_community_spouse_refusal_exception", "2026-08"
+        )[0]
+    )
+    assert bool(
+        oh_branch.calculate("medicaid_ltss_csra_resource_eligible", "2026-08")[0]
+    )

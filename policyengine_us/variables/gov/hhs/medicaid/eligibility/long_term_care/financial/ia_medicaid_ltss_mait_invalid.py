@@ -60,47 +60,6 @@ class ia_medicaid_ltss_mait_invalid(Variable):
                 return False
             return target_period in holder.get_input_periods(branch_name=branch_name)
 
-        def _exact_annual_64(var_name):
-            val = _recover_cents(person(var_name, year))
-            if _has_direct_input(var_name, year):
-                return val
-            var_obj = tbs_vars.get(var_name)
-            adds_list = getattr(var_obj, "adds", None) if var_obj is not None else None
-            if (
-                var_obj is not None
-                and var_obj.get_formula(year) is None
-                and adds_list
-                and isinstance(adds_list, (list, tuple))
-                and not getattr(var_obj, "subtracts", None)
-            ):
-                tot = np.zeros_like(val, dtype=np.float64)
-                for sub_name in adds_list:
-                    if sub_name in tbs_vars:
-                        tot = tot + _exact_annual_64(sub_name)
-                return tot
-            return val
-
-        gross_e = _recover_cents(
-            max_(person("medicaid_ltss_gross_earned_income", period), 0)
-        )
-        gross_u = _recover_cents(
-            max_(person("medicaid_ltss_gross_unearned_income", period), 0)
-        )
-        # Preserve exact float64 annual/12 sum when annual income inputs feed
-        # the monthly screen so exact-ceiling combinations (e.g. $18,200 wages
-        # + $125,830 pension = exact $12,002.50/mo) are not rounded below the
-        # strict statutory ceiling by float32 division.
-        used_annual_e = (
-            is_ia
-            & (person("medicaid_ltss_reported_gross_earned_income", period) == -1)
-            & (not _has_direct_input("medicaid_ltss_gross_earned_income", period))
-        )
-        used_annual_u = (
-            is_ia
-            & (person("medicaid_ltss_reported_gross_unearned_income", period) == -1)
-            & (not _has_direct_input("medicaid_ltss_gross_unearned_income", period))
-        )
-
         def _is_unmodified_baseline(var_name, target_period):
             if getattr(person, "simulation", None) is None:
                 return False
@@ -140,6 +99,49 @@ class ia_medicaid_ltss_mait_invalid(Variable):
                     )
                 )
             )
+
+        def _exact_annual_64(var_name):
+            val = _recover_cents(person(var_name, year))
+            if _has_direct_input(var_name, year) or not _is_unmodified_baseline(
+                var_name, year
+            ):
+                return val
+            var_obj = tbs_vars.get(var_name)
+            adds_list = getattr(var_obj, "adds", None) if var_obj is not None else None
+            if (
+                var_obj is not None
+                and var_obj.get_formula(year) is None
+                and adds_list
+                and isinstance(adds_list, (list, tuple))
+                and not getattr(var_obj, "subtracts", None)
+            ):
+                tot = np.zeros_like(val, dtype=np.float64)
+                for sub_name in adds_list:
+                    if sub_name in tbs_vars:
+                        tot = tot + _exact_annual_64(sub_name)
+                return tot
+            return val
+
+        gross_e = _recover_cents(
+            max_(person("medicaid_ltss_gross_earned_income", period), 0)
+        )
+        gross_u = _recover_cents(
+            max_(person("medicaid_ltss_gross_unearned_income", period), 0)
+        )
+        # Preserve exact float64 annual/12 sum when annual income inputs feed
+        # the monthly screen so exact-ceiling combinations (e.g. $18,200 wages
+        # + $125,830 pension = exact $12,002.50/mo) are not rounded below the
+        # strict statutory ceiling by float32 division.
+        used_annual_e = (
+            is_ia
+            & (person("medicaid_ltss_reported_gross_earned_income", period) == -1)
+            & (not _has_direct_input("medicaid_ltss_gross_earned_income", period))
+        )
+        used_annual_u = (
+            is_ia
+            & (person("medicaid_ltss_reported_gross_unearned_income", period) == -1)
+            & (not _has_direct_input("medicaid_ltss_gross_unearned_income", period))
+        )
 
         if np.any(used_annual_e):
             if _has_direct_input(

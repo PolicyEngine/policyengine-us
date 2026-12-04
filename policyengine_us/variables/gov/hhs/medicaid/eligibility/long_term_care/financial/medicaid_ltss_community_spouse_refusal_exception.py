@@ -44,13 +44,22 @@ class medicaid_ltss_community_spouse_refusal_exception(Variable):
 
     def formula(person, period, parameters):
         # Month-scope for IA, NV, and SC so prior-month inputs never carry
-        # forward, while preserving legacy carry-forward for earlier batches
-        # (such as OH) when period has no explicit input.
+        # forward, while preserving legacy carry-forward and native branch
+        # cache invalidation for earlier batches (such as OH) when period has
+        # no explicit input.
         state = person.household("state_code", period)
         states = state.possible_values
         batch7_state = (
             (state == states.IA) | (state == states.NV) | (state == states.SC)
         )
+        if np.all(batch7_state):
+            return False
+        if period.start.month > 1:
+            prev_val = person(
+                "medicaid_ltss_community_spouse_refusal_exception",
+                period.offset(-1, MONTH),
+            )
+            return where(batch7_state, False, np.asarray(prev_val, dtype=bool))
         sim = getattr(person, "simulation", None)
         if sim is None:
             return False
@@ -74,7 +83,7 @@ class medicaid_ltss_community_spouse_refusal_exception(Variable):
         )
         if not prior_periods:
             return False
-        carried = holder.get_array(prior_periods[-1], branch_name=branch_name)
-        if carried is None:
-            return False
+        carried = person(
+            "medicaid_ltss_community_spouse_refusal_exception", prior_periods[-1]
+        )
         return where(batch7_state, False, np.asarray(carried, dtype=bool))

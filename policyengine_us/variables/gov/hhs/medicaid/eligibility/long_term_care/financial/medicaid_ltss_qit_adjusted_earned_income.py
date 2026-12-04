@@ -101,7 +101,12 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         # hospital inpatients; NV MAM F-520.6(a)(2) restricts Miller Trusts to
         # unearned income only.
         hospital_no_qit = (
-            (state == states.TN) | (state == states.MS) | (state == states.SC)
+            (state == states.TN)
+            | (state == states.MS)
+            | (
+                (state == states.SC)
+                & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
+            )
         ) & person("medicaid_ltss_is_hospital_inpatient", period)
         return where(
             invalid_opening_deposit

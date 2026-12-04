@@ -1259,13 +1259,14 @@
         medicaid_ltss_home_market_value_cents: 75_200_001
         medicaid_ltss_home_ownership_share: 1.0
       sc_hospital_exempt_passes:
+        # Default acute-care-only hospital stay (only medicaid_ltss_is_hospital_inpatient=true) is exempt from § 1396p(f).
         medicaid_ltss_is_hospital_inpatient: true
-        sc_medicaid_ltss_is_acute_care_only_hospital_stay: true
         medicaid_ltss_home_market_value: 900_000
         medicaid_ltss_home_ownership_share: 1.0
       sc_swing_bed_not_exempt_fails:
-        # 42 USC 1396p(f)(1)(A): SC hospital swing-bed LTSS remains subject to $752,000 home-equity bar.
+        # 42 USC 1396p(f)(1)(A): SC hospital swing-bed LTSS (acute_care_only=false) remains subject to $752,000 home-equity bar.
         medicaid_ltss_is_hospital_inpatient: true
+        sc_medicaid_ltss_is_acute_care_only_hospital_stay: false
         medicaid_ltss_home_market_value: 900_000
         medicaid_ltss_home_ownership_share: 1.0
       sc_pre_2006_grandfathered_passes:

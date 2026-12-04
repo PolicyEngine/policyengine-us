@@ -6,18 +6,24 @@ class sc_medicaid_ltss_is_acute_care_only_hospital_stay(Variable):
     entity = Person
     label = "South Carolina hospital stay is acute-care-only (not swing-bed LTSS)"
     definition_period = MONTH
-    default_value = False
+    default_value = True
     documentation = (
         "True when a South Carolina hospital inpatient "
         "(medicaid_ltss_is_hospital_inpatient=True) is receiving acute-care-"
         "only inpatient hospital services rather than hospital swing-bed "
-        "nursing-facility-level LTSS. Under 42 USC 1396p(f)(1)(A) and "
-        "SC DHHS Medicaid Policy and Procedures Manual (Ch. 304), hospital "
-        "swing-bed LTSS stays remain subject to the $752,000 home-equity "
-        "payment bar, whereas explicitly flagged acute-care-only hospital "
-        "stays are exempt. Defaults to False each month."
+        "nursing-facility-level LTSS. Defaults to True each month so passing "
+        "only medicaid_ltss_is_hospital_inpatient=True models an acute-care-"
+        "only stay (disallowing Income Trusts under SC MPPM 304.19.01 and "
+        "exempting the home from the 42 USC 1396p(f)(1)(A) LTSS home-equity "
+        "bar). Set to False alongside medicaid_ltss_is_hospital_inpatient=True "
+        "for hospital swing-bed nursing-facility stays, which allow Income "
+        "Trusts and remain subject to the $752,000 home-equity bar per "
+        "SC Nursing Facility Services Manual p. 14."
     )
-    reference = "https://www.law.cornell.edu/uscode/text/42/1396p#f_1"
+    reference = (
+        "https://www.law.cornell.edu/uscode/text/42/1396p#f_1",
+        "https://provider.scdhhs.gov/internet/pdf/manuals/Nursing/Manual.pdf",
+    )
 
     def formula(person, period, parameters):
-        return False
+        return True
