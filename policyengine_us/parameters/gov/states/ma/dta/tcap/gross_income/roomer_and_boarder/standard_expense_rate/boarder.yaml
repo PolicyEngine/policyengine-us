@@ -1,0 +1,11 @@
+description: Massachusetts deducts this share of income from boarders as a standard business expense under the Transitional Cash Assistance Program.
+values:
+  2022-01-04: 0.75
+
+metadata:
+  unit: /1
+  period: year
+  label: Massachusetts TCAP boarder income standard business expense rate
+  reference:
+    - title: 106 CMR, § 704.210 - Types of Countable Income (F)(1)(b)
+      href: https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-210
