@@ -15,6 +15,8 @@ metadata:
       href: https://www.macpac.gov/wp-content/uploads/2026/01/EXHIBIT-36.-Medicaid-Income-Eligibility-Levels-as-a-Percentage-of-the-Federal-Poverty-Level-for-Non-Aged-Non-Disabled-Non-Pregnant-Adults-by-State-2025.pdf
     - title: Medicaid and CHIP Eligibility and Enrollment Policies as of January 2022 | KFF
       href: https://files.kff.org/attachment/REPORT-Medicaid-and-CHIP-Eligibility-and-Enrollment-Policies-as-of-January-2022.pdf#page=33
+    - title: "Medicaid and CHIP Eligibility and Enrollment Policies as of January 2021 | KFF - Table 4, Section 1931 parent limits for a family of three as a truncated percentage of the 2021 guideline ($21,960), 5-point disregard included (notes 1 and 10) #page 25-27"
+      href: https://files.kff.org/attachment/Report-Medicaid-and-CHIP-Eligibility-and-Enrollment-Policies-as-of-January-2021-Findings-from-a-50-State-Survey.pdf#page=25
     - title: medicaidscreener.com
       href: https://www.medicaidscreener.com/?p=table
     - title: Medicaid, Children's Health Insurance Program, & Basic Health Program Eligibility Levels
@@ -113,7 +115,10 @@ DE:
   2021-01-01: 0.92
 FL:
   2018-01-01: 0.34
-  2021-01-01: 0.32
+  # $486/month MNIL = $5,832/year: $5,832 / $21,960 + 0.05 = 0.316, which
+  # KFF's January 2021 Table 4 truncates to 31% (DCF ESS Appendix A-7). The
+  # Florida dollar route replaces this fallback from 2017.
+  2021-01-01: 0.316
   # The $303 standard is dated April 1992 and the $486 MNIL it forms with the
   # $183 standard disregard is dated January 2014 (DCF ESS Appendix A-7), so
   # both held in 2024 and 2025. $486/month = $5,832/year, plus the 5-point
@@ -202,7 +207,8 @@ MT:
   2021-01-01: 0.29
 NC:
   2018-01-01: 0.48
-  2021-01-01: 0.45
+  # KFF January 2021 Table 4: 41%, 5-point disregard included.
+  2021-01-01: 0.41
   2023-12-01: 1.38
 ND:
   2018-01-01: 0.57
@@ -269,14 +275,19 @@ SC:
   # entry at the implementation date rather than restoring a 2021 value.
 SD:
   2018-01-01: 0.62
-  2021-01-01: 0.57
+  # KFF January 2021 Table 4: 48%, 5-point disregard included.
+  2021-01-01: 0.48
 TN:
   # The state dollar schedule overrides this entry in 2018-2020.
   2018-01-01: 1.06
-  2021-01-01: 1.00
+  # KFF January 2021 Table 4: 93%. The $1,611/month size-three standard
+  # (TN-14-0005) = $19,332/year: $19,332 / $21,960 + 0.05 = 0.930.
+  2021-01-01: 0.93
 TX:
   2018-01-01: 0.20
-  2021-01-01: 0.19
+  # $230/month C-131.2 one-parent standard = $2,760/year: $2,760 / $21,960
+  # + 0.05 = 0.176, which KFF's January 2021 Table 4 truncates to 17%.
+  2021-01-01: 0.176
   # The $230/month C-131.2 standard is Revision 15-4, effective October 1,
   # 2015, so it held in 2024 and 2025. $2,760/year plus the 5-point disregard:
   # $2,760 / $25,820 + 0.05 = 0.157 (2024) and $2,760 / $26,650 + 0.05 =
@@ -310,7 +321,9 @@ WV:
   2021-01-01: 0.23
 WY:
   2018-01-01: 0.59
-  2021-01-01: 0.56
+  # $873/month Family Care standard = $10,476/year: $10,476 / $21,960 + 0.05
+  # = 0.527, which KFF's January 2021 Table 4 truncates to 52%.
+  2021-01-01: 0.527
   # Family Care rests on the 1996 AFDC standard (WDH, 2026 Healthcare
   # Coverage Options in Wyoming, footnote 3), so the $873/month held in 2024
   # and 2025. $10,476/year plus the 5-point disregard, as in the 2026 entry:
