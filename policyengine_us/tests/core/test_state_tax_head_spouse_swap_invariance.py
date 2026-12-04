@@ -513,7 +513,9 @@ def _check(units, year):
     sim = Simulation(situation=_situation(units, year))
     states = np.array([u["state"] for u in units])
 
-    # 1. Swap invariance of each state's income tax.
+    # 1. Swap invariance of each state's income tax for the sampled cases.
+    # The paired cases in ar_gambling_winnings_and_losses.yaml cover the
+    # different tax amounts Arkansas Status 4 can produce at exact half-percent ties.
     for name in TAX_UNIT_OUTPUTS:
         values = np.asarray(sim.calculate(name, year), dtype=float)
         assert np.isfinite(values).all(), f"{name} in {year} is not finite"
