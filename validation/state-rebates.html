@@ -450,6 +450,11 @@ nonrefundable totals reduce tax before refundable credits.</p>
 <td><p>Both modeled rounds paid in 2022</p></td>
 <td><p>R: <code class="docutils literal notranslate"><span class="pre">ma_refundable_credits</span></code>. The two <span class="math notranslate nohighlight">\(500 rounds use 2020 and 2021 earnings, respectively. The amount is zero before 2020 and from 2022. Set the prior-recipient input in 2021 to exclude a first-round recipient from the second round. The later \)</span>250 third round is outside this inventory’s coverage.</p></td>
 </tr>
+<tr class="row-even"><td><p>California Middle Class Tax Refund: <code class="docutils literal notranslate"><span class="pre">ca_middle_class_tax_refund</span></code></p></td>
+<td><p>2020 only</p></td>
+<td><p>October 2022 to January 2023</p></td>
+<td><p>R: <code class="docutils literal notranslate"><span class="pre">ca_refundable_credits</span></code>, removed from the dated list in 2021. The Welfare and Institutions Code section 8161 amounts depend on 2020 California AGI, filing status and whether the return claimed a dependent; they are zero outside 2020. The model assumes the 2020 return was filed on time and the residency tests were met.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -468,10 +473,10 @@ persist. Their historical guards make the amounts zero before 2021, and the
 dated credit totals exclude them after 2021. Arizona and Massachusetts Chapter
 62F also have standalone formulas that can remain positive in other years,
 while their dated credit lists include them only in 2021.</p>
-<p>Maine, Montana, South Carolina, Colorado Cash Back, Connecticut, Rhode Island,
-Georgia, New York, and Massachusetts premium pay have amount or formula end
-dates. Eligibility helpers and positive standalone amounts are not substitutes
-for checking the dated aggregation path and applied liability cap.</p>
+<p>California, Maine, Montana, South Carolina, Colorado Cash Back, Connecticut,
+Rhode Island, Georgia, New York, and Massachusetts premium pay have amount or
+formula end dates. Eligibility helpers and positive standalone amounts are not
+substitutes for checking the dated aggregation path and applied liability cap.</p>
 <p>The <a class="reference internal" href="taxsim.html#how-agreement-is-measured"><span class="std std-ref">TAXSIM validation comparison</span></a> includes
 a rebate-adjusted metric. Its limitations and each program’s aggregation path
 matter when reconciling that metric with the reported state income tax.</p>
