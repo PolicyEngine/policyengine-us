@@ -35,4 +35,7 @@ class ma_tafdc_countable_earned_income(Variable):
             full_disregard,
             partially_disregarded_income * p.full_disregard.applicable_months,
         )
-        return first_6_months + last_6_months
+        # Per 106 CMR 704.236, the income of a teen parent's parents is deemed
+        # to the teen parent's filing unit instead of counted directly.
+        excluded = person("ma_tafdc_excluded_from_teen_parent_unit", period)
+        return (first_6_months + last_6_months) * ~excluded

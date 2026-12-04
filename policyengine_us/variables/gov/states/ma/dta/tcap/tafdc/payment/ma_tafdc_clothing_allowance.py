@@ -14,5 +14,8 @@ class ma_tafdc_clothing_allowance(Variable):
 
     def formula(person, period, parameters):
         eligible_child = person("ma_tafdc_eligible_dependent", period)
+        # Per 106 CMR 704.236, a teen parent's parents and their other
+        # dependents are not in the teen parent's filing unit.
+        excluded = person("ma_tafdc_excluded_from_teen_parent_unit", period)
         p = parameters(period).gov.states.ma.dta.tcap.tafdc
-        return eligible_child * p.clothing_allowance
+        return (eligible_child & ~excluded) * p.clothing_allowance
