@@ -1,0 +1,109 @@
+from policyengine_us.model_api import *
+
+
+class census_money_income(Variable):
+    value_type = float
+    entity = Person
+    label = "Census money income"
+    unit = USD
+    definition_period = YEAR
+    documentation = (
+        "Money income as the Census Bureau reports it from the Current "
+        "Population Survey: the sum of the 18 sources in Current Population "
+        "Reports P60-200 (1998), Appendix A, which the survey's subject "
+        "definitions still list, before taxes. Each source is a list in "
+        "gov.household.census_money_income_sources. Retirement account "
+        "distributions count from age 58, as in the survey since the "
+        "redesigned processing system it introduced in 2019, which covers "
+        "2018 income. It leaves out capital "
+        "gains, discharged debt, tax refunds and credits, lump-sum insurance "
+        "payments, and noncash benefits such as SNAP, school meals, housing "
+        "assistance, child care subsidies and health coverage. A benefit the "
+        "model computes for a group goes to the reported recipient of that "
+        "payment, or to the reported common recipient if supplied. An "
+        "unassigned payment within one family is split equally. When the "
+        "group spans families, TANF first goes to the oldest adult sharing "
+        "a family and SPM unit with a child, when available. Other "
+        "unassigned payments across families go to the oldest member. "
+        "The variable covers people of every "
+        "age, while Census asks the income questions of people 15 and older "
+        "and records SSI paid for a younger child in a parent's or guardian's "
+        "SSI income. The model has no separate variable for three sources "
+        "Appendix A lists: Black lung payments, military family allotments "
+        "and foreign government pensions; the default data puts the survey's "
+        "Black lung disability payments in disability_benefits. It has "
+        "foster child payments only for Los Angeles County, "
+        "and no variable for interest credited inside retirement accounts, "
+        "which the survey has counted as interest since the 1988 CPS ASEC."
+    )
+    reference = (
+        # PDF pages 1-3
+        "https://www2.census.gov/programs-surveys/cps/methodology/Appendix%20A%20P60-200%20income%20measurement%20definition.pdf#page=1",
+        "https://www.census.gov/programs-surveys/cps/technical-documentation/subject-definitions.html",
+        # SSI received on behalf of a disabled or blind child (RESNSSI1 and
+        # RESNSSI2, codes 3 and 4).
+        "https://www2.census.gov/programs-surveys/cps/datasets/2026/march/asec2026_ddl_pub_full.pdf#page=51",
+        # Retirement account interest in total income.
+        "https://www.census.gov/content/dam/Census/library/working-papers/2019/demo/sehsd-wp2019-18.pdf#page=6",
+    )
+
+    def formula(person, period, parameters):
+        sources = parameters(period).gov.household.census_money_income_sources
+        person_level = []
+        group_level = {}
+        for item in sources:
+            for name in sources[item]:
+                entity = person.entity.get_variable(name).entity
+                if entity.is_person:
+                    person_level.append(name)
+                else:
+                    group_level.setdefault(entity.key, []).append(name)
+        total = add(person, period, person_level)
+        family_id = person.family.members_entity_id
+        common_recipient = person("census_group_income_recipient", period)
+        sources_received = person("census_group_income_sources_received", period)
+        has_source_recipients = np.any(sources_received != "")
+        if has_source_recipients:
+            # Delimit each name so a substring cannot match another source.
+            names = np.char.replace(sources_received.astype(str), " ", "")
+            sources_received = np.char.add(np.char.add(",", names), ",")
+        age = person("age", period)
+        for entity_key, group_sources in group_level.items():
+            group = person.simulation.populations[entity_key]
+            first_family = group.project(group.value_from_first_person(family_id))
+            crosses_families = group.project(group.any(family_id != first_family))
+            has_common_recipient = group.project(group.any(common_recipient))
+            common_share = where(
+                crosses_families | has_common_recipient,
+                person.get_rank(group, -age, common_recipient | ~has_common_recipient)
+                == 0,
+                1 / group.project(group.nb_persons()),
+            )
+            for name in group_sources:
+                share = common_share
+                if name == "tanf" and np.any(crosses_families & ~has_common_recipient):
+                    # Prefer an adult whose Census family includes a child in
+                    # this paying SPM unit.
+                    child = person("is_child", period)
+                    family_in_group = (
+                        family_id.astype(np.int64, copy=False) * group.count
+                        + group.members_entity_id
+                    )
+                    caregiver = ~child & np.isin(
+                        family_in_group, family_in_group[child]
+                    )
+                    has_caregiver = group.project(group.any(caregiver))
+                    share = where(
+                        crosses_families & ~has_common_recipient & has_caregiver,
+                        person.get_rank(group, -age, caregiver) == 0,
+                        share,
+                    )
+                if has_source_recipients:
+                    reported = np.char.find(sources_received, f",{name},") >= 0
+                    share = where(
+                        group.project(group.any(reported)),
+                        person.get_rank(group, -age, reported) == 0,
+                        share,
+                    )
+                total = total + group.project(group(name, period)) * share
+        return total

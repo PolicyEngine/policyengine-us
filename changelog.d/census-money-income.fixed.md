@@ -1,0 +1,1 @@
+Updated the CBO household income measures to net Medicare premiums including the federal Part D surcharge and historical 2013 and 2014 offsets, subtract the premium tax credit, count corporate tax incidence in both market income and taxes, and include more retirement income, private cash income and means-tested programs.

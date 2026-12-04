@@ -173,7 +173,25 @@ BENEFIT_LISTS = [
 ]
 
 
-@pytest.mark.parametrize("list_path", [*AGGREGATE_LISTS, *BENEFIT_LISTS])
+# Each CBO and Census list has one block today. This check guards future blocks.
+INCOME_CONCEPT_LISTS = [
+    *sorted(
+        str(path.relative_to(PARAMETERS))
+        for path in (PARAMETERS / "gov/household").glob("cbo_*.yaml")
+    ),
+    *sorted(
+        str(path.relative_to(PARAMETERS))
+        for path in (PARAMETERS / "gov/household/census_money_income_sources").glob(
+            "*.yaml"
+        )
+        if path.name != "index.yaml"
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    "list_path", [*AGGREGATE_LISTS, *BENEFIT_LISTS, *INCOME_CONCEPT_LISTS]
+)
 def test_no_silent_removals_between_year_blocks(list_path):
     blocks = blocks_of(list_path)
     for (_, prev), (date, curr) in zip(blocks, blocks[1:]):
