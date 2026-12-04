@@ -33,7 +33,8 @@ class co_state_addback(Variable):
         ws_line_d = max_(0, ws_line_b - ws_line_c)
         income_tax = state_withholding + tax_unit("local_income_tax", period)
         sales_tax = add(tax_unit, period, ["state_sales_tax", "local_sales_tax"])
+        line_5a = tax_unit("state_and_local_sales_or_income_tax", period)
         deducts_sales_tax = sales_tax_elected(
-            tax_unit, period, ~(income_tax >= sales_tax)
+            tax_unit, period, (line_5a == sales_tax) & (sales_tax > income_tax)
         )
         return federal_itemizer * ~deducts_sales_tax * min_(ws_line_a, ws_line_d)
