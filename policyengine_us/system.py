@@ -189,6 +189,10 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                     "ky_medicaid_ltss_is_month_of_institutional_separation",
                     "ky_medicaid_ltss_institutional_separation_explicit_marker",
                 ),
+                (
+                    "medicaid_ltss_long_term_care_insurance_income",
+                    "medicaid_ltss_ltci_explicit_input_marker",
+                ),
             )
             axes = situation.get("axes")
             axes_list = None
@@ -905,6 +909,7 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
                 "ok_medicaid_ltss_is_month_of_separation_from_parents": "ok_medicaid_ltss_minor_separation_explicit_marker",
                 "ky_medicaid_ltss_is_month_of_separation_from_parents": "ky_medicaid_ltss_minor_separation_explicit_marker",
                 "ky_medicaid_ltss_is_month_of_institutional_separation": "ky_medicaid_ltss_institutional_separation_explicit_marker",
+                "medicaid_ltss_long_term_care_insurance_income": "medicaid_ltss_ltci_explicit_input_marker",
             }
             if variable_name in _explicit_markers:
                 try:
@@ -919,17 +924,7 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
                 except Exception:
                     pass
             _invalidation_deps = None
-            if variable_name in _explicit_markers or variable_name in (
-                "medicaid_ltss_csra_cents",
-                "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents",
-                "medicaid_ltss_countable_resources_cents",
-                "medicaid_ltss_community_spouse_countable_resources_cents",
-                "medicaid_ltss_csra_resources_awaiting_transfer_cents",
-                "medicaid_ltss_home_market_value",
-                "medicaid_ltss_home_market_value_cents",
-                "medicaid_ltss_home_encumbrances",
-                "medicaid_ltss_home_encumbrances_cents",
-            ):
+            if "medicaid_ltss" in variable_name:
                 _invalidation_deps = (
                     "medicaid_ltss_assistance_unit_size",
                     "medicaid_ltss_individual_countable_income",
@@ -939,6 +934,7 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
                     "medicaid_ltss_csra",
                     "medicaid_ltss_csra_resource_eligible",
                     "medicaid_ltss_home_equity_eligible",
+                    "medicaid_ltss_mmmna",
                     "is_medicaid_ltss_financial_threshold_eligible",
                 )
             if _invalidation_deps is not None:
@@ -1273,6 +1269,7 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
                 "ok_medicaid_ltss_is_month_of_separation_from_parents": "ok_medicaid_ltss_minor_separation_explicit_marker",
                 "ky_medicaid_ltss_is_month_of_separation_from_parents": "ky_medicaid_ltss_minor_separation_explicit_marker",
                 "ky_medicaid_ltss_is_month_of_institutional_separation": "ky_medicaid_ltss_institutional_separation_explicit_marker",
+                "medicaid_ltss_long_term_care_insurance_income": "medicaid_ltss_ltci_explicit_input_marker",
             }
             if variable_name in _explicit_markers:
                 try:
@@ -1287,17 +1284,7 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
                 except Exception:
                     pass
             _invalidation_deps = None
-            if variable_name in _explicit_markers or variable_name in (
-                "medicaid_ltss_csra_cents",
-                "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents",
-                "medicaid_ltss_countable_resources_cents",
-                "medicaid_ltss_community_spouse_countable_resources_cents",
-                "medicaid_ltss_csra_resources_awaiting_transfer_cents",
-                "medicaid_ltss_home_market_value",
-                "medicaid_ltss_home_market_value_cents",
-                "medicaid_ltss_home_encumbrances",
-                "medicaid_ltss_home_encumbrances_cents",
-            ):
+            if "medicaid_ltss" in variable_name:
                 _invalidation_deps = (
                     "medicaid_ltss_assistance_unit_size",
                     "medicaid_ltss_individual_countable_income",
@@ -1307,6 +1294,7 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
                     "medicaid_ltss_csra",
                     "medicaid_ltss_csra_resource_eligible",
                     "medicaid_ltss_home_equity_eligible",
+                    "medicaid_ltss_mmmna",
                     "is_medicaid_ltss_financial_threshold_eligible",
                 )
             if _invalidation_deps is not None:

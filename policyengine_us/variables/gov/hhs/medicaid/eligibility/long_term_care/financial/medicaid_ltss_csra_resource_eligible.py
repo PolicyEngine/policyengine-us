@@ -420,7 +420,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     )
                     for item in items:
                         if item in tbs_v:
-                            tot = tot + _recover_cents_legacy(person(item, period))
+                            item_var = tbs_v[item]
+                            ent_key = getattr(
+                                getattr(item_var, "entity", None), "key", "person"
+                            )
+                            if ent_key == "person":
+                                item_val = person(item, period)
+                            else:
+                                item_val = getattr(person, ent_key)(item, period)
+                            tot = tot + _recover_cents_legacy(item_val)
                         else:
                             tot = tot + float(tbs_p.get_child(item)(period))
                     return tot
@@ -506,6 +514,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & ~direct_csra_override_mask
             & (not csra_reformed)
             & (not csra_abolished)
+            & csra_df_mask
         )
         csra64 = where(
             exact_snapshot_active,

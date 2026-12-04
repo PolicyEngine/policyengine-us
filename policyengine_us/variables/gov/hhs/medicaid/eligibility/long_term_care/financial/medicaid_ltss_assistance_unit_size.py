@@ -132,142 +132,159 @@ class medicaid_ltss_assistance_unit_size(Variable):
                         )
                     )
                 )
-        if np.any(state == state.possible_values.DE) and (
-            not np.any(
-                (state == state.possible_values.ID)
-                | (state == state.possible_values.AZ)
-            )
-            or indiv_direct_input
-            or indiv_reformed
-        ):
-            individual_income = person(
-                "medicaid_ltss_individual_countable_income", period
-            )
-        else:
+        reported_unit = person(
+            "medicaid_ltss_non_delaware_assistance_unit_size", period
+        )
+        has_de = bool(np.any(state == state.possible_values.DE))
+        has_tx = bool(np.any(state == state.possible_values.TX))
+        if not has_de and not has_tx:
+            return reported_unit
+
+        if has_de:
             if (
-                np.any(state == state.possible_values.DE)
-                and getattr(person, "simulation", None) is not None
+                not np.any(
+                    (state == state.possible_values.ID)
+                    | (state == state.possible_values.AZ)
+                )
+                or indiv_direct_input
+                or indiv_reformed
             ):
-                _sh = getattr(person.simulation, "_store_history", None)
-                if _sh is not None:
-                    from policyengine_core.data_storage.store_history import (
-                        next_sequence_number,
+                individual_income = person(
+                    "medicaid_ltss_individual_countable_income", period
+                )
+            else:
+                if getattr(person, "simulation", None) is not None:
+                    _sh = getattr(person.simulation, "_store_history", None)
+                    if _sh is not None:
+                        from policyengine_core.data_storage.store_history import (
+                            next_sequence_number,
+                        )
+
+                        _sh.record_store(
+                            "medicaid_ltss_individual_countable_income",
+                            period,
+                            next_sequence_number(),
+                        )
+
+                # Compute Delaware's individual SSI-disregard budget in float64
+                # with exact cent recovery matching
+                # medicaid_ltss_individual_countable_income so mixed ID+DE
+                # simulations never diverge or create a cycle.
+                def _recover_cents(values):
+                    arr32 = np.asarray(values, dtype=np.float32)
+                    arr64 = arr32.astype(np.float64)
+                    rounded = np.round(arr64, 2)
+                    half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
+                    return np.where(
+                        (half_ulp < 0.005)
+                        & (np.abs(arr64 - rounded) <= half_ulp * 1.01),
+                        rounded,
+                        arr64,
                     )
 
-                    _sh.record_store(
-                        "medicaid_ltss_individual_countable_income",
+                ssi_excl = parameters(period).gov.ssa.ssi.income.exclusions
+                de_e = _recover_cents(
+                    person("medicaid_ltss_qit_adjusted_earned_income", period)
+                )
+                de_u = _recover_cents(
+                    person("medicaid_ltss_qit_adjusted_unearned_income", period)
+                )
+                de_nb = _recover_cents(
+                    person("medicaid_ltss_qit_adjusted_needs_based_income", period)
+                )
+                de_irwe = _recover_cents(
+                    person(
+                        "medicaid_ltss_excluded_impairment_related_work_expenses",
                         period,
-                        next_sequence_number(),
                     )
+                )
+                de_u_dis = np.minimum(
+                    np.maximum(de_u - de_nb, 0.0), float(ssi_excl.general)
+                )
+                de_rem_gen = np.maximum(float(ssi_excl.general) - de_u_dis, 0.0)
+                de_ce = np.maximum(
+                    de_e - de_rem_gen - float(ssi_excl.earned) - de_irwe, 0.0
+                ) * (1.0 - float(ssi_excl.earned_share))
+                de_ord = de_u - de_u_dis + de_ce
+                de_gross = de_e + de_u
+                de_cs = de_gross - np.minimum(
+                    np.maximum(de_gross - de_nb, 0.0), float(ssi_excl.general)
+                )
+                individual_income = np.asarray(
+                    where(
+                        person("medicaid_ltss_has_community_spouse", period),
+                        de_cs,
+                        de_ord,
+                    ),
+                    dtype=np.float32,
+                )
+            individual_passes = (
+                individual_income <= p.de.special_income_limit.rate * fbr.individual
+            ) & (individual_resources <= resources_limit.individual)
+            individual_eligible_spouses = person.marital_unit.sum(individual_passes)
+            couple_income = person("medicaid_ltss_couple_countable_income", period)
+            couple_resources = person.marital_unit.sum(individual_resources)
+            couple_passes = (
+                couple_income <= p.de.special_income_limit.rate * fbr.couple
+            ) & (couple_resources <= resources_limit.couple)
+            couple_eligible_spouses = 2 * couple_passes
+            favorable_couple_budget = (
+                couple_eligible_spouses > individual_eligible_spouses
+            )
+            election = person.marital_unit(
+                "de_medicaid_ltss_post_six_month_budget_election", period
+            )
+            election_values = election.possible_values
+            elected_couple_budget = select(
+                [
+                    election == election_values.INDIVIDUAL,
+                    election == election_values.COUPLE,
+                ],
+                [False, True],
+                default=favorable_couple_budget,
+            )
+            # DSSM 20810 allows an election only after six completed months in
+            # the same facility; mandatory institutional and HCBS units prevail.
+            institutional_couple = same_facility & (
+                (months_together < p.de.assistance_unit.same_facility_election_months)
+                | elected_couple_budget
+            )
+            delaware_unit = where(same_address_hcbs | institutional_couple, 2, 1)
+        else:
+            delaware_unit = np.ones(person.count, dtype=np.int32)
+            couple_income = person("medicaid_ltss_couple_countable_income", period)
+            couple_resources = person.marital_unit.sum(individual_resources)
 
-            # Compute Delaware's individual SSI-disregard budget in float64
-            # with exact cent recovery matching
-            # medicaid_ltss_individual_countable_income so mixed ID+DE
-            # simulations never diverge or create a cycle.
+        if has_tx:
+            texas_couple_limit = (
+                p.tx.special_income_limit.rate
+                * fbr.individual
+                * p.tx.special_income_limit.couple_multiplier
+            )
+
             def _recover_cents(values):
                 arr32 = np.asarray(values, dtype=np.float32)
                 arr64 = arr32.astype(np.float64)
                 rounded = np.round(arr64, 2)
                 half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
                 return np.where(
-                    (half_ulp < 0.005) & (np.abs(arr64 - rounded) <= half_ulp * 1.01),
-                    rounded,
-                    arr64,
+                    np.abs(arr64 - rounded) <= half_ulp * 1.01, rounded, arr64
                 )
 
-            ssi_excl = parameters(period).gov.ssa.ssi.income.exclusions
-            de_e = _recover_cents(
-                person("medicaid_ltss_qit_adjusted_earned_income", period)
+            texas_couple_passes = (
+                _recover_cents(couple_income) <= _recover_cents(texas_couple_limit)
+            ) & (couple_resources <= resources_limit.couple)
+            # G-6120: an ineligible institutional couple receives two individual
+            # budgets. A community-spouse flag contradicts that couple contract.
+            texas_fallback = (
+                (state == state.possible_values.TX)
+                & (reported_unit == 2)
+                & ~person("medicaid_ltss_has_community_spouse", period)
+                & ~texas_couple_passes
             )
-            de_u = _recover_cents(
-                person("medicaid_ltss_qit_adjusted_unearned_income", period)
-            )
-            de_nb = _recover_cents(
-                person("medicaid_ltss_qit_adjusted_needs_based_income", period)
-            )
-            de_irwe = _recover_cents(
-                person(
-                    "medicaid_ltss_excluded_impairment_related_work_expenses", period
-                )
-            )
-            de_u_dis = np.minimum(
-                np.maximum(de_u - de_nb, 0.0), float(ssi_excl.general)
-            )
-            de_rem_gen = np.maximum(float(ssi_excl.general) - de_u_dis, 0.0)
-            de_ce = np.maximum(
-                de_e - de_rem_gen - float(ssi_excl.earned) - de_irwe, 0.0
-            ) * (1.0 - float(ssi_excl.earned_share))
-            de_ord = de_u - de_u_dis + de_ce
-            de_gross = de_e + de_u
-            de_cs = de_gross - np.minimum(
-                np.maximum(de_gross - de_nb, 0.0), float(ssi_excl.general)
-            )
-            individual_income = np.asarray(
-                where(
-                    person("medicaid_ltss_has_community_spouse", period),
-                    de_cs,
-                    de_ord,
-                ),
-                dtype=np.float32,
-            )
-        individual_passes = (
-            individual_income <= p.de.special_income_limit.rate * fbr.individual
-        ) & (individual_resources <= resources_limit.individual)
-        individual_eligible_spouses = person.marital_unit.sum(individual_passes)
-        couple_income = person("medicaid_ltss_couple_countable_income", period)
-        couple_resources = person.marital_unit.sum(individual_resources)
-        couple_passes = (
-            couple_income <= p.de.special_income_limit.rate * fbr.couple
-        ) & (couple_resources <= resources_limit.couple)
-        couple_eligible_spouses = 2 * couple_passes
-        favorable_couple_budget = couple_eligible_spouses > individual_eligible_spouses
-        election = person.marital_unit(
-            "de_medicaid_ltss_post_six_month_budget_election", period
-        )
-        election_values = election.possible_values
-        elected_couple_budget = select(
-            [
-                election == election_values.INDIVIDUAL,
-                election == election_values.COUPLE,
-            ],
-            [False, True],
-            default=favorable_couple_budget,
-        )
-        # DSSM 20810 allows an election only after six completed months in
-        # the same facility; mandatory institutional and HCBS units prevail.
-        institutional_couple = same_facility & (
-            (months_together < p.de.assistance_unit.same_facility_election_months)
-            | elected_couple_budget
-        )
-        delaware_unit = where(same_address_hcbs | institutional_couple, 2, 1)
-        reported_unit = person(
-            "medicaid_ltss_non_delaware_assistance_unit_size", period
-        )
-        texas_couple_limit = (
-            p.tx.special_income_limit.rate
-            * fbr.individual
-            * p.tx.special_income_limit.couple_multiplier
-        )
-
-        def _recover_cents(values):
-            arr32 = np.asarray(values, dtype=np.float32)
-            arr64 = arr32.astype(np.float64)
-            rounded = np.round(arr64, 2)
-            half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
-            return np.where(np.abs(arr64 - rounded) <= half_ulp * 1.01, rounded, arr64)
-
-        texas_couple_passes = (
-            _recover_cents(couple_income) <= _recover_cents(texas_couple_limit)
-        ) & (couple_resources <= resources_limit.couple)
-        # G-6120: an ineligible institutional couple receives two individual
-        # budgets. A community-spouse flag contradicts that couple contract.
-        texas_fallback = (
-            (state == state.possible_values.TX)
-            & (reported_unit == 2)
-            & ~person("medicaid_ltss_has_community_spouse", period)
-            & ~texas_couple_passes
-        )
-        outside_delaware_unit = where(texas_fallback, 1, reported_unit)
+            outside_delaware_unit = where(texas_fallback, 1, reported_unit)
+        else:
+            outside_delaware_unit = reported_unit
         return where(
             state == state.possible_values.DE, delaware_unit, outside_delaware_unit
         )

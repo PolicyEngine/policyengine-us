@@ -5204,12 +5204,18 @@ def test_batch6_round13_set_input_cents_invalidation():
         }
     )
     sim_fc.opt_out_cache = True
-    sim_fc.cache_blacklist = {"medicaid_ltss_csra_resource_eligible"}
-    assert not bool(sim_fc.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
-    sim_fc.set_input(
-        "medicaid_ltss_countable_resources_cents", PERIOD, np.array([15_200_000])
-    )
-    assert bool(sim_fc.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+    orig_bl = sim_fc.tax_benefit_system.cache_blacklist
+    sim_fc.tax_benefit_system.cache_blacklist = {"medicaid_ltss_csra_resource_eligible"}
+    try:
+        assert not bool(
+            sim_fc.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
+        )
+        sim_fc.set_input(
+            "medicaid_ltss_countable_resources_cents", PERIOD, np.array([15_200_000])
+        )
+        assert bool(sim_fc.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+    finally:
+        sim_fc.tax_benefit_system.cache_blacklist = orig_bl
 
     # 9 (R17 P1 #2): OK trust accepts full $4,000 deposit when gross_unearned_income is reformed directly.
     class OkDirectGrossReform(Reform):
@@ -5622,3 +5628,265 @@ def test_batch6_round18_regressions():
         == 2_500.0
     )
     assert bool(sim8.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+
+def test_batch6_round19_regressions():
+    """Verify all 6 Batch 6 Round-19 P1 fixes."""
+    import numpy as np
+    from policyengine_core.reforms import Reform
+    from policyengine_us.model_api import Variable, Person, MaritalUnit, MONTH, USD
+
+    # 1 (P1 #1): Post-build updates on KY ICF/IID, OK initial flag, & pre-2006 grandfathering invalidate cached LTSS eligibility.
+    sim1 = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_home_market_value": {PERIOD: 900_000},
+                    "medicaid_ltss_home_ownership_share": {PERIOD: 1.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "KY"}}},
+        }
+    )
+    assert (
+        sim1.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[0]
+        == "SPECIAL_INCOME"
+    )
+    assert not bool(sim1.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0])
+    sim1.set_input("ky_medicaid_ltss_is_icf_iid", PERIOD, np.array([True]))
+    assert (
+        sim1.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[0]
+        == "UNMODELED"
+    )
+    sim1.set_input(
+        "medicaid_ltss_grandfathered_pre_2006_home_equity", PERIOD, np.array([True])
+    )
+    assert bool(sim1.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0])
+
+    # 2 (P1 #2): Exact CSRA snapshot respects false defined_for mask on medicaid_ltss_csra.
+    class CsraDefinedForFalseReform(Reform):
+        def apply(self):
+            class medicaid_ltss_csra(Variable):
+                defined_for = "is_blind"
+
+            self.update_variable(medicaid_ltss_csra)
+
+    sim2 = Simulation(
+        reform=CsraDefinedForFalseReform,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents": {
+                        PERIOD: 10_000_000
+                    },
+                    "medicaid_ltss_countable_resources": {PERIOD: 50_000},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "KY"}}},
+        },
+    )
+    assert float(sim2.calculate("medicaid_ltss_csra", PERIOD)[0]) == 0.0
+    assert not bool(sim2.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+
+    # 3 (P1 #3): Sparse CSRA fallback handles cross-entity MaritalUnit adds reform without ValueError.
+    class CsraMaritalUnitAddsReform(Reform):
+        def apply(self):
+            class custom_mu_csra_addon(Variable):
+                value_type = float
+                entity = MaritalUnit
+                definition_period = MONTH
+                unit = USD
+                label = "Custom MU CSRA addon"
+
+                def formula(marital_unit, period, parameters):
+                    return np.full(marital_unit.count, 50_000.0)
+
+            class medicaid_ltss_csra(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "Medicaid LTSS CSRA"
+                adds = ["custom_mu_csra_addon"]
+
+            if "custom_mu_csra_addon" not in self.variables:
+                self.add_variable(custom_mu_csra_addon)
+            self.replace_variable(medicaid_ltss_csra)
+
+    sim3 = Simulation(
+        reform=CsraMaritalUnitAddsReform,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_countable_resources": {PERIOD: 52_000},
+                },
+                "p2": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_csra": {PERIOD: 40_000},
+                    "medicaid_ltss_countable_resources": {PERIOD: 42_000},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["p1"]},
+                "m2": {"members": ["p2"]},
+            },
+            "households": {
+                "h1": {"members": ["p1"], "state_code": {YEAR: "KY"}},
+                "h2": {"members": ["p2"], "state_code": {YEAR: "KY"}},
+            },
+        },
+    )
+    assert list(sim3.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)) == [
+        True,
+        True,
+    ]
+
+    # 4 (P1 #4): Sparse KY timing input respects defined_for mask on omitted row.
+    class KyTimingDefinedForReform(Reform):
+        def apply(self):
+            class ky_medicaid_ltss_is_month_of_separation_from_parents(Variable):
+                defined_for = "is_blind"
+
+            self.update_variable(ky_medicaid_ltss_is_month_of_separation_from_parents)
+
+    sim4 = Simulation(
+        reform=KyTimingDefinedForReform,
+        situation={
+            "people": {
+                "minor": {
+                    "age": {YEAR: 15},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                },
+                "other": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "ky_medicaid_ltss_is_month_of_separation_from_parents": {
+                        PERIOD: False
+                    },
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["minor"]},
+                "m2": {"members": ["other"]},
+            },
+            "households": {
+                "h1": {"members": ["minor"], "state_code": {YEAR: "KY"}},
+                "h2": {"members": ["other"], "state_code": {YEAR: "KY"}},
+            },
+        },
+    )
+    assert (
+        sim4.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[0]
+        == "SPECIAL_INCOME"
+    )
+
+    # 5 (P1 #5): Sparse AR LTCI input on another applicant does NOT suppress formula-derived LTCI reimbursement.
+    class ArLtciSparseFormulaReform(Reform):
+        def apply(self):
+            class medicaid_ltss_long_term_care_insurance_income(Variable):
+                def formula(person, period, parameters):
+                    return np.full(person.count, 1_000.0)
+
+            self.update_variable(medicaid_ltss_long_term_care_insurance_income)
+
+    sim5 = Simulation(
+        reform=ArLtciSparseFormulaReform,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_500},
+                },
+                "p2": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_500},
+                    "medicaid_ltss_long_term_care_insurance_income": {PERIOD: 0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+            "households": {
+                "h1": {"members": ["p1"], "state_code": {YEAR: "AR"}},
+                "h2": {"members": ["p2"], "state_code": {YEAR: "AR"}},
+            },
+        },
+    )
+    assert (
+        float(sim5.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0])
+        == 2_500.0
+    )
+    assert list(sim5.calculate("is_medicaid_ltss_income_eligible", PERIOD)) == [
+        True,
+        False,
+    ]
+
+    # 6 (P1 #6): OK trust validator honors effective special_income_limit on a reformed branch ($2,500 limit, $2,750 full deposit -> valid).
+    sim6 = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_750},
+                    "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 2_750},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "OK"}}},
+        }
+    )
+    br6 = sim6.get_branch("low_sil")
+    br6.set_input("medicaid_ltss_special_income_limit", PERIOD, np.array([2_500.0]))
+    assert bool(br6.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])

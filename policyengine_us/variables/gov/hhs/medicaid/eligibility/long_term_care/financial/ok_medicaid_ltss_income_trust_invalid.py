@@ -41,12 +41,74 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
             return np.where(unique_cent, rounded, arr64)
 
         state = person.household("state_code", period)
+        states = state.possible_values
+        if not np.any(state == states.OK):
+            return np.zeros(person.count, dtype=bool)
         p_ok = parameters(
             period
         ).gov.hhs.medicaid.eligibility.long_term_care.financial.ok
         ceiling = float(p_ok.income_trust.maximum_monthly_income)
         ssi_fbr = float(parameters(period).gov.ssa.ssi.amount.individual)
-        ok_sil = round(ssi_fbr * float(p_ok.special_income_limit.rate), 2)
+        ok_sil_base = round(ssi_fbr * float(p_ok.special_income_limit.rate), 2)
+        sim_sil = getattr(person, "simulation", None)
+        aus_in_stack = sim_sil is not None and any(
+            frame.get("name") == "medicaid_ltss_assistance_unit_size"
+            for frame in getattr(getattr(sim_sil, "tracer", None), "stack", ())
+        )
+        sil_direct_or_reformed = False
+        if sim_sil is not None:
+            from policyengine_us.system import system as _baseline_system
+
+            sil_h = person.get_holder("medicaid_ltss_special_income_limit")
+            sil_b = getattr(sim_sil, "branch_name", "default")
+            sil_direct = sil_h is not None and period in sil_h.get_input_periods(
+                branch_name=sil_b
+            )
+            sil_v = sim_sil.tax_benefit_system.variables.get(
+                "medicaid_ltss_special_income_limit"
+            )
+            sil_base_v = _baseline_system.variables.get(
+                "medicaid_ltss_special_income_limit"
+            )
+            sil_fn = sil_v.get_formula(period) if sil_v is not None else None
+            sil_base_fn = (
+                sil_base_v.get_formula(period) if sil_base_v is not None else None
+            )
+            sil_reformed = (
+                sil_v is None
+                or sil_base_v is None
+                or getattr(sil_v, "is_neutralized", False)
+                or getattr(sil_v, "is_deleted", False)
+                or getattr(sil_v, "adds", None) is not None
+                or getattr(sil_v, "subtracts", None) is not None
+                or (
+                    sil_fn is not sil_base_fn
+                    and (
+                        sil_fn is None
+                        or sil_base_fn is None
+                        or getattr(sil_fn, "__code__", None)
+                        != getattr(sil_base_fn, "__code__", None)
+                    )
+                )
+            )
+            sil_direct_or_reformed = sil_direct or sil_reformed
+        has_de_or_tx = bool(np.any((state == states.DE) | (state == states.TX)))
+        if not aus_in_stack and (sil_direct_or_reformed or not has_de_or_tx):
+            eff_sil = _recover_cents(
+                person("medicaid_ltss_special_income_limit", period)
+            )
+            ok_sil = np.where(eff_sil > 0, eff_sil, ok_sil_base)
+        else:
+            sil_arr = (
+                sim_sil.get_array("medicaid_ltss_special_income_limit", period)
+                if sim_sil is not None
+                else None
+            )
+            if sil_arr is not None:
+                eff_sil = _recover_cents(sil_arr)
+                ok_sil = np.where(eff_sil > 0, eff_sil, ok_sil_base)
+            else:
+                ok_sil = ok_sil_base
 
         earned_64 = np.maximum(
             _recover_cents(person("medicaid_ltss_gross_earned_income", period)), 0.0

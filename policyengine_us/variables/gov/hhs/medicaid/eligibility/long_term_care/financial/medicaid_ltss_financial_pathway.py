@@ -274,6 +274,20 @@ class medicaid_ltss_financial_pathway(Variable):
                             ),
                             raw_flag.shape,
                         )
+                    f_df_name = getattr(flag_var, "defined_for", None)
+                    if f_df_name is not None:
+                        f_df_mask = (
+                            np.asarray(
+                                sim_obj.calculate(f_df_name, period, map_to="person"),
+                                dtype=np.float64,
+                            )
+                            > 0
+                        )
+                        fallback_val = where(
+                            f_df_mask,
+                            fallback_val,
+                            bool(getattr(flag_var, "default_value", False)),
+                        )
                 return where(
                     explicit_mask,
                     raw_flag,
