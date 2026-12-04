@@ -1,0 +1,19 @@
+description: The US reduces Social Security spouse's and survivor's benefits for a pension from noncovered government employment under the Government Pension Offset if this is true.
+values:
+  2021-01-01: true
+  2024-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Social Security Government Pension Offset in effect
+  reference:
+    - title: 42 U.S.C. 402(k)(5) (2023 edition)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap7-subchapII-sec402.htm
+    - title: Social Security Fairness Act of 2023, Pub. L. 118-273, sec. 2 and 4
+      href: https://www.govinfo.gov/content/pkg/PLAW-118publ273/html/PLAW-118publ273.htm
+    - title: SSA POMS GN 02608.100, Government Pension Offset (GPO) Provision
+      href: https://secure.ssa.gov/poms.nsf/lnx/0202608100
+documentation: |
+  PolicyEngine US models Social Security from 2021, so this switch starts then.
+  The Social Security Fairness Act repealed the offset for benefits payable for
+  months after December 2023.
