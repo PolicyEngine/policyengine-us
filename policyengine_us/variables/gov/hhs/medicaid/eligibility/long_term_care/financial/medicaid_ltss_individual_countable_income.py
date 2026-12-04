@@ -643,7 +643,6 @@ class medicaid_ltss_individual_countable_income(Variable):
                 | hospital_no_qit
                 | (state == states.WA)
                 | (state == states.CO)
-                | (state == states.NV)
             )
             earned = where(
                 in_used_annual_earned,
@@ -787,9 +786,6 @@ class medicaid_ltss_individual_countable_income(Variable):
                     )
                 )
             ) & person("medicaid_ltss_is_hospital_inpatient", period)
-            nv_mixed_earned_qit_invalid = (state == states.NV) & (
-                person("medicaid_ltss_earned_income_deposited_to_qit", period) > 0
-            )
             u_no_qit = (
                 person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
                 | person("co_medicaid_ltss_income_trust_invalid", period)
@@ -797,7 +793,6 @@ class medicaid_ltss_individual_countable_income(Variable):
                 | person("ok_medicaid_ltss_income_trust_invalid", period)
                 | person("ia_medicaid_ltss_mait_invalid", period)
                 | hospital_no_qit_u
-                | nv_mixed_earned_qit_invalid
                 | (state == states.WA)
             )
             unearned = where(
@@ -1509,6 +1504,22 @@ class medicaid_ltss_individual_countable_income(Variable):
                 0,
             )
         )
+        nv_svh_overlap_raw = np.asarray(
+            person(
+                "nv_medicaid_ltss_state_veterans_home_va_pension_overlapping_exclusions",
+                period,
+            ),
+            dtype=np.float64,
+        )
+        nv_svh_other_federal_exclusions = va_aa_excluded + federal_non_income_excluded
+        nv_svh_overlap = where(
+            nv_svh_overlap_raw >= 0.0,
+            np.minimum(
+                _recover_cents(np.maximum(nv_svh_overlap_raw, 0.0)),
+                nv_svh_other_federal_exclusions,
+            ),
+            nv_svh_other_federal_exclusions,
+        )
         nv_svh_eligible = (
             (state == states.NV)
             & (person.marital_unit.nb_persons() == 1)
@@ -1518,7 +1529,7 @@ class medicaid_ltss_individual_countable_income(Variable):
         nv_svh_va_pension_excluded = where(
             nv_svh_eligible,
             np.minimum(
-                np.maximum(nv_svh_va_pension_raw - va_aa_excluded, 0.0),
+                np.maximum(nv_svh_va_pension_raw - nv_svh_overlap, 0.0),
                 np.maximum(
                     unearned
                     - va_aa_excluded

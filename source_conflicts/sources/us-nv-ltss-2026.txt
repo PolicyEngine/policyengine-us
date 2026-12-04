@@ -46,7 +46,7 @@ TN No.: 91-13 | Approval Date: June 25, 1991 | Effective Date: April 1, 1991
 (ii) the State will receive all amounts remaining in the trust upon the death of such individual up to an amount equal to the total medical assistance paid on behalf of the individual under a State plan under this subchapter; and
 (iii) the State makes medical assistance available to individuals described in section 1396a(a)(10)(A)(ii)(V) of this title, but does not make such assistance available to individuals for nursing facility services under section 1396a(a)(10)(C) of this title.
 
-=== CMS State Medicaid Manual, Transmittal 64, § 3259.7(C) (Nov. 1994, pp. 3-3-109.33 to 3-3-109.34 — https://www.cms.gov/regulations-and-guidance/guidance/manuals/downloads/p45_03.zip) ===
+=== CMS State Medicaid Manual, Transmittal 64, § 3259.7(C) (Nov. 1994, pp. 3-3-109.34 to 3-3-109.35 — https://www.cms.gov/regulations-and-guidance/guidance/manuals/downloads/p45_03.zip) ===
 C. Miller-Type or Qualifying Income Trusts (QIT).--This type of trust, established for the benefit of an individual, meets the following requirements:
 o The trust is composed only of pension, Social Security, and other income to the individual, including accumulated interest in the trust; and
 To qualify for this exception, the trust must be composed only of income to the individual, from whatever source. The trust may contain accumulated income, i.e., income that has not been paid out of the trust. However, no resources, as defined by SSI, may be used to establish or augment the trust. Inclusion of resources voids this exception.

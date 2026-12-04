@@ -1975,13 +1975,13 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_is_month_of_institutional_admission: true
         medicaid_ltss_is_month_of_marital_separation: false
-      ia_omitted_admit_1:
+      nv_omitted_admit_1:
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_is_month_of_institutional_admission: true
-      ia_omitted_admit_2:
+      nv_omitted_admit_2:
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
@@ -2000,11 +2000,10 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
     marital_units:
       m_nv_false: {members: [nv_explicit_false_1, nv_explicit_false_2]}
-      m_ia_omit: {members: [ia_omitted_admit_1, ia_omitted_admit_2]}
+      m_nv_omit: {members: [nv_omitted_admit_1, nv_omitted_admit_2]}
       m_sc_single: {members: [sc_single_true_1, sc_single_true_2]}
     households:
-      h_nv: {members: [nv_explicit_false_1, nv_explicit_false_2], state_code: {2026: NV}}
-      h_ia: {members: [ia_omitted_admit_1, ia_omitted_admit_2], state_code: {2026: IA}}
+      h_nv: {members: [nv_explicit_false_1, nv_explicit_false_2, nv_omitted_admit_1, nv_omitted_admit_2], state_code: {2026: NV}}
       h_sc: {members: [sc_single_true_1, sc_single_true_2], state_code: {2026: SC}}
   output:
     medicaid_ltss_financial_pathway:
@@ -2061,6 +2060,24 @@
         medicaid_ltss_is_month_of_marital_separation: false
         medicaid_ltss_reported_gross_unearned_income: 400
         medicaid_ltss_countable_resources: 1_400
+      ia_diff_fac_omit_sep_a:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 497
+        medicaid_ltss_countable_resources: 1_800
+      ia_diff_fac_omit_sep_b:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 400
+        medicaid_ltss_countable_resources: 1_400
     marital_units:
       m1:
         members: [ia_spouse_a, ia_spouse_b]
@@ -2068,11 +2085,30 @@
       m2:
         members: [ia_diff_fac_a, ia_diff_fac_b]
         medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: false
+      m3:
+        members: [ia_diff_fac_omit_sep_a, ia_diff_fac_omit_sep_b]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: false
     households:
       h_ia:
-        members: [ia_spouse_a, ia_spouse_b, ia_diff_fac_a, ia_diff_fac_b]
+        members:
+          [
+            ia_spouse_a,
+            ia_spouse_b,
+            ia_diff_fac_a,
+            ia_diff_fac_b,
+            ia_diff_fac_omit_sep_a,
+            ia_diff_fac_omit_sep_b,
+          ]
         state_code: {2026: IA}
   output:
     medicaid_ltss_financial_pathway:
-      [UNMODELED, UNMODELED, SPECIAL_INCOME, SPECIAL_INCOME]
-    is_medicaid_ltss_financial_threshold_eligible: [false, false, true, true]
+      [
+        UNMODELED,
+        UNMODELED,
+        SPECIAL_INCOME,
+        SPECIAL_INCOME,
+        SPECIAL_INCOME,
+        SPECIAL_INCOME,
+      ]
+    is_medicaid_ltss_financial_threshold_eligible:
+      [false, false, true, true, true, true]

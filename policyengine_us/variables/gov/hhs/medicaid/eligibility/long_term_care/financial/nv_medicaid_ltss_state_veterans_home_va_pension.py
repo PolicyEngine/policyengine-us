@@ -15,10 +15,13 @@ class nv_medicaid_ltss_state_veterans_home_va_pension(Variable):
         "Home (NV MAM E-300, PDF p. 44; post-eligibility treatment at "
         "42 U.S.C. § 1396a(r)(1)(B)(i)). Excluded from countable unearned "
         "income for qualifying continuing unmarried residents in Nevada, net "
-        "of any VA Aid & Attendance portion already excluded via "
-        "medicaid_ltss_va_aid_and_attendance_income so overlapping dollars are "
-        "never deducted twice. A monthly formula resets this input to 0 in "
-        "unspecified months."
+        "of overlapping VA Aid & Attendance or federally excluded non-income "
+        "(such as VA unreimbursed medical expense reimbursements); defaults "
+        "fail closed by treating all excluded VA Aid & Attendance and "
+        "medicaid_ltss_excluded_non_income as overlapping unless overridden "
+        "via nv_medicaid_ltss_state_veterans_home_va_pension_overlapping_exclusions "
+        "(e.g., 0 for separate survivor Aid & Attendance under 38 U.S.C. § 5304). "
+        "A monthly formula resets this input to 0 in unspecified months."
     )
     reference = (
         "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/E-300_Types_of_Earned_and_Unearned_Mar_17.pdf#page=44",

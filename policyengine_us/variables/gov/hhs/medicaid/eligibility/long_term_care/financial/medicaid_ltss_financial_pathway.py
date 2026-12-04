@@ -262,7 +262,9 @@ class medicaid_ltss_financial_pathway(Variable):
                 )
             )
             sep_known_ps = (
-                set(sep_h.get_known_periods()) if sep_h is not None else set()
+                set(sep_h.get_known_periods(branch_name=sep_b))
+                if sep_h is not None
+                else set()
             )
             sep_in_ps = (
                 set(sep_h.get_input_periods(branch_name=sep_b)) & sep_known_ps
@@ -302,13 +304,15 @@ class medicaid_ltss_financial_pathway(Variable):
                     person.marital_unit(
                         "ia_medicaid_ltss_spouses_share_same_room", period
                     )
-                    | couple_in_separation_month
                     | (
                         person.marital_unit(
                             "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
                             period,
                         )
-                        & person.marital_unit.all(is_admission_month)
+                        & (
+                            couple_in_separation_month
+                            | person.marital_unit.all(is_admission_month)
+                        )
                     )
                 )
             )

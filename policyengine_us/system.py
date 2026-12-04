@@ -666,6 +666,8 @@ def _invalidate_ltss_sep_dependents(simulation, period=None):
         except Exception:
             period_obj = period
     branch_name = getattr(simulation, "branch_name", "default")
+    get_vis = getattr(simulation, "_get_visible_branch_names", None)
+    visible_branches = list(get_vis()) if callable(get_vis) else [branch_name]
     _fast_cache = getattr(simulation, "_fast_cache", None)
     for dep_var in _LTSS_SEP_INVALIDATION_VARS:
         if dep_var not in simulation.tax_benefit_system.variables:
@@ -691,28 +693,32 @@ def _invalidate_ltss_sep_dependents(simulation, period=None):
                 )
             ]:
                 _fast_cache.pop(k, None)
-        to_delete = [
-            kp
-            for kp in list(holder.get_known_periods())
-            if kp not in input_periods
-            and (
-                period_obj is None
-                or (kp.start <= period_obj.stop and period_obj.start <= kp.stop)
-            )
-        ]
-        if not to_delete:
-            continue
-        saved_inputs = {
-            inp_p: holder.get_array(inp_p, branch_name=branch_name).copy()
-            for inp_p in input_periods
-            if any(
-                inp_p.start <= td.stop and td.start <= inp_p.stop for td in to_delete
-            )
-        }
-        for td in to_delete:
-            holder.delete_arrays(td)
-        for inp_p, arr_copy in saved_inputs.items():
-            holder.set_input(inp_p, arr_copy, branch_name=branch_name)
+        for vis_branch in visible_branches:
+            vis_inputs = set(holder.get_input_periods(branch_name=vis_branch))
+            to_delete = [
+                kp
+                for kp in list(holder.get_known_periods(branch_name=vis_branch))
+                if kp not in vis_inputs
+                and (
+                    period_obj is None
+                    or (kp.start <= period_obj.stop and period_obj.start <= kp.stop)
+                )
+            ]
+            if not to_delete:
+                continue
+            saved_inputs = {}
+            for inp_p in vis_inputs:
+                if any(
+                    inp_p.start <= td.stop and td.start <= inp_p.stop
+                    for td in to_delete
+                ):
+                    arr = holder.get_array(inp_p, branch_name=vis_branch)
+                    if arr is not None:
+                        saved_inputs[inp_p] = arr.copy()
+            for td in to_delete:
+                holder.delete_arrays(td, branch_name=vis_branch)
+            for inp_p, arr_copy in saved_inputs.items():
+                holder.set_input(inp_p, arr_copy, branch_name=vis_branch)
 
 
 def _sync_ltss_marital_separation_set_input(simulation, variable_name, period, value):
@@ -737,14 +743,22 @@ def _sync_ltss_marital_separation_delete_arrays(simulation, variable_name, perio
     if marker_var in simulation.tax_benefit_system.variables:
         marker_holder = simulation.get_holder(marker_var)
         if marker_holder is not None:
+            get_vis = getattr(simulation, "_get_visible_branch_names", None)
+            vis_branches = (
+                list(get_vis())
+                if callable(get_vis)
+                else [getattr(simulation, "branch_name", "default")]
+            )
             if period is None:
-                marker_holder.delete_arrays()
+                for vis_b in vis_branches:
+                    marker_holder.delete_arrays(branch_name=vis_b)
             else:
                 try:
                     p_obj = pe_periods.period(period)
                 except Exception:
                     p_obj = period
-                marker_holder.delete_arrays(p_obj)
+                for vis_b in vis_branches:
+                    marker_holder.delete_arrays(p_obj, branch_name=vis_b)
         _fast_cache = getattr(simulation, "_fast_cache", None)
         if isinstance(_fast_cache, dict):
             p_obj = None
@@ -821,9 +835,9 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         _sync_ltss_marital_separation_set_input(self, variable_name, period, value)
         return result
 
-    def delete_arrays(self, variable_name, period=None):
-        result = super().delete_arrays(variable_name, period)
-        _sync_ltss_marital_separation_delete_arrays(self, variable_name, period)
+    def delete_arrays(self, variable, period=None):
+        result = super().delete_arrays(variable, period)
+        _sync_ltss_marital_separation_delete_arrays(self, variable, period)
         return result
 
 
@@ -1061,9 +1075,9 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         _sync_ltss_marital_separation_set_input(self, variable_name, period, value)
         return result
 
-    def delete_arrays(self, variable_name, period=None):
-        result = super().delete_arrays(variable_name, period)
-        _sync_ltss_marital_separation_delete_arrays(self, variable_name, period)
+    def delete_arrays(self, variable, period=None):
+        result = super().delete_arrays(variable, period)
+        _sync_ltss_marital_separation_delete_arrays(self, variable, period)
         return result
 
 

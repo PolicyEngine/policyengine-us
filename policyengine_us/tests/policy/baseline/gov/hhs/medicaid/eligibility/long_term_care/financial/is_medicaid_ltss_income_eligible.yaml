@@ -5052,7 +5052,7 @@
       2026-01: [true, false, true, true, true, true]
       2026-07: [true, false, false, true, false, false]
 
-- name: Case 72, Round-2 Iowa retained trust earnings, exact annual ceiling equality, single-counted above-ceiling payout, NV Equal Division QIT-before-division & mixed-trust invalidation, and SC continuing variable-income averaging.
+- name: Case 72, Round-2 Iowa retained trust earnings, exact annual ceiling equality, single-counted above-ceiling payout, NV Equal Division QIT-before-division & federal-statute mixed QIT exclusion, and SC continuing variable-income averaging.
   period: 2026-07
   absolute_error_margin: 0.01
   input:
@@ -5599,10 +5599,57 @@
         medicaid_ltss_reported_gross_unearned_income: 3_550
         medicaid_ltss_va_aid_and_attendance_income: 100
         nv_medicaid_ltss_state_veterans_home_va_pension: 500
+      nv_svh_va_pension_with_ume_no_double_deduct_fail:
+        # Round-15 P1 #5: $3,050 SS + $500 SVH VA pension with $100 overlapping UME in medicaid_ltss_excluded_non_income -> exclude $500 total, leaving $3,050 > $2,982 (FAIL).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 3_550
+        medicaid_ltss_excluded_non_income: 100
+        nv_medicaid_ltss_state_veterans_home_va_pension: 500
+      nv_svh_va_pension_separate_survivor_aa_pass:
+        # Round-15 P1 #5 (38 U.S.C. § 5304): $2,900 SS + $500 own SVH VA pension + $150 separate non-overlapping survivor A&A (overlap=0) -> exclude $650 total, leaving $2,900 <= $2,982 (PASS).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 3_550
+        medicaid_ltss_va_aid_and_attendance_income: 150
+        nv_medicaid_ltss_state_veterans_home_va_pension: 500
+        nv_medicaid_ltss_state_veterans_home_va_pension_overlapping_exclusions: 0
+      nv_annual_earned_qit_pass:
+        # Round-15 P1 #4 (42 U.S.C. § 1396p(d)(4)(B)): annual $42,000 wages ($3,500/mo) - $600 earned QIT = $2,900 <= $2,982 (PASS).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 42_000}
+        medicaid_ltss_earned_income_deposited_to_qit: 600
+      nv_annual_mixed_qit_pass:
+        # Round-15 P1 #4 (42 U.S.C. § 1396p(d)(4)(B)): annual $6,000 wages ($500/mo) + $36,000 pension ($3,000/mo) - $200 earned QIT - $700 unearned QIT = $2,600 <= $2,982 (PASS).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 6_000}
+        taxable_private_pension_income: {2026: 36_000}
+        medicaid_ltss_earned_income_deposited_to_qit: 200
+        medicaid_ltss_unearned_income_deposited_to_qit: 700
     marital_units:
       m1: {members: [nv_omitted_split_fail]}
       m2: {members: [nv_svh_va_pension_pass]}
       m3: {members: [nv_svh_va_pension_with_aa_no_double_deduct_fail]}
+      m4: {members: [nv_svh_va_pension_with_ume_no_double_deduct_fail]}
+      m5: {members: [nv_svh_va_pension_separate_survivor_aa_pass]}
+      m6: {members: [nv_annual_earned_qit_pass]}
+      m7: {members: [nv_annual_mixed_qit_pass]}
     households:
       h_nv:
         members:
@@ -5610,8 +5657,14 @@
             nv_omitted_split_fail,
             nv_svh_va_pension_pass,
             nv_svh_va_pension_with_aa_no_double_deduct_fail,
+            nv_svh_va_pension_with_ume_no_double_deduct_fail,
+            nv_svh_va_pension_separate_survivor_aa_pass,
+            nv_annual_earned_qit_pass,
+            nv_annual_mixed_qit_pass,
           ]
         state_code: {2026: NV}
   output:
-    medicaid_ltss_individual_countable_income: [3_200, 2_700, 3_050]
-    is_medicaid_ltss_income_eligible: [false, true, false]
+    medicaid_ltss_individual_countable_income:
+      [3_200, 2_700, 3_050, 3_050, 2_900, 2_900, 2_600]
+    is_medicaid_ltss_income_eligible:
+      [false, true, false, false, true, true, true]
