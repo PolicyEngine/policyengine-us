@@ -1,3 +1,10 @@
+## [2.166.11] - 2026-12-04
+
+### Changed
+
+- Moved `household_vehicles_value` to the household assets variables folder and renamed its file to match the variable name.
+
+
 ## [2.166.10] - 2026-12-04
 
 ### Fixed
