@@ -133,19 +133,22 @@
     household_net_income: 29_000
 
 - name: Household net income of a Wisconsin retiree reflects the retirement income exclusion.
-  # 2025 Wisconsin Form 1 instructions, Standard Deduction Table (page 35)
-  # and Tax Table (page 38), with exemptions of $700 + $250. The modeled
-  # Medicare Part B premium, $185 x 12 = $2,220, is subtracted on Schedule
-  # SB line 6:
+  # 2025 Wisconsin Form 1 instructions, with exemptions of $700 + $250. The
+  # modeled Medicare Part B premium, $185 x 12 = $2,220, is subtracted on
+  # Schedule SB line 6. Values use the formulas behind the Standard
+  # Deduction Table (page 35) and the Tax Table (page 38), which round to
+  # income bands; the tables' figures are in parentheses.
   #   with credits, line 7 = $41,250 - $2,220 = $39,030; standard deduction
-  #   $11,196; taxable income $26,884; tax $1,049.
+  #   $13,560 - 12% x ($39,030 - $19,550) = $11,222.40 ($11,196); taxable
+  #   income $39,030 - $11,222.40 - $950 = $26,857.60 ($26,884); tax
+  #   $14,680 x 3.5% + $12,177.60 x 4.4% = $1,049.61 ($1,049).
   #   with the Schedule SB Line 16 exclusion of $24,000, line 7 = $15,030;
   #   standard deduction $13,560; taxable income $520; tax 3.5% x $520 =
-  #   $18.20 (the Tax Table's $500-600 band gives $19).
+  #   $18.20 ($19, the Tax Table's $500-600 band).
   # https://www.revenue.wi.gov/TaxForms2025/2025-Form1-inst.pdf#page=35
   # Federal income tax is set to zero to isolate the state tax, and net
   # income does not subtract the premium: $41,250 - $18.20 = $41,231.80.
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   period: 2025
   input:
     people:

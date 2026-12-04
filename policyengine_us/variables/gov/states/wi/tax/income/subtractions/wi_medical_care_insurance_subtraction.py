@@ -52,8 +52,12 @@ class wi_medical_care_insurance_subtraction(Variable):
         # subtractions, floored at zero. NOTE: the statute limits the
         # subtraction to "wages, salary, tips, unearned income, and net
         # earnings from a trade or business that are taxable by this state"
-        # (subd. 19.dm, 35.d, 38.d and 42.d); this follows the worksheet,
-        # which also nets federal adjustments such as IRA contributions.
+        # (subd. 19.dm, 35.d, 38.d and 42.d), but does not say whether federal
+        # adjustments to income, such as IRA contributions, reduce that
+        # amount. The worksheet nets them, since it starts from Form 1 line 5.
+        # This follows the worksheet because it is the Department of
+        # Revenue's published computation of the limit, the one filers use,
+        # and the statute's wording does not rule it out.
         # The retirement income subtraction is elective ("up to $5,000"), so
         # it is left out of the limit: a filer takes less of it to claim the
         # full medical care insurance subtraction (2025 Schedule H

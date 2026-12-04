@@ -220,31 +220,23 @@
     wi_agi: 0
 
 - name: Case 12, the limit leaves out the elective retirement income subtraction.
-  # 2025 Schedule H instructions, page 12, Example 1: $500 of taxable interest,
-  # $10,000 of gross social security, a $2,000 pension and $1,735 of Medicare
-  # Part B premiums. "You elect to take a pension distribution subtraction of
-  # $765 in order to claim the full amount of the medical care insurance
-  # subtraction."
+  # 2025 Schedule H instructions, page 12, Example 1: federal AGI of 2,500
+  # (500 of interest and a 2,000 pension), a 2,000 retirement income
+  # subtraction and $1,735 of Medicare Part B premiums. "You elect to take a
+  # pension distribution subtraction of $765 in order to claim the full
+  # amount of the medical care insurance subtraction." The full household is
+  # tested end to end in wi_homestead_credit.yaml, Case 9.
   absolute_error_margin: 0.01
   period: 2025
   input:
     state_code: WI
-    age: 70
-    taxable_interest_income: 500
-    taxable_pension_income: 2_000
-    social_security_retirement: 10_000
+    adjusted_gross_income: 2_500
+    wi_retirement_income_subtraction: 2_000
     health_insurance_premiums: 1_735
   output:
-    adjusted_gross_income: 2_500
-    # Up to $5,000 of retirement income: 2,000.
-    wi_retirement_income_subtraction: 2_000
-    # Smaller of 1,735 and 2,500.
+    # Smaller of 1,735 and 2,500; counting the retirement income subtraction
+    # in the limit would give 2,500 - 2,000 = 500.
     wi_medical_care_insurance_subtraction: 1_735
-    # The retirement income subtraction taken is 2,500 - 1,735 = 765, so
-    # total subtractions are 765 + 1,735 = 2,500, as with the full 2,000
-    # retirement income subtraction and 500 of premiums.
-    wi_income_subtractions: 2_500
-    wi_agi: 0
 
 - name: Case 13, premiums above income without the retirement income subtraction leave none of it.
   absolute_error_margin: 0.01

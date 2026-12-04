@@ -1065,28 +1065,18 @@
   # insurance subtraction."
   # Household income starts from Wisconsin adjusted gross income (71.52(6)),
   # which is net of the medical care insurance subtraction; nothing adds it
-  # back. The retirement income subtraction is added back on line 9d.
+  # back. The retirement income subtraction is added back on line 9d. The
+  # full household, with the subtraction computed from its premiums, is
+  # tested end to end in wi_homestead_credit.yaml, Case 9.
   absolute_error_margin: 0.01
   period: 2025
   input:
-    age: 70
     state_code: WI
     taxable_interest_income: 500
     social_security_retirement: 10_000
     taxable_pension_income: 2_000
-    health_insurance_premiums: 1_735
-  output:
-    # Countable unearned income (12,500 - 240) is above the SSI federal
-    # benefit rate (967 x 12 = 11,604), so there is no SSI.
-    ssi: 0
-    # No social security is taxable: federal AGI = 500 + 2,000 = 2,500.
-    adjusted_gross_income: 2_500
-    # The limit leaves out the elective retirement income subtraction:
-    # smaller of 1,735 and 2,500.
     wi_medical_care_insurance_subtraction: 1_735
-    # The retirement income subtraction falls from 2,000 to
-    # 2,500 - 1,735 = 765, so total subtractions stay 2,500.
-    wi_income_subtractions: 2_500
+  output:
     # Line 8a: 500. Line 8b: 2,000 - 765 = 1,235. Line 8c: -1,735.
     # Line 9b: 10,000. Line 9d: 765.
     # 500 + 1,235 - 1,735 + 10,000 + 765 = 10,765.
