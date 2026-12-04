@@ -1,0 +1,17 @@
+Source: Georgia Department of Human Services (DHS) Medicaid Policy Manual (PAMMS), Section 2415 (Self-Employment)
+URL: https://pamms.dhs.ga.gov/dfcs/medicaid/2415/
+Retrieved: 2026-12-04
+
+=== GA DHS Medicaid Policy Manual (PAMMS) Section 2415 — Self-Employment ===
+
+Net Earnings
+The net earnings from self-employment (NESE) is the gross income from any trade or business, plus capital gains, less allowable business expenses, including depreciation.
+NESE also includes any distributive share (whether or not distributed) of income or loss from a trade or business operated as a partnership.
+
+Subtract all allowable IRS business deductions claimed on the self-employed individual's federal tax return from the gross self-employment earnings for the year to determine the NESE.
+
+Divide net losses from self-employment over the tax year in the same way as net earnings.
+Deduct each month's net loss from other earned income for that month.
+
+The following expenses are not allowable deductions for self-employed individuals:
+- Portions of self-employment taxes.

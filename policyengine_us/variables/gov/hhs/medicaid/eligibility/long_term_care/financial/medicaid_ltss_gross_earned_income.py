@@ -47,11 +47,9 @@ class medicaid_ltss_gross_earned_income(Variable):
             (state == states.GA) | (state == states.IN) | (state == states.ID)
         )
         sources = parameters(year).gov.ssa.ssi.income.sources.earned
-        p_payroll = parameters(year).gov.irs.payroll
-        nese_factor = (
-            1.0
-            - float(p_payroll.social_security.rate.employer)
-            - float(p_payroll.medicare.rate.employer)
+        p_se = parameters(year).gov.irs.self_employment
+        nese_factor = 1.0 - 0.5 * (
+            float(p_se.rate.social_security) + float(p_se.rate.medicare)
         )
         tbs_vars = (
             person.simulation.tax_benefit_system.variables
@@ -112,33 +110,28 @@ class medicaid_ltss_gross_earned_income(Variable):
                 return tot
             return val
 
-        # Federal SSI methodology (42 USC 1382a(a)(1)(B), 42 USC 411,
-        # 20 CFR 416.1111(b), POMS SI 00820.210, IDAPA 16.03.05.401.04;
-        # elected by Indiana 405 IAC 2-1.1-5(a) overriding manual PM § 3410.15
-        # — see us-in:medicaid-ltss-self-employment-loss-offset): net
+        # Federal SSI methodology (42 USC 1382a(a)(1)(B), 42 USC 411(a)(11),
+        # 42 USC 1396a(r)(2), 20 CFR 416.1111(b); elected by Indiana 405 IAC
+        # 2-1.1-5(a) overriding manual PM § 3410.15 and binding on SSI-criteria
+        # states GA and ID over more restrictive manual/rule limits — see
+        # us-in:medicaid-ltss-self-employment-loss-offset,
+        # us-in:medicaid-ltss-positive-self-employment-nese-floor,
+        # us-ga:medicaid-ltss-positive-self-employment-nese-floor, and
+        # us-id:medicaid-ltss-self-employment-nese-tax-paid-gate): net
         # self-employment losses offset wages, and for Batch 3 states
         # (GA, IN, ID) Schedule C, active Schedule F farm operations
         # (farm_operations_income), and K-1 Box 14 partnership self-employment
         # earnings (partnership_self_employment_net_earnings) are combined and
-        # multiplied by the statutory 0.9235 NESE factor (1 - employer OASDI -
-        # employer HI under 42 USC 411(a)(11) / IRC § 1402(a)(12)). Under
-        # 42 USC 1382a(a)(1)(B) and 411(a)(11) (incorporated for GA/IN),
-        # positive net earnings receive the 0.9235 deduction without the $400
-        # taxable-income floor in § 411(b)(2) / POMS SI 00820.210. Under
-        # IDAPA 16.03.05.401.04, Idaho disallows the deduction when no
-        # self-employment Social Security (OASDI) tax is payable (adjusted
-        # net earnings < $400 under 26 USC 1402(b)(2) or FICA-covered wages
-        # at/above the OASDI wage base under 26 USC 1402(b)(1)).
+        # all positive net earnings are multiplied by the statutory 0.9235
+        # NESE factor (1 - 0.5 * (SE OASDI rate + SE HI rate) under
+        # 42 USC 411(a)(11) / IRC § 1402(a)(12)) without importing § 411(b)'s
+        # $400 taxable-income floor or OASDI wage-base gate.
         se_source_names = {
             "self_employment_income",
             "sstb_self_employment_income",
             "farm_operations_income",
             "partnership_self_employment_net_earnings",
         }
-        se_tax_threshold = float(
-            parameters(year).gov.irs.self_employment.net_earnings_exemption
-        )
-        ss_wage_base = float(parameters(year).gov.irs.payroll.social_security.cap)
         raw_component_total = np.zeros_like(reported, dtype=np.float64)
         non_se_total = np.zeros_like(reported, dtype=np.float64)
         se_total = np.zeros_like(reported, dtype=np.float64)
@@ -172,45 +165,8 @@ class medicaid_ltss_gross_earned_income(Variable):
             0.0,
         )
         pretax_offset = np.minimum(wages_for_fica, pretax_for_fica)
-        fica_deductions_64 = np.zeros_like(reported, dtype=np.float64)
-        try:
-            fica_contrib_sources = parameters(
-                year
-            ).gov.irs.gross_income.fica_pre_tax_contributions
-            for f_src in fica_contrib_sources:
-                if f_src in tbs_vars:
-                    fica_deductions_64 = fica_deductions_64 + _exact_annual_64(f_src)
-            covered_wages = np.maximum(wages_for_fica - fica_deductions_64, 0.0)
-        except Exception:
-            covered_wages = np.maximum(_exact_annual_64("payroll_tax_gross_wages"), 0.0)
-        if "payroll_tax_gross_wages" in tbs_vars:
-            payroll_wages_64 = np.maximum(
-                _exact_annual_64("payroll_tax_gross_wages"), 0.0
-            )
-            # Honor direct overrides or reforms to payroll_tax_gross_wages /
-            # fica_pre_tax_contributions per person while keeping float64
-            # precision when unchanged so unrelated high-wage rows never taint
-            # another person's OASDI wage-base test.
-            wage_tol = np.maximum(
-                0.05,
-                2.0
-                * np.spacing(np.abs(payroll_wages_64.astype(np.float32))).astype(
-                    np.float64
-                ),
-            )
-            covered_wages = np.where(
-                np.abs(payroll_wages_64 - covered_wages) > wage_tol,
-                payroll_wages_64,
-                covered_wages,
-            )
-        apply_nese = np.where(
-            state == states.ID,
-            ((se_total * nese_factor) >= se_tax_threshold)
-            & (covered_wages < ss_wage_base),
-            se_total > 0.0,
-        )
         nese_se_total = np.where(
-            apply_nese,
+            se_total > 0.0,
             se_total * nese_factor,
             se_total,
         )
@@ -274,16 +230,117 @@ class medicaid_ltss_gross_earned_income(Variable):
                         )
                     )
                 )
-        ssi_overridden = (
-            earned_holder is not None
-            and year in earned_holder.get_input_periods(branch_name=branch_name)
-        ) or ssi_reformed
+        n_people = len(reported)
+
+        def _ssi_direct_override_mask(holder, var_name):
+            if ssi_reformed:
+                return np.ones(n_people, dtype=bool)
+            if holder is None or year not in holder.get_input_periods(
+                branch_name=branch_name
+            ):
+                return np.zeros(n_people, dtype=bool)
+            sim = getattr(person, "simulation", None)
+            arr = holder.get_array(year, branch_name=branch_name)
+            arr_np = (
+                np.asarray(arr, dtype=np.float64)
+                if arr is not None
+                else np.zeros(n_people, dtype=np.float64)
+            )
+            cur = sim
+            anc_branches = []
+            while cur is not None:
+                b = getattr(cur, "branch_name", "default")
+                if b not in anc_branches:
+                    anc_branches.append(b)
+                cur = getattr(cur, "parent_branch", None)
+            for anc_b in anc_branches:
+                if (
+                    anc_b != "default"
+                    and holder._get_array_from_storage(year, anc_b) is not None
+                ):
+                    return np.ones(n_people, dtype=bool)
+            recorded_set = getattr(holder, "_ltss_set_inputs", None)
+            if recorded_set:
+                for anc_b in anc_branches:
+                    if (anc_b, year) in recorded_set:
+                        return np.ones(n_people, dtype=bool)
+            sit_people = (
+                sim.situation_input.get("people", {})
+                if isinstance(getattr(sim, "situation_input", None), dict)
+                else {}
+            )
+            person_ids = list(getattr(person, "ids", ()))
+            if len(person_ids) == n_people and sit_people:
+                from policyengine_core import periods as pe_periods
+
+                default_in_p = None
+                raw_def = getattr(sim, "default_input_period", None)
+                if raw_def is not None:
+                    try:
+                        default_in_p = pe_periods.period(str(raw_def))
+                    except Exception:
+                        default_in_p = None
+                mask = np.zeros(n_people, dtype=bool)
+                any_sit = False
+                for idx, pid in enumerate(person_ids):
+                    p_data = sit_people.get(pid)
+                    if not isinstance(p_data, dict) or var_name not in p_data:
+                        continue
+                    v_in = p_data.get(var_name)
+                    if v_in is None:
+                        continue
+                    if isinstance(v_in, dict):
+                        for k, val in v_in.items():
+                            if val is None:
+                                continue
+                            try:
+                                pk = pe_periods.period(str(k))
+                            except Exception:
+                                continue
+                            if pk == year or (
+                                pk.unit == YEAR and pk.start.year == year.start.year
+                            ):
+                                mask[idx] = True
+                                any_sit = True
+                                break
+                    elif default_in_p is not None and (
+                        default_in_p == year
+                        or (
+                            default_in_p.unit == YEAR
+                            and default_in_p.start.year == year.start.year
+                        )
+                    ):
+                        mask[idx] = True
+                        any_sit = True
+                if any_sit:
+                    omitted = ~mask
+                    default_val = holder.variable.default_value
+                    if np.any(omitted) and np.any(arr_np[omitted] != default_val):
+                        return np.ones(n_people, dtype=bool)
+                    return mask
+                return np.ones(n_people, dtype=bool)
+            arr_f32 = (
+                np.asarray(arr, dtype=np.float32)
+                if arr is not None
+                else np.zeros(n_people, dtype=np.float32)
+            )
+            non_default = (arr_f32 != holder.variable.default_value) | np.signbit(
+                arr_f32
+            )
+            if np.any(non_default):
+                return non_default
+            return np.ones(n_people, dtype=bool)
+
+        ssi_override_mask = _ssi_direct_override_mask(
+            earned_holder, "ssi_earned_income"
+        )
+        ssi_any_overridden = bool(np.any(ssi_override_mask))
         # Always evaluate ssi_earned_income when all sources are variables so
         # PolicyEngine's dependency tracker invalidates cached results if a
         # named branch sets an explicit override after initial calculation.
         # Core's ssi_earned_income uses add(), which raises AttributeError when
         # a parameter path is placed in gov.ssa.ssi.income.sources.earned.
-        if all_sources_are_vars or ssi_overridden:
+        if all_sources_are_vars or ssi_any_overridden:
             try:
                 ssi_earned_value = _recover_cents(person("ssi_earned_income", year))
             except AttributeError:
@@ -304,9 +361,8 @@ class medicaid_ltss_gross_earned_income(Variable):
                 )
 
                 _sh.record_store("ssi_earned_income", year, next_sequence_number())
-        if ssi_overridden:
-            annual_total = ssi_earned_value
-        else:
-            annual_total = selected_component_total
+        annual_total = where(
+            ssi_override_mask, ssi_earned_value, selected_component_total
+        )
         annual_default = np.maximum(annual_total / float(MONTHS_IN_YEAR), 0.0)
         return where(use_annual, annual_default, np.maximum(reported, 0.0))

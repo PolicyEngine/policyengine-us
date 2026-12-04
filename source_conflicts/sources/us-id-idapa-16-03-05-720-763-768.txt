@@ -194,3 +194,14 @@ consecutive days and then transferred to a skilled nursing facility for the next
 meet the 30 day requirement. However, if the same individual left the hospital and returned
 home for two days before moving to the skilled nursing facility, the 30 day clock would start
 over on the first day in the skilled nursing facility.
+
+=== IDAPA 16.03.05.401.04 (Computing Self-Employment Income — 7.65% Deduction, PDF p. 34, https://files.dfm.idaho.gov/dfm-admin-website/rules/current/16/160305.pdf#page=34) ===
+401. COMPUTING SELF-EMPLOYMENT INCOME.
+Countable self-employment income is the difference between the gross receipts and the allowable costs of producing
+the income, if the amount is expected to continue. Self-employment income is computed using one (1) of the methods
+listed in Subsections 401.01 through 401.03 of this rule. Subsection 401.04 of this rule can be used as an income
+deduction, if applicable. (7-1-24)
+04. Net Self-Employment Income Seven and Sixty-Five Hundredths Percent Deduction. If net
+self-employment income is over four hundred dollars ($400) per year, seven and sixty-five hundredths percent
+(7.65%) is deducted. This deduction compensates for Social Security taxes paid. If self-employment Social Security
+tax is not paid, this deduction is not allowed. (7-1-24)
