@@ -1,0 +1,16 @@
+from policyengine_us.model_api import *
+
+
+class or_credit_for_taxes_paid_to_another_state(Variable):
+    value_type = float
+    entity = TaxUnit
+    label = "Oregon credit claimed for income taxes paid to another state"
+    unit = USD
+    definition_period = YEAR
+    documentation = (
+        "Enter the Oregon credit claimed on the return for this tax year "
+        "under Schedule OR-ASC or OR-ASC-NP code 802 or 815. The kicker "
+        "subtracts this amount from supplied Oregon pre-credit tax for the "
+        "same year."
+    )
+    reference = "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf#page=20"

@@ -12,7 +12,8 @@ class or_ctc_qualifying_income(Variable):
         "resident: adjusted gross income as modified by Oregon additions and "
         "subtractions, plus the filer's losses to the extent they exceed "
         "$20,000 and, from 2025, foreign earned income excluded from adjusted "
-        "gross income."
+        "gross income. Add back the Oregon Schedule 1-A subtractions listed "
+        "on line 2 of the Oregon Kids Credit worksheet."
     )
     reference = (
         # 2023R1 House Bill 3235, Section 2(1)(c).
@@ -33,9 +34,10 @@ class or_ctc_qualifying_income(Variable):
         p = parameters(period).gov.states["or"].tax.income.credits.ctc.qualifying_income
         # ORS 315.273(1)(c)(A): "adjusted gross income ... as modified using
         # Oregon subtractions and additions" (worksheet line 1, Form OR-40
-        # line 15). or_agi does not take the tip, overtime or vehicle interest
-        # subtractions that worksheet line 2 adds back.
+        # line 15). Worksheet line 2 adds back the Oregon Schedule 1-A
+        # subtractions for tips, overtime and vehicle interest.
         or_agi = tax_unit("or_agi", period)
+        schedule_1a = max_(0, tax_unit("or_schedule_1a_subtractions", period))
         # (1)(c)(A)(i): "Losses of the taxpayer, to the extent that those
         # losses exceed $20,000". Worksheet Part B, lines 11a to 11h: each
         # loss on these lines of the head's and spouse's federal return, as a
@@ -70,4 +72,4 @@ class or_ctc_qualifying_income(Variable):
         # (1)(c)(A)(ii), from 2025: excluded foreign earned income (worksheet
         # line 12, Schedule 1 line 8d).
         excluded_income = tax_unit_non_dep_add(tax_unit, period, p.additions)
-        return or_agi + excess_losses + excluded_income
+        return or_agi + schedule_1a + excess_losses + excluded_income

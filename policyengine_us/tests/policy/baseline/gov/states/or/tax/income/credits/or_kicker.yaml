@@ -67,3 +67,192 @@
     # rate is 0 (the 2021 rate does not apply backward), so 0 x $3,000 = $0.
     or_tax_before_credits_in_prior_year: 3_000
     or_kicker: 0
+
+- name: A 2025 tips subtraction leaves a supplied 2024 tax liability unchanged
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    adjusted_gross_income: 33_000
+    or_federal_tax_liability_subtraction: 0
+    or_deductions: 3_000
+    tip_income_deduction: 1_000
+    or_income_tax_before_credits:
+      2024: 2_315
+  output:
+    # 33,000 − 1,000 − 3,000 = 29,000.
+    or_taxable_income: 29_000
+    # 4,400 × 4.75% + (11,100 − 4,400) × 6.75% + (29,000 − 11,100) × 8.75%.
+    or_income_tax_before_credits: 2_227.50
+    # 2,315 × 9.863% = 228.32845.
+    or_kicker: 228.32845
+
+- name: A supplied zero liability in 2024 yields a zero kicker in 2025
+  period: 2025
+  input:
+    state_code: OR
+    or_income_tax_before_credits:
+      2024: 0
+      2025: 3_000
+  output:
+    # 0 × 9.863% = 0.
+    or_kicker: 0
+
+- name: Supplied positive historical tax leaves the other tax unit on the proxy
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &mixed
+    people:
+      a: {}
+      b: {}
+    households:
+      a:
+        members: [a]
+        state_code: OR
+      b:
+        members: [b]
+        state_code: OR
+    tax_units:
+      a:
+        members: [a]
+        or_income_tax_before_credits:
+          2024: 2_000
+          2025: 3_000
+      b:
+        members: [b]
+        or_income_tax_before_credits: 3_000
+  output:
+    # 2,000 × 9.863% and 3,000 × 9.863%.
+    or_kicker: [197.26, 295.89]
+
+- name: Supplied zero historical tax leaves the other tax unit on the proxy
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    tax_units:
+      a:
+        members: [a]
+        or_income_tax_before_credits:
+          2024: 0
+          2025: 3_000
+      b:
+        members: [b]
+        or_income_tax_before_credits: 3_000
+  output:
+    # 0 × 9.863% and 3,000 × 9.863%.
+    or_kicker: [0, 295.89]
+
+- name: Subtract the prior-year credit for taxes paid to another state
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &other_state_credit
+    state_code: OR
+    or_income_tax_before_credits:
+      2024: 2_315
+      2025: 2_000
+    or_credit_for_taxes_paid_to_another_state:
+      2024: 315
+      2025: 500
+  output:
+    # ($2,315 − $315) × 9.863% = $197.26.
+    or_tax_before_credits_in_prior_year: 2_000
+    or_kicker: 197.26
+
+- name: A supplied net kicker base takes precedence over prior-year tax and credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *other_state_credit
+    or_tax_before_credits_in_prior_year: 1_000
+  output:
+    # $1,000 × 9.863% = $98.63.
+    or_kicker: 98.63
+
+- name: The kicker uses only the other-state credit for the tax year of the base
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *other_state_credit
+    or_credit_for_taxes_paid_to_another_state:
+      2023: 315
+      2025: 500
+  output:
+    # No 2024 credit was supplied. $2,315 × 9.863% = $228.32845.
+    or_kicker: 228.32845
+
+- name: A tax axis supplies prior-year tax only for its selected tax unit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    axes:
+      - - name: or_income_tax_before_credits
+          period: 2024
+          index: 0
+          min: 0
+          max: 2_000
+          count: 2
+  output:
+    # A's axis gives $0 and $2,000. B's proxy stays at $3,000.
+    or_kicker: [0, 295.89, 197.26, 295.89]
+
+- name: An inferred Oregon tax unit uses its own current tax when another filer reports prior tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &inferred_tax_unit
+    people:
+      a:
+        employment_income: 40_000
+      b:
+        employment_income: 40_000
+    households:
+      a:
+        members: [a]
+        state_code: OR
+      b:
+        members: [b]
+        state_code: OR
+    tax_units:
+      a:
+        members: [a]
+        or_income_tax_before_credits:
+          2024: 2_000
+  output:
+    # B's 37,165 taxable income gives 4,400 × 4.75% + 6,700 × 6.75%
+    # + 26,065 × 8.75% = 2,941.9375. A reports 2,000 for 2024.
+    # 2,000 × 9.863% = 197.26. 2,941.9375 × 9.863% = 290.163295625.
+    or_kicker: [197.26, 290.163295625]
+
+- name: An inferred Oregon tax unit uses its own current tax when another filer reports zero prior tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *inferred_tax_unit
+    tax_units:
+      a:
+        members: [a]
+        or_income_tax_before_credits:
+          2024: 0
+  output:
+    # 0 × 9.863% = 0. B's 2,941.9375 × 9.863% = 290.163295625.
+    or_kicker: [0, 290.163295625]
+
+- name: A sparse tax report outside the prior year leaves both filers on the proxy
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    tax_units:
+      a:
+        members: [a]
+        or_income_tax_before_credits:
+          2023: 2_000
+          2025: 3_000
+      b:
+        members: [b]
+        or_income_tax_before_credits: 3_000
+  output:
+    # No 2024 report remains. Each filer's proxy gives 3,000 × 9.863% = 295.89.
+    or_kicker: [295.89, 295.89]
