@@ -13,7 +13,9 @@ class qualified_medicaid_waiver_payments(Variable):
         "difficulty of care payments excludable from gross income under IRC "
         "131, so they stay out of federal and California AGI. Do not also "
         "include them in employment_income. Pay to a provider who lives "
-        "elsewhere is taxable wages and belongs in employment_income."
+        "elsewhere is taxable wages and belongs in employment_income. Only "
+        "the federal and California tax rules read this input; market income "
+        "and benefit programs do not."
     )
     definition_period = YEAR
     reference = (

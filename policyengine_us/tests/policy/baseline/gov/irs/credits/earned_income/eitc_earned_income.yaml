@@ -559,8 +559,6 @@
   output:
     # IRS Notice 2014-7: excludable difficulty of care payments (IRC 131).
     adjusted_gross_income: 0
-    # Still cash income to the household.
-    market_income: [20_000, 0]
     eitc_elected_medicaid_waiver_payments: [0, 0]
     eitc_earned_income: 0
     eitc: 0

@@ -46,7 +46,5 @@ class market_income(Variable):
             # Disability benefits from an employer plan, taxable or not.
             "disability_benefits",
             "ak_permanent_fund_dividend",
-            # Live-in care pay excluded from gross income (IRS Notice 2014-7).
-            "qualified_medicaid_waiver_payments",
         ]
         return add(person, period, COMPONENTS)
