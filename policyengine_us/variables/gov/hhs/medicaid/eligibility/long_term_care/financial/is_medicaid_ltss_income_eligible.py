@@ -80,10 +80,65 @@ class is_medicaid_ltss_income_eligible(Variable):
 
         income_cents = _recover_cents(income)
         limit_cents = _recover_cents(special_income_limit)
+        # Preserve exact float64 individual countable income for sub-cent
+        # annual/12 boundaries (e.g., GA $2,981.99993625 < $2,982 or IN
+        # $2,982.00006833 > $2,982) when medicaid_ltss_countable_income and
+        # medicaid_ltss_individual_countable_income are unmodified baseline
+        # formulas without direct overrides.
+        sim = getattr(person, "simulation", None)
+        branch_name = getattr(sim, "branch_name", "default")
+        use_exact_ind_64 = False
+        if sim is not None:
+            from policyengine_us.system import system as _baseline_system
+
+            def _unmodified_no_direct_input(vname):
+                h = person.get_holder(vname)
+                if h is not None and period in h.get_input_periods(
+                    branch_name=branch_name
+                ):
+                    return False
+                v_obj = sim.tax_benefit_system.variables.get(vname)
+                b_obj = _baseline_system.variables.get(vname)
+                if v_obj is None or b_obj is None:
+                    return False
+                if getattr(v_obj, "is_neutralized", False) or getattr(
+                    v_obj, "is_deleted", False
+                ):
+                    return False
+                try:
+                    ab = parameters(period).gov.abolitions
+                    if vname in ab and bool(ab[vname]):
+                        return False
+                except Exception:
+                    pass
+                vf = v_obj.get_formula(period)
+                bf = b_obj.get_formula(period)
+                return vf is bf or (
+                    vf is not None
+                    and bf is not None
+                    and getattr(vf, "__code__", None) == getattr(bf, "__code__", None)
+                )
+
+            use_exact_ind_64 = _unmodified_no_direct_input(
+                "medicaid_ltss_countable_income"
+            ) and _unmodified_no_direct_input(
+                "medicaid_ltss_individual_countable_income"
+            )
+        if use_exact_ind_64:
+            au_size = person("medicaid_ltss_assistance_unit_size", period)
+            if np.any(au_size == 1):
+                from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_individual_countable_income import (
+                    _compute_individual_income_and_id_non_fsi_cp,
+                )
+
+                exact_ind_64, _ = _compute_individual_income_and_id_non_fsi_cp(
+                    person, period, parameters
+                )
+                income_cents = where(au_size == 1, exact_ind_64, income_cents)
         special_income_eligible = where(
             state == states.GA,
-            income_cents < limit_cents,
-            income_cents <= limit_cents,
+            np.round(income_cents, 9) < np.round(limit_cents, 9),
+            np.round(income_cents, 9) <= np.round(limit_cents, 9),
         )
 
         medically_needy_expenses = person(

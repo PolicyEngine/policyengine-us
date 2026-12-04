@@ -288,7 +288,7 @@ class medicaid_ltss_gross_earned_income(Variable):
                 n_base = len(base_keys)
                 is_axes_expanded = (
                     n_base > 0
-                    and n_people > n_base
+                    and n_people >= n_base
                     and n_people % n_base == 0
                     and all(
                         person_ids[i] == f"{base_keys[i % n_base]}{i // n_base}"

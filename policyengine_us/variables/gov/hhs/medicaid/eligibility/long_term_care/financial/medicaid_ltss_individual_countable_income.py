@@ -346,7 +346,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             n_base = len(base_keys)
             is_axes_expanded = (
                 n_base > 0
-                and n_people > n_base
+                and n_people >= n_base
                 and n_people % n_base == 0
                 and all(
                     person_ids[i] == f"{base_keys[i % n_base]}{i // n_base}"
