@@ -19,7 +19,7 @@ PRECISION_RESIDUAL_MAP = {
         "medicaid_ltss_reported_gross_unearned_income_precision_residual"
     ),
     "medicaid_ltss_gross_unearned_income": (
-        "medicaid_ltss_gross_unearned_income_override_precision_residual"
+        "medicaid_ltss_gross_unearned_income_precision_residual"
     ),
     "medicaid_ltss_gross_unearned_income_override": (
         "medicaid_ltss_gross_unearned_income_override_precision_residual"
@@ -28,7 +28,7 @@ PRECISION_RESIDUAL_MAP = {
         "medicaid_ltss_reported_gross_earned_income_precision_residual"
     ),
     "medicaid_ltss_gross_earned_income": (
-        "medicaid_ltss_gross_earned_income_override_precision_residual"
+        "medicaid_ltss_gross_earned_income_precision_residual"
     ),
     "medicaid_ltss_gross_earned_income_override": (
         "medicaid_ltss_gross_earned_income_override_precision_residual"
@@ -288,7 +288,7 @@ def preprocess_ltss_mn_situation(
     if not isinstance(people, dict):
         return situation
     axes = situation.get("axes")
-    axes_var_names = set()
+    ci_axis_periods = set()
     has_relevant_axis = False
     if isinstance(axes, (list, tuple)):
         for dim in axes:
@@ -298,14 +298,15 @@ def preprocess_ltss_mn_situation(
                 if not isinstance(ax, dict):
                     continue
                 ax_name = ax.get("name")
-                if ax_name:
-                    axes_var_names.add(ax_name)
+                if ax_name == COUNTABLE_INCOME_VAR:
+                    ax_p_c = ax.get("period") or default_period
+                    if ax_p_c is not None:
+                        ci_axis_periods.add(_canon_period_str(ax_p_c))
                 if ax_name in PRECISION_RESIDUAL_MAP or ax_name in (
                     MN_EXPENSES_VAR,
                     STUDENT_REG_VAR,
                 ):
                     has_relevant_axis = True
-    ci_in_axes = COUNTABLE_INCOME_VAR in axes_var_names
     relevant_keys = (
         set(PRECISION_RESIDUAL_MAP)
         | set(CARRY_FORWARD_MONTHLY_VARS)
@@ -547,21 +548,29 @@ def preprocess_ltss_mn_situation(
         if axes_rewritten:
             out["axes"] = axes_list
 
-    for p_data in out_people.values():
+    sparse_reformed_supplied = {}
+    for p_idx, (pid, p_data) in enumerate(out_people.items()):
         if not isinstance(p_data, dict):
             continue
-        if not ci_in_axes and COUNTABLE_INCOME_VAR in p_data:
+        if COUNTABLE_INCOME_VAR in p_data:
             raw_val = p_data[COUNTABLE_INCOME_VAR]
             if isinstance(raw_val, dict):
                 kept = {}
                 redirected = {}
                 for k, v in raw_val.items():
-                    if _is_2026_or_later(k) and not _is_reformed_at(
-                        COUNTABLE_INCOME_VAR, k
+                    ck = _canon_period_str(k)
+                    if (
+                        ck not in ci_axis_periods
+                        and _is_2026_or_later(k)
+                        and not _is_reformed_at(COUNTABLE_INCOME_VAR, k)
                     ):
-                        redirected[_canon_period_str(k)] = v
+                        redirected[ck] = v
                     else:
                         kept[k] = v
+                        if v is not None and _is_reformed_at(COUNTABLE_INCOME_VAR, k):
+                            sparse_reformed_supplied.setdefault(
+                                (COUNTABLE_INCOME_VAR, ck), set()
+                            ).add(p_idx)
                 if redirected:
                     if kept:
                         p_data[COUNTABLE_INCOME_VAR] = kept
@@ -573,11 +582,24 @@ def preprocess_ltss_mn_situation(
                         for k, v in redirected.items():
                             p_data[COUNTABLE_INCOME_OVERRIDE_VAR].setdefault(k, v)
             elif (
-                default_period is None or _is_2026_or_later(default_period)
-            ) and not _is_reformed_at(COUNTABLE_INCOME_VAR, default_period):
+                (
+                    default_period is None
+                    or _canon_period_str(default_period) not in ci_axis_periods
+                )
+                and (default_period is None or _is_2026_or_later(default_period))
+                and not _is_reformed_at(COUNTABLE_INCOME_VAR, default_period)
+            ):
                 p_data.pop(COUNTABLE_INCOME_VAR)
                 if COUNTABLE_INCOME_OVERRIDE_VAR not in p_data:
                     p_data[COUNTABLE_INCOME_OVERRIDE_VAR] = raw_val
+            elif (
+                raw_val is not None
+                and default_period is not None
+                and _is_reformed_at(COUNTABLE_INCOME_VAR, default_period)
+            ):
+                sparse_reformed_supplied.setdefault(
+                    (COUNTABLE_INCOME_VAR, _canon_period_str(default_period)), set()
+                ).add(p_idx)
 
         for gross_var, gross_ov_var in DIRECT_GROSS_OVERRIDE_MAP.items():
             if gross_var not in p_data:
@@ -589,10 +611,14 @@ def preprocess_ltss_mn_situation(
                 for k, v in raw_val.items():
                     if v is None:
                         continue
+                    ck = _canon_period_str(k)
                     if _is_reformed_at(gross_var, k):
                         kept_g[k] = v
+                        sparse_reformed_supplied.setdefault((gross_var, ck), set()).add(
+                            p_idx
+                        )
                     else:
-                        redir_g[_canon_period_str(k)] = v
+                        redir_g[ck] = v
                 if redir_g:
                     if kept_g:
                         p_data[gross_var] = kept_g
@@ -607,6 +633,14 @@ def preprocess_ltss_mn_situation(
                 p_data.pop(gross_var)
                 if gross_ov_var not in p_data:
                     p_data[gross_ov_var] = raw_val
+            elif (
+                raw_val is not None
+                and default_period is not None
+                and _is_reformed_at(gross_var, default_period)
+            ):
+                sparse_reformed_supplied.setdefault(
+                    (gross_var, _canon_period_str(default_period)), set()
+                ).add(p_idx)
 
         for var_name, res_name in PRECISION_RESIDUAL_MAP.items():
             if var_name not in p_data:
@@ -632,6 +666,34 @@ def preprocess_ltss_mn_situation(
                 if r != 0.0:
                     p_data[res_name] = r
 
+    if sparse_reformed_supplied and meta is not None:
+        n_base_p = len(person_keys)
+        sparse_masks = {}
+        if axes_list is not None:
+            for dim in axes_list:
+                if not isinstance(dim, list):
+                    continue
+                for ax in dim:
+                    if isinstance(ax, dict):
+                        ax_n = ax.get("name")
+                        ax_p = ax.get("period") or default_period
+                        ax_i = ax.get("index", 0)
+                        if (
+                            ax_n in (COUNTABLE_INCOME_VAR, *DIRECT_GROSS_OVERRIDE_MAP)
+                            and ax_p is not None
+                            and isinstance(ax_i, int)
+                            and 0 <= ax_i < n_base_p
+                            and _is_reformed_at(ax_n, ax_p)
+                        ):
+                            sparse_reformed_supplied.setdefault(
+                                (ax_n, _canon_period_str(ax_p)), set()
+                            ).add(ax_i)
+        for (v_k, p_k), idxs in sparse_reformed_supplied.items():
+            if 0 < len(idxs) < n_base_p:
+                mask = [i in idxs for i in range(n_base_p)]
+                sparse_masks[(v_k, p_k)] = mask
+        if sparse_masks:
+            meta["sparse_reformed_masks"] = sparse_masks
     return out
 
 
@@ -683,57 +745,64 @@ def _invalidate_ltss_dependents(sim, period_obj, branch_name="default"):
 
     inv_tok = _IN_INVALIDATION.set(True)
     try:
-        for dep in INVALIDATED_DEPENDENT_VARS:
-            if dep not in sim.tax_benefit_system.variables:
-                continue
+        get_vis = getattr(sim, "_get_visible_branch_names", None)
+        vis_branches = list(get_vis()) if callable(get_vis) else [branch_name]
+        dep_vars = [
+            v_name
+            for v_name in sim.tax_benefit_system.variables
+            if "medicaid_ltss" in v_name
+            and not v_name.endswith("_precision_residual")
+            and not v_name.endswith("_explicit_marker")
+            and not v_name.endswith("_override")
+        ]
+        for dep in dep_vars:
             dep_h = sim.get_holder(dep)
             if dep_h is None:
                 continue
-            dep_inputs = set(dep_h.get_input_periods(branch_name=branch_name))
-            if period_obj is None:
-                if not dep_inputs:
-                    dep_h.delete_arrays(None, branch_name=branch_name)
-                    _evict_fast_cache(sim, dep)
+            for vb in vis_branches:
+                dep_inputs = set(dep_h.get_input_periods(branch_name=vb))
+                if period_obj is None:
+                    if not dep_inputs:
+                        dep_h.delete_arrays(None, branch_name=vb)
+                        _evict_fast_cache(sim, dep)
+                        continue
+                    periods_to_clear = set(_holder_known_periods(dep_h, vb))
+                    fc = getattr(sim, "_fast_cache", None)
+                    if isinstance(fc, dict):
+                        for k in list(fc.keys()):
+                            if isinstance(k, tuple) and len(k) >= 2 and k[0] == dep:
+                                if k[1] not in dep_inputs:
+                                    fc.pop(k, None)
+                    for p_del in periods_to_clear:
+                        if p_del not in dep_inputs:
+                            dep_h.delete_arrays(p_del, branch_name=vb)
+                            _evict_fast_cache(sim, dep, p_del)
                     continue
-                periods_to_clear = set(_holder_known_periods(dep_h, branch_name))
+                periods_to_clear = set(explicit_periods)
+                for stored_p in _holder_known_periods(dep_h, vb):
+                    if min_start is None or getattr(stored_p, "start", None) is None:
+                        periods_to_clear.add(stored_p)
+                    elif stored_p.start >= min_start:
+                        periods_to_clear.add(stored_p)
                 fc = getattr(sim, "_fast_cache", None)
                 if isinstance(fc, dict):
                     for k in list(fc.keys()):
                         if isinstance(k, tuple) and len(k) >= 2 and k[0] == dep:
-                            if k[1] not in dep_inputs:
-                                fc.pop(k, None)
+                            kp = k[1]
+                            if (
+                                kp in periods_to_clear
+                                or min_start is None
+                                or (
+                                    getattr(kp, "start", None) is not None
+                                    and kp.start >= min_start
+                                )
+                            ):
+                                if kp not in dep_inputs:
+                                    fc.pop(k, None)
                 for p_del in periods_to_clear:
                     if p_del not in dep_inputs:
-                        dep_h.delete_arrays(p_del, branch_name=branch_name)
+                        dep_h.delete_arrays(p_del, branch_name=vb)
                         _evict_fast_cache(sim, dep, p_del)
-                continue
-            # Collect all periods to delete: explicit window plus any cached/stored
-            # future periods that could carry forward or reference this update.
-            periods_to_clear = set(explicit_periods)
-            for stored_p in _holder_known_periods(dep_h, branch_name):
-                if min_start is None or getattr(stored_p, "start", None) is None:
-                    periods_to_clear.add(stored_p)
-                elif stored_p.start >= min_start:
-                    periods_to_clear.add(stored_p)
-            fc = getattr(sim, "_fast_cache", None)
-            if isinstance(fc, dict):
-                for k in list(fc.keys()):
-                    if isinstance(k, tuple) and len(k) >= 2 and k[0] == dep:
-                        kp = k[1]
-                        if (
-                            kp in periods_to_clear
-                            or min_start is None
-                            or (
-                                getattr(kp, "start", None) is not None
-                                and kp.start >= min_start
-                            )
-                        ):
-                            if kp not in dep_inputs:
-                                fc.pop(k, None)
-            for p_del in periods_to_clear:
-                if p_del not in dep_inputs:
-                    dep_h.delete_arrays(p_del, branch_name=branch_name)
-                    _evict_fast_cache(sim, dep, p_del)
     finally:
         _IN_INVALIDATION.reset(inv_tok)
 
@@ -753,8 +822,11 @@ def install_ltss_mn_input_hooks():
                 if meta.get("base_person_count") is not None:
                     sim._ltss_base_person_count = int(meta["base_person_count"])
                 if meta.get("synth_carry"):
-                    sim._ltss_synthesized_carry_forward = list(meta["synth_carry"])
-                    sim._ltss_synth_by_branch = {}
+                    sim._ltss_synth_local = list(meta["synth_carry"])
+                if meta.get("sparse_reformed_masks"):
+                    sim._ltss_sparse_reformed_masks = dict(
+                        meta["sparse_reformed_masks"]
+                    )
                 return sim
             finally:
                 _IN_BUILDER_LOAD.reset(load_tok)
@@ -957,40 +1029,23 @@ def install_ltss_mn_input_hooks():
             # Propagate post-build updates from a source month (or newly
             # corrected intermediate month!) to any synthetically copied
             # carry-forward months across ALL replicated axis cells and on
-            # named branches independently of the default branch.
-            root_sim = _resolve_root_sim(sim)
-            base_synth = getattr(root_sim, "_ltss_synthesized_carry_forward", None)
-            if base_synth:
-                by_branch = getattr(root_sim, "_ltss_synth_by_branch", None)
-                if by_branch is None:
-                    by_branch = {}
-                    root_sim._ltss_synth_by_branch = by_branch
-                branch_key = (id(sim), branch_name)
-                if branch_key not in by_branch:
-                    inherited = None
-                    cur_anc = getattr(sim, "parent_branch", None)
-                    seen_anc = {id(sim)}
-                    while cur_anc is not None and id(cur_anc) not in seen_anc:
-                        seen_anc.add(id(cur_anc))
-                        anc_key = (
-                            id(cur_anc),
-                            getattr(cur_anc, "branch_name", "default"),
-                        )
-                        if anc_key in by_branch:
-                            inherited = list(by_branch[anc_key])
-                            break
-                        cur_anc = getattr(cur_anc, "parent_branch", None)
-                    if inherited is None:
-                        root_key = (
-                            id(root_sim),
-                            getattr(root_sim, "branch_name", "default"),
-                        )
-                        if root_key in by_branch:
-                            inherited = list(by_branch[root_key])
-                    by_branch[branch_key] = (
-                        inherited if inherited is not None else list(base_synth)
-                    )
-                synth_list = by_branch[branch_key]
+            # Store per-branch carry-forward metadata directly on each branch
+            # instance (no id(branch) registry) so temporary branches never
+            # collide after GC and clones inherit current edits cleanly.
+            synth_list = getattr(sim, "_ltss_synth_local", None)
+            if synth_list is None:
+                cur_anc = getattr(sim, "parent_branch", None)
+                seen_anc = {id(sim)}
+                while cur_anc is not None and id(cur_anc) not in seen_anc:
+                    seen_anc.add(id(cur_anc))
+                    anc_s = getattr(cur_anc, "_ltss_synth_local", None)
+                    if anc_s is not None:
+                        synth_list = list(anc_s)
+                        sim._ltss_synth_local = synth_list
+                        break
+                    cur_anc = getattr(cur_anc, "parent_branch", None)
+            if synth_list:
+                root_sim = _resolve_root_sim(sim)
                 remaining = []
                 to_propagate = []
                 for entry in synth_list:
@@ -1005,16 +1060,13 @@ def install_ltss_mn_input_hooks():
                         and getattr(e_target, "start", None) is not None
                         and e_source.start < period_obj.start < e_target.start
                     ):
-                        # Explicit intermediate-month update (e.g. August)
-                        # re-parents later synthesized months (e.g. September)
-                        # so August's value propagates forward cleanly.
                         remaining.append((e_var, e_idx, e_target, period_obj))
                         to_propagate.append((e_idx, e_target))
                         continue
                     remaining.append(entry)
                     if e_var == var_name and e_source == period_obj:
                         to_propagate.append((e_idx, e_target))
-                by_branch[branch_key] = remaining
+                sim._ltss_synth_local = remaining
                 if to_propagate:
                     new_arr = np.asarray(
                         _get_holder_array(holder, period_obj, branch_name)
@@ -1047,6 +1099,11 @@ def install_ltss_mn_input_hooks():
                                         upd_r[e_idx::base_n] = new_res[e_idx::base_n]
                                 set_input(res_h, e_target, upd_r, branch_name)
                         _invalidate_ltss_dependents(sim, e_target, branch_name)
+
+            # Dense post-build set_input overwrites all rows, clearing any sparse-reformed mask.
+            sr_masks = getattr(sim, "_ltss_sparse_reformed_masks", None)
+            if sr_masks and (var_name, _canon_period_str(period_obj)) in sr_masks:
+                sr_masks.pop((var_name, _canon_period_str(period_obj)), None)
 
             if residual is not None and res_name in sim.tax_benefit_system.variables:
                 res_holder = sim.get_holder(res_name)
@@ -1125,11 +1182,27 @@ def install_ltss_mn_input_hooks():
                     companions.append(STUDENT_REG_MARKER_VAR)
                 inv_tok = _IN_INVALIDATION.set(True)
                 try:
+                    sr_masks = getattr(sim, "_ltss_sparse_reformed_masks", None)
+                    if sr_masks:
+                        if p_obj is None:
+                            for k_sr in [k for k in sr_masks if k[0] == var_name]:
+                                sr_masks.pop(k_sr, None)
+                        else:
+                            sr_masks.pop((var_name, _canon_period_str(p_obj)), None)
                     for comp in companions:
                         if comp in sim.tax_benefit_system.variables:
                             comp_h = sim.get_holder(comp)
                             if comp_h is not None:
-                                orig_delete_arrays(comp_h, period, *args, **kwargs)
+                                get_vis_c = getattr(
+                                    sim, "_get_visible_branch_names", None
+                                )
+                                vis_c = (
+                                    list(get_vis_c())
+                                    if callable(get_vis_c)
+                                    else [getattr(sim, "branch_name", "default")]
+                                )
+                                for vbc in vis_c:
+                                    orig_delete_arrays(comp_h, period, branch_name=vbc)
                                 _evict_fast_cache(sim, comp, p_obj)
                     if (
                         var_name in INVALIDATION_TRIGGER_VARS
@@ -1146,38 +1219,114 @@ def install_ltss_mn_input_hooks():
 
     from policyengine_core.simulations.simulation import Simulation as CoreSimulation
 
+    def _copy_ltss_sim_metadata(src_sim, dst_sim):
+        if dst_sim is src_sim:
+            return
+        src_synth = getattr(src_sim, "_ltss_synth_local", None)
+        if src_synth is None:
+            cur_anc = getattr(src_sim, "parent_branch", None)
+            seen_anc = {id(src_sim)}
+            while cur_anc is not None and id(cur_anc) not in seen_anc:
+                seen_anc.add(id(cur_anc))
+                anc_s = getattr(cur_anc, "_ltss_synth_local", None)
+                if anc_s is not None:
+                    src_synth = anc_s
+                    break
+                cur_anc = getattr(cur_anc, "parent_branch", None)
+        if src_synth is not None:
+            dst_sim._ltss_synth_local = list(src_synth)
+        base_n = getattr(src_sim, "_ltss_base_person_count", None)
+        if base_n is not None:
+            dst_sim._ltss_base_person_count = base_n
+        src_masks = getattr(src_sim, "_ltss_sparse_reformed_masks", None)
+        if src_masks is not None:
+            dst_sim._ltss_sparse_reformed_masks = {
+                k: list(v) for k, v in src_masks.items()
+            }
+
     orig_get_branch = CoreSimulation.get_branch
     if not getattr(orig_get_branch, "_snapshots_ltss_carry_metadata", False):
 
         @wraps(orig_get_branch)
         def get_branch_with_ltss_snapshot(self, *args, **kwargs):
             branch = orig_get_branch(self, *args, **kwargs)
-            root_sim = _resolve_root_sim(self)
-            base_synth = getattr(root_sim, "_ltss_synthesized_carry_forward", None)
-            if base_synth and branch is not self:
-                by_branch = getattr(root_sim, "_ltss_synth_by_branch", None)
-                if by_branch is None:
-                    by_branch = {}
-                    root_sim._ltss_synth_by_branch = by_branch
-                child_key = (id(branch), getattr(branch, "branch_name", "default"))
-                if child_key not in by_branch:
-                    inherited = None
-                    cur_anc = self
-                    seen_anc = {id(branch)}
-                    while cur_anc is not None and id(cur_anc) not in seen_anc:
-                        seen_anc.add(id(cur_anc))
-                        anc_key = (
-                            id(cur_anc),
-                            getattr(cur_anc, "branch_name", "default"),
-                        )
-                        if anc_key in by_branch:
-                            inherited = list(by_branch[anc_key])
-                            break
-                        cur_anc = getattr(cur_anc, "parent_branch", None)
-                    by_branch[child_key] = (
-                        inherited if inherited is not None else list(base_synth)
-                    )
+            _copy_ltss_sim_metadata(self, branch)
             return branch
 
         get_branch_with_ltss_snapshot._snapshots_ltss_carry_metadata = True
         CoreSimulation.get_branch = get_branch_with_ltss_snapshot
+
+    orig_clone = getattr(CoreSimulation, "clone", None)
+    if orig_clone is not None and not getattr(
+        orig_clone, "_snapshots_ltss_carry_metadata", False
+    ):
+
+        @wraps(orig_clone)
+        def clone_with_ltss_snapshot(self, *args, **kwargs):
+            cloned = orig_clone(self, *args, **kwargs)
+            _copy_ltss_sim_metadata(self, cloned)
+            return cloned
+
+        clone_with_ltss_snapshot._snapshots_ltss_carry_metadata = True
+        CoreSimulation.clone = clone_with_ltss_snapshot
+
+    orig_core_calc = CoreSimulation._calculate
+    if not getattr(orig_core_calc, "_resolves_ltss_sparse_reformed_income", False):
+
+        @wraps(orig_core_calc)
+        def _calculate_with_sparse_reformed_income(self, variable_name, period=None):
+            result = orig_core_calc(self, variable_name, period)
+            if period is None:
+                return result
+            sr_masks = getattr(self, "_ltss_sparse_reformed_masks", None)
+            if not sr_masks:
+                return result
+            key = (variable_name, _canon_period_str(period))
+            base_mask = sr_masks.get(key)
+            if not base_mask:
+                return result
+            in_flight = getattr(self, "_ltss_sparse_reformed_in_flight", None)
+            if in_flight is None:
+                in_flight = set()
+                self._ltss_sparse_reformed_in_flight = in_flight
+            if key in in_flight:
+                return result
+            variable = self.tax_benefit_system.variables.get(variable_name)
+            if variable is None or not _is_var_reformed(
+                self.tax_benefit_system, variable_name, period_obj=period
+            ):
+                return result
+            in_flight.add(key)
+            try:
+                res_arr = np.asarray(result)
+                n_total = res_arr.shape[0]
+                n_base = len(base_mask)
+                if n_total == n_base:
+                    exp_mask = np.asarray(base_mask, dtype=bool)
+                elif n_base > 0 and n_total % n_base == 0:
+                    exp_mask = np.tile(
+                        np.asarray(base_mask, dtype=bool), n_total // n_base
+                    )
+                else:
+                    return result
+                if np.all(exp_mask):
+                    return result
+                from policyengine_core.simulations.simulation import _formula_simulation
+
+                population = self.get_variable_population(variable_name)
+                tok = _formula_simulation.set(self)
+                try:
+                    fb_raw = self._run_formula(variable, population, period)
+                finally:
+                    _formula_simulation.reset(tok)
+                if fb_raw is None:
+                    return result
+                fb_cast = self._cast_formula_result(fb_raw, variable)
+                return np.where(exp_mask, res_arr, fb_cast)
+            finally:
+                in_flight.discard(key)
+
+        _calculate_with_sparse_reformed_income._resolves_ltss_sparse_reformed_income = (
+            True
+        )
+        CoreSimulation._calculate = _calculate_with_sparse_reformed_income

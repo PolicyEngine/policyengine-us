@@ -425,15 +425,22 @@ class is_medicaid_ltss_income_eligible(Variable):
                     or target_period.start >= budget_start_period.start
                 ):
                     in_elig_cur = in_elig_cur | in_budget_mask
-                ft_cur = person("is_full_time_student", tp_yr) & in_elig_cur
+                cur_stu_age = _ssa_month_age(target_period)
+                # Under 20 CFR § 416.1861(a)(1) and VA DMAS M05 p. 60, ordinary
+                # school attendance qualifies starting in grade 7 (age >= 12),
+                # NOT elementary school; younger students in grade 7+ must pass
+                # explicit medicaid_ltss_is_ssi_regularly_attending_student.
+                ft_cur = (
+                    person("is_full_time_student", tp_yr)
+                    & (cur_stu_age >= 12)
+                    & in_elig_cur
+                )
                 stu_att_cur = np.where(reg_exp_cur, reg_att_cur, reg_att_cur | ft_cur)
                 is_stu_bd = stu_state_mask & (
                     person("is_blind", tp_yr)
                     | person("meets_ssi_disability_criteria", tp_yr)
                 )
-                is_stu_bd_age_cur = is_stu_bd & (
-                    _ssa_month_age(target_period) < stu_p.age_limit
-                )
+                is_stu_bd_age_cur = is_stu_bd & (cur_stu_age < stu_p.age_limit)
                 is_mn_student = is_stu_bd_age_cur & stu_att_cur
                 if np.any(is_mn_student):
                     stu_mo = float(stu_p.amount)
@@ -447,9 +454,23 @@ class is_medicaid_ltss_income_eligible(Variable):
                         and "ssi" in sim_s.tax_benefit_system.variables
                         else None
                     )
-                    ssi_input_yrs = (
+                    ssi_input_ps = (
                         set(ssi_h_s.get_input_periods(branch_name=branch_name))
                         if ssi_h_s is not None
+                        else set()
+                    )
+                    prior_elig_h = (
+                        person.get_holder(
+                            "medicaid_ltss_prior_month_student_exclusion_eligible"
+                        )
+                        if sim_s is not None
+                        and "medicaid_ltss_prior_month_student_exclusion_eligible"
+                        in sim_s.tax_benefit_system.variables
+                        else None
+                    )
+                    prior_elig_in_ps = (
+                        set(prior_elig_h.get_input_periods(branch_name=branch_name))
+                        if prior_elig_h is not None
                         else set()
                     )
                     for prev_m in range(1, cur_m):
@@ -471,10 +492,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                         # Under SSA POMS SI 00820.510, only months in which the
                         # applicant was actually eligible (inside the current
                         # budget period, explicitly flagged as prior-month
-                        # student-exclusion eligible, or receiving explicitly
-                        # reported SSI) consume the annual $9,730 student cap.
-                        # Private-pay institutional residence alone does NOT
-                        # burn the annual cap.
+                        # student-exclusion eligible, explicitly documented with
+                        # prior-month SSI student attendance when prior-month
+                        # eligibility was not explicitly set false, or receiving
+                        # explicitly reported monthly/annual SSI) consume the
+                        # annual $9,730 student cap. Private-pay institutional
+                        # residence alone does NOT burn the annual cap.
                         prev_in_elig = np.asarray(
                             person(
                                 "medicaid_ltss_prior_month_student_exclusion_eligible",
@@ -482,7 +505,14 @@ class is_medicaid_ltss_income_eligible(Variable):
                             ),
                             dtype=bool,
                         )
-                        if prev_p.this_year in ssi_input_yrs:
+                        if (
+                            prev_p not in prior_elig_in_ps
+                            and prev_p.this_year not in prior_elig_in_ps
+                        ):
+                            prev_in_elig = prev_in_elig | (prev_reg_exp & prev_reg)
+                        if prev_p in ssi_input_ps:
+                            prev_in_elig = prev_in_elig | (person("ssi", prev_p) > 0)
+                        elif prev_p.this_year in ssi_input_ps:
                             prev_in_elig = prev_in_elig | (
                                 person("ssi", prev_p.this_year) > 0
                             )
@@ -492,14 +522,16 @@ class is_medicaid_ltss_income_eligible(Variable):
                             and prev_p.start >= budget_start_period.start
                         ):
                             prev_in_elig = prev_in_elig | in_budget_mask
+                        prev_stu_age = _ssa_month_age(prev_p)
                         prev_ft = (
                             person("is_full_time_student", prev_p.this_year)
+                            & (prev_stu_age >= 12)
                             & prev_in_elig
                         )
                         prev_att = np.where(prev_reg_exp, prev_reg, prev_reg | prev_ft)
                         prev_qual = (
                             is_stu_bd
-                            & (_ssa_month_age(prev_p) < stu_p.age_limit)
+                            & (prev_stu_age < stu_p.age_limit)
                             & prev_att
                             & prev_in_elig
                         )

@@ -31,7 +31,33 @@ class medicaid_ltss_excluded_impairment_related_work_expenses(Variable):
         disabled = person("meets_ssi_disability_criteria", period.this_year)
         blind = person("is_blind", period.this_year)
         aged_threshold = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
-        below_aged_threshold = person("age", period.this_year) < aged_threshold
+        sim = getattr(person, "simulation", None)
+        bn = getattr(sim, "branch_name", "default") if sim is not None else "default"
+        has_age_input = False
+        has_by_input = False
+        if sim is not None:
+            age_h = person.get_holder("age")
+            has_age_input = age_h is not None and (
+                period.this_year in set(age_h.get_input_periods(branch_name=bn))
+            )
+            if "birth_year" in sim.tax_benefit_system.variables:
+                by_h = person.get_holder("birth_year")
+                has_by_input = by_h is not None and (
+                    period.this_year in set(by_h.get_input_periods(branch_name=bn))
+                )
+        eff_age = person("age", period.this_year)
+        if has_by_input and not has_age_input:
+            by = person("birth_year", period.this_year)
+            has_by_row = by > 0
+            raw_by_age = np.where(has_by_row, period.start.year - by, eff_age)
+            bm = person("social_security_birth_month", period.this_year)
+            bd = person("social_security_birth_day", period.this_year)
+            eff_bm = np.where(bm > 0, bm, 7)
+            eff_bd = np.where(bm > 0, np.where(bd > 0, bd, 2), 1)
+            cur_m = period.start.month
+            before_bday = (cur_m < eff_bm) | ((cur_m == eff_bm) & (eff_bd > 1))
+            eff_age = np.where(has_by_row & before_bday, raw_by_age - 1, raw_by_age)
+        below_aged_threshold = eff_age < aged_threshold
         state = person.household("state_code", period)
         qualifying_prior_receipt = person(
             "medicaid_ltss_received_disability_payments_before_age_65", period

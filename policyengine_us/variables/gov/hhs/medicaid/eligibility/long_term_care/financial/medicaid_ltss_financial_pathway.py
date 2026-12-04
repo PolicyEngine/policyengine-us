@@ -595,11 +595,14 @@ class medicaid_ltss_financial_pathway(Variable):
                 direct_ci = direct_ci + np.asarray(
                     ci_override_res, dtype=np.float32
                 ).astype(np.float64)
-            pathway_income64 = np.where(
-                ci_override < 0,
-                direct_ci,
-                pathway_income64,
-            )
+            if ci_reformed_path:
+                pathway_income64 = direct_ci
+            else:
+                pathway_income64 = np.where(
+                    ci_override < 0,
+                    direct_ci,
+                    pathway_income64,
+                )
         special_limit64 = np.asarray(special_income_limit, dtype=np.float32).astype(
             np.float64
         )

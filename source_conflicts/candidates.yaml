@@ -21412,8 +21412,8 @@ candidates:
     url: https://sites.google.com/wyo.gov/ecom/m1000-aged-blind-or-disabled-program/m1001-institutional-related/m1001c-hospice-care
   readings:
     statute: 42 U.S.C. section 1396a(a)(10)(A)(ii)(VII) and Wyoming State Plan Section 2 cover terminally ill individuals electing hospice only if they "would be eligible for Medicaid under the plan if they were in a medical institution," requiring an independent institutional categorical eligibility basis (e.g. ABD under the 300% special-income group).
-    other: Wyoming Medicaid Rules Chapter 18 section 8(a)(iv) expressly lists qualifying hospice election as an alternative category alongside aged, blind, or disabled status, and Wyoming EOM POL M1001C lists hospice requirements without requiring aged, blind, or disabled status as a separate eligibility factor, implying a standalone non-ABD hospice category.
-  example: A 50-year-old non-ABD Wyoming institutional hospice applicant with $2,500 monthly income fails closed as UNMODELED in the ABD institutional screen under 42 U.S.C. section 1396a(a)(10)(A)(ii)(VII) and Wyoming State Plan Section 2, versus qualifying for the 300% special-income hospice group under a standalone non-ABD reading of EOM POL M1001C.
+    other: Wyoming Medicaid Rules Chapter 18 section 8(a)(iv) lists qualifying hospice election as an alternative category alongside aged, blind, or disabled status, and Wyoming EOM POL M1001C explicitly waives the aged, blind, or disabled (ABD) categorical factor for hospice care (creating a broader state hospice eligibility rule outside the 300% ABD institutional pathway).
+  example: A 50-year-old non-ABD Wyoming institutional hospice applicant with $2,500 monthly income fails closed as UNMODELED in the modeled 300% ABD institutional screen under 42 U.S.C. section 1396a(a)(10)(A)(ii)(VII) and Wyoming State Plan Section 2, versus qualifying under Wyoming EOM POL M1001C's explicit waiver of the ABD factor.
   pe_us:
     follows: statute
     code:
@@ -21421,4 +21421,4 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
-  note: Federal statute and approved State Plan govern over manual omission of the ABD categorical requirement; non-ABD Wyoming hospice applicants fail closed as UNMODELED in this ABD institutional screen.
+  note: Federal statute and approved State Plan govern the modeled 300% ABD institutional route; Wyoming EOM POL M1001C's explicit ABD waiver for hospice care is outside this ABD institutional screen, so non-ABD Wyoming hospice applicants fail closed as UNMODELED.

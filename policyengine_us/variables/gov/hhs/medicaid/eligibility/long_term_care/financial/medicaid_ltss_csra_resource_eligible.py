@@ -233,7 +233,6 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 & va_valid_age
                 & (va_eff_age < 18)
                 & (assistance_unit_size == 1)
-                & ~person("medicaid_ltss_has_community_spouse", period)
             )
             va_non_abd_18_to_20_unmarried = (
                 (state == states.VA)

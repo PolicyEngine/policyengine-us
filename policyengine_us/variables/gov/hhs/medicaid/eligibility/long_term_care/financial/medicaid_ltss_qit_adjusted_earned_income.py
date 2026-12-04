@@ -97,16 +97,21 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
                 "medicaid_ltss_gross_earned_income",
                 period_obj=period,
             )
-        use_ov_res = (ov_res != 0) & (
-            (
-                (not gross_e_reformed)
-                & (ov_e >= 0)
-                & (gross_f32 == np.asarray(ov_e, dtype=np.float32))
-            )
-            | (
-                gross_e_direct
-                & (np.abs(ov_res) <= 0.51 * np.spacing(np.abs(gross_f32)))
-            )
+        direct_res = np.asarray(
+            person("medicaid_ltss_gross_earned_income_precision_residual", period),
+            dtype=np.float32,
+        )
+        use_direct_res = (
+            gross_e_direct
+            & (direct_res != 0)
+            & (np.abs(direct_res) <= 0.51 * np.spacing(np.abs(gross_f32)))
+        )
+        use_ov_res = (
+            (not gross_e_direct)
+            & (not gross_e_reformed)
+            & (ov_res != 0)
+            & (ov_e >= 0)
+            & (gross_f32 == np.asarray(ov_e, dtype=np.float32))
         )
         use_rep_res = (
             (not gross_e_reformed)
@@ -115,7 +120,11 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
             & (rep_res != 0)
             & (gross_f32 == np.asarray(rep_e, dtype=np.float32))
         )
-        income_res = np.where(use_ov_res, ov_res, np.where(use_rep_res, rep_res, 0.0))
+        income_res = np.where(
+            use_direct_res,
+            direct_res,
+            np.where(use_ov_res, ov_res, np.where(use_rep_res, rep_res, 0.0)),
+        )
         income = np.where(
             income_res != 0.0,
             np.maximum(
