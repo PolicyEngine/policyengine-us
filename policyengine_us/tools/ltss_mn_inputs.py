@@ -41,6 +41,8 @@ PRECISION_RESIDUAL_MAP = {
 
 COUNTABLE_INCOME_VAR = "medicaid_ltss_countable_income"
 COUNTABLE_INCOME_OVERRIDE_VAR = "medicaid_ltss_countable_income_override"
+COST_OF_CARE_VAR = "medicaid_ltss_cost_of_care"
+COST_OF_CARE_MARKER_VAR = "medicaid_ltss_cost_of_care_explicit_marker"
 
 
 def _scalar_residual(val):
@@ -88,19 +90,27 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
         return situation
     axes = situation.get("axes")
     ci_in_axes = False
+    coc_axis_periods = set()
     if isinstance(axes, (list, tuple)):
         for dim in axes:
             if not isinstance(dim, (list, tuple)):
                 continue
             for ax in dim:
-                if isinstance(ax, dict) and ax.get("name") == COUNTABLE_INCOME_VAR:
-                    ci_in_axes = True
-    needs_copy = False
+                if isinstance(ax, dict):
+                    if ax.get("name") == COUNTABLE_INCOME_VAR:
+                        ci_in_axes = True
+                    if ax.get("name") == COST_OF_CARE_VAR:
+                        ax_p = ax.get("period", default_period)
+                        if ax_p is not None:
+                            coc_axis_periods.add(str(ax_p))
+    needs_copy = bool(coc_axis_periods)
     for p_data in people.values():
         if not isinstance(p_data, dict):
             continue
-        if (not ci_in_axes and COUNTABLE_INCOME_VAR in p_data) or any(
-            k in p_data for k in PRECISION_RESIDUAL_MAP
+        if (
+            (not ci_in_axes and COUNTABLE_INCOME_VAR in p_data)
+            or COST_OF_CARE_VAR in p_data
+            or any(k in p_data for k in PRECISION_RESIDUAL_MAP)
         ):
             needs_copy = True
             break
@@ -110,6 +120,36 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
     for p_data in out["people"].values():
         if not isinstance(p_data, dict):
             continue
+        if coc_axis_periods:
+            m_dict = (
+                dict(p_data.get(COST_OF_CARE_MARKER_VAR, {}))
+                if isinstance(p_data.get(COST_OF_CARE_MARKER_VAR), dict)
+                else {}
+            )
+            for ax_p in coc_axis_periods:
+                m_dict[ax_p] = True
+            p_data[COST_OF_CARE_MARKER_VAR] = m_dict
+        if COST_OF_CARE_VAR in p_data:
+            raw_coc = p_data[COST_OF_CARE_VAR]
+            if isinstance(raw_coc, dict):
+                m_dict = (
+                    dict(p_data.get(COST_OF_CARE_MARKER_VAR, {}))
+                    if isinstance(p_data.get(COST_OF_CARE_MARKER_VAR), dict)
+                    else {}
+                )
+                for k in raw_coc:
+                    m_dict[k] = True
+                p_data[COST_OF_CARE_MARKER_VAR] = m_dict
+            elif default_period is not None:
+                m_dict = (
+                    dict(p_data.get(COST_OF_CARE_MARKER_VAR, {}))
+                    if isinstance(p_data.get(COST_OF_CARE_MARKER_VAR), dict)
+                    else {}
+                )
+                m_dict[str(default_period)] = True
+                p_data[COST_OF_CARE_MARKER_VAR] = m_dict
+            else:
+                p_data[COST_OF_CARE_MARKER_VAR] = True
         if not ci_in_axes and COUNTABLE_INCOME_VAR in p_data:
             raw_val = p_data.pop(COUNTABLE_INCOME_VAR)
             if COUNTABLE_INCOME_OVERRIDE_VAR not in p_data:
@@ -182,6 +222,23 @@ def install_ltss_mn_input_hooks():
                 res_holder = sim.get_holder(res_name)
                 if not res_holder.variable.is_neutralized:
                     set_input(res_holder, period, residual, branch_name)
+        if (
+            var_name == COST_OF_CARE_VAR
+            and not _IN_BUILDER_LOAD.get()
+            and not holder.variable.is_neutralized
+        ):
+            sim = getattr(holder, "simulation", None)
+            if (
+                sim is not None
+                and COST_OF_CARE_MARKER_VAR in sim.tax_benefit_system.variables
+            ):
+                m_holder = sim.get_holder(COST_OF_CARE_MARKER_VAR)
+                if not m_holder.variable.is_neutralized:
+                    arr_in = np.asarray(array)
+                    m_val = (
+                        np.ones(arr_in.shape, dtype=bool) if arr_in.ndim > 0 else True
+                    )
+                    set_input(m_holder, period, m_val, branch_name)
         return result
 
     set_input_with_ltss_precision._captures_ltss_mn_precision = True

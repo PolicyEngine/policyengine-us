@@ -1087,8 +1087,7 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US follows the manual; obtain its version effective on 2010-01-01 to confirm historical overlap.
 - id: us-ar:sra-no-copay-threshold
@@ -1112,8 +1111,7 @@ candidates:
     code:
     - policyengine_us/parameters/gov/states/ar/ade/oec/sra/rates/no_copay_smi_threshold.yaml
     - policyengine_us/variables/gov/states/ar/ade/oec/sra/rates/ar_sra_daily_copay.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US follows the sheet from 2025-11-01; obtain the plan URL and verify dates and waiver conditions.
 - id: us-az:claim-of-right-addback-condition
@@ -1140,8 +1138,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/az/tax/income/az_additions.py
     - policyengine_us/variables/gov/states/az/tax/income/az_agi.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: Verify the statutory reading and the instruction's limitation when Arizona uses its standard deduction.
 - id: us-az:claim-of-right-small-repayment-amendment
@@ -1166,8 +1163,7 @@ candidates:
   pe_us:
     follows: not-modelled
     code: []
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: Verify the legal basis for the amended-return remedy and treatment of exactly $3,000.
 - id: us-az:military-survivor-benefit-recipient
@@ -1750,8 +1746,7 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US follows state rules; verify the report's period of 2022-10-01 through 2023-09-30.
 - id: us-ca:snap-sua-elderly-disabled-implementation-timing
@@ -2002,8 +1997,7 @@ candidates:
   pe_us:
     follows: not-modelled
     code: []
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: Historical gap-fill candidate; verify contemporaneous law, the practice transition, eligible years, amount
     and refundability.
@@ -2089,8 +2083,7 @@ candidates:
     code:
     - policyengine_us/parameters/gov/states/co/tax/income/additions/federal_deductions/agi_threshold.yaml
     - policyengine_us/variables/gov/states/co/tax/income/additions/federal_deductions/co_federal_deduction_addback.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: Verify the guide's year coverage and the model's comparison operator.
 - id: us-co:federal-deduction-addback-net-of-state-tax-addback
@@ -3101,8 +3094,7 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US follows the state rule; verify report periods from 2022-10-01 through 2024-09-30.
 - id: us-fl:liheap-energy-in-unsubsidized-rent
@@ -4074,8 +4066,7 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US follows state rules; verify their effective text throughout the historical periods.
 - id: us-hi:tdi-wage-base-rounded-average
@@ -4986,8 +4977,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/states/il/idor/scretd/household_income_additions.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PolicyEngine adds tax_exempt_pension_income, the part of pension and annuity payments left out of gross income,
     because section 3.07(C) reaches annuities paid under "any other contract or agreement" and the form itself counts
@@ -5015,8 +5005,7 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US follows the state release; verify concurrent applicability during October 2022-September 2023.
 - id: us-in:claim-of-right-federal-deduction-eligibility
@@ -5380,8 +5369,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ky/tax/income/deductions/ky_itemized_deductions_unit.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: open
   note: A source-choice decision was requested; resolve the incorporated restriction and verify applicability beyond
     2025.
@@ -5586,8 +5574,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/la/tax/income/exemptions/personal/blind/la_blind_exemption.py
     - policyengine_us/variables/gov/states/la/tax/income/exemptions/personal/blind/la_blind_exemption_person.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: The statute-first rule requires adding the statutory qualifying conditions; first identify the section and
     verify the 2022 form treatment.
@@ -5614,8 +5601,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/la/tax/income/exempt_income/la_agi_exempt_income.py
     - policyengine_us/variables/gov/states/la/tax/income/la_agi.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: Verify the ruling's authority and continuing application in 2022-2026 after itemized deductions were restricted.
 - id: us-la:cpi-u-indexing-method
@@ -5847,8 +5833,7 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US follows the regulation from October 1, 2023; verify contemporaneous source versions.
 - id: us-ma:abd-couple-income-standard
@@ -6102,8 +6087,7 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US follows the regulation; the October 2016-September 2024 span is approximate and needs contemporaneous-source
     verification.
@@ -6560,8 +6544,7 @@ candidates:
     follows: conflicting-source
     code:
     - policyengine_us/parameters/gov/states/md/tax/income/agi/subtractions/pension/max_amount.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: The statute-first rule requires changing worksheet-based amounts after verifying the statutory benefit definition
     and annual comparisons.
@@ -6746,8 +6729,7 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US follows state rules; verify contemporaneous versions and precise years for the report editions.
 - id: us-md:unmarried-childless-eitc-filing-status
@@ -6768,8 +6750,7 @@ candidates:
     follows: gap-fill
     code:
     - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/md_qualifies_for_unmarried_childless_eitc.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: Identify the instructions and years, then determine whether the gloss fills a silence or impermissibly narrows
     eligibility.
@@ -7046,8 +7027,7 @@ candidates:
     follows: not-modelled
     code:
     - policyengine_us/parameters/gov/states/mi/tax/income/credits/refundable.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: Verify annual applicability, especially the small-repayment example after federal deduction changes.
 - id: us-mi:household-resources-dependent-amounts
@@ -7137,8 +7117,7 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US follows the manual and surrounding report editions; obtain contemporaneous BEM 556 for October 2022-September
     2023.
@@ -7398,8 +7377,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/mn/tax/income/deductions/mn_itemized_deductions.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: Establish the guidance's statutory basis and reconcile M1SA with M1REF.
 - id: us-mn:wagering-losses-itemized-limitation-exclusion
@@ -8168,8 +8146,7 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/variables/gov/states/mo/dss/ssp/mo_sab_countable_income.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US follows the manual; establish applicable years and reconcile the table.
 - id: us-mo:snap-child-support-exclusion
@@ -8194,8 +8171,7 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US follows state sources; verify October 2017-September 2022 versions and the report page anchor.
 - id: us-mo:snap-student-child-care-claim-cap
@@ -8417,8 +8393,7 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/states/ms/mdhs/liheap/unearned_income_sources.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US follows the manual from October 1, 2025; verify the checklist's meaning and the manual's administrative-code
     status.
@@ -9080,8 +9055,7 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/variables/gov/states/nc/ncdhhs/lieap/nc_lieap_income.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US follows the manual; verify the plan item and supplied page anchor and reconcile income definitions.
 - id: us-nc:lieap-insurance-payments
@@ -9106,8 +9080,7 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/states/nc/ncdhhs/lieap/unearned_income_sources.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US follows the manual from October 1, 2025; verify the insurance category's scope and whether unchecked
     means excluded.
@@ -9132,8 +9105,7 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US follows state rules from October 1, 2017; obtain historical versions because the supplied manual is
     a 2026 revision.
@@ -9687,8 +9659,7 @@ candidates:
     follows: not-modelled
     code:
     - policyengine_us/parameters/gov/states/ne/tax/income/agi/subtractions/subtractions.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: Verify whether the still-listed ruling applies during these years despite its obsolete tax base.
 - id: us-ne:ui-new-employer-rate-2022
@@ -10019,8 +9990,7 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/variables/gov/states/nj/dca/liheap/eligibility/nj_liheap_income_limit.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US follows the handbooks; establish authority for departure from the regulation readopted in 2025.
 - id: us-nj:liheap-income-floor-vs-smi-limit
@@ -10075,8 +10045,7 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/variables/gov/states/nj/dca/liheap/income/nj_liheap_countable_income.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US counts TANF under the handbook; obtain the plan URL, verify the anchor and General Assistance treatment,
     and do not infer a contrary handbook rule for strike pay.
@@ -10731,8 +10700,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/ny/otda/heap/eligibility/ny_heap_household_size.py
     - policyengine_us/variables/gov/states/ny/otda/heap/eligibility/ny_heap_is_excluded_person.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US follows the manual; resolve the regulation-manual hierarchy without assuming a statute ruling.
 - id: us-ny:heap-income-limits-for-large-households
@@ -10761,8 +10729,7 @@ candidates:
     code:
     - policyengine_us/parameters/gov/states/ny/otda/heap/eligibility/fpg_rate.yaml
     - policyengine_us/variables/gov/states/ny/otda/heap/eligibility/ny_heap_income_limit.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US follows the manual and plan; verify the matrix discrepancy for sizes 14 and above.
 - id: us-ny:heap-other-income-catch-all
@@ -12253,8 +12220,7 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/states/or/ohcs/liheap/payment/income_band.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US extends the final band through the eligibility limit; verify the table bounds and payment effect at
     the boundary.
@@ -12505,8 +12471,7 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US follows the handbook; verify its historical applicability to the report periods.
 - id: us-pa:ssp-care-home-levels
@@ -12691,8 +12656,7 @@ candidates:
     follows: gap-fill
     code:
     - policyengine_us/parameters/gov/territories/pr/tax/income/credits/earned_income/eligibility/min.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: Verify whether statutory silence permits the instruction's age restriction; no individual policy ruling
     is supplied.
@@ -12717,8 +12681,7 @@ candidates:
     follows: gap-fill
     code:
     - policyengine_us/parameters/gov/territories/pr/tax/income/credits/earned_income/eligibility/separate_filer.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: Verify whether statutory silence permits the filing-status restriction; no individual policy ruling is supplied.
 - id: us-ri:liheap-income-floor-vs-smi-limit
@@ -14977,8 +14940,7 @@ candidates:
     follows: not-modelled
     code:
     - policyengine_us/parameters/gov/states/va/tax/income/credits/refundable.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: Retain as a disputable gap-fill; verify authority for the binding federal method and refundable withholding
     treatment.
@@ -15112,8 +15074,7 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US follows Virginia's regulation; verify the federal-fiscal-2024 report against the contemporaneous rule.
 - id: us-va:tanf-up-standards-below-tanf
@@ -15470,8 +15431,7 @@ candidates:
     follows: gap-fill
     code:
     - policyengine_us/variables/gov/states/vt/tax/income/adjusted_gross_income/subtractions/vt_medical_expense_deduction.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US treats the worksheet as filling silence about actual itemization; verify that interpretation against
     the statutory phrase.
@@ -15745,8 +15705,7 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+    prs: []
   state: unreviewed
   note: PE-US follows Vermont's deduction; evidence concerns federal fiscal 2016-2017 and 2024 only, with intervening
     years unasserted.
@@ -21330,23 +21289,75 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
   note: Federal statute-first rule applies. The shared medicaid_ltss_grandfathered_pre_2006_home_equity input follows DRA section 6014(b)'s January 1, 2006 federal cutoff over 55 Pa. Code section 178.62a.
-- id: us-ri:medicaid-ltss-csra-first-of-month-snapshot
+- id: us-mi:medicaid-ltss-community-spouse-refusal-to-verify
   program: medicaid-ltss
   years:
     from: 2026
     type: calendar
-  question: Is Rhode Island's spousal resource snapshot valued as of the beginning of the first continuous period of institutionalization under 42 U.S.C. section 1396r-5(c)(1)(A), or as of the first day of the calendar month under 210-RICR-50-00-6 section 6.5.2(B)(1)?
+  question: When a Michigan community spouse refuses to cooperate or verify resources, does 42 U.S.C. section 1396r-5(c)(3) protect an institutionalized applicant who assigns support rights (or cannot due to impairment, or faces undue hardship) under the individual asset limit, or does Michigan BEM 402 page 12 mandate denial for community-spouse refusal to verify?
   sources:
   - kind: statute
-    citation: 42 U.S.C. section 1396r-5(c)(1)(A)
-    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_1_A
-  - kind: regulation
-    citation: 210-RICR-50-00-6 section 6.5.2(B)(1)
-    url: https://rules.sos.ri.gov/regulations/part/210-50-00-6
+    citation: 42 U.S.C. section 1396r-5(c)(3)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_3
+  - kind: manual
+    citation: Michigan MDHHS Bridges Eligibility Manual BEM 402 (BPB 2026-016, July 1, 2026), p. 12
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/402.pdf#page=12
   readings:
-    statute: 42 U.S.C. section 1396r-5(c)(1)(A) computes the spousal share as one-half of combined countable resources as of the beginning of the first continuous period of institutionalization.
-    other: 210-RICR-50-00-6 section 6.5.2(B)(1) defines the point of continuous LTSS for a health institution as the first day of the month in which continuous services began.
-  example: For a July 20, 2026 Rhode Island admission where the couple held $100,000 on July 1 and $200,000 on July 20, the federal start-of-stay snapshot yields a $100,000 CSRA versus $50,000 under the first-of-month regulation.
+    statute: 42 U.S.C. section 1396r-5(c)(3) bars denying an institutionalized spouse solely for excess community-spouse resources when the applicant assigns support rights, cannot execute assignment due to physical or mental impairment, or denial would work undue hardship.
+    other: Michigan BEM 402 page 12 states that "Refusal of the community spouse to provide necessary information or verification about his assets results in ineligibility for the client."
+  example: A Michigan institutional applicant holding $9,950 in individual assets whose community spouse holds $300,000 and refuses to cooperate passes initial asset eligibility when medicaid_ltss_community_spouse_refusal_exception is true under 42 U.S.C. section 1396r-5(c)(3), versus failing under literal BEM 402 page 12 text.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_community_spouse_refusal_exception.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal statute-first rule applies. Michigan honors the month-scoped federal spousal refusal exception under 42 U.S.C. section 1396r-5(c)(3).
+- id: us-mi:medicaid-ltss-mmmna-shelter-standard-rounding
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: During January through June 2026, does Michigan's excess shelter allowance subtract the exact 30% statutory shelter threshold ($793.125 = 30% of $2,643.75) under 42 U.S.C. section 1396r-5(d)(4)(A), or the rounded $793.13 shelter standard published in MDHHS BEM 546 (BPB 2025-017)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(4)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#d_4
+  - kind: manual
+    citation: Michigan MDHHS Bridges Eligibility Manual BEM 546 (BPB 2025-017 Jan-Jun 2026 shelter standard $793.13; updated to $811.50 in BPB 2026-026)
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/546.pdf#page=5
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(4)(A) defines excess shelter allowance as shelter costs exceeding 30 percent of the basic MMMNA ($2,643.75 * 0.30 = $793.125 in Jan-Jun 2026).
+    other: Michigan BEM 546 published a rounded $793.13 monthly shelter standard for Jan-Jun 2026, reducing excess shelter allowances by half a cent.
+  example: In June 2026 with $1,000 community-spouse shelter expenses, 42 U.S.C. section 1396r-5(d)(4)(A) yields $2,643.75 + ($1,000 - $793.125) = $2,850.625 versus $2,850.62 under BEM 546's $793.13 rounding.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/federal/mmmna/shelter_threshold_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal statute-first rule applies. The screen computes exact 30% of the federal basic MMMNA ($793.125 Jan-Jun 2026; $811.50 Jul-Dec 2026).
+- id: us-wi:medicaid-ltss-csra-first-vs-most-recent-stay
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is Wisconsin's spousal asset assessment snapshot valued as of the beginning of the first continuous period of institutionalization under 42 U.S.C. section 1396r-5(c)(1)(A) and Wis. Stat. section 49.455(5)(a), or as of the most recent continuous period of institutionalization under Wis. Admin. Code section DHS 103.075(4)(b) and Wisconsin MEH section 18.4.2?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(1)(A) and Wis. Stat. section 49.455(5)(a)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_1_A
+  - kind: guidance
+    citation: Wisconsin DHA Hearing Decision MGE-202611 (pp. 2-3), citing Wis. Admin. Code section DHS 103.075(4)(b) and MEH section 18.4.2
+    url: https://doa-dha.wisconsin.gov/Shared%20Documents/202611.pdf#page=3
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A) and Wis. Stat. section 49.455(5)(a) value the spousal resource snapshot as of the beginning of the first continuous period of institutionalization (of 30 days or more) on or after September 30, 1989.
+    other: Wisconsin MEH section 18.4.2 and DHA administrative decisions (e.g., MGE-202611 p. 3) describe valuing countable assets at the beginning of the most recent continuous period of institutionalization of 30 days or more.
+  example: For a couple holding $240,000 at a 2024 first continuous stay and $120,000 at a 2026 second stay, the statutory first-stay snapshot yields a $120,000 CSRA versus $60,000 under a most-recent-stay snapshot.
   pe_us:
     follows: statute
     code:
@@ -21355,48 +21366,75 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
-  note: Federal statute-first rule applies. Callers supply combined countable resources as of the actual start of the first continuous period of institutionalization per 42 U.S.C. section 1396r-5(c)(1)(A).
-- id: us-ri:medicaid-ltss-home-equity-183-day-dependency
+  note: Federal and state statute-first rule applies. Callers supply combined countable resources as of the beginning of the first continuous period of institutionalization per 42 U.S.C. section 1396r-5(c)(1)(A).
+- id: us-wi:medicaid-ltss-home-equity-statutory-vs-federal-minimum
   program: medicaid-ltss
   years:
     from: 2026
     type: calendar
-  question: Do Rhode Island's home-equity residency exceptions exempt any home lawfully occupied by a spouse, child under age 21, or blind/disabled child under 42 U.S.C. section 1396p(f)(2), or require a dependent child and 183-day prior-year residency under 210-RICR-50-00-6 section 6.2(A)(12) and 210-RICR-40-00-3?
+  question: Is Wisconsin's 2026 Medicaid LTSS home-equity limit the CPI-indexed $752,000 federal minimum under 42 U.S.C. section 1396p(f)(1)(C) (implemented by Wisconsin DHS Operations Memo DMS-OPS-2025-24), or the unamended fixed $750,000 amount in Wis. Stat. section 49.47(4)(bc)1?
   sources:
   - kind: statute
-    citation: 42 U.S.C. section 1396p(f)(2)
-    url: https://www.law.cornell.edu/uscode/text/42/1396p#f_2
-  - kind: regulation
-    citation: 210-RICR-50-00-6 section 6.2(A)(12) and 210-RICR-40-00-3
-    url: https://rules.sos.ri.gov/regulations/part/210-50-00-6
+    citation: 42 U.S.C. section 1396p(f)(1)(C) and Wisconsin DHS Operations Memo DMS-OPS-2025-24 (eff. Jan. 1, 2026)
+    url: https://www.dhs.wisconsin.gov/dms/memos/ops/dms-ops-2025-24.pdf#page=2
+  - kind: statute
+    citation: Wis. Stat. section 49.47(4)(bc)1 (unamended $750,000 cap) and MEH section 16.8.1.4
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/49/iv/47/4/bc/1
   readings:
-    statute: 42 U.S.C. section 1396p(f)(2) exempts the home whenever a spouse, a child under age 21, or a blind or disabled child lawfully resides in the home, with no dependency or 183-day duration prerequisite.
-    other: 210-RICR-50-00-6 section 6.2(A)(12) and 210-RICR-40-00-3 define principal place of residence using a dependent child requirement and at least 183 days of residence in the prior 12 months.
-  example: A Rhode Island LTSS applicant with $900,000 home equity whose non-dependent 19-year-old child (or recently moved-in spouse) lawfully resides in the home passes under 42 U.S.C. section 1396p(f)(2) versus failing a 183-day/dependency rule.
+    statute: 42 U.S.C. section 1396p(f)(1)(C) mandates annual CPI-U indexing of the federal minimum home-equity floor to $752,000 effective January 1, 2026, which Wisconsin DHS adopted via DMS-OPS-2025-24 so the state cap is not below the federal floor.
+    other: Unamended Wis. Stat. section 49.47(4)(bc)1 and legacy MEH section 16.8.1.4 headings still state a fixed $750,000 home-equity limit.
+  example: A Wisconsin nursing-facility applicant with $752,000 of home equity in 2026 passes under 42 U.S.C. section 1396p(f)(1)(C) and DMS-OPS-2025-24 versus failing the unamended $750,000 state statute text.
   pe_us:
     follows: statute
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/home_equity/minimum_limit.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
-  note: Federal statute-first rule applies. Any lawfully residing spouse, child under 21, or blind/disabled child exempts excess home equity without a 183-day or dependency prerequisite.
+  note: Federal statutory floor applies ($752,000 in 2026, matched by DHS Operations Memo DMS-OPS-2025-24).
+- id: us-ri:medicaid-ltss-csra-first-of-month-snapshot
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is Rhode Island's spousal resource snapshot valued as of the actual start date of the first continuous period of institutionalization under 42 U.S.C. section 1396r-5(c)(1)(A) and 210-RICR-50-00-6 sections 6.5.2(C)(1)(a) and (C)(2), or as of the first day of the calendar month under section 6.5.2(B)(1)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(1)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_1_A
+  - kind: regulation
+    citation: 210-RICR-50-00-6 sections 6.5.2(B)(1), 6.5.2(C)(1)(a), and 6.5.2(C)(2)
+    url: https://rules.sos.ri.gov/regulations/part/210-50-00-6
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A) (mirrored by the specific assessment text of 210-RICR-50-00-6 sections 6.5.2(C)(1)(a) and (C)(2), pooling resources "as of the date on which continuous LTSS in the health institution began") computes the spousal share as of the actual start date of the first continuous stay.
+    other: 210-RICR-50-00-6 section 6.5.2(B)(1) defines the point of continuous LTSS for a health institution as the first day of the calendar month in which continuous services began.
+  example: For a July 20, 2026 Rhode Island admission where the couple held $100,000 on July 1 and $200,000 on July 20, the federal start-of-stay snapshot yields a $100,000 CSRA versus $50,000 under section 6.5.2(B)(1)'s first-of-month definition.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_couple_countable_resources_at_first_institutionalization.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal statute-first rule applies (consistent with sections 6.5.2(C)(1)(a) and (C)(2)). Callers supply combined countable resources as of the actual start date of the first continuous period of institutionalization.
 - id: us-ri:medicaid-ltss-csra-july-increase-date
   program: medicaid-ltss
   years:
     from: 2026
     type: calendar
-  question: Do Rhode Island's minimum and maximum Community Spouse Resource Allowance (CSRA) bounds update annually on January 1 under 42 U.S.C. section 1396r-5(g) and CMS guidance, or on July 1 as stated in 210-RICR-50-00-6 section 6.5.2(D)?
+  question: Does Rhode Island's maximum Community Spouse Resource Allowance (CSRA) update annually on January 1 under 42 U.S.C. section 1396r-5(g) and CMS guidance, or on July 1 as stated in 210-RICR-50-00-6 section 6.5.2(D)(7)?
   sources:
   - kind: statute
-    citation: 42 U.S.C. section 1396r-5(g) and CMS CIB (Dec. 9, 2025)
+    citation: 42 U.S.C. section 1396r-5(g) and CMS CIB (April 27, 2026)
     url: https://www.law.cornell.edu/uscode/text/42/1396r-5#g
   - kind: regulation
-    citation: 210-RICR-50-00-6 section 6.5.2(D)
-    url: https://rules.sos.ri.gov/regulations/part/210-50-00-6
+    citation: 210-RICR-50-00-6 section 6.5.2(D)(7)
+    url: https://risos-apa-production-public.s3.amazonaws.com/EOHHS/REG_13485_20260707162657508.pdf#page=13
   readings:
-    statute: 42 U.S.C. section 1396r-5(g) indexes the federal minimum and maximum CSRA bounds for each calendar year beginning January 1 ($32,532 and $162,660 effective January 1, 2026).
-    other: 210-RICR-50-00-6 section 6.5.2(D) states that the Community Spouse Resource Standard is increased annually on July 1 by the Federal government.
+    statute: 42 U.S.C. section 1396r-5(g) indexes the federal maximum CSRA for each calendar year beginning January 1 ($162,660 effective January 1, 2026).
+    other: 210-RICR-50-00-6 section 6.5.2(D)(7) states that "The maximum amount of resources available under the Community Spouse Resource Standard for a non-LTSS spouse is increased annually on July 1 by the Federal government."
   example: In February 2026, a Rhode Island couple with $400,000 at institutionalization receives the 2026 federal maximum CSRA of $162,660 under 42 U.S.C. section 1396r-5(g) rather than 2025's $157,920.
   pe_us:
     follows: statute
@@ -21406,4 +21444,55 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
-  note: Federal statute-first rule applies. The screen applies the January 1 CPI-indexed federal CSRA bounds ($32,532-$162,660 in 2026) throughout the calendar year.
+  note: Federal statute-first rule applies. The screen applies the January 1 CPI-indexed federal CSRA maximum ($162,660 in 2026) throughout the calendar year.
+- id: us-ri:medicaid-ltss-mmmna-excess-shelter-formula
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Rhode Island compute the community-spouse excess shelter allowance as shelter costs exceeding 30% of the basic MMMNA under 42 U.S.C. section 1396r-5(d)(4), or by deducting shelter costs from the full MMMNA as worded in 210-RICR-50-00-8 section 8.6(C)(1)(d)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(4)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#d_4
+  - kind: regulation
+    citation: 210-RICR-50-00-8 section 8.6(C)(1)(d)
+    url: https://rules.sos.ri.gov/Regulations/Part/210-50-00-8
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(4) defines excess shelter allowance as the amount by which shelter costs exceed 30% of the basic MMMNA ($793.125 Jan-Jun 2026; $811.50 Jul-Dec 2026).
+    other: 210-RICR-50-00-8 section 8.6(C)(1)(d) states that "To determine the excess shelter allowance, the sum of all shelter costs is deducted from the minimum monthly maintenance of need allowance."
+  example: In July 2026 with $1,000 monthly shelter expenses, 42 U.S.C. section 1396r-5(d)(4) yields $2,705.00 + ($1,000 - $811.50) = $2,893.50 versus $2,705.00 if shelter were compared against the full $2,705.00 MMMNA.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal statute-first rule applies. The screen computes excess shelter above 30% of the federal basic MMMNA per 42 U.S.C. section 1396r-5(d)(4).
+- id: us-ri:medicaid-ltss-special-income-limit-gross-vs-ssi-disregards
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Rhode Island's 300% SSI special income limit test gross countable income without section 1382a(b) disregards under 42 U.S.C. section 1396b(f)(4)(C) and 42 C.F.R. section 435.1005, or after applying SSI disregards under the wording of 210-RICR-50-00-6 sections 6.4(C)(2)(b)-(c)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C) and 42 C.F.R. section 435.1005
+    url: https://www.law.cornell.edu/uscode/text/42/1396b#f_4_C
+  - kind: regulation
+    citation: 210-RICR-50-00-6 sections 6.4(C)(2)(b)-(c)
+    url: https://rules.sos.ri.gov/regulations/part/210-50-00-6
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) and 42 C.F.R. section 435.1005 cap federal financial participation for the 300% special income group at gross countable income without applying section 1382a(b) SSI income disregards ($20 general or $65 + 1/2 earned); applicants above the gross cap automatically route to Rhode Island's SSI-method medically needy pathway under section 6.4(C)(3) and 210-RICR-50-00-2 section 2.5.
+    other: 210-RICR-50-00-6 sections 6.4(C)(2)(b)-(c) describe the 300% SSI threshold as "countable income up to three hundred percent (300%) of the SSI rate based on the SSI method in Part 40-00-3 of this Title."
+  example: A Rhode Island nursing-facility applicant with $2,990 gross unearned income exceeds the $2,982 gross 300% special income cap under 42 U.S.C. section 1396b(f)(4)(C) and routes to INSTITUTIONAL_MEDICALLY_NEEDY (where the $20 SSI disregard applies), rather than qualifying under SPECIAL_INCOME at $2,970.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal statute-first rule applies. The 300% SPECIAL_INCOME cap tests gross countable income per 42 U.S.C. section 1396b(f)(4)(C) (excluding non-income items such as qualifying LTCI under § 6.4(F)); over-cap applicants flow automatically into RI's SSI-method INSTITUTIONAL_MEDICALLY_NEEDY pathway.

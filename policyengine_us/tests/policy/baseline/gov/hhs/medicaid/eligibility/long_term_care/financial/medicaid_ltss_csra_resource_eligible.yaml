@@ -4477,12 +4477,14 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_countable_resources: 2_001
       ri_ind_pass:
+        age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_countable_resources: 4_000
       ri_ind_fail:
+        age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
@@ -4490,6 +4492,7 @@
         medicaid_ltss_countable_resources: 4_001
       ri_feb_2026_max_csra_pass:
         # Conflict us-ri:medicaid-ltss-csra-july-increase-date: Feb 2026 uses Jan 1 federal max $162,660 (not 2025 $157,920).
+        age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
@@ -4500,6 +4503,7 @@
         medicaid_ltss_countable_resources: 4_000
         medicaid_ltss_community_spouse_countable_resources: 162_660
       ri_pre_1989_pass:
+        age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
@@ -4528,3 +4532,76 @@
       [0, 0, 100_000, 50_000, 0, 0, 0, 162_660, 0]
     medicaid_ltss_csra_resource_eligible:
       [true, false, true, true, false, true, false, true, true]
+
+- name: Case 57, Batch 9 Round-2 MI 12-month presumed asset eligible period & existing SSI-related exception (BEM 402 pp. 2, 4-5), MI/WI/RI month-scoped federal spousal refusal non-carryover, and WI/RI continuing transfer expiry.
+  input:
+    people:
+      mi_existing_ssi_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: true}
+        mi_medicaid_ltss_existing_ssi_related_recipient_exception: {2026-06: true}
+        medicaid_ltss_countable_resources: {2026-06: 20_000, 2026-07: 20_000}
+        medicaid_ltss_community_spouse_countable_resources: {2026-06: 300_000, 2026-07: 300_000}
+      mi_presumed_period_pass_then_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: false, 2026-07: false}
+        mi_medicaid_ltss_in_presumed_asset_eligible_period: {2026-06: true}
+        medicaid_ltss_countable_resources: {2026-06: 150_000, 2026-07: 150_000}
+      mi_refusal_no_carry:
+        # 42 U.S.C. § 1396r-5(c)(3) over BEM 402 p. 12: passes June with refusal flag, fails July when omitted.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_refusal_exception: {2026-06: true}
+        medicaid_ltss_countable_resources: {2026-06: 9_950, 2026-07: 9_950}
+        medicaid_ltss_community_spouse_countable_resources: {2026-06: 300_000, 2026-07: 300_000}
+      wi_transfer_then_expire:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: false, 2026-07: false}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-06: 200_000, 2026-07: 200_000}
+        medicaid_ltss_countable_resources: {2026-06: 102_000, 2026-07: 102_000}
+        medicaid_ltss_csra_resources_awaiting_transfer: {2026-06: 100_000, 2026-07: 0}
+      ri_refusal_no_carry:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_refusal_exception: {2026-06: true}
+        medicaid_ltss_countable_resources: {2026-06: 4_000, 2026-07: 4_000}
+        medicaid_ltss_community_spouse_countable_resources: {2026-06: 300_000, 2026-07: 300_000}
+    marital_units:
+      m1: {members: [mi_existing_ssi_pass]}
+      m2: {members: [mi_presumed_period_pass_then_fail]}
+      m3: {members: [mi_refusal_no_carry]}
+      m4: {members: [wi_transfer_then_expire]}
+      m5: {members: [ri_refusal_no_carry]}
+    households:
+      h_mi: {members: [mi_existing_ssi_pass, mi_presumed_period_pass_then_fail, mi_refusal_no_carry], state_code: {2026: MI}}
+      h_wi: {members: [wi_transfer_then_expire], state_code: {2026: WI}}
+      h_ri: {members: [ri_refusal_no_carry], state_code: {2026: RI}}
+  output:
+    medicaid_ltss_csra_resource_eligible:
+      2026-06: [true, true, true, true, true]
+      2026-07: [false, false, false, false, false]

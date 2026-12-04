@@ -227,6 +227,7 @@ class medicaid_ltss_financial_pathway(Variable):
         is_admission_month = person(
             "medicaid_ltss_is_month_of_institutional_admission", period
         )
+        both_institutional = person.marital_unit.sum(institutional) == 2
         same_facility_unmodeled_couple = (person.marital_unit.nb_persons() == 2) & (
             (
                 (
@@ -238,32 +239,26 @@ class medicaid_ltss_financial_pathway(Variable):
                     | (state == states.WY)
                     | (state == states.VA)
                     | (state == states.PA)
-                    | (state == states.MI)
-                    | (state == states.WI)
-                    | (state == states.RI)
                 )
                 & person.marital_unit(
                     "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
                     period,
                 )
             )
-            | ((state == states.KY) & (person.marital_unit.sum(institutional) == 2))
+            | (((state == states.KY) | (state == states.RI)) & both_institutional)
             | (
                 (state == states.IA)
                 & (
                     person.marital_unit(
                         "ia_medicaid_ltss_spouses_share_same_room", period
                     )
-                    | (
-                        person.marital_unit.any(is_admission_month)
-                        & (person.marital_unit.sum(institutional) == 2)
-                    )
+                    | (person.marital_unit.any(is_admission_month) & both_institutional)
                 )
             )
             | (
                 (state == states.SC)
                 & person.marital_unit.any(is_admission_month)
-                & (person.marital_unit.sum(institutional) == 2)
+                & both_institutional
             )
         )
         # Iowa Code § 633C.3(3): ICF/IID, specialized nursing-facility care,
@@ -585,11 +580,16 @@ class medicaid_ltss_financial_pathway(Variable):
         special_limit64 = np.asarray(special_income_limit, dtype=np.float32).astype(
             np.float64
         )
+        # Rhode Island 210-RICR-50-00-6 § 6.4(C)(2)-(3) restricts the EAD /
+        # LTSS medically needy adult pathways to adults age 19+ (children under
+        # age 19 are evaluated under MACC child pathways per 210-RICR-40-00-3).
+        ri_unmodeled_minor = (state == states.RI) & (monthly_age < 19)
         medically_needy_modeled_setting = (
             aged_blind_disabled
             & (assistance_unit_size == 1)
             & ~same_facility_unmodeled_couple
             & ~unmodeled_hospital_inpatient
+            & ~ri_unmodeled_minor
             & (
                 ((state == states.WA) & (institutional | washington_hcbs))
                 | (

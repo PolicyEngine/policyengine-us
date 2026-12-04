@@ -1,26 +1,41 @@
-Source: https://dhhs.michigan.gov/OLMWEB/EX/BP/Public/BEM/164.pdf ; BEM 166, 400, 402, 541, 546 ; RFT 240
-Extracted: Verbatim Michigan MDHHS Bridges Eligibility Manual & Reference Tables Manual excerpts on 2026-12-04
+Source: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/211.pdf ; https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/402.pdf ; https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/503.pdf ; https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/541.pdf ; https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/545.pdf ; https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/546.pdf ; https://dhhs.michigan.gov/OLMWEB/EX/RF/Public/RFT/240.pdf
+Extracted: Verbatim Michigan MDHHS Bridges Eligibility Manual & RFT excerpts on 2026-12-04
 
-=== BEM 164 (Extended-Care, 7-1-2020) ===
-This category is available only to L/H and waiver clients who are aged (65 or older), blind or disabled. ... Gross income cannot exceed 300 percent of the SSI federal benefit rate; see RFT 248.
+=== MI BEM 211 (BPB 2026-013, 5-1-2026, pp. 6-7) — Same-Facility Spouses ===
+Therefore, the above persons (including spouses residing in the same facility) are never considered to be living with others.
 
-=== BEM 166 (Group 2 Aged, Blind and Disabled) & RFT 240 (MA Monthly Protected Income Levels) ===
-Group Size 1 MA Monthly Protected Income Levels by County Shelter Area:
-Area I: $341 | Area II: $341 | Area III: $350 | Area IV: $375 | Area V: $391 | Area VI: $408.
+=== MI BEM 402 (BPB 2026-016, 7-1-2026, pp. 2, 5, 12) — Special Exception, Presumed Asset Eligible Period, & Refusal to Verify ===
+SPECIAL EXCEPTION POLICY
+Do not do an initial asset assessment, even if the client or community spouse requests it, and do not do initial eligibility (in this item) when at the time a client becomes an L/H, PACE, or waiver client:
+• The individual is already eligible for and receiving, SSI-related MA and one or both of the following is true:
+The client’s asset group for SSI-related MA included the spouse who is now the community spouse.
+The community spouse is eligible for, and receiving, SSI-related MA from Michigan, including as an SSI recipient.
+The client is considered asset eligible; therefore:
+• Begin the client’s presumed asset eligible period.
 
-=== BEM 541 (MA Income Deductions - SSI-Related Adults, BPB 2026-002, 1-1-2026) ===
-$20 DISREGARD: Subtract $20 from the fiscal group's remaining unearned income. Subtract $20 from the fiscal group's remaining earnings if there is no remaining unearned income.
-$65 + 1/2 DISREGARD: Disregard $65 plus 1/2 of the fiscal group's remaining earnings.
-
-=== BEM 400 (Assets, BPB 2026-032, 11-1-2026) ===
-For an asset group of one: $9,950 effective January 1, 2026. $9,660 effective January 1, 2025.
-For an asset group of two: $14,910 effective January 1, 2026.
-Home Equity Limit for Long Term Care Costs (p. 38): When the equity in the individual's homestead exceeds: $752,000 effective January 1, 2026.
-
-=== BEM 402 (Special MA Asset Rules) ===
-Minimum Resource Standard: $32,532 effective January 1, 2026.
-Maximum Resource Standard: $162,660 effective January 1, 2026.
 The 12-month period begins with the month following the processing month and is called the presumed asset eligible period.
+Exception: The 12-month period ends sooner if any of the following becomes true:
+• The continuous period of care ends.
+• The client’s spouse no longer meets the definition of a community spouse when the spouse enters L/H, a waiver, or PACE.
+• The client’s spouse dies or the couple divorces.
 
-=== BEM 546 (Post-Eligibility Patient-Pay Amounts, BPB 2026-026, 10-1-2026) ===
-The shelter standard for a month is $811.50. The basic allowance for a month is $2705.00. The maximum allowance for a month is $4066.50.
+Presumed Asset Eligible Period Ends
+When the presumed asset eligible period ends, use BEM 400 to determine the client’s asset eligibility. Count only the client’s assets, not the spouse's assets, to determine continued eligibility.
+
+INFORMATION UNAVAILABLE (p. 12)
+Refusal of the community spouse to provide necessary information or verification about his assets results in ineligibility for the client.
+
+=== MI BEM 541 (BPB 2026-002, 1-1-2026, pp. 1-3) — Blind and Impairment-Related Work Expenses Order ===
+Apply the deductions in the order listed to countable income as determined by using BEM 500 and 530.
+BLIND AND IMPAIRMENT-RELATED WORK EXPENSES
+Blind work expenses are costs which are reasonably attributable to a blind person earning income.
+Impairment-related work expenses are the cost of certain impairment-related services and items that a disabled person needs in order to work.
+Subtract allowable work expenses paid by a blind or disabled person from his own countable earned income.
+$20 DISREGARD
+Subtract $20 from the fiscal group's remaining unearned income. Subtract $20 from the fiscal group's remaining earnings if there is no remaining unearned income.
+$65 + 1/2 DISREGARD
+Disregard $65 plus 1/2 of the fiscal group's remaining earnings.
+
+=== MI BEM 546 (BPB 2026-026, 10-1-2026, p. 5; Jan-Jun 2026 BPB 2025-017 shelter standard $793.13) ===
+2. Excess shelter allowance. Subtract the appropriate shelter standard from the shelter expenses determined in step one. The shelter standard for a month is $811.50. The result is the excess shelter allowance.
+3. Total allowance. Add the excess shelter allowance to the appropriate basic allowance. The basic allowance for a month is $2705.00. The result, up to the appropriate maximum, is the total allowance. The maximum allowance for a month is $4066.50.

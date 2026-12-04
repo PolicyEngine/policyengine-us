@@ -1,24 +1,17 @@
-Source: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/39/39.4.htm ; Sections 15.7, 18.4, 18.6, 27.5, 27.6 (Release 26-03, Aug. 12, 2026)
-Extracted: Verbatim Wisconsin DHS Medicaid Eligibility Handbook excerpts on 2026-12-04
+Source: https://www.dhs.wisconsin.gov/forms/f0/f01297.pdf ; https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/27/27.5.htm ; https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/27/27.6.htm ; https://doa-dha.wisconsin.gov/Shared%20Documents/202611.pdf ; https://www.dhs.wisconsin.gov/dms/memos/ops/dms-ops-2025-24.pdf
+Extracted: Verbatim Wisconsin DHS Medicaid Eligibility Handbook, DHA Decision MGE-202611, & Operations Memo DMS-OPS-2025-24 excerpts on 2026-12-04
 
-=== MEH 39.4.1, 39.4.3, 39.4.4, 39.4.8 (EBD Assets and Income Tables, Release 26-03) ===
-SSI-Related Categorically Needy / Medically Needy Asset Limit (Group Size 1): $2,000.00.
-Institutions Categorically Needy Income Limit: $2,982.00 (eff. 1/1/2026).
-Institutions Personal Needs Allowance: $55.00 (eff. 7/1/2024).
-Community Spouse Lower Income Allocation Limit: $3,606.66 (eff. 7/1/2026; $3,525.00 Jan-Jun 2026 = 200% FPL for 2).
-Shelter Base Amount: $1,082.00 (eff. 7/1/2026; $1,057.50 Jan-Jun 2026).
-Community Spouse Income Allocation Maximum: $4,066.50 (eff. 1/1/2026).
-Community Spouse Asset Share (CSAS) Maximum: $162,660 (eff. 1/1/2026).
-Long-Term Care Home Equity Limit: $752,000 (eff. 1/1/2026).
+=== WI MEH 27.5.2 & 27.6.1-27.6.3 (Release 26-03, Aug. 12, 2026) — ILTC Monthly Need & Combined Spousal Test ===
+27.5.2: If income is greater than Institutions Categorically Needy Income Limit (39.4 EBD Assets and Income Tables) the person is ineligible for categorically needy Medicaid. If the income is greater than need (see 27.6 ILTC Monthly Need) the person is ineligible for medical needy Medicaid.
+27.6.1: Monthly need is the amount by which the institutionalized person’s expenses exceed his or her income. It is computed by adding together the following monthly costs: Personal needs allowance (Section 39.4 EBD Assets and Income Tables). Cost of institutional care (use the private care rate of the institution where the applicant or member resides). Cost of health insurance (Section 27.6.4 Health Insurance). Support payments (Section 15.7.2.1 Support Payments). Out-of-pocket medical costs. Work related expenses (Section 15.7.4 Impairment Related Work Expenses (IRWE)). Self-support plan (Section 15.7.2.2 Self-Support Plan). Expenses for establishing and maintaining a court-ordered guardianship or protective placement, including court ordered attorney or guardian fees. Other medical expenses.
+27.6.2: When you determine a hospitalized person’s monthly need use the average daily charge for the hospital the person is in. See Section 39.7 Hospital Daily Rates. If his or her hospital is not on the list, enter $2,318.08 on Long Term Care Gatepost/ Institutions screen.
+27.6.3: If both spouses are institutionalized and one has income greater than his or her monthly need, calculate the couple’s combined monthly need and compare it to their monthly income. If their combined monthly need exceeds their combined monthly income, both spouses may become eligible.
 
-=== MEH 18.4.3 & 18.4.6.1 (CSAS $50,000 Floor & 12-Month Transfer Period; Wis. Stat. § 49.455(6)(b)) ===
-IF the total countable assets of the couple are:
-$325,320 or more -> $162,660
-Less than $325,320 but greater than $100,000 -> 1/2 of the total countable assets of the couple
-$100,000 or less -> $50,000
-18.4.6.1: The institutionalized spouse must transfer the assets to the community spouse by the next regularly scheduled review (12 months).
+=== WI DHA Decision MGE-202611 (pp. 2-3) — First vs. Most Recent Continuous Period of Institutionalization ===
+p. 2: total amount of countable assets the applicant and his or her spouse own as of the beginning of the first continuous period of institutionalization of 30 days or more or the date the person was found functionally eligible for community waivers. MEH §18.4.2 and Wis. Admin. Code §DHS 103.075(4)(b).
+p. 3: countable assets that the couple owns at the beginning of the most recent continuous period of institutionalization of 30 days of more or as of the date the individual is found to be functionally eligible for community waivers. MEH §18.4.2, Wis. Admin. Code §DHS 103.075(4)(b), and Wis. Stat. §49.455(5)(a).
 
-=== MEH 27.5.2, 27.6.1, & 15.7.5 (ILTC Monthly Need & $65 + 1/2 Earned Income Deduction) ===
-27.5.2: If income is greater than Institutions Categorically Needy Income Limit (39.4) the person is ineligible for categorically needy Medicaid. If the income is greater than need (see 27.6 ILTC Monthly Need) the person is ineligible for medical needy Medicaid.
-27.6.1: Monthly need is computed by adding together: Personal needs allowance ($55), Cost of institutional care, Cost of health insurance, Support payments, Out-of-pocket medical costs, IRWE, Self-support plan, Court-ordered guardianship/attorney fees, Other medical expenses.
-15.7.5: To calculate the $65 and 1/2 earned income deduction, subtract $65 from the member's monthly earned income. Divide the result by two, and add $65.
+=== WI DHS Operations Memo DMS-OPS-2025-24 (Eff. Jan. 1, 2026) — $752,000 Federal Minimum vs. $750,000 Wis. Stat. § 49.47(4)(bc)1 ===
+CROSS-REFERENCE: Medicaid Eligibility Handbook, Section 16.8.1.4 Home Equity Over $750,000; 42 U.S. Code § 1396p(f); Wis. Stat. § 49.47(4)(bc)1.
+BACKGROUND: Effective January 1, 2026, Wisconsin’s existing LTC home equity limit will be below the 2026 federal minimum of $752,000, which is equivalent to the minimum DRA base amount of $500,000, adjusted for inflation starting in 2011. The Wisconsin Department of Health Services (DHS) is updating the LTC home equity limit effective January 1, 2026, so it is not lower than the federal minimum, and will make necessary adjustments in the future.
+POLICY: Effective January 1, 2026, the LTC home equity limit is $752,000.

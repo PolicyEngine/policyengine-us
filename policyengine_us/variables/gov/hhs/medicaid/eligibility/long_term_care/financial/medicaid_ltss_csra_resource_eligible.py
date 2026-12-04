@@ -173,7 +173,6 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.WY)
             | (state == states.VA)
             | (state == states.PA)
-            | (state == states.MI)
             | (state == states.WI)
             | (state == states.RI)
         )
@@ -348,7 +347,6 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.SC)
             | (state == states.VA)
             | (state == states.PA)
-            | (state == states.MI)
             | (state == states.WI)
             | (state == states.RI)
         )
@@ -709,15 +707,39 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         ordinary_initial_eligible = np.round(current_couple_resources, 6) <= np.round(
             csra64 + ak_additional_csra64 + resource_limit64, 6
         )
-        initial_community_spouse_eligible = ordinary_initial_eligible | (
-            spousal_refusal_exception
-            & (np.round(refusal_tested_resources, 6) <= np.round(resource_limit64, 6))
+        # Michigan BEM 402 pp. 2, 4-5: existing SSI-related Medicaid recipients
+        # whose prior asset group included the community spouse (or whose
+        # community spouse receives SSI-related MA/SSI) skip IAA/CSRA at
+        # initial eligibility and begin the 12-month presumed asset eligible
+        # period. During the 12-month presumed period, continuing eligibility
+        # passes without retesting current assets; once the presumed period
+        # ends, BEM 402 p. 5 tests only the applicant's own countable assets
+        # under BEM 400 ($9,950 limit in 2026) with no post-period transfer disregard.
+        mi_existing_ssi_exc = (state == states.MI) & person(
+            "mi_medicaid_ltss_existing_ssi_related_recipient_exception", period
+        )
+        mi_in_presumed_period = (state == states.MI) & person(
+            "mi_medicaid_ltss_in_presumed_asset_eligible_period", period
+        )
+        initial_community_spouse_eligible = (
+            ordinary_initial_eligible
+            | (
+                spousal_refusal_exception
+                & (
+                    np.round(refusal_tested_resources, 6)
+                    <= np.round(resource_limit64, 6)
+                )
+            )
+            | mi_existing_ssi_exc
         )
         community_spouse_eligible = (assistance_unit_size == 1) & where(
             is_initial_determination,
             initial_community_spouse_eligible,
-            np.round(continuing_applicant_resources, 6)
-            <= np.round(resource_limit64, 6),
+            mi_in_presumed_period
+            | (
+                np.round(continuing_applicant_resources, 6)
+                <= np.round(resource_limit64, 6)
+            ),
         )
         start_year = person(
             "wa_medicaid_ltss_most_recent_institutionalization_start_year", period

@@ -212,8 +212,21 @@ class is_medicaid_ltss_income_eligible(Variable):
             mn_fed_non_inc = _recover_cents(
                 max_(person("medicaid_ltss_excluded_non_income", target_period), 0)
             )
+            mn_ri_ltci = np.where(
+                st_t == st_vals.RI,
+                _recover_cents(
+                    max_(
+                        person(
+                            "ri_medicaid_ltss_qualifying_ltci_distributions",
+                            target_period,
+                        ),
+                        0,
+                    )
+                ),
+                0.0,
+            )
             mn_unearned_base = np.maximum(
-                mn_unearned_gross - mn_va_aa - mn_fed_non_inc, 0.0
+                mn_unearned_gross - mn_va_aa - mn_fed_non_inc - mn_ri_ltci, 0.0
             )
             mn_state_local_nb = np.minimum(
                 _recover_cents(
@@ -227,12 +240,19 @@ class is_medicaid_ltss_income_eligible(Variable):
                 ),
                 mn_unearned_base,
             )
-            # VA excludes wholly state/local needs-based assistance from
-            # countable unearned income (DMAS M1460.611; 20 CFR 416.1124(c)(2));
-            # PA counts it in unearned income but allows the $20 general
-            # disregard against it (55 Pa. Code § 181.131(b)).
+            # VA (DMAS M1460.611; 20 CFR 416.1124(c)(2)), MI (BEM 503: SDA/FIP/
+            # RCA), WI (MEH 15.3.37), and RI (210-RICR-40-00-3 § 3.4.4) exclude
+            # qualifying wholly state/local needs-based assistance from
+            # countable unearned income; PA counts it in unearned income but
+            # allows the $20 general disregard against it (55 Pa. Code § 181.131(b)).
+            excl_state_local_nb = (
+                (st_t == st_vals.VA)
+                | (st_t == st_vals.MI)
+                | (st_t == st_vals.WI)
+                | (st_t == st_vals.RI)
+            )
             mn_unearned = np.where(
-                st_t == st_vals.VA,
+                excl_state_local_nb,
                 np.maximum(mn_unearned_base - mn_state_local_nb, 0.0),
                 mn_unearned_base,
             )
@@ -245,7 +265,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                 )
             )
             mn_needs_based_bar = np.where(
-                (st_t == st_vals.VA) | (st_t == st_vals.PA),
+                excl_state_local_nb | (st_t == st_vals.PA),
                 np.maximum(mn_needs_based_raw - mn_state_local_nb, 0.0),
                 mn_needs_based_raw,
             )
@@ -264,8 +284,21 @@ class is_medicaid_ltss_income_eligible(Variable):
                     0,
                 )
             )
+            # Michigan BEM 541 deducts both Blind Work Expenses (BWE) and IRWE
+            # from countable earned income before the $20 spillover and before
+            # the $65 + 1/2 earned-income disregard.
+            mi_bwe = np.where(
+                st_t == st_vals.MI,
+                _recover_cents(
+                    max_(
+                        person("mi_medicaid_ltss_blind_work_expenses", target_period),
+                        0,
+                    )
+                ),
+                0.0,
+            )
             mn_countable_earned = np.maximum(
-                mn_earned - mn_unused_general - float(ssi_ex.earned) - mn_irwe,
+                mn_earned - mi_bwe - mn_irwe - mn_unused_general - float(ssi_ex.earned),
                 0.0,
             ) * (1.0 - float(ssi_ex.earned_share))
             abd_mn_ci = mn_unearned - mn_unearned_disregard + mn_countable_earned
@@ -319,13 +352,40 @@ class is_medicaid_ltss_income_eligible(Variable):
                 "medicaid_ltss_medically_needy_expenses_precision_residual",
                 target_period,
             )
-            coc_t = max_(person("medicaid_ltss_cost_of_care", target_period), 0)
-            coc_res_t = person(
-                "medicaid_ltss_cost_of_care_precision_residual", target_period
+            # In one-month calendar-month spenddown states (MI BEM 545, WI MEH
+            # 27.6, RI 210-RICR-50-00-2 § 2.5(B)(4)), prevent a prior month's
+            # cost of care or precision residual from carrying forward.
+            coc_explicit = person(
+                "medicaid_ltss_cost_of_care_explicit_marker", target_period
+            )
+            coc_single_month_state = (
+                (st_t == st_vals.MI) | (st_t == st_vals.WI) | (st_t == st_vals.RI)
+            )
+            coc_t = np.where(
+                coc_single_month_state & ~coc_explicit,
+                0.0,
+                max_(person("medicaid_ltss_cost_of_care", target_period), 0),
+            )
+            coc_res_t = np.where(
+                coc_single_month_state & ~coc_explicit,
+                0.0,
+                person("medicaid_ltss_cost_of_care_precision_residual", target_period),
             )
             mn_exp64 = _with_residual64(exp_t, exp_res_t)
             coc64 = _with_residual64(coc_t, coc_res_t)
-            return abd_mn_ci - mn_exp64 - coc64
+            wi_gross_ci = np.where(
+                has_ov & no_gross,
+                np.maximum(ov64, 0.0),
+                mn_earned + mn_unearned,
+            )
+            return (
+                abd_mn_ci - mn_exp64 - coc64,
+                abd_mn_ci,
+                coc64,
+                mn_exp64,
+                mn_irwe,
+                wi_gross_ci,
+            )
 
         va_group = person("va_medicaid_ltss_locality_group", period)
         va_groups = va_group.possible_values
@@ -342,7 +402,14 @@ class is_medicaid_ltss_income_eligible(Variable):
             ],
             default=float(p.va.medically_needy.income_level.GROUP_I),
         )
-        cur_month_balance = _abd_mn_month_balance(period)
+        (
+            cur_month_balance,
+            cur_abd_mn_ci,
+            cur_coc64,
+            cur_mn_exp64,
+            cur_mn_irwe,
+            cur_wi_gross_ci,
+        ) = _abd_mn_month_balance(period)
         va_institutional_mn_eligible = (
             (state == states.VA)
             & (setting == settings.INSTITUTIONAL)
@@ -361,8 +428,8 @@ class is_medicaid_ltss_income_eligible(Variable):
             pa_six_month_limit = float(p.pa.medically_needy.income_level)
             for offset in range(1, 6):
                 m_period = period.offset(offset, "month")
-                pa_six_month_balance = pa_six_month_balance + _abd_mn_month_balance(
-                    m_period
+                pa_six_month_balance = (
+                    pa_six_month_balance + _abd_mn_month_balance(m_period)[0]
                 )
                 pa_six_month_limit += float(
                     parameters(
@@ -378,8 +445,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                 va_institutional_mn_eligible, dtype=bool
             )
         # Michigan (BEM 166, BEM 541, RFT 240): Group 2 ABD medically needy
-        # spenddown compares SSI-disregarded income less medical expenses and
-        # cost of care against the applicant's county shelter area PIL ($341-$408).
+        # spenddown compares SSI-disregarded income (including BEM 541 BWE and
+        # IRWE before $20 and $65 + 1/2) less medical expenses and calendar-
+        # month cost of care against the applicant's county shelter area PIL.
         mi_area = person("mi_medicaid_ltss_shelter_area", period)
         mi_areas = mi_area.possible_values
         mi_pil = select(
@@ -406,35 +474,56 @@ class is_medicaid_ltss_income_eligible(Variable):
             & (setting == settings.INSTITUTIONAL)
             & (np.round(np.maximum(cur_month_balance, 0.0), 6) <= np.round(mi_pil, 6))
         )
-        # Wisconsin (MEH 27.5.2, 27.6.1, 15.7.4, 15.7.5, 39.4.3): ILTC Monthly
-        # Need compares countable income (applying $65 + 1/2 earned + IRWE
-        # without the $20 general disregard) against $55 PNA + cost of care +
-        # allowable medical/need expenses.
+        # Wisconsin (DHS Worksheet 04, MEH 27.5.2, 27.6.1, 27.6.3, Approved
+        # State Plan WI-25-0005 p. 69): ILTC Monthly Need compares TOTAL GROSS
+        # countable monthly income (no $20 or $65 + 1/2 earned disregard; that
+        # belongs to post-eligibility patient liability) against Total Monthly
+        # Need = $55 PNA + cost of institutional care + allowable medical/need
+        # expenses + full qualifying IRWE. When both spouses are
+        # institutionalized and elect the optional combined Monthly Need test
+        # (wi_medicaid_ltss_elects_combined_monthly_need), compare combined
+        # gross countable income against combined Monthly Need.
         wi_mn_active = (
             (state == states.WI)
             & (setting == settings.INSTITUTIONAL)
             & (pathway == pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
         )
         if np.any(wi_mn_active):
-            wi_month_balance = _abd_mn_month_balance(
-                period, apply_general_disregard=False
+            wi_pna = float(p.wi.medically_needy.personal_needs_allowance)
+            wi_monthly_need = wi_pna + cur_coc64 + cur_mn_exp64 + cur_mn_irwe
+            wi_individual_ok = np.round(cur_wi_gross_ci, 6) <= np.round(
+                wi_monthly_need, 6
+            )
+            wi_both_inst = (
+                (person.marital_unit.nb_persons() == 2)
+                & (person.marital_unit.sum(setting == settings.INSTITUTIONAL) == 2)
+                & person.marital_unit(
+                    "wi_medicaid_ltss_elects_combined_monthly_need", period
+                )
+            )
+            wi_combined_ok = wi_both_inst & (
+                np.round(person.marital_unit.sum(cur_wi_gross_ci), 6)
+                <= np.round(person.marital_unit.sum(wi_monthly_need), 6)
             )
             wi_institutional_mn_eligible = wi_mn_active & (
-                np.round(np.maximum(wi_month_balance, 0.0), 6)
-                <= np.round(
-                    float(p.wi.medically_needy.personal_needs_allowance),
-                    6,
-                )
+                wi_individual_ok | wi_combined_ok
             )
         else:
             wi_institutional_mn_eligible = np.zeros_like(
                 va_institutional_mn_eligible, dtype=bool
             )
-        # Rhode Island (210-RICR-50-00-6 § 6.4(C)(3), 210-RICR-40-00-3 § 3.3.7(8)):
-        # SSI-method medically needy spenddown against the $1,200 monthly MNIL.
+        # Rhode Island (210-RICR-50-00-2 §§ 2.5-2.7, 210-RICR-50-00-6
+        # § 6.4(C)(3), 210-RICR-40-00-3 § 3.3.7(8)): requires BOTH (1) SSI
+        # countable income <= projected institutional private-pay rate ceiling
+        # (§ 2.5(A); ri_medicaid_ltss_private_pay_rate if >= 0, else
+        # medicaid_ltss_cost_of_care), AND (2) remaining income after medical
+        # expenses and care cost <= $1,200 monthly MNIL (§ 2.5(B)).
+        ri_pp_raw = _recover_cents(person("ri_medicaid_ltss_private_pay_rate", period))
+        ri_private_pay_ceiling = np.where(ri_pp_raw >= 0, ri_pp_raw, cur_coc64)
         ri_institutional_mn_eligible = (
             (state == states.RI)
             & (setting == settings.INSTITUTIONAL)
+            & (np.round(cur_abd_mn_ci, 6) <= np.round(ri_private_pay_ceiling, 6))
             & (
                 np.round(np.maximum(cur_month_balance, 0.0), 6)
                 <= np.round(float(p.ri.medically_needy.income_level), 6)

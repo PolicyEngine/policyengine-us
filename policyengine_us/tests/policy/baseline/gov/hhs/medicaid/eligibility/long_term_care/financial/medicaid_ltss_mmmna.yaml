@@ -843,6 +843,7 @@
         medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
         medicaid_ltss_community_spouse_shelter_expenses: {2026-06: 2_000, 2026-07: 2_000}
       ri_shelter:
+        age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
         medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}

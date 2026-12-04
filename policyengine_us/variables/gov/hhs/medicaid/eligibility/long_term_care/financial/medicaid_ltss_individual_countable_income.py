@@ -1119,12 +1119,27 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.WI)
             | (state == states.RI)
         )
+        ri_ltci_raw = _recover_cents(
+            max_(person("ri_medicaid_ltss_qualifying_ltci_distributions", period), 0)
+        )
+        ri_ltci_excluded = where(
+            state == states.RI,
+            np.minimum(
+                ri_ltci_raw,
+                np.maximum(unearned - va_aa_excluded - in_ssi_excluded, 0.0),
+            ),
+            0.0,
+        )
         federal_non_income_excluded = where(
             federal_non_income_state,
             np.minimum(
                 federal_non_income_raw,
                 np.maximum(
-                    unearned - va_aa_excluded - in_ssi_excluded - ar_ltci_excluded,
+                    unearned
+                    - va_aa_excluded
+                    - in_ssi_excluded
+                    - ar_ltci_excluded
+                    - ri_ltci_excluded,
                     0.0,
                 ),
             ),
@@ -1452,6 +1467,7 @@ class medicaid_ltss_individual_countable_income(Variable):
             - va_aa_excluded
             - in_ssi_excluded
             - ar_ltci_excluded
+            - ri_ltci_excluded
             - federal_non_income_excluded
             - az_interest_div_excluded
             - ak_collection_excluded,

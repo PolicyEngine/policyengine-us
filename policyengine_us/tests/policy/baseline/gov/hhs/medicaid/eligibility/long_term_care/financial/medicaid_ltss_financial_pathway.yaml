@@ -1896,23 +1896,26 @@
       [UNMODELED, SPECIAL_INCOME, INSTITUTIONAL_MEDICALLY_NEEDY, SPECIAL_INCOME]
     is_medicaid_ltss_income_eligible: [false, true, true, false]
 
-- name: Case 35, Batch 9 Michigan, Wisconsin, and Rhode Island institutional pathways (300% SPECIAL_INCOME vs over-cap INSTITUTIONAL_MEDICALLY_NEEDY, 30-day hospital stays modeled, same-facility dual couples UNMODELED).
+- name: Case 35, Batch 9 Michigan, Wisconsin, and Rhode Island institutional pathways (300% SPECIAL_INCOME vs over-cap INSTITUTIONAL_MEDICALLY_NEEDY, 30-day hospital stays modeled, MI same-facility spouses individual per BEM 211 p. 6, RI minor < 19 & dual-LTSS spouses in different facilities UNMODELED).
   period: 2026-07
   input:
     people:
       mi_under_cap:
+        age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 2_982
       mi_over_cap:
+        age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 2_982.01
       mi_hosp:
+        age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_is_hospital_inpatient: true
@@ -1920,35 +1923,59 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 2_500
       wi_under_cap:
+        age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 2_982
       wi_over_cap:
+        age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 2_982.01
       ri_under_cap:
+        age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 2_982
       ri_over_cap:
+        age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 2_982.01
       mi_same_fac_1:
+        age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
       mi_same_fac_2:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ri_minor_17_unmodeled:
+        age: {2026: 17}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ri_diff_fac_1:
+        age: {2026: 76}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ri_diff_fac_2:
+        age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
@@ -1964,6 +1991,8 @@
       m8:
         members: [mi_same_fac_1, mi_same_fac_2]
         medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m9: {members: [ri_minor_17_unmodeled]}
+      m10: {members: [ri_diff_fac_1, ri_diff_fac_2]}
     households:
       h_mi:
         members: [mi_under_cap, mi_over_cap, mi_hosp, mi_same_fac_1, mi_same_fac_2]
@@ -1972,7 +2001,7 @@
         members: [wi_under_cap, wi_over_cap]
         state_code: {2026: WI}
       h_ri:
-        members: [ri_under_cap, ri_over_cap]
+        members: [ri_under_cap, ri_over_cap, ri_minor_17_unmodeled, ri_diff_fac_1, ri_diff_fac_2]
         state_code: {2026: RI}
   output:
     medicaid_ltss_financial_pathway:
@@ -1984,6 +2013,9 @@
         INSTITUTIONAL_MEDICALLY_NEEDY,
         SPECIAL_INCOME,
         INSTITUTIONAL_MEDICALLY_NEEDY,
+        SPECIAL_INCOME,
+        SPECIAL_INCOME,
+        UNMODELED,
         UNMODELED,
         UNMODELED,
       ]
