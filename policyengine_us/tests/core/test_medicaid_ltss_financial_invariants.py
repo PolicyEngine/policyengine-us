@@ -5593,3 +5593,117 @@ def test_batch7_round15_regressions():
             "is_medicaid_ltss_financial_threshold_eligible", "2026-01"
         ).astype(bool)
     ) == [False, False]
+
+
+def test_batch7_round19_regressions():
+    """Verify Batch 7 Round-19 P1 #1 (reformed gross source guard) & P1 #2 (delete_arrays invalidation)."""
+    from policyengine_core.periods import MONTH
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import Variable
+    from policyengine_us.model_api import USD, Person
+
+    # P1 #1: Reform replacing medicaid_ltss_gross_unearned_income with pension-only amounts ($3,100 & $12,050) must NOT apply LTCI deduction.
+    class _IaPensionOnlyGrossReform(Reform):
+        def apply(self):
+            class medicaid_ltss_gross_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "Pension-only gross unearned"
+
+                def formula(person, period, parameters):
+                    return (
+                        person("taxable_private_pension_income", period.this_year)
+                        / 12.0
+                    )
+
+            self.update_variable(medicaid_ltss_gross_unearned_income)
+
+    sim_ref = Simulation(
+        reform=_IaPensionOnlyGrossReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 37_200},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_100},
+                    "medicaid_ltss_long_term_care_insurance_income": {PERIOD: 200},
+                    "ia_medicaid_ltss_qualifying_ltci_reimbursements": {PERIOD: 200},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 144_600},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 12_050},
+                    "medicaid_ltss_long_term_care_insurance_income": {PERIOD: 200},
+                    "ia_medicaid_ltss_qualifying_ltci_reimbursements": {PERIOD: 200},
+                    "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 9_000},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {"h": {"members": ["a", "b"], "state_code": {YEAR: "IA"}}},
+        },
+    )
+    assert list(
+        sim_ref.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [False, False]
+    assert bool(sim_ref.calculate("ia_medicaid_ltss_mait_invalid", PERIOD)[1])
+
+    # P1 #2: Deleting direct medicaid_ltss_gross_unearned_income on default & named branches restores annual fallback ($3,100 & $12,050 fail).
+    sit_del = {
+        "people": {
+            "a": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "taxable_private_pension_income": {YEAR: 37_200},
+                "medicaid_ltss_gross_unearned_income": {PERIOD: 3_100},
+                "medicaid_ltss_long_term_care_insurance_income": {PERIOD: 200},
+                "ia_medicaid_ltss_qualifying_ltci_reimbursements": {PERIOD: 200},
+            },
+            "b": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "taxable_private_pension_income": {YEAR: 144_600},
+                "medicaid_ltss_gross_unearned_income": {PERIOD: 12_050},
+                "medicaid_ltss_long_term_care_insurance_income": {PERIOD: 200},
+                "ia_medicaid_ltss_qualifying_ltci_reimbursements": {PERIOD: 200},
+                "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 9_000},
+            },
+        },
+        "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+        "households": {"h": {"members": ["a", "b"], "state_code": {YEAR: "IA"}}},
+    }
+    sim_def = Simulation(situation=sit_del)
+    assert list(
+        sim_def.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [True, True]
+    sim_def.delete_arrays("medicaid_ltss_gross_unearned_income", PERIOD)
+    assert list(
+        sim_def.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [False, False]
+    assert bool(sim_def.calculate("ia_medicaid_ltss_mait_invalid", PERIOD)[1])
+
+    sim_br = Simulation(situation=sit_del)
+    br = sim_br.get_branch("ia_del_br")
+    assert list(
+        br.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [True, True]
+    br.delete_arrays("medicaid_ltss_gross_unearned_income", PERIOD)
+    assert list(
+        br.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [False, False]
+    assert bool(br.calculate("ia_medicaid_ltss_mait_invalid", PERIOD)[1])

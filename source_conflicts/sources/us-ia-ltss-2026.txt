@@ -1,5 +1,5 @@
-Source: https://www.legis.iowa.gov/docs/code/2026/633C.1.pdf ; https://www.legis.iowa.gov/docs/code/2026/633C.3.pdf ; https://hhs.iowa.gov/media/18990/download#page=1 ; https://hhs.iowa.gov/media/18990/download#page=17 ; https://hhs.iowa.gov/media/18990/download#page=18 ; https://hhs.iowa.gov/media/18990/download#page=19 ; https://www.legis.iowa.gov/docs/ACO/rule/441.75.82.pdf
-Extracted: Complete verbatim Iowa Code 2026 § 633C.1(1),(12), § 633C.3(1)-(3), Iowa Admin. Code r. 441-75.82(3)(d), and Iowa HHS Employees' Manual Title 8, Chapter I (General Letter No. 8-I-90, July 10, 2026, PDF pp. 1, 17-19 / printed pp. 46-48) on 2026-12-04
+Source: https://www.legis.iowa.gov/docs/code/2026/633C.1.pdf ; https://www.legis.iowa.gov/docs/code/2026/633C.3.pdf ; https://www.legis.iowa.gov/docs/iac/rule/11-26-2025.441.75.80.pdf ; https://www.legis.iowa.gov/docs/ACO/rule/441.75.82.pdf ; https://hhs.iowa.gov/media/18990/download#page=1 ; https://hhs.iowa.gov/media/4015/download#page=20 ; https://hhs.iowa.gov/media/4015/download#page=26 ; https://hhs.iowa.gov/media/4011/download#page=35 ; https://secure.ssa.gov/poms.nsf/lnx/0500815050
+Extracted: Complete verbatim Iowa Code 2026 § 633C.1(1),(12), § 633C.3(1)-(3), Iowa Admin. Code r. 441-75.80(1) & 441-75.82(3)(d), SSA POMS SI 00815.050D.1, and Iowa HHS Employees' Manual Title 8 Ch. I (pp. 17, 23, 46-48) & Ch. E (pp. 30, 44) on 2026-12-04
 
 === Iowa Code 2026, Section 633C.1(1), (12) (Definitions) ===
 1. “Available monthly income” means in reference to a medical assistance income trust beneficiary, any income received directly by the beneficiary, not from the trust, that counts as income in determining eligibility for medical assistance and any amounts paid to or otherwise made available to the beneficiary by the trustee pursuant to section 633C.3, subsection 1, paragraph “b”, or section 633C.3, subsection 2, paragraph “b”.
@@ -97,3 +97,20 @@ Mrs. S’s total income is less than 125 percent of the average charge for nursi
 
 2. Mr. T is in a nursing facility at the nursing facility level of care. He has social security benefits of $1,500 and a monthly pension of $1,138 per month. Only his social security check is deposited into his medical assistance income trust.
 Mr. T’s total income is less than 125 percent of the average charge for nursing facility care. The trust may set aside $10 per month for administration. The trust will pay Mr. T the $55 personal needs allowance each month Mr. T is income-eligible for Medicaid payment of nursing facility care using the medical assistance income trust.
+
+=== Iowa Admin. Code r. 441-75.80(1) (SSI Policy Reference) ===
+75.80(1) SSI policy reference. The statutes, regulations, and policy governing eligibility for SSI (collectively, “SSI policies”) are found in Title XVI of the Act (42 U.S.C. Sections 1381 through 1383f), in the federal regulations promulgated pursuant to Title XVI of the Act (20 CFR 416.101 to 416.2227), and in Part 5 of the program operations manual system published by the SSA.
+
+=== SSA POMS SI 00815.050D.1 (Cash Received in Conjunction With Medical or Social Services) ===
+c. Cash from any insurance policy which pays a flat rate benefit to the recipient without regard to the actual charges or expenses incurred is income.
+
+=== Iowa HHS Employees' Manual, Title 8, Chapter I, Printed Page 17 (PDF Page 20) — When Both Spouses Are in an Institution ===
+When both spouses are institutionalized and living in different facilities, treat each as a single individual. Do not count the income and resources of one spouse to determine the eligibility of the other spouse.
+
+=== Iowa HHS Employees' Manual, Title 8, Chapter I, Printed Page 23 (PDF Page 26) & Chapter E, Printed Pages 30 and 44 (PDF Pages 35 and 49) — Flat-Rate Insurance Benefits ===
+Benefits insurance policies that are paid to the policyholder are considered available to pay for facility care. Add them to the client participation for the benefit calculation. These payments are not considered income for eligibility as long as they are applied to the member’s cost of care. Any insurance payment retained by the member is considered income in the month of receipt and must be included in the eligibility determination.
+
+NOTE: Benefits from insurance policies that pay a flat rate to an individual are not considered income if:
+• The policy was purchased to pay for medical care and with regard to anticipated charges,
+• The benefit is payable only if the policy holder actually receives the type of medical care for which the policy was purchased, and
+• The benefit is actually used to pay for medical care for which the policy was purchased.

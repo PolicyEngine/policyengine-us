@@ -16,25 +16,29 @@ class medicaid_ltss_long_term_care_insurance_income(Variable):
         "post-eligibility patient payment), and Arkansas excludes LTCI "
         "payments from the 300% income cap under MS H-112 (Code of AR Rules "
         "Part 1333, p. 265) without requiring a Miller Income Trust unless "
-        "other countable income exceeds the cap. In Iowa, unrestricted or "
-        "retained LTCI payments remain countable income under 20 CFR "
-        "§ 416.1103(a)(5)(i)-(ii) and Iowa HHS Employees' Manual, Title 8, "
-        "Chapter I (printed p. 23 / PDF p. 26) and Chapter E (printed pp. 30 "
-        "and 44 / PDF pp. 35 and 49); report total LTCI receipts included in "
-        "reported gross unearned income here and also report the qualifying "
-        "medical/social-service reimbursement or restricted prospective "
-        "payment portion in ia_medicaid_ltss_qualifying_ltci_reimbursements "
-        "to exclude it from Iowa's 300% Special Income and 125% MAIT ceilings "
-        "(do not include direct insurer-to-provider payments under 20 CFR "
-        "§ 416.1103(a)(1) in gross income or either LTCI input)."
+        "other countable income exceeds the cap. In Iowa, unrestricted/retained "
+        "LTCI payments and flat-rate per-diem indemnity benefits paid without "
+        "regard to actual charges remain countable income under 42 U.S.C. "
+        "§ 1396b(f)(4)(C), 20 CFR § 416.1103(a)(5), 441 IAC 75.80(1), and SSA "
+        "POMS SI 00815.050D.1.c (ruling over Iowa HHS Employees' Manual Title "
+        "8 Ch. I printed p. 23 & Ch. E printed pp. 30 and 44; see "
+        "us-ia:medicaid-ltss-flat-rate-ltci-actual-use-exclusion). Report total "
+        "LTCI receipts included in reported gross unearned income here and "
+        "also report only the qualifying medical-care reimbursement or "
+        "restricted prospective payment portion under 20 CFR § 416.1103(a)(5) "
+        "(or nongovernmental social-service cash under (b)(3)) in "
+        "ia_medicaid_ltss_qualifying_ltci_reimbursements to exclude it from "
+        "Iowa's 300% Special Income and 125% MAIT ceilings (do not include "
+        "direct insurer-to-provider payments under 20 CFR § 416.1103(a)(1) in "
+        "gross income or either LTCI input)."
     )
     reference = (
         "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
         "https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=265",
         "https://www.ssa.gov/OP_Home/cfr20/416/416-1103.htm",
+        "https://secure.ssa.gov/poms.nsf/lnx/0500815050",
         "https://hhs.iowa.gov/media/4015/download#page=26",
         "https://hhs.iowa.gov/media/4011/download#page=35",
-        "https://hhs.iowa.gov/media/4011/download#page=49",
     )
 
     def formula(person, period, parameters):

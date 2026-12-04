@@ -21095,3 +21095,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
   note: Federal statute-first rule applies. PolicyEngine US excludes both valid earned and unearned QIT deposits in Nevada under 42 U.S.C. section 1396p(d)(4)(B)(i) and CMS State Medicaid Manual section 3259.7(C), overriding Nevada MAM F-520.6(a)(2)'s unearned-only manual wording.
+- id: us-ia:medicaid-ltss-flat-rate-ltci-actual-use-exclusion
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Under Iowa's 300% special income and MAIT institutional Medicaid LTSS screen, is a flat-rate per-diem long-term care insurance benefit paid directly to the policyholder without regard to actual charges countable income under 42 U.S.C. section 1396b(f)(4)(C), 20 CFR section 416.1103(a)(5), Iowa Admin. Code r. 441-75.80(1), and SSA POMS SI 00815.050D.1.c, or excluded when actually applied to covered medical care under Iowa HHS Employees' Manual Title 8 Chapter I (p. 23) and Chapter E (pp. 30 and 44, citing Youngberg v. Iowa DHS)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C), 20 CFR section 416.1103(a)(5), Iowa Admin. Code r. 441-75.80(1), and SSA POMS SI 00815.050D.1.c
+    url: https://www.legis.iowa.gov/docs/iac/rule/11-26-2025.441.75.80.pdf
+  - kind: manual
+    citation: Iowa HHS Employees' Manual, Title 8, Chapter I (printed p. 23 / PDF p. 26) and Chapter E (printed pp. 30 and 44 / PDF pp. 35 and 49, citing Youngberg v. Iowa DHS, Polk Co. District Court No. AA3294, June 12, 2000)
+    url: https://hhs.iowa.gov/media/4011/download#page=35
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) bars section 1396a(r)(2) income disregards on the 300% special income cap, and 441 IAC 75.80(1) expressly incorporates 20 CFR 416.101-416.2227 and SSA POMS Part 5; SSA POMS SI 00815.050D.1.c states that "Cash from any insurance policy which pays a flat rate benefit to the recipient without regard to the actual charges or expenses incurred is income."
+    other: Iowa HHS Employees' Manual Title 8 Chapter I (p. 23) and Chapter E (pp. 30 and 44) exclude flat-rate insurance benefits paid to the policyholder if the policy was purchased to pay for medical care with regard to anticipated charges, is payable only if the policyholder receives that care, and is actually applied to the member's cost of care.
+  example: An Iowa nursing-facility applicant with a $2,900 monthly pension and a $200 flat-rate per-diem LTCI benefit paid to the policyholder without regard to actual charges (even if applied to facility care) has $3,100 countable income and fails the $2,982 cap under 42 U.S.C. section 1396b(f)(4)(C) and 441 IAC 75.80(1) / POMS SI 00815.050D.1.c, versus $2,900 and passing under Iowa HHS Manual Ch. I p. 23 & Ch. E pp. 30, 44.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/ia_medicaid_ltss_qualifying_ltci_reimbursements.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/ia_medicaid_ltss_mait_invalid.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11767
+  state: ruled
+  note: Federal statute (42 U.S.C. section 1396b(f)(4)(C)) and codified regulation (20 CFR section 416.1103(a)(5) & 441 IAC 75.80(1) incorporating SSA POMS SI 00815.050D.1.c) govern over uncodified manual exceptions. Only qualifying medical reimbursements or restricted prospective medical payments under 20 CFR section 416.1103(a)(5) (or nongovernmental social-service cash under (b)(3)) are reported in ia_medicaid_ltss_qualifying_ltci_reimbursements; flat-rate per-diem benefits paid without regard to actual charges remain countable.

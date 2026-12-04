@@ -645,120 +645,168 @@ def _mark_ltss_explicit_marital_separation_inputs(situation, default_period=None
 
 
 _LTSS_SEP_INVALIDATION_VARS = (
+    "medicaid_ltss_gross_earned_income",
+    "medicaid_ltss_gross_unearned_income",
+    "medicaid_ltss_qit_adjusted_earned_income",
+    "medicaid_ltss_qit_adjusted_unearned_income",
+    "medicaid_ltss_qit_adjusted_needs_based_income",
+    "medicaid_ltss_qit_adjusted_income",
+    "ia_medicaid_ltss_mait_invalid",
+    "ok_medicaid_ltss_income_trust_invalid",
+    "co_medicaid_ltss_income_trust_invalid",
+    "or_medicaid_ltss_income_trust_invalid",
+    "medicaid_ltss_special_income_limit",
     "medicaid_ltss_financial_pathway",
     "medicaid_ltss_assistance_unit_size",
     "medicaid_ltss_individual_countable_income",
     "medicaid_ltss_countable_income",
     "is_medicaid_ltss_income_eligible",
+    "medicaid_ltss_csra",
     "medicaid_ltss_csra_resource_eligible",
     "medicaid_ltss_home_equity_eligible",
+    "medicaid_ltss_mmmna",
     "is_medicaid_ltss_financial_threshold_eligible",
 )
 
+_IN_LTSS_INVALIDATION = False
 
-def _invalidate_ltss_sep_dependents(simulation, period=None):
-    from policyengine_core import periods as pe_periods
 
-    period_obj = None
-    if period is not None:
-        try:
-            period_obj = pe_periods.period(period)
-        except Exception:
-            period_obj = period
-    branch_name = getattr(simulation, "branch_name", "default")
-    get_vis = getattr(simulation, "_get_visible_branch_names", None)
-    visible_branches = list(get_vis()) if callable(get_vis) else [branch_name]
-    _fast_cache = getattr(simulation, "_fast_cache", None)
-    for dep_var in _LTSS_SEP_INVALIDATION_VARS:
-        if dep_var not in simulation.tax_benefit_system.variables:
-            continue
-        holder = simulation.get_holder(dep_var)
-        if holder is None:
-            continue
-        input_periods = set(holder.get_input_periods(branch_name=branch_name))
-        if isinstance(_fast_cache, dict):
-            for k in [
-                ck
-                for ck in list(_fast_cache.keys())
-                if isinstance(ck, tuple)
-                and len(ck) >= 2
-                and ck[0] == dep_var
-                and ck[1] not in input_periods
-                and (
-                    period_obj is None
-                    or (
-                        ck[1].start <= period_obj.stop
-                        and period_obj.start <= ck[1].stop
-                    )
-                )
-            ]:
-                _fast_cache.pop(k, None)
-        for vis_branch in visible_branches:
-            vis_inputs = set(holder.get_input_periods(branch_name=vis_branch))
-            to_delete = [
-                kp
-                for kp in list(holder.get_known_periods(branch_name=vis_branch))
-                if kp not in vis_inputs
-                and (
-                    period_obj is None
-                    or (kp.start <= period_obj.stop and period_obj.start <= kp.stop)
-                )
-            ]
-            if not to_delete:
+def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
+    global _IN_LTSS_INVALIDATION
+    if _IN_LTSS_INVALIDATION:
+        return
+    _IN_LTSS_INVALIDATION = True
+    try:
+        from policyengine_core import periods as pe_periods
+
+        period_obj = None
+        if period is not None:
+            try:
+                period_obj = pe_periods.period(period)
+            except Exception:
+                period_obj = period
+        branch_name = getattr(simulation, "branch_name", "default")
+        get_vis = getattr(simulation, "_get_visible_branch_names", None)
+        visible_branches = list(get_vis()) if callable(get_vis) else [branch_name]
+        _fast_cache = getattr(simulation, "_fast_cache", None)
+        for dep_var in _LTSS_SEP_INVALIDATION_VARS:
+            if (
+                dep_var == exclude_var
+                or dep_var not in simulation.tax_benefit_system.variables
+            ):
                 continue
-            saved_inputs = {}
-            for inp_p in vis_inputs:
-                if any(
-                    inp_p.start <= td.stop and td.start <= inp_p.stop
-                    for td in to_delete
-                ):
-                    arr = holder.get_array(inp_p, branch_name=vis_branch)
-                    if arr is not None:
-                        saved_inputs[inp_p] = arr.copy()
-            for td in to_delete:
-                holder.delete_arrays(td, branch_name=vis_branch)
-            for inp_p, arr_copy in saved_inputs.items():
-                holder.set_input(inp_p, arr_copy, branch_name=vis_branch)
+            holder = simulation.get_holder(dep_var)
+            if holder is None:
+                continue
+            input_periods = set(holder.get_input_periods(branch_name=branch_name))
+            if isinstance(_fast_cache, dict):
+                for k in [
+                    ck
+                    for ck in list(_fast_cache.keys())
+                    if isinstance(ck, tuple)
+                    and len(ck) >= 2
+                    and ck[0] == dep_var
+                    and ck[1] not in input_periods
+                    and (
+                        period_obj is None
+                        or (
+                            ck[1].start <= period_obj.stop
+                            and period_obj.start <= ck[1].stop
+                        )
+                    )
+                ]:
+                    _fast_cache.pop(k, None)
+            for vis_branch in visible_branches:
+                vis_inputs = set(holder.get_input_periods(branch_name=vis_branch))
+                to_delete = [
+                    kp
+                    for kp in list(holder.get_known_periods(branch_name=vis_branch))
+                    if kp not in vis_inputs
+                    and (
+                        period_obj is None
+                        or (kp.start <= period_obj.stop and period_obj.start <= kp.stop)
+                    )
+                ]
+                if not to_delete:
+                    continue
+                saved_inputs = {}
+                for inp_p in vis_inputs:
+                    if any(
+                        inp_p.start <= td.stop and td.start <= inp_p.stop
+                        for td in to_delete
+                    ):
+                        arr = holder.get_array(inp_p, branch_name=vis_branch)
+                        if arr is not None:
+                            saved_inputs[inp_p] = arr.copy()
+                for td in to_delete:
+                    holder.delete_arrays(td, branch_name=vis_branch)
+                for inp_p, arr_copy in saved_inputs.items():
+                    holder.set_input(inp_p, arr_copy, branch_name=vis_branch)
+    finally:
+        _IN_LTSS_INVALIDATION = False
 
 
 def _sync_ltss_marital_separation_set_input(simulation, variable_name, period, value):
-    if variable_name != "medicaid_ltss_is_month_of_marital_separation":
-        return
-    import numpy as np
+    if variable_name == "medicaid_ltss_is_month_of_marital_separation":
+        import numpy as np
 
-    arr = np.asarray(value)
-    marker_val = np.ones(arr.shape, dtype=bool) if arr.ndim > 0 else True
-    super(type(simulation), simulation).set_input(
-        "medicaid_ltss_marital_separation_explicit_marker", period, marker_val
-    )
-    _invalidate_ltss_sep_dependents(simulation, period)
+        arr = np.asarray(value)
+        marker_val = np.ones(arr.shape, dtype=bool) if arr.ndim > 0 else True
+        super(type(simulation), simulation).set_input(
+            "medicaid_ltss_marital_separation_explicit_marker", period, marker_val
+        )
+        _invalidate_ltss_sep_dependents(simulation, period, exclude_var=variable_name)
+    elif isinstance(variable_name, str) and "medicaid_ltss" in variable_name:
+        _invalidate_ltss_sep_dependents(simulation, period, exclude_var=variable_name)
 
 
 def _sync_ltss_marital_separation_delete_arrays(simulation, variable_name, period=None):
-    if variable_name != "medicaid_ltss_is_month_of_marital_separation":
+    if not isinstance(variable_name, str) or "medicaid_ltss" not in variable_name:
         return
     from policyengine_core import periods as pe_periods
 
-    marker_var = "medicaid_ltss_marital_separation_explicit_marker"
-    if marker_var in simulation.tax_benefit_system.variables:
-        marker_holder = simulation.get_holder(marker_var)
-        if marker_holder is not None:
-            get_vis = getattr(simulation, "_get_visible_branch_names", None)
-            vis_branches = (
-                list(get_vis())
-                if callable(get_vis)
-                else [getattr(simulation, "branch_name", "default")]
-            )
-            if period is None:
-                for vis_b in vis_branches:
-                    marker_holder.delete_arrays(branch_name=vis_b)
-            else:
-                try:
-                    p_obj = pe_periods.period(period)
-                except Exception:
-                    p_obj = period
-                for vis_b in vis_branches:
-                    marker_holder.delete_arrays(p_obj, branch_name=vis_b)
+    if variable_name == "medicaid_ltss_is_month_of_marital_separation":
+        marker_var = "medicaid_ltss_marital_separation_explicit_marker"
+        if marker_var in simulation.tax_benefit_system.variables:
+            marker_holder = simulation.get_holder(marker_var)
+            if marker_holder is not None:
+                get_vis = getattr(simulation, "_get_visible_branch_names", None)
+                vis_branches = (
+                    list(get_vis())
+                    if callable(get_vis)
+                    else [getattr(simulation, "branch_name", "default")]
+                )
+                if period is None:
+                    for vis_b in vis_branches:
+                        marker_holder.delete_arrays(branch_name=vis_b)
+                else:
+                    try:
+                        p_obj = pe_periods.period(period)
+                    except Exception:
+                        p_obj = period
+                    for vis_b in vis_branches:
+                        marker_holder.delete_arrays(p_obj, branch_name=vis_b)
+            _fast_cache = getattr(simulation, "_fast_cache", None)
+            if isinstance(_fast_cache, dict):
+                p_obj = None
+                if period is not None:
+                    try:
+                        p_obj = pe_periods.period(period)
+                    except Exception:
+                        p_obj = period
+                for k in [
+                    ck
+                    for ck in list(_fast_cache.keys())
+                    if isinstance(ck, tuple)
+                    and len(ck) >= 2
+                    and ck[0] in (variable_name, marker_var)
+                    and (
+                        p_obj is None
+                        or (ck[1].start <= p_obj.stop and p_obj.start <= ck[1].stop)
+                    )
+                ]:
+                    _fast_cache.pop(k, None)
+    else:
         _fast_cache = getattr(simulation, "_fast_cache", None)
         if isinstance(_fast_cache, dict):
             p_obj = None
@@ -772,14 +820,14 @@ def _sync_ltss_marital_separation_delete_arrays(simulation, variable_name, perio
                 for ck in list(_fast_cache.keys())
                 if isinstance(ck, tuple)
                 and len(ck) >= 2
-                and ck[0] in (variable_name, marker_var)
+                and ck[0] == variable_name
                 and (
                     p_obj is None
                     or (ck[1].start <= p_obj.stop and p_obj.start <= ck[1].stop)
                 )
             ]:
                 _fast_cache.pop(k, None)
-    _invalidate_ltss_sep_dependents(simulation, period)
+    _invalidate_ltss_sep_dependents(simulation, period, exclude_var=variable_name)
 
 
 class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
@@ -1079,6 +1127,26 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         result = super().delete_arrays(variable, period)
         _sync_ltss_marital_separation_delete_arrays(self, variable, period)
         return result
+
+
+def _install_ltss_core_delete_hook():
+    from functools import wraps
+
+    orig_del = CoreSimulation.delete_arrays
+    if getattr(orig_del, "_invalidates_ltss_dependents", False):
+        return
+
+    @wraps(orig_del)
+    def _delete_arrays_with_ltss_sync(self, variable, period=None):
+        result = orig_del(self, variable, period)
+        _sync_ltss_marital_separation_delete_arrays(self, variable, period)
+        return result
+
+    _delete_arrays_with_ltss_sync._invalidates_ltss_dependents = True
+    CoreSimulation.delete_arrays = _delete_arrays_with_ltss_sync
+
+
+_install_ltss_core_delete_hook()
 
 
 class IndividualSim(CoreIndividualSim):  # Deprecated

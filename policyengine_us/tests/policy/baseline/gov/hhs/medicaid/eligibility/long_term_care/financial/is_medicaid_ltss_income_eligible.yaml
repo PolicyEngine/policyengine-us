@@ -5711,6 +5711,15 @@
         medicaid_ltss_reported_gross_unearned_income: 12_050
         ia_medicaid_ltss_qualifying_ltci_reimbursements: 200
         medicaid_ltss_unearned_income_deposited_to_qit: 9_000
+      ia_ltci_flat_rate_spent_on_care_fail:
+        # Round-19 P1 #3 (conflict us-ia:medicaid-ltss-flat-rate-ltci-actual-use-exclusion): $2,900 pension + $200 flat-rate per-diem LTCI paid to policyholder without regard to actual charges (even if spent on care -> NOT reported in ia_medicaid_ltss_qualifying_ltci_reimbursements) = $3,100 > $2,982 (FAIL under 42 USC 1396b(f)(4)(C) & 441 IAC 75.80(1) / POMS SI 00815.050D.1.c).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_100
+        medicaid_ltss_long_term_care_insurance_income: 200
     marital_units:
       m1: {members: [nv_omitted_split_fail]}
       m2: {members: [nv_svh_va_pension_pass]}
@@ -5726,6 +5735,7 @@
       m12: {members: [ia_ltci_separate_provider_monthly_fail]}
       m13: {members: [ia_ltci_separate_provider_annual_fail]}
       m14: {members: [ia_ltci_separate_provider_mait_fail]}
+      m15: {members: [ia_ltci_flat_rate_spent_on_care_fail]}
     households:
       h_nv:
         members:
@@ -5749,6 +5759,7 @@
             ia_ltci_separate_provider_monthly_fail,
             ia_ltci_separate_provider_annual_fail,
             ia_ltci_separate_provider_mait_fail,
+            ia_ltci_flat_rate_spent_on_care_fail,
           ]
         state_code: {2026: IA}
   output:
@@ -5768,6 +5779,7 @@
         3_100,
         3_100,
         12_050,
+        3_100,
       ]
     is_medicaid_ltss_income_eligible:
       [
@@ -5781,6 +5793,7 @@
         true,
         false,
         true,
+        false,
         false,
         false,
         false,

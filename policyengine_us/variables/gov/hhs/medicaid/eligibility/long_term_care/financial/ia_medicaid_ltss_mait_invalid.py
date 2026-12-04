@@ -227,13 +227,13 @@ class ia_medicaid_ltss_mait_invalid(Variable):
             max_(person("medicaid_ltss_excluded_non_income", period), 0)
         )
         # 20 CFR § 416.1103(a)(5)(i)-(ii), Iowa Code ch. 633C, & Iowa HHS
-        # 20 CFR § 416.1103(a)(1), (a)(5)(i)-(ii) & Iowa HHS Employees' Manual
-        # Title 8 Ch. I (printed p. 23 / PDF p. 26) & Ch. E (printed pp. 30 and
-        # 44 / PDF pp. 35 and 49): exclude only qualifying LTCI medical/social-
-        # service reimbursements or restricted prospective payments included in
-        # reported/direct gross unearned income (capped by reported LTCI);
-        # direct insurer-to-provider payments are outside gross income and
-        # cannot reduce unrelated pension or annual SSI income.
+        # 42 U.S.C. § 1396b(f)(4)(C), 20 CFR § 416.1103(a)(1), (a)(5), (b)(3),
+        # 441 IAC 75.80(1), & SSA POMS SI 00815.050D.1.c (ruling over Iowa HHS
+        # Manual Title 8 Ch. I p. 23 & Ch. E pp. 30, 44): exclude only
+        # qualifying medical reimbursements/restricted prospective medical
+        # payments already included in the active monthly gross unearned income
+        # source (capped by reported LTCI); flat-rate per-diem LTCI paid
+        # without regard to actual charges remains countable.
         ltci_reimb_raw = _recover_cents(
             max_(person("ia_medicaid_ltss_qualifying_ltci_reimbursements", period), 0)
         )
@@ -250,9 +250,13 @@ class ia_medicaid_ltss_mait_invalid(Variable):
                 branch_name=getattr(person.simulation, "branch_name", "default")
             )
         )
-        ia_has_monthly_unearned = (
-            person("medicaid_ltss_reported_gross_unearned_income", period) >= 0
-        ) | ia_direct_gross_u
+        ia_gross_u_reformed = not _is_unmodified_baseline(
+            "medicaid_ltss_gross_unearned_income", period
+        )
+        ia_has_monthly_unearned = ia_direct_gross_u | (
+            (not ia_gross_u_reformed)
+            & (person("medicaid_ltss_reported_gross_unearned_income", period) >= 0)
+        )
         ltci_reimb = where(
             ia_has_monthly_unearned,
             np.minimum(ltci_reimb_raw, ltci_gross_raw),
