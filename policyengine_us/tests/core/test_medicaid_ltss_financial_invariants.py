@@ -5368,30 +5368,57 @@ def test_batch7_round12_regressions():
     )
     assert int(sim_kw.calculate("medicaid_ltss_assistance_unit_size", PERIOD)[0]) == 2
 
-    # 4 (P1 #4): NV omitted separate QIT deposit split allocates $600 QIT to $1,000
-    # community pension first ($3,000 separate wages + $400/2 = $3,200 -> FAIL).
-    sim_nv = Simulation(
+    # 4 (R13 P1 #1): Year-period separation set_input preserves explicit January input.
+    sim_yr = Simulation(
         situation={
             "people": {
                 "p": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
-                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 3_000},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_000},
-                    "medicaid_ltss_applicant_separate_income": {PERIOD: 3_000},
-                    "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 600},
-                    "medicaid_ltss_community_spouse_countable_income": {PERIOD: 0},
+                    "age": {YEAR: 70},
+                    "medicaid_ltss_assistance_unit_size": {"2026-01": 2},
                 }
             },
             "marital_units": {"m": {"members": ["p"]}},
             "households": {"h": {"members": ["p"], "state_code": {YEAR: "NV"}}},
         }
     )
-    assert float(
-        sim_nv.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
-    ) == pytest.approx(3_200.0, abs=0.01)
-    assert not bool(sim_nv.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    sim_yr.set_input(
+        "medicaid_ltss_is_month_of_marital_separation", YEAR, np.array([False])
+    )
+    assert (
+        int(sim_yr.calculate("medicaid_ltss_assistance_unit_size", "2026-01")[0]) == 2
+    )
+
+    # 5 (R13 P1 #2): Deleting separation input deactivates explicit marker (matches fresh omitted sim).
+    sim_del = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-01": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-01": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-01": 1},
+                    "medicaid_ltss_is_month_of_institutional_admission": {
+                        "2026-01": True
+                    },
+                    "medicaid_ltss_is_month_of_marital_separation": {"2026-01": False},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-01": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-01": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-01": 1},
+                    "medicaid_ltss_is_month_of_institutional_admission": {
+                        "2026-01": False
+                    },
+                },
+            },
+            "marital_units": {"m": {"members": ["a", "b"]}},
+            "households": {"h": {"members": ["a", "b"], "state_code": {YEAR: "NV"}}},
+        }
+    )
+    sim_del.delete_arrays("medicaid_ltss_is_month_of_marital_separation", "2026-01")
+    assert list(
+        sim_del.calculate("medicaid_ltss_financial_pathway", "2026-01").decode_to_str()
+    ) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]

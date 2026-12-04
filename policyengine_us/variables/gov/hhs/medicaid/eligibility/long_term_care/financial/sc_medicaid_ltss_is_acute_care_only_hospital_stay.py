@@ -25,7 +25,7 @@ class sc_medicaid_ltss_is_acute_care_only_hospital_stay(Variable):
     reference = (
         "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396p.htm",
         # SC Nursing Facility Services Provider Manual, PDF pages 4 and 16 (printed pp. 1 and 13).
-        "https://provider.scdhhs.gov/internet/pdf/manuals/Nursing/Manual.pdf#page=4",
+        # SC Nursing Facility Manual printed pp. 1 and 13 (PDF pp. 4 and 16).
         "https://provider.scdhhs.gov/internet/pdf/manuals/Nursing/Manual.pdf#page=16",
     )
 

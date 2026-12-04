@@ -1503,6 +1503,33 @@ class medicaid_ltss_individual_countable_income(Variable):
             ),
             0.0,
         )
+        nv_svh_va_pension_raw = _recover_cents(
+            max_(
+                person("nv_medicaid_ltss_state_veterans_home_va_pension", period),
+                0,
+            )
+        )
+        nv_svh_eligible = (
+            (state == states.NV)
+            & (person.marital_unit.nb_persons() == 1)
+            & ~person("medicaid_ltss_has_community_spouse", period)
+            & ~person("medicaid_ltss_is_initial_eligibility_determination", period)
+        )
+        nv_svh_va_pension_excluded = where(
+            nv_svh_eligible,
+            np.minimum(
+                nv_svh_va_pension_raw,
+                np.maximum(
+                    unearned
+                    - va_aa_excluded
+                    - in_ssi_excluded
+                    - ar_ltci_excluded
+                    - federal_non_income_excluded,
+                    0.0,
+                ),
+            ),
+            0.0,
+        )
         base_after_exclusions = np.maximum(
             effective_gross
             - washington_excluded
@@ -1514,6 +1541,7 @@ class medicaid_ltss_individual_countable_income(Variable):
             - in_ssi_excluded
             - ar_ltci_excluded
             - federal_non_income_excluded
+            - nv_svh_va_pension_excluded
             - az_interest_div_excluded
             - ak_collection_excluded,
             0.0,

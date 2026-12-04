@@ -672,13 +672,46 @@ def _sync_ltss_marital_separation_set_input(simulation, variable_name, period, v
     except Exception:
         period_obj = period
     branch_name = getattr(simulation, "branch_name", "default")
+    _fast_cache = getattr(simulation, "_fast_cache", None)
     for dep_var in _LTSS_SEP_INVALIDATION_VARS:
-        if dep_var in simulation.tax_benefit_system.variables:
-            holder = simulation.get_holder(dep_var)
-            if holder is not None and period_obj not in set(
-                holder.get_input_periods(branch_name=branch_name)
-            ):
-                holder.delete_arrays(period_obj)
+        if dep_var not in simulation.tax_benefit_system.variables:
+            continue
+        holder = simulation.get_holder(dep_var)
+        if holder is None:
+            continue
+        input_periods = set(holder.get_input_periods(branch_name=branch_name))
+        if isinstance(_fast_cache, dict):
+            for k in [
+                ck
+                for ck in list(_fast_cache.keys())
+                if isinstance(ck, tuple)
+                and len(ck) >= 2
+                and ck[0] == dep_var
+                and ck[1] not in input_periods
+                and ck[1].start <= period_obj.stop
+                and period_obj.start <= ck[1].stop
+            ]:
+                _fast_cache.pop(k, None)
+        to_delete = [
+            kp
+            for kp in list(holder.get_known_periods())
+            if kp not in input_periods
+            and kp.start <= period_obj.stop
+            and period_obj.start <= kp.stop
+        ]
+        if not to_delete:
+            continue
+        saved_inputs = {
+            inp_p: holder.get_array(inp_p, branch_name=branch_name).copy()
+            for inp_p in input_periods
+            if any(
+                inp_p.start <= td.stop and td.start <= inp_p.stop for td in to_delete
+            )
+        }
+        for td in to_delete:
+            holder.delete_arrays(td)
+        for inp_p, arr_copy in saved_inputs.items():
+            holder.set_input(inp_p, arr_copy, branch_name=branch_name)
 
 
 class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):

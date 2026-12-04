@@ -230,10 +230,57 @@ class medicaid_ltss_financial_pathway(Variable):
         is_admission_month = person(
             "medicaid_ltss_is_month_of_institutional_admission", period
         )
+        # Check BEFORE evaluating medicaid_ltss_is_month_of_marital_separation
+        # (which populates the holder with default_value) whether the input
+        # array is actually still present (e.g., not removed by delete_arrays).
+        sep_sim = getattr(person, "simulation", None)
+        sep_keep_marker = True
+        if sep_sim is not None:
+            sep_b = getattr(sep_sim, "branch_name", "default")
+            sep_h = person.get_holder("medicaid_ltss_is_month_of_marital_separation")
+            sep_v = sep_sim.tax_benefit_system.variables.get(
+                "medicaid_ltss_is_month_of_marital_separation"
+            )
+            from policyengine_us.system import system as _baseline_system
+
+            sep_base = _baseline_system.variables.get(
+                "medicaid_ltss_is_month_of_marital_separation"
+            )
+            sep_fn = sep_v.get_formula(period) if sep_v is not None else None
+            sep_base_fn = sep_base.get_formula(period) if sep_base is not None else None
+            sep_is_reformed = sep_v is not None and (
+                bool(getattr(sep_v, "adds", None))
+                or bool(getattr(sep_v, "subtracts", None))
+                or (
+                    sep_fn is not sep_base_fn
+                    and (
+                        sep_fn is None
+                        or sep_base_fn is None
+                        or getattr(sep_fn, "__code__", None)
+                        != getattr(sep_base_fn, "__code__", None)
+                    )
+                )
+            )
+            sep_known_ps = (
+                set(sep_h.get_known_periods()) if sep_h is not None else set()
+            )
+            sep_in_ps = (
+                set(sep_h.get_input_periods(branch_name=sep_b)) & sep_known_ps
+                if sep_h is not None
+                else set()
+            )
+            sep_has_input = any(
+                ip.start <= period.stop and period.start <= ip.stop for ip in sep_in_ps
+            )
+            if not sep_is_reformed and not sep_has_input:
+                sep_keep_marker = False
         raw_sep_flag = person("medicaid_ltss_is_month_of_marital_separation", period)
-        sep_explicit_mask = person(
-            "medicaid_ltss_marital_separation_explicit_marker", period
+        sep_explicit_mask = np.asarray(
+            person("medicaid_ltss_marital_separation_explicit_marker", period),
+            dtype=bool,
         )
+        if not sep_keep_marker:
+            sep_explicit_mask = np.zeros_like(sep_explicit_mask, dtype=bool)
         resolved_sep = where(sep_explicit_mask, raw_sep_flag, is_admission_month)
         couple_in_separation_month = person.marital_unit.any(
             sep_explicit_mask & raw_sep_flag
@@ -256,6 +303,7 @@ class medicaid_ltss_financial_pathway(Variable):
                         "ia_medicaid_ltss_spouses_share_same_room", period
                     )
                     | couple_in_separation_month
+                    | person.marital_unit.all(is_admission_month)
                 )
             )
             | (
