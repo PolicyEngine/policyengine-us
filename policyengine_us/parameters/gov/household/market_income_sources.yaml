@@ -37,6 +37,8 @@ values:
   - alimony_income
   - strike_benefits
   - ak_permanent_fund_dividend
+  # Live-in care pay excluded from gross income (IRS Notice 2014-7).
+  - qualified_medicaid_waiver_payments
 
 
 metadata:

@@ -17,6 +17,8 @@ class eitc_earned_income(Variable):
         # Strike and lockout benefits as earned income.
         "https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=8",
         "https://www.irs.gov/pub/irs-prior/p596--2010.pdf#page=12",
+        # Excluded Medicaid waiver payments the filer elects to include.
+        "https://www.irs.gov/individuals/certain-medicaid-waiver-payments-may-be-excludable-from-income",
     )
 
     def formula(tax_unit, period, parameters):
@@ -43,6 +45,9 @@ class eitc_earned_income(Variable):
             # generally earned income" (Pub. 596 (2025)). Pub. 596 (2010)
             # called strike benefits a union pays its members earned income.
             "taxable_strike_benefits",
+            # Medicaid waiver payments excluded under IRS Notice 2014-7 count
+            # only when the person elects to include all of them (IRS Q&A 9).
+            "eitc_elected_medicaid_waiver_payments",
         ]
         gross_earned_income = sum(
             tax_unit_non_dep_sum(source, tax_unit, period)
