@@ -3340,7 +3340,7 @@
         medicaid_ltss_reported_gross_unearned_income: 2_970
         medicaid_ltss_applicant_separate_income: 2_970
       id_exact_cap_a_passes:
-        # $1,000 + $1,982.14 - $0.14 = exact $2,982.00 must NOT trigger shared CP.
+        # $1,000 + $1,982.14 - $0.14 VA exclusion = exact $2,982.00 must NOT trigger shared CP.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
@@ -3348,7 +3348,7 @@
         medicaid_ltss_has_community_spouse: false
         medicaid_ltss_reported_gross_earned_income: 1_000
         medicaid_ltss_reported_gross_unearned_income: 1_982.14
-        medicaid_ltss_unearned_income_deposited_to_qit: 0.14
+        medicaid_ltss_va_aid_and_attendance_income: 0.14
         medicaid_ltss_community_spouse_countable_income: 0
       id_exact_cap_b_passes:
         medicaid_ltss_setting: INSTITUTIONAL
@@ -3359,18 +3359,70 @@
         medicaid_ltss_reported_gross_unearned_income: 2_970
         medicaid_ltss_applicant_separate_income: 2_970
         medicaid_ltss_community_spouse_countable_income: 2_982
+      id_hospital_a_no_shared_cp:
+        # IDAPA 16.03.05.720: unmodeled hospital spouse A cannot force NF spouse B into CP.
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        medicaid_ltss_reported_gross_unearned_income: 5_600
+        medicaid_ltss_community_spouse_countable_income: 0
+      id_nf_b_keeps_own_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        medicaid_ltss_reported_gross_unearned_income: 2_970
+        medicaid_ltss_applicant_separate_income: 2_970
+        medicaid_ltss_community_spouse_countable_income: 5_600
     marital_units:
       m1: {members: [ga_small_ssi_earned_override_fails]}
       m2: {members: [ga_small_ssi_unearned_override_fails]}
       m3: {members: [id_shared_omitted_a_passes, id_shared_omitted_b_fails]}
       m4: {members: [id_exact_cap_a_passes, id_exact_cap_b_passes]}
+      m5: {members: [id_hospital_a_no_shared_cp, id_nf_b_keeps_own_passes]}
     households:
       h_ga:
         members: [ga_small_ssi_earned_override_fails, ga_small_ssi_unearned_override_fails]
         state_code: {2026: GA}
       h_id:
-        members: [id_shared_omitted_a_passes, id_shared_omitted_b_fails, id_exact_cap_a_passes, id_exact_cap_b_passes]
+        members:
+          [
+            id_shared_omitted_a_passes,
+            id_shared_omitted_b_fails,
+            id_exact_cap_a_passes,
+            id_exact_cap_b_passes,
+            id_hospital_a_no_shared_cp,
+            id_nf_b_keeps_own_passes,
+          ]
         state_code: {2026: ID}
   output:
-    medicaid_ltss_countable_income: [2_982, 2_982, 2_800, 5_770, 2_982, 2_970]
-    is_medicaid_ltss_income_eligible: [false, false, true, false, true, true]
+    medicaid_ltss_countable_income: [2_982, 2_982, 2_800, 5_770, 2_982, 2_970, 2_800, 2_970]
+    is_medicaid_ltss_income_eligible: [false, false, true, false, true, true, false, true]
+
+- name: Case 53, Round-7 regression for unoverridden multi-component annual earned sum avoiding float32 override false positive.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ga_unoverridden_sum_passes:
+        # $100,000.02 + $30,000.02 - $94,216.05 = $35,783.99/yr = $2,981.99917/mo < $2,982 -> passes.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 100_000.02}
+        self_employment_income: {2026: 30_000.02}
+        sstb_self_employment_income: {2026: -94_216.05}
+    marital_units:
+      m1: {members: [ga_unoverridden_sum_passes]}
+    households:
+      h_ga:
+        members: [ga_unoverridden_sum_passes]
+        state_code: {2026: GA}
+  output:
+    medicaid_ltss_countable_income: [2_982.00]
+    is_medicaid_ltss_income_eligible: [true]

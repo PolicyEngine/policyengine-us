@@ -26,8 +26,12 @@ class medicaid_ltss_community_spouse_countable_income(Variable):
         "limit. Separate income of either spouse is not split under IDAPA "
         "16.03.05.764 and must be excluded from this community-income "
         "input. Defaults to -1 (not supplied, failing closed to federal "
-        "name-on-the-check attribution); supply 0 explicitly when the "
-        "spouse has zero countable community income."
+        "name-on-the-check attribution, except that when both spouses in "
+        "an Idaho two-spouse institutional marital unit share a CP "
+        "election under IDAPA 16.03.05.761, a spouse who omits this input "
+        "still inherits the shared CP budget with their spouse's "
+        "community income inferred from the marital unit); supply 0 "
+        "explicitly when the spouse has zero countable community income."
     )
     reference = (
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=56",

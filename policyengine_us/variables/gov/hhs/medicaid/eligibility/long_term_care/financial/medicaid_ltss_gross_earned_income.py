@@ -63,22 +63,28 @@ class medicaid_ltss_gross_earned_income(Variable):
             in_component_total = np.maximum(in_component_total - pretax_offset, 0.0)
         ssi_earned_raw = np.asarray(person("ssi_earned_income", year), dtype=np.float32)
         ssi_earned = _recover_cents(ssi_earned_raw)
-        # Honor explicit positive ssi_earned_income overrides while preserving
-        # exact float64 component sums when they agree within float32 ULP (or
-        # when another person's simulation-level override leaves this person's
-        # ssi_earned_income slot at its default 0).
-        tol = np.maximum(
-            1e-5,
-            2.0
-            * np.spacing(
-                np.maximum(
-                    np.abs(ssi_earned_raw),
-                    np.abs(np.asarray(raw_component_total, dtype=np.float32)),
-                )
-            ).astype(np.float64),
-        )
-        use_override = (ssi_earned > 0.0) & (
-            np.abs(ssi_earned - raw_component_total) > tol
+        # Replicate ssi_earned_income's exact float32 formula so ordinary
+        # float32 accumulation error across annual components is never mistaken
+        # for an explicit override, while even a 1-cent explicit positive
+        # override is honored without clobbering co-simulated people.
+        computed_earned_f32 = np.asarray(add(person, year, sources), dtype=np.float32)
+        if "employment_income" in sources:
+            wages_f32 = np.maximum(
+                np.asarray(person("employment_income", year), dtype=np.float32),
+                np.float32(0.0),
+            )
+            pretax_f32 = np.maximum(
+                np.asarray(
+                    person("pre_tax_health_insurance_premiums", year), dtype=np.float32
+                ),
+                np.float32(0.0),
+            )
+            computed_earned_f32 = np.asarray(
+                computed_earned_f32 - np.minimum(wages_f32, pretax_f32),
+                dtype=np.float32,
+            )
+        use_override = (ssi_earned_raw > np.float32(0.0)) & (
+            ssi_earned_raw != computed_earned_f32
         )
         component_total = np.where(is_indiana, in_component_total, raw_component_total)
         annual_total = np.where(use_override, ssi_earned, component_total)

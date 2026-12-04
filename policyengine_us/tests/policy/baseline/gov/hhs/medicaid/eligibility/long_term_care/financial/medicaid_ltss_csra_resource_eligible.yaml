@@ -2663,6 +2663,17 @@
         medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
         medicaid_ltss_individual_countable_resources: 3_000.01
         medicaid_ltss_csra_resources_awaiting_transfer: 1_000.01
+      id_continuing_above_131k_subtraction_passes:
+        # $132,000.03 - $130,000.03 awaiting transfer = exact $2,000.00 -> passes symmetrically.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 280_000
+        medicaid_ltss_individual_countable_resources: 132_000.03
+        medicaid_ltss_csra_resources_awaiting_transfer: 130_000.03
     marital_units:
       m1: {members: [ga_flat_max_csra]}
       m2: {members: [ga_continuing_transfer]}
@@ -2680,6 +2691,7 @@
       m11: {members: [id_expired_rta_transfer_fails]}
       m12: {members: [id_spousal_refusal_passes]}
       m12b: {members: [id_continuing_cent_subtraction_passes]}
+      m12c: {members: [id_continuing_above_131k_subtraction_passes]}
     households:
       h_ga:
         members:
@@ -2710,6 +2722,7 @@
             id_expired_rta_transfer_fails,
             id_spousal_refusal_passes,
             id_continuing_cent_subtraction_passes,
+            id_continuing_above_131k_subtraction_passes,
           ]
         state_code: {2026: ID}
   output:
@@ -2731,6 +2744,7 @@
         50_000,
         162_660,
         100_000,
+        140_000,
       ]
     medicaid_ltss_csra_resource_eligible:
-      [true, true, false, true, true, true, true, true, false, true, true, false, true, true, false, true]
+      [true, true, false, true, true, true, true, true, false, true, true, false, true, true, false, true, true]

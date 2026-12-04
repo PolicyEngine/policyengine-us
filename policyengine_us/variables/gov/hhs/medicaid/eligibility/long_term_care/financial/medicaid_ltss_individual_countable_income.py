@@ -264,8 +264,12 @@ class medicaid_ltss_individual_countable_income(Variable):
         # infer their spouse's community income from the marital unit.
         setting = person("medicaid_ltss_setting", period)
         waiver = person("medicaid_ltss_waiver", period)
-        id_institutional = (setting == setting.possible_values.INSTITUTIONAL) & (
-            waiver == waiver.possible_values.NONE
+        id_institutional = (
+            (setting == setting.possible_values.INSTITUTIONAL)
+            & (waiver == waiver.possible_values.NONE)
+            & person("is_ssi_aged_blind_disabled", period.this_year)
+            & ~person("medicaid_ltss_is_hospital_inpatient", period)
+            & (person("medicaid_ltss_non_delaware_assistance_unit_size", period) == 1)
         )
         id_over_sil = np.round(non_de_budget, 6) > id_sil
         id_cp_helps = np.round(id_cp_budget, 6) < np.round(non_de_budget, 6)

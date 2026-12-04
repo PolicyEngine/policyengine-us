@@ -144,9 +144,17 @@ class medicaid_ltss_home_equity_eligible(Variable):
         def _recover_share(values):
             arr32 = np.asarray(values, dtype=np.float32)
             arr64 = arr32.astype(np.float64)
-            rounded = np.round(arr64, 6)
             half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
-            return np.where(np.abs(arr64 - rounded) <= half_ulp * 1.01, rounded, arr64)
+            out = arr64.copy()
+            matched = np.zeros(arr64.shape, dtype=bool)
+            for denom in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 20, 24, 25, 32, 100):
+                cand = np.round(arr64 * denom) / float(denom)
+                hit = (~matched) & (np.abs(arr64 - cand) <= half_ulp * 1.01)
+                out = np.where(hit, cand, out)
+                matched = matched | hit
+            rounded6 = np.round(arr64, 6)
+            hit6 = (~matched) & (np.abs(arr64 - rounded6) <= half_ulp * 1.01)
+            return np.where(hit6, rounded6, out)
 
         applicant_home_equity = np.maximum(
             _recover_cents(home_value) - _recover_cents(encumbrances), 0.0
