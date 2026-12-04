@@ -183,6 +183,71 @@ class medicaid_ltss_financial_pathway(Variable):
             if hosp_has_period_input
             else where(batch3_state, False, raw_hospital)
         )
+        # Preserve exact float64 individual countable income for sub-cent
+        # cap comparisons (GA same-facility couple cap and WA special-income
+        # vs medically-needy routing) when medicaid_ltss_individual_countable_income
+        # is unmodified and has no direct input.
+        income_exact64 = np.asarray(income, dtype=np.float64)
+        sil_exact64 = np.asarray(special_income_limit, dtype=np.float64)
+        sim = getattr(person, "simulation", None)
+        branch_name = getattr(sim, "branch_name", "default")
+        if sim is not None and np.any((state == states.GA) | (state == states.WA)):
+            from policyengine_us.system import system as _baseline_system
+
+            def _unmodified_no_direct_input(vname):
+                h = person.get_holder(vname)
+                if h is not None and period in h.get_input_periods(
+                    branch_name=branch_name
+                ):
+                    return False
+                v_obj = sim.tax_benefit_system.variables.get(vname)
+                b_obj = _baseline_system.variables.get(vname)
+                if v_obj is None or b_obj is None:
+                    return False
+                if getattr(v_obj, "is_neutralized", False) or getattr(
+                    v_obj, "is_deleted", False
+                ):
+                    return False
+                try:
+                    ab = parameters(period).gov.abolitions
+                    if vname in ab and bool(ab[vname]):
+                        return False
+                except Exception:
+                    pass
+                v_end = getattr(v_obj, "end", None)
+                b_end = getattr(b_obj, "end", None)
+                if v_end != b_end:
+                    p_start = str(period.start)
+                    if (v_end is not None and str(v_end) < p_start) != (
+                        b_end is not None and str(b_end) < p_start
+                    ):
+                        return False
+                if (
+                    getattr(v_obj, "defined_for", None)
+                    != getattr(b_obj, "defined_for", None)
+                    or getattr(v_obj, "default_value", None)
+                    != getattr(b_obj, "default_value", None)
+                    or getattr(v_obj, "adds", None) != getattr(b_obj, "adds", None)
+                    or getattr(v_obj, "subtracts", None)
+                    != getattr(b_obj, "subtracts", None)
+                ):
+                    return False
+                vf = v_obj.get_formula(period)
+                bf = b_obj.get_formula(period)
+                return vf is bf or (
+                    vf is not None
+                    and bf is not None
+                    and getattr(vf, "__code__", None) == getattr(bf, "__code__", None)
+                )
+
+            if _unmodified_no_direct_input("medicaid_ltss_individual_countable_income"):
+                from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_individual_countable_income import (
+                    _compute_individual_income_and_id_non_fsi_cp,
+                )
+
+                income_exact64, _ = _compute_individual_income_and_id_non_fsi_cp(
+                    person, period, parameters
+                )
         # Georgia PAMMS §§ 2502, 2503, 2510: during the admission month,
         # dual-institutional couples use an unmodeled $3,000 couple resource
         # limit and fail closed; after admission, individual $2,000 resource
@@ -195,10 +260,7 @@ class medicaid_ltss_financial_pathway(Variable):
                 "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
                 period,
             )
-            & person.marital_unit.any(
-                np.round(np.asarray(income, dtype=np.float64), 6)
-                >= np.round(np.asarray(special_income_limit, dtype=np.float64), 6)
-            )
+            & person.marital_unit.any(income_exact64 >= sil_exact64)
         )
         person_admission_month = person(
             "medicaid_ltss_is_month_of_institutional_admission", period
@@ -405,10 +467,10 @@ class medicaid_ltss_financial_pathway(Variable):
             & (assistance_unit_size == 1)
         )
         washington_special_income = washington_modeled_setting & (
-            income <= special_income_limit
+            income_exact64 <= sil_exact64
         )
         washington_medically_needy = washington_modeled_setting & (
-            income > special_income_limit
+            income_exact64 > sil_exact64
         )
 
         return select(

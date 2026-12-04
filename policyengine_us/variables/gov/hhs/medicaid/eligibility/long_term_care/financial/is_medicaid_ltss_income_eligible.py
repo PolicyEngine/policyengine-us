@@ -113,6 +113,24 @@ class is_medicaid_ltss_income_eligible(Variable):
                     pass
                 vf = v_obj.get_formula(period)
                 bf = b_obj.get_formula(period)
+                v_end = getattr(v_obj, "end", None)
+                b_end = getattr(b_obj, "end", None)
+                if v_end != b_end:
+                    p_start = str(period.start)
+                    if (v_end is not None and str(v_end) < p_start) != (
+                        b_end is not None and str(b_end) < p_start
+                    ):
+                        return False
+                if (
+                    getattr(v_obj, "defined_for", None)
+                    != getattr(b_obj, "defined_for", None)
+                    or getattr(v_obj, "default_value", None)
+                    != getattr(b_obj, "default_value", None)
+                    or getattr(v_obj, "adds", None) != getattr(b_obj, "adds", None)
+                    or getattr(v_obj, "subtracts", None)
+                    != getattr(b_obj, "subtracts", None)
+                ):
+                    return False
                 return vf is bf or (
                     vf is not None
                     and bf is not None

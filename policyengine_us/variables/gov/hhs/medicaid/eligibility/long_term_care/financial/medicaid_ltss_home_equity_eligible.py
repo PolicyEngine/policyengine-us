@@ -295,11 +295,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
                                         and ax.get("name") == var_name
                                     ):
                                         ax_p = _parse_period(
-                                            ax.get(
-                                                "period",
-                                                getattr(
-                                                    sim, "default_input_period", None
-                                                ),
+                                            ax.get("period")
+                                            or getattr(
+                                                sim, "default_input_period", None
                                             )
                                         )
                                         if ax_p is not None and (
@@ -317,27 +315,27 @@ class medicaid_ltss_home_equity_eligible(Variable):
                     if any_sit_for_period:
                         default_val = holder.variable.default_value
                         omitted = ~mask
-                        is_rat_var = var_name in (
-                            "medicaid_ltss_home_ownership_share_numerator",
-                            "medicaid_ltss_home_ownership_share_denominator",
-                        )
-                        if np.any(omitted):
-                            omitted_vals = arr_np[omitted]
-                            changed_omitted = (
-                                (omitted_vals != default_val)
-                                & (omitted_vals != -999_999_999)
-                                if is_rat_var
-                                else (omitted_vals != default_val)
-                            )
-                            if np.any(changed_omitted):
-                                return np.ones(n_people, dtype=bool), True
+                        if np.any(omitted) and np.any(arr_np[omitted] != default_val):
+                            return np.ones(n_people, dtype=bool), True
                         return mask, False
                     if var_name in (
                         "medicaid_ltss_home_ownership_share_numerator",
                         "medicaid_ltss_home_ownership_share_denominator",
                     ):
-                        if np.any(arr_np == -999_999_999):
-                            return arr_np != -999_999_999, False
+                        marker_h = person.get_holder(f"{var_name}_explicit_marker")
+                        marker_arr = (
+                            marker_h.get_array(p_in, branch_name=branch_name)
+                            if marker_h is not None
+                            else None
+                        )
+                        if marker_arr is not None:
+                            m_mask = np.asarray(marker_arr, dtype=np.int64) != 0
+                            omitted = ~m_mask
+                            if np.any(omitted) and np.any(
+                                arr_np[omitted] != holder.variable.default_value
+                            ):
+                                return np.ones(n_people, dtype=bool), True
+                            return m_mask, False
                         non_default = arr_np != holder.variable.default_value
                         if np.any(non_default):
                             return non_default, False
@@ -345,8 +343,8 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 # When built via SimulationBuilder without situation_input (e.g.
                 # YAML test runner or direct SimulationBuilder): preprocess_situation
                 # tags omitted people on medicaid_ltss_home_ownership_share with
-                # IEEE -0.0, separating sparse zero-padded entries (signbit=True,
-                # value==0) from explicit 0.0 inputs and full-array overrides.
+                # IEEE -0.0 and records explicit numerator/denominator slots in
+                # internal explicit_marker variables without mutating public values.
                 default_val = holder.variable.default_value
                 if var_name == "medicaid_ltss_home_ownership_share":
                     arr_f32 = np.asarray(arr_np, dtype=np.float32)
@@ -356,7 +354,22 @@ class medicaid_ltss_home_equity_eligible(Variable):
                     "medicaid_ltss_home_ownership_share_numerator",
                     "medicaid_ltss_home_ownership_share_denominator",
                 ):
-                    return arr_np != -999_999_999, False
+                    marker_h = person.get_holder(f"{var_name}_explicit_marker")
+                    marker_arr = (
+                        marker_h.get_array(p_in, branch_name=branch_name)
+                        if marker_h is not None
+                        else None
+                    )
+                    if marker_arr is not None:
+                        m_mask = np.asarray(marker_arr, dtype=np.int64) != 0
+                        omitted = ~m_mask
+                        if np.any(omitted) and np.any(arr_np[omitted] != default_val):
+                            return np.ones(n_people, dtype=bool), True
+                        return m_mask, False
+                    non_default = arr_np != default_val
+                    if np.any(non_default):
+                        return non_default, False
+                    return np.ones(n_people, dtype=bool), True
                 non_default = arr_np != default_val
                 if np.any(non_default):
                     return non_default, False
@@ -453,28 +466,24 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 if in_periods:
                     eff_share_den = tracked_den
             # If a later month explicitly resets numerator to -1 (strictly
-            # after the latest positive denominator and numerator) or resets
-            # denominator to 0 (strictly after the latest non-negative
-            # numerator and positive denominator), clear the stale prior
-            # rational pair so carried ordinary shares take over cleanly while
-            # same-period malformed pairs (e.g. num=1, den=0 or num=-1, den=2)
-            # still fail closed.
-            num_cleared_prior_den = (
-                (eff_share_num < 0)
-                & (num_reset_latest >= 0)
-                & (num_reset_latest > den_pos_latest)
-                & (num_reset_latest > num_pos_latest)
+            # after the latest positive denominator) or resets denominator to 0
+            # (strictly after the latest non-negative numerator), clear the
+            # stale prior companion component so (a) carried ordinary shares
+            # take over when both sides are cleared, and (b) a subsequent
+            # half-pair (e.g. August num=1 after a July num=-1 reset) cannot
+            # reuse a pre-reset stale denominator and fails closed. Same-period
+            # malformed pairs (e.g. num=1, den=0 or num=-1, den=2) still fail
+            # closed because reset_latest == pos_latest is not strictly greater.
+            num_cleared_prior_den = (num_reset_latest >= 0) & (
+                num_reset_latest > den_pos_latest
             )
             eff_share_den = np.where(num_cleared_prior_den, 0, eff_share_den)
-            rat_latest = np.where(num_cleared_prior_den, -1, rat_latest)
-            den_cleared_prior_num = (
-                (eff_share_den <= 0)
-                & (den_reset_latest >= 0)
-                & (den_reset_latest > num_pos_latest)
-                & (den_reset_latest > den_pos_latest)
+            den_cleared_prior_num = (den_reset_latest >= 0) & (
+                den_reset_latest > num_pos_latest
             )
             eff_share_num = np.where(den_cleared_prior_num, -1, eff_share_num)
-            rat_latest = np.where(den_cleared_prior_num, -1, rat_latest)
+            fully_cleared = (eff_share_num < 0) & (eff_share_den <= 0)
+            rat_latest = np.where(fully_cleared, -1, rat_latest)
             if ord_h is not None and not ord_reformed:
                 tracked_ord = np.zeros(n_people, dtype=np.float64)
                 in_periods = sorted(
