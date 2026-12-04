@@ -11,7 +11,13 @@ class ca_tanf(Variable):
     reference = "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=20"
 
     def formula(spm_unit, period, parameters):
-        maximum_payment = spm_unit("ca_tanf_maximum_payment", period)
+        # Income is deducted from the maximum aid payment plus the pregnancy
+        # special need (WIC 11450(a)(1); MPP 44-315.46).
+        maximum_payment = add(
+            spm_unit,
+            period,
+            ["ca_tanf_maximum_payment", "ca_tanf_pregnancy_special_need"],
+        )
         countable_income = spm_unit("ca_tanf_countable_income_recipient", period)
         # SSI/SSP recipients are excluded from the AU (MPP 82-832.1(d)), so
         # they are left out of both sides of the immigration proration.
