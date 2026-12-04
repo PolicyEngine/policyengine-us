@@ -1,5 +1,4 @@
-# Tests for TN FF payment standard (SPA only)
-# NOTE: DGPA (Differential Grant Payment Amount) is not modeled
+# Tests for TN Families First standard and differential grants
 # 2021 SPA = 25% of CNS per T.C.A. § 71-3-105(f)(2)(B)
 
 - name: Case 1, size 2 receives SPA.
@@ -202,3 +201,53 @@
     # Size 12 capped at max_family_size = 10
     # SPA size 10 = $593
     tn_ff_payment_standard: 593
+
+- name: The differential grant begins at caretaker age 65
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age:
+          2025: 64
+          2026: 65
+      child1:
+        age:
+          2025: 5
+          2026: 6
+      child2:
+        age:
+          2025: 7
+          2026: 8
+    households:
+      household:
+        members: [caretaker, child1, child2]
+        state_code:
+          2025: TN
+          2026: TN
+  output:
+    tn_ff_payment_standard:
+      2025-01: 387  # Age 64 receives the $387 standard grant.
+      2026-01: 487  # Age 65 receives $387 + $100 = $487.
+
+- name: December 2018 raises the standard payment for a family of five
+  period: 2018-12
+  input:
+    people:
+      caretaker:
+        age: {2018: 40}
+      child1:
+        age: {2018: 3}
+      child2:
+        age: {2018: 5}
+      child3:
+        age: {2018: 7}
+      child4:
+        age: {2018: 9}
+    households:
+      household:
+        members: [caretaker, child1, child2, child3, child4]
+        state_code: {2018: TN}
+  output:
+    tn_ff_payment_standard:
+      2018-11: 264  # The prior size-five standard was $264.
+      2018-12: 401  # $1,335 x (22% + 4 x 2%) = $400.50, rounded to $401.
