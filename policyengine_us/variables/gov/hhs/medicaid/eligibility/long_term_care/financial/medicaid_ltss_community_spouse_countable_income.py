@@ -68,7 +68,7 @@ class medicaid_ltss_community_spouse_countable_income(Variable):
         "https://epm.azahcccs.gov/epmplus/Examples/E610_Examples_for_Calculating_Income_Eligibility_for_ALTCS/B_Gross_Income_Test_Calculation_-_Community_Spouse.htm",
         "https://www.srca.nm.gov/parts/title08/08.281.0500.html",
         "https://www.hsd.state.nm.us/wp-content/uploads/State-Plan-Pages-searchable-031121.pdf#page=176",
-        "https://dhcfp.nv.gov/uploadedFiles/dhcfpnvgov/content/Resources/AdminSupport/Manuals/MSP/CompleteSPAPages.pdf#page=195",
+        "https://www.nevadamedicaid.nv.gov/uploadedFiles/dhcfpnvgov/content/Resources/AdminSupport/Manuals/MSP/Sec2/Section2-6AttachmentASupplement14.pdf",
         "https://www.leg.state.nv.us/NRS/NRS-123.html#NRS123Sec130",
     )
 

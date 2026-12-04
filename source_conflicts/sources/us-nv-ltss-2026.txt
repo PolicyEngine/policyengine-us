@@ -28,3 +28,14 @@ Divide the total income of spouses who are living separate and apart (due to ins
 Determine eligibility only using the applicant’s share.
 If a portion of the spouse's income is made available to the applicant, that portion would be counted as income to the customer in determining eligibility.
 Dividing income takes precedence over the joint bank account procedures; therefore, income deposited in a joint bank account held by both spouses will NOT be considered "being made available."
+
+=== Nevada Medicaid State Plan Attachment 2.6-A Supplement 14 (TN No. 91-13, Approved June 25, 1991, Effective April 1, 1991 — https://www.nevadamedicaid.nv.gov/uploadedFiles/dhcfpnvgov/content/Resources/AdminSupport/Manuals/MSP/Sec2/Section2-6AttachmentASupplement14.pdf) ===
+SUPPLEMENT 14 TO ATTACHMENT 2.6-A
+Page 1
+STATE PLAN UNDER TITLE XIX OF THE SOCIAL SECURITY ACT
+STATE: Nevada
+METHODOLOGIES FOR TREATMENT OF INCOME UNDER THE AUTHORITY OF WASHINGTON V. BOWEN NINTH CIRCUIT COURT RULING
+Splitting of Income Between Spouses
+(42 CFR Part 435.21, 435.231 & 435.217)
+In cases where it is in the institutionalized spouse’s best interest for financial eligibility, Nevada Welfare Division will consider one-half of the total community income of the couple when determining initial an ongoing Medicaid eligibility of the applicant/recipient. This policy applies to all months for which an application for assistance is requested.
+TN No.: 91-13 | Approval Date: June 25, 1991 | Effective Date: April 1, 1991

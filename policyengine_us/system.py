@@ -165,7 +165,8 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     modelled_policies = COUNTRY_DIR / "programs.yaml"
 
     def preprocess_situation(self, situation, default_period=None):
-        return infer_missing_marital_units(situation, default_period, self)
+        situation = infer_missing_marital_units(situation, default_period, self)
+        return _mark_ltss_explicit_marital_separation_inputs(situation, default_period)
 
     def __init__(
         self,
@@ -566,6 +567,74 @@ def _backfill_state_code_from_str(simulation):
         state_code_str.delete_arrays(known_period)
 
 
+def _mark_ltss_explicit_marital_separation_inputs(situation, default_period=None):
+    """Mark persons/periods where marital_separation was explicitly provided.
+
+    Without an explicit-input marker, passing
+    ``medicaid_ltss_is_month_of_marital_separation=False`` for one couple in a
+    multi-couple simulation causes PolicyEngine Core to skip the variable's
+    fallback formula for every other couple and pad them with ``default_value``
+    (``False``), silently bypassing their institutional-admission fallback.
+    """
+    if not isinstance(situation, dict):
+        return situation
+    people = situation.get("people")
+    if not isinstance(people, dict):
+        return situation
+    src_var = "medicaid_ltss_is_month_of_marital_separation"
+    marker_var = "medicaid_ltss_marital_separation_explicit_marker"
+    if not any(
+        isinstance(person_data, dict) and src_var in person_data
+        for person_data in people.values()
+    ):
+        return situation
+    situation = deepcopy(situation)
+    for person_data in situation["people"].values():
+        if not isinstance(person_data, dict) or src_var not in person_data:
+            continue
+        raw_val = person_data[src_var]
+        if isinstance(raw_val, dict):
+            marker_map = person_data.get(marker_var)
+            if not isinstance(marker_map, dict):
+                marker_map = {}
+                person_data[marker_var] = marker_map
+            for pkey in raw_val:
+                marker_map[pkey] = True
+        elif default_period is not None:
+            person_data[marker_var] = {str(default_period): True}
+        else:
+            person_data[marker_var] = True
+    return situation
+
+
+_LTSS_SEP_INVALIDATION_VARS = (
+    "medicaid_ltss_financial_pathway",
+    "medicaid_ltss_assistance_unit_size",
+    "medicaid_ltss_individual_countable_income",
+    "medicaid_ltss_countable_income",
+    "is_medicaid_ltss_income_eligible",
+    "medicaid_ltss_csra_resource_eligible",
+    "medicaid_ltss_home_equity_eligible",
+    "is_medicaid_ltss_financial_threshold_eligible",
+)
+
+
+def _sync_ltss_marital_separation_set_input(simulation, variable, period, value):
+    if variable != "medicaid_ltss_is_month_of_marital_separation":
+        return
+    import numpy as np
+
+    arr = np.asarray(value)
+    marker_val = np.ones(arr.shape, dtype=bool) if arr.ndim > 0 else True
+    super(type(simulation), simulation).set_input(
+        "medicaid_ltss_marital_separation_explicit_marker", period, marker_val
+    )
+    for dep_var in _LTSS_SEP_INVALIDATION_VARS:
+        if dep_var in simulation.tax_benefit_system.variables:
+            holder = simulation.get_holder(dep_var)
+            holder.delete_arrays(period)
+
+
 class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
     """
     A simulation of the tax-benefit system for the United States,
@@ -613,6 +682,11 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         _backfill_state_code_from_str(self)
         _sync_input_variables(self)
         _rebuild_baseline_branch(self)
+
+    def set_input(self, variable, period, value):
+        result = super().set_input(variable, period, value)
+        _sync_ltss_marital_separation_set_input(self, variable, period, value)
+        return result
 
 
 def _download_or_explain(dataset_str, download):
@@ -843,6 +917,11 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         _backfill_state_code_from_str(self)
         _sync_input_variables(self)
         _rebuild_baseline_branch(self)
+
+    def set_input(self, variable, period, value):
+        result = super().set_input(variable, period, value)
+        _sync_ltss_marital_separation_set_input(self, variable, period, value)
+        return result
 
 
 class IndividualSim(CoreIndividualSim):  # Deprecated

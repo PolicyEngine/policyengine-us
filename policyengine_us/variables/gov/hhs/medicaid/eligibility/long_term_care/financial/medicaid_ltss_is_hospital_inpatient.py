@@ -28,7 +28,7 @@ class medicaid_ltss_is_hospital_inpatient(Variable):
         "swing-bed nursing-facility services remain LTSS subject to the "
         "home-equity bar (42 USC 1396p(f)(1)(A); swing-bed NF classification "
         "per SC Nursing Facility Services Provider Manual printed pp. 1 and "
-        "13) and QIT-eligible: "
+        "11, PDF pp. 4 and 14) and QIT-eligible: "
         "set medicaid_ltss_is_hospital_inpatient=True with the default "
         "sc_medicaid_ltss_is_acute_care_only_hospital_stay=True for acute-care-only "
         "stays, or set sc_medicaid_ltss_is_acute_care_only_hospital_stay=False "
@@ -39,7 +39,7 @@ class medicaid_ltss_is_hospital_inpatient(Variable):
         "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2137/",
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=53",
-        # SC Nursing Facility Services Provider Manual, PDF pages 4 and 16 (printed pp. 1 and 13).
+        # SC Nursing Facility Services Provider Manual, PDF pages 4 and 14 (printed pp. 1 and 11).
         "https://provider.scdhhs.gov/internet/pdf/manuals/Nursing/Manual.pdf#page=4",
         "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396p.htm",
     )

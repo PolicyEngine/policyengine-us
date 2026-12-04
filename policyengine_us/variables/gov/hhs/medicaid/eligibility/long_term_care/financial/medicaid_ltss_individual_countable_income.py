@@ -1881,6 +1881,21 @@ class medicaid_ltss_individual_countable_income(Variable):
             ),
             0.0,
         )
+        nv_sep_qit_dist_raw = _recover_cents(
+            person(
+                "nv_medicaid_ltss_separate_qit_countable_distributions",
+                period,
+            )
+        )
+        nv_sep_qit_dist = where(
+            nv_sep_qit_dist_raw >= 0,
+            np.minimum(
+                nv_sep_qit_dist_raw,
+                np.minimum(nv_raw_separate, sd_ak_qit_distributions),
+            ),
+            np.minimum(nv_raw_separate, sd_ak_qit_distributions),
+        )
+        nv_non_withdrawal_separate = np.maximum(nv_raw_separate - nv_sep_qit_dist, 0.0)
         nv_explicit_sep_qit_raw = _recover_cents(
             person("nv_medicaid_ltss_separate_income_deposited_to_qit", period)
         )
@@ -1889,14 +1904,20 @@ class medicaid_ltss_individual_countable_income(Variable):
             (state == states.NV) & has_nv_explicit_sep_qit,
             np.minimum(
                 np.maximum(nv_explicit_sep_qit_raw, 0.0),
-                np.minimum(nv_valid_qit_dep, nv_raw_separate),
+                np.minimum(nv_valid_qit_dep, nv_non_withdrawal_separate),
             ),
             0.0,
         )
         # Exclude countable trust withdrawals (sd_ak_qit_distributions) from
         # pre-QIT unearned funding capacity; a trust withdrawal cannot fund a
-        # QIT deposit. When nv_medicaid_ltss_separate_income_deposited_to_qit
-        # is explicitly supplied (>= 0, including 0), honor that exact
+        # QIT deposit. Subtract separate countable withdrawals
+        # (nv_sep_qit_dist, defaulting fail-closed to min(separate,
+        # withdrawals) when nv_medicaid_ltss_separate_qit_countable_distributions
+        # is omitted) from nv_raw_separate before computing pre-QIT community
+        # unearned capacity so separate trust withdrawals never shrink inferred
+        # community funding capacity and spill community deposits into separate
+        # income. When nv_medicaid_ltss_separate_income_deposited_to_qit is
+        # explicitly supplied (>= 0, including 0), honor that exact
         # separate-income allocation without spilling community pension
         # deposits into separate wages.
         nv_pre_qit_unearned_countable = (
@@ -1904,7 +1925,7 @@ class medicaid_ltss_individual_countable_income(Variable):
             + nv_valid_qit_dep
         )
         nv_pre_qit_unearned_comm = np.maximum(
-            nv_pre_qit_unearned_countable - nv_raw_separate, 0.0
+            nv_pre_qit_unearned_countable - nv_non_withdrawal_separate, 0.0
         )
         nv_inferred_comm_qit = np.minimum(nv_valid_qit_dep, nv_pre_qit_unearned_comm)
         nv_inferred_sep_qit = np.maximum(nv_valid_qit_dep - nv_inferred_comm_qit, 0.0)

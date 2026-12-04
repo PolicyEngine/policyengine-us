@@ -26,7 +26,7 @@ class nv_medicaid_ltss_separate_income_deposited_to_qit(Variable):
     reference = (
         "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/F-500_-_Treatment_of_Trusts.pdf#page=5",
         "https://www.leg.state.nv.us/NRS/NRS-123.html#NRS123Sec130",
-        "https://dhcfp.nv.gov/uploadedFiles/dhcfpnvgov/content/Resources/AdminSupport/Manuals/MSP/CompleteSPAPages.pdf#page=195",
+        "https://www.nevadamedicaid.nv.gov/uploadedFiles/dhcfpnvgov/content/Resources/AdminSupport/Manuals/MSP/Sec2/Section2-6AttachmentASupplement14.pdf",
     )
 
     def formula(person, period, parameters):

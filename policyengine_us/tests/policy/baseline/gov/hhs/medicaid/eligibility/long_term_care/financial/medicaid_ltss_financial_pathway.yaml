@@ -1955,3 +1955,64 @@
           SPECIAL_INCOME,
           SPECIAL_INCOME,
         ]
+
+
+- name: Case 36, Round-12 sparse marital_separation=false on one couple never clears institutional-admission fallback for an omitted couple, and single-spouse explicit marital_separation=true fails closed for the couple.
+  period: 2026-07
+  input:
+    people:
+      nv_explicit_false_1:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_is_month_of_marital_separation: false
+      nv_explicit_false_2:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_is_month_of_marital_separation: false
+      ia_omitted_admit_1:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+      ia_omitted_admit_2:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+      sc_single_true_1:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_marital_separation: true
+      sc_single_true_2:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m_nv_false: {members: [nv_explicit_false_1, nv_explicit_false_2]}
+      m_ia_omit: {members: [ia_omitted_admit_1, ia_omitted_admit_2]}
+      m_sc_single: {members: [sc_single_true_1, sc_single_true_2]}
+    households:
+      h_nv: {members: [nv_explicit_false_1, nv_explicit_false_2], state_code: {2026: NV}}
+      h_ia: {members: [ia_omitted_admit_1, ia_omitted_admit_2], state_code: {2026: IA}}
+      h_sc: {members: [sc_single_true_1, sc_single_true_2], state_code: {2026: SC}}
+  output:
+    medicaid_ltss_financial_pathway:
+      [
+        SPECIAL_INCOME,
+        SPECIAL_INCOME,
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+      ]
