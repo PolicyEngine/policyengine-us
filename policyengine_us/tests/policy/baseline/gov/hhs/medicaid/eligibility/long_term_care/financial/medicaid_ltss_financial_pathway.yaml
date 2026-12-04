@@ -1264,12 +1264,13 @@
   input:
     people:
       wa_subcent_over:
+        # $35,784 + $0.000005 = $2,982.000000417/mo (float32 rounds to $2,982.0, exact 9-decimal > $2,982.0 -> MN & fails at $2,982 cost of care).
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
-        employment_income: {2026: 35_783}
-        self_employment_income: {2026: 1.084}
+        employment_income: {2026: 35_784}
+        self_employment_income: {2026: 0.000005}
         medicaid_ltss_cost_of_care: 2_982
       wa_derived_tie:
         # $12,000.12/12 + $23,783.88/12 = exact $2,982.00 (float64 sum 2982.0000000000005) <= $2,982.00.

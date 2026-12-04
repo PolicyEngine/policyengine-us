@@ -358,11 +358,13 @@ class medicaid_ltss_home_equity_eligible(Variable):
                         else None
                     )
                     if marker_arr is not None:
-                        m_mask = np.asarray(marker_arr, dtype=np.int64) != 0
+                        m_raw = np.asarray(marker_arr, dtype=np.int64)
+                        m_mask = m_raw != 0
+                        is_post_override = bool(np.any(m_raw == 2))
                         omitted = ~m_mask
                         if np.any(omitted) and np.any(arr_np[omitted] != default_val):
                             return np.ones(n_people, dtype=bool), True
-                        return m_mask, False
+                        return m_mask, is_post_override
                     return np.ones(n_people, dtype=bool), True
                 non_default = arr_np != default_val
                 if np.any(non_default):
