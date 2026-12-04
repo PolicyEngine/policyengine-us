@@ -1,0 +1,1 @@
+Removed the unused gov.irs.credits.premium_tax_credit parameters (eligibility and phase-out rates), left over from the IRS premium tax credit variables deleted in #5480; the premium tax credit uses gov.aca parameters.
