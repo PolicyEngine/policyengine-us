@@ -167,6 +167,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.SD)
             | (state == states.AK)
             | (state == states.MS)
+            | (state == states.OK)
+            | (state == states.KY)
+            | (state == states.AR)
         )
         individual_ssi_resource_state = texas_or_delaware | (
             transfer_window_state & (state != states.MS)
@@ -258,9 +261,17 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             return np.where(unique_cent, rounded, arr64)
 
         csra = person("medicaid_ltss_csra", period)
+        csra_cents = person("medicaid_ltss_csra_cents", period)
+        has_csra_cents = csra_cents >= 0
         # Use half_ulp < 0.005 legacy recovery on the float32 CSRA so half-cent
-        # legacy snapshots (e.g. $300,000.15 -> $150,000.075) are not rounded up.
-        csra64 = _recover_cents_legacy(csra)
+        # legacy snapshots (e.g. $300,000.15 -> $150,000.075) are not rounded up,
+        # while exact-cent integer overrides (medicaid_ltss_csra_cents) preserve
+        # exact float64 cent precision above Core's $131,072 float32 ceiling.
+        csra64 = where(
+            has_csra_cents,
+            csra_cents.astype(np.float64) / 100.0,
+            _recover_cents_legacy(csra),
+        )
         branch_name = getattr(person.simulation, "branch_name", "default")
         csra_holder = (
             person.get_holder("medicaid_ltss_csra")
@@ -341,6 +352,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.TN)
             | (state == states.NM)
             | (state == states.SD)
+            | (state == states.OK)
+            | (state == states.KY)
+            | (state == states.AR)
         )
         csra_floor64 = where(
             state == states.DE,
@@ -361,11 +375,24 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         sd_pre_1989 = (state == states.SD) & person(
             "sd_medicaid_ltss_first_institutionalized_before_oct_1989", period
         )
+        ok_pre_1989 = (state == states.OK) & person(
+            "ok_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        ky_pre_1989 = (state == states.KY) & person(
+            "ky_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        ar_pre_1989 = (state == states.AR) & person(
+            "ar_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
         exact_snapshot_active = (
             has_snapshot_cents
             & federal_range_snapshot_state
             & ~nj_pre_1989
             & ~sd_pre_1989
+            & ~ok_pre_1989
+            & ~ky_pre_1989
+            & ~ar_pre_1989
+            & ~has_csra_cents
             & (not direct_csra_override)
             & (not csra_reformed)
         )
@@ -558,7 +585,10 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (awaiting_transfer_raw64 > legacy_transfer_cap64)
         )
         any_continuing_cents = (
-            has_resources_cents | has_awaiting_cents | snapshot_caps_awaiting
+            has_resources_cents
+            | has_awaiting_cents
+            | has_csra_cents
+            | snapshot_caps_awaiting
         )
         continuing_applicant_resources = where(
             any_continuing_cents,
@@ -578,6 +608,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.SD)
             | (state == states.AK)
             | (state == states.MS)
+            | (state == states.OK)
+            | (state == states.KY)
+            | (state == states.AR)
         )
         spousal_refusal_exception = spousal_refusal_state & person(
             "medicaid_ltss_community_spouse_refusal_exception", period
@@ -641,11 +674,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & (pre_1989_resources <= resource_limit),
             community_spouse_eligible,
         ) & ((state != states.WA) | valid_onset)
-        # ARSD 67:46:05:42(4) & 42 USC 1396r-5 effective-date note: South
-        # Dakota continuous stays beginning before September 30, 1989 test only
-        # the applicant's own countable resources against the individual limit.
+        # ARSD 67:46:05:42(4), OK/KY/AR pre-1989 rules & 42 USC 1396r-5
+        # effective-date note: continuous stays beginning before September 30,
+        # 1989 test only the applicant's own countable resources against the
+        # individual limit.
         community_spouse_eligible = where(
-            sd_pre_1989,
+            sd_pre_1989 | ok_pre_1989 | ky_pre_1989 | ar_pre_1989,
             (assistance_unit_size == 1) & no_community_spouse_eligible,
             community_spouse_eligible,
         )

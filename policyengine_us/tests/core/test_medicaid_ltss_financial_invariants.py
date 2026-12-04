@@ -16,7 +16,24 @@ from policyengine_us.system import system
 
 PERIOD = "2026-07"
 YEAR = "2026"
-STATES = ["TX", "DE", "WA", "NJ", "FL", "CO", "OH", "OR", "AL", "GA", "IN", "ID", "CA"]
+STATES = [
+    "TX",
+    "DE",
+    "WA",
+    "NJ",
+    "FL",
+    "CO",
+    "OH",
+    "OR",
+    "AL",
+    "GA",
+    "IN",
+    "ID",
+    "OK",
+    "KY",
+    "AR",
+    "CA",
+]
 PEOPLE_PER_STATE = 120
 SEED = 9184
 
@@ -307,7 +324,14 @@ def test_mmmna_stays_within_federal_bounds(population):
     assert (mmmna[receives] >= minimum - 1e-9).all()
     assert (mmmna[receives] <= maximum + 1e-9).all()
     assert (
-        mmmna[receives & ((column("state") == "TX") | (column("state") == "GA"))]
+        mmmna[
+            receives
+            & (
+                (column("state") == "TX")
+                | (column("state") == "GA")
+                | (column("state") == "OK")
+            )
+        ]
         == maximum
     ).all()
 
@@ -370,6 +394,10 @@ def test_raw_components_determine_income_in_the_statutory_order(population):
     co_lowest_ceiling = FINANCIAL.co.income_trust.regional_limit.region_3(
         f"{PERIOD}-01"
     )
+    ok_mipt_ceiling = FINANCIAL.ok.income_trust.maximum_monthly_income(f"{PERIOD}-01")
+    ok_sil = FINANCIAL.ok.special_income_limit.rate(
+        f"{PERIOD}-01"
+    ) * system.parameters.gov.ssa.ssi.amount.individual(f"{PERIOD}-01")
     expected = []
     for person in people:
         # Washington has no qualified income trust exception. Colorado
@@ -382,27 +410,42 @@ def test_raw_components_determine_income_in_the_statutory_order(population):
             >= round(float(co_lowest_ceiling), 2)
             or person["earned_qit"] > 0
         )
-        or_deposited_any = person["earned_qit"] > 0 or person["unearned_qit"] > 0
+        deposited_any = person["earned_qit"] > 0 or person["unearned_qit"] > 0
+        total_pre_qit = round(
+            float(person["earned_income"]) + float(person["unearned_income"]), 2
+        )
+        total_deposited = round(
+            min(float(person["earned_qit"]), float(person["earned_income"]))
+            + min(float(person["unearned_qit"]), float(person["unearned_income"])),
+            2,
+        )
         or_invalid_qit = (
             person["state"] == "OR"
-            and or_deposited_any
-            and round(
-                min(float(person["earned_qit"]), float(person["earned_income"]))
-                + min(float(person["unearned_qit"]), float(person["unearned_income"])),
-                2,
-            )
-            < round(
-                float(person["earned_income"]) + float(person["unearned_income"]), 2
+            and deposited_any
+            and total_deposited < total_pre_qit
+        )
+        ok_invalid_qit = (
+            person["state"] == "OK"
+            and deposited_any
+            and (
+                total_pre_qit <= round(float(ok_sil), 2)
+                or total_pre_qit >= round(float(ok_mipt_ceiling), 2)
+                or total_deposited < total_pre_qit
             )
         )
+        invalid_all_income_qit = or_invalid_qit or ok_invalid_qit
         earned_qit = (
             person["earned_qit"]
-            if (has_qit_exception and person["state"] != "CO" and not or_invalid_qit)
+            if (
+                has_qit_exception
+                and person["state"] != "CO"
+                and not invalid_all_income_qit
+            )
             else 0
         )
         unearned_qit = (
             person["unearned_qit"]
-            if (has_qit_exception and not co_invalid_qit and not or_invalid_qit)
+            if (has_qit_exception and not co_invalid_qit and not invalid_all_income_qit)
             else 0
         )
         earned = max(person["earned_income"] - earned_qit, 0)
@@ -889,6 +932,9 @@ def test_special_income_limit_matches_rate_times_ssi_federal_benefit_rate(
         ("IN", 1): getattr(FINANCIAL, "in").special_income_limit.rate(instant)
         * individual,
         ("ID", 1): FINANCIAL.id.special_income_limit.rate(instant) * individual,
+        ("OK", 1): FINANCIAL.ok.special_income_limit.rate(instant) * individual,
+        ("KY", 1): FINANCIAL.ky.special_income_limit.rate(instant) * individual,
+        ("AR", 1): FINANCIAL.ar.special_income_limit.rate(instant) * individual,
     }
     actual = base["medicaid_ltss_special_income_limit"]
     for index, (state, size) in enumerate(
@@ -1327,7 +1373,7 @@ def test_nj_fl_co_csra_sil_and_home_equity_invariants(population):
     home_min = HOME_EQUITY.minimum_limit(f"{YEAR}-01-01")
     home_max = HOME_EQUITY.limit(f"{YEAR}-01-01")
 
-    for st in ("NJ", "FL", "CO", "OH", "OR", "AL", "GA", "IN", "ID"):
+    for st in ("NJ", "FL", "CO", "OH", "OR", "AL", "GA", "IN", "ID", "OK", "KY", "AR"):
         mask = state == st
         assert (base["medicaid_ltss_financial_pathway"][mask] == "SPECIAL_INCOME").any()
         assert (base["medicaid_ltss_financial_pathway"][mask] == "UNMODELED").any()
@@ -1340,7 +1386,7 @@ def test_nj_fl_co_csra_sil_and_home_equity_invariants(population):
         )
         assert (base["medicaid_ltss_special_income_limit"][mask & ~unit_one] == 0).all()
 
-    for st in ("NJ", "OH", "OR", "AL", "IN", "ID"):
+    for st in ("NJ", "OH", "OR", "AL", "IN", "ID", "OK", "KY", "AR"):
         st_spouse = (state == st) & has_spouse
         expected_st_csra = np.minimum(
             np.maximum(column("snapshot")[st_spouse] / 2, csra_min), csra_max
@@ -1390,6 +1436,9 @@ def test_nj_fl_co_csra_sil_and_home_equity_invariants(population):
         ("GA", home_min),
         ("IN", home_min),
         ("ID", home_min),
+        ("OK", home_min),
+        ("KY", home_min),
+        ("AR", home_min),
     ):
         mask = state == st
         expected_home = exception[mask] | (valid_share[mask] & (equity[mask] <= limit))

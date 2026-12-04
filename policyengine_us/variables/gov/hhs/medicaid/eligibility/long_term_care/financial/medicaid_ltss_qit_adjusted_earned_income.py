@@ -93,6 +93,7 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
             "tx_medicaid_ltss_qit_opening_month_deposit_invalid", period
         )
         or_invalid_trust = person("or_medicaid_ltss_income_trust_invalid", period)
+        ok_invalid_trust = person("ok_medicaid_ltss_income_trust_invalid", period)
         state = person.household("state_code", period)
         states = state.possible_values
         hospital_no_qit = (
@@ -105,6 +106,7 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         return where(
             invalid_opening_deposit
             | or_invalid_trust
+            | ok_invalid_trust
             | hospital_no_qit
             | (state == states.WA)
             | (state == states.CO),

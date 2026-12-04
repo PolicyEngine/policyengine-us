@@ -1,0 +1,39 @@
+Source: https://apps.legislature.ky.gov/law/kar/titles/907/020/005/ ; https://apps.legislature.ky.gov/law/kar/titles/907/020/025/ ; https://apps.legislature.ky.gov/law/kar/titles/907/020/035/ ; https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf
+Extracted: Verbatim Kentucky KAR Title 907 Chapter 20 and DCBS OMVOLIVA manual excerpts on 2026-12-04
+
+=== 907 KAR 20:005 § 1(3)(c) (300% Special Income Level & ICF/IID Cost-of-Care Route) ===
+1. Except as established in subparagraph 3 of this paragraph, an individual in an institution meeting appropriate patient status criteria who, if not institutionalized, would not be eligible for SSI benefits or optional state supplement benefits due to income shall be eligible under a special income level set at 300 percent of the SSI benefit amount payable for an individual with no income.
+3. Eligibility of an individual in an intermediate care facility for individuals with an intellectual disability (ICF IID) or supports for community living for an individual with an intellectual disability or a developmental disability waiver meeting appropriate patient status criteria whose gross income exceeds 300 percent of the SSI benefit amount shall be determined by comparing the cost of the individual's care to the individual's income.
+
+=== 907 KAR 20:025 § 1(4) (Home Equity Limit) ===
+(4) In accordance with 42 U.S.C. 1396p, an individual shall not be eligible for Medicaid nursing facility services or other Medicaid long-term care services if the individual's equity interest in his or her home exceeds the amount established in 42 U.S.C. 1396p(f) unless:
+(a) The individual has a spouse who is lawfully residing in the individual's home;
+(b) The individual has a child under the age of twenty-one (21) who is lawfully residing in the individual's home; or
+(c) The individual has a child of any age who is blind or permanently and totally disabled who is lawfully residing in the individual's home.
+
+=== 907 KAR 20:035 § 3(8) (Ordinary $90 Veterans Affairs Benefits Exclusion) ===
+(8)
+(a) Ninety (90) dollars of Veterans Affairs benefits received by a veteran or the spouse of a veteran shall be excluded from consideration as income.
+(b) The ninety (90) dollars shall not be counted in the eligibility or the posteligibility calculation.
+
+=== 907 KAR 20:035 § 2(2)(d) & § 2(4)(b) (6-Month Transfer Window & Unindexed $20,000 State Spousal Resource Standard) ===
+(d) After eligibility for benefits is established for the individual:
+1. During the continuous period in which an institutionalized spouse is in an institution and after the month in which an institutionalized spouse is determined to be eligible for a Medicaid benefit, the resources of the community spouse shall not be deemed available to the institutionalized spouse; and
+2. Resources of the institutionalized spouse protected for the needs of the community spouse shall be considered available to the institutionalized spouse if the resources are not transferred to the community spouse within six (6) months of the initial eligibility determination.
+(4)(b) 1. The spousal protected resource amount shall be the greater of: a. The spousal share which shall not exceed a maximum of $60,000 to be increased for each calendar year in accordance with 42 U.S.C. 1396r-5(g); or b. The state spousal resource standard.
+2. The state spousal resource standard shall be set at $20,000.
+
+=== KY DCBS Operations Manual Vol. IVA Verbatim Conflict Excerpts (OMVOLIVA.pdf) ===
+MS 2130 (p. 161) & MS 2135(D) (p. 164): "Whenever there is a break in institutionalization of more than 30 days, a new assessment must be completed at re-application based on the new circumstances. Note: A resource assessment is only applicable if institutionalization in a NF, Hospice, or waiver, began on or after September 30, 1989." / "If the institutionalized spouse reapplies following a 30-day period of absence from the facility or waiver services, a new community spouse resource allowance is calculated."
+MS 2160 (p. 168): "This special consideration applies ONLY to resources which belonged to the community spouse prior to the marriage."
+MS 1975(A)-(B) (p. 117): "Individuals with equity value in their home greater than $752,000 are ineligible for Long Term Care Medicaid in a LTC facility (including NF), waiver services, or Hospice unless a community spouse, minor child, disabled child of any age, or dependent family member resides in the home. ... A dependent family member is a child, stepchild, parent, stepparent, brother, sister, stepbrother, stepsister, half-brother, or half-sister."
+MS 1750 (p. 83) & MS 3550(B)(3)(b) (p. 277): "Community Spouse Income Allowance: 1. Minimum is $2,705 (effective 7/1/2026) 2. Maximum is $4,066.50 (effective 1/1/2026) D. Community Spouse Minimum Shelter Allowance is $812 (effective 7/1/2026)" / "Subtract the community spouse minimum shelter allowance of $793."
+MS 2470(2)(M) (p. 194): "For Nursing Facility (NF) and Waiver cases, exclude the first $90 of Veterans Administration (VA) pensions. For VA pensions less than $90, exclude the entire amount. Note: This exclusion is for pensions only; it does not include VA compensation."
+MS 2150(A)(3) (p. 166): "If the institutionalized spouse fails to comply with or refuses to agree to the LTC Resources Transfer Consent screen, deny the application due to excess resources."
+MS 3500(A) (p. 267): "The special income standard is applied by Worker Portal when the individual is not otherwise MA eligible and the gross income is equal to or less than the special income standard AND the applicant has been in LTC for 30 full consecutive days or died prior to the 30th day."
+
+MS 2470(4)-(5) (pp. 196-197): "NN. [All Dividend income of individuals, community spouses and parents of disabled children. This income is excluded for Non-MAGI MA eligibility and LTC vendor payment determinations ...]" / "UU. All interest received is excluded for Non-MAGI Medicaid."
+
+MS 3550(A)(1) (p. 276): "1. Determine the gross income of the institutionalized spouse and deduct the Medicaid scale for 1."
+
+MS 3560 (p. 279): "[Blind or disabled children (under age 18 or age 18 through 20 if in school) living in a Long Term Care (LTC) facility are considered as living separately from their parents beginning the month after the month of admission to the facility.]"

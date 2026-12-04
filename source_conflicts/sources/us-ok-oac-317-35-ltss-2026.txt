@@ -1,0 +1,27 @@
+Source: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/eligibility-and-countable-income/countable-income-and-resources/trust-accounts.html ; https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-of-categorically-needy-individuals.html ; https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf ; https://oklahoma.gov/content/dam/ok/en/okhca/docs/policy/public-notices/2026/OK%20SPA%2026-0013%20NF%20Rebasing%20Public%20Notice.pdf
+Extracted: Verbatim OAC 317:35-5-41.6(a)(6)(B), OAC 317:35-19-20, OKDHS Appendix C-1 (7/1/2026), and OHCA SPA 26-0013 text on 2026-12-04
+
+=== OAC 317:35-5-41.6(a)(6)(B) (Medicaid Income Pension Trust / MIPT) ===
+(B) A trust (known as the Medicaid Income Pension Trust) established for the benefit of an individual if:
+(i) The individual is in need of long-term care and has countable income above the categorically needy standard for long-term care (OKDHS Appendix C-1 Schedule VIII.B) but less than the average cost of nursing home care per month (OKDHS Appendix C-1 Schedule VIII.B).
+(ii) The trust is composed only of pension, social security, or other income of the individual along with accumulated income in the trust. Resources cannot be included in the trust.
+(iii) All income is paid into the trust and the applicant is not eligible until the trust is established and the monthly income has been paid into the trust.
+
+=== OAC 317:35-19-20 (30-Day Institutional Stay Deemed Met Upon Death) ===
+The rules on determination of income and resources are applicable only when an individual has entered a NF and is likely to remain under care for 30 consecutive days. The 30-day requirement is considered to have been met even if it is interrupted by a hospital stay or the individual is deceased before the 30-day period ends.
+
+=== OHCA Public Notice: OK SPA 26-0013 Nursing Facility Rate Rebasing (eff. July 1, 2026) ===
+Additionally, due to the proposed rate increases to long-term care facilities, the Miller Trust eligibility amount effective July 1, 2026, will increase from $7,535 to $7,637 per month.
+
+=== OKDHS Appendix C-1 (eff. 7/1/2026), Schedule VIII.B.1 (p. 3) ===
+Maximum monthly countable income for a Medicaid Income Pensions Trust cannot exceed $7,637.
+
+=== OKDHS Appendix C-1 (eff. 7/1/2026), Schedule XI (p. 5) ===
+Schedule XI - Income and Resource Standards for the Community Spouse
+Income and resource standards for the community spouse when his/her spouse is in a nursing facility or is receiving services through the ADvantage Waiver or other Home and Community Based Waiver.
+Minimum resource standard
+Maximum resource standard
+Maximum monthly income standard
+$32,532
+$162,660
+$4,067

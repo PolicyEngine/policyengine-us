@@ -50,7 +50,10 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "ms_medicaid_ltss_is_acute_care_only_hospital_stay are true; "
         "hospital swing-bed LTSS stays under MS DOM Eligibility Manual "
         "Ch. 500 § 500.12 (Revised July 2025, p. 101) remain subject to the "
-        "$752,000 home-equity bar) apply the "
+        "$752,000 home-equity bar), Oklahoma (OAC 317:35-19-21), Kentucky "
+        "(907 KAR 20:025 § 1(4), inapplicable to acute-care hospital "
+        "inpatients under 42 USC 1396p(f)(1)(A)), and Arkansas (AR DHS MS "
+        "E-517) apply the "
         "CPI-indexed federal minimum, which from 2028 cannot exceed the "
         "$1,000,000 non-agricultural maximum set by P.L. 119-21 section "
         "71108. Pre-2006/2007 continuous-eligibility grandfathering "
@@ -173,6 +176,10 @@ class medicaid_ltss_home_equity_eligible(Variable):
         )
         home_value = person("medicaid_ltss_home_market_value", period)
         encumbrances = person("medicaid_ltss_home_encumbrances", period)
+        home_value_cents = person("medicaid_ltss_home_market_value_cents", period)
+        encumbrances_cents = person("medicaid_ltss_home_encumbrances_cents", period)
+        has_hv_cents = home_value_cents >= 0
+        has_enc_cents = encumbrances_cents >= 0
         ownership_share = person("medicaid_ltss_home_ownership_share", period)
         share_num = person("medicaid_ltss_home_ownership_share_numerator", period)
         share_den = person("medicaid_ltss_home_ownership_share_denominator", period)
@@ -230,9 +237,14 @@ class medicaid_ltss_home_equity_eligible(Variable):
         is_batch3_exact = (
             (state == states.GA) | (state == states.IN) | (state == states.ID)
         )
-        any_rational_in_unit = person.marital_unit.sum(has_rational_share) > 0
+        any_exact_in_unit = (
+            person.marital_unit.sum(has_rational_share | has_hv_cents | has_enc_cents)
+            > 0
+        )
         use_exact_fraction = np.where(
-            is_de, any_rational_in_unit, has_rational_share | is_batch3_exact
+            is_de,
+            any_exact_in_unit,
+            has_rational_share | has_hv_cents | has_enc_cents | is_batch3_exact,
         )
         if np.any(use_exact_fraction):
             from fractions import Fraction
@@ -240,6 +252,10 @@ class medicaid_ltss_home_equity_eligible(Variable):
             within_limit = np.array(within_limit, dtype=bool, copy=True)
             hv_arr = np.asarray(home_value, dtype=np.float32)
             enc_arr = np.asarray(encumbrances, dtype=np.float32)
+            hv_cents_arr = np.asarray(home_value_cents, dtype=np.int64)
+            enc_cents_arr = np.asarray(encumbrances_cents, dtype=np.int64)
+            has_hv_cents_arr = np.asarray(has_hv_cents, dtype=bool)
+            has_enc_cents_arr = np.asarray(has_enc_cents, dtype=bool)
             share_num_arr = np.asarray(share_num, dtype=np.int64)
             share_den_arr = np.asarray(share_den, dtype=np.int64)
             own_arr = np.asarray(ownership_share, dtype=np.float32)
@@ -279,8 +295,34 @@ class medicaid_ltss_home_equity_eligible(Variable):
                     else:
                         total_share = Fraction(str(np.float32(own_arr[idx])))
                 lim_val = float(limit_broadcast[idx])
-                hv_val = float(hv_arr[idx])
-                enc_val = float(enc_arr[idx])
+                if is_de_arr[idx]:
+                    hv_cent_members = [m for m in unit_members if has_hv_cents_arr[m]]
+                    enc_cent_members = [m for m in unit_members if has_enc_cents_arr[m]]
+                    use_hv_cents = bool(hv_cent_members)
+                    hv_cents_val = (
+                        int(max(hv_cents_arr[m] for m in hv_cent_members))
+                        if use_hv_cents
+                        else 0
+                    )
+                    use_enc_cents = bool(enc_cent_members)
+                    enc_cents_val = (
+                        int(max(enc_cents_arr[m] for m in enc_cent_members))
+                        if use_enc_cents
+                        else 0
+                    )
+                else:
+                    use_hv_cents = bool(has_hv_cents_arr[idx])
+                    hv_cents_val = int(hv_cents_arr[idx]) if use_hv_cents else 0
+                    use_enc_cents = bool(has_enc_cents_arr[idx])
+                    enc_cents_val = int(enc_cents_arr[idx]) if use_enc_cents else 0
+                hv_val = (
+                    float(hv_cents_val) / 100.0 if use_hv_cents else float(hv_arr[idx])
+                )
+                enc_val = (
+                    float(enc_cents_val) / 100.0
+                    if use_enc_cents
+                    else float(enc_arr[idx])
+                )
                 if np.isnan(lim_val) or np.isnan(hv_val) or np.isnan(enc_val):
                     within_limit[idx] = False
                     continue
@@ -298,11 +340,17 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 if np.isinf(lim_val):
                     within_limit[idx] = lim_val > 0
                     continue
-                net_frac = max(
-                    _currency_to_exact_fraction(hv_arr[idx])
-                    - _currency_to_exact_fraction(enc_arr[idx]),
-                    Fraction(0, 1),
+                hv_frac = (
+                    Fraction(hv_cents_val, 100)
+                    if use_hv_cents
+                    else _currency_to_exact_fraction(hv_arr[idx])
                 )
+                enc_frac = (
+                    Fraction(enc_cents_val, 100)
+                    if use_enc_cents
+                    else _currency_to_exact_fraction(enc_arr[idx])
+                )
+                net_frac = max(hv_frac - enc_frac, Fraction(0, 1))
                 limit_frac = Fraction(str(lim_val))
                 within_limit[idx] = (net_frac * total_share) <= limit_frac
         # 42 USC 1396p(f)(2) and (f)(4) make the payment bar inapplicable
@@ -342,7 +390,14 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 (state == states.MS)
                 & person("ms_medicaid_ltss_is_acute_care_only_hospital_stay", period)
             )
+            | (state == states.KY)
         ) & person("medicaid_ltss_is_hospital_inpatient", period)
+        # DRA § 6014(b) (P.L. 109-171): federal home-equity grandfathering for
+        # applicants who filed before January 1, 2006 with uninterrupted
+        # eligibility.
+        pre_2006_grandfathered = person(
+            "medicaid_ltss_grandfathered_pre_2006_home_equity", period
+        )
         exception = (
             (
                 add(
@@ -359,6 +414,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
             )
             | or_dependent_relative
             | acute_hospital_only_exempt
+            | pre_2006_grandfathered
         )
 
         return exception | within_limit

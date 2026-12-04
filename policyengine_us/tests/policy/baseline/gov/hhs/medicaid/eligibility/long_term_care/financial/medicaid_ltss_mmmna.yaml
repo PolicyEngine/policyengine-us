@@ -662,3 +662,61 @@
       h_sd: {members: [sd_june_capped], state_code: {2026: SD}}
   output:
     medicaid_ltss_mmmna: [4_066.5]
+
+
+- name: Case 17, Oklahoma flat federal-maximum MMMNA ($4,066.50 overriding $4,067 schedule rounding) and Kentucky and Arkansas federal shelter-formula MMMNA.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ok_flat_max:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+      ky_shelter_formula:
+        # 2026-07 federal minimum $2,705 + ($1,200 - $811.50) = $3,093.50.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_200
+      ar_shelter_formula:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+    marital_units:
+      m1: {members: [ok_flat_max]}
+      m2: {members: [ky_shelter_formula]}
+      m3: {members: [ar_shelter_formula]}
+    households:
+      h_ok: {members: [ok_flat_max], state_code: {2026: OK}}
+      h_ky: {members: [ky_shelter_formula], state_code: {2026: KY}}
+      h_ar: {members: [ar_shelter_formula], state_code: {2026: AR}}
+  output:
+    medicaid_ltss_mmmna: [4_066.50, 3_093.50, 2_705.00]
+
+- name: Case 17, Round-4 Kentucky January 2026 MMMNA pinned to exact unrounded federal formula ($2,643.75 + ($1,000 - $793.125) = $2,850.625).
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      ky_jan_mmmna:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+    marital_units:
+      m_ky: {members: [ky_jan_mmmna]}
+    households:
+      h_ky: {members: [ky_jan_mmmna], state_code: {2026: KY}}
+  output:
+    medicaid_ltss_mmmna: [2_850.625]

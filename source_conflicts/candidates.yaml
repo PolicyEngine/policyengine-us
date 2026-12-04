@@ -20636,3 +20636,499 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11760
   state: ruled
   note: Mississippi's statutory strict less-than standard (enacted Miss. Code Ann. section 43-13-115(7) and 23 Miss. Admin. Code Pt. 105, R. 7.4) is permitted within the federal 300% FFP ceiling under 42 U.S.C. section 1396b(f)(4)(C) and controls without an Income Trust. Note an internal state regulatory tension at exact $2,982.00 — Pt. 105, R. 7.4 requires an Income Trust at "equal to or exceeds" 300%, whereas Pt. 105, R. 6.3(B)(2)(e) and Pt. 103, R. 5.17(C)(6) (and DOM's model trust p. 2) refer to income that "exceeds" / "no longer exceeds" the cap — so ms_medicaid_ltss_has_valid_income_trust=true explicitly represents a caller-verified active, unterminated DOM-accepted trust for the current month.
+- id: us-ok:medicaid-ltss-mmmna-rounded-maximum
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For an Oklahoma institutional Medicaid beneficiary with a community spouse, is the flat maximum monthly maintenance needs allowance (MMMNA) capped at the exact federal statutory CPI-indexed maximum ($4,066.50 in 2026 under 42 U.S.C. section 1396r-5(d)(3)(C) and (g)) or rounded up to $4,067 as printed in OKDHS Appendix C-1 Schedule XI?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)(C) and (g)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#d_3_C
+  - kind: guidance
+    citation: CMS Informational Bulletin (Dec. 9, 2025), 2026 SSI and Spousal Impoverishment Standards, p. 3 ($4,066.50 maximum MMMNA)
+    url: https://www.medicaid.gov/federal-policy-guidance/downloads/cib12092025.pdf#page=3
+  - kind: regulation
+    citation: Okla. Admin. Code section 317:35-19-21(b)(4)(B)(i) and OKDHS Appendix C-1 Schedule XI (eff. July 1, 2026)
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=5
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(3)(C) and (g) set the federal maximum MMMNA ceiling at $4,066.50 in 2026 (CMS CIB Dec. 9, 2025, p. 3); states may not exceed the federal statutory ceiling without a court order or fair hearing.
+    other: OKDHS Form 08AX001E (Appendix C-1, Schedule XI, eff. July 1, 2026) prints the maximum monthly income standard rounded up to the nearest dollar at $4,067.
+  example: In 2026, an Oklahoma community spouse receives a flat maximum MMMNA of $4,066.50 under 42 U.S.C. section 1396r-5(d)(3)(C) and (g) versus $4,067 under OKDHS Appendix C-1 Schedule XI.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: Federal statute-first rule applies. The screen caps Oklahoma's flat-maximum MMMNA at the exact federal statutory ceiling ($4,066.50 in 2026).
+- id: us-ok:medicaid-ltss-mipt-ceiling-strict-vs-inclusive
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For an Oklahoma Medicaid Income Pension Trust (MIPT), must pre-trust monthly countable income be strictly less than the statewide average monthly nursing-facility cost ($7,637 in 2026 under Okla. Admin. Code section 317:35-5-41.6(a)(6)(B)(i)) or merely not exceed $7,637 as stated in OKDHS Appendix C-1 Schedule VIII.B.1?
+  sources:
+  - kind: regulation
+    citation: Okla. Admin. Code section 317:35-5-41.6(a)(6)(B)(i)
+    url: https://www.law.cornell.edu/regulations/oklahoma/OAC-317-35-5-41.6
+  - kind: guidance
+    citation: OKDHS Form 08AX001E (Appendix C-1, Schedule VIII.B.1, eff. July 1, 2026)
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=3
+  readings:
+    statute: Okla. Admin. Code section 317:35-5-41.6(a)(6)(B)(i) requires that the applicant have countable income above the categorically needy standard ($2,982) but "less than the average cost of nursing home care per month" ($7,637 in 2026), making exact $7,637 ineligible for a MIPT.
+    other: OKDHS Appendix C-1, Schedule VIII.B.1 states that "Maximum monthly countable income for a Medicaid Income Pensions Trust cannot exceed $7,637", allowing exact $7,637.
+  example: In 2026, an Oklahoma nursing-facility applicant with exact $7,637 monthly countable income deposited into a MIPT fails under codified Okla. Admin. Code section 317:35-5-41.6(a)(6)(B)(i) ($7,637 is not less than $7,637) versus passing under OKDHS Appendix C-1 Schedule VIII.B.1 ($7,637 <= $7,637).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/ok_medicaid_ltss_income_trust_invalid.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: Codified administrative regulation governs over agency schedule text. The screen enforces strict less-than (< $7,637 in 2026) under Okla. Admin. Code section 317:35-5-41.6(a)(6)(B)(i).
+- id: us-ky:medicaid-ltss-unindexed-csra-minimum
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a Kentucky institutional Medicaid applicant with a community spouse, is the minimum Community Spouse Resource Allowance (CSRA) governed by the federal CPI-indexed minimum ($32,532 in 2026 under 42 U.S.C. section 1396r-5(f)(2)(A)(i) and (g)) or the unindexed $20,000 figure still printed in 907 KAR 20:035 section 2(4)(b)2?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(f)(2)(A)(i) and (g)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#f_2_A
+  - kind: guidance
+    citation: CMS Informational Bulletin (Dec. 9, 2025), 2026 SSI and Spousal Impoverishment Standards, p. 3 ($32,532 minimum CSRA)
+    url: https://www.medicaid.gov/federal-policy-guidance/downloads/cib12092025.pdf#page=3
+  - kind: regulation
+    citation: 907 KAR 20:035 section 2(4)(b)2
+    url: https://www.law.cornell.edu/regulations/kentucky/907-KAR-20-035
+  readings:
+    statute: 42 U.S.C. section 1396r-5(f)(2)(A)(i) and (g) establish a mandatory federal minimum CSRA floor indexed annually by CPI-U ($32,532 in 2026 per CMS CIB Dec. 9, 2025, p. 3); states may not set a state spousal resource standard below the federal minimum.
+    other: 907 KAR 20:035 section 2(4)(b)2 states that "The state spousal resource standard shall be set at $20,000" without an indexing clause.
+  example: In 2026, a Kentucky married couple with $40,000 in initial snapshot countable resources receives a $32,532 CSRA ($34,532 combined initial threshold) under 42 U.S.C. section 1396r-5(f)(2)(A)(i) and (g) versus $20,000 ($22,000 combined threshold) under literal 907 KAR 20:035 section 2(4)(b)2.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: Federal statute-first rule applies. The screen enforces the federal CPI-indexed minimum CSRA ($32,532 in 2026) under 42 U.S.C. section 1396r-5(f)(2)(A)(i) and (g).
+- id: us-ky:medicaid-ltss-readmission-new-snapshot
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: When a Kentucky institutional Medicaid applicant reapplies after a 30-day break in institutionalization, does the CSRA stay anchored to the couple's first continuous period of institutionalization under 42 U.S.C. section 1396r-5(c)(1)(A)-(B) or reset to a new snapshot at readmission under KY DCBS MS 2130 and MS 2135(D)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(1)(A) and (B)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_1
+  - kind: manual
+    citation: Kentucky DCBS Operations Manual Vol. IVA, MS 2130 (p. 161) and MS 2135(D) (p. 164)
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=164
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A)-(B) anchors the spousal resource assessment to the beginning of the first continuous period of institutionalization of at least 30 days on or after September 30, 1989.
+    other: KY DCBS MS 2130 (p. 161) and MS 2135(D) (p. 164) direct workers to calculate a new resource assessment and CSRA whenever a beneficiary reapplies following a break in institutionalization of 30 or more consecutive days.
+  example: A couple with $200,000 at first institutionalization ($100,000 CSRA) and $120,000 at readmission after a 30-day break ($60,000 CSRA) holding $82,000 at application passes under 42 U.S.C. section 1396r-5(c)(1) ($82,000 <= $102,000) versus failing under MS 2135(D) ($82,000 > $62,000).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: Federal statute-first rule applies. The screen anchors the CSRA to the couple's first continuous period of institutionalization under 42 U.S.C. section 1396r-5(c)(1)(A)-(B).
+- id: us-ky:medicaid-ltss-spousal-refusal-premarital-only
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Under Kentucky's spousal refusal and support-assignment exception, does 42 U.S.C. section 1396r-5(c)(3) protect all community-spouse resources when support rights are assigned, or only premarital resources owned by the community spouse prior to the marriage under KY DCBS MS 2160?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(3)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_3
+  - kind: manual
+    citation: Kentucky DCBS Operations Manual Vol. IVA, MS 2160 (p. 168)
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=168
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(3) prohibits denying eligibility based on a refusing community spouse's resources when the institutionalized spouse assigns support rights (or cannot execute assignment due to impairment, or denial works undue hardship), without restricting protection to premarital assets.
+    other: KY DCBS MS 2160 (p. 168) states that this special consideration applies only to resources that belonged to the community spouse prior to the marriage.
+  example: An institutionalized spouse with $1,000 in own resources who assigns support rights while the community spouse refuses to contribute $100,000 in postmarital assets passes under 42 U.S.C. section 1396r-5(c)(3) versus failing under MS 2160.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: Federal statute-first rule applies. The screen applies the federal refusal/support-assignment exception without limiting it to premarital community-spouse assets.
+- id: us-ky:medicaid-ltss-dependent-relative-home-equity
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Kentucky's home-equity limit ($752,000 in 2026) exempt a home occupied only by a non-child dependent relative (such as a dependent sister) per KY DCBS MS 1975(A)-(B), or restrict occupancy exemptions to a spouse, minor child under 21, or blind/disabled child under 42 U.S.C. section 1396p(f)(2) and 907 KAR 20:025 section 1(4)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(2) and 907 KAR 20:025 section 1(4)
+    url: https://www.law.cornell.edu/uscode/text/42/1396p#f_2
+  - kind: manual
+    citation: Kentucky DCBS Operations Manual Vol. IVA, MS 1975(A)-(B) (p. 117)
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=117
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(2) and codified 907 KAR 20:025 section 1(4) exempt excess home equity only when a spouse, a child under age 21, or a blind or permanently and totally disabled child lawfully resides in the home.
+    other: KY DCBS MS 1975(A)-(B) (p. 117) extends the excess home-equity exemption to any dependent family member, explicitly including a parent, sibling, stepparent, or step-sibling.
+  example: An applicant with an $800,000 home occupied by a dependent sister (and no spouse or qualifying child) fails the home-equity test under 42 U.S.C. section 1396p(f)(2) and 907 KAR 20:025 section 1(4) versus passing under MS 1975(A)-(B).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: Federal statute and codified Kentucky regulation govern over agency manual text. The screen exempts excess home equity only for a spouse, child under 21, or blind/disabled child (plus undue hardship or DRA section 6014(b) pre-2006 grandfathering).
+- id: us-ky:medicaid-ltss-first-half-mmmna-rounding
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In calculating Kentucky's shelter-formula MMMNA in 2026, are the minimum MMMNA base and 30% shelter standard governed by the exact unrounded federal statutory formula ($2,643.75 and 30% = $793.125 in Jan-Jun 2026; $2,705.00 and $811.50 from July 1, 2026 under 42 U.S.C. section 1396r-5(d)(3)-(4)) or rounded to whole dollars ($2,644 / $793 in Jan-Jun; $2,705 / $812 from July 1) per KY DCBS MS 1750 and MS 3550?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)(A)-(B) and (d)(4)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#d_3
+  - kind: guidance
+    citation: CMS Informational Bulletin (Dec. 9, 2025), p. 3 and CMS CIB (Apr. 27, 2026), p. 2
+    url: https://www.medicaid.gov/federal-policy-guidance/downloads/cib04272026.pdf#page=2
+  - kind: manual
+    citation: Kentucky DCBS Operations Manual Vol. IVA, MS 1750 (p. 83) and MS 3550(B)(3)(b) (p. 277)
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=277
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(3)-(4) sets the minimum MMMNA at 150% of the two-person FPL ($2,643.75 Jan-Jun 2026; $2,705.00 eff. July 1, 2026) and the shelter standard at 30% of that amount (exact $793.125 Jan-Jun, published by CMS rounded to $793.13; exact $811.50 eff. July 1).
+    other: KY DCBS MS 1750 (p. 83) and MS 3550 (p. 277) round the base and shelter standard to whole dollars ($2,644 and $793 in Jan-Jun 2026; $2,705 and $812 eff. July 1, 2026).
+  example: With $1,000 in January 2026 community-spouse shelter costs, the exact unrounded federal statutory formula gives $2,643.75 + ($1,000 - $793.125) = $2,850.625 (or $2,850.62 with CMS cent-rounded $793.13) versus $2,644 + ($1,000 - $793) = $2,851.00 under KY's whole-dollar manual standards.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: Federal statute-first rule applies. Consistent with all modeled shelter-formula states, medicaid_ltss_mmmna computes the exact unrounded 30% statutory shelter threshold ($793.125 in Jan-Jun 2026 -> $2,850.625 for $1,000 shelter; $811.50 from July 1, 2026).
+- id: us-ky:medicaid-ltss-30-day-early-death
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: When a Kentucky nursing-facility resident dies before completing 30 consecutive days of institutionalization, does the 300% special income standard require an actual 30-consecutive-day stay under 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c), or is the requirement deemed met upon early death under KY DCBS MS 3500(A)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm
+  - kind: regulation
+    citation: 42 C.F.R. section 435.622(c)
+    url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-G/section-435.622
+  - kind: manual
+    citation: Kentucky DCBS Operations Manual Vol. IVA, MS 3500(A) (p. 267)
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=267
+  readings:
+    statute: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c) condition the 300% special income level group on residing in a medical institution for not less than 30 consecutive days.
+    other: KY DCBS MS 3500(A) (p. 267) applies the special income standard when the applicant has been in LTC for 30 full consecutive days or died prior to the 30th day.
+  example: A Kentucky nursing-facility applicant who dies on day 18 of admission is excluded from the 30-day institutional setting under the shared federal caller contract (medicaid_ltss_setting) versus deemed compliant under MS 3500(A).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_setting.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: Federal statute-first rule applies. The shared medicaid_ltss_setting caller contract requires an actual 30-consecutive-day institutional spell under 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c).
+- id: us-ky:medicaid-ltss-initial-transfer-consent
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: When a Kentucky married institutional applicant meets the federal initial combined-resource threshold under 42 U.S.C. section 1396r-5(c)(2) but refuses to agree to the Worker Portal LTC Resources Transfer Consent screen, is initial resource eligibility determined by the federal combined-resource threshold or denied under KY DCBS MS 2150(A)(3)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(2) and (f)(1)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_2
+  - kind: manual
+    citation: Kentucky DCBS Operations Manual Vol. IVA, MS 2150(A)(3) (p. 166)
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=166
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(2) grants initial resource eligibility whenever combined countable resources do not exceed the CSRA plus the individual resource limit, and section 1396r-5(f)(1) governs post-eligibility resource transfers to the community spouse.
+    other: KY DCBS MS 2150(A)(3) (p. 166) denies the initial application for excess resources if the institutionalized spouse fails to comply with or refuses to agree to the LTC Resources Transfer Consent screen.
+  example: A Kentucky couple with $102,000 in combined countable resources ($100,000 CSRA + $2,000 individual limit) where the applicant declines to sign the Worker Portal transfer consent screen passes initial resource eligibility under 42 U.S.C. section 1396r-5(c)(2) versus failing under MS 2150(A)(3).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: Federal statute-first rule applies. Initial resource eligibility follows 42 U.S.C. section 1396r-5(c)(2); post-eligibility awaiting-transfer protection in continuing months is gated via medicaid_ltss_csra_resources_awaiting_transfer.
+- id: us-ar:medicaid-ltss-pre-2006-home-equity-approval-vs-application
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does pre-2006 home-equity grandfathering in Arkansas cover beneficiaries who applied before January 1, 2006 and were approved on or after that date under DRA 2005 section 6014(b), or require both application and eligibility approval prior to January 1, 2006 per AR MS E-517 Exception 1?
+  sources:
+  - kind: statute
+    citation: Deficit Reduction Act of 2005, Pub. L. 109-171, section 6014(b), 120 Stat. 65
+    url: https://www.govinfo.gov/content/pkg/PLAW-109publ171/pdf/PLAW-109publ171.pdf#page=63
+  - kind: manual
+    citation: Arkansas Medical Services Policy Manual MS E-517 Exception 1 (Code of AR Rules Part 1333, p. 188)
+    url: https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=188
+  readings:
+    statute: DRA 2005 section 6014(b) makes the 42 U.S.C. section 1396p(f) home-equity limit effective only for individuals determined eligible based on an application filed on or after January 1, 2006.
+    other: Arkansas MS E-517 Exception 1 limits grandfathering to individuals who both applied and were determined eligible prior to January 1, 2006.
+  example: An Arkansas beneficiary who filed an LTSS application in December 2005, was approved in January 2006, and has continuous eligibility with $900,000 home equity is exempt under DRA section 6014(b) versus disqualified under MS E-517 Exception 1.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_grandfathered_pre_2006_home_equity.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: Federal statute-first rule applies. The shared medicaid_ltss_grandfathered_pre_2006_home_equity input follows DRA section 6014(b)'s application-filing date test across all modeled states.
+- id: us-ar:medicaid-ltss-transfer-agreement-refusal-denial
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: When an Arkansas married institutional applicant meets the federal initial combined-resource threshold under 42 U.S.C. section 1396r-5(c)(2) but refuses to sign the DCO-713 transfer agreement, is initial resource eligibility determined by the federal combined-resource threshold or denied under AR MS H-205?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(2) and (f)(1)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_2
+  - kind: manual
+    citation: Arkansas Medical Services Policy Manual MS H-205 (Code of AR Rules Part 1333, pp. 272-273)
+    url: https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=272
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(2) grants initial resource eligibility whenever combined countable resources do not exceed the CSRA plus the individual resource limit, and section 1396r-5(f)(1) authorizes post-eligibility transfer to the community spouse.
+    other: Arkansas MS H-205 states that if the institutionalized spouse or representative refuses to sign the DCO-713 transfer agreement upon meeting the threshold, combined resources are considered fully available and the applicant is denied resource eligibility at that time.
+  example: An Arkansas couple with $102,000 in combined countable resources ($100,000 CSRA + $2,000 individual limit) where the applicant declines to sign the DCO-713 transfer statement passes initial resource eligibility under 42 U.S.C. section 1396r-5(c)(2) versus failing under MS H-205.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: Federal statute-first rule applies. Initial resource eligibility follows 42 U.S.C. section 1396r-5(c)(2); post-eligibility awaiting-transfer protection in continuing months is gated via medicaid_ltss_csra_resources_awaiting_transfer.
+- id: us-ar:medicaid-ltss-unrestricted-ltci-cash
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For an Arkansas institutional Medicaid applicant, are unrestricted fixed-rate long-term care insurance cash indemnity payments countable unearned income against the 300% special income cap under 42 U.S.C. section 1396b(f)(4)(C), 20 C.F.R. section 416.1103(a)(3) and (5), and POMS SI 00815.050, or excluded for eligibility under Arkansas MS H-112?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C)
+    url: https://www.law.cornell.edu/uscode/text/42/1396b#f_4_C
+  - kind: regulation
+    citation: 20 C.F.R. section 416.1103(a)(3) and (5)
+    url: https://www.ssa.gov/OP_Home/cfr20/416/416-1103.htm
+  - kind: guidance
+    citation: SSA POMS SI 00815.050 (Medical and Social Services, Related Cash, and In-Kind Items)
+    url: https://secure.ssa.gov/poms.nsf/lnx/0500815050
+  - kind: manual
+    citation: Arkansas Medical Services Policy Manual MS H-112 (Code of AR Rules Part 1333, p. 265)
+    url: https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=265
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) enforces SSI gross-income counting at 300% of the SSI FBR; under 20 C.F.R. section 416.1103(a)(3),(5) and POMS SI 00815.050, only verified medical reimbursements and restricted medical payments are non-income, whereas unrestricted fixed-rate indemnity cash paid directly to the beneficiary counts as unearned income.
+    other: Arkansas MS H-112 excludes LTC insurance payments that put an applicant over the 300% cap without distinguishing unrestricted fixed-rate cash payments from qualifying medical reimbursements.
+  example: In 2026, an Arkansas nursing-facility applicant with $2,500 in pension income and $1,000 in unrestricted fixed-rate LTC insurance cash has $3,500 countable income and fails the $2,982 federal cap under 42 U.S.C. section 1396b(f)(4)(C) and POMS SI 00815.050 (whereas qualifying medical reimbursements of $1,000 are excluded via medicaid_ltss_long_term_care_insurance_income, yielding $2,500 and passing).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_long_term_care_insurance_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: Federal statute-first rule applies. Only qualifying medical reimbursements or restricted future medical payments under 20 C.F.R. section 416.1103(a)(3),(5) and POMS SI 00815.050 may be excluded via medicaid_ltss_long_term_care_insurance_income; unrestricted cash indemnity remains countable.
+- id: us-ar:medicaid-ltss-life-insurance-dividends
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For an Arkansas institutional Medicaid applicant under the 300% special income cap, are cash dividends from participating life-insurance policies countable unearned income under 42 U.S.C. section 1396b(f)(4)(C), 42 U.S.C. section 1382a(a)(2)(F), and approved SPA AR-23-0015 (page 9), or excluded under Arkansas MS E-451(6)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C)
+    url: https://www.law.cornell.edu/uscode/text/42/1396b#f_4_C
+  - kind: statute
+    citation: 42 U.S.C. section 1382a(a)(2)(F)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXVI-partA-sec1382a.htm
+  - kind: plan
+    citation: Approved Arkansas Medicaid State Plan Amendment AR-23-0015, page 9
+    url: https://www.medicaid.gov/sites/default/files/2023-12/AR-23-0015.pdf#page=9
+  - kind: manual
+    citation: Arkansas Medical Services Policy Manual MS E-451(6) (Code of AR Rules 20 CAR Part 500 / partID=1333, p. 163)
+    url: https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=163
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) applies the 300% SSI FBR cap using 42 U.S.C. section 1382a without subsection (b) disregards; section 1382a(a)(2)(F) counts dividends as unearned income (while the SSI countable-resource dividend exclusion in section 1382a(b)(23) is a subsection (b) disregard), and approved SPA AR-23-0015 page 9 disallows income disregards for the 300% institutional group.
+    other: Arkansas MS E-451(6) states that dividends from life-insurance policies are not counted as income in determining eligibility.
+  example: In 2026, an Arkansas nursing-facility applicant with $2,950 in pension income and a $60 cash dividend from a life-insurance policy (whether face value <= $1,500 or > $1,500) has $3,010 countable income and fails the $2,982 federal cap under 42 U.S.C. section 1396b(f)(4)(C) and section 1382a(a)(2)(F) versus $2,950 and passing under MS E-451(6).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/ar_medicaid_ltss_excluded_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: Federal statute-first rule applies. Under 42 U.S.C. section 1396b(f)(4)(C) (section 1382a without subsection (b)), section 1382a(a)(2)(F), and SPA AR-23-0015 page 9, cash dividends from participating life-insurance policies remain countable unearned income regardless of policy face value.
+- id: us-ok:medicaid-ltss-short-stay-death-deemed-30-days
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: When an Oklahoma nursing-facility resident dies before completing 30 consecutive days of institutionalization, does the 300% special income level require an actual 30-consecutive-day institutional spell under 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c), or is the 30-day requirement deemed met upon death under OAC 317:35-19-20?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm
+  - kind: regulation
+    citation: 42 C.F.R. section 435.622(c)
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/xhtml/CFR-2025-title42-vol4-part435.html
+  - kind: regulation
+    citation: Okla. Admin. Code section 317:35-19-20
+    url: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-of-categorically-needy-individuals.html
+  readings:
+    statute: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c) condition the 300% special income level group on residing in a medical institution for a period of not less than 30 consecutive days.
+    other: OAC 317:35-19-20 states that "The 30-day requirement is considered to have been met even if it is interrupted by a hospital stay or the individual is deceased before the 30-day period ends."
+  example: An Oklahoma nursing-facility resident with $2,500 monthly income who dies on day 20 of admission is excluded from the 30-day institutional setting under the shared federal caller contract (medicaid_ltss_setting) versus deemed to satisfy the 30-day stay under OAC 317:35-19-20.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_setting.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: Federal statute-first rule applies. The shared medicaid_ltss_setting caller contract requires an actual 30-consecutive-day institutional spell under 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c).
+- id: us-ar:medicaid-ltss-short-stay-death-actual-days
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: When an Arkansas nursing-facility resident dies before completing 30 consecutive days of institutionalization, does the 300% special income level require an actual 30-consecutive-day institutional spell under 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c), or may certification be made for the actual days spent in the facility under AR DHS MS F-152?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm
+  - kind: regulation
+    citation: 42 C.F.R. section 435.622(c)
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/xhtml/CFR-2025-title42-vol4-part435.html
+  - kind: manual
+    citation: Arkansas Medical Services Policy Manual MS F-152 (Code of AR Rules Part 1333, p. 235)
+    url: https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=235
+  readings:
+    statute: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c) condition the 300% special income level group on residing in a medical institution for a period of not less than 30 consecutive days.
+    other: AR DHS MS F-152 states that "When an individual cannot meet the institutional status requirement, the application will be denied, unless the individual dies before meeting the thirty-day requirement. In that case, certification may be made for the actual days spent in the facility."
+  example: An Arkansas nursing-facility resident with $2,500 monthly income who dies on day 18 of admission is excluded from the 30-day institutional setting under the shared federal caller contract (medicaid_ltss_setting) versus certified for actual days in the facility under AR MS F-152.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_setting.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: Federal statute-first rule applies. The shared medicaid_ltss_setting caller contract requires an actual 30-consecutive-day institutional spell under 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c).
+- id: us-ky:medicaid-ltss-ordinary-va-pension-90-exclusion
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a Kentucky nursing-facility applicant under the 300% special income limit receiving an ordinary (unreduced) Veterans Affairs pension, does the federal gross-income cap under 42 U.S.C. section 1396b(f)(4)(C) count the full ordinary VA pension (excluding only federally reduced $90 nursing-facility VA pensions under 38 U.S.C. section 5503(d)), or does Kentucky exclude the first $90 of any VA pension under 907 KAR 20:035 section 3(8) and KY MS 2470(2)(M)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C) and 38 U.S.C. section 5503(d)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396b.htm
+  - kind: guidance
+    citation: CMS MACPro Implementation Guide, Individuals in Institutions Eligible Under a Special Income Level, p. 3
+    url: https://www.medicaid.gov/sites/default/files/2021-01/macpro-ig-individuals-in-institutions-eligible-under-a-special-income-level.pdf#page=3
+  - kind: regulation
+    citation: 907 KAR 20:035 section 3(8)
+    url: https://apps.legislature.ky.gov/law/kar/titles/907/020/035/
+  - kind: manual
+    citation: Kentucky DCBS Operations Manual Vol. IVA, MS 2470(2)(M) (p. 194)
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=194
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) and CMS MACPro guidance enforce the 300% SSI FBR special income limit as a gross-income cap without state-level disregards above the ceiling; only a federally reduced $90 VA nursing-facility pension under 38 U.S.C. section 5503(d) (non-income under federal law) is excluded from countable gross income via medicaid_ltss_excluded_non_income.
+    other: 907 KAR 20:035 section 3(8) and KY DCBS MS 2470(2)(M) exclude the first $90 of any Veterans Affairs pension for nursing-facility and waiver eligibility without limiting the exclusion to federally reduced $90 pensions under 38 U.S.C. section 5503(d).
+  example: A single Kentucky nursing-facility applicant with $2,900 Social Security and a $150 ordinary (unreduced) VA pension counts $3,050 and fails the $2,982 cap under federal 42 U.S.C. section 1396b(f)(4)(C) (whereas a federally reduced $90 VA pension under 38 U.S.C. section 5503(d) reported in medicaid_ltss_excluded_non_income yields $2,900 and passes), versus $2,960 and passing under 907 KAR 20:035 section 3(8) and MS 2470(2)(M).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_excluded_non_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: Federal statute-first rule applies. The screen counts ordinary unreduced VA pensions in full against the 300% federal gross cap under 42 U.S.C. section 1396b(f)(4)(C) and CMS MACPro guidance, while continuing to exclude federally reduced $90 VA nursing-facility pensions under 38 U.S.C. section 5503(d) when reported in medicaid_ltss_excluded_non_income.
+- id: us-ky:medicaid-ltss-medicaid-scale-and-investment-disregards
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a Kentucky institutional Medicaid applicant under the 300% special income limit, does federal 42 U.S.C. section 1396b(f)(4)(C) and section 1382a(a)(2)(F) count gross income (including ordinary bank interest and dividends, without deducting a Medicaid-scale disregard), or does Kentucky DCBS Operations Manual Vol. IVA (MS 3550 p. 276 and MS 2470(4)-(5) pp. 196-197) deduct the Medicaid scale for 1 and exclude all interest and dividends?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C) and 42 U.S.C. section 1382a(a)(2)(F)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396b.htm
+  - kind: guidance
+    citation: CMS MACPro Implementation Guide, Individuals in Institutions Eligible Under a Special Income Level, p. 3
+    url: https://www.medicaid.gov/sites/default/files/2021-01/macpro-ig-individuals-in-institutions-eligible-under-a-special-income-level.pdf#page=3
+  - kind: manual
+    citation: Kentucky DCBS Operations Manual Vol. IVA, MS 2470(4)-(5) (pp. 196-197) and MS 3550(A)(1) (p. 276)
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=276
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) enforces the 300% SSI FBR special income ceiling against gross income under section 1382a without subsection (b) disregards; section 1382a(a)(2)(F) counts interest and dividends and permits no Medicaid-scale deduction above the 300% gross cap.
+    other: Kentucky DCBS Operations Manual MS 3550(A)(1) directs workers to deduct the Medicaid scale for 1 from gross income, and MS 2470(4)(NN) / (5)(UU) exclude all dividend and interest income for Non-MAGI Medicaid.
+  example: In 2026, a Kentucky nursing-facility applicant with $2,950 Social Security and $60 monthly bank interest or dividends has $3,010 gross countable income and fails the $2,982 federal cap under 42 U.S.C. section 1396b(f)(4)(C) versus passing under MS 2470(NN)/(UU) and MS 3550(A)(1).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: Federal statute-first rule applies. Ordinary interest, dividends, and gross income without a Medicaid-scale disregard are tested against the 300% federal gross cap under 42 U.S.C. section 1396b(f)(4)(C).
+- id: us-ky:medicaid-ltss-student-age-18-to-20-deeming
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a Kentucky blind or disabled institutional Medicaid applicant aged 18 through 20 who is a student, does parental deeming end at age 18 under federal SSI rules (42 U.S.C. section 1382c(c), 20 C.F.R. section 416.1165, and 907 KAR 20:040 section 1), or does Kentucky DCBS Operations Manual MS 3560 (p. 279) deem parental income in the admission month through age 20?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1382c(c) and 42 U.S.C. section 1396a(a)(17)(D)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXVI-partA-sec1382c.htm
+  - kind: regulation
+    citation: 20 C.F.R. section 416.1165 and 907 KAR 20:040 section 1
+    url: https://apps.legislature.ky.gov/law/kar/titles/907/020/040/
+  - kind: manual
+    citation: Kentucky DCBS Operations Manual Vol. IVA, MS 3560 (p. 279)
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=279
+  readings:
+    statute: Under 42 U.S.C. section 1396a(a)(17)(D) and 20 C.F.R. section 416.1165 (reflected in 907 KAR 20:040 section 1), parental financial responsibility and deeming apply only to children under age 18 (not adult students aged 18 to 20).
+    other: Kentucky DCBS Operations Manual MS 3560 (p. 279) applies admission-month parental deeming to blind or disabled children "under age 18 or age 18 through 20 if in school."
+  example: In 2026, a disabled 19-year-old student admitted to a Kentucky nursing facility with $500 monthly income is evaluated individually under 42 U.S.C. section 1396a(a)(17)(D) and 20 C.F.R. section 416.1165 (SPECIAL_INCOME -> true) rather than failing closed for parental deeming under MS 3560.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: Federal statute-first rule applies. Kentucky entry-month minor deeming in medicaid_ltss_financial_pathway is scoped to unmarried applicants with monthly_age < 18 per 42 U.S.C. section 1396a(a)(17)(D) and 20 C.F.R. section 416.1165.

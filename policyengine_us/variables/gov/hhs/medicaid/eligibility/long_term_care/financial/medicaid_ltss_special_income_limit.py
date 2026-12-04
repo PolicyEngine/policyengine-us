@@ -50,6 +50,9 @@ class medicaid_ltss_special_income_limit(Variable):
         "https://sdlegislature.gov/Rules/Administrative/67:46:04:14",
         "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=47.07.020&secEnd=47.07.020",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=26",
+        "https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-for-care-in-nursing-facility.html",
+        "https://www.law.cornell.edu/regulations/kentucky/907-KAR-20-005",
+        "https://humanservices.arkansas.gov/rules/medical-services-policy-manual/",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -82,6 +85,9 @@ class medicaid_ltss_special_income_limit(Variable):
                 (state == states.SD) & (assistance_unit_size == 1),
                 (state == states.AK) & (assistance_unit_size == 1),
                 (state == states.MS) & (assistance_unit_size == 1),
+                (state == states.OK) & (assistance_unit_size == 1),
+                (state == states.KY) & (assistance_unit_size == 1),
+                (state == states.AR) & (assistance_unit_size == 1),
             ],
             [
                 texas_individual_limit,
@@ -104,6 +110,9 @@ class medicaid_ltss_special_income_limit(Variable):
                 p.sd.special_income_limit.rate * fbr.individual,
                 p.ak.special_income_limit.rate * fbr.individual,
                 p.ms.special_income_limit.rate * fbr.individual,
+                p.ok.special_income_limit.rate * fbr.individual,
+                p.ky.special_income_limit.rate * fbr.individual,
+                p.ar.special_income_limit.rate * fbr.individual,
             ],
             default=0,
         )
