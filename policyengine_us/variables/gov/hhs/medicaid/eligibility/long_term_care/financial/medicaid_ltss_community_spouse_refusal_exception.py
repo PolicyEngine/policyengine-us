@@ -41,3 +41,40 @@ class medicaid_ltss_community_spouse_refusal_exception(Variable):
         "https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R9-28-410",
         "https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.08",
     )
+
+    def formula(person, period, parameters):
+        # Month-scope for IA, NV, and SC so prior-month inputs never carry
+        # forward, while preserving legacy carry-forward for earlier batches
+        # (such as OH) when period has no explicit input.
+        state = person.household("state_code", period)
+        states = state.possible_values
+        batch7_state = (
+            (state == states.IA) | (state == states.NV) | (state == states.SC)
+        )
+        sim = getattr(person, "simulation", None)
+        if sim is None:
+            return False
+        branch_name = getattr(sim, "branch_name", "default")
+        holder = person.get_holder("medicaid_ltss_community_spouse_refusal_exception")
+        if holder is None:
+            return False
+        cur_ord = (
+            period.start.year * 10000 + period.start.month * 100 + period.start.day
+        )
+        prior_periods = sorted(
+            [
+                p_in
+                for p_in in holder.get_input_periods(branch_name=branch_name)
+                if (p_in.start.year * 10000 + p_in.start.month * 100 + p_in.start.day)
+                < cur_ord
+            ],
+            key=lambda p_in: (
+                p_in.start.year * 10000 + p_in.start.month * 100 + p_in.start.day
+            ),
+        )
+        if not prior_periods:
+            return False
+        carried = holder.get_array(prior_periods[-1], branch_name=branch_name)
+        if carried is None:
+            return False
+        return where(batch7_state, False, np.asarray(carried, dtype=bool))

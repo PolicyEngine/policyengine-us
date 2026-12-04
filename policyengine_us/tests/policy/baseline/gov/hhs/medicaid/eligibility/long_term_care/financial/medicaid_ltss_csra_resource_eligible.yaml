@@ -4139,15 +4139,55 @@
         medicaid_ltss_countable_resources: {2026-07: 1_000, 2026-08: 1_000}
         medicaid_ltss_community_spouse_countable_resources: {2026-07: 200_000, 2026-08: 200_000}
         medicaid_ltss_community_spouse_refusal_exception: {2026-07: true}
+      oh_refusal_carries:
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true, 2026-08: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true, 2026-08: true}
+        medicaid_ltss_countable_resources: {2026-07: 1_000, 2026-08: 1_000}
+        medicaid_ltss_community_spouse_countable_resources: {2026-07: 200_000, 2026-08: 200_000}
+        medicaid_ltss_community_spouse_refusal_exception: {2026-07: true}
     marital_units:
       m_ia: {members: [ia_refusal]}
       m_nv: {members: [nv_refusal]}
       m_sc: {members: [sc_refusal]}
+      m_oh: {members: [oh_refusal_carries]}
     households:
       h_ia: {members: [ia_refusal], state_code: {2026: IA}}
       h_nv: {members: [nv_refusal], state_code: {2026: NV}}
       h_sc: {members: [sc_refusal], state_code: {2026: SC}}
+      h_oh: {members: [oh_refusal_carries], state_code: {2026: OH}}
   output:
+    medicaid_ltss_community_spouse_refusal_exception:
+      2026-07: [true, true, true, true]
+      2026-08: [false, false, false, true]
     medicaid_ltss_csra_resource_eligible:
-      2026-07: [true, true, true]
-      2026-08: [false, false, false]
+      2026-07: [true, true, true, true]
+      2026-08: [false, false, false, true]
+
+- name: Case 50, Round-3 Nevada preapplication CSRA timing conflict boundary ($162,000 combined passes under 2026 $162,660 federal standard vs 2025 $157,920 manual lock).
+  period: 2026-07
+  input:
+    people:
+      nv_2025_assess_2026_first_app_passes:
+        # Conflict us-nv:medicaid-ltss-preapplication-csra-timing:
+        # 42 USC 1396r-5(c)(2)(B) applies 2026 $162,660 CSRA ($164,660 combined limit -> $162,000 passes),
+        # overriding NV MAM F-115.2.2's 2025 assessment lock ($157,920 + $2,000 = $159,920 -> would fail).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        nv_medicaid_ltss_prior_csra_award: 157_920
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 160_000
+    marital_units:
+      m1: {members: [nv_2025_assess_2026_first_app_passes]}
+    households:
+      h_nv: {members: [nv_2025_assess_2026_first_app_passes], state_code: {2026: NV}}
+  output:
+    medicaid_ltss_csra: [162_660]
+    medicaid_ltss_csra_resource_eligible: [true]

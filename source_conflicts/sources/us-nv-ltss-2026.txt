@@ -14,3 +14,7 @@ F-530 INCOME
 Income deposited into a QIT is excluded in the financial eligibility determination.
 Any income not deposited into the QIT is counted in the financial eligibility determination.
 Any withdrawals from the QIT are counted in financial eligibility determination unless used for: PNA; or spousal and family allowance; or medical expenses not covered by Medicaid; or patient liability.
+
+=== NV MAM F-115.2.4 Community Spouse Resource Allowance (Preapplication Assessment Timing vs 42 USC 1396r-5(c)(2)(B)) ===
+Nevada automatically allows the community spouse the maximum federal spousal resource standard. This amount does not change from year to year; it is based upon the year the institutionalized spouse applies for Medicaid, or at the time a request is received by the Division, to determine the total value of a couple’s resources.
+The state Medicaid and spousal share maximums change annually. Use the annual amounts applicable to the year associated with the months of requested coverage.

@@ -1281,6 +1281,24 @@ class medicaid_ltss_individual_countable_income(Variable):
                     )
                 ),
                 0.0,
+            )
+            + np.maximum(
+                _recover_cents(
+                    max_(
+                        person("medicaid_ltss_earned_income_deposited_to_qit", period),
+                        0,
+                    )
+                )
+                - _recover_cents(
+                    max_(
+                        person(
+                            "medicaid_ltss_exempt_earned_income_deposited_to_qit",
+                            period,
+                        ),
+                        0,
+                    )
+                ),
+                0.0,
             ),
             sc_avg_raw,
         )
@@ -1292,12 +1310,27 @@ class medicaid_ltss_individual_countable_income(Variable):
             where(sc_hosp_no_qit, sc_avg_raw, np.maximum(sc_avg_raw - sc_qit_dep, 0.0)),
             gross,
         )
-        # Iowa HHS Employee Manual 8-E p. 22: when an above-ceiling MAIT pays
-        # out the deposited pension minus authorized trust fees, count the
-        # distribution once instead of double-counting both the unexcluded
-        # deposit and the returned payout.
+        # Iowa Code § 633C.3(2)(a)-(b) and Iowa HHS Employee Manual 8-I p. 22:
+        # when an above-ceiling MAIT pays out deposited income minus authorized
+        # trustee expenses (capped at $10/month without court approval), avoid
+        # double-counting the returned deposit while ensuring a short payout
+        # cannot shelter above-ceiling trust income. Current-month trust
+        # earnings paid out in the same month count under § 633C.1(12).
         ia_mait_invalid = (state == states.IA) & person(
             "ia_medicaid_ltss_mait_invalid", period
+        )
+        ia_current_dist_earnings = where(
+            state == states.IA,
+            _recover_cents(
+                max_(
+                    person(
+                        "ia_medicaid_ltss_mait_current_month_distributed_earnings",
+                        period,
+                    ),
+                    0,
+                )
+            ),
+            0.0,
         )
         ia_total_qit_dep = np.maximum(
             _recover_cents(
@@ -1328,7 +1361,19 @@ class medicaid_ltss_individual_countable_income(Variable):
             ),
             0.0,
         )
-        ia_avoid_double_count = ia_mait_invalid & (sd_ak_qit_distributions > 0.0)
+        ia_authorized_fee_reduction = where(
+            ia_mait_invalid & (sd_ak_qit_distributions > 0.0),
+            np.minimum(
+                np.maximum(ia_total_qit_dep - sd_ak_qit_distributions, 0.0),
+                10.0,
+            ),
+            0.0,
+        )
+        ia_non_duplicate_dist = where(
+            ia_mait_invalid,
+            np.maximum(sd_ak_qit_distributions - ia_total_qit_dep, 0.0),
+            sd_ak_qit_distributions,
+        )
         base_after_exclusions = np.maximum(
             effective_gross
             - washington_excluded
@@ -1345,13 +1390,10 @@ class medicaid_ltss_individual_countable_income(Variable):
             0.0,
         )
         non_de_budget = (
-            where(
-                ia_avoid_double_count,
-                np.maximum(base_after_exclusions - ia_total_qit_dep, 0.0),
-                base_after_exclusions,
-            )
+            np.maximum(base_after_exclusions - ia_authorized_fee_reduction, 0.0)
             + az_trust_distributions
-            + sd_ak_qit_distributions
+            + ia_non_duplicate_dist
+            + ia_current_dist_earnings
         )
         # Community-property initial-eligibility income attribution (activates
         # only when spouse community income is explicitly supplied >= 0;
@@ -1643,18 +1685,31 @@ class medicaid_ltss_individual_countable_income(Variable):
         # Nevada Equal Division of Income (NV MAM F-110.1(d), E-210.3, and
         # Appendix F worksheet): compare name-on-check countable gross income
         # to the 300% institutional limit first; if it exceeds the limit and
-        # the spouses live apart due to institutionalization (community spouse
-        # or separate facilities) with spouse countable income supplied (>= 0),
-        # fall back to equal division of combined countable gross marital
-        # income (applying countable-income and QIT rules before halving).
+        # the spouses live separate and apart due to institutionalization
+        # (community spouse or explicitly flagged separate-facility/room
+        # institutional separation) with spouse countable income supplied
+        # (>= 0), fall back to equal division of combined countable gross
+        # marital income plus any spouse income actually made available to the
+        # applicant (E-210.3 p. 4; applying countable-income and QIT rules
+        # before halving).
         nv_living_apart = married_individual & (
             has_cs
-            | ~person.marital_unit(
-                "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
+            | person.marital_unit(
+                "nv_medicaid_ltss_spouses_living_apart_due_to_institutionalization",
                 period,
             )
         )
-        nv_equal_division = (non_de_budget + cs_income) / 2.0
+        nv_spouse_made_available = where(
+            state == states.NV,
+            _recover_cents(
+                max_(person("nv_medicaid_ltss_spouse_income_made_available", period), 0)
+            ),
+            0.0,
+        )
+        nv_equal_division = np.minimum(
+            (non_de_budget + cs_income) / 2.0 + nv_spouse_made_available,
+            non_de_budget + cs_income,
+        )
         non_de_budget = where(
             (state == states.NV)
             & nv_living_apart

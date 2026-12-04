@@ -4728,3 +4728,45 @@ def test_batch5_tn_legacy_transfer_cap_and_non_carryover_exclusions_and_ms_renta
     assert not bool(
         ms_rental_sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+
+
+def test_batch7_round2_ia_mait_reform_compatibility():
+    """Guard Batch 7 Round-2 P2 #1: Iowa MAIT exact ceiling honors ssi_unearned_income reforms."""
+    from policyengine_core.reforms import Reform
+    from policyengine_us.model_api import YEAR as PE_YEAR
+    from policyengine_us.model_api import Person, Variable
+
+    class IaUnearnedReform(Reform):
+        def apply(self):
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = PE_YEAR
+
+                def formula(person, period, parameters):
+                    return 42_000.0
+
+            self.update_variable(ssi_unearned_income)
+
+    sim = Simulation(
+        reform=IaUnearnedReform,
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 145_200},
+                    "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 800},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "IA"}}},
+        },
+    )
+    assert not bool(sim.calculate("ia_medicaid_ltss_mait_invalid", PERIOD)[0])
+    assert float(
+        sim.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(2_700.0, abs=0.01)
+    assert bool(sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])

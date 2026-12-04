@@ -201,33 +201,52 @@ class medicaid_ltss_financial_pathway(Variable):
             & ((state == states.TX) | (state == states.DE))
             & ((assistance_unit_size == 1) | (assistance_unit_size == 2))
         )
-        # 441 IAC 75.82 & 42 CFR 435.602: Iowa and South Carolina combine
-        # institutionalized spouses only in the same facility or entry/initial
-        # month; post-separation spouses in different facilities qualify for
-        # separate individual budgets.
-        same_facility_unmodeled_couple = (
+        # 441 IAC 75.82(2)(b)-(c), (4)(c)-(d) & 42 CFR 435.602:
+        # - Iowa combines institutionalized spouses only when they share the
+        #   same room (ia_medicaid_ltss_spouses_share_same_room) or during the
+        #   actual calendar month of institutional admission/separation
+        #   (medicaid_ltss_is_month_of_institutional_admission); spouses living
+        #   in separate rooms (even within the same facility) or separate
+        #   facilities after the entry month—including delayed first
+        #   applications—are budgeted individually.
+        # - South Carolina combines institutionalized spouses in the same
+        #   facility or during the physical entry/separation month
+        #   (medicaid_ltss_is_month_of_institutional_admission), not on a
+        #   delayed first application in a later month.
+        is_admission_month = person(
+            "medicaid_ltss_is_month_of_institutional_admission", period
+        )
+        same_facility_unmodeled_couple = (person.marital_unit.nb_persons() == 2) & (
             (
-                (state == states.NJ)
-                | (state == states.GA)
-                | (state == states.KY)
-                | (state == states.IA)
-                | (state == states.NV)
-                | (state == states.SC)
-            )
-            & (person.marital_unit.nb_persons() == 2)
-            & (
-                person.marital_unit(
+                (
+                    (state == states.NJ)
+                    | (state == states.GA)
+                    | (state == states.KY)
+                    | (state == states.NV)
+                    | (state == states.SC)
+                )
+                & person.marital_unit(
                     "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
                     period,
                 )
-                | ((state == states.KY) & (person.marital_unit.sum(institutional) == 2))
-                | (
-                    ((state == states.IA) | (state == states.SC))
-                    & person(
-                        "medicaid_ltss_is_initial_eligibility_determination", period
+            )
+            | ((state == states.KY) & (person.marital_unit.sum(institutional) == 2))
+            | (
+                (state == states.IA)
+                & (
+                    person.marital_unit(
+                        "ia_medicaid_ltss_spouses_share_same_room", period
                     )
-                    & (person.marital_unit.sum(institutional) == 2)
+                    | (
+                        person.marital_unit.any(is_admission_month)
+                        & (person.marital_unit.sum(institutional) == 2)
+                    )
                 )
+            )
+            | (
+                (state == states.SC)
+                & person.marital_unit.any(is_admission_month)
+                & (person.marital_unit.sum(institutional) == 2)
             )
         )
         # Iowa Code § 633C.3(3): ICF/IID, specialized nursing-facility care,
@@ -236,17 +255,18 @@ class medicaid_ltss_financial_pathway(Variable):
             person("ia_medicaid_ltss_is_icf_iid", period)
             | person("ia_medicaid_ltss_is_specialized_facility_care", period)
         )
-        # Iowa State Plan p. 30 & Manual p. 11 (unmarried under-21 child rules
-        # & partial admission-month deeming), Nevada MAM E-245.2.1, and South
-        # Carolina Reg. 126-365(H) / 20 CFR 416.1202 (entry-month parental
-        # resource deeming for minors < 18): fail closed as UNMODELED.
-        ia_nv_sc_unmodeled_minor = (person.marital_unit.nb_persons() == 1) & (
-            ((state == states.IA) & (person("monthly_age", period) < 21))
-            | (
-                ((state == states.NV) | (state == states.SC))
-                & (person("monthly_age", period) < 18)
-                & person("medicaid_ltss_is_initial_eligibility_determination", period)
-            )
+        # Iowa 441 IAC 75.6(4)(b) (adult resource methodology starts at age 21
+        # with no marital exception), Nevada MAM E-245.2.1, and South Carolina
+        # Reg. 126-365(H) / 20 CFR 416.1202 (entry-month parental resource
+        # deeming for unmarried minors < 18 in the physical month of admission,
+        # not delayed first applications): fail closed as UNMODELED.
+        ia_nv_sc_unmodeled_minor = (
+            (state == states.IA) & (person("monthly_age", period) < 21)
+        ) | (
+            (person.marital_unit.nb_persons() == 1)
+            & ((state == states.NV) | (state == states.SC))
+            & (person("monthly_age", period) < 18)
+            & is_admission_month
         )
         # AR DHS MS E-502: when both spouses enter a nursing facility, the
         # $3,000 couple resource standard applies for the month of entry

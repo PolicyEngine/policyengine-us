@@ -346,7 +346,10 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | (state == states.KY)
             | (state == states.IA)
             | (state == states.NV)
-            | (state == states.SC)
+            | (
+                (state == states.SC)
+                & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
+            )
         ) & person("medicaid_ltss_is_hospital_inpatient", period)
         # DRA § 6014(b) (P.L. 109-171): federal home-equity grandfathering for
         # applicants who filed before January 1, 2006 with uninterrupted

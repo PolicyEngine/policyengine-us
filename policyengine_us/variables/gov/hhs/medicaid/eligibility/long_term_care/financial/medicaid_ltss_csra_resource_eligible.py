@@ -546,31 +546,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.NV)
             | (state == states.SC)
         )
-        raw_refusal_exception = person(
+        spousal_refusal_exception = spousal_refusal_state & person(
             "medicaid_ltss_community_spouse_refusal_exception", period
         )
-        refusal_holder = (
-            person.get_holder("medicaid_ltss_community_spouse_refusal_exception")
-            if getattr(person, "simulation", None) is not None
-            else None
-        )
-        refusal_input_periods = (
-            refusal_holder.get_input_periods(branch_name=branch_name)
-            if refusal_holder is not None
-            else ()
-        )
-        refusal_has_period_input = (
-            period in refusal_input_periods or period.this_year in refusal_input_periods
-        )
-        batch7_state = (
-            (state == states.IA) | (state == states.NV) | (state == states.SC)
-        )
-        effective_refusal_exception = (
-            raw_refusal_exception
-            if refusal_has_period_input
-            else where(batch7_state, False, raw_refusal_exception)
-        )
-        spousal_refusal_exception = spousal_refusal_state & effective_refusal_exception
         oh_solely_owned = person(
             "oh_medicaid_ltss_solely_owned_countable_resources", period
         )

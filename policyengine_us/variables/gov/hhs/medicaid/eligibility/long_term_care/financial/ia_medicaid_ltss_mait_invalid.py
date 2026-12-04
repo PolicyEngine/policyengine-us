@@ -100,8 +100,51 @@ class ia_medicaid_ltss_mait_invalid(Variable):
             & (person("medicaid_ltss_reported_gross_unearned_income", period) == -1)
             & (not _has_direct_input("medicaid_ltss_gross_unearned_income", period))
         )
+
+        def _is_unmodified_baseline(var_name, target_period):
+            if getattr(person, "simulation", None) is None:
+                return False
+            from policyengine_us.system import system as _baseline_system
+
+            v_obj = tbs_vars.get(var_name)
+            b_obj = _baseline_system.variables.get(var_name)
+            if v_obj is None or b_obj is None:
+                return False
+            if getattr(v_obj, "is_neutralized", False) or getattr(
+                v_obj, "is_deleted", False
+            ):
+                return False
+            try:
+                ab = parameters(target_period).gov.abolitions
+                if var_name in ab and bool(ab[var_name]):
+                    return False
+            except Exception:
+                pass
+            v_fn = v_obj.get_formula(target_period)
+            b_fn = b_obj.get_formula(target_period)
+            return (
+                getattr(v_obj, "adds", None) == getattr(b_obj, "adds", None)
+                and getattr(v_obj, "subtracts", None)
+                == getattr(b_obj, "subtracts", None)
+                and getattr(v_obj, "defined_for", None)
+                == getattr(b_obj, "defined_for", None)
+                and getattr(v_obj, "default_value", None)
+                == getattr(b_obj, "default_value", None)
+                and (
+                    v_fn is b_fn
+                    or (
+                        v_fn is not None
+                        and b_fn is not None
+                        and getattr(v_fn, "__code__", None)
+                        == getattr(b_fn, "__code__", None)
+                    )
+                )
+            )
+
         if np.any(used_annual_e):
-            if _has_direct_input("ssi_earned_income", year):
+            if _has_direct_input(
+                "ssi_earned_income", year
+            ) or not _is_unmodified_baseline("ssi_earned_income", year):
                 annual_e = _recover_cents(person("ssi_earned_income", year))
             else:
                 earned_sources = parameters(year).gov.ssa.ssi.income.sources.earned
@@ -121,7 +164,9 @@ class ia_medicaid_ltss_mait_invalid(Variable):
                 gross_e,
             )
         if np.any(used_annual_u):
-            if _has_direct_input("ssi_unearned_income", year):
+            if _has_direct_input(
+                "ssi_unearned_income", year
+            ) or not _is_unmodified_baseline("ssi_unearned_income", year):
                 annual_u = _recover_cents(person("ssi_unearned_income", year))
             else:
                 unearned_sources = parameters(year).gov.ssa.ssi.income.sources.unearned
@@ -144,8 +189,17 @@ class ia_medicaid_ltss_mait_invalid(Variable):
         retained_trust_earnings = _recover_cents(
             max_(person("ia_medicaid_ltss_mait_retained_trust_earnings", period), 0)
         )
+        distributed_current_earnings = _recover_cents(
+            max_(
+                person(
+                    "ia_medicaid_ltss_mait_current_month_distributed_earnings", period
+                ),
+                0,
+            )
+        )
         pre_trust_countable = (
             np.maximum(gross_e + gross_u - va_aa - fed_non_inc, 0.0)
             + retained_trust_earnings
+            + distributed_current_earnings
         )
         return is_ia & (np.round(pre_trust_countable, 6) >= np.round(max_income, 6))

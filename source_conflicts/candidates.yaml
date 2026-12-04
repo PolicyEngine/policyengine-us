@@ -21009,3 +21009,29 @@ candidates:
       - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
   note: Federal statute-first rule applies. PolicyEngine US sets South Carolina's state minimum CSRA standard to $66,480 under 42 U.S.C. section 1396r-5(f)(2)(A)(i) while preserving the statutory 50%-of-snapshot share up to the $162,660 federal maximum under section 1396r-5(f)(2)(A)(ii) and (g).
+- id: us-nv:medicaid-ltss-preapplication-csra-timing
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: When a Nevada couple requests a preapplication spousal resource assessment in an earlier calendar year (e.g. 2025) and first applies for Institutional Medicaid in 2026, does the initial CSRA follow the 2026 application-year federal maximum ($162,660) under 42 U.S.C. section 1396r-5(c)(2)(B) and (f)(2), or lock to the earlier assessment year's standard ($157,920) under Nevada MAM F-115.2.2 and F-115.2.4?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(2)(B) and (f)(2)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396r-5.htm
+  - kind: manual
+    citation: Nevada DWSS Medical Assistance Manual F-115.2.2 and F-115.2.4 (Aug. 2025), pp. 6-7
+    url: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/mam/f-100-long-term-care-services-ada-8.2025.pdf#page=6
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(2)(B) computes the community spouse resource allowance at the time of initial eligibility determination using the current calendar year's indexed federal standard under subsection (f)(2) and (g) ($162,660 in 2026).
+    other: Nevada MAM F-115.2.2 and F-115.2.4 state that the maximum federal spousal resource standard is locked to the year the institutionalized spouse applies for Medicaid or the year a preapplication resource-assessment request is received by the Division ($157,920 if requested in 2025).
+  example: In 2026, a Nevada couple with a 2025 preapplication assessment and $162,000 in combined countable resources ($2,000 applicant + $160,000 spouse) at first 2026 Medicaid application passes under 42 U.S.C. section 1396r-5(c)(2)(B) ($162,660 + $2,000 = $164,660 limit), versus failing under Nevada MAM F-115.2.2/$157,920 ($159,920 limit).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11767
+  state: ruled
+  note: Federal statute-first rule applies. Initial eligibility in 2026 uses the 2026 application-year federal maximum CSRA ($162,660) under 42 U.S.C. section 1396r-5(c)(2)(B); continuing determinations after an earlier Medicaid approval preserve the prior award via nv_medicaid_ltss_prior_csra_award.

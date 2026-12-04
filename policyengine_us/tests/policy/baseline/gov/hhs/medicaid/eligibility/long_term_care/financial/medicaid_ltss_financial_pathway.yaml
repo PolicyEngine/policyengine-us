@@ -1363,7 +1363,7 @@
     medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED, UNMODELED, UNMODELED]
     is_medicaid_ltss_financial_threshold_eligible: [false, false, false, false]
 
-- name: Case 29, Iowa, Nevada, and South Carolina institutional pathways (IA ICF/IID and hospital fail closed; NV and SC NF/hospital modeled).
+- name: Case 30, Iowa, Nevada, and South Carolina institutional pathways (IA ICF/IID and hospital fail closed; NV and SC NF/hospital modeled).
   period: 2026-07
   input:
     people:
@@ -1389,6 +1389,12 @@
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
+      nv_hospital:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
       sc_nf:
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
@@ -1405,11 +1411,12 @@
       m2: {members: [ia_icf_iid_unmodeled]}
       m3: {members: [ia_hospital_unmodeled]}
       m4: {members: [nv_nf]}
+      m4b: {members: [nv_hospital]}
       m5: {members: [sc_nf]}
       m6: {members: [sc_hospital]}
     households:
       h_ia: {members: [ia_nf, ia_icf_iid_unmodeled, ia_hospital_unmodeled], state_code: {2026: IA}}
-      h_nv: {members: [nv_nf], state_code: {2026: NV}}
+      h_nv: {members: [nv_nf, nv_hospital], state_code: {2026: NV}}
       h_sc: {members: [sc_nf, sc_hospital], state_code: {2026: SC}}
   output:
     medicaid_ltss_financial_pathway:
@@ -1419,8 +1426,9 @@
       - SPECIAL_INCOME
       - SPECIAL_INCOME
       - SPECIAL_INCOME
+      - SPECIAL_INCOME
 
-- name: Case 31, Round-2 Iowa specialized facility care, IA/NV/SC minor rules, and IA/SC post-separation separate-facility spouses pass individually.
+- name: Case 31, Round-2/3 Iowa specialized facility care, IA unmarried and married under-21 rules, IA separate-room same-facility couple, and physical admission-month vs delayed first application for IA/NV/SC minors and separate-facility couples.
   period: 2026-07
   input:
     people:
@@ -1432,94 +1440,127 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         ia_medicaid_ltss_is_specialized_facility_care: true
       ia_minor_under21_unmodeled:
-        # Iowa State Plan p. 30: unmarried under-21 child fails closed.
+        # 441 IAC 75.6(4)(b): unmarried under-21 child fails closed.
         age: {2026: 19}
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_is_initial_eligibility_determination: false
+      ia_married_under21_unmodeled:
+        # 441 IAC 75.6(4)(b): married 19-year-old also fails closed (no marital exception to age 21 rule).
+        age: {2026: 19}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+      ia_married_under21_spouse:
+        age: {2026: 22}
       nv_minor_entry_unmodeled:
-        # NV MAM E-245.2.1: entry-month minor < 18 fails closed.
+        # NV MAM E-245.2.1: physical admission-month minor < 18 fails closed.
+        age: {2026: 15}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+      nv_minor_delayed_first_app_passes:
+        # Delayed first application after entry month (is_initial=true, is_admission_month=false) -> passes.
         age: {2026: 15}
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_is_initial_eligibility_determination: true
-      nv_minor_continuing_passes:
-        age: {2026: 15}
-        medicaid_ltss_setting: INSTITUTIONAL
-        is_ssi_aged_blind_disabled: {2026: true}
-        medicaid_ltss_waiver: NONE
-        medicaid_ltss_non_delaware_assistance_unit_size: 1
-        medicaid_ltss_is_initial_eligibility_determination: false
       sc_minor_entry_unmodeled:
-        # SC Reg. 126-365(H): entry-month minor < 18 fails closed.
+        # SC Reg. 126-365(H): physical admission-month minor < 18 fails closed.
+        age: {2026: 15}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+      sc_minor_delayed_first_app_passes:
+        # Delayed first application after entry month (is_initial=true, is_admission_month=false) -> passes.
         age: {2026: 15}
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_is_initial_eligibility_determination: true
-      sc_minor_continuing_passes:
-        age: {2026: 15}
+      ia_sep_room_sp1:
+        # 441 IAC 75.82(2)(c) & (4)(d): spouses in same facility but separate rooms after entry month (even on delayed first application) pass individually.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
-        medicaid_ltss_is_initial_eligibility_determination: false
-      ia_sep_fac_sp1:
-        # 441 IAC 75.82: post-separation spouses in different facilities pass individually.
-        medicaid_ltss_setting: INSTITUTIONAL
-        is_ssi_aged_blind_disabled: {2026: true}
-        medicaid_ltss_waiver: NONE
-        medicaid_ltss_non_delaware_assistance_unit_size: 1
-        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_is_initial_eligibility_determination: true
         medicaid_ltss_reported_gross_unearned_income: 2_000
-      ia_sep_fac_sp2:
+      ia_sep_room_sp2:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
-        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_is_initial_eligibility_determination: true
         medicaid_ltss_reported_gross_unearned_income: 2_000
-      sc_sep_fac_sp1:
-        # 42 CFR 435.602: post-separation spouses in different facilities pass individually.
+      sc_sep_fac_delayed_sp1:
+        # 42 CFR 435.602: post-entry spouses in separate facilities on delayed first application pass individually.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
-        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_is_initial_eligibility_determination: true
         medicaid_ltss_reported_gross_unearned_income: 2_000
-      sc_sep_fac_sp2:
+      sc_sep_fac_delayed_sp2:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
-        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_is_initial_eligibility_determination: true
         medicaid_ltss_reported_gross_unearned_income: 2_000
     marital_units:
       m1: {members: [ia_specialized_nf_unmodeled]}
       m2: {members: [ia_minor_under21_unmodeled]}
+      m2b: {members: [ia_married_under21_unmodeled, ia_married_under21_spouse]}
       m3: {members: [nv_minor_entry_unmodeled]}
-      m4: {members: [nv_minor_continuing_passes]}
+      m4: {members: [nv_minor_delayed_first_app_passes]}
       m5: {members: [sc_minor_entry_unmodeled]}
-      m6: {members: [sc_minor_continuing_passes]}
-      m_ia_sep: {members: [ia_sep_fac_sp1, ia_sep_fac_sp2]}
-      m_sc_sep: {members: [sc_sep_fac_sp1, sc_sep_fac_sp2]}
+      m6: {members: [sc_minor_delayed_first_app_passes]}
+      m_ia_sep:
+        members: [ia_sep_room_sp1, ia_sep_room_sp2]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m_sc_sep: {members: [sc_sep_fac_delayed_sp1, sc_sep_fac_delayed_sp2]}
     households:
       h_ia:
-        members: [ia_specialized_nf_unmodeled, ia_minor_under21_unmodeled, ia_sep_fac_sp1, ia_sep_fac_sp2]
+        members:
+          [
+            ia_specialized_nf_unmodeled,
+            ia_minor_under21_unmodeled,
+            ia_married_under21_unmodeled,
+            ia_married_under21_spouse,
+            ia_sep_room_sp1,
+            ia_sep_room_sp2,
+          ]
         state_code: {2026: IA}
       h_nv:
-        members: [nv_minor_entry_unmodeled, nv_minor_continuing_passes]
+        members: [nv_minor_entry_unmodeled, nv_minor_delayed_first_app_passes]
         state_code: {2026: NV}
       h_sc:
-        members: [sc_minor_entry_unmodeled, sc_minor_continuing_passes, sc_sep_fac_sp1, sc_sep_fac_sp2]
+        members:
+          [
+            sc_minor_entry_unmodeled,
+            sc_minor_delayed_first_app_passes,
+            sc_sep_fac_delayed_sp1,
+            sc_sep_fac_delayed_sp2,
+          ]
         state_code: {2026: SC}
   output:
     medicaid_ltss_financial_pathway:
+      - UNMODELED
+      - UNMODELED
       - UNMODELED
       - UNMODELED
       - UNMODELED
@@ -1531,4 +1572,4 @@
       - SPECIAL_INCOME
       - SPECIAL_INCOME
     is_medicaid_ltss_financial_threshold_eligible:
-      [false, false, false, true, false, true, true, true, true, true]
+      [false, false, false, false, false, true, false, true, true, true, true, true]
