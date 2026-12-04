@@ -28,6 +28,8 @@ metadata:
       href: https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf#page=16
     - title: Oregon Department of Revenue, Withholding Tax Formulas effective January 1, 2026, page 6
       href: https://www.oregon.gov/dor/forms/FormsPubs/withholding-tax-formulas_206-436_2026.pdf#page=6
+    - title: 2026 Oregon Income Tax Form OR-40 Instructions
+      href: https://secure.dor.state.or.us/Services/draftforms/api/document/8055/download#page=16
 JOINT:
   2003-01-01: 3_280
   # Rose with inflation, not all dates documented.
@@ -51,6 +53,7 @@ HEAD_OF_HOUSEHOLD:
   2023-01-01: 4_195
   2024-01-01: 4_420
   2025-01-01: 4_560
+  2026-01-01: 4_685
 SURVIVING_SPOUSE:
   2003-01-01: 3_280
   # Rose with inflation, not all dates documented.

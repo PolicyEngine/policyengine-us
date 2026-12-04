@@ -9,17 +9,22 @@ metadata:
   reference:
   - title: Oregon Department of Revenue - Tax benefits for families
     href: https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx
-  - title: ORS 315.643
-    href: https://oregon.public.law/statutes/ors_315.643
+  - title: ORS 315.650(2) and (3)(c)
+    href: https://www.oregonlegislature.gov/bills_laws/ors/ors315.html
+  - title: 2026 Publication OR-17, Oregon higher education savings plan and ABLE account contribution maximum credit
+    href: https://secure.dor.state.or.us/Services/draftforms/api/document/8058/download#page=157
 
 JOINT:
   2020-01-01: 300
   2025-01-01: 360
   2026-01-01: 380
+# ORS 315.650(2) gives the larger amount only to a joint return. A qualifying
+# surviving spouse does not file a joint return, so the amount for any other
+# type of return applies.
 SURVIVING_SPOUSE:
-  2020-01-01: 300
-  2025-01-01: 360
-  2026-01-01: 380
+  2020-01-01: 150
+  2025-01-01: 180
+  2026-01-01: 190
 SINGLE:
   2020-01-01: 150
   2025-01-01: 180
