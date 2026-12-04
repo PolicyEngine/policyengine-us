@@ -124,6 +124,29 @@ def cola_events(parameters, through_year):
     )
 
 
+def benefit_with_levers(person, period, component):
+    """Selected benefit source with applicable levers, before any pension offset."""
+    prefix = f"social_security_{component}"
+    base = person(f"{prefix}_base", period)
+    reported = (
+        person(f"{prefix}_source", period) == SocialSecurityBenefitSource.reported
+    )
+    reported_benefit = (
+        base
+        * np.where(
+            reported,
+            person(f"{prefix}_joint_cola_factor", period)
+            * person(f"{prefix}_pia_ratio_factor", period),
+            1,
+        )
+        * person("social_security_across_the_board_factor", period)
+        * person(f"{prefix}_payable_factor", period)
+    )
+    # The calculator applies the complete payment policy before its
+    # earnings test. Its public route must not repeat any of those factors.
+    return np.where(reported, reported_benefit, base)
+
+
 def selected_reported_benefit(person, period, component):
     prefix = f"social_security_{component}"
     source = person(f"{prefix}_source", period)
