@@ -281,22 +281,29 @@ class medicaid_ltss_individual_countable_income(Variable):
         # spouse), the SSI method is mandatory whenever either spouse
         # receives SSI, receives AABD cash, or has a filed and approved SSI
         # or AABD application, precluding CP budgeting.
+        branch_name = getattr(person.simulation, "branch_name", "default")
         id_aabd_holder = (
-            person.simulation.get_holder("id_aabd")
+            person.get_holder("id_aabd")
             if getattr(person, "simulation", None) is not None
             else None
         )
         id_aabd_input_periods = (
-            id_aabd_holder.get_input_periods() if id_aabd_holder is not None else ()
+            id_aabd_holder.get_input_periods(branch_name=branch_name)
+            if id_aabd_holder is not None
+            else ()
         )
-        id_aabd_explicit = (
-            (person("id_aabd", period) > 0)
-            if (
-                period in id_aabd_input_periods
-                or period.this_year in id_aabd_input_periods
-            )
-            else False
+        id_aabd_has_input = (
+            period in id_aabd_input_periods or period.this_year in id_aabd_input_periods
         )
+        # Always evaluate id_aabd for Idaho simulations so PolicyEngine's
+        # dependency tracker invalidates cached results if a named branch
+        # sets an explicit id_aabd input after initial calculation.
+        id_aabd_value = (
+            person("id_aabd", period)
+            if np.any(state == states.ID)
+            else np.zeros_like(non_de_budget)
+        )
+        id_aabd_explicit = (id_aabd_value > 0) if id_aabd_has_input else False
         id_non_fsi_ssi_mandatory = (
             ~id_has_cs
             & id_two_spouse_unit

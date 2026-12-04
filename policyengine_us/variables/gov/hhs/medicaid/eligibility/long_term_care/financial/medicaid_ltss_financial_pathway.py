@@ -146,6 +146,47 @@ class medicaid_ltss_financial_pathway(Variable):
         unmodeled_hospital_inpatient = (
             (state == states.NJ) | (state == states.GA) | (state == states.ID)
         ) & person("medicaid_ltss_is_hospital_inpatient", period)
+        # IDAPA 16.03.05.762: for a non-FSI married couple (no community
+        # spouse) where either spouse receives SSI/AABD cash or has an
+        # approved SSI/AABD application, income and resources are mutually
+        # available in the separation month (unmodeled couple SSI budget);
+        # fail closed for entry-month cases and model post-separation
+        # continuing months individually without CP splitting.
+        branch_name = getattr(person.simulation, "branch_name", "default")
+        id_aabd_holder = (
+            person.get_holder("id_aabd")
+            if getattr(person, "simulation", None) is not None
+            else None
+        )
+        id_aabd_input_periods = (
+            id_aabd_holder.get_input_periods(branch_name=branch_name)
+            if id_aabd_holder is not None
+            else ()
+        )
+        id_aabd_has_input = (
+            period in id_aabd_input_periods or period.this_year in id_aabd_input_periods
+        )
+        id_aabd_value = (
+            person("id_aabd", period)
+            if np.any(state == states.ID)
+            else np.zeros_like(income)
+        )
+        id_aabd_explicit = (id_aabd_value > 0) if id_aabd_has_input else False
+        id_unmodeled_separation_month_ssi_couple = (
+            (state == states.ID)
+            & ~person("medicaid_ltss_has_community_spouse", period)
+            & (person.marital_unit.nb_persons() == 2)
+            & person("medicaid_ltss_is_initial_eligibility_determination", period)
+            & person.marital_unit.any(
+                (person("medicaid_ltss_ssi_income", period) > 0)
+                | person("receives_ssi", period)
+                | id_aabd_explicit
+                | person(
+                    "id_medicaid_ltss_receives_aabd_cash_or_approved_ssi_aabd",
+                    period,
+                )
+            )
+        )
         individual_income_cap_institutional = (
             institutional
             & (
@@ -166,6 +207,7 @@ class medicaid_ltss_financial_pathway(Variable):
             )
             & ~same_facility_unmodeled_couple
             & ~unmodeled_hospital_inpatient
+            & ~id_unmodeled_separation_month_ssi_couple
             & (assistance_unit_size == 1)
         )
         washington_modeled_setting = (

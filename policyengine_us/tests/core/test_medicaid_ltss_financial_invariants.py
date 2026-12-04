@@ -1396,3 +1396,87 @@ def test_nj_fl_co_csra_sil_and_home_equity_invariants(population):
         np.testing.assert_array_equal(
             base["medicaid_ltss_home_equity_eligible"][mask], expected_home
         )
+
+
+def test_named_branch_explicit_ssi_and_id_aabd_overrides_invalidate_cache():
+    """Explicit ssi_earned_income, ssi_unearned_income, and id_aabd overrides
+    set on a named branch (including after parent calculation) must take effect
+    and invalidate cached downstream LTSS results."""
+    ga_earned_sim = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "employment_income": {YEAR: 36_000},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "GA"}}},
+        }
+    )
+    assert not bool(
+        ga_earned_sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )
+    br_earned = ga_earned_sim.get_branch("ga_earned_override")
+    br_earned.set_input("ssi_earned_income", YEAR, [0.0])
+    assert bool(br_earned.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    ga_unearned_sim = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "pension_income": {YEAR: 36_000},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "GA"}}},
+        }
+    )
+    assert not bool(
+        ga_unearned_sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )
+    br_unearned = ga_unearned_sim.get_branch("ga_unearned_override")
+    br_unearned.set_input("ssi_unearned_income", YEAR, [0.0])
+    assert bool(br_unearned.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    id_sim = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: False
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 5_000},
+                    "medicaid_ltss_community_spouse_countable_income": {PERIOD: 0},
+                },
+                "p2": {
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: False
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 0},
+                },
+            },
+            "marital_units": {"m": {"members": ["p1", "p2"]}},
+            "households": {"h": {"members": ["p1", "p2"], "state_code": {YEAR: "ID"}}},
+        }
+    )
+    # Without id_aabd, CP split halves $5,000 -> $2,500 <= $2,982 (eligible).
+    assert bool(id_sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    br_id = id_sim.get_branch("id_aabd_override")
+    br_id.set_input("id_aabd", PERIOD, [30.0, 0.0])
+    assert not bool(br_id.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])

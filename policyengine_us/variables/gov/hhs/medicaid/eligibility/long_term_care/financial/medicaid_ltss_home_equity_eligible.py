@@ -146,23 +146,23 @@ class medicaid_ltss_home_equity_eligible(Variable):
 
             arr32 = np.asarray(values, dtype=np.float32)
             arr64 = arr32.astype(np.float64)
-            half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
-            out = arr64.copy()
-            matched = np.zeros(arr64.shape, dtype=bool)
-            for raw_val in np.unique(arr32):
+            rounded6 = np.round(arr64, 6)
+            unique_dec6 = (
+                (rounded6.astype(np.float32) == arr32)
+                & (np.round(rounded6 - 1e-6, 6).astype(np.float32) != arr32)
+                & (np.round(rounded6 + 1e-6, 6).astype(np.float32) != arr32)
+            )
+            out = np.where(unique_dec6, rounded6, arr64)
+            for raw_val in np.unique(arr32[~unique_dec6]):
                 val = float(raw_val)
                 if not np.isfinite(val) or val <= 0.0:
                     continue
-                mask = arr32 == raw_val
-                tol = float(0.5 * np.spacing(np.float32(abs(raw_val)))) * 1.01
-                frac = Fraction(val).limit_denominator(1000)
+                mask = (~unique_dec6) & (arr32 == raw_val)
+                frac = Fraction(val).limit_denominator(64)
                 cand = frac.numerator / float(frac.denominator)
-                if abs(val - cand) <= tol:
+                if np.float32(cand) == raw_val:
                     out = np.where(mask, cand, out)
-                    matched = matched | mask
-            rounded6 = np.round(arr64, 6)
-            hit6 = (~matched) & (np.abs(arr64 - rounded6) <= half_ulp * 1.01)
-            return np.where(hit6, rounded6, out)
+            return out
 
         applicant_home_equity = np.maximum(
             _recover_cents(home_value) - _recover_cents(encumbrances), 0.0
