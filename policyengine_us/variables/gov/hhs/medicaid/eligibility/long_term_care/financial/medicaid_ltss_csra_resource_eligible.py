@@ -168,21 +168,39 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             where(co_prior_award >= 0, co_prior_award, p.federal.csra.maximum),
             csra,
         )
+        raw_awaiting_transfer = person(
+            "medicaid_ltss_csra_resources_awaiting_transfer", period
+        )
         awaiting_transfer = where(
             transfer_window_state,
             np.minimum(
-                np.maximum(
-                    _recover_cents(
-                        person("medicaid_ltss_csra_resources_awaiting_transfer", period)
-                    ),
-                    0.0,
-                ),
+                np.maximum(_recover_cents(raw_awaiting_transfer), 0.0),
                 _recover_cents(transfer_cap),
             ),
             0.0,
         )
+        # Preserve exact float32 cancellation when either operand exceeds
+        # $131,072 (half_ulp >= 0.005) rather than cent-recovering only one
+        # side of the subtraction (e.g. $132,000.03 - $130,000.03 = $2,000).
+        resources_f32 = np.asarray(resources, dtype=np.float32)
+        awaiting_f32 = where(
+            transfer_window_state,
+            np.minimum(
+                np.maximum(np.asarray(raw_awaiting_transfer, dtype=np.float32), 0.0),
+                np.asarray(transfer_cap, dtype=np.float32),
+            ),
+            np.float32(0.0),
+        )
+        both_cent_injective = (
+            0.5 * np.spacing(np.abs(resources_f32)).astype(np.float64) < 0.005
+        ) & (0.5 * np.spacing(np.abs(awaiting_f32)).astype(np.float64) < 0.005)
         continuing_applicant_resources = np.maximum(
-            resources64 - awaiting_transfer, 0.0
+            where(
+                both_cent_injective,
+                resources64 - awaiting_transfer,
+                resources_f32.astype(np.float64) - awaiting_f32.astype(np.float64),
+            ),
+            0.0,
         )
         spousal_refusal_state = (
             (state == states.OH)

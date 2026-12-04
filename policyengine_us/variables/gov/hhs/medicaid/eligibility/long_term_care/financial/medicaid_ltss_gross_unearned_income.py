@@ -52,22 +52,13 @@ class medicaid_ltss_gross_unearned_income(Variable):
             person("ssi_unearned_income", year), dtype=np.float32
         )
         ssi_unearned = _recover_cents(ssi_unearned_raw)
-        # Honor explicit positive ssi_unearned_income overrides while using
-        # the exact float64 sum of annual components when they agree within
-        # float32 ULP (or when another person's simulation-level override
-        # leaves this person's ssi_unearned_income slot at its default 0).
-        tol = np.maximum(
-            1e-5,
-            2.0
-            * np.spacing(
-                np.maximum(
-                    np.abs(ssi_unearned_raw),
-                    np.abs(np.asarray(component_total, dtype=np.float32)),
-                )
-            ).astype(np.float64),
-        )
-        use_override = (ssi_unearned > 0.0) & (
-            np.abs(ssi_unearned - component_total) > tol
+        # Replicate ssi_unearned_income's exact float32 sum so ordinary float32
+        # accumulation error across annual components is never mistaken for an
+        # explicit override, while even a 1-cent explicit positive override is
+        # honored without clobbering co-simulated people.
+        computed_unearned_f32 = np.asarray(add(person, year, sources), dtype=np.float32)
+        use_override = (ssi_unearned_raw > np.float32(0.0)) & (
+            ssi_unearned_raw != computed_unearned_f32
         )
         annual_total = np.where(use_override, ssi_unearned, component_total)
         annual_default = np.maximum(annual_total / float(MONTHS_IN_YEAR), 0.0)
