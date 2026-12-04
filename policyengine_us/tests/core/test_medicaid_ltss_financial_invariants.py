@@ -3014,15 +3014,30 @@ def test_batch3_round22_regressions():
     from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_individual_countable_income import (
         medicaid_ltss_individual_countable_income as BaseIndivIncome,
     )
+    from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_special_income_limit import (
+        medicaid_ltss_special_income_limit as BaseSil,
+    )
 
-    # 1 (P2 #4). Metadata-only reforms (default_value / defined_for with matching ID person)
-    # on medicaid_ltss_individual_countable_income must not CycleError in mixed ID+DE.
+    # 1 (P2 #4 / R24 P2 #1). Metadata-only reforms (default_value / defined_for with matching ID person,
+    # including 2-variable composition across individual_countable_income and special_income_limit)
+    # must not CycleError in mixed ID+DE.
     class DefaultValueOnlyReform(Reform):
         def apply(self):
             class medicaid_ltss_individual_countable_income(BaseIndivIncome):
                 default_value = 1.0
 
             self.update_variable(medicaid_ltss_individual_countable_income)
+
+    class DefaultValueBothReform(Reform):
+        def apply(self):
+            class medicaid_ltss_individual_countable_income(BaseIndivIncome):
+                default_value = 1.0
+
+            class medicaid_ltss_special_income_limit(BaseSil):
+                default_value = 1.0
+
+            self.update_variable(medicaid_ltss_individual_countable_income)
+            self.update_variable(medicaid_ltss_special_income_limit)
 
     class DefinedForMatchingIDReform(Reform):
         def apply(self):
@@ -3070,7 +3085,11 @@ def test_batch3_round22_regressions():
             "h_id": {"members": ["id_p"], "state_code": {YEAR: "ID"}},
         },
     }
-    for ref_cls in (DefaultValueOnlyReform, DefinedForMatchingIDReform):
+    for ref_cls in (
+        DefaultValueOnlyReform,
+        DefaultValueBothReform,
+        DefinedForMatchingIDReform,
+    ):
         sim = Simulation(reform=ref_cls, situation=mixed_meta_sit)
         assert list(sim.calculate("medicaid_ltss_assistance_unit_size", PERIOD)) == [
             1,

@@ -432,3 +432,10 @@ An additional amount may be deducted in the specific situations explained below:
 Sheltered workshop earnings and earnings which are part of a habilitation plan are
 budgeted in a special manner. Note that this deduction is called an increased
 31
+
+=== Indiana Medicaid Policy Manual PM 3400 p. 14 (https://www.in.gov/fssa/ompp/files/Medicaid_PM_3400.pdf#page=14) ===
+o Steve, who is on MA D, is the sole owner of his own business and takes in $1,500 a month
+from the business. His monthly self-employment expenses are $2000 so he is not making
+a net profit and is losing $500.00 per month. He also earns $1000 a month from wages
+from a separate job. The loss is counted as $0 thus the total countable income for MED 1
+budgeting is $1000.

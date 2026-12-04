@@ -14,11 +14,12 @@ class medicaid_ltss_long_term_care_insurance_income(Variable):
         "long-term care insurance benefits from eligibility income under "
         "10 CCR 2505-10 § 8.100.7.C.3 (counting them instead toward "
         "post-eligibility patient payment). Indiana excludes qualifying "
-        "long-term care insurance payments that reimburse verified, "
-        "already-paid medical services under IHCPPM § 2840.50.00 and "
-        "20 CFR 416.1103(a)(3) (callers in Indiana should report only "
-        "qualifying medical reimbursements here, not unrestricted "
-        "indemnity/per-diem cash payments)."
+        "private long-term care insurance payments under IHCPPM § 2840.50.00 "
+        "and 20 CFR 416.1103(a)(5) — covering both reimbursements for "
+        "verified, already-paid medical services and advances restricted to "
+        "paying future approved medical services (callers in Indiana should "
+        "report only those qualifying reimbursements or restricted advances "
+        "here, not unrestricted cash/indemnity payments)."
     )
     reference = (
         "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",

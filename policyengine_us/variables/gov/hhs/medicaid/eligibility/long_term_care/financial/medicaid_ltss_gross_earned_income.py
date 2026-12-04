@@ -42,8 +42,17 @@ class medicaid_ltss_gross_earned_income(Variable):
             return np.maximum(reported, 0.0)
         year = period.this_year
         state = person.household("state_code", period)
-        is_indiana = state == state.possible_values.IN
+        states = state.possible_values
+        batch3_nese_state = (
+            (state == states.GA) | (state == states.IN) | (state == states.ID)
+        )
         sources = parameters(year).gov.ssa.ssi.income.sources.earned
+        p_payroll = parameters(year).gov.irs.payroll
+        nese_factor = (
+            1.0
+            - float(p_payroll.social_security.rate.employer)
+            - float(p_payroll.medicare.rate.employer)
+        )
         tbs_vars = (
             person.simulation.tax_benefit_system.variables
             if getattr(person, "simulation", None) is not None
@@ -103,11 +112,17 @@ class medicaid_ltss_gross_earned_income(Variable):
                 return tot
             return val
 
-        # Compute both unfloored (SSI / GA PAMMS § 2415 / TX MEPD § E-6200,
-        # where verified self-employment losses offset wages) and separately
-        # floored (Indiana Medicaid Policy Manual § 3410.15) component sums.
+        # Federal SSI methodology (42 USC 1382a(a)(1)(B), 20 CFR 416.1111(b),
+        # POMS SI 00820.210; elected by Indiana State Plan Attachment 2.6-A
+        # p. 6 overriding manual PM § 3410.15 — see
+        # us-in:medicaid-ltss-self-employment-loss-offset): net self-employment
+        # losses offset wages, and for Batch 3 states (GA, IN, ID) positive
+        # Schedule C net profit is multiplied by the statutory 0.9235 NESE
+        # factor (1 - employer OASDI - employer HI) under IRC § 1402(a)(12).
+        se_source_names = {"self_employment_income", "sstb_self_employment_income"}
         raw_component_total = np.zeros_like(reported, dtype=np.float64)
-        in_component_total = np.zeros_like(reported, dtype=np.float64)
+        non_se_total = np.zeros_like(reported, dtype=np.float64)
+        se_total = np.zeros_like(reported, dtype=np.float64)
         for source in sources:
             if source in tbs_vars:
                 val = _exact_annual_64(source)
@@ -122,7 +137,12 @@ class medicaid_ltss_gross_earned_income(Variable):
                     dtype=np.float64,
                 )
             raw_component_total = raw_component_total + val
-            in_component_total = in_component_total + np.maximum(val, 0.0)
+            if source in se_source_names:
+                se_total = se_total + val
+            else:
+                non_se_total = non_se_total + val
+        nese_se_total = np.where(se_total > 0.0, se_total * nese_factor, se_total)
+        batch3_component_total = non_se_total + nese_se_total
         if "employment_income" in sources:
             wages = np.maximum(_exact_annual_64("employment_income"), 0.0)
             pretax_premiums = np.maximum(
@@ -131,7 +151,10 @@ class medicaid_ltss_gross_earned_income(Variable):
             )
             pretax_offset = np.minimum(wages, pretax_premiums)
             raw_component_total = raw_component_total - pretax_offset
-            in_component_total = np.maximum(in_component_total - pretax_offset, 0.0)
+            batch3_component_total = batch3_component_total - pretax_offset
+        selected_component_total = np.where(
+            batch3_nese_state, batch3_component_total, raw_component_total
+        )
         earned_holder = (
             person.get_holder("ssi_earned_income")
             if getattr(person, "simulation", None) is not None
@@ -198,9 +221,7 @@ class medicaid_ltss_gross_earned_income(Variable):
             try:
                 ssi_earned_value = _recover_cents(person("ssi_earned_income", year))
             except AttributeError:
-                ssi_earned_value = np.where(
-                    is_indiana, in_component_total, raw_component_total
-                )
+                ssi_earned_value = selected_component_total
                 _sh = getattr(person.simulation, "_store_history", None)
                 if _sh is not None:
                     from policyengine_core.data_storage.store_history import (
@@ -209,9 +230,7 @@ class medicaid_ltss_gross_earned_income(Variable):
 
                     _sh.record_store("ssi_earned_income", year, next_sequence_number())
         else:
-            ssi_earned_value = np.where(
-                is_indiana, in_component_total, raw_component_total
-            )
+            ssi_earned_value = selected_component_total
             _sh = getattr(person.simulation, "_store_history", None)
             if _sh is not None:
                 from policyengine_core.data_storage.store_history import (
@@ -222,6 +241,6 @@ class medicaid_ltss_gross_earned_income(Variable):
         if ssi_overridden:
             annual_total = ssi_earned_value
         else:
-            annual_total = np.where(is_indiana, in_component_total, raw_component_total)
+            annual_total = selected_component_total
         annual_default = np.maximum(annual_total / float(MONTHS_IN_YEAR), 0.0)
         return where(use_annual, annual_default, np.maximum(reported, 0.0))

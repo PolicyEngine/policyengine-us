@@ -172,9 +172,21 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             _, id_shared_cp_unit = _compute_individual_income_and_id_non_fsi_cp(
                 person, period, parameters
             )
+            # IDAPA 16.03.05.764: split only marital community resources 50/50
+            # while each spouse retains 100% of legally separate resources.
+            id_sep_res64 = np.minimum(
+                _recover_cents(
+                    max_(
+                        person("medicaid_ltss_applicant_separate_resources", period), 0
+                    )
+                ),
+                resources64,
+            )
+            id_comm_res64 = np.maximum(resources64 - id_sep_res64, 0.0)
+            id_cp_res64 = person.marital_unit.sum(id_comm_res64) / 2.0 + id_sep_res64
             no_cs_resources64 = where(
                 id_shared_cp_unit,
-                person.marital_unit.sum(resources64) / 2.0,
+                id_cp_res64,
                 resources64,
             )
         else:
