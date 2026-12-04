@@ -1,0 +1,1 @@
+Applied Ohio's lower Medicaid income standard from 2017 to children with other creditable coverage, including TRICARE and CHAMPVA, kept children with only Indian Health Service care in the uninsured tier, and rounded the monthly standard and disregard separately for both tiers.

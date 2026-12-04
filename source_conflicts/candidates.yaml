@@ -11524,6 +11524,51 @@ candidates:
   note: 'PE-US follows the statute: a household below 110% of the poverty guideline is income-eligible even above
     the 60% SMI limit, which the comment finds below that floor from household size 17 in 2025 to 2027 (oh_liheap_eligible.py,
     gov/hhs/liheap/fpg_floor.yaml). Verify the applicable fiscal-year tables and large-household calculations.'
+- id: us-oh:medicaid-child-ihs-other-coverage
+  program: medicaid
+  years:
+    from: 2017
+    type: calendar
+  question: Does access to Indian Health Service care alone put an Ohio child in the lower Medicaid income tier?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1397jj(b)(1)(C), p. 4502
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap7-subchapXXI-sec1397jj.pdf#page=2
+  - kind: statute
+    citation: 42 U.S.C. 300gg-91(a)(1) and (b)(1), p. 1655
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap6A-subchapXXV-partC-sec300gg-91.pdf#page=1
+  - kind: regulation
+    citation: 42 CFR 435.4, optional targeted low-income child, p. 153
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-4.pdf#page=4
+  - kind: regulation
+    citation: 42 CFR 457.320(b)(5), p. 664
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec457-320.pdf#page=2
+  - kind: regulation
+    citation: Ohio Admin. Code 5160:1-1-01(B)(12)(a)(vi)
+    url: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-1-01
+  readings:
+    statute: >-
+      Section 1397jj(b)(1)(C) uses the group health plan and health insurance definitions in
+      section 300gg-91. Access to Indian Health Service care alone does not meet either
+      definition, so the child qualifies for the uninsured tier under 42 CFR 435.4.
+      For separate CHIP, 42 CFR 457.320(b)(5) expressly protects access to Indian Health Service care.
+    other: >-
+      Ohio Admin. Code 5160:1-1-01(B)(12)(a)(vi) includes an Indian Health Service medical
+      care program in the general creditable-coverage definition. Applying that definition
+      to the child income test puts an IHS-only child in the lower tier.
+  example: >-
+    A 10-year-old Ohio child with only Indian Health Service care and household income at
+    180% of the poverty guideline in 2026 qualifies under the federal reading. Applying the
+    general Ohio definition gives the child the 156% standard plus a 5% disregard and makes
+    the child ineligible.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/oh/odm/medicaid/child_coverage_sources.yaml
+    - policyengine_us/variables/gov/states/oh/odm/medicaid/oh_medicaid_child_has_other_creditable_coverage.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11094
+  state: ruled
 - id: us-oh:rss-couple-income-standard
   program: ssi-state-supplement
   years:
