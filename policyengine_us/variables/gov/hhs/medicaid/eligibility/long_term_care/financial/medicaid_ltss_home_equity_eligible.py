@@ -317,14 +317,19 @@ class medicaid_ltss_home_equity_eligible(Variable):
         # substantial home-equity payment bar to nursing-facility and other
         # long-term care services; acute-only hospital stays in Indiana,
         # Tennessee (TennCare Policy 115.015), New Mexico (8.281.400.10
-        # NMAC), South Dakota (State Plan Attachment 2.6-A Supplement 17),
-        # and Mississippi (23 Miss. Admin. Code Pt. 105, R. 6.3(A)(2))
-        # provide no LTSS and are exempt from § 1396p(f).
+        # NMAC), South Dakota (State Plan Attachment 2.6-A Supplement 17,
+        # requiring sd_medicaid_ltss_is_acute_care_only_hospital_stay=True so
+        # hospital swing-bed LTSS stays remain subject to § 1396p(f) per the
+        # SD Swing Bed Manual p. 2), and Mississippi (23 Miss. Admin. Code
+        # Pt. 105, R. 6.3(A)(2)) provide no LTSS and are exempt from § 1396p(f).
         acute_hospital_only_exempt = (
             (state == states.IN)
             | (state == states.TN)
             | (state == states.NM)
-            | (state == states.SD)
+            | (
+                (state == states.SD)
+                & person("sd_medicaid_ltss_is_acute_care_only_hospital_stay", period)
+            )
             | (state == states.MS)
         ) & person("medicaid_ltss_is_hospital_inpatient", period)
         exception = (

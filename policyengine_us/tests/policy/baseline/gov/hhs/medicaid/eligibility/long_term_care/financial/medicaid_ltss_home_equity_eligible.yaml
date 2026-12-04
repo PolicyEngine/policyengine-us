@@ -1199,7 +1199,13 @@
         medicaid_ltss_home_market_value: 752_001
         medicaid_ltss_home_ownership_share: 1
       sd_acute_hospital_exempt_passes:
-        # 42 USC 1396p(f)(1)(A) & SD State Plan Supplement 17: acute-only hospital care is exempt from home-equity bar.
+        # 42 USC 1396p(f)(1)(A) & SD State Plan Supplement 17: explicitly acute-only hospital care is exempt from home-equity bar.
+        medicaid_ltss_is_hospital_inpatient: true
+        sd_medicaid_ltss_is_acute_care_only_hospital_stay: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+      sd_swing_bed_hospital_not_exempt_fails:
+        # SD Swing Bed Manual p. 2 & Supplement 17: hospital swing-bed LTSS remains subject to $752,000 home-equity bar.
         medicaid_ltss_is_hospital_inpatient: true
         medicaid_ltss_home_market_value: 900_000
         medicaid_ltss_home_ownership_share: 1
@@ -1207,7 +1213,16 @@
       m1: {members: [sd_june_752k_passes]}
       m2: {members: [sd_june_752001_fails]}
       m3: {members: [sd_acute_hospital_exempt_passes]}
+      m4: {members: [sd_swing_bed_hospital_not_exempt_fails]}
     households:
-      h_sd: {members: [sd_june_752k_passes, sd_june_752001_fails, sd_acute_hospital_exempt_passes], state_code: {2026: SD}}
+      h_sd:
+        members:
+          [
+            sd_june_752k_passes,
+            sd_june_752001_fails,
+            sd_acute_hospital_exempt_passes,
+            sd_swing_bed_hospital_not_exempt_fails,
+          ]
+        state_code: {2026: SD}
   output:
-    medicaid_ltss_home_equity_eligible: [true, false, true]
+    medicaid_ltss_home_equity_eligible: [true, false, true, false]

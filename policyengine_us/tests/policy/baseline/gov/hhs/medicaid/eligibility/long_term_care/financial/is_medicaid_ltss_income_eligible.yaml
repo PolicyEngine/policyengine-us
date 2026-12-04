@@ -5039,14 +5039,14 @@
   input:
     people:
       ak_exact_cap_annual_collection_passes:
-        # ($60,000.01 + $1,200.11) / 12 - $2,118.01 = $5,100.01 - $2,118.01 = exact $2,982.00 -> true (binding $2,118.01 related-payment cap).
+        # ($60,000.01 + $1,200.11) / 12 - min($2,118.02, $2,118.01) = $5,100.01 - $2,118.01 = exact $2,982.00 -> true (strictly tests binding $2,118.01 cap).
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         taxable_private_pension_income: {2026: 60_000.01}
         employment_income: {2026: 1_200.11}
         ak_medicaid_ltss_unearned_income_subject_to_collection_expenses: 2_118.01
-        ak_medicaid_ltss_unearned_income_collection_expenses: 2_118.01
+        ak_medicaid_ltss_unearned_income_collection_expenses: 2_118.02
       ak_annual_high_pension_exact_cap_passes:
         # ($132,000.17 + $1,200.07) / 12 - $8,118.02 QIT = $11,100.02 - $8,118.02 = exact $2,982.00 -> true (unique-cent recovery above $131k).
         is_ssi_aged_blind_disabled: {2026: true}
