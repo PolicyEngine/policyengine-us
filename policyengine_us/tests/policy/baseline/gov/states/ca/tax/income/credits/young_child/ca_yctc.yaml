@@ -924,3 +924,46 @@
       household: {members: [person1, person2], state_code: CA}
   output:
     ca_yctc: 0
+
+# Line 23b disregards utilization limits. The pro forma loss is -$1,500, so
+# -$1,500 - (-$1,500) + (-$36,000) = -$36,000. The loss exceeds $35,640 and the
+# credit is $0.
+- name: Separate California RDP reverses the pro forma capital loss cap for YCTC
+  period: 2025
+  input:
+    people:
+      parent: {age: 30, short_term_capital_gains: -36_000}
+      child: {age: 3, ca_is_qualifying_child_for_caleitc: true}
+    tax_units:
+      separate_return:
+        members: [parent, child]
+        filing_status: SINGLE
+        ca_files_separately: true
+        ca_federal_agi: -1_500
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    adjusted_gross_income: -3_000
+    ca_agi: -1_500
+    ca_yctc: 0
+
+# With the federal AGI fallback, the embedded loss is -$3,000. Removing it gives
+# -$3,000 - (-$3,000) + (-$35,640) = -$35,640. The loss is at the limit and the
+# credit is $1,189.
+- name: Separate California RDP keeps the federal loss cap when pro forma AGI is absent
+  period: 2025
+  input:
+    people:
+      parent: {age: 30, short_term_capital_gains: -35_640}
+      child: {age: 3, ca_is_qualifying_child_for_caleitc: true}
+    tax_units:
+      separate_return:
+        members: [parent, child]
+        filing_status: SINGLE
+        ca_files_separately: true
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    adjusted_gross_income: -3_000
+    ca_agi: -3_000
+    ca_yctc: 1_189

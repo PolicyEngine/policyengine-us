@@ -15,7 +15,8 @@ class ca_yctc(Variable):
         "https://www.ftb.ca.gov/forms/2021/2021-3514.pdf#page=3",
         "https://www.ftb.ca.gov/forms/2022/2022-3514-instructions.html",
         "https://www.ftb.ca.gov/forms/2022/2022-3514.pdf#page=3",
-        "https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html",  # Lines 13, 23 and 23a
+        "https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html",  # Lines 13 and 23–23b
+        "https://www.ftb.ca.gov/forms/2025/2025-540-d-instructions.html",  # Line 9
     )
     defined_for = StateCode.CA
 
@@ -50,6 +51,21 @@ class ca_yctc(Variable):
         limited_capital_gains = tax_unit("loss_limited_net_capital_gains", period)
         distributions = tax_unit.sum(max_(0, person("non_sch_d_capital_gains", period)))
         unlimited_capital_gains = tax_unit("net_capital_gains", period) + distributions
+        # A supplied pro forma AGI for a separate California return already
+        # includes the separate loss limit. The default AGI uses the federal cap.
+        has_pro_forma_agi = has_input_for_period(
+            tax_unit.simulation, "ca_federal_agi", period
+        )
+        filing_status = tax_unit("ca_filing_status", period)
+        separate = filing_status == filing_status.possible_values.SEPARATE
+        separate_loss_limit = parameters(
+            period
+        ).gov.irs.capital_gains.loss_limit.SEPARATE
+        limited_capital_gains = where(
+            has_pro_forma_agi & separate,
+            max_(-separate_loss_limit, unlimited_capital_gains),
+            limited_capital_gains,
+        )
         total_income = (
             tax_unit("ca_agi", period) - limited_capital_gains + unlimited_capital_gains
         )

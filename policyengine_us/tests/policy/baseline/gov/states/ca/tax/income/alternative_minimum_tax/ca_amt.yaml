@@ -124,3 +124,23 @@
     ca_taxable_income: 104_000
     ca_pre_exemption_amti: 200_000
     ca_amti: 200_000
+
+# Line 18 restores ($300,000 - $252,203) × 6% = $2,867.82. Taxable income is
+# $152,867.82. Schedule X tax is $3,201.97 + 9.3% × ($152,867.82 - $72,724) =
+# $10,655.35. AMTI is $300,000 after adding back the $150,000 in property taxes.
+# Exemption is $61,830 - 25% × ($300,000 - $231,868) = $44,797. AMT is 7% ×
+# ($300,000 - $44,797) - $10,655.35 = $7,208.86.
+- name: Schedule P uses separate California regular tax on line 25
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    state_code: CA
+    age: 40
+    filing_status: HEAD_OF_HOUSEHOLD
+    ca_separate_filer_itemizes: true
+    adjusted_gross_income: 300_000
+    real_estate_taxes: 150_000
+  output:
+    ca_pre_exemption_amti: 300_000
+    ca_amt_exemption: 44_797
+    ca_amt: 7_208.86

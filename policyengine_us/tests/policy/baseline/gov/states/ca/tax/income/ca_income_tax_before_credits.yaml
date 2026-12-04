@@ -251,3 +251,19 @@
     # 3,739.45f + .093 x (1,500,000 - 102,356f) + .01 x (1,500,000 - 522,385f)
     # + .01 x (1,500,000 - 626,864f) + .01 x (1,500,000 - 1,044,771f), f = f2030
     ca_income_tax_before_credits: 154_058.67
+
+# Schedule X: taxable income is $155,706 - $5,706 = $150,000. Tax is $3,201.97 +
+# 9.3% × ($150,000 - $72,724) = $10,388.64.
+- name: Federal head of household uses the separate California rate schedule
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    state_code: CA
+    age: 40
+    filing_status: HEAD_OF_HOUSEHOLD
+    ca_files_separately: true
+    adjusted_gross_income: 155_706
+  output:
+    ca_filing_status: SEPARATE
+    ca_taxable_income: 150_000
+    ca_income_tax_before_credits: 10_388.64

@@ -8,10 +8,10 @@ class ca_income_tax_before_credits(Variable):
     defined_for = StateCode.CA
     unit = USD
     definition_period = YEAR
-    reference = "https://www.ftb.ca.gov/forms/Search/Home/Confirmation"
+    reference = "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf#page=75"
 
     def formula(tax_unit, period, parameters):
-        filing_status = tax_unit("filing_status", period)
+        filing_status = tax_unit("ca_filing_status", period)
         taxable_income = tax_unit("ca_taxable_income", period)
         p = parameters(period).gov.states.ca.tax.income.rates
 

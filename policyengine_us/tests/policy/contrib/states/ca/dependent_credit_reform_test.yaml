@@ -127,3 +127,18 @@
     tax_units: {tax_unit: {members: [person_b, person_a, child], filing_status: JOINT}}
     households: {household: {members: [person_b, person_a, child], state_name: CA}}
   output: {ca_exemptions: 153}
+
+# Line 32: $153 - $6 × ceil(($253,703 - $252,203) / $1,250) = $141.
+- name: Separate California RDP uses pro forma AGI and separate increments under the dependent credit reform
+  period: 2025
+  reforms: policyengine_us.reforms.states.ca.dependent_credit.ca_dependent_credit_reform.ca_dependent_credit_reform
+  input:
+    gov.contrib.states.ca.dependent_credit.in_effect: true
+    state_code: CA
+    age: 40
+    filing_status: SINGLE
+    ca_files_separately: true
+    adjusted_gross_income: 252_203
+    ca_federal_agi: 253_703
+  output:
+    ca_exemptions: 141

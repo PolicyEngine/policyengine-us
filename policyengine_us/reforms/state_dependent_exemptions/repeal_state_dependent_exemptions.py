@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
 from policyengine_us.variables.gov.states.ca.tax.income.exemptions.ca_exemptions import (
+    ca_exemption_reduction,
     ca_personal_aged_blind_exemption_count,
 )
 
@@ -282,14 +283,10 @@ def create_repeal_state_dependent_exemptions() -> Reform:
 
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.states.ca.tax.income.exemptions
-            agi = tax_unit("adjusted_gross_income", period)
-            filing_status = tax_unit("filing_status", period)
-            # calculating phase out amount per credit
-            over_agi_threshold = max_(0, agi - p.phase_out.start[filing_status])
-            increments = np.ceil(
-                over_agi_threshold / p.phase_out.increment[filing_status]
+            filing_status = tax_unit("ca_filing_status", period)
+            exemption_reduction = ca_exemption_reduction(
+                tax_unit, period, p, filing_status
             )
-            exemption_reduction = increments * p.phase_out.amount
             # Personal, blind and senior exemptions, as in the baseline
             # (none for a filer who can be claimed elsewhere)
             personal_aged_blind_exemption_count = (

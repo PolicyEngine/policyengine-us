@@ -19,7 +19,7 @@ class ca_renter_credit(Variable):
         p = parameters(period).gov.states.ca.tax.income.credits.renter
         agi = tax_unit("ca_agi", period)
         has_rent = add(tax_unit, period, ["rent"]) > 0
-        filing_status = tax_unit("filing_status", period)
+        filing_status = tax_unit("ca_filing_status", period)
         income_cap = p.income_cap[filing_status]
         income_eligible = agi <= income_cap
         # California excludes an individual under RTC 17053.5(d)(2) after an actual claim

@@ -51,3 +51,21 @@
     filing_status: SEPARATE
   output:
     ca_amti: 440_793.25
+
+- name: Separate California RDP applies the Schedule P line 21 worksheet and line 22 exemption
+  period: 2025
+  input:
+    state_code: CA
+    age: 40
+    filing_status: SINGLE
+    ca_separate_filer_itemizes: true
+    adjusted_gross_income: 493_588
+    ca_agi: 493_588
+    ca_charitable_deduction: 8_000
+  output:
+    # AMTI before the worksheet is 493,588 - 8,000 = 485,588.
+    # The worksheet adds 25% × (485,588 - 479,188) = 1,600.
+    # The resulting 487,188 exceeds the 479,188 exemption cutoff.
+    ca_pre_exemption_amti: 485_588
+    ca_amti: 487_188
+    ca_amt_exemption: 0

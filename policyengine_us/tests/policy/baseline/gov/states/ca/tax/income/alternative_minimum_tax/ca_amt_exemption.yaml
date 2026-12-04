@@ -224,3 +224,17 @@
     # (2025 Schedule P (540) instructions, line 22, Exemption Worksheet lines
     # 7-10): min(9,750 + 5,000, 92,749) = 14,750.
     ca_amt_exemption: 14_750
+
+# Separate status gives a $5,706 standard deduction and the full $61,830 AMT
+# exemption when AMTI is at or below $231,868.
+- name: California separate status selects its standard deduction and maximum AMT exemption
+  period: 2025
+  input:
+    state_code: CA
+    age: 40
+    filing_status: HEAD_OF_HOUSEHOLD
+    ca_files_separately: true
+    ca_pre_exemption_amti: 231_868
+  output:
+    ca_standard_deduction: 5_706
+    ca_amt_exemption: 61_830

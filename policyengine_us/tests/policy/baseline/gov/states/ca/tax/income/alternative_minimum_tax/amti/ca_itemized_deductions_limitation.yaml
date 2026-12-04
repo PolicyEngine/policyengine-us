@@ -1,7 +1,7 @@
 # Schedule P (540) Part I, line 18: the amount of itemized deductions
 # disallowed for regular tax under the California high-AGI limitation, which
 # is restored for AMT.
-# https://www.ftb.ca.gov/forms/2024/2024-540-p.pdf#page=1
+# https://www.ftb.ca.gov/forms/2024/2024-540-p.pdf#page=2
 
 - name: No limitation when pre and post limitation deductions are equal
   period: 2026
@@ -20,3 +20,338 @@
     ca_itemized_deductions: 49_132.18
   output:
     ca_itemized_deductions_limitation: 8_867.82
+
+- name: California standard filers restore no potential itemized limitation on Schedule P
+  period: 2025
+  input:
+    state_code: CA
+    ca_standard_deduction: 5_706
+    ca_itemized_deductions_pre_limitation: 7_000
+    ca_itemized_deductions: 5_000
+    ca_agi: 400_000
+  output:
+    ca_deductions: 5_706
+    ca_itemized_deductions_limitation: 0
+    ca_pre_exemption_amti: 400_000
+
+- name: Equal state deductions keep the standard method for regular tax and AMT
+  period: 2025
+  input:
+    state_code: CA
+    ca_agi: 400_000
+    ca_standard_deduction: 5_706
+    ca_itemized_deductions_pre_limitation: 7_000
+    ca_itemized_deductions: 5_706
+  output:
+    # Regular taxable income is 400,000 - 5,706 = 394,294.
+    # Adding back 5,706 with no restoration gives AMTI of 400,000.
+    ca_itemizes: false
+    ca_deductions: 5_706
+    ca_amti_adjustments: 5_706
+    ca_itemized_deductions_limitation: 0
+    ca_pre_exemption_amti: 400_000
+
+- name: Separate filer follows spouse's California itemization
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: SEPARATE
+    ca_separate_filer_itemizes: true
+    adjusted_gross_income: 452_203
+    ca_agi: 452_203
+    ca_itemized_deductions_pre_limitation: 17_000
+  output:
+    # The limit is min(80% × 17,000, 6% × (452,203 - 252,203)) = 12,000.
+    # The regular deduction is 17,000 - 12,000 = 5,000.
+    # AMTI is 452,203 - 5,000 + 0 - 12,000 = 435,203.
+    ca_itemized_deductions: 5_000
+    ca_itemizes: true
+    ca_deductions: 5_000
+    ca_taxable_income: 447_203
+    ca_amti_adjustments: 0
+    ca_itemized_deductions_limitation: 12_000
+    ca_pre_exemption_amti: 435_203
+
+- name: Registered domestic partner who files as single federally follows their partner's California itemization
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: SINGLE
+    ca_separate_filer_itemizes: true
+    adjusted_gross_income: 452_203
+    ca_agi: 452_203
+    ca_itemized_deductions_pre_limitation: 17_000
+  output:
+    # The same amounts as the separate filer above.
+    filing_status: SINGLE
+    ca_itemized_deductions: 5_000
+    ca_itemizes: true
+    ca_deductions: 5_000
+    ca_taxable_income: 447_203
+    ca_amti_adjustments: 0
+    ca_itemized_deductions_limitation: 12_000
+    ca_pre_exemption_amti: 435_203
+
+- name: Joint California return compares its deductions at the joint threshold
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: JOINT
+    adjusted_gross_income: 554_411
+    ca_agi: 554_411
+    ca_itemized_deductions_pre_limitation: 8_000
+  output:
+    # The limitation is min($8,000 x 0.8, ($554,411 - $504,411) x 0.06) = $3,000.
+    ca_itemized_deductions: 5_000
+    ca_itemizes: false
+    ca_deductions: 11_412
+    ca_taxable_income: 542_999
+    ca_amti_adjustments: 11_412
+    ca_itemized_deductions_limitation: 0
+    ca_pre_exemption_amti: 554_411
+
+- name: Spouse's federal itemization alone leaves the California comparison in place
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: SEPARATE
+    separate_filer_itemizes: true
+    adjusted_gross_income: 452_203
+    ca_agi: 452_203
+    ca_itemized_deductions_pre_limitation: 17_000
+  output:
+    # The regular deduction is 5,706 because it exceeds 5,000.
+    # AMTI is 452,203 - 5,706 + 5,706 - 0 = 452,203.
+    ca_itemizes: false
+    ca_deductions: 5_706
+    ca_amti_adjustments: 5_706
+    ca_itemized_deductions_limitation: 0
+    ca_pre_exemption_amti: 452_203
+
+- name: Federal head of household on a separate California return uses the separate threshold
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: HEAD_OF_HOUSEHOLD
+    ca_separate_filer_itemizes: true
+    adjusted_gross_income: 450_310
+    ca_agi: 450_310
+    ca_itemized_deductions_pre_limitation: 8_000
+  output:
+    # The limit is min(80% × 8,000, 6% × (450,310 - 252,203)) = 6,400.
+    # AMTI is 450,310 - 1,600 + 0 - 6,400 = 442,310.
+    filing_status: HEAD_OF_HOUSEHOLD
+    ca_itemized_deductions: 1_600
+    ca_itemizes: true
+    ca_deductions: 1_600
+    ca_taxable_income: 448_710
+    ca_amti_adjustments: 0
+    ca_itemized_deductions_limitation: 6_400
+    ca_pre_exemption_amti: 442_310
+
+- name: Federal surviving spouse on a separate California return uses the separate threshold
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: SURVIVING_SPOUSE
+    ca_separate_filer_itemizes: true
+    adjusted_gross_income: 450_310
+    ca_agi: 450_310
+    ca_itemized_deductions_pre_limitation: 8_000
+  output:
+    # The limit is min(80% × 8,000, 6% × (450,310 - 252,203)) = 6,400.
+    # AMTI is 450,310 - 1,600 + 0 - 6,400 = 442,310.
+    filing_status: SURVIVING_SPOUSE
+    ca_itemized_deductions: 1_600
+    ca_itemizes: true
+    ca_deductions: 1_600
+    ca_taxable_income: 448_710
+    ca_amti_adjustments: 0
+    ca_itemized_deductions_limitation: 6_400
+    ca_pre_exemption_amti: 442_310
+
+- name: A joint federal return is modeled as a joint California return
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: JOINT
+    ca_separate_filer_itemizes: true
+    adjusted_gross_income: 554_411
+    ca_agi: 554_411
+    ca_itemized_deductions_pre_limitation: 8_000
+  output:
+    # The input has no effect, so the amounts match the joint return above:
+    # min($8,000 x 0.8, ($554,411 - $504,411) x 0.06) = $3,000.
+    ca_itemized_deductions: 5_000
+    ca_itemizes: false
+    ca_deductions: 11_412
+    ca_taxable_income: 542_999
+    ca_amti_adjustments: 11_412
+    ca_itemized_deductions_limitation: 0
+    ca_pre_exemption_amti: 554_411
+
+- name: Required itemization applies when the two deductions are equal
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: SEPARATE
+    ca_separate_filer_itemizes: true
+    adjusted_gross_income: 452_203
+    ca_agi: 452_203
+    ca_itemized_deductions_pre_limitation: 17_706
+  output:
+    # The limit is min(80% × 17,706, 6% × 200,000) = 12,000, which leaves the
+    # 5,706 standard amount. AMTI is 452,203 - 5,706 + 0 - 12,000 = 434,497.
+    ca_itemized_deductions: 5_706
+    ca_itemizes: true
+    ca_taxable_income: 446_497
+    ca_amti_adjustments: 0
+    ca_itemized_deductions_limitation: 12_000
+    ca_pre_exemption_amti: 434_497
+
+- name: Separate California RDP uses pro forma AGI for the worksheet
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: SINGLE
+    ca_separate_filer_itemizes: true
+    adjusted_gross_income: 252_203
+    ca_federal_agi: 253_703
+    ca_itemized_deductions_pre_limitation: 8_000
+  output:
+    # The pro forma loss cap changes AGI by 3,000 - 1,500 = 1,500.
+    # The limit is min(80% × 8,000, 6% × 1,500) = 90.
+    # With no state adjustments, taxable income is 253,703 - 7,910 = 245,793.
+    # Schedule P restores 90, leaving AMTI of 245,703.
+    ca_agi: 253_703
+    ca_itemized_deductions: 7_910
+    ca_taxable_income: 245_793
+    ca_itemized_deductions_limitation: 90
+    ca_pre_exemption_amti: 245_703
+
+- name: The worksheet uses Form 540 line 13 before California adjustments
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: SINGLE
+    ca_separate_filer_itemizes: true
+    adjusted_gross_income: 252_203
+    ca_federal_agi: 253_703
+    ca_additions: 10_000
+    ca_agi_subtractions: 1_000
+    ca_itemized_deductions_pre_limitation: 8_000
+  output:
+    # Line 17 is 253,703 + 10,000 - 1,000 = 262,703.
+    # Line 13 still gives a limit of 6% × (253,703 - 252,203) = 90.
+    ca_agi: 262_703
+    ca_itemized_deductions_limitation: 90
+    ca_taxable_income: 254_793
+
+- name: Federal head of household filing separately in California takes standard with their partner
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: HEAD_OF_HOUSEHOLD
+    ca_files_separately: true
+    ca_separate_filer_itemizes: false
+    adjusted_gross_income: 378_310
+    ca_agi: 378_310
+    ca_itemized_deductions_pre_limitation: 12_000
+  output:
+    # The potential itemized amount is 12,000 - 6% × (378,310 - 252,203).
+    # Both take 5,706 standard. AMTI is 372,604 + 5,706 = 378,310.
+    ca_itemized_deductions: 4_433.58
+    ca_itemizes: false
+    ca_deductions: 5_706
+    ca_taxable_income: 372_604
+    ca_amti_adjustments: 5_706
+    ca_itemized_deductions_limitation: 0
+    ca_pre_exemption_amti: 378_310
+
+- name: A separate California return follows a partner taking standard even with larger itemized deductions
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: SINGLE
+    ca_files_separately: true
+    ca_separate_filer_itemizes: false
+    adjusted_gross_income: 300_000
+    ca_agi: 300_000
+    ca_itemized_deductions_pre_limitation: 12_000
+  output:
+    # The limitation is 6% × (300,000 - 252,203) = 2,867.82.
+    # The standard deduction gives taxable income of 300,000 - 5,706.
+    ca_itemized_deductions: 9_132.18
+    ca_itemizes: false
+    ca_taxable_income: 294_294
+    ca_itemized_deductions_limitation: 0
+    ca_pre_exemption_amti: 300_000
+
+- name: Required itemizer exactly at the separate threshold
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: HEAD_OF_HOUSEHOLD
+    ca_separate_filer_itemizes: true
+    adjusted_gross_income: 252_203
+    ca_agi: 252_203
+    ca_itemized_deductions_pre_limitation: 8_000
+  output:
+    # At the threshold the limitation is zero, so 252,203 - 8,000 = 244,203.
+    ca_itemized_deductions: 8_000
+    ca_itemizes: true
+    ca_itemized_deductions_limitation: 0
+    ca_taxable_income: 244_203
+    ca_pre_exemption_amti: 244_203
+
+- name: Required itemizer with zero deductions and negative AGI
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: SEPARATE
+    ca_separate_filer_itemizes: true
+    adjusted_gross_income: -1_000
+    ca_agi: -1_000
+    ca_itemized_deductions_pre_limitation: 0
+  output:
+    # The regular taxable income floors -1,000 - 0 at zero.
+    # Schedule P uses the signed result, with zero adjustments or restoration.
+    ca_itemized_deductions: 0
+    ca_itemizes: true
+    ca_deductions: 0
+    ca_amti_adjustments: 0
+    ca_itemized_deductions_limitation: 0
+    ca_taxable_income: 0
+    ca_pre_exemption_amti: -1_000
+
+- name: Two-person joint itemizer ignores the separate California inputs
+  period: 2025
+  input:
+    people:
+      person1:
+        real_estate_taxes: 2_000
+      person2:
+        real_estate_taxes: 3_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        ca_files_separately: true
+        ca_separate_filer_itemizes: true
+        adjusted_gross_income: 554_411
+        ca_agi: 554_411
+        ca_itemized_deductions_pre_limitation: 20_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    # The joint limit is 6% × (554,411 - 504,411) = 3,000.
+    # Schedule P adds 2,000 + 3,000 once and restores 3,000.
+    ca_itemizes: true
+    ca_itemized_deductions: 17_000
+    ca_deductions: 17_000
+    ca_amti_adjustments: 5_000
+    ca_itemized_deductions_limitation: 3_000
+    ca_taxable_income: 537_411
+    ca_pre_exemption_amti: 539_411

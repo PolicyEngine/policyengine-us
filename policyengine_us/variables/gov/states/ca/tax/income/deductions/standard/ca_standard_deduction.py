@@ -34,7 +34,7 @@ class ca_standard_deduction(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.ca.tax.income.deductions.standard
-        filing_status = tax_unit("filing_status", period)
+        filing_status = tax_unit("ca_filing_status", period)
         return ca_dependent_standard_deduction_limit(
             tax_unit, period, parameters, p.amount[filing_status]
         )

@@ -39,3 +39,37 @@
     ca_investment_interest_deduction: 500
   output:
     ca_amti_adjustments: 7_500
+
+# Schedule P line 1 adds back $5,706. Line 7 is $0 with no Schedule E
+# adjustment. Total: $5,706 + $0 = $5,706.
+- name: California separate standard filer skips Schedule P line 7 absent Schedule E
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: SEPARATE
+    ca_files_separately: true
+    adjusted_gross_income: 200_000
+    ca_itemized_deductions_pre_limitation: 12_000
+    ca_investment_interest_deduction: 500
+  output:
+    ca_itemizes: false
+    ca_deductions: 5_706
+    ca_itemized_deductions_limitation: 0
+    ca_amti_adjustments: 5_706
+
+# Schedule P line 14 includes the $5,706 standard deduction and the signed
+# federal Schedule E adjustment: $5,706 - $125 = $5,581.
+- name: California separate standard filer includes the Schedule E adjustment
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: SEPARATE
+    ca_files_separately: true
+    adjusted_gross_income: 200_000
+    ca_itemized_deductions_pre_limitation: 12_000
+    ca_schedule_e_investment_interest_adjustment: -125
+  output:
+    ca_itemizes: false
+    ca_deductions: 5_706
+    ca_itemized_deductions_limitation: 0
+    ca_amti_adjustments: 5_581

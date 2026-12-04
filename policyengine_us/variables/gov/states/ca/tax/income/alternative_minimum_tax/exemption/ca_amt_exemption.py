@@ -15,7 +15,7 @@ class ca_amt_exemption(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.ca.tax.income.amt.exemption
-        filing_status = tax_unit("filing_status", period)
+        filing_status = tax_unit("ca_filing_status", period)
         amti = tax_unit("ca_amti", period)
         # Instructions for Schedule P 540, line 22, Exemption Worksheet,
         # Line 1

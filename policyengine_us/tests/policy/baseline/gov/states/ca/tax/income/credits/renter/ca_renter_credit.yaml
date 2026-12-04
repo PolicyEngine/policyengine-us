@@ -479,3 +479,17 @@
         state_code: CA
   output:
     ca_renter_credit: 0
+
+# $60,000 of Form 540 line 17 income exceeds the separate cap of $53,994, giving
+# a credit of $0.
+- name: California separate renter uses the separate income cap
+  period: 2025
+  input:
+    state_code: CA
+    age: 40
+    filing_status: HEAD_OF_HOUSEHOLD
+    ca_files_separately: true
+    adjusted_gross_income: 60_000
+    rent: 12_000
+  output:
+    ca_renter_credit: 0
