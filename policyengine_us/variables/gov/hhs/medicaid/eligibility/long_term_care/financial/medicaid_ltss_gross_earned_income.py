@@ -188,9 +188,21 @@ class medicaid_ltss_gross_earned_income(Variable):
                 _exact_annual_64("payroll_tax_gross_wages"), 0.0
             )
             # Honor direct overrides or reforms to payroll_tax_gross_wages /
-            # fica_pre_tax_contributions while keeping float64 precision when unchanged.
-            if np.any(np.abs(payroll_wages_64 - covered_wages) > 0.05):
-                covered_wages = payroll_wages_64
+            # fica_pre_tax_contributions per person while keeping float64
+            # precision when unchanged so unrelated high-wage rows never taint
+            # another person's OASDI wage-base test.
+            wage_tol = np.maximum(
+                0.05,
+                2.0
+                * np.spacing(np.abs(payroll_wages_64.astype(np.float32))).astype(
+                    np.float64
+                ),
+            )
+            covered_wages = np.where(
+                np.abs(payroll_wages_64 - covered_wages) > wage_tol,
+                payroll_wages_64,
+                covered_wages,
+            )
         apply_nese = np.where(
             state == states.ID,
             ((se_total * nese_factor) >= se_tax_threshold)

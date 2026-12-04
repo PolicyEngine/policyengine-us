@@ -107,23 +107,21 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
             ),
             dtype=np.float32,
         )
-        income = _recover_cents(raw_income_f32)
-        raw_deposits = _recover_cents(raw_dep_f32)
-        exempt_deposits = _recover_cents(exempt_dep_f32)
+
+        def _recover_unique_cent(arr32):
+            arr64 = arr32.astype(np.float64)
+            rounded = np.round(arr64, 2)
+            unique_cent = (
+                (rounded.astype(np.float32) == arr32)
+                & (np.round(rounded - 0.01, 2).astype(np.float32) != arr32)
+                & (np.round(rounded + 0.01, 2).astype(np.float32) != arr32)
+            )
+            return np.where(unique_cent, rounded, arr64)
+
+        income = _recover_unique_cent(raw_income_f32)
+        raw_deposits = _recover_unique_cent(raw_dep_f32)
+        exempt_deposits = _recover_unique_cent(exempt_dep_f32)
         deposits = np.minimum(np.maximum(raw_deposits - exempt_deposits, 0.0), income)
-        exempt_cent_injective = (
-            0.5 * np.spacing(np.abs(exempt_dep_f32)).astype(np.float64) < 0.005
-        )
-        exempt_f64 = where(
-            exempt_cent_injective, exempt_deposits, exempt_dep_f32.astype(np.float64)
-        )
-        net_dep_f64 = np.minimum(
-            np.maximum(raw_dep_f32.astype(np.float64) - exempt_f64, 0.0),
-            raw_income_f32.astype(np.float64),
-        )
-        both_cent_injective = (
-            0.5 * np.spacing(np.abs(raw_income_f32)).astype(np.float64) < 0.005
-        ) & (0.5 * np.spacing(np.abs(raw_dep_f32)).astype(np.float64) < 0.005)
         covered = np.minimum(
             _recover_cents(
                 max_(person("medicaid_ltss_qit_covered_earned_income", period), 0)
@@ -149,11 +147,7 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         or_invalid_trust = person("or_medicaid_ltss_income_trust_invalid", period)
         state = person.household("state_code", period)
         states = state.possible_values
-        base_net = where(
-            both_cent_injective,
-            income - deposits,
-            raw_income_f32.astype(np.float64) - net_dep_f64,
-        )
+        base_net = income - deposits
         return where(
             invalid_opening_deposit
             | or_invalid_trust

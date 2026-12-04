@@ -175,32 +175,62 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 isinstance(p_data, dict) and num_key in p_data
                 for p_data in people.values()
             ):
+
+                def _as_period_dict(raw_val):
+                    if isinstance(raw_val, dict):
+                        return raw_val
+                    if raw_val is not None and default_period is not None:
+                        return {str(default_period): raw_val}
+                    return None
+
+                def _try_float(val):
+                    if val is None or isinstance(val, bool):
+                        return None
+                    try:
+                        return float(val)
+                    except (TypeError, ValueError):
+                        return None
+
                 for p_data in people.values():
                     if not isinstance(p_data, dict):
                         continue
-                    ord_in = p_data.get(ord_key)
-                    num_in = p_data.get(num_key)
-                    if not isinstance(ord_in, dict) or not isinstance(num_in, dict):
+                    ord_in = _as_period_dict(p_data.get(ord_key))
+                    num_in_raw = p_data.get(num_key)
+                    num_in = _as_period_dict(num_in_raw)
+                    if ord_in is None or num_in is None:
                         continue
-                    den_in = p_data.get(den_key)
-                    if not isinstance(den_in, dict):
-                        den_in = {}
                     rat_periods = [
-                        str(k) for k, v in num_in.items() if v is not None and v >= 0
+                        str(k)
+                        for k, v in num_in.items()
+                        if (fv := _try_float(v)) is not None and fv >= 0
                     ]
                     if not rat_periods:
                         continue
                     earliest_rat = min(rat_periods)
+                    den_in_raw = p_data.get(den_key)
+                    if isinstance(den_in_raw, dict):
+                        den_in = den_in_raw
+                    elif den_in_raw is not None and default_period is not None:
+                        den_in = {str(default_period): den_in_raw}
+                    else:
+                        den_in = {}
+                    num_dict = (
+                        num_in_raw if isinstance(num_in_raw, dict) else dict(num_in)
+                    )
+                    changed = False
                     for p_str, val in list(ord_in.items()):
                         if (
-                            val == 0
+                            _try_float(val) == 0.0
                             and str(p_str) > earliest_rat
-                            and p_str not in num_in
+                            and p_str not in num_dict
                             and p_str not in den_in
                         ):
-                            num_in[p_str] = 0
+                            num_dict[p_str] = 0
                             den_in[p_str] = 1
-                            p_data[den_key] = den_in
+                            changed = True
+                    if changed:
+                        p_data[num_key] = num_dict
+                        p_data[den_key] = den_in
         return situation
 
     def __init__(

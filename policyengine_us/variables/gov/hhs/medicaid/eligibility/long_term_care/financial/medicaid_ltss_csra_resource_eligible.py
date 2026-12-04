@@ -299,6 +299,13 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             ),
             np.float32(0.0),
         )
+        await_r2 = np.round(awaiting_f32.astype(np.float64), 2)
+        await_unique_cent = (
+            (await_r2.astype(np.float32) == awaiting_f32)
+            & (np.round(await_r2 - 0.01, 2).astype(np.float32) != awaiting_f32)
+            & (np.round(await_r2 + 0.01, 2).astype(np.float32) != awaiting_f32)
+        )
+        await_u64 = where(await_unique_cent, await_r2, awaiting_f32.astype(np.float64))
         res_cent_exact = has_res_cents | (
             0.5 * np.spacing(np.abs(resources_f32)).astype(np.float64) < 0.005
         )
@@ -312,8 +319,13 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 resources64 - awaiting_transfer,
                 where(
                     has_res_cents,
-                    resources64 - awaiting_f32.astype(np.float64),
-                    resources_f32.astype(np.float64) - awaiting_f32.astype(np.float64),
+                    resources64 - await_u64,
+                    where(
+                        res_unique_cent & await_unique_cent,
+                        res_r2 - await_r2,
+                        resources_f32.astype(np.float64)
+                        - awaiting_f32.astype(np.float64),
+                    ),
                 ),
             ),
             0.0,

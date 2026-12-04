@@ -161,13 +161,8 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 else {}
             )
             person_ids = list(getattr(person, "ids", ()))
-            total_default_inputs = sum(
-                len(h.get_input_periods(branch_name="default"))
-                for pop in sim.populations.values()
-                for h in pop._holders.values()
-            )
-            has_default_overwrite = (
-                getattr(sim, "_inputs_set", 0) > total_default_inputs
+            first_stored = getattr(
+                getattr(sim, "_store_history", None), "_first_stored", {}
             )
 
             num_h = person.get_holder("medicaid_ltss_home_ownership_share_numerator")
@@ -187,14 +182,24 @@ class medicaid_ltss_home_equity_eligible(Variable):
                     and holder._get_array_from_storage(p_in, branch_name) is not None
                 ):
                     return np.ones(n_people, dtype=bool), True
-                # A default-branch set_input overwrite on an already-populated
-                # period increments sim._inputs_set beyond len(_journal); treat
-                # medicaid_ltss_home_ownership_share as a full-vector overwrite.
-                if (
-                    var_name == "medicaid_ltss_home_ownership_share"
-                    and has_default_overwrite
-                ):
-                    return np.ones(n_people, dtype=bool), True
+                # A default-branch set_input overwrite on this exact variable
+                # and period advances its stored sequence number past the
+                # initial _first_stored sequence number without being affected
+                # by overwrites to unrelated variables.
+                if var_name == "medicaid_ltss_home_ownership_share":
+                    seq_map = getattr(
+                        getattr(holder, "_memory_storage", None),
+                        "_sequence_numbers",
+                        {},
+                    )
+                    cur_seq = seq_map.get(f"{branch_name}:{p_in}")
+                    first_seq = first_stored.get(var_name, {}).get(p_in)
+                    if (
+                        cur_seq is not None
+                        and first_seq is not None
+                        and cur_seq > first_seq
+                    ):
+                        return np.ones(n_people, dtype=bool), True
                 if len(person_ids) == n_people and sit_people:
                     p_str = str(p_in)
                     y_str = str(p_in.start.year)
