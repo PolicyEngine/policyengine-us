@@ -1,5 +1,6 @@
 description: Connecticut limits its property tax credit to filers at or above this age.
 values:
+  2015-01-01: 0
   2017-01-01: 65
   2022-01-01: 0
 metadata:
@@ -9,6 +10,8 @@ metadata:
   reference:
   - title: Connecticut General Statutes, Chapter 229, Sec. 12-704c, (b) (2)
     href: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-704c
+  - title: Connecticut Department of Revenue Services, 2022 Legislative Summary, Property tax credit
+    href: https://portal.ct.gov/drs/legislative-summaries/2022-legislative-updates/legislative-summary
   - title: 2025 Form CT-1040 Connecticut Resident Income Tax Return Instructions
     href: https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf#page=26
   - title: 2024 Form CT-1040 Connecticut Resident Income Tax Return Instructions
