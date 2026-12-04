@@ -131,13 +131,31 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             ],
             default=0,
         )
-        no_community_spouse_eligible = resources <= resource_limit
+
+        def _recover_cents(values):
+            arr32 = np.asarray(values, dtype=np.float32)
+            arr64 = arr32.astype(np.float64)
+            rounded = np.round(arr64, 2)
+            half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
+            return np.where(
+                (half_ulp < 0.005) & (np.abs(arr64 - rounded) <= half_ulp * 1.01),
+                rounded,
+                arr64,
+            )
+
+        resources64 = _recover_cents(resources)
+        resource_limit64 = _recover_cents(resource_limit)
+        no_community_spouse_eligible = resources64 <= resource_limit64
 
         csra = person("medicaid_ltss_csra", period)
-        current_couple_resources = resources + person(
-            "medicaid_ltss_community_spouse_countable_resources",
-            period,
+        csra64 = _recover_cents(csra)
+        spouse_resources64 = _recover_cents(
+            person(
+                "medicaid_ltss_community_spouse_countable_resources",
+                period,
+            )
         )
+        current_couple_resources = resources64 + spouse_resources64
         has_community_spouse = person("medicaid_ltss_has_community_spouse", period)
         is_initial_determination = person(
             "medicaid_ltss_is_initial_eligibility_determination", period
@@ -150,16 +168,20 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         )
         awaiting_transfer = where(
             transfer_window_state,
-            min_(
-                max_(
-                    person("medicaid_ltss_csra_resources_awaiting_transfer", period),
-                    0,
+            np.minimum(
+                np.maximum(
+                    _recover_cents(
+                        person("medicaid_ltss_csra_resources_awaiting_transfer", period)
+                    ),
+                    0.0,
                 ),
-                transfer_cap,
+                _recover_cents(transfer_cap),
             ),
-            0,
+            0.0,
         )
-        continuing_applicant_resources = max_(resources - awaiting_transfer, 0)
+        continuing_applicant_resources = np.maximum(
+            resources64 - awaiting_transfer, 0.0
+        )
         spousal_refusal_state = (
             (state == states.OH)
             | (state == states.OR)
@@ -176,17 +198,19 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         )
         refusal_tested_resources = where(
             (state == states.OH) & (oh_solely_owned >= 0),
-            oh_solely_owned,
-            resources,
+            _recover_cents(oh_solely_owned),
+            resources64,
         )
-        ordinary_initial_eligible = current_couple_resources <= csra + resource_limit
+        ordinary_initial_eligible = (
+            current_couple_resources <= csra64 + resource_limit64
+        )
         initial_community_spouse_eligible = ordinary_initial_eligible | (
-            spousal_refusal_exception & (refusal_tested_resources <= resource_limit)
+            spousal_refusal_exception & (refusal_tested_resources <= resource_limit64)
         )
         community_spouse_eligible = (assistance_unit_size == 1) & where(
             is_initial_determination,
             initial_community_spouse_eligible,
-            continuing_applicant_resources <= resource_limit,
+            continuing_applicant_resources <= resource_limit64,
         )
         start_year = person(
             "wa_medicaid_ltss_most_recent_institutionalization_start_year", period
