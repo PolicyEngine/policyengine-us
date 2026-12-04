@@ -280,9 +280,12 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         p_data[num_key] = num_dict
                         p_data[den_key] = den_in
 
-            def _tag_omitted_sparse_zero_default_inputs(var_name):
+            def _tag_omitted_sparse_zero_default_inputs(
+                var_name, omitted_sentinel=-0.0
+            ):
                 per_person_periods = {}
                 all_periods = set()
+                person_keys = list(people.keys())
                 for pid, p_data in people.items():
                     if not isinstance(p_data, dict) or var_name not in p_data:
                         per_person_periods[pid] = set()
@@ -310,6 +313,25 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         all_periods.add(canon)
                     else:
                         per_person_periods[pid] = set()
+                axes = situation.get("axes")
+                if isinstance(axes, (list, tuple)):
+                    for ax_group in axes:
+                        if not isinstance(ax_group, (list, tuple)):
+                            continue
+                        for ax in ax_group:
+                            if isinstance(ax, dict) and ax.get("name") == var_name:
+                                ax_p = _parse_period(ax.get("period", default_period))
+                                ax_idx = ax.get("index", 0)
+                                if (
+                                    ax_p is not None
+                                    and isinstance(ax_idx, int)
+                                    and 0 <= ax_idx < len(person_keys)
+                                ):
+                                    canon = str(ax_p)
+                                    all_periods.add(canon)
+                                    per_person_periods.setdefault(
+                                        person_keys[ax_idx], set()
+                                    ).add(canon)
                 if not all_periods:
                     return
                 for pid, p_data in people.items():
@@ -326,18 +348,22 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                     else:
                         target_d = {}
                     for p_str in missing:
-                        target_d[p_str] = -0.0
+                        target_d[p_str] = omitted_sentinel
                     p_data[var_name] = target_d
 
             _tag_omitted_sparse_zero_default_inputs(
-                "medicaid_ltss_home_ownership_share"
+                "medicaid_ltss_home_ownership_share", omitted_sentinel=-0.0
             )
-            if any(
-                isinstance(p_data, dict) and "medicaid_ltss_setting" in p_data
-                for p_data in people.values()
-            ):
-                for ssi_key in ("ssi_earned_income", "ssi_unearned_income"):
-                    _tag_omitted_sparse_zero_default_inputs(ssi_key)
+            _tag_omitted_sparse_zero_default_inputs(
+                "medicaid_ltss_home_ownership_share_numerator",
+                omitted_sentinel=-999_999_999,
+            )
+            _tag_omitted_sparse_zero_default_inputs(
+                "medicaid_ltss_home_ownership_share_denominator",
+                omitted_sentinel=-999_999_999,
+            )
+            for ssi_key in ("ssi_earned_income", "ssi_unearned_income"):
+                _tag_omitted_sparse_zero_default_inputs(ssi_key, omitted_sentinel=-0.0)
         return situation
 
     def __init__(

@@ -20103,7 +20103,7 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Do positive net earnings from self-employment receive the 0.9235 NESE deduction (including below $400) for a Georgia institutional Medicaid applicant under 42 U.S.C. section 1396a(r)(2), section 1382a(a)(1)(B), and section 411(a)(11), or do SSA POMS SI 00820.210 (withholding the 0.9235 deduction below $400 under section 411(b)(2)) and Georgia PAMMS section 2415 (whose ABD Medicaid section deducts IRS business expenses without specifying the 0.9235 factor, while its Family Medicaid section refers to Form 1040 Schedule 1 for allowable portions of self-employment taxes) withhold the deduction below $400?
+  question: Do positive net earnings from self-employment receive the 0.9235 NESE deduction (including below $400) for a Georgia institutional Medicaid applicant under 42 U.S.C. section 1396a(r)(2), section 1382a(a)(1)(B), and section 411(a)(11), or does SSA POMS SI 00820.210 (importing the $400 self-employment tax threshold from 42 U.S.C. section 411(b)(2) / IRS Schedule SE) withhold the 0.9235 deduction below $400?
   sources:
   - kind: statute
     citation: 42 U.S.C. section 1396a(r)(2)
@@ -20115,15 +20115,15 @@ candidates:
     citation: 42 U.S.C. section 411(a)(11) and (b)(2)
     url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapII-sec411.htm
   - kind: manual
-    citation: SSA POMS SI 01715.020 (List of State Medicaid Programs for the Aged, Blind and Disabled — Georgia section 1634 classification) and SI 00820.210 (Net Earnings from Self-Employment)
+    citation: SSA POMS SI 01715.020 (Georgia section 1634 classification) and SI 00820.210 (Net Earnings from Self-Employment)
     url: https://secure.ssa.gov/poms.nsf/lnx/0500820210
   - kind: manual
-    citation: Georgia DHS Medicaid Policy Manual section 2415 (Self-Employment — ABD Medicaid and Family Medicaid)
+    citation: Georgia DHS Medicaid Policy Manual section 2415 (Self-Employment — ABD Medicaid procedures)
     url: https://pamms.dhs.ga.gov/dfcs/medicaid/2415/
   readings:
     statute: Georgia is a section 1634 state under SSA POMS SI 01715.020 subject to 42 U.S.C. section 1396a(r)(2). Under 42 U.S.C. section 1382a(a)(1)(B), SSI earned income includes net earnings from self-employment as defined in 42 U.S.C. section 411(a), which incorporates paragraph (a)(11)'s 0.9235 deduction for all positive net earnings without importing section 411(b)(2)'s $400 taxable-income floor.
-    other: SSA POMS SI 00820.210 withholds the 0.9235 deduction unless net earnings multiplied by 0.9235 are at least $400, and Georgia PAMMS section 2415's ABD Medicaid procedures deduct IRS business expenses without specifying the 0.9235 deduction (while its Family Medicaid section disallows portions of self-employment taxes outside Form 1040 Schedule 1, which requires $400 in net earnings).
-  example: In 2026, a Georgia nursing-facility applicant with $35,376/year in wages and $425/year in positive self-employment income has $2,980.71/month countable earned income and passes the $2,982 special income limit under 42 U.S.C. section 1382a(a)(1)(B) and section 411(a)(11), versus $2,983.42/month and failing under SSA POMS SI 00820.210 or Form 1040 Schedule 1's $400 threshold.
+    other: SSA POMS SI 00820.210 withholds the 0.9235 deduction unless net earnings multiplied by 0.9235 are at least $400 (mirroring the $400 self-employment tax filing threshold on IRS Form 1040 Schedule SE); Georgia PAMMS section 2415's ABD Medicaid procedures deduct IRS business expenses without specifying the 0.9235 multiplier or a $400 threshold (its separate Family Medicaid section addresses Form 1040 Schedule 1 for Family Medicaid only).
+  example: In 2026, a Georgia nursing-facility applicant with $35,376/year in wages and $425/year in positive self-employment income has $2,980.71/month countable earned income and passes the $2,982 special income limit under 42 U.S.C. section 1382a(a)(1)(B) and section 411(a)(11), versus $2,983.42/month and failing under SSA POMS SI 00820.210's $400 floor.
   pe_us:
     follows: statute
     code:
@@ -20132,7 +20132,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11745
   state: ruled
-  note: Statute-first rule applies. Georgia is a section 1634 state (SSA POMS SI 01715.020) bound by federal SSI earned-income methodology under 42 U.S.C. section 1396a(r)(2), section 1382a(a)(1)(B), and section 411(a)(11) (0.9235 NESE deduction on all positive net earnings) over SSA POMS SI 00820.210's $400 floor and GA PAMMS section 2415's ABD/Family Medicaid guidance.
+  note: Statute-first rule applies. Georgia is a section 1634 state (SSA POMS SI 01715.020) bound by federal SSI earned-income methodology under 42 U.S.C. section 1396a(r)(2), section 1382a(a)(1)(B), and section 411(a)(11) (0.9235 NESE deduction on all positive net earnings) over SSA POMS SI 00820.210's $400 floor (IRS Schedule SE threshold).
 - id: us-id:medicaid-ltss-self-employment-nese-tax-paid-gate
   program: medicaid-ltss
   years:

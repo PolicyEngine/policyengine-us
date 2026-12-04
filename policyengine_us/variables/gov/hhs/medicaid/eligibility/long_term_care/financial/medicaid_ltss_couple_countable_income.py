@@ -204,9 +204,152 @@ class medicaid_ltss_couple_countable_income(Variable):
                         fica_pretax_sum = fica_pretax_sum + _exact_annual_64(pt_src)
                 pretax = np.maximum(fica_pretax_sum, 0.0)
                 raw_e_sum = raw_e_sum - np.minimum(wages, pretax)
-            ssi_e_overridden = _has_direct_input(
-                "ssi_earned_income", year
-            ) or not _is_unmodified_baseline("ssi_earned_income", year)
+            n_people = len(own_earned)
+
+            def _ssi_direct_override_mask(var_name, target_period):
+                if not _is_unmodified_baseline(var_name, target_period):
+                    return np.ones(n_people, dtype=bool)
+                sim = getattr(person, "simulation", None)
+                if sim is None:
+                    return np.zeros(n_people, dtype=bool)
+                holder = person.get_holder(var_name)
+                if holder is None or target_period not in holder.get_input_periods(
+                    branch_name=branch_name
+                ):
+                    return np.zeros(n_people, dtype=bool)
+                arr = holder.get_array(target_period, branch_name=branch_name)
+                arr_np = (
+                    np.asarray(arr, dtype=np.float64)
+                    if arr is not None
+                    else np.zeros(n_people, dtype=np.float64)
+                )
+                cur = sim
+                anc_branches = []
+                while cur is not None:
+                    b = getattr(cur, "branch_name", "default")
+                    if b not in anc_branches:
+                        anc_branches.append(b)
+                    cur = getattr(cur, "parent_branch", None)
+                for anc_b in anc_branches:
+                    if (
+                        anc_b != "default"
+                        and holder._get_array_from_storage(target_period, anc_b)
+                        is not None
+                    ):
+                        return np.ones(n_people, dtype=bool)
+                recorded_set = getattr(holder, "_ltss_set_inputs", None)
+                if recorded_set:
+                    for anc_b in anc_branches:
+                        if (anc_b, target_period) in recorded_set:
+                            return np.ones(n_people, dtype=bool)
+                sit_people = (
+                    sim.situation_input.get("people", {})
+                    if isinstance(getattr(sim, "situation_input", None), dict)
+                    else {}
+                )
+                person_ids = list(getattr(person, "ids", ()))
+                if len(person_ids) == n_people and sit_people:
+                    from policyengine_core import periods as pe_periods
+
+                    default_in_p = None
+                    raw_def = getattr(sim, "default_input_period", None)
+                    if raw_def is not None:
+                        try:
+                            default_in_p = pe_periods.period(str(raw_def))
+                        except Exception:
+                            default_in_p = None
+                    base_keys = list(sit_people.keys())
+                    n_base = len(base_keys)
+                    is_axes_expanded = (
+                        n_base > 0
+                        and n_people >= n_base
+                        and n_people % n_base == 0
+                        and all(
+                            person_ids[i] == f"{base_keys[i % n_base]}{i // n_base}"
+                            for i in range(n_people)
+                        )
+                    )
+                    mask = np.zeros(n_people, dtype=bool)
+                    any_sit = False
+                    for idx, pid in enumerate(person_ids):
+                        orig_pid = base_keys[idx % n_base] if is_axes_expanded else pid
+                        p_data = sit_people.get(orig_pid)
+                        if not isinstance(p_data, dict) or var_name not in p_data:
+                            continue
+                        v_in = p_data.get(var_name)
+                        if v_in is None:
+                            continue
+                        if isinstance(v_in, dict):
+                            for k, val in v_in.items():
+                                if val is None:
+                                    continue
+                                try:
+                                    pk = pe_periods.period(str(k))
+                                except Exception:
+                                    continue
+                                if pk == target_period or (
+                                    target_period.unit == YEAR
+                                    and pk.unit == YEAR
+                                    and pk.start.year == target_period.start.year
+                                ):
+                                    mask[idx] = True
+                                    any_sit = True
+                                    break
+                        elif default_in_p is not None and (
+                            default_in_p == target_period
+                            or (
+                                target_period.unit == YEAR
+                                and default_in_p.unit == YEAR
+                                and default_in_p.start.year == target_period.start.year
+                            )
+                        ):
+                            mask[idx] = True
+                            any_sit = True
+                    if is_axes_expanded:
+                        axes = sim.situation_input.get("axes")
+                        if isinstance(axes, (list, tuple)):
+                            for ax_group in axes:
+                                if not isinstance(ax_group, (list, tuple)):
+                                    continue
+                                for ax in ax_group:
+                                    if (
+                                        isinstance(ax, dict)
+                                        and ax.get("name") == var_name
+                                    ):
+                                        ax_p_raw = ax.get("period", raw_def)
+                                        try:
+                                            ax_p = pe_periods.period(str(ax_p_raw))
+                                        except Exception:
+                                            ax_p = None
+                                        if ax_p is not None and (
+                                            ax_p == target_period
+                                            or (
+                                                target_period.unit == YEAR
+                                                and ax_p.unit == YEAR
+                                                and ax_p.start.year
+                                                == target_period.start.year
+                                            )
+                                        ):
+                                            ax_idx = int(ax.get("index", 0))
+                                            if 0 <= ax_idx < n_base:
+                                                mask[ax_idx::n_base] = True
+                                                any_sit = True
+                    if any_sit:
+                        omitted = ~mask
+                        default_val = holder.variable.default_value
+                        if np.any(omitted) and np.any(arr_np[omitted] != default_val):
+                            return np.ones(n_people, dtype=bool)
+                        return mask
+                    return np.ones(n_people, dtype=bool)
+                arr_f32 = (
+                    np.asarray(arr, dtype=np.float32)
+                    if arr is not None
+                    else np.zeros(n_people, dtype=np.float32)
+                )
+                return (arr_f32 != 0.0) | (~np.signbit(arr_f32))
+
+            ssi_e_override_mask = _ssi_direct_override_mask("ssi_earned_income", year)
+            ssi_e_overridden = bool(np.any(ssi_e_override_mask))
             if all_e_vars or ssi_e_overridden:
                 try:
                     ssi_e_val = _recover_cents(person("ssi_earned_income", year))
@@ -231,7 +374,8 @@ class medicaid_ltss_couple_countable_income(Variable):
 
                     _sh.record_store("ssi_earned_income", year, next_sequence_number())
             g_e = np.maximum(
-                (ssi_e_val if ssi_e_overridden else raw_e_sum) / float(MONTHS_IN_YEAR),
+                where(ssi_e_override_mask, ssi_e_val, raw_e_sum)
+                / float(MONTHS_IN_YEAR),
                 0.0,
             )
             e_dep = np.minimum(
@@ -308,12 +452,164 @@ class medicaid_ltss_couple_countable_income(Variable):
                     )
                 )
                 raw_u_sum = raw_u_sum + np.maximum(val, 0.0)
-            ssi_u_overridden = _has_direct_input(
-                "ssi_unearned_income", year
-            ) or not _is_unmodified_baseline("ssi_unearned_income", year)
+            n_people_u = len(own_unearned)
+            if not _is_unmodified_baseline("ssi_unearned_income", year):
+                ssi_u_override_mask = np.ones(n_people_u, dtype=bool)
+            else:
+                sim_u = getattr(person, "simulation", None)
+                h_u = (
+                    person.get_holder("ssi_unearned_income")
+                    if sim_u is not None
+                    else None
+                )
+                if h_u is None or year not in h_u.get_input_periods(
+                    branch_name=branch_name
+                ):
+                    ssi_u_override_mask = np.zeros(n_people_u, dtype=bool)
+                else:
+                    arr_u = h_u.get_array(year, branch_name=branch_name)
+                    arr_u_np = (
+                        np.asarray(arr_u, dtype=np.float64)
+                        if arr_u is not None
+                        else np.zeros(n_people_u, dtype=np.float64)
+                    )
+                    cur_u = sim_u
+                    anc_u = []
+                    while cur_u is not None:
+                        b_u = getattr(cur_u, "branch_name", "default")
+                        if b_u not in anc_u:
+                            anc_u.append(b_u)
+                        cur_u = getattr(cur_u, "parent_branch", None)
+                    full_u = any(
+                        b_u != "default"
+                        and h_u._get_array_from_storage(year, b_u) is not None
+                        for b_u in anc_u
+                    )
+                    rec_u = getattr(h_u, "_ltss_set_inputs", None)
+                    if not full_u and rec_u:
+                        full_u = any((b_u, year) in rec_u for b_u in anc_u)
+                    if full_u:
+                        ssi_u_override_mask = np.ones(n_people_u, dtype=bool)
+                    else:
+                        sit_u = (
+                            sim_u.situation_input.get("people", {})
+                            if isinstance(getattr(sim_u, "situation_input", None), dict)
+                            else {}
+                        )
+                        pids_u = list(getattr(person, "ids", ()))
+                        if len(pids_u) == n_people_u and sit_u:
+                            from policyengine_core import periods as pe_periods
+
+                            raw_def_u = getattr(sim_u, "default_input_period", None)
+                            def_p_u = None
+                            if raw_def_u is not None:
+                                try:
+                                    def_p_u = pe_periods.period(str(raw_def_u))
+                                except Exception:
+                                    def_p_u = None
+                            bkeys_u = list(sit_u.keys())
+                            nb_u = len(bkeys_u)
+                            ax_u = (
+                                nb_u > 0
+                                and n_people_u >= nb_u
+                                and n_people_u % nb_u == 0
+                                and all(
+                                    pids_u[i] == f"{bkeys_u[i % nb_u]}{i // nb_u}"
+                                    for i in range(n_people_u)
+                                )
+                            )
+                            mask_u = np.zeros(n_people_u, dtype=bool)
+                            any_su = False
+                            for idx, pid in enumerate(pids_u):
+                                orig = bkeys_u[idx % nb_u] if ax_u else pid
+                                pd_u = sit_u.get(orig)
+                                if (
+                                    not isinstance(pd_u, dict)
+                                    or "ssi_unearned_income" not in pd_u
+                                ):
+                                    continue
+                                vin_u = pd_u.get("ssi_unearned_income")
+                                if vin_u is None:
+                                    continue
+                                if isinstance(vin_u, dict):
+                                    for k, val in vin_u.items():
+                                        if val is None:
+                                            continue
+                                        try:
+                                            pk = pe_periods.period(str(k))
+                                        except Exception:
+                                            continue
+                                        if pk == year or (
+                                            pk.unit == YEAR
+                                            and pk.start.year == year.start.year
+                                        ):
+                                            mask_u[idx] = True
+                                            any_su = True
+                                            break
+                                elif def_p_u is not None and (
+                                    def_p_u == year
+                                    or (
+                                        def_p_u.unit == YEAR
+                                        and def_p_u.start.year == year.start.year
+                                    )
+                                ):
+                                    mask_u[idx] = True
+                                    any_su = True
+                            if ax_u:
+                                axes_u = sim_u.situation_input.get("axes")
+                                if isinstance(axes_u, (list, tuple)):
+                                    for grp in axes_u:
+                                        if not isinstance(grp, (list, tuple)):
+                                            continue
+                                        for ax in grp:
+                                            if (
+                                                isinstance(ax, dict)
+                                                and ax.get("name")
+                                                == "ssi_unearned_income"
+                                            ):
+                                                try:
+                                                    ap = pe_periods.period(
+                                                        str(ax.get("period", raw_def_u))
+                                                    )
+                                                except Exception:
+                                                    ap = None
+                                                if ap is not None and (
+                                                    ap == year
+                                                    or (
+                                                        ap.unit == YEAR
+                                                        and ap.start.year
+                                                        == year.start.year
+                                                    )
+                                                ):
+                                                    ai = int(ax.get("index", 0))
+                                                    if 0 <= ai < nb_u:
+                                                        mask_u[ai::nb_u] = True
+                                                        any_su = True
+                            if any_su:
+                                om_u = ~mask_u
+                                if np.any(om_u) and np.any(
+                                    arr_u_np[om_u] != h_u.variable.default_value
+                                ):
+                                    ssi_u_override_mask = np.ones(
+                                        n_people_u, dtype=bool
+                                    )
+                                else:
+                                    ssi_u_override_mask = mask_u
+                            else:
+                                ssi_u_override_mask = np.ones(n_people_u, dtype=bool)
+                        else:
+                            arr_u_f32 = (
+                                np.asarray(arr_u, dtype=np.float32)
+                                if arr_u is not None
+                                else np.zeros(n_people_u, dtype=np.float32)
+                            )
+                            ssi_u_override_mask = (arr_u_f32 != 0.0) | (
+                                ~np.signbit(arr_u_f32)
+                            )
             ssi_u_val = _recover_cents(person("ssi_unearned_income", year))
             g_u = np.maximum(
-                (ssi_u_val if ssi_u_overridden else raw_u_sum) / float(MONTHS_IN_YEAR),
+                where(ssi_u_override_mask, ssi_u_val, raw_u_sum)
+                / float(MONTHS_IN_YEAR),
                 0.0,
             )
             u_dep = np.minimum(

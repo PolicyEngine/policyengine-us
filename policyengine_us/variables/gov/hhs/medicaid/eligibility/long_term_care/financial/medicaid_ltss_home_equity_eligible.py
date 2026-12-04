@@ -238,7 +238,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
                     n_base = len(base_keys)
                     is_axes_expanded = (
                         n_base > 0
-                        and n_people > n_base
+                        and n_people >= n_base
                         and n_people % n_base == 0
                         and all(
                             person_ids[i] == f"{base_keys[i % n_base]}{i // n_base}"
@@ -295,7 +295,12 @@ class medicaid_ltss_home_equity_eligible(Variable):
                                         and ax.get("name") == var_name
                                     ):
                                         ax_p = _parse_period(
-                                            ax.get("period", raw_default_in)
+                                            ax.get(
+                                                "period",
+                                                getattr(
+                                                    sim, "default_input_period", None
+                                                ),
+                                            )
                                         )
                                         if ax_p is not None and (
                                             ax_p == p_in
@@ -312,13 +317,27 @@ class medicaid_ltss_home_equity_eligible(Variable):
                     if any_sit_for_period:
                         default_val = holder.variable.default_value
                         omitted = ~mask
-                        if np.any(omitted) and np.any(arr_np[omitted] != default_val):
-                            return np.ones(n_people, dtype=bool), True
+                        is_rat_var = var_name in (
+                            "medicaid_ltss_home_ownership_share_numerator",
+                            "medicaid_ltss_home_ownership_share_denominator",
+                        )
+                        if np.any(omitted):
+                            omitted_vals = arr_np[omitted]
+                            changed_omitted = (
+                                (omitted_vals != default_val)
+                                & (omitted_vals != -999_999_999)
+                                if is_rat_var
+                                else (omitted_vals != default_val)
+                            )
+                            if np.any(changed_omitted):
+                                return np.ones(n_people, dtype=bool), True
                         return mask, False
                     if var_name in (
                         "medicaid_ltss_home_ownership_share_numerator",
                         "medicaid_ltss_home_ownership_share_denominator",
                     ):
+                        if np.any(arr_np == -999_999_999):
+                            return arr_np != -999_999_999, False
                         non_default = arr_np != holder.variable.default_value
                         if np.any(non_default):
                             return non_default, False
@@ -333,6 +352,11 @@ class medicaid_ltss_home_equity_eligible(Variable):
                     arr_f32 = np.asarray(arr_np, dtype=np.float32)
                     explicit_mask = (arr_f32 != 0.0) | (~np.signbit(arr_f32))
                     return explicit_mask, False
+                if var_name in (
+                    "medicaid_ltss_home_ownership_share_numerator",
+                    "medicaid_ltss_home_ownership_share_denominator",
+                ):
+                    return arr_np != -999_999_999, False
                 non_default = arr_np != default_val
                 if np.any(non_default):
                     return non_default, False
@@ -385,7 +409,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
                         rat_latest = np.where(
                             exp_mask & (arr_np >= 0),
                             np.maximum(rat_latest, p_ord),
-                            np.where(exp_mask & (arr_np < 0), -1, rat_latest),
+                            rat_latest,
                         )
                 if in_periods:
                     eff_share_num = tracked_num
@@ -424,20 +448,22 @@ class medicaid_ltss_home_equity_eligible(Variable):
                         rat_latest = np.where(
                             exp_mask & (arr_np > 0),
                             np.maximum(rat_latest, p_ord),
-                            np.where(exp_mask & (arr_np <= 0), -1, rat_latest),
+                            rat_latest,
                         )
                 if in_periods:
                     eff_share_den = tracked_den
             # If a later month explicitly resets numerator to -1 (strictly
-            # after the latest positive denominator) or resets denominator to 0
-            # (strictly after the latest non-negative numerator), clear the
-            # stale prior rational pair so carried ordinary shares take over
-            # cleanly while same-period malformed half-rationals still fail
-            # closed.
+            # after the latest positive denominator and numerator) or resets
+            # denominator to 0 (strictly after the latest non-negative
+            # numerator and positive denominator), clear the stale prior
+            # rational pair so carried ordinary shares take over cleanly while
+            # same-period malformed pairs (e.g. num=1, den=0 or num=-1, den=2)
+            # still fail closed.
             num_cleared_prior_den = (
                 (eff_share_num < 0)
                 & (num_reset_latest >= 0)
                 & (num_reset_latest > den_pos_latest)
+                & (num_reset_latest > num_pos_latest)
             )
             eff_share_den = np.where(num_cleared_prior_den, 0, eff_share_den)
             rat_latest = np.where(num_cleared_prior_den, -1, rat_latest)
@@ -445,6 +471,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 (eff_share_den <= 0)
                 & (den_reset_latest >= 0)
                 & (den_reset_latest > num_pos_latest)
+                & (den_reset_latest > den_pos_latest)
             )
             eff_share_num = np.where(den_cleared_prior_num, -1, eff_share_num)
             rat_latest = np.where(den_cleared_prior_num, -1, rat_latest)
