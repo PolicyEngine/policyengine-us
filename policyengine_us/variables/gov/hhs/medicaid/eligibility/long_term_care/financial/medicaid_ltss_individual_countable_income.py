@@ -628,6 +628,9 @@ class medicaid_ltss_individual_countable_income(Variable):
                 | (state == states.WA)
                 | (state == states.VA)
                 | (state == states.PA)
+                | (state == states.MI)
+                | (state == states.WI)
+                | (state == states.RI)
                 | (state == states.CO)
                 | (state == states.NV)
             )
@@ -774,6 +777,9 @@ class medicaid_ltss_individual_countable_income(Variable):
                 | (state == states.WA)
                 | (state == states.VA)
                 | (state == states.PA)
+                | (state == states.MI)
+                | (state == states.WI)
+                | (state == states.RI)
             )
             unearned = where(
                 in_used_annual_unearned,
@@ -1042,6 +1048,9 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.WY)
             | (state == states.VA)
             | (state == states.PA)
+            | (state == states.MI)
+            | (state == states.WI)
+            | (state == states.RI)
         )
         va_aa_excluded = where(
             va_aa_state,
@@ -1106,6 +1115,9 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.WY)
             | (state == states.VA)
             | (state == states.PA)
+            | (state == states.MI)
+            | (state == states.WI)
+            | (state == states.RI)
         )
         federal_non_income_excluded = where(
             federal_non_income_state,

@@ -21289,3 +21289,77 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
   note: Federal statute-first rule applies. The shared medicaid_ltss_grandfathered_pre_2006_home_equity input follows DRA section 6014(b)'s January 1, 2006 federal cutoff over 55 Pa. Code section 178.62a.
+- id: us-ri:medicaid-ltss-csra-first-of-month-snapshot
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is Rhode Island's spousal resource snapshot valued as of the beginning of the first continuous period of institutionalization under 42 U.S.C. section 1396r-5(c)(1)(A), or as of the first day of the calendar month under 210-RICR-50-00-6 section 6.5.2(B)(1)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(1)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_1_A
+  - kind: regulation
+    citation: 210-RICR-50-00-6 section 6.5.2(B)(1)
+    url: https://rules.sos.ri.gov/regulations/part/210-50-00-6
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A) computes the spousal share as one-half of combined countable resources as of the beginning of the first continuous period of institutionalization.
+    other: 210-RICR-50-00-6 section 6.5.2(B)(1) defines the point of continuous LTSS for a health institution as the first day of the month in which continuous services began.
+  example: For a July 20, 2026 Rhode Island admission where the couple held $100,000 on July 1 and $200,000 on July 20, the federal start-of-stay snapshot yields a $100,000 CSRA versus $50,000 under the first-of-month regulation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_couple_countable_resources_at_first_institutionalization.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    prs: []
+  state: ruled
+  note: Federal statute-first rule applies. Callers supply combined countable resources as of the actual start of the first continuous period of institutionalization per 42 U.S.C. section 1396r-5(c)(1)(A).
+- id: us-ri:medicaid-ltss-home-equity-183-day-dependency
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Do Rhode Island's home-equity residency exceptions exempt any home lawfully occupied by a spouse, child under age 21, or blind/disabled child under 42 U.S.C. section 1396p(f)(2), or require a dependent child and 183-day prior-year residency under 210-RICR-50-00-6 section 6.2(A)(12) and 210-RICR-40-00-3?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(2)
+    url: https://www.law.cornell.edu/uscode/text/42/1396p#f_2
+  - kind: regulation
+    citation: 210-RICR-50-00-6 section 6.2(A)(12) and 210-RICR-40-00-3
+    url: https://rules.sos.ri.gov/regulations/part/210-50-00-6
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(2) exempts the home whenever a spouse, a child under age 21, or a blind or disabled child lawfully resides in the home, with no dependency or 183-day duration prerequisite.
+    other: 210-RICR-50-00-6 section 6.2(A)(12) and 210-RICR-40-00-3 define principal place of residence using a dependent child requirement and at least 183 days of residence in the prior 12 months.
+  example: A Rhode Island LTSS applicant with $900,000 home equity whose non-dependent 19-year-old child (or recently moved-in spouse) lawfully resides in the home passes under 42 U.S.C. section 1396p(f)(2) versus failing a 183-day/dependency rule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs: []
+  state: ruled
+  note: Federal statute-first rule applies. Any lawfully residing spouse, child under 21, or blind/disabled child exempts excess home equity without a 183-day or dependency prerequisite.
+- id: us-ri:medicaid-ltss-csra-july-increase-date
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Do Rhode Island's minimum and maximum Community Spouse Resource Allowance (CSRA) bounds update annually on January 1 under 42 U.S.C. section 1396r-5(g) and CMS guidance, or on July 1 as stated in 210-RICR-50-00-6 section 6.5.2(D)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(g) and CMS CIB (Dec. 9, 2025)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#g
+  - kind: regulation
+    citation: 210-RICR-50-00-6 section 6.5.2(D)
+    url: https://rules.sos.ri.gov/regulations/part/210-50-00-6
+  readings:
+    statute: 42 U.S.C. section 1396r-5(g) indexes the federal minimum and maximum CSRA bounds for each calendar year beginning January 1 ($32,532 and $162,660 effective January 1, 2026).
+    other: 210-RICR-50-00-6 section 6.5.2(D) states that the Community Spouse Resource Standard is increased annually on July 1 by the Federal government.
+  example: In February 2026, a Rhode Island couple with $400,000 at institutionalization receives the 2026 federal maximum CSRA of $162,660 under 42 U.S.C. section 1396r-5(g) rather than 2025's $157,920.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs: []
+  state: ruled
+  note: Federal statute-first rule applies. The screen applies the January 1 CPI-indexed federal CSRA bounds ($32,532-$162,660 in 2026) throughout the calendar year.

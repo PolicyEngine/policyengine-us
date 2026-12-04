@@ -1,0 +1,22 @@
+description: Michigan Group 2 Aged, Blind, and Disabled (ABD) Medically Needy monthly Protected Income Level (PIL) for a 1-person group by county shelter area (Areas I-VI).
+AREA_I:
+  2013-12-01: 341
+AREA_II:
+  2013-12-01: 341
+AREA_III:
+  2013-12-01: 350
+AREA_IV:
+  2013-12-01: 375
+AREA_V:
+  2013-12-01: 391
+AREA_VI:
+  2013-12-01: 408
+metadata:
+  unit: currency-USD
+  period: month
+  label: Michigan Medicaid LTSS monthly protected income level (1 person)
+  reference:
+    - title: Michigan Reference Tables Manual, RFT 240 (MA Monthly Protected Income Levels)
+      href: https://dhhs.michigan.gov/OLMWEB/EX/RF/Public/RFT/240.pdf
+    - title: Michigan Bridges Eligibility Manual, BEM 166 (Group 2 Aged, Blind and Disabled)
+      href: https://dhhs.michigan.gov/OLMWEB/EX/BP/Public/BEM/166.pdf

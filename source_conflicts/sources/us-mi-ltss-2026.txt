@@ -1,0 +1,26 @@
+Source: https://dhhs.michigan.gov/OLMWEB/EX/BP/Public/BEM/164.pdf ; BEM 166, 400, 402, 541, 546 ; RFT 240
+Extracted: Verbatim Michigan MDHHS Bridges Eligibility Manual & Reference Tables Manual excerpts on 2026-12-04
+
+=== BEM 164 (Extended-Care, 7-1-2020) ===
+This category is available only to L/H and waiver clients who are aged (65 or older), blind or disabled. ... Gross income cannot exceed 300 percent of the SSI federal benefit rate; see RFT 248.
+
+=== BEM 166 (Group 2 Aged, Blind and Disabled) & RFT 240 (MA Monthly Protected Income Levels) ===
+Group Size 1 MA Monthly Protected Income Levels by County Shelter Area:
+Area I: $341 | Area II: $341 | Area III: $350 | Area IV: $375 | Area V: $391 | Area VI: $408.
+
+=== BEM 541 (MA Income Deductions - SSI-Related Adults, BPB 2026-002, 1-1-2026) ===
+$20 DISREGARD: Subtract $20 from the fiscal group's remaining unearned income. Subtract $20 from the fiscal group's remaining earnings if there is no remaining unearned income.
+$65 + 1/2 DISREGARD: Disregard $65 plus 1/2 of the fiscal group's remaining earnings.
+
+=== BEM 400 (Assets, BPB 2026-032, 11-1-2026) ===
+For an asset group of one: $9,950 effective January 1, 2026. $9,660 effective January 1, 2025.
+For an asset group of two: $14,910 effective January 1, 2026.
+Home Equity Limit for Long Term Care Costs (p. 38): When the equity in the individual's homestead exceeds: $752,000 effective January 1, 2026.
+
+=== BEM 402 (Special MA Asset Rules) ===
+Minimum Resource Standard: $32,532 effective January 1, 2026.
+Maximum Resource Standard: $162,660 effective January 1, 2026.
+The 12-month period begins with the month following the processing month and is called the presumed asset eligible period.
+
+=== BEM 546 (Post-Eligibility Patient-Pay Amounts, BPB 2026-026, 10-1-2026) ===
+The shelter standard for a month is $811.50. The basic allowance for a month is $2705.00. The maximum allowance for a month is $4066.50.

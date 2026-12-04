@@ -5718,3 +5718,97 @@
     is_medicaid_ltss_income_eligible:
       2026-06: [true, false, true]
       2026-07: [false, false, false]
+
+- name: Case 77, Batch 9 Michigan (RFT 240 Shelter Areas I-VI PILs $341-$408), Wisconsin (ILTC Monthly Need $55 PNA + $65+1/2 earned without $20 disregard), and Rhode Island ($1,200 MNIL + SSI disregards) medically needy spenddowns and prohibited QIT guards.
+  period: 2026-07
+  input:
+    people:
+      mi_a1_pass:
+        # $4,000 - $20 - $3,639 = $341 <= $341 (Area I).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        mi_medicaid_ltss_shelter_area: AREA_I
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_cost_of_care: 3_639
+      mi_a1_fail:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        mi_medicaid_ltss_shelter_area: AREA_I
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_cost_of_care: 3_638.99
+      mi_a6_pass:
+        # $4,000 - $20 - $3,572 = $408 <= $408 (Area VI).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        mi_medicaid_ltss_shelter_area: AREA_VI
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_cost_of_care: 3_572
+      wi_unearned_pass:
+        # WI ILTC has no $20 general disregard: $4,000 <= $55 PNA + $3,945 care.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_cost_of_care: 3_945
+      wi_unearned_fail:
+        # $4,000 > $55 PNA + $3,944.99 care -> fail.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_cost_of_care: 3_944.99
+      wi_earned_pass:
+        # ($3,065 - $65) * 0.5 = $1,500 <= $55 PNA + $1,445 care -> pass.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 3_065
+        medicaid_ltss_cost_of_care: 1_445
+      ri_mnil_pass:
+        # $4,000 - $20 - $2,780 = $1,200 <= $1,200 RI MNIL.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_cost_of_care: 2_780
+      ri_mnil_fail:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_cost_of_care: 2_779.99
+      ri_qit_ignored_fail:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 1_000
+    marital_units:
+      m1: {members: [mi_a1_pass]}
+      m2: {members: [mi_a1_fail]}
+      m3: {members: [mi_a6_pass]}
+      m4: {members: [wi_unearned_pass]}
+      m5: {members: [wi_unearned_fail]}
+      m6: {members: [wi_earned_pass]}
+      m7: {members: [ri_mnil_pass]}
+      m8: {members: [ri_mnil_fail]}
+      m9: {members: [ri_qit_ignored_fail]}
+    households:
+      h_mi: {members: [mi_a1_pass, mi_a1_fail, mi_a6_pass], state_code: {2026: MI}}
+      h_wi: {members: [wi_unearned_pass, wi_unearned_fail, wi_earned_pass], state_code: {2026: WI}}
+      h_ri: {members: [ri_mnil_pass, ri_mnil_fail, ri_qit_ignored_fail], state_code: {2026: RI}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      [true, false, true, true, false, true, true, false, false]

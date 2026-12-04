@@ -1895,3 +1895,95 @@
     medicaid_ltss_financial_pathway:
       [UNMODELED, SPECIAL_INCOME, INSTITUTIONAL_MEDICALLY_NEEDY, SPECIAL_INCOME]
     is_medicaid_ltss_income_eligible: [false, true, true, false]
+
+- name: Case 35, Batch 9 Michigan, Wisconsin, and Rhode Island institutional pathways (300% SPECIAL_INCOME vs over-cap INSTITUTIONAL_MEDICALLY_NEEDY, 30-day hospital stays modeled, same-facility dual couples UNMODELED).
+  period: 2026-07
+  input:
+    people:
+      mi_under_cap:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      mi_over_cap:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982.01
+      mi_hosp:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      wi_under_cap:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      wi_over_cap:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982.01
+      ri_under_cap:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      ri_over_cap:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982.01
+      mi_same_fac_1:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      mi_same_fac_2:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m1: {members: [mi_under_cap]}
+      m2: {members: [mi_over_cap]}
+      m3: {members: [mi_hosp]}
+      m4: {members: [wi_under_cap]}
+      m5: {members: [wi_over_cap]}
+      m6: {members: [ri_under_cap]}
+      m7: {members: [ri_over_cap]}
+      m8:
+        members: [mi_same_fac_1, mi_same_fac_2]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+    households:
+      h_mi:
+        members: [mi_under_cap, mi_over_cap, mi_hosp, mi_same_fac_1, mi_same_fac_2]
+        state_code: {2026: MI}
+      h_wi:
+        members: [wi_under_cap, wi_over_cap]
+        state_code: {2026: WI}
+      h_ri:
+        members: [ri_under_cap, ri_over_cap]
+        state_code: {2026: RI}
+  output:
+    medicaid_ltss_financial_pathway:
+      [
+        SPECIAL_INCOME,
+        INSTITUTIONAL_MEDICALLY_NEEDY,
+        SPECIAL_INCOME,
+        SPECIAL_INCOME,
+        INSTITUTIONAL_MEDICALLY_NEEDY,
+        SPECIAL_INCOME,
+        INSTITUTIONAL_MEDICALLY_NEEDY,
+        UNMODELED,
+        UNMODELED,
+      ]

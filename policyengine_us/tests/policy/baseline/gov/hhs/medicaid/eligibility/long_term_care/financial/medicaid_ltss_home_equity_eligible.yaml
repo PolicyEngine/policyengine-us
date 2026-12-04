@@ -1426,3 +1426,37 @@
         state_code: {2026: VA}
   output:
     medicaid_ltss_home_equity_eligible: [true, true, false]
+
+- name: Case 40, Batch 9 Michigan, Wisconsin, and Rhode Island $752,000 federal-minimum home equity limits, acute-hospital exemptions, and RI federal resident-child exemption over 183-day/dependency text.
+  period: 2026-07
+  input:
+    people:
+      mi_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      mi_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1.0
+      wi_hosp_exempt:
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+      ri_child_under_21_exempt:
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+        medicaid_ltss_home_occupied_by_child_under_21: true
+      ri_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m1: {members: [mi_pass]}
+      m2: {members: [mi_fail]}
+      m3: {members: [wi_hosp_exempt]}
+      m4: {members: [ri_child_under_21_exempt]}
+      m5: {members: [ri_fail]}
+    households:
+      h_mi: {members: [mi_pass, mi_fail], state_code: {2026: MI}}
+      h_wi: {members: [wi_hosp_exempt], state_code: {2026: WI}}
+      h_ri: {members: [ri_child_under_21_exempt, ri_fail], state_code: {2026: RI}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, true, false]
