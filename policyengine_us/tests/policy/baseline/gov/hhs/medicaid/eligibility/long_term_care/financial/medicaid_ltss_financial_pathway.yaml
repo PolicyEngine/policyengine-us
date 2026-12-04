@@ -889,7 +889,7 @@
         medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: false}
         medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 1_000}
       ga_high_a:
-        # GA PAMMS § 2553: post-admission same-facility couple with one spouse >= SIL -> UNMODELED.
+        # GA PAMMS § 2510: post-admission same-facility couple with one spouse >= SIL -> UNMODELED.
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
         medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
@@ -904,39 +904,40 @@
         medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: false}
         medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 1_000}
       ga_minor_adm:
-        # GA PAMMS § 2507: minor under 18 in admission month subject to parental deeming -> UNMODELED.
+        # GA PAMMS § 2502: minor under 18 in admission month subject to parental deeming -> UNMODELED.
         age: {2026: 12}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
-        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_is_month_of_institutional_admission: true
         medicaid_ltss_reported_gross_unearned_income: 500
       ga_minor_cont:
-        # Continuing minor after admission month -> individual 300% SIL screen applies.
-        age: {2026: 12}
-        is_ssi_aged_blind_disabled: {2026: true}
-        medicaid_ltss_setting: INSTITUTIONAL
-        medicaid_ltss_waiver: NONE
-        medicaid_ltss_non_delaware_assistance_unit_size: 1
-        medicaid_ltss_is_initial_eligibility_determination: false
-        medicaid_ltss_reported_gross_unearned_income: 500
-      in_minor_adm:
-        # 405 IAC 2-1.1-5(c)(3)-(4): minor under 18 in admission month -> UNMODELED.
-        age: {2026: 12}
+        # Delayed first application after admission month (initial_determination=true) -> individual 300% SIL screen applies.
+        age: {2026: 17}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_is_initial_eligibility_determination: true
         medicaid_ltss_reported_gross_unearned_income: 500
-      in_minor_cont:
+      in_minor_adm:
+        # IN PM § 2635.10.00 (pp. 66-67): minor under 18 in admission month -> UNMODELED.
         age: {2026: 12}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
-        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+      in_minor_cont:
+        # Delayed first application after admission month (initial_determination=true) -> individual 300% SIL screen applies.
+        age: {2026: 17}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
         medicaid_ltss_reported_gross_unearned_income: 500
       nj_june_hosp_carries_forward:
         # Batch 1 carry-forward preserved: NJ June-only hospital flag carries into July -> UNMODELED.
@@ -992,3 +993,83 @@
       - SPECIAL_INCOME
     is_medicaid_ltss_financial_threshold_eligible:
       [true, true, false, false, false, true, false, true, false, true]
+
+- name: Case 28, Round-25 GA/IN minor admission-month transition vs delayed first application, IN birth-month exception, and ID separation-month fail-closed (migrated from Python).
+  input:
+    people:
+      ga_minor_june_adm_july_first_app:
+        # Admitted in June (UNMODELED), delayed first application in July (SPECIAL_INCOME).
+        age: {2026: 17}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_is_month_of_institutional_admission: {2026-06: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 500, 2026-07: 500}
+      in_minor_june_adm_july_first_app:
+        age: {2026: 17}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_is_month_of_institutional_admission: {2026-06: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 500, 2026-07: 500}
+      in_newborn_birth_month_exempt:
+        # IN PM § 2635.10.00 p. 67: infant institutionalized from birth through following month is exempt from parental deeming in birth month.
+        age: {2026: 0}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_is_month_of_institutional_admission: {2026-06: true}
+        in_medicaid_ltss_is_institutionalized_from_birth_through_following_month: {2026-06: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 0, 2026-07: 0}
+      id_sep_couple_a:
+        # IDAPA 16.03.05.761/.762: separation-month non-FSI couple without CP election fails closed.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 1_000}
+        medicaid_ltss_community_spouse_countable_income: {2026-06: 7_000, 2026-07: 7_000}
+      id_sep_couple_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 7_000, 2026-07: 7_000}
+        medicaid_ltss_community_spouse_countable_income: {2026-06: 1_000, 2026-07: 1_000}
+      id_sep_reset_a:
+        # June-only applying_in_separation_month=false resets to default true in July.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 1_000}
+        id_medicaid_ltss_applying_in_separation_month: {2026-06: false}
+      id_sep_reset_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_ssi_income: {2026-06: 500, 2026-07: 500}
+        id_medicaid_ltss_applying_in_separation_month: {2026-06: false}
+    marital_units:
+      m1: {members: [ga_minor_june_adm_july_first_app]}
+      m2: {members: [in_minor_june_adm_july_first_app]}
+      m3: {members: [in_newborn_birth_month_exempt]}
+      m4: {members: [id_sep_couple_a, id_sep_couple_b]}
+      m5: {members: [id_sep_reset_a, id_sep_reset_b]}
+    households:
+      h_ga: {members: [ga_minor_june_adm_july_first_app], state_code: {2026: GA}}
+      h_in: {members: [in_minor_june_adm_july_first_app, in_newborn_birth_month_exempt], state_code: {2026: IN}}
+      h_id: {members: [id_sep_couple_a, id_sep_couple_b, id_sep_reset_a, id_sep_reset_b], state_code: {2026: ID}}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-06: [UNMODELED, UNMODELED, SPECIAL_INCOME, UNMODELED, UNMODELED, SPECIAL_INCOME, SPECIAL_INCOME]
+      2026-07: [SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED, UNMODELED, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-06: [false, false, true, false, false, true, true]
+      2026-07: [true, true, true, false, false, false, false]

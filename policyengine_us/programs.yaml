@@ -488,7 +488,7 @@ programs:
         variable: is_medicaid_ltss_financial_threshold_eligible
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ga
         verified_years: "2026"
-        notes: Institutional (nursing-home and institutionalized-hospice LA-D; acute-only Hospital COA, same-facility couples, and separate-facility admission-month dual-institutional couples fail closed) strict less-than-300% Medicaid CAP (federal statute-first 42 USC 1396b(f)(4)(C) gross ceiling) with QIT and VA Aid and Attendance exclusion, flat federal-maximum CSRA with first-annual-review transfer-window protection and federal support-assignment exception, flat federal-maximum MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers are unmodeled.
+        notes: Institutional (nursing-home and institutionalized-hospice LA-D; acute-only Hospital COA, admission-month dual-institutional couples, and post-admission same-facility couples where either spouse fails the individual cap fail closed) strict less-than-300% Medicaid CAP (federal statute-first 42 USC 1396b(f)(4)(C) gross ceiling) with QIT and VA Aid and Attendance exclusion, flat federal-maximum CSRA with first-annual-review transfer-window protection and federal support-assignment exception, flat federal-maximum MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers are unmodeled.
       - state: IN
         status: partial
         name: Indiana Medicaid LTSS financial screen

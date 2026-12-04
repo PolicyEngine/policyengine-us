@@ -112,14 +112,27 @@ class medicaid_ltss_gross_earned_income(Variable):
                 return tot
             return val
 
-        # Federal SSI methodology (42 USC 1382a(a)(1)(B), 20 CFR 416.1111(b),
-        # POMS SI 00820.210; elected by Indiana State Plan Attachment 2.6-A
-        # p. 6 overriding manual PM § 3410.15 — see
-        # us-in:medicaid-ltss-self-employment-loss-offset): net self-employment
-        # losses offset wages, and for Batch 3 states (GA, IN, ID) positive
-        # Schedule C net profit is multiplied by the statutory 0.9235 NESE
-        # factor (1 - employer OASDI - employer HI) under IRC § 1402(a)(12).
-        se_source_names = {"self_employment_income", "sstb_self_employment_income"}
+        # Federal SSI methodology (42 USC 1382a(a)(1)(B), 42 USC 411,
+        # 20 CFR 416.1111(b), POMS SI 00820.210, IDAPA 16.03.05.401.04;
+        # elected by Indiana 405 IAC 2-1.1-5(a) overriding manual PM § 3410.15
+        # — see us-in:medicaid-ltss-self-employment-loss-offset): net
+        # self-employment losses offset wages, and for Batch 3 states
+        # (GA, IN, ID) Schedule C, active Schedule F farm operations
+        # (farm_operations_income), and K-1 Box 14 partnership self-employment
+        # earnings (partnership_self_employment_net_earnings) are combined and
+        # multiplied by the statutory 0.9235 NESE factor (1 - employer OASDI -
+        # employer HI under IRC § 1402(a)(12)) only when SE tax is payable
+        # (se_total * nese_factor >= $400 net earnings exemption under
+        # 26 USC 1402(b)(2), POMS SI 00820.210, and IDAPA 16.03.05.401.04).
+        se_source_names = {
+            "self_employment_income",
+            "sstb_self_employment_income",
+            "farm_operations_income",
+            "partnership_self_employment_net_earnings",
+        }
+        se_tax_threshold = float(
+            parameters(year).gov.irs.self_employment.net_earnings_exemption
+        )
         raw_component_total = np.zeros_like(reported, dtype=np.float64)
         non_se_total = np.zeros_like(reported, dtype=np.float64)
         se_total = np.zeros_like(reported, dtype=np.float64)
@@ -141,7 +154,17 @@ class medicaid_ltss_gross_earned_income(Variable):
                 se_total = se_total + val
             else:
                 non_se_total = non_se_total + val
-        nese_se_total = np.where(se_total > 0.0, se_total * nese_factor, se_total)
+        for extra_se_source in (
+            "farm_operations_income",
+            "partnership_self_employment_net_earnings",
+        ):
+            if extra_se_source not in sources and extra_se_source in tbs_vars:
+                se_total = se_total + _exact_annual_64(extra_se_source)
+        nese_se_total = np.where(
+            (se_total * nese_factor) >= se_tax_threshold,
+            se_total * nese_factor,
+            se_total,
+        )
         batch3_component_total = non_se_total + nese_se_total
         if "employment_income" in sources:
             wages = np.maximum(_exact_annual_64("employment_income"), 0.0)

@@ -43,10 +43,37 @@ class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
             ),
             gross_unearned,
         )
+        state = person.household("state_code", period)
+        states = state.possible_values
+        batch3_state = (
+            (state == states.GA) | (state == states.IN) | (state == states.ID)
+        )
+        branch_name = getattr(person.simulation, "branch_name", "default")
+
+        def _month_scoped_batch3(var_name, raw_values):
+            holder = (
+                person.get_holder(var_name)
+                if getattr(person, "simulation", None) is not None
+                else None
+            )
+            input_periods = (
+                holder.get_input_periods(branch_name=branch_name)
+                if holder is not None
+                else ()
+            )
+            if period in input_periods or period.this_year in input_periods:
+                return raw_values
+            return where(batch3_state, np.zeros_like(raw_values), raw_values)
+
         unearned_deposits = np.minimum(
             np.maximum(
                 _recover_cents(
-                    person("medicaid_ltss_unearned_income_deposited_to_qit", period)
+                    _month_scoped_batch3(
+                        "medicaid_ltss_unearned_income_deposited_to_qit",
+                        person(
+                            "medicaid_ltss_unearned_income_deposited_to_qit", period
+                        ),
+                    )
                 ),
                 0.0,
             ),
@@ -55,7 +82,12 @@ class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
         needs_based_deposits = np.minimum(
             np.maximum(
                 _recover_cents(
-                    person("medicaid_ltss_needs_based_income_deposited_to_qit", period)
+                    _month_scoped_batch3(
+                        "medicaid_ltss_needs_based_income_deposited_to_qit",
+                        person(
+                            "medicaid_ltss_needs_based_income_deposited_to_qit", period
+                        ),
+                    )
                 ),
                 0.0,
             ),
@@ -64,9 +96,8 @@ class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
         qit_adjusted_unearned = _recover_cents(
             person("medicaid_ltss_qit_adjusted_unearned_income", period)
         )
-        state = person.household("state_code", period)
         return where(
-            state == state.possible_values.WA,
+            state == states.WA,
             gross_needs_based,
             np.minimum(
                 np.maximum(gross_needs_based - needs_based_deposits, 0.0),

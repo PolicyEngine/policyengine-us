@@ -75,6 +75,22 @@ skilled nursing facility.
 
 ---
 
+=== IDAPA 16.03.05.735.03 (Continuous Period of Long-Term Care, p. 53) ===
+735.
+FEDERAL SPOUSAL IMPOVERISHMENT (FSI) METHOD OF COUNTING INCOME AND
+RESOURCES OF A COUPLE.
+...
+03.
+Continuous Period of Long-Term Care. A period of residence either in a medical institution with
+nursing facility services, or at home with HCBS. A continuous period of long-term care is also a combination of
+institution and personal care services likely to last at least thirty (30) consecutive days. Absence from the institution,
+or a lapse in HCBS eligibility of thirty (30) consecutive days breaks continuity. The thirty (30) consecutive days of
+long-term care must not begin on a day the participant is hospitalized. If the participant is hospitalized after the first
+day of the thirty (30) consecutive days, the hospital stay does not interrupt the thirty (30) consecutive days. (7-1-24)
+
+
+---
+
 763.
 COMMUNITY PROPERTY (CP) METHOD OF COUNTING INCOME AND RESOURCES OF A
 COUPLE.

@@ -1,0 +1,27 @@
+from policyengine_us.model_api import *
+
+
+class medicaid_ltss_is_month_of_institutional_admission(Variable):
+    value_type = bool
+    entity = Person
+    label = "Person is in their calendar month of institutional admission"
+    definition_period = MONTH
+    default_value = False
+    documentation = (
+        "True in the calendar month in which the applicant is admitted to an "
+        "institutional long-term care facility from the community or an "
+        "ineligible parent's home. Used by Georgia (PAMMS § 2502) and Indiana "
+        "(Medicaid PM § 2635.10.00, pp. 66-67) to identify unmarried minors "
+        "under age 18 subject to unmodeled admission-month parental resource "
+        "deeming, distinguishing the actual month of admission from a delayed "
+        "first eligibility determination in a subsequent month. Defaults to "
+        "false each month so an admission-month flag does not carry forward "
+        "into post-admission months."
+    )
+    reference = (
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2502/",
+        "https://www.in.gov/dA/ec2cb4f552/Medicaid_PM_2600.pdf?language_id=1#page=66",
+    )
+
+    def formula(person, period, parameters):
+        return False

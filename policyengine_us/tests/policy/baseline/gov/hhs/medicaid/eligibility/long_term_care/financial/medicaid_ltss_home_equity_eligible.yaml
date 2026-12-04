@@ -1059,3 +1059,58 @@
   output:
     medicaid_ltss_home_equity_eligible: [false, true, false, false]
     is_medicaid_ltss_financial_threshold_eligible: [false, true, false, false]
+
+- name: Case 23, Round-25 exact rational home ownership share carries forward when unchanged and yields to a newer ordinary share (isolated carry-forward case).
+  input:
+    people:
+      tx_rational_carries_forward:
+        # $900,000 home with June 1/1 rational share carries forward into July -> fails both months.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_home_market_value: {2026-06: 900_000}
+        medicaid_ltss_home_ownership_share_numerator: {2026-06: 1}
+        medicaid_ltss_home_ownership_share_denominator: {2026-06: 1}
+      tx_ordinary_supersedes_rational:
+        # June 1/2 rational share ($450,000 passes) superseded by July ordinary 1.0 ($900,000 fails).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_home_market_value: {2026-06: 900_000}
+        medicaid_ltss_home_ownership_share_numerator: {2026-06: 1}
+        medicaid_ltss_home_ownership_share_denominator: {2026-06: 2}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+    marital_units:
+      m1: {members: [tx_rational_carries_forward]}
+      m2: {members: [tx_ordinary_supersedes_rational]}
+    households:
+      h_tx:
+        members: [tx_rational_carries_forward, tx_ordinary_supersedes_rational]
+        state_code: {2026: TX}
+  output:
+    medicaid_ltss_home_equity_eligible:
+      2026-06: [false, true]
+      2026-07: [false, false]
+
+- name: Case 24, Round-25 exact rational home ownership share preserves representable debt above $131k (migrated from Python).
+  period: 2026-07
+  input:
+    people:
+      tx_debt_exact_boundary:
+        # ($900,000 - $131,072.03125) * 24_064_000 / 24_605_695 = exact $752,000 -> passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+        medicaid_ltss_home_encumbrances: 131_072.03125
+        medicaid_ltss_home_ownership_share_numerator: 24_064_000
+        medicaid_ltss_home_ownership_share_denominator: 24_605_695
+    marital_units:
+      m3: {members: [tx_debt_exact_boundary]}
+    households:
+      h_tx:
+        members: [tx_debt_exact_boundary]
+        state_code: {2026: TX}
+  output:
+    medicaid_ltss_home_equity_eligible: [true]

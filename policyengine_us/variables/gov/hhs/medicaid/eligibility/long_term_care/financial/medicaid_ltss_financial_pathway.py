@@ -182,6 +182,9 @@ class medicaid_ltss_financial_pathway(Variable):
                 >= np.round(np.asarray(special_income_limit, dtype=np.float64), 6)
             )
         )
+        person_admission_month = person(
+            "medicaid_ltss_is_month_of_institutional_admission", period
+        )
         same_facility_unmodeled_couple = (person.marital_unit.nb_persons() == 2) & (
             (
                 (state == states.NJ)
@@ -197,21 +200,37 @@ class medicaid_ltss_financial_pathway(Variable):
                         "ga_medicaid_ltss_is_month_of_admission",
                         period,
                     )
+                    | person.marital_unit.all(person_admission_month)
                     | ga_same_facility_needs_couple_cap
                 )
             )
         )
-        # GA PAMMS § 2502 and IN Medicaid PM § 2635.10.00 (p. 66): parental
-        # resource deeming applies in the admission month for an unmarried
-        # minor under age 18 entering institutional care from an ineligible
-        # parent's home. Fail closed as UNMODELED for initial determinations
-        # for unmarried minors under 18; continuing months evaluate the child
-        # individually.
+        # GA PAMMS § 2502 and IN Medicaid PM § 2635.10.00 (pp. 66-67):
+        # parental resource deeming applies during the actual admission month
+        # for an unmarried minor under age 18 entering institutional care from
+        # an ineligible parent's home, and ends in the month following
+        # admission (even if the child's first application is delayed to a
+        # post-admission month). Under IN PM § 2635.10.00 p. 67, parental
+        # resources are also exempt beginning in the month of birth if an
+        # infant remains institutionalized/hospitalized in the following month.
+        in_birth_month_exempt = (
+            (state == states.IN)
+            & (person("monthly_age", period) == 0)
+            & person(
+                "in_medicaid_ltss_is_institutionalized_from_birth_through_following_month",
+                period,
+            )
+        )
+        ga_in_minor_in_admission_month = person_admission_month | (
+            (state == states.GA)
+            & person.marital_unit("ga_medicaid_ltss_is_month_of_admission", period)
+        )
         ga_in_unmodeled_admission_month_minor = (
             ((state == states.GA) | (state == states.IN))
             & (person("monthly_age", period) < 18)
             & (person.marital_unit.nb_persons() == 1)
-            & person("medicaid_ltss_is_initial_eligibility_determination", period)
+            & ga_in_minor_in_admission_month
+            & (~in_birth_month_exempt)
         )
         unmodeled_hospital_inpatient = (
             (state == states.NJ) | (state == states.GA) | (state == states.ID)

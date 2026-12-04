@@ -216,10 +216,18 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & (np.round(sp_r2 - 0.01, 2).astype(np.float32) != spouse_resources_f32)
             & (np.round(sp_r2 + 0.01, 2).astype(np.float32) != spouse_resources_f32)
         )
+        batch3_state = (
+            (state == states.GA) | (state == states.IN) | (state == states.ID)
+        )
         current_couple_resources = where(
             res_unique_cent & sp_unique_cent,
             res_r2 + sp_r2,
-            (resources_f32 + spouse_resources_f32).astype(np.float64),
+            where(
+                batch3_state,
+                resources_f32.astype(np.float64)
+                + spouse_resources_f32.astype(np.float64),
+                (resources_f32 + spouse_resources_f32).astype(np.float64),
+            ),
         )
         is_initial_determination = person(
             "medicaid_ltss_is_initial_eligibility_determination", period
