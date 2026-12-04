@@ -2142,3 +2142,96 @@
         INSTITUTIONAL_MEDICALLY_NEEDY,
         UNMODELED,
       ]
+
+- name: Case 40, Batch 9 Round-5 RI monthly_age minor/Medicare alignment, birth-year-only minor gate, § 1619(b) zero-cash protected SSI status (210-RICR-40-15-1 § 1.5(B)), SSI countable-account interest & infrequent-gift disregards (20 CFR § 416.1124(c)(6),(22)), and flat-rate LTCI federal 300% cap countability (us-ri:medicaid-ltss-flat-rate-ltci-300-cap).
+  period: 2026-07
+  input:
+    people:
+      ri_age18_ma19_no_medicare_unmodeled:
+        age: {2026: 18}
+        monthly_age: 19
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      ri_age64_ma65_elder_special:
+        age: {2026: 64}
+        monthly_age: 65
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      ri_by2008_minor_unmodeled:
+        birth_year: {2026: 2008}
+        is_ssi_aged_blind_disabled: {2026: true}
+        ri_medicaid_ltss_has_medicare_eligibility_or_enrollment: true
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      ri_sec1619b_special:
+        age: {2026: 55}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_has_section_1619b_ssi_status: true
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 2_500
+      ri_interest_disregard_unmodeled:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_010
+        medicaid_ltss_reported_interest_income: 20
+        ri_medicaid_ltss_private_pay_rate: 10_190
+      ri_infreq_gift_disregard_unmodeled:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_010
+        medicaid_ltss_infrequent_or_irregular_unearned_income: 20
+        ri_medicaid_ltss_private_pay_rate: 10_190
+      ri_flat_ltci_300_cap_unmodeled:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        ri_medicaid_ltss_qualifying_ltci_distributions: 600
+    marital_units:
+      m1: {members: [ri_age18_ma19_no_medicare_unmodeled]}
+      m2: {members: [ri_age64_ma65_elder_special]}
+      m3: {members: [ri_by2008_minor_unmodeled]}
+      m4: {members: [ri_sec1619b_special]}
+      m5: {members: [ri_interest_disregard_unmodeled]}
+      m6: {members: [ri_infreq_gift_disregard_unmodeled]}
+      m7: {members: [ri_flat_ltci_300_cap_unmodeled]}
+    households:
+      h_ri:
+        members:
+          - ri_age18_ma19_no_medicare_unmodeled
+          - ri_age64_ma65_elder_special
+          - ri_by2008_minor_unmodeled
+          - ri_sec1619b_special
+          - ri_interest_disregard_unmodeled
+          - ri_infreq_gift_disregard_unmodeled
+          - ri_flat_ltci_300_cap_unmodeled
+        state_code: {2026: RI}
+  output:
+    medicaid_ltss_financial_pathway:
+      [
+        UNMODELED,
+        SPECIAL_INCOME,
+        UNMODELED,
+        SPECIAL_INCOME,
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+      ]

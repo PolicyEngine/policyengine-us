@@ -21515,17 +21515,18 @@ candidates:
     citation: Wisconsin Medicaid Eligibility Handbook sections 16.1 and 27.5.1 (Release 26-03, Aug. 12, 2026)
     url: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/16/16.1.htm
   readings:
-    statute: Approved State Plan SPA WI-25-0005 p. 65 applies cash-assistance ($2,000 SSI) resource methodologies to the Special Income institutional group and enumerates only five specific less-restrictive resource disregards (none of which is a general under-19 child resource disregard), confining the under-19 total resource disregard to medically needy groups covered by Attachment 2.6-A Supplement 8b section E.
+    statute: Approved State Plan SPA WI-25-0005 pp. 65-66 applies cash-assistance ($2,000 SSI) resource methodologies to the Special Income institutional group and enumerates eight specific general less-restrictive resource disregards (Irrevocable burial trust interest, Availability of assets, Exclusion of real property, Disregard of "first moment of the month" rule, Reimbursement of incorrectly collected cost shares, Independence Accounts, Medicare Advantage Special Supplemental Benefits, and medical/social-service assistance) plus a burial-trust exemption — none of which is a general under-19 child resource disregard — confining the under-19 total resource disregard to medically needy groups covered by Attachment 2.6-A Supplement 8b section E (TN 13-017).
     other: WI MEH section 16.1 states that "Children under the age of 19 are not subject to an asset test for any category of EBD Medicaid," and MEH section 27.5.1 incorporates section 16.1 into ILTC asset determinations without carving out the Special Income group.
-  example: A disabled 17-year-old Wisconsin nursing-facility applicant with $2,000 monthly unearned income (routing to SPECIAL_INCOME) and $5,000 countable resources fails the $2,000 cash-assistance resource limit under Approved State Plan SPA WI-25-0005 p. 65 (versus passing under WI MEH sections 16.1 and 27.5.1), whereas the same child with $3,500 monthly income (routing to INSTITUTIONAL_MEDICALLY_NEEDY) is exempt from the resource test under Supplement 8b section E.
+  example: A disabled 17-year-old Wisconsin nursing-facility applicant with $2,000 monthly unearned income, $5,000 countable resources, and $0 care cannot qualify under SPECIAL_INCOME ($2,000 resource cap per WI-25-0005 pp. 65-66) and falls back to INSTITUTIONAL_MEDICALLY_NEEDY (where resources are disregarded under Supplement 8b section E, but the $3,900 6-month SSI-method deductible fails overall without care/medical expenses — versus passing SPECIAL_INCOME outright under WI MEH sections 16.1 and 27.5.1), whereas the same child with $2,000 monthly care passes overall via the medically needy fallback.
   pe_us:
     follows: statute
     code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
-  note: Approved State Plan governs over broader manual text. PolicyEngine US applies the under-19 total resource disregard strictly to WI INSTITUTIONAL_MEDICALLY_NEEDY per Supplement 8b section E while applying the $2,000 cash-assistance resource limit to WI SPECIAL_INCOME per SPA WI-25-0005 p. 65.
+  note: Approved State Plan governs over broader manual text. PolicyEngine US enforces the $2,000 cash-assistance resource cap on WI SPECIAL_INCOME per SPA WI-25-0005 pp. 65-66, routing over-resource under-19 children to WI INSTITUTIONAL_MEDICALLY_NEEDY where Supplement 8b section E disregards resources and tests the 6-month medically needy deductible.
 - id: us-ri:medicaid-ltss-csra-first-of-month-snapshot
   program: medicaid-ltss
   years:
@@ -21628,4 +21629,57 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
-  note: Federal statute-first rule applies. The 300% SPECIAL_INCOME cap tests gross countable income per 42 U.S.C. section 1396b(f)(4)(C) (excluding non-income items such as qualifying LTCI under § 6.4(F)); over-cap applicants whose SSI-method countable income exceeds $2,982 route into RI's SSI-method INSTITUTIONAL_MEDICALLY_NEEDY pathway, while those in the $2,982 gross-to-SSI gap fail closed as UNMODELED.
+  note: Federal statute-first rule applies. The 300% SPECIAL_INCOME cap tests gross countable income per 42 U.S.C. section 1396b(f)(4)(C) without SSI disregards or state-only LTCI exclusions; over-cap applicants whose SSI-method countable income exceeds $2,982 route into RI's SSI-method INSTITUTIONAL_MEDICALLY_NEEDY pathway, while those in the $2,982 gross-to-SSI gap fail closed as UNMODELED.
+- id: us-mi:medicaid-ltss-pil-fip-statutory-floor
+  program: medicaid-ltss
+  years:
+    from: 2024
+    type: calendar
+  question: Are Michigan's 1-person Group 2 ABD Medically Needy Protected Income Levels (PILs) for Shelter Areas I-III bound by the statutory floor of 100% of the 1-person FIP payment standard ($363 effective December 1, 2024 under MCL 400.106(1)(b)(iii), 2025 PA 22 section 1605, and MDHHS RFT 210), or frozen at the un-updated 2013 RFT 240 table figures ($341 in Areas I-II and $350 in Area III)?
+  sources:
+  - kind: statute
+    citation: MCL 400.106(1)(b)(iii) and FY26 Appropriation 2025 PA 22 section 1605 (referencing MDHHS RFT 210 1-person FIP standard of $363 eff. Dec. 1, 2024)
+    url: https://legislature.mi.gov/Laws/MCL?objectName=mcl-400-106
+  - kind: manual
+    citation: MDHHS Reference Tables Manual RFT 240 (RFB 2013-009, 12-1-2013)
+    url: https://dhhs.michigan.gov/OLMWEB/EX/RF/Public/RFT/240.pdf
+  readings:
+    statute: MCL 400.106(1)(b)(iii) mandates that for families of 1 and 2 persons "the protected basic maintenance level must be not less than 100% of the payment standards generally used to determine eligibility in the family independence program," and FY26 2025 PA 22 section 1605 sets the PIL at "100% of the related public assistance standard." Effective December 1, 2024, MDHHS RFT 210 raised the 1-person Eligible Grantee FIP payment standard to $363, lifting Areas I-III to $363 (while Areas IV-VI remain $375, $391, and $408).
+    other: Un-updated MDHHS RFT 240 (RFB 2013-009) still prints $341 for Shelter Areas I and II and $350 for Shelter Area III.
+  example: A 70-year-old Michigan Shelter Area I nursing-facility applicant with $3,200 gross unearned income ($3,180 after $20 disregard) and $2,827.50 monthly care has a $352.50 balance, which passes the $363 statutory floor under MCL 400.106(1)(b)(iii) and 2025 PA 22 section 1605 (versus failing the $341 RFT 240 table).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/mi/medically_needy/protected_income_level.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: State statute governs over un-updated agency reference table. Effective December 1, 2024, Michigan Shelter Areas I-III use the $363 statutory FIP floor while Areas IV-VI remain $375/$391/$408.
+- id: us-ri:medicaid-ltss-flat-rate-ltci-300-cap
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Do unrestricted flat-rate/per-diem long-term care insurance distributions used to pay for LTSS remain countable in Rhode Island's federal 300% SSI special income gross cap under 42 U.S.C. section 1396b(f)(4)(C), 20 C.F.R. section 416.1103(a)(5), and SSA POMS SI 00815.050 D.2.c.1, or are they excluded from the 300% cap under 210-RICR-50-00-6 section 6.4(F)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C), 20 C.F.R. section 416.1103(a)(5), and SSA POMS SI 00815.050 D.2.c.1
+    url: https://www.law.cornell.edu/uscode/text/42/1396b#f_4_C
+  - kind: regulation
+    citation: 210-RICR-50-00-6 section 6.4(F)
+    url: https://rules.sos.ri.gov/regulations/part/210-50-00-6
+  readings:
+    statute: Under 42 U.S.C. section 1396b(f)(4)(C), 20 C.F.R. section 416.1103(a)(5), and SSA POMS SI 00815.050 D.2.c.1, unrestricted flat-rate/per-diem LTCI benefits paid directly to the beneficiary without regard to actual medical expenses are countable gross unearned income for the federal 300% SSI cap ($2,982 in 2026), even if subsequently spent on care.
+    other: 210-RICR-50-00-6 section 6.4(F) states that "Distributions from long-term care insurance policies that are used to pay for long-term services and supports are not treated as income for the purposes of determining Medicaid LTSS eligibility."
+  example: A 75-year-old Rhode Island applicant with $2,900 monthly pension and a $600 unrestricted flat-rate LTCI distribution spent on care ($3,500 gross) exceeds the $2,982 federal 300% cap under 42 U.S.C. section 1396b(f)(4)(C) (and falls below RI's $2,982 medically needy SSI-method floor once § 6.4(F) excludes the $600 in MN budgeting, routing to UNMODELED rather than SPECIAL_INCOME), whereas an applicant with $3,800 pension and $600 qualifying LTCI ($4,400 gross, $3,780 SSI-method) qualifies under INSTITUTIONAL_MEDICALLY_NEEDY with the $600 excluded.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal statute-first rule applies. PolicyEngine US counts ri_medicaid_ltss_qualifying_ltci_distributions in the federal 300% SPECIAL_INCOME gross cap (limiting non-income exclusion on the 300% cap to federal 20 C.F.R. § 416.1103(a)(5) reimbursements via medicaid_ltss_excluded_non_income) while continuing to exclude ri_medicaid_ltss_qualifying_ltci_distributions in Rhode Island's state SSI-method medically needy calculation per 210-RICR-50-00-6 § 6.4(F).

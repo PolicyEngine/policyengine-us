@@ -4670,6 +4670,42 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 2_000
         medicaid_ltss_countable_resources: 5_000
+      wi_under19_mn_fallback_pass:
+        # WI-25-0005 p. 65 + WI-13-017 Supplement 8b § E: disabled 18yo with $2,000/mo income, $2,000/mo care, & $5,000 assets fails SPECIAL_INCOME resources and falls back to INSTITUTIONAL_MEDICALLY_NEEDY -> passes resources (under-19 disregard) & income ($12,000 care >= $3,900 deductible) -> overall PASS.
+        age: {2026: 18}
+        is_ssi_aged_blind_disabled: {2026: true}
+        meets_ssi_disability_criteria: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income:
+          2026-07: 2_000
+          2026-08: 2_000
+          2026-09: 2_000
+          2026-10: 2_000
+          2026-11: 2_000
+          2026-12: 2_000
+        medicaid_ltss_cost_of_care:
+          2026-07: 2_000
+          2026-08: 2_000
+          2026-09: 2_000
+          2026-10: 2_000
+          2026-11: 2_000
+          2026-12: 2_000
+        medicaid_ltss_countable_resources: 5_000
+      wi_age18_birth_year_2007_pass:
+        # Explicit age=18 with consistent birth_year=2007 (Dec 20 birthday) stays age 18 < 19 -> resource exempt PASS.
+        age: {2026: 18}
+        birth_year: {2026: 2007}
+        social_security_birth_month: {2026: 12}
+        social_security_birth_day: {2026: 20}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_cost_of_care: 4_000
+        medicaid_ltss_countable_resources: 5_000
     marital_units:
       m1: {members: [wi_mn_child_exempt_pass]}
       m2: {members: [wi_mn_adult_fail]}
@@ -4677,6 +4713,8 @@
       m4: {members: [mi_exact_cent_csra_pass]}
       m5: {members: [wi_mn_child_birth_year_only_pass]}
       m6: {members: [wi_special_income_child_fail]}
+      m7: {members: [wi_under19_mn_fallback_pass]}
+      m8: {members: [wi_age18_birth_year_2007_pass]}
     households:
       h_wi:
         members:
@@ -4685,9 +4723,12 @@
             wi_mn_adult_fail,
             wi_mn_child_birth_year_only_pass,
             wi_special_income_child_fail,
+            wi_under19_mn_fallback_pass,
+            wi_age18_birth_year_2007_pass,
           ]
         state_code: {2026: WI}
       h_mi: {members: [mi_existing_ssi_csra_zero, mi_exact_cent_csra_pass], state_code: {2026: MI}}
   output:
-    medicaid_ltss_csra_resource_eligible: [true, false, true, true, true, false]
-    medicaid_ltss_csra: [0, 0, 0, 150_000.05, 0, 0]
+    medicaid_ltss_csra_resource_eligible: [true, false, true, true, true, true, true, true]
+    medicaid_ltss_csra: [0, 0, 0, 150_000.05, 0, 0, 0, 0]
+    is_medicaid_ltss_financial_threshold_eligible: [true, false, true, true, true, false, true, true]

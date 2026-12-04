@@ -164,9 +164,16 @@ class is_medicaid_ltss_income_eligible(Variable):
         #   monthly limit (DMAS M1460.410, M1460.710).
         # - PA tests the six-month prospective spenddown period
         #   (period..period+5 months) against the six-month MNIL ($2,550).
+        from policyengine_us.tools.ltss_mn_inputs import compute_ltss_month_age
+
         branch_name = getattr(person.simulation, "branch_name", "default")
 
-        def _abd_mn_month_balance(target_period, apply_general_disregard=True):
+        def _abd_mn_month_balance(
+            target_period,
+            apply_general_disregard=True,
+            in_budget_mask=None,
+            budget_start_period=None,
+        ):
             ssi_ex = parameters(target_period).gov.ssa.ssi.income.exclusions
             st_t = person.household("state_code", target_period)
             st_vals = st_t.possible_values
@@ -225,9 +232,108 @@ class is_medicaid_ltss_income_eligible(Variable):
                 ),
                 0.0,
             )
+            # 20 CFR § 416.1124(c)(6) & (22) (incorporated via RI
+            # 210-RICR-50-00-2 § 2.5(B)(1) & 210-RICR-40-00-3): exclude
+            # countable-resource interest/dividends and infrequent/irregular
+            # unearned (<= $60/quarter) & earned (<= $30/quarter) income in
+            # RI SSI-method medically needy budgeting.
+            mn_ri_int_div = np.zeros_like(mn_unearned_gross, dtype=np.float64)
+            mn_ri_infreq_u = np.zeros_like(mn_unearned_gross, dtype=np.float64)
+            mn_ri_infreq_e = np.zeros_like(mn_earned, dtype=np.float64)
+            if np.any(st_t == st_vals.RI):
+                mn_ri_int_div = np.where(
+                    st_t == st_vals.RI,
+                    _recover_cents(
+                        max_(
+                            person(
+                                "medicaid_ltss_reported_interest_income", target_period
+                            ),
+                            0,
+                        )
+                    )
+                    + _recover_cents(
+                        max_(
+                            person(
+                                "medicaid_ltss_reported_dividend_income", target_period
+                            ),
+                            0,
+                        )
+                    ),
+                    0.0,
+                )
+                q_start_m = ((target_period.start.month - 1) // 3) * 3 + 1
+                q_u_used = np.zeros_like(mn_unearned_gross, dtype=np.float64)
+                q_e_used = np.zeros_like(mn_earned, dtype=np.float64)
+                for qm in range(q_start_m, target_period.start.month):
+                    qp = target_period.offset(qm - target_period.start.month, "month")
+                    q_u_used = np.minimum(
+                        q_u_used
+                        + _recover_cents(
+                            max_(
+                                person(
+                                    "medicaid_ltss_infrequent_or_irregular_unearned_income",
+                                    qp,
+                                ),
+                                0,
+                            )
+                        ),
+                        60.0,
+                    )
+                    q_e_used = np.minimum(
+                        q_e_used
+                        + _recover_cents(
+                            max_(
+                                person(
+                                    "medicaid_ltss_infrequent_or_irregular_earned_income",
+                                    qp,
+                                ),
+                                0,
+                            )
+                        ),
+                        30.0,
+                    )
+                mn_ri_infreq_u = np.where(
+                    st_t == st_vals.RI,
+                    np.minimum(
+                        _recover_cents(
+                            max_(
+                                person(
+                                    "medicaid_ltss_infrequent_or_irregular_unearned_income",
+                                    target_period,
+                                ),
+                                0,
+                            )
+                        ),
+                        np.maximum(60.0 - q_u_used, 0.0),
+                    ),
+                    0.0,
+                )
+                mn_ri_infreq_e = np.where(
+                    st_t == st_vals.RI,
+                    np.minimum(
+                        _recover_cents(
+                            max_(
+                                person(
+                                    "medicaid_ltss_infrequent_or_irregular_earned_income",
+                                    target_period,
+                                ),
+                                0,
+                            )
+                        ),
+                        np.maximum(30.0 - q_e_used, 0.0),
+                    ),
+                    0.0,
+                )
             mn_unearned_base = np.maximum(
-                mn_unearned_gross - mn_va_aa - mn_fed_non_inc - mn_ri_ltci, 0.0
+                mn_unearned_gross
+                - mn_va_aa
+                - mn_fed_non_inc
+                - mn_ri_ltci
+                - mn_ri_int_div
+                - mn_ri_infreq_u,
+                0.0,
             )
+            mn_earned_ssi = np.maximum(mn_earned - mn_ri_infreq_e, 0.0)
             mn_state_local_nb = np.minimum(
                 _recover_cents(
                     max_(
@@ -298,40 +404,109 @@ class is_medicaid_ltss_income_eligible(Variable):
             # § 3.4.3(A)(6): apply the SSI student earned-income exclusion
             # consecutively from January up to the annual cap before $20, $65,
             # IRWE, halving, and BWE.
-            mn_student_excl = np.zeros_like(mn_earned, dtype=np.float64)
+            mn_student_excl = np.zeros_like(mn_earned_ssi, dtype=np.float64)
             stu_state_mask = (
                 (st_t == st_vals.MI) | (st_t == st_vals.WI) | (st_t == st_vals.RI)
             )
+            cur_month_age = None
             if np.any(stu_state_mask):
+                cur_month_age, _ = compute_ltss_month_age(
+                    person, target_period, branch_name=branch_name
+                )
                 stu_p = ssi_ex.blind_or_disabled_working_student
                 tp_yr = target_period.this_year
-                cur_stu_attending = person("is_full_time_student", tp_yr) | person(
-                    "medicaid_ltss_is_ssi_regularly_attending_student", target_period
+                reg_cur = np.asarray(
+                    person(
+                        "medicaid_ltss_is_ssi_regularly_attending_student",
+                        target_period,
+                    ),
+                    dtype=bool,
                 )
-                stu_age_abd = (person("age", tp_yr) < stu_p.age_limit) & (
-                    person("is_blind", tp_yr)
-                    | person("meets_ssi_disability_criteria", tp_yr)
+                reg_exp_cur = np.asarray(
+                    person(
+                        "medicaid_ltss_is_ssi_regularly_attending_student_explicit_marker",
+                        target_period,
+                    ),
+                    dtype=bool,
                 )
+                ft_cur = np.asarray(person("is_full_time_student", tp_yr), dtype=bool)
+                cur_stu_attending = np.where(reg_exp_cur, reg_cur, reg_cur | ft_cur)
+                stu_bd = person("is_blind", tp_yr) | person(
+                    "meets_ssi_disability_criteria", tp_yr
+                )
+                stu_age_abd = (cur_month_age < stu_p.age_limit) & stu_bd
                 is_mn_student = stu_state_mask & cur_stu_attending & stu_age_abd
                 if np.any(is_mn_student):
                     stu_mo = float(stu_p.amount)
                     stu_cap = float(stu_p.cap)
-                    used_excl = np.zeros_like(mn_earned, dtype=np.float64)
+                    used_excl = np.zeros_like(mn_earned_ssi, dtype=np.float64)
                     cur_m = target_period.start.month
+                    sim_s = getattr(person, "simulation", None)
+                    ssi_h_s = (
+                        person.get_holder("ssi")
+                        if sim_s is not None
+                        and "ssi" in sim_s.tax_benefit_system.variables
+                        else None
+                    )
+                    ssi_in_yrs = (
+                        set(ssi_h_s.get_input_periods(branch_name=branch_name))
+                        if ssi_h_s is not None
+                        else set()
+                    )
                     for prev_m in range(1, cur_m):
                         prev_p = target_period.offset(prev_m - cur_m, "month")
-                        prev_in_scope = (
-                            person("medicaid_ltss_setting", prev_p)
-                            == settings.INSTITUTIONAL
+                        # Under SSA POMS SI 00820.510, private-pay institutional
+                        # months before eligibility do NOT consume the annual
+                        # $9,730 student cap. Count only prior months inside
+                        # the active multi-month budget period, explicitly
+                        # flagged prior-month eligibility, or explicit SSI.
+                        prev_in_scope = np.asarray(
+                            person(
+                                "medicaid_ltss_prior_month_student_exclusion_eligible",
+                                prev_p,
+                            ),
+                            dtype=bool,
                         )
-                        prev_attending = person("is_full_time_student", tp_yr) | person(
-                            "medicaid_ltss_is_ssi_regularly_attending_student", prev_p
+                        if prev_p.this_year in ssi_in_yrs:
+                            prev_in_scope = prev_in_scope | (
+                                person("ssi", prev_p.this_year) > 0
+                            )
+                        if (
+                            in_budget_mask is not None
+                            and budget_start_period is not None
+                            and prev_p.start >= budget_start_period.start
+                        ):
+                            prev_in_scope = prev_in_scope | in_budget_mask
+                        prev_reg = np.asarray(
+                            person(
+                                "medicaid_ltss_is_ssi_regularly_attending_student",
+                                prev_p,
+                            ),
+                            dtype=bool,
+                        )
+                        prev_reg_exp = np.asarray(
+                            person(
+                                "medicaid_ltss_is_ssi_regularly_attending_student_explicit_marker",
+                                prev_p,
+                            ),
+                            dtype=bool,
+                        )
+                        prev_ft = np.asarray(
+                            person("is_full_time_student", prev_p.this_year),
+                            dtype=bool,
+                        )
+                        prev_attending = np.where(
+                            prev_reg_exp, prev_reg, prev_reg | prev_ft
+                        )
+                        prev_age, _ = compute_ltss_month_age(
+                            person, prev_p, branch_name=branch_name
                         )
                         prev_elig = (
                             stu_state_mask
                             & prev_in_scope
                             & prev_attending
-                            & stu_age_abd
+                            & stu_bd
+                            & (prev_age < stu_p.age_limit)
                         )
                         prev_e = np.where(
                             prev_elig,
@@ -352,11 +527,11 @@ class is_medicaid_ltss_income_eligible(Variable):
                         )
                         used_excl = used_excl + prev_ex
                     cur_stu_ex = np.minimum(
-                        np.minimum(stu_mo, mn_earned),
+                        np.minimum(stu_mo, mn_earned_ssi),
                         np.maximum(stu_cap - used_excl, 0.0),
                     )
                     mn_student_excl = np.where(is_mn_student, cur_stu_ex, 0.0)
-            mn_earned_after_student = np.maximum(mn_earned - mn_student_excl, 0.0)
+            mn_earned_after_student = np.maximum(mn_earned_ssi - mn_student_excl, 0.0)
             mn_irwe = _recover_cents(
                 max_(
                     person(
@@ -370,15 +545,17 @@ class is_medicaid_ltss_income_eligible(Variable):
             # 20 CFR § 416.1112(c)(8), RI 210-RICR-40-00-3 § 3.4.3(A)(7))
             # deducts Blind Work Expenses (BWE) AFTER halving remaining earned
             # income (governing over MI BEM 541's pre-halving order; see
-            # us-mi:medicaid-ltss-bwe-deduction-order) and requires age < 65
-            # or qualifying prior disability/blindness payments before age 65.
+            # us-mi:medicaid-ltss-bwe-deduction-order) and requires monthly
+            # SSA age < 65 or qualifying prior blindness payments before age 65.
             is_blind_t = person("is_blind", target_period.this_year)
             aged_thr_t = parameters(
                 target_period
             ).gov.ssa.ssi.eligibility.aged_threshold
-            bwe_age_elig_t = (
-                person("age", target_period.this_year) < aged_thr_t
-            ) | person(
+            if cur_month_age is None:
+                cur_month_age, _ = compute_ltss_month_age(
+                    person, target_period, branch_name=branch_name
+                )
+            bwe_age_elig_t = (cur_month_age < aged_thr_t) | person(
                 "medicaid_ltss_received_blind_payments_before_age_65",
                 target_period,
             )
@@ -417,11 +594,11 @@ class is_medicaid_ltss_income_eligible(Variable):
                 - mn_bwe,
                 0.0,
             )
-            # Wisconsin MEH §§ 15.7.4 & 27.6 includes qualifying impairment-
-            # related work expenses (IRWE) for disabled or blind claimants
-            # (including claimants age 65+ without pre-65 payment history) in
-            # ILTC Monthly Need, capped at earned income; ordinary blind work
-            # expenses such as uniforms are excluded from IRWE under MEH 15.7.4.
+            # Wisconsin MEH §§ 15.7.4 & 27.6 & Worksheet 04 include qualifying
+            # impairment-related work expenses (IRWE) for disabled or blind
+            # claimants (including age 65+ without pre-65 payment history) in
+            # ILTC Monthly Need WITHOUT MAPP's earned-income cap; ordinary
+            # blind work expenses such as uniforms are excluded under MEH 15.7.4.
             wi_raw_irwe = _recover_cents(
                 max_(
                     person(
@@ -437,13 +614,10 @@ class is_medicaid_ltss_income_eligible(Variable):
             )
             wi_work_exp = np.where(
                 st_t == st_vals.WI,
-                np.minimum(
-                    np.where(
-                        wi_impaired_or_blind,
-                        np.maximum(wi_raw_irwe, mn_irwe),
-                        mn_irwe,
-                    ),
-                    mn_earned,
+                np.where(
+                    wi_impaired_or_blind,
+                    np.maximum(wi_raw_irwe, mn_irwe),
+                    mn_irwe,
                 ),
                 0.0,
             )
@@ -540,6 +714,18 @@ class is_medicaid_ltss_income_eligible(Variable):
             )
             mn_exp64 = _with_residual64(exp_t, exp_res_t)
             coc64 = _with_residual64(coc_t, coc_res_t)
+            wi_pp_raw = person(
+                "wi_medicaid_ltss_private_pay_cost_of_care", target_period
+            )
+            wi_pp_res = person(
+                "wi_medicaid_ltss_private_pay_cost_of_care_precision_residual",
+                target_period,
+            )
+            wi_pp_coc64 = np.where(
+                wi_pp_raw >= 0,
+                _with_residual64(wi_pp_raw, wi_pp_res),
+                coc64,
+            )
             return (
                 abd_mn_ci - mn_exp64 - coc64,
                 abd_mn_ci,
@@ -547,6 +733,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                 mn_exp64,
                 wi_work_exp,
                 wi_gross_ci,
+                wi_pp_coc64,
             )
 
         va_group = person("va_medicaid_ltss_locality_group", period)
@@ -571,6 +758,7 @@ class is_medicaid_ltss_income_eligible(Variable):
             cur_mn_exp64,
             cur_mn_irwe,
             cur_wi_gross_ci,
+            cur_wi_pp_coc64,
         ) = _abd_mn_month_balance(period)
         va_institutional_mn_eligible = (
             (state == states.VA)
@@ -659,26 +847,48 @@ class is_medicaid_ltss_income_eligible(Variable):
         )
         if np.any(wi_mn_active):
             wi_pna = float(p.wi.medically_needy.personal_needs_allowance)
-            wi_monthly_need = wi_pna + cur_coc64 + cur_mn_exp64 + cur_mn_irwe
+            wi_monthly_need = wi_pna + cur_wi_pp_coc64 + cur_mn_exp64 + cur_mn_irwe
             wi_individual_ok = np.round(cur_wi_gross_ci, 6) <= np.round(
                 wi_monthly_need, 6
             )
             wi_budget_months = int(p.wi.medically_needy.spenddown_budget_months)
-            wi_six_month_balance = cur_month_balance.copy()
-            wi_six_month_limit = float(p.wi.medically_needy.income_level)
-            for offset in range(1, wi_budget_months):
-                m_period = period.offset(offset, "month")
-                wi_six_month_balance = (
-                    wi_six_month_balance + _abd_mn_month_balance(m_period)[0]
-                )
-                wi_six_month_limit += float(
-                    parameters(
-                        m_period
-                    ).gov.hhs.medicaid.eligibility.long_term_care.financial.wi.medically_needy.income_level
-                )
-            wi_ssi_method_ok = np.round(
-                np.maximum(wi_six_month_balance, 0.0), 6
-            ) <= np.round(wi_six_month_limit, 6)
+            wi_start_offset = np.clip(
+                np.asarray(
+                    person("wi_medicaid_ltss_deductible_budget_start_offset", period),
+                    dtype=np.int64,
+                ),
+                0,
+                wi_budget_months - 1,
+            )
+            # WI MEH §§ 24.3 & 24.5.1 + Approved WI-19-0011 pp. 29-30: sum ONLY
+            # positive monthly excesses above the SSI-related MNIL across the
+            # elected 6-month deductible period (zero-excess months are ignored,
+            # never pooled against positive-excess months) and compare against
+            # total incurred medical expenses plus projected Medicaid-rate care
+            # (medicaid_ltss_cost_of_care, separate from Worksheet 04 private-pay).
+            wi_ssi_method_ok = np.zeros_like(wi_mn_active, dtype=bool)
+            for s_off in np.unique(wi_start_offset[wi_mn_active]):
+                s_off_i = int(s_off)
+                in_grp = wi_mn_active & (wi_start_offset == s_off_i)
+                b_start = period.offset(-s_off_i, "month")
+                wi_deductible = np.zeros_like(cur_abd_mn_ci, dtype=np.float64)
+                wi_deductible_exp = np.zeros_like(cur_abd_mn_ci, dtype=np.float64)
+                for rel in range(-s_off_i, wi_budget_months - s_off_i):
+                    m_period = period.offset(rel, "month")
+                    _, m_abd_ci, m_coc64, m_exp64, _, _, _ = _abd_mn_month_balance(
+                        m_period,
+                        in_budget_mask=in_grp,
+                        budget_start_period=b_start,
+                    )
+                    m_mnil = float(
+                        parameters(
+                            m_period
+                        ).gov.hhs.medicaid.eligibility.long_term_care.financial.wi.medically_needy.income_level
+                    )
+                    wi_deductible = wi_deductible + np.maximum(m_abd_ci - m_mnil, 0.0)
+                    wi_deductible_exp = wi_deductible_exp + m_coc64 + m_exp64
+                grp_ok = np.round(wi_deductible_exp, 6) >= np.round(wi_deductible, 6)
+                wi_ssi_method_ok = np.where(in_grp, grp_ok, wi_ssi_method_ok)
             wi_both_inst = (
                 (person.marital_unit.nb_persons() == 2)
                 & (person.marital_unit.sum(setting == settings.INSTITUTIONAL) == 2)

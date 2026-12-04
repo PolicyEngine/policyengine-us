@@ -5732,8 +5732,9 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         mi_medicaid_ltss_shelter_area: AREA_I
         medicaid_ltss_reported_gross_unearned_income: 4_000
-        medicaid_ltss_cost_of_care: 3_639
+        medicaid_ltss_cost_of_care: 3_617
       mi_a1_fail:
+        # MCL 400.106(1)(b)(iii) & 2025 PA 22 § 1605 statutory $363 floor (RFT 210): $4,000 - $20 - $3,616.99 = $363.01 > $363 -> fail.
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
@@ -5741,7 +5742,7 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         mi_medicaid_ltss_shelter_area: AREA_I
         medicaid_ltss_reported_gross_unearned_income: 4_000
-        medicaid_ltss_cost_of_care: 3_638.99
+        medicaid_ltss_cost_of_care: 3_616.99
       mi_a6_pass:
         # $4,000 - $20 - $3,572 = $408 <= $408 (Area VI).
         age: {2026: 75}
@@ -5920,8 +5921,8 @@
         medicaid_ltss_state_local_needs_based_assistance: {2026-06: 500, 2026-07: 500}
         ri_medicaid_ltss_qualifying_ltci_distributions: {2026-06: 1_000, 2026-07: 1_000}
         medicaid_ltss_cost_of_care: {2026-06: 3_480}
-      ri_ltci_300_cap_pass:
-        # § 6.4(F): $3,500 gross - $600 qualifying LTCI = $2,900 <= $2,982 (SPECIAL_INCOME pass both months).
+      ri_ltci_300_cap_fail:
+        # Conflict us-ri:medicaid-ltss-flat-rate-ltci-300-cap: $2,900 pension + $600 flat-rate LTCI = $3,500 gross > $2,982 federal 300% cap (42 U.S.C. § 1396b(f)(4)(C) & POMS SI 00815.050 D.2.c.1), while § 6.4(F) reduces RI SSI-method income below $2,982 -> UNMODELED / false.
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
@@ -5937,15 +5938,15 @@
         members: [wi_comb_hi, wi_comb_lo]
         wi_medicaid_ltss_elects_combined_monthly_need: {2026-06: true}
       m5: {members: [ri_nb_and_ltci_pass]}
-      m6: {members: [ri_ltci_300_cap_pass]}
+      m6: {members: [ri_ltci_300_cap_fail]}
     households:
       h_mi: {members: [mi_nb_aid_pass, mi_bwe_pass], state_code: {2026: MI}}
       h_wi: {members: [wi_nb_aid_pass, wi_comb_hi, wi_comb_lo], state_code: {2026: WI}}
-      h_ri: {members: [ri_nb_and_ltci_pass, ri_ltci_300_cap_pass], state_code: {2026: RI}}
+      h_ri: {members: [ri_nb_and_ltci_pass, ri_ltci_300_cap_fail], state_code: {2026: RI}}
   output:
     is_medicaid_ltss_income_eligible:
-      2026-06: [true, true, true, true, true, true, true]
-      2026-07: [false, true, false, false, true, false, true]
+      2026-06: [true, true, true, true, true, true, false]
+      2026-07: [false, true, false, false, true, false, false]
 
 - name: Case 79, Batch 9 Round-3 regressions (RI § 2.5(B)(2)(a) private-pay rate absorbing excess income despite lower Medicaid rate, MI federal post-halving BWE $257.50 <= $341 over BEM 541, RI blind $20,600 wages + $100 BWE <= $10,190, WI blind claimant work expense in Monthly Need, and WI strict > combined Monthly Need tie fail).
   period: 2026-07
@@ -6068,17 +6069,18 @@
         medicaid_ltss_reported_gross_unearned_income: 1_500
         medicaid_ltss_cost_of_care: 1_600
       wi_nonblind_age67_irwe_pass:
-        # WI MEH §§ 15.7.4 & 27.6: nonblind age-67 claimant with qualifying impairment, $3,000 wages + $5,000 pension = $8,000 gross, $2,500 IRWE, $5,445 care -> Worksheet 04 need $55 + $5,445 + $2,500 = $8,000 >= $8,000 (passes even though SSI-method without post-65 IRWE gives $6,447.50 > $5,500).
+        # WI MEH §§ 15.7.4 & 27.6 & Worksheet 04: disabled age-67 claimant with $100 wages + $8,000 pension = $8,100 gross, $110 IRWE (NOT capped at $100 wages), $7,935 private-pay care, $4,000 Medicaid-rate care -> Worksheet 04 need $55 + $7,935 + $110 = $8,100 >= $8,100 PASS (isolates Worksheet 04: fails SSI-method at $4,000 Medicaid rate AND fails Worksheet 04 without IRWE).
         age: {2026: 67}
         meets_ssi_disability_criteria: {2026: true}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
-        medicaid_ltss_reported_gross_earned_income: 3_000
-        medicaid_ltss_reported_gross_unearned_income: 5_000
-        medicaid_ltss_impairment_related_work_expenses: 2_500
-        medicaid_ltss_cost_of_care: 5_445
+        medicaid_ltss_reported_gross_earned_income: 100
+        medicaid_ltss_reported_gross_unearned_income: 8_000
+        medicaid_ltss_impairment_related_work_expenses: 110
+        wi_medicaid_ltss_private_pay_cost_of_care: 7_935
+        medicaid_ltss_cost_of_care: 4_000
       wi_ssi_method_wages_pass:
         # Conflict us-wi:medicaid-ltss-monthly-need-vs-ssi-methodology (WI-25-0005 pp. 88/93 & WI-19-0011 pp. 29-30):
         # age 67, $6,000 wages & $2,902.49 care Jul-Dec -> 6-mo excess $9,765 <= $17,414.94 care (PASS).
@@ -6290,3 +6292,190 @@
   output:
     is_medicaid_ltss_income_eligible:
       [false, false, true, true, true, false, true, false, true, false]
+
+- name: Case 81, Batch 9 Round-5 MI $363 statutory PIL floor (MCL 400.106 & 2025 PA 22 § 1605), MI private-pay pre-eligibility student cap protection & explicit monthly attendance False override, SSA monthly/birthday age for student (<22) & BWE (<65), WI positive-excess-only 6-month deductible (MEH § 24.5.1), WI elected April-September budget start offset (MEH § 24.3), and WI separate private-pay vs Medicaid-rate institutional care (MEH § 27.6 vs WI-19-0011).
+  input:
+    people:
+      mi_pil_363_floor_pass:
+        # $3,200 - $20 - $2,827.50 = $352.50 <= $363 statutory floor (PASS vs $341 RFT 240 fail).
+        age: {2026: 70}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        mi_medicaid_ltss_shelter_area: {2026-07: AREA_I}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_200}
+        medicaid_ltss_cost_of_care: {2026-07: 2_827.50}
+      mi_private_pay_jan_jun_student_pass:
+        # Jan-Jun private-pay institutional wages ($7,000/mo) do NOT burn $9,730 student cap -> Jul $332.50 <= $363 PASS.
+        age: {2026: 20}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_is_ssi_regularly_attending_student:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+        medicaid_ltss_setting:
+          2026-01: INSTITUTIONAL
+          2026-02: INSTITUTIONAL
+          2026-03: INSTITUTIONAL
+          2026-04: INSTITUTIONAL
+          2026-05: INSTITUTIONAL
+          2026-06: INSTITUTIONAL
+          2026-07: INSTITUTIONAL
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        mi_medicaid_ltss_shelter_area: {2026-07: AREA_I}
+        medicaid_ltss_reported_gross_earned_income:
+          2026-01: 7_000
+          2026-02: 7_000
+          2026-03: 7_000
+          2026-04: 7_000
+          2026-05: 7_000
+          2026-06: 7_000
+          2026-07: 3_200
+        medicaid_ltss_cost_of_care: {2026-07: 20}
+      mi_dropout_july_false_aug_true:
+        # Explicit July attendance False overrides is_full_time_student=True (FAIL July at $1,537.50; unspecified Aug falls back -> PASS).
+        age: {2026: 20}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        is_full_time_student: {2026: true}
+        medicaid_ltss_is_ssi_regularly_attending_student: {2026-07: false}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        mi_medicaid_ltss_shelter_area: {2026-07: AREA_I, 2026-08: AREA_I}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 3_200, 2026-08: 3_200}
+        medicaid_ltss_cost_of_care: {2026-07: 20, 2026-08: 20}
+      mi_student_monthly_age_21_pass:
+        age: {2026: 22}
+        monthly_age: {2026-07: 21}
+        social_security_birth_month: {2026: 12}
+        social_security_birth_day: {2026: 15}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_is_ssi_regularly_attending_student: {2026-07: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        mi_medicaid_ltss_shelter_area: {2026-07: AREA_I}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 3_200}
+        medicaid_ltss_cost_of_care: {2026-07: 20}
+      mi_bwe_monthly_age_64_pass:
+        age: {2026: 65}
+        monthly_age: {2026-07: 64}
+        social_security_birth_month: {2026: 12}
+        social_security_birth_day: {2026: 15}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        mi_medicaid_ltss_shelter_area: {2026-07: AREA_I}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 3_200}
+        medicaid_ltss_blind_work_expenses: {2026-07: 400}
+        medicaid_ltss_cost_of_care: {2026-07: 900}
+      wi_positive_excess_only_fail:
+        # WI MEH § 24.5.1: $4,020 Jul pension ($2,670 excess), $0 Aug-Dec (ignored), $100/mo care ($600 < $2,670) -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income:
+          2026-07: 4_020
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+        medicaid_ltss_cost_of_care:
+          2026-07: 100
+          2026-08: 100
+          2026-09: 100
+          2026-10: 100
+          2026-11: 100
+          2026-12: 100
+      wi_apr_sep_elected_deductible_pass:
+        # WI MEH § 24.3: Apr-Sep elected budget (offset 3 in Jul); $4,020/mo ($16,020 6-mo deductible) met by $16,020 Apr medical expense -> PASS in Jul.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        wi_medicaid_ltss_deductible_budget_start_offset: {2026-07: 3}
+        medicaid_ltss_reported_gross_unearned_income:
+          2026-04: 4_020
+          2026-05: 4_020
+          2026-06: 4_020
+          2026-07: 4_020
+          2026-08: 4_020
+          2026-09: 4_020
+        medicaid_ltss_medically_needy_expenses:
+          2026-04: 16_020
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+      wi_dual_rate_bases_fail:
+        # $6,000 pension, $5,000 private-pay (Worksheet 04 $5,055 < $6,000 FAIL), $4,000 Medicaid rate (SSI-method $24,000 < $27,900 FAIL).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income:
+          2026-07: 6_000
+          2026-08: 6_000
+          2026-09: 6_000
+          2026-10: 6_000
+          2026-11: 6_000
+          2026-12: 6_000
+        wi_medicaid_ltss_private_pay_cost_of_care:
+          2026-07: 5_000
+          2026-08: 5_000
+          2026-09: 5_000
+          2026-10: 5_000
+          2026-11: 5_000
+          2026-12: 5_000
+        medicaid_ltss_cost_of_care:
+          2026-07: 4_000
+          2026-08: 4_000
+          2026-09: 4_000
+          2026-10: 4_000
+          2026-11: 4_000
+          2026-12: 4_000
+    marital_units:
+      m1: {members: [mi_pil_363_floor_pass]}
+      m2: {members: [mi_private_pay_jan_jun_student_pass]}
+      m3: {members: [mi_dropout_july_false_aug_true]}
+      m4: {members: [mi_student_monthly_age_21_pass]}
+      m5: {members: [mi_bwe_monthly_age_64_pass]}
+      m6: {members: [wi_positive_excess_only_fail]}
+      m7: {members: [wi_apr_sep_elected_deductible_pass]}
+      m8: {members: [wi_dual_rate_bases_fail]}
+    households:
+      h_mi:
+        members:
+          - mi_pil_363_floor_pass
+          - mi_private_pay_jan_jun_student_pass
+          - mi_dropout_july_false_aug_true
+          - mi_student_monthly_age_21_pass
+          - mi_bwe_monthly_age_64_pass
+        state_code: {2026: MI}
+      h_wi:
+        members:
+          - wi_positive_excess_only_fail
+          - wi_apr_sep_elected_deductible_pass
+          - wi_dual_rate_bases_fail
+        state_code: {2026: WI}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-07: [true, true, false, true, true, false, true, false]
+      2026-08: [false, false, true, false, false, false, false, false]

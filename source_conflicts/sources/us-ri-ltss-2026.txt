@@ -24,3 +24,7 @@ Extracted: Verbatim Rhode Island Code of Regulations excerpts on 2026-12-04
 
 === 210-RICR-40-00-3 § 3.6.3(3) — Dual LTSS Spouses Resource Unit ===
 For Medicaid LTSS, there is no deeming and the evaluation of resources is always based on the applicant or individual – that is, an FRU and Medicaid eligibility unit size of one (1) – unless both spouses are seeking coverage subsequent to the initial determination of eligibility.
+
+=== Federal 300% Gross Cap & Flat-Rate LTCI Payments — 42 U.S.C. § 1396b(f)(4)(C), 20 CFR § 416.1103(a)(5), & SSA POMS SI 00815.050 D.2.c.1 ===
+SSA POMS SI 00815.050 D.2.c.1 (https://secure.ssa.gov/poms.nsf/lnx/0500815050):
+Payments paid directly to the individual (e.g., flat-rate/per-diem indemnity benefits paid without regard to actual medical expenses incurred) are countable unearned income rather than excludable medical-care reimbursements under 20 CFR § 416.1103(a)(5); contrast 210-RICR-50-00-6 § 6.4(F) above, which excludes qualifying LTCI distributions used to pay for LTSS under Rhode Island's state regulation.

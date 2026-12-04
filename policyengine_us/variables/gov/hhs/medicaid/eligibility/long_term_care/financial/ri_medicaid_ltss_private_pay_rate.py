@@ -15,12 +15,12 @@ class ri_medicaid_ltss_private_pay_rate(Variable):
         "ICF/I-DD, $55,500/month long-term hospital). Under § 2.5(A), total "
         "SSI-methodology countable income must be at or below this projected "
         "private-pay rate to qualify via the medically needy pathway. When "
-        "explicitly supplied (>= 0), this rate is used for the § 2.5(A) "
-        "private-pay income ceiling separately from the Medicaid "
-        "reimbursement rate or spenddown deduction supplied on "
-        "medicaid_ltss_cost_of_care. When omitted (-1), the private-pay "
-        "ceiling defaults to medicaid_ltss_cost_of_care. A monthly formula "
-        "resets this input to -1 in unspecified months."
+        "explicitly supplied (>= 0), this rate is used for both the § 2.5(A) "
+        "private-pay income ceiling and the § 2.5(B)(2)(a) excess-income "
+        "absorption test separately from any Medicaid reimbursement rate "
+        "entered on medicaid_ltss_cost_of_care. When omitted (-1), Rhode "
+        "Island treats medicaid_ltss_cost_of_care as the projected private-pay "
+        "rate. A monthly formula resets this input to -1 in unspecified months."
     )
     reference = "https://rules.sos.ri.gov/regulations/part/210-50-00-2"
 

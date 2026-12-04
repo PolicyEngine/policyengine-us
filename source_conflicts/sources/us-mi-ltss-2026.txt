@@ -44,3 +44,13 @@ Apply the MA policies in BEM 500, 501, 502, 503, 504 and 530 to determine gross 
 Note: BPB 2025-017 (effective 7-1-2025 through 6-30-2026, published with $2,643.75 basic allowance and rounded $793.13 excess shelter standard) was superseded online by BPB 2026-026 (10-1-2026) excerpted verbatim below:
 2. Excess shelter allowance. Subtract the appropriate shelter standard from the shelter expenses determined in step one. The shelter standard for a month is $811.50. The result is the excess shelter allowance.
 3. Total allowance. Add the excess shelter allowance to the appropriate basic allowance. The basic allowance for a month is $2705.00. The result, up to the appropriate maximum, is the total allowance. The maximum allowance for a month is $4066.50.
+
+=== MCL 400.106(1)(b)(iii), 2025 PA 22 § 1605, & MDHHS RFT 210 vs. RFT 240 — Statutory $363 Floor on 1-Person Medically Needy PIL ===
+MCL 400.106(1)(b)(iii) (verbatim, https://legislature.mi.gov/Laws/MCL?objectName=mcl-400-106):
+For families of 1 and 2 persons, the protected basic maintenance level must be not less than 100% of the payment standards generally used to determine eligibility in the family independence program. For families of 3 or more persons, the protected basic maintenance level must be not less than 100% of the payment standard generally used to determine eligibility in the family independence program. These levels must recognize regional variations and must not exceed 133-1/3% of the payment standard generally used to determine eligibility in the family independence program.
+2025 PA 22 § 1605 (FY26 appropriation, verbatim, https://www.legislature.mi.gov/documents/2025-2026/publicact/archive/2025-PA-0022.htm):
+Sec. 1605. The protected income level for Medicaid coverage determined under section 106(1)(b)(iii) of the social welfare act, 1939 PA 280, MCL 400.106, is 100% of the related public assistance standard.
+MDHHS RFT 210 (RFB 2025-001, eff. 12/1/2024, p. 1, verbatim, https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFT/210.pdf#page=1):
+FIP MONTHLY ASSISTANCE PAYMENT STANDARD (Effective 12/1/2024): Group Size ONE — Eligible Grantee $363; Ineligible Grantee $187.
+MDHHS RFT 240 (RFB 2013-009, 12-1-2013, p. 1, verbatim, https://dhhs.michigan.gov/OLMWEB/EX/RF/Public/RFT/240.pdf):
+MA MONTHLY PROTECTED INCOME LEVELS By County Shelter Area — Group Size 1: Area I 341; Area II 341; Area III 350; Area IV 375; Area V 391; Area VI 408.

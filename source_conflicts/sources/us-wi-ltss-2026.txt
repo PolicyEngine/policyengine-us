@@ -42,11 +42,21 @@ SPA WI-25-0005 (Medically Needy Populations Based on Age, Blindness or Disabilit
 D. Income Standard Used
 The income standard used for this group is described in the Medically Needy Income Level RU.
 
-=== Approved Wisconsin Medicaid State Plan SPA WI-25-0005 (p. 65) vs. WI MEH §§ 16.1 & 27.5.1 (Release 26-03) — Under-19 Resource Disregard in Special Income Institutional Group ===
-Approved State Plan SPA WI-25-0005 (Individuals in Institutions Eligible under a Special Income Level, PDF p. 65, https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=65):
+=== Approved Wisconsin Medicaid State Plan SPA WI-25-0005 (pp. 65-66) vs. WI MEH §§ 16.1 & 27.5.1 (Release 26-03) — Under-19 Resource Disregard in Special Income Institutional Group ===
+Approved State Plan SPA WI-25-0005 (Individuals in Institutions Eligible under a Special Income Level, PDF pp. 65-66, verbatim, https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=65):
 2. In calculating household resources, the methodologies of the most closely related cash assistance program are used Please refer as necessary to Non-MAGI Methodologies, completed by the state.
-3. Less restrictive methodologies are used in calculating countable resources. Yes (lists Irrevocable burial trust interest, Disregard of the "first moment of the month" rule, Reimbursement of incorrectly collected cost shares, Independence Accounts, Medicare Advantage Special Supplemental Benefits — no under-19 general resource disregard).
-WI MEH § 16.1 (Assets Introduction, https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/16/16.1.htm):
+3. Less restrictive methodologies are used in calculating countable resources. Yes
+The less restrictive resource methodologies are:
+Irrevocable burial trust interest. Interest from irrevocable burial trusts is counted as an asset unless it has been specifically declared irrevocable in writing.
+Availability of assets. Assets are not considered available unless they will be available in cash within 30 days (e.g., cash value of life insurance); value is suspended until asset becomes available.
+Exclusion of real property: Nonexempt real property is considered unavailable when the property owner lists it for sale with a realtor at its fair market value or a joint owner who is outside the fiscal test group refuses to sell the property.
+Disregard of the "first moment of the month" rule for counting of resources. The state considers persons eligible if their resources are at or below the resource standard at any time in the month.
+Reimbursement of incorrectly collected cost shares or personal liability amounts. Reimbursement of cost share for home and community based waivers or personal liability amounts for institutional care incorrectly collected from a member are disregarded as a resource for nine (9) months beginning the month after the month in which the amount is reimbursed.
+Independence Accounts: Accounts meeting the criteria described in the reviewable unit for the Work Incentives eligibility group.
+Medicare Advantage Special Supplemental Benefits: Medicare Advantage Special Supplemental Benefits are disregarded as a resource.
+Disregard assistance received in conjunction with medical or social services: Assistance received in conjunction with governmental or nongovernmental medical or social services that is not counted as income under 20 CFR 416.1103(a) and (b) is also not counted as a resource.
+Exemption of Certain Burial Trusts: For burial agreements funded by trusts, which Wisconsin state law permits only $3,000 of the funds within which to be irrevocable, $1,500 of funds in excess of the limit, which would otherwise be deemed revocable by operation of the [law].
+WI MEH § 16.1 (Assets Introduction, verbatim, https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/16/16.1.htm):
 Children under the age of 19 are not subject to an asset test for any category of EBD Medicaid, including MAPP, community waivers, FamilyCare, etc.
-WI MEH § 27.5.1 (ILTC Assets, https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/27/27.5.htm):
-Refer to 16.1 Assets Introduction to determine when an asset is countable. If countable assets exceed the appropriate limit, the Medicaid applicant/member is ineligible.
+WI MEH § 27.5.1 (ILTC Assets, verbatim, https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/27/27.5.htm):
+Refer to 16.1 Assets Introduction to determine when an asset is countable. If countable assets exceed the appropriate limit, the Medicaid applicant/member is ineligible. Note: Prepayment to a nursing home for the extra cost of a private room is an available asset. The applicant has the legal ability to make the prepayment available for his or her support and maintenance (16.2 Assets Availability). Unmarried member - See 39.4 EBD Assets and Income Tables or the EBT asset limits for an unmarried member. Married member (Spousal Impoverishment) -The assets of both the institutionalized person and his or her community spouse are counted in the initial asset test.

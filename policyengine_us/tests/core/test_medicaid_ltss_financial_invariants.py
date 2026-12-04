@@ -5189,8 +5189,8 @@ def test_batch9_round2_regressions():
     )
 
 
-def test_batch9_round4_regressions():
-    """Verify Batch 9 Round-4 P1 #8 (WI explicit countable_income overrides gross) and P1 #9 (delete_arrays clears override)."""
+def test_batch9_round3_regressions():
+    """Verify Batch 9 Round-3 WI explicit countable_income overrides gross and delete_arrays clears override."""
     import numpy as np
 
     # 1 (P1 #8): Start with $3,500 pension and $3,500 care, then set July
@@ -5458,3 +5458,71 @@ def test_batch9_round4_regressions():
     assert not bool(
         sim_pres.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0]
     )
+
+
+def test_batch9_round5_regressions():
+    """Verify Batch 9 Round-5 post-build reported-income invalidation and mixed-sim RI monthly_age isolation."""
+    # 1 (P1 #1): Updating medicaid_ltss_reported_gross_unearned_income invalidates
+    # cached QIT-adjusted income and eligibility in MI Area I.
+    sim_mi_mut = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "mi_medicaid_ltss_shelter_area": {PERIOD: "AREA_I"},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 4_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 3_639.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "MI"}}},
+        }
+    )
+    assert bool(sim_mi_mut.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    sim_mi_mut.set_input(
+        "medicaid_ltss_reported_gross_unearned_income", PERIOD, [8_000.0]
+    )
+    assert float(
+        sim_mi_mut.calculate("medicaid_ltss_qit_adjusted_unearned_income", PERIOD)[0]
+    ) == pytest.approx(8_000.0)
+    assert not bool(sim_mi_mut.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 2 (P1 #9): Mixed RI simulation where one person supplies monthly_age does NOT
+    # cause an unrelated 75-year-old with annual age supplied to fail the minor gate.
+    sim_ri_mix = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "monthly_age": {PERIOD: 25},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "ri_medicaid_ltss_has_medicare_eligibility_or_enrollment": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_500.0},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_500.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "RI"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "RI"}},
+            },
+        }
+    )
+    assert list(
+        sim_ri_mix.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+    ) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]

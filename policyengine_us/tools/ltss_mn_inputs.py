@@ -29,6 +29,9 @@ PRECISION_RESIDUAL_MAP = {
         "medicaid_ltss_medically_needy_expenses_precision_residual"
     ),
     "medicaid_ltss_cost_of_care": "medicaid_ltss_cost_of_care_precision_residual",
+    "wi_medicaid_ltss_private_pay_cost_of_care": (
+        "wi_medicaid_ltss_private_pay_cost_of_care_precision_residual"
+    ),
     "medicaid_ltss_countable_income_override": (
         "medicaid_ltss_countable_income_precision_residual"
     ),
@@ -44,6 +47,10 @@ COUNTABLE_INCOME_VAR = "medicaid_ltss_countable_income"
 COUNTABLE_INCOME_OVERRIDE_VAR = "medicaid_ltss_countable_income_override"
 COST_OF_CARE_VAR = "medicaid_ltss_cost_of_care"
 COST_OF_CARE_MARKER_VAR = "medicaid_ltss_cost_of_care_explicit_marker"
+STUDENT_REG_VAR = "medicaid_ltss_is_ssi_regularly_attending_student"
+STUDENT_REG_MARKER_VAR = (
+    "medicaid_ltss_is_ssi_regularly_attending_student_explicit_marker"
+)
 
 
 def _scalar_residual(val):
@@ -73,6 +80,68 @@ def _to_float64_array(raw):
         ]
         return np.array(evaluated, dtype=np.float64).reshape(arr.shape)
     return arr.astype(np.float64)
+
+
+def compute_ltss_month_age(person, p_target, branch_name="default"):
+    """Compute per-person SSA month-aware age and explicit-age presence mask."""
+    yr_t = p_target.this_year
+    sim_a = getattr(person, "simulation", None)
+    sim_vars = sim_a.tax_benefit_system.variables if sim_a is not None else {}
+    age_h = person.get_holder("age") if "age" in sim_vars else None
+    by_h = person.get_holder("birth_year") if "birth_year" in sim_vars else None
+    ma_h = person.get_holder("monthly_age") if "monthly_age" in sim_vars else None
+
+    age_in = age_h is not None and (
+        yr_t in set(age_h.get_input_periods(branch_name=branch_name))
+    )
+    by_in = by_h is not None and (
+        yr_t in set(by_h.get_input_periods(branch_name=branch_name))
+    )
+    ma_in = ma_h is not None and (
+        p_target in set(ma_h.get_input_periods(branch_name=branch_name))
+    )
+
+    age_arr = np.asarray(person("age", yr_t), dtype=np.float64)
+    if by_in:
+        by_arr = np.asarray(person("birth_year", yr_t), dtype=np.float64)
+        row_has_by = by_arr > 0
+    else:
+        by_arr = np.zeros_like(age_arr)
+        row_has_by = np.zeros(person.count, dtype=bool)
+
+    bm_arr = np.asarray(person("social_security_birth_month", yr_t), dtype=np.int64)
+    bd_arr = np.asarray(person("social_security_birth_day", yr_t), dtype=np.int64)
+    has_bm = bm_arr > 0
+    eff_bd = np.where(bd_arr > 0, bd_arr, 2)
+    cm = p_target.start.month
+    before_bday = (cm < bm_arr) | ((cm == bm_arr) & (eff_bd > 1))
+
+    by_age = p_target.start.year - by_arr
+    age_consistent_with_by = age_in & ((age_arr == by_age) | (age_arr == by_age - 1))
+    ann_age = np.where(
+        has_bm & row_has_by,
+        by_age - before_bday.astype(np.float64),
+        np.where(
+            has_bm & ~row_has_by,
+            age_arr - before_bday.astype(np.float64),
+            np.where(
+                row_has_by & ~age_consistent_with_by,
+                by_age,
+                age_arr,
+            ),
+        ),
+    )
+
+    if ma_in:
+        ma_arr = np.asarray(person("monthly_age", p_target), dtype=np.float64)
+        row_has_ma = (ma_arr > 0) | ((not age_in) & ~row_has_by)
+        eff_age = np.where(row_has_ma, ma_arr, ann_age)
+    else:
+        row_has_ma = np.zeros(person.count, dtype=bool)
+        eff_age = ann_age
+
+    age_supplied = np.asarray(row_has_ma | age_in | row_has_by, dtype=bool)
+    return eff_age, age_supplied
 
 
 def preprocess_ltss_mn_situation(situation, default_period=None):
@@ -111,6 +180,7 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
         if (
             (not ci_in_axes and COUNTABLE_INCOME_VAR in p_data)
             or COST_OF_CARE_VAR in p_data
+            or STUDENT_REG_VAR in p_data
             or any(k in p_data for k in PRECISION_RESIDUAL_MAP)
         ):
             needs_copy = True
@@ -155,6 +225,31 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
                 p_data[COST_OF_CARE_MARKER_VAR] = m_dict
             else:
                 p_data[COST_OF_CARE_MARKER_VAR] = True
+        if STUDENT_REG_VAR in p_data:
+            raw_stu = p_data[STUDENT_REG_VAR]
+            if raw_stu is None:
+                pass
+            elif isinstance(raw_stu, dict):
+                non_null_stu = [k for k, v in raw_stu.items() if v is not None]
+                if non_null_stu:
+                    sm_dict = (
+                        dict(p_data.get(STUDENT_REG_MARKER_VAR, {}))
+                        if isinstance(p_data.get(STUDENT_REG_MARKER_VAR), dict)
+                        else {}
+                    )
+                    for k in non_null_stu:
+                        sm_dict[k] = True
+                    p_data[STUDENT_REG_MARKER_VAR] = sm_dict
+            elif default_period is not None:
+                sm_dict = (
+                    dict(p_data.get(STUDENT_REG_MARKER_VAR, {}))
+                    if isinstance(p_data.get(STUDENT_REG_MARKER_VAR), dict)
+                    else {}
+                )
+                sm_dict[str(default_period)] = True
+                p_data[STUDENT_REG_MARKER_VAR] = sm_dict
+            else:
+                p_data[STUDENT_REG_MARKER_VAR] = True
         if not ci_in_axes and COUNTABLE_INCOME_VAR in p_data:
             raw_val = p_data.pop(COUNTABLE_INCOME_VAR)
             if COUNTABLE_INCOME_OVERRIDE_VAR not in p_data:
@@ -203,6 +298,14 @@ def install_ltss_mn_input_hooks():
         return
 
     _LTSS_DOWNSTREAM_VARS = (
+        "medicaid_ltss_va_aid_and_attendance_income",
+        "medicaid_ltss_excluded_impairment_related_work_expenses",
+        "medicaid_ltss_gross_unearned_income",
+        "medicaid_ltss_gross_earned_income",
+        "medicaid_ltss_qit_adjusted_unearned_income",
+        "medicaid_ltss_qit_adjusted_earned_income",
+        "medicaid_ltss_qit_adjusted_needs_based_income",
+        "medicaid_ltss_qit_adjusted_income",
         "medicaid_ltss_individual_countable_income",
         "medicaid_ltss_countable_income",
         "medicaid_ltss_financial_pathway",
@@ -327,14 +430,37 @@ def install_ltss_mn_input_hooks():
                             ov_holder, period, arr64.astype(np.float32), branch_name
                         )
         if (
+            var_name == STUDENT_REG_VAR
+            and not _IN_BUILDER_LOAD.get()
+            and not holder.variable.is_neutralized
+        ):
+            if (
+                sim is not None
+                and STUDENT_REG_MARKER_VAR in sim.tax_benefit_system.variables
+            ):
+                sm_holder = sim.get_holder(STUDENT_REG_MARKER_VAR)
+                if not sm_holder.variable.is_neutralized:
+                    arr_in = np.asarray(array)
+                    m_val = (
+                        np.ones(arr_in.shape, dtype=bool) if arr_in.ndim > 0 else True
+                    )
+                    set_input(sm_holder, period, m_val, branch_name)
+        if (
             sim is not None
             and not _IN_BUILDER_LOAD.get()
             and not holder.variable.is_neutralized
             and (
                 var_name == COST_OF_CARE_VAR
                 or var_name == COUNTABLE_INCOME_VAR
+                or var_name == STUDENT_REG_VAR
+                or var_name.startswith("medicaid_ltss_")
+                or var_name.startswith("mi_medicaid_ltss_")
+                or var_name.startswith("wi_medicaid_ltss_")
+                or var_name.startswith("ri_medicaid_ltss_")
                 or res_name is not None
             )
+            and not var_name.endswith("_precision_residual")
+            and not var_name.endswith("_explicit_marker")
         ):
             _invalidate_ltss_downstream(
                 sim,
@@ -374,6 +500,8 @@ def install_ltss_mn_input_hooks():
                         "medicaid_ltss_cost_of_care_precision_residual",
                     ]
                 )
+            elif var_name == STUDENT_REG_VAR:
+                cleanup_vars.append(STUDENT_REG_MARKER_VAR)
             elif var_name in PRECISION_RESIDUAL_MAP:
                 cleanup_vars.append(PRECISION_RESIDUAL_MAP[var_name])
             for cv in cleanup_vars:
