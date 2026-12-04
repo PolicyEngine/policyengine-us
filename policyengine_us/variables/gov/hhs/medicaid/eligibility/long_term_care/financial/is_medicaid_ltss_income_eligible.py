@@ -159,19 +159,24 @@ class is_medicaid_ltss_income_eligible(Variable):
             np.round(income_cents, 9) <= np.round(limit_cents, 9),
         )
 
-        medically_needy_expenses = person(
-            "medicaid_ltss_medically_needy_expenses", period
+        medically_needy_expenses = _recover_cents(
+            person("medicaid_ltss_medically_needy_expenses", period)
         )
-        cost_of_care = person("medicaid_ltss_cost_of_care", period)
+        cost_of_care = _recover_cents(person("medicaid_ltss_cost_of_care", period))
+        wa_mn_level = float(p.wa.medically_needy.income_level)
         washington_institutional_mn_eligible = (setting == settings.INSTITUTIONAL) & (
-            max_(income - medically_needy_expenses, 0) <= cost_of_care
+            np.round(np.maximum(income_cents - medically_needy_expenses, 0.0), 9)
+            <= np.round(cost_of_care, 9)
         )
         washington_hcbs_mn_eligible = (setting == settings.HCBS) & (
-            max_(
-                income - medically_needy_expenses - cost_of_care,
-                0,
+            np.round(
+                np.maximum(
+                    income_cents - medically_needy_expenses - cost_of_care,
+                    0.0,
+                ),
+                9,
             )
-            <= p.wa.medically_needy.income_level
+            <= np.round(wa_mn_level, 9)
         )
 
         return ((pathway == pathways.SPECIAL_INCOME) & special_income_eligible) | (

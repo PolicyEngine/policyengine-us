@@ -183,12 +183,24 @@ class medicaid_ltss_financial_pathway(Variable):
             if hosp_has_period_input
             else where(batch3_state, False, raw_hospital)
         )
+
         # Preserve exact float64 individual countable income for sub-cent
         # cap comparisons (GA same-facility couple cap and WA special-income
         # vs medically-needy routing) when medicaid_ltss_individual_countable_income
         # is unmodified and has no direct input.
+        def _recover_cents_sil(values):
+            arr32 = np.asarray(values, dtype=np.float32)
+            arr64 = arr32.astype(np.float64)
+            rounded = np.round(arr64, 2)
+            half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
+            return np.where(
+                (half_ulp < 0.005) & (np.abs(arr64 - rounded) <= half_ulp * 1.01),
+                rounded,
+                arr64,
+            )
+
         income_exact64 = np.asarray(income, dtype=np.float64)
-        sil_exact64 = np.asarray(special_income_limit, dtype=np.float64)
+        sil_exact64 = _recover_cents_sil(special_income_limit)
         sim = getattr(person, "simulation", None)
         branch_name = getattr(sim, "branch_name", "default")
         if sim is not None and np.any((state == states.GA) | (state == states.WA)):
@@ -254,13 +266,19 @@ class medicaid_ltss_financial_pathway(Variable):
         # and strict < 300% income caps apply first, so same-facility couples
         # only fail closed when at least one spouse fails the individual
         # income cap (invoking the unmodeled same-facility couple income cap).
+        ga_ind_cap64 = round(
+            float(p.ga.special_income_limit.rate)
+            * float(parameters(period).gov.ssa.ssi.amount.individual),
+            2,
+        )
+        ga_spouse_cap64 = where(sil_exact64 > 0.0, sil_exact64, ga_ind_cap64)
         ga_same_facility_needs_couple_cap = (
             (state == states.GA)
             & person.marital_unit(
                 "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
                 period,
             )
-            & person.marital_unit.any(income_exact64 >= sil_exact64)
+            & person.marital_unit.any(income_exact64 >= ga_spouse_cap64)
         )
         person_admission_month = person(
             "medicaid_ltss_is_month_of_institutional_admission", period
