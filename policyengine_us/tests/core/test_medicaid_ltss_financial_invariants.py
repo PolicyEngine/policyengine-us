@@ -448,15 +448,12 @@ def test_raw_components_determine_income_in_the_statutory_order(population):
         ia_invalid_qit = person["state"] == "IA" and total_pre_qit >= round(
             float(ia_mait_ceiling), 2
         )
-        nv_invalid_qit = person["state"] == "NV" and person["earned_qit"] > 0
-        invalid_all_income_qit = (
-            or_invalid_qit or ok_invalid_qit or ia_invalid_qit or nv_invalid_qit
-        )
+        invalid_all_income_qit = or_invalid_qit or ok_invalid_qit or ia_invalid_qit
         earned_qit = (
             person["earned_qit"]
             if (
                 has_qit_exception
-                and person["state"] not in ("CO", "NV")
+                and person["state"] != "CO"
                 and not invalid_all_income_qit
             )
             else 0
@@ -5388,37 +5385,79 @@ def test_batch7_round12_regressions():
         int(sim_yr.calculate("medicaid_ltss_assistance_unit_size", "2026-01")[0]) == 2
     )
 
-    # 5 (R13 P1 #2): Deleting separation input deactivates explicit marker (matches fresh omitted sim).
+    # 5 (R14 P1 #1): Deleting separation after warming pathway/threshold caches
+    # invalidates marker & dependent caches, matching a fresh omitted simulation.
+    nv_base_people = {
+        "a": {
+            "age": {YEAR: 75},
+            "is_ssi_aged_blind_disabled": {YEAR: True},
+            "medicaid_ltss_setting": {"2026-01": "INSTITUTIONAL"},
+            "medicaid_ltss_waiver": {"2026-01": "NONE"},
+            "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-01": 1},
+            "medicaid_ltss_is_month_of_institutional_admission": {"2026-01": True},
+        },
+        "b": {
+            "age": {YEAR: 75},
+            "is_ssi_aged_blind_disabled": {YEAR: True},
+            "medicaid_ltss_setting": {"2026-01": "INSTITUTIONAL"},
+            "medicaid_ltss_waiver": {"2026-01": "NONE"},
+            "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-01": 1},
+            "medicaid_ltss_is_month_of_institutional_admission": {"2026-01": True},
+        },
+    }
     sim_del = Simulation(
         situation={
             "people": {
                 "a": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {"2026-01": "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {"2026-01": "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-01": 1},
-                    "medicaid_ltss_is_month_of_institutional_admission": {
-                        "2026-01": True
-                    },
+                    **nv_base_people["a"],
                     "medicaid_ltss_is_month_of_marital_separation": {"2026-01": False},
                 },
                 "b": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {"2026-01": "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {"2026-01": "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-01": 1},
-                    "medicaid_ltss_is_month_of_institutional_admission": {
-                        "2026-01": False
-                    },
+                    **nv_base_people["b"],
+                    "medicaid_ltss_is_month_of_marital_separation": {"2026-01": False},
                 },
             },
             "marital_units": {"m": {"members": ["a", "b"]}},
             "households": {"h": {"members": ["a", "b"], "state_code": {YEAR: "NV"}}},
         }
     )
-    sim_del.delete_arrays("medicaid_ltss_is_month_of_marital_separation", "2026-01")
+    sim_fresh = Simulation(
+        situation={
+            "people": nv_base_people,
+            "marital_units": {"m": {"members": ["a", "b"]}},
+            "households": {"h": {"members": ["a", "b"], "state_code": {YEAR: "NV"}}},
+        }
+    )
     assert list(
         sim_del.calculate("medicaid_ltss_financial_pathway", "2026-01").decode_to_str()
     ) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
+    assert list(
+        sim_del.calculate(
+            "is_medicaid_ltss_financial_threshold_eligible", "2026-01"
+        ).astype(bool)
+    ) == [True, True]
+    sim_del.delete_arrays("medicaid_ltss_is_month_of_marital_separation", "2026-01")
+    assert list(
+        sim_del.calculate("medicaid_ltss_financial_pathway", "2026-01").decode_to_str()
+    ) == list(
+        sim_fresh.calculate(
+            "medicaid_ltss_financial_pathway", "2026-01"
+        ).decode_to_str()
+    )
+    assert list(
+        sim_del.calculate(
+            "is_medicaid_ltss_financial_threshold_eligible", "2026-01"
+        ).astype(bool)
+    ) == list(
+        sim_fresh.calculate(
+            "is_medicaid_ltss_financial_threshold_eligible", "2026-01"
+        ).astype(bool)
+    )
+    assert list(
+        sim_del.calculate("medicaid_ltss_financial_pathway", "2026-01").decode_to_str()
+    ) == ["UNMODELED", "UNMODELED"]
+    assert list(
+        sim_del.calculate(
+            "is_medicaid_ltss_financial_threshold_eligible", "2026-01"
+        ).astype(bool)
+    ) == [False, False]

@@ -4967,7 +4967,7 @@
     medicaid_ltss_countable_income: [3_050, 2_900]
     is_medicaid_ltss_income_eligible: [false, true]
 
-- name: Case 71, Iowa MAIT strict < 125% ceiling (Jan-Jun $11,713.75 vs Jul-Dec $12,002.50 per Iowa HHS Manual Chapter 8-I General Letter 8-I-90 p. 17), Nevada unearned-only Miller Trust + Equal Division of Income + countable QIT withdrawals, and South Carolina 300% cap + hospital QIT bar.
+- name: Case 71, Iowa MAIT strict < 125% ceiling (Jan-Jun $11,713.75 vs Jul-Dec $12,002.50 per Iowa HHS Manual Chapter 8-I General Letter 8-I-90 p. 17), Nevada statute-first Miller Trust (earned & unearned per 42 USC 1396p(d)(4)(B)) + Equal Division of Income + countable QIT withdrawals, and South Carolina 300% cap + hospital QIT bar.
   absolute_error_margin: 0.01
   input:
     people:
@@ -4998,8 +4998,9 @@
         medicaid_ltss_reported_gross_unearned_income: {2026-01: 3_500, 2026-07: 3_500}
         medicaid_ltss_unearned_income_deposited_to_qit: {2026-01: 600, 2026-07: 600}
         medicaid_ltss_qit_countable_distributions: {2026-01: 0, 2026-07: 200}
-      nv_earned_miller_trust_disallowed:
-        # NV MAM F-520.6(a)(2): Miller Trust is unearned-only; earned QIT deposit is ignored.
+      nv_earned_miller_trust_passes:
+        # Conflict us-nv:medicaid-ltss-qit-earned-income-restriction:
+        # 42 U.S.C. § 1396p(d)(4)(B) & CMS SMM § 3259.7(C) allow earned-income QIT deposits ($3,500 - $600 = $2,900 -> true), overriding NV MAM F-520.6(a)(2).
         medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: {2026-01: NONE, 2026-07: NONE}
@@ -5030,7 +5031,7 @@
       m1: {members: [ia_jan_mait_below_ceiling_passes]}
       m2: {members: [ia_mait_at_ceiling_fails]}
       m3: {members: [nv_unearned_miller_trust_and_withdrawal]}
-      m4: {members: [nv_earned_miller_trust_disallowed]}
+      m4: {members: [nv_earned_miller_trust_passes]}
       m5: {members: [nv_equal_division_fallback]}
       m6: {members: [sc_nf_qit_vs_hospital_no_qit]}
     households:
@@ -5038,18 +5039,18 @@
         members: [ia_jan_mait_below_ceiling_passes, ia_mait_at_ceiling_fails]
         state_code: {2026: IA}
       h_nv:
-        members: [nv_unearned_miller_trust_and_withdrawal, nv_earned_miller_trust_disallowed, nv_equal_division_fallback]
+        members: [nv_unearned_miller_trust_and_withdrawal, nv_earned_miller_trust_passes, nv_equal_division_fallback]
         state_code: {2026: NV}
       h_sc:
         members: [sc_nf_qit_vs_hospital_no_qit]
         state_code: {2026: SC}
   output:
     medicaid_ltss_countable_income:
-      2026-01: [1_713.74, 11_713.75, 2_900, 3_500, 2_500, 2_900]
-      2026-07: [2_002.49, 12_002.50, 3_100, 3_500, 3_500, 3_500]
+      2026-01: [1_713.74, 11_713.75, 2_900, 2_900, 2_500, 2_900]
+      2026-07: [2_002.49, 12_002.50, 3_100, 2_900, 3_500, 3_500]
     is_medicaid_ltss_income_eligible:
-      2026-01: [true, false, true, false, true, true]
-      2026-07: [true, false, false, false, false, false]
+      2026-01: [true, false, true, true, true, true]
+      2026-07: [true, false, false, true, false, false]
 
 - name: Case 72, Round-2 Iowa retained trust earnings, exact annual ceiling equality, single-counted above-ceiling payout, NV Equal Division QIT-before-division & mixed-trust invalidation, and SC continuing variable-income averaging.
   period: 2026-07
@@ -5093,8 +5094,9 @@
         medicaid_ltss_reported_gross_unearned_income: 4_000
         medicaid_ltss_unearned_income_deposited_to_qit: 800
         medicaid_ltss_community_spouse_countable_income: 3_000
-      nv_mixed_earned_unearned_trust_fails:
-        # NV MAM F-520.6: depositing wages + pension invalidates entire trust -> full $3,500 counts -> false.
+      nv_mixed_earned_unearned_trust_passes:
+        # Conflict us-nv:medicaid-ltss-qit-earned-income-restriction:
+        # 42 U.S.C. § 1396p(d)(4)(B) & CMS SMM § 3259.7(C) exclude both wages and unearned deposits -> ($500 - $200) + ($3,000 - $700) = $2,600 -> true.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
@@ -5117,7 +5119,7 @@
       m2: {members: [ia_annual_exact_ceiling_fails]}
       m3: {members: [ia_above_ceiling_payout_single_count]}
       m4: {members: [nv_equal_div_qit_before_halving_fails]}
-      m5: {members: [nv_mixed_earned_unearned_trust_fails]}
+      m5: {members: [nv_mixed_earned_unearned_trust_passes]}
       m6: {members: [sc_continuing_variable_average_passes]}
     households:
       h_ia:
@@ -5132,13 +5134,13 @@
         members:
           [
             nv_equal_div_qit_before_halving_fails,
-            nv_mixed_earned_unearned_trust_fails,
+            nv_mixed_earned_unearned_trust_passes,
           ]
         state_code: {2026: NV}
       h_sc: {members: [sc_continuing_variable_average_passes], state_code: {2026: SC}}
   output:
-    medicaid_ltss_countable_income: [12_010, 12_002.50, 12_290, 3_100, 3_500, 2_900]
-    is_medicaid_ltss_income_eligible: [false, false, false, false, false, true]
+    medicaid_ltss_countable_income: [12_010, 12_002.50, 12_290, 3_100, 2_600, 2_900]
+    is_medicaid_ltss_income_eligible: [false, false, false, false, true, true]
 
 
 - name: Case 73, Round-3/4 Iowa above-ceiling MAIT retained earnings, trustee fee cap, prior-principal payouts, current distributed earnings, NV spouse-made-available & Equal Division, and SC swing-bed vs NF continuing averaging earned QIT.
@@ -5586,11 +5588,30 @@
         medicaid_ltss_is_initial_eligibility_determination: false
         medicaid_ltss_reported_gross_unearned_income: 3_200
         nv_medicaid_ltss_state_veterans_home_va_pension: 500
+      nv_svh_va_pension_with_aa_no_double_deduct_fail:
+        # Round-14 P1 #3: $3,050 SS + $500 qualifying SVH VA pension including $100 VA Aid & Attendance -> exclude $500 total ($100 A&A + $400 non-A&A pension), leaving $3,050 > $2,982 (FAIL).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 3_550
+        medicaid_ltss_va_aid_and_attendance_income: 100
+        nv_medicaid_ltss_state_veterans_home_va_pension: 500
     marital_units:
       m1: {members: [nv_omitted_split_fail]}
       m2: {members: [nv_svh_va_pension_pass]}
+      m3: {members: [nv_svh_va_pension_with_aa_no_double_deduct_fail]}
     households:
-      h_nv: {members: [nv_omitted_split_fail, nv_svh_va_pension_pass], state_code: {2026: NV}}
+      h_nv:
+        members:
+          [
+            nv_omitted_split_fail,
+            nv_svh_va_pension_pass,
+            nv_svh_va_pension_with_aa_no_double_deduct_fail,
+          ]
+        state_code: {2026: NV}
   output:
-    medicaid_ltss_individual_countable_income: [3_200, 2_700]
-    is_medicaid_ltss_income_eligible: [false, true]
+    medicaid_ltss_individual_countable_income: [3_200, 2_700, 3_050]
+    is_medicaid_ltss_income_eligible: [false, true, false]

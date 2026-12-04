@@ -98,8 +98,10 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         state = person.household("state_code", period)
         states = state.possible_values
         # SC MPPM 304.05.03 Ex. 1 & 304.19.01 disallow Income Trusts for acute
-        # hospital inpatients; NV MAM F-520.6(a)(2) restricts Miller Trusts to
-        # unearned income only.
+        # hospital inpatients. Nevada follows 42 U.S.C. § 1396p(d)(4)(B) and
+        # CMS State Medicaid Manual § 3259.7(C) allowing any income (including
+        # earned income) in a qualifying Miller Trust over NV MAM F-520.6(a)(2)
+        # (see us-nv:medicaid-ltss-qit-earned-income-restriction).
         hospital_no_qit = (
             (state == states.TN)
             | (state == states.MS)
@@ -115,8 +117,7 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
             | ia_invalid_trust
             | hospital_no_qit
             | (state == states.WA)
-            | (state == states.CO)
-            | (state == states.NV),
+            | (state == states.CO),
             income,
             np.maximum(income - deposits - additional_exclusion, 0.0),
         )

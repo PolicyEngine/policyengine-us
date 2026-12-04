@@ -9,12 +9,15 @@ class nv_medicaid_ltss_state_veterans_home_va_pension(Variable):
     definition_period = MONTH
     default_value = 0
     documentation = (
-        "Monthly Department of Veterans Affairs pension first paid after "
-        "Medicaid approval to an unmarried, childless continuing Nevada "
-        "Medicaid beneficiary residing in a qualifying State Veterans Home "
-        "(NV MAM E-300, PDF p. 44; 42 U.S.C. § 1396a(r)(1)(B)(i)). Excluded "
-        "from countable unearned income for qualifying continuing unmarried "
-        "residents in Nevada. A monthly formula resets this input to 0 in "
+        "Monthly qualifying Department of Veterans Affairs pension received "
+        "during continuing Medicaid eligibility by an unmarried, childless "
+        "Nevada Medicaid beneficiary residing in a qualifying State Veterans "
+        "Home (NV MAM E-300, PDF p. 44; post-eligibility treatment at "
+        "42 U.S.C. § 1396a(r)(1)(B)(i)). Excluded from countable unearned "
+        "income for qualifying continuing unmarried residents in Nevada, net "
+        "of any VA Aid & Attendance portion already excluded via "
+        "medicaid_ltss_va_aid_and_attendance_income so overlapping dollars are "
+        "never deducted twice. A monthly formula resets this input to 0 in "
         "unspecified months."
     )
     reference = (

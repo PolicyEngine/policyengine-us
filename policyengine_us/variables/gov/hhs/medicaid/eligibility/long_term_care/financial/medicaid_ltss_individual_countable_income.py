@@ -1518,7 +1518,7 @@ class medicaid_ltss_individual_countable_income(Variable):
         nv_svh_va_pension_excluded = where(
             nv_svh_eligible,
             np.minimum(
-                nv_svh_va_pension_raw,
+                np.maximum(nv_svh_va_pension_raw - va_aa_excluded, 0.0),
                 np.maximum(
                     unearned
                     - va_aa_excluded
@@ -1877,38 +1877,74 @@ class medicaid_ltss_individual_countable_income(Variable):
             ),
             0.0,
         )
-        # Nevada QITs are unearned-only (NV MAM F-520.6(a)(2), F-530). Attribute
-        # valid unearned QIT deposits explicitly funded from separate income
+        # Under 42 U.S.C. § 1396p(d)(4)(B) and CMS State Medicaid Manual
+        # § 3259.7(C), a Nevada Miller Trust may exclude both earned and
+        # unearned income (us-nv:medicaid-ltss-qit-earned-income-restriction).
+        # Attribute valid QIT deposits explicitly funded from separate income
         # (nv_medicaid_ltss_separate_income_deposited_to_qit) to separate income
-        # first; attribute any remaining unearned QIT deposit to community
-        # unearned income first, spilling into separate income only to the
-        # extent the unearned deposit exceeds community unearned income (e.g.
-        # when community income is wages that cannot fund a Nevada QIT).
-        nv_valid_qit_dep = where(
-            (state == states.NV)
-            & (person("medicaid_ltss_earned_income_deposited_to_qit", period) <= 0),
-            np.maximum(
-                _recover_cents(
-                    max_(
-                        person(
-                            "medicaid_ltss_unearned_income_deposited_to_qit", period
-                        ),
-                        0,
+        # first; attribute any remaining QIT deposit to community income first
+        # (fail-closed), spilling into separate income only to the extent the
+        # deposit exceeds available community funding capacity.
+        nv_unearned_qit_dep = where(
+            state == states.NV,
+            np.minimum(
+                np.maximum(
+                    _recover_cents(
+                        max_(
+                            person(
+                                "medicaid_ltss_unearned_income_deposited_to_qit",
+                                period,
+                            ),
+                            0,
+                        )
                     )
-                )
-                - _recover_cents(
-                    max_(
-                        person(
-                            "medicaid_ltss_exempt_unearned_income_deposited_to_qit",
-                            period,
-                        ),
-                        0,
-                    )
+                    - _recover_cents(
+                        max_(
+                            person(
+                                "medicaid_ltss_exempt_unearned_income_deposited_to_qit",
+                                period,
+                            ),
+                            0,
+                        )
+                    ),
+                    0.0,
                 ),
-                0.0,
+                _recover_cents(
+                    max_(person("medicaid_ltss_gross_unearned_income", period), 0)
+                ),
             ),
             0.0,
         )
+        nv_earned_qit_dep = where(
+            state == states.NV,
+            np.minimum(
+                np.maximum(
+                    _recover_cents(
+                        max_(
+                            person(
+                                "medicaid_ltss_earned_income_deposited_to_qit", period
+                            ),
+                            0,
+                        )
+                    )
+                    - _recover_cents(
+                        max_(
+                            person(
+                                "medicaid_ltss_exempt_earned_income_deposited_to_qit",
+                                period,
+                            ),
+                            0,
+                        )
+                    ),
+                    0.0,
+                ),
+                _recover_cents(
+                    max_(person("medicaid_ltss_gross_earned_income", period), 0)
+                ),
+            ),
+            0.0,
+        )
+        nv_valid_qit_dep = nv_unearned_qit_dep + nv_earned_qit_dep
         nv_sep_qit_dist_raw = _recover_cents(
             person(
                 "nv_medicaid_ltss_separate_qit_countable_distributions",
@@ -1937,31 +1973,38 @@ class medicaid_ltss_individual_countable_income(Variable):
             0.0,
         )
         # Exclude countable trust withdrawals (sd_ak_qit_distributions) from
-        # pre-QIT unearned funding capacity; a trust withdrawal cannot fund a
-        # QIT deposit. Subtract separate countable withdrawals
-        # (nv_sep_qit_dist, defaulting fail-closed to min(separate,
-        # withdrawals) when nv_medicaid_ltss_separate_qit_countable_distributions
-        # is omitted) from nv_raw_separate before computing pre-QIT community
-        # unearned capacity so separate trust withdrawals never shrink inferred
-        # community funding capacity and spill community deposits into separate
-        # income. When nv_medicaid_ltss_separate_income_deposited_to_qit is
-        # explicitly supplied (>= 0, including 0), honor that exact
-        # separate-income allocation without spilling community pension
-        # deposits into separate wages.
+        # pre-QIT funding capacity; a trust withdrawal cannot fund a QIT
+        # deposit. Subtract separate countable withdrawals (nv_sep_qit_dist,
+        # defaulting fail-closed to min(separate, withdrawals) when omitted)
+        # from nv_raw_separate before computing pre-QIT community capacity.
+        # When nv_medicaid_ltss_separate_income_deposited_to_qit is explicitly
+        # supplied (>= 0, including 0), honor that exact separate-income
+        # allocation.
         nv_pre_qit_total = (
             np.maximum(non_de_budget - sd_ak_qit_distributions, 0.0) + nv_valid_qit_dep
         )
         nv_pre_qit_unearned_countable = (
             np.maximum(non_de_budget - sd_ak_qit_distributions - earned, 0.0)
-            + nv_valid_qit_dep
+            + nv_unearned_qit_dep
         )
+        nv_pre_qit_earned_countable = earned + nv_earned_qit_dep
         nv_pre_qit_comm_total = np.maximum(
             nv_pre_qit_total - nv_non_withdrawal_separate, 0.0
         )
-        nv_pre_qit_unearned_comm = np.minimum(
-            nv_pre_qit_unearned_countable, nv_pre_qit_comm_total
+        nv_inferred_comm_unearned_qit = np.minimum(
+            nv_unearned_qit_dep,
+            np.minimum(nv_pre_qit_unearned_countable, nv_pre_qit_comm_total),
         )
-        nv_inferred_comm_qit = np.minimum(nv_valid_qit_dep, nv_pre_qit_unearned_comm)
+        nv_inferred_comm_earned_qit = np.minimum(
+            nv_earned_qit_dep,
+            np.minimum(
+                nv_pre_qit_earned_countable,
+                np.maximum(nv_pre_qit_comm_total - nv_inferred_comm_unearned_qit, 0.0),
+            ),
+        )
+        nv_inferred_comm_qit = (
+            nv_inferred_comm_unearned_qit + nv_inferred_comm_earned_qit
+        )
         nv_inferred_sep_qit = np.maximum(nv_valid_qit_dep - nv_inferred_comm_qit, 0.0)
         nv_sep_qit = where(
             has_nv_explicit_sep_qit, nv_explicit_sep_qit, nv_inferred_sep_qit

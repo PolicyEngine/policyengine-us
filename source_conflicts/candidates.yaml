@@ -21065,3 +21065,33 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
   note: Statute and approved State Plan govern over broader manual wording. PolicyEngine US preserves legally separate income unsplit via medicaid_ltss_applicant_separate_income and supports explicit separate-income QIT funding attribution via nv_medicaid_ltss_separate_income_deposited_to_qit.
+- id: us-nv:medicaid-ltss-qit-earned-income-restriction
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Nevada's Institutional Medicaid Qualified Income Trust (Miller Trust) screen, may countable earned income (or mixed earned and unearned income) deposited into an otherwise qualifying QIT be excluded for financial eligibility under 42 U.S.C. section 1396p(d)(4)(B) and CMS State Medicaid Manual section 3259.7(C), or is QIT funding restricted exclusively to unearned income under Nevada MAM F-520.6(a)(2)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(d)(4)(B)(i)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396p.htm
+  - kind: guidance
+    citation: CMS State Medicaid Manual, Transmittal 64, section 3259.7(C) (Nov. 1994), pp. 3-3-109.33-109.34
+    url: https://www.cms.gov/regulations-and-guidance/guidance/manuals/downloads/p45_03.zip
+  - kind: manual
+    citation: Nevada DWSS Medical Assistance Manual F-520.6(a)(2) and F-530 (MTL 03/25), p. 5
+    url: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/F-500_-_Treatment_of_Trusts.pdf#page=5
+  readings:
+    statute: 42 U.S.C. section 1396p(d)(4)(B)(i) covers a trust composed only of "pension, Social Security, and other income to the individual," and CMS State Medicaid Manual section 3259.7(C) states that "the trust must be composed only of income to the individual, from whatever source" and that "any income" placed in a qualifying Miller Trust is excluded when determining financial eligibility.
+    other: Nevada MAM F-520.6(a)(2) states that a Miller Trust must be "composed only of the individual's pensions, Social Security, and any other unearned income which the individual receives," omitting earned income and implying that wage-funded or mixed deposits do not qualify.
+  example: In 2026, a Nevada institutional applicant with $3,500 monthly wages depositing $600 into a QIT has $2,900 countable income and passes under 42 U.S.C. section 1396p(d)(4)(B) (versus $3,500 and failing under NV MAM F-520.6(a)(2)); similarly, an applicant with $500 wages + $3,000 unearned income depositing $200 wages and $700 unearned into a QIT has $2,600 countable income and passes under federal statute (versus $3,500 and failing under the manual).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_qit_adjusted_earned_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_qit_adjusted_unearned_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11767
+  state: ruled
+  note: Federal statute-first rule applies. PolicyEngine US excludes both valid earned and unearned QIT deposits in Nevada under 42 U.S.C. section 1396p(d)(4)(B)(i) and CMS State Medicaid Manual section 3259.7(C), overriding Nevada MAM F-520.6(a)(2)'s unearned-only manual wording.

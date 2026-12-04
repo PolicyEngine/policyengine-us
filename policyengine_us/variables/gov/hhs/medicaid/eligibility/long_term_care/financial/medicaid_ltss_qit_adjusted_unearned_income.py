@@ -159,12 +159,10 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
                 & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
             )
         ) & person("medicaid_ltss_is_hospital_inpatient", period)
-        # NV MAM F-520.6: a Nevada Miller Trust must be funded exclusively with
-        # unearned income; depositing any earned income invalidates the entire
-        # instrument, disqualifying the unearned trust deduction as well.
-        nv_mixed_earned_qit_invalid = (state == state.possible_values.NV) & (
-            person("medicaid_ltss_earned_income_deposited_to_qit", period) > 0
-        )
+        # Nevada follows 42 U.S.C. § 1396p(d)(4)(B) and CMS State Medicaid
+        # Manual § 3259.7(C) allowing both earned and unearned income in a
+        # qualifying Miller Trust over NV MAM F-520.6(a)(2)
+        # (see us-nv:medicaid-ltss-qit-earned-income-restriction).
         return where(
             invalid_opening_deposit
             | co_invalid_trust
@@ -172,7 +170,6 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
             | ok_invalid_trust
             | ia_invalid_trust
             | hospital_no_qit
-            | nv_mixed_earned_qit_invalid
             | (state == state.possible_values.WA),
             income,
             np.maximum(income - deposits - additional_exclusion, 0.0),
