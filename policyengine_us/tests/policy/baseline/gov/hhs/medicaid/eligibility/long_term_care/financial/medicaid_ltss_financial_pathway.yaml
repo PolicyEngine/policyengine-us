@@ -747,9 +747,29 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_is_initial_eligibility_determination: false
         medicaid_ltss_reported_gross_unearned_income: 1_525
+      id_delayed_first_app_spouse_a:
+        # IDAPA 16.03.05.762: delayed first application in a later calendar month
+        # (is_initial=true, applying_in_separation_month=false) -> modeled individually (SPECIAL_INCOME / true).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 1_525
+        id_medicaid_ltss_receives_aabd_cash_or_approved_ssi_aabd: true
+      id_delayed_first_app_spouse_b:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 1_525
     marital_units:
       m1: {members: [id_sep_month_spouse_a, id_sep_month_spouse_b]}
       m2: {members: [id_post_sep_spouse_a, id_post_sep_spouse_b]}
+      m3: {members: [id_delayed_first_app_spouse_a, id_delayed_first_app_spouse_b]}
     households:
       h_id:
         members:
@@ -758,6 +778,8 @@
             id_sep_month_spouse_b,
             id_post_sep_spouse_a,
             id_post_sep_spouse_b,
+            id_delayed_first_app_spouse_a,
+            id_delayed_first_app_spouse_b,
           ]
         state_code: {2026: ID}
   output:
@@ -766,4 +788,6 @@
       - UNMODELED
       - SPECIAL_INCOME
       - SPECIAL_INCOME
-    is_medicaid_ltss_financial_threshold_eligible: [false, false, true, true]
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+    is_medicaid_ltss_financial_threshold_eligible: [false, false, true, true, true, true]

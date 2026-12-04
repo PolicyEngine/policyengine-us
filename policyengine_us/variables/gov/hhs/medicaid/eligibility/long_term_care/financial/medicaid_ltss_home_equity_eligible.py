@@ -158,7 +158,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 if not np.isfinite(val) or val <= 0.0:
                     continue
                 mask = (~unique_dec6) & (arr32 == raw_val)
-                frac = Fraction(val).limit_denominator(64)
+                frac = Fraction(val).limit_denominator(1000)
                 cand = frac.numerator / float(frac.denominator)
                 if np.float32(cand) == raw_val:
                     out = np.where(mask, cand, out)

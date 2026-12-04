@@ -177,6 +177,7 @@ class medicaid_ltss_financial_pathway(Variable):
             & ~person("medicaid_ltss_has_community_spouse", period)
             & (person.marital_unit.nb_persons() == 2)
             & person("medicaid_ltss_is_initial_eligibility_determination", period)
+            & person("id_medicaid_ltss_applying_in_separation_month", period)
             & person.marital_unit.any(
                 (person("medicaid_ltss_ssi_income", period) > 0)
                 | person("receives_ssi", period)
