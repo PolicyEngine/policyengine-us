@@ -21056,7 +21056,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
   note: Federal statute-first rule applies. Callers set medicaid_ltss_setting=INSTITUTIONAL only when the federal 30-consecutive-day institutionalization requirement is satisfied.
 - id: us-va:medicaid-ltss-pre-2006-home-equity-approval-vs-application
@@ -21081,7 +21082,8 @@ candidates:
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_grandfathered_pre_2006_home_equity.py
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
   note: Federal statute-first rule applies. The shared medicaid_ltss_grandfathered_pre_2006_home_equity input follows DRA section 6014(b)'s application-filing date test.
 - id: us-va:medicaid-ltss-home-equity-child-dependency
@@ -21105,7 +21107,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
   note: Federal statute-first rule applies. Any resident child under age 21 (medicaid_ltss_home_occupied_by_child_under_21) exempts excess home equity.
 - id: us-va:medicaid-ltss-spousal-refusal-36-month-separation
@@ -21129,7 +21132,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
   note: Federal statute-first rule applies. The screen honors the federal 42 U.S.C. section 1396r-5(c)(3) refusal exception without importing a 36-month separation bar.
 - id: us-va:medicaid-ltss-first-half-excess-shelter-rounding
@@ -21153,7 +21157,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
   note: Federal statute-first rule applies. The screen computes the exact statutory 30% shelter threshold from the federal minimum MMMNA parameter.
 - id: us-pa:medicaid-ltss-mmmna-rounded-standards
@@ -21177,7 +21182,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
   note: Federal statute-first rule applies. The screen computes Pennsylvania's MMMNA from the exact federal statutory minimum base and 30% shelter threshold.
 - id: us-pa:medicaid-ltss-home-equity-march-2007-grandfather-date
@@ -21202,6 +21208,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_grandfathered_pre_2006_home_equity.py
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
   note: Federal statute-first rule applies. The shared medicaid_ltss_grandfathered_pre_2006_home_equity input follows DRA section 6014(b)'s January 1, 2006 federal cutoff.
