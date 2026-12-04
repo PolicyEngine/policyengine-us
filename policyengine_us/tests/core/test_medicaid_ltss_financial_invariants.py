@@ -4662,3 +4662,58 @@ def test_batch3_round32_regressions():
         True,
         True,
     ]
+
+    # 10 (R35 P2 #2): Situation-backed Simulation same-period dense overwrite [-0.0, 0.0] over July 1/1 rational shares survives drop_computed_arrays() in BOTH calculation orders (immediate drop before calculate, and calculate -> drop -> calculate).
+    sit_same_r35 = {
+        "people": {
+            "p1": {
+                "medicaid_ltss_home_market_value": {
+                    "2026-06": 1_200_000,
+                    "2026-07": 1_200_000,
+                },
+                "medicaid_ltss_home_ownership_share": {"2026-06": 1.0},
+                "medicaid_ltss_home_ownership_share_numerator": {"2026-07": 1},
+                "medicaid_ltss_home_ownership_share_denominator": {"2026-07": 1},
+            },
+            "p2": {
+                "medicaid_ltss_home_market_value": {
+                    "2026-06": 1_200_000,
+                    "2026-07": 1_200_000,
+                },
+                "medicaid_ltss_home_ownership_share": {"2026-07": 0.0},
+                "medicaid_ltss_home_ownership_share_numerator": {"2026-07": 1},
+                "medicaid_ltss_home_ownership_share_denominator": {"2026-07": 1},
+            },
+        },
+        "marital_units": {
+            "m1": {"members": ["p1"]},
+            "m2": {"members": ["p2"]},
+        },
+        "households": {
+            "h": {"members": ["p1", "p2"], "state_code": {YEAR: "GA"}},
+        },
+    }
+    sim_drop_first = Simulation(situation=sit_same_r35)
+    sim_drop_first.set_input(
+        "medicaid_ltss_home_ownership_share",
+        "2026-07",
+        [np.float32(-0.0), np.float32(0.0)],
+    )
+    sim_drop_first.drop_computed_arrays()
+    assert list(
+        sim_drop_first.calculate("medicaid_ltss_home_equity_eligible", "2026-07")
+    ) == [True, True]
+
+    sim_calc_first = Simulation(situation=sit_same_r35)
+    sim_calc_first.set_input(
+        "medicaid_ltss_home_ownership_share",
+        "2026-07",
+        [np.float32(-0.0), np.float32(0.0)],
+    )
+    assert list(
+        sim_calc_first.calculate("medicaid_ltss_home_equity_eligible", "2026-07")
+    ) == [True, True]
+    sim_calc_first.drop_computed_arrays()
+    assert list(
+        sim_calc_first.calculate("medicaid_ltss_home_equity_eligible", "2026-07")
+    ) == [True, True]

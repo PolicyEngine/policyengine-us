@@ -312,12 +312,6 @@ class medicaid_ltss_home_equity_eligible(Variable):
                                             if 0 <= ax_idx < n_base:
                                                 mask[ax_idx::n_base] = True
                                                 any_sit_for_period = True
-                    if any_sit_for_period:
-                        default_val = holder.variable.default_value
-                        omitted = ~mask
-                        if np.any(omitted) and np.any(arr_np[omitted] != default_val):
-                            return np.ones(n_people, dtype=bool), True
-                        return mask, False
                     if var_name in (
                         "medicaid_ltss_home_ownership_share",
                         "medicaid_ltss_home_ownership_share_numerator",
@@ -330,7 +324,22 @@ class medicaid_ltss_home_equity_eligible(Variable):
                             else None
                         )
                         if marker_arr is not None:
-                            m_mask = np.asarray(marker_arr, dtype=np.int64) != 0
+                            m_raw = np.asarray(marker_arr, dtype=np.int64)
+                            if np.any(m_raw == 2):
+                                return np.ones(n_people, dtype=bool), True
+                    if any_sit_for_period:
+                        default_val = holder.variable.default_value
+                        omitted = ~mask
+                        if np.any(omitted) and np.any(arr_np[omitted] != default_val):
+                            return np.ones(n_people, dtype=bool), True
+                        return mask, False
+                    if var_name in (
+                        "medicaid_ltss_home_ownership_share",
+                        "medicaid_ltss_home_ownership_share_numerator",
+                        "medicaid_ltss_home_ownership_share_denominator",
+                    ):
+                        if marker_arr is not None:
+                            m_mask = m_raw != 0
                             omitted = ~m_mask
                             if np.any(omitted) and np.any(
                                 arr_np[omitted] != holder.variable.default_value
