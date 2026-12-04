@@ -21142,18 +21142,21 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Does Wyoming exclude monthly VA service-connected disability compensation up to 100% FPL for the 300% special-income institutional group, or count it under 42 U.S.C. section 1396b(f)(4)(C) and approved WY State Plan Attachment 2.6-A Supplement 8a p. 3 (TN 05-004)?
+  question: Does Wyoming exclude monthly VA service-connected disability compensation up to 100% FPL for the 300% special-income institutional group under Wyo. Stat. section 42-4-106(d) and WY EOM POL M901, or count it under 42 U.S.C. section 1396b(f)(4)(C) and approved WY State Plan Attachment 2.6-A Supplement 8a p. 3 (TN 05-004)?
   sources:
   - kind: statute
     citation: 42 U.S.C. section 1396b(f)(4)(C) and approved WY State Plan Attachment 2.6-A Supplement 8a p. 3 (TN 05-004)
     url: https://health.wyo.gov/wp-content/uploads/2018/04/ATT-2.6-A-SUP-1.pdf#page=28
+  - kind: statute
+    citation: Wyo. Stat. section 42-4-106(d)
+    url: https://www.wyoleg.gov/statutes/compress/title42.pdf#page=47
   - kind: manual
     citation: Wyoming Medicaid Eligibility Online Manual POL M901 (Counting Income)
     url: https://ecom.wyo.gov/m900-income/m901-counting-income
   readings:
-    statute: Approved WY State Plan Attachment 2.6-A Supplement 8a p. 3 (TN 05-004) applies the 1902(r)(2) VA service-connected disability disregard (at or below 100% FPL) only to enumerated non-300%-cap eligibility groups and omits the section 1902(a)(10)(A)(ii)(V) 300% institutional special-income group, which 42 U.S.C. section 1396b(f)(4)(C) evaluates on gross income without section 1382a(b) disregards.
-    other: Wyoming EOM POL M901 describes VA service-connected disability exclusions broadly without explicitly excluding the 300% institutional special-income group.
-  example: A Wyoming nursing-facility applicant with $2,200 Social Security plus $1,000 VA service-connected disability compensation ($3,200 gross, no QIT) exceeds the $2,982 cap under 42 U.S.C. section 1396b(f)(4)(C) and Supplement 8a p. 3 versus passing at $2,200 if excluded.
+    statute: Under 42 U.S.C. section 1396b(f)(4)(C), the 300% special-income institutional group (section 1902(a)(10)(A)(ii)(V)) evaluates gross income without section 1382a(b) disregards, and approved WY State Plan Attachment 2.6-A Supplement 8a p. 3 (TN 05-004) restricts Wyoming's section 1902(r)(2) VA service-connected disability disregard (at or below 100% FPL) to enumerated non-300%-cap eligibility groups (omitting section 1902(a)(10)(A)(ii)(V)).
+    other: Wyo. Stat. section 42-4-106(d) broadly states that in any assistance program under Title 42 Chapter 4, compensation received for a veteran's service-connected disability shall not be counted if on an annual basis it is not more than the federal poverty level, and WY EOM POL M901 repeats that exclusion without restricting it away from the 300% institutional group.
+  example: A Wyoming nursing-facility applicant with $2,200 Social Security plus $1,000 monthly VA service-connected disability compensation ($12,000/yr <= 2026 FPL; $3,200 total gross, no QIT) fails under 42 U.S.C. section 1396b(f)(4)(C) and Supplement 8a p. 3 versus passing at $2,200 under Wyo. Stat. section 42-4-106(d) and POL M901.
   pe_us:
     follows: statute
     code:
@@ -21161,7 +21164,32 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
-  note: Federal statute-first rule and approved State Plan Supplement 8a p. 3 govern; ordinary VA service-connected disability compensation remains countable toward Wyoming's 300% special income cap (only federally excluded VA Aid & Attendance/UME is excluded).
+  note: Federal statute-first rule (42 U.S.C. section 1396b(f)(4)(C)) and CMS-approved State Plan Supplement 8a p. 3 govern over unapproved state-statute breadth in Wyo. Stat. section 42-4-106(d) and POL M901; ordinary VA service-connected disability compensation remains countable toward Wyoming's 300% special income cap (only federally excluded VA Aid & Attendance/UME is excluded).
+- id: us-wy:medicaid-ltss-special-income-limit-strict-vs-inclusive
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For Wyoming's 300% special-income institutional Medicaid group, must countable monthly income be strictly less than 300% of the SSI federal benefit rate ($2,982 in 2026) under approved WY State Plan Attachment 2.6-A Supplement 1 p. 6a, or may it equal $2,982 under WY EOM POL M1001A and Table 1A?
+  sources:
+  - kind: plan
+    citation: Approved Wyoming Medicaid State Plan Attachment 2.6-A, Supplement 1, Page 6a (435.231)
+    url: https://health.wyo.gov/wp-content/uploads/2018/04/ATT-2.6-A-SUP-1.pdf#page=7
+  - kind: manual
+    citation: Wyoming Medicaid Eligibility Online Manual POL M1001A and Table 1A
+    url: https://ecom.wyo.gov/m1000-aged-blind-or-disabled-program/m1001-institutional-related/m1001a-nursing-homeswing-bed
+  readings:
+    statute: Approved Wyoming State Plan Attachment 2.6-A Supplement 1 p. 6a covers aged, blind, and disabled institutionalized individuals "if their income is less than 300 percent of the SSI payment level" (strict inequality <).
+    other: Wyoming EOM Table 1A and POL M1001A treat $2,982.00 as an inclusive maximum income standard (<=).
+  example: A Wyoming nursing-facility applicant with exactly $2,982.00 in monthly countable income (and no QIT) is ineligible under approved State Plan Supplement 1 p. 6a (strict < $2,982.00) versus eligible under EOM M1001A (<= $2,982.00).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Approved State Plan text (strict less than 300% SSI) governs over informal agency manual wording in WY EOM M1001A/Table 1A.
 - id: us-va:medicaid-ltss-first-of-month-csra-snapshot
   program: medicaid-ltss
   years:
@@ -21289,3 +21317,54 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
   note: Federal statute-first rule applies. The shared medicaid_ltss_grandfathered_pre_2006_home_equity input follows DRA section 6014(b)'s January 1, 2006 federal cutoff over 55 Pa. Code section 178.62a.
+- id: us-pa:medicaid-ltss-mno-six-month-income-limit
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is Pennsylvania's six-month Medically Needy Only (MNO) income limit for a 1-person institutional assistance unit $2,450 under codified 55 Pa. Code section 181.14 and Chapter 181 Appendix F, or $2,550 ($425/month) under PA DHS LTC Handbook Chapter 468 Appendix A and DHS website guidance?
+  sources:
+  - kind: regulation
+    citation: 55 Pa. Code section 181.14 and Chapter 181 Appendix F (Six-Month Period MNIL - 1 Person)
+    url: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/055_0181.pdf#page=84
+  - kind: guidance
+    citation: Pennsylvania DHS Medicaid Payment for Long-Term Care guidance and LTC Handbook Chapter 468 Appendix A
+    url: https://www.pa.gov/agencies/dhs/resources/aging-physical-disabilities/medicaid-payment-long-term-care
+  readings:
+    statute: Codified 55 Pa. Code section 181.14 incorporates Chapter 181 Appendix F, which sets the six-month Medically Needy Income Limit (MNIL) for 1 person at $2,450.
+    other: PA DHS LTC Handbook Chapter 468 Appendix A and PA DHS website guidance publish a six-month 1-person MNO income limit of $2,550 ($425/month).
+  example: A Pennsylvania nursing-facility MNO applicant with a six-month net spenddown balance of $2,505 is ineligible under codified 55 Pa. Code Chapter 181 Appendix F ($2,450 six-month limit) versus eligible under PA DHS guidance ($2,550 six-month limit).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/pa/medically_needy/income_level.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Codified regulation-first rule applies. The parameter follows 55 Pa. Code Chapter 181 Appendix F ($2,450 six-month limit = $408.3333333333333/month) over uncodified PA DHS handbook/website guidance ($2,550).
+- id: us-pa:medicaid-ltss-projected-cost-of-care-rate
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Pennsylvania's MNO institutional spenddown budget, are projected institutional care expenses valued at the Medicaid reimbursement rate under 42 C.F.R. section 435.831(g)(1), or at the facility's private rate under 55 Pa. Code section 181.14(e)(7)?
+  sources:
+  - kind: regulation
+    citation: 42 C.F.R. section 435.831(g)(1)
+    url: https://www.ecfr.gov/current/title-42/section-435.831
+  - kind: regulation
+    citation: 55 Pa. Code section 181.14(e)(7)
+    url: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.14.html
+  readings:
+    statute: 42 C.F.R. section 435.831(g)(1) authorizes projecting institutional expenses at the Medicaid reimbursement rate for the facility level of care.
+    other: 55 Pa. Code section 181.14(e)(7) projects skilled nursing or intermediate care costs for up to 6 months "at the private rate for the appropriate level of care anticipated to be received".
+  example: For a Pennsylvania nursing-facility applicant with $5,000 monthly countable income where the facility's Medicaid reimbursement rate is $4,400/month and private rate is $9,000/month, projecting at the Medicaid rate leaves a $600/month ($3,600 six-month) balance above the $2,450 MNIL versus $0 balance at the private rate.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_cost_of_care.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal regulation-first rule applies. The medicaid_ltss_cost_of_care caller contract specifies supplying the projected Medicaid reimbursement rate under 42 C.F.R. section 435.831(g)(1) rather than the private rate in 55 Pa. Code section 181.14(e)(7).

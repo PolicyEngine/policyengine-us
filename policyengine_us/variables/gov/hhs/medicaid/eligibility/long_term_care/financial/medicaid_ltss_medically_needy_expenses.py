@@ -18,9 +18,9 @@ class medicaid_ltss_medically_needy_expenses(Variable):
         "Washington, omit source receipts already removed by "
         "wa_medicaid_ltss_excluded_income (including modeled interest, "
         "dividends, SSI, and state public assistance) to avoid a duplicate "
-        "deduction. A monthly formula resets this input to 0 in any month "
-        "where it is not explicitly supplied so a one-time medical expense "
-        "applied in one month never carries forward into later months."
+        "deduction. Washington preserves recurring-expense carry-forward "
+        "across months when omitted, whereas Virginia and Pennsylvania only "
+        "deduct expenses in months where explicitly supplied."
     )
     reference = (
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1395",
@@ -28,7 +28,3 @@ class medicaid_ltss_medically_needy_expenses(Variable):
         "https://www.dmas.virginia.gov/media/hvka3cem/chapter-m14-long-term-care.pdf#page=204",
         "https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.14.html",
     )
-
-    def formula(person, period, parameters):
-        # A formula stops a one-month medical expense from carrying into later months.
-        return 0

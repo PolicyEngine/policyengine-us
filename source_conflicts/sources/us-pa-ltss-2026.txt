@@ -43,3 +43,15 @@ VERBATIM CAPTURE: 55 Pa. Code § 178.62a (https://www.pacodeandbulletin.gov/secu
 (1) The home is the residence of the community spouse.
 (2) The home is the residence of a child who is under 21 years of age or a child who is blind or permanently and totally disabled as defined in section 1611(a)(3) of the Social Security Act (42 U.S.C.A. § 1382c(a)(3)), regarding definitions.
 (d) Consistent with section 1917(f)(1)(C) of the Social Security Act, the dollar amount specified in subsection (a) shall be increased, beginning January 1, 2011, from year to year based on the percentage increase in the Consumer Price Index for all urban consumers (all items; United States city average), rounded to the nearest $1,000.
+
+---
+VERBATIM CAPTURE: 55 Pa. Code Chapter 181, Appendix F (https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/055_0181.pdf#page=84)
+APPENDIX F
+SIX-MONTH PERIOD MEDICALLY NEEDY INCOME LIMITS (MNIL)
+1 PERSON: $2,450
+2 PERSONS: $2,650
+3 PERSONS: $2,800
+
+---
+VERBATIM CAPTURE: 55 Pa. Code § 181.14(e)(7) (https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.14.html)
+(7) For an applicant/recipient receiving skilled nursing care or intermediate care, the projected cost of his care, for a period not to exceed 6 months, at the private rate for the appropriate level of care anticipated to be received by the applicant/recipient in the skilled nursing or intermediate care facility.

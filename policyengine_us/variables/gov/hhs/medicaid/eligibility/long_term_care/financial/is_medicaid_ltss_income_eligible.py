@@ -128,7 +128,7 @@ class is_medicaid_ltss_income_eligible(Variable):
         )
         special_income_eligible = (
             where(
-                (state == states.GA) | (state == states.MS),
+                (state == states.GA) | (state == states.MS) | (state == states.WY),
                 income_cents < limit_cents,
                 income_cents <= limit_cents,
             )
@@ -220,12 +220,13 @@ class is_medicaid_ltss_income_eligible(Variable):
                 ),
                 mn_unearned_base,
             )
-            # VA excludes wholly state/local needs-based assistance from
-            # countable unearned income (DMAS M1460.611; 20 CFR 416.1124(c)(2));
-            # PA counts it in unearned income but allows the $20 general
-            # disregard against it (55 Pa. Code § 181.131(b)).
+            # VA (DMAS M1460.611) and PA (approved State Plan Attachment 2.6-A
+            # p. 44; 42 CFR § 435.831(b)(2); 20 CFR § 416.1124(c)(2)) both use
+            # SSI methodology for ABD medically needy and therefore exclude
+            # wholly state/local needs-based assistance from countable unearned
+            # income (and remove it from the $20 general disregard bar).
             mn_unearned = np.where(
-                st_t == st_vals.VA,
+                (st_t == st_vals.VA) | (st_t == st_vals.PA),
                 np.maximum(mn_unearned_base - mn_state_local_nb, 0.0),
                 mn_unearned_base,
             )
@@ -313,11 +314,37 @@ class is_medicaid_ltss_income_eligible(Variable):
                 "medicaid_ltss_medically_needy_expenses_precision_residual",
                 target_period,
             )
+            # VA and PA only deduct medicaid_ltss_medically_needy_expenses in
+            # months where explicitly supplied (preventing one-time expenses
+            # from carrying across months while preserving WA carry-forward).
+            exp_explicit = np.ones(person.count, dtype=bool)
+            if getattr(person, "simulation", None) is not None:
+                exp_mk_h = person.get_holder(
+                    "medicaid_ltss_medically_needy_expenses_explicit_marker"
+                )
+                exp_h = person.get_holder("medicaid_ltss_medically_needy_expenses")
+                if exp_mk_h is not None and exp_mk_h.get_input_periods(
+                    branch_name=branch_name
+                ):
+                    exp_explicit = np.asarray(
+                        person(
+                            "medicaid_ltss_medically_needy_expenses_explicit_marker",
+                            target_period,
+                        ),
+                        dtype=bool,
+                    )
+                elif exp_h is not None and exp_h.get_input_periods(
+                    branch_name=branch_name
+                ):
+                    has_tp = target_period in exp_h.get_input_periods(
+                        branch_name=branch_name
+                    )
+                    exp_explicit = np.full(person.count, has_tp, dtype=bool)
             coc_t = max_(person("medicaid_ltss_cost_of_care", target_period), 0)
             coc_res_t = person(
                 "medicaid_ltss_cost_of_care_precision_residual", target_period
             )
-            mn_exp64 = _with_residual64(exp_t, exp_res_t)
+            mn_exp64 = np.where(exp_explicit, _with_residual64(exp_t, exp_res_t), 0.0)
             coc64 = _with_residual64(coc_t, coc_res_t)
             return abd_mn_ci - mn_exp64 - coc64
 
@@ -351,21 +378,54 @@ class is_medicaid_ltss_income_eligible(Variable):
             & (pathway == pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
         )
         if np.any(pa_mn_active):
-            pa_six_month_balance = cur_month_balance.copy()
-            pa_six_month_limit = float(p.pa.medically_needy.income_level)
-            for offset in range(1, 6):
-                m_period = period.offset(offset, "month")
-                pa_six_month_balance = pa_six_month_balance + _abd_mn_month_balance(
-                    m_period
+            pa_start_offsets = np.maximum(
+                np.asarray(
+                    person("pa_medicaid_ltss_mno_budget_start_offset", period),
+                    dtype=int,
+                ),
+                0,
+            )
+            pa_budget_lens = np.clip(
+                np.asarray(
+                    person("pa_medicaid_ltss_mno_budget_months", period),
+                    dtype=int,
+                ),
+                1,
+                9,
+            )
+            pa_budget_balance = np.zeros(person.count, dtype=np.float64)
+            pa_budget_limit = np.zeros(person.count, dtype=np.float64)
+            month_cache = {0: cur_month_balance}
+            limit_cache = {0: float(p.pa.medically_needy.income_level)}
+            unique_windows = {
+                (int(pa_start_offsets[i]), int(pa_budget_lens[i]))
+                for i in np.flatnonzero(pa_mn_active)
+            }
+            for start_off, b_len in unique_windows:
+                win_mask = (
+                    pa_mn_active
+                    & (pa_start_offsets == start_off)
+                    & (pa_budget_lens == b_len)
                 )
-                pa_six_month_limit += float(
-                    parameters(
-                        m_period
-                    ).gov.hhs.medicaid.eligibility.long_term_care.financial.pa.medically_needy.income_level
-                )
+                win_bal = np.zeros(person.count, dtype=np.float64)
+                win_lim = 0.0
+                for k in range(b_len):
+                    rel = k - start_off
+                    if rel not in month_cache:
+                        m_period = period.offset(rel, "month")
+                        month_cache[rel] = _abd_mn_month_balance(m_period)
+                        limit_cache[rel] = float(
+                            parameters(
+                                m_period
+                            ).gov.hhs.medicaid.eligibility.long_term_care.financial.pa.medically_needy.income_level
+                        )
+                    win_bal = win_bal + month_cache[rel]
+                    win_lim += limit_cache[rel]
+                pa_budget_balance = np.where(win_mask, win_bal, pa_budget_balance)
+                pa_budget_limit = np.where(win_mask, win_lim, pa_budget_limit)
             pa_institutional_mn_eligible = pa_mn_active & (
-                np.round(np.maximum(pa_six_month_balance, 0.0), 6)
-                <= np.round(pa_six_month_limit, 6)
+                np.round(np.maximum(pa_budget_balance, 0.0), 6)
+                <= np.round(pa_budget_limit, 6)
             )
         else:
             pa_institutional_mn_eligible = np.zeros_like(

@@ -5126,3 +5126,103 @@ def test_batch7_round5_regressions():
         assert bool(
             sim_csra_ref.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
         )
+
+
+def test_batch8_round3_non_yaml_regressions():
+    """Guard Batch 8 Round-3 non-YAML regressions: post-build countable_income override, pre-2026 preservation, VA tax-assessed 2-point axis precision, and direct-vs-reported residual isolation."""
+    # 1 (P1 #10a): Post-build set_input on medicaid_ltss_countable_income updates VA pathway & eligibility.
+    sim_va = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "va_medicaid_ltss_locality_group": {PERIOD: "GROUP_I"},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_900},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_600},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "VA"}}},
+        }
+    )
+    assert (
+        sim_va.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[0]
+        == "SPECIAL_INCOME"
+    )
+    sim_va.set_input("medicaid_ltss_countable_income", PERIOD, [3_000.0])
+    assert (
+        sim_va.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[0]
+        == "INSTITUTIONAL_MEDICALLY_NEEDY"
+    )
+    assert bool(sim_va.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 2 (P1 #10b): Pre-2026 situation input on medicaid_ltss_countable_income stays intact (not zeroed).
+    sim_pre26 = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "medicaid_ltss_countable_income": {"2025-12": 3_000},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {2025: "VA"}}},
+        }
+    )
+    assert float(
+        sim_pre26.calculate("medicaid_ltss_countable_income", "2025-12")[0]
+    ) == pytest.approx(3_000.0, abs=0.01)
+
+    # 3 (P2 #1a): VA 2-point tax-assessed axis preserves exact float64 cent precision [752000.00, 752000.01].
+    sim_va_ax = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "medicaid_ltss_home_ownership_share": {PERIOD: 1.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "VA"}}},
+            "axes": [
+                [
+                    {
+                        "name": "va_medicaid_ltss_home_tax_assessed_value",
+                        "period": PERIOD,
+                        "index": 0,
+                        "min": 752_000.00,
+                        "max": 752_000.01,
+                        "count": 2,
+                    }
+                ]
+            ],
+        }
+    )
+    assert list(sim_va_ax.calculate("medicaid_ltss_home_equity_eligible", PERIOD)) == [
+        True,
+        False,
+    ]
+
+    # 4 (P2 #1b): Reported gross residual must not pollute superseding direct gross input.
+    sim_res_iso = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "va_medicaid_ltss_locality_group": {PERIOD: "GROUP_I"},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        PERIOD: 140_441.96
+                    },
+                    "medicaid_ltss_gross_unearned_income": {PERIOD: 4_000.00},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 3_558.06},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "VA"}}},
+        }
+    )
+    assert bool(sim_res_iso.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])

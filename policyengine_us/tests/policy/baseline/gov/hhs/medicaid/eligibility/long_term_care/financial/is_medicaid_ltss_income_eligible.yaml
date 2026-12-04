@@ -5301,23 +5301,25 @@
     medicaid_ltss_countable_income: [12_010, 12_790, 12_010, 2_010, 2_970, 12_010, 3_500, 0, 2_950, 0, 3_250, 2_500, 2_500]
     is_medicaid_ltss_income_eligible: [false, false, false, true, true, false, false, false, true, false, false, true, true]
 
-- name: Case 74, Wyoming 300% cap + NF Miller Trust + acute-hospital QIT bar + VA A&A, Virginia Jan-Jun 2026 Group I/II/III ABD Medically Needy spenddown ($410.05/$473.14/$615.08), and Pennsylvania NMP/MNO ($425/mo) spenddown with SSI earned disregards and no QIT.
+- name: Case 74, Wyoming strict < 300% cap (approved WY State Plan Sup. 1 p. 6a) + NF Miller Trust + acute-hospital QIT bar + VA A&A, Virginia Jan-Jun 2026 Group I/II/III ABD Medically Needy spenddown ($410.05/$473.14/$615.08), and Pennsylvania NMP/MNO ($2,450 six-month Appendix F limit) spenddown with SSI earned disregards and no QIT.
   period: 2026-06
   input:
     people:
       wy_at_cap:
+        # Approved WY State Plan Attachment 2.6-A Sup. 1 p. 6a sets strict < 300% SSI ($2,982 fails).
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 2_982
       wy_over_cap_qit_nf:
+        # $4,000 - $1,018.01 QIT deposit = $2,981.99 < $2,982 -> passes.
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 4_000
-        medicaid_ltss_unearned_income_deposited_to_qit: 1_018
+        medicaid_ltss_unearned_income_deposited_to_qit: 1_018.01
       wy_qit_hosp_disallowed:
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
@@ -5371,27 +5373,29 @@
         medicaid_ltss_reported_gross_unearned_income: 4_000
         medicaid_ltss_cost_of_care: 3_364.92
       pa_mn_unearned_pass:
+        # $4,000 - $20 - $3,571.67 = $408.33/mo * 6 = $2,449.98 <= $2,450 (55 Pa. Code Ch. 181 Appendix F).
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 4_000
-        medicaid_ltss_cost_of_care: 3_555
+        medicaid_ltss_cost_of_care: 3_571.67
       pa_mn_unearned_fail:
+        # $4,000 - $20 - $3,571.66 = $408.34/mo * 6 = $2,450.04 > $2,450.
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 4_000
-        medicaid_ltss_cost_of_care: 3_554.99
+        medicaid_ltss_cost_of_care: 3_571.66
       pa_mn_earned_disregards_pass:
-        # Gross $3,085 > $2,982 -> MNO; unused $20 general + $65 + 1/2 earned => $1,500 countable; $1,500 - $1,075 = $425 <= $425.
+        # Gross $3,085 > $2,982 -> MNO; unused $20 general + $65 + 1/2 earned => $1,500 countable; $1,500 - $1,091.67 = $408.33/mo ($2,449.98 <= $2,450).
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_earned_income: 3_085
-        medicaid_ltss_cost_of_care: 1_075
+        medicaid_ltss_cost_of_care: 1_091.67
       pa_qit_ignored_in_nmp:
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
@@ -5446,7 +5450,7 @@
     medicaid_ltss_countable_income:
       [
         2_982,
-        2_982,
+        2_981.99,
         4_000,
         3_000,
         2_900,
@@ -5461,7 +5465,7 @@
       ]
     is_medicaid_ltss_income_eligible:
       [
-        true,
+        false,
         true,
         false,
         false,
@@ -5536,12 +5540,12 @@
   output:
     is_medicaid_ltss_income_eligible: [true, false, true, true, true]
 
-- name: Case 76, Round-2 PA six-month MNO spenddown ($2,550 limit), VA/PA state-local needs-based assistance, prohibited QIT needs-based guard, WY Hospice QIT bar, VA float64 precision above $131k, and VA direct countable_income override isolated from WY.
+- name: Case 76, Round-2/3 PA six-month MNO spenddown ($2,450 Appendix F limit & conflict boundary), PA federal SSI state-local needs-based exclusion, prohibited QIT needs-based guard, WY Hospice QIT bar (monthly + annual earned/unearned) & VA service-connected disability counting, VA float64 precision above $131k, and VA direct countable_income override isolated from WY.
   period: 2026-07
   input:
     people:
       pa_6mo_fail:
-        # July $380 + Aug-Dec 5*$480 = $2,780 > $2,550 six-month MNO limit.
+        # July $380 + Aug-Dec 5*$480 = $2,780 > $2,450 six-month MNO limit.
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
@@ -5555,30 +5559,30 @@
           2026-11: 2_500
           2026-12: 2_500
       pa_state_nb_pass:
-        # 6 months of $2,960 earned + $40 wholly state-funded needs-based unearned + $1,050 expenses -> $20 disregard on unearned -> $417.50/mo ($2,505 <= $2,550).
+        # 42 CFR 435.831(b)(2) & 20 CFR 416.1124(c)(2): $3,000 earned + $100 wholly state-funded needs-based aid (also flagged in needs_based_income) + $1,070 monthly expenses -> $100 excluded, ($3,000 - $20 - $65)/2 = $1,457.50 - $1,070 = $387.50/mo -> $2,325 <= $2,450 -> passes.
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
-        medicaid_ltss_reported_gross_earned_income: 2_960
-        medicaid_ltss_reported_gross_unearned_income: 40
-        medicaid_ltss_state_local_needs_based_assistance: 40
+        medicaid_ltss_reported_gross_earned_income: 3_000
+        medicaid_ltss_reported_gross_unearned_income: 100
+        medicaid_ltss_needs_based_income: 100
+        medicaid_ltss_state_local_needs_based_assistance: 100
         medicaid_ltss_medically_needy_expenses:
-          2026-07: 1_050
-          2026-08: 1_050
-          2026-09: 1_050
-          2026-10: 1_050
-          2026-11: 1_050
-          2026-12: 1_050
-      pa_fed_nb_fail:
-        # Federally funded $40 needs-based barred from $20 unearned disregard -> $427.50/mo ($2,565 > $2,550).
+          2026-07: 1_070
+          2026-08: 1_070
+          2026-09: 1_070
+          2026-10: 1_070
+          2026-11: 1_070
+          2026-12: 1_070
+      pa_between_2450_2550_fail:
+        # Distinguishing test for us-pa:medicaid-ltss-mno-six-month-income-limit: $417.50/mo * 6 = $2,505 fails codified $2,450 Appendix F limit (would pass uncodified $2,550 guidance).
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_earned_income: 2_960
         medicaid_ltss_reported_gross_unearned_income: 40
-        medicaid_ltss_needs_based_income: 40
         medicaid_ltss_medically_needy_expenses:
           2026-07: 1_050
           2026-08: 1_050
@@ -5587,7 +5591,7 @@
           2026-11: 1_050
           2026-12: 1_050
       pa_prohibited_qit_nb_fail:
-        # Prohibited $10 QIT deposit must not expand $20 disregard ($430/mo * 6 = $2,580 > $2,550).
+        # Prohibited $10 QIT deposit must not expand $20 disregard ($430/mo * 6 = $2,580 > $2,450).
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
@@ -5604,7 +5608,31 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         wy_medicaid_ltss_is_hospice: true
         medicaid_ltss_reported_gross_unearned_income: 4_000
-        medicaid_ltss_unearned_income_deposited_to_qit: 1_018
+        medicaid_ltss_unearned_income_deposited_to_qit: 1_020
+      wy_hospice_annual_u_qit_barred:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        wy_medicaid_ltss_is_hospice: true
+        social_security_retirement: {2026: 48_000}
+        medicaid_ltss_unearned_income_deposited_to_qit: 1_020
+      wy_hospice_annual_e_qit_barred:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        wy_medicaid_ltss_is_hospice: true
+        employment_income: {2026: 48_000}
+        medicaid_ltss_earned_income_deposited_to_qit: 1_020
+      wy_va_sc_disability_counted_fail:
+        # Distinguishing test for us-wy:medicaid-ltss-service-connected-disability-exclusion: $2,200 SS + $1,000 VA disability = $3,200 fails 300% cap.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        social_security_retirement: {2026: 26_400}
+        veterans_benefits: {2026: 12_000}
       va_float64_high_pass:
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
@@ -5640,34 +5668,57 @@
     marital_units:
       m1: {members: [pa_6mo_fail]}
       m2: {members: [pa_state_nb_pass]}
-      m3: {members: [pa_fed_nb_fail]}
+      m3: {members: [pa_between_2450_2550_fail]}
       m4: {members: [pa_prohibited_qit_nb_fail]}
       m5: {members: [wy_hospice_qit_barred]}
-      m6: {members: [va_float64_high_pass]}
-      m7: {members: [va_float64_high_fail]}
-      m8: {members: [va_direct_ci_pass]}
-      m9: {members: [wy_hosp_unzeroed_fail]}
+      m6: {members: [wy_hospice_annual_u_qit_barred]}
+      m7: {members: [wy_hospice_annual_e_qit_barred]}
+      m8: {members: [wy_va_sc_disability_counted_fail]}
+      m9: {members: [va_float64_high_pass]}
+      m10: {members: [va_float64_high_fail]}
+      m11: {members: [va_direct_ci_pass]}
+      m12: {members: [wy_hosp_unzeroed_fail]}
     households:
       h_pa:
         members:
           [
             pa_6mo_fail,
             pa_state_nb_pass,
-            pa_fed_nb_fail,
+            pa_between_2450_2550_fail,
             pa_prohibited_qit_nb_fail,
           ]
         state_code: {2026: PA}
       h_wy:
-        members: [wy_hospice_qit_barred, wy_hosp_unzeroed_fail]
+        members:
+          [
+            wy_hospice_qit_barred,
+            wy_hospice_annual_u_qit_barred,
+            wy_hospice_annual_e_qit_barred,
+            wy_va_sc_disability_counted_fail,
+            wy_hosp_unzeroed_fail,
+          ]
         state_code: {2026: WY}
       h_va:
         members: [va_float64_high_pass, va_float64_high_fail, va_direct_ci_pass]
         state_code: {2026: VA}
   output:
     medicaid_ltss_countable_income:
-      [3_000, 3_000, 3_000, 3_000, 4_000, 140_441.95, 140_441.96, 3_000, 4_000]
+      [
+        3_000,
+        3_100,
+        3_000,
+        3_000,
+        4_000,
+        4_000,
+        4_000,
+        3_200,
+        140_441.95,
+        140_441.96,
+        3_000,
+        4_000,
+      ]
     is_medicaid_ltss_income_eligible:
-      [false, true, false, false, false, true, false, true, false]
+      [false, true, false, false, false, false, false, false, true, false, true, false]
 
 - name: Case 77, Round-2 VA June state/local needs-based exclusion, prohibited QIT needs-based guard, and June-only medical expense non-carry-forward into July.
   input:
@@ -5718,3 +5769,80 @@
     is_medicaid_ltss_income_eligible:
       2026-06: [true, false, true]
       2026-07: [false, false, false]
+
+- name: Case 78, Round-3 PA fixed-window start offset (August stays inside July-Dec budget), combined retro+prospective budget length, cross-person August reported-income isolation, and WA June recurring-expense carry-forward preserved.
+  input:
+    people:
+      pa_fixed_window:
+        # July-Dec balance: $2,105 ($350.83/mo) <= $2,450; Jan 2027 would add $1,000 if rolling.
+        # On 2026-08 with start_offset=1, window stays 2026-07..2026-12 -> passes in BOTH July and August!
+        is_ssi_aged_blind_disabled: {2026: true, 2027: true}
+        medicaid_ltss_setting:
+          2026-07: INSTITUTIONAL
+          2026-08: INSTITUTIONAL
+        medicaid_ltss_waiver:
+          2026-07: NONE
+          2026-08: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size:
+          2026-07: 1
+          2026-08: 1
+        medicaid_ltss_reported_gross_unearned_income:
+          2026-07: 3_000
+          2027-01: 4_000
+        medicaid_ltss_cost_of_care:
+          2026-07: 2_629.17
+          2026-08: 2_629.17
+          2026-09: 2_629.17
+          2026-10: 2_629.17
+          2026-11: 2_629.17
+          2026-12: 2_629.17
+          2027-01: 2_629.17
+        pa_medicaid_ltss_mno_budget_start_offset:
+          2026-07: 0
+          2026-08: 1
+      pa_isolated_jul_only_exp_fail:
+        # July $3,000 reported income + July-only $600 expense -> $17,280 > $2,450 -> MUST FAIL even though another person supplies 2026-08 reported income.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 600}
+      pa_other_aug_input:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 3_000}
+      wa_recurring_exp_carry_pass:
+        # WAC 182-513-1395: WA June $600 expense carries forward into July ($4,000 - $600 = $3,400 <= $3,500 cost of care -> passes in BOTH June and July!).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting:
+          2026-06: INSTITUTIONAL
+          2026-07: INSTITUTIONAL
+          2026-08: INSTITUTIONAL
+        medicaid_ltss_waiver:
+          2026-06: NONE
+          2026-07: NONE
+          2026-08: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size:
+          2026-06: 1
+          2026-07: 1
+          2026-08: 1
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 4_000}
+        medicaid_ltss_cost_of_care: {2026-06: 3_500}
+        medicaid_ltss_medically_needy_expenses: {2026-06: 600}
+    marital_units:
+      m1: {members: [pa_fixed_window]}
+      m2: {members: [pa_isolated_jul_only_exp_fail]}
+      m3: {members: [pa_other_aug_input]}
+      m4: {members: [wa_recurring_exp_carry_pass]}
+    households:
+      h_pa1: {members: [pa_fixed_window], state_code: {2026: PA, 2027: PA}}
+      h_pa2: {members: [pa_isolated_jul_only_exp_fail], state_code: {2026: PA}}
+      h_pa3: {members: [pa_other_aug_input], state_code: {2026: PA}}
+      h_wa: {members: [wa_recurring_exp_carry_pass], state_code: {2026: WA}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-07: [true, false, true, true]
+      2026-08: [true, false, false, true]

@@ -191,7 +191,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
         home_value_cents = person("medicaid_ltss_home_market_value_cents", period)
         encumbrances = person("medicaid_ltss_home_encumbrances", period)
         encumbrances_cents = person("medicaid_ltss_home_encumbrances_cents", period)
-        has_hv_cents = home_value_cents >= 0
+        has_hv_cents = (home_value_cents >= 0) & ~use_va_tax
         has_enc_cents = encumbrances_cents >= 0
         has_va_tax_res = use_va_tax & (va_tax_res != 0)
         ownership_share = person("medicaid_ltss_home_ownership_share", period)

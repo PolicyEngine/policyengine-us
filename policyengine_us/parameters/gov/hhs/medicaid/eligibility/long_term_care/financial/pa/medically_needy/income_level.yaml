@@ -1,12 +1,12 @@
-description: Pennsylvania Medicaid Medically Needy Only (MNO-SSI Related) monthly income limit for a 1-person institutional long-term care assistance unit ($2,550 six-month limit divided by 6).
+description: Pennsylvania Medicaid Medically Needy Only (MNO-SSI Related) monthly income limit for a 1-person institutional long-term care assistance unit, equal to one-sixth of the codified $2,450 six-month limit in 55 Pa. Code § 181.14 and Chapter 181 Appendix F (governing over uncodified $2,550 PA DHS guidance per statute/regulation-first rule; see us-pa:medicaid-ltss-mno-six-month-income-limit).
 values:
-  2026-01-01: 425
+  2026-01-01: 408.3333333333333
 metadata:
   unit: currency-USD
   period: month
   label: Pennsylvania Medicaid LTSS medically needy monthly income limit (1 person)
   reference:
+    - title: 55 Pa. Code § 181.14 & Chapter 181 Appendix F (Six-Month Period MNIL - 1 Person = $2,450)
+      href: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/055_0181.pdf#page=84
     - title: 55 Pa. Code § 181.11(c) (MNO-MA continuing eligibility)
-      href: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter181/s181.11.html&d=reduce
-    - title: Pennsylvania DHS Long-Term Care Handbook, Chapter 468.22 & Chapter 468 Appendix A (MNO 6-Month Limit - 1 Person = $2,550.00)
-      href: http://services.dpw.state.pa.us/oimpolicymanuals/ltc/468_Appendix_A.htm
+      href: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.11.html

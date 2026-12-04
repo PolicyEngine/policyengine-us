@@ -491,15 +491,20 @@ class medicaid_ltss_financial_pathway(Variable):
             & person("medicaid_ltss_is_initial_eligibility_determination", period)
             & person("id_medicaid_ltss_applying_in_separation_month", period)
         )
-        # WY POL M901 #14: Wyoming considers available parental income in the
-        # calendar month of institutional admission/separation for unmarried
-        # minors under age 18 (unmodeled parental deeming -> UNMODELED).
+        # WY Medicaid Rule ch. 18 § 8(c)(ii) & 20 CFR § 416.1165 / POL M901 #14:
+        # Wyoming considers available parental income through the calendar month
+        # of institutional separation for unmarried minors under age 18—including
+        # the calendar month the applicant turns 18 (subject to 20 CFR
+        # 416.120(c)(4) 1st-of-month attainment; unmodeled -> UNMODELED).
         wy_unmodeled_entry_month_minor = (
             (state == states.WY)
-            & (monthly_age < 18)
+            & nv_sc_minor_deemable_age
             & (person.marital_unit.nb_persons() == 1)
             & person("medicaid_ltss_is_initial_eligibility_determination", period)
             & person("wy_medicaid_ltss_is_month_of_separation_from_parents", period)
+        )
+        wy_institutional_category = (state == states.WY) & (
+            aged_blind_disabled | person("wy_medicaid_ltss_is_hospice", period)
         )
         individual_income_cap_institutional = (
             institutional
@@ -526,9 +531,9 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.IA)
                         | (state == states.NV)
                         | (state == states.SC)
-                        | (state == states.WY)
                     )
                 )
+                | wy_institutional_category
                 | (state == states.OH)
                 | (state == states.AZ)
             )
@@ -547,10 +552,11 @@ class medicaid_ltss_financial_pathway(Variable):
             & (assistance_unit_size == 1)
         )
         # Washington (WAC 182-513-1317, 182-513-1395), Virginia (DMAS M1460.611,
-        # M1460.710), and Pennsylvania (55 Pa. Code § 181.11(c), PA LTC
-        # Handbook 468.21-468.22) use 300% SSI SPECIAL_INCOME at or below the
-        # special income limit and route over-cap applicants to
-        # INSTITUTIONAL_MEDICALLY_NEEDY spenddown (no Miller Trust).
+        # M1460.710; 12VAC30-10-150 excludes ICF/IID from medically needy), and
+        # Pennsylvania (55 Pa. Code § 181.11(c), PA LTC Handbook 468.21-468.22)
+        # use 300% SSI SPECIAL_INCOME at or below the special income limit and
+        # route over-cap applicants to INSTITUTIONAL_MEDICALLY_NEEDY spenddown
+        # (no Miller Trust).
         ci_override = person("medicaid_ltss_countable_income_override", period)
         ci_override_res = person(
             "medicaid_ltss_countable_income_precision_residual", period
@@ -575,7 +581,7 @@ class medicaid_ltss_financial_pathway(Variable):
                 np.float64
             )
             pathway_income64 = np.where(
-                (ci_override < 0) & (pathway_income64 == 0.0) & (direct_ci > 0.0),
+                ci_override < 0,
                 direct_ci,
                 pathway_income64,
             )
@@ -592,11 +598,16 @@ class medicaid_ltss_financial_pathway(Variable):
                 | (((state == states.VA) | (state == states.PA)) & institutional)
             )
         )
+        va_unmodeled_mn_icf_iid = (state == states.VA) & person(
+            "va_medicaid_ltss_is_icf_iid", period
+        )
         mn_special_income = medically_needy_modeled_setting & (
             np.round(pathway_income64, 9) <= np.round(special_limit64, 9)
         )
-        mn_medically_needy = medically_needy_modeled_setting & (
-            np.round(pathway_income64, 9) > np.round(special_limit64, 9)
+        mn_medically_needy = (
+            medically_needy_modeled_setting
+            & ~va_unmodeled_mn_icf_iid
+            & (np.round(pathway_income64, 9) > np.round(special_limit64, 9))
         )
 
         return select(
