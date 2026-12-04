@@ -702,7 +702,7 @@
   output:
     medicaid_ltss_mmmna: [4_066.50, 3_093.50, 2_705.00]
 
-- name: Case 17, Round-4 Kentucky January 2026 MMMNA pinned to exact unrounded federal formula ($2,643.75 + ($1,000 - $793.125) = $2,850.625).
+- name: Case 18, Round-4 Kentucky January 2026 MMMNA pinned to exact unrounded federal formula ($2,643.75 + ($1,000 - $793.125) = $2,850.625).
   period: 2026-01
   absolute_error_margin: 0.001
   input:

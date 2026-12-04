@@ -577,18 +577,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             ),
             0.0,
         )
-        # Only let an exact-cent snapshot override switch continuing arithmetic
-        # out of legacy float32 cancellation when the exact snapshot cap is
+        # Only let an exact-cent snapshot or CSRA override switch continuing
+        # arithmetic out of legacy float32 cancellation when the exact cap is
         # actually active and binding on the awaiting-transfer amount.
-        snapshot_caps_awaiting = exact_snapshot_active & (
+        csra_or_snapshot_caps_awaiting = (exact_snapshot_active | has_csra_cents) & (
             (awaiting_transfer_raw64 > transfer_cap64)
             | (awaiting_transfer_raw64 > legacy_transfer_cap64)
         )
         any_continuing_cents = (
-            has_resources_cents
-            | has_awaiting_cents
-            | has_csra_cents
-            | snapshot_caps_awaiting
+            has_resources_cents | has_awaiting_cents | csra_or_snapshot_caps_awaiting
         )
         continuing_applicant_resources = where(
             any_continuing_cents,

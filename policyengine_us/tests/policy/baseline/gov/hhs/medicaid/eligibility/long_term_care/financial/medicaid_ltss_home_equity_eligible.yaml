@@ -1339,9 +1339,25 @@
       de_coowner_dollars:
         medicaid_ltss_home_market_value: 752_000.01
         medicaid_ltss_home_ownership_share: 0.5
+      de_mixed_cents_value_spouse:
+        # Round-6 P1 #2: shared $800,000 home value (cents on spouse 1) less $50,000 mortgage (dollars on spouse 2) = $750,000 -> both pass.
+        medicaid_ltss_home_market_value_cents: 80_000_000
+        medicaid_ltss_home_ownership_share: 0.5
+      de_mixed_dollar_mortgage_spouse:
+        medicaid_ltss_home_encumbrances: 50_000
+        medicaid_ltss_home_ownership_share: 0.5
     marital_units:
       m_de: {members: [de_coowner_cents, de_coowner_dollars]}
+      m_de_mixed: {members: [de_mixed_cents_value_spouse, de_mixed_dollar_mortgage_spouse]}
     households:
-      h_de: {members: [de_coowner_cents, de_coowner_dollars], state_code: {2026: DE}}
+      h_de:
+        members:
+          [
+            de_coowner_cents,
+            de_coowner_dollars,
+            de_mixed_cents_value_spouse,
+            de_mixed_dollar_mortgage_spouse,
+          ]
+        state_code: {2026: DE}
   output:
-    medicaid_ltss_home_equity_eligible: [false, false]
+    medicaid_ltss_home_equity_eligible: [false, false, true, true]

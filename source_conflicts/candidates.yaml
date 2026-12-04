@@ -21081,7 +21081,7 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: For a Kentucky institutional Medicaid applicant under the 300% special income limit, does federal 42 U.S.C. section 1396b(f)(4)(C) and section 1382a(a)(2)(F) count gross income (including ordinary bank interest and dividends, without deducting a Medicaid-scale disregard), or does Kentucky DCBS Operations Manual Vol. IVA (MS 3550 p. 276 and MS 2470(4)-(5) pp. 196-197) deduct the Medicaid scale for 1 and exclude all interest and dividends?
+  question: For a Kentucky institutional Medicaid applicant under the 300% special income limit, does federal 42 U.S.C. section 1396b(f)(4)(C) and section 1382a(a)(2)(F) count gross income (including countable bank interest and dividends without deducting a Medicaid-scale disregard), or does Kentucky DCBS Operations Manual Vol. IVA (MS 3550 p. 276 and MS 2470(4)-(5) pp. 196-197) deduct the Medicaid scale for 1 and exclude interest and dividends from specified holdings or reinvestments?
   sources:
   - kind: statute
     citation: 42 U.S.C. section 1396b(f)(4)(C) and 42 U.S.C. section 1382a(a)(2)(F)
@@ -21091,11 +21091,11 @@ candidates:
     url: https://www.medicaid.gov/sites/default/files/2021-01/macpro-ig-individuals-in-institutions-eligible-under-a-special-income-level.pdf#page=3
   - kind: manual
     citation: Kentucky DCBS Operations Manual Vol. IVA, MS 2470(4)-(5) (pp. 196-197) and MS 3550(A)(1) (p. 276)
-    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=276
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=196
   readings:
     statute: 42 U.S.C. section 1396b(f)(4)(C) enforces the 300% SSI FBR special income ceiling against gross income under section 1382a without subsection (b) disregards; section 1382a(a)(2)(F) counts interest and dividends and permits no Medicaid-scale deduction above the 300% gross cap.
-    other: Kentucky DCBS Operations Manual MS 3550(A)(1) directs workers to deduct the Medicaid scale for 1 from gross income, and MS 2470(4)(NN) / (5)(UU) exclude all dividend and interest income for Non-MAGI Medicaid.
-  example: In 2026, a Kentucky nursing-facility applicant with $2,950 Social Security and $60 monthly bank interest or dividends has $3,010 gross countable income and fails the $2,982 federal cap under 42 U.S.C. section 1396b(f)(4)(C) versus passing under MS 2470(NN)/(UU) and MS 3550(A)(1).
+    other: Kentucky DCBS Operations Manual MS 3550(A)(1) directs workers to deduct the Medicaid scale for 1 from gross income, and MS 2470(4)(NN) / (5)(UU) exclude interest and dividends on specified excluded/countable holdings or reinvested dividends for Non-MAGI Medicaid rather than enforcing the strict federal 300% gross cap.
+  example: In 2026, a Kentucky nursing-facility applicant with $2,950 Social Security and $60 monthly bank interest or countable dividends has $3,010 gross countable income and fails the $2,982 federal cap under 42 U.S.C. section 1396b(f)(4)(C) versus passing under MS 2470(NN)/(UU) and MS 3550(A)(1).
   pe_us:
     follows: statute
     code:
@@ -21103,27 +21103,27 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11766
   state: ruled
-  note: Federal statute-first rule applies. Ordinary interest, dividends, and gross income without a Medicaid-scale disregard are tested against the 300% federal gross cap under 42 U.S.C. section 1396b(f)(4)(C).
+  note: Federal statute-first rule applies. Countable interest, dividends, and gross income without a Medicaid-scale disregard are tested against the 300% federal gross cap under 42 U.S.C. section 1396b(f)(4)(C).
 - id: us-ky:medicaid-ltss-student-age-18-to-20-deeming
   program: medicaid-ltss
   years:
     from: 2026
     type: calendar
-  question: For a Kentucky blind or disabled institutional Medicaid applicant aged 18 through 20 who is a student, does parental deeming end at age 18 under federal SSI rules (42 U.S.C. section 1382c(c), 20 C.F.R. section 416.1165, and 907 KAR 20:040 section 1), or does Kentucky DCBS Operations Manual MS 3560 (p. 279) deem parental income in the admission month through age 20?
+  question: For a Kentucky blind or disabled institutional Medicaid applicant aged 18 through 20 who is a student, does parental deeming end at age 18 under Kentucky's binding regulation (907 KAR 20:040 section 1) and federal SSI deeming rules (20 C.F.R. section 416.1165), or does Kentucky DCBS Operations Manual MS 3560 (p. 279) deem parental income in the admission month through age 20?
   sources:
-  - kind: statute
-    citation: 42 U.S.C. section 1382c(c) and 42 U.S.C. section 1396a(a)(17)(D)
-    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXVI-partA-sec1382c.htm
   - kind: regulation
-    citation: 20 C.F.R. section 416.1165 and 907 KAR 20:040 section 1
+    citation: 907 KAR 20:040 section 1 (Income and resource deeming for blind or disabled children under age 18)
     url: https://apps.legislature.ky.gov/law/kar/titles/907/020/040/
+  - kind: regulation
+    citation: 20 C.F.R. section 416.1165 and 42 C.F.R. section 435.602
+    url: https://www.law.cornell.edu/cfr/text/20/416.1165
   - kind: manual
     citation: Kentucky DCBS Operations Manual Vol. IVA, MS 3560 (p. 279)
     url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=279
   readings:
-    statute: Under 42 U.S.C. section 1396a(a)(17)(D) and 20 C.F.R. section 416.1165 (reflected in 907 KAR 20:040 section 1), parental financial responsibility and deeming apply only to children under age 18 (not adult students aged 18 to 20).
+    statute: While 42 U.S.C. section 1396a(a)(17)(D) permits states to consider parental responsibility for children under age 21, Kentucky's binding administrative regulation 907 KAR 20:040 section 1 adopts federal SSI parental deeming (20 C.F.R. section 416.1165), which applies to blind or disabled children under age 18 rather than adult students aged 18 through 20.
     other: Kentucky DCBS Operations Manual MS 3560 (p. 279) applies admission-month parental deeming to blind or disabled children "under age 18 or age 18 through 20 if in school."
-  example: In 2026, a disabled 19-year-old student admitted to a Kentucky nursing facility with $500 monthly income is evaluated individually under 42 U.S.C. section 1396a(a)(17)(D) and 20 C.F.R. section 416.1165 (SPECIAL_INCOME -> true) rather than failing closed for parental deeming under MS 3560.
+  example: In 2026, a disabled 19-year-old student admitted to a Kentucky nursing facility with $500 monthly income is evaluated individually under 907 KAR 20:040 section 1 and 20 C.F.R. section 416.1165 (SPECIAL_INCOME -> true) rather than failing closed for parental deeming under MS 3560.
   pe_us:
     follows: statute
     code:
@@ -21131,4 +21131,4 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11766
   state: ruled
-  note: Federal statute-first rule applies. Kentucky entry-month minor deeming in medicaid_ltss_financial_pathway is scoped to unmarried applicants with monthly_age < 18 per 42 U.S.C. section 1396a(a)(17)(D) and 20 C.F.R. section 416.1165.
+  note: Binding regulation governs over manual. Kentucky entry-month minor deeming in medicaid_ltss_financial_pathway is scoped to unmarried applicants with monthly_age < 18 per 907 KAR 20:040 section 1 and 20 C.F.R. section 416.1165.

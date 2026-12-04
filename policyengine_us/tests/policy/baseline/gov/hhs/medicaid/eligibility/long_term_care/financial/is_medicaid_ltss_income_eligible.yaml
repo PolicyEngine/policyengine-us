@@ -5217,14 +5217,14 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 3_050
         medicaid_ltss_excluded_non_income: 100
-      ar_life_insurance_dividend_excluded_passes:
-        # AR MS E-451(6): $2,950 pension + $60 participating life-insurance dividend -> $2,950 <= $2,982 -> true.
+      ar_life_insurance_dividend_counts_fails:
+        # Conflict us-ar:medicaid-ltss-life-insurance-dividends (42 USC 1396b(f)(4)(C), SPA AR-23-0015 p. 9):
+        # cash life-insurance dividends count in full ($2,950 + $60 = $3,010 > $2,982 -> false).
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 3_010
-        ar_medicaid_ltss_excluded_income: 60
       ar_temp_ssi_excluded_passes:
         # AR MS H-401: temporary first-3-month institutional SSI ($200) excluded -> $2,900 <= $2,982 -> true.
         medicaid_ltss_setting: INSTITUTIONAL
@@ -5247,7 +5247,7 @@
       m10: {members: [ar_excess_only_trust_deposit_passes]}
       m11: {members: [ar_ltci_excluded_without_trust_passes]}
       m12: {members: [ar_va_ume_excluded_passes]}
-      m13: {members: [ar_life_insurance_dividend_excluded_passes]}
+      m13: {members: [ar_life_insurance_dividend_counts_fails]}
       m14: {members: [ar_temp_ssi_excluded_passes]}
     households:
       h_ok:
@@ -5276,13 +5276,13 @@
             ar_excess_only_trust_deposit_passes,
             ar_ltci_excluded_without_trust_passes,
             ar_va_ume_excluded_passes,
-            ar_life_insurance_dividend_excluded_passes,
+            ar_life_insurance_dividend_counts_fails,
             ar_temp_ssi_excluded_passes,
           ]
         state_code: {2026: AR}
   output:
-    medicaid_ltss_countable_income: [2_982, 0, 7_535, 4_000, 2_900, 2_970, 2_900, 2_900, 0, 2_000, 2_982, 2_500, 2_950, 2_950, 2_900]
-    is_medicaid_ltss_income_eligible: [true, true, false, false, true, true, true, true, true, true, true, true, true, true, true]
+    medicaid_ltss_countable_income: [2_982, 0, 7_535, 4_000, 2_900, 2_970, 2_900, 2_900, 0, 2_000, 2_982, 2_500, 2_950, 3_010, 2_900]
+    is_medicaid_ltss_income_eligible: [true, true, false, false, true, true, true, true, true, true, true, true, true, false, true]
 
 - name: Case 74, Oklahoma July 1, 2026 rebased MIPT ceiling ($7,637 per OK SPA 26-0013) and strict > $2,982 floor (OAC 317:35-5-41.6(a)(6)(B)(i)).
   period: 2026-07
@@ -5498,12 +5498,22 @@
         medicaid_ltss_has_community_spouse: true
         medicaid_ltss_reported_gross_unearned_income: 3_050
         ky_medicaid_ltss_temporary_ssi_and_supplements: 100
+      ky_interest_and_no_medicaid_scale_fails:
+        # Conflict us-ky:medicaid-ltss-medicaid-scale-and-investment-disregards:
+        # $2,950 pension + $60 bank interest = $3,010 gross > $2,982 (no Medicaid-scale disregard or blanket investment exclusion).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_private_pension_income: {2026: 35_400}
+        taxable_interest_income: {2026: 720}
     marital_units:
       m1: {members: [ar_unrestricted_ltci_cash_fails]}
       m2: {members: [ar_qualifying_ltci_reimbursement_passes]}
       m3: {members: [ar_countable_small_policy_dividend_fails]}
       m4: {members: [ar_countable_large_policy_dividend_fails]}
       m5: {members: [ky_cs_temp_ssi_not_section3_excluded_fails]}
+      m6: {members: [ky_interest_and_no_medicaid_scale_fails]}
     households:
       h_ar:
         members:
@@ -5515,11 +5525,15 @@
           ]
         state_code: {2026: AR}
       h_ky:
-        members: [ky_cs_temp_ssi_not_section3_excluded_fails]
+        members:
+          [
+            ky_cs_temp_ssi_not_section3_excluded_fails,
+            ky_interest_and_no_medicaid_scale_fails,
+          ]
         state_code: {2026: KY}
   output:
-    medicaid_ltss_countable_income: [3_500, 2_500, 3_010, 3_010, 3_050]
-    is_medicaid_ltss_income_eligible: [false, true, false, false, false]
+    medicaid_ltss_countable_income: [3_500, 2_500, 3_010, 3_010, 3_050, 3_010]
+    is_medicaid_ltss_income_eligible: [false, true, false, false, false, false]
 
 - name: Case 78, Round-6 Colorado LTCI carry-forward preservation (July $1,000 carries into August) vs Arkansas month-scoping (July $1,000 resets in August).
   absolute_error_margin: 0.01

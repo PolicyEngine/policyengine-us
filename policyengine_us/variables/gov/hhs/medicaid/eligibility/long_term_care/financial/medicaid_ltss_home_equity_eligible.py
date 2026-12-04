@@ -40,7 +40,8 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "8.200.510.15), South Dakota (S.D. Admin. R. 67:46:05:15, "
         "$752,000 effective July 1, 2026 under 52 SDR 125 and 42 USC "
         "1396p(f) CPI-indexed federal floor from January 1, 2026; "
-        "pre-January 1, 2006 grandfathering unmodeled), Alaska (42 USC "
+        "pre-January 1, 2006 continuous-eligibility grandfathering is "
+        "supported via medicaid_ltss_grandfathered_pre_2006_home_equity), Alaska (42 USC "
         "1396p(f) CPI-indexed $752,000 federal floor governing over "
         "unindexed $500,000 text in 7 AAC 100.502(a)(3)), and "
         "Mississippi (23 Miss. Admin. Code Pt. 103, R. 4.22, inapplicable "
@@ -76,6 +77,10 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "pathway gate. Delaware treats spouses as one owner (DSSM "
         "20320.7.C), so their individual shares in the marital unit are "
         "combined even when their income/resources are budgeted separately. "
+        "For high-value homes above float32 cent precision ($131,072), callers "
+        "may supply exact integer cents via medicaid_ltss_home_market_value_cents "
+        "and medicaid_ltss_home_encumbrances_cents alongside rational ownership "
+        "shares (medicaid_ltss_home_ownership_share_numerator / _denominator). "
         "A person with no applicable equity interest passes, and a resident "
         "spouse or child exception or a granted hardship waiver passes "
         "regardless of the equity amount or ownership share. The "
@@ -310,18 +315,42 @@ class medicaid_ltss_home_equity_eligible(Variable):
                         if use_enc_cents
                         else 0
                     )
+                    hv_f32_src = (
+                        np.float32(0.0)
+                        if use_hv_cents
+                        else (
+                            np.float32(np.nan)
+                            if any(np.isnan(hv_arr[m]) for m in unit_members)
+                            else max(
+                                (hv_arr[m] for m in unit_members), default=hv_arr[idx]
+                            )
+                        )
+                    )
+                    enc_f32_src = (
+                        np.float32(0.0)
+                        if use_enc_cents
+                        else (
+                            np.float32(np.nan)
+                            if any(np.isnan(enc_arr[m]) for m in unit_members)
+                            else max(
+                                (enc_arr[m] for m in unit_members), default=enc_arr[idx]
+                            )
+                        )
+                    )
                 else:
                     use_hv_cents = bool(has_hv_cents_arr[idx])
                     hv_cents_val = int(hv_cents_arr[idx]) if use_hv_cents else 0
                     use_enc_cents = bool(has_enc_cents_arr[idx])
                     enc_cents_val = int(enc_cents_arr[idx]) if use_enc_cents else 0
+                    hv_f32_src = hv_arr[idx]
+                    enc_f32_src = enc_arr[idx]
                 hv_val = (
-                    float(hv_cents_val) / 100.0 if use_hv_cents else float(hv_arr[idx])
+                    float(hv_cents_val) / 100.0 if use_hv_cents else float(hv_f32_src)
                 )
                 enc_val = (
                     float(enc_cents_val) / 100.0
                     if use_enc_cents
-                    else float(enc_arr[idx])
+                    else float(enc_f32_src)
                 )
                 if np.isnan(lim_val) or np.isnan(hv_val) or np.isnan(enc_val):
                     within_limit[idx] = False
@@ -343,12 +372,12 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 hv_frac = (
                     Fraction(hv_cents_val, 100)
                     if use_hv_cents
-                    else _currency_to_exact_fraction(hv_arr[idx])
+                    else _currency_to_exact_fraction(hv_f32_src)
                 )
                 enc_frac = (
                     Fraction(enc_cents_val, 100)
                     if use_enc_cents
-                    else _currency_to_exact_fraction(enc_arr[idx])
+                    else _currency_to_exact_fraction(enc_f32_src)
                 )
                 net_frac = max(hv_frac - enc_frac, Fraction(0, 1))
                 limit_frac = Fraction(str(lim_val))

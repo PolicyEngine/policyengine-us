@@ -12,10 +12,12 @@ class medicaid_ltss_csra_cents(Variable):
         "Resource Allowance (CSRA) award (e.g., 15_000_002 for $150,000.02, "
         "including court-ordered or fair-hearing CSRA awards above PolicyEngine "
         "Core's $131,072 float32 cent-precision ceiling). When non-negative, "
-        "this value overrides medicaid_ltss_csra with exact float64 cent "
-        "precision (cents / 100.0) in both medicaid_ltss_csra and "
-        "medicaid_ltss_csra_resource_eligible. A sentinel of -1 defers to the "
-        "standard medicaid_ltss_csra formula or dollar override. Defaults to -1."
+        "medicaid_ltss_csra_resource_eligible evaluates cents / 100.0 in exact "
+        "float64 so single-cent differences (such as $150,000.01 vs $150,000.02) "
+        "are preserved for eligibility, while medicaid_ltss_csra returns the "
+        "float32 USD representation stored by PolicyEngine Core. A sentinel of "
+        "-1 defers to the standard medicaid_ltss_csra formula or dollar "
+        "override. Defaults to -1."
     )
     reference = "https://www.law.cornell.edu/uscode/text/42/1396r-5#f_2"
 
