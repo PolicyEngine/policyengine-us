@@ -23814,6 +23814,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/states/ia/tax/income/subtractions/health_insurance/income_add_backs.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11765
   state: unreviewed
   note: PolicyEngine adds back taxable Social Security, military retirement pay and the pension exclusion in every year from 2023.
