@@ -1,0 +1,20 @@
+Source: https://rules.sos.ri.gov/regulations/part/210-50-00-6 ; 210-RICR-50-00-8 ; 210-RICR-40-00-3
+Extracted: Verbatim Rhode Island Code of Regulations excerpts on 2026-12-04
+
+=== 210-RICR-50-00-6 § 6.4(C)(2)-(3) & § 6.5(A) ===
+Elders sixty-five (65) and older: Countable income up to three hundred percent (300%) of the SSI rate based on the SSI method in Part 40-00-3 of this Title.
+LTSS medically needy adults: Adults with countable income above three hundred percent (300%) of the SSI rate may be eligible as medically needy if they meet the requirements set forth in Part 2 of this Subchapter.
+§ 6.5(A): The State has established a four thousand dollar ($4,000.00) resource limit for Medicaid LTSS eligibility except for ACA expansion adults.
+
+=== 210-RICR-40-00-3 § 3.3.7(e) & (8) (Home Equity Minimum & 2026 MNIL) ===
+Home Equity Limit (updated January 1 annually): Federal law permits states to choose a Home Equity Limit within a range set by CMS and the State uses the minimum Home Equity Limit allowable under CMS guidelines.
+Medically Needy Income Limit (MNIL) (updated January 1 annually): Family Size 1: Annual January 2026 $14,400 / Monthly 2026 $1,200.00.
+
+=== 210-RICR-50-00-6 § 6.5.2(B)(1), (C)(6), (D) (First-of-Month Snapshot, 90-Day Transfer, & July 1 CSRA Increase Conflicts) ===
+§ 6.5.2(B)(1): For the purposes of this Part, the point of continuous LTSS (formerly referred to as the point of continuous institutionalization (POCI)) is: Health institution – The first (1st) day of the month in which the LTSS applicant or beneficiary began to receive or is determined to have a need for services in a health institution that is expected to last for thirty (30) consecutive days.
+§ 6.5.2(C)(6): Spousal transfers – An LTSS beneficiary has ninety (90) days from the date of the eligibility determination to transfer any resources necessary into the non-LTSS spouse's name.
+§ 6.5.2(D): The amount of resources available under the Community Spouse Resource Standard for a non-LTSS spouse is increased annually on July 1 by the Federal government.
+
+=== 210-RICR-50-00-6 § 6.2(A)(12) & 210-RICR-40-00-3 (183-Day & Dependent Child Residency Conflict) ===
+§ 6.2(A)(12): ...and/or in the instances specified, the spouse or a dependent child of such a person, lives the majority of the year (i.e., one hundred eighty-three (183) days in the previous twelve (12) months).
+40-00-3: A home serves as the principal place of residence if the person or spouse with an ownership interest, sibling with an equity interest and/or dependent (minor child or relative with a disability) resides in the home for at least six (6) months and one (1) day (one hundred eighty-three (183) days) in any given year.

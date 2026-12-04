@@ -1,0 +1,13 @@
+description: Wisconsin Community Spouse Lower Income Allocation Limit (200% FPL for a family of two) used as the base MMMNA under Wis. Stat. § 49.455(4)(b) and MEH Section 39.4.4.
+values:
+  2026-01-01: 3525.00
+  2026-07-01: 3606.66
+metadata:
+  unit: currency-USD
+  period: month
+  label: Wisconsin Medicaid LTSS community spouse lower income allocation limit (200% FPL)
+  reference:
+    - title: Wisconsin Statutes § 49.455(4)(b)
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/49/iv/455
+    - title: Wisconsin Medicaid Eligibility Handbook, Section 39.4.4 (LTC Spousal Impoverishment Post-Eligibility Allowances)
+      href: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/39/39.4.htm

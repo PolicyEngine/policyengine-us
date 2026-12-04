@@ -238,6 +238,9 @@ class medicaid_ltss_financial_pathway(Variable):
                     | (state == states.WY)
                     | (state == states.VA)
                     | (state == states.PA)
+                    | (state == states.MI)
+                    | (state == states.WI)
+                    | (state == states.RI)
                 )
                 & person.marital_unit(
                     "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
@@ -589,7 +592,16 @@ class medicaid_ltss_financial_pathway(Variable):
             & ~unmodeled_hospital_inpatient
             & (
                 ((state == states.WA) & (institutional | washington_hcbs))
-                | (((state == states.VA) | (state == states.PA)) & institutional)
+                | (
+                    (
+                        (state == states.VA)
+                        | (state == states.PA)
+                        | (state == states.MI)
+                        | (state == states.WI)
+                        | (state == states.RI)
+                    )
+                    & institutional
+                )
             )
         )
         mn_special_income = medically_needy_modeled_setting & (

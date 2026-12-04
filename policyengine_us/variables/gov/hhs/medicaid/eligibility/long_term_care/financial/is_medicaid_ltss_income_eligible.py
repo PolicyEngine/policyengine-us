@@ -166,7 +166,7 @@ class is_medicaid_ltss_income_eligible(Variable):
         #   (period..period+5 months) against the six-month MNIL ($2,550).
         branch_name = getattr(person.simulation, "branch_name", "default")
 
-        def _abd_mn_month_balance(target_period):
+        def _abd_mn_month_balance(target_period, apply_general_disregard=True):
             ssi_ex = parameters(target_period).gov.ssa.ssi.income.exclusions
             st_t = person.household("state_code", target_period)
             st_vals = st_t.possible_values
@@ -184,15 +184,22 @@ class is_medicaid_ltss_income_eligible(Variable):
             )
             qit_e = person("medicaid_ltss_qit_adjusted_earned_income", target_period)
             qit_u = person("medicaid_ltss_qit_adjusted_unearned_income", target_period)
-            # In VA and PA (no QIT), preserve float64 precision from reported or
-            # directly supplied gross inputs above $131,072.
+            # In VA, PA, MI, WI, and RI (no QIT), preserve float64 precision
+            # from reported or directly supplied gross inputs above $131,072.
+            mn_no_qit_state = (
+                (st_t == st_vals.VA)
+                | (st_t == st_vals.PA)
+                | (st_t == st_vals.MI)
+                | (st_t == st_vals.WI)
+                | (st_t == st_vals.RI)
+            )
             mn_earned = np.where(
-                ((st_t == st_vals.VA) | (st_t == st_vals.PA)) & (rep_e_res != 0),
+                mn_no_qit_state & (rep_e_res != 0),
                 np.maximum(_with_residual64(qit_e, rep_e_res), 0.0),
                 _recover_cents(max_(qit_e, 0)),
             )
             mn_unearned_gross = np.where(
-                ((st_t == st_vals.VA) | (st_t == st_vals.PA)) & (rep_u_res != 0),
+                mn_no_qit_state & (rep_u_res != 0),
                 np.maximum(_with_residual64(qit_u, rep_u_res), 0.0),
                 _recover_cents(max_(qit_u, 0)),
             )
@@ -242,13 +249,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                 np.maximum(mn_needs_based_raw - mn_state_local_nb, 0.0),
                 mn_needs_based_raw,
             )
+            general_excl = float(ssi_ex.general) if apply_general_disregard else 0.0
             mn_unearned_disregard = np.minimum(
                 np.maximum(mn_unearned - mn_needs_based_bar, 0.0),
-                float(ssi_ex.general),
+                general_excl,
             )
-            mn_unused_general = np.maximum(
-                float(ssi_ex.general) - mn_unearned_disregard, 0.0
-            )
+            mn_unused_general = np.maximum(general_excl - mn_unearned_disregard, 0.0)
             mn_irwe = _recover_cents(
                 max_(
                     person(
@@ -292,7 +298,7 @@ class is_medicaid_ltss_income_eligible(Variable):
             if np.any(has_ov):
                 abd_mn_ci = np.where(
                     has_ov & no_gross,
-                    np.maximum(ov64 - float(ssi_ex.general), 0.0),
+                    np.maximum(ov64 - general_excl, 0.0),
                     abd_mn_ci,
                 )
             elif direct_holder_override:
@@ -303,7 +309,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                 per_person_direct = no_gross & (inc_t > 0.0)
                 abd_mn_ci = np.where(
                     per_person_direct,
-                    np.maximum(inc_t - float(ssi_ex.general), 0.0),
+                    np.maximum(inc_t - general_excl, 0.0),
                     abd_mn_ci,
                 )
             exp_t = max_(
@@ -371,6 +377,69 @@ class is_medicaid_ltss_income_eligible(Variable):
             pa_institutional_mn_eligible = np.zeros_like(
                 va_institutional_mn_eligible, dtype=bool
             )
+        # Michigan (BEM 166, BEM 541, RFT 240): Group 2 ABD medically needy
+        # spenddown compares SSI-disregarded income less medical expenses and
+        # cost of care against the applicant's county shelter area PIL ($341-$408).
+        mi_area = person("mi_medicaid_ltss_shelter_area", period)
+        mi_areas = mi_area.possible_values
+        mi_pil = select(
+            [
+                mi_area == mi_areas.AREA_I,
+                mi_area == mi_areas.AREA_II,
+                mi_area == mi_areas.AREA_III,
+                mi_area == mi_areas.AREA_IV,
+                mi_area == mi_areas.AREA_V,
+                mi_area == mi_areas.AREA_VI,
+            ],
+            [
+                float(p.mi.medically_needy.protected_income_level.AREA_I),
+                float(p.mi.medically_needy.protected_income_level.AREA_II),
+                float(p.mi.medically_needy.protected_income_level.AREA_III),
+                float(p.mi.medically_needy.protected_income_level.AREA_IV),
+                float(p.mi.medically_needy.protected_income_level.AREA_V),
+                float(p.mi.medically_needy.protected_income_level.AREA_VI),
+            ],
+            default=float(p.mi.medically_needy.protected_income_level.AREA_I),
+        )
+        mi_institutional_mn_eligible = (
+            (state == states.MI)
+            & (setting == settings.INSTITUTIONAL)
+            & (np.round(np.maximum(cur_month_balance, 0.0), 6) <= np.round(mi_pil, 6))
+        )
+        # Wisconsin (MEH 27.5.2, 27.6.1, 15.7.4, 15.7.5, 39.4.3): ILTC Monthly
+        # Need compares countable income (applying $65 + 1/2 earned + IRWE
+        # without the $20 general disregard) against $55 PNA + cost of care +
+        # allowable medical/need expenses.
+        wi_mn_active = (
+            (state == states.WI)
+            & (setting == settings.INSTITUTIONAL)
+            & (pathway == pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
+        )
+        if np.any(wi_mn_active):
+            wi_month_balance = _abd_mn_month_balance(
+                period, apply_general_disregard=False
+            )
+            wi_institutional_mn_eligible = wi_mn_active & (
+                np.round(np.maximum(wi_month_balance, 0.0), 6)
+                <= np.round(
+                    float(p.wi.medically_needy.personal_needs_allowance),
+                    6,
+                )
+            )
+        else:
+            wi_institutional_mn_eligible = np.zeros_like(
+                va_institutional_mn_eligible, dtype=bool
+            )
+        # Rhode Island (210-RICR-50-00-6 § 6.4(C)(3), 210-RICR-40-00-3 § 3.3.7(8)):
+        # SSI-method medically needy spenddown against the $1,200 monthly MNIL.
+        ri_institutional_mn_eligible = (
+            (state == states.RI)
+            & (setting == settings.INSTITUTIONAL)
+            & (
+                np.round(np.maximum(cur_month_balance, 0.0), 6)
+                <= np.round(float(p.ri.medically_needy.income_level), 6)
+            )
+        )
 
         return ((pathway == pathways.SPECIAL_INCOME) & special_income_eligible) | (
             (pathway == pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
@@ -384,5 +453,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                 )
                 | va_institutional_mn_eligible
                 | pa_institutional_mn_eligible
+                | mi_institutional_mn_eligible
+                | wi_institutional_mn_eligible
+                | ri_institutional_mn_eligible
             )
         )

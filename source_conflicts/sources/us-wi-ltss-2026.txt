@@ -1,0 +1,24 @@
+Source: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/39/39.4.htm ; Sections 15.7, 18.4, 18.6, 27.5, 27.6 (Release 26-03, Aug. 12, 2026)
+Extracted: Verbatim Wisconsin DHS Medicaid Eligibility Handbook excerpts on 2026-12-04
+
+=== MEH 39.4.1, 39.4.3, 39.4.4, 39.4.8 (EBD Assets and Income Tables, Release 26-03) ===
+SSI-Related Categorically Needy / Medically Needy Asset Limit (Group Size 1): $2,000.00.
+Institutions Categorically Needy Income Limit: $2,982.00 (eff. 1/1/2026).
+Institutions Personal Needs Allowance: $55.00 (eff. 7/1/2024).
+Community Spouse Lower Income Allocation Limit: $3,606.66 (eff. 7/1/2026; $3,525.00 Jan-Jun 2026 = 200% FPL for 2).
+Shelter Base Amount: $1,082.00 (eff. 7/1/2026; $1,057.50 Jan-Jun 2026).
+Community Spouse Income Allocation Maximum: $4,066.50 (eff. 1/1/2026).
+Community Spouse Asset Share (CSAS) Maximum: $162,660 (eff. 1/1/2026).
+Long-Term Care Home Equity Limit: $752,000 (eff. 1/1/2026).
+
+=== MEH 18.4.3 & 18.4.6.1 (CSAS $50,000 Floor & 12-Month Transfer Period; Wis. Stat. § 49.455(6)(b)) ===
+IF the total countable assets of the couple are:
+$325,320 or more -> $162,660
+Less than $325,320 but greater than $100,000 -> 1/2 of the total countable assets of the couple
+$100,000 or less -> $50,000
+18.4.6.1: The institutionalized spouse must transfer the assets to the community spouse by the next regularly scheduled review (12 months).
+
+=== MEH 27.5.2, 27.6.1, & 15.7.5 (ILTC Monthly Need & $65 + 1/2 Earned Income Deduction) ===
+27.5.2: If income is greater than Institutions Categorically Needy Income Limit (39.4) the person is ineligible for categorically needy Medicaid. If the income is greater than need (see 27.6 ILTC Monthly Need) the person is ineligible for medical needy Medicaid.
+27.6.1: Monthly need is computed by adding together: Personal needs allowance ($55), Cost of institutional care, Cost of health insurance, Support payments, Out-of-pocket medical costs, IRWE, Self-support plan, Court-ordered guardianship/attorney fees, Other medical expenses.
+15.7.5: To calculate the $65 and 1/2 earned income deduction, subtract $65 from the member's monthly earned income. Divide the result by two, and add $65.

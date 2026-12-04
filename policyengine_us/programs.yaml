@@ -627,6 +627,30 @@ programs:
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.pa
         verified_years: "2026"
         notes: "Institutional (NF and ICF/IID >= 30 days per 55 Pa. Code § 181.11(c) and PA LTC Handbook 468.21-468.22; acute hospital stays, same-facility dual couples, and HCBS waivers fail closed) 300% FBR NMP special income limit ($2,982 in 2026 / $3,087 in 2027 per 468 Appendix A) or SSI-related six-month MNO medically needy spenddown (62 P.S. § 442.1; 55 Pa. Code § 181.14: $2,550 six-month MNIL = 6 x $425/mo; no Miller Trust per 42 U.S.C. § 1396p(d)(4)(B)(iii); wholly state/local needs-based assistance remains countable unearned income eligible for the $20 general disregard per 55 Pa. Code § 181.131(b)), VA Aid & Attendance/UME exclusion, pathway-dependent individual resource limit ($8,000 NMP = $2,000 + $6,000 disregard for SPECIAL_INCOME vs $2,400 MNO for INSTITUTIONAL_MEDICALLY_NEEDY per 440.7 and 440 Appendix A), federal-range 50%-snapshot CSRA ($32,532-$162,660 in 2026 / $33,744-$168,720 in 2027) with 90-day transfer period (55 Pa. Code § 178.125; PA LTC Handbook 440.93) and federal refusal exception, exact federal shelter-formula MMMNA (overriding whole-dollar rounded manual standards in 468 Appendix A), and federal CPI-indexed home-equity limit ($752,000 in 2026 / $780,000 in 2027) honoring DRA § 6014(b) Jan. 1, 2006 federal application grandfathering over 55 Pa. Code § 178.62a."
+      - state: MI
+        status: partial
+        name: Michigan Medicaid LTSS financial screen
+        full_name: Michigan Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.mi
+        verified_years: "2026"
+        notes: "Institutional (LTC/hospital >= 30 days per BEM 164 & BEM 166; same-facility dual couples and HCBS waivers fail closed) 300% SSI Extended-Care special income limit ($2,982; no Miller Trust per 42 U.S.C. § 1396p(d)(4)(B)(iii)) or Group 2 ABD medically needy spenddown (BEM 541 SSI disregards vs. RFT 240 County Shelter Area I-VI monthly PILs $341/$341/$350/$375/$391/$408 via mi_medicaid_ltss_shelter_area), VA Aid & Attendance/UME exclusion, $9,950 individual countable asset limit effective Jan. 1, 2026 (BEM 400 p. 8), federal-range 50%-snapshot CSRA ($32,532-$162,660; BEM 402) with 12-month presumed asset eligible transfer period, pre-Sept. 30, 1989 legacy guard (mi_medicaid_ltss_first_institutionalized_before_oct_1989), and federal spousal refusal exception, exact federal shelter-formula MMMNA (BEM 546), and $752,000 federal-minimum home-equity limit (BEM 400 p. 38; acute-hospital and DRA § 6014(b) pre-2006 applicants exempt)."
+      - state: WI
+        status: partial
+        name: Wisconsin Medicaid LTSS financial screen
+        full_name: Wisconsin Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.wi
+        verified_years: "2026"
+        notes: "Institutional (NF, ICF/IID, and 30-day inpatient hospital care per MEH 27.5 & 27.6; same-facility dual couples and HCBS waivers fail closed) 300% SSI Institutions Categorically Needy special income limit ($2,982; no Miller Trust per 42 U.S.C. § 1396p(d)(4)(B)(iii)) or ILTC Monthly Need medically needy budget (MEH 27.5.2, 27.6.1, 15.7.4-.5, 39.4.3: countable income with $65 + 1/2 earned & IRWE and no $20 general disregard <= $55 PNA + cost of care + medical expenses), VA Aid & Attendance/UME exclusion, $2,000 individual asset limit (MEH 39.4.1), 50%-snapshot CSRA with $50,000 state minimum floor ($50,000-$162,660 per Wis. Stat. § 49.455(6)(b) & MEH 18.4.3), 12-month transfer period (MEH 18.4.6.1), pre-Sept. 30, 1989 legacy guard (wi_medicaid_ltss_first_institutionalized_before_oct_1989), and federal refusal exception, 200% FPL shelter-formula MMMNA ($3,525.00/$1,057.50 Jan-Jun -> $3,606.66/$1,082.00 eff. July 1, 2026, cap $4,066.50 per Wis. Stat. § 49.455(4)(b) & MEH 39.4.4), and $752,000 federal-minimum home-equity limit (MEH 39.4.8; acute-hospital and DRA § 6014(b) pre-2006 applicants exempt)."
+      - state: RI
+        status: partial
+        name: Rhode Island Medicaid LTSS financial screen
+        full_name: Rhode Island Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ri
+        verified_years: "2026"
+        notes: "Institutional (health institution >= 30 days per 210-RICR-50-00-6; same-facility dual couples and HCBS waivers fail closed) 300% SSI special income limit ($2,982; no Miller Trust per 42 U.S.C. § 1396p(d)(4)(B)(iii)) or SSI-method medically needy spenddown (210-RICR-50-00-6 § 6.4(C)(3) & 210-RICR-40-00-3 § 3.3.7(8): $1,200/mo 2026 MNIL), VA Aid & Attendance/UME exclusion, $4,000 individual resource limit (210-RICR-50-00-6 § 6.5(A)), federal-range 50%-snapshot CSRA ($32,532-$162,660 eff. Jan. 1 per 42 U.S.C. § 1396r-5(c),(f)-(g), overriding first-of-month snapshot & July 1 increase wording in § 6.5.2(B)(1),(D)), 90-day transfer period (§ 6.5.2(C)(6)), pre-Sept. 30, 1989 legacy guard (ri_medicaid_ltss_first_institutionalized_before_oct_1989), and federal spousal refusal exception, exact federal shelter-formula MMMNA (210-RICR-50-00-8), and $752,000 federal-minimum home-equity limit (210-RICR-40-00-3 § 3.3.7(e); honoring federal 42 U.S.C. § 1396p(f)(2) spouse/child-under-21/disabled-child residency exemptions over 183-day/dependency wording, acute-hospital exemption, and DRA § 6014(b) pre-2006 grandfathering)."
   - id: chip
     name: CHIP
     full_name: Children's Health Insurance Program
