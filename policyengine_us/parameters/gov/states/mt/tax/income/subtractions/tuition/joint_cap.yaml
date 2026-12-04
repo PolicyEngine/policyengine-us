@@ -13,6 +13,7 @@ metadata:
     parameter: gov.states.mt.tax.income.subtractions.tuition.cpi
     base:
       period: 2025
+      value: 9_000
     rounding:
       type: nearest
       interval: 100
