@@ -123,7 +123,17 @@ class ia_medicaid_ltss_mait_invalid(Variable):
                 tot = np.zeros_like(val, dtype=np.float64)
                 for sub_name in adds_list:
                     if sub_name in tbs_vars:
-                        tot = tot + _exact_annual_64(sub_name)
+                        sub_ent = getattr(
+                            getattr(tbs_vars[sub_name], "entity", None), "key", "person"
+                        )
+                        if sub_ent != "person":
+                            tot = tot + _recover_cents(
+                                person.simulation.calculate(
+                                    sub_name, year, map_to="person"
+                                )
+                            )
+                        else:
+                            tot = tot + _exact_annual_64(sub_name)
                     else:
                         tot = tot + float(
                             person.simulation.tax_benefit_system.parameters.get_child(

@@ -4972,7 +4972,7 @@
   input:
     people:
       ia_jan_mait_below_ceiling_passes:
-        # Iowa Code § 633C.3(1) & Iowa HHS Manual 8-E p. 17: Jan ceiling $11,713.75 / Jul $12,002.50; $0.01 below passes.
+        # Iowa Code § 633C.3(1) & Iowa HHS Employees' Manual Title 8, Chapter I (printed p. 46 / PDF p. 17): Jan ceiling $11,713.75 / Jul $12,002.50; $0.01 below passes.
         medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: {2026-01: NONE, 2026-07: NONE}
@@ -5300,3 +5300,40 @@
   output:
     medicaid_ltss_countable_income: [12_010, 12_790, 12_010, 2_010, 2_970, 12_010, 3_500, 0, 2_950, 0, 3_250, 2_500, 2_500]
     is_medicaid_ltss_income_eligible: [false, false, false, true, true, false, false, false, true, false, false, true, true]
+
+- name: Case 74, Round-7 Nevada Equal Division preserves legally separate income unsplit (NV State Plan Supplement 14 & NRS 123.130).
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      nv_separate_rent_fails:
+        # $3,500 monthly rent from inherited separate property + $1,500 spouse wages:
+        # separate income is NOT halved -> name-on-check $3,500 vs equal division $3,500 + $750 = $4,250 -> min $3,500 fails.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_applicant_separate_income: 3_500
+        medicaid_ltss_community_spouse_countable_income: 1_500
+      nv_partial_separate_passes:
+        # $500 separate + $3,500 community ($4,000 total) + $1,000 spouse community -> $500 + ($3,500 + $1,000)/2 = $2,750 passes.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_applicant_separate_income: 500
+        medicaid_ltss_community_spouse_countable_income: 1_000
+    marital_units:
+      m1: {members: [nv_separate_rent_fails]}
+      m2: {members: [nv_partial_separate_passes]}
+    households:
+      h_nv:
+        members: [nv_separate_rent_fails, nv_partial_separate_passes]
+        state_code: {2026: NV}
+  output:
+    medicaid_ltss_countable_income: [3_500, 2_750]
+    is_medicaid_ltss_income_eligible: [false, true]

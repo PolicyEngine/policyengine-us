@@ -1412,9 +1412,17 @@ class medicaid_ltss_individual_countable_income(Variable):
             ),
             0.0,
         )
+        ia_trustee_expense_cap = float(
+            parameters(
+                period
+            ).gov.hhs.medicaid.eligibility.long_term_care.financial.ia.mait.trustee_expense_limit
+        )
         ia_authorized_fee_reduction = where(
             ia_mait_invalid,
-            np.minimum(np.minimum(ia_trustee_fee_raw, 10.0), ia_current_trust_receipts),
+            np.minimum(
+                np.minimum(ia_trustee_fee_raw, ia_trustee_expense_cap),
+                ia_current_trust_receipts,
+            ),
             0.0,
         )
         base_after_exclusions = np.maximum(
@@ -1730,16 +1738,18 @@ class medicaid_ltss_individual_countable_income(Variable):
             np.minimum(non_de_budget, cp_post_qit),
             non_de_budget,
         )
-        # Nevada Equal Division of Income (NV MAM F-110.1(d), E-210.3, and
-        # Appendix F worksheet): compare name-on-check countable gross income
-        # to the 300% institutional limit first; if it exceeds the limit and
-        # the spouses live separate and apart due to institutionalization
-        # (community spouse or explicitly flagged separate-facility/room
-        # institutional separation) with spouse countable income supplied
-        # (>= 0), fall back to equal division of combined countable gross
-        # marital income plus any spouse income actually made available to the
-        # applicant (E-210.3 p. 4; applying countable-income and QIT rules
-        # before halving).
+        # Nevada Equal Division of Income (NV State Plan Supplement 14, NRS
+        # 123.130, NV MAM F-110.1(d), E-210.3, and Appendix F worksheet):
+        # compare name-on-check countable gross income to the 300% institutional
+        # limit first; if it exceeds the limit and the spouses live separate and
+        # apart due to institutionalization (community spouse or explicitly
+        # flagged separate-facility/room institutional separation) with spouse
+        # countable community income supplied (>= 0), fall back to equal
+        # division of combined countable community income while retaining the
+        # applicant's substantiated legally separate income
+        # (medicaid_ltss_applicant_separate_income) unsplit, plus any spouse
+        # income actually made available to the applicant (E-210.3 p. 4;
+        # applying countable-income and QIT rules before halving).
         nv_living_apart = married_individual & (
             has_cs
             | person.marital_unit(
@@ -1754,9 +1764,20 @@ class medicaid_ltss_individual_countable_income(Variable):
             ),
             0.0,
         )
+        nv_separate = where(
+            state == states.NV,
+            np.minimum(
+                _recover_cents(
+                    max_(person("medicaid_ltss_applicant_separate_income", period), 0)
+                ),
+                non_de_budget,
+            ),
+            0.0,
+        )
+        nv_community = np.maximum(non_de_budget - nv_separate, 0.0)
         nv_name_on_check = non_de_budget + nv_spouse_made_available
         nv_equal_division = np.minimum(
-            (non_de_budget + cs_income) / 2.0 + nv_spouse_made_available,
+            nv_separate + (nv_community + cs_income) / 2.0 + nv_spouse_made_available,
             non_de_budget + cs_income,
         )
         non_de_budget = where(

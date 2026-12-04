@@ -1,0 +1,12 @@
+description: Maximum monthly amount a trustee may pay or set aside from an Iowa Medical Assistance Income Trust for necessary trust administration expenses without court approval.
+values:
+  2026-01-01: 10
+metadata:
+  unit: currency-USD
+  period: month
+  label: Iowa MAIT monthly trustee expense limit without court approval
+  reference:
+    - title: Iowa Code § 633C.3(1)(a) and (2)(a) (2026)
+      href: https://www.legis.iowa.gov/docs/code/2026/633C.3.pdf
+    - title: Iowa HHS Employees' Manual, Title 8, Chapter I (General Letter No. 8-I-90, July 10, 2026), Trust Payments, printed p. 48 (PDF p. 19)
+      href: https://hhs.iowa.gov/media/18990/download#page=19

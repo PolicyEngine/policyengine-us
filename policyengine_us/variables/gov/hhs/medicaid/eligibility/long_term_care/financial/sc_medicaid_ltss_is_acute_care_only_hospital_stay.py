@@ -16,13 +16,15 @@ class sc_medicaid_ltss_is_acute_care_only_hospital_stay(Variable):
         "only stay (disallowing Income Trusts under SC MPPM 304.19.01 and "
         "exempting the home from the 42 USC 1396p(f)(1)(A) LTSS home-equity "
         "bar). Set to False alongside medicaid_ltss_is_hospital_inpatient=True "
-        "for hospital swing-bed nursing-facility stays, which allow Income "
-        "Trusts and remain subject to the $752,000 home-equity bar per "
-        "SC Nursing Facility Services Manual p. 14."
+        "for hospital swing-bed nursing-facility stays (classified as "
+        "nursing-facility services under SC Nursing Facility Services "
+        "Provider Manual printed pp. 1 and 13), which allow Income Trusts "
+        "under SC MPPM 304.19.01 and remain subject to the $752,000 federal "
+        "home-equity bar under 42 USC 1396p(f)(1)(A)."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396p#f_1",
-        "https://provider.scdhhs.gov/internet/pdf/manuals/Nursing/Manual.pdf",
+        "https://provider.scdhhs.gov/internet/pdf/manuals/Nursing/Manual.pdf#page=16",
     )
 
     def formula(person, period, parameters):
