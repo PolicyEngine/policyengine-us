@@ -56,6 +56,6 @@ class medicaid_ltss_csra_resources_awaiting_transfer(Variable):
         "https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=329896",
         "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.16",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2502/",
-        "https://www.in.gov/fssa/ompp/files/Medicaid_PM_2600.pdf#page=74",
+        "https://www.in.gov/fssa/ompp/files/Medicaid_PM_2600.pdf#page=72",
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=55",
     )

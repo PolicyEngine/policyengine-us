@@ -726,7 +726,7 @@
       [true, false, false, false, false, true, true, false]
 
 
-- name: Case 19, Georgia, Indiana (including Long-Term Care Partnership equity disregard), and Idaho federal-minimum ($752,000) home-equity limit.
+- name: Case 19, Georgia, Indiana (federal statute-first $752,000 bar under 42 USC 1396p(f) and CMS Partnership guidance), and Idaho federal-minimum ($752,000) fail-closed floor.
   period: 2026-01
   input:
     people:
@@ -742,19 +742,19 @@
       in_fail:
         medicaid_ltss_home_market_value: 752_001
         medicaid_ltss_home_ownership_share: 1
-      in_partnership_passes:
-        # 405 IAC 2-3-14(d)(3); Medicaid PM § 2640.10.15.06: $800,000 - $50,000 Partnership = $750,000 <= $752,000.
+      in_above_cap_no_partnership_bypass_fails:
+        # 42 USC 1396p(f), CMS SMDL LTCEnclosure p. 4, and IN SPA IN-10-014 p. 8:
+        # LTC Partnership resource disregards do not waive the section 1396p(f) home-equity bar.
         medicaid_ltss_home_market_value: 800_000
         medicaid_ltss_home_ownership_share: 1
-        in_medicaid_ltss_partnership_home_equity_disregard: 50_000
       id_pass_federal_min:
         # 42 USC 1396p(f) CPI-indexed federal floor ($752,000 per CMS CIB 12/9/2025)
         # governs over unindexed $750,000 text in IDAPA 16.03.05.238.02.
         medicaid_ltss_home_market_value: 752_000
         medicaid_ltss_home_ownership_share: 1
       id_fail_closed_above_federal_floor:
-        # Idaho's current State Plan election between the $752,000 floor and
-        # $1,130,000 maximum is unverified online, so equity above the floor fails closed.
+        # Fail-closed federal-minimum boundary (us-id:medicaid-ltss-home-equity-federal-minimum);
+        # Idaho's current State Plan election between $752,000 and $1,130,000 is unverified online.
         medicaid_ltss_home_market_value: 752_001
         medicaid_ltss_home_ownership_share: 1
     marital_units:
@@ -762,12 +762,12 @@
       m2: {members: [ga_fail]}
       m3: {members: [in_pass]}
       m4: {members: [in_fail]}
-      m4b: {members: [in_partnership_passes]}
+      m4b: {members: [in_above_cap_no_partnership_bypass_fails]}
       m5: {members: [id_pass_federal_min]}
       m6: {members: [id_fail_closed_above_federal_floor]}
     households:
       h_ga: {members: [ga_pass, ga_fail], state_code: {2026: GA}}
-      h_in: {members: [in_pass, in_fail, in_partnership_passes], state_code: {2026: IN}}
+      h_in: {members: [in_pass, in_fail, in_above_cap_no_partnership_bypass_fails], state_code: {2026: IN}}
       h_id: {members: [id_pass_federal_min, id_fail_closed_above_federal_floor], state_code: {2026: ID}}
   output:
-    medicaid_ltss_home_equity_eligible: [true, false, true, false, true, true, false]
+    medicaid_ltss_home_equity_eligible: [true, false, true, false, false, true, false]

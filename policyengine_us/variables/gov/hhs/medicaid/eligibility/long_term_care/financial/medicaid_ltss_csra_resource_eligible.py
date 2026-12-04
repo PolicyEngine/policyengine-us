@@ -179,10 +179,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             oh_solely_owned,
             resources,
         )
-        initial_community_spouse_eligible = where(
-            spousal_refusal_exception,
-            refusal_tested_resources <= resource_limit,
-            current_couple_resources <= csra + resource_limit,
+        ordinary_initial_eligible = current_couple_resources <= csra + resource_limit
+        initial_community_spouse_eligible = ordinary_initial_eligible | (
+            spousal_refusal_exception & (refusal_tested_resources <= resource_limit)
         )
         community_spouse_eligible = (assistance_unit_size == 1) & where(
             is_initial_determination,

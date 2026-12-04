@@ -19972,6 +19972,65 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11745
   state: ruled
   note: Statute-first rule applies. The screen computes Indiana's MMMNA using exact federal statutory arithmetic.
+- id: us-in:medicaid-ltss-partnership-home-equity-disregard
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Can Indiana's Long-Term Care Partnership resource disregard (405 IAC 2-3-14(d)(3); Indiana Medicaid PM § 2640.10.15.06, p. 78) reduce an applicant's home equity below the 42 U.S.C. section 1396p(f) substantial home-equity payment bar?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. sections 1396p(b)(1)(C) and 1396p(f)
+    url: https://www.law.cornell.edu/uscode/text/42/1396p#f
+  - kind: guidance
+    citation: CMS State Medicaid Director Letter Partnership Guidance Enclosure, page 4
+    url: https://downloads.cms.gov/cmsgov/archived-downloads/SMDL/downloads/LTCEnclosure.pdf#page=4
+  - kind: plan
+    citation: Approved Indiana Medicaid State Plan Amendment IN-10-014, Attachment, page 8
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IN/IN-10-014-Att.pdf#page=8
+  - kind: regulation
+    citation: 405 IAC 2-3-14(d)(3) and Indiana Medicaid Policy Manual § 2640.10.15.06 (PM 2600, page 78)
+    url: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-14
+  readings:
+    statute: 42 U.S.C. section 1396p(f), CMS Partnership guidance (LTCEnclosure.pdf, page 4), and Indiana's approved SPA IN-10-014 establish that a Long-Term Care Partnership resource disregard does not waive the separate section 1396p(f) home-equity payment bar ($752,000 federal minimum in 2026).
+    other: 405 IAC 2-3-14(d)(3) and Indiana Medicaid PM § 2640.10.15.06 subtract qualified Partnership policy protection from home equity when testing against the home-equity cap.
+  example: In 2026, an Indiana nursing-facility applicant with $800,000 in home equity, no exempt resident or hardship waiver, and $50,000 of LTC Partnership protection fails under 42 U.S.C. section 1396p(f) and CMS Partnership guidance versus passing at $750,000 under 405 IAC 2-3-14(d)(3).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first rule applies. Long-Term Care Partnership asset disregards do not bypass the separate federal home-equity payment bar under 42 U.S.C. section 1396p(f).
+- id: us-in:medicaid-ltss-30-day-early-death-and-expected-stay
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Do Indiana's early-death deeming and expected-stay guidance under 405 IAC 2-1.1-5(g) relax the federal 30-consecutive-day institutionalization requirement in 42 C.F.R. section 435.236 and CMS MACPro Implementation Guide page 2?
+  sources:
+  - kind: regulation
+    citation: 42 C.F.R. section 435.236
+    url: https://www.law.cornell.edu/cfr/text/42/435.236
+  - kind: guidance
+    citation: CMS MACPro Implementation Guide, Individuals in Institutions Eligible Under a Special Income Level, page 2
+    url: https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-individuals-in-institutions-eligible-under-a-special-income-level.pdf#page=2
+  - kind: regulation
+    citation: 405 IAC 2-1.1-5(g)
+    url: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5
+  readings:
+    statute: 42 C.F.R. section 435.236 and CMS MACPro IG page 2 require actual residence in a medical institution for at least 30 consecutive days (with federal early-death exception only where the individual died before day 30 and would have met the 30-day period).
+    other: Indiana's 405 IAC 2-1.1-5(g) and agency manual apply state expected-stay and early-death deeming rules when certifying the 30-day institutionalization requirement.
+  example: An Indiana applicant admitted to a nursing facility who leaves before 30 consecutive days without dying fails 42 C.F.R. section 435.236 even if initially expected to remain 30 days.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_setting.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first caller contract. Supplying medicaid_ltss_setting = INSTITUTIONAL asserts that the federal 30-consecutive-day institutionalization rule in 42 C.F.R. section 435.236 is satisfied.
 - id: us-id:medicaid-ltss-aabd-disregards-above-federal-cap
   program: medicaid-ltss
   years:
@@ -19983,15 +20042,15 @@ candidates:
     citation: 42 U.S.C. sections 1396a(a)(10)(A)(ii)(V) and 1396b(f)(4)(C)
     url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396b.htm
   - kind: regulation
-    citation: IDAPA 16.03.05.720.04.a and sections 540-544
+    citation: IDAPA 16.03.05.720.04.a-.d and sections 540-544
     url: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=47
   - kind: guidance
     citation: CMS MACPro Implementation Guide, Individuals in Institutions Eligible Under a Special Income Level, page 3
     url: https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-individuals-in-institutions-eligible-under-a-special-income-level.pdf#page=3
   readings:
-    statute: 42 U.S.C. section 1396b(f)(4)(C) fixes the special-income-level FFP ceiling at 300% of the individual SSI FBR without section 1382a(b) income disregards.
+    statute: 42 U.S.C. section 1396b(f)(4)(C) fixes the special-income-level FFP ceiling at 300% of the individual SSI FBR without section 1382a(b) income disregards. Separate federal statutes (Pub. L. 92-603 § 249E for 1972 RSDI increases and Pub. L. 94-566 § 503 Pickle Amendment for post-April 1977 RSDI COLAs, mirrored in IDAPA 16.03.05.720.04.b and .d) govern distinct protected eligibility groups rather than general 300% SIL disregards.
     other: IDAPA 16.03.05.720.04.a applies AABD cash disregards (§§ 540-544) before testing against 300% of the SSI FBR, passing $3,002 in unearned income or $6,049 in earned income without a Miller Trust.
-  example: In 2026, an Idaho nursing-facility applicant with $3,002 in gross unearned income and no Miller Trust fails the 300% federal gross cap ($2,982) under 42 U.S.C. section 1396b(f)(4)(C) versus passing after the $20 disregard under IDAPA 16.03.05.720.04.a.
+  example: In 2026, an Idaho nursing-facility applicant with $3,002 in gross unearned income (or $6,049 in gross earned income) and no Miller Trust fails the 300% federal gross cap ($2,982) under 42 U.S.C. section 1396b(f)(4)(C) versus passing after AABD disregards under IDAPA 16.03.05.720.04.a.
   pe_us:
     follows: statute
     code:
@@ -19999,32 +20058,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11745
   state: ruled
-  note: Statute-first rule applies. Idaho's institutional special-income screen follows the federal 42 U.S.C. section 1396b(f)(4)(C) gross income ceiling without section 1382a(b) disregards.
-- id: us-id:medicaid-ltss-community-property-income-fallback
-  program: medicaid-ltss
-  years:
-    from: 2026
-    type: calendar
-  question: Can Idaho's community-property (CP) income fallback for married institutional applicants (IDAPA 16.03.05.733 and 763-768) attribute half of an institutionalized spouse's name-on-the-check income to the community spouse despite 42 U.S.C. section 1396r-5(b)(2) and section 1396b(f)(4)(C)?
-  sources:
-  - kind: statute
-    citation: 42 U.S.C. sections 1396r-5(b)(2) and 1396b(f)(4)(C)
-    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#b_2
-  - kind: regulation
-    citation: IDAPA 16.03.05.733 and 763-768
-    url: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=52
-  readings:
-    statute: 42 U.S.C. section 1396r-5(b)(2) mandates name-on-the-check income attribution "notwithstanding any other provision of this subchapter (including State laws relating to community property or the division of marital property)."
-    other: IDAPA 16.03.05.733 and 763-768 allow a married institutional applicant who fails FSI income budgeting to elect the community-property method, attributing half of community income paid in the applicant's name to the community spouse.
-  example: In 2026, an Idaho nursing-facility applicant receiving $4,000/month in community income paid solely in the applicant's name with a $0-income community spouse fails the $2,982 cap under 42 U.S.C. section 1396r-5(b)(2) without a Miller Trust, whereas IDAPA 16.03.05.764 attributes $2,000 to each spouse and passes.
-  pe_us:
-    follows: statute
-    code:
-    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11745
-  state: ruled
-  note: Statute-first rule applies. The screen attributes income under the federal name-on-the-check rule in 42 U.S.C. section 1396r-5(b)(2).
+  note: Statute-first rule applies. Idaho's institutional special-income screen follows the federal 42 U.S.C. section 1396b(f)(4)(C) gross income ceiling without section 1382a(b) disregards; separate 1972 RSDI and Pickle COLA groups (IDAPA 16.03.05.720.04.b and .d) are unmodeled outside the 300% SIL screen.
 - id: us-id:medicaid-ltss-csra-hundred-dollar-rounding
   program: medicaid-ltss
   years:
