@@ -18945,8 +18945,8 @@ candidates:
   - kind: statute
     citation: Public Law 118-5 section 311(b)(2), 137 Stat. 37
     url: https://www.congress.gov/118/plaws/publ5/PLAW-118publ5.pdf#page=29
-  - kind: rulemaking
-    citation: 89 FR 102362, 7 CFR 273.24(c)(10), effective January 16, 2025
+  - kind: regulation
+    citation: 7 CFR 273.24(c)(10), 89 FR 102362, effective January 16, 2025
     url: https://www.govinfo.gov/content/pkg/FR-2024-12-17/pdf/2024-29072.pdf#page=21
   readings:
     statute: Read age in completed years. The over-50 exception starts at age 51, consistent with the same section's over-15 work requirement starting at 16. A fractional age from 50 inclusive to 51 exclusive remains completed age 50.
