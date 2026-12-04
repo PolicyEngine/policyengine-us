@@ -784,6 +784,12 @@
         # Idaho's current State Plan election between $752,000 and $1,130,000 is unverified online.
         medicaid_ltss_home_market_value: 752_001
         medicaid_ltss_home_ownership_share: 1
+      tx_unique_float32_cent_mortgage_41_44_passes:
+        # Round-9 regression: $142,975.61 is >= $131,072 but uniquely encoded in float32;
+        # ($950,000 - $142,975.61) * 41/44 = $751,999.9997727... <= $752,000 -> true.
+        medicaid_ltss_home_market_value: 950_000
+        medicaid_ltss_home_encumbrances: 142_975.61
+        medicaid_ltss_home_ownership_share: 0.9318182
     marital_units:
       m1: {members: [ga_pass]}
       m2: {members: [ga_fail]}
@@ -798,6 +804,7 @@
       m4h: {members: [in_ten_elevenths_share_exact_passes]}
       m5: {members: [id_pass_federal_min]}
       m6: {members: [id_fail_closed_above_federal_floor]}
+      m7: {members: [tx_unique_float32_cent_mortgage_41_44_passes]}
     households:
       h_ga: {members: [ga_pass, ga_fail], state_code: {2026: GA}}
       h_in:
@@ -815,5 +822,6 @@
           ]
         state_code: {2026: IN}
       h_id: {members: [id_pass_federal_min, id_fail_closed_above_federal_floor], state_code: {2026: ID}}
+      h_tx: {members: [tx_unique_float32_cent_mortgage_41_44_passes], state_code: {2026: TX}}
   output:
-    medicaid_ltss_home_equity_eligible: [true, false, true, false, false, false, true, true, true, true, true, true, false]
+    medicaid_ltss_home_equity_eligible: [true, false, true, false, false, false, true, true, true, true, true, true, false, true]

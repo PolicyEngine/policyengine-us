@@ -279,11 +279,36 @@ class medicaid_ltss_individual_countable_income(Variable):
         )
         # IDAPA 16.03.05.762: for a non-FSI married couple (no community
         # spouse), the SSI method is mandatory whenever either spouse
-        # receives SSI, precluding CP budgeting.
+        # receives SSI, receives AABD cash, or has a filed and approved SSI
+        # or AABD application, precluding CP budgeting.
+        id_aabd_holder = (
+            person.simulation.get_holder("id_aabd")
+            if getattr(person, "simulation", None) is not None
+            else None
+        )
+        id_aabd_input_periods = (
+            id_aabd_holder.get_input_periods() if id_aabd_holder is not None else ()
+        )
+        id_aabd_explicit = (
+            (person("id_aabd", period) > 0)
+            if (
+                period in id_aabd_input_periods
+                or period.this_year in id_aabd_input_periods
+            )
+            else False
+        )
         id_non_fsi_ssi_mandatory = (
             ~id_has_cs
             & id_two_spouse_unit
-            & person.marital_unit.any(person("medicaid_ltss_ssi_income", period) > 0)
+            & person.marital_unit.any(
+                (person("medicaid_ltss_ssi_income", period) > 0)
+                | person("receives_ssi", period)
+                | id_aabd_explicit
+                | person(
+                    "id_medicaid_ltss_receives_aabd_cash_or_approved_ssi_aabd",
+                    period,
+                )
+            )
         )
         id_over_sil = np.round(non_de_budget, 6) > id_sil
         id_cp_helps = np.round(id_cp_budget, 6) < np.round(non_de_budget, 6)
