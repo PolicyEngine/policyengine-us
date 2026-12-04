@@ -4717,3 +4717,26 @@ def test_batch3_round32_regressions():
     assert list(
         sim_calc_first.calculate("medicaid_ltss_home_equity_eligible", "2026-07")
     ) == [True, True]
+
+    # Direct Holder.set_input (bypassing Simulation.set_input) + immediate drop_computed_arrays()
+    # exercises the persisted marker-value-2 check ahead of the original situation_input mask.
+    sim_holder_drop_first = Simulation(situation=sit_same_r35)
+    sim_holder_drop_first.get_holder("medicaid_ltss_home_ownership_share").set_input(
+        "2026-07", [np.float32(-0.0), np.float32(0.0)]
+    )
+    sim_holder_drop_first.drop_computed_arrays()
+    assert list(
+        sim_holder_drop_first.calculate("medicaid_ltss_home_equity_eligible", "2026-07")
+    ) == [True, True]
+
+    sim_holder_calc_first = Simulation(situation=sit_same_r35)
+    sim_holder_calc_first.get_holder("medicaid_ltss_home_ownership_share").set_input(
+        "2026-07", [np.float32(-0.0), np.float32(0.0)]
+    )
+    assert list(
+        sim_holder_calc_first.calculate("medicaid_ltss_home_equity_eligible", "2026-07")
+    ) == [True, True]
+    sim_holder_calc_first.drop_computed_arrays()
+    assert list(
+        sim_holder_calc_first.calculate("medicaid_ltss_home_equity_eligible", "2026-07")
+    ) == [True, True]
