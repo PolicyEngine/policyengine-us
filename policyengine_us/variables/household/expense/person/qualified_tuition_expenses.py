@@ -10,7 +10,7 @@ class qualified_tuition_expenses(Variable):
         "at an eligible postsecondary institution. This is the model's only "
         "postsecondary tuition input: the American Opportunity and Lifetime "
         "Learning credits, the federal tuition and fees deduction, and the "
-        "Arkansas, Connecticut and New York tuition provisions all read it. "
+        "state tuition credits, deductions and subtractions all read it. "
         "K-12 tuition is a separate input, k12_tuition_and_fees."
     )
     unit = USD
