@@ -13,7 +13,8 @@ class ia_medicaid_ltss_mait_invalid(Variable):
         "earnings under Iowa Code § 633C.1(12)) is at or above 125% of the "
         "statewide average monthly private-pay nursing facility cost "
         "($11,713.75 for Jan-Jun 2026; $12,002.50 for Jul-Dec 2026 per "
-        "Iowa HHS Employee Manual 8-E, p. 17) under Iowa Code "
+        "Iowa HHS Employees' Manual, Title 8, Chapter I, printed p. 46 / "
+        "PDF p. 17) under Iowa Code "
         "§ 633C.3(1)-(2). Codified strict '<' in § 633C.3 governs over "
         "Iowa HHS webpage 'does not exceed' text (see conflict "
         "us-ia:medicaid-ltss-mait-ceiling-strict-vs-inclusive). When True, "
@@ -108,6 +109,10 @@ class ia_medicaid_ltss_mait_invalid(Variable):
                 return val
             var_obj = tbs_vars.get(var_name)
             adds_list = getattr(var_obj, "adds", None) if var_obj is not None else None
+            if isinstance(adds_list, str):
+                adds_list = person.simulation.tax_benefit_system.parameters.get_child(
+                    adds_list
+                )(year)
             if (
                 var_obj is not None
                 and var_obj.get_formula(year) is None
@@ -119,6 +124,12 @@ class ia_medicaid_ltss_mait_invalid(Variable):
                 for sub_name in adds_list:
                     if sub_name in tbs_vars:
                         tot = tot + _exact_annual_64(sub_name)
+                    else:
+                        tot = tot + float(
+                            person.simulation.tax_benefit_system.parameters.get_child(
+                                sub_name
+                            )(year)
+                        )
                 return tot
             return val
 

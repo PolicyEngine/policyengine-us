@@ -5126,3 +5126,62 @@ def test_batch7_round5_regressions():
         assert bool(
             sim_csra_ref.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
         )
+
+    # 3 (Round-6 P1): Nested parameter inside a source variable's adds list must
+    # NOT be dropped by Iowa's MAIT annual-income rebuild ($141,500 pension +
+    # $994 direct parameter + $2,000 nested parameter = $12,041.17/mo >= $12,002.50
+    # -> MAIT invalid, income ineligible; without the nested parameter $11,874.50
+    # would falsely pass).
+    from policyengine_us.model_api import YEAR as PE_YEAR
+
+    class NestedParamAddsReform(Reform):
+        def apply(self):
+            def modify_params(params):
+                params.gov.ssa.ssi.income.sources.unearned.update(
+                    period=f"{YEAR}-01-01",
+                    value=[
+                        "pension_income",
+                        "gov.ssa.ssi.amount.individual",
+                        "ia_nested_param_payment",
+                    ],
+                )
+                return params
+
+            self.modify_parameters(modify_params)
+
+            class ia_nested_param_payment(Variable):
+                value_type = float
+                entity = Person
+                definition_period = PE_YEAR
+                label = "Nested parameter payment"
+                adds = [
+                    "gov.hhs.medicaid.eligibility.long_term_care.financial.wa.resources.individual"
+                ]
+
+            if self.get_variable("ia_nested_param_payment") is None:
+                self.add_variable(ia_nested_param_payment)
+            else:
+                self.update_variable(ia_nested_param_payment)
+
+    sim_ia_nested = Simulation(
+        reform=NestedParamAddsReform,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 141_500},
+                    "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 10_000},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "IA"}}},
+        },
+    )
+    assert bool(sim_ia_nested.calculate("ia_medicaid_ltss_mait_invalid", PERIOD)[0])
+    assert not bool(
+        sim_ia_nested.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )

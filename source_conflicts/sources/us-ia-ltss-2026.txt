@@ -91,3 +91,9 @@ Determine the deduction according to Deduction for the Maintenance Needs of Spou
 5. Any amount of income remaining, up to the Medicaid rate, is paid directly to the medical facility, a waiver service provider, or the PACE provider. This payment is not considered income to the client.
 6. At the trustee’s option, payment may be paid directly to other medical providers that would otherwise be covered by Medicaid or may be paid to reimburse Medicaid. This payment is not considered income to the client.
 7. Any remaining income must be retained in the trust until the beneficiary’s death, or, if the trust is abolished, must be paid to the state of Iowa.
+
+1. Mrs. S is in a nursing facility at nursing facility level of care. She has social security benefits of $974 and a pension of $780, for total gross monthly income of $1,754. Mrs. S did not really need a medical assistance income trust but is paying all of her income to the trust.
+Mrs. S’s total income is less than 125 percent of the average charge for nursing facility level of care. The trust will pay her all of the available income. Count the payment from the trust to Mrs. S as income. She is income-eligible for Medicaid payment of nursing facility care using the medical assistance income trust.
+
+2. Mr. T is in a nursing facility at the nursing facility level of care. He has social security benefits of $1,500 and a monthly pension of $1,138 per month. Only his social security check is deposited into his medical assistance income trust.
+Mr. T’s total income is less than 125 percent of the average charge for nursing facility care. The trust may set aside $10 per month for administration. The trust will pay Mr. T the $55 personal needs allowance each month Mr. T is income-eligible for Medicaid payment of nursing facility care using the medical assistance income trust.
