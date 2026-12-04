@@ -27,26 +27,49 @@ class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
     )
 
     def formula(person, period, parameters):
-        gross_unearned = max_(person("medicaid_ltss_gross_unearned_income", period), 0)
-        gross_needs_based = min_(
-            max_(person("medicaid_ltss_needs_based_income", period), 0), gross_unearned
+        def _recover_cents(values):
+            arr32 = np.asarray(values, dtype=np.float32)
+            arr64 = arr32.astype(np.float64)
+            rounded = np.round(arr64, 2)
+            half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
+            return np.where(np.abs(arr64 - rounded) <= half_ulp * 1.01, rounded, arr64)
+
+        gross_unearned = np.maximum(
+            _recover_cents(person("medicaid_ltss_gross_unearned_income", period)), 0.0
         )
-        unearned_deposits = min_(
-            max_(person("medicaid_ltss_unearned_income_deposited_to_qit", period), 0),
+        gross_needs_based = np.minimum(
+            np.maximum(
+                _recover_cents(person("medicaid_ltss_needs_based_income", period)), 0.0
+            ),
             gross_unearned,
         )
-        needs_based_deposits = min_(
-            max_(
-                person("medicaid_ltss_needs_based_income_deposited_to_qit", period), 0
+        unearned_deposits = np.minimum(
+            np.maximum(
+                _recover_cents(
+                    person("medicaid_ltss_unearned_income_deposited_to_qit", period)
+                ),
+                0.0,
             ),
-            min_(gross_needs_based, unearned_deposits),
+            gross_unearned,
+        )
+        needs_based_deposits = np.minimum(
+            np.maximum(
+                _recover_cents(
+                    person("medicaid_ltss_needs_based_income_deposited_to_qit", period)
+                ),
+                0.0,
+            ),
+            np.minimum(gross_needs_based, unearned_deposits),
+        )
+        qit_adjusted_unearned = _recover_cents(
+            person("medicaid_ltss_qit_adjusted_unearned_income", period)
         )
         state = person.household("state_code", period)
         return where(
             state == state.possible_values.WA,
             gross_needs_based,
-            min_(
-                max_(gross_needs_based - needs_based_deposits, 0),
-                person("medicaid_ltss_qit_adjusted_unearned_income", period),
+            np.minimum(
+                np.maximum(gross_needs_based - needs_based_deposits, 0.0),
+                qit_adjusted_unearned,
             ),
         )

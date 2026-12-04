@@ -19807,8 +19807,11 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Do Indiana's expected-stay and early-death deeming rules (405 IAC 2-1.1-5(g); Indiana Medicaid PM 3400, page 31) relax the federal 30-consecutive-day institutionalization requirement in 42 C.F.R. section 435.622(c)?
+  question: Do Indiana's expected-stay and early-death deeming rules (405 IAC 2-1.1-5(g); Indiana Medicaid PM 3400, page 31) relax the federal 30-consecutive-day institutionalization requirement in 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c)?
   sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm
   - kind: regulation
     citation: 42 C.F.R. sections 435.236 and 435.622(c)
     url: https://www.law.cornell.edu/cfr/text/42/435.622
@@ -19819,9 +19822,9 @@ candidates:
     citation: Indiana Medicaid Policy Manual 3400, page 31 (and 405 IAC 2-1.1-5(g))
     url: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3400.pdf#page=31
   readings:
-    statute: 42 C.F.R. section 435.622(c) requires institutionalization for at least 30 consecutive days for the special-income-level group without creating a general early-death waiver in section 435.236 or CMS MACPro IG page 2.
+    statute: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c) require institutionalization for at least 30 consecutive days for the special-income-level group without creating a general early-death waiver in section 435.236 or CMS MACPro IG page 2.
     other: Indiana's 405 IAC 2-1.1-5(g) and Medicaid PM 3400 page 31 deem the 30-day requirement met when an applicant dies before day 30 or is certified as expected to remain 30 consecutive days.
-  example: An Indiana nursing-facility applicant who dies before day 30 or discharges before day 30 after an expected-stay certification fails the strict 30-consecutive-day requirement in 42 C.F.R. section 435.622(c) versus being deemed compliant under Indiana Medicaid PM 3400 page 31.
+  example: An Indiana nursing-facility applicant who dies before day 30 or discharges before day 30 after an expected-stay certification fails the strict 30-consecutive-day requirement in 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c) versus being deemed compliant under Indiana Medicaid PM 3400 page 31.
   pe_us:
     follows: statute
     code:
@@ -19829,7 +19832,63 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11745
   state: ruled
-  note: Statute-first caller contract. Supplying medicaid_ltss_setting = INSTITUTIONAL asserts that the federal 30-consecutive-day institutionalization requirement in 42 C.F.R. section 435.622(c) is met; callers must not supply INSTITUTIONAL for stays under 30 consecutive days.
+  note: Statute-first caller contract. Supplying medicaid_ltss_setting = INSTITUTIONAL asserts that the federal 30-consecutive-day institutionalization requirement in 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c) is met; callers must not supply INSTITUTIONAL for stays under 30 consecutive days.
+- id: us-ga:medicaid-ltss-30-day-early-death
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Georgia's early-death deeming rule (GA DHS Medicaid Policy Manual section 2235) relax the federal 30-consecutive-day institutionalization requirement in 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm
+  - kind: regulation
+    citation: 42 C.F.R. sections 435.236 and 435.622(c)
+    url: https://www.law.cornell.edu/cfr/text/42/435.622
+  - kind: manual
+    citation: Georgia DHS Medicaid Policy Manual section 2235 (Length of Stay)
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/2235/
+  readings:
+    statute: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c) require at least 30 consecutive days in a medical institution for the special-income-level group.
+    other: Georgia PAMMS section 2235 deems the 30-day LOS requirement met when an applicant dies before completing 30 consecutive days after admission.
+  example: A Georgia nursing-facility applicant who dies on day 15 of an institutional stay fails the strict 30-consecutive-day rule in 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c) versus being deemed compliant under Georgia PAMMS section 2235.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_setting.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first caller contract. Callers must only supply medicaid_ltss_setting = INSTITUTIONAL when the federal 30-consecutive-day requirement in 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c) is satisfied.
+- id: us-id:medicaid-ltss-30-day-expected-stay
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Idaho's expected-stay institutionalization rule (IDAPA 16.03.05.720.02 and .735.03) relax the federal 30-consecutive-day requirement in 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm
+  - kind: regulation
+    citation: 42 C.F.R. sections 435.236 and 435.622(c)
+    url: https://www.law.cornell.edu/cfr/text/42/435.622
+  - kind: regulation
+    citation: IDAPA 16.03.05.720.02 and 16.03.05.735.03
+    url: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=47
+  readings:
+    statute: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c) require at least 30 consecutive days of institutionalization for special-income-level coverage.
+    other: IDAPA 16.03.05.720.02 and .735.03 allow eligibility based on a stay expected to last at least 30 consecutive days, including early discharge or death before day 30.
+  example: An Idaho nursing-facility applicant certified for a 30-day stay who discharges on day 20 fails the strict 30-consecutive-day requirement in 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c) versus qualifying under IDAPA 16.03.05.720.02.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_setting.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first caller contract. Callers must only supply medicaid_ltss_setting = INSTITUTIONAL when the federal 30-consecutive-day requirement in 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c) is satisfied.
 - id: us-id:medicaid-ltss-aabd-disregards-above-federal-cap
   program: medicaid-ltss
   years:

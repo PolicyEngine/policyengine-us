@@ -38,6 +38,7 @@ class medicaid_ltss_setting(Variable):
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.236",
+        "https://www.law.cornell.edu/cfr/text/42/435.622",
         "https://www.law.cornell.edu/cfr/text/42/435.217",
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=1",
     )

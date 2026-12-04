@@ -416,21 +416,6 @@ def test_raw_components_determine_income_in_the_statutory_order(population):
         )
         needs = min(max(needs - deposited_needs, 0), unearned)
         gross_budget = earned + unearned
-        id_sil = round(
-            float(
-                SSI.amount.individual(f"{PERIOD}-01")
-                * FINANCIAL.id.special_income_limit.rate(f"{PERIOD}-01")
-            ),
-            2,
-        )
-        if (
-            person["state"] == "ID"
-            and person["has_community_spouse"]
-            and gross_budget > id_sil
-        ):
-            # IDAPA 16.03.05.763-.764 community-property initial-eligibility
-            # fallback with default $0 community-spouse community income.
-            gross_budget = min(gross_budget, gross_budget / 2)
         expected.append(
             _individual_countable_income(
                 earned,

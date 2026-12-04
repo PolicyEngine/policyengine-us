@@ -22,11 +22,23 @@ class medicaid_ltss_gross_unearned_income(Variable):
     reference = "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=6"
 
     def formula(person, period, parameters):
-        reported = person("medicaid_ltss_reported_gross_unearned_income", period)
+        def _recover_cents(values):
+            arr32 = np.asarray(values, dtype=np.float32)
+            arr64 = arr32.astype(np.float64)
+            rounded = np.round(arr64, 2)
+            half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
+            return np.where(np.abs(arr64 - rounded) <= half_ulp * 1.01, rounded, arr64)
+
+        reported = _recover_cents(
+            person("medicaid_ltss_reported_gross_unearned_income", period)
+        )
         use_annual = reported == -1
         if not use_annual.any():
-            return max_(reported, 0)
-        annual_default = max_(
-            person("ssi_unearned_income", period.this_year) / MONTHS_IN_YEAR, 0
-        )
-        return where(use_annual, annual_default, max_(reported, 0))
+            return np.maximum(reported, 0.0)
+        year = period.this_year
+        sources = parameters(year).gov.ssa.ssi.income.sources.unearned
+        annual_total = np.zeros_like(reported, dtype=np.float64)
+        for source in sources:
+            annual_total = annual_total + _recover_cents(person(source, year))
+        annual_default = np.maximum(annual_total / float(MONTHS_IN_YEAR), 0.0)
+        return where(use_annual, annual_default, np.maximum(reported, 0.0))

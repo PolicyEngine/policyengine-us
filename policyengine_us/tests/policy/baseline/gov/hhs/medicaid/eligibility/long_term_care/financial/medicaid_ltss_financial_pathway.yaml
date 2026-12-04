@@ -654,6 +654,13 @@
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 2
+      in_short_stay_unknown_fails_closed:
+        # 42 USC 1396a(a)(10)(A)(ii)(V) & 42 CFR 435.622(c): stays under 30
+        # consecutive days must pass UNKNOWN and fail closed.
+        medicaid_ltss_setting: UNKNOWN
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
       id_non_abd:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: false}
@@ -671,6 +678,7 @@
       m6: {members: [id_hospital_fail]}
       m7: {members: [ga_hcbs]}
       m8: {members: [in_unit_two]}
+      m8b: {members: [in_short_stay_unknown_fails_closed]}
       m9: {members: [id_non_abd]}
     households:
       h_ga:
@@ -684,7 +692,7 @@
           ]
         state_code: {2026: GA}
       h_in:
-        members: [in_nf, in_hospital, in_unit_two]
+        members: [in_nf, in_hospital, in_unit_two, in_short_stay_unknown_fails_closed]
         state_code: {2026: IN}
       h_id:
         members: [id_nf, id_hospital_fail, id_non_abd]
@@ -698,6 +706,7 @@
       - SPECIAL_INCOME
       - SPECIAL_INCOME
       - SPECIAL_INCOME
+      - UNMODELED
       - UNMODELED
       - UNMODELED
       - UNMODELED
