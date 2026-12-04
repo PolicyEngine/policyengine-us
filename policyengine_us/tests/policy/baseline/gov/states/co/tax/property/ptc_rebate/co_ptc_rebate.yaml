@@ -1,0 +1,347 @@
+# 2025 amounts: property tax grant maximum 924 and flat amount 299; heat grant
+# maximum 254 and flat amount 97; phase-out 10% of income over 10_267
+# (individual) or 16_597 (spouses); income limits 19_094 and 25_788.
+
+- name: Case 1, single senior homeowner below the phase-out gets the 1_178 maximum.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        real_estate_taxes: 2_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        co_ptc_rebate_income: 8_000
+        co_ptc_rebate_heat_expenses: 600
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    co_ptc_rebate_phase_out_reduction: 0
+    # min(2_000, 924) = 924
+    co_ptc_rebate_property_tax_grant: 924
+    # min(600, 254) = 254
+    co_ptc_rebate_heat_grant: 254
+    co_ptc_rebate: 1_178
+
+- name: Case 2, single senior renter in the phase-out range.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        rent: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        co_ptc_rebate_income: 12_267
+        co_ptc_rebate_heat_expenses: 150
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    # 0.1 * (12_267 - 10_267) = 200
+    co_ptc_rebate_phase_out_reduction: 200
+    # min(0.2 * 6_000, max(924 - 200, 299)) = min(1_200, 724) = 724
+    co_ptc_rebate_property_tax_grant: 724
+    # min(150, max(254 - 200, 97)) = min(150, 97) = 97
+    co_ptc_rebate_heat_grant: 97
+    co_ptc_rebate: 821
+
+- name: Case 3, flat amounts cap the grants near the income limit and expenses below them bind.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 80
+        real_estate_taxes: 200
+    tax_units:
+      tax_unit:
+        members: [person1]
+        co_ptc_rebate_income: 18_000
+        co_ptc_rebate_heat_expenses: 50
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    # 0.1 * (18_000 - 10_267) = 773.3
+    co_ptc_rebate_phase_out_reduction: 773.3
+    # min(200, max(924 - 773.3, 299)) = 200
+    co_ptc_rebate_property_tax_grant: 200
+    # min(50, max(254 - 773.3, 97)) = 50
+    co_ptc_rebate_heat_grant: 50
+    co_ptc_rebate: 250
+
+- name: Case 4, income equal to the individual limit is ineligible.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 70
+        real_estate_taxes: 2_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        co_ptc_rebate_income: 19_094
+        co_ptc_rebate_heat_expenses: 600
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    co_ptc_rebate_eligible: false
+    co_ptc_rebate: 0
+
+- name: Case 5, married couple with one spouse 65 or older uses the spouses phase-out.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 66
+        real_estate_taxes: 3_000
+      person2:
+        age: 60
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        co_ptc_rebate_income: 20_000
+        co_ptc_rebate_heat_expenses: 1_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CO
+  output:
+    # 0.1 * (20_000 - 16_597) = 340.3
+    co_ptc_rebate_phase_out_reduction: 340.3
+    # min(3_000, max(924 - 340.3, 299)) = 583.7
+    co_ptc_rebate_property_tax_grant: 583.7
+    # min(1_000, max(254 - 340.3, 97)) = 97
+    co_ptc_rebate_heat_grant: 97
+    co_ptc_rebate: 680.7
+
+- name: Case 6, a 60-year-old who is not a surviving spouse is ineligible.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 60
+        real_estate_taxes: 2_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        co_ptc_rebate_income: 8_000
+        co_ptc_rebate_heat_expenses: 600
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    co_ptc_rebate_eligible: false
+    co_ptc_rebate: 0
+
+- name: Case 7, surviving spouse aged 58 who rents and has no heat expenses.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 58
+        is_surviving_spouse: true
+        rent: 3_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        co_ptc_rebate_income: 8_000
+        co_ptc_rebate_heat_expenses: 0
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    # min(0.2 * 3_000, 924) = 600
+    co_ptc_rebate_property_tax_grant: 600
+    co_ptc_rebate_heat_grant: 0
+    co_ptc_rebate: 600
+
+- name: Case 8, a disabled 50-year-old qualifies in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        is_permanently_and_totally_disabled: true
+        real_estate_taxes: 1_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        co_ptc_rebate_income: 9_000
+        co_ptc_rebate_heat_expenses: 100
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    # 2024: income below the 10_057 phase-out; min(1_000, 905) = 905
+    co_ptc_rebate_property_tax_grant: 905
+    # min(100, 249) = 100
+    co_ptc_rebate_heat_grant: 100
+    co_ptc_rebate: 1_005
+
+- name: Case 9, the same disabled 50-year-old no longer qualifies in 2025.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 50
+        is_permanently_and_totally_disabled: true
+        real_estate_taxes: 1_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        co_ptc_rebate_income: 9_000
+        co_ptc_rebate_heat_expenses: 100
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    co_ptc_rebate_eligible: false
+    co_ptc_rebate: 0
+
+- name: Case 10, 2023 grants at the flat amounts total 374.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 65
+        real_estate_taxes: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        co_ptc_rebate_income: 15_592
+        co_ptc_rebate_heat_expenses: 300
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    # 0.1 * (15_592 - 9_692) = 590
+    co_ptc_rebate_phase_out_reduction: 590
+    # min(5_000, max(872 - 590, 282)) = 282
+    co_ptc_rebate_property_tax_grant: 282
+    # min(300, max(240 - 590, 92)) = 92
+    co_ptc_rebate_heat_grant: 92
+    co_ptc_rebate: 374
+
+- name: Case 11, 2024 married couple just below the spouses income limit.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 67
+        real_estate_taxes: 400
+      person2:
+        age: 67
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        co_ptc_rebate_income: 25_260
+        co_ptc_rebate_heat_expenses: 400
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CO
+  output:
+    # 0.1 * (25_260 - 16_258) = 900.2
+    co_ptc_rebate_phase_out_reduction: 900.2
+    # min(400, max(905 - 900.2, 293)) = 293
+    co_ptc_rebate_property_tax_grant: 293
+    # min(400, max(249 - 900.2, 95)) = 95
+    co_ptc_rebate_heat_grant: 95
+    co_ptc_rebate: 388
+
+- name: Case 12, an eligible senior with no property tax, rent or heat expenses gets nothing.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 70
+    tax_units:
+      tax_unit:
+        members: [person1]
+        co_ptc_rebate_income: 8_000
+        co_ptc_rebate_heat_expenses: 0
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    co_ptc_rebate_eligible: true
+    co_ptc_rebate: 0
+
+- name: Case 13, households outside Colorado get nothing.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 70
+        real_estate_taxes: 2_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        co_ptc_rebate_income: 8_000
+        co_ptc_rebate_heat_expenses: 600
+    households:
+      household:
+        members: [person1]
+        state_code: KS
+  output:
+    co_ptc_rebate: 0
+
+- name: Case 14, senior renter computed from Social Security, rent and the heating bill.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        social_security: 9_000
+        pre_subsidy_rent: 7_200
+        ssi: 0
+        co_oap: 0
+        co_state_supplement: 0
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_expense: 700
+        heat_expense_included_in_rent: false
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    # Provisional income 0.5 * 9_000 = 4_500 is below the 25_000 base, so
+    # income is the full 9_000, below the 10_267 phase-out.
+    co_ptc_rebate_income: 9_000
+    co_ptc_rebate_eligible: true
+    # min(0.2 * 7_200, 924) = min(1_440, 924) = 924
+    co_ptc_rebate_property_tax_grant: 924
+    co_ptc_rebate_heat_expenses: 700
+    # min(700, 254) = 254
+    co_ptc_rebate_heat_grant: 254
+    co_ptc_rebate: 1_178
+    state_property_tax_refunds: 1_178
