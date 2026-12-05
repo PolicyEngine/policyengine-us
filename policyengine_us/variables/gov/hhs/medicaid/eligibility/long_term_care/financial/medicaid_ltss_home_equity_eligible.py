@@ -412,7 +412,13 @@ class medicaid_ltss_home_equity_eligible(Variable):
         # Pt. 105, R. 6.3(A)(2), requiring
         # ms_medicaid_ltss_is_acute_care_only_hospital_stay=True so hospital
         # swing-bed LTSS stays under MS DOM Eligibility Manual Ch. 500
-        # § 500.12 (p. 101) remain subject to § 1396p(f)) provide no LTSS and are exempt
+        # § 500.12 (p. 101) remain subject to § 1396p(f)), and Kentucky
+        # (907 KAR 20:025 § 1(4): acute-care-only hospital stays provide no
+        # LTSS and are exempt from § 1396p(f), whereas Kentucky classifies
+        # certified hospital swing beds as nursing facilities under 907 KAR
+        # 1:022 § 1(10)(b), so callers must set
+        # medicaid_ltss_is_hospital_inpatient=False for KY nursing-level
+        # swing-bed residents) provide no LTSS and are exempt
         # from § 1396p(f).
         acute_hospital_only_exempt = (
             (state == states.IN)

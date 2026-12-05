@@ -21222,3 +21222,28 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11766
   state: ruled
   note: Federal statute-first rule applies (42 U.S.C. section 1396a(a)(10)(A)(ii)(V) & 42 C.F.R. sections 435.236, 435.622(c)); medicaid_ltss_setting=INSTITUTIONAL models only stays satisfying 30 consecutive days in a medical institution.
+- id: us-ar:medicaid-ltss-qit-payback-scope
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Must an Arkansas Income Trust (Miller Trust) reimburse the State upon the beneficiary's death for total medical assistance paid on behalf of the individual under 42 U.S.C. section 1396p(d)(4)(B)(ii), or only for medical assistance paid after the trust was established under AR DHS Medical Services Policy Manual MS H-111 (p. 263)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(d)(4)(B)(ii)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396p.htm
+  - kind: manual
+    citation: Arkansas DHS Medical Services Policy Manual MS H-111 (Code of Arkansas Rules Part 1333, p. 263)
+    url: https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=263
+  readings:
+    statute: 42 U.S.C. section 1396p(d)(4)(B)(ii) requires a qualifying Miller Trust to provide that upon the individual's death the State will receive all amounts remaining in the trust up to an amount equal to the total medical assistance paid on behalf of the individual under the State plan.
+    other: Arkansas MS H-111 (p. 263) restricts the remainder-payback obligation to medical assistance paid on behalf of the individual after the trust was established.
+  example: An Arkansas nursing-facility applicant with $3,100 monthly unearned income, prior Medicaid assistance, and a trust paying back only post-establishment Medicaid has $0 federally qualifying QIT deposit ($3,100 countable income, failing the $2,982 cap) under 42 U.S.C. section 1396p(d)(4)(B)(ii), whereas supplying $118 under AR MS H-111's narrower payback rule would yield $2,982 and pass.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_unearned_income_deposited_to_qit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: Federal statute (42 U.S.C. section 1396p(d)(4)(B)(ii)) governs; trust legality is caller-validated, and medicaid_ltss_unearned_income_deposited_to_qit documents that Arkansas callers must report deposits only for trusts containing a federal total-assistance payback clause.

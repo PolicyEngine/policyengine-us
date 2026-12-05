@@ -275,8 +275,14 @@ class medicaid_ltss_financial_pathway(Variable):
                     & ~person("medicaid_ltss_has_community_spouse", period)
                     & (
                         ky_couple_separation_month
-                        | person.marital_unit(
-                            "ky_medicaid_ltss_spouses_share_same_room", period
+                        | (
+                            person.marital_unit(
+                                "ky_medicaid_ltss_spouses_share_same_room", period
+                            )
+                            & person.marital_unit(
+                                "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
+                                period,
+                            )
                         )
                     )
                 )

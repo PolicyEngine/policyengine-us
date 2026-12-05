@@ -22,7 +22,13 @@ class medicaid_ltss_is_hospital_inpatient(Variable):
         "screen. Idaho restricts its 300% long-term care pathway to "
         "nursing facilities and ICF/IIDs and does not begin the 30-day "
         "period in a hospital (IDAPA 16.03.05.720 and .735.03), so "
-        "hospital stays fail closed as UNMODELED."
+        "hospital stays fail closed as UNMODELED. In Kentucky, certified "
+        "hospital swing beds providing nursing-facility level of care are "
+        "classified as nursing facilities (907 KAR 1:022 § 1(10)(b)), so "
+        "callers must leave this flag False for KY swing-bed nursing "
+        "residents and set it True only for acute-care hospital stays "
+        "exempt from the § 1396p(f) home-equity bar under 907 KAR 20:025 "
+        "§ 1(4)."
     )
     reference = (
         "https://www.nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_71%20%20MEDICAID%20ONLY.PDF#page=101",

@@ -5105,7 +5105,7 @@
   output:
     medicaid_ltss_countable_income: [2_982, 2_982, 2_950, 2_900]
     is_medicaid_ltss_income_eligible: [true, true, true, true]
-- name: Case 73, Oklahoma (Jan-Jun 2026 $7,535 MIPT ceiling), Kentucky (300% SIL + QIT + VA A&A/UME + temporary SSI + hospital QIT per SPA KY-25-0001 p. 68), and Arkansas (partial Miller Trust per MS H-111 #2, qualifying LTCI reimbursement exclusion, VA A&A/UME).
+- name: Case 73, Oklahoma (Jan-Jun 2026 $7,535 MIPT ceiling), Kentucky (300% SIL + QIT per 907 KAR 20:030 § 3(5)(c) + VA A&A/UME + temporary SSI + 30-day medical-institution hospital QIT per CMS SPA KY-25-0001 p. 68 & 907 KAR 20:030 § 3(5)(c)), and Arkansas (partial Miller Trust per MS H-111 #2, qualifying LTCI reimbursement exclusion, VA A&A/UME).
   period: 2026-01
   absolute_error_margin: 0.01
   input:

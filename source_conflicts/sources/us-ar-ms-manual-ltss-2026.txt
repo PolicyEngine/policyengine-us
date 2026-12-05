@@ -37,3 +37,10 @@ He/she will be given a period of 12 months (from the date the notice of approval
 
 === MS H-401 Income Eligibility Determination for the Institutionalized Spouse (p. 299) ===
 If an IS is receiving full SSI payment for the first three months of institutionalization, the SSI payment will be disregarded as income.
+
+=== Arkansas Miller Trust Remainder-Payback Scope Conflict (42 U.S.C. § 1396p(d)(4)(B)(ii) vs. AR MS H-111 p. 263) ===
+42 U.S.C. § 1396p(d)(4)(B)(ii) (https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396p.htm):
+"(ii) the State will receive all amounts remaining in the trust upon the death of such individual up to an amount equal to the total medical assistance paid on behalf of the individual under a State plan under this subchapter;"
+AR DHS Medical Services Policy Manual MS H-111 p. 263 (https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=263):
+Requires the trust to provide that upon death the State receives remaining funds up to the total medical assistance paid on behalf of the individual after the trust was established.
+Conflict (us-ar:medicaid-ltss-qit-payback-scope): Federal statute requires remainder payback up to total Medicaid paid on behalf of the individual, whereas AR MS H-111 p. 263 narrows payback to Medicaid paid after trust establishment. PolicyEngine US follows federal statute in its caller input contract (medicaid_ltss_unearned_income_deposited_to_qit).

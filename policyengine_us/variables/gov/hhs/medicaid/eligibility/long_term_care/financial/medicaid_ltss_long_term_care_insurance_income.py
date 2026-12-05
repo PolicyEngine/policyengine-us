@@ -20,7 +20,7 @@ class medicaid_ltss_long_term_care_insurance_income(Variable):
         "qualifying medical reimbursements here, not unrestricted "
         "indemnity/per-diem cash payments). Arkansas excludes qualifying "
         "medical reimbursements and restricted future medical payments under "
-        "20 CFR 416.1103(a)(3), (5), POMS SI 00815.050, and AR MS H-112 "
+        "20 CFR 416.1103(a)(5)(i)-(ii), POMS SI 00815.050, and AR MS H-112 "
         "(Code of AR Rules Part 1333, p. 265); under federal statute-first "
         "rules (42 U.S.C. § 1396b(f)(4)(C)), unrestricted fixed-rate cash "
         "indemnity payments remain countable unearned income and must not be "
