@@ -9835,3 +9835,171 @@ def test_batch8_round13_regressions():
     assert not bool(
         sim_r27_no_double.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+
+    # R28 P2 #1: July $0 override on a monthly household alias adding interest +
+    # alimony preserves the remaining 11 months ($341) of traceable interest ->
+    # at $2,560 monthly care, balance is $2,520 <= $2,550 -> eligible.
+    from policyengine_us.model_api import YEAR as YEAR_P, Household, USD
+
+    class _HhMonthlyMixedAliasR28(Reform):
+        def apply(self):
+            class r28_hh_monthly_mixed_alias(Variable):
+                value_type = float
+                entity = Household
+                definition_period = MONTH
+                unit = USD
+                label = "Monthly household interest+alimony alias R28"
+                adds = ["interest_income", "alimony_income"]
+
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = YEAR_P
+                unit = USD
+                label = "SSI unearned income with monthly household mixed alias R28"
+                adds = [
+                    "taxable_private_pension_income",
+                    "r28_hh_monthly_mixed_alias",
+                ]
+
+            if "r28_hh_monthly_mixed_alias" not in self.variables:
+                self.add_variable(r28_hh_monthly_mixed_alias)
+            else:
+                self.replace_variable(r28_hh_monthly_mixed_alias)
+            self.replace_variable(ssi_unearned_income)
+
+    sim_r28_1 = Simulation(
+        reform=_HhMonthlyMixedAliasR28,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 36_000.0},
+                    "taxable_interest_income": {YEAR: 372.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_560.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {
+                "h": {
+                    "members": ["a"],
+                    "state_code": {YEAR: "PA"},
+                    "r28_hh_monthly_mixed_alias": {PERIOD: 0.0},
+                }
+            },
+        },
+    )
+    assert bool(sim_r28_1.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # R28 P2 #2: $372 annual combined alias ($31/mo) with $41/mo reported dividend
+    # must NOT exclude more than the $31/mo actually in gross -> at $2,550 care,
+    # balance is $2,580 > $2,550 -> False.
+    sim_r28_2 = Simulation(
+        reform=_PersonCombAliasReformR25,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 36_000.0},
+                    "r25_person_int_div": {YEAR: 372.0},
+                    "medicaid_ltss_reported_dividend_income": {
+                        f"2026-{m:02d}": 41.0 for m in range(7, 13)
+                    },
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_550.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert not bool(sim_r28_2.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # R28 P2 #3: $372 annual combined alias ($31/mo) with BOTH monthly interest &
+    # dividend reports = $0 still preserves the $31/mo exclusion -> at $2,560 care,
+    # balance is $2,520 <= $2,550 -> True.
+    sim_r28_3 = Simulation(
+        reform=_PersonCombAliasReformR25,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 36_000.0},
+                    "r25_person_int_div": {YEAR: 372.0},
+                    "medicaid_ltss_reported_interest_income": {
+                        f"2026-{m:02d}": 0.0 for m in range(7, 13)
+                    },
+                    "medicaid_ltss_reported_dividend_income": {
+                        f"2026-{m:02d}": 0.0 for m in range(7, 13)
+                    },
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_560.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert bool(sim_r28_3.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # R28 P2 #4: VA disabled 18-year-old reporting attendance solely via monthly
+    # medicaid_ltss_is_ssi_regularly_attending_student gets full under-19 student
+    # earned-income disregard ($4,000 July wages -> $0 countable <= $421.94 -> True).
+    sim_r28_4 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 18},
+                    "meets_ssi_disability_criteria": {YEAR: True},
+                    "is_full_time_student": {YEAR: False},
+                    "medicaid_ltss_is_ssi_regularly_attending_student": {PERIOD: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 4_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "VA"}}},
+        }
+    )
+    assert bool(sim_r28_4.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # R28 P2 #5: PA Jan $4,000 NF cost, May discharge, June acute-only hospital stay
+    # must NOT revive $24,000 NF projection in a new July budget without explicit
+    # non-acute INSTITUTIONAL readmission -> balance $17,880 > $2,550 -> False.
+    sim_r28_5 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-01": "INSTITUTIONAL",
+                        "2026-05": "NONE",
+                        "2026-06": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_is_hospital_inpatient": {"2026-06": True},
+                    "medicaid_ltss_waiver": {"2026-01": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-01": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-01": 3_000.0
+                    },
+                    "medicaid_ltss_cost_of_care": {"2026-01": 4_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        }
+    )
+    assert not bool(sim_r28_5.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
