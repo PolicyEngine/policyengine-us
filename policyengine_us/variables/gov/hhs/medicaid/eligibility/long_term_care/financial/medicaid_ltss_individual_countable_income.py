@@ -967,6 +967,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             else np.zeros(n_people, dtype=np.float32)
         )
         return (arr_f32 != 0.0) | (~np.signbit(arr_f32))
+
     if np.any(in_used_annual_earned):
         earned_sources = parameters(year).gov.ssa.ssi.income.sources.earned
         all_earned_vars = all(source in tbs_vars for source in earned_sources)
@@ -1249,7 +1250,8 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             ssi_u_val = selected_unearned_sum
         in_gross_unearned = np.maximum(
             where(
-                ssi_u_override_mask | (_ssi_u_is_mo and (ssi_u_overridden or ssi_u_direct_any)),
+                ssi_u_override_mask
+                | (_ssi_u_is_mo and (ssi_u_overridden or ssi_u_direct_any)),
                 ssi_u_val,
                 selected_unearned_sum,
             )
