@@ -1,0 +1,909 @@
+# Medicare IRMAA tiers in 2026 at each threshold, one dollar on each side and in the middle of each tier.
+#
+# Expected premiums come from TaxCliffs/Irmaa.lean in the tax-cliffs-lean repository, which proves the yearly
+# jump at every threshold (irmaa_jump_single_1 to 5, irmaa_jump_mfj_1 to 5) from the 2026 CMS table, and that
+# for a single retiree an IRA withdrawal carrying AGI over 109,000 raises tax plus premiums by at least
+# 1,148.40 (irmaa_cost_jump_1, one_dollar_irmaa). Each gross_medicare_part_b_premium is 12 times the standard
+# 202.90 plus the tier's adjustment, and each Part D figure is 12 times the tier's adjustment.
+#
+# Law
+#   42 U.S.C. 1395r(i), Part B income-related adjustment, and 1395r(i)(4), MAGI from the second year before
+#   42 U.S.C. 1395w-113(a)(7) and 42 CFR 423.286(d)(4), Part D income-related adjustment
+#   20 CFR 418.1115, each tier starts above (greater than) its threshold, the top tier at or above it
+#   CMS fact sheet, 2026 Medicare Parts A and B premiums and deductibles
+#
+# MAGI is whole dollars. PolicyEngine stores each lower threshold as the next whole dollar (109,001), which
+# matches greater than for whole-dollar MAGI.
+
+- name: Single filer with 2024 MAGI of 50,000, middle of tier 0
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 50_000  # sets 2026 IRMAA
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 50_000
+    gross_medicare_part_b_premium: 2_434.8
+    income_adjusted_part_d_premium_surcharge: 0
+
+- name: Single filer with 2024 MAGI of 109,000, edge 1, last dollar of the lower tier
+  # TaxCliffs/Irmaa.lean irmaa_jump_single_1.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 109_000  # sets 2026 IRMAA
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 109_000
+    gross_medicare_part_b_premium: 2_434.8
+    income_adjusted_part_d_premium_surcharge: 0
+
+- name: Single filer with 2024 MAGI of 109,001, edge 1, first dollar of the higher tier
+  # TaxCliffs/Irmaa.lean irmaa_jump_single_1.
+  # One dollar more MAGI than the previous case. Part B plus Part D rise 1,148.4 a year per person.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 109_001  # sets 2026 IRMAA
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 109_001
+    gross_medicare_part_b_premium: 3_409.2
+    income_adjusted_part_d_premium_surcharge: 174
+
+- name: Single filer with 2024 MAGI of 123,000, middle of tier 1
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 123_000  # sets 2026 IRMAA
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 123_000
+    gross_medicare_part_b_premium: 3_409.2
+    income_adjusted_part_d_premium_surcharge: 174
+
+- name: Single filer with 2024 MAGI of 137,000, edge 2, last dollar of the lower tier
+  # TaxCliffs/Irmaa.lean irmaa_jump_single_2.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 137_000  # sets 2026 IRMAA
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 137_000
+    gross_medicare_part_b_premium: 3_409.2
+    income_adjusted_part_d_premium_surcharge: 174
+
+- name: Single filer with 2024 MAGI of 137,001, edge 2, first dollar of the higher tier
+  # TaxCliffs/Irmaa.lean irmaa_jump_single_2.
+  # One dollar more MAGI than the previous case. Part B plus Part D rise 1,736.4 a year per person.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 137_001  # sets 2026 IRMAA
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 137_001
+    gross_medicare_part_b_premium: 4_869.6
+    income_adjusted_part_d_premium_surcharge: 450
+
+- name: Single filer with 2024 MAGI of 154,000, middle of tier 2
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 154_000  # sets 2026 IRMAA
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 154_000
+    gross_medicare_part_b_premium: 4_869.6
+    income_adjusted_part_d_premium_surcharge: 450
+
+- name: Single filer with 2024 MAGI of 171,000, edge 3, last dollar of the lower tier
+  # TaxCliffs/Irmaa.lean irmaa_jump_single_3.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 171_000  # sets 2026 IRMAA
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 171_000
+    gross_medicare_part_b_premium: 4_869.6
+    income_adjusted_part_d_premium_surcharge: 450
+
+- name: Single filer with 2024 MAGI of 171,001, edge 3, first dollar of the higher tier
+  # TaxCliffs/Irmaa.lean irmaa_jump_single_3.
+  # One dollar more MAGI than the previous case. Part B plus Part D rise 1,735.2 a year per person.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 171_001  # sets 2026 IRMAA
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 171_001
+    gross_medicare_part_b_premium: 6_330
+    income_adjusted_part_d_premium_surcharge: 724.8
+
+- name: Single filer with 2024 MAGI of 188,000, middle of tier 3
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 188_000  # sets 2026 IRMAA
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 188_000
+    gross_medicare_part_b_premium: 6_330
+    income_adjusted_part_d_premium_surcharge: 724.8
+
+- name: Single filer with 2024 MAGI of 205,000, edge 4, last dollar of the lower tier
+  # TaxCliffs/Irmaa.lean irmaa_jump_single_4.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 205_000  # sets 2026 IRMAA
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 205_000
+    gross_medicare_part_b_premium: 6_330
+    income_adjusted_part_d_premium_surcharge: 724.8
+
+- name: Single filer with 2024 MAGI of 205,001, edge 4, first dollar of the higher tier
+  # TaxCliffs/Irmaa.lean irmaa_jump_single_4.
+  # One dollar more MAGI than the previous case. Part B plus Part D rise 1,735.2 a year per person.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 205_001  # sets 2026 IRMAA
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 205_001
+    gross_medicare_part_b_premium: 7_790.4
+    income_adjusted_part_d_premium_surcharge: 999.6
+
+- name: Single filer with 2024 MAGI of 350,000, middle of tier 4
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 350_000  # sets 2026 IRMAA
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 350_000
+    gross_medicare_part_b_premium: 7_790.4
+    income_adjusted_part_d_premium_surcharge: 999.6
+
+- name: Single filer with 2024 MAGI of 499,999, edge 5, last dollar of the lower tier
+  # TaxCliffs/Irmaa.lean irmaa_jump_single_5.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 499_999  # sets 2026 IRMAA
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 499_999
+    gross_medicare_part_b_premium: 7_790.4
+    income_adjusted_part_d_premium_surcharge: 999.6
+
+- name: Single filer with 2024 MAGI of 500,000, edge 5, first dollar of the higher tier
+  # TaxCliffs/Irmaa.lean irmaa_jump_single_5.
+  # One dollar more MAGI than the previous case. Part B plus Part D rise 580.8 a year per person.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 500_000  # sets 2026 IRMAA
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 500_000
+    gross_medicare_part_b_premium: 8_278.8
+    income_adjusted_part_d_premium_surcharge: 1_092
+
+- name: Single filer with 2024 MAGI of 600,000, middle of tier 5
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 600_000  # sets 2026 IRMAA
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 600_000
+    gross_medicare_part_b_premium: 8_278.8
+    income_adjusted_part_d_premium_surcharge: 1_092
+
+- name: Joint filers, both on Medicare, with 2024 MAGI of 100,000, middle of tier 0
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 100_000  # sets 2026 IRMAA
+      spouse:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 100_000
+    gross_medicare_part_b_premium: [2_434.8, 2_434.8]
+    income_adjusted_part_d_premium_surcharge: [0, 0]
+
+- name: Joint filers, both on Medicare, with 2024 MAGI of 218,000, edge 1, last dollar of the lower tier
+  # TaxCliffs/Irmaa.lean irmaa_jump_mfj_1.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 218_000  # sets 2026 IRMAA
+      spouse:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 218_000
+    gross_medicare_part_b_premium: [2_434.8, 2_434.8]
+    income_adjusted_part_d_premium_surcharge: [0, 0]
+
+- name: Joint filers, both on Medicare, with 2024 MAGI of 218,001, edge 1, first dollar of the higher tier
+  # TaxCliffs/Irmaa.lean irmaa_jump_mfj_1.
+  # One dollar more MAGI than the previous case. Part B plus Part D rise 1,148.4 a year per person.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 218_001  # sets 2026 IRMAA
+      spouse:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 218_001
+    gross_medicare_part_b_premium: [3_409.2, 3_409.2]
+    income_adjusted_part_d_premium_surcharge: [174, 174]
+
+- name: Joint filers, both on Medicare, with 2024 MAGI of 246,000, middle of tier 1
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 246_000  # sets 2026 IRMAA
+      spouse:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 246_000
+    gross_medicare_part_b_premium: [3_409.2, 3_409.2]
+    income_adjusted_part_d_premium_surcharge: [174, 174]
+
+- name: Joint filers, both on Medicare, with 2024 MAGI of 274,000, edge 2, last dollar of the lower tier
+  # TaxCliffs/Irmaa.lean irmaa_jump_mfj_2.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 274_000  # sets 2026 IRMAA
+      spouse:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 274_000
+    gross_medicare_part_b_premium: [3_409.2, 3_409.2]
+    income_adjusted_part_d_premium_surcharge: [174, 174]
+
+- name: Joint filers, both on Medicare, with 2024 MAGI of 274,001, edge 2, first dollar of the higher tier
+  # TaxCliffs/Irmaa.lean irmaa_jump_mfj_2.
+  # One dollar more MAGI than the previous case. Part B plus Part D rise 1,736.4 a year per person.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 274_001  # sets 2026 IRMAA
+      spouse:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 274_001
+    gross_medicare_part_b_premium: [4_869.6, 4_869.6]
+    income_adjusted_part_d_premium_surcharge: [450, 450]
+
+- name: Joint filers, both on Medicare, with 2024 MAGI of 308,000, middle of tier 2
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 308_000  # sets 2026 IRMAA
+      spouse:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 308_000
+    gross_medicare_part_b_premium: [4_869.6, 4_869.6]
+    income_adjusted_part_d_premium_surcharge: [450, 450]
+
+- name: Joint filers, both on Medicare, with 2024 MAGI of 342,000, edge 3, last dollar of the lower tier
+  # TaxCliffs/Irmaa.lean irmaa_jump_mfj_3.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 342_000  # sets 2026 IRMAA
+      spouse:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 342_000
+    gross_medicare_part_b_premium: [4_869.6, 4_869.6]
+    income_adjusted_part_d_premium_surcharge: [450, 450]
+
+- name: Joint filers, both on Medicare, with 2024 MAGI of 342,001, edge 3, first dollar of the higher tier
+  # TaxCliffs/Irmaa.lean irmaa_jump_mfj_3.
+  # One dollar more MAGI than the previous case. Part B plus Part D rise 1,735.2 a year per person.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 342_001  # sets 2026 IRMAA
+      spouse:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 342_001
+    gross_medicare_part_b_premium: [6_330, 6_330]
+    income_adjusted_part_d_premium_surcharge: [724.8, 724.8]
+
+- name: Joint filers, both on Medicare, with 2024 MAGI of 376,000, middle of tier 3
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 376_000  # sets 2026 IRMAA
+      spouse:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 376_000
+    gross_medicare_part_b_premium: [6_330, 6_330]
+    income_adjusted_part_d_premium_surcharge: [724.8, 724.8]
+
+- name: Joint filers, both on Medicare, with 2024 MAGI of 410,000, edge 4, last dollar of the lower tier
+  # TaxCliffs/Irmaa.lean irmaa_jump_mfj_4.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 410_000  # sets 2026 IRMAA
+      spouse:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 410_000
+    gross_medicare_part_b_premium: [6_330, 6_330]
+    income_adjusted_part_d_premium_surcharge: [724.8, 724.8]
+
+- name: Joint filers, both on Medicare, with 2024 MAGI of 410,001, edge 4, first dollar of the higher tier
+  # TaxCliffs/Irmaa.lean irmaa_jump_mfj_4.
+  # One dollar more MAGI than the previous case. Part B plus Part D rise 1,735.2 a year per person.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 410_001  # sets 2026 IRMAA
+      spouse:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 410_001
+    gross_medicare_part_b_premium: [7_790.4, 7_790.4]
+    income_adjusted_part_d_premium_surcharge: [999.6, 999.6]
+
+- name: Joint filers, both on Medicare, with 2024 MAGI of 580,000, middle of tier 4
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 580_000  # sets 2026 IRMAA
+      spouse:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 580_000
+    gross_medicare_part_b_premium: [7_790.4, 7_790.4]
+    income_adjusted_part_d_premium_surcharge: [999.6, 999.6]
+
+- name: Joint filers, both on Medicare, with 2024 MAGI of 749,999, edge 5, last dollar of the lower tier
+  # TaxCliffs/Irmaa.lean irmaa_jump_mfj_5.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 749_999  # sets 2026 IRMAA
+      spouse:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 749_999
+    gross_medicare_part_b_premium: [7_790.4, 7_790.4]
+    income_adjusted_part_d_premium_surcharge: [999.6, 999.6]
+
+- name: Joint filers, both on Medicare, with 2024 MAGI of 750,000, edge 5, first dollar of the higher tier
+  # TaxCliffs/Irmaa.lean irmaa_jump_mfj_5.
+  # One dollar more MAGI than the previous case. Part B plus Part D rise 580.8 a year per person.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 750_000  # sets 2026 IRMAA
+      spouse:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 750_000
+    gross_medicare_part_b_premium: [8_278.8, 8_278.8]
+    income_adjusted_part_d_premium_surcharge: [1_092, 1_092]
+
+- name: Joint filers, both on Medicare, with 2024 MAGI of 900,000, middle of tier 5
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        taxable_ira_distributions:
+          2024: 900_000  # sets 2026 IRMAA
+      spouse:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    medicare_irmaa_magi: 900_000
+    gross_medicare_part_b_premium: [8_278.8, 8_278.8]
+    income_adjusted_part_d_premium_surcharge: [1_092, 1_092]
+
+- name: Single filer 65 or older, 50,000 Social Security, 30,000 long-term gains, 36,500 IRA withdrawal, AGI 109,000, premiums from the same year
+  # TaxCliffs/Irmaa.lean irmaa_cost_jump_1 and one_dollar_irmaa. The theorem prices premiums at the same year's MAGI,
+  # so this case turns on gov.simulation.medicare_irmaa_uses_current_year_income.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    gov.simulation.medicare_irmaa_uses_current_year_income: true
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        social_security_retirement: 50_000
+        taxable_ira_distributions: 36_500
+        long_term_capital_gains: 30_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    tax_unit_taxable_social_security: 42_500
+    adjusted_gross_income: 109_000
+    taxable_income: 86_890
+    income_tax: 11_727.8
+    medicare_irmaa_magi: 109_000
+    gross_medicare_part_b_premium: 2_434.8
+    income_adjusted_part_d_premium_surcharge: 0
+
+- name: Single filer 65 or older, 50,000 Social Security, 30,000 long-term gains, 36,501 IRA withdrawal, AGI 109,001, premiums from the same year
+  # TaxCliffs/Irmaa.lean irmaa_cost_jump_1 and one_dollar_irmaa. The theorem prices premiums at the same year's MAGI,
+  # so this case turns on gov.simulation.medicare_irmaa_uses_current_year_income.
+  # One dollar more IRA than the previous case. Income tax rises 0.2332 and premiums rise 1,148.4, 1,148.6332 in all.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    gov.simulation.medicare_irmaa_uses_current_year_income: true
+    people:
+      head:
+        age: 67
+        is_medicare_eligible: true
+        medicare_part_d_enrolled: true
+        social_security_retirement: 50_000
+        taxable_ira_distributions: 36_501
+        long_term_capital_gains: 30_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    tax_unit_taxable_social_security: 42_500
+    adjusted_gross_income: 109_001
+    taxable_income: 86_891.06
+    income_tax: 11_728.0332
+    medicare_irmaa_magi: 109_001
+    gross_medicare_part_b_premium: 3_409.2
+    income_adjusted_part_d_premium_surcharge: 174
