@@ -7244,36 +7244,32 @@ def test_batch7_round27_regressions():
         sim_rest.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(0.0)
 
-    # R29 P2 #3: NV/SC July 2026 applicant with monthly_age=18.58 and Dec 1 birthday
-    # attained 18 in Nov 2025 -> clears parental deeming gate in both states.
-    for st_18 in ("NV", "SC"):
-        sim_18 = Simulation(
-            situation={
-                "people": {
-                    "a": {
-                        "age": {YEAR: 18},
-                        "monthly_age": {PERIOD: 18.58},
-                        "social_security_birth_month": {YEAR: 12},
-                        "social_security_birth_day": {YEAR: 1},
-                        "is_ssi_aged_blind_disabled": {YEAR: True},
-                        "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                        "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                        "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                        "medicaid_ltss_is_month_of_institutional_admission": {
-                            PERIOD: True
-                        },
-                        "medicaid_ltss_reported_gross_unearned_income": {
-                            PERIOD: 1_000.0
-                        },
-                    }
-                },
-                "marital_units": {"m": {"members": ["a"]}},
-                "households": {"h": {"members": ["a"], "state_code": {YEAR: st_18}}},
-            }
-        )
-        assert (
-            sim_18.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[
-                0
-            ]
-            == "SPECIAL_INCOME"
-        )
+    # R30 P2 #1: Retrieving an existing branch via get_branch() from an inactive parent
+    # preserves the branch's LTSS tracking flags so subsequent delete_arrays invalidates cache.
+    sim_br_par = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 70.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "NV"}}},
+        }
+    )
+    br_cached = sim_br_par.get_branch("existing_ltss")
+    assert float(
+        br_cached.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(70.0)
+    # Re-retrieve existing branch from inactive parent (parent._ltss_ever_computed is False).
+    br_again = sim_br_par.get_branch("existing_ltss")
+    assert br_again is br_cached
+    br_again.delete_arrays("medicaid_ltss_reported_gross_unearned_income", PERIOD)
+    assert float(
+        br_again.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(0.0)

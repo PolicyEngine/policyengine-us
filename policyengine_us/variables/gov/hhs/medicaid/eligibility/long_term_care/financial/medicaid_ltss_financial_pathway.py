@@ -410,27 +410,55 @@ class medicaid_ltss_financial_pathway(Variable):
         # 18 in the physical month of admission, not delayed first
         # applications): fail closed as UNMODELED.
         monthly_age = person("monthly_age", period)
+        annual_age = person("age", period.this_year)
+        # If an unrelated household supplies monthly_age directly, Core pads
+        # omitted adult rows with 0 in the monthly_age holder; restore annual
+        # age whenever monthly_age == 0 and annual_age > 0.
+        effective_age = where(
+            (monthly_age == 0) & (annual_age > 0), annual_age, monthly_age
+        )
         birth_month = person("social_security_birth_month", period.this_year)
         birth_day = person("social_security_birth_day", period.this_year)
         cur_month = period.start.month
-        # When monthly_age >= 18 + 1/12 (e.g. 18.58 in July for a Dec 1, 2007
-        # birth), the applicant attained 18 in an earlier calendar month and
-        # parental deeming has already ceased regardless of birth_month > cur_month.
-        in_month_or_int_18 = (monthly_age >= 18) & (monthly_age < 18 + (1 / 12) - 1e-6)
         # Under 20 CFR 416.120(c)(4) and SSA POMS SI 01310.115, an individual
         # born on the 1st of a month attains age 18 on the last day of the
         # preceding month, so parental deeming has already ended by the birth
-        # month.
+        # month. When effective_age is strictly fractional above 18 (e.g.
+        # 18.01 in Jan for a Dec 31 birth or 18.58 in Jul for a Dec 1 birth),
+        # age 18 has already been attained so deeming applies only if still in
+        # the birth month itself (or birth_month == 0 within < 18 + 1/12).
+        # When effective_age == 18 exactly (annual age=18), birth_month >
+        # cur_month indicates the applicant is still 17 in cur_month unless
+        # birth_year already places them past 18 in the prior calendar year.
         born_first_of_cur_month = (birth_month == cur_month) & (birth_day == 1)
-        nv_sc_minor_deemable_age = (monthly_age < 18) | (
-            in_month_or_int_18
-            & (
-                (birth_month == 0)
-                | (birth_month > cur_month)
-                | ((birth_month == cur_month) & ~born_first_of_cur_month)
+        exact_int_18 = np.abs(effective_age - 18.0) <= 1e-6
+        frac_in_month_18 = (effective_age > 18.0 + 1e-6) & (
+            effective_age < 18.0 + (1.0 / 12.0) - 1e-6
+        )
+        birth_year = person("birth_year", period.this_year)
+        turned_18_prior_year = (birth_year > 0) & (
+            (period.start.year - birth_year) > 18
+        )
+        nv_sc_minor_deemable_age = (
+            (effective_age < 18)
+            | (
+                exact_int_18
+                & ~turned_18_prior_year
+                & (
+                    (birth_month == 0)
+                    | (birth_month > cur_month)
+                    | ((birth_month == cur_month) & ~born_first_of_cur_month)
+                )
+            )
+            | (
+                frac_in_month_18
+                & (
+                    (birth_month == 0)
+                    | ((birth_month == cur_month) & ~born_first_of_cur_month)
+                )
             )
         )
-        ia_nv_sc_unmodeled_minor = ((state == states.IA) & (monthly_age < 21)) | (
+        ia_nv_sc_unmodeled_minor = ((state == states.IA) & (effective_age < 21)) | (
             (person.marital_unit.nb_persons() == 1)
             & is_admission_month
             & ((state == states.NV) | (state == states.SC))

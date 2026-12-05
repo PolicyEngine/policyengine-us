@@ -2236,3 +2236,94 @@
       ]
     is_medicaid_ltss_financial_threshold_eligible:
       [false, false, false, false, false, false, false, false, false, false, false, false]
+
+- name: Case 45, Batch 7 Round-30/31 NV/SC fractional monthly_age post-18th-birthday clearance (July 18.58 Dec-1 birth & Jan 18.01 Dec-31 prior-year birth) and unrelated-household 75yo adult isolation across IA, NV, SC (20 CFR 416.120, 416.1165).
+  input:
+    people:
+      nv_jul_18_58_dec1_pass:
+        age: {2026: 18}
+        monthly_age: {2026-07: 18.58}
+        social_security_birth_month: {2026: 12}
+        social_security_birth_day: {2026: 1}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_month_of_institutional_admission: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_000}
+      sc_jul_18_58_dec1_pass:
+        age: {2026: 18}
+        monthly_age: {2026-07: 18.58}
+        social_security_birth_month: {2026: 12}
+        social_security_birth_day: {2026: 1}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_month_of_institutional_admission: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_000}
+      nv_jan_18_01_dec31_pass:
+        age: {2026: 18}
+        monthly_age: {2026-01: 18.01}
+        social_security_birth_month: {2026: 12}
+        social_security_birth_day: {2026: 31}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1}
+        medicaid_ltss_is_month_of_institutional_admission: {2026-01: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 1_000}
+      sc_jan_18_01_dec31_pass:
+        age: {2026: 18}
+        monthly_age: {2026-01: 18.01}
+        social_security_birth_month: {2026: 12}
+        social_security_birth_day: {2026: 31}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1}
+        medicaid_ltss_is_month_of_institutional_admission: {2026-01: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 1_000}
+      ia_adult_75_isolated_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_month_of_institutional_admission: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_000}
+      nv_adult_75_isolated_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_month_of_institutional_admission: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_000}
+      sc_adult_75_isolated_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_month_of_institutional_admission: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_000}
+    marital_units:
+      m1: {members: [nv_jul_18_58_dec1_pass]}
+      m2: {members: [sc_jul_18_58_dec1_pass]}
+      m3: {members: [nv_jan_18_01_dec31_pass]}
+      m4: {members: [sc_jan_18_01_dec31_pass]}
+      m5: {members: [ia_adult_75_isolated_pass]}
+      m6: {members: [nv_adult_75_isolated_pass]}
+      m7: {members: [sc_adult_75_isolated_pass]}
+    households:
+      h_nv: {members: [nv_jul_18_58_dec1_pass, nv_jan_18_01_dec31_pass, nv_adult_75_isolated_pass], state_code: {2026: NV}}
+      h_sc: {members: [sc_jul_18_58_dec1_pass, sc_jan_18_01_dec31_pass, sc_adult_75_isolated_pass], state_code: {2026: SC}}
+      h_ia: {members: [ia_adult_75_isolated_pass], state_code: {2026: IA}}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-01: [UNMODELED, UNMODELED, SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED, UNMODELED, UNMODELED]
+      2026-07: [SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED, UNMODELED, SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME]
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-01: [false, false, true, true, false, false, false]
+      2026-07: [true, true, false, false, true, true, true]

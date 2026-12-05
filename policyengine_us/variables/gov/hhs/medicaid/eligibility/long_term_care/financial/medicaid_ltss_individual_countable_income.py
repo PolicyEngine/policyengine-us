@@ -1590,7 +1590,12 @@ class medicaid_ltss_individual_countable_income(Variable):
             (state == states.NV)
             & (person.marital_unit.nb_persons() == 1)
             & ~person("medicaid_ltss_has_community_spouse", period)
-            & ~person("medicaid_ltss_is_initial_eligibility_determination", period)
+            & (
+                ~person("medicaid_ltss_is_initial_eligibility_determination", period)
+                | person(
+                    "medicaid_ltss_has_prior_state_plan_medicaid_eligibility", period
+                )
+            )
         )
         # 42 U.S.C. § 1396a(r)(1)(B)(i) (statute-first over NV MAM E-300 p. 44's
         # blanket financial-eligibility exclusion without initial/continuing or

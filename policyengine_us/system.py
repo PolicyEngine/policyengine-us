@@ -1420,9 +1420,15 @@ def _install_ltss_core_delete_hook():
         def _get_branch_copying_ltss_sep(self, *args, **kwargs):
             br = orig_get_branch(self, *args, **kwargs)
             if hasattr(self, "_ltss_ever_computed"):
-                br._ltss_ever_computed = bool(self._ltss_ever_computed)
+                br._ltss_ever_computed = bool(
+                    getattr(br, "_ltss_ever_computed", False)
+                    or self._ltss_ever_computed
+                )
             if hasattr(self, "_ltss_has_any_input"):
-                br._ltss_has_any_input = bool(self._ltss_has_any_input)
+                br._ltss_has_any_input = bool(
+                    getattr(br, "_ltss_has_any_input", False)
+                    or self._ltss_has_any_input
+                )
             return br
 
         _get_branch_copying_ltss_sep._copies_ltss_sep_flags = True
