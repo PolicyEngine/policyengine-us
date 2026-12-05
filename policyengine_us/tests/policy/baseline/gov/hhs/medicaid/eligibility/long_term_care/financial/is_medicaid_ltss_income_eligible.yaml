@@ -10436,3 +10436,102 @@
       2026-05: [false, false, false, false, false, false, false, true, false, false, false, false, false]
       2026-07: [true, false, false, false, true, true, false, false, false, true, false, false, false]
       2026-12: [false, false, false, false, false, false, false, false, false, false, true, true, true]
+
+- name: Case 101, Batch 11 Round-7 policy regressions (KS Stage 1 $50 exemption covering dividends per K.A.R. 129-6-113(r); KS reserve-day temporary hospitalization flags non-carryover into August and non-exempt from $752,000 home equity per K.A.R. 129-6-108 & KEESM § 8112.3; NC continuing COLA preserved in May when April history is omitted even with annual Social Security per CN-03-26; NE/NC automatic COLA capped by prior-benefit ceiling per POMS RS 00601.020; NE $10 per-source dividend disregard not double-counted against exempt interest per 477 NAC ch. 22 § 005.02).
+  input:
+    people:
+      ks_stage1_div_30_pass:
+        # K.A.R. 129-6-113(r): $30 otherwise-countable dividends <= $50 -> exempt -> Stage 1 $3,230 - $30 - $20 - $2,200 = $980 <= $994 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_community_spouse_countable_income: {2026-07: 0}
+        medicaid_ltss_income_made_available_to_spouse: {2026-07: 1_000}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_230}
+        medicaid_ltss_reported_dividend_income: {2026-07: 30}
+        medicaid_ltss_countable_interest_and_dividend_income: {2026-07: 30}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 1_200}
+        medicaid_ltss_cost_of_care: {2026-07: 1_000}
+      ks_temp_hosp_nf_jul_aug_no_carry_pass:
+        # July NF reserve-day flag must NOT carry into August standalone acute hospital ($3,500 - $20 - $3,000 = $480 <= $994 PASS in Aug), AND July covered bed hold is NOT home-equity exempt ($752,000.01 -> false in Jul, true in Aug).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true, 2026-08: true}
+        medicaid_ltss_is_temporary_hospitalization_from_nursing_facility: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_500, 2026-08: 3_500}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 3_000, 2026-08: 3_000}
+        medicaid_ltss_home_market_value_cents: {2026-07: 75_200_001, 2026-08: 75_200_001}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0, 2026-08: 1.0}
+      ks_temp_hosp_icf_jul_aug_no_carry_pass:
+        # Same non-carryover & home-equity rule for ICF/IID reserve-day flag.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true, 2026-08: true}
+        medicaid_ltss_is_temporary_hospitalization_from_icf_iid: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_500, 2026-08: 3_500}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 3_000, 2026-08: 3_000}
+        medicaid_ltss_home_market_value_cents: {2026-07: 75_200_001, 2026-08: 75_200_001}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0, 2026-08: 1.0}
+      nc_annual_ss_omitted_apr_may_pass:
+        # CN-03-26: Annual $16,200 ($1,350/mo) SS with omitted April must NOT falsely expire May continuing COLA ($1,361 - $36 - $20 = $1,305 <= $1,330 PASS).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        social_security: {2026: 16_200}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-05: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 1_361}
+        nc_medicaid_ltss_social_security_cola_disregard: {2026-05: 36}
+      ne_cola_prior_ceiling_35_fail:
+        # POMS RS 00601.020: $1,200 (2025) -> $1,386 (2026) SS + $1 pension -> prior-benefit ceiling $35 (not current-benefit $38) -> $1,387 - $35 - $20 = $1,332 > $1,330 FAIL.
+        age: {2025: 74, 2026: 75}
+        is_ssi_aged_blind_disabled: {2025: true, 2026: true}
+        social_security: {2025: 14_400, 2026: 16_632}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-02: 1_387}
+      ne_single_source_div_15_fail:
+        # 477 NAC ch. 22 § 005.02: $1,349 pension + $10 exempt interest + $15 countable dividends -> only $10 single-source disregard -> $1,349 + $15 - $10 - $20 = $1,334 > $1,330 FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_374}
+        medicaid_ltss_reported_interest_income: {2026-07: 10}
+        medicaid_ltss_reported_dividend_income: {2026-07: 15}
+        medicaid_ltss_countable_interest_and_dividend_income: {2026-07: 15}
+    marital_units:
+      m1: {members: [ks_stage1_div_30_pass]}
+      m2: {members: [ks_temp_hosp_nf_jul_aug_no_carry_pass]}
+      m3: {members: [ks_temp_hosp_icf_jul_aug_no_carry_pass]}
+      m4: {members: [nc_annual_ss_omitted_apr_may_pass]}
+      m5: {members: [ne_cola_prior_ceiling_35_fail]}
+      m6: {members: [ne_single_source_div_15_fail]}
+    households:
+      h1: {members: [ks_stage1_div_30_pass], state_code: {2026: KS}}
+      h2: {members: [ks_temp_hosp_nf_jul_aug_no_carry_pass], state_code: {2026: KS}}
+      h3: {members: [ks_temp_hosp_icf_jul_aug_no_carry_pass], state_code: {2026: KS}}
+      h4: {members: [nc_annual_ss_omitted_apr_may_pass], state_code: {2026: NC}}
+      h5: {members: [ne_cola_prior_ceiling_35_fail], state_code: {2025: NE, 2026: NE}}
+      h6: {members: [ne_single_source_div_15_fail], state_code: {2026: NE}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-02: [false, false, false, false, false, false]
+      2026-05: [false, false, false, true, false, false]
+      2026-07: [true, false, false, false, false, false]
+      2026-08: [false, true, true, false, false, false]
+    medicaid_ltss_home_equity_eligible:
+      2026-07: [true, false, false, true, true, true]
+      2026-08: [true, true, true, true, true, true]

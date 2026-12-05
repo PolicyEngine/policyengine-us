@@ -2290,18 +2290,24 @@ def install_ltss_mn_input_hooks():
                                         & set(_oh.get_known_periods(branch_name=bn))
                                     )
                                     if not _has_bn and not _ss_v.endswith("_reported"):
-                                        _has_bn = p_mk in (
-                                            set(
-                                                _oh.get_input_periods(
-                                                    branch_name="__social_security_source__"
+                                        for _src_bn in (
+                                            f"__social_security_source__{bn}",
+                                            "__social_security_source__",
+                                        ):
+                                            if p_mk in (
+                                                set(
+                                                    _oh.get_input_periods(
+                                                        branch_name=_src_bn
+                                                    )
                                                 )
-                                            )
-                                            & set(
-                                                _oh.get_known_periods(
-                                                    branch_name="__social_security_source__"
+                                                & set(
+                                                    _oh.get_known_periods(
+                                                        branch_name=_src_bn
+                                                    )
                                                 )
-                                            )
-                                        )
+                                            ):
+                                                _has_bn = True
+                                                break
                                     if not _has_bn:
                                         continue
                                     if (bn, _ss_v, p_mk) in ss_set_rec:
@@ -2310,41 +2316,59 @@ def install_ltss_mn_input_hooks():
                                     if len(pids) == n_p and sit_p:
                                         row_hit = np.zeros(n_p, dtype=bool)
                                         any_hit = False
+                                        _cand_keys = [_ss_v]
+                                        if _ss_v.endswith("_reported"):
+                                            _base_ss = _ss_v[: -len("_reported")]
+                                            if (
+                                                bn,
+                                                _base_ss,
+                                                p_mk,
+                                            ) not in ss_del_rec and (
+                                                bn,
+                                                _base_ss,
+                                                None,
+                                            ) not in ss_del_rec:
+                                                _cand_keys.append(_base_ss)
                                         for idx_p, pid_p in enumerate(pids):
                                             pd = sit_p.get(pid_p)
                                             if not isinstance(pd, dict):
                                                 continue
-                                            v_raw = pd.get(_ss_v)
-                                            if v_raw is None:
-                                                continue
-                                            if isinstance(v_raw, dict):
-                                                for k_p, v_p in v_raw.items():
-                                                    if v_p is None:
-                                                        continue
-                                                    try:
-                                                        pk = pe_periods.period(str(k_p))
-                                                    except Exception:
-                                                        continue
-                                                    if pk == p_mk or (
+                                            for _ck in _cand_keys:
+                                                v_raw = pd.get(_ck)
+                                                if v_raw is None:
+                                                    continue
+                                                if isinstance(v_raw, dict):
+                                                    for k_p, v_p in v_raw.items():
+                                                        if v_p is None:
+                                                            continue
+                                                        try:
+                                                            pk = pe_periods.period(
+                                                                str(k_p)
+                                                            )
+                                                        except Exception:
+                                                            continue
+                                                        if pk == p_mk or (
+                                                            p_mk.unit == "year"
+                                                            and pk.unit == "year"
+                                                            and pk.start.year
+                                                            == p_mk.start.year
+                                                        ):
+                                                            row_hit[idx_p] = True
+                                                            any_hit = True
+                                                            break
+                                                elif def_in_p is not None and (
+                                                    def_in_p == p_mk
+                                                    or (
                                                         p_mk.unit == "year"
-                                                        and pk.unit == "year"
-                                                        and pk.start.year
+                                                        and def_in_p.unit == "year"
+                                                        and def_in_p.start.year
                                                         == p_mk.start.year
-                                                    ):
-                                                        row_hit[idx_p] = True
-                                                        any_hit = True
-                                                        break
-                                            elif def_in_p is not None and (
-                                                def_in_p == p_mk
-                                                or (
-                                                    p_mk.unit == "year"
-                                                    and def_in_p.unit == "year"
-                                                    and def_in_p.start.year
-                                                    == p_mk.start.year
-                                                )
-                                            ):
-                                                row_hit[idx_p] = True
-                                                any_hit = True
+                                                    )
+                                                ):
+                                                    row_hit[idx_p] = True
+                                                    any_hit = True
+                                                if row_hit[idx_p]:
+                                                    break
                                         surv = surv | (
                                             row_hit
                                             if any_hit

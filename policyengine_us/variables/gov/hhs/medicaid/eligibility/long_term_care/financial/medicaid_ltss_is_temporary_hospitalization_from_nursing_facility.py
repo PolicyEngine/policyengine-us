@@ -18,3 +18,6 @@ class medicaid_ltss_is_temporary_hospitalization_from_nursing_facility(Variable)
         "https://khap.kdhe.ks.gov/KEESM/Oct_2026_Output/8000/8100/8112-3-Institutional-Living-Arrangement.htm",
     )
     default_value = False
+
+    def formula(person, period, parameters):
+        return False

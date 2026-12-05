@@ -613,25 +613,36 @@ class is_medicaid_ltss_income_eligible(Variable):
                         )
                     )
                     base_excl = np.maximum(raw_id - countable_id, 0.0)
-                    rem_c_int = np.minimum(raw_int, countable_id)
-                    rem_c_div = np.minimum(
-                        raw_div, np.maximum(countable_id - rem_c_int, 0.0)
-                    )
-                    # Approved SPA KS-25-0019 p. 46 & KDHE KEESM § 6410:
-                    # interest income not exceeding $50/month is exempt in KS
-                    # Stage 1 medically needy budgeting (if > $50/month, the
-                    # full otherwise-countable amount is counted).
+                    rem_c_total = np.minimum(raw_id, countable_id)
+                    # K.A.R. 129-6-113(r), Approved SPA KS-25-0019 p. 46, and
+                    # KDHE KEESM § 6410: interest and dividend income not
+                    # exceeding $50/month is exempt in KS Stage 1 medically
+                    # needy budgeting (if > $50/month, the full otherwise-
+                    # countable amount is counted).
                     ks_extra = np.where(
-                        (st_t == st_vals.KS) & (np.round(rem_c_int, 6) <= 50.0),
-                        rem_c_int,
+                        (st_t == st_vals.KS) & (np.round(rem_c_total, 6) <= 50.0),
+                        rem_c_total,
                         0.0,
                     )
                     # 477 Neb. Admin. Code ch. 22 §§ 005.02(F) & 005.02(M):
                     # otherwise-countable interest and dividends each receive a
                     # $10/month per-source disregard in Nebraska ABD budgeting.
+                    # Without a source-level split of countable_id between
+                    # interest and dividends, take the guaranteed minimum across
+                    # feasible splits (concave endpoints) so a single countable
+                    # source cannot claim two $10 disregards when the other type
+                    # is exempt.
+                    _ne_c_int_lo = np.maximum(rem_c_total - raw_div, 0.0)
+                    _ne_c_div_hi = np.maximum(rem_c_total - _ne_c_int_lo, 0.0)
+                    _ne_c_int_hi = np.minimum(raw_int, rem_c_total)
+                    _ne_c_div_lo = np.maximum(rem_c_total - _ne_c_int_hi, 0.0)
+                    _ne_disregard_guaranteed = np.minimum(
+                        np.minimum(_ne_c_int_lo, 10.0) + np.minimum(_ne_c_div_hi, 10.0),
+                        np.minimum(_ne_c_int_hi, 10.0) + np.minimum(_ne_c_div_lo, 10.0),
+                    )
                     ne_extra = np.where(
                         st_t == st_vals.NE,
-                        np.minimum(rem_c_int, 10.0) + np.minimum(rem_c_div, 10.0),
+                        _ne_disregard_guaranteed,
                         0.0,
                     )
                     return base_excl + ks_extra + ne_extra
@@ -2096,13 +2107,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                             # 2.8% COLA) can exceed a single-benefit floor by
                             # up to $1 per additional entitlement.
                             cola_max_dual = (
-                                np.maximum(
-                                    np.floor(
-                                        ss_prev_mo * cola_r
-                                        + 2.0 * (1.0 + cola_r)
-                                        + 1e-9
-                                    ),
-                                    cola_max,
+                                np.floor(
+                                    ss_prev_mo * cola_r + 2.0 * (1.0 + cola_r) + 1e-9
                                 )
                                 if cola_r > 0.0
                                 else np.zeros_like(ss_cur_mo, dtype=np.float64)
@@ -2197,7 +2203,56 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     ),
                                     dtype=bool,
                                 )
-                                _prev_had_income = _prev_gross > 0.0
+                                _prev_set_val = person(
+                                    "medicaid_ltss_setting", _prev_mp
+                                )
+                                _prev_in_inst = (
+                                    _prev_set_val
+                                    == _prev_set_val.possible_values.INSTITUTIONAL
+                                )
+                                _prev_explicit_mo_inc = np.zeros(
+                                    person.count, dtype=bool
+                                )
+                                for _ev_mk in (
+                                    "medicaid_ltss_gross_unearned_income_explicit_marker",
+                                    "medicaid_ltss_gross_earned_income_explicit_marker",
+                                    "medicaid_ltss_countable_income_explicit_marker",
+                                ):
+                                    _prev_explicit_mo_inc = (
+                                        _prev_explicit_mo_inc
+                                        | np.asarray(
+                                            person(_ev_mk, _prev_mp), dtype=bool
+                                        )
+                                    )
+                                _prev_explicit_mo_inc = (
+                                    _prev_explicit_mo_inc
+                                    | (
+                                        np.asarray(
+                                            person(
+                                                "medicaid_ltss_reported_gross_unearned_income",
+                                                _prev_mp,
+                                            ),
+                                            dtype=np.float64,
+                                        )
+                                        > 0.0
+                                    )
+                                    | (
+                                        np.asarray(
+                                            person(
+                                                "medicaid_ltss_reported_gross_earned_income",
+                                                _prev_mp,
+                                            ),
+                                            dtype=np.float64,
+                                        )
+                                        > 0.0
+                                    )
+                                )
+                                _prev_observed = (
+                                    _prev_in_inst
+                                    | _prev_init_explicit
+                                    | _prev_explicit_mo_inc
+                                )
+                                _prev_had_income = _prev_observed & (_prev_gross > 0.0)
                                 _prev_elig_no_cola = _prev_had_income & (
                                     np.round(np.maximum(_prev_ci, 0.0), 6)
                                     <= np.round(_prev_nc_lim, 6)

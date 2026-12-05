@@ -12151,3 +12151,53 @@ def test_batch11_nc_ks_ne_invariants():
             bool
         )
     ) == [False, False]
+
+    # R6 P1 #1: Deleting social_security_disability_reported when another row has
+    # prior-year public social_security_retirement=0 must mark ONLY the retirement
+    # row, leaving the deleted disability row eligible -> [False, True].
+    sim_wi_dis_del = Simulation(
+        situation={
+            "people": {
+                "pub_ret_row": {
+                    "age": {"2025": 74, YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {"2025": True, YEAR: True},
+                    "social_security_retirement": {"2025": 0.0},
+                    "social_security": {YEAR: 43_176.0},
+                    "medicaid_ltss_setting": {"2026-01": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-01": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-01": 1},
+                    "medicaid_ltss_medically_needy_expenses": {"2026-01": 13_500.0},
+                },
+                "rep_dis_row": {
+                    "age": {"2025": 74, YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {"2025": True, YEAR: True},
+                    "social_security_disability_reported": {"2025": 0.0},
+                    "social_security": {YEAR: 43_176.0},
+                    "medicaid_ltss_setting": {"2026-01": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-01": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-01": 1},
+                    "medicaid_ltss_medically_needy_expenses": {"2026-01": 13_500.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["pub_ret_row"]},
+                "m2": {"members": ["rep_dis_row"]},
+            },
+            "households": {
+                "h1": {
+                    "members": ["pub_ret_row"],
+                    "state_code": {"2025": "WI", YEAR: "WI"},
+                },
+                "h2": {
+                    "members": ["rep_dis_row"],
+                    "state_code": {"2025": "WI", YEAR: "WI"},
+                },
+            },
+        }
+    )
+    sim_wi_dis_del.delete_arrays("social_security_disability_reported", "2025")
+    assert list(
+        sim_wi_dis_del.calculate("is_medicaid_ltss_income_eligible", "2026-01").astype(
+            bool
+        )
+    ) == [False, True]

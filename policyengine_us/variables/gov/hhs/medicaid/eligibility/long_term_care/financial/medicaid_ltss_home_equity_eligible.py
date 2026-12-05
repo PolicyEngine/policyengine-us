@@ -391,7 +391,17 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | (state == states.WV)
             | (state == states.MD)
             | (state == states.NC)
-            | (state == states.KS)
+            | (
+                (state == states.KS)
+                & ~person(
+                    "medicaid_ltss_is_temporary_hospitalization_from_nursing_facility",
+                    period,
+                )
+                & ~person(
+                    "medicaid_ltss_is_temporary_hospitalization_from_icf_iid",
+                    period,
+                )
+            )
             | (state == states.NE)
             | (
                 (state == states.SC)
