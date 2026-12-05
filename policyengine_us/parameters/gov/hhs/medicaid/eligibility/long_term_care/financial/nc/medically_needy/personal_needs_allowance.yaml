@@ -1,0 +1,11 @@
+description: North Carolina institutional Medicaid personal needs allowance for an individual (NC DHHS MA-2270 § V.C.3.a).
+values:
+  2025-01-01: 70
+  2026-01-01: 70
+metadata:
+  unit: currency-USD
+  period: month
+  label: North Carolina Medicaid LTSS institutional personal needs allowance
+  reference:
+    - title: NC DHHS ABD Medicaid Manual MA-2270 § V.C.3 (Personal Needs Allowance, rev. June 16, 2026)
+      href: https://policies.ncdhhs.gov/wp-content/uploads/MA-2270-LTC-Need-and-Budgeting-ADA-Tested.pdf

@@ -495,7 +495,12 @@ class medicaid_ltss_individual_countable_income(Variable):
         # earned/unearned income above $131,072 in LA/WV/MD (e.g., WV
         # $300,000.01 - $297,018.00 excluded = $2,982.01 > $2,982 cap).
         b10_qit_state = (
-            (state == states.LA) | (state == states.WV) | (state == states.MD)
+            (state == states.LA)
+            | (state == states.WV)
+            | (state == states.MD)
+            | (state == states.NC)
+            | (state == states.KS)
+            | (state == states.NE)
         )
         if np.any(b10_qit_state):
             sim_qit = getattr(person, "simulation", None)
@@ -825,6 +830,9 @@ class medicaid_ltss_individual_countable_income(Variable):
                 | (state == states.LA)
                 | (state == states.WV)
                 | (state == states.MD)
+                | (state == states.NC)
+                | (state == states.KS)
+                | (state == states.NE)
                 | (state == states.CO)
                 | (state == states.NV)
             )
@@ -977,6 +985,9 @@ class medicaid_ltss_individual_countable_income(Variable):
                 | (state == states.LA)
                 | (state == states.WV)
                 | (state == states.MD)
+                | (state == states.NC)
+                | (state == states.KS)
+                | (state == states.NE)
             )
             unearned = where(
                 in_used_annual_unearned,
@@ -1251,6 +1262,9 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.LA)
             | (state == states.WV)
             | (state == states.MD)
+            | (state == states.NC)
+            | (state == states.KS)
+            | (state == states.NE)
         )
         va_aa_excluded = where(
             va_aa_state,
@@ -1293,8 +1307,24 @@ class medicaid_ltss_individual_countable_income(Variable):
             ),
             0.0,
         )
-        federal_non_income_raw = _recover_cents(
-            max_(person("medicaid_ltss_excluded_non_income", period), 0)
+        federal_non_income_raw32 = max_(
+            person("medicaid_ltss_excluded_non_income", period), 0
+        )
+        federal_non_income_res = person(
+            "medicaid_ltss_excluded_non_income_precision_residual", period
+        )
+        federal_non_income_raw = np.where(
+            federal_non_income_res != 0,
+            np.maximum(
+                np.asarray(federal_non_income_raw32, dtype=np.float32).astype(
+                    np.float64
+                )
+                + np.asarray(federal_non_income_res, dtype=np.float32).astype(
+                    np.float64
+                ),
+                0.0,
+            ),
+            _recover_cents(federal_non_income_raw32),
         )
         federal_non_income_state = (
             (state == states.GA)
@@ -1321,6 +1351,9 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.LA)
             | (state == states.WV)
             | (state == states.MD)
+            | (state == states.NC)
+            | (state == states.KS)
+            | (state == states.NE)
         )
         # Rhode Island 210-RICR-50-00-6 § 6.4(F) excludes qualifying LTCI
         # distributions in state SSI-method medically needy budgeting, but

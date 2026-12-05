@@ -31,8 +31,9 @@ class medicaid_ltss_special_income_limit(Variable):
         "Iowa (441 IAC 75.6(4)(b)), Nevada (NV MAM F-110.1), South "
         "Carolina (S.C. Code Regs. 126-365(H); SC MPPM 304.19), Wyoming "
         "(WY EOM Table 1A; POL M1001A/M1001D), Virginia (DMAS M1460.611; "
-        "M00 Income Charts p. 17), and Pennsylvania (55 Pa. Code "
-        "§ 181.11(b)(2); PA LTC Handbook 468.21 & 468 Appendix A) "
+        "M00 Income Charts p. 17), Pennsylvania "
+        "(55 Pa. Code § 181.11(b)(2); PA LTC Handbook 468.21 & 468 Appendix A), "
+        "and Kansas (K.A.R. 129-6-54(d)(1) and 129-6-103(a)(13)) "
         "apply 300% of the individual rate; couples in those states and "
         "all other states are unmodeled and receive zero."
     )
@@ -62,6 +63,8 @@ class medicaid_ltss_special_income_limit(Variable):
         "https://sites.google.com/wyo.gov/ecom/tables/table1a",
         "https://www.dmas.virginia.gov/media/6482/m14-long-term-care.pdf",
         "https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter181/s181.11.html&d=reduce",
+        "https://www.law.cornell.edu/regulations/kansas/K-A-R-129-6-54",
+        "https://www.law.cornell.edu/regulations/kansas/K-A-R-129-6-103",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -109,6 +112,7 @@ class medicaid_ltss_special_income_limit(Variable):
                 (state == states.LA) & (assistance_unit_size == 1),
                 (state == states.WV) & (assistance_unit_size == 1),
                 (state == states.MD) & (assistance_unit_size == 1),
+                (state == states.KS) & (assistance_unit_size == 1),
             ],
             [
                 texas_individual_limit,
@@ -146,6 +150,7 @@ class medicaid_ltss_special_income_limit(Variable):
                 p.la.special_income_limit.rate * fbr.individual,
                 p.wv.special_income_limit.rate * fbr.individual,
                 p.md.special_income_limit.rate * fbr.individual,
+                p.ks.special_income_limit.rate * fbr.individual,
             ],
             default=0,
         )

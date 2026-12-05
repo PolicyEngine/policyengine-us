@@ -1,0 +1,11 @@
+description: Kansas institutional Medicaid countable resource limit for one person (K.A.R. 129-6-107(a)).
+values:
+  2025-01-01: 2000
+  2026-01-01: 2000
+metadata:
+  unit: currency-USD
+  period: month
+  label: Kansas Medicaid LTSS individual countable resource limit
+  reference:
+    - title: K.A.R. 129-6-107(a) (Property exemption limit)
+      href: https://www.law.cornell.edu/regulations/kansas/K-A-R-129-6-107

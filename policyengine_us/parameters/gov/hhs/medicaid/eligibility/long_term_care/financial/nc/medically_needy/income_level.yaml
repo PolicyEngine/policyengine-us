@@ -1,0 +1,15 @@
+description: North Carolina institutional medically needy maintenance income level for a single individual (MAABD-M; 10A NCAC 23E .0203, NC DHHS MA-2252, MA-2270).
+values:
+  2025-01-01: 242
+  2026-01-01: 242
+metadata:
+  unit: currency-USD
+  period: month
+  label: North Carolina Medicaid LTSS medically needy monthly income level (1 person)
+  reference:
+    - title: 10A N.C. Admin. Code 23E .0203 (Countable Income)
+      href: https://www.law.cornell.edu/regulations/north-carolina/10A-N-C-Admin-Code-23E-0203
+    - title: NC DHHS ABD Medicaid Manual MA-2252 (Non-MAGI Income/Reserve Limits, eff. Apr. 1, 2026)
+      href: https://policies.ncdhhs.gov/wp-content/uploads/MA-2252-Non-MAGI-Income-1.pdf
+    - title: NC DHHS ABD Medicaid Manual MA-2270 (Long Term Care Need and Budgeting, rev. June 16, 2026)
+      href: https://policies.ncdhhs.gov/wp-content/uploads/MA-2270-LTC-Need-and-Budgeting-ADA-Tested.pdf

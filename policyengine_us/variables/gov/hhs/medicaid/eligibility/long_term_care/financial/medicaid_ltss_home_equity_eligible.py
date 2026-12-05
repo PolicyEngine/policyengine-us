@@ -129,6 +129,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "https://www.law.cornell.edu/regulations/oklahoma/OAC-317-35-5-41.8",
         "https://www.law.cornell.edu/regulations/kentucky/907-KAR-20-025",
         "https://humanservices.arkansas.gov/rules/medical-services-policy-manual/",
+        "https://policies.ncdhhs.gov/wp-content/uploads/ma-2242-Home-Equity-Value-For-Evaluating-Instititional-Services.pdf",
+        "https://www.law.cornell.edu/regulations/kansas/K-A-R-129-6-108",
+        "https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-24-SS-001",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -387,6 +390,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | (state == states.LA)
             | (state == states.WV)
             | (state == states.MD)
+            | (state == states.NC)
+            | (state == states.KS)
+            | (state == states.NE)
             | (
                 (state == states.SC)
                 & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)

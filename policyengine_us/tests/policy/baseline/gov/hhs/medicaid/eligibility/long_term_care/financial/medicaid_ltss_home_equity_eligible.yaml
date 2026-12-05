@@ -1552,3 +1552,50 @@
       h_md: {members: [md_exact_cent_fail], state_code: {2026: MD}}
   output:
     medicaid_ltss_home_equity_eligible: [false, false, false]
+
+- name: Case 43, Batch 11 North Carolina, Kansas, and Nebraska $752,000 federal-minimum home equity limits ($752,000.01 fails, DRA pre-Jan. 1, 2006 grandfathered passes per us-nc:medicaid-ltss-home-equity-grandfathering-cutoff, and acute-hospital inpatients are exempt).
+  period: 2026-07
+  input:
+    people:
+      nc_752k_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      nc_752k_1c_fail:
+        medicaid_ltss_home_market_value_cents: 75_200_001
+        medicaid_ltss_home_ownership_share: 1.0
+      nc_pre2006_pass:
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+        medicaid_ltss_grandfathered_pre_2006_home_equity: true
+      ks_752k_1c_fail:
+        medicaid_ltss_home_market_value_cents: 75_200_001
+        medicaid_ltss_home_ownership_share: 1.0
+      ks_hosp_exempt:
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+        medicaid_ltss_is_hospital_inpatient: true
+      ne_752k_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      ne_752k_1c_fail:
+        medicaid_ltss_home_market_value_cents: 75_200_001
+        medicaid_ltss_home_ownership_share: 1.0
+      ne_hosp_exempt:
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+        medicaid_ltss_is_hospital_inpatient: true
+    marital_units:
+      m1: {members: [nc_752k_pass]}
+      m2: {members: [nc_752k_1c_fail]}
+      m3: {members: [nc_pre2006_pass]}
+      m4: {members: [ks_752k_1c_fail]}
+      m5: {members: [ks_hosp_exempt]}
+      m6: {members: [ne_752k_pass]}
+      m7: {members: [ne_752k_1c_fail]}
+      m8: {members: [ne_hosp_exempt]}
+    households:
+      h_nc: {members: [nc_752k_pass, nc_752k_1c_fail, nc_pre2006_pass], state_code: {2026: NC}}
+      h_ks: {members: [ks_752k_1c_fail, ks_hosp_exempt], state_code: {2026: KS}}
+      h_ne: {members: [ne_752k_pass, ne_752k_1c_fail, ne_hosp_exempt], state_code: {2026: NE}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, false, true, true, false, true]

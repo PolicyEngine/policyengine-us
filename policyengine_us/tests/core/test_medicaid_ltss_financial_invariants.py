@@ -11873,3 +11873,227 @@ def test_batch10_round10_regressions():
     assert list(
         sim_r16_5.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
     ) == [True, True]
+
+
+def test_batch11_nc_ks_ne_invariants():
+    """Verify Batch 11 (NC, KS, NE) reform hooks, parameter overrides, and float64 cent precision."""
+    from policyengine_core.reforms import Reform
+
+    YEAR = "2026"
+
+    # 1. NE blind earned-income disregard & $4,000 resource limit respond to parameter reforms.
+    ne_reform = Reform.from_dict(
+        {
+            "gov.hhs.medicaid.eligibility.long_term_care.financial.ne.medically_needy.blind_earned_income_disregard": {
+                "2026-01-01.2100-12-31": 125.0
+            },
+            "gov.hhs.medicaid.eligibility.long_term_care.financial.ne.resources.individual": {
+                "2026-01-01.2100-12-31": 5_000.0
+            },
+        },
+        country_id="us",
+    )
+    sim_ne = Simulation(
+        reform=ne_reform,
+        situation={
+            "people": {
+                "ne_blind_ref": {
+                    "age": {YEAR: 50},
+                    "is_blind": {YEAR: True},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    # ($2,805 - $20 - $125) / 2 = $1,330.00 <= $1,330 ABD CN
+                    "medicaid_ltss_reported_gross_earned_income": {"2026-07": 2_805.0},
+                    "medicaid_ltss_countable_resources": {"2026-07": 5_000.0},
+                    "medicaid_ltss_home_market_value": {"2026-07": 200_000.0},
+                    "medicaid_ltss_home_ownership_share": {"2026-07": 1.0},
+                }
+            },
+            "marital_units": {"m1": {"members": ["ne_blind_ref"]}},
+            "households": {
+                "h1": {"members": ["ne_blind_ref"], "state_code": {YEAR: "NE"}}
+            },
+        },
+    )
+    assert bool(sim_ne.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0])
+    assert bool(sim_ne.calculate("medicaid_ltss_csra_resource_eligible", "2026-07")[0])
+    assert bool(
+        sim_ne.calculate("is_medicaid_ltss_financial_threshold_eligible", "2026-07")[0]
+    )
+
+    # 2. KS reformed medicaid_ltss_countable_income drives both 300% SPECIAL_INCOME routing & eligibility.
+    class _KsCountableReform(Reform):
+        def apply(self):
+            from policyengine_core.variables import Variable
+
+            class medicaid_ltss_countable_income(Variable):
+                def formula(person, period, parameters):
+                    return (
+                        person("medicaid_ltss_reported_gross_unearned_income", period)
+                        - 100.0
+                    )
+
+            self.update_variable(medicaid_ltss_countable_income)
+
+    sim_ks_ref = Simulation(
+        reform=_KsCountableReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    # $3,082 - $100 reform = $2,982 -> SPECIAL_INCOME pass
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 3_082.0
+                    },
+                }
+            },
+            "marital_units": {"m1": {"members": ["a"]}},
+            "households": {"h1": {"members": ["a"], "state_code": {YEAR: "KS"}}},
+        },
+    )
+    assert (
+        str(
+            sim_ks_ref.calculate(
+                "medicaid_ltss_financial_pathway", "2026-07"
+            ).decode_to_str()[0]
+        )
+        == "SPECIAL_INCOME"
+    )
+    assert bool(sim_ks_ref.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0])
+
+    # 3 (R1 P1 #8): Reformed medicaid_ltss_countable_income ($3,500) governs NC, KS, NE MN tests.
+    # (Static precision, sparse room, minor, and age-64 policy vectors live in YAML Cases 91-94.)
+    class _Ci3500Reform(Reform):
+        def apply(self):
+            from policyengine_core.variables import Variable
+
+            class medicaid_ltss_countable_income(Variable):
+                def formula(person, period, parameters):
+                    return np.full(person.count, 3_500.0, dtype=np.float32)
+
+            self.update_variable(medicaid_ltss_countable_income)
+
+    sim_b11_ref = Simulation(
+        reform=_Ci3500Reform,
+        situation={
+            "people": {
+                k: {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                }
+                for k in ("nc_p", "ks_p", "ne_p")
+            },
+            "marital_units": {
+                "m1": {"members": ["nc_p"]},
+                "m2": {"members": ["ks_p"]},
+                "m3": {"members": ["ne_p"]},
+            },
+            "households": {
+                "h1": {"members": ["nc_p"], "state_code": {YEAR: "NC"}},
+                "h2": {"members": ["ks_p"], "state_code": {YEAR: "KS"}},
+                "h3": {"members": ["ne_p"], "state_code": {YEAR: "NE"}},
+            },
+        },
+    )
+    assert list(
+        sim_b11_ref.calculate("is_medicaid_ltss_income_eligible", "2026-07").astype(
+            bool
+        )
+    ) == [False, False, False]
+
+    # R4 P1 #10: Title II explicit-zero tracking across *_reported inputs and delete_arrays
+    # (1) social_security_retirement_reported=0 in 2025 blocks invented COLA in NE Feb;
+    # (2) deleting visible social_security_retirement cache preserves reported zero marker;
+    # (3) in a mixed household, deleting row 0's social_security_retirement clears row 0's
+    #     marker while keeping row 1's social_security_disability=0 marker intact.
+    sim_rep_del = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {"2025": 74, YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {"2025": True, YEAR: True},
+                    "social_security_retirement_reported": {
+                        "2025": 0.0,
+                        YEAR: 16_440.0,
+                    },
+                    "medicaid_ltss_setting": {"2026-02": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-02": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-02": 1},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {
+                "h": {"members": ["a"], "state_code": {"2025": "NE", YEAR: "NE"}}
+            },
+        }
+    )
+    assert not bool(
+        sim_rep_del.calculate("is_medicaid_ltss_income_eligible", "2026-02")[0]
+    )
+    sim_rep_del.delete_arrays("social_security_retirement", "2025")
+    assert not bool(
+        sim_rep_del.calculate("is_medicaid_ltss_income_eligible", "2026-02")[0]
+    )
+
+    sim_mix_del = Simulation(
+        situation={
+            "people": {
+                "ret_row": {
+                    "age": {"2025": 74, YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {"2025": True, YEAR: True},
+                    "social_security_retirement_reported": {
+                        "2025": 0.0,
+                        YEAR: 16_440.0,
+                    },
+                    "medicaid_ltss_setting": {"2026-02": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-02": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-02": 1},
+                },
+                "dis_row": {
+                    "age": {"2025": 54, YEAR: 55},
+                    "is_ssi_aged_blind_disabled": {"2025": True, YEAR: True},
+                    "social_security_disability_reported": {
+                        "2025": 0.0,
+                        YEAR: 16_440.0,
+                    },
+                    "medicaid_ltss_setting": {"2026-02": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-02": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-02": 1},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["ret_row"]},
+                "m2": {"members": ["dis_row"]},
+            },
+            "households": {
+                "h1": {
+                    "members": ["ret_row"],
+                    "state_code": {"2025": "NE", YEAR: "NE"},
+                },
+                "h2": {
+                    "members": ["dis_row"],
+                    "state_code": {"2025": "NE", YEAR: "NE"},
+                },
+            },
+        }
+    )
+    assert list(
+        sim_mix_del.calculate("is_medicaid_ltss_income_eligible", "2026-02").astype(
+            bool
+        )
+    ) == [False, False]
+    sim_mix_del.delete_arrays("social_security_retirement_reported", "2025")
+    assert list(
+        sim_mix_del.calculate("is_medicaid_ltss_income_eligible", "2026-02").astype(
+            bool
+        )
+    ) == [True, False]

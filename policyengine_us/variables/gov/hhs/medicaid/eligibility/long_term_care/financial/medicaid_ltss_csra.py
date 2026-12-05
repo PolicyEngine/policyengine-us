@@ -82,6 +82,9 @@ class medicaid_ltss_csra(Variable):
         "https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-for-care-in-nursing-facility.html",
         "https://www.law.cornell.edu/regulations/kentucky/907-KAR-20-035",
         "https://humanservices.arkansas.gov/rules/medical-services-policy-manual/",
+        "https://policies.ncdhhs.gov/wp-content/uploads/MA-2231-CSRP-1.pdf",
+        "https://www.law.cornell.edu/regulations/kansas/K-A-R-129-6-106",
+        "https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-26-SS-003",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -118,6 +121,9 @@ class medicaid_ltss_csra(Variable):
         louisiana = state == states.LA
         west_virginia = state == states.WV
         maryland = state == states.MD
+        north_carolina = state == states.NC
+        kansas = state == states.KS
+        nebraska = state == states.NE
         floor = select(
             [
                 (state == states.TX)
@@ -140,7 +146,10 @@ class medicaid_ltss_csra(Variable):
                 | michigan
                 | rhode_island
                 | west_virginia
-                | maryland,
+                | maryland
+                | north_carolina
+                | kansas
+                | nebraska,
                 state == states.DE,
                 washington,
                 south_carolina,
@@ -294,6 +303,15 @@ class medicaid_ltss_csra(Variable):
         md_pre_1989 = maryland & person(
             "md_medicaid_ltss_first_institutionalized_before_oct_1989", period
         )
+        nc_pre_1989 = north_carolina & person(
+            "nc_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        ks_pre_1989 = kansas & person(
+            "ks_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        ne_pre_1989 = nebraska & person(
+            "ne_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
         start_year = person(
             "wa_medicaid_ltss_most_recent_institutionalization_start_year", period
         )
@@ -330,7 +348,10 @@ class medicaid_ltss_csra(Variable):
                 | ri_pre_1989
                 | la_pre_1989
                 | wv_pre_1989
-                | md_pre_1989,
+                | md_pre_1989
+                | nc_pre_1989
+                | ks_pre_1989
+                | ne_pre_1989,
                 florida | georgia | alaska | mississippi | wyoming,
                 louisiana,
                 nevada,
@@ -386,6 +407,9 @@ class medicaid_ltss_csra(Variable):
             | louisiana
             | west_virginia
             | maryland
+            | north_carolina
+            | kansas
+            | nebraska
         )
         valid_onset = (
             (start_year >= 1)
