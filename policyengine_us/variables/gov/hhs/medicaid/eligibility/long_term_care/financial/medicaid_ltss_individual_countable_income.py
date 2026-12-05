@@ -1597,7 +1597,9 @@ class medicaid_ltss_individual_countable_income(Variable):
         # the shared CP method rather than mixing CP and name-on-check. If
         # the second spouse omitted the reciprocal spouse-income input (-1),
         # infer their spouse's community income from the marital unit.
-        setting = person("medicaid_ltss_setting", period)
+        from policyengine_us.tools.ltss_mn_inputs import ltss_setting_at
+
+        setting = ltss_setting_at(person, period)
         waiver = person("medicaid_ltss_waiver", period)
         if np.any(state == states.ID) and (
             not np.any(state == states.DE)

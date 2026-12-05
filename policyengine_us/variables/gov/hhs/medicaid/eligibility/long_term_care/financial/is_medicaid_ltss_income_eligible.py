@@ -85,10 +85,12 @@ class is_medicaid_ltss_income_eligible(Variable):
     )
 
     def formula_2026_01_01(person, period, parameters):
+        from policyengine_us.tools.ltss_mn_inputs import ltss_setting_at
+
         p = parameters(period).gov.hhs.medicaid.eligibility.long_term_care.financial
         state = person.household("state_code", period)
         states = state.possible_values
-        setting = person("medicaid_ltss_setting", period)
+        setting = ltss_setting_at(person, period)
         settings = setting.possible_values
         pathway = person("medicaid_ltss_financial_pathway", period)
         pathways = pathway.possible_values
@@ -728,7 +730,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                             if _cv is None:
                                 return
                             _cv_is_mo = getattr(_cv, "definition_period", None) == MONTH
-                            if not _cv_is_mo:
+                            if (not _cv_is_mo) or (not from_monthly_parent):
                                 try:
                                     _ab_ce = parameters(
                                         target_period.this_year
@@ -1953,7 +1955,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                     ),
                     dtype=bool,
                 )
-                set_cur = person("medicaid_ltss_setting", target_period)
+                set_cur = ltss_setting_at(person, target_period)
                 in_elig_cur = set_cur == set_cur.possible_values.INSTITUTIONAL
                 if in_budget_mask is not None and (
                     budget_start_period is None
@@ -2582,6 +2584,30 @@ class is_medicaid_ltss_income_eligible(Variable):
                     sit_p = sit_in.get("people", {}) if isinstance(sit_in, dict) else {}
                     pids = list(getattr(person, "ids", ()))
                     if len(pids) != n_p or not sit_p:
+                        if (
+                            var_nm == "medicaid_ltss_setting"
+                            and getattr(pp, "unit", None) == "month"
+                            and getattr(pp, "size", None) == 1
+                        ):
+                            from policyengine_us.tools.ltss_mn_inputs import (
+                                CARRY_SYNTH_BITMASK_VAR,
+                                SETTING_EXPLICIT_BIT,
+                            )
+
+                            if (
+                                CARRY_SYNTH_BITMASK_VAR
+                                in pa_sim.tax_benefit_system.variables
+                            ):
+                                bm_h_st = person.get_holder(CARRY_SYNTH_BITMASK_VAR)
+                                if bm_h_st is not None:
+                                    bm_arr_st = bm_h_st.get_array(
+                                        pp, branch_name=branch_name
+                                    )
+                                    if bm_arr_st is not None:
+                                        return (
+                                            np.asarray(bm_arr_st, dtype=np.int64)
+                                            & SETTING_EXPLICIT_BIT
+                                        ) != 0
                         arr_fb = holder.get_array(pp, branch_name=branch_name)
                         if (
                             arr_fb is not None
@@ -2781,6 +2807,65 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                     m_coc_eff = np.where(m_is_acute | win_discharged, 0.0, m_coc)
                     win_bal = win_bal + (m_ci - m_exp - m_coc_eff)
+                # 42 CFR § 435.831(d), (f)(3) & 55 Pa. Code § 181.14: deduct
+                # qualifying unpaid medical expenses incurred within the 3
+                # months prior to the first month of a prospective budget
+                # period (when not already inside an institutional stay).
+                if pa_sim is not None:
+                    _pa_exp_h = person.get_holder(
+                        "medicaid_ltss_medically_needy_expenses"
+                    )
+                    _pa_exp_mk_h = (
+                        person.get_holder(
+                            "medicaid_ltss_medically_needy_expenses_explicit_marker"
+                        )
+                        if "medicaid_ltss_medically_needy_expenses_explicit_marker"
+                        in pa_sim.tax_benefit_system.variables
+                        else None
+                    )
+                    _pa_exp_in_ps = (
+                        set(_pa_exp_h.get_input_periods(branch_name=branch_name))
+                        if _pa_exp_h is not None
+                        else set()
+                    )
+                    _pa_exp_mk_ps = (
+                        set(_pa_exp_mk_h.get_input_periods(branch_name=branch_name))
+                        if _pa_exp_mk_h is not None
+                        else set()
+                    )
+                    for _k_pre in (1, 2, 3):
+                        _pre_p = win_start_period.offset(-_k_pre, "month")
+                        if _pre_p not in _pa_exp_in_ps and _pre_p not in _pa_exp_mk_ps:
+                            continue
+                        _pre_set = _pa_setting_at(_pre_p)
+                        _pre_not_inst = (
+                            _pre_set != _pre_set.possible_values.INSTITUTIONAL
+                        )
+                        if _pre_p in _pa_exp_mk_ps:
+                            _pre_exp_m = np.asarray(
+                                person(
+                                    "medicaid_ltss_medically_needy_expenses_explicit_marker",
+                                    _pre_p,
+                                ),
+                                dtype=bool,
+                            )
+                        else:
+                            _pre_exp_m = np.ones(person.count, dtype=bool)
+                        _pre_exp_val = _with_residual64(
+                            max_(
+                                person(
+                                    "medicaid_ltss_medically_needy_expenses", _pre_p
+                                ),
+                                0,
+                            ),
+                            person(
+                                "medicaid_ltss_medically_needy_expenses_precision_residual",
+                                _pre_p,
+                            ),
+                        )
+                        win_bal = win_bal - np.where(
+                            _pre_not_inst & _pre_exp_m, _pre_exp_val, 0.0
+                        )
                 # 55 Pa. Code § 181.1(b) & § 181.12(c): even when a deceased
                 # applicant's retroactive MNO income period is shortened below
                 # 6 months, the full 6-month MNIL ($2,550 per CMS-approved State

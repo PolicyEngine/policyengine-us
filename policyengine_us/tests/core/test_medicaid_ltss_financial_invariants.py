@@ -12560,3 +12560,203 @@ def test_batch8_round33_regressions():
     assert bool(sim_r36_sb.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
     del sim_r36_sb
     gc.collect()
+
+    # R38 P2 #1: Annual ssi_unearned_income directly consuming a Jan-only abolished
+    # monthly dividend alias receives $0 from Core and must NOT deduct $1,320 -> FAIL.
+    class _R38DirectJanAb(Reform):
+        def apply(self):
+            class r38_jan_ab_mo(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = "currency-USD"
+                label = "Monthly flow abolished in Jan consumed directly by annual ssi_unearned_income"
+                adds = ["dividend_income"]
+
+            class ssi_unearned_income(Variable):
+                adds = ["alimony_income", "r38_jan_ab_mo"]
+
+            if "r38_jan_ab_mo" not in self.variables:
+                self.add_variable(r38_jan_ab_mo)
+            self.update_variable(ssi_unearned_income)
+            from policyengine_core.parameters import Parameter
+
+            if "r38_jan_ab_mo" not in self.parameters.gov.abolitions.children:
+                self.parameters.gov.abolitions.add_child(
+                    "r38_jan_ab_mo",
+                    Parameter(
+                        "gov.abolitions.r38_jan_ab_mo",
+                        data={
+                            "values": {
+                                "0000-01-01": False,
+                                "2026-01-01": True,
+                                "2026-02-01": False,
+                            }
+                        },
+                    ),
+                )
+
+    sim_r38_1 = Simulation(
+        reform=_R38DirectJanAb,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "alimony_income": {YEAR: 36_000.0},
+                    "dividend_income": {YEAR: 1_440.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_500.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert not bool(sim_r38_1.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_r38_1
+    gc.collect()
+
+    # R38 P2 #2: Deleting hospital override on read-only-forked target and with two
+    # unregistered descendants reconciles ancestors before descendants -> [True, False].
+    sim_r38_2 = Simulation(
+        situation={
+            "people": {
+                "pa_hosp": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_hospital_inpatient": {"month:2026-06:2": True},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                },
+                "pa_nf": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["pa_hosp"]},
+                "m2": {"members": ["pa_nf"]},
+            },
+            "households": {
+                "h1": {"members": ["pa_hosp"], "state_code": {YEAR: "PA"}},
+                "h2": {"members": ["pa_nf"], "state_code": {YEAR: "PA"}},
+            },
+        }
+    )
+    sim_r38_2.make_read_only()
+    mid_r38 = sim_r38_2.get_branch("mid_r38")
+    mid_r38.set_input("medicaid_ltss_is_hospital_inpatient", PERIOD, [False, False])
+    mid_r38.make_read_only()
+    leaf_r38 = mid_r38.get_branch("leaf_r38")
+    leaf_r38.set_input("medicaid_ltss_is_hospital_inpatient", "2026-08", [False, False])
+    mid_r38_h = leaf_r38.get_holder("medicaid_ltss_is_hospital_inpatient")
+    mid_r38_h.delete_arrays(PERIOD, branch_name="mid_r38")
+    assert list(
+        leaf_r38.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+    ) == ["UNMODELED", "SPECIAL_INCOME"]
+    del leaf_r38, mid_r38, sim_r38_2
+    gc.collect()
+
+    # R38 P2 #3: Peer's exact-month HCBS setting must not hide PA applicant's
+    # June-July institutional span at pathway selection.
+    sim_r38_3 = Simulation(
+        situation={
+            "people": {
+                "pa_span": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"month:2026-06:2": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-06": "NONE", PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-06": 1,
+                        PERIOD: 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-06": 3_000.0,
+                        PERIOD: 3_000.0,
+                    },
+                    "medicaid_ltss_cost_of_care": {
+                        "2026-06": 2_600.0,
+                        PERIOD: 2_600.0,
+                    },
+                },
+                "pa_hcbs_peer": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-06": "HCBS"},
+                    "medicaid_ltss_waiver": {"2026-06": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-06": 1},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["pa_span"]},
+                "m2": {"members": ["pa_hcbs_peer"]},
+            },
+            "households": {
+                "h1": {"members": ["pa_span"], "state_code": {YEAR: "PA"}},
+                "h2": {"members": ["pa_hcbs_peer"], "state_code": {YEAR: "PA"}},
+            },
+        }
+    )
+    assert (
+        sim_r38_3.calculate(
+            "medicaid_ltss_financial_pathway", "2026-06"
+        ).decode_to_str()[0]
+        == "INSTITUTIONAL_MEDICALLY_NEEDY"
+    )
+    assert bool(sim_r38_3.calculate("is_medicaid_ltss_income_eligible", "2026-06")[0])
+    del sim_r38_3
+    gc.collect()
+
+    # R38 P2 #4: PA dump/restore preserves explicit June UNKNOWN overriding a
+    # June-July institutional span after a May discharge -> FAIL before & after restore.
+    import tempfile
+
+    sim_r38_4 = Simulation(
+        situation={
+            "people": {
+                "pa_unk": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-05": "HCBS",
+                        "month:2026-06:2": "INSTITUTIONAL",
+                        "2026-06": "UNKNOWN",
+                        PERIOD: "INSTITUTIONAL",
+                    },
+                    "pa_medicaid_ltss_mno_budget_start_offset": {PERIOD: 1},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-06": 3_000.0,
+                        PERIOD: 3_000.0,
+                    },
+                    "medicaid_ltss_cost_of_care": {
+                        "2026-06": 2_600.0,
+                        PERIOD: 2_600.0,
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["pa_unk"]}},
+            "households": {"h": {"members": ["pa_unk"], "state_code": {YEAR: "PA"}}},
+        }
+    )
+    assert not bool(sim_r38_4.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    with tempfile.TemporaryDirectory() as _td_r38:
+        dump_simulation(sim_r38_4, _td_r38)
+        sim_r38_4_rest = restore_simulation(_td_r38, sim_r38_4.tax_benefit_system)
+        assert not bool(
+            sim_r38_4_rest.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+        )
+        del sim_r38_4_rest
+    del sim_r38_4
+    gc.collect()

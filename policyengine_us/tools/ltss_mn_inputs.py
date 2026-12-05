@@ -121,6 +121,7 @@ CARRY_FORWARD_MONTHLY_VARS = (
 )
 MN_EXPENSES_VAR = "medicaid_ltss_medically_needy_expenses"
 CARRY_SYNTH_BITMASK_VAR = "medicaid_ltss_carry_forward_synth_bitmask"
+SETTING_EXPLICIT_BIT = 1 << 28
 HOSP_EXPLICIT_BIT = 1 << 29
 CARRY_FORWARD_VAR_BITS = {
     v_name: (1 << idx)
@@ -847,15 +848,45 @@ def preprocess_ltss_mn_situation(
                 synth_bits_by_pid_p.setdefault(pid_h, {})[ps_h] = (
                     synth_bits_by_pid_p.get(pid_h, {}).get(ps_h, 0) | HOSP_EXPLICIT_BIT
                 )
+    # Record exact single-month medicaid_ltss_setting inputs (including
+    # explicit UNKNOWN and axes) with SETTING_EXPLICIT_BIT so dump/restore
+    # preserves explicit single-month UNKNOWN overrides against multi-month spans.
+    for pid_st, p_data_st in out_people.items():
+        if not isinstance(p_data_st, dict):
+            continue
+        raw_st = p_data_st.get("medicaid_ltss_setting")
+        if raw_st is None:
+            continue
+        st_dict = _period_dict(raw_st, default_period)
+        for sk_str, s_val in st_dict.items():
+            if s_val is None:
+                continue
+            try:
+                sp_obj = pe_periods.period(str(sk_str))
+            except Exception:
+                continue
+            if sp_obj.unit == pe_periods.MONTH and sp_obj.size == 1:
+                ps_st = str(sp_obj)
+                _hosp_exact_ps.add(ps_st)
+                all_synth_target_ps.add(ps_st)
+                synth_bits_by_pid_p.setdefault(pid_st, {})[ps_st] = (
+                    synth_bits_by_pid_p.get(pid_st, {}).get(ps_st, 0)
+                    | SETTING_EXPLICIT_BIT
+                )
     if isinstance(axes, (list, tuple)):
         for ax_group_h in axes:
             if not isinstance(ax_group_h, (list, tuple)):
                 continue
             for ax_h in ax_group_h:
-                if (
-                    isinstance(ax_h, dict)
-                    and ax_h.get("name") == "medicaid_ltss_is_hospital_inpatient"
+                if isinstance(ax_h, dict) and ax_h.get("name") in (
+                    "medicaid_ltss_is_hospital_inpatient",
+                    "medicaid_ltss_setting",
                 ):
+                    _ax_bit = (
+                        HOSP_EXPLICIT_BIT
+                        if ax_h.get("name") == "medicaid_ltss_is_hospital_inpatient"
+                        else SETTING_EXPLICIT_BIT
+                    )
                     try:
                         ax_p_h = pe_periods.period(
                             str(ax_h.get("period") or default_period)
@@ -875,7 +906,7 @@ def preprocess_ltss_mn_situation(
                             all_synth_target_ps.add(ps_ax)
                             synth_bits_by_pid_p.setdefault(pid_ax, {})[ps_ax] = (
                                 synth_bits_by_pid_p.get(pid_ax, {}).get(ps_ax, 0)
-                                | HOSP_EXPLICIT_BIT
+                                | _ax_bit
                             )
     if all_synth_target_ps:
         for pid_s, p_data_s in out_people.items():
@@ -1549,6 +1580,28 @@ def install_ltss_mn_input_hooks():
                     rec_s = set()
                     holder._ltss_set_inputs = rec_s
                 rec_s.add((branch_name, period_obj))
+                if (
+                    getattr(period_obj, "unit", None) == pe_periods.MONTH
+                    and getattr(period_obj, "size", None) == 1
+                    and CARRY_SYNTH_BITMASK_VAR in sim.tax_benefit_system.variables
+                ):
+                    mask_h_st = sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
+                    if mask_h_st is not None and not mask_h_st.variable.is_neutralized:
+                        n_p_st = sim.populations["person"].count
+                        cur_m_st = _get_holder_array(mask_h_st, period_obj, branch_name)
+                        base_m_st = (
+                            np.asarray(cur_m_st, dtype=np.int64)
+                            if cur_m_st is not None
+                            else np.zeros(n_p_st, dtype=np.int64)
+                        )
+                        set_input(
+                            mask_h_st,
+                            period_obj,
+                            (base_m_st | SETTING_EXPLICIT_BIT).astype(
+                                mask_h_st.variable.dtype
+                            ),
+                            branch_name,
+                        )
 
             # Propagate post-build updates from a source month to any Holder-
             # marked synthetically carried months (survives branches & dump/restore).
@@ -1946,7 +1999,15 @@ def install_ltss_mn_input_hooks():
                                     check_hm_ps.append(p_obj)
                             eff_sim_h = sim if eff_bn == sim_bn else None
                             cur_rh = sim
-                            while True:
+                            seen_up_h = set()
+                            while cur_rh is not None and id(cur_rh) not in seen_up_h:
+                                seen_up_h.add(id(cur_rh))
+                                if (
+                                    eff_sim_h is None
+                                    and getattr(cur_rh, "branch_name", "default")
+                                    == eff_bn
+                                ):
+                                    eff_sim_h = cur_rh
                                 p_rh = getattr(
                                     cur_rh, "parent_branch", None
                                 ) or getattr(cur_rh, "parent", None)
@@ -2084,7 +2145,7 @@ def install_ltss_mn_input_hooks():
                                 while cur_c is not None and id(cur_c) not in seen_c:
                                     seen_c.add(id(cur_c))
                                     if cur_c is eff_sim_h:
-                                        desc_q.extend(chain_to_eff)
+                                        desc_q.extend(reversed(chain_to_eff))
                                         break
                                     chain_to_eff.append(cur_c)
                                     cur_c = getattr(
@@ -2680,3 +2741,151 @@ def ltss_is_hospital_inpatient_at(person, period, parameters):
         if h_arr is not None:
             res = np.where(~exact_mask, res | np.asarray(h_arr, dtype=bool), res)
     return res
+
+
+def ltss_setting_at(person, period):
+    """Return medicaid_ltss_setting at `period` with row-aware covering-span overlay.
+
+    When one person has an exact-month input (e.g. peer's `2026-06: HCBS`) while
+    another person has a multi-month covering span (`month:2026-06:2: INSTITUTIONAL`),
+    Core's `person("medicaid_ltss_setting", period)` reads only the exact-month
+    array and drops the covering-span resident to UNKNOWN. Overlay covering spans
+    from longest to shortest (exact month last) using per-row explicitness (including
+    `SETTING_EXPLICIT_BIT` across dump/restore) while leaving reformed/declarative
+    settings untouched.
+    """
+    from policyengine_core.enums import EnumArray
+
+    setting = person("medicaid_ltss_setting", period)
+    settings = setting.possible_values
+    sim = getattr(person, "simulation", None)
+    if sim is None:
+        return setting
+    bn = getattr(sim, "branch_name", "default")
+    set_v = sim.tax_benefit_system.variables.get("medicaid_ltss_setting")
+    set_h = person.get_holder("medicaid_ltss_setting")
+    if (
+        set_h is None
+        or set_v is None
+        or getattr(set_v, "adds", None)
+        or getattr(set_v, "subtracts", None)
+        or set_v.get_formula(period) is not None
+    ):
+        return setting
+    set_in_ps = [
+        pp
+        for pp in (
+            set(set_h.get_input_periods(branch_name=bn))
+            & set(set_h.get_known_periods(branch_name=bn))
+        )
+        if pp.contains(period)
+    ]
+    if len(set_in_ps) <= 1 and (not set_in_ps or set_in_ps[0] == period):
+        return setting
+    set_in_ps.sort(
+        key=lambda pp: (
+            (pp.stop.date - pp.start.date).days
+            if hasattr(pp.stop, "date") and hasattr(pp.start, "date")
+            else 0
+        ),
+        reverse=True,
+    )
+    out_sc = np.array(setting, copy=True)
+    n_p = person.count
+    sit = getattr(sim, "situation_input", None)
+    if not isinstance(sit, dict):
+        sit = getattr(sim, "_ltss_builder_input", None)
+    sit_ppl = sit.get("people", {}) if isinstance(sit, dict) else {}
+    pids = list(getattr(person, "ids", ()))
+    bm_h = (
+        person.get_holder(CARRY_SYNTH_BITMASK_VAR)
+        if CARRY_SYNTH_BITMASK_VAR in sim.tax_benefit_system.variables
+        else None
+    )
+    raw_def = (
+        getattr(sim, "default_input_period", None)
+        or getattr(sim, "_ltss_builder_default_period", None)
+        or getattr(sim, "default_calculation_period", None)
+    )
+    def_p = None
+    if raw_def is not None:
+        try:
+            def_p = pe_periods.period(str(raw_def))
+        except Exception:
+            def_p = None
+    rec_set = getattr(set_h, "_ltss_set_inputs", None)
+    anc_b = list(set_h._readable_branches(bn))
+    for pp in set_in_ps:
+        arr_pp = set_h.get_array(pp, branch_name=bn)
+        if arr_pp is None:
+            continue
+        exp_pp = None
+        if any(
+            ab != "default" and set_h._get_array_from_storage(pp, ab) is not None
+            for ab in anc_b
+        ) or (rec_set and any((ab, pp) in rec_set for ab in anc_b)):
+            exp_pp = np.ones(n_p, dtype=bool)
+        elif len(pids) == n_p and sit_ppl:
+            bkeys = list(sit_ppl.keys())
+            nb = len(bkeys)
+            is_ax = (
+                nb > 0
+                and n_p >= nb
+                and n_p % nb == 0
+                and all(pids[i] == f"{bkeys[i % nb]}{i // nb}" for i in range(n_p))
+            )
+            rm = np.zeros(n_p, dtype=bool)
+            af = False
+            for idx, pid in enumerate(pids):
+                opid = bkeys[idx % nb] if is_ax else pid
+                pd = sit_ppl.get(opid)
+                if not isinstance(pd, dict) or "medicaid_ltss_setting" not in pd:
+                    continue
+                vin = pd.get("medicaid_ltss_setting")
+                if vin is None:
+                    continue
+                if isinstance(vin, dict):
+                    for ks, vv in vin.items():
+                        if vv is None:
+                            continue
+                        try:
+                            if pe_periods.period(str(ks)) == pp:
+                                rm[idx] = True
+                                af = True
+                                break
+                        except Exception:
+                            continue
+                elif def_p is not None and def_p == pp:
+                    rm[idx] = True
+                    af = True
+            axes_in = sit.get("axes") if isinstance(sit, dict) else None
+            if isinstance(axes_in, (list, tuple)) and nb > 0:
+                for ax_g in axes_in:
+                    if not isinstance(ax_g, (list, tuple)):
+                        continue
+                    for ax in ax_g:
+                        if (
+                            isinstance(ax, dict)
+                            and ax.get("name") == "medicaid_ltss_setting"
+                        ):
+                            try:
+                                ap = pe_periods.period(str(ax.get("period") or raw_def))
+                            except Exception:
+                                ap = None
+                            if ap == pp:
+                                ai = int(ax.get("index", 0))
+                                if 0 <= ai < nb:
+                                    rm[ai::nb] = True
+                                    af = True
+            exp_pp = rm if af else np.ones(n_p, dtype=bool)
+        else:
+            if bm_h is not None and pp.unit == "month" and pp.size == 1:
+                bm_arr = bm_h.get_array(pp, branch_name=bn)
+                if bm_arr is not None:
+                    exp_pp = (
+                        np.asarray(bm_arr, dtype=np.int64) & SETTING_EXPLICIT_BIT
+                    ) != 0
+            if exp_pp is None:
+                exp_pp = np.asarray(arr_pp) != settings.UNKNOWN.index
+        out_sc = np.where(exp_pp, np.asarray(arr_pp), out_sc)
+    return EnumArray(out_sc, settings)
