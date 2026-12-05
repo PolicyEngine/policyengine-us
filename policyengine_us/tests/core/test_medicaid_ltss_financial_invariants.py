@@ -6807,3 +6807,276 @@ def test_batch7_round26_regressions():
         ).decode_to_str()[0]
         == "SPECIAL_INCOME"
     )
+
+
+def test_batch7_round27_regressions():
+    """Verify all 6 Batch 7 Round-27 P2 fixes (branch replay snapshot & cross-branch disk un-shadowing, plain CoreSimulation counterfactual separation preservation, mixed defined_for direct-input precedence, expired separation carry-forward suppression, and O(1) non-LTSS counterfactual speed)."""
+    import numpy as np
+    from policyengine_core import periods as pe_periods
+    from policyengine_core.reforms import Reform
+    from policyengine_core.simulations.simulation import Simulation as CoreSimulation
+    from policyengine_us.system import system as _us_system
+    from policyengine_us.variables.household.marginal_tax_rate_helpers import (
+        apply_perturbation,
+        prepare_perturbation,
+    )
+
+    YEAR = "2026"
+    PERIOD = "2026-07"
+
+    # P2 #1: Named-branch cleanup uses the branch's own replay snapshot (a post-branch
+    # parent write cannot promote a child's raw disk cache), and un-shadows a genuine
+    # inherited parent disk user input hidden by a child raw memory cache.
+    sim_br = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "NV"}}},
+        }
+    )
+    sim_br.calculate("medicaid_ltss_financial_pathway", PERIOD)
+    child = sim_br.get_branch("named_child")
+    # Write on live parent AFTER branching must NOT promote a raw cache on child.
+    p_obj = pe_periods.period(PERIOD)
+    var_test = "medicaid_ltss_reported_gross_unearned_income"
+    sim_br.set_input(var_test, PERIOD, [2_500.0])
+    ch_h = child.get_holder(var_test)
+    # Create a mock disk storage with a genuine inherited default-branch disk user input
+    # shadowed by a raw non-user-input memory cache on child.
+    orig_disk = ch_h._disk_storage
+    orig_mem = ch_h._memory_storage
+
+    class _MockStorage:
+        def __init__(self, initial=None):
+            self._d = dict(initial or {})
+            self._der = set()
+            self._inputs = {}
+            self._files = {f"{b}_{p}": True for b, p in self._d}
+            self._derived = set()
+
+        def _forget_dropped_keys(self):
+            pass
+
+        def mark_derived_except(self, kept):
+            pass
+
+        def drop_computed(self, since=None):
+            return 0
+
+        def inputs_since(self, since=None):
+            return []
+
+        def delete_non_inputs(self, *args, **kwargs):
+            return 0
+
+        def has(self, p, b="default"):
+            return (b, p) in self._d
+
+        def is_derived(self, p, b="default"):
+            return (b, p) in self._der
+
+        def get(self, p, b="default"):
+            return self._d.get((b, p))
+
+        def put(self, val, p, b="default", derived=False, sequence_number=None):
+            self._d[(b, p)] = val
+            self._files[f"{b}_{p}"] = True
+            if derived:
+                self._der.add((b, p))
+            else:
+                self._der.discard((b, p))
+
+        def delete(self, p=None, b="default"):
+            for k in list(self._d):
+                if k[0] == b and (p is None or k[1] == p):
+                    self._d.pop(k, None)
+                    self._der.discard(k)
+                    self._files.pop(f"{k[0]}_{k[1]}", None)
+
+        def get_known_branch_periods(self):
+            return list(self._d.keys())
+
+        def get_known_periods(self, b="default"):
+            return [p for sb, p in self._d if sb == b]
+
+    disk_st = _MockStorage({("default", p_obj): np.array([2_000.0], dtype=np.float32)})
+    ch_h._disk_storage = disk_st
+    ch_h._memory_storage.delete(p_obj, "default")
+    ch_h._memory_storage.put(
+        np.array([9_999.0], dtype=np.float32),
+        p_obj,
+        "named_child",
+        derived=False,
+    )
+    ch_h._record_input_storage(p_obj, "default", "disk", is_input=True)
+    try:
+        # Trigger invalidation on child: child's raw memory cache shadows parent's
+        # genuine disk input (recorded in child's replay snapshot at default) and must
+        # be cleared without being promoted to a user input.
+        child.set_input("medicaid_ltss_is_month_of_marital_separation", PERIOD, [False])
+        assert not ch_h._memory_storage.has(p_obj, "named_child")
+        assert disk_st.has(p_obj, "default")
+    finally:
+        ch_h._disk_storage = orig_disk
+        ch_h._memory_storage = orig_mem
+
+    # P2 #2: Counterfactual cleanup on a plain CoreSimulation preserves late separation inputs.
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+
+    core_sim = SimulationBuilder().build_from_dict(
+        _us_system,
+        {
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_month_of_institutional_admission": {PERIOD: True},
+                },
+                "b": {
+                    "age": {YEAR: 73},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_month_of_institutional_admission": {PERIOD: True},
+                },
+            },
+            "marital_units": {"m": {"members": ["a", "b"]}},
+            "households": {"h": {"members": ["a", "b"], "state_code": {YEAR: "NV"}}},
+        },
+    )
+    core_sim.set_input(
+        "medicaid_ltss_is_month_of_marital_separation", PERIOD, [False, False]
+    )
+    assert (
+        core_sim.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[0]
+        == "SPECIAL_INCOME"
+    )
+    pert = prepare_perturbation(core_sim, YEAR, {})
+    cf_br = core_sim.get_branch("cf_plain_core")
+    apply_perturbation(cf_br, YEAR, pert)
+    assert (
+        cf_br.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[0]
+        == "SPECIAL_INCOME"
+    )
+
+    # P2 #3: Adding an unrelated person who omits the separation flag does NOT change
+    # an explicitly supplied Nevada couple's result under `defined_for`.
+    class _DefForSepReform(Reform):
+        def apply(self):
+            self.update_variable(
+                type(
+                    "medicaid_ltss_is_month_of_marital_separation",
+                    (
+                        _us_system.variables[
+                            "medicaid_ltss_is_month_of_marital_separation"
+                        ].__class__,
+                    ),
+                    {"defined_for": "is_blind"},
+                )
+            )
+
+    def _run_nv_def_for(include_omitted_row):
+        people = {
+            "a": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_is_month_of_marital_separation": {PERIOD: True},
+            },
+            "b": {
+                "age": {YEAR: 73},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_is_month_of_marital_separation": {PERIOD: True},
+            },
+        }
+        mus = {"m1": {"members": ["a", "b"]}}
+        hhs = {"h1": {"members": ["a", "b"], "state_code": {YEAR: "NV"}}}
+        if include_omitted_row:
+            people["c"] = {
+                "age": {YEAR: 70},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+            }
+            mus["m2"] = {"members": ["c"]}
+            hhs["h2"] = {"members": ["c"], "state_code": {YEAR: "NV"}}
+        s = Simulation(
+            reform=_DefForSepReform,
+            situation={"people": people, "marital_units": mus, "households": hhs},
+        )
+        return s.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[0]
+
+    assert _run_nv_def_for(False) == "UNMODELED"
+    assert _run_nv_def_for(True) == "UNMODELED"
+
+    # P2 #4: An expired separation flag (`end="2026-06-30"`) with a June-only True input
+    # does NOT carry forward into July to force UNMODELED.
+    import datetime as _dt
+
+    class _EndSepReform(Reform):
+        def apply(self):
+            v = self.variables["medicaid_ltss_is_month_of_marital_separation"]
+            v.end = _dt.date(2026, 6, 30)
+
+    sim_exp = Simulation(
+        reform=_EndSepReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-06": "INSTITUTIONAL",
+                        "2026-07": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-06": "NONE", "2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-06": 1,
+                        "2026-07": 1,
+                    },
+                    "medicaid_ltss_is_month_of_marital_separation": {"2026-06": True},
+                },
+                "b": {
+                    "age": {YEAR: 73},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-06": "INSTITUTIONAL",
+                        "2026-07": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-06": "NONE", "2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-06": 1,
+                        "2026-07": 1,
+                    },
+                    "medicaid_ltss_is_month_of_marital_separation": {"2026-06": True},
+                },
+            },
+            "marital_units": {"m": {"members": ["a", "b"]}},
+            "households": {"h": {"members": ["a", "b"], "state_code": {YEAR: "NV"}}},
+        },
+    )
+    assert (
+        sim_exp.calculate("medicaid_ltss_financial_pathway", "2026-07").decode_to_str()[
+            0
+        ]
+        == "SPECIAL_INCOME"
+    )

@@ -21196,21 +21196,21 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: When married spouses both reside in the same Iowa Medicaid institution in separate rooms for more than six continuous months, does federal law (42 CFR section 435.602) and approved Iowa State Plan Amendment IA-25-0031 section C.1.a require individual budgeting because the spouses do not share a room, or may they elect joint couple budgeting beginning in month seven under 441 IAC 75.82(4)(d)?
+  question: When married spouses both reside in the same Iowa Medicaid institution in separate rooms for more than six continuous months, do federal regulations (42 C.F.R. section 435.602(a)(2)(iii)-(iv)) and approved Iowa State Plan Amendment IA-25-0031 section C.1.a require individual budgeting because the spouses do not share a room, or may they elect joint couple budgeting beginning in month seven under Iowa Admin. Code r. 441-75.82(2)(c) and 441-75.82(4)(d)?
   sources:
   - kind: regulation
-    citation: 42 C.F.R. section 435.602(a)(2)(ii) (Financial responsibility of relatives — institutional spouses sharing a room vs living apart)
+    citation: 42 C.F.R. section 435.602(a)(2)(iii)-(iv) (Financial responsibility of relatives — institutional marital separation and same-room exception)
     url: https://www.ecfr.gov/current/title-42/section-435.602
   - kind: plan
     citation: Approved Iowa Medicaid State Plan Amendment IA-25-0031 section C.1.a (Non-MAGI Methodologies, approved Nov. 24, 2025, eff. Jan. 1, 2026)
     url: https://www.medicaid.gov/medicaid/spa/downloads/IA-25-0031.pdf#page=8
   - kind: regulation
-    citation: Iowa Admin. Code r. 441-75.82(4)(d) (Spouses institutionalized and living apart — month-seven same-facility couple election)
-    url: https://www.legis.iowa.gov/docs/ACO/rule/441.75.82.pdf#page=4
+    citation: Iowa Admin. Code r. 441-75.82(2)(c) (income) and 441-75.82(4)(d) (resources) — spouses institutionalized and living apart, month-seven same-facility couple election
+    url: https://www.legis.iowa.gov/docs/ACO/rule/441.75.82.pdf
   readings:
-    statute: Under 42 CFR section 435.602 and approved Iowa State Plan Amendment IA-25-0031 section C.1.a (eff. Jan. 1, 2026), Iowa includes a spouse's income and resources only when living together in the same household, with the sole institutional exception in section C.1.a.i.(1) limited to aged, blind, or disabled spouses who share the same room in a Medicaid institution; spouses in separate rooms are therefore budgeted individually after the entry month.
-    other: Iowa Admin. Code r. 441-75.82(4)(d) states that institutionalized spouses not residing in the same room who live in the same facility after six continuous months of residence may be considered as a couple effective the first day of the seventh calendar month if one partner would be ineligible or receive reduced benefits separately or if they choose to be considered together.
-  example: Institutionalized Iowa spouses residing in separate rooms of the same nursing facility in month seven (ia_medicaid_ltss_spouses_share_same_room=False, post-entry month) are budgeted individually under 42 CFR section 435.602 and approved IA-25-0031 section C.1.a rather than offered a month-seven joint couple election under 441 IAC 75.82(4)(d).
+    statute: Under 42 C.F.R. section 435.602(a)(2)(iii)-(iv) and approved Iowa State Plan Amendment IA-25-0031 section C.1.a (eff. Jan. 1, 2026), Iowa includes a spouse's income and resources only when living together in the same household, with the sole institutional exception in section C.1.a.i.(1) limited to aged, blind, or disabled spouses who share the same room in a Medicaid institution; spouses in separate rooms are therefore budgeted individually after the entry month.
+    other: Iowa Admin. Code r. 441-75.82(2)(c) (income) and 441-75.82(4)(d) (resources) state that institutionalized spouses not residing in the same room who live in the same facility after six continuous months of residence may be considered as a couple effective the first day of the seventh calendar month if one partner would be ineligible or receive reduced benefits separately or if they choose to be considered together (comparing combined income against 2 x 300% SSI = $5,964).
+  example: Institutionalized Iowa spouses residing in separate rooms of the same nursing facility in month seven (ia_medicaid_ltss_spouses_share_same_room=False) where Spouse A has $3,500 monthly income and Spouse B has $2,000 ($5,500 combined <= $5,964) are budgeted individually under 42 C.F.R. section 435.602(a)(2)(iii)-(iv) and approved IA-25-0031 section C.1.a (Spouse A fails the $2,982 individual cap while Spouse B passes) rather than both qualifying via a month-seven joint couple election under 441 IAC 75.82(2)(c) and 75.82(4)(d).
   pe_us:
     follows: statute
     code:
@@ -21219,4 +21219,4 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
-  note: Federal 42 CFR section 435.602 and approved Iowa State Plan Amendment IA-25-0031 section C.1.a limit institutional couple-budgeting elections to spouses sharing the same room; separate-room spouses follow individual SPECIAL_INCOME budgeting post-entry.
+  note: Federal 42 C.F.R. section 435.602(a)(2)(iii)-(iv) and approved Iowa State Plan Amendment IA-25-0031 section C.1.a limit institutional couple-budgeting elections to spouses sharing the same room; separate-room spouses follow individual SPECIAL_INCOME budgeting in month seven and beyond over 441 IAC 75.82(2)(c) and 75.82(4)(d).

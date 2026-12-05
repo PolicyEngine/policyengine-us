@@ -5799,3 +5799,43 @@
         false,
         false,
       ]
+
+- name: Case 72, Batch 7 Round-27 Iowa month-seven separate-room institutionalized couple (42 C.F.R. § 435.602(a)(2)(iii)-(iv) & Approved SPA IA-25-0031 § C.1.a over 441 IAC 75.82(2)(c) & 75.82(4)(d)).
+  # Spouses in separate rooms of the same IA NF in month 7 (Jan-Jul 2026 continuous residence):
+  # Spouse A has $3,500 (> $2,982 individual cap) and Spouse B has $2,000 (<= $2,982), total $5,500 <= $5,964 (2 x $2,982).
+  # Individual budgeting under 42 CFR § 435.602(a)(2)(iii)-(iv) & IA-25-0031 § C.1.a yields [false, true],
+  # whereas a month-seven joint couple election under 441 IAC 75.82(2)(c) would pass both ($5,500 <= $5,964).
+  period: 2026-07
+  input:
+    people:
+      ia_m7_spouse_a:
+        age: {2026: 78}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting:
+          2026-01: INSTITUTIONAL
+          2026-07: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: {2026-01: true, 2026-07: false}
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+      ia_m7_spouse_b:
+        age: {2026: 76}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting:
+          2026-01: INSTITUTIONAL
+          2026-07: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: {2026-01: true, 2026-07: false}
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+    marital_units:
+      m1:
+        members: [ia_m7_spouse_a, ia_m7_spouse_b]
+        ia_medicaid_ltss_spouses_share_same_room: false
+    households:
+      h1:
+        members: [ia_m7_spouse_a, ia_m7_spouse_b]
+        state_code: {2026: IA}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, SPECIAL_INCOME]
+    is_medicaid_ltss_income_eligible: [false, true]

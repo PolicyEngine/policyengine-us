@@ -327,6 +327,12 @@ class medicaid_ltss_financial_pathway(Variable):
             if not sep_is_reformed and not sep_has_input:
                 sep_keep_marker = False
         raw_sep_flag = person("medicaid_ltss_is_month_of_marital_separation", period)
+        if sep_sim is not None and sep_expired:
+            raw_sep_flag = np.full(
+                person.count,
+                bool(getattr(sep_v, "default_value", False)),
+                dtype=bool,
+            )
         sep_explicit_mask = np.asarray(
             person("medicaid_ltss_marital_separation_explicit_marker", period),
             dtype=bool,
@@ -335,10 +341,16 @@ class medicaid_ltss_financial_pathway(Variable):
             sep_explicit_mask = np.ones_like(sep_explicit_mask, dtype=bool)
         elif not sep_keep_marker:
             sep_explicit_mask = np.zeros_like(sep_explicit_mask, dtype=bool)
-        resolved_sep = where(sep_explicit_mask, raw_sep_flag, is_admission_month)
+        # Apply any active `defined_for` mask ONLY to omitted-row fallback,
+        # preserving Core's direct-input precedence on explicit rows.
+        sep_fallback = is_admission_month
         if sep_sim is not None and sep_defined_mask is not None:
-            resolved_sep = where(sep_defined_mask, resolved_sep, raw_sep_flag)
-            sep_explicit_mask = sep_explicit_mask | (~sep_defined_mask)
+            sep_fallback = where(
+                sep_defined_mask,
+                is_admission_month,
+                bool(getattr(sep_v, "default_value", False)),
+            )
+        resolved_sep = where(sep_explicit_mask, raw_sep_flag, sep_fallback)
         couple_in_separation_month = person.marital_unit.any(
             sep_explicit_mask & raw_sep_flag
         ) | person.marital_unit.all(resolved_sep)
