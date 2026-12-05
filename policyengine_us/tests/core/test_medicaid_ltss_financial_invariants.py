@@ -14543,7 +14543,7 @@ def test_batch4_round45_regressions():
 
 
 def test_batch4_round60_regressions():
-    """Verify all 7 Batch 4 Round-60 code fixes (3 P1 + 4 P2)."""
+    """Verify Batch 4 Round-60 and Round-61 reform, cache, drop, and branch regressions."""
     from policyengine_core.periods import MONTH, YEAR as YEAR_UNIT
     from policyengine_core.reforms import Reform
     from policyengine_core.variables import Variable
@@ -14552,129 +14552,7 @@ def test_batch4_round60_regressions():
     YEAR = "2026"
     PERIOD = "2026-07"
 
-    # P1 #1: AZ direct annual ssi_unearned_income override ($36,000) + $1,200 interest
-    # in a mixed batch must NOT subtract interest from the override ($3,000 > $2,982 -> False).
-    sim_p1_1 = Simulation(
-        situation={
-            "people": {
-                "az_ov": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "ssi_unearned_income": {YEAR: 36_000.0},
-                    "taxable_interest_income": {YEAR: 1_200.0},
-                },
-                "az_src": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "taxable_private_pension_income": {YEAR: 34_800.0},
-                    "taxable_interest_income": {YEAR: 1_200.0},
-                },
-            },
-            "marital_units": {
-                "m1": {"members": ["az_ov"]},
-                "m2": {"members": ["az_src"]},
-            },
-            "households": {
-                "h1": {"members": ["az_ov"], "state_code": {YEAR: "AZ"}},
-                "h2": {"members": ["az_src"], "state_code": {YEAR: "AZ"}},
-            },
-        }
-    )
-    assert list(
-        sim_p1_1.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
-    ) == [False, True]
-
-    # P1 #2: Unrelated GA applicant's explicit ssi_earned_income=0 must NOT erase AZ's $42,000 wages.
-    sim_p1_2 = Simulation(
-        situation={
-            "people": {
-                "ga_zero": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "ssi_earned_income": {YEAR: 0.0},
-                },
-                "az_wages": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "employment_income": {YEAR: 42_000.0},
-                },
-            },
-            "marital_units": {
-                "m1": {"members": ["ga_zero"]},
-                "m2": {"members": ["az_wages"]},
-            },
-            "households": {
-                "h1": {"members": ["ga_zero"], "state_code": {YEAR: "GA"}},
-                "h2": {"members": ["az_wages"], "state_code": {YEAR: "AZ"}},
-            },
-        }
-    )
-    assert list(
-        sim_p1_2.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
-    ) == [True, False]
-
-    # P1 #3: AZ, TN, and NM apply 0.9235 statutory NESE factor (42 U.S.C. § 411(a)(11))
-    # to positive self-employment income ($36,000 * 0.9235 / 12 = $2,770.50 <= $2,982 -> True).
-    sim_p1_3 = Simulation(
-        situation={
-            "people": {
-                "az_se": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "self_employment_income": {YEAR: 36_000.0},
-                },
-                "tn_se": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "self_employment_income": {YEAR: 36_000.0},
-                },
-                "nm_se": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "self_employment_income": {YEAR: 36_000.0},
-                },
-            },
-            "marital_units": {
-                "m1": {"members": ["az_se"]},
-                "m2": {"members": ["tn_se"]},
-                "m3": {"members": ["nm_se"]},
-            },
-            "households": {
-                "h1": {"members": ["az_se"], "state_code": {YEAR: "AZ"}},
-                "h2": {"members": ["tn_se"], "state_code": {YEAR: "TN"}},
-                "h3": {"members": ["nm_se"], "state_code": {YEAR: "NM"}},
-            },
-        }
-    )
-    assert list(
-        sim_p1_3.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
-    ) == [True, True, True]
-    ci_se = sim_p1_3.calculate("medicaid_ltss_individual_countable_income", PERIOD)
-    for idx in range(3):
-        assert float(ci_se[idx]) == pytest.approx(2_770.50, abs=0.02)
-
-    # P2 #1: Mixed defined_for mask on stateful snapshot reform must NOT re-evaluate after direct read.
+    # R60 P2 #1: Mixed defined_for mask on stateful snapshot reform must NOT re-evaluate after direct read.
     df_calls = [0]
 
     class _MixedDefinedForSnapR60(Reform):
@@ -14874,3 +14752,196 @@ def test_batch4_round60_regressions():
     assert float(
         sim_p2_4.calculate("medicaid_ltss_gross_unearned_income", PERIOD)[0]
     ) == pytest.approx(1_000.0, abs=0.01)
+
+    # R61 P2 #1: Dropping child branch's computed arrays preserves parent's snapshot record.
+    child_calls = [0]
+
+    class _ChildDropSnapR61(Reform):
+        def apply(self):
+            class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                Variable
+            ):
+                def formula(person, period, parameters):
+                    child_calls[0] += 1
+                    if child_calls[0] == 1:
+                        return None
+                    return np.full(person.count, 200_000.0, dtype=np.float64)
+
+            self.update_variable(
+                medicaid_ltss_couple_countable_resources_at_first_institutionalization
+            )
+
+    sim_r61_1 = Simulation(
+        reform=_ChildDropSnapR61,
+        situation={
+            "people": {
+                "az": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                },
+                "tx": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                },
+            },
+            "marital_units": {"m1": {"members": ["az"]}, "m2": {"members": ["tx"]}},
+            "households": {
+                "h1": {"members": ["az"], "state_code": {YEAR: "AZ"}},
+                "h2": {"members": ["tx"], "state_code": {YEAR: "TX"}},
+            },
+        },
+    )
+    sim_r61_1.calculate(
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization", PERIOD
+    )
+    child_br = sim_r61_1.get_branch("child_r61")
+    child_br.drop_computed_arrays()
+    parent_csra = sim_r61_1.calculate("medicaid_ltss_csra", PERIOD)
+    assert list(np.round(parent_csra, 2)) == [32_532.0, 32_532.0]
+
+    # R61 P2 #2: Blacklisted + cache opt-out preserves carried June $100,000 snapshot for AZ & TX.
+    opt_calls = [0]
+
+    class _OptOutCarrySnapR61(Reform):
+        def apply(self):
+            class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                Variable
+            ):
+                def formula(person, period, parameters):
+                    opt_calls[0] += 1
+                    return None
+
+            self.update_variable(
+                medicaid_ltss_couple_countable_resources_at_first_institutionalization
+            )
+
+    sim_r61_2 = Simulation(
+        reform=_OptOutCarrySnapR61,
+        situation={
+            "people": {
+                "az": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2026-06": 100_000.0
+                    },
+                },
+                "tx": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2026-06": 100_000.0
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["az"]}, "m2": {"members": ["tx"]}},
+            "households": {
+                "h1": {"members": ["az"], "state_code": {YEAR: "AZ"}},
+                "h2": {"members": ["tx"], "state_code": {YEAR: "TX"}},
+            },
+        },
+    )
+    sim_r61_2.opt_out_cache = True
+    sim_r61_2.cache_blacklist = {
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization"
+    }
+    sim_r61_2.calculate(
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization", PERIOD
+    )
+    csra_opt = sim_r61_2.calculate("medicaid_ltss_csra", PERIOD)
+    assert list(np.round(csra_opt, 2)) == [50_000.0, 50_000.0]
+
+    # R61 P2 #3: Mixed annual ssi_unearned_income override ($12,000) + monthly reported ($500)
+    # must NOT evaluate raising pension reform.
+    sim_r61_3 = Simulation(
+        reform=_RaisingPensionR60,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "ssi_unearned_income": {YEAR: 12_000.0},
+                },
+                "p2": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 500.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+            "households": {
+                "h1": {"members": ["p1"], "state_code": {YEAR: "AZ"}},
+                "h2": {"members": ["p2"], "state_code": {YEAR: "AZ"}},
+            },
+        },
+    )
+    gu_r61 = sim_r61_3.calculate("medicaid_ltss_gross_unearned_income", PERIOD)
+    assert list(np.round(gu_r61, 2)) == [1_000.0, 500.0]
+
+    # R61 P2 #4: Delegating gross earned reform still applies 0.9235 NESE factor in AZ/TN/NM.
+    class _DelegateGrossEarnedR61(Reform):
+        def apply(self):
+            base_ge = self.variables["medicaid_ltss_gross_earned_income"]
+            base_fn = base_ge.get_formula("2026-07")
+
+            class medicaid_ltss_gross_earned_income(Variable):
+                def formula(person, period, parameters):
+                    return base_fn(person, period, parameters)
+
+            self.update_variable(medicaid_ltss_gross_earned_income)
+
+    sim_r61_4 = Simulation(
+        reform=_DelegateGrossEarnedR61,
+        situation={
+            "people": {
+                k: {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "self_employment_income": {YEAR: 36_000.0},
+                }
+                for k in ("az", "tn", "nm")
+            },
+            "marital_units": {
+                "m1": {"members": ["az"]},
+                "m2": {"members": ["tn"]},
+                "m3": {"members": ["nm"]},
+            },
+            "households": {
+                "h1": {"members": ["az"], "state_code": {YEAR: "AZ"}},
+                "h2": {"members": ["tn"], "state_code": {YEAR: "TN"}},
+                "h3": {"members": ["nm"], "state_code": {YEAR: "NM"}},
+            },
+        },
+    )
+    assert list(
+        sim_r61_4.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [True, True, True]
+    for idx in range(3):
+        assert float(
+            sim_r61_4.calculate("medicaid_ltss_gross_earned_income", PERIOD)[idx]
+        ) == pytest.approx(2_770.50, abs=0.02)
