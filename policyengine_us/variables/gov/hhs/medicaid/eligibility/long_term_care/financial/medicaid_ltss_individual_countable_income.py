@@ -1127,7 +1127,30 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     )
     ar_ltci_has_period = ar_ltci_has_calc or ar_ltci_has_direct
     ar_ltci_val = person("medicaid_ltss_long_term_care_insurance_income", period)
-    if ar_ltci_has_direct:
+    ar_ltci_abolished = False
+    if ar_ltci_var is not None:
+        if getattr(ar_ltci_var, "is_neutralized", False):
+            ar_ltci_abolished = True
+        else:
+            ar_ltci_end_chk = getattr(ar_ltci_var, "end", None)
+            if ar_ltci_end_chk is not None and str(ar_ltci_end_chk) < str(period.start):
+                ar_ltci_abolished = True
+        if not ar_ltci_abolished:
+            try:
+                ar_ltci_abolished = bool(
+                    parameters(period).gov.abolitions[
+                        "medicaid_ltss_long_term_care_insurance_income"
+                    ]
+                )
+            except Exception:
+                pass
+    if ar_ltci_abolished:
+        ar_ltci_val = np.full(
+            ar_ltci_val.shape,
+            float(getattr(ar_ltci_var, "default_value", 0.0)),
+            dtype=np.float32,
+        )
+    elif ar_ltci_has_direct:
         ar_ltci_sim = person.simulation
         ar_ltci_m_h = (
             person.get_holder("medicaid_ltss_ltci_explicit_input_marker")
@@ -1144,30 +1167,11 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             for sp in ar_ltci_m_ps
             if sp.start <= period.start and sp.stop >= period.stop
         ]
-        ar_ltci_abolished = False
-        if ar_ltci_var is not None:
-            if getattr(ar_ltci_var, "is_neutralized", False):
-                ar_ltci_abolished = True
-            else:
-                ar_ltci_end_chk = getattr(ar_ltci_var, "end", None)
-                if ar_ltci_end_chk is not None and str(ar_ltci_end_chk) < str(
-                    period.start
-                ):
-                    ar_ltci_abolished = True
-            if not ar_ltci_abolished:
-                try:
-                    ar_ltci_abolished = bool(
-                        parameters(period).gov.abolitions[
-                            "medicaid_ltss_long_term_care_insurance_income"
-                        ]
-                    )
-                except Exception:
-                    pass
         ar_ltci_unit_matches = (
             ar_ltci_var is None
             or getattr(ar_ltci_var, "definition_period", None) == period.unit
         )
-        if ar_ltci_m_covering and (not ar_ltci_abolished) and ar_ltci_unit_matches:
+        if ar_ltci_m_covering and ar_ltci_unit_matches:
             from policyengine_us.system import _core_latest_input_key
 
             ar_ltci_exp_mask = np.zeros(ar_ltci_val.shape, dtype=bool)

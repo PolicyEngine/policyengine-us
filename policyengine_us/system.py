@@ -532,12 +532,18 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 return pe_periods.period(str(pe_periods.period(str(raw_p_in))))
 
             def _ltci_is_divided(p_obj_in):
-                # Core invokes set_input_divide_by_period only across units
-                # (Holder.set_input: period.unit != variable.definition_period).
+                # Core invokes set_input_divide_by_period to split a multi-month
+                # period into monthly subperiods only when the variable's
+                # definition_period is MONTH and the input period unit differs
+                # (e.g. YEAR -> 12 months). For an annual-flow reform
+                # (definition_period == YEAR), sub-year periods like
+                # month:2026-01:2 map to a single annual period and must NOT
+                # be rewritten into separate monthly keys.
                 ltci_def_unit = getattr(ltci_var, "definition_period", "month")
                 return (
                     ltci_set_input_name == "set_input_divide_by_period"
-                    and p_obj_in.unit != ltci_def_unit
+                    and ltci_def_unit == "month"
+                    and p_obj_in.unit != "month"
                     and len(_ltci_period_months(p_obj_in)) > 1
                 )
 
@@ -1947,7 +1953,8 @@ def _ltci_set_input_per_person(
     if ltci_v is None or mk_key not in tbs.variables:
         return False
     if (
-        getattr(getattr(ltci_v, "set_input", None), "__name__", "")
+        getattr(ltci_v, "definition_period", "month") != "month"
+        or getattr(getattr(ltci_v, "set_input", None), "__name__", "")
         != "set_input_divide_by_period"
     ):
         return False
@@ -1963,8 +1970,48 @@ def _ltci_set_input_per_person(
     import numpy as np
 
     bn = simulation.branch_name
-    ltci_in_ps = set(ltci_h.get_input_periods(branch_name=bn))
-    mk_in_ps = set(mk_h.get_input_periods(branch_name=bn))
+
+    def _own_branch_input_periods(holder_obj, b_name):
+        out_ps = set()
+        used_storage = False
+        for storage in (
+            getattr(holder_obj, "_memory_storage", None),
+            getattr(holder_obj, "_disk_storage", None),
+        ):
+            if storage is None:
+                continue
+            get_kbp = getattr(storage, "get_known_branch_periods", None)
+            if callable(get_kbp):
+                used_storage = True
+                is_der = getattr(storage, "is_derived", None)
+                for sb, sp in get_kbp():
+                    if sb == b_name and not (callable(is_der) and is_der(sp, b_name)):
+                        out_ps.add(sp)
+        if not used_storage:
+            if b_name == "default":
+                return set(holder_obj.get_input_periods(branch_name=b_name))
+            return set()
+        return out_ps
+
+    def _own_branch_input_array(holder_obj, p_in, b_name):
+        for storage in (
+            getattr(holder_obj, "_memory_storage", None),
+            getattr(holder_obj, "_disk_storage", None),
+        ):
+            if storage is None:
+                continue
+            is_der = getattr(storage, "is_derived", None)
+            if callable(is_der) and is_der(p_in, b_name):
+                continue
+            arr = storage.get(p_in, b_name)
+            if arr is not None:
+                return arr
+        return None
+
+    # Match Core's set_input_divide_by_period / get_stored_input: only inspect
+    # inputs stored directly on this branch (bn), never inherited parent inputs.
+    ltci_in_ps = _own_branch_input_periods(ltci_h, bn)
+    mk_in_ps = _own_branch_input_periods(mk_h, bn)
     after_inst = p_obj.start.offset(p_obj.size, p_obj.unit)
     sub_months = []
     cur_m = p_obj.start.period(pe_periods.MONTH)
@@ -1980,7 +2027,7 @@ def _ltci_set_input_per_person(
         eff = np.zeros(n_persons, dtype=bool)
         found = False
         if sm_p in mk_in_ps:
-            m_arr = mk_h.get_array(sm_p, branch_name=bn)
+            m_arr = _own_branch_input_array(mk_h, sm_p, bn)
             if m_arr is not None:
                 eff = eff | np.asarray(m_arr, dtype=bool)
                 found = True
@@ -1990,7 +2037,7 @@ def _ltci_set_input_per_person(
                 and mp_c.start <= sm_p.start
                 and mp_c.stop >= sm_p.stop
             ):
-                m_arr = mk_h.get_array(mp_c, branch_name=bn)
+                m_arr = _own_branch_input_array(mk_h, mp_c, bn)
                 if m_arr is not None:
                     eff = eff | np.asarray(m_arr, dtype=bool)
                     found = True
@@ -2011,7 +2058,7 @@ def _ltci_set_input_per_person(
     existing_exp = {}
     for sm in sub_months:
         if sm in ltci_in_ps:
-            v_sm = ltci_h.get_array(sm, branch_name=bn)
+            v_sm = _own_branch_input_array(ltci_h, sm, bn)
             if v_sm is not None:
                 existing_vals[sm] = np.array(v_sm, copy=True)
                 m_sm_eff = _effective_mk_for_sm(sm)
