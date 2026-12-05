@@ -6,8 +6,17 @@ population evaluated in one vectorized simulation, and check that the derived
 limits agree with the parameters they are derived from.
 """
 
+import gc
+
 import numpy as np
 import pytest
+
+
+@pytest.fixture(autouse=True)
+def _release_simulation_memory():
+    yield
+    gc.collect()
+
 
 from policyengine_core.reforms import Reform
 
@@ -12567,6 +12576,19 @@ def test_batch6_round47_regressions():
     )
     child_2 = sim_2.get_branch("child_r47_emp")
     child_2.set_input("employment_income", YEAR, [20_000.0, 20_000.0])
+    assert list(
+        child_2.calculate("medicaid_ltss_long_term_care_insurance_income", "2026-01")
+    ) == pytest.approx([700.0, 200.0], abs=0.01)
+    # R48 P2 #1: Rejected annual LTCI update must leave refreshed branch state intact.
+    with pytest.raises(ValueError):
+        child_2.set_input(
+            "medicaid_ltss_long_term_care_insurance_income",
+            YEAR,
+            [float("nan"), 12_000.0],
+        )
+    assert list(
+        child_2.calculate("medicaid_ltss_long_term_care_insurance_income", "2026-01")
+    ) == pytest.approx([700.0, 200.0], abs=0.01)
     child_2.set_input(
         "medicaid_ltss_long_term_care_insurance_income", YEAR, [9_600.0, 12_000.0]
     )
@@ -12723,5 +12745,19 @@ def test_batch6_round47_regressions():
         90_000.0, abs=0.01
     )
     assert bool(sim_6.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
-    del sim_6
+    # R48 P2 #2: Live cents update refreshes reported medicaid_ltss_csra (and child branches).
+    child_6 = sim_6.get_branch("child_r48_csra")
+    child_6.set_input("medicaid_ltss_csra_cents", PERIOD, [9_500_000, -1])
+    assert list(child_6.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [95_000.0, 50_000.0], abs=0.01
+    )
+    assert list(sim_6.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [90_000.0, 50_000.0], abs=0.01
+    )
+    sim_6.set_input("medicaid_ltss_csra_cents", PERIOD, [9_500_000, -1])
+    assert list(sim_6.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [95_000.0, 50_000.0], abs=0.01
+    )
+    assert bool(sim_6.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+    del child_6, sim_6
     gc.collect()

@@ -1426,57 +1426,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                         person_keys[int(ax_idx)], set()
                                     ).add(cp)
                 if all_periods:
-                    if var_key == "medicaid_ltss_csra":
-                        # When one person supplies a direct dollar medicaid_ltss_csra
-                        # override at a period, preserve any other person's explicit
-                        # medicaid_ltss_csra_cents award in the reported dollar array
-                        # while keeping their explicit-dollar marker False.
-                        for pid_c, p_data_c in people.items():
-                            if not isinstance(p_data_c, dict):
-                                continue
-                            raw_cents = p_data_c.get("medicaid_ltss_csra_cents")
-                            if raw_cents is None:
-                                continue
-                            cents_by_p = {}
-                            if isinstance(raw_cents, dict):
-                                for rc_p, rc_v in raw_cents.items():
-                                    if rc_v is None:
-                                        continue
-                                    try:
-                                        rc_k = str(pe_periods.period(str(rc_p)))
-                                    except Exception:
-                                        rc_k = str(rc_p)
-                                    cents_by_p[rc_k] = rc_v
-                            elif default_period is not None:
-                                try:
-                                    rc_k = str(pe_periods.period(str(default_period)))
-                                except Exception:
-                                    rc_k = str(default_period)
-                                cents_by_p[rc_k] = raw_cents
-                            if not cents_by_p:
-                                continue
-                            own_csra = person_periods.get(pid_c, set())
-                            cur_csra_d = p_data_c.get("medicaid_ltss_csra")
-                            if isinstance(cur_csra_d, dict):
-                                out_csra_d = dict(cur_csra_d)
-                            elif cur_csra_d is not None and default_period is not None:
-                                out_csra_d = {str(default_period): cur_csra_d}
-                            else:
-                                out_csra_d = {}
-                            csra_filled = False
-                            for p_str in all_periods:
-                                if p_str in own_csra:
-                                    continue
-                                cv = cents_by_p.get(p_str)
-                                if cv is not None:
-                                    try:
-                                        if float(cv) >= 0:
-                                            out_csra_d[p_str] = float(cv) / 100.0
-                                            csra_filled = True
-                                    except (TypeError, ValueError):
-                                        pass
-                            if csra_filled:
-                                p_data_c["medicaid_ltss_csra"] = out_csra_d
                     expanded_periods = set(all_periods)
                     if var_key == ltci_key and ltci_carry_synthetic_pairs:
                         for _, synth_tm_s in ltci_carry_synthetic_pairs:
@@ -2106,19 +2055,23 @@ def _ltci_set_input_per_person(
         cur_m = cur_m.offset(1)
     if not sub_months:
         return False
-    # Clear any formula-refresh-only sub-months on this branch before applying
-    # the annual override so Core divides cleanly across all 12 months.
+    # Validate value BEFORE mutating any branch state (including clearing
+    # formula-refresh-only sub-months) so rejected writes leave the branch
+    # untouched.
+    val_arr = ltci_h._to_array(value, validate_nan=True)
+    # Identify formula-refresh-only sub-months on this branch, but defer
+    # deleting them until validation succeeds and restore them if Core's
+    # super_set_input rejects the write.
     refresh_only_set = getattr(ltci_h, "_ltss_formula_refresh_only", None)
-    if refresh_only_set:
-        for sm_ro in sub_months:
-            if (bn, sm_ro) in refresh_only_set:
-                ltci_h.delete_arrays(sm_ro, branch_name=bn)
-                mk_h.delete_arrays(sm_ro, branch_name=bn)
-                refresh_only_set.discard((bn, sm_ro))
+    refresh_only_months = (
+        {sm_ro for sm_ro in sub_months if (bn, sm_ro) in refresh_only_set}
+        if refresh_only_set
+        else set()
+    )
     # Match Core's set_input_divide_by_period / get_stored_input: only inspect
     # inputs stored directly on this branch (bn), never inherited parent inputs.
-    ltci_in_ps = _own_branch_input_periods(ltci_h, bn)
-    mk_in_ps = _own_branch_input_periods(mk_h, bn)
+    ltci_in_ps = _own_branch_input_periods(ltci_h, bn) - refresh_only_months
+    mk_in_ps = _own_branch_input_periods(mk_h, bn) - refresh_only_months
 
     n_persons = simulation.populations[ltci_v.entity.key].count
 
@@ -2150,9 +2103,35 @@ def _ltci_set_input_per_person(
                 has_mixed_synth = True
                 break
     if not has_mixed_synth:
-        return False
+        if not refresh_only_months:
+            return False
+        saved_refresh = []
+        for sm_ro in sub_months:
+            if sm_ro in refresh_only_months:
+                s_ltci = _own_branch_input_array(ltci_h, sm_ro, bn)
+                s_mk = _own_branch_input_array(mk_h, sm_ro, bn)
+                saved_refresh.append(
+                    (
+                        sm_ro,
+                        None if s_ltci is None else np.array(s_ltci, copy=True),
+                        None if s_mk is None else np.array(s_mk, copy=True),
+                    )
+                )
+                ltci_h.delete_arrays(sm_ro, branch_name=bn)
+                mk_h.delete_arrays(sm_ro, branch_name=bn)
+                refresh_only_set.discard((bn, sm_ro))
+        try:
+            super_set_input(ltci_key, p_obj, value)
+        except Exception:
+            for sm_ro, s_ltci, s_mk in saved_refresh:
+                if s_ltci is not None:
+                    ltci_h.set_input(sm_ro, s_ltci, branch_name=bn)
+                if s_mk is not None:
+                    mk_h.set_input(sm_ro, s_mk, branch_name=bn)
+                refresh_only_set.add((bn, sm_ro))
+            raise
+        return True
 
-    val_arr = ltci_h._to_array(value, validate_nan=True)
     existing_vals = {}
     existing_exp = {}
     for sm in sub_months:
@@ -2202,6 +2181,11 @@ def _ltci_set_input_per_person(
                     ltci_key, p_obj, val_arr, val_arr - rem_i
                 )
             )
+    if refresh_only_months:
+        for sm_ro in refresh_only_months:
+            ltci_h.delete_arrays(sm_ro, branch_name=bn)
+            mk_h.delete_arrays(sm_ro, branch_name=bn)
+            refresh_only_set.discard((bn, sm_ro))
     for sm in sub_months:
         if sm in touched_months:
             super_set_input(ltci_key, sm, new_vals[sm])
@@ -2911,6 +2895,67 @@ def _install_sparse_initial_flag_hook():
         result = orig_calc(self, variable_name, period)
         if (
             period is not None
+            and variable_name == "medicaid_ltss_csra"
+            and getattr(period, "unit", None) == "month"
+        ):
+            import numpy as np
+
+            csra_v = self.tax_benefit_system.variables.get("medicaid_ltss_csra")
+            csra_h = self.get_holder("medicaid_ltss_csra")
+            csra_active = (
+                csra_v is not None
+                and not getattr(csra_v, "is_neutralized", False)
+                and not getattr(csra_v, "is_deleted", False)
+                and (
+                    getattr(csra_v, "end", None) is None
+                    or str(getattr(csra_v, "end", None)) >= str(period.start)
+                )
+            )
+            if csra_active:
+                try:
+                    ab = self.tax_benefit_system.parameters(period).gov.abolitions
+                    if "medicaid_ltss_csra" in ab and bool(ab["medicaid_ltss_csra"]):
+                        csra_active = False
+                except Exception:
+                    pass
+            bn = getattr(self, "branch_name", "default")
+            if (
+                csra_active
+                and csra_h is not None
+                and period in set(csra_h.get_input_periods(branch_name=bn))
+                and "medicaid_ltss_csra_cents" in self.tax_benefit_system.variables
+                and "medicaid_ltss_csra_explicit_input_marker"
+                in self.tax_benefit_system.variables
+            ):
+                mk_csra_h = self.get_holder("medicaid_ltss_csra_explicit_input_marker")
+                if mk_csra_h is not None and period in set(
+                    mk_csra_h.get_input_periods(branch_name=bn)
+                ):
+                    explicit_dollar_mask = np.asarray(
+                        self.calculate(
+                            "medicaid_ltss_csra_explicit_input_marker", period
+                        ),
+                        dtype=bool,
+                    )
+                    csra_cents = np.asarray(
+                        self.calculate("medicaid_ltss_csra_cents", period),
+                        dtype=np.float64,
+                    )
+                    has_cents = (csra_cents >= 0) & (~explicit_dollar_mask)
+                    if np.any(has_cents):
+                        resolved = np.where(
+                            has_cents,
+                            csra_cents / 100.0,
+                            np.asarray(result, dtype=np.float64),
+                        ).astype(result.dtype)
+                        resolved = np.array(resolved, copy=True)
+                        resolved.setflags(write=False)
+                        fc = getattr(self, "_fast_cache", None)
+                        if isinstance(fc, dict):
+                            fc[(variable_name, period)] = resolved
+                        return resolved
+        if (
+            period is not None
             and variable_name == "medicaid_ltss_long_term_care_insurance_income"
             and getattr(period, "unit", None) == "month"
             and getattr(period, "size", None) == 1
@@ -3091,7 +3136,9 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
         if dep_h is None:
             continue
         input_periods = set(dep_h.get_input_periods(branch_name=branch))
-        is_dep_sparse_flag = dep in _INITIAL_DEFAULT_FLAG_MARKERS
+        is_dep_sparse_flag = (
+            dep in _INITIAL_DEFAULT_FLAG_MARKERS or dep == "medicaid_ltss_csra"
+        )
         if _fast_cache is not None:
             fc_keys = [
                 k
