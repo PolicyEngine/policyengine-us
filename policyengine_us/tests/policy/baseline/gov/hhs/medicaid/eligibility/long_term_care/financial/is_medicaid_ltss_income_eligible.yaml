@@ -10833,7 +10833,6 @@
         # MN EPM 2.4.2.5.1: meets_ssi_disability_criteria alone (without SSA/SMRT certification) does NOT unlock $80 work allowance.
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
-        is_ssi_disabled: {2026: false}
         meets_ssi_disability_criteria: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
@@ -10879,3 +10878,173 @@
       h7: {members: [mn_dual_hma_spouse_a, mn_dual_hma_spouse_b], state_code: {2026: MN}}
   output:
     is_medicaid_ltss_income_eligible: [false, true, true, false, true, false, true, false]
+
+- name: Batch 13 Round 4 — MA salary withholdings (130 CMR 520.014(A)), MN optimal couple HMA & admission/discharge community MA-ABD & SSI/garnished support & ended SSDI, and MO unreduced SSI exclusion (MO DSS 0815.030.05).
+  period: 2026-07
+  input:
+    people:
+      ma_fica_ded_pass:
+        # $1,000 wages + $6,700 pension; default FICA $76.50 + $11 + $72.80 PNA -> 6 * $7,539.70 = $45,238.20 <= $45,300 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 1_000
+        medicaid_ltss_reported_gross_unearned_income: 6_700
+        medicaid_ltss_cost_of_care: 6_000
+        ma_medicaid_ltss_six_month_deductible_bills: 45_300
+      ma_fica_ded_fail:
+        # One cent below $45,238.20 ($45,238.19) FAILS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 1_000
+        medicaid_ltss_reported_gross_unearned_income: 6_700
+        medicaid_ltss_cost_of_care: 6_000
+        ma_medicaid_ltss_six_month_deductible_bills: 45_238.19
+      ma_zero_wh_fail:
+        # Explicit $0 qualifying salary withholdings -> 6 * ($7,700 - $11 - $72.80) = $45,697.20 > $45,300 FAILS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 1_000
+        medicaid_ltss_reported_gross_unearned_income: 6_700
+        ma_medicaid_ltss_qualifying_salary_withholdings: 0
+        medicaid_ltss_cost_of_care: 6_000
+        ma_medicaid_ltss_six_month_deductible_bills: 45_300
+      mn_opt_hma_s1:
+        # Spouse 1 ($6,132) passes on $132 PNA alone; allocating HMA to spouse 2 ($7,330) lets BOTH pass (MN EPM 2.4.2.5.1).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        mn_medicaid_ltss_is_short_term_return_home: true
+        medicaid_ltss_reported_gross_unearned_income: 6_132
+        medicaid_ltss_cost_of_care: 6_000
+      mn_opt_hma_s2:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        mn_medicaid_ltss_is_short_term_return_home: true
+        medicaid_ltss_reported_gross_unearned_income: 7_330
+        medicaid_ltss_cost_of_care: 6_000
+      mn_admit_mo_pass:
+        # MN EPM 2.4.2.5: single admission month uses community MA-ABD ($1,300 - $20 = $1,280 <= $1,330 100% FPG) PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 1_300
+        medicaid_ltss_cost_of_care: 750
+      mn_discharge_mo_pass:
+        # MN EPM 2.4.2.5: single discharge month uses community MA-ABD PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        mn_medicaid_ltss_is_month_of_institutional_discharge: true
+        medicaid_ltss_reported_gross_unearned_income: 1_300
+        medicaid_ltss_cost_of_care: 750
+      mn_admit_sd_pass:
+        # $1,800 - $20 = $1,780 > $1,330; community spenddown $1,780 - $1,078 = $702 <= $750 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 1_800
+        medicaid_ltss_cost_of_care: 750
+      mn_admit_sd_fail:
+        # $2,000 - $20 = $1,980; community spenddown $1,980 - $1,078 = $902 > $750 FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_cost_of_care: 750
+      mn_ssi_excl_pass:
+        # $6,162 reported gross incl. $30 tagged SSI -> $6,162 - $30 - $132 = $6,000 <= $6,000 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 6_162
+        medicaid_ltss_ssi_income: 30
+        medicaid_ltss_cost_of_care: 6_000
+      mn_garnished_support_pass:
+        # $6,632 gross - $500 garnished support - $132 PNA = $6,000 <= $6,000 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 6_632
+        mn_medicaid_ltss_garnished_support_or_maintenance: 500
+        medicaid_ltss_cost_of_care: 6_000
+      mn_ended_ssdi_work_fail:
+        # Ended SSDI does NOT grant $80 disabled work allowance: $6,212 - $132 = $6,080 > $6,000 FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        social_security_disability: {2026: 6_000}
+        social_security_disability_entitlement_year: {2026: 2020}
+        medicaid_ltss_ssdi_entitlement_ended: true
+        mn_medicaid_ltss_has_rehabilitation_plan: true
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 6_000
+        medicaid_ltss_reported_gross_earned_income: 212
+        medicaid_ltss_cost_of_care: 6_000
+      mo_ssi_excl_pass:
+        # MO DSS 0815.030.05: $6,100 reported gross incl. $100 unreduced SSI -> $6,000 - $50 PNA = $5,950 <= $6,000 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 6_100
+        medicaid_ltss_ssi_income: 100
+        medicaid_ltss_cost_of_care: 6_000
+    marital_units:
+      m1: {members: [ma_fica_ded_pass]}
+      m2: {members: [ma_fica_ded_fail]}
+      m3: {members: [ma_zero_wh_fail]}
+      m4: {members: [mn_opt_hma_s1, mn_opt_hma_s2]}
+      m5: {members: [mn_admit_mo_pass]}
+      m6: {members: [mn_discharge_mo_pass]}
+      m7: {members: [mn_admit_sd_pass]}
+      m8: {members: [mn_admit_sd_fail]}
+      m9: {members: [mn_ssi_excl_pass]}
+      m10: {members: [mn_garnished_support_pass]}
+      m11: {members: [mn_ended_ssdi_work_fail]}
+      m12: {members: [mo_ssi_excl_pass]}
+    households:
+      h1: {members: [ma_fica_ded_pass], state_code: {2026: MA}}
+      h2: {members: [ma_fica_ded_fail], state_code: {2026: MA}}
+      h3: {members: [ma_zero_wh_fail], state_code: {2026: MA}}
+      h4: {members: [mn_opt_hma_s1, mn_opt_hma_s2], state_code: {2026: MN}}
+      h5: {members: [mn_admit_mo_pass], state_code: {2026: MN}}
+      h6: {members: [mn_discharge_mo_pass], state_code: {2026: MN}}
+      h7: {members: [mn_admit_sd_pass], state_code: {2026: MN}}
+      h8: {members: [mn_admit_sd_fail], state_code: {2026: MN}}
+      h9: {members: [mn_ssi_excl_pass], state_code: {2026: MN}}
+      h10: {members: [mn_garnished_support_pass], state_code: {2026: MN}}
+      h11: {members: [mn_ended_ssdi_work_fail], state_code: {2026: MN}}
+      h12: {members: [mo_ssi_excl_pass], state_code: {2026: MO}}
+  output:
+    is_medicaid_ltss_income_eligible: [true, false, false, true, true, true, true, true, false, true, true, false, true]

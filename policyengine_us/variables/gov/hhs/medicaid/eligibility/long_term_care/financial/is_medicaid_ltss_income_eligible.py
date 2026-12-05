@@ -3838,16 +3838,40 @@ class is_medicaid_ltss_income_eligible(Variable):
         # health-insurance premiums / uncovered medical & guardianship expenses.
         # Eligible iff PPA <= non-acute public rate OR 6-month allowable bills
         # >= 6 * max(countable_gross - $72.80, 0).
+        # 130 CMR 520.014(A): deduct qualifying mandatory salary withholdings
+        # (defaulting to statutory employee FICA when not explicitly overridden)
+        # BEFORE the $11 work-related expense deduction and $72.80 PNA.
         ma_pna64 = float(p.ma.medically_needy.personal_needs_allowance)
+        ma_wh_in64 = np.asarray(
+            person("ma_medicaid_ltss_qualifying_salary_withholdings", period),
+            dtype=np.float64,
+        )
+        p_fica_ma = parameters(period).gov.irs.payroll
+        ma_ss_cap_mo = float(p_fica_ma.social_security.cap) / 12.0
+        ma_default_fica64 = np.minimum(cur_mn_earned64, ma_ss_cap_mo) * float(
+            p_fica_ma.social_security.rate.employee
+        ) + cur_mn_earned64 * float(p_fica_ma.medicare.rate.employee)
+        ma_withhold64 = np.where(
+            ~cur_b11_ov_active,
+            np.where(
+                ma_wh_in64 >= 0.0,
+                np.minimum(ma_wh_in64, cur_mn_earned64),
+                ma_default_fica64,
+            ),
+            0.0,
+        )
+        ma_earned_after_wh64 = np.maximum(cur_mn_earned64 - ma_withhold64, 0.0)
         ma_earned_ded64 = np.where(
             ~cur_b11_ov_active,
             np.minimum(
-                cur_mn_earned64,
+                ma_earned_after_wh64,
                 float(p.ma.medically_needy.earned_income_deduction),
             ),
             0.0,
         )
-        ma_countable_net64 = np.maximum(cur_wi_gross_ci - ma_earned_ded64, 0.0)
+        ma_countable_net64 = np.maximum(
+            cur_wi_gross_ci - ma_withhold64 - ma_earned_ded64, 0.0
+        )
         ma_short_term = np.asarray(
             person("ma_medicaid_ltss_is_short_term_return_home", period), dtype=bool
         )
@@ -3870,8 +3894,9 @@ class is_medicaid_ltss_income_eligible(Variable):
         )
         ma_ded_mos = float(p.ma.medically_needy.deductible_months)
         # 130 CMR 520.030: 6-month deductible starts from countable income
-        # (after 130 CMR 520.014 $11 earned deduction) less the $72.80 PNA
-        # (before health insurance premiums or spousal/family deductions).
+        # (after 130 CMR 520.014(A) qualifying salary withholdings and $11
+        # earned deduction) less the $72.80 PNA (before health insurance
+        # premiums or spousal/family deductions).
         ma_6mo_ded64 = ma_ded_mos * np.maximum(ma_countable_net64 - ma_pna64, 0.0)
         ma_ded_bills32 = max_(
             person("ma_medicaid_ltss_six_month_deductible_bills", period), 0
@@ -3900,53 +3925,46 @@ class is_medicaid_ltss_income_eligible(Variable):
             )
         )
         # Minnesota (Minn. Stat. §§ 256B.056 subd. 4(f), 256B.0575 subd. 1(a)-(b),
-        # 256B.058, 256B.35, 256B.36; MN DHS EPM 2.4.2.5.1 & Appendix F): pure
-        # institutional LTC income-contribution screen with no 300% cap. Counts
-        # VA Aid & Attendance and ordinary bank interest; deducts CPI-indexed PNA
-        # ($132 in 2026 / $128 in 2025) OR single/same-day-couple <=3-month 100%
-        # FPG home maintenance allowance ($1,330 eff. Jul 2026 / $1,305 prior,
-        # inclusive of PNA and allocated to at most one spouse per marital unit
-        # under Minn. Stat. § 256B.0575), special disabled work allowance ($80 +
-        # work expenses capped at earned income ONLY for SSA/SMRT-certified
-        # disabled residents under an individual plan of rehabilitation per
-        # § 256B.36 & MN EPM § 2.4.2.5.1), guardian/conservator fees up to
-        # min(5% of gross, $100), verified/made-available CSMA (with court-ordered
-        # floor), family allocation, and health premiums / medical expenses;
-        # eligible iff contribution <= non-acute cost of care.
+        # 256B.058, 256B.35, 256B.36; MN DHS EPM §§ 2.4.2.5, 2.4.2.5.1 &
+        # Appendix F): pure institutional LTC income-contribution screen with no
+        # 300% cap. Counts VA Aid & Attendance and ordinary bank interest;
+        # deducts tagged SSI (Minn. Stat. § 256B.35 / EPM § 2.4.2.5.1),
+        # qualifying garnished child support / divorce maintenance, CPI-indexed
+        # PNA ($132 in 2026 / $128 in 2025) OR single/same-day-couple <=3-month
+        # 100% FPG home maintenance allowance ($1,330 eff. Jul 2026 / $1,305
+        # prior, inclusive of PNA and allocated to the most advantageous spouse
+        # per marital unit under Minn. Stat. § 256B.0575 & EPM § 2.4.2.5.1),
+        # special disabled work allowance ($80 + work expenses capped at earned
+        # income ONLY for SSA/SMRT-certified disabled residents under an
+        # individual plan of rehabilitation per § 256B.36 & EPM § 2.4.2.5.1),
+        # guardian/conservator fees up to min(5% of gross, $100), verified/
+        # made-available CSMA (with court-ordered floor), family allocation, and
+        # health premiums / medical expenses. Per EPM § 2.4.2.5, for an
+        # applicant without a community spouse, the admission and discharge
+        # months use the community MA-ABD income test (100% FPG or 81% FPG
+        # community MNIL spenddown) rather than the LTC contribution calculation.
         mn_pna64 = float(p.mn.medically_needy.personal_needs_allowance)
         mn_is_disabled = np.zeros(person.count, dtype=bool)
         if np.any(state == states.MN):
-            mn_ssdi_yr = np.asarray(
-                person("social_security_disability_entitlement_year", period.this_year),
-                dtype=np.int64,
+            from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_financial_pathway import (
+                ssdi_active_in_period,
             )
-            mn_ssdi_mo = np.asarray(
+
+            mn_ssi_dis_explicit = np.asarray(
                 person(
-                    "social_security_disability_entitlement_month", period.this_year
+                    "medicaid_ltss_is_ssi_disabled_explicit_marker", period.this_year
                 ),
-                dtype=np.int64,
-            )
-            mn_ssdi_entitled = (
-                (mn_ssdi_yr <= 0)
-                | (mn_ssdi_yr < period.start.year)
-                | (
-                    (mn_ssdi_yr == period.start.year)
-                    & (mn_ssdi_mo <= period.start.month)
-                )
+                dtype=bool,
             )
             mn_is_disabled = (
                 np.asarray(person("is_disabled", period.this_year), dtype=bool)
-                | np.asarray(person("is_ssi_disabled", period.this_year), dtype=bool)
                 | (
-                    (
-                        np.asarray(
-                            person("social_security_disability", period.this_year),
-                            dtype=np.float64,
-                        )
-                        > 0.0
+                    mn_ssi_dis_explicit
+                    & np.asarray(
+                        person("is_ssi_disabled", period.this_year), dtype=bool
                     )
-                    & mn_ssdi_entitled
                 )
+                | ssdi_active_in_period(person, period)
             )
         mn_has_irp = np.asarray(
             person("mn_medicaid_ltss_has_rehabilitation_plan", period), dtype=bool
@@ -3965,6 +3983,20 @@ class is_medicaid_ltss_income_eligible(Variable):
             ),
             0.0,
         )
+        mn_ssi_excl64 = np.where(
+            ~cur_b11_ov_active,
+            np.minimum(
+                _recover_cents(max_(person("medicaid_ltss_ssi_income", period), 0)),
+                cur_wi_gross_ci,
+            ),
+            0.0,
+        )
+        mn_garnished64 = _recover_cents(
+            max_(
+                person("mn_medicaid_ltss_garnished_support_or_maintenance", period),
+                0,
+            )
+        )
         mn_guard_raw64 = _recover_cents(
             max_(person("mn_medicaid_ltss_guardian_conservator_fees", period), 0)
         )
@@ -3975,6 +4007,19 @@ class is_medicaid_ltss_income_eligible(Variable):
                 float(p.mn.medically_needy.guardian_fee_cap),
             ),
         )
+        mn_fam64 = _recover_cents(
+            max_(person("mn_medicaid_ltss_family_allowance", period), 0)
+        )
+        mn_non_pers_ded64 = (
+            mn_ssi_excl64
+            + mn_work_allow64
+            + mn_guard64
+            + mn_csma64
+            + mn_fam64
+            + mn_garnished64
+            + cur_mn_exp64
+        )
+        mn_hma_amt = float(p.mn.medically_needy.home_maintenance_allowance)
         mn_short_term = np.asarray(
             person("mn_medicaid_ltss_is_short_term_return_home", period), dtype=bool
         )
@@ -3982,50 +4027,100 @@ class is_medicaid_ltss_income_eligible(Variable):
         is_mn_st_mask = np.asarray(state == states.MN, dtype=bool)
         if np.any(mn_short_term_eff & is_mn_st_mask):
             mu_ids_mn = np.asarray(person.marital_unit.members_entity_id)
-            seen_mu_mn = set()
+            mu_groups_mn = {}
             for idx_mn in range(person.count):
                 if mn_short_term_eff[idx_mn] and is_mn_st_mask[idx_mn]:
-                    mid_mn = int(mu_ids_mn[idx_mn])
-                    if mid_mn in seen_mu_mn:
-                        mn_short_term_eff[idx_mn] = False
-                    else:
-                        seen_mu_mn.add(mid_mn)
-        mn_hma64 = np.where(
-            mn_short_term_eff,
-            float(p.mn.medically_needy.home_maintenance_allowance),
-            0.0,
-        )
+                    mu_groups_mn.setdefault(int(mu_ids_mn[idx_mn]), []).append(idx_mn)
+            for members_mn in mu_groups_mn.values():
+                if len(members_mn) <= 1:
+                    continue
+                best_idx = members_mn[0]
+                best_score = (-1, -1.0)
+                for cand_i in members_mn:
+                    elig_cnt = 0
+                    cand_red = 0.0
+                    for j in members_mn:
+                        no_hma_c = max(
+                            float(cur_wi_gross_ci[j] - mn_pna64 - mn_non_pers_ded64[j]),
+                            0.0,
+                        )
+                        if j == cand_i:
+                            with_hma_c = max(
+                                float(
+                                    cur_wi_gross_ci[j]
+                                    - max(mn_pna64, mn_hma_amt)
+                                    - mn_non_pers_ded64[j]
+                                ),
+                                0.0,
+                            )
+                            if round(with_hma_c, 6) <= round(
+                                float(wv_proj_coc64[j]), 6
+                            ):
+                                elig_cnt += 1
+                            cand_red = no_hma_c - with_hma_c
+                        else:
+                            if round(no_hma_c, 6) <= round(float(wv_proj_coc64[j]), 6):
+                                elig_cnt += 1
+                    score = (elig_cnt, round(cand_red, 6))
+                    if score > best_score:
+                        best_score = score
+                        best_idx = cand_i
+                for j in members_mn:
+                    mn_short_term_eff[j] = j == best_idx
+        mn_hma64 = np.where(mn_short_term_eff, mn_hma_amt, 0.0)
         mn_personal_alloc64 = np.maximum(mn_pna64, mn_hma64)
-        mn_fam64 = _recover_cents(
-            max_(person("mn_medicaid_ltss_family_allowance", period), 0)
-        )
         mn_spenddown64 = np.maximum(
-            cur_wi_gross_ci
-            - mn_personal_alloc64
-            - mn_work_allow64
-            - mn_guard64
-            - mn_csma64
-            - mn_fam64
-            - cur_mn_exp64,
+            cur_wi_gross_ci - mn_personal_alloc64 - mn_non_pers_ded64,
             0.0,
+        )
+        mn_is_admit_or_discharge = (
+            np.asarray(
+                person("medicaid_ltss_is_month_of_institutional_admission", period),
+                dtype=bool,
+            )
+            | np.asarray(
+                person("mn_medicaid_ltss_is_month_of_institutional_discharge", period),
+                dtype=bool,
+            )
+        ) & (~ut_has_cs)
+        mn_comm_fpg100 = float(p.mn.medically_needy.home_maintenance_allowance)
+        mn_comm_mnil = float(p.mn.medically_needy.community_mnil)
+        mn_comm_net64 = np.maximum(cur_abd_mn_ci - mn_ssi_excl64, 0.0)
+        mn_comm_eligible = (
+            np.round(mn_comm_net64, 6) <= np.round(mn_comm_fpg100, 6)
+        ) | (
+            np.round(np.maximum(mn_comm_net64 - mn_comm_mnil, 0.0), 6)
+            <= np.round(wv_proj_coc64 + cur_mn_exp64, 6)
         )
         mn_institutional_mn_eligible = (
             (state == states.MN)
             & (setting == settings.INSTITUTIONAL)
-            & (np.round(mn_spenddown64, 6) <= np.round(wv_proj_coc64, 6))
+            & np.where(
+                mn_is_admit_or_discharge,
+                mn_comm_eligible,
+                np.round(mn_spenddown64, 6) <= np.round(wv_proj_coc64, 6),
+            )
         )
         # Missouri (RSMo § 208.010; MO DSS MHABD Manual §§ 0805.015.30,
         # 0815.030.00-.20): 209(b) pure institutional vendor-surplus screen
-        # with no 300% cap. Counts ordinary bank interest; deducts $50 PNA,
-        # verified/made-available community spouse allotment (with court-ordered
-        # floor), dependent family allotment, and health premiums / uncovered
-        # medical expenses. Under § 0815.030.15, when admitted after the 1st of
-        # the request month, surplus begins the 1st of the following month ($0
-        # surplus in admission month); eligible iff vendor surplus <= non-acute
-        # cost of care.
+        # with no 300% cap. Counts ordinary bank interest; excludes unreduced
+        # SSI (§ 0815.030.05); deducts $50 PNA, verified/made-available
+        # community spouse allotment (with court-ordered floor), dependent
+        # family allotment, and health premiums / uncovered medical expenses.
+        # Under § 0815.030.15, when admitted after the 1st of the request month,
+        # surplus begins the 1st of the following month ($0 surplus in admission
+        # month); eligible iff vendor surplus <= non-acute cost of care.
         mo_pna64 = float(p.mo.medically_needy.personal_needs_allowance)
         mo_fam64 = _recover_cents(
             max_(person("mo_medicaid_ltss_family_allowance", period), 0)
+        )
+        mo_ssi_excl64 = np.where(
+            ~cur_b11_ov_active,
+            np.minimum(
+                _recover_cents(max_(person("medicaid_ltss_ssi_income", period), 0)),
+                cur_wi_gross_ci,
+            ),
+            0.0,
         )
         mo_midmonth_entry = np.asarray(
             person("mo_medicaid_ltss_entered_facility_after_first_of_month", period),
@@ -4035,7 +4130,12 @@ class is_medicaid_ltss_income_eligible(Variable):
             mo_midmonth_entry,
             0.0,
             np.maximum(
-                cur_wi_gross_ci - mo_pna64 - mo_csma64 - mo_fam64 - cur_mn_exp64,
+                cur_wi_gross_ci
+                - mo_ssi_excl64
+                - mo_pna64
+                - mo_csma64
+                - mo_fam64
+                - cur_mn_exp64,
                 0.0,
             ),
         )

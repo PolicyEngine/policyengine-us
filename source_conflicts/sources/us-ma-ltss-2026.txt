@@ -1,4 +1,5 @@
-Sources: https://www.sec.state.ma.us/reg_pub/pdf/100/130520.pdf ; https://www.mass.gov/doc/130-cmr-520000-masshealth-financial-eligibility-0/download ; https://www.mass.gov/doc/130-cmr-519000-masshealth-coverage-types-4/download ; https://www.law.cornell.edu/uscode/text/42/1396r-5
+Source: 130 CMR 520.000 (MassHealth: Financial Eligibility) — https://www.sec.state.ma.us/reg_pub/pdf/100/130520.pdf ; https://www.mass.gov/doc/130-cmr-520000-masshealth-financial-eligibility-0/download ; 42 U.S.C. § 1396r-5 — https://www.law.cornell.edu/uscode/text/42/1396r-5
+Extraction: Verbatim text extracted via pypdf/pdftotext from official Massachusetts 130 CMR 520.000 PDF on 2026-12-05. No editorial commentary.
 
 === 130 CMR 520.002(B)(3): Financial Responsibility — Institutionalized Child (verbatim) ===
 "(3) Institutionalized Child. When a child under age 18 lives in a medical institution, the income and assets of the parents are considered available only through the end of the calendar month of separation."

@@ -5354,3 +5354,47 @@
     medicaid_ltss_csra_resource_eligible:
       2026-06: [false, false, false, false, false, false, false, true, true, false, false]
       2026-07: [true, true, false, true, true, false, true, true, true, false, false]
+
+- name: "Batch 13 Round 4 — Massachusetts snapshot-capped CSRA (130 CMR 520.016(B)(2)) and Missouri singleton assistance-unit size 2 rejection."
+  period: 2026-07
+  input:
+    people:
+      ma_snap100k_102k_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 100_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 100_000
+      ma_snap100k_120k_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 100_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 118_000
+      mo_singleton_unit2_10k_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_countable_resources: 10_000
+    marital_units:
+      m1: {members: [ma_snap100k_102k_pass]}
+      m2: {members: [ma_snap100k_120k_fail]}
+      m3: {members: [mo_singleton_unit2_10k_fail]}
+    households:
+      h1: {members: [ma_snap100k_102k_pass], state_code: {2026: MA}}
+      h2: {members: [ma_snap100k_120k_fail], state_code: {2026: MA}}
+      h3: {members: [mo_singleton_unit2_10k_fail], state_code: {2026: MO}}
+  output:
+    medicaid_ltss_csra_resource_eligible: [true, false, false]

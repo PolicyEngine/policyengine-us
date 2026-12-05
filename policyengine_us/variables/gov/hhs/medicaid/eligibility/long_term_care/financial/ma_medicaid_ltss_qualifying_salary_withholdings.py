@@ -1,0 +1,24 @@
+from policyengine_us.model_api import *
+
+
+class ma_medicaid_ltss_qualifying_salary_withholdings(Variable):
+    value_type = float
+    entity = Person
+    label = "Massachusetts Medicaid LTSS qualifying monthly salary withholdings"
+    unit = USD
+    definition_period = MONTH
+    default_value = -1
+    documentation = (
+        "Optional monthly override for mandatory qualifying salary withholdings "
+        "deducted from earned income under 130 CMR 520.014(A) (federal and "
+        "state income tax withholdings, FICA/Medicare payroll taxes, mandatory "
+        "retirement contributions, and union dues). When omitted (-1), "
+        "Massachusetts automatically deducts statutory employee FICA payroll "
+        "taxes (7.65% up to the OASDI cap plus 1.45% Medicare above) on "
+        "monthly earned income."
+    )
+    reference = "https://www.sec.state.ma.us/reg_pub/pdf/100/130520.pdf#page=19"
+
+    def formula(person, period, parameters):
+        # Formula prevents a one-month input from carrying into later months.
+        return -1

@@ -1,6 +1,62 @@
 from policyengine_us.model_api import *
 
 
+def ssdi_active_in_period(person, period):
+    """Return True where Title II SSDI entitlement is active in ``period``.
+
+    Uses annual ``social_security_disability`` alongside its entitlement start
+    year/month, explicit monthly ``medicaid_ltss_ssdi_entitlement_ended``
+    override (when annual SSDI reflects only earlier months of the year), and
+    any sub-year ``social_security_disability`` input spans when present.
+    """
+    ssdi_ent_yr = np.asarray(
+        person("social_security_disability_entitlement_year", period.this_year),
+        dtype=np.int64,
+    )
+    ssdi_ent_mo = np.asarray(
+        person("social_security_disability_entitlement_month", period.this_year),
+        dtype=np.int64,
+    )
+    entitled_by_start = (
+        (ssdi_ent_yr <= 0)
+        | (ssdi_ent_yr < period.start.year)
+        | ((ssdi_ent_yr == period.start.year) & (ssdi_ent_mo <= period.start.month))
+    )
+    ssdi_ended = np.asarray(
+        person("medicaid_ltss_ssdi_entitlement_ended", period), dtype=bool
+    )
+    sim = getattr(person, "simulation", None)
+    bn = getattr(sim, "branch_name", "default")
+    has_active_amt = None
+    if sim is not None:
+        ssdi_h = person.get_holder("social_security_disability")
+        if ssdi_h is not None:
+            in_ps = list(ssdi_h.get_input_periods(branch_name=bn))
+            sub_yr_ps = [
+                p_in
+                for p_in in in_ps
+                if p_in.start.year <= period.start.year <= p_in.stop.year
+                and p_in.unit != YEAR
+            ]
+            if sub_yr_ps:
+                covering = np.zeros(person.count, dtype=bool)
+                for p_in in in_ps:
+                    if p_in.start <= period.start and p_in.stop >= period.stop:
+                        arr = ssdi_h.get_array(p_in, branch_name=bn)
+                        if arr is not None:
+                            covering |= np.asarray(arr, dtype=np.float64) > 0.0
+                has_active_amt = covering
+    if has_active_amt is None:
+        has_active_amt = (
+            np.asarray(
+                person("social_security_disability", period.this_year),
+                dtype=np.float64,
+            )
+            > 0.0
+        )
+    return has_active_amt & entitled_by_start & (~ssdi_ended)
+
+
 class MedicaidLTSSFinancialPathway(Enum):
     SPECIAL_INCOME = "Special income"
     INSTITUTIONAL_MEDICALLY_NEEDY = "Institutional medically needy"
@@ -1036,46 +1092,23 @@ class medicaid_ltss_financial_pathway(Variable):
                 np.round(sga_countable, 6) > np.round(sga_lim, 6)
             ) & ~b9_is_blind_yr
             # 42 CFR § 435.541(b)(1)(i), MI BEM 260 p. 2, WI MEH § 5.4.1,
-            # NC MA-2525 p. 2, KDHE § 2662: active Title II OASDI disability
-            # (SSDI) establishes Medicaid disability in MI, WI, RI, NC, KS,
-            # and NE without requiring a redundant raw meets_ssi_disability_criteria
-            # flag.
-            ssdi_ent_yr = np.asarray(
-                person("social_security_disability_entitlement_year", period.this_year),
-                dtype=np.int64,
-            )
-            ssdi_ent_mo = np.asarray(
-                person(
-                    "social_security_disability_entitlement_month", period.this_year
-                ),
-                dtype=np.int64,
-            )
-            ssdi_entitled_in_period = (
-                (ssdi_ent_yr <= 0)
-                | (ssdi_ent_yr < period.start.year)
-                | (
-                    (ssdi_ent_yr == period.start.year)
-                    & (ssdi_ent_mo <= period.start.month)
-                )
-            )
+            # NC MA-2525 p. 2, KDHE § 2662, MO DSS IM-70: active Title II
+            # OASDI disability (SSDI) establishes Medicaid disability without
+            # requiring a redundant raw meets_ssi_disability_criteria flag.
             b9_ssdi_disabled = (
-                (
-                    (state == states.RI)
-                    | (state == states.MI)
-                    | (state == states.WI)
-                    | (state == states.NC)
-                    | (state == states.KS)
-                    | (state == states.NE)
-                    | (state == states.UT)
-                    | (state == states.MT)
-                    | (state == states.ND)
-                    | (state == states.MA)
-                    | (state == states.MN)
-                    | (state == states.MO)
-                )
-                & (person("social_security_disability", period.this_year) > 0)
-                & ssdi_entitled_in_period
-            )
+                (state == states.RI)
+                | (state == states.MI)
+                | (state == states.WI)
+                | (state == states.NC)
+                | (state == states.KS)
+                | (state == states.NE)
+                | (state == states.UT)
+                | (state == states.MT)
+                | (state == states.ND)
+                | (state == states.MA)
+                | (state == states.MN)
+                | (state == states.MO)
+            ) & ssdi_active_in_period(person, period)
             b9_computed_disabled = (
                 b9_meets_dis & ~b9_engaged_in_sga
             ) | b9_ssdi_disabled
@@ -1101,8 +1134,15 @@ class medicaid_ltss_financial_pathway(Variable):
                     b9_computed_disabled,
                 ),
             )
+            # Approved Missouri State Plan § G (SPA MO-23-0030 p. 12):
+            # blindness categorical eligibility applies only at age 18+.
+            b9_blind_ok = where(
+                state == states.MO,
+                b9_is_blind_yr & (ltss_month_age >= 18),
+                b9_is_blind_yr,
+            )
             b9_computed_abd = (
-                b9_elder_ok | b9_is_blind_yr | b9_ssi_disabled | ri_ssi_elig_top
+                b9_elder_ok | b9_blind_ok | b9_ssi_disabled | ri_ssi_elig_top
             )
             b9_effective_abd = where(
                 b9_state,
@@ -1264,8 +1304,9 @@ class medicaid_ltss_financial_pathway(Variable):
         )
         # 130 CMR 520.002(B)(3): unmarried minors under age 18 in the month of
         # separation from the parental home remain subject to parental income
-        # and asset deeming (modeled fail-closed UNMODELED when explicitly
-        # flagged or residing in a household containing an adult >= 18).
+        # and asset deeming (modeled fail-closed UNMODELED only when explicitly
+        # flagged as the separation month, never merely for sharing a facility
+        # household with unrelated adults).
         ma_unmodeled_entry_month_minor = np.zeros_like(aged_blind_disabled, dtype=bool)
         if np.any(state == states.MA):
             ma_minor_lt18 = (
@@ -1277,18 +1318,21 @@ class medicaid_ltss_financial_pathway(Variable):
                 person("ma_medicaid_ltss_is_month_of_separation_from_parents", period),
                 dtype=bool,
             )
-            ma_hh_has_adult = np.asarray(
-                person.household.any(ltss_month_age >= 18), dtype=bool
-            )
-            ma_unmodeled_entry_month_minor = ma_minor_lt18 & (
-                ma_sep_flag | ma_hh_has_adult
-            )
+            ma_unmodeled_entry_month_minor = ma_minor_lt18 & ma_sep_flag
         mo_has_cs = person("medicaid_ltss_has_community_spouse", period)
+        mo_both_institutional = (person.marital_unit.nb_persons() == 2) & (
+            person.marital_unit.sum(institutional) == 2
+        )
         medically_needy_modeled_setting = (
             (b9_effective_abd | ma_non_abd_categorical)
             & (
                 (assistance_unit_size == 1)
-                | ((state == states.MO) & (assistance_unit_size == 2) & (~mo_has_cs))
+                | (
+                    (state == states.MO)
+                    & (assistance_unit_size == 2)
+                    & (~mo_has_cs)
+                    & mo_both_institutional
+                )
             )
             & ~same_facility_unmodeled_couple
             & ~unmodeled_hospital_inpatient

@@ -1,4 +1,5 @@
-Sources: https://www.revisor.mn.gov/statutes/cite/256B.056 ; https://www.revisor.mn.gov/statutes/cite/256B.0575 ; https://www.revisor.mn.gov/statutes/cite/256B.059 ; https://www.revisor.mn.gov/statutes/cite/256B.35 ; https://www.revisor.mn.gov/statutes/cite/256B.36 ; https://hcopub.dhs.state.mn.us/epm/appendix_f.htm
+Source: Minn. Stat. §§ 256B.056, 256B.0575, 256B.059, 256B.35, 256B.36 — https://www.revisor.mn.gov/statutes/cite/256B.056 ; MN DHS Eligibility Policy Manual Appendix F — https://hcopub.dhs.state.mn.us/epm/appendix_f.htm
+Extraction: Verbatim text extracted via HTTP GET HTML-to-text from official Minnesota Revisor of Statutes and MN DHS EPM Appendix F on 2026-12-05. No editorial commentary.
 
 === Minn. Stat. § 256B.056 subd. 4(f) (VA Aid & Attendance, verbatim) ===
 "(f) In computing income to determine eligibility of persons under paragraphs (a) to (e) who are not residents of long-term care facilities, the commissioner shall disregard increases in income as required by Public Laws 94-566, section 503; 99-272; and 99-509. For persons eligible under paragraph (a), veteran aid and attendance benefits and Veterans Administration unusual medical expense payments are considered income to the recipient."
@@ -23,6 +24,12 @@ Effective Dates | Maximum Monthly Income Allowance
 January 1, 2026 to December 31, 2026 | $4,066.50
 January 1, 2025 to December 31, 2025 | $3,948.00
 
+Minimum Monthly Income Allowance
+The Minimum Monthly Income Allowance, along with the Maximum Monthly Income Allowance, is used to determine the community spouse's monthly maintenance needs amount.
+Effective Dates | Minimum Monthly Income Allowance
+July 1, 2026 to June 30, 2027 | $2,705
+July 1, 2025 to June 30, 2026 | $2,645
+
 Clothing and Personal Needs Allowance
 The Clothing and Personal Needs Allowance is used when the enrollee is not eligible for any of the other LTC needs allowances.
 Effective Dates | Clothing and Personal Needs Allowance
@@ -40,5 +47,3 @@ The Home Equity Limit is applied only in specific situations and at certain time
 Effective Dates | Home Equity Limit
 January 1, 2026 to December 31, 2026 | $752,000
 January 1, 2025 to December 31, 2025 | $730,000
-
-(Conflict us-mn:medicaid-ltss-mmmna-shelter-rounding: 42 U.S.C. § 1396r-5(d)(4) exact 30% shelter standard $811.50 Jul 2026 / $793.125 prior governs over Appendix F rounded $812 / $794.)

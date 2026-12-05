@@ -388,15 +388,14 @@ class medicaid_ltss_csra(Variable):
                 | ma_pre_1989
                 | mn_pre_1989
                 | mo_pre_1989,
-                # Candidate: us-ma:medicaid-ltss-csra-unindexed-regulation
                 # Minn. Stat. § 256B.059 subd. 3: flat federal maximum CSRA ($162,660 in 2026)
-                florida
-                | georgia
-                | alaska
-                | mississippi
-                | wyoming
-                | massachusetts
-                | minnesota,
+                florida | georgia | alaska | mississippi | wyoming | minnesota,
+                # Candidate: us-ma:medicaid-ltss-csra-unindexed-regulation
+                # 130 CMR 520.016(B)(2): Massachusetts CSRA is the lesser of
+                # total combined countable assets at the snapshot date and the
+                # indexed federal maximum ($162,660 in 2026), not a flat maximum
+                # above the couple's snapshot.
+                massachusetts,
                 louisiana,
                 nevada,
                 colorado,
@@ -406,6 +405,7 @@ class medicaid_ltss_csra(Variable):
                 p.federal.csra.maximum,
                 0,
                 p.federal.csra.maximum,
+                np.minimum(np.maximum(snapshot, 0.0), float(p.federal.csra.maximum)),
                 where(
                     ~is_initial & (la_prior_award >= 0),
                     la_prior_award,

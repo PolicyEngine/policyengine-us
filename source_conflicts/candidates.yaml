@@ -22536,7 +22536,7 @@ candidates:
   readings:
     statute: 42 U.S.C. section 1396r-5(c)(1)(A) anchors spousal impoverishment assessment strictly to the beginning of the first continuous period of institutionalization beginning on or after September 30, 1989.
     other: 130 CMR 520.016(B)(1)(a) and (B)(2)(a) assess combined countable assets as of the beginning of the most recent continuous period of institutionalization.
-  example: For a Massachusetts couple whose first continuous institutional stay began before September 30, 1989 and who later began a most recent continuous stay in July 2026 with $164,660 combined countable assets ($2,000 applicant + $162,660 community spouse), federal statute (42 U.S.C. section 1396r-5(c)(1)(A)) anchors to the pre-September-30-1989 first stay so MCCA spousal impoverishment does not apply (CSRA $0; fails closed as unmodeled), whereas 130 CMR 520.016(B)(1)(a) and (B)(2)(a) anchor to the most recent continuous stay and would grant the $162,660 CSRA and pass ($2,000 <= $2,000).
+  example: For a Massachusetts couple whose first continuous period of institutionalization on or after September 30, 1989 began in January 2024 with $100,000 combined countable assets and who later had a break and began a most recent continuous stay in July 2026 with $160,000 combined countable assets, at July 2026 application with $120,000 combined assets federal statute (42 U.S.C. section 1396r-5(c)(1)(A)) anchors to the January 2024 first post-cutoff stay ($100,000 CSRA + $2,000 individual = $102,000 limit; fails), whereas 130 CMR 520.016(B)(1)(a) and (B)(2)(a) anchor to the July 2026 most recent stay ($160,000 CSRA + $2,000 individual = $162,000 limit; would pass).
   pe_us:
     follows: statute
     code:
@@ -22550,18 +22550,18 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Does Minnesota's community spouse excess shelter threshold use exact federal 30% arithmetic under 42 U.S.C. section 1396r-5(d)(4) ($793.125 Jan-Jun 2026, $811.50 Jul-Dec 2026), or MN DHS EPM Appendix F's whole-dollar rounded shelter standard ($794 Jan-Jun 2026, $812 Jul-Dec 2026)?
+  question: Does Minnesota's community spouse MMMNA calculation use exact federal statutory 150% FPL base and 30% excess shelter arithmetic under 42 U.S.C. section 1396r-5(d)(3)-(4) ($2,643.75 base / $793.125 shelter Jan-Jun 2026; $2,705.00 base / $811.50 shelter Jul-Dec 2026), or MN DHS EPM Appendix F's whole-dollar rounded figures ($2,645 base / $794 shelter Jan-Jun 2026; $2,705 base / $812 shelter Jul-Dec 2026)?
   sources:
   - kind: statute
     citation: 42 U.S.C. section 1396r-5(d)(3)(A) and (d)(4)
     url: https://www.law.cornell.edu/uscode/text/42/1396r-5
   - kind: manual
-    citation: MN DHS Eligibility Policy Manual Appendix F — Standards and Guidelines (Basic Shelter Allowance)
+    citation: MN DHS Eligibility Policy Manual Appendix F — Standards and Guidelines (Minimum Monthly Income Allowance and Basic Shelter Allowance)
     url: https://hcopub.dhs.state.mn.us/epm/appendix_f.htm
   readings:
-    statute: 42 U.S.C. section 1396r-5(d)(4) sets the excess shelter threshold at exactly 30% of the basic MMMNA ($811.50 eff. July 1, 2026; $793.125 Jan-Jun 2026).
-    other: MN DHS EPM Appendix F rounds the Basic Shelter Allowance up to whole dollars ($812 eff. July 1, 2026; $794 Jan-Jun 2026).
-  example: A Minnesota community spouse with $1,000 shelter costs in July 2026 receives $2,893.50 MMMNA under federal statute ($2,705.00 + $188.50), whereas Appendix F's rounded $812 shelter standard yields $2,893.00.
+    statute: 42 U.S.C. section 1396r-5(d)(3)(A) and (d)(4) set the basic MMMNA at 150% of the two-person FPL ($2,643.75 Jan-Jun 2026; $2,705.00 eff. July 1, 2026) and the excess shelter threshold at exactly 30% of that basic MMMNA ($793.125 Jan-Jun 2026; $811.50 eff. July 1, 2026).
+    other: MN DHS EPM Appendix F rounds the January-June 2026 Minimum Monthly Income Allowance up to $2,645 (from $2,643.75) and rounds the Basic Shelter Allowance up to whole dollars ($794 Jan-Jun 2026; $812 eff. July 1, 2026).
+  example: With $1,000 shelter costs, in January-June 2026 exact federal statute yields $2,850.625 ($2,643.75 + [$1,000 - $793.125]) whereas Appendix F yields $2,851.00 ($2,645 + [$1,000 - $794]); in July 2026 exact federal statute yields $2,893.50 ($2,705.00 + [$1,000 - $811.50]) whereas Appendix F yields $2,893.00 ($2,705 + [$1,000 - $812]).
   pe_us:
     follows: statute
     code:
@@ -22569,7 +22569,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11808
   state: ruled
-  note: Exact federal statutory 30% excess shelter threshold ($811.50 Jul 2026 / $793.125 prior) governs over rounded whole-dollar figures in MN DHS EPM Appendix F ($812 / $794).
+  note: Exact federal statutory basic MMMNA and 30% excess shelter threshold ($2,643.75/$793.125 Jan-Jun 2026; $2,705.00/$811.50 Jul 2026+) govern over rounded whole-dollar figures in MN DHS EPM Appendix F ($2,645/$794 Jan-Jun; $2,705/$812 Jul+).
 - id: us-mo:medicaid-ltss-resource-limit-cpi-u-formula
   program: medicaid-ltss
   years:

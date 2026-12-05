@@ -2846,12 +2846,13 @@
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         ma_medicaid_ltss_is_month_of_separation_from_parents: true
-      ma_minor_with_parent:
+      ma_minor_with_unrelated_adult:
         age: {2026: 17}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
-      ma_parent:
+        ma_medicaid_ltss_is_month_of_separation_from_parents: false
+      ma_unrelated_adult:
         age: {2026: 45}
       ma_minor_post_sep:
         age: {2026: 17}
@@ -2863,6 +2864,32 @@
         social_security_disability: {2026: 6_000}
         social_security_disability_entitlement_year: {2026: 2026}
         social_security_disability_entitlement_month: {2026: 10}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      mo_ended_ssdi:
+        age: {2026: 55}
+        social_security_disability: {2026: 6_000}
+        social_security_disability_entitlement_year: {2026: 2020}
+        medicaid_ltss_ssdi_entitlement_ended: true
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      mo_singleton_unit2:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+      mo_blind_17:
+        age: {2026: 17}
+        is_blind: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      mo_blind_18:
+        age: {2026: 18}
+        is_blind: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
@@ -2882,25 +2909,37 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
     marital_units:
       m1: {members: [ma_minor_sep_flag]}
-      m2: {members: [ma_minor_with_parent]}
-      m3: {members: [ma_parent]}
+      m2: {members: [ma_minor_with_unrelated_adult]}
+      m3: {members: [ma_unrelated_adult]}
       m4: {members: [ma_minor_post_sep]}
       m5: {members: [mo_pre_entitlement_ssdi]}
-      m6: {members: [ut_jul20_bday65]}
-      m7: {members: [nd_jul20_bday65]}
+      m6: {members: [mo_ended_ssdi]}
+      m7: {members: [mo_singleton_unit2]}
+      m8: {members: [mo_blind_17]}
+      m9: {members: [mo_blind_18]}
+      m10: {members: [ut_jul20_bday65]}
+      m11: {members: [nd_jul20_bday65]}
     households:
       h1: {members: [ma_minor_sep_flag], state_code: {2026: MA}}
-      h2: {members: [ma_minor_with_parent, ma_parent], state_code: {2026: MA}}
+      h2: {members: [ma_minor_with_unrelated_adult, ma_unrelated_adult], state_code: {2026: MA}}
       h3: {members: [ma_minor_post_sep], state_code: {2026: MA}}
       h4: {members: [mo_pre_entitlement_ssdi], state_code: {2026: MO}}
-      h5: {members: [ut_jul20_bday65], state_code: {2026: UT}}
-      h6: {members: [nd_jul20_bday65], state_code: {2026: ND}}
+      h5: {members: [mo_ended_ssdi], state_code: {2026: MO}}
+      h6: {members: [mo_singleton_unit2], state_code: {2026: MO}}
+      h7: {members: [mo_blind_17], state_code: {2026: MO}}
+      h8: {members: [mo_blind_18], state_code: {2026: MO}}
+      h9: {members: [ut_jul20_bday65], state_code: {2026: UT}}
+      h10: {members: [nd_jul20_bday65], state_code: {2026: ND}}
   output:
     medicaid_ltss_financial_pathway:
+      - UNMODELED
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - UNMODELED
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - UNMODELED
       - UNMODELED
       - UNMODELED
       - UNMODELED
       - INSTITUTIONAL_MEDICALLY_NEEDY
-      - UNMODELED
       - INSTITUTIONAL_MEDICALLY_NEEDY
       - INSTITUTIONAL_MEDICALLY_NEEDY

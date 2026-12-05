@@ -313,7 +313,18 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 (state == states.MN) & (assistance_unit_size == 1),
                 (state == states.MN) & (assistance_unit_size == 2),
                 (state == states.MO) & (assistance_unit_size == 1),
-                (state == states.MO) & (assistance_unit_size == 2),
+                (state == states.MO)
+                & (assistance_unit_size == 2)
+                & (person.marital_unit.nb_persons() == 2)
+                & (
+                    person.marital_unit.sum(
+                        person("medicaid_ltss_setting", period)
+                        == person(
+                            "medicaid_ltss_setting", period
+                        ).possible_values.INSTITUTIONAL
+                    )
+                    == 2
+                ),
             ],
             [
                 ssi_resource_limit.individual,

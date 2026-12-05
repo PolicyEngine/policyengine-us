@@ -6,6 +6,8 @@ population evaluated in one vectorized simulation, and check that the derived
 limits agree with the parameters they are derived from.
 """
 
+import gc
+
 import numpy as np
 import pytest
 
@@ -13,6 +15,13 @@ from policyengine_core.reforms import Reform
 
 from policyengine_us import Simulation
 from policyengine_us.system import system
+
+
+@pytest.fixture(autouse=True)
+def _release_simulation_memory():
+    yield
+    gc.collect()
+
 
 PERIOD = "2026-07"
 YEAR = "2026"
@@ -12471,3 +12480,132 @@ def test_batch13_ma_mn_mo_invariants():
         .calculate("is_medicaid_ltss_income_eligible", PERIOD)
         .astype(bool)
     ) == [False, True, True]
+
+    # 6. Round-4 monthly variables must NOT carry over from July to August.
+    sim_r4_nc = Simulation(
+        situation={
+            "people": {
+                "ma_wh": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "medicaid_ltss_reported_gross_earned_income": {
+                        "2026-07": 1_000.0,
+                        "2026-08": 1_000.0,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 6_700.0,
+                        "2026-08": 6_700.0,
+                    },
+                    "ma_medicaid_ltss_qualifying_salary_withholdings": {"2026-07": 0.0},
+                    "ma_medicaid_ltss_six_month_deductible_bills": {
+                        "2026-07": 45_300.0,
+                        "2026-08": 45_300.0,
+                    },
+                    "medicaid_ltss_cost_of_care": {
+                        "2026-07": 6_000.0,
+                        "2026-08": 6_000.0,
+                    },
+                },
+                "mn_dis": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "mn_medicaid_ltss_is_month_of_institutional_discharge": {
+                        "2026-07": True
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 1_300.0,
+                        "2026-08": 1_300.0,
+                    },
+                    "medicaid_ltss_cost_of_care": {
+                        "2026-07": 750.0,
+                        "2026-08": 750.0,
+                    },
+                },
+                "mn_garn": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "mn_medicaid_ltss_garnished_support_or_maintenance": {
+                        "2026-07": 500.0
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 6_632.0,
+                        "2026-08": 6_632.0,
+                    },
+                    "medicaid_ltss_cost_of_care": {
+                        "2026-07": 6_000.0,
+                        "2026-08": 6_000.0,
+                    },
+                },
+                "mo_ssdi": {
+                    "age": {YEAR: 55},
+                    "social_security_disability": {YEAR: 6_000.0},
+                    "social_security_disability_entitlement_year": {YEAR: 2020},
+                    "medicaid_ltss_ssdi_entitlement_ended": {"2026-07": True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 6_050.0,
+                        "2026-08": 6_050.0,
+                    },
+                    "medicaid_ltss_cost_of_care": {
+                        "2026-07": 6_000.0,
+                        "2026-08": 6_000.0,
+                    },
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["ma_wh"]},
+                "m2": {"members": ["mn_dis"]},
+                "m3": {"members": ["mn_garn"]},
+                "m4": {"members": ["mo_ssdi"]},
+            },
+            "households": {
+                "h1": {"members": ["ma_wh"], "state_code": {YEAR: "MA"}},
+                "h2": {"members": ["mn_dis"], "state_code": {YEAR: "MN"}},
+                "h3": {"members": ["mn_garn"], "state_code": {YEAR: "MN"}},
+                "h4": {"members": ["mo_ssdi"], "state_code": {YEAR: "MO"}},
+            },
+        }
+    )
+    assert list(
+        sim_r4_nc.calculate("is_medicaid_ltss_income_eligible", "2026-07").astype(bool)
+    ) == [False, True, True, False]
+    assert list(
+        sim_r4_nc.calculate("is_medicaid_ltss_income_eligible", "2026-08").astype(bool)
+    ) == [True, False, False, True]
+    del sim_base, sim_ref, sim_nc, sim_ded_nc, sim_r4_nc
+    gc.collect()
