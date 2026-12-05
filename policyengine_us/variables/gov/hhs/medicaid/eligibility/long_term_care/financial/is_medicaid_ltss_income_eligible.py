@@ -527,6 +527,21 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 if cola_r > 0.0
                                 else np.zeros_like(ss_cur_mo, dtype=np.float64)
                             )
+                            # Under SSA's dime-and-dollar truncation rules,
+                            # B_jan <= P_dec * (1 + r) implies B_dec = floor(P_dec)
+                            # >= floor(B_jan / (1 + r)), so B_jan - floor(B_jan / (1 + r))
+                            # is the tight statutory upper bound on any valid SSA
+                            # COLA increase while still capping overstated part-year
+                            # prior-year differences (WI MEH § 15.3.35).
+                            wi_cola_max = (
+                                np.maximum(
+                                    ss_cur_mo
+                                    - np.floor(ss_cur_mo / (1.0 + cola_r) + 1e-9),
+                                    wi_cola_rate_est,
+                                )
+                                if cola_r > 0.0
+                                else np.zeros_like(ss_cur_mo, dtype=np.float64)
+                            )
                             if has_prev_ss or has_prev_ss_mk:
                                 ss_prev_mo = (
                                     np.maximum(
@@ -538,17 +553,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     )
                                     / MONTHS_IN_YEAR
                                 )
-                                # Per-person isolation (WI MEH § 15.3.35):
-                                # an explicit $0 prior-year Social Security
-                                # input indicates first-time entitlement (no
-                                # COLA disregard), whereas positive prior-year
-                                # Social Security caps the implied increase at
-                                # the statutory SSA COLA so part-year recipients
-                                # (e.g. a single December benefit) never receive
-                                # an overstated disregard.
                                 ss_prev_cola_cap = np.minimum(
                                     np.maximum(ss_cur_mo - ss_prev_mo, 0.0),
-                                    wi_cola_rate_est,
+                                    wi_cola_max,
                                 )
                                 if has_prev_ss_mk:
                                     ss_prev_explicit = np.asarray(
@@ -960,7 +967,28 @@ class is_medicaid_ltss_income_eligible(Variable):
                     person("medicaid_ltss_countable_income", target_period),
                     ov_res_t,
                 )
-                per_person_direct = no_gross & (inc_t > 0.0)
+                _ci_mk_sim = getattr(person, "simulation", None)
+                _ci_mk_h = (
+                    person.get_holder("medicaid_ltss_countable_income_explicit_marker")
+                    if _ci_mk_sim is not None
+                    and "medicaid_ltss_countable_income_explicit_marker"
+                    in _ci_mk_sim.tax_benefit_system.variables
+                    else None
+                )
+                _ci_mk_in = _ci_mk_h is not None and (
+                    target_period
+                    in set(_ci_mk_h.get_input_periods(branch_name=branch_name))
+                )
+                if _ci_mk_in:
+                    per_person_direct = np.asarray(
+                        person(
+                            "medicaid_ltss_countable_income_explicit_marker",
+                            target_period,
+                        ),
+                        dtype=bool,
+                    )
+                else:
+                    per_person_direct = no_gross & (inc_t > 0.0)
                 abd_mn_ci = np.where(
                     per_person_direct,
                     np.maximum(inc_t - general_excl, 0.0),
@@ -1143,10 +1171,15 @@ class is_medicaid_ltss_income_eligible(Variable):
                     bs_p_fin = parameters(
                         b_start
                     ).gov.hhs.medicaid.eligibility.long_term_care.financial
-                    bs_res_lim = float(
-                        parameters(
-                            b_start
-                        ).gov.ssa.ssi.eligibility.resources.limit.individual
+                    bs_au_bs = person("medicaid_ltss_assistance_unit_size", b_start)
+                    bs_has_cs = person("medicaid_ltss_has_community_spouse", b_start)
+                    bs_ssi_res_p = parameters(
+                        b_start
+                    ).gov.ssa.ssi.eligibility.resources.limit
+                    bs_res_lim = np.where(
+                        (bs_au_bs == 2) & ~bs_has_cs,
+                        float(bs_ssi_res_p.couple),
+                        float(bs_ssi_res_p.individual),
                     )
                     bs_res_cents = person(
                         "medicaid_ltss_countable_resources_cents", b_start
@@ -1191,7 +1224,6 @@ class is_medicaid_ltss_income_eligible(Variable):
                     bs_own_inv = _recover_cents(
                         person("medicaid_ltss_individual_countable_resources", b_start)
                     )
-                    bs_au_bs = person("medicaid_ltss_assistance_unit_size", b_start)
                     bs_own_inv_au = np.where(
                         bs_au_bs == 2,
                         person.marital_unit.sum(bs_own_inv),
@@ -1217,7 +1249,6 @@ class is_medicaid_ltss_income_eligible(Variable):
                         np.asarray(bs_res_cents, dtype=np.float64) / 100.0,
                         bs_own_fallback,
                     )
-                    bs_has_cs = person("medicaid_ltss_has_community_spouse", b_start)
                     bs_sp_cents = person(
                         "medicaid_ltss_community_spouse_countable_resources_cents",
                         b_start,
@@ -1477,10 +1508,15 @@ class is_medicaid_ltss_income_eligible(Variable):
                         in_budget_mask=in_grp,
                         budget_start_period=b_start,
                     )
-                    m_mnil = float(
-                        parameters(
-                            m_period
-                        ).gov.hhs.medicaid.eligibility.long_term_care.financial.wi.medically_needy.income_level
+                    m_au_wi = person("medicaid_ltss_assistance_unit_size", m_period)
+                    m_has_cs_wi = person("medicaid_ltss_has_community_spouse", m_period)
+                    m_wi_mn_p = parameters(
+                        m_period
+                    ).gov.hhs.medicaid.eligibility.long_term_care.financial.wi.medically_needy
+                    m_mnil = np.where(
+                        (m_au_wi == 2) & ~m_has_cs_wi,
+                        float(m_wi_mn_p.couple_income_level),
+                        float(m_wi_mn_p.income_level),
                     )
                     m_is_hosp = np.asarray(
                         person("medicaid_ltss_is_hospital_inpatient", m_period),
@@ -1586,10 +1622,34 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 cur_abd_mn_ci, dtype=np.float64
                             )
                             ci_at_k = m_ci_list[k_idx]
+                            # When an explicit revised notice amount `n_amt_k`
+                            # exists (e.g. an October recalculation notice that
+                            # already incorporates an October income decrease),
+                            # check whether `m_notified_ci_list` sums to `n_amt_k`.
+                            # If it belongs to an earlier notice (mismatch > $1),
+                            # use `ci_at_k` as the baseline for months `j > k_idx`
+                            # so decreases already reflected in the revised notice
+                            # are never subtracted a second time (WI MEH § 24.6.1).
+                            sched_sum_k = np.zeros_like(cur_abd_mn_ci, dtype=np.float64)
+                            has_any_n_ci_k = np.zeros_like(cur_abd_mn_ci, dtype=bool)
+                            for j in range(wi_budget_months):
+                                n_ci_j = m_notified_ci_list[j]
+                                has_any_n_ci_k = has_any_n_ci_k | (n_ci_j >= 0.0)
+                                sched_ci_j = np.where(
+                                    n_ci_j >= 0.0,
+                                    n_ci_j,
+                                    m_ci_list[j] if j <= k_idx else ci_at_k,
+                                )
+                                sched_sum_k = sched_sum_k + np.maximum(
+                                    sched_ci_j - m_mnil_list[j], 0.0
+                                )
+                            use_sched_for_k = (~has_explicit_amt) | (
+                                has_any_n_ci_k & (np.abs(sched_sum_k - n_amt_k) <= 1.0)
+                            )
                             for j in range(wi_budget_months):
                                 n_ci_j = m_notified_ci_list[j]
                                 base_ci_j = np.where(
-                                    n_ci_j >= 0.0,
+                                    use_sched_for_k & (n_ci_j >= 0.0),
                                     n_ci_j,
                                     m_ci_list[j] if j <= k_idx else ci_at_k,
                                 )
@@ -1660,10 +1720,16 @@ class is_medicaid_ltss_income_eligible(Variable):
         # 42 CFR § 435.831(g)(1): acute-care hospital stays are excluded from
         # projected institutional care deductions (only actually incurred
         # medical expenses in medicaid_ltss_medically_needy_expenses count).
+        # 210-RICR-50-00-2 § 2.5(B)(3) & 210-RICR-50-00-8 § 8.6(A)(1)(a):
+        # deduct Rhode Island's mandatory $75 personal needs allowance before
+        # testing remaining excess income against the $1,200 MNIL.
         ri_proj_coc64 = np.where(
             person("medicaid_ltss_is_hospital_inpatient", period), 0.0, cur_coc64
         )
-        ri_balance = np.maximum(cur_abd_mn_ci - cur_mn_exp64 - ri_proj_coc64, 0.0)
+        ri_pna = float(p.ri.medically_needy.personal_needs_allowance)
+        ri_balance = np.maximum(
+            cur_abd_mn_ci - ri_pna - cur_mn_exp64 - ri_proj_coc64, 0.0
+        )
         ri_sil64 = np.asarray(special_income_limit, dtype=np.float64)
         ri_institutional_mn_eligible = (
             (state == states.RI)

@@ -45,22 +45,28 @@ class medicaid_ltss_impairment_related_work_expenses(Variable):
                 arr64,
             )
 
+        def _exact64(var_name, target_p):
+            raw_vals = person(var_name, target_p)
+            res_vals = np.asarray(
+                person(f"{var_name}_precision_residual", target_p),
+                dtype=np.float32,
+            ).astype(np.float64)
+            arr32 = np.asarray(raw_vals, dtype=np.float32)
+            arr64 = arr32.astype(np.float64)
+            return np.where(res_vals != 0.0, arr64 + res_vals, _recover_cents(arr32))
+
         working = person("medicaid_ltss_irwe_working_when_paid", period)
         monthly = np.maximum(
             np.maximum(
-                _recover_cents(person("medicaid_ltss_irwe_monthly_payments", period)),
+                _exact64("medicaid_ltss_irwe_monthly_payments", period),
                 0.0,
             )
             - np.maximum(
-                _recover_cents(
-                    person("medicaid_ltss_irwe_monthly_reimbursements", period)
-                ),
+                _exact64("medicaid_ltss_irwe_monthly_reimbursements", period),
                 0.0,
             )
             - np.maximum(
-                _recover_cents(
-                    person("medicaid_ltss_irwe_monthly_business_expenses", period)
-                ),
+                _exact64("medicaid_ltss_irwe_monthly_business_expenses", period),
                 0.0,
             ),
             0.0,
@@ -88,25 +94,19 @@ class medicaid_ltss_impairment_related_work_expenses(Variable):
             )
             net_payment = np.maximum(
                 np.maximum(
-                    _recover_cents(
-                        person("medicaid_ltss_irwe_nonrecurring_payment", paid_month)
+                    _exact64("medicaid_ltss_irwe_nonrecurring_payment", paid_month),
+                    0.0,
+                )
+                - np.maximum(
+                    _exact64(
+                        "medicaid_ltss_irwe_nonrecurring_reimbursement", paid_month
                     ),
                     0.0,
                 )
                 - np.maximum(
-                    _recover_cents(
-                        person(
-                            "medicaid_ltss_irwe_nonrecurring_reimbursement", paid_month
-                        )
-                    ),
-                    0.0,
-                )
-                - np.maximum(
-                    _recover_cents(
-                        person(
-                            "medicaid_ltss_irwe_nonrecurring_business_expenses",
-                            paid_month,
-                        )
+                    _exact64(
+                        "medicaid_ltss_irwe_nonrecurring_business_expenses",
+                        paid_month,
                     ),
                     0.0,
                 ),

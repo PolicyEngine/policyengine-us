@@ -21635,18 +21635,18 @@ candidates:
   years:
     from: 2024
     type: calendar
-  question: Are Michigan's 1-person Group 2 ABD Medically Needy Protected Income Levels (PILs) for Shelter Areas I-III bound by the statutory floor of 100% of the 1-person FIP payment standard ($363 effective December 1, 2024 under MCL 400.106(1)(b)(iii), 2025 PA 22 section 1605, and MDHHS RFT 210), or frozen at the un-updated 2013 RFT 240 table figures ($341 in Areas I-II and $350 in Area III)?
+  question: Are Michigan's 1-person Group 2 ABD Medically Needy Protected Income Levels (PILs) for Shelter Areas I-III bound by the statutory floor of 100% of the 1-person FIP payment standard ($363 effective December 1, 2024 under MCL 400.106(1)(b)(iii), FY26 2025 PA 22 section 1605, FY27 2026 PA 21 section 1605, and MDHHS RFT 210), or frozen at the un-updated 2013 RFT 240 table figures ($341 in Areas I-II and $350 in Area III)?
   sources:
   - kind: statute
-    citation: MCL 400.106(1)(b)(iii) and FY26 Appropriation 2025 PA 22 section 1605 (referencing MDHHS RFT 210 1-person FIP standard of $363 eff. Dec. 1, 2024)
-    url: https://legislature.mi.gov/Laws/MCL?objectName=mcl-400-106
+    citation: MCL 400.106(1)(b)(iii), FY26 Appropriation 2025 PA 22 section 1605, and FY27 Appropriation 2026 PA 21 section 1605 (referencing MDHHS RFT 210 1-person FIP standard of $363 eff. Dec. 1, 2024)
+    url: https://www.legislature.mi.gov/documents/2025-2026/publicact/htm/2026-PA-0021.htm
   - kind: manual
     citation: MDHHS Reference Tables Manual RFT 240 (RFB 2013-009, 12-1-2013)
     url: https://dhhs.michigan.gov/OLMWEB/EX/RF/Public/RFT/240.pdf
   readings:
-    statute: MCL 400.106(1)(b)(iii) mandates that for families of 1 and 2 persons "the protected basic maintenance level must be not less than 100% of the payment standards generally used to determine eligibility in the family independence program," and FY26 2025 PA 22 section 1605 sets the PIL at "100% of the related public assistance standard." Effective December 1, 2024, MDHHS RFT 210 raised the 1-person Eligible Grantee FIP payment standard to $363, lifting Areas I-III to $363 (while Areas IV-VI remain $375, $391, and $408).
+    statute: MCL 400.106(1)(b)(iii) mandates that for families of 1 and 2 persons "the protected basic maintenance level must be not less than 100% of the payment standards generally used to determine eligibility in the family independence program," and both FY26 2025 PA 22 section 1605 and FY27 2026 PA 21 section 1605 (effective Oct. 1, 2026) set the PIL at "100% of the related public assistance standard." Effective December 1, 2024, MDHHS RFT 210 raised the 1-person Eligible Grantee FIP payment standard to $363, lifting Areas I-III to $363 (while Areas IV-VI remain $375, $391, and $408).
     other: Un-updated MDHHS RFT 240 (RFB 2013-009) still prints $341 for Shelter Areas I and II and $350 for Shelter Area III.
-  example: A 70-year-old Michigan Shelter Area I nursing-facility applicant with $3,200 gross unearned income ($3,180 after $20 disregard) and $2,827.50 monthly care has a $352.50 balance, which passes the $363 statutory floor under MCL 400.106(1)(b)(iii) and 2025 PA 22 section 1605 (versus failing the $341 RFT 240 table).
+  example: A 70-year-old Michigan Shelter Area I nursing-facility applicant with $3,200 gross unearned income ($3,180 after $20 disregard) and $2,827.50 monthly care has a $352.50 balance, which passes the $363 statutory floor under MCL 400.106(1)(b)(iii), 2025 PA 22 section 1605, and 2026 PA 21 section 1605 (versus failing the $341 RFT 240 table).
   pe_us:
     follows: statute
     code:

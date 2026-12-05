@@ -51,10 +51,29 @@ PRECISION_RESIDUAL_MAP = {
     "wi_medicaid_ltss_notified_monthly_countable_income": (
         "wi_medicaid_ltss_notified_monthly_countable_income_precision_residual"
     ),
+    "medicaid_ltss_irwe_monthly_payments": (
+        "medicaid_ltss_irwe_monthly_payments_precision_residual"
+    ),
+    "medicaid_ltss_irwe_monthly_reimbursements": (
+        "medicaid_ltss_irwe_monthly_reimbursements_precision_residual"
+    ),
+    "medicaid_ltss_irwe_monthly_business_expenses": (
+        "medicaid_ltss_irwe_monthly_business_expenses_precision_residual"
+    ),
+    "medicaid_ltss_irwe_nonrecurring_payment": (
+        "medicaid_ltss_irwe_nonrecurring_payment_precision_residual"
+    ),
+    "medicaid_ltss_irwe_nonrecurring_reimbursement": (
+        "medicaid_ltss_irwe_nonrecurring_reimbursement_precision_residual"
+    ),
+    "medicaid_ltss_irwe_nonrecurring_business_expenses": (
+        "medicaid_ltss_irwe_nonrecurring_business_expenses_precision_residual"
+    ),
 }
 
 COUNTABLE_INCOME_VAR = "medicaid_ltss_countable_income"
 COUNTABLE_INCOME_OVERRIDE_VAR = "medicaid_ltss_countable_income_override"
+COUNTABLE_INCOME_MARKER_VAR = "medicaid_ltss_countable_income_explicit_marker"
 COST_OF_CARE_VAR = "medicaid_ltss_cost_of_care"
 COST_OF_CARE_MARKER_VAR = "medicaid_ltss_cost_of_care_explicit_marker"
 STUDENT_REG_VAR = "medicaid_ltss_is_ssi_regularly_attending_student"
@@ -88,6 +107,7 @@ CR_MARKER_VAR = "medicaid_ltss_countable_resources_explicit_marker"
 CS_CR_VAR = "medicaid_ltss_community_spouse_countable_resources"
 CS_CR_MARKER_VAR = "medicaid_ltss_community_spouse_countable_resources_explicit_marker"
 CSRA_VAR = "medicaid_ltss_csra"
+CSRA_OVERRIDE_VAR = "medicaid_ltss_csra_override"
 CSRA_MARKER_VAR = "medicaid_ltss_csra_explicit_marker"
 
 _YEAR_MARKER_VARS = (
@@ -115,6 +135,7 @@ _ALL_MARKER_MAP = {
     CR_VAR: CR_MARKER_VAR,
     CS_CR_VAR: CS_CR_MARKER_VAR,
     CSRA_VAR: CSRA_MARKER_VAR,
+    COUNTABLE_INCOME_VAR: COUNTABLE_INCOME_MARKER_VAR,
 }
 
 _IN_INVALIDATION = ContextVar("_ltss_mn_in_invalidation", default=False)
@@ -332,35 +353,57 @@ def compute_ltss_month_age(
     return eff_age, age_supplied
 
 
-def _is_reformed_in_tbs(tbs, var_name):
-    if tbs is None:
+def _is_reformed_in_tbs(tax_benefit_system, var_name, period_obj=None):
+    if tax_benefit_system is None:
         return False
-    try:
-        from policyengine_us.system import system as _base_sys
-    except Exception:
-        return False
-    cv = tbs.variables.get(var_name)
+    from policyengine_us.system import system as _base_sys
+
+    cv = tax_benefit_system.variables.get(var_name)
     bv = _base_sys.variables.get(var_name)
     if cv is None or bv is None:
-        return False
+        return True
     if getattr(cv, "is_neutralized", False) or getattr(cv, "is_deleted", False):
         return True
-    abol = getattr(tbs.parameters.gov, "abolitions", None)
-    if abol is not None and var_name in getattr(abol, "children", {}):
+    if period_obj is not None:
         try:
-            node = getattr(abol, var_name)
-            if any(bool(v.value) for v in getattr(node, "values_list", [])):
+            p_check = (
+                period_obj
+                if isinstance(period_obj, pe_periods.Period)
+                else pe_periods.period(str(period_obj))
+            )
+            ab = tax_benefit_system.parameters(p_check).gov.abolitions
+            if var_name in ab and bool(ab[var_name]):
                 return True
         except Exception:
-            pass
+            p_check = None
+    else:
+        p_check = None
+    cv_end = getattr(cv, "end", None)
+    bv_end = getattr(bv, "end", None)
+    if p_check is not None:
+        end_changed = cv_end != bv_end and (
+            cv_end is not None and str(cv_end) < str(p_check.start)
+        ) != (bv_end is not None and str(bv_end) < str(p_check.start))
+    else:
+        end_changed = cv_end != bv_end
     if (
-        getattr(cv, "defined_for", None) != getattr(bv, "defined_for", None)
+        end_changed
+        or getattr(cv, "defined_for", None) != getattr(bv, "defined_for", None)
         or getattr(cv, "default_value", None) != getattr(bv, "default_value", None)
         or getattr(cv, "adds", None) != getattr(bv, "adds", None)
         or getattr(cv, "subtracts", None) != getattr(bv, "subtracts", None)
-        or getattr(cv, "end", None) != getattr(bv, "end", None)
     ):
         return True
+    if p_check is not None:
+        cf = cv.get_formula(p_check)
+        bf = bv.get_formula(p_check)
+        if cf is not bf and (
+            cf is None
+            or bf is None
+            or getattr(cf, "__code__", None) != getattr(bf, "__code__", None)
+        ):
+            return True
+        return False
     cf_map = getattr(cv, "formulas", {}) or {}
     bf_map = getattr(bv, "formulas", {}) or {}
     if set(cf_map.keys()) != set(bf_map.keys()):
@@ -382,28 +425,35 @@ def preprocess_ltss_mn_situation(
     """Preprocess LTSS MN inputs before SimulationBuilder casts floats to float32.
 
     1. Redirect explicit per-person medicaid_ltss_countable_income (and baseline
-       gross unearned/earned income inputs and axes) into *_override so Core
-       does not skip the derived formula for non-overridden rows in mixed-person
-       simulations. Skip redirection when the target variable is reformed so
-       direct inputs retain Core override precedence over reformed formulas.
+       gross unearned/earned income inputs and axes) into *_override for each
+       period where the target variable is unreformed so Core does not skip the
+       derived formula for non-overridden rows in mixed-person simulations.
     2. Compute float64-minus-float32 precision residuals for currency inputs so
        cent-exact thresholds above $131,072 are preserved automatically.
     3. Record per-person explicit markers for cost_of_care, student attendance,
-       monthly_age, and age (including axis sweeps) to guarantee row isolation.
+       monthly_age, age, resources, CSRA, and countable income (including axes)
+       to guarantee row isolation.
     """
     if not isinstance(situation, dict):
         return situation
     people = situation.get("people")
     if not isinstance(people, dict):
         return situation
-    ci_reformed = _is_reformed_in_tbs(tax_benefit_system, COUNTABLE_INCOME_VAR)
-    gu_reformed = _is_reformed_in_tbs(tax_benefit_system, GROSS_U_VAR)
-    ge_reformed = _is_reformed_in_tbs(tax_benefit_system, GROSS_E_VAR)
+
+    _REDIRECT_MAP = {
+        COUNTABLE_INCOME_VAR: COUNTABLE_INCOME_OVERRIDE_VAR,
+        GROSS_U_VAR: GROSS_U_OVERRIDE_VAR,
+        GROSS_E_VAR: GROSS_E_OVERRIDE_VAR,
+        CSRA_VAR: CSRA_OVERRIDE_VAR,
+    }
+
+    def _is_reformed_at(var_name, p_raw):
+        p_use = p_raw if p_raw is not None else default_period
+        return _is_reformed_in_tbs(tax_benefit_system, var_name, period_obj=p_use)
+
     axes = situation.get("axes")
     people_keys = list(people.keys())
-    ci_in_axes = False
-    gu_in_axes = False
-    ge_in_axes = False
+    has_redirect_axis = False
     axis_periods_by_person = {
         pk: {v_k: set() for v_k in _ALL_MARKER_MAP} for pk in people_keys
     }
@@ -416,12 +466,8 @@ def preprocess_ltss_mn_situation(
                 if isinstance(ax, dict):
                     ax_name = ax.get("name")
                     ax_p = ax.get("period", default_period)
-                    if ax_name == COUNTABLE_INCOME_VAR:
-                        ci_in_axes = True
-                    elif ax_name == GROSS_U_VAR:
-                        gu_in_axes = True
-                    elif ax_name == GROSS_E_VAR:
-                        ge_in_axes = True
+                    if ax_name in _REDIRECT_MAP and not _is_reformed_at(ax_name, ax_p):
+                        has_redirect_axis = True
                     if ax_name in _ALL_MARKER_MAP and ax_p is not None:
                         ax_idx = ax.get("index", 0)
                         target_keys = []
@@ -440,16 +486,12 @@ def preprocess_ltss_mn_situation(
                         for tk in target_keys:
                             axis_periods_by_person[tk][ax_name].add(str(ax_p))
                             has_any_axis_marker = True
-    needs_copy = bool(
-        has_any_axis_marker
-        or (gu_in_axes and not gu_reformed)
-        or (ge_in_axes and not ge_reformed)
-    )
+    needs_copy = bool(has_any_axis_marker or has_redirect_axis)
     for p_data in people.values():
         if not isinstance(p_data, dict):
             continue
         if (
-            (not ci_in_axes and not ci_reformed and COUNTABLE_INCOME_VAR in p_data)
+            any(k in p_data for k in _REDIRECT_MAP)
             or any(k in p_data for k in _ALL_MARKER_MAP)
             or any(k in p_data for k in PRECISION_RESIDUAL_MAP)
         ):
@@ -459,7 +501,7 @@ def preprocess_ltss_mn_situation(
         return situation
     out = deepcopy(situation)
     out["people"] = {k: deepcopy(v) for k, v in people.items()}
-    if (gu_in_axes and not gu_reformed) or (ge_in_axes and not ge_reformed):
+    if has_redirect_axis:
         out_axes = out.get("axes")
         if isinstance(out_axes, list):
             for dim in out_axes:
@@ -468,10 +510,11 @@ def preprocess_ltss_mn_situation(
                 for ax in dim:
                     if not isinstance(ax, dict):
                         continue
-                    if ax.get("name") == GROSS_U_VAR and not gu_reformed:
-                        ax["name"] = GROSS_U_OVERRIDE_VAR
-                    elif ax.get("name") == GROSS_E_VAR and not ge_reformed:
-                        ax["name"] = GROSS_E_OVERRIDE_VAR
+                    ax_n = ax.get("name")
+                    if ax_n in _REDIRECT_MAP and not _is_reformed_at(
+                        ax_n, ax.get("period", default_period)
+                    ):
+                        ax["name"] = _REDIRECT_MAP[ax_n]
 
     def _mark_periods(p_data, var_key, marker_key, axis_periods):
         if axis_periods:
@@ -540,18 +583,33 @@ def preprocess_ltss_mn_situation(
                 r = _scalar_residual(raw_val)
                 if r != 0.0:
                     p_data[res_name] = r
-        if not ci_in_axes and not ci_reformed and COUNTABLE_INCOME_VAR in p_data:
-            raw_val = p_data.pop(COUNTABLE_INCOME_VAR)
-            if COUNTABLE_INCOME_OVERRIDE_VAR not in p_data:
-                p_data[COUNTABLE_INCOME_OVERRIDE_VAR] = raw_val
-        if not gu_reformed and GROSS_U_VAR in p_data:
-            raw_val = p_data.pop(GROSS_U_VAR)
-            if GROSS_U_OVERRIDE_VAR not in p_data:
-                p_data[GROSS_U_OVERRIDE_VAR] = raw_val
-        if not ge_reformed and GROSS_E_VAR in p_data:
-            raw_val = p_data.pop(GROSS_E_VAR)
-            if GROSS_E_OVERRIDE_VAR not in p_data:
-                p_data[GROSS_E_OVERRIDE_VAR] = raw_val
+        for src_var, ov_var in _REDIRECT_MAP.items():
+            if src_var not in p_data:
+                continue
+            raw_val = p_data[src_var]
+            if isinstance(raw_val, dict):
+                keep_direct = {}
+                move_ov = (
+                    dict(p_data[ov_var]) if isinstance(p_data.get(ov_var), dict) else {}
+                )
+                moved_any = False
+                for p_k, v_k in raw_val.items():
+                    if not _is_reformed_at(src_var, p_k):
+                        if p_k not in move_ov:
+                            move_ov[p_k] = v_k
+                        moved_any = True
+                    else:
+                        keep_direct[p_k] = v_k
+                if moved_any:
+                    if keep_direct:
+                        p_data[src_var] = keep_direct
+                    else:
+                        p_data.pop(src_var, None)
+                    p_data[ov_var] = move_ov
+            elif not _is_reformed_at(src_var, default_period):
+                p_data.pop(src_var, None)
+                if ov_var not in p_data:
+                    p_data[ov_var] = raw_val
     return out
 
 
@@ -815,7 +873,14 @@ def install_ltss_mn_input_hooks():
         )
         is_noop_write = False
         p_norm = None
-        if ltss_active:
+        norm_scalar_arr = None
+        if ltss_active or (
+            sim is not None
+            and not in_builder
+            and not _IN_INVALIDATION.get()
+            and getattr(sim, "parent_branch", None) is not None
+            and np.ndim(array) == 0
+        ):
             try:
                 p_norm = (
                     period
@@ -827,16 +892,28 @@ def install_ltss_mn_input_hooks():
                     if prev_arr is not None:
                         prev_np = np.asarray(prev_arr)
                         new_np = np.asarray(array)
+                        was_scalar = new_np.ndim == 0 and prev_np.ndim > 0
+                        if was_scalar:
+                            new_np = np.broadcast_to(new_np, prev_np.shape)
                         if prev_np.shape == new_np.shape:
                             if np.issubdtype(prev_np.dtype, np.floating):
                                 new_cast = new_np.astype(prev_np.dtype, copy=False)
                                 is_noop_write = bool(
                                     np.array_equal(prev_np, new_cast, equal_nan=True)
                                 )
+                                if is_noop_write and was_scalar:
+                                    norm_scalar_arr = np.array(
+                                        new_cast, dtype=prev_np.dtype, copy=True
+                                    )
                             else:
                                 is_noop_write = bool(np.array_equal(prev_np, new_np))
+                                if is_noop_write and was_scalar:
+                                    norm_scalar_arr = np.array(
+                                        new_np, dtype=prev_np.dtype, copy=True
+                                    )
             except Exception:
                 is_noop_write = False
+                norm_scalar_arr = None
         residual = None
         if (
             res_name is not None
@@ -865,14 +942,19 @@ def install_ltss_mn_input_hooks():
                             is_noop_write = False
                 except Exception:
                     is_noop_write = False
-        result = set_input(holder, period, array, branch_name)
+        result = set_input(
+            holder,
+            period,
+            norm_scalar_arr if norm_scalar_arr is not None else array,
+            branch_name,
+        )
         if residual is not None:
             if sim is not None and res_name in sim.tax_benefit_system.variables:
                 res_holder = sim.get_holder(res_name)
                 if not res_holder.variable.is_neutralized:
                     set_input(res_holder, period, residual, branch_name)
         if (
-            var_name in (COUNTABLE_INCOME_VAR, GROSS_U_VAR, GROSS_E_VAR)
+            var_name in (COUNTABLE_INCOME_VAR, GROSS_U_VAR, GROSS_E_VAR, CSRA_VAR)
             and not in_builder
             and not holder.variable.is_neutralized
         ):
@@ -880,6 +962,7 @@ def install_ltss_mn_input_hooks():
                 COUNTABLE_INCOME_VAR: COUNTABLE_INCOME_OVERRIDE_VAR,
                 GROSS_U_VAR: GROSS_U_OVERRIDE_VAR,
                 GROSS_E_VAR: GROSS_E_OVERRIDE_VAR,
+                CSRA_VAR: CSRA_OVERRIDE_VAR,
             }[var_name]
             if sim is not None and ov_name in sim.tax_benefit_system.variables:
                 try:
@@ -963,6 +1046,8 @@ def install_ltss_mn_input_hooks():
                 cleanup_vars.append(GROSS_U_OVERRIDE_VAR)
             elif var_name == GROSS_E_VAR:
                 cleanup_vars.append(GROSS_E_OVERRIDE_VAR)
+            elif var_name == CSRA_VAR:
+                cleanup_vars.append(CSRA_OVERRIDE_VAR)
             if var_name in _ALL_MARKER_MAP:
                 cleanup_vars.append(_ALL_MARKER_MAP[var_name])
             if var_name in PRECISION_RESIDUAL_MAP:

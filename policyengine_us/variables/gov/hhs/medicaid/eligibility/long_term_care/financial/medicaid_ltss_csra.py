@@ -369,8 +369,10 @@ class medicaid_ltss_csra(Variable):
         mi_existing_ssi_exc = michigan & person(
             "mi_medicaid_ltss_existing_ssi_related_recipient_exception", period
         )
-        return where(
+        computed = where(
             has_spouse & supported & (~washington | valid_onset) & ~mi_existing_ssi_exc,
             allowance,
             0,
         )
+        csra_ov = person("medicaid_ltss_csra_override", period)
+        return where(csra_ov >= 0, csra_ov, computed)

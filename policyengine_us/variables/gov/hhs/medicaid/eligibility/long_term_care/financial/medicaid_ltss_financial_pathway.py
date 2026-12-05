@@ -698,9 +698,9 @@ class medicaid_ltss_financial_pathway(Variable):
                 person("is_ssi_aged", period.this_year),
             )
             # 20 CFR §§ 416.974 & 416.976: evaluate non-blind SGA using monthly
-            # LTSS earned income (when supplied) or annual SSI earned income
-            # (with payroll health premiums restored), minus qualifying monthly
-            # IRWE, unless is_ssi_disabled or ssi_engaged_in_sga is explicitly
+            # LTSS earned income (when supplied or reformed) or already-gross
+            # annual SSI earned income / 12, minus qualifying monthly IRWE,
+            # unless is_ssi_disabled or ssi_engaged_in_sga is explicitly
             # supplied for the year.
             b9_is_blind_yr = np.asarray(
                 person("is_blind", period.this_year), dtype=bool
@@ -851,32 +851,51 @@ class medicaid_ltss_financial_pathway(Variable):
                     _exact_sga_amount(ge_dir_raw32, ge_res_sga),
                     ge_ov_sga,
                 )
-            direct_e_sga = np.where(ge_ov_sga >= 0.0, ge_ov_sga, rep_e_sga)
-            if np.any(direct_e_sga < 0.0):
-                sga_sources = parameters(
-                    period.this_year
-                ).gov.ssa.ssi.income.sources.earned
-                sga_tbs_vars = (
-                    ri_sim_top.tax_benefit_system.variables
-                    if ri_sim_top is not None
-                    else {}
-                )
-                ann_ssi_e = np.zeros(person.count, dtype=np.float64)
-                for _src in sga_sources:
-                    if _src in sga_tbs_vars:
-                        ann_ssi_e = ann_ssi_e + _sga_recover_cents(
-                            person(_src, period.this_year)
-                        )
-                    else:
-                        _p_node = parameters(period.this_year)
-                        for _part in str(_src).split("."):
-                            _p_node = getattr(_p_node, _part)
-                        ann_ssi_e = ann_ssi_e + float(_p_node)
-            else:
-                ann_ssi_e = np.zeros(person.count, dtype=np.float64)
-            sga_mo_gross = np.where(
-                direct_e_sga >= 0.0, direct_e_sga, ann_ssi_e / MONTHS_IN_YEAR
+            from policyengine_us.tools.ltss_mn_inputs import _is_reformed_in_tbs
+
+            ge_reformed_sga = ri_sim_top is not None and _is_reformed_in_tbs(
+                ri_sim_top.tax_benefit_system,
+                "medicaid_ltss_gross_earned_income",
+                period_obj=period,
             )
+            if ge_reformed_sga:
+                sga_mo_gross = np.maximum(
+                    _exact_sga_amount(
+                        np.asarray(
+                            person("medicaid_ltss_gross_earned_income", period),
+                            dtype=np.float32,
+                        ),
+                        ge_res_sga,
+                    ),
+                    0.0,
+                )
+            else:
+                direct_e_sga = np.where(ge_ov_sga >= 0.0, ge_ov_sga, rep_e_sga)
+                if np.any(direct_e_sga < 0.0):
+                    sga_sources = parameters(
+                        period.this_year
+                    ).gov.ssa.ssi.income.sources.earned
+                    sga_tbs_vars = (
+                        ri_sim_top.tax_benefit_system.variables
+                        if ri_sim_top is not None
+                        else {}
+                    )
+                    ann_ssi_e = np.zeros(person.count, dtype=np.float64)
+                    for _src in sga_sources:
+                        if _src in sga_tbs_vars:
+                            ann_ssi_e = ann_ssi_e + _sga_recover_cents(
+                                person(_src, period.this_year)
+                            )
+                        else:
+                            _p_node = parameters(period.this_year)
+                            for _part in str(_src).split("."):
+                                _p_node = getattr(_p_node, _part)
+                            ann_ssi_e = ann_ssi_e + float(_p_node)
+                else:
+                    ann_ssi_e = np.zeros(person.count, dtype=np.float64)
+                sga_mo_gross = np.where(
+                    direct_e_sga >= 0.0, direct_e_sga, ann_ssi_e / MONTHS_IN_YEAR
+                )
             sga_irwe = np.maximum(
                 _sga_recover_cents(
                     person("medicaid_ltss_impairment_related_work_expenses", period)
@@ -1565,8 +1584,47 @@ class medicaid_ltss_financial_pathway(Variable):
 
             mc_elig_reformed = _is_mc_var_reformed("is_medicare_eligible")
             mc_enr_reformed = _is_mc_var_reformed("medicare_enrolled")
-            mc_p = parameters(ri_yr_sp).gov.hhs.medicare.eligibility
+            mc_p = parameters(period).gov.hhs.medicare.eligibility
             mc_min_age = float(mc_p.min_age)
+            # 42 CFR § 406.10(a)(1): Medicare Part A entitlement begins on the
+            # first day of the month in which an individual attains age 65 (not
+            # SSI's first-of-month attainment rule), so a mid-month 65th
+            # birthday qualifies in that calendar month.
+            ri_mc_age_sp = np.asarray(ri_age_sp, dtype=np.float64)
+            if ri_sim_top is not None:
+                _mc_tbs_v = ri_sim_top.tax_benefit_system.variables
+                _mc_by_h = (
+                    person.get_holder("birth_year")
+                    if "birth_year" in _mc_tbs_v
+                    else None
+                )
+                if _mc_by_h is not None and ri_yr_sp in set(
+                    _mc_by_h.get_input_periods(branch_name=ri_bn_top)
+                ):
+                    _mc_by = np.asarray(person("birth_year", ri_yr_sp), dtype=np.int64)
+                    _mc_bm = (
+                        np.asarray(
+                            person("social_security_birth_month", ri_yr_sp),
+                            dtype=np.int64,
+                        )
+                        if "social_security_birth_month" in _mc_tbs_v
+                        else np.zeros(person.count, dtype=np.int64)
+                    )
+                    if "birth_month" in _mc_tbs_v:
+                        _mc_bm_raw = np.asarray(
+                            person("birth_month", ri_yr_sp), dtype=np.int64
+                        )
+                        _mc_bm = np.where(_mc_bm_raw > 0, _mc_bm_raw, _mc_bm)
+                    _mc_by_age = (
+                        period.start.year
+                        - _mc_by
+                        - np.where((_mc_bm > 0) & (_mc_bm > period.start.month), 1, 0)
+                    )
+                    ri_mc_age_sp = np.where(
+                        _mc_by > 0,
+                        np.maximum(ri_mc_age_sp, _mc_by_age.astype(np.float64)),
+                        ri_mc_age_sp,
+                    )
             mc_gets_ssdi = person("social_security_disability", ri_yr_sp) > 0
             mc_months = person("months_receiving_social_security_disability", ri_yr_sp)
             mc_dis_elig = mc_gets_ssdi & (
@@ -1582,7 +1640,7 @@ class medicaid_ltss_financial_pathway(Variable):
             mc_part_a_q = (
                 person("medicare_quarters_of_coverage", ri_yr_sp)
                 >= parameters(
-                    ri_yr_sp
+                    period
                 ).gov.hhs.medicare.part_a.premium_free_quarters_threshold
             )
             mc_can_enroll_age = (
@@ -1590,7 +1648,7 @@ class medicaid_ltss_financial_pathway(Variable):
             )
             ri_mc_dis_only = mc_dis_elig & mc_allowed
             ri_mc_monthly_elig = (
-                (ri_age_sp >= mc_min_age) & mc_can_enroll_age
+                (ri_mc_age_sp >= mc_min_age) & mc_can_enroll_age
             ) | ri_mc_dis_only
             ri_mc_elig = (
                 person("is_medicare_eligible", ri_yr_sp)
@@ -1605,7 +1663,7 @@ class medicaid_ltss_financial_pathway(Variable):
                 person("medicare_enrolled", ri_yr_sp)
                 if mc_enr_reformed
                 else where(
-                    (ri_age_sp < mc_min_age)
+                    (ri_mc_age_sp < mc_min_age)
                     & ~mc_enr_row_explicit
                     & (ltss_age_supplied | mc_enr_direct_in),
                     False,

@@ -33,12 +33,14 @@ class medicaid_ltss_excluded_impairment_related_work_expenses(Variable):
     def formula_2026_01_01(person, period, parameters):
         from policyengine_us.tools.ltss_mn_inputs import compute_ltss_month_age
 
-        disabled = person("meets_ssi_disability_criteria", period.this_year)
-        blind = person("is_blind", period.this_year)
-        aged_threshold = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
         state = person.household("state_code", period)
         states = state.possible_values
         b9_state = (state == states.MI) | (state == states.WI) | (state == states.RI)
+        disabled = person("meets_ssi_disability_criteria", period.this_year) | (
+            b9_state & (person("social_security_disability", period.this_year) > 0)
+        )
+        blind = person("is_blind", period.this_year)
+        aged_threshold = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
         ann_below = person("age", period.this_year) < aged_threshold
         if np.any(b9_state):
             sim_ir = getattr(person, "simulation", None)

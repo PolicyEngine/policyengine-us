@@ -145,6 +145,40 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         pathways = pathway.possible_values
         assistance_unit_size = person("medicaid_ltss_assistance_unit_size", period)
         resources = person("medicaid_ltss_countable_resources", period)
+        _cr_sim = getattr(person, "simulation", None)
+        _cr_bn = getattr(_cr_sim, "branch_name", "default")
+        _cr_h = (
+            person.get_holder("medicaid_ltss_countable_resources")
+            if _cr_sim is not None
+            else None
+        )
+        _cr_direct_in = _cr_h is not None and (
+            period in _cr_h.get_input_periods(branch_name=_cr_bn)
+        )
+        if _cr_direct_in:
+            _cr_mk_h = (
+                person.get_holder("medicaid_ltss_countable_resources_explicit_marker")
+                if "medicaid_ltss_countable_resources_explicit_marker"
+                in _cr_sim.tax_benefit_system.variables
+                else None
+            )
+            if _cr_mk_h is not None and period in _cr_mk_h.get_input_periods(
+                branch_name=_cr_bn
+            ):
+                _cr_row_exp = np.asarray(
+                    person("medicaid_ltss_countable_resources_explicit_marker", period),
+                    dtype=bool,
+                )
+                if not np.all(_cr_row_exp):
+                    _ind_res = person(
+                        "medicaid_ltss_individual_countable_resources", period
+                    )
+                    _ind_res_au = where(
+                        assistance_unit_size == 2,
+                        person.marital_unit.sum(_ind_res),
+                        _ind_res,
+                    )
+                    resources = where(_cr_row_exp, resources, _ind_res_au)
 
         ssi_resource_limit = parameters(period).gov.ssa.ssi.eligibility.resources.limit
         texas_or_delaware = (state == states.TX) | (state == states.DE)
@@ -311,6 +345,40 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             csra_holder is not None
             and period in csra_holder.get_input_periods(branch_name=branch_name)
         )
+        csra_ov_explicit = np.asarray(
+            person("medicaid_ltss_csra_override", period) >= 0, dtype=bool
+        )
+        csra_row_explicit = (
+            np.full(person.count, direct_csra_override, dtype=bool) | csra_ov_explicit
+        )
+        if direct_csra_override and getattr(person, "simulation", None) is not None:
+            _csra_mk_h = (
+                person.get_holder("medicaid_ltss_csra_explicit_marker")
+                if "medicaid_ltss_csra_explicit_marker"
+                in person.simulation.tax_benefit_system.variables
+                else None
+            )
+            if _csra_mk_h is not None and period in _csra_mk_h.get_input_periods(
+                branch_name=branch_name
+            ):
+                csra_row_explicit = np.asarray(
+                    person("medicaid_ltss_csra_explicit_marker", period), dtype=bool
+                )
+                if not np.all(csra_row_explicit):
+                    _csra_v = person.simulation.tax_benefit_system.variables.get(
+                        "medicaid_ltss_csra"
+                    )
+                    _csra_fn = (
+                        _csra_v.get_formula(period) if _csra_v is not None else None
+                    )
+                    if _csra_fn is not None:
+                        _csra_calc = _csra_fn(person, period, parameters)
+                        csra = where(csra_row_explicit, csra, _csra_calc)
+                        csra64 = where(
+                            csra_row_explicit,
+                            csra64,
+                            _recover_cents_legacy(_csra_calc),
+                        )
         csra_reformed = False
         if getattr(person, "simulation", None) is not None:
             from policyengine_us.system import system as _baseline_system
@@ -468,7 +536,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & ~mi_pre_1989
             & ~wi_pre_1989
             & ~ri_pre_1989
-            & (not direct_csra_override)
+            & ~csra_row_explicit
             & (not csra_reformed)
         )
         csra64 = where(
