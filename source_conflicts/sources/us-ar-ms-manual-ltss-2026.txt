@@ -10,6 +10,7 @@ NOTE:When one spouse enters a nursing facility (NF) and the other does not, the 
 === MS F-152 DCO Institutional Status (MS Manual 01/01/22, p. 235) ===
 Evidence of institutional status includes without limitation, any written document or record from a hospital or nursing facility that verifies that the individual was in the hospital or nursing facility for thirty (30) consecutive calendar days. Refer to MS F-150.
 When an individual cannot meet the institutional status requirement, the application will be denied, unless the individual dies before meeting the thirty-day requirement. In that case, certification may be made for the actual days spent in the facility.
+With medical documentation, such as a physician's statement, hospital records, etc., that the patient is "likely to remain" in the institution or facility for a period of thirty (30) days, the rules may be applied and the individual may be certified, if the individual is otherwise eligible, before a period of thirty (30) days has passed. If the case was opened and the patient does not remain institutionalized thirty (30) days, no penalty will be imposed on the patient if there is likely to remain documentation in the case record. "Likely to remain" applies only to individuals in facilities with community spouses. Single individuals must meet the thirty (30) day institutionalization requirement.
 
 === MS E-517 Home Equity Limit - Long Term Services and Supports (p. 188) ===
 EXCEPTIONS: The home equity limit does not apply to:

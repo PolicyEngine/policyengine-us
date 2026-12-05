@@ -322,6 +322,93 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                     modified = True
                     if modified:
                         p_data[ltci_key] = out_d
+                if axes_list is not None:
+                    person_keys_ltci = list(people.keys())
+                    new_axes = []
+                    axes_changed = False
+                    for dim in axes_list:
+                        if not isinstance(dim, list):
+                            new_axes.append(dim)
+                            continue
+                        new_dim = []
+                        for ax in dim:
+                            if not (
+                                isinstance(ax, dict) and ax.get("name") == ltci_key
+                            ):
+                                new_dim.append(ax)
+                                continue
+                            ax_p_raw = ax.get("period") or default_period
+                            try:
+                                ax_p_obj = pe_periods.period(str(ax_p_raw))
+                            except Exception:
+                                new_dim.append(ax)
+                                continue
+                            if ax_p_obj not in mixed_ltci_years:
+                                new_dim.append(ax)
+                                continue
+                            yr = ax_p_obj.start.year
+                            ax_idx = ax.get("index", 0)
+                            explicit_months = {}
+                            if isinstance(ax_idx, int) and 0 <= ax_idx < len(
+                                person_keys_ltci
+                            ):
+                                p_d = people.get(person_keys_ltci[ax_idx])
+                                if isinstance(p_d, dict) and isinstance(
+                                    p_d.get(ltci_key), dict
+                                ):
+                                    for mk, mv in p_d[ltci_key].items():
+                                        if mv is None:
+                                            continue
+                                        try:
+                                            mp_o = pe_periods.period(str(mk))
+                                            if (
+                                                mp_o.unit == "month"
+                                                and mp_o.size == 1
+                                                and mp_o.start.year == yr
+                                            ):
+                                                explicit_months[mp_o] = float(mv)
+                                        except Exception:
+                                            pass
+                            if ltci_set_input_name == "set_input_divide_by_period":
+                                rem_months = [
+                                    pe_periods.period(f"{yr}-{m:02d}")
+                                    for m in range(1, 13)
+                                    if pe_periods.period(f"{yr}-{m:02d}")
+                                    not in explicit_months
+                                ]
+                                if rem_months:
+                                    exp_sum = sum(explicit_months.values())
+                                    n_rem = float(len(rem_months))
+                                    ax_min = (float(ax["min"]) - exp_sum) / n_rem
+                                    ax_max = (float(ax["max"]) - exp_sum) / n_rem
+                                    for rm in rem_months:
+                                        m_ax = dict(ax)
+                                        m_ax["period"] = str(rm)
+                                        m_ax["min"] = ax_min
+                                        m_ax["max"] = ax_max
+                                        new_dim.append(m_ax)
+                                    axes_changed = True
+                                else:
+                                    new_dim.append(ax)
+                            else:
+                                for mp in sorted(
+                                    (
+                                        mp
+                                        for mp in ltci_month_periods
+                                        if mp.start.year == yr
+                                        and mp not in explicit_months
+                                    ),
+                                    key=lambda p_k: p_k.start,
+                                ):
+                                    m_ax = dict(ax)
+                                    m_ax["period"] = str(mp)
+                                    new_dim.append(m_ax)
+                                axes_changed = True
+                        new_axes.append(new_dim)
+                    if axes_changed:
+                        situation = dict(situation)
+                        situation["axes"] = new_axes
+                        axes_list = new_axes
 
             for var_key, marker_key in sparse_marker_pairs:
                 all_periods = set()
@@ -1228,23 +1315,51 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
         mem_st = getattr(dep_h, "_memory_storage", None)
         disk_st = getattr(dep_h, "_disk_storage", None)
 
-        def _read_genuine_user_input(inp_p):
-            if callable(get_stored):
-                return get_stored(inp_p, branch)
+        def _branch_owns_period(inp_p):
+            return (mem_st is not None and mem_st.has(inp_p, branch)) or (
+                disk_st is not None and disk_st.has(inp_p, branch)
+            )
+
+        def _read_exact_branch_user_input(inp_p):
             if callable(stores_ui):
                 for loc, st_obj in (("memory", mem_st), ("disk", disk_st)):
-                    if st_obj is not None and stores_ui(
-                        inp_p, branch, storage_name=loc
+                    if (
+                        st_obj is not None
+                        and st_obj.has(inp_p, branch)
+                        and stores_ui(inp_p, branch, storage_name=loc)
                     ):
                         val = st_obj.get(inp_p, branch)
                         if val is not None:
                             return val
                 return None
-            return dep_h.get_array(inp_p, branch_name=branch)
+            for st_obj in (mem_st, disk_st):
+                if (
+                    st_obj is not None
+                    and st_obj.has(inp_p, branch)
+                    and not st_obj.is_derived(inp_p, branch)
+                ):
+                    val = st_obj.get(inp_p, branch)
+                    if val is not None:
+                        return val
+            return None
+
+        def _read_exact_branch_raw(inp_p):
+            for st_obj in (mem_st, disk_st):
+                if (
+                    st_obj is not None
+                    and st_obj.has(inp_p, branch)
+                    and not st_obj.is_derived(inp_p, branch)
+                ):
+                    val = st_obj.get(inp_p, branch)
+                    if val is not None:
+                        return val
+            return None
 
         saved_inputs = {}
         saved_raw_caches = {}
         for inp_p in input_periods:
+            if not _branch_owns_period(inp_p):
+                continue
             if not any(
                 inp_p.start <= td.stop and td.start <= inp_p.stop for td in to_delete
             ):
@@ -1255,18 +1370,18 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
                 else True
             )
             if is_user_input:
-                arr = _read_genuine_user_input(inp_p)
+                arr = _read_exact_branch_user_input(inp_p)
                 if arr is not None:
                     saved_inputs[inp_p] = arr.copy()
                 else:
                     # Stale _user_input_keys entry with no surviving genuine user
                     # input (e.g., overwritten in the same tier by a raw cache):
                     # preserve as a raw cache only, never promote via set_input.
-                    raw_arr = dep_h.get_array(inp_p, branch_name=branch)
+                    raw_arr = _read_exact_branch_raw(inp_p)
                     if raw_arr is not None:
                         saved_raw_caches[inp_p] = raw_arr.copy()
             else:
-                arr = dep_h.get_array(inp_p, branch_name=branch)
+                arr = _read_exact_branch_raw(inp_p)
                 if arr is not None:
                     saved_raw_caches[inp_p] = arr.copy()
         for kp in to_delete:
@@ -1274,10 +1389,10 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
             if _fast_cache is not None:
                 _fast_cache.pop((dep, kp), None)
         for inp_p, inp_arr in saved_inputs.items():
-            if inp_p not in dep_h.get_input_periods(branch_name=branch):
+            if not _branch_owns_period(inp_p):
                 dep_h.set_input(inp_p, inp_arr, branch_name=branch)
         for inp_p, cache_arr in saved_raw_caches.items():
-            if inp_p not in dep_h.get_known_periods(branch_name=branch):
+            if not _branch_owns_period(inp_p):
                 dep_h.put_in_cache(cache_arr, inp_p, branch)
 
 

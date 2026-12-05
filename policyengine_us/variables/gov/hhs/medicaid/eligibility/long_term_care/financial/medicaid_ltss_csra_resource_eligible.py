@@ -426,7 +426,39 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                             kp_exp = np.ones(fb_arr.shape, dtype=bool)
                         take = (~resolved) & kp_exp
                         if np.any(take):
-                            fb_arr = np.where(take, kp_vals, fb_arr)
+                            kp_use = kp_vals
+                            up_path = getattr(var_obj, "uprating", None)
+                            if (
+                                up_path is not None
+                                and kp.unit
+                                == getattr(var_obj, "definition_period", None)
+                                and kp.start < period.start
+                            ):
+                                try:
+                                    from policyengine_core.parameters import (
+                                        get_parameter as _get_param,
+                                    )
+                                    from policyengine_core.simulations.simulation import (
+                                        _uprating_index_value as _up_idx_val,
+                                    )
+
+                                    up_node = _get_param(
+                                        person.simulation.tax_benefit_system.parameters,
+                                        up_path,
+                                    )
+                                    v_src = _up_idx_val(up_node, kp.start)
+                                    v_dst = _up_idx_val(up_node, period.start)
+                                    if (
+                                        v_src is not None
+                                        and v_dst is not None
+                                        and v_src != 0
+                                    ):
+                                        kp_use = np.asarray(
+                                            kp_vals, dtype=np.float64
+                                        ) * (float(v_dst) / float(v_src))
+                                except Exception:
+                                    pass
+                            fb_arr = np.where(take, kp_use, fb_arr)
                             resolved = resolved | take
             if getattr(var_obj, "defined_for", None) is not None:
                 fb_arr = np.where(csra_df_mask, fb_arr, var_default)
