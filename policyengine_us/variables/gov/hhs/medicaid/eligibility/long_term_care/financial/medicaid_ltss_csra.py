@@ -127,6 +127,9 @@ class medicaid_ltss_csra(Variable):
         utah = state == states.UT
         montana = state == states.MT
         north_dakota = state == states.ND
+        massachusetts = state == states.MA
+        minnesota = state == states.MN
+        missouri = state == states.MO
         floor = select(
             [
                 (state == states.TX)
@@ -155,7 +158,8 @@ class medicaid_ltss_csra(Variable):
                 | nebraska
                 | utah
                 | montana
-                | north_dakota,
+                | north_dakota
+                | missouri,
                 state == states.DE,
                 washington,
                 south_carolina,
@@ -328,6 +332,16 @@ class medicaid_ltss_csra(Variable):
         nd_pre_1989 = north_dakota & person(
             "nd_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
         )
+        # Candidate: us-ma:medicaid-ltss-csra-most-recent-vs-first-snapshot
+        ma_pre_1989 = massachusetts & person(
+            "ma_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        mn_pre_1989 = minnesota & person(
+            "mn_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        mo_pre_1989 = missouri & person(
+            "mo_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
         start_year = person(
             "wa_medicaid_ltss_most_recent_institutionalization_start_year", period
         )
@@ -370,8 +384,19 @@ class medicaid_ltss_csra(Variable):
                 | ne_pre_1989
                 | ut_pre_1989
                 | mt_pre_1989
-                | nd_pre_1989,
-                florida | georgia | alaska | mississippi | wyoming,
+                | nd_pre_1989
+                | ma_pre_1989
+                | mn_pre_1989
+                | mo_pre_1989,
+                # Candidate: us-ma:medicaid-ltss-csra-unindexed-regulation
+                # Candidate: us-mn:medicaid-ltss-csra-unindexed-statute
+                florida
+                | georgia
+                | alaska
+                | mississippi
+                | wyoming
+                | massachusetts
+                | minnesota,
                 louisiana,
                 nevada,
                 colorado,
@@ -432,6 +457,9 @@ class medicaid_ltss_csra(Variable):
             | utah
             | montana
             | north_dakota
+            | massachusetts
+            | minnesota
+            | missouri
         )
         valid_onset = (
             (start_year >= 1)

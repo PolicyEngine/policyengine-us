@@ -1,0 +1,10 @@
+description: Monthly personal-needs allowance (PNA) deducted from countable income for Massachusetts MassHealth long-term-care facility residents (130 CMR 520.025; 130 CMR 520.026(A)).
+values:
+  2025-01-01: 72.80
+metadata:
+  unit: currency-USD
+  period: month
+  label: Massachusetts Medicaid LTSS personal needs allowance
+  reference:
+    - title: 130 CMR 520.025 & 520.026(A) — Long-Term-Care Income Standard and Personal-Needs Allowance
+      href: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-520-026

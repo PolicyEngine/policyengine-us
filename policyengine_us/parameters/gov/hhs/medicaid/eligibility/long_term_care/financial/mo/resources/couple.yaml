@@ -1,0 +1,12 @@
+description: Couple countable resource limit for Missouri MO HealthNet Aged, Blind, and Disabled (MHABD) eligibility, CPI-adjusted annually every July 1 (RSMo § 208.010; MO DSS MHABD Manual § 0805.015.05).
+values:
+  2025-01-01: 11_818.50
+  2025-07-01: 12_137.60
+  2026-07-01: 12_441.00
+metadata:
+  unit: currency-USD
+  period: month
+  label: Missouri Medicaid LTSS couple resource limit
+  reference:
+    - title: RSMo § 208.010 & MO DSS MHABD Manual § 0805.015.05 — MHABD Couple Resource Maximum
+      href: https://revisor.mo.gov/main/OneSection.aspx?section=208.010

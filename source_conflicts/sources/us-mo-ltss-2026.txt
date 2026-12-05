@@ -1,0 +1,17 @@
+Source: https://revisor.mo.gov/main/OneSection.aspx?section=208.010 ; https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0805-000-00/0805-015-00/0805-015-05/ ; https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0815-000-00/0815-030-00/0815-030-05/ ; https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0815-000-00/0815-030-00/0815-030-10/0815-030-10-05/ ; https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0815-000-00/0815-030-00/0815-030-10/0815-030-10-10/ ; https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/appendix-b-maintenance-standards-for-allotments/ ; https://www.law.cornell.edu/uscode/text/42/1396r-5
+Extracted: Verbatim RSMo § 208.010 and Missouri DSS MHABD Manual §§ 0805.015.05, 0815.030.05-.20, and Appendix B on 2026-12-05
+
+=== MO DSS MHABD Manual § 0815.030.05 & § 0815.030.10.05 (Vendor Surplus & $50 PNA) ===
+"The first step of the vendor surplus computation is to review all gross income sources for the participant and members of the household. Determine the total gross income from all sources..." (§ 0815.030.05)
+"Allow a $50 personal needs allowance standard for vendor participants. Allow the $50 personal needs allowance for participants receiving a $90 reduced VA pension..." (§ 0815.030.10.05)
+
+=== RSMo § 208.010 & MO DSS MHABD Manual § 0805.015.05 (CPI-Adjusted MHABD Resource Maximum) ===
+Under RSMo § 208.010, Missouri's MHABD countable resource limits adjust annually each July 1 by CPI: $6,068.80 individual / $12,137.60 couple (eff. July 1, 2025 through June 30, 2026) and $6,220.50 individual / $12,441.00 couple (eff. July 1, 2026).
+
+=== MO DSS MHABD Appendix B (Stale & Rounded MMMNA Table Conflict) ===
+"Appendix B – Maintenance Standards for Allotments
+EFFECTIVE DATE | MINIMUM MAINTENANCE | SHELTER STANDARD | UTILITY STANDARD | TELEPHONE STANDARD | MAXIMUM MAINTENANCE
+01-01-25 | $2555.00 | $767.00 | $495.00 | $79.00 | $3948.00"
+
+=== Federal Statutory Conflict ===
+1. us-mo:medicaid-ltss-mmmna-appendix-b-stale-and-rounded: 42 U.S.C. § 1396r-5(d)(3)(A)-(C), (d)(4)(A), and (g) (CMS 2026 CIBs) set exact 2026 federal MMMNA standards ($2,643.75 basic / $793.125 excess shelter Jan-Jun 2026; $2,705.00 basic / $811.50 excess shelter Jul-Dec 2026; $4,066.50 max cap), whereas MO DSS MHABD Manual Appendix B stops at 01-01-25 and rounds to whole dollars ($2,555 / $767 / $3,948). PolicyEngine US follows federal statutory figures.

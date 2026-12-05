@@ -2791,3 +2791,47 @@
       - UNMODELED
       - INSTITUTIONAL_MEDICALLY_NEEDY
       - UNMODELED
+
+- name: Batch 13 — Massachusetts, Minnesota, and Missouri pure institutional medically needy pathway routing and HCBS fail-closed.
+  period: 2026-07
+  input:
+    people:
+      ma_inst:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      mn_inst:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      mo_inst:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ma_hcbs_unmodeled:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: HCBS
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m1: {members: [ma_inst]}
+      m2: {members: [mn_inst]}
+      m3: {members: [mo_inst]}
+      m4: {members: [ma_hcbs_unmodeled]}
+    households:
+      h1: {members: [ma_inst, ma_hcbs_unmodeled], state_code: {2026: MA}}
+      h2: {members: [mn_inst], state_code: {2026: MN}}
+      h3: {members: [mo_inst], state_code: {2026: MO}}
+  output:
+    medicaid_ltss_financial_pathway:
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - UNMODELED

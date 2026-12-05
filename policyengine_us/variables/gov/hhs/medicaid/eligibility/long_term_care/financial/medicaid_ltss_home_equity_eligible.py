@@ -151,10 +151,12 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 "nm_medicaid_ltss_grandfathered_pre_march_2018_home_equity", period
             )
         )
+        # Candidate: us-mn:medicaid-ltss-home-equity-unindexed-statute
         elects_federal_maximum = (
             (state == states.WA)
             | (state == states.NJ)
             | (state == states.CO)
+            | (state == states.MA)
             | nm_grandfathered_max
         )
         # CMS-approved SPA WY-26-0004 (approved June 12, 2026) increases
@@ -396,6 +398,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | (state == states.UT)
             | (state == states.MT)
             | (state == states.ND)
+            | (state == states.MA)
+            | (state == states.MN)
+            | (state == states.MO)
             | (
                 (state == states.SC)
                 & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
