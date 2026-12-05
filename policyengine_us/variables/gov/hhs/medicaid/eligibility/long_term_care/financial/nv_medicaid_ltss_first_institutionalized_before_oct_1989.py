@@ -18,7 +18,7 @@ class nv_medicaid_ltss_first_institutionalized_before_oct_1989(Variable):
     )
     reference = (
         "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396r-5.htm",
-        "https://dwss.nv.gov/uploadedFiles/dwssnvgov/content/Home/Features/F-100.pdf",
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/mam/f-100-long-term-care-services-ada-8.2025.pdf",
     )
 
     def formula(person, period, parameters):

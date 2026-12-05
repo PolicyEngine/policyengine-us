@@ -192,6 +192,16 @@ class medicaid_ltss_financial_pathway(Variable):
         "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=47.07.020&secEnd=47.07.020",
         "https://www.law.cornell.edu/regulations/alaska/7-AAC-100.502",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=26",
+        "https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-for-care-in-nursing-facility.html",
+        "https://www.law.cornell.edu/regulations/kentucky/907-KAR-20-005",
+        "https://humanservices.arkansas.gov/rules/medical-services-policy-manual/",
+        "https://www.legis.iowa.gov/docs/iac/chapter/09-02-2026.441.75.pdf",
+        "https://www.legis.iowa.gov/docs/code/2026/633C.3.pdf",
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/B-300_MAABD_MEDICAL_CATEGORIES_Mar_17.pdf#page=12",
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/mam/f-100-long-term-care-services-ada-8.2025.pdf",
+        "https://msp.scdhhs.gov/mppm/",
+        "https://www.medicaid.gov/medicaid/spa/downloads/SC-25-0011.pdf#page=10",
+        "https://www.ecfr.gov/current/title-20/chapter-III/part-416/subpart-A/section-416.120",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -466,6 +476,24 @@ class medicaid_ltss_financial_pathway(Variable):
             & (birth_year > 0)
             & ((period.start.year - birth_year) > 18)
         )
+        # Under 20 CFR 416.120(c)(4) and SSA POMS SI 01310.115, a person born
+        # on January 1 attains age 18 on December 31 of the preceding year, so
+        # December of that attainment year (period.start.year - birth_year == 17,
+        # or explicit monthly_age=18 without a birth_year placing them >= 18)
+        # is still the attainment month during which parental deeming applies.
+        born_jan_1_attains_in_dec = (
+            (cur_month == 12)
+            & (birth_month == 1)
+            & (birth_day == 1)
+            & ~(
+                use_birth_year_prior
+                & (birth_year > 0)
+                & ((period.start.year - birth_year) >= 18)
+            )
+        )
+        born_first_of_next_month = (
+            (birth_day == 1) & (birth_month == cur_month + 1) & ~turned_18_prior_year
+        ) | born_jan_1_attains_in_dec
         nv_sc_minor_deemable_age = (
             (effective_age < 18)
             | (
@@ -475,6 +503,7 @@ class medicaid_ltss_financial_pathway(Variable):
                     (birth_month == 0)
                     | (birth_month > cur_month)
                     | ((birth_month == cur_month) & ~born_first_of_cur_month)
+                    | born_jan_1_attains_in_dec
                 )
             )
             | (
@@ -482,6 +511,7 @@ class medicaid_ltss_financial_pathway(Variable):
                 & (
                     (birth_month == 0)
                     | ((birth_month == cur_month) & ~born_first_of_cur_month)
+                    | born_first_of_next_month
                 )
             )
         )

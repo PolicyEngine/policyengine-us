@@ -595,10 +595,10 @@ def _mark_ltss_explicit_marital_separation_inputs(situation, default_period=None
     axes = situation.get("axes")
     active_pairs = []
     for src_var, marker_var in sparse_pairs:
-        has_axis = isinstance(axes, list) and any(
+        has_axis = isinstance(axes, (list, tuple)) and any(
             isinstance(ax, dict) and ax.get("name") == src_var
             for dim in axes
-            if isinstance(dim, list)
+            if isinstance(dim, (list, tuple))
             for ax in dim
         )
         has_input = any(
@@ -636,12 +636,14 @@ def _mark_ltss_explicit_marital_separation_inputs(situation, default_period=None
             import numbers
 
             for dim in situation["axes"]:
-                if not isinstance(dim, list):
+                if not isinstance(dim, (list, tuple)):
                     continue
                 for ax in dim:
                     if not isinstance(ax, dict) or ax.get("name") != src_var:
                         continue
                     ax_idx = ax.get("index", 0)
+                    if ax_idx is None:
+                        ax_idx = 0
                     ax_p = ax.get("period") or default_period
                     if (
                         isinstance(ax_idx, numbers.Integral)

@@ -56,6 +56,10 @@ class medicaid_ltss_special_income_limit(Variable):
         "https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-for-care-in-nursing-facility.html",
         "https://www.law.cornell.edu/regulations/kentucky/907-KAR-20-005",
         "https://humanservices.arkansas.gov/rules/medical-services-policy-manual/",
+        "https://www.legis.iowa.gov/docs/iac/chapter/09-02-2026.441.75.pdf",
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/B-300_MAABD_MEDICAL_CATEGORIES_Mar_17.pdf#page=12",
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/mam/f-100-long-term-care-services-ada-8.2025.pdf",
+        "https://msp.scdhhs.gov/mppm/",
     )
 
     def formula_2026_01_01(person, period, parameters):

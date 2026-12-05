@@ -7499,3 +7499,282 @@ def test_batch7_round27_regressions():
                 "is_medicaid_ltss_financial_threshold_eligible", PERIOD
             )[1]
         )
+
+
+def test_batch7_round34_regressions():
+    """Verify Batch 7 Round-34 fixes (tuple axes & index=None explicit marker, count=1 axis ignoring max, overwritten earlier minor axis, swept adult age-order reversal ambiguity, null is_child / expression '1 - 1' / annual age=18 with monthly_age=17.9, and NV/SC Jan-1 birthday December attainment month)."""
+    YEAR = "2026"
+    PERIOD = "2026-07"
+
+    for st in ("NV", "SC"):
+        # P2 #2: Tuple axes and index=None set explicit monthly_age marker so age=0 stays UNMODELED.
+        sim_tup = Simulation(
+            situation={
+                "people": {
+                    "infant": {
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                        "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                        "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                        "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                        "medicaid_ltss_is_month_of_institutional_admission": {
+                            PERIOD: True
+                        },
+                    }
+                },
+                "marital_units": {"m": {"members": ["infant"]}},
+                "households": {"h": {"members": ["infant"], "state_code": {YEAR: st}}},
+                "axes": (
+                    (
+                        {
+                            "name": "monthly_age",
+                            "index": None,
+                            "min": 0,
+                            "max": 1,
+                            "count": 2,
+                            "period": PERIOD,
+                        },
+                    ),
+                ),
+            }
+        )
+        assert (
+            sim_tup.calculate(
+                "medicaid_ltss_financial_pathway", PERIOD
+            ).decode_to_str()[0]
+            == "UNMODELED"
+        )
+        assert not bool(
+            sim_tup.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[
+                0
+            ]
+        )
+
+        # P2 #3a: One-point axis (count=1, min=38, max=0) stores only 38 -> valid couple preserved.
+        sim_c1 = Simulation(
+            situation={
+                "people": {
+                    "spouse_a": {"age": {YEAR: 42}},
+                    "spouse_b": {},
+                },
+                "families": {
+                    "f": {
+                        "members": ["spouse_a", "spouse_b"],
+                        "is_married": {YEAR: True},
+                    }
+                },
+                "tax_units": {"tu": {"members": ["spouse_a", "spouse_b"]}},
+                "households": {
+                    "h": {"members": ["spouse_a", "spouse_b"], "state_code": {YEAR: st}}
+                },
+                "axes": [
+                    [
+                        {
+                            "name": "monthly_age",
+                            "index": 1,
+                            "min": 38,
+                            "max": 0,
+                            "count": 1,
+                            "period": PERIOD,
+                        }
+                    ]
+                ],
+            }
+        )
+        assert int(sim_c1.populations["marital_unit"].count) == 1
+
+        # P2 #3b: Later axis overwrites earlier minor axis -> valid couple preserved.
+        sim_ov = Simulation(
+            situation={
+                "people": {
+                    "spouse_a": {"age": {YEAR: 42}},
+                    "spouse_b": {},
+                },
+                "families": {
+                    "f": {
+                        "members": ["spouse_a", "spouse_b"],
+                        "is_married": {YEAR: True},
+                    }
+                },
+                "tax_units": {"tu": {"members": ["spouse_a", "spouse_b"]}},
+                "households": {
+                    "h": {"members": ["spouse_a", "spouse_b"], "state_code": {YEAR: st}}
+                },
+                "axes": [
+                    [
+                        {
+                            "name": "monthly_age",
+                            "index": 1,
+                            "min": 0,
+                            "max": 5,
+                            "count": 2,
+                            "period": PERIOD,
+                        },
+                        {
+                            "name": "monthly_age",
+                            "index": 1,
+                            "min": 38,
+                            "max": 40,
+                            "count": 2,
+                            "period": PERIOD,
+                        },
+                    ]
+                ],
+            }
+        )
+        # 2 cells x 1 marital unit per cell = 2 marital units (not 4 singletons).
+        assert int(sim_ov.populations["marital_unit"].count) == 2
+
+        # P2 #3c: Swept adult changes age order among 3 adults -> ambiguous, no pinned spouse.
+        sim_swap = Simulation(
+            situation={
+                "people": {
+                    "a": {"age": {YEAR: 50}},
+                    "b": {"age": {YEAR: 40}},
+                    "c": {},
+                },
+                "tax_units": {"tu": {"members": ["a", "b", "c"]}},
+                "households": {
+                    "h": {"members": ["a", "b", "c"], "state_code": {YEAR: st}}
+                },
+                "axes": [
+                    [
+                        {
+                            "name": "monthly_age",
+                            "index": 2,
+                            "min": 30,
+                            "max": 45,
+                            "count": 2,
+                            "period": PERIOD,
+                        }
+                    ]
+                ],
+            }
+        )
+        # 2 cells x 3 singletons = 6 marital units.
+        assert int(sim_swap.populations["marital_unit"].count) == 6
+
+        # P2 #4: Null is_child, expression "1 - 1", and annual age=18 + monthly_age=17.9
+        # all recognize minority and prevent false spouse pairing in married families.
+        for child_inputs in (
+            {"is_child": {YEAR: None}, "monthly_age": {PERIOD: 0}},
+            {"monthly_age": {PERIOD: "1 - 1"}},
+            {"age": {YEAR: 18}, "monthly_age": {PERIOD: 17.9}},
+        ):
+            sim_min = Simulation(
+                situation={
+                    "people": {
+                        "parent": {"age": {YEAR: 45}},
+                        "child": {
+                            **child_inputs,
+                            "is_ssi_aged_blind_disabled": {YEAR: True},
+                            "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                            "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                            "medicaid_ltss_non_delaware_assistance_unit_size": {
+                                PERIOD: 1
+                            },
+                            "medicaid_ltss_is_month_of_institutional_admission": {
+                                PERIOD: True
+                            },
+                        },
+                    },
+                    "families": {
+                        "f": {
+                            "members": ["parent", "child"],
+                            "is_married": {YEAR: True},
+                        }
+                    },
+                    "tax_units": {"tu": {"members": ["parent", "child"]}},
+                    "households": {
+                        "h": {"members": ["parent", "child"], "state_code": {YEAR: st}}
+                    },
+                }
+            )
+            assert (
+                sim_min.calculate(
+                    "medicaid_ltss_financial_pathway", PERIOD
+                ).decode_to_str()[1]
+                == "UNMODELED"
+            )
+            assert not bool(
+                sim_min.calculate(
+                    "is_medicaid_ltss_financial_threshold_eligible", PERIOD
+                )[1]
+            )
+
+        # P2 #5: Unmarried applicant born Jan 1, 2009 attains age 18 on Dec 31, 2026
+        # (20 CFR 416.120(c)(4); SSA POMS SI 01310.115): Dec 2026 is still the attainment
+        # month -> UNMODELED / False; Jan 2027 clears deeming -> SPECIAL_INCOME / True;
+        # born Jan 1, 2008 in Dec 2026 cleared a year earlier -> SPECIAL_INCOME / True.
+        sim_dec = Simulation(
+            situation={
+                "people": {
+                    "jan1_2009": {
+                        "birth_year": {YEAR: 2009},
+                        "social_security_birth_month": {YEAR: 1},
+                        "social_security_birth_day": {YEAR: 1},
+                        "monthly_age": {"2026-12": 18, "2027-01": 18},
+                        "is_ssi_aged_blind_disabled": {YEAR: True, "2027": True},
+                        "medicaid_ltss_setting": {
+                            "2026-12": "INSTITUTIONAL",
+                            "2027-01": "INSTITUTIONAL",
+                        },
+                        "medicaid_ltss_waiver": {"2026-12": "NONE", "2027-01": "NONE"},
+                        "medicaid_ltss_non_delaware_assistance_unit_size": {
+                            "2026-12": 1,
+                            "2027-01": 1,
+                        },
+                        "medicaid_ltss_is_month_of_institutional_admission": {
+                            "2026-12": True,
+                            "2027-01": True,
+                        },
+                    },
+                    "jan1_2008": {
+                        "birth_year": {YEAR: 2008},
+                        "social_security_birth_month": {YEAR: 1},
+                        "social_security_birth_day": {YEAR: 1},
+                        "monthly_age": {"2026-12": 18},
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                        "medicaid_ltss_setting": {"2026-12": "INSTITUTIONAL"},
+                        "medicaid_ltss_waiver": {"2026-12": "NONE"},
+                        "medicaid_ltss_non_delaware_assistance_unit_size": {
+                            "2026-12": 1
+                        },
+                        "medicaid_ltss_is_month_of_institutional_admission": {
+                            "2026-12": True
+                        },
+                    },
+                },
+                "marital_units": {
+                    "m1": {"members": ["jan1_2009"]},
+                    "m2": {"members": ["jan1_2008"]},
+                },
+                "households": {
+                    "h1": {
+                        "members": ["jan1_2009"],
+                        "state_code": {YEAR: st, "2027": st},
+                    },
+                    "h2": {"members": ["jan1_2008"], "state_code": {YEAR: st}},
+                },
+            }
+        )
+        assert list(
+            sim_dec.calculate(
+                "medicaid_ltss_financial_pathway", "2026-12"
+            ).decode_to_str()
+        ) == ["UNMODELED", "SPECIAL_INCOME"]
+        assert list(
+            sim_dec.calculate(
+                "is_medicaid_ltss_financial_threshold_eligible", "2026-12"
+            ).astype(bool)
+        ) == [False, True]
+        assert (
+            sim_dec.calculate(
+                "medicaid_ltss_financial_pathway", "2027-01"
+            ).decode_to_str()[0]
+            == "SPECIAL_INCOME"
+        )
+        assert bool(
+            sim_dec.calculate(
+                "is_medicaid_ltss_financial_threshold_eligible", "2027-01"
+            )[0]
+        )
