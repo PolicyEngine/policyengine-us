@@ -654,6 +654,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                             _cv = _vars_ce.get(v_name)
                             if _cv is None:
                                 return
+                            _ce_h = sim_chk.get_holder(v_name)
+                            if _ce_h is not None and (
+                                target_period.this_year
+                                in set(_ce_h.get_input_periods(branch_name=branch_name))
+                            ):
+                                return
                             if (
                                 getattr(_cv, "is_neutralized", False)
                                 or getattr(_cv, "is_deleted", False)
@@ -1146,8 +1152,20 @@ class is_medicaid_ltss_income_eligible(Variable):
                 ft_cur = (
                     person("is_full_time_student", tp_yr) & ft_age_ok_cur & in_elig_cur
                 )
+                va_pt_cur = (
+                    np.asarray(
+                        person("is_part_time_college_student", tp_yr), dtype=bool
+                    )
+                    if getattr(person, "simulation", None) is not None
+                    and "is_part_time_college_student"
+                    in person.simulation.tax_benefit_system.variables
+                    else np.zeros(person.count, dtype=bool)
+                )
                 va_under19_state_student = (
-                    (st_t == st_vals.VA) & (cur_stu_age < 19) & ft_cur
+                    (st_t == st_vals.VA)
+                    & (cur_stu_age < 19)
+                    & in_elig_cur
+                    & (person("is_full_time_student", tp_yr) | va_pt_cur)
                 )
                 stu_att_cur = (
                     np.where(reg_exp_cur, reg_att_cur, reg_att_cur | ft_cur)
@@ -1621,6 +1639,31 @@ class is_medicaid_ltss_income_eligible(Variable):
             )
             pa_budget_balance = np.zeros(person.count, dtype=np.float64)
             pa_budget_limit = np.zeros(person.count, dtype=np.float64)
+            pa_sim = getattr(person, "simulation", None)
+            pa_tbs = pa_sim.tax_benefit_system if pa_sim is not None else None
+            pa_set_h = (
+                person.get_holder("medicaid_ltss_setting")
+                if pa_sim is not None
+                else None
+            )
+            pa_set_input_periods = (
+                set(pa_set_h.get_input_periods(branch_name=branch_name))
+                if pa_set_h is not None
+                else set()
+            )
+            pa_set_var = (
+                pa_tbs.variables.get("medicaid_ltss_setting")
+                if pa_tbs is not None
+                else None
+            )
+            pa_set_is_reformed = bool(
+                pa_set_var is not None
+                and (
+                    getattr(pa_set_var, "formulas", None)
+                    or getattr(pa_set_var, "adds", None)
+                    or getattr(pa_set_var, "subtracts", None)
+                )
+            )
             limit_cache = {0: float(p.pa.medically_needy.income_level)}
             unique_windows = {
                 (int(pa_start_offsets[i]), int(pa_budget_lens[i]))
@@ -1648,18 +1691,27 @@ class is_medicaid_ltss_income_eligible(Variable):
                     # institutional stays, NOT acute-care hospital inpatient months
                     # or months after a documented discharge to HCBS/community
                     # (preserving discharged status across subsequent unspecified
-                    # months in mixed batches until an explicit INSTITUTIONAL readmission).
+                    # months — including Core carry-over from a prior acute-only
+                    # hospital month — until an explicit non-acute INSTITUTIONAL
+                    # readmission).
                     m_set = person("medicaid_ltss_setting", m_period)
-                    m_is_inst = m_set == m_set.possible_values.INSTITUTIONAL
+                    m_is_acute = np.asarray(
+                        person("medicaid_ltss_is_hospital_inpatient", m_period),
+                        dtype=bool,
+                    )
+                    m_set_explicit = pa_set_is_reformed or (
+                        m_period in pa_set_input_periods
+                    )
+                    m_is_non_acute_inst = (
+                        (m_set == m_set.possible_values.INSTITUTIONAL)
+                        & (~m_is_acute)
+                        & (m_set_explicit | (~win_discharged))
+                    )
                     m_is_disc = (m_set == m_set.possible_values.HCBS) | (
                         m_set == m_set.possible_values.NONE
                     )
                     win_discharged = np.where(
-                        m_is_inst, False, win_discharged | m_is_disc
-                    )
-                    m_is_acute = np.asarray(
-                        person("medicaid_ltss_is_hospital_inpatient", m_period),
-                        dtype=bool,
+                        m_is_non_acute_inst, False, win_discharged | m_is_disc
                     )
                     m_coc_eff = np.where(m_is_acute | win_discharged, 0.0, m_coc)
                     win_bal = win_bal + (m_ci - m_exp - m_coc_eff)
