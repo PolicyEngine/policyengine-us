@@ -103,15 +103,14 @@ class medicaid_ltss_gross_unearned_income(Variable):
                         )
                     )
                 )
-        ssi_year_direct = (
-            unearned_holder is not None
-            and year in unearned_holder.get_input_periods(branch_name=branch_name)
-        )
-        ssi_overridden = ssi_year_direct or ssi_reformed
-        if ssi_overridden:
+        if ssi_reformed:
             ssi_var_cur = tbs_vars.get("ssi_unearned_income")
             if (
-                not ssi_year_direct
+                not (
+                    unearned_holder is not None
+                    and year
+                    in unearned_holder.get_input_periods(branch_name=branch_name)
+                )
                 and ssi_var_cur is not None
                 and getattr(ssi_var_cur, "definition_period", None) == MONTH
             ):
@@ -196,59 +195,6 @@ class medicaid_ltss_gross_unearned_income(Variable):
                     dtype=np.float64,
                 )
             component_total = component_total + np.maximum(val, 0.0)
-        unearned_holder = (
-            person.get_holder("ssi_unearned_income")
-            if getattr(person, "simulation", None) is not None
-            else None
-        )
-        ssi_reformed = False
-        if getattr(person, "simulation", None) is not None:
-            from policyengine_us.system import system as _baseline_system
-
-            var_obj = person.simulation.tax_benefit_system.variables.get(
-                "ssi_unearned_income"
-            )
-            base_obj = _baseline_system.variables.get("ssi_unearned_income")
-            if var_obj is None or base_obj is None:
-                ssi_reformed = True
-            else:
-                var_fn = var_obj.get_formula(year)
-                base_fn = base_obj.get_formula(year)
-                var_end = getattr(var_obj, "end", None)
-                base_end = getattr(base_obj, "end", None)
-                end_changed = var_end != base_end and (
-                    var_end is not None and str(var_end) < str(year.start)
-                ) != (base_end is not None and str(base_end) < str(year.start))
-                abolished = False
-                try:
-                    abolitions = parameters(year).gov.abolitions
-                    abolished = "ssi_unearned_income" in abolitions and bool(
-                        abolitions["ssi_unearned_income"]
-                    )
-                except Exception:
-                    pass
-                ssi_reformed = (
-                    getattr(var_obj, "is_neutralized", False)
-                    or getattr(var_obj, "is_deleted", False)
-                    or abolished
-                    or end_changed
-                    or getattr(var_obj, "defined_for", None)
-                    != getattr(base_obj, "defined_for", None)
-                    or getattr(var_obj, "default_value", None)
-                    != getattr(base_obj, "default_value", None)
-                    or getattr(var_obj, "adds", None) != getattr(base_obj, "adds", None)
-                    or getattr(var_obj, "subtracts", None)
-                    != getattr(base_obj, "subtracts", None)
-                    or (
-                        var_fn is not base_fn
-                        and (
-                            var_fn is None
-                            or base_fn is None
-                            or getattr(var_fn, "__code__", None)
-                            != getattr(base_fn, "__code__", None)
-                        )
-                    )
-                )
         n_people = len(reported)
 
         def _ssi_direct_override_mask(holder, var_name):

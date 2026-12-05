@@ -579,3 +579,66 @@ def install_ltss_input_sync():
         return result
 
     SimulationBuilder.expand_axes = synced_expand_axes
+
+    _SNAP_VAR_NAME = (
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization"
+    )
+    orig_run_formula = CoreSimulation._run_formula
+    if not getattr(orig_run_formula, "_records_ltss_snap_formula", False):
+
+        @wraps(orig_run_formula)
+        def run_formula_with_ltss_snap_record(self, variable, population, period):
+            res = orig_run_formula(self, variable, population, period)
+            if getattr(variable, "name", None) == _SNAP_VAR_NAME and _ltss_enabled(
+                self
+            ):
+                try:
+                    from policyengine_core.simulations.simulation import _untraced
+
+                    h = population.get_holder(_SNAP_VAR_NAME)
+                    if h is not None:
+                        if not isinstance(getattr(h, "_ltss_probe_cache", None), dict):
+                            h._ltss_probe_cache = {}
+                        bn = getattr(self, "branch_name", "default")
+                        seq = getattr(self, "_inputs_set", 0)
+                        params_at = _untraced(self.tax_benefit_system.parameters)(
+                            period
+                        )
+                        wrote_in = period in h.get_input_periods(branch_name=bn)
+                        snap_fn_cur = variable.get_formula(period)
+                        cache_key = (
+                            bn,
+                            period,
+                            seq,
+                            id(variable),
+                            id(snap_fn_cur),
+                        )
+                        if res is None:
+                            h._ltss_probe_cache[cache_key] = (
+                                True,
+                                None,
+                                wrote_in,
+                                None,
+                                params_at,
+                            )
+                        else:
+                            res_arr = np.asarray(res)
+                            exact64 = np.broadcast_to(
+                                res_arr.astype(np.float64), (population.count,)
+                            ).copy()
+                            cast32 = np.broadcast_to(
+                                res_arr.astype(np.float32), (population.count,)
+                            ).copy()
+                            h._ltss_probe_cache[cache_key] = (
+                                False,
+                                exact64,
+                                wrote_in,
+                                cast32,
+                                params_at,
+                            )
+                except Exception:
+                    pass
+            return res
+
+        run_formula_with_ltss_snap_record._records_ltss_snap_formula = True
+        CoreSimulation._run_formula = run_formula_with_ltss_snap_record

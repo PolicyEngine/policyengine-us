@@ -967,11 +967,16 @@ def _resolve_snapshot_exact64(
                     str(p_item),
                 )
 
+        def _is_uprate_cand(sp):
+            return (
+                snap_has_up and sp.unit == snap_def_p and sp.start < target_period.start
+            )
+
         cand_sps.sort(
             key=lambda sp: (
-                2
+                3
                 if (exact_span_period is not None and sp == exact_span_period)
-                else (1 if sp == target_period else 0),
+                else (2 if sp == target_period else (1 if _is_uprate_cand(sp) else 0)),
                 _core_latest_input_key(sp, snap_def_p),
             )
         )
@@ -1136,19 +1141,23 @@ def _resolve_snapshot_exact64(
                 cached_cache32,
                 cached_params_at,
             ) = cached_entry
-            still_valid = cached_params_at is cur_params_at and (
-                target_period in snap_h.get_input_periods(branch_name=branch_name)
-                if cached_wrote_in
-                else target_period in snap_h.get_known_periods(branch_name=branch_name)
-            )
-            if still_valid and not cached_wrote_in and cached_cache32 is not None:
-                cur_h_arr = snap_h.get_array(target_period, branch_name=branch_name)
-                if cur_h_arr is None or not np.array_equal(
-                    np.asarray(cur_h_arr, dtype=np.float32),
-                    cached_cache32,
-                    equal_nan=True,
-                ):
-                    still_valid = False
+            if cached_was_none:
+                still_valid = cached_params_at is cur_params_at
+            else:
+                still_valid = cached_params_at is cur_params_at and (
+                    target_period in snap_h.get_input_periods(branch_name=branch_name)
+                    if cached_wrote_in
+                    else target_period
+                    in snap_h.get_known_periods(branch_name=branch_name)
+                )
+                if still_valid and not cached_wrote_in and cached_cache32 is not None:
+                    cur_h_arr = snap_h.get_array(target_period, branch_name=branch_name)
+                    if cur_h_arr is None or not np.array_equal(
+                        np.asarray(cur_h_arr, dtype=np.float32),
+                        cached_cache32,
+                        equal_nan=True,
+                    ):
+                        still_valid = False
             if not still_valid:
                 cached_entry = None
         if cached_entry is not None:
@@ -1158,28 +1167,6 @@ def _resolve_snapshot_exact64(
             else:
                 probe_exact64 = cached_exact64.copy()
                 snap_has_calc = True
-        elif (
-            snap_h is not None
-            and target_period in snap_h.get_known_periods(branch_name=branch_name)
-            and target_period not in snap_h.get_input_periods(branch_name=branch_name)
-        ):
-            # Core already evaluated snap_fn and cached target_period (e.g. from
-            # an earlier direct sim.calculate(snap_var, target_period) call,
-            # with or without trace=True); reuse Core's cached array directly
-            # without calling _apply_precision_residual64 / _probe_exact_formula64
-            # so snap_fn is never invoked a second time.
-            _ex_arr = snap_h.get_array(target_period, branch_name=branch_name)
-            if _ex_arr is not None:
-                _ex32 = np.broadcast_to(np.asarray(_ex_arr, dtype=np.float32), shape)
-                _ex64 = _ex32.astype(np.float64)
-                _ex_r2 = np.round(_ex64, 2)
-                _ex_u = (
-                    (_ex_r2.astype(np.float32) == _ex32)
-                    & (np.round(_ex_r2 - 0.01, 2).astype(np.float32) != _ex32)
-                    & (np.round(_ex_r2 + 0.01, 2).astype(np.float32) != _ex32)
-                )
-                probe_exact64 = np.where(_ex_u, _ex_r2, _ex64)
-            snap_has_calc = True
         else:
             import inspect
 
@@ -1383,12 +1370,16 @@ def _resolve_snapshot_exact64(
                     has_nonzero_snap_row = pre_same_lock & has_nonzero_snap_row
                     all_post_sps.sort(
                         key=lambda sp: (
-                            2
+                            3
                             if (
                                 exact_span_period is not None
                                 and sp == exact_span_period
                             )
-                            else (1 if sp == target_period else 0),
+                            else (
+                                2
+                                if sp == target_period
+                                else (1 if _is_uprate_cand(sp) else 0)
+                            ),
                             _core_latest_input_key(sp, snap_def_p),
                         )
                     )
@@ -1410,6 +1401,7 @@ def _resolve_snapshot_exact64(
                         if snap_has_up
                         else []
                     )
+                    fb_from_input = False
                     if earlier_up_sps:
                         core_up_sp = max(
                             earlier_up_sps,
@@ -1428,6 +1420,7 @@ def _resolve_snapshot_exact64(
                                 )
                                 * up_f_fb
                             ).astype(np.float32)
+                            fb_from_input = True
                         else:
                             fb_cache32 = np.full(
                                 shape, np.float32(snap_v.default_value)
@@ -1440,13 +1433,15 @@ def _resolve_snapshot_exact64(
                         core_latest_raw = snap_h.get_array(
                             core_latest_sp, branch_name=branch_name
                         )
-                        fb_cache32 = (
-                            np.broadcast_to(
+                        if core_latest_raw is not None:
+                            fb_cache32 = np.broadcast_to(
                                 np.asarray(core_latest_raw, dtype=np.float32), shape
                             ).copy()
-                            if core_latest_raw is not None
-                            else np.full(shape, np.float32(snap_v.default_value))
-                        )
+                            fb_from_input = True
+                        else:
+                            fb_cache32 = np.full(
+                                shape, np.float32(snap_v.default_value)
+                            )
                     else:
                         fb_cache32 = np.full(shape, np.float32(snap_v.default_value))
                     if df_mask is not None:
@@ -1455,29 +1450,45 @@ def _resolve_snapshot_exact64(
                             fb_cache32,
                             np.float32(snap_v.default_value),
                         )
-                    try:
-                        snap_h.put_in_cache(
-                            fb_cache32,
-                            target_period,
-                            branch_name=branch_name,
-                            derived=True,
-                        )
-                    except TypeError:
+                    # Match Core's _uncached_fallback rule: when no input
+                    # existed to uprate or carry over and cross-period fallback
+                    # is active on the root simulation, leave the bare default
+                    # uncached so a subsequent earlier-period set_input takes
+                    # effect.
+                    cross_period_fb = snap_has_up or can_auto_carry_post
+                    leave_uncached = (
+                        (not fb_from_input)
+                        and cross_period_fb
+                        and getattr(sim, "parent_branch", None) is None
+                    )
+                    if not leave_uncached:
                         try:
                             snap_h.put_in_cache(
                                 fb_cache32,
                                 target_period,
                                 branch_name=branch_name,
+                                derived=True,
                             )
+                        except TypeError:
+                            try:
+                                snap_h.put_in_cache(
+                                    fb_cache32,
+                                    target_period,
+                                    branch_name=branch_name,
+                                )
+                            except Exception:
+                                pass
                         except Exception:
                             pass
-                    except Exception:
-                        pass
                 actual_fb_arr = snap_h.get_array(target_period, branch_name=branch_name)
                 stored_fb32 = (
                     np.array(actual_fb_arr, dtype=np.float32, copy=True)
                     if actual_fb_arr is not None
-                    else None
+                    else (
+                        np.array(fb_cache32, dtype=np.float32, copy=True)
+                        if not wrote_same_in_none
+                        else None
+                    )
                 )
                 snap_h._ltss_probe_cache[
                     (
@@ -1912,10 +1923,38 @@ class medicaid_ltss_csra(Variable):
             batch4_preserve | washington | florida | georgia | colorado | nj_pre_1989
         )
         if np.any(need_first_snapshot):
-            first_snapshot = person(
-                "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
-                period,
-            )
+            _reused_uncached_snap = None
+            _sim_fs = getattr(person, "simulation", None)
+            if _sim_fs is not None:
+                _sh_fs = person.get_holder(
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization"
+                )
+                _pc_fs = getattr(_sh_fs, "_ltss_probe_cache", None)
+                if _sh_fs is not None and isinstance(_pc_fs, dict):
+                    _bn_fs = getattr(_sim_fs, "branch_name", "default")
+                    if period not in _sh_fs.get_known_periods(branch_name=_bn_fs):
+                        _sv_fs = _sim_fs.tax_benefit_system.variables.get(
+                            "medicaid_ltss_couple_countable_resources_at_first_institutionalization"
+                        )
+                        _sf_fs = _sv_fs.get_formula(period) if _sv_fs else None
+                        _ce_fs = _pc_fs.get(
+                            (
+                                _bn_fs,
+                                period,
+                                getattr(_sim_fs, "_inputs_set", 0),
+                                id(_sv_fs),
+                                id(_sf_fs),
+                            )
+                        )
+                        if _ce_fs is not None and _ce_fs[0] and _ce_fs[3] is not None:
+                            _reused_uncached_snap = _ce_fs[3]
+            if _reused_uncached_snap is not None:
+                first_snapshot = _reused_uncached_snap
+            else:
+                first_snapshot = person(
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
+                    period,
+                )
         else:
             first_snapshot = np.zeros(person.count, dtype=np.float32)
         snapshot = where(

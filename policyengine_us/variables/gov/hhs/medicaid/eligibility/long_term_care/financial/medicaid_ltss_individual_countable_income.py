@@ -406,9 +406,162 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     ssi_u_opaque_months = ssi_u_direct_months | ssi_u_formula_ov_months
     ssi_u_direct_any = bool(np.any(ssi_u_opaque_months))
     ssi_u_direct_all = bool(np.all(ssi_u_opaque_months))
-    ssi_u_overridden = ssi_u_direct_all or not _is_unmodified_baseline(
-        "ssi_unearned_income", year
-    )
+    ssi_u_base_unmodified = _is_unmodified_baseline("ssi_unearned_income", year)
+    n_people_az = len(np.asarray(state))
+    ssi_u_direct_row_mask = np.zeros(n_people_az, dtype=bool)
+    ssi_u_partial_year_direct = False
+    if (
+        ssi_u_base_unmodified
+        and _has_direct_input("ssi_unearned_income", year)
+        and getattr(person, "simulation", None) is not None
+    ):
+        _sim_az = person.simulation
+        _h_az = person.get_holder("ssi_unearned_income")
+        _arr_az = (
+            _h_az.get_array(year, branch_name=branch_name)
+            if _h_az is not None
+            else None
+        )
+        _arr_az_np = (
+            np.asarray(_arr_az, dtype=np.float64)
+            if _arr_az is not None
+            else np.zeros(n_people_az, dtype=np.float64)
+        )
+        _anc_az = []
+        _cur_az = _sim_az
+        while _cur_az is not None:
+            _b_az = getattr(_cur_az, "branch_name", "default")
+            if _b_az not in _anc_az:
+                _anc_az.append(_b_az)
+            _cur_az = getattr(_cur_az, "parent_branch", None)
+        _all_rows_az = any(
+            _b_az != "default"
+            and _h_az is not None
+            and _h_az._get_array_from_storage(year, _b_az) is not None
+            for _b_az in _anc_az
+        )
+        _rec_set_az = getattr(_h_az, "_ltss_set_inputs", None) if _h_az else None
+        if not _all_rows_az and _rec_set_az:
+            _all_rows_az = any((_b_az, year) in _rec_set_az for _b_az in _anc_az)
+        if _all_rows_az:
+            ssi_u_direct_row_mask = np.ones(n_people_az, dtype=bool)
+        else:
+            _sit_az = (
+                _sim_az.situation_input.get("people", {})
+                if isinstance(getattr(_sim_az, "situation_input", None), dict)
+                else {}
+            )
+            _pids_az = list(getattr(person, "ids", ()))
+            if len(_pids_az) == n_people_az and _sit_az:
+                from policyengine_core import periods as _pe_p_az
+
+                _raw_def_az = getattr(_sim_az, "default_input_period", None)
+                _def_p_az = None
+                if _raw_def_az is not None:
+                    try:
+                        _def_p_az = _pe_p_az.period(str(_raw_def_az))
+                    except Exception:
+                        _def_p_az = None
+                _bk_az = list(_sit_az.keys())
+                _nb_az = len(_bk_az)
+                _ax_az = (
+                    _nb_az > 0
+                    and n_people_az >= _nb_az
+                    and n_people_az % _nb_az == 0
+                    and all(
+                        _pids_az[i] == f"{_bk_az[i % _nb_az]}{i // _nb_az}"
+                        for i in range(n_people_az)
+                    )
+                )
+                _m_az = np.zeros(n_people_az, dtype=bool)
+                _any_az = False
+                for _i_az, _pid_az in enumerate(_pids_az):
+                    _opid_az = _bk_az[_i_az % _nb_az] if _ax_az else _pid_az
+                    _pd_az = _sit_az.get(_opid_az)
+                    if (
+                        not isinstance(_pd_az, dict)
+                        or "ssi_unearned_income" not in _pd_az
+                    ):
+                        continue
+                    _vin_az = _pd_az.get("ssi_unearned_income")
+                    if _vin_az is None:
+                        continue
+                    if isinstance(_vin_az, dict):
+                        for _k_az, _v_az in _vin_az.items():
+                            if _v_az is None:
+                                continue
+                            try:
+                                _pk_az = _pe_p_az.period(str(_k_az))
+                            except Exception:
+                                continue
+                            if _pk_az == year or (
+                                _pk_az.unit == YEAR
+                                and _pk_az.start.year == year.start.year
+                            ):
+                                _m_az[_i_az] = True
+                                _any_az = True
+                                break
+                    elif _def_p_az is not None and (
+                        _def_p_az == year
+                        or (
+                            _def_p_az.unit == YEAR
+                            and _def_p_az.start.year == year.start.year
+                        )
+                    ):
+                        _m_az[_i_az] = True
+                        _any_az = True
+                if _ax_az:
+                    _axes_az = _sim_az.situation_input.get("axes")
+                    if isinstance(_axes_az, (list, tuple)):
+                        for _grp_az in _axes_az:
+                            if not isinstance(_grp_az, (list, tuple)):
+                                continue
+                            for _ax_item in _grp_az:
+                                if (
+                                    isinstance(_ax_item, dict)
+                                    and _ax_item.get("name") == "ssi_unearned_income"
+                                ):
+                                    try:
+                                        _ap_az = _pe_p_az.period(
+                                            str(_ax_item.get("period") or _raw_def_az)
+                                        )
+                                    except Exception:
+                                        _ap_az = None
+                                    if _ap_az is not None and (
+                                        _ap_az == year
+                                        or (
+                                            _ap_az.unit == YEAR
+                                            and _ap_az.start.year == year.start.year
+                                        )
+                                    ):
+                                        _ai_az = int(_ax_item.get("index", 0))
+                                        if 0 <= _ai_az < _nb_az:
+                                            _m_az[_ai_az::_nb_az] = True
+                                            _any_az = True
+                if _any_az:
+                    _om_az = ~_m_az
+                    _dv_az = _h_az.variable.default_value if _h_az is not None else 0.0
+                    if np.any(_om_az) and np.any(_arr_az_np[_om_az] != _dv_az):
+                        ssi_u_direct_row_mask = np.ones(n_people_az, dtype=bool)
+                    else:
+                        ssi_u_direct_row_mask = _m_az
+                else:
+                    ssi_u_direct_row_mask = np.ones(n_people_az, dtype=bool)
+            else:
+                _arr_az_f32 = (
+                    np.asarray(_arr_az, dtype=np.float32)
+                    if _arr_az is not None
+                    else np.zeros(n_people_az, dtype=np.float32)
+                )
+                ssi_u_direct_row_mask = (_arr_az_f32 != 0.0) | (
+                    ~np.signbit(_arr_az_f32)
+                )
+        if not np.all(ssi_u_direct_row_mask):
+            ssi_u_partial_year_direct = True
+            ssi_u_opaque_months = np.zeros(12, dtype=bool)
+            ssi_u_direct_any = False
+            ssi_u_direct_all = False
+    ssi_u_overridden = ssi_u_direct_all or not ssi_u_base_unmodified
     # If a Reform overrides ssi_unearned_income solely via an explicit
     # `adds` list (without a custom formula, abolition, neutralization, or
     # full-year direct input), inspect that active `adds` list so Arizona still
@@ -1647,7 +1800,11 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         az_annual_unearned = (
             ssi_u_val
             if (ssi_u_opaque or not az_all_unearned_supported)
-            else az_unearned_sum
+            else (
+                where(ssi_u_direct_row_mask, ssi_u_val, az_unearned_sum)
+                if ssi_u_partial_year_direct
+                else az_unearned_sum
+            )
         )
         az_gross_unearned = np.maximum(az_annual_unearned / float(MONTHS_IN_YEAR), 0.0)
         gross_unearned_f64 = where(
