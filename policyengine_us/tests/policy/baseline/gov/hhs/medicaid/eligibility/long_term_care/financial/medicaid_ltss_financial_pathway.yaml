@@ -2791,3 +2791,61 @@
       - UNMODELED
       - INSTITUTIONAL_MEDICALLY_NEEDY
       - UNMODELED
+
+- name: Batch 12 Round-3 pathway regressions (UT/MT/ND 49-year-old active SSDI and UT/ND midmonth 65th birthday).
+  period: 2026-07
+  input:
+    people:
+      ut_ssdi:
+        age: {2026: 49}
+        social_security_disability: {2026: 12000}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+      mt_ssdi:
+        age: {2026: 49}
+        social_security_disability: {2026: 12000}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+      nd_ssdi:
+        age: {2026: 49}
+        social_security_disability: {2026: 12000}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+      ut_bday65:
+        age: {2026: 64}
+        birth_year: {2026: 1961}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 15}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+      nd_bday65:
+        age: {2026: 64}
+        birth_year: {2026: 1961}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 15}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+    marital_units:
+      m1: {members: [ut_ssdi]}
+      m2: {members: [mt_ssdi]}
+      m3: {members: [nd_ssdi]}
+      m4: {members: [ut_bday65]}
+      m5: {members: [nd_bday65]}
+    households:
+      h1: {members: [ut_ssdi], state_code: {2026: UT}}
+      h2: {members: [mt_ssdi], state_code: {2026: MT}}
+      h3: {members: [nd_ssdi], state_code: {2026: ND}}
+      h4: {members: [ut_bday65], state_code: {2026: UT}}
+      h5: {members: [nd_bday65], state_code: {2026: ND}}
+  output:
+    medicaid_ltss_financial_pathway:
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY

@@ -14,3 +14,6 @@ class nd_medicaid_ltss_nonrecurring_lump_sum_income(Variable):
     )
     reference = ("https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=79",)
     default_value = 0
+
+    def formula(person, period, parameters):
+        return np.zeros(person.count, dtype=np.float32)

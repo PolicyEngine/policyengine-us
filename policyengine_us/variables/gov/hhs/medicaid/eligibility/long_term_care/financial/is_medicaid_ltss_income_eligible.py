@@ -2276,6 +2276,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                     b11_cn_ci,
                     mn_b9_int_div,
                     mn_b9_infreq_u,
+                    mn_earned,
+                    np.where(excl_state_local_nb, mn_state_local_nb, 0.0),
                 )
             return (
                 abd_mn_ci - mn_exp64 - coc64,
@@ -2313,6 +2315,8 @@ class is_medicaid_ltss_income_eligible(Variable):
             cur_b11_cn_ci,
             cur_b11_int_div64,
             cur_b12_infreq_u64,
+            cur_b12_raw_earned64,
+            cur_b12_state_local64,
         ) = _abd_mn_month_balance(period, return_b11_details=True)
         va_institutional_mn_eligible = (
             (state == states.VA)
@@ -3604,7 +3608,9 @@ class is_medicaid_ltss_income_eligible(Variable):
             person("medicaid_ltss_has_community_spouse", period), dtype=bool
         )
         cur_post_elig_gross64 = cur_wi_gross_ci + np.where(
-            ~cur_b11_ov_active, cur_b11_int_div64 + cur_b12_infreq_u64, 0.0
+            ~cur_b11_ov_active,
+            cur_b11_int_div64 + cur_b12_infreq_u64 + cur_b12_state_local64,
+            0.0,
         )
         ut_short_term = np.asarray(
             person("ut_medicaid_ltss_is_short_term_return_home", period), dtype=bool
@@ -3612,7 +3618,7 @@ class is_medicaid_ltss_income_eligible(Variable):
         ut_earned_ded64 = np.where(
             ~cur_b11_ov_active,
             np.minimum(
-                cur_mn_earned64,
+                cur_b12_raw_earned64,
                 float(p.ut.medically_needy.earned_income_deduction),
             ),
             0.0,
@@ -3625,8 +3631,19 @@ class is_medicaid_ltss_income_eligible(Variable):
         ut_fam64 = _recover_cents(
             max_(person("ut_medicaid_ltss_family_allowance", period), 0)
         )
+        ut_cont_ssi64 = np.where(
+            ~cur_b11_ov_active,
+            np.minimum(
+                _recover_cents(
+                    max_(person("ut_medicaid_ltss_continued_ssi_ssp_income", period), 0)
+                ),
+                cur_post_elig_gross64,
+            ),
+            0.0,
+        )
         ut_contribution64 = np.maximum(
             cur_post_elig_gross64
+            - ut_cont_ssi64
             - ut_earned_ded64
             - ut_pna64
             - ut_csma64
@@ -3675,16 +3692,13 @@ class is_medicaid_ltss_income_eligible(Variable):
         mt_cn_ok = np.round(cur_abd_mn_ci, 6) <= np.round(
             float(p.mt.medically_needy.categorically_needy_income_level), 6
         )
-        mt_step1_no_spenddown_ok = np.round(cur_abd_mn_ci, 6) <= np.round(
-            float(p.mt.medically_needy.income_level), 6
-        )
         mt_mn_elig_ok = np.round(
             np.maximum(cur_abd_mn_ci - wv_proj_coc64 - cur_mn_exp64, 0.0), 6
         ) <= np.round(float(p.mt.medically_needy.income_level), 6)
         mt_earned_ded64 = np.where(
             ~cur_b11_ov_active,
             np.minimum(
-                cur_mn_earned64,
+                cur_b12_raw_earned64,
                 float(p.mt.medically_needy.earned_income_deduction),
             ),
             0.0,
@@ -3722,7 +3736,6 @@ class is_medicaid_ltss_income_eligible(Variable):
             & (setting == settings.INSTITUTIONAL)
             & (
                 mt_cn_ok
-                | mt_step1_no_spenddown_ok
                 | (
                     mt_mn_elig_ok
                     & (
@@ -3777,8 +3790,25 @@ class is_medicaid_ltss_income_eligible(Variable):
         nd_is_icf_iid = np.asarray(
             person("nd_medicaid_ltss_is_icf_iid", period), dtype=bool
         )
+        # N.D.A.C. § 75-02-02.1-40(2)(e) & Manual Letter 3851: short-stay MNIL
+        # applies ONLY to nursing facilities (not ICF/IID), and when both
+        # spouses have temporary nursing-facility stays, ONLY one spouse
+        # receives the MNIL while the other receives the standard NF PNA.
+        nd_short_term_nf = nd_short_term & (~nd_is_icf_iid)
+        nd_short_term_eff = nd_short_term_nf.copy()
+        is_nd_st_mask = np.asarray(state == states.ND, dtype=bool)
+        if np.any(nd_short_term_nf & is_nd_st_mask):
+            mu_ids_nd = np.asarray(person.marital_unit.members_entity_id)
+            seen_mu_nd = set()
+            for idx_nd in range(person.count):
+                if nd_short_term_nf[idx_nd] and is_nd_st_mask[idx_nd]:
+                    mid_nd = int(mu_ids_nd[idx_nd])
+                    if mid_nd in seen_mu_nd:
+                        nd_short_term_eff[idx_nd] = False
+                    else:
+                        seen_mu_nd.add(mid_nd)
         nd_pna64 = np.where(
-            nd_short_term,
+            nd_short_term_eff,
             float(p.nd.medically_needy.income_level),
             np.where(
                 nd_is_icf_iid,
@@ -3788,35 +3818,6 @@ class is_medicaid_ltss_income_eligible(Variable):
         )
         nd_fam64 = _recover_cents(
             max_(person("nd_medicaid_ltss_family_allowance", period), 0)
-        )
-        nd_lump_sum64 = (
-            _recover_cents(
-                max_(person("nd_medicaid_ltss_nonrecurring_lump_sum_income", period), 0)
-            )
-            + _recover_cents(
-                max_(
-                    person(
-                        "medicaid_ltss_infrequent_or_irregular_unearned_income", period
-                    ),
-                    0,
-                )
-            )
-            + _recover_cents(
-                max_(
-                    person(
-                        "medicaid_ltss_infrequent_or_irregular_earned_income", period
-                    ),
-                    0,
-                )
-            )
-        )
-        nd_regular_gross64 = np.maximum(cur_wi_gross_ci - nd_lump_sum64, 0.0)
-        nd_guard_raw64 = _recover_cents(
-            max_(person("nd_medicaid_ltss_guardian_conservator_fees", period), 0)
-        )
-        nd_guard64 = np.minimum(
-            nd_guard_raw64,
-            float(p.nd.medically_needy.guardian_fee_rate) * nd_regular_gross64,
         )
         nd_ltci64 = _recover_cents(
             max_(person("medicaid_ltss_long_term_care_insurance_income", period), 0)
@@ -3828,10 +3829,22 @@ class is_medicaid_ltss_income_eligible(Variable):
             ),
             0.0,
         )
-        # LTCI is already included in reported gross unearned income per input
-        # contract; separate it before applying the <= $15 prior unpaid medical
-        # offset so it is neither offset by prior unpaid medical nor double-counted.
+        # LTCI is excluded from countable income under N.D.A.C. § 75-02-02.1-34(6)
+        # for both the pre-spousal ceiling (§ 75-02-02.1-24(5)(b)) and the 5%
+        # guardian-fee cap (§ 75-02-02.1-38.1(3)(f)), then applied directly to
+        # care without being offset by the <= $15 prior unpaid medical cap.
         nd_gross_ex_ltci64 = np.maximum(cur_wi_gross_ci - nd_ltci64, 0.0)
+        nd_lump_sum64 = _recover_cents(
+            max_(person("nd_medicaid_ltss_nonrecurring_lump_sum_income", period), 0)
+        )
+        nd_regular_gross64 = np.maximum(nd_gross_ex_ltci64 - nd_lump_sum64, 0.0)
+        nd_guard_raw64 = _recover_cents(
+            max_(person("nd_medicaid_ltss_guardian_conservator_fees", period), 0)
+        )
+        nd_guard64 = np.minimum(
+            nd_guard_raw64,
+            float(p.nd.medically_needy.guardian_fee_rate) * nd_regular_gross64,
+        )
         nd_non_med_liab64 = np.maximum(
             nd_gross_ex_ltci64
             - nd_fica64
@@ -3857,7 +3870,7 @@ class is_medicaid_ltss_income_eligible(Variable):
         # income ceiling for an institutionalized spouse with a community spouse.
         nd_spousal_ceiling_ok = (~ut_has_cs) | (
             np.round(
-                np.maximum(cur_wi_gross_ci - nd_fica64 - nd_pna64 - nd_guard64, 0.0),
+                np.maximum(nd_gross_ex_ltci64 - nd_fica64 - nd_pna64 - nd_guard64, 0.0),
                 6,
             )
             <= np.round(

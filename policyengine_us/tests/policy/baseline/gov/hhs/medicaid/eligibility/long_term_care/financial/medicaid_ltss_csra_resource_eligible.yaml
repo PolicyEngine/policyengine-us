@@ -5236,3 +5236,44 @@
       - false
       - true
       - true
+
+# Candidate: us-mt:medicaid-ltss-csra-snapshot-date
+# Candidate: us-ut:medicaid-ltss-csra-after-sept-30-guidance
+- name: Batch 12 Round-3 CSRA boundary cases (MT first-continuous-institutionalization snapshot governing over CMA 803-1 1st-of-month rule, and UT Sept. 30, 1989 MCCA coverage governing over Manual § 573-1 'after Sept. 30, 1989').
+  period: 2026-07
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mt_snapshot_boundary_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 200000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 2000}
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: {2026-07: 100000}
+      ut_sept30_1989_mcca_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        ut_medicaid_ltss_first_institutionalized_before_sept_30_1989: {2026-07: false}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 200000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 2000}
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: {2026-07: 100000}
+    marital_units:
+      m1: {members: [mt_snapshot_boundary_pass]}
+      m2: {members: [ut_sept30_1989_mcca_pass]}
+    households:
+      h1: {members: [mt_snapshot_boundary_pass], state_code: {2026: MT}}
+      h2: {members: [ut_sept30_1989_mcca_pass], state_code: {2026: UT}}
+  output:
+    medicaid_ltss_csra_resource_eligible:
+      - true
+      - true

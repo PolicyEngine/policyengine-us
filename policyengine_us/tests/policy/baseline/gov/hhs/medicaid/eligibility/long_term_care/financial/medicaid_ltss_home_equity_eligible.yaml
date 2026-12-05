@@ -1711,3 +1711,26 @@
       - false
       - true
       - true
+
+# Candidate: us-mt:medicaid-ltss-home-equity-child-age
+- name: Batch 12 Round-3 MT home-equity resident-child age-19 boundary (federal <21 exemption under 42 U.S.C. § 1396p(f)(2)(B) governs over CMA 402-1 'minor').
+  period: 2026-07
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mt_parent_exempt_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_home_market_value: {2026-07: 1500000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+        medicaid_ltss_home_occupied_by_child_under_21: {2026-07: true}
+    marital_units:
+      m1: {members: [mt_parent_exempt_pass]}
+    households:
+      h1: {members: [mt_parent_exempt_pass], state_code: {2026: MT}}
+  output:
+    medicaid_ltss_home_equity_eligible:
+      - true

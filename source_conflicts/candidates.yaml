@@ -22248,6 +22248,9 @@ candidates:
   - kind: guidance
     citation: Utah DHHS Medicaid Policy Manual section 463-1(C)(2)
     url: https://oepmanuals.dhhs.utah.gov/400_Income_and_Household_Requirments/463-1_Determine_Total_Income_and_Cost-of-Care_Contribution.htm
+  - kind: guidance
+    citation: Utah DHHS Medicaid Policy Manual section 463(A)(1)
+    url: https://oepmanuals.dhhs.utah.gov/400/463_Payments_for_Long-Term_Care.htm
   readings:
     statute: Utah Admin. Code R414-304-11(15) and Manual section 463-1(C)(2) make the resident eligible when countable income after deductions is less than or equal to (<=) the facility private-pay rate.
     other: Summary text in Manual section 463(A)(1) says the contribution "must be less than" the private-pay rate.
@@ -22285,6 +22288,31 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: ruled
   note: Exact federal 30% excess-shelter threshold ($811.50) governs over Table II-A whole-dollar rounding ($812).
+- id: us-ut:medicaid-ltss-csra-after-sept-30-guidance
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does a Utah married institutional applicant whose first continuous period of institutionalization began on September 30, 1989 qualify for MCCA spousal resource assessment under 42 U.S.C. section 1396r-5(c)(1)(A) ("on or after September 30, 1989"), or fall outside MCCA under Utah DHHS Manual section 573-1 ("after September 30, 1989")?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(1)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: guidance
+    citation: Utah DHHS Medicaid Policy Manual section 573-1
+    url: https://oepmanuals.dhhs.utah.gov/500/573-1_Assessment_of_Assets_and_Spousal_Share.htm
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A) applies MCCA spousal impoverishment resource assessment to any continuous period of institutionalization beginning on or after September 30, 1989.
+    other: Utah DHHS Medicaid Policy Manual section 573-1 states that section 573-1 applies when "the individual's entry into a medical institution was after September 30, 1989."
+  example: A Utah married institutional applicant who entered continuous institutionalization on September 30, 1989 with $100,000 combined countable resources receives MCCA spousal CSRA protection under 42 U.S.C. section 1396r-5(c)(1)(A), whereas excluding September 30, 1989 under section 573-1 leaves the couple unmodeled/pre-MCCA.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
+  state: ruled
+  note: Federal statutory effective date (on or after September 30, 1989, 42 U.S.C. section 1396r-5(c)(1)(A)) governs over Utah Manual section 573-1's "after September 30, 1989" phrasing.
 - id: us-mt:medicaid-ltss-mmmna-rounding
   program: medicaid-ltss
   years:

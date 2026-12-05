@@ -702,7 +702,9 @@ class medicaid_ltss_financial_pathway(Variable):
             (state == states.MI)
             | (state == states.WI)
             | (state == states.KS)
-            | (state == states.NE),
+            | (state == states.NE)
+            | (state == states.UT)
+            | (state == states.ND),
             mi_wi_cal_age,
             ltss_month_age,
         )
@@ -1041,6 +1043,9 @@ class medicaid_ltss_financial_pathway(Variable):
                 | (state == states.NC)
                 | (state == states.KS)
                 | (state == states.NE)
+                | (state == states.UT)
+                | (state == states.MT)
+                | (state == states.ND)
             ) & (person("social_security_disability", period.this_year) > 0)
             b9_computed_disabled = (
                 b9_meets_dis & ~b9_engaged_in_sga
