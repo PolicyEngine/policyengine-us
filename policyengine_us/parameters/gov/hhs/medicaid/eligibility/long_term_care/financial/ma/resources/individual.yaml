@@ -1,0 +1,10 @@
+description: Individual countable asset limit for Massachusetts MassHealth Standard institutional long-term care eligibility (130 CMR 519.006(A)(4); 130 CMR 520.003(A)(1)).
+values:
+  2025-01-01: 2_000
+metadata:
+  unit: currency-USD
+  period: month
+  label: Massachusetts Medicaid LTSS individual asset limit
+  reference:
+    - title: 130 CMR 519.006(A)(4) & 520.003(A)(1) — MassHealth Long-Term-Care Asset Limit
+      href: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-520-003

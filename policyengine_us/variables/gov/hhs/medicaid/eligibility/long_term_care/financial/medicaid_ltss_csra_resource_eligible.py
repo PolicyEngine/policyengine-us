@@ -218,6 +218,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.UT)
             | (state == states.MT)
             | (state == states.ND)
+            | (state == states.MA)
+            | (state == states.MN)
+            | (state == states.MO)
         )
         individual_ssi_resource_state = texas_or_delaware | (
             transfer_window_state
@@ -232,6 +235,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & (state != states.UT)
             & (state != states.MT)
             & (state != states.ND)
+            & (state != states.MA)
+            & (state != states.MN)
+            & (state != states.MO)
         )
         # Rhode Island 210-RICR-50-00-1 § 1.9(A)(1)(a)-(b): SSI-eligible
         # beneficiaries (cash SSI recipients and confirmed § 1619(b)
@@ -302,6 +308,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 (state == states.MT) & (assistance_unit_size == 2),
                 (state == states.ND) & (assistance_unit_size == 1),
                 (state == states.ND) & (assistance_unit_size == 2),
+                (state == states.MA) & (assistance_unit_size == 1),
+                (state == states.MA) & (assistance_unit_size == 2),
+                (state == states.MN) & (assistance_unit_size == 1),
+                (state == states.MN) & (assistance_unit_size == 2),
+                (state == states.MO) & (assistance_unit_size == 1),
+                (state == states.MO) & (assistance_unit_size == 2),
             ],
             [
                 ssi_resource_limit.individual,
@@ -324,6 +336,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 p.mt.resources.couple,
                 p.nd.resources.individual,
                 p.nd.resources.couple,
+                p.ma.resources.individual,
+                p.ma.resources.couple,
+                p.mn.resources.individual,
+                p.mn.resources.couple,
+                p.mo.resources.individual,
+                p.mo.resources.couple,
             ],
             default=0,
         )
@@ -659,6 +677,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.UT)
             | (state == states.MT)
             | (state == states.ND)
+            | (state == states.MO)
         )
         csra_floor64 = select(
             [state == states.DE, state == states.SC, state == states.WI],
@@ -750,6 +769,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         nd_pre_1989 = (state == states.ND) & person(
             "nd_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
         )
+        ma_pre_1989 = (state == states.MA) & person(
+            "ma_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        mn_pre_1989 = (state == states.MN) & person(
+            "mn_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        mo_pre_1989 = (state == states.MO) & person(
+            "mo_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
         exact_snapshot_active = (
             has_snapshot_cents
             & federal_range_snapshot_state
@@ -776,6 +804,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & ~ut_pre_1989
             & ~mt_pre_1989
             & ~nd_pre_1989
+            & ~ma_pre_1989
+            & ~mn_pre_1989
+            & ~mo_pre_1989
             & ~csra_row_explicit
             & (not csra_reformed)
         )
@@ -1091,6 +1122,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.UT)
             | (state == states.MT)
             | (state == states.ND)
+            | (state == states.MA)
+            | (state == states.MN)
+            | (state == states.MO)
         )
         continuing_applicant_resources = where(
             any_continuing_cents,
@@ -1131,6 +1165,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.UT)
             | (state == states.MT)
             | (state == states.ND)
+            | (state == states.MA)
+            | (state == states.MN)
+            | (state == states.MO)
         )
         raw_refusal = np.asarray(
             person("medicaid_ltss_community_spouse_refusal_exception", period),
@@ -1155,6 +1192,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.UT)
             | (state == states.MT)
             | (state == states.ND)
+            | (state == states.MA)
+            | (state == states.MN)
+            | (state == states.MO)
         )
         if np.any(no_carryforward_refusal_state & raw_refusal):
             sim_ref = getattr(person, "simulation", None)
@@ -1294,7 +1334,10 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | ne_pre_1989
             | ut_pre_1989
             | mt_pre_1989
-            | nd_pre_1989,
+            | nd_pre_1989
+            | ma_pre_1989
+            | mn_pre_1989
+            | mo_pre_1989,
             (assistance_unit_size == 1) & no_community_spouse_eligible,
             community_spouse_eligible,
         )

@@ -10555,3 +10555,95 @@
       - true
       - true
       - false
+
+- name: Batch 13 — Massachusetts ($72.80 PNA, 6-mo 100% FPL HMA, PPA <= public rate & 6-mo deductible), Minnesota ($132 PNA, $80 work allow, 5%/$100 guardian cap, <=3-mo 100% FPG HMA), and Missouri ($50 PNA, court-ordered CSMA floor, vendor surplus <= care).
+  period: 2026-07
+  input:
+    people:
+      ma_ppa_pass:
+        # $6,072.80 gross - $72.80 PNA = $6,000 <= $6,000 public rate PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 6_072.80
+        medicaid_ltss_cost_of_care: 6_000
+      ma_ppa_over_fail:
+        # $6,072.81 gross - $72.80 PNA = $6,000.01 > $6,000 (and 6-mo ded $36,000.06 > $36,000) FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 6_072.81
+        medicaid_ltss_cost_of_care: 6_000
+      ma_short_term_hma_pass:
+        # $7,402.80 gross - $72.80 PNA - $1,330 HMA (100% FPL) = $6,000 <= $6,000 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ma_medicaid_ltss_is_short_term_return_home: true
+        medicaid_ltss_reported_gross_unearned_income: 7_402.80
+        medicaid_ltss_cost_of_care: 6_000
+      mn_guard_and_work_pass:
+        # $6,000 unearned + $312 earned ($6,312 gross): PNA $132 + work $80 + $100 guardian cap (5%*$6,312=$315.60 capped at $100) = $312 ded -> $6,000 <= $6,000 PASS.
+        age: {2026: 55}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 6_000
+        medicaid_ltss_reported_gross_earned_income: 312
+        mn_medicaid_ltss_guardian_conservator_fees: 250
+        medicaid_ltss_cost_of_care: 6_000
+      mn_guard_cap_fail:
+        # Same + $0.01 proves guardian fee capped at $100 (not $250) -> $6,000.01 > $6,000 FAIL.
+        age: {2026: 55}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 6_000.01
+        medicaid_ltss_reported_gross_earned_income: 312
+        mn_medicaid_ltss_guardian_conservator_fees: 250
+        medicaid_ltss_cost_of_care: 6_000
+      mo_surplus_court_csma_pass:
+        # $7,550 gross - $50 PNA - $1,500 court-ordered CSMA (even though CS income=$5,000 -> formula CSMA=$0) = $6,000 <= $6,000 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_countable_income: 5_000
+        medicaid_ltss_income_made_available_to_spouse: 1_500
+        mo_medicaid_ltss_court_ordered_spousal_support: 1_500
+        medicaid_ltss_reported_gross_unearned_income: 7_550
+        medicaid_ltss_cost_of_care: 6_000
+      mo_qit_disallowed_fail:
+        # MO has no Miller Trust: $6,150 gross + $100 QIT deposit -> $6,150 - $50 = $6,100 > $6,000 FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 6_150
+        medicaid_ltss_unearned_income_deposited_to_qit: 100
+        medicaid_ltss_cost_of_care: 6_000
+    marital_units:
+      m1: {members: [ma_ppa_pass]}
+      m2: {members: [ma_ppa_over_fail]}
+      m3: {members: [ma_short_term_hma_pass]}
+      m4: {members: [mn_guard_and_work_pass]}
+      m5: {members: [mn_guard_cap_fail]}
+      m6: {members: [mo_surplus_court_csma_pass]}
+      m7: {members: [mo_qit_disallowed_fail]}
+    households:
+      h_ma: {members: [ma_ppa_pass, ma_ppa_over_fail, ma_short_term_hma_pass], state_code: {2026: MA}}
+      h_mn: {members: [mn_guard_and_work_pass, mn_guard_cap_fail], state_code: {2026: MN}}
+      h_mo: {members: [mo_surplus_court_csma_pass, mo_qit_disallowed_fail], state_code: {2026: MO}}
+  output:
+    is_medicaid_ltss_income_eligible: [true, false, true, true, false, true, false]

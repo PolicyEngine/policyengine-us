@@ -1,0 +1,10 @@
+description: Maximum monthly dollar cap for guardianship or conservatorship fee deductions in Minnesota institutional LTSS budgeting (Minn. Stat. § 256B.0575 subd. 1(a)(3)).
+values:
+  2025-01-01: 100
+metadata:
+  unit: currency-USD
+  period: month
+  label: Minnesota Medicaid LTSS guardianship fee monthly dollar cap
+  reference:
+    - title: Minn. Stat. § 256B.0575 subd. 1(a)(3) — Guardianship or Conservatorship Fee Dollar Cap
+      href: https://www.revisor.mn.gov/statutes/cite/256B.0575

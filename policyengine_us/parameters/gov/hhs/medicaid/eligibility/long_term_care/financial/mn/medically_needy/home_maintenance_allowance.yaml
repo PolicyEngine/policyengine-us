@@ -1,0 +1,12 @@
+description: Monthly home maintenance allowance (100% FPG for 1 person, updated July 1) for single Minnesota institutional residents certified likely to return home within three months (Minn. Stat. § 256B.0575 subd. 1(a)(4); MN DHS EPM 2.4.2.5.1).
+values:
+  2025-01-01: 1_255
+  2025-07-01: 1_305
+  2026-07-01: 1_330
+metadata:
+  unit: currency-USD
+  period: month
+  label: Minnesota Medicaid LTSS short-term home maintenance allowance
+  reference:
+    - title: Minn. Stat. § 256B.0575 subd. 1(a)(4) & MN DHS EPM 2.4.2.5.1 — Home Maintenance Allowance
+      href: https://www.revisor.mn.gov/statutes/cite/256B.0575

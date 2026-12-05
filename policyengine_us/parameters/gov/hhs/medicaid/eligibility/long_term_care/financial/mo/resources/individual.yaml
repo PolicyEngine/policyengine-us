@@ -1,0 +1,12 @@
+description: Individual countable resource limit for Missouri MO HealthNet Aged, Blind, and Disabled (MHABD) vendor institutional eligibility, CPI-adjusted annually every July 1 (RSMo § 208.010; MO DSS MHABD Manual § 0805.015.05).
+values:
+  2025-01-01: 5_909.25
+  2025-07-01: 6_068.80
+  2026-07-01: 6_220.50
+metadata:
+  unit: currency-USD
+  period: month
+  label: Missouri Medicaid LTSS individual resource limit
+  reference:
+    - title: RSMo § 208.010 & MO DSS MHABD Manual § 0805.015.05 — MHABD Resource Maximum
+      href: https://revisor.mo.gov/main/OneSection.aspx?section=208.010

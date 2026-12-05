@@ -1,0 +1,10 @@
+description: Monthly personal needs allowance deducted in Missouri MO HealthNet institutional vendor surplus computation (MO DSS MHABD Manual § 0815.030.10.05).
+values:
+  2025-01-01: 50
+metadata:
+  unit: currency-USD
+  period: month
+  label: Missouri Medicaid LTSS personal needs allowance
+  reference:
+    - title: MO DSS MHABD Manual § 0815.030.10.05 — Personal Needs Allowance
+      href: https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0815-000-00/0815-030-00/0815-030-10/0815-030-10-05/

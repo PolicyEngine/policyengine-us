@@ -1,0 +1,10 @@
+description: Monthly personal work allowance for disabled Minnesota institutional residents with earned income (Minn. Stat. § 256B.36; § 256B.0575 subd. 1(a)(2)).
+values:
+  2025-01-01: 80
+metadata:
+  unit: currency-USD
+  period: month
+  label: Minnesota Medicaid LTSS disabled work allowance
+  reference:
+    - title: Minn. Stat. § 256B.36 & § 256B.0575 subd. 1(a)(2) — Personal Allowance for Disabled Individuals
+      href: https://www.revisor.mn.gov/statutes/cite/256B.0575
