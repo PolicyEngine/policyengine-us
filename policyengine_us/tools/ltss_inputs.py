@@ -356,9 +356,12 @@ def install_ltss_input_sync():
             elif (
                 var_name
                 == "medicaid_ltss_couple_countable_resources_at_first_institutionalization"
-                and not in_builder
             ):
-                _invalidate_init_dependents(sim, p_obj, branch_name)
+                b_map_in = getattr(holder, "_ltss_bound_exact64", None)
+                if isinstance(b_map_in, dict):
+                    b_map_in.pop(p_obj, None)
+                if not in_builder:
+                    _invalidate_init_dependents(sim, p_obj, branch_name)
         finally:
             _IN_SYNC.reset(token)
         return result
@@ -657,11 +660,10 @@ def install_ltss_input_sync():
                             bl_vars = getattr(
                                 self.tax_benefit_system, "cache_blacklist", None
                             )
-                            is_uncached = (
-                                bool(bl_vars) and variable.name in bl_vars
-                            ) or (
+                            is_uncached = bool(getattr(h, "_do_not_store", False)) or (
                                 bool(getattr(self, "opt_out_cache", False))
-                                and (not bl_vars or variable.name in bl_vars)
+                                and bool(bl_vars)
+                                and variable.name in bl_vars
                             )
                             stored_c32 = None if is_uncached else cast32
                             h._ltss_probe_cache[cache_key] = (
@@ -705,6 +707,9 @@ def install_ltss_input_sync():
                 if isinstance(pc, dict):
                     for k in [k for k in pc if k[0] == sim_id]:
                         pc.pop(k, None)
+                bm = getattr(h, "_ltss_bound_exact64", None) if h is not None else None
+                if isinstance(bm, dict):
+                    bm.clear()
             except Exception:
                 pass
             return res
@@ -728,6 +733,9 @@ def install_ltss_input_sync():
                 if isinstance(pc, dict):
                     for k in [k for k in pc if k[0] == sim_id]:
                         pc.pop(k, None)
+                bm = getattr(h, "_ltss_bound_exact64", None) if h is not None else None
+                if isinstance(bm, dict):
+                    bm.clear()
             except Exception:
                 pass
             return res
@@ -777,15 +785,7 @@ def install_ltss_input_sync():
             res = orig_holder_drop(self, *args, **kwargs)
             b_map = getattr(self, "_ltss_bound_exact64", None)
             if isinstance(b_map, dict) and b_map:
-                try:
-                    bn = getattr(
-                        getattr(self, "simulation", None), "branch_name", "default"
-                    )
-                    known = set(self.get_known_periods(branch_name=bn))
-                    for kp in [kp for kp in b_map if kp not in known]:
-                        b_map.pop(kp, None)
-                except Exception:
-                    b_map.clear()
+                b_map.clear()
             return res
 
         drop_holder_with_ltss_bound._clears_ltss_bound_exact64 = True
