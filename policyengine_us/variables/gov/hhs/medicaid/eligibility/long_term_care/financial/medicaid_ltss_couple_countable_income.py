@@ -451,22 +451,6 @@ class medicaid_ltss_couple_countable_income(Variable):
             if not _is_unmodified_baseline("ssi_unearned_income", year):
                 ssi_u_override_mask = np.ones(n_people_u, dtype=bool)
             else:
-                unearned_sources = parameters(year).gov.ssa.ssi.income.sources.unearned
-                for source in unearned_sources:
-                    val = (
-                        _exact_annual_64(source)
-                        if source in tbs_vars
-                        else np.full_like(
-                            own_unearned,
-                            float(
-                                person.simulation.tax_benefit_system.parameters.get_child(
-                                    source
-                                )(year)
-                            ),
-                            dtype=np.float64,
-                        )
-                    )
-                    raw_u_sum = raw_u_sum + np.maximum(val, 0.0)
                 sim_u = getattr(person, "simulation", None)
                 h_u = (
                     person.get_holder("ssi_unearned_income")
@@ -620,6 +604,25 @@ class medicaid_ltss_couple_countable_income(Variable):
                             ssi_u_override_mask = (arr_u_f32 != 0.0) | (
                                 ~np.signbit(arr_u_f32)
                             )
+                if np.any(used_annual_unearned & (~ssi_u_override_mask)):
+                    unearned_sources = parameters(
+                        year
+                    ).gov.ssa.ssi.income.sources.unearned
+                    for source in unearned_sources:
+                        val = (
+                            _exact_annual_64(source)
+                            if source in tbs_vars
+                            else np.full_like(
+                                own_unearned,
+                                float(
+                                    person.simulation.tax_benefit_system.parameters.get_child(
+                                        source
+                                    )(year)
+                                ),
+                                dtype=np.float64,
+                            )
+                        )
+                        raw_u_sum = raw_u_sum + np.maximum(val, 0.0)
             ssi_u_val = _recover_cents(person("ssi_unearned_income", year))
             g_u = np.maximum(
                 where(ssi_u_override_mask, ssi_u_val, raw_u_sum)

@@ -1349,7 +1349,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             in_used_annual_unearned & ((state == states.TN) | (state == states.NM))
         )
         ssi_u_override_mask = _ssi_direct_override_mask("ssi_unearned_income", year)
-        if not np.all(ssi_u_override_mask):
+        if np.any(in_used_annual_unearned & (~ssi_u_override_mask)):
             unearned_sources = parameters(year).gov.ssa.ssi.income.sources.unearned
             for source in unearned_sources:
                 if source in tbs_vars:
@@ -1773,7 +1773,12 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             leaf_12 = np.broadcast_to(leaf_val[None, :], (12, n_people)).copy()
             return leaf_12, src_ent
 
-        if not ssi_u_opaque and az_all_unearned_supported:
+        az_need_unearned_sources = bool(
+            np.any(
+                (state == states.AZ) & used_annual_unearned & (~ssi_u_direct_row_mask)
+            )
+        )
+        if not ssi_u_opaque and az_all_unearned_supported and az_need_unearned_sources:
             ssi_u_is_monthly = (
                 ssi_u_obj is not None
                 and getattr(ssi_u_obj, "definition_period", None) == MONTH
