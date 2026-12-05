@@ -66,3 +66,7 @@ Family member income level. The income level for each ineligible family member i
 510-05-85-45 (Rev. 8/1/2024):
 "For an institutionalized spouse with an ineligible community spouse the $100 income level is effective in the month of entry, during full calendar months, and in the month of discharge.
 An individual who enters a nursing facility may receive the medically needy income level for one if a physician certifies that the individual is likely to return to the individual's home within six months."
+
+=== N.D. Admin. Code § 75-02-02.1-24(2)(h) (p. 31, Strict Less-Than CSRA Conflict) ===
+"h. An institutionalized spouse or a home and community-based services spouse is asset eligible if the total value of all countable assets owned by both spouses is less than the total of the community spouse countable asset allowance and the institutionalized spouse asset limit or home and community-based services asset limit, as applicable."
+(Conflicts with 42 U.S.C. § 1396r-5(c)(2)(B), which attributes only resources EXCEEDING the CSRA -> inclusive <= CSRA + $3,000 -> us-nd:medicaid-ltss-csra-strict-less-than.)

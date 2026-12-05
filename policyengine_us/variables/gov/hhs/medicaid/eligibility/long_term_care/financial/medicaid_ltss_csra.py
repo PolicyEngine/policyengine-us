@@ -322,6 +322,7 @@ class medicaid_ltss_csra(Variable):
             "ut_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
         )
         # Candidate: us-mt:medicaid-ltss-pre-mcca-cutoff
+        # Candidate: us-mt:medicaid-ltss-csra-snapshot-date
         mt_pre_1989 = montana & person(
             "mt_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
         )

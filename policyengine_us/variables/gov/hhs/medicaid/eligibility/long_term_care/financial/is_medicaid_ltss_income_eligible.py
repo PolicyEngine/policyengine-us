@@ -2275,6 +2275,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                     b11_ov_active,
                     b11_cn_ci,
                     mn_b9_int_div,
+                    mn_b9_infreq_u,
                 )
             return (
                 abd_mn_ci - mn_exp64 - coc64,
@@ -2311,6 +2312,7 @@ class is_medicaid_ltss_income_eligible(Variable):
             cur_b11_ov_active,
             cur_b11_cn_ci,
             cur_b11_int_div64,
+            cur_b12_infreq_u64,
         ) = _abd_mn_month_balance(period, return_b11_details=True)
         va_institutional_mn_eligible = (
             (state == states.VA)
@@ -3170,6 +3172,8 @@ class is_medicaid_ltss_income_eligible(Variable):
         ) & (setting == settings.INSTITUTIONAL)
         b11_csma64 = np.zeros(person.count, dtype=np.float64)
         mt_csma64 = np.zeros(person.count, dtype=np.float64)
+        ut_csma64 = np.zeros(person.count, dtype=np.float64)
+        nd_csma64 = np.zeros(person.count, dtype=np.float64)
         if np.any(b11_liab_active):
             b11_has_cs = np.asarray(
                 person("medicaid_ltss_has_community_spouse", period), dtype=bool
@@ -3283,6 +3287,38 @@ class is_medicaid_ltss_income_eligible(Variable):
                     b11_has_cs & (b11_made_avail >= 0.0),
                     np.minimum(
                         np.maximum(b11_csma_calc64, mt_court64),
+                        b11_made_avail,
+                    ),
+                    0.0,
+                )
+                ut_court64 = _recover_cents(
+                    max_(
+                        person(
+                            "ut_medicaid_ltss_court_ordered_spousal_support", period
+                        ),
+                        0,
+                    )
+                )
+                ut_csma64 = np.where(
+                    b11_has_cs & (b11_made_avail >= 0.0),
+                    np.minimum(
+                        np.maximum(b11_csma_calc64, ut_court64),
+                        b11_made_avail,
+                    ),
+                    0.0,
+                )
+                nd_court64 = _recover_cents(
+                    max_(
+                        person(
+                            "nd_medicaid_ltss_court_ordered_spousal_support", period
+                        ),
+                        0,
+                    )
+                )
+                nd_csma64 = np.where(
+                    b11_has_cs & (b11_made_avail >= 0.0),
+                    np.minimum(
+                        np.maximum(b11_csma_calc64, nd_court64),
                         b11_made_avail,
                     ),
                     0.0,
@@ -3551,10 +3587,14 @@ class is_medicaid_ltss_income_eligible(Variable):
         # Utah (Utah Admin. Code R414-304-11(11)-(15); Utah DHHS Medicaid
         # Policy Manual §§ 431-4, 463-1(A)-(C), Table II-A): pure institutional
         # cost-of-care contribution state with no 300% cap and no $20 general
-        # disregard. Deducts min(earned, $125), PNA ($45 long-term, or $382
-        # 1-person BMS for single/no-community-spouse short-term return-home
-        # stays <= 6 months), verified/made-available CSMA, dependent family
-        # allowance, and health insurance premiums / incurred medical expenses.
+        # disregard. Under Manual § 463-1(A)(1) and 42 CFR § 435.832, post-
+        # eligibility contribution uses total gross income (restoring ordinary
+        # interest/dividends and irregular unearned income excluded in Stage 1
+        # SSI eligibility). Deducts min(earned, $125), PNA ($45 long-term, or
+        # $382 1-person BMS for single/no-community-spouse short-term return-
+        # home stays <= 6 months), verified/made-available CSMA (with Utah
+        # Code § 26B-3-111 court-ordered floor), dependent family allowance,
+        # and health insurance premiums / incurred medical expenses.
         # Candidate: us-ut:medicaid-ltss-cost-of-care-equality
         # Under R414-304-11(15) and Manual § 463-1(C)(2), a contribution equal
         # to or less than the facility private-pay rate (falling back to
@@ -3562,6 +3602,9 @@ class is_medicaid_ltss_income_eligible(Variable):
         # summary phrasing ("must be less than").
         ut_has_cs = np.asarray(
             person("medicaid_ltss_has_community_spouse", period), dtype=bool
+        )
+        cur_post_elig_gross64 = cur_wi_gross_ci + np.where(
+            ~cur_b11_ov_active, cur_b11_int_div64 + cur_b12_infreq_u64, 0.0
         )
         ut_short_term = np.asarray(
             person("ut_medicaid_ltss_is_short_term_return_home", period), dtype=bool
@@ -3583,18 +3626,29 @@ class is_medicaid_ltss_income_eligible(Variable):
             max_(person("ut_medicaid_ltss_family_allowance", period), 0)
         )
         ut_contribution64 = np.maximum(
-            cur_wi_gross_ci
+            cur_post_elig_gross64
             - ut_earned_ded64
             - ut_pna64
-            - b11_csma64
+            - ut_csma64
             - ut_fam64
             - cur_mn_exp64,
             0.0,
         )
-        ut_pp_raw = _recover_cents(person("ut_medicaid_ltss_private_pay_rate", period))
+        ut_pp_t = person("ut_medicaid_ltss_private_pay_rate", period)
+        ut_pp_res = person(
+            "ut_medicaid_ltss_private_pay_rate_precision_residual", period
+        )
+        ut_pp_raw = np.where(
+            ut_pp_res != 0,
+            _with_residual64(ut_pp_t, ut_pp_res),
+            _recover_cents(ut_pp_t),
+        )
+        # Utah Manual § 215-4 covers >30-day medical institutions including
+        # hospitals when an explicit private-pay rate is supplied; apply the
+        # acute-hospital restriction only to the projected-cost fallback.
         ut_care_cap64 = np.where(
             ut_pp_raw >= 0.0,
-            np.where(wv_is_hosp, 0.0, ut_pp_raw),
+            ut_pp_raw,
             wv_proj_coc64,
         )
         ut_institutional_mn_eligible = (
@@ -3602,23 +3656,31 @@ class is_medicaid_ltss_income_eligible(Variable):
             & (setting == settings.INSTITUTIONAL)
             & (np.round(ut_contribution64, 6) <= np.round(ut_care_cap64, 6))
         )
-        # Montana (ARM 37.82.1313, 37.82.1320(2),(4),(6)-(9); Montana DPHHS
-        # ABD 013 & CMA 002): pure institutional CN/MN + post-eligibility
-        # patient-liability state with no 300% cap and no $391 community
-        # deduction for institutional applicants. Step 1 passes outright when
-        # SSI-method net income <= $525 MNIL (encompassing $30 CN standard);
-        # otherwise Step 2 patient liability (gross countable income minus
-        # min(earned, $65), $50 PNA, single-only $525 home maintenance when
-        # eligible OR married CSMA with court-ordered floor & dependent family
-        # allowance, and incurred medical expenses) must be <= non-acute cost
-        # of care.
-        mt_step1_ok = np.round(cur_abd_mn_ci, 6) <= np.round(
-            max(
-                float(p.mt.medically_needy.categorically_needy_income_level),
-                float(p.mt.medically_needy.income_level),
-            ),
-            6,
+        # Montana (MCA § 53-6-131; ARM 37.82.1313, 37.82.1320(2),(4),(6)-(9);
+        # Montana DPHHS ABD 013, ABD 805-1, ABD 805-2, CMA 002): pure
+        # institutional CN/MN + post-eligibility patient-liability state with
+        # no 300% cap and no $391 community deduction for institutional
+        # applicants. Eligibility / institutional medical need MUST be
+        # established BEFORE post-eligibility spousal/family deductions:
+        # SSI-method net income (cur_abd_mn_ci) must be <= $30 CN OR meet the
+        # $525 MNIL spenddown after crediting non-acute institutional care and
+        # incurred medical expenses (cur_abd_mn_ci - care - exp <= $525).
+        # Post-eligibility patient liability uses gross countable income
+        # (restoring ordinary interest & irregular unearned income) minus
+        # min(earned, $65), $50 PNA, unmarried-only $525 home maintenance when
+        # eligible (ABD 805-2: nb_persons == 1, excluding dual-institutional
+        # spouses), married CSMA with court-ordered floor & dependent family
+        # allowance, and incurred medical expenses, and must be <= non-acute
+        # cost of care (unless categorically needy <= $30).
+        mt_cn_ok = np.round(cur_abd_mn_ci, 6) <= np.round(
+            float(p.mt.medically_needy.categorically_needy_income_level), 6
         )
+        mt_step1_no_spenddown_ok = np.round(cur_abd_mn_ci, 6) <= np.round(
+            float(p.mt.medically_needy.income_level), 6
+        )
+        mt_mn_elig_ok = np.round(
+            np.maximum(cur_abd_mn_ci - wv_proj_coc64 - cur_mn_exp64, 0.0), 6
+        ) <= np.round(float(p.mt.medically_needy.income_level), 6)
         mt_earned_ded64 = np.where(
             ~cur_b11_ov_active,
             np.minimum(
@@ -3632,8 +3694,9 @@ class is_medicaid_ltss_income_eligible(Variable):
             person("mt_medicaid_ltss_home_maintenance_allowance_eligible", period),
             dtype=bool,
         )
+        mt_is_unmarried = np.asarray(person.marital_unit.nb_persons() == 1, dtype=bool)
         mt_hma64 = np.where(
-            (~ut_has_cs) & mt_hma_elig,
+            (~ut_has_cs) & mt_is_unmarried & mt_hma_elig,
             float(p.mt.medically_needy.income_level),
             0.0,
         )
@@ -3645,7 +3708,7 @@ class is_medicaid_ltss_income_eligible(Variable):
             0.0,
         )
         mt_patient_liability64 = np.maximum(
-            cur_wi_gross_ci
+            cur_post_elig_gross64
             - mt_earned_ded64
             - mt_pna64
             - mt_hma64
@@ -3658,26 +3721,41 @@ class is_medicaid_ltss_income_eligible(Variable):
             (state == states.MT)
             & (setting == settings.INSTITUTIONAL)
             & (
-                mt_step1_ok
-                | (np.round(mt_patient_liability64, 6) <= np.round(wv_proj_coc64, 6))
+                mt_cn_ok
+                | mt_step1_no_spenddown_ok
+                | (
+                    mt_mn_elig_ok
+                    & (
+                        np.round(mt_patient_liability64, 6)
+                        <= np.round(wv_proj_coc64, 6)
+                    )
+                )
             )
         )
         # North Dakota (N.D.C.C. § 50-24.1-02.6(6); 2025 HB 1485 § 2; N.D.
-        # Admin. Code §§ 75-02-02.1-38.1, -40, -41, -41.1; ND HHS Manual
-        # §§ 510-05-85-25, -85-40, -85-45): 209(b) pure institutional recipient
-        # liability state with no 300% cap. Disregards statutory non-income
-        # (including reduced $90 VA pension), liquid-asset interest/dividends,
-        # and mandatory FICA/Medicare payroll taxes (7.65% default or explicit
-        # deduction). Deducts nursing care income level / PNA ($118 eff.
-        # July 2026 / $115 prior; ICF-ID $153/$149; short-term < 6 mo single
-        # 90% FPL MNIL $1,197 eff. Apr. 2026 / $1,174 prior), verified/made-
-        # available CSMA, dependent family allowance, health/LTCI premiums and
-        # incurred medical expenses, and guardian/conservator fees up to 5% of
-        # countable gross monthly income. Up to $15/mo of prior unpaid medical
-        # expenses subtracts ONLY from non-medical-payment recipient liability
-        # BEFORE adding LTCI benefit payments and VA Aid & Attendance
-        # (510-05-85-25). Eligible iff remaining recipient liability <= $0 OR
-        # strictly < non-acute cost of care (§ 75-02-02.1-41.1(2)).
+        # Admin. Code §§ 75-02-02.1-24(5)(b), -34(6), -38.1, -40, -41, -41.1;
+        # ND HHS Manual §§ 510-05-85-25, -85-40, -85-45, Manual Letter 3851):
+        # 209(b) pure institutional recipient-liability state with no 300% cap.
+        # Disregards statutory non-income (including reduced $90 VA pension),
+        # liquid-asset interest/dividends, and mandatory FICA/Medicare payroll
+        # taxes (7.65% default or explicit deduction). Deducts nursing care
+        # income level / PNA ($118 eff. July 2026 / $115 prior; ICF-ID
+        # $153/$149; physician-certified short-term return-home 90% FPL MNIL
+        # $1,197 eff. Apr. 2026 / $1,174 prior — available regardless of
+        # community spouse per Manual Letter 3851), verified/made-available
+        # CSMA (with court-ordered floor), dependent family allowance, health/
+        # LTCI premiums and incurred medical expenses, and guardian/conservator
+        # fees up to 5% of regular (non-lump-sum) countable gross income
+        # (§ 75-02-02.1-38.1(3)(f)). Up to $15/mo of prior unpaid medical
+        # expenses subtracts ONLY from non-LTCI/non-VA-A&A recipient liability
+        # (removing LTCI already inside reported gross before subtracting up to
+        # $15, then adding LTCI and VA Aid & Attendance back once — never
+        # double-counting LTCI per § 75-02-02.1-34(6) & 510-05-85-25). Under
+        # § 75-02-02.1-24(5)(b), an institutionalized spouse with a community
+        # spouse must also satisfy the separate pre-spousal-allowance ceiling
+        # (countable income less FICA/PNA/guardian <= care + medical + MNIL).
+        # Eligible iff separate spousal ceiling holds AND (remaining recipient
+        # liability <= $0 OR strictly < non-acute cost of care).
         # Candidate: us-nd:medicaid-ltss-pna-manual-stale
         # Statutory HB 1485 § 2 + Manual 510-05-85-40 (Rev. 7/1/2026) $118 PNA
         # ($115 Jan-Jun 2026) governs over stale $100 text in Manual 510-05-85-45.
@@ -3700,7 +3778,7 @@ class is_medicaid_ltss_income_eligible(Variable):
             person("nd_medicaid_ltss_is_icf_iid", period), dtype=bool
         )
         nd_pna64 = np.where(
-            nd_short_term & (~ut_has_cs),
+            nd_short_term,
             float(p.nd.medically_needy.income_level),
             np.where(
                 nd_is_icf_iid,
@@ -3711,18 +3789,54 @@ class is_medicaid_ltss_income_eligible(Variable):
         nd_fam64 = _recover_cents(
             max_(person("nd_medicaid_ltss_family_allowance", period), 0)
         )
+        nd_lump_sum64 = (
+            _recover_cents(
+                max_(person("nd_medicaid_ltss_nonrecurring_lump_sum_income", period), 0)
+            )
+            + _recover_cents(
+                max_(
+                    person(
+                        "medicaid_ltss_infrequent_or_irregular_unearned_income", period
+                    ),
+                    0,
+                )
+            )
+            + _recover_cents(
+                max_(
+                    person(
+                        "medicaid_ltss_infrequent_or_irregular_earned_income", period
+                    ),
+                    0,
+                )
+            )
+        )
+        nd_regular_gross64 = np.maximum(cur_wi_gross_ci - nd_lump_sum64, 0.0)
         nd_guard_raw64 = _recover_cents(
             max_(person("nd_medicaid_ltss_guardian_conservator_fees", period), 0)
         )
         nd_guard64 = np.minimum(
             nd_guard_raw64,
-            float(p.nd.medically_needy.guardian_fee_rate) * cur_wi_gross_ci,
+            float(p.nd.medically_needy.guardian_fee_rate) * nd_regular_gross64,
         )
+        nd_ltci64 = _recover_cents(
+            max_(person("medicaid_ltss_long_term_care_insurance_income", period), 0)
+        )
+        nd_va_aa64 = np.where(
+            ~cur_b11_ov_active,
+            _recover_cents(
+                max_(person("medicaid_ltss_va_aid_and_attendance_income", period), 0)
+            ),
+            0.0,
+        )
+        # LTCI is already included in reported gross unearned income per input
+        # contract; separate it before applying the <= $15 prior unpaid medical
+        # offset so it is neither offset by prior unpaid medical nor double-counted.
+        nd_gross_ex_ltci64 = np.maximum(cur_wi_gross_ci - nd_ltci64, 0.0)
         nd_non_med_liab64 = np.maximum(
-            cur_wi_gross_ci
+            nd_gross_ex_ltci64
             - nd_fica64
             - nd_pna64
-            - b11_csma64
+            - nd_csma64
             - nd_fam64
             - cur_mn_exp64
             - nd_guard64,
@@ -3736,22 +3850,25 @@ class is_medicaid_ltss_income_eligible(Variable):
             ),
             float(p.nd.medically_needy.prior_unpaid_medical_cap),
         )
-        nd_ltci64 = _recover_cents(
-            max_(person("medicaid_ltss_long_term_care_insurance_income", period), 0)
-        )
-        nd_va_aa64 = np.where(
-            ~cur_b11_ov_active,
-            _recover_cents(
-                max_(person("medicaid_ltss_va_aid_and_attendance_income", period), 0)
-            ),
-            0.0,
-        )
         nd_remaining_liab64 = (
             np.maximum(nd_non_med_liab64 - nd_prior_med64, 0.0) + nd_ltci64 + nd_va_aa64
+        )
+        # N.D. Admin. Code § 75-02-02.1-24(5)(b): separate pre-spousal-allowance
+        # income ceiling for an institutionalized spouse with a community spouse.
+        nd_spousal_ceiling_ok = (~ut_has_cs) | (
+            np.round(
+                np.maximum(cur_wi_gross_ci - nd_fica64 - nd_pna64 - nd_guard64, 0.0),
+                6,
+            )
+            <= np.round(
+                wv_proj_coc64 + cur_mn_exp64 + float(p.nd.medically_needy.income_level),
+                6,
+            )
         )
         nd_institutional_mn_eligible = (
             (state == states.ND)
             & (setting == settings.INSTITUTIONAL)
+            & nd_spousal_ceiling_ok
             & (
                 (np.round(nd_remaining_liab64, 6) <= 0.0)
                 | (np.round(nd_remaining_liab64, 6) < np.round(wv_proj_coc64, 6))

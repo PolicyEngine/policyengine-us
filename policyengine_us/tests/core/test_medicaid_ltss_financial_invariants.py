@@ -12156,7 +12156,7 @@ def test_batch12_ut_mt_nd_invariants():
         sim_ref.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
     ) == [True, True]
 
-    # 2. Aggregate-only medicaid_ltss_countable_income reform governs MT/UT/ND screens.
+    # 2. Aggregate-only medicaid_ltss_countable_income reform flips failing baseline MT screen.
     class _CiFixed6900B12(Reform):
         def apply(self):
             class medicaid_ltss_countable_income(Variable):
@@ -12171,21 +12171,57 @@ def test_batch12_ut_mt_nd_invariants():
 
             self.replace_variable(medicaid_ltss_countable_income)
 
-    sim_ci = Simulation(
-        reform=_CiFixed6900B12,
-        situation={
-            "people": {
-                "mt_p": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_cost_of_care": {PERIOD: 6_850.0},
-                }
-            },
-            "marital_units": {"m": {"members": ["mt_p"]}},
-            "households": {"h": {"members": ["mt_p"], "state_code": {YEAR: "MT"}}},
+    sit_ci_mt = {
+        "people": {
+            "mt_p": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 7_500.0},
+                "medicaid_ltss_cost_of_care": {PERIOD: 6_850.0},
+            }
         },
+        "marital_units": {"m": {"members": ["mt_p"]}},
+        "households": {"h": {"members": ["mt_p"], "state_code": {YEAR: "MT"}}},
+    }
+    sim_ci_base = Simulation(situation=sit_ci_mt)
+    assert not bool(
+        sim_ci_base.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    sim_ci = Simulation(reform=_CiFixed6900B12, situation=sit_ci_mt)
     assert bool(sim_ci.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 3. Cross-household ABD isolation (P1 #1): UT 75yo without explicit is_ssi_aged_blind_disabled
+    # passes both alone and alongside an ND applicant with explicit annual is_ssi_aged_blind_disabled.
+    sit_abd_mixed = {
+        "people": {
+            "ut_75": {
+                "age": {YEAR: 75},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 7_045.0},
+                "medicaid_ltss_cost_of_care": {PERIOD: 7_000.0},
+            },
+            "nd_75": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 5_118.0},
+                "medicaid_ltss_cost_of_care": {PERIOD: 5_001.0},
+            },
+        },
+        "marital_units": {"m1": {"members": ["ut_75"]}, "m2": {"members": ["nd_75"]}},
+        "households": {
+            "h1": {"members": ["ut_75"], "state_code": {YEAR: "UT"}},
+            "h2": {"members": ["nd_75"], "state_code": {YEAR: "ND"}},
+        },
+    }
+    sim_abd = Simulation(situation=sit_abd_mixed)
+    assert list(
+        sim_abd.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [True, True]

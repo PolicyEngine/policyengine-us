@@ -297,11 +297,8 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 (state == states.KS) & (assistance_unit_size == 1),
                 (state == states.NE) & (assistance_unit_size == 1),
                 (state == states.UT) & (assistance_unit_size == 1),
-                (state == states.UT) & (assistance_unit_size == 2),
                 (state == states.MT) & (assistance_unit_size == 1),
-                (state == states.MT) & (assistance_unit_size == 2),
                 (state == states.ND) & (assistance_unit_size == 1),
-                (state == states.ND) & (assistance_unit_size == 2),
             ],
             [
                 ssi_resource_limit.individual,
@@ -319,11 +316,8 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 p.ks.resources.individual,
                 p.ne.resources.individual,
                 p.ut.resources.individual,
-                p.ut.resources.couple,
                 p.mt.resources.individual,
-                p.mt.resources.couple,
                 p.nd.resources.individual,
-                p.nd.resources.couple,
             ],
             default=0,
         )
@@ -741,9 +735,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             "ut_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
         )
         # Candidate: us-mt:medicaid-ltss-pre-mcca-cutoff
+        # Candidate: us-mt:medicaid-ltss-csra-snapshot-date
         # Federal 42 U.S.C. § 1396r-5(c)(1)(A) sets the MCCA spousal-impoverishment
-        # cutoff at continuous stays beginning on or after September 30, 1989 (governing
-        # over Montana ARM 37.82.1331(1)'s October 1, 1989 phrasing).
+        # cutoff at continuous stays beginning on or after September 30, 1989 and
+        # computes the resource snapshot as of the beginning of that period (governing
+        # over Montana ARM 37.82.1331(1)'s October 1 phrasing and CMA 803-1's
+        # first-of-month phrasing).
         mt_pre_1989 = (state == states.MT) & person(
             "mt_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
         )

@@ -57,3 +57,11 @@ ARM 37.82.1336(1)-(2):
 
 CMA 402 (Home Equity):
 "Nursing home and waiver benefits cannot be covered/paid for an applicant who has home equity greater than $752,000 (effective 01/01/2026), regardless of whether or not they intend to return home or are still living in the home (waiver). This limit does not apply if a community spouse or a minor or disabled child lawfully resides in the home."
+
+=== Montana DPHHS Combined Medicaid Manual CMA 803-1 p. 1 (CSRA Snapshot Date Conflict) ===
+"The Community Spouse Resource Maintenance Allowance (CSRMA) is determined based on resources a married couple owns individually or jointly: On the 1st day of the month one spouse is admitted to a residential medical institution for a continuous period."
+(Conflicts with 42 U.S.C. § 1396r-5(c)(1)(A), which computes spousal resources as of the beginning of the first continuous period of institutionalization -> us-mt:medicaid-ltss-csra-snapshot-date.)
+
+=== Montana DPHHS Combined Medicaid Manual CMA 402-1 p. 8 (Home Equity Resident-Child Age Conflict) ===
+"Nursing home and waiver benefits cannot be covered/paid for an applicant who has home equity greater than $752,000(effective 01/01/2026), regardless of whether or not they intend to return home or are still living in the home (waiver). This limit does not apply if a community spouse or a minor or disabled child lawfully resides in the home."
+(Conflicts with 42 U.S.C. § 1396p(f)(2)(B), which exempts a resident child under age 21 -> us-mt:medicaid-ltss-home-equity-child-age.)
