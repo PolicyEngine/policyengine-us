@@ -9230,3 +9230,50 @@ def test_batch8_round13_regressions():
         },
     )
     assert bool(sim_r22_add.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # R23 P2 #1: Nested household -> tax_unit dividend alias with two tax units ($0 and $372)
+    # preserves household mapping so PA excludes the full $372 ($2,520 <= $2,550 -> True).
+    class _NestedHhDivReformR23(Reform):
+        def apply(self):
+            from policyengine_us.entities import Household
+
+            class _hh_div_alias_r23(Variable):
+                value_type = float
+                entity = Household
+                definition_period = "year"
+                label = "Household dividend alias"
+                adds = ["taxsim_dividends"]
+
+            if "_hh_div_alias_r23" not in self.variables:
+                self.add_variable(_hh_div_alias_r23)
+            ssi_u = self.variables["ssi_unearned_income"]
+            ssi_u.formulas.clear()
+            ssi_u.adds = ["pension_income", "_hh_div_alias_r23"]
+
+    sim_r23_hh = Simulation(
+        reform=_NestedHhDivReformR23,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "pension_income": {YEAR: 36_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_560.0},
+                },
+                "b": {"age": {YEAR: 50}},
+            },
+            "tax_units": {
+                "tu1": {"members": ["a"], "taxsim_dividends": {YEAR: 0.0}},
+                "tu2": {"members": ["b"], "taxsim_dividends": {YEAR: 372.0}},
+            },
+            "marital_units": {
+                "m1": {"members": ["a"]},
+                "m2": {"members": ["b"]},
+            },
+            "households": {"h": {"members": ["a", "b"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert bool(sim_r23_hh.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])

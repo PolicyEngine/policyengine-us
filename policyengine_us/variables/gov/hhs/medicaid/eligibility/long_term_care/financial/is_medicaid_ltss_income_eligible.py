@@ -698,9 +698,13 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 in set(_ce_h.get_input_periods(branch_name=branch_name))
                             ):
                                 if _ce_is_pure_leaf_alias(v_name, _int_leaf_set):
-                                    _cross_ent_int_terms.append((sign_in, v_name, None))
+                                    _cross_ent_int_terms.append(
+                                        (sign_in, v_name, ent_k)
+                                    )
                                 elif _ce_is_pure_leaf_alias(v_name, _div_leaf_set):
-                                    _cross_ent_div_terms.append((sign_in, v_name, None))
+                                    _cross_ent_div_terms.append(
+                                        (sign_in, v_name, ent_k)
+                                    )
                                 return
                             for _ca in _expand_decl_spec(
                                 getattr(_cv, "adds", None), target_period.this_year
@@ -927,9 +931,25 @@ class is_medicaid_ltss_income_eligible(Variable):
                         "tax_exempt_interest_income", yr_p
                     )
                 for _ce_s, _ce_leaf, _ce_ent in _cross_ent_int_terms:
+                    _ce_v = (
+                        sim_chk.tax_benefit_system.variables.get(_ce_leaf)
+                        if sim_chk is not None
+                        else None
+                    )
                     if _ce_ent is None:
                         _mapped64 = _recover_cents(
                             sim_chk.calculate(_ce_leaf, yr_p, map_to="person")
+                        )
+                    elif _ce_v is not None and _ce_v.entity.key != "person":
+                        _vp = sim_chk.populations[_ce_v.entity.key]
+                        _p_sh = _recover_cents(
+                            _vp.project(_vp(_ce_leaf, yr_p))
+                        ) / np.asarray(_vp.project(_vp.nb_persons()), dtype=np.float64)
+                        _grp = getattr(person, _ce_ent, None)
+                        _mapped64 = (
+                            np.asarray(_grp.sum(_p_sh), dtype=np.float64)
+                            if _grp is not None
+                            else _p_sh
                         )
                     else:
                         _lv64 = _eval_int_leaf64(_ce_leaf, yr_p)
@@ -971,9 +991,25 @@ class is_medicaid_ltss_income_eligible(Variable):
                         "non_qualified_dividend_income", yr_p
                     )
                 for _ce_s, _ce_leaf, _ce_ent in _cross_ent_div_terms:
+                    _ce_v = (
+                        sim_chk.tax_benefit_system.variables.get(_ce_leaf)
+                        if sim_chk is not None
+                        else None
+                    )
                     if _ce_ent is None:
                         _mapped64 = _recover_cents(
                             sim_chk.calculate(_ce_leaf, yr_p, map_to="person")
+                        )
+                    elif _ce_v is not None and _ce_v.entity.key != "person":
+                        _vp = sim_chk.populations[_ce_v.entity.key]
+                        _p_sh = _recover_cents(
+                            _vp.project(_vp(_ce_leaf, yr_p))
+                        ) / np.asarray(_vp.project(_vp.nb_persons()), dtype=np.float64)
+                        _grp = getattr(person, _ce_ent, None)
+                        _mapped64 = (
+                            np.asarray(_grp.sum(_p_sh), dtype=np.float64)
+                            if _grp is not None
+                            else _p_sh
                         )
                     else:
                         _lv64 = _eval_div_leaf64(_ce_leaf, yr_p)
@@ -1208,7 +1244,18 @@ class is_medicaid_ltss_income_eligible(Variable):
                 )
                 # Note: `is_full_time_student` already incorporates `is_in_k12_school`
                 # (which imputes True for ages 5-17) while allowing callers to explicitly
-                # pass `is_full_time_student=False`, so do not OR raw `is_in_k12_school`.
+                # pass `is_full_time_student=False`, so only OR `is_in_k12_school` when
+                # `is_in_k12_school` was explicitly supplied as an input for `tp_yr`.
+                if "is_in_k12_school" in _va_stu_vars and _va_stu_sim is not None:
+                    _k12_h = person.get_holder("is_in_k12_school")
+                    if _k12_h is not None and tp_yr in set(
+                        _k12_h.get_input_periods(
+                            branch_name=getattr(_va_stu_sim, "branch_name", "default")
+                        )
+                    ):
+                        va_stu_any = va_stu_any | np.asarray(
+                            person("is_in_k12_school", tp_yr), dtype=bool
+                        )
                 for _va_stu_v in (
                     "is_part_time_college_student",
                     "is_full_time_college_student",
