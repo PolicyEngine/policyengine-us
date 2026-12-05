@@ -931,10 +931,25 @@ def _resolve_snapshot_exact64(
         snap_m_h = sim.get_holder(_SNAP_MARKER_VAR)
         snap_def_p = getattr(snap_v, "definition_period", None)
         snap_has_up = getattr(snap_v, "uprating", None) is not None
+        can_auto_carry = (
+            bool(
+                getattr(
+                    sim.tax_benefit_system,
+                    "auto_carry_over_input_variables",
+                    True,
+                )
+            )
+            and getattr(snap_v, "calculate_output", None) is None
+        )
         cand_sps = [
             sp
             for sp in snap_h.get_input_periods(branch_name=branch_name)
-            if sp.start <= target_period.start
+            if sp == target_period
+            or (exact_span_period is not None and sp == exact_span_period)
+            or (can_auto_carry and sp.start <= target_period.start)
+            or (
+                snap_has_up and sp.unit == snap_def_p and sp.start < target_period.start
+            )
         ]
         try:
             from policyengine_core.simulations.simulation import (
@@ -1143,6 +1158,28 @@ def _resolve_snapshot_exact64(
             else:
                 probe_exact64 = cached_exact64.copy()
                 snap_has_calc = True
+        elif (
+            snap_h is not None
+            and target_period in snap_h.get_known_periods(branch_name=branch_name)
+            and target_period not in snap_h.get_input_periods(branch_name=branch_name)
+        ):
+            # Core already evaluated snap_fn and cached target_period (e.g. from
+            # an earlier direct sim.calculate(snap_var, target_period) call,
+            # with or without trace=True); reuse Core's cached array directly
+            # without calling _apply_precision_residual64 / _probe_exact_formula64
+            # so snap_fn is never invoked a second time.
+            _ex_arr = snap_h.get_array(target_period, branch_name=branch_name)
+            if _ex_arr is not None:
+                _ex32 = np.broadcast_to(np.asarray(_ex_arr, dtype=np.float32), shape)
+                _ex64 = _ex32.astype(np.float64)
+                _ex_r2 = np.round(_ex64, 2)
+                _ex_u = (
+                    (_ex_r2.astype(np.float32) == _ex32)
+                    & (np.round(_ex_r2 - 0.01, 2).astype(np.float32) != _ex32)
+                    & (np.round(_ex_r2 + 0.01, 2).astype(np.float32) != _ex32)
+                )
+                probe_exact64 = np.where(_ex_u, _ex_r2, _ex64)
+            snap_has_calc = True
         else:
             import inspect
 
@@ -1311,10 +1348,32 @@ def _resolve_snapshot_exact64(
                 # overwritten snapshot inputs during the probe. Re-rank all
                 # eligible periods for unlocked rows while locking pre-probe
                 # exact-span rows.
-                all_post_sps = [
+                can_auto_carry_post = (
+                    bool(
+                        getattr(
+                            sim.tax_benefit_system,
+                            "auto_carry_over_input_variables",
+                            True,
+                        )
+                    )
+                    and getattr(snap_v, "calculate_output", None) is None
+                )
+                all_raw_post_sps = [
                     sp
                     for sp in snap_h.get_input_periods(branch_name=branch_name)
                     if sp.start <= target_period.start
+                ]
+                all_post_sps = [
+                    sp
+                    for sp in all_raw_post_sps
+                    if sp == target_period
+                    or (exact_span_period is not None and sp == exact_span_period)
+                    or can_auto_carry_post
+                    or (
+                        snap_has_up
+                        and sp.unit == snap_def_p
+                        and sp.start < target_period.start
+                    )
                 ]
                 if all_post_sps:
                     pre_same_lock = has_same_month_snap.copy()
@@ -1338,18 +1397,44 @@ def _resolve_snapshot_exact64(
                     branch_name=branch_name
                 )
                 if not wrote_same_in_none:
-                    # Publish Core's own latest-period carry (NOT cross-period
-                    # stitched resolved_snap) so non-Batch-4 states like TX see
-                    # identical values regardless of calculation order.
-                    if all_post_sps and bool(
-                        getattr(
-                            sim.tax_benefit_system,
-                            "auto_carry_over_input_variables",
-                            True,
+                    # Publish Core's exact uprating / carry-over fallback (NOT
+                    # cross-period stitched resolved_snap), honoring uprating
+                    # first and calculate_output exclusion second, so non-Batch-4
+                    # states like TX see identical values regardless of call order.
+                    earlier_up_sps = (
+                        [
+                            sp
+                            for sp in all_raw_post_sps
+                            if sp.unit == snap_def_p and sp.start < target_period.start
+                        ]
+                        if snap_has_up
+                        else []
+                    )
+                    if earlier_up_sps:
+                        core_up_sp = max(
+                            earlier_up_sps,
+                            key=lambda sp: _core_latest_input_key(sp, snap_def_p),
                         )
-                    ):
+                        core_up_raw = snap_h.get_array(
+                            core_up_sp, branch_name=branch_name
+                        )
+                        if core_up_raw is not None:
+                            up_f_fb, _ = _core_uprating_factor(
+                                sim, snap_v, core_up_sp, target_period
+                            )
+                            fb_cache32 = (
+                                np.broadcast_to(
+                                    np.asarray(core_up_raw, dtype=np.float32), shape
+                                )
+                                * up_f_fb
+                            ).astype(np.float32)
+                        else:
+                            fb_cache32 = np.full(
+                                shape, np.float32(snap_v.default_value)
+                            )
+                    elif all_raw_post_sps and can_auto_carry_post:
                         core_latest_sp = max(
-                            all_post_sps,
+                            all_raw_post_sps,
                             key=lambda sp: _core_latest_input_key(sp, snap_def_p),
                         )
                         core_latest_raw = snap_h.get_array(
@@ -1428,6 +1513,8 @@ def _resolve_snapshot_exact64(
     need_fb = (~has_snap_row) & (
         df_mask if df_mask is not None else np.ones(shape, dtype=bool)
     )
+    if active_rows is not None:
+        need_fb = need_fb & np.asarray(active_rows, dtype=bool)
     if fallback_arr is not None:
         raw_fallback = fallback_arr
     elif probe_returned_none:
@@ -1516,14 +1603,31 @@ def _compute_batch4_csra_exact64(person, period, parameters):
                     if b_n != "default":
                         ancestor_branches.append(b_n)
                     cur_sim = getattr(cur_sim, "parent_branch", None)
+                # Scan prior determinations newest-first so an applicant whose
+                # newer determination settles their award never evaluates an
+                # older superseded determination (e.g. a raising earlier formula).
+                hist_eligible_base = (
+                    batch4_preserve
+                    & has_cs
+                    & (~nm_pre_1989)
+                    & (~is_initial)
+                    & (~has_prior_override)
+                )
                 for p_in in sorted(
                     init_h.get_input_periods(branch_name=branch_name),
                     key=lambda p_item: (
                         p_item.start.year * 10000
                         + p_item.start.month * 100
-                        + p_item.start.day
+                        + p_item.start.day,
+                        p_item.stop.year * 10000
+                        + p_item.stop.month * 100
+                        + p_item.stop.day,
+                        str(p_item),
                     ),
+                    reverse=True,
                 ):
+                    if not np.any(hist_eligible_base & (selected_ord < 0)):
+                        break
                     p_ord = (
                         p_in.start.year * 10000
                         + p_in.start.month * 100
@@ -1573,15 +1677,7 @@ def _compute_batch4_csra_exact64(person, period, parameters):
                         valid_init = was_init & (
                             np.asarray(marker_arr, dtype=np.int64) != 0
                         )
-                    newer = (
-                        batch4_preserve
-                        & has_cs
-                        & (~nm_pre_1989)
-                        & (~is_initial)
-                        & (~has_prior_override)
-                        & valid_init
-                        & (p_ord > selected_ord)
-                    )
+                    newer = hist_eligible_base & valid_init & (selected_ord < 0)
                     if np.any(newer):
                         # MCCA spousal impoverishment CSRA rules took effect for
                         # continuous institutionalization beginning on or after
