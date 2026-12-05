@@ -1,0 +1,43 @@
+# Schedule WI-2441 line 4: the sum of federal Form 2441 lines 24 and 25,
+# capped at $5,000 because Wisconsin did not adopt the P.L. 119-21 increase
+# of the IRC 129 cap to $7,500 (2026 Schedule WI-2441 instructions, line 4).
+
+- name: 2026 joint filers' $7,500 federal exclusion is capped at $5,000
+  period: 2026
+  input:
+    dependent_care_assistance_exclusion: 7_500
+    filing_status: JOINT
+    cdcc_treated_as_unmarried: false
+    state_code: WI
+  output:
+    wi_childcare_expense_dependent_care_benefits: 5_000
+
+- name: 2026 exclusion below the cap is entered in full
+  period: 2026
+  input:
+    dependent_care_assistance_exclusion: 3_000
+    filing_status: HEAD_OF_HOUSEHOLD
+    cdcc_treated_as_unmarried: false
+    state_code: WI
+  output:
+    wi_childcare_expense_dependent_care_benefits: 3_000
+
+- name: 2026 separate filer who enters the spouse's earnings uses the $2,500 cap
+  period: 2026
+  input:
+    dependent_care_assistance_exclusion: 3_750
+    filing_status: SEPARATE
+    cdcc_treated_as_unmarried: false
+    state_code: WI
+  output:
+    wi_childcare_expense_dependent_care_benefits: 2_500
+
+- name: 2026 separate filer treated as unmarried uses the $5,000 cap
+  period: 2026
+  input:
+    dependent_care_assistance_exclusion: 7_500
+    filing_status: SEPARATE
+    cdcc_treated_as_unmarried: true
+    state_code: WI
+  output:
+    wi_childcare_expense_dependent_care_benefits: 5_000
