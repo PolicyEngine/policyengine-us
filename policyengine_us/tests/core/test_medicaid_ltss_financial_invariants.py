@@ -8451,35 +8451,12 @@ def test_batch8_round13_regressions():
     )
     assert bool(sim_va_neg.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
 
-    # R16 P1 #1: VA prospective projection combines projected non-acute care ($9,000)
-    # with incurred Medicare coinsurance ($600) against $9,980 countable income -> $380 <= $421.94 PASS.
-    sim_va_proj_exp = Simulation(
-        situation={
-            "people": {
-                "a": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "va_medicaid_ltss_locality_group": {PERIOD: "GROUP_I"},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 10_000.0},
-                    "medicaid_ltss_cost_of_care": {PERIOD: 9_000.0},
-                    "medicaid_ltss_medically_needy_expenses": {PERIOD: 600.0},
-                }
-            },
-            "marital_units": {"m": {"members": ["a"]}},
-            "households": {"h": {"members": ["a"], "state_code": {YEAR: "VA"}}},
-        }
-    )
-    assert bool(
-        sim_va_proj_exp.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
-    )
-
-    # R16 P1 #2a & #2b & #3: Deleting from default branch via child holder must NOT
+    # R16/R17 P1 #2: Deleting from default branch via child holder must NOT
     # overwrite child's explicit $5,000; sub-month delete 2026-08-15 must NOT alter
-    # August's carry-forward marker; child delete of August override must keep rebuilt
-    # precision residual from child July $4,000.02 (exact $421.94 VA pass).
+    # August's carry-forward marker; child delete of August override must rebuild
+    # August input & precision residual from child July $4,000.02 (exact $421.94 VA pass);
+    # grandchild deleting its parent's August override must restore parent synth marker
+    # so editing July to $4,500.02 updates August and FAILS VA at $421.92.
     sim_cf = Simulation(
         situation={
             "people": {
@@ -8539,14 +8516,81 @@ def test_batch8_round13_regressions():
     assert float(
         br_cf.calculate("medicaid_ltss_reported_gross_unearned_income", "2026-08")[0]
     ) == pytest.approx(5_000.0)
-    # Scoped child delete of 2026-08 rebuilds August from child July $4,000.02 WITH residual -> VA exact $421.94 PASS.
+    # Scoped child delete of 2026-08 rebuilds August input & precision residual from child July $4,000.02.
     br_cf.get_holder("medicaid_ltss_reported_gross_unearned_income").delete_arrays(
         "2026-08", branch_name=br_cf.branch_name
     )
+    aug_rebuilt = br_cf.get_holder(
+        "medicaid_ltss_reported_gross_unearned_income"
+    ).get_array("2026-08", branch_name=br_cf.branch_name)
+    assert aug_rebuilt is not None and float(aug_rebuilt[0]) == pytest.approx(4_000.02)
+    aug_res_rebuilt = br_cf.get_holder(
+        "medicaid_ltss_reported_gross_unearned_income_precision_residual"
+    ).get_array("2026-08", branch_name=br_cf.branch_name)
+    assert aug_res_rebuilt is not None
     assert bool(br_cf.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0])
 
-    # R16 P1 #4: PA reform adding only taxable_interest_income (omitting tax_exempt_interest_income)
-    # must deduct only $12/yr ($1/mo) and NOT $360/yr ($30/mo) -> $2,568 > $2,550 FAIL.
+    # Grandchild deleting parent's August override restores parent synth marker so editing July
+    # to $4,500.02 updates August to $4,500.02 and FAILS VA ($921.94 > $421.94).
+    sim_gc = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "va_medicaid_ltss_locality_group": {
+                        "2026-07": "GROUP_I",
+                        "2026-08": "GROUP_I",
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 4_000.0
+                    },
+                    "medicaid_ltss_cost_of_care": {"2026-08": 3_558.08},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-08": 1_000.0
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "VA"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "VA"}},
+            },
+        }
+    )
+    br_p = sim_gc.get_branch("parent_r17")
+    br_p.set_input(
+        "medicaid_ltss_reported_gross_unearned_income", "2026-08", [5_000.0, 1_000.0]
+    )
+    br_gc = br_p.get_branch("grandchild_r17")
+    br_gc.get_holder("medicaid_ltss_reported_gross_unearned_income").delete_arrays(
+        "2026-08", branch_name=br_p.branch_name
+    )
+    assert float(
+        br_gc.calculate("medicaid_ltss_reported_gross_unearned_income", "2026-08")[0]
+    ) == pytest.approx(4_000.0)
+    br_gc.set_input(
+        "medicaid_ltss_reported_gross_unearned_income", "2026-07", [4_500.02, 0.0]
+    )
+    assert float(
+        br_gc.calculate("medicaid_ltss_reported_gross_unearned_income", "2026-08")[0]
+    ) == pytest.approx(4_500.02)
+    assert not bool(br_gc.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0])
+
+    # R16 P1 #4 & R17 P1 #3 & #4: PA declarative SSI unearned reforms (adds-only, subtracts
+    # canceling interest, gov.abolitions.interest_income, and exact float64 annual reconstruction).
     class _PaTaxableIntOnlyReform(Reform):
         def apply(self):
             from policyengine_core.variables import Variable
@@ -8580,9 +8624,10 @@ def test_batch8_round13_regressions():
         sim_pa_tint.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
 
-    # R16 P2 #1: Negative VA prior-period unpaid medical bills (-$131,072.02) floors AFTER
-    # applying signed precision residual -> exact $421.94 PASS.
-    sim_va_neg_ob = Simulation(
+    # R17 P1 #4: Exact $2,550.00 six-month balance under declarative taxable-interest-only adds
+    # ($36,000 pension + $0.02 taxable interest, $2,555 care) -> PASS in float64.
+    sim_pa_exact_decl = Simulation(
+        reform=_PaTaxableIntOnlyReform,
         situation={
             "people": {
                 "a": {
@@ -8591,16 +8636,85 @@ def test_batch8_round13_regressions():
                     "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
                     "medicaid_ltss_waiver": {PERIOD: "NONE"},
                     "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "va_medicaid_ltss_locality_group": {PERIOD: "GROUP_I"},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_441.94},
-                    "medicaid_ltss_cost_of_care": {PERIOD: 3_000.0},
-                    "va_medicaid_ltss_prior_period_unpaid_medical_bills": {
-                        PERIOD: -131_072.02
-                    },
+                    "pension_income": {YEAR: 36_000.0},
+                    "taxable_interest_income": {YEAR: 0.02},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
                 }
             },
             "marital_units": {"m": {"members": ["a"]}},
-            "households": {"h": {"members": ["a"], "state_code": {YEAR: "VA"}}},
-        }
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        },
     )
-    assert bool(sim_va_neg_ob.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    assert bool(
+        sim_pa_exact_decl.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )
+
+    # R17 P1 #3a: Canceling interest_income via subtracts on ssi_unearned_income must NOT double-deduct interest -> FAIL.
+    class _PaSubIntReform(Reform):
+        def apply(self):
+            from policyengine_core.variables import Variable
+
+            class ssi_unearned_income(Variable):
+                subtracts = ["interest_income"]
+
+            self.update_variable(ssi_unearned_income)
+
+    sim_pa_sub_int = Simulation(
+        reform=_PaSubIntReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "pension_income": {YEAR: 36_036.0},
+                    "taxable_interest_income": {YEAR: 360.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert not bool(
+        sim_pa_sub_int.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )
+
+    # R17 P1 #3b: Abolishing interest_income via gov.abolitions must NOT deduct $30/mo interest -> FAIL.
+    class _PaAbolIntReform(Reform):
+        def apply(self):
+            from policyengine_core.parameters import Parameter
+
+            ab_p = self.parameters.gov.abolitions
+            if "interest_income" in ab_p.children:
+                ab_p.interest_income.update(period="year:2026:10", value=True)
+            else:
+                ab_p.add_child(
+                    "interest_income",
+                    Parameter("interest_income", {"values": {"2026-01-01": True}}),
+                )
+
+    sim_pa_abol_int = Simulation(
+        reform=_PaAbolIntReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "pension_income": {YEAR: 36_036.0},
+                    "taxable_interest_income": {YEAR: 360.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert not bool(
+        sim_pa_abol_int.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )

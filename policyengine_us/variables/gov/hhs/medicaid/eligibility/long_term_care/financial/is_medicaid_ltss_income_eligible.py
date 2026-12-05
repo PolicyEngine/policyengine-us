@@ -501,6 +501,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                 if _su_v is None or _su_b is None:
                     ssi_u_reformed = True
                     _active_ssi_u_sources = set()
+                    _active_ssi_u_subtracts = set()
+                    _ssi_u_declarative_only = False
                 else:
                     _su_fn = _su_v.get_formula(target_period.this_year)
                     _su_bfn = _su_b.get_formula(target_period.this_year)
@@ -526,12 +528,58 @@ class is_medicaid_ltss_income_eligible(Variable):
                             )
                         )
                     )
+
                     # Determine from actual active sources (explicit adds list,
-                    # parameter-path string, or gov.ssa.ssi.income.sources.unearned)
-                    # the exact interest & dividend variables included in gross
-                    # SSI unearned income.
-                    if getattr(_su_v, "is_neutralized", False) or getattr(
-                        _su_v, "is_deleted", False
+                    # parameter-path string, or gov.ssa.ssi.income.sources.unearned),
+                    # netting any declarative subtracts, the exact interest &
+                    # dividend variables included in gross SSI unearned income.
+                    def _expand_decl_spec(spec, yr_p):
+                        if spec is None:
+                            return []
+                        raw_items = (
+                            [spec]
+                            if isinstance(spec, str)
+                            else list(spec)
+                            if isinstance(spec, (list, tuple, set))
+                            else []
+                        )
+                        out_items = []
+                        for item in raw_items:
+                            if isinstance(item, str) and "." in item:
+                                try:
+                                    node = parameters(yr_p)
+                                    for part in item.split("."):
+                                        node = getattr(node, part)
+                                    if isinstance(node, (list, tuple, set)):
+                                        out_items.extend(node)
+                                    else:
+                                        out_items.append(item)
+                                except Exception:
+                                    out_items.append(item)
+                            else:
+                                out_items.append(item)
+                        return out_items
+
+                    _su_subs = getattr(_su_v, "subtracts", None)
+                    _expanded_ssi_u_subs = _expand_decl_spec(
+                        _su_subs, target_period.this_year
+                    )
+                    _active_ssi_u_subtracts = set(_expanded_ssi_u_subs)
+                    _su_abolished = False
+                    try:
+                        _ab_su = parameters(target_period.this_year).gov.abolitions
+                        if "ssi_unearned_income" in _ab_su and bool(
+                            _ab_su["ssi_unearned_income"]
+                        ):
+                            _su_abolished = True
+                    except Exception:
+                        pass
+                    _ssi_u_declarative_only = False
+                    _expanded_ssi_u_adds = []
+                    if (
+                        getattr(_su_v, "is_neutralized", False)
+                        or getattr(_su_v, "is_deleted", False)
+                        or _su_abolished
                     ):
                         _active_ssi_u_sources = set()
                     elif _su_fn is not None and (
@@ -541,21 +589,26 @@ class is_medicaid_ltss_income_eligible(Variable):
                     ):
                         # Custom formula overrides declarative adds on ssi_unearned_income.
                         _active_ssi_u_sources = set()
-                    elif isinstance(_su_adds, (list, tuple, set)):
-                        _active_ssi_u_sources = set(_su_adds)
-                    elif isinstance(_su_adds, str):
-                        try:
-                            _p_node = parameters(target_period.this_year)
-                            for _part in _su_adds.split("."):
-                                _p_node = getattr(_p_node, _part)
-                            _active_ssi_u_sources = set(_p_node)
-                        except Exception:
-                            _active_ssi_u_sources = set()
+                    elif isinstance(_su_adds, (str, list, tuple, set)):
+                        _expanded_ssi_u_adds = _expand_decl_spec(
+                            _su_adds, target_period.this_year
+                        )
+                        _active_ssi_u_sources = (
+                            set(_expanded_ssi_u_adds) - _active_ssi_u_subtracts
+                        )
+                        _ssi_u_declarative_only = getattr(
+                            _su_v, "defined_for", None
+                        ) == getattr(_su_b, "defined_for", None) and getattr(
+                            _su_v, "default_value", None
+                        ) == getattr(_su_b, "default_value", None)
                     elif not ssi_u_reformed:
-                        _active_ssi_u_sources = set(
+                        _expanded_ssi_u_adds = list(
                             parameters(
                                 target_period.this_year
                             ).gov.ssa.ssi.income.sources.unearned
+                        )
+                        _active_ssi_u_sources = (
+                            set(_expanded_ssi_u_adds) - _active_ssi_u_subtracts
                         )
                     else:
                         _active_ssi_u_sources = set()
@@ -638,7 +691,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                 ssi_int_div_state
                 & (~has_direct_u)
                 & (not ssi_u_direct_in)
-                & (not ssi_u_reformed)
+                & ((not ssi_u_reformed) | _ssi_u_declarative_only)
                 & (~int_v_direct_row)
                 & (~div_v_direct_row)
                 & (np.asarray(rep_u_val, dtype=np.float32) == -1)
@@ -666,6 +719,12 @@ class is_medicaid_ltss_income_eligible(Variable):
             def _is_ann_var_reformed(v_name, yr_p):
                 if sim_chk is None:
                     return False
+                try:
+                    _ab_v = parameters(yr_p).gov.abolitions
+                    if v_name in _ab_v and bool(_ab_v[v_name]):
+                        return True
+                except Exception:
+                    pass
                 from policyengine_us.system import system as _ann_base_sys
 
                 _av = sim_chk.tax_benefit_system.variables.get(v_name)
@@ -775,13 +834,38 @@ class is_medicaid_ltss_income_eligible(Variable):
 
             yr_t = target_period.this_year
             if np.any(pa_va_use_annual_u):
-                from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_gross_unearned_income import (
-                    _annual_unearned_total64,
-                )
+                if ssi_u_reformed and _ssi_u_declarative_only:
+                    _tbs_v = (
+                        sim_chk.tax_benefit_system.variables
+                        if sim_chk is not None
+                        else {}
+                    )
 
-                pa_ann_tot64 = _annual_unearned_total64(
-                    person, yr_t, parameters, rep_u_val
-                )
+                    def _decl_src_val64(src_name):
+                        if src_name in _tbs_v:
+                            return _recover_cents(person(src_name, yr_t))
+                        try:
+                            _pn = parameters(yr_t)
+                            for _pt in str(src_name).split("."):
+                                _pn = getattr(_pn, _pt)
+                            return np.full(person.count, float(_pn), dtype=np.float64)
+                        except Exception:
+                            return np.zeros(person.count, dtype=np.float64)
+
+                    pa_ann_tot64 = np.zeros(person.count, dtype=np.float64)
+                    for _src in _expanded_ssi_u_adds:
+                        pa_ann_tot64 = pa_ann_tot64 + _decl_src_val64(_src)
+                    for _sub in _expanded_ssi_u_subs:
+                        pa_ann_tot64 = pa_ann_tot64 - _decl_src_val64(_sub)
+                    pa_ann_tot64 = np.maximum(pa_ann_tot64, 0.0)
+                else:
+                    from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_gross_unearned_income import (
+                        _annual_unearned_total64,
+                    )
+
+                    pa_ann_tot64 = _annual_unearned_total64(
+                        person, yr_t, parameters, rep_u_val
+                    )
                 pa_ann_int64 = _active_annual_int64(yr_t)
                 pa_ann_div64 = _active_annual_div64(yr_t)
                 ann_int_div_excludable = np.maximum(
@@ -1094,12 +1178,20 @@ class is_medicaid_ltss_income_eligible(Variable):
                 bwe_aged_thr = float(
                     parameters(target_period).gov.ssa.ssi.eligibility.aged_threshold
                 )
-                bwe_post65_va = (st_t == st_vals.VA) & person(
-                    "va_medicaid_ltss_prior_blind_medicaid_or_state_plan_month_before_age_65",
+                bwe_prior_ssi = person(
+                    "medicaid_ltss_received_blind_payments_before_age_65",
                     target_period,
                 )
+                bwe_post65_va = (st_t == st_vals.VA) & (
+                    bwe_prior_ssi
+                    | person(
+                        "va_medicaid_ltss_prior_blind_medicaid_or_state_plan_month_before_age_65",
+                        target_period,
+                    )
+                )
                 bwe_post65_pa = (st_t == st_vals.PA) & (
-                    person(
+                    bwe_prior_ssi
+                    | person(
                         "pa_medicaid_ltss_prior_blind_ma_within_12m_before_age_65",
                         target_period,
                     )

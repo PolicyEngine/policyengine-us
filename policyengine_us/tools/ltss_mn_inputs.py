@@ -1837,10 +1837,47 @@ def install_ltss_mn_input_hooks():
                             # contained in p_obj whose branch-local array was
                             # actually removed (never on sub-month deletes like
                             # day:2026-08-15).
-                            if eff_bn != "default" and eff_bn == sim_bn:
-                                parent_sim = getattr(
-                                    sim, "parent_branch", None
-                                ) or getattr(sim, "parent", None)
+                            if eff_bn != "default":
+                                # Resolve the true parent branch of `eff_bn`
+                                # (even when a grandchild deletes on its parent
+                                # branch so `eff_bn != sim_bn`).
+                                def _find_branch_sim(root_sim, target_name):
+                                    cur_r = root_sim
+                                    while True:
+                                        p_r = getattr(
+                                            cur_r, "parent_branch", None
+                                        ) or getattr(cur_r, "parent", None)
+                                        if p_r is None:
+                                            break
+                                        cur_r = p_r
+                                    stack = [cur_r]
+                                    seen_ids = set()
+                                    while stack:
+                                        node = stack.pop()
+                                        if id(node) in seen_ids:
+                                            continue
+                                        seen_ids.add(id(node))
+                                        if (
+                                            getattr(node, "branch_name", "default")
+                                            == target_name
+                                        ):
+                                            return node
+                                        brs = getattr(node, "branches", None)
+                                        if isinstance(brs, dict):
+                                            stack.extend(brs.values())
+                                    return None
+
+                                eff_sim = (
+                                    sim
+                                    if eff_bn == sim_bn
+                                    else _find_branch_sim(sim, eff_bn)
+                                )
+                                parent_sim = (
+                                    getattr(eff_sim, "parent_branch", None)
+                                    or getattr(eff_sim, "parent", None)
+                                    if eff_sim is not None
+                                    else None
+                                )
                                 parent_bn = (
                                     getattr(parent_sim, "branch_name", "default")
                                     if parent_sim is not None
@@ -1920,8 +1957,13 @@ def install_ltss_mn_input_hooks():
                                     continue
                                 cur_t = _get_holder_array(holder, e_target, eff_bn)
                                 if cur_t is None:
-                                    continue
-                                upd_t = np.array(cur_t, copy=True)
+                                    upd_t = np.full(
+                                        len(m_int_d),
+                                        def_val,
+                                        dtype=holder.variable.dtype,
+                                    )
+                                else:
+                                    upd_t = np.array(cur_t, copy=True)
                                 cur_r = (
                                     _get_holder_array(res_h, e_target, eff_bn)
                                     if res_h is not None

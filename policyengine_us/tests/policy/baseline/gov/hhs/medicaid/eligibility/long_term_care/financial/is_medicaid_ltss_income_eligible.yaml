@@ -5852,7 +5852,7 @@
     people:
       pa_cap_6mo_fail:
         # 62 P.S. § 442.1(c) & 42 CFR § 435.831(a)(1): budget_months=9 is clamped to 6.
-        # Monthly balance = 3,470 - 20 - 3,000 = 450/mo -> 6 * 450 = 2,700 > 2,450 (MUST FAIL even though Jan-Mar 2027 carry care costs against $0 income).
+        # Monthly balance = 3,470 - 20 - 3,000 = 450/mo -> 6 * 450 = 2,700 > 2,550 State Plan TN 90-01 / DHS limit (MUST FAIL even though Jan-Mar 2027 carry care costs against $0 income).
         is_ssi_aged_blind_disabled: {2026: true, 2027: true}
         medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
         medicaid_ltss_waiver: {2026-07: NONE}
@@ -5862,7 +5862,7 @@
         pa_medicaid_ltss_mno_budget_months: {2026-07: 9}
       pa_jan2026_retro_pass:
         # Retroactive offset=1 in 2026-01 evaluates 2025-12 without ParameterNotFoundError.
-        # Shortened 2-month window (Dec 2025 + Jan 2026) with shortened_budget_permitted=true: 3,400 - 20 - 3,000 = 380/mo -> 760 <= 2,450 (full 6-month Appendix F limit per 55 Pa. Code § 181.12(c)) -> pass.
+        # Shortened 2-month window (Dec 2025 + Jan 2026) with shortened_budget_permitted=true: 3,400 - 20 - 3,000 = 380/mo -> 760 <= 2,550 (full 6-month TN 90-01 / DHS limit per 55 Pa. Code § 181.12(c)) -> pass.
         is_ssi_aged_blind_disabled: {2025: true, 2026: true}
         medicaid_ltss_setting: {2025-12: INSTITUTIONAL, 2026-01: INSTITUTIONAL}
         medicaid_ltss_waiver: {2025-12: NONE, 2026-01: NONE}
@@ -5874,7 +5874,7 @@
         pa_medicaid_ltss_mno_shortened_budget_permitted: {2026-01: true}
       pa_medicaid_rate_conflict_fail:
         # Conflict us-pa:medicaid-ltss-projected-cost-of-care-rate:
-        # $5,000 gross unearned -> $4,980 SSI net; Medicaid reimbursement rate $4,400/mo leaves $580/mo ($3,480 > $2,450) -> FAIL (vs $9,000 private rate -> $0 -> PASS).
+        # $5,000 gross unearned -> $4,980 SSI net; Medicaid reimbursement rate $4,400/mo leaves $580/mo ($3,480 > $2,550) -> FAIL (vs $9,000 private rate -> $0 -> PASS).
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
         medicaid_ltss_waiver: {2026-07: NONE}
@@ -5949,12 +5949,12 @@
   input:
     people:
       pa_shortened_2mo_full_2550_pass:
-        # 55 Pa. Code § 181.1(b) & § 181.12(c) + State Plan TN 90-01 / DHS $2,550 schedule: 2-month deceased-applicant budget ($847.50/mo * 2 = $1,695 <= $2,550 full unprorated limit) -> PASS.
+        # 55 Pa. Code § 181.1(b) & § 181.12(c) + State Plan TN 90-01 / DHS $2,550 schedule: 2-month deceased-applicant budget ($1,250/mo * 2 = $2,500 <= $2,550 full unprorated DHS/TN 90-01 limit, strictly above both $850 proration and $2,450 Appendix F) -> PASS.
         is_ssi_aged_blind_disabled: {2025: true, 2026: true}
         medicaid_ltss_setting: {2025-12: INSTITUTIONAL, 2026-01: INSTITUTIONAL}
         medicaid_ltss_waiver: {2025-12: NONE, 2026-01: NONE}
         medicaid_ltss_non_delaware_assistance_unit_size: {2025-12: 1, 2026-01: 1}
-        medicaid_ltss_reported_gross_unearned_income: {2025-12: 3_867.50, 2026-01: 3_867.50}
+        medicaid_ltss_reported_gross_unearned_income: {2025-12: 4_270, 2026-01: 4_270}
         medicaid_ltss_cost_of_care: {2025-12: 3_000, 2026-01: 3_000}
         pa_medicaid_ltss_mno_budget_start_offset: {2026-01: 1}
         pa_medicaid_ltss_mno_budget_months: {2026-01: 2}
@@ -6030,6 +6030,16 @@
         medicaid_ltss_reported_gross_unearned_income: {2026-07: 10_000}
         medicaid_ltss_cost_of_care: {2026-07: 9_000}
         medicaid_ltss_medically_needy_expenses: {2026-07: 9_600}
+      va_neg_old_bills_exact_pass:
+        # Negative VA prior-period unpaid medical bills (-$131,072.02) floors AFTER applying signed precision residual -> exact $421.94 Group I MNIL PASS.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        va_medicaid_ltss_locality_group: {2026-07: GROUP_I}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_441.94}
+        medicaid_ltss_cost_of_care: {2026-07: 3_000}
+        va_medicaid_ltss_prior_period_unpaid_medical_bills: {2026-07: -131_072.02}
       wy_high_qit_cent_pass:
         # Float64 subtraction: $265,125.99 gross - $262,144 QIT deposit = $2,981.99 <= $2,982 -> PASS.
         is_ssi_aged_blind_disabled: {2026: true}
@@ -6046,19 +6056,20 @@
       m5: {members: [va_student_part_time_june_entry_pass]}
       m6: {members: [va_projected_plus_other_exp_pass]}
       m7: {members: [va_retrospective_incurred_pass]}
+      m7b: {members: [va_neg_old_bills_exact_pass]}
       m8: {members: [wy_high_qit_cent_pass]}
     households:
       h_pa1: {members: [pa_shortened_2mo_full_2550_pass, pa_dec2025_ordinary_irwe_payment_pass], state_code: {2025: PA, 2026: PA}}
       h_pa2: {members: [pa_post65_prior_ma_irwe_pass, pa_student_excl_6mo_pass], state_code: {2026: PA}}
-      h_va: {members: [va_student_part_time_june_entry_pass, va_projected_plus_other_exp_pass, va_retrospective_incurred_pass], state_code: {2026: VA}}
+      h_va: {members: [va_student_part_time_june_entry_pass, va_projected_plus_other_exp_pass, va_retrospective_incurred_pass, va_neg_old_bills_exact_pass], state_code: {2026: VA}}
       h_wy: {members: [wy_high_qit_cent_pass], state_code: {2026: WY}}
   output:
     is_medicaid_ltss_income_eligible:
-      2026-01: [true, true, false, true, false, false, false, false]
-      2026-06: [false, false, false, false, true, false, false, false]
-      2026-07: [false, false, true, false, false, true, true, true]
+      2026-01: [true, true, false, true, false, false, false, false, false]
+      2026-06: [false, false, false, false, true, false, false, false, false]
+      2026-07: [false, false, true, false, false, true, true, true, true]
 
-- name: Case 82, Round-7 PA private-pay pre-eligibility student cap protection (SSA POMS SI 00820.510), VA month-scoped explicit-False student attendance override with August fallback, SSA age-22 birthday cutoff, PA post-65 BWE (55 Pa. Code § 181.132(5) 12-month receipt & 24-month erroneous denial), and VA post-65 BWE (DMAS S0820.535 blind Medicaid pass vs SSI-only fail).
+- name: Case 82, Round-7/18 PA private-pay pre-eligibility student cap protection (SSA POMS SI 00820.510), VA month-scoped explicit-False student attendance override with August fallback, SSA age-22 birthday cutoff, PA post-65 BWE (42 U.S.C. § 1382a(b)(4)(A), 55 Pa. Code § 181.132(5) prior blind SSI, 12-month receipt & 24-month erroneous denial), and VA post-65 BWE (42 U.S.C. § 1382a(b)(4)(A), VA State Plan Attachment 2.6-A printed p. 9 prior blind Medicaid & prior blind SSI pass).
   input:
     people:
       pa_private_pay_jan_jun_first_july_student_pass:
@@ -6170,6 +6181,29 @@
           2026-11: 400
           2026-12: 400
         medicaid_ltss_cost_of_care: {2026-07: 800}
+      pa_bwe_post65_ssi_pass:
+        age: {2026: 66}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 3_000}
+        medicaid_ltss_received_blind_payments_before_age_65:
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        medicaid_ltss_blind_work_expenses:
+          2026-07: 400
+          2026-08: 400
+          2026-09: 400
+          2026-10: 400
+          2026-11: 400
+          2026-12: 400
+        medicaid_ltss_cost_of_care: {2026-07: 800}
       va_bwe_post65_blind_medicaid_pass:
         age: {2026: 66}
         is_blind: {2026: true}
@@ -6182,7 +6216,7 @@
         va_medicaid_ltss_prior_blind_medicaid_or_state_plan_month_before_age_65: {2026-07: true}
         medicaid_ltss_blind_work_expenses: {2026-07: 400}
         medicaid_ltss_cost_of_care: {2026-07: 800}
-      va_bwe_post65_ssi_only_fail:
+      va_bwe_post65_ssi_pass:
         age: {2026: 66}
         is_blind: {2026: true}
         is_ssi_aged_blind_disabled: {2026: true}
@@ -6201,8 +6235,9 @@
       m4: {members: [pa_bwe_under65_pass]}
       m5: {members: [pa_bwe_post65_blind_ma_12m_pass]}
       m6: {members: [pa_bwe_post65_erroneous_denial_24m_pass]}
+      m6b: {members: [pa_bwe_post65_ssi_pass]}
       m7: {members: [va_bwe_post65_blind_medicaid_pass]}
-      m8: {members: [va_bwe_post65_ssi_only_fail]}
+      m8: {members: [va_bwe_post65_ssi_pass]}
     households:
       h_pa:
         members:
@@ -6210,19 +6245,20 @@
           - pa_bwe_under65_pass
           - pa_bwe_post65_blind_ma_12m_pass
           - pa_bwe_post65_erroneous_denial_24m_pass
+          - pa_bwe_post65_ssi_pass
         state_code: {2026: PA}
       h_va:
         members:
           - va_july_explicit_false_aug_fallback_pass
           - va_bday_age22_aug_pass_sep_fail
           - va_bwe_post65_blind_medicaid_pass
-          - va_bwe_post65_ssi_only_fail
+          - va_bwe_post65_ssi_pass
         state_code: {2026: VA}
   output:
     is_medicaid_ltss_income_eligible:
-      2026-07: [true, false, false, true, true, true, true, false]
-      2026-08: [false, true, true, false, false, false, false, false]
-      2026-09: [false, false, false, false, false, false, false, false]
+      2026-07: [true, false, false, true, true, true, true, true, true]
+      2026-08: [false, true, true, false, false, false, false, false, false]
+      2026-09: [false, false, false, false, false, false, false, false, false]
 
 - name: Case 84, Batch 8 Round-11/14 Pennsylvania medically needy SSI-method countable-resource interest exclusion vs excluded-resource interest countability (42 U.S.C. § 1382a(b)(23), 20 CFR §§ 416.1124(c)(22), 416.1212(h), 42 CFR § 435.831(b)(2) overriding 55 Pa. Code § 181.101).
   period: 2026-07

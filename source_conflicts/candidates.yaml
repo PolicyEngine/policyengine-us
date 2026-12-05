@@ -21467,7 +21467,7 @@ candidates:
     citation: 12VAC30-40-100 (Methods of determining income)
     url: https://law.lis.virginia.gov/admincode/title12/agency30/chapter40/section100/
   - kind: plan
-    citation: Virginia Medicaid State Plan, Attachment 2.6-A, printed pages 7a, 9, and 10 (ABD income methodology; TN No. 03-14, Approved Mar. 25, 2004, eff. Dec. 3, 2003)
+    citation: Virginia Medicaid State Plan, Attachment 2.6-A, printed page 7a (TN No. 03-14, Approved Mar. 25, 2004, eff. Dec. 3, 2003), printed page 9 (Approval Date 03/25/04, Effective Date 12/03/04, Blind SSI/more-liberal checkbox), and printed page 10 (ABD income methodology)
     url: https://www.dmas.virginia.gov/media/3338/26a-eligibility-conditions-and-requirements.pdf#page=17
   - kind: manual
     citation: Virginia DMAS Medical Assistance Eligibility Manual, M0830.500 (Dividends and Interest, rev. Nov. 1995, pp. 62-63)
@@ -21513,4 +21513,4 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
-  note: Codified Virginia regulation 12VAC30-110-1080 governs over manual text DMAS M1460.710(F); Virginia institutional medically needy spenddown combines actual incurred institutional charges, projected non-acute Medicaid per diem care, and qualifying prior-period unpaid medical bills (while keeping non-institutional medical expenses on the separate retrospective path).
+  note: Codified Virginia regulations 12VAC30-110-1050 and 12VAC30-110-1080 and 42 C.F.R. section 435.831 govern over manual text DMAS M1460.710(F); Virginia institutional medically needy spenddown combines projected non-acute Medicaid per diem care with actual incurred institutional charges, qualifying prior-period unpaid medical bills, and other incurred medical expenses (such as Medicare coinsurance or private health insurance premiums).
