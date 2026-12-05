@@ -12759,5 +12759,99 @@ def test_batch6_round47_regressions():
         [95_000.0, 50_000.0], abs=0.01
     )
     assert bool(sim_6.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+    # R49 P2 #2a: Clearing cents award to -1 restores statutory $32,532 (not $0) alongside unrelated dollar override.
+    sim_6.set_input("medicaid_ltss_csra_cents", PERIOD, [-1, -1])
+    assert list(sim_6.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [32_532.0, 50_000.0], abs=0.01
+    )
     del child_6, sim_6
+    gc.collect()
+
+    # R49 P2 #1: Annual LTCI set_input accepts valid Core string expression "8400 / 2" -> $350/mo.
+    sim_r49_expr = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                }
+            },
+            "marital_units": {"m1": {"members": ["a"]}},
+            "households": {"h1": {"members": ["a"], "state_code": {YEAR: "CO"}}},
+        },
+    )
+    sim_r49_expr.set_input(
+        "medicaid_ltss_long_term_care_insurance_income", YEAR, "8400 / 2"
+    )
+    assert float(
+        sim_r49_expr.calculate(
+            "medicaid_ltss_long_term_care_insurance_income", "2026-01"
+        )[0]
+    ) == pytest.approx(350.0, abs=0.01)
+    del sim_r49_expr
+    gc.collect()
+
+    # R49 P2 #2b: defined_for reform excludes ok_cents ($0, not $90,000) even alongside unrelated dollar override.
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import Variable
+    from policyengine_us.model_api import MONTH as PE_MONTH, Person
+
+    class _CsraDefinedForR49(Reform):
+        def apply(self):
+            class r49_csra_allow(Variable):
+                value_type = bool
+                entity = Person
+                definition_period = PE_MONTH
+                label = "R49 CSRA defined_for mask"
+
+                def formula(person, period, parameters):
+                    return person("age", period.this_year) >= 80
+
+            class medicaid_ltss_csra(Variable):
+                defined_for = "r49_csra_allow"
+
+            if "r49_csra_allow" not in self.variables:
+                self.add_variable(r49_csra_allow)
+            self.update_variable(medicaid_ltss_csra)
+
+    sim_r49_df = Simulation(
+        reform=_CsraDefinedForR49,
+        situation={
+            "people": {
+                "ok_excluded": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_csra_cents": {PERIOD: 9_000_000},
+                },
+                "other_dollar": {
+                    "age": {YEAR: 85},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_csra": {PERIOD: 50_000.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["ok_excluded"]},
+                "m2": {"members": ["other_dollar"]},
+            },
+            "households": {
+                "h1": {"members": ["ok_excluded"], "state_code": {YEAR: "OK"}},
+                "h2": {"members": ["other_dollar"], "state_code": {YEAR: "OK"}},
+            },
+        },
+    )
+    assert list(sim_r49_df.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [0.0, 50_000.0], abs=0.01
+    )
+    del sim_r49_df
     gc.collect()

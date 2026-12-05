@@ -2055,10 +2055,6 @@ def _ltci_set_input_per_person(
         cur_m = cur_m.offset(1)
     if not sub_months:
         return False
-    # Validate value BEFORE mutating any branch state (including clearing
-    # formula-refresh-only sub-months) so rejected writes leave the branch
-    # untouched.
-    val_arr = ltci_h._to_array(value, validate_nan=True)
     # Identify formula-refresh-only sub-months on this branch, but defer
     # deleting them until validation succeeds and restore them if Core's
     # super_set_input rejects the write.
@@ -2131,6 +2127,41 @@ def _ltci_set_input_per_person(
                 refresh_only_set.add((bn, sm_ro))
             raise
         return True
+
+    # Validate value before mutating mixed-synth branch state; support Core
+    # arithmetic string expressions like "8400 / 2" by evaluating them safely
+    # if needed before converting via _to_array.
+    if isinstance(value, str):
+        import ast
+        import operator
+
+        _ops = {
+            ast.Add: operator.add,
+            ast.Sub: operator.sub,
+            ast.Mult: operator.mul,
+            ast.Div: operator.truediv,
+            ast.FloorDiv: operator.floordiv,
+            ast.USub: operator.neg,
+            ast.UAdd: operator.pos,
+        }
+
+        def _eval_expr(node):
+            if isinstance(node, ast.Expression):
+                return _eval_expr(node.body)
+            if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+                return float(node.value)
+            if isinstance(node, ast.BinOp) and type(node.op) in _ops:
+                return _ops[type(node.op)](
+                    _eval_expr(node.left), _eval_expr(node.right)
+                )
+            if isinstance(node, ast.UnaryOp) and type(node.op) in _ops:
+                return _ops[type(node.op)](_eval_expr(node.operand))
+            raise ValueError(f"Unsupported expression: {value!r}")
+
+        val_parsed = _eval_expr(ast.parse(value, mode="eval"))
+        val_arr = ltci_h._to_array(val_parsed, validate_nan=True)
+    else:
+        val_arr = ltci_h._to_array(value, validate_nan=True)
 
     existing_vals = {}
     existing_exp = {}
@@ -2937,16 +2968,65 @@ def _install_sparse_initial_flag_hook():
                         ),
                         dtype=bool,
                     )
-                    csra_cents = np.asarray(
-                        self.calculate("medicaid_ltss_csra_cents", period),
-                        dtype=np.float64,
-                    )
-                    has_cents = (csra_cents >= 0) & (~explicit_dollar_mask)
-                    if np.any(has_cents):
+                    if not np.all(explicit_dollar_mask):
+                        csra_fn = csra_v.get_formula(period)
+                        if csra_fn is not None:
+                            import inspect
+
+                            person_pop = self.populations[csra_v.entity.key]
+                            _csra_sig = inspect.signature(csra_fn)
+                            _csra_pos = [
+                                _p
+                                for _p in _csra_sig.parameters.values()
+                                if _p.kind
+                                in (
+                                    inspect.Parameter.POSITIONAL_ONLY,
+                                    inspect.Parameter.POSITIONAL_OR_KEYWORD,
+                                )
+                            ]
+                            _csra_varpos = any(
+                                _p.kind == inspect.Parameter.VAR_POSITIONAL
+                                for _p in _csra_sig.parameters.values()
+                            )
+                            if _csra_varpos or len(_csra_pos) >= 3:
+                                raw_f = csra_fn(
+                                    person_pop,
+                                    period,
+                                    self.tax_benefit_system.parameters,
+                                )
+                            else:
+                                raw_f = csra_fn(person_pop, period)
+                            f_arr = np.broadcast_to(
+                                np.asarray(raw_f, dtype=np.float64), result.shape
+                            )
+                        else:
+                            csra_cents = np.asarray(
+                                self.calculate("medicaid_ltss_csra_cents", period),
+                                dtype=np.float64,
+                            )
+                            f_arr = np.where(
+                                csra_cents >= 0,
+                                csra_cents / 100.0,
+                                float(csra_v.default_value),
+                            )
+                        if getattr(csra_v, "defined_for", None) is not None:
+                            df_mask = (
+                                np.asarray(
+                                    self.calculate(
+                                        csra_v.defined_for,
+                                        period,
+                                        map_to=csra_v.entity.key,
+                                    )
+                                )
+                                > 0
+                            )
+                            f_arr = np.where(
+                                df_mask, f_arr, float(csra_v.default_value)
+                            )
                         resolved = np.where(
-                            has_cents,
-                            csra_cents / 100.0,
+                            explicit_dollar_mask,
                             np.asarray(result, dtype=np.float64),
+                            f_arr,
                         ).astype(result.dtype)
                         resolved = np.array(resolved, copy=True)
                         resolved.setflags(write=False)
