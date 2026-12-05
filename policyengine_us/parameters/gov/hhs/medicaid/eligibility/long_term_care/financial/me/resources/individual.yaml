@@ -1,0 +1,10 @@
+description: Maine institutional MaineCare base individual countable asset limit before the Part 16 § 4.47 savings exclusion (10-144 C.M.R. ch. 332, § 14-4).
+values:
+  2026-01-01: 2000
+metadata:
+  unit: currency-USD
+  period: month
+  label: Maine Medicaid LTSS base individual resource limit
+  reference:
+    - title: 10-144 C.M.R. ch. 332, § 14-4 — Institutional Asset Criteria
+      href: https://www.law.cornell.edu/regulations/maine/10-144-CMR-ch-332-SS-14-4

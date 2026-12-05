@@ -1906,6 +1906,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                 | (st_t == st_vals.MA)
                 | (st_t == st_vals.MN)
                 | (st_t == st_vals.MO)
+                | (st_t == st_vals.CT)
+                | (st_t == st_vals.IL)
+                | (st_t == st_vals.ME)
             )
             _ref_ci_st = (st_t == st_vals.MD) | _b11_st_t
             if _reformed_md_ci is not None:
@@ -3985,6 +3988,146 @@ class is_medicaid_ltss_income_eligible(Variable):
             & (setting == settings.INSTITUTIONAL)
             & (np.round(mo_surplus64, 6) <= np.round(wv_proj_coc64, 6))
         )
+        # Connecticut (Conn. Gen. Stat. §§ 17b-261(a), 17b-261x(b), 17b-272;
+        # CT DSS UPM §§ 5030.10, 5030.15, 5520.15(B), 5520.35(B); CT DSS
+        # Program Standards Chart eff. 03/01/2026):
+        # Hybrid 300% special income limit (<= $2,982 per 42 U.S.C.
+        # § 1396b(f)(4)(C) overriding UPM 5520.15(B) "less than"; no Miller
+        # Trust) + 6-month prospective LTCF spenddown at private-pay rate over
+        # statewide HUSKY C MNIL ($835 Jan-Feb / $851 eff. Mar. 1, 2026),
+        # applying CT's $562 standard unearned income disregard ($535 prior)
+        # and $65+1/2 ($85+1/2 blind) earned income disregard (VA A&A excluded).
+        ct_institutional_mn_eligible = np.zeros(person.count, dtype=bool)
+        if np.any((state == states.CT) & (setting == settings.INSTITUTIONAL)):
+            ct_priv_raw = person("ct_medicaid_ltss_private_pay_facility_rate", period)
+            ct_priv_res = np.asarray(
+                person(
+                    "ct_medicaid_ltss_private_pay_facility_rate_precision_residual",
+                    period,
+                ),
+                dtype=np.float64,
+            )
+            ct_priv64 = np.where(
+                ct_priv_res != 0.0,
+                np.maximum(
+                    np.asarray(ct_priv_raw, dtype=np.float64) + ct_priv_res, 0.0
+                ),
+                _recover_cents(max_(ct_priv_raw, 0)),
+            )
+            ct_rate64 = np.where(ct_priv64 > 0.0, ct_priv64, cur_coc64)
+            ct_proj_rate64 = np.where(nc_is_hosp_cur, 0.0, ct_rate64)
+            ct_u_disregard = float(p.ct.medically_needy.unearned_income_disregard)
+            ct_mnil = float(p.ct.medically_needy.income_level)
+            ct_is_blind = np.asarray(person("is_blind", period.this_year), dtype=bool)
+            ct_e_base = np.where(ct_is_blind, 85.0, 65.0)
+            ct_net_u64 = np.maximum(
+                np.maximum(cur_wi_gross_ci - cur_mn_earned64, 0.0) - ct_u_disregard,
+                0.0,
+            )
+            ct_net_e64 = 0.5 * np.maximum(cur_mn_earned64 - ct_e_base, 0.0)
+            ct_excess_mo64 = np.maximum(ct_net_u64 + ct_net_e64 - ct_mnil, 0.0)
+            ct_months = float(p.ct.medically_needy.spenddown_months)
+            ct_institutional_mn_eligible = (
+                (state == states.CT)
+                & (setting == settings.INSTITUTIONAL)
+                & (
+                    np.round(ct_months * ct_excess_mo64, 6)
+                    <= np.round(ct_months * (ct_proj_rate64 + cur_mn_exp64), 6)
+                )
+            )
+        # Illinois (89 Ill. Adm. Code §§ 120.20, 120.61(c)-(d),(f)):
+        # Pure 1-month institutional medically needy spenddown (no 300% cap,
+        # no Miller Trust): SSI-method net countable income over 100% FPL
+        # ($1,305 Jan 2026 / $1,330 eff. Feb. 2026), offset by projected LTCF
+        # private-pay rate (§ 120.61(d)(3)) plus incurred medical expenses.
+        il_institutional_mn_eligible = np.zeros(person.count, dtype=bool)
+        if np.any((state == states.IL) & (setting == settings.INSTITUTIONAL)):
+            il_priv_raw = person("il_medicaid_ltss_private_pay_facility_rate", period)
+            il_priv_res = np.asarray(
+                person(
+                    "il_medicaid_ltss_private_pay_facility_rate_precision_residual",
+                    period,
+                ),
+                dtype=np.float64,
+            )
+            il_priv64 = np.where(
+                il_priv_res != 0.0,
+                np.maximum(
+                    np.asarray(il_priv_raw, dtype=np.float64) + il_priv_res, 0.0
+                ),
+                _recover_cents(max_(il_priv_raw, 0)),
+            )
+            il_rate64 = np.where(il_priv64 > 0.0, il_priv64, cur_coc64)
+            il_proj_rate64 = np.where(nc_is_hosp_cur, 0.0, il_rate64)
+            il_std = float(p.il.medically_needy.income_level)
+            il_excess64 = np.maximum(cur_abd_mn_ci - il_std, 0.0)
+            il_institutional_mn_eligible = (
+                (state == states.IL)
+                & (setting == settings.INSTITUTIONAL)
+                & (
+                    np.round(il_excess64, 6)
+                    <= np.round(il_proj_rate64 + cur_mn_exp64, 6)
+                )
+            )
+        # Maine (10-144 C.M.R. ch. 332, §§ 14-1.1, 14-5.2, 14-5.2.1, 14-5.2.2,
+        # Chart 5): Hybrid 300% special income limit (<= $2,982 per 42 U.S.C.
+        # § 1396b(f)(4)(C) & § 14-1.1(I)(A) overriding § 14-5.2.1 "below"; no
+        # Miller Trust) + 6-month medically needy deductible over $315 Chart 5
+        # PIL (SSI $20 + $65+1/2, no $55 state disregard), subject to the NF
+        # semi-private room private-rate ceiling (gross non-excluded income
+        # strictly < private rate per §§ 14-1.1(II)(A),(D) & 14-5.2), with
+        # deductible offset by Medicaid rate when gross < Medicaid rate or
+        # private rate when Medicaid rate <= gross < private rate (§ 14-5.2.2(K)).
+        me_institutional_mn_eligible = np.zeros(person.count, dtype=bool)
+        me_special_private_rate_ok = np.ones(person.count, dtype=bool)
+        if np.any((state == states.ME) & (setting == settings.INSTITUTIONAL)):
+            me_priv_raw = person("me_medicaid_ltss_private_pay_facility_rate", period)
+            me_priv_res = np.asarray(
+                person(
+                    "me_medicaid_ltss_private_pay_facility_rate_precision_residual",
+                    period,
+                ),
+                dtype=np.float64,
+            )
+            me_priv64 = np.where(
+                me_priv_res != 0.0,
+                np.maximum(
+                    np.asarray(me_priv_raw, dtype=np.float64) + me_priv_res, 0.0
+                ),
+                _recover_cents(max_(me_priv_raw, 0)),
+            )
+            me_eff_priv64 = np.where(me_priv64 > 0.0, me_priv64, cur_coc64)
+            me_under_priv_cap = nc_is_hosp_cur | (
+                (me_eff_priv64 > 0.0)
+                & (np.round(cur_wi_gross_ci, 6) < np.round(me_eff_priv64, 6))
+            )
+            me_special_private_rate_ok = (
+                nc_is_hosp_cur
+                | (me_eff_priv64 <= 0.0)
+                | (np.round(cur_wi_gross_ci, 6) < np.round(me_eff_priv64, 6))
+            )
+            me_rate_offset64 = np.where(
+                nc_is_hosp_cur,
+                0.0,
+                np.where(
+                    (cur_coc64 > 0.0)
+                    & (np.round(cur_wi_gross_ci, 6) < np.round(cur_coc64, 6)),
+                    cur_coc64,
+                    me_eff_priv64,
+                ),
+            )
+            me_pil = float(p.me.medically_needy.income_level)
+            me_months = float(p.me.medically_needy.deductible_months)
+            me_ded64 = me_months * np.maximum(cur_abd_mn_ci - me_pil, 0.0)
+            me_institutional_mn_eligible = (
+                (state == states.ME)
+                & (setting == settings.INSTITUTIONAL)
+                & me_under_priv_cap
+                & (
+                    np.round(me_ded64, 6)
+                    <= np.round(me_months * (me_rate_offset64 + cur_mn_exp64), 6)
+                )
+            )
         # Maryland (COMAR 10.09.24.07G(1)/J(26), .10B, .10D(2)(f), .10D(6),
         # .10-1C(3)(b), Md. Health-General § 15-122.3, SPA MD-16-0003,
         # Transmittal No. 312, Maryland Coverage Group Guide p. 9, Maryland
@@ -4595,7 +4738,11 @@ class is_medicaid_ltss_income_eligible(Variable):
         special_income_eligible = np.where(
             state == states.MD,
             special_income_eligible & md_available_ok,
-            special_income_eligible,
+            np.where(
+                state == states.ME,
+                special_income_eligible & me_special_private_rate_ok,
+                special_income_eligible,
+            ),
         )
 
         # Rhode Island 210-RICR-50-00-1 § 1.9(A)(1), 210-RICR-50-00-6
@@ -4677,5 +4824,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                 | ma_institutional_mn_eligible
                 | mn_institutional_mn_eligible
                 | mo_institutional_mn_eligible
+                | ct_institutional_mn_eligible
+                | il_institutional_mn_eligible
+                | me_institutional_mn_eligible
             )
         )

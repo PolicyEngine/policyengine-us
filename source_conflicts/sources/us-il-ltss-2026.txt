@@ -1,0 +1,16 @@
+Sources: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.20 ; https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.61 ; https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.379 ; https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.381 ; https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.382
+
+=== 89 Ill. Adm. Code § 120.20 (MANG(AABD) Income Standard, verbatim) ===
+"The monthly countable income standard is 100 percent of the Federal Poverty Level Income Guidelines, as published annually in the Federal Register, for the appropriate family size."
+
+=== 89 Ill. Adm. Code § 120.61(d)(3) & (f)(2)(A) (LTC Projected Private-Pay Spenddown & PNA, verbatim) ===
+"(d)(3) Projected expenses for services provided by a long term care facility that have not yet been incurred, but are reasonably expected to be, may also be used to meet a spenddown obligation. The amount of the projected expenses is based on the private pay rate of the long term care facility at which the person resides or is seeking admission."
+"(f)(2) a personal needs allowance: A) for persons other than those specified in subsections (f)(2)(B) through (H): i) $30 per month, for dates of service before 1/1/24; or ii) $60 per month, for dates of service on or after 1/1/24. B) for spouses residing together: i) $60 per couple per month ($30 per spouse), for dates of service before 1/1/24; or ii) $120 per month ($60 per spouse), for dates of service on or after 1/1/24."
+
+=== 89 Ill. Adm. Code § 120.382 (Resource Disregard, verbatim) ===
+"The resource disregard for MANG(AABD) is $17,500 for a single person or a married couple."
+
+=== 89 Ill. Adm. Code § 120.379(d)(1) & (e)(1)(A) (Unindexed Spousal Impoverishment Text, verbatim) ===
+"(d)(1) Effective July 1, 2012, the greater of the minimum amount permitted under section 1924(f)(2) of the Social Security Act (42 USC 1396r-5(f)(2)) or $109,560;"
+"(e)(1)(A) ... The amount established as the MMMNA is the greater of the minimum amount permitted under section 1924(d)(3) of the Social Security Act (42 USC 1396r-5(d)(3)) or $2,739 per month."
+(Conflict us-il:medicaid-ltss-csra-unindexed-regulation: Public Act 102-1037 / 305 ILCS 5/5-4 & IDHS PM 07-02-22 index Illinois's flat CSRA annually to $143,172 eff. Jan. 1, 2026 ($135,648 in 2025; $129,084 in 2024), governing over unindexed $109,560 in § 120.379(d)(1). Conflict us-il:medicaid-ltss-mmmna-unindexed-regulation: Federal 42 U.S.C. § 1396r-5(g) & Public Act 102-1037 index Illinois's flat MMMNA to $4,066.50 eff. Jan. 1, 2026, governing over unindexed $2,739 in § 120.379(e)(1)(A).)

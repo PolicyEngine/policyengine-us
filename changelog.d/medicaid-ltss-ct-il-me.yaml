@@ -1,0 +1,4 @@
+- bump: minor
+  changes:
+    added:
+      - Added Connecticut, Illinois, and Maine (Batch 14: 45 states) to the opt-in monthly institutional Medicaid LTSS financial-threshold screen.

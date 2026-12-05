@@ -2835,3 +2835,70 @@
       - INSTITUTIONAL_MEDICALLY_NEEDY
       - INSTITUTIONAL_MEDICALLY_NEEDY
       - UNMODELED
+
+- name: Batch 14 — Connecticut & Maine hybrid 300% special-income / medically needy routing, Illinois pure medically needy routing, and HCBS fail-closed.
+  period: 2026-07
+  input:
+    people:
+      ct_at_300_special:
+        # Conflict us-ct:medicaid-ltss-300-percent-cap-less-than-vs-inclusive: exact $2,982 -> SPECIAL_INCOME (<= per 42 U.S.C. § 1396b(f)(4)(C)).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      ct_over_300_mn:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982.01
+      il_pure_mn:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+      me_at_300_special:
+        # Conflict us-me:medicaid-ltss-300-percent-cap-below-vs-inclusive: exact $2,982 -> SPECIAL_INCOME.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      me_over_300_mn:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+      ct_hcbs_unmodeled:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: HCBS
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m1: {members: [ct_at_300_special]}
+      m2: {members: [ct_over_300_mn]}
+      m3: {members: [il_pure_mn]}
+      m4: {members: [me_at_300_special]}
+      m5: {members: [me_over_300_mn]}
+      m6: {members: [ct_hcbs_unmodeled]}
+    households:
+      h1: {members: [ct_at_300_special, ct_over_300_mn, ct_hcbs_unmodeled], state_code: {2026: CT}}
+      h2: {members: [il_pure_mn], state_code: {2026: IL}}
+      h3: {members: [me_at_300_special, me_over_300_mn], state_code: {2026: ME}}
+  output:
+    medicaid_ltss_financial_pathway:
+      - SPECIAL_INCOME
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - SPECIAL_INCOME
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - UNMODELED

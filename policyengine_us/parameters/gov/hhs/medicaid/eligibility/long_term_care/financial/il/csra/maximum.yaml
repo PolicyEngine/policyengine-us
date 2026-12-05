@@ -1,0 +1,12 @@
+description: Illinois flat Community Spouse Resource Allowance under 305 ILCS 5/5-4, Public Act 102-1037, and IDHS PM 07-02-22 ($129,084 in 2024; $135,648 in 2025; $143,172 eff. Jan. 1, 2026).
+values:
+  2024-01-01: 129084
+  2025-01-01: 135648
+  2026-01-01: 143172
+metadata:
+  unit: currency-USD
+  period: year
+  label: Illinois Medicaid LTSS flat CSRA
+  reference:
+    - title: 89 Ill. Adm. Code § 120.379 — Prevention of Spousal Impoverishment (indexed via P.A. 102-1037 / IDHS PM 07-02-22)
+      href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.379

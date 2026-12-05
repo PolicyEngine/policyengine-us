@@ -1,0 +1,30 @@
+Sources: https://www.cga.ct.gov/current/pub/chap_319v.htm ; https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart-effective-030126.pdf ; https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/Common-Elements/Uniform-Policy-Manual/400510doc.doc ; https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/Common-Elements/Uniform-Policy-Manual/552015doc.doc ; https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/Common-Elements/Uniform-Policy-Manual/552035doc.doc
+
+=== Conn. Gen. Stat. § 17b-261x(b) (Minimum CSRA, verbatim) ===
+"(b) The Commissioner of Social Services shall amend the Medicaid state plan in accordance with federal law to set the minimum community spouse resource allowance at fifty thousand dollars."
+
+=== Conn. Gen. Stat. § 17b-272 (Personal Fund Allowance, verbatim) ===
+"The Commissioner of Social Services shall permit patients residing in nursing homes, chronic disease hospitals and state humane institutions who are medical assistance recipients under sections 17b-260 to 17b-262, inclusive, 17b-264 to 17b-285, inclusive, and 17b-357 to 17b-361, inclusive, to have a monthly personal fund allowance of seventy-five dollars."
+
+=== CT DSS Uniform Policy Manual § 4005.10 (Asset Limits, verbatim) ===
+"a. The asset limit is $1,600 for a needs group of one.
+b. The asset limit is $2,400 for a needs group of two."
+
+=== CT DSS Uniform Policy Manual § 5520.15(B) (300% Special Income Cap, verbatim) ===
+"B. Long Term Care Facilities (LTCF)
+Assistance units who are residents of long term care facilities are categorically eligible for Medicaid when their gross monthly income is less than the amount which represents 300% of the maximum SSI benefit given to an individual living in his or her own home."
+(Conflict us-ct:medicaid-ltss-300-percent-cap-less-than-vs-inclusive: Federal 42 U.S.C. § 1396b(f)(4)(C) sets an inclusive ceiling "does not exceed 300 percent" (<= $2,982 in 2026), governing over "less than" in UPM 5520.15(B).)
+
+=== CT DSS Uniform Policy Manual § 5520.35(B) (Prospective LTCF Spend-Down, verbatim) ===
+"B. Prospective Period
+When excess income would preclude eligibility in the six month prospective period, the amount is offset in the following manner:
+1. the amount of excess income is offset by the projected amount of the cost of LTCF expenses at the private rate for the facility where the applicant or recipient resides;
+2. any remaining excess income is offset by other appropriate medical expenses. (Cross reference: 5520.25 'Use of Medical Expenses')"
+
+=== CT DSS Program Standards Chart (As of 3/1/2026, verbatim table entries) ===
+HUSKY C Medically Needy Income Limit (MNIL) (159% of TFA Pymt Std, eff. 03/01/2026): Household Size 1 = $851; Household Size 2 = $1,153.
+AABD / MAABD / LTSS Disregards: Earned Income = minus $65/half; Earned Income (Blind) = minus $85/half; Unearned Income = $562.
+Personal Needs Allowance: SNF = $75.
+Asset Limits: AABD/MAABD = $1,600 Individual / $2,400 Couple; W01/L01 = $1,600 Individual / See CSPA.
+Spousal Impoverishment (eff. 1/1/26): Minimum CSPA = $50,000 (* as of 07/01/2022 the Min. CSPA in CT is $50,000); Maximum CSPA = $162,660; Excess home equity limit for institutionalized indiv.: $1,130,000.
+W01 (300% SSI): $2,982.

@@ -1,0 +1,10 @@
+description: Maine institutional MaineCare Medically Needy Protected Income Level (PIL) for an individual (10-144 C.M.R. ch. 332, Chart 5 & § 14-5.2.2).
+values:
+  2026-01-01: 315
+metadata:
+  unit: currency-USD
+  period: month
+  label: Maine Medicaid LTSS medically needy protected income level
+  reference:
+    - title: 10-144 C.M.R. ch. 332, § 14-5.2.2 — Income equal to or over the Categorically Needy Income Limit
+      href: https://www.law.cornell.edu/regulations/maine/10-144-CMR-ch-332-SS-14-5

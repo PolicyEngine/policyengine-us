@@ -793,6 +793,9 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.MA)
             | (state == states.MN)
             | (state == states.MO)
+            | (state == states.CT)
+            | (state == states.IL)
+            | (state == states.ME)
         )
         ssi_aged_thr_top = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
         b9_monthly_elder_ok = ltss_age_supplied & (b9_elder_age >= ssi_aged_thr_top)
@@ -1038,17 +1041,45 @@ class medicaid_ltss_financial_pathway(Variable):
             # (SSDI) establishes Medicaid disability in MI, WI, RI, NC, KS,
             # and NE without requiring a redundant raw meets_ssi_disability_criteria
             # flag.
+            ssdi_ent_yr = np.asarray(
+                person("social_security_disability_entitlement_year", period.this_year),
+                dtype=np.int64,
+            )
+            ssdi_ent_mo = np.asarray(
+                person(
+                    "social_security_disability_entitlement_month", period.this_year
+                ),
+                dtype=np.int64,
+            )
+            ssdi_entitled_in_period = (
+                (ssdi_ent_yr <= 0)
+                | (ssdi_ent_yr < period.start.year)
+                | (
+                    (ssdi_ent_yr == period.start.year)
+                    & (ssdi_ent_mo <= period.start.month)
+                )
+            )
             b9_ssdi_disabled = (
-                (state == states.RI)
-                | (state == states.MI)
-                | (state == states.WI)
-                | (state == states.NC)
-                | (state == states.KS)
-                | (state == states.NE)
-                | (state == states.MA)
-                | (state == states.MN)
-                | (state == states.MO)
-            ) & (person("social_security_disability", period.this_year) > 0)
+                (
+                    (state == states.RI)
+                    | (state == states.MI)
+                    | (state == states.WI)
+                    | (state == states.NC)
+                    | (state == states.KS)
+                    | (state == states.NE)
+                    | (state == states.UT)
+                    | (state == states.MT)
+                    | (state == states.ND)
+                    | (state == states.MA)
+                    | (state == states.MN)
+                    | (state == states.MO)
+                    | (state == states.CT)
+                    | (state == states.IL)
+                    | (state == states.ME)
+                )
+                & (person("social_security_disability", period.this_year) > 0)
+                & ssdi_entitled_in_period
+            )
             b9_computed_disabled = (
                 b9_meets_dis & ~b9_engaged_in_sga
             ) | b9_ssdi_disabled
@@ -1268,6 +1299,9 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.MA)
                         | (state == states.MN)
                         | (state == states.MO)
+                        | (state == states.CT)
+                        | (state == states.IL)
+                        | (state == states.ME)
                     )
                     & institutional
                 )
@@ -2473,6 +2507,7 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.MA)
             | (state == states.MN)
             | (state == states.MO)
+            | (state == states.IL)
         )
         mn_special_income = (
             medically_needy_modeled_setting

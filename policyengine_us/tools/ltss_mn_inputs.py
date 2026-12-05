@@ -93,6 +93,15 @@ PRECISION_RESIDUAL_MAP = {
     "wi_medicaid_ltss_notified_deductible_amount": (
         "wi_medicaid_ltss_notified_deductible_amount_precision_residual"
     ),
+    "ct_medicaid_ltss_private_pay_facility_rate": (
+        "ct_medicaid_ltss_private_pay_facility_rate_precision_residual"
+    ),
+    "il_medicaid_ltss_private_pay_facility_rate": (
+        "il_medicaid_ltss_private_pay_facility_rate_precision_residual"
+    ),
+    "me_medicaid_ltss_private_pay_facility_rate": (
+        "me_medicaid_ltss_private_pay_facility_rate_precision_residual"
+    ),
     "wi_medicaid_ltss_notified_monthly_countable_income": (
         "wi_medicaid_ltss_notified_monthly_countable_income_precision_residual"
     ),

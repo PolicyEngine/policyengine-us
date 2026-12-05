@@ -1,0 +1,10 @@
+description: Maine institutional MaineCare medically needy deductible period length in months (10-144 C.M.R. ch. 332, § 14-5.2.2(I)).
+values:
+  2026-01-01: 6
+metadata:
+  unit: month
+  period: year
+  label: Maine Medicaid LTSS deductible period months
+  reference:
+    - title: 10-144 C.M.R. ch. 332, § 14-5.2.2 — Six-month deductible period
+      href: https://www.law.cornell.edu/regulations/maine/10-144-CMR-ch-332-SS-14-5

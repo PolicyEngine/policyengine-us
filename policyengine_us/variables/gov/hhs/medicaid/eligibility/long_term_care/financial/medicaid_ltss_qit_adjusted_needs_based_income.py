@@ -97,6 +97,9 @@ class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
             | (state == states.MA)
             | (state == states.MN)
             | (state == states.MO)
+            | (state == states.CT)
+            | (state == states.IL)
+            | (state == states.ME)
             | hospital_no_qit
             | wy_hospice_no_qit
         )

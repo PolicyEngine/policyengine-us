@@ -130,6 +130,9 @@ class medicaid_ltss_csra(Variable):
         massachusetts = state == states.MA
         minnesota = state == states.MN
         missouri = state == states.MO
+        connecticut = state == states.CT
+        illinois = state == states.IL
+        maine = state == states.ME
         floor = select(
             [
                 (state == states.TX)
@@ -164,6 +167,7 @@ class medicaid_ltss_csra(Variable):
                 washington,
                 south_carolina,
                 wisconsin,
+                connecticut,
             ],
             [
                 p.federal.csra.minimum,
@@ -171,6 +175,7 @@ class medicaid_ltss_csra(Variable):
                 max_(p.wa.csra.state_minimum, p.federal.csra.minimum),
                 max_(p.sc.csra.state_minimum, p.federal.csra.minimum),
                 max_(p.wi.csra.minimum, p.federal.csra.minimum),
+                max_(p.ct.csra.minimum, p.federal.csra.minimum),
             ],
             default=0,
         )
@@ -342,6 +347,15 @@ class medicaid_ltss_csra(Variable):
         mo_pre_1989 = missouri & person(
             "mo_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
         )
+        ct_pre_1989 = connecticut & person(
+            "ct_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        il_pre_1989 = illinois & person(
+            "il_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        me_pre_1989 = maine & person(
+            "me_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
         start_year = person(
             "wa_medicaid_ltss_most_recent_institutionalization_start_year", period
         )
@@ -387,7 +401,10 @@ class medicaid_ltss_csra(Variable):
                 | nd_pre_1989
                 | ma_pre_1989
                 | mn_pre_1989
-                | mo_pre_1989,
+                | mo_pre_1989
+                | ct_pre_1989
+                | il_pre_1989
+                | me_pre_1989,
                 # Candidate: us-ma:medicaid-ltss-csra-unindexed-regulation
                 # Candidate: us-mn:medicaid-ltss-csra-unindexed-statute
                 florida
@@ -396,7 +413,9 @@ class medicaid_ltss_csra(Variable):
                 | mississippi
                 | wyoming
                 | massachusetts
-                | minnesota,
+                | minnesota
+                | maine,
+                illinois,
                 louisiana,
                 nevada,
                 colorado,
@@ -406,6 +425,7 @@ class medicaid_ltss_csra(Variable):
                 p.federal.csra.maximum,
                 0,
                 p.federal.csra.maximum,
+                p.il.csra.maximum,
                 where(
                     ~is_initial & (la_prior_award >= 0),
                     la_prior_award,
@@ -460,6 +480,9 @@ class medicaid_ltss_csra(Variable):
             | massachusetts
             | minnesota
             | missouri
+            | connecticut
+            | illinois
+            | maine
         )
         valid_onset = (
             (start_year >= 1)

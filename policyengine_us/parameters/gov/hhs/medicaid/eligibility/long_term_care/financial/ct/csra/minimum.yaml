@@ -1,0 +1,12 @@
+description: Connecticut statutory minimum Community Spouse Resource Allowance (Conn. Gen. Stat. § 17b-261x(b), effective July 1, 2022).
+values:
+  2022-07-01: 50000
+metadata:
+  unit: currency-USD
+  period: year
+  label: Connecticut Medicaid LTSS minimum CSRA
+  reference:
+    - title: Conn. Gen. Stat. § 17b-261x(b) — Minimum protected resource allowance
+      href: https://www.cga.ct.gov/current/pub/chap_319v.htm#sec_17b-261x
+    - title: CT DSS Program Standards Chart (eff. 03/01/2026)
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart-effective-030126.pdf

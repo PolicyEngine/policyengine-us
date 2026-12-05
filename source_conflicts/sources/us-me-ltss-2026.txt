@@ -1,0 +1,27 @@
+Sources: https://www.law.cornell.edu/regulations/maine/10-144-CMR-ch-332-SS-14-1 ; https://www.law.cornell.edu/regulations/maine/10-144-CMR-ch-332-SS-14-4 ; https://www.law.cornell.edu/regulations/maine/10-144-CMR-ch-332-SS-14-5 ; https://www.law.cornell.edu/regulations/maine/10-144-CMR-ch-332-SS-14-6 ; https://www.law.cornell.edu/regulations/maine/10-144-CMR-ch-332-SS-16-4
+
+=== 10-144 C.M.R. ch. 332, § 14-1.1 (Special Income and Asset Limits, verbatim) ===
+"I. Residing in a Hospital
+A. Gross income of the individual must be equal to or less than the Categorically Needy Income Limit in Chart 4.1. If the individual's gross income exceeds the Categorically Needy Income Limit in Chart 4.1, eligibility is determined using Medically Needy rules. See Part 7.
+B. Countable assets of the individual must be under $2,000. If there is a community spouse, the Community Spouse Share of Assets..."
+
+=== 10-144 C.M.R. ch. 332, § 14-4 (Institutional Asset Criteria, verbatim) ===
+"Countable assets of the individual must be under $2000 on any day of the month for which eligibility is determined."
+(Conflict us-me:medicaid-ltss-resource-limit-under-vs-inclusive: Federal SSI methodology under 42 U.S.C. § 1382(a)(3)(B) sets an inclusive <= $2,000 ceiling, governing over "under $2,000" strict < in §§ 14-1.1(I)(B) and 14-4.)
+
+=== 10-144 C.M.R. ch. 332, § 14-5.2, § 14-5.2.1 & § 14-5.2.2 (Income Limits & 6-Month Deductible, verbatim) ===
+"Section 5.2: Income Limits
+Gross non-excluded income of the individual must be less than the private rate for a semi-private room in the facility where the individual resides.
+Section 5.2.1: Income below the Categorically Needy Income Limit
+If an individual has income below the categorically needy income limit (see Chart 4.1). See Section 6 of this Part to determine the cost of care.
+Section 5.2.2: Income equal to or over the Categorically Needy Income Limit
+If an individual has income equal to or over the categorically needy income limit, but under the private rate for the facility a deductible must be met. ... A. Combine all gross unearned income. B. Subtract the $20.00 Federal Disregard, where applicable. ... E. Subtract the earned income disregard of $65.00. F. Divide the remaining earned income by two. ... H. Subtract the Protected Income Level (PIL) for one (See Chart 5). I. Multiply this figure by six to determine the total for the deductible period. ... K. The balance is the remaining deductible. The deductible is met as follows: 1. If the gross income is in excess of the Categorical Income limit (Chart 4.1) and less than the Medicaid rate, subtract the Medicaid Rate for the six month period. 2. If the gross income is equal to or over the Medicaid rate for the facility but less than the private rate, subtract the private rate for the six month period."
+(Conflict us-me:medicaid-ltss-300-percent-cap-below-vs-inclusive: Federal 42 U.S.C. § 1396b(f)(4)(C) & § 14-1.1(I)(A) ("equal to or less than") set an inclusive <= $2,982 ceiling, governing over "below" in § 14-5.2.1.)
+
+=== 10-144 C.M.R. ch. 332, Part 16 § 4.47 (Savings Exclusion, verbatim) ===
+"Section 4.47 : Savings Exclusion - excluded for SSI-Related categories, except State Supplement
+Up to $8,000 of savings for an individual, $12,000 for an assistance unit of two or more. Any amount over the excluded amount is counted toward the asset limit."
+
+=== 10-144 C.M.R. ch. 332, Part 16 § 4(B)(2) (Home Equity Limit, verbatim) ===
+"An individual is not eligible for long term care assistance if the individual's equity interest in their primary residence exceeds $750,000. ... (e) This rule does not affect an individual's eligibility for community MaineCare services if otherwise eligible. The rule does not apply if the spouse of the individual, or dependent, or disabled child of the individual is lawfully residing in the home."
+(Conflict us-me:medicaid-ltss-home-equity-unindexed-regulation: Federal 42 U.S.C. § 1396p(f)(1)(B)-(C) indexes Maine's elected federal maximum to $1,130,000 in 2026 and § 1396p(f)(2)(B) exempts any resident child under age 21, governing over unindexed $750,000 and "dependent, or disabled child" in Part 16 § 4(B)(2).)
