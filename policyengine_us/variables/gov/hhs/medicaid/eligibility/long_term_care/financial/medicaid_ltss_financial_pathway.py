@@ -214,14 +214,17 @@ class medicaid_ltss_financial_pathway(Variable):
         income = person("medicaid_ltss_individual_countable_income", period)
         special_income_limit = person("medicaid_ltss_special_income_limit", period)
         aged_blind_disabled = person("is_ssi_aged_blind_disabled", period.this_year)
-        # 55 Pa. Code §§ 181.41-.42: Pennsylvania SSI-related aged categories
-        # require actual attainment of age 65 in the determination month; when
-        # birth month/day or birth_year shows the applicant has not yet turned
-        # 65 (and is neither blind nor disabled), do not open the aged pathway.
+        # 55 Pa. Code §§ 141.81(c)(3)(i), 181.41-.42: Pennsylvania SSI-related
+        # aged categories attain age 65 on the first day of the calendar month
+        # of the 65th birthday (calendar-month attainment). When birth month or
+        # birth_year shows the applicant has not yet attained 65 (and is neither
+        # blind nor disabled), do not open the aged pathway; when only
+        # birth_year is provided and establishes age >= 65 (e.g., 1960 in 2026),
+        # open the aged pathway unless is_ssi_aged_blind_disabled was explicitly
+        # set to False.
         if np.any(state == states.PA):
             _pa_yr = period.this_year
             _pa_bm = person("social_security_birth_month", _pa_yr)
-            _pa_bd = person("social_security_birth_day", _pa_yr)
             _pa_age_yr = person("age", _pa_yr)
             _pa_by_exp = np.asarray(
                 person("medicaid_ltss_birth_year_explicit_marker", _pa_yr), dtype=bool
@@ -231,30 +234,35 @@ class medicaid_ltss_financial_pathway(Variable):
             )
             _pa_eff_age = np.asarray(_pa_age_yr, dtype=np.float64)
             _pa_cm = period.start.month
-            if np.any(_pa_by_exp & ~_pa_age_exp):
+            _pa_only_by = _pa_by_exp & ~_pa_age_exp
+            if np.any(_pa_only_by):
                 _pa_by = person("birth_year", _pa_yr)
-                _pa_use_by = _pa_by_exp & ~_pa_age_exp & (_pa_by > 0)
+                _pa_use_by = _pa_only_by & (_pa_by > 0)
                 _pa_raw = np.where(_pa_use_by, period.start.year - _pa_by, _pa_eff_age)
                 _pa_ebm = np.where(_pa_bm > 0, _pa_bm, 7)
-                _pa_ebd = np.where(_pa_bm > 0, np.where(_pa_bd > 0, _pa_bd, 15), 1)
-                _pa_bef = (_pa_cm < _pa_ebm) | ((_pa_cm == _pa_ebm) & (_pa_ebd > 2))
+                _pa_bef = _pa_cm < _pa_ebm
                 _pa_eff_age = np.where(_pa_use_by & _pa_bef, _pa_raw - 1, _pa_raw)
             if np.any(_pa_bm > 0):
-                _pa_has_bm = (_pa_bm > 0) & ~(_pa_by_exp & ~_pa_age_exp)
-                _pa_ebd_a = np.where(_pa_bd > 0, _pa_bd, 15)
-                _pa_bef_a = (_pa_cm < _pa_bm) | ((_pa_cm == _pa_bm) & (_pa_ebd_a > 2))
+                _pa_has_bm = (_pa_bm > 0) & ~_pa_only_by
+                _pa_bef_a = _pa_cm < _pa_bm
                 _pa_eff_age = np.where(
                     _pa_has_bm & _pa_bef_a, _pa_eff_age - 1, _pa_eff_age
                 )
             _pa_not_yet_65 = (
                 (state == states.PA)
-                & ((_pa_bm > 0) | (_pa_by_exp & ~_pa_age_exp))
+                & ((_pa_bm > 0) | _pa_only_by)
                 & (_pa_eff_age < 65)
                 & (~person("is_blind", _pa_yr))
                 & (~person("is_ssi_disabled", _pa_yr))
                 & (~person("meets_ssi_disability_criteria", _pa_yr))
             )
             aged_blind_disabled = where(_pa_not_yet_65, False, aged_blind_disabled)
+            if np.any((state == states.PA) & _pa_only_by & (_pa_eff_age >= 65)):
+                aged_blind_disabled = where(
+                    (state == states.PA) & _pa_only_by & (_pa_eff_age >= 65),
+                    True,
+                    aged_blind_disabled,
+                )
 
         institutional = (setting == settings.INSTITUTIONAL) & (waiver == waivers.NONE)
         washington_hcbs = (setting == settings.HCBS) & (

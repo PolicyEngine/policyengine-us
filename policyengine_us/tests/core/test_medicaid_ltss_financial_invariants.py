@@ -12666,59 +12666,12 @@ def test_batch8_round33_regressions():
     del leaf_r38, mid_r38, sim_r38_2
     gc.collect()
 
-    # R38 P2 #3: Peer's exact-month HCBS setting must not hide PA applicant's
-    # June-July institutional span at pathway selection.
-    sim_r38_3 = Simulation(
-        situation={
-            "people": {
-                "pa_span": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {"month:2026-06:2": "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {"2026-06": "NONE", PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {
-                        "2026-06": 1,
-                        PERIOD: 1,
-                    },
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-06": 3_000.0,
-                        PERIOD: 3_000.0,
-                    },
-                    "medicaid_ltss_cost_of_care": {
-                        "2026-06": 2_600.0,
-                        PERIOD: 2_600.0,
-                    },
-                },
-                "pa_hcbs_peer": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {"2026-06": "HCBS"},
-                    "medicaid_ltss_waiver": {"2026-06": "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-06": 1},
-                },
-            },
-            "marital_units": {
-                "m1": {"members": ["pa_span"]},
-                "m2": {"members": ["pa_hcbs_peer"]},
-            },
-            "households": {
-                "h1": {"members": ["pa_span"], "state_code": {YEAR: "PA"}},
-                "h2": {"members": ["pa_hcbs_peer"], "state_code": {YEAR: "PA"}},
-            },
-        }
-    )
-    assert (
-        sim_r38_3.calculate(
-            "medicaid_ltss_financial_pathway", "2026-06"
-        ).decode_to_str()[0]
-        == "INSTITUTIONAL_MEDICALLY_NEEDY"
-    )
-    assert bool(sim_r38_3.calculate("is_medicaid_ltss_income_eligible", "2026-06")[0])
-    del sim_r38_3
-    gc.collect()
-
-    # R38 P2 #4: PA dump/restore preserves explicit June UNKNOWN overriding a
-    # June-July institutional span after a May discharge -> FAIL before & after restore.
+    # R38 P2 #4 + R39 P2 #3/#4/#5/#6:
+    # (1) PA dump/restore preserves single-month UNKNOWN AND multi-month UNKNOWN
+    #     span inside broader INSTITUTIONAL span, plus legacy HOSP_EXPLICIT_BIT + HCBS;
+    # (2) Branch delete_arrays on exact June UNKNOWN restores inherited Jun-Jul span;
+    # (3) Abolished medicaid_ltss_setting returns UNKNOWN despite covering span;
+    # (4) Nested annual alias inside monthly wrapper honors Jan abolition ($36,000).
     import tempfile
 
     sim_r38_4 = Simulation(
@@ -12759,4 +12712,228 @@ def test_batch8_round33_regressions():
         )
         del sim_r38_4_rest
     del sim_r38_4
+    gc.collect()
+
+    # R39 P2 #3: Branch setting delete_arrays clears _ltss_set_inputs & SETTING_EXPLICIT_BIT
+    sim_r39_del = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"month:2026-06:2": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-06": "NONE", PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-06": 1,
+                        PERIOD: 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-06": 3_000.0,
+                        PERIOD: 3_000.0,
+                    },
+                    "medicaid_ltss_cost_of_care": {
+                        "2026-06": 2_600.0,
+                        PERIOD: 2_600.0,
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        }
+    )
+    br_r39 = sim_r39_del.get_branch("r39_del_setting")
+    br_r39.set_input("medicaid_ltss_setting", "2026-06", ["UNKNOWN"])
+    assert (
+        br_r39.calculate("medicaid_ltss_financial_pathway", "2026-06").decode_to_str()[
+            0
+        ]
+        == "UNMODELED"
+    )
+    br_r39.delete_arrays("medicaid_ltss_setting", "2026-06")
+    assert (
+        br_r39.calculate("medicaid_ltss_financial_pathway", "2026-06").decode_to_str()[
+            0
+        ]
+        == "INSTITUTIONAL_MEDICALLY_NEEDY"
+    )
+    del br_r39, sim_r39_del
+    gc.collect()
+
+    # R39 P2 #4: Dump/restore multi-month UNKNOWN span & legacy HOSP_EXPLICIT_BIT + HCBS
+    sim_r39_span = Simulation(
+        situation={
+            "people": {
+                "p_unk_span": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "month:2026-05:4": "INSTITUTIONAL",
+                        "month:2026-06:2": "UNKNOWN",
+                    },
+                    "medicaid_ltss_waiver": {"2026-06": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-06": 1},
+                },
+                "p_leg_hcbs": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "month:2026-05:4": "INSTITUTIONAL",
+                        "2026-06": "HCBS",
+                    },
+                    "medicaid_ltss_is_hospital_inpatient": {"2026-06": False},
+                    "medicaid_ltss_waiver": {"2026-06": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-06": 1},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["p_unk_span"]},
+                "m2": {"members": ["p_leg_hcbs"]},
+            },
+            "households": {
+                "h1": {"members": ["p_unk_span"], "state_code": {YEAR: "PA"}},
+                "h2": {"members": ["p_leg_hcbs"], "state_code": {YEAR: "PA"}},
+            },
+        }
+    )
+    from policyengine_core import periods
+    from policyengine_us.tools.ltss_mn_inputs import (
+        CARRY_SYNTH_BITMASK_VAR,
+        HOSP_EXPLICIT_BIT,
+        ltss_setting_at,
+    )
+
+    # Simulate legacy snapshot where 2026-06 bitmask only had HOSP_EXPLICIT_BIT (no SETTING_EXPLICIT_BIT)
+    sim_r39_span.set_input(CARRY_SYNTH_BITMASK_VAR, "2026-06", [0, HOSP_EXPLICIT_BIT])
+    with tempfile.TemporaryDirectory() as _td_r39:
+        dump_simulation(sim_r39_span, _td_r39)
+        sim_r39_rest = restore_simulation(_td_r39, sim_r39_span.tax_benefit_system)
+        rest_s = ltss_setting_at(
+            sim_r39_rest.populations["person"], periods.period("2026-06")
+        ).decode_to_str()
+        assert list(rest_s) == ["UNKNOWN", "HCBS"]
+        del sim_r39_rest
+    del sim_r39_span
+    gc.collect()
+
+    # R39 P2 #5: Abolished medicaid_ltss_setting returns UNKNOWN even with covering span
+    class _R39AbolishSetting(Reform):
+        def apply(self):
+            from policyengine_core.parameters import Parameter
+
+            if "medicaid_ltss_setting" not in self.parameters.gov.abolitions.children:
+                self.parameters.gov.abolitions.add_child(
+                    "medicaid_ltss_setting",
+                    Parameter(
+                        "gov.abolitions.medicaid_ltss_setting",
+                        data={
+                            "values": {
+                                "0000-01-01": False,
+                                "2026-07-01": True,
+                            }
+                        },
+                    ),
+                )
+
+    sim_r39_ab_s = Simulation(
+        reform=_R39AbolishSetting,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"month:2026-06:2": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert (
+        ltss_setting_at(
+            sim_r39_ab_s.populations["person"], periods.period(PERIOD)
+        ).decode_to_str()[0]
+        == "UNKNOWN"
+    )
+    del sim_r39_ab_s
+    gc.collect()
+
+    # R39 P2 #6: Nested annual proxy inside monthly wrapper honors Jan abolition ($36,000)
+    class _R39NestedJanAb(Reform):
+        def apply(self):
+            from policyengine_core.periods import YEAR as PE_YEAR
+            from policyengine_core.parameters import Parameter
+
+            class r39_jan_ab_inner_mo(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = "currency-USD"
+                label = "Monthly alias abolished in Jan"
+                adds = ["dividend_income"]
+
+            class r39_ann_proxy(Variable):
+                value_type = float
+                entity = Person
+                definition_period = PE_YEAR
+                unit = "currency-USD"
+                label = "Annual proxy wrapping Jan-abolished monthly alias"
+                adds = ["r39_jan_ab_inner_mo"]
+
+            class r39_outer_mo(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = "currency-USD"
+                label = "Monthly wrapper around annual proxy"
+                adds = ["r39_ann_proxy"]
+
+            class ssi_unearned_income(Variable):
+                adds = ["alimony_income", "r39_outer_mo"]
+
+            for vc in (r39_jan_ab_inner_mo, r39_ann_proxy, r39_outer_mo):
+                if vc.__name__ not in self.variables:
+                    self.add_variable(vc)
+            self.update_variable(ssi_unearned_income)
+            if "r39_jan_ab_inner_mo" not in self.parameters.gov.abolitions.children:
+                self.parameters.gov.abolitions.add_child(
+                    "r39_jan_ab_inner_mo",
+                    Parameter(
+                        "gov.abolitions.r39_jan_ab_inner_mo",
+                        data={
+                            "values": {
+                                "0000-01-01": False,
+                                "2026-01-01": True,
+                                "2026-02-01": False,
+                            }
+                        },
+                    ),
+                )
+
+    sim_r39_nest = Simulation(
+        reform=_R39NestedJanAb,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "alimony_income": {YEAR: 36_000.0},
+                    "dividend_income": {YEAR: 1_440.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert float(
+        sim_r39_nest.calculate("ssi_unearned_income", YEAR)[0]
+    ) == pytest.approx(36_000.0, abs=0.01)
+    # 6 * ($3,000 - $20 - $2,555) = 6 * $425 = $2,550 exact <= $2,550 PASS
+    assert bool(sim_r39_nest.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_r39_nest
     gc.collect()

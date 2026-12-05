@@ -848,9 +848,9 @@ def preprocess_ltss_mn_situation(
                 synth_bits_by_pid_p.setdefault(pid_h, {})[ps_h] = (
                     synth_bits_by_pid_p.get(pid_h, {}).get(ps_h, 0) | HOSP_EXPLICIT_BIT
                 )
-    # Record exact single-month medicaid_ltss_setting inputs (including
-    # explicit UNKNOWN and axes) with SETTING_EXPLICIT_BIT so dump/restore
-    # preserves explicit single-month UNKNOWN overrides against multi-month spans.
+    # Record medicaid_ltss_setting inputs (single-month AND multi-month spans,
+    # including explicit UNKNOWN and axes) with SETTING_EXPLICIT_BIT so
+    # dump/restore preserves explicit UNKNOWN overrides against broader spans.
     for pid_st, p_data_st in out_people.items():
         if not isinstance(p_data_st, dict):
             continue
@@ -865,14 +865,12 @@ def preprocess_ltss_mn_situation(
                 sp_obj = pe_periods.period(str(sk_str))
             except Exception:
                 continue
-            if sp_obj.unit == pe_periods.MONTH and sp_obj.size == 1:
-                ps_st = str(sp_obj)
-                _hosp_exact_ps.add(ps_st)
-                all_synth_target_ps.add(ps_st)
-                synth_bits_by_pid_p.setdefault(pid_st, {})[ps_st] = (
-                    synth_bits_by_pid_p.get(pid_st, {}).get(ps_st, 0)
-                    | SETTING_EXPLICIT_BIT
-                )
+            ps_st = str(sp_obj)
+            _hosp_exact_ps.add(ps_st)
+            all_synth_target_ps.add(ps_st)
+            synth_bits_by_pid_p.setdefault(pid_st, {})[ps_st] = (
+                synth_bits_by_pid_p.get(pid_st, {}).get(ps_st, 0) | SETTING_EXPLICIT_BIT
+            )
     if isinstance(axes, (list, tuple)):
         for ax_group_h in axes:
             if not isinstance(ax_group_h, (list, tuple)):
@@ -893,10 +891,9 @@ def preprocess_ltss_mn_situation(
                         )
                     except Exception:
                         ax_p_h = None
-                    if (
-                        ax_p_h is not None
-                        and ax_p_h.unit == pe_periods.MONTH
-                        and ax_p_h.size == 1
+                    if ax_p_h is not None and (
+                        ax_h.get("name") == "medicaid_ltss_setting"
+                        or (ax_p_h.unit == pe_periods.MONTH and ax_p_h.size == 1)
                     ):
                         ax_i_h = int(ax_h.get("index", 0))
                         if 0 <= ax_i_h < len(person_keys):
@@ -1580,11 +1577,7 @@ def install_ltss_mn_input_hooks():
                     rec_s = set()
                     holder._ltss_set_inputs = rec_s
                 rec_s.add((branch_name, period_obj))
-                if (
-                    getattr(period_obj, "unit", None) == pe_periods.MONTH
-                    and getattr(period_obj, "size", None) == 1
-                    and CARRY_SYNTH_BITMASK_VAR in sim.tax_benefit_system.variables
-                ):
+                if CARRY_SYNTH_BITMASK_VAR in sim.tax_benefit_system.variables:
                     mask_h_st = sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
                     if mask_h_st is not None and not mask_h_st.variable.is_neutralized:
                         n_p_st = sim.populations["person"].count
@@ -2439,6 +2432,46 @@ def install_ltss_mn_input_hooks():
                                     _invalidate_ltss_dependents(
                                         sim, e_target, branch_name=eff_bn
                                     )
+                    if var_name == "medicaid_ltss_setting":
+                        rec_del = getattr(holder, "_ltss_set_inputs", None)
+                        if isinstance(rec_del, set):
+                            for k_rec in list(rec_del):
+                                if k_rec[0] == sim_bn and _period_matches_delete(
+                                    k_rec[1], p_obj
+                                ):
+                                    rec_del.discard(k_rec)
+                        if CARRY_SYNTH_BITMASK_VAR in sim.tax_benefit_system.variables:
+                            bm_del_h = sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
+                            if bm_del_h is not None:
+                                for bm_p in list(
+                                    bm_del_h.get_input_periods(branch_name=sim_bn)
+                                ):
+                                    if not _period_matches_delete(bm_p, p_obj):
+                                        continue
+                                    if not _branch_owns_stored_array(
+                                        bm_del_h, bm_p, sim_bn
+                                    ):
+                                        continue
+                                    bm_cur = bm_del_h._get_array_from_storage(
+                                        bm_p, sim_bn
+                                    )
+                                    if bm_cur is None:
+                                        continue
+                                    bm_clr = (
+                                        np.asarray(bm_cur, dtype=np.int64)
+                                        & ~SETTING_EXPLICIT_BIT
+                                    )
+                                    if np.any(bm_clr != 0):
+                                        set_input(
+                                            bm_del_h,
+                                            bm_p,
+                                            bm_clr.astype(bm_del_h.variable.dtype),
+                                            sim_bn,
+                                        )
+                                    else:
+                                        orig_delete_arrays(
+                                            bm_del_h, bm_p, branch_name=sim_bn
+                                        )
                     if _should_invalidate_ltss(var_name, sim):
                         _invalidate_ltss_dependents(sim, p_obj, branch_name=sim_bn)
                 finally:
@@ -2764,9 +2797,22 @@ def ltss_setting_at(person, period):
     bn = getattr(sim, "branch_name", "default")
     set_v = sim.tax_benefit_system.variables.get("medicaid_ltss_setting")
     set_h = person.get_holder("medicaid_ltss_setting")
+    set_abol = False
+    try:
+        ab_node = sim.tax_benefit_system.parameters(period).gov.abolitions
+        set_abol = "medicaid_ltss_setting" in ab_node and bool(
+            ab_node["medicaid_ltss_setting"]
+        )
+    except Exception:
+        pass
+    set_end = getattr(set_v, "end", None) if set_v is not None else None
     if (
         set_h is None
         or set_v is None
+        or set_abol
+        or getattr(set_v, "is_neutralized", False)
+        or getattr(set_v, "is_deleted", False)
+        or (set_end is not None and str(set_end) < str(period.start))
         or getattr(set_v, "adds", None)
         or getattr(set_v, "subtracts", None)
         or set_v.get_formula(period) is not None
@@ -2879,13 +2925,14 @@ def ltss_setting_at(person, period):
                                     af = True
             exp_pp = rm if af else np.ones(n_p, dtype=bool)
         else:
-            if bm_h is not None and pp.unit == "month" and pp.size == 1:
+            non_unk = np.asarray(arr_pp) != settings.UNKNOWN.index
+            if bm_h is not None:
                 bm_arr = bm_h.get_array(pp, branch_name=bn)
                 if bm_arr is not None:
-                    exp_pp = (
-                        np.asarray(bm_arr, dtype=np.int64) & SETTING_EXPLICIT_BIT
-                    ) != 0
+                    exp_pp = non_unk | (
+                        (np.asarray(bm_arr, dtype=np.int64) & SETTING_EXPLICIT_BIT) != 0
+                    )
             if exp_pp is None:
-                exp_pp = np.asarray(arr_pp) != settings.UNKNOWN.index
+                exp_pp = non_unk
         out_sc = np.where(exp_pp, np.asarray(arr_pp), out_sc)
     return EnumArray(out_sc, settings)

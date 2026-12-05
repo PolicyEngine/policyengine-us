@@ -4,8 +4,11 @@ Sources:
          http://services.dpw.state.pa.us/oimpolicymanuals/ltc/468_Appendix_A.htm
          http://services.dpw.state.pa.us/oimpolicymanuals/ltc/440_4_Real_Property.htm
          http://services.dpw.state.pa.us/oimpolicymanuals/ltc/468_2_MA_LTC_Eligibility_Step_1.htm
-2. 55 Pa. Code §§ 178.11, 178.12, 178.62, 178.121, 178.124, 181.11, 181.452
-   URL: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter181/s181.11.html&d=reduce
+2. 55 Pa. Code §§ 141.81, 178.11, 178.12, 178.62, 178.121, 178.124, 181.11, 181.12, 181.14, 181.452; 62 P.S. § 441.3 (Act 42 of 2005, P.L. 177, No. 42)
+   URLs: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter181/s181.11.html&d=reduce
+         https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.12.html
+         https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.14.html
+         https://www.legis.state.pa.us/WU01/LI/LI/US/PDF/1967/0/0021..PDF#page=74
 Retrieved: 2026-12-04
 
 === PA LTC Handbook Chapter 440.422 (Excess Home Equity) ===
@@ -89,3 +92,16 @@ Earned income of an applicant/recipient who is blind and under 65 years of age w
 [End of 55 Pa. Code § 181.132(5).]
 (Omits federal blindness-based SSI payment history for the month before age 65 under 42 U.S.C. § 1382a(b)(4)(A), 20 CFR § 416.1112(c)(8), and 42 CFR § 435.831(b).)
 (Note: TN No. 88-05 above matches the older un-updated 55 Pa. Code Chapter 181 Appendix F figure of $2,450 six-month 1-person MNIL alongside $2,650 two-person MNIL, 2,450/2,650 = 92.45%.)
+
+---
+VERBATIM CAPTURE: 62 P.S. § 441.3 (Act of June 13, 1967, P.L. 31, No. 21, § 441.3, added July 7, 2005, P.L. 177, No. 42, https://www.legis.state.pa.us/WU01/LI/LI/US/PDF/1967/0/0021..PDF#page=74) — Statutory Three-Month Pre-Application Cutoff for Deductible Medical Expenses
+Section 441.3. Use of Medical Expenses to Establish Eligibility for Medical Assistance.--Notwithstanding any other provision of law to the contrary, in determining eligibility for retroactive and prospective medical assistance, only medical expenses incurred on or after the first day of the third month before the month of application may be deducted from countable income, provided that the expenses were not previously deducted in determining eligibility for medical assistance and are not subject to payment by another party, including medical assistance.
+
+---
+VERBATIM CAPTURE: 55 Pa. Code § 181.14(d)(1) (https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.14.html) — Older Regulation Omitting Statutory Three-Month Pre-Application Cutoff
+(d) Deductible medical expenses include:
+(1) Unpaid medical expenses, including those reasonably expected to be incurred, which meet the requirements in this paragraph. The unpaid medical expenses:
+(i) Are not subject to payment by a third-party.
+(ii) Are not to be paid for under the MNO-MA Program once MNO-MA is authorized.
+(iii) Are the legal obligation of the applicant/recipient.
+(iv) Have not previously been used as a deduction in the determination of eligibility for a prior authorization of MA.

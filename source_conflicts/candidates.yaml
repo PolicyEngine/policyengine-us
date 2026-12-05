@@ -21587,3 +21587,28 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
   note: Federal statute (42 U.S.C. section 1382a(b)(4)(A)) and 42 C.F.R. section 435.831(b) govern where state regulation 55 Pa. Code section 181.132(5) would be more restrictive than SSI; Pennsylvania honors medicaid_ltss_received_blind_payments_before_age_65 alongside its supplemental blind-MA prior-receipt flags.
+- id: us-pa:medicaid-ltss-prior-medical-expenses-three-month-cutoff
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Pennsylvania MNO institutional medically needy spenddown, are unpaid pre-budget medical expenses restricted to expenses incurred on or after the first day of the third month before the month of application per 62 P.S. section 441.3 (Act 42 of 2005), or may older unpaid bills prior to that three-month pre-application cutoff still be deducted under unamended 55 Pa. Code section 181.14(d)(1)?
+  sources:
+  - kind: statute
+    citation: 62 P.S. section 441.3 (Human Services Code, added July 7, 2005, P.L. 177, No. 42)
+    url: https://www.legis.state.pa.us/WU01/LI/LI/US/PDF/1967/0/0021..PDF#page=74
+  - kind: regulation
+    citation: 55 Pa. Code section 181.14(d)(1) (Eligibility under MNO-MA spend-down)
+    url: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.14.html
+  readings:
+    statute: 62 P.S. section 441.3 mandates that, notwithstanding any other provision of law, only medical expenses incurred on or after the first day of the third month before the month of application (and not previously deducted for MA eligibility or subject to third-party payment) may be deducted from countable income for retroactive or prospective MA eligibility.
+    other: Unamended 55 Pa. Code section 181.14(d)(1) allows deduction of unpaid medical expenses without stating the statutory three-month pre-application cutoff.
+  example: For an October 2026 application with a retroactive July-December 2026 MNO budget (start offset 3 months), the third month before application is July 2026; a $400 June 2026 bill is excluded under 62 P.S. section 441.3 (leaving a $2,880 balance > $2,550 MNIL, ineligible), whereas deducting it under 55 Pa. Code section 181.14(d)(1) would yield $2,480 <= $2,550.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Pennsylvania statute 62 P.S. section 441.3 (enacted 2005 with explicit 'Notwithstanding any other provision of law' clause) governs over older unamended 55 Pa. Code section 181.14(d)(1); PolicyEngine US credits unused pre-budget unpaid bills only when incurred on or after the third month before the application/determination period.
