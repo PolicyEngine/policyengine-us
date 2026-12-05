@@ -21438,7 +21438,7 @@ candidates:
   readings:
     statute: Under 42 U.S.C. section 1382a(b)(23) (Social Security Act section 1612(b)(23)), 20 C.F.R. section 416.1124(c)(22), and 42 C.F.R. section 435.831(b)(2), interest and dividends earned on countable resources are excluded from unearned income under the federal SSI income methodology governing ABD medically needy spenddown.
     other: 55 Pa. Code section 181.101 states that "dividends, interest and royalties are counted as unearned income" for the aged, blind, and disabled categories.
-  example: A Pennsylvania institutional medically needy applicant with $431 monthly gross unearned income including $3/month savings interest ($428 pension + $3 interest) and $0 care has $408/month ($2,448 over 6 months <= $2,450 MNIL, eligible) after excluding $3/month savings interest and the $20 general disregard under federal SSI methodology, versus $411/month ($2,466 over 6 months > $2,450 MNIL, ineligible) under 55 Pa. Code section 181.101.
+  example: A Pennsylvania institutional medically needy applicant with $3,003/month gross unearned income (above the $2,982 special income cap, including $3/month countable-resource savings interest) and $2,572/month nursing-facility care has $408/month ($2,448 over 6 months <= $2,450 Appendix F MNIL, eligible) after excluding $3/month interest and the $20 SSI general disregard under federal SSI methodology, versus $411/month ($2,466 over 6 months > $2,450 MNIL, ineligible) under 55 Pa. Code section 181.101.
   pe_us:
     follows: statute
     code:

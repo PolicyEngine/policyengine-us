@@ -7560,3 +7560,268 @@ def test_batch8_round11_regressions():
     # Mutating an unrelated input (e.g. state_code) must NOT evict adjusted_gross_income via LTSS hooks.
     sim_non_ltss.set_input("medicaid_ltss_home_market_value", PERIOD, [100_000.0])
     assert agi_h.get_array(YEAR) is not None
+
+
+def test_batch8_round12_regressions():
+    """Verify Batch 8 Round-12 Core/mutation/dump-restore/precision fixes (P1 #1 branch-time
+    sparse mask snapshot, P1 #2 annual-aggregate invalidation preserving monthly inputs,
+    P1 #3 deleting source month undoes synthesized carry-forward, P1 #4 sparse QIT dump/restore
+    row isolation, P1 #10 direct gross set_input residual update, and P2 #1 child-only LTSS
+    not triggering root AGI eviction)."""
+    from policyengine_core.reforms import Reform
+    from policyengine_core.tools.simulation_dumper import (
+        dump_simulation,
+        restore_simulation,
+    )
+    from policyengine_us.model_api import MONTH, Person, Variable
+
+    YEAR = "2026"
+    PERIOD = "2026-07"
+
+    # P1 #1: Child deletion after a post-branch parent dense write restores the child's
+    # branch-time snapshot of parent's original sparse mask [1000, 4850] -> [True, False].
+    class _VaGrossReform(Reform):
+        def apply(self):
+            class medicaid_ltss_gross_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                default_value = 0
+
+                def formula(person, period, parameters):
+                    return np.full(person.count, 4_850.0, dtype=np.float32)
+
+            self.update_variable(medicaid_ltss_gross_unearned_income)
+
+    sim_p1 = Simulation(
+        reform=_VaGrossReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "va_medicaid_ltss_locality_group": {PERIOD: "GROUP_I"},
+                    "medicaid_ltss_gross_unearned_income": {PERIOD: 1_000.0},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "va_medicaid_ltss_locality_group": {PERIOD: "GROUP_I"},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 3_000.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "VA"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "VA"}},
+            },
+        },
+    )
+    assert list(
+        sim_p1.calculate("medicaid_ltss_gross_unearned_income", PERIOD)
+    ) == pytest.approx([1_000.0, 4_850.0])
+    ch_p1 = sim_p1.get_branch("b8_r12_ch")
+    ch_p1.set_input("medicaid_ltss_gross_unearned_income", PERIOD, [2_000.0, 2_000.0])
+    # Post-branch dense write on parent must NOT corrupt child's branch-time snapshot.
+    sim_p1.set_input("medicaid_ltss_gross_unearned_income", PERIOD, [2_500.0, 2_500.0])
+    ch_p1.get_holder("medicaid_ltss_gross_unearned_income").delete_arrays(
+        YEAR, branch_name="b8_r12_ch"
+    )
+    assert list(
+        ch_p1.calculate("medicaid_ltss_gross_unearned_income", PERIOD)
+    ) == pytest.approx([1_000.0, 4_850.0])
+    assert list(
+        ch_p1.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [True, False]
+
+    # P1 #2: Caching an annual aggregate over 12 monthly $4,000 reports and deleting an
+    # unrelated July home-value input must NOT delete the supplied July monthly income report.
+    sim_p2 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "va_medicaid_ltss_locality_group": {PERIOD: "GROUP_I"},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        f"2026-{m:02d}": 4_000.0 for m in range(1, 13)
+                    },
+                    "medicaid_ltss_home_market_value": {PERIOD: 100_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "VA"}}},
+        }
+    )
+    assert not bool(sim_p2.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    assert float(
+        sim_p2.calculate("medicaid_ltss_reported_gross_unearned_income", YEAR)[0]
+    ) == pytest.approx(48_000.0)
+    sim_p2.get_holder("medicaid_ltss_home_market_value").delete_arrays(PERIOD)
+    assert float(
+        sim_p2.calculate("medicaid_ltss_reported_gross_unearned_income", PERIOD)[0]
+    ) == pytest.approx(4_000.0)
+    assert not bool(sim_p2.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # P1 #3: Deleting applicant A's July $4,000 source report clears A's synthesized August carry-forward.
+    sim_p3 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "va_medicaid_ltss_locality_group": {
+                        "2026-07": "GROUP_I",
+                        "2026-08": "GROUP_I",
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 4_000.0
+                    },
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "va_medicaid_ltss_locality_group": {
+                        "2026-07": "GROUP_I",
+                        "2026-08": "GROUP_I",
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-08": 1_000.0
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "VA"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "VA"}},
+            },
+        }
+    )
+    assert list(
+        sim_p3.calculate("is_medicaid_ltss_income_eligible", "2026-08").astype(bool)
+    ) == [False, True]
+    sim_p3.get_holder("medicaid_ltss_reported_gross_unearned_income").delete_arrays(
+        "2026-07"
+    )
+    assert list(
+        sim_p3.calculate("is_medicaid_ltss_income_eligible", "2026-08").astype(bool)
+    ) == [True, True]
+
+    # P1 #4: Sparse QIT-adjusted override retains row isolation across Core dump_simulation + restore_simulation.
+    import tempfile
+
+    sim_p4 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "va_medicaid_ltss_locality_group": {PERIOD: "GROUP_I"},
+                    "medicaid_ltss_qit_adjusted_unearned_income": {PERIOD: 1_000.0},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "va_medicaid_ltss_locality_group": {PERIOD: "GROUP_I"},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 4_000.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "VA"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "VA"}},
+            },
+        }
+    )
+    assert list(
+        sim_p4.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [True, False]
+    with tempfile.TemporaryDirectory() as td:
+        for pop in sim_p4.populations.values():
+            for vn, hh in list(getattr(pop, "_holders", {}).items()):
+                if getattr(hh.variable, "value_type", None) is str:
+                    hh.delete_arrays()
+        dump_simulation(sim_p4, td)
+        rest_p4 = restore_simulation(td, sim_p4.tax_benefit_system)
+        rest_p4.get_holder("is_medicaid_ltss_income_eligible").delete_arrays(PERIOD)
+        assert list(
+            rest_p4.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+        ) == [True, False]
+
+    # P1 #10: Direct set_input update on medicaid_ltss_gross_unearned_income updates override residual.
+    sim_p10 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "va_medicaid_ltss_locality_group": {PERIOD: "GROUP_I"},
+                    "medicaid_ltss_gross_unearned_income": {PERIOD: 200_000.01},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 199_558.07},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "VA"}}},
+        }
+    )
+    assert bool(sim_p10.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    sim_p10.set_input("medicaid_ltss_gross_unearned_income", PERIOD, [200_000.02])
+    assert not bool(sim_p10.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # P2 #1: Child-only LTSS calculation does NOT cause a root write to evict root AGI cache.
+    sim_root = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "employment_income": {YEAR: 50_000.0},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "CA"}}},
+        }
+    )
+    root_agi_h = sim_root.get_holder("adjusted_gross_income")
+    sim_root.calculate("adjusted_gross_income", YEAR)
+    assert root_agi_h.get_array(YEAR) is not None
+    ch_ltss = sim_root.get_branch("child_ltss_only")
+    ch_ltss.calculate("medicaid_ltss_financial_pathway", PERIOD)
+    sim_root.set_input("medicaid_ltss_home_market_value", PERIOD, [100_000.0])
+    assert root_agi_h.get_array(YEAR) is not None

@@ -6261,3 +6261,93 @@
       - INSTITUTIONAL_MEDICALLY_NEEDY
       - INSTITUTIONAL_MEDICALLY_NEEDY
     is_medicaid_ltss_income_eligible: [true, false]
+
+- name: Case 85, Round-12 PA direct gross override ignoring annual interest, PA exact $2,450 annual-interest boundary, VA 12VAC30-110-1080 projected care + prior-period unpaid bills, VA acute-hospital transfer non-projection, and VA IRWE age-vs-birth_year birthday parity.
+  input:
+    people:
+      pa_direct_gross_no_annual_int_fail:
+        # Direct $3,003 monthly gross override + $36 annual interest (not in monthly gross) + $2,572 care -> $411 * 6 = $2,466 > $2,450 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_gross_unearned_income:
+          2026-07: 3_003
+          2026-08: 3_003
+          2026-09: 3_003
+          2026-10: 3_003
+          2026-11: 3_003
+          2026-12: 3_003
+          2027-01: 3_003
+        interest_income: {2026: 36, 2027: 36}
+        medicaid_ltss_cost_of_care: {2026-07: 2_572}
+      pa_annual_exact_2450_pass:
+        # $36,000 annual pension + $20 annual countable-resource interest + $2,571/mo care + $4 incurred expenses -> ($3,000 - $20 - $2,571)*6 - $4 = exact $2,450 <= $2,450 -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        taxable_pension_income: {2026: 36_000}
+        interest_income: {2026: 20}
+        medicaid_ltss_cost_of_care: {2026-07: 2_571}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 4}
+      va_proj_plus_old_bills_pass:
+        # 12VAC30-110-1080(1)-(2): $3,000 unearned ($2,980 countable) - $2,500 projected care - $100 qualifying prior-period unpaid bills = $380 <= $421.94 -> PASS (and no carry-forward to Aug -> FAIL).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        va_medicaid_ltss_locality_group: {2026-07: GROUP_I, 2026-08: GROUP_I}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000}
+        medicaid_ltss_cost_of_care: {2026-07: 2_500}
+        va_medicaid_ltss_prior_period_unpaid_medical_bills: {2026-07: 100}
+      va_nf_to_acute_hosp_transfer:
+        # 12VAC30-110-1080: July NF projects $2,600 care ($2,980 - $2,600 = $380 <= $421.94 PASS); August acute hospital stay does not project care -> $2,980 > $421.94 FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: false, 2026-08: true}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        va_medicaid_ltss_locality_group: {2026-07: GROUP_I, 2026-08: GROUP_I}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000}
+        medicaid_ltss_cost_of_care: {2026-07: 2_600}
+      va_irwe_explicit_age_65_aug_bday_pass:
+        # 20 CFR 416.1112(c)(6): explicit age=65 with Aug 15 birthday is still 64 in July & Aug 1 -> $120 IRWE deducted: ($3,000 - $20 - $65 - $120)/2 = $1,397.50 - $1,000 care = $397.50 <= $421.94 -> PASS.
+        age: {2026: 65}
+        social_security_birth_month: {2026: 8}
+        social_security_birth_day: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        meets_ssi_disability_criteria: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        va_medicaid_ltss_locality_group: {2026-07: GROUP_I, 2026-08: GROUP_I}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 3_000}
+        medicaid_ltss_impairment_related_work_expenses: {2026-07: 120}
+        medicaid_ltss_cost_of_care: {2026-07: 1_000}
+    marital_units:
+      m1: {members: [pa_direct_gross_no_annual_int_fail]}
+      m2: {members: [pa_annual_exact_2450_pass]}
+      m3: {members: [va_proj_plus_old_bills_pass]}
+      m4: {members: [va_nf_to_acute_hosp_transfer]}
+      m5: {members: [va_irwe_explicit_age_65_aug_bday_pass]}
+    households:
+      h_pa:
+        members: [pa_direct_gross_no_annual_int_fail, pa_annual_exact_2450_pass]
+        state_code: {2026: PA}
+      h_va:
+        members:
+          [
+            va_proj_plus_old_bills_pass,
+            va_nf_to_acute_hosp_transfer,
+            va_irwe_explicit_age_65_aug_bday_pass,
+          ]
+        state_code: {2026: VA}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-07: [false, true, true, true, true]
+      2026-08: [false, false, false, false, false]

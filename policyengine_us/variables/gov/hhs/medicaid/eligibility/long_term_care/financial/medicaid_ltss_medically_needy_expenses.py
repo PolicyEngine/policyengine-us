@@ -20,7 +20,11 @@ class medicaid_ltss_medically_needy_expenses(Variable):
         "dividends, SSI, and state public assistance) to avoid a duplicate "
         "deduction. Washington preserves recurring-expense carry-forward "
         "across months when omitted, whereas Virginia and Pennsylvania only "
-        "deduct expenses in months where explicitly supplied."
+        "deduct expenses in months where explicitly supplied. In Virginia, "
+        "report qualifying unpaid bills from prior to the current retroactive "
+        "and prospective budget periods (12VAC30-110-1080(2)) in "
+        "va_medicaid_ltss_prior_period_unpaid_medical_bills so they combine "
+        "with projected non-acute institutional care expenses."
     )
     reference = (
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1395",

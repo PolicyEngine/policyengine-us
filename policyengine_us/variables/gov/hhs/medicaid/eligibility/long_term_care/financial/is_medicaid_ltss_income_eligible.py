@@ -380,22 +380,29 @@ class is_medicaid_ltss_income_eligible(Variable):
                 target_period in qit_u_h.get_input_periods(branch_name=branch_name)
             )
             sim_q = getattr(person, "simulation", None)
-            sr_masks_q = (
-                getattr(sim_q, "_ltss_sparse_reformed_masks", None)
-                if sim_q is not None
-                else None
+            from policyengine_us.tools.ltss_mn_inputs import (
+                SPARSE_EXPLICIT_MARKER_MAP as _SPARSE_MK_MAP,
             )
 
             def _sparse_row_mask(var_nm, default_flag):
-                if not default_flag or not sr_masks_q:
+                if not default_flag or sim_q is None:
                     return np.full(person.count, bool(default_flag), dtype=bool)
-                bm = sr_masks_q.get((var_nm, str(target_period)))
-                if not bm:
+                mk_nm = _SPARSE_MK_MAP.get(var_nm)
+                if mk_nm is None or mk_nm not in sim_q.tax_benefit_system.variables:
                     return np.full(person.count, True, dtype=bool)
-                if person.count == len(bm):
-                    return np.asarray(bm, dtype=bool)
-                if len(bm) > 0 and person.count % len(bm) == 0:
-                    return np.tile(np.asarray(bm, dtype=bool), person.count // len(bm))
+                mk_h = sim_q.get_holder(mk_nm)
+                if mk_h is None or target_period not in set(
+                    mk_h.get_input_periods(branch_name=branch_name)
+                ):
+                    return np.full(person.count, True, dtype=bool)
+                mk_arr = mk_h.get_array(target_period, branch_name=branch_name)
+                if mk_arr is None:
+                    return np.full(person.count, True, dtype=bool)
+                bm = np.asarray(mk_arr, dtype=bool)
+                if person.count == bm.shape[0]:
+                    return bm
+                if bm.shape[0] > 0 and person.count % bm.shape[0] == 0:
+                    return np.tile(bm, person.count // bm.shape[0])
                 return np.full(person.count, True, dtype=bool)
 
             qit_e_row_direct = _sparse_row_mask(
@@ -466,8 +473,62 @@ class is_medicaid_ltss_income_eligible(Variable):
             # resources from unearned income in Pennsylvania's ABD medically
             # needy spenddown (governing over 55 Pa. Code § 181.101; see
             # us-pa:medicaid-ltss-interest-income-exclusion).
+            pa_use_annual_u = (
+                (st_t == st_vals.PA)
+                & (~has_direct_u)
+                & (np.asarray(rep_u_val, dtype=np.float32) == -1)
+                & qit_u_unmod
+                & (
+                    np.asarray(qit_u, dtype=np.float32)
+                    == np.asarray(
+                        person("medicaid_ltss_gross_unearned_income", target_period),
+                        dtype=np.float32,
+                    )
+                )
+            )
+            if np.any(pa_use_annual_u):
+                from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_gross_unearned_income import (
+                    _annual_unearned_total64,
+                )
+
+                yr_t = target_period.this_year
+                pa_ann_tot64 = _annual_unearned_total64(
+                    person, yr_t, parameters, rep_u_val
+                )
+                rep_int_t = np.asarray(
+                    person("medicaid_ltss_reported_interest_income", target_period),
+                    dtype=np.float32,
+                )
+                rep_div_t = np.asarray(
+                    person("medicaid_ltss_reported_dividend_income", target_period),
+                    dtype=np.float32,
+                )
+                pa_ann_int64 = np.where(
+                    rep_int_t == -1,
+                    _recover_cents(max_(person("interest_income", yr_t), 0)),
+                    0.0,
+                )
+                pa_ann_div64 = np.where(
+                    rep_div_t == -1,
+                    _recover_cents(max_(person("dividend_income", yr_t), 0)),
+                    0.0,
+                )
+                pa_rep_int64 = np.where(
+                    rep_int_t >= 0, _recover_cents(np.maximum(rep_int_t, 0.0)), 0.0
+                )
+                pa_rep_div64 = np.where(
+                    rep_div_t >= 0, _recover_cents(np.maximum(rep_div_t, 0.0)), 0.0
+                )
+                pa_exact_unearned_after_int_div = np.maximum(
+                    (pa_ann_tot64 - pa_ann_int64 - pa_ann_div64) / float(MONTHS_IN_YEAR)
+                    - pa_rep_int64
+                    - pa_rep_div64,
+                    0.0,
+                )
+            else:
+                pa_exact_unearned_after_int_div = mn_unearned_gross
             mn_pa_int_div = np.where(
-                st_t == st_vals.PA,
+                (st_t == st_vals.PA) & (~pa_use_annual_u),
                 _recover_cents(
                     max_(person("medicaid_ltss_interest_income", target_period), 0)
                 )
@@ -476,8 +537,13 @@ class is_medicaid_ltss_income_eligible(Variable):
                 ),
                 0.0,
             )
+            mn_unearned_after_pa_int_div = np.where(
+                pa_use_annual_u,
+                pa_exact_unearned_after_int_div,
+                np.maximum(mn_unearned_gross - mn_pa_int_div, 0.0),
+            )
             mn_unearned_base = np.maximum(
-                mn_unearned_gross - mn_va_aa - mn_fed_non_inc - mn_pa_int_div, 0.0
+                mn_unearned_after_pa_int_div - mn_va_aa - mn_fed_non_inc, 0.0
             )
             mn_state_local_nb = np.minimum(
                 _recover_cents(
@@ -838,13 +904,19 @@ class is_medicaid_ltss_income_eligible(Variable):
                 if exp_mk_h is not None and exp_mk_h.get_input_periods(
                     branch_name=branch_name
                 ):
-                    exp_explicit = np.asarray(
-                        person(
-                            "medicaid_ltss_medically_needy_expenses_explicit_marker",
-                            target_period,
-                        ),
-                        dtype=bool,
-                    )
+                    if target_period in set(
+                        exp_mk_h.get_input_periods(branch_name=branch_name)
+                    ):
+                        mk_arr = exp_mk_h.get_array(
+                            target_period, branch_name=branch_name
+                        )
+                        exp_explicit = (
+                            np.asarray(mk_arr, dtype=bool)
+                            if mk_arr is not None
+                            else np.zeros(person.count, dtype=bool)
+                        )
+                    else:
+                        exp_explicit = np.zeros(person.count, dtype=bool)
                 elif exp_h is not None and exp_h.get_input_periods(
                     branch_name=branch_name
                 ):
@@ -877,18 +949,63 @@ class is_medicaid_ltss_income_eligible(Variable):
         )
         cur_abd_mn_ci, cur_mn_exp64, cur_coc64 = _abd_mn_month_balance(period)
         cur_month_balance = cur_abd_mn_ci - cur_mn_exp64 - cur_coc64
-        # DMAS M1460.710(E)-(G): Virginia facility spenddown has two distinct
-        # paths: (E) prospective determination when spenddown liability <= the
-        # projected facility Medicaid rate (medicaid_ltss_cost_of_care) ALONE,
-        # OR (F)-(G) retrospective determination using actual incurred expenses
-        # (including incurred private-rate facility charges + old/current bills
-        # in medicaid_ltss_medically_needy_expenses) WITHOUT adding unincurred
-        # projected Medicaid facility charges.
+        # 12VAC30-110-1080 & DMAS M1460.710(E)-(G):
+        # - Institutional care expenses rendered in an acute care facility are
+        #   NOT projected (only non-acute institutional stays project the
+        #   Medicaid per diem rate).
+        # - Projection requires combining projected institutional care expenses
+        #   with qualifying prior-period unpaid medical bills still owed from
+        #   before the current retroactive and prospective budget periods
+        #   (va_medicaid_ltss_prior_period_unpaid_medical_bills, month-scoped).
+        # - Retrospective spenddown uses actual incurred expenses (plus any
+        #   qualifying prior-period unpaid bills) without unincurred projections.
+        va_is_acute_hosp = np.asarray(
+            person("medicaid_ltss_is_hospital_inpatient", period), dtype=bool
+        )
+        va_proj_coc64 = np.where(va_is_acute_hosp, 0.0, cur_coc64)
+        va_ob_raw = max_(
+            person("va_medicaid_ltss_prior_period_unpaid_medical_bills", period), 0
+        )
+        va_ob_res = person(
+            "va_medicaid_ltss_prior_period_unpaid_medical_bills_precision_residual",
+            period,
+        )
+        va_ob_explicit = np.ones(person.count, dtype=bool)
+        if getattr(person, "simulation", None) is not None:
+            va_ob_mk_h = person.get_holder(
+                "va_medicaid_ltss_prior_period_unpaid_medical_bills_explicit_marker"
+            )
+            va_ob_h = person.get_holder(
+                "va_medicaid_ltss_prior_period_unpaid_medical_bills"
+            )
+            if va_ob_mk_h is not None and va_ob_mk_h.get_input_periods(
+                branch_name=branch_name
+            ):
+                if period in set(va_ob_mk_h.get_input_periods(branch_name=branch_name)):
+                    ob_mk_arr = va_ob_mk_h.get_array(period, branch_name=branch_name)
+                    va_ob_explicit = (
+                        np.asarray(ob_mk_arr, dtype=bool)
+                        if ob_mk_arr is not None
+                        else np.zeros(person.count, dtype=bool)
+                    )
+                else:
+                    va_ob_explicit = np.zeros(person.count, dtype=bool)
+            elif va_ob_h is not None and va_ob_h.get_input_periods(
+                branch_name=branch_name
+            ):
+                va_ob_explicit = np.full(
+                    person.count,
+                    period in va_ob_h.get_input_periods(branch_name=branch_name),
+                    dtype=bool,
+                )
+        cur_va_old_bills64 = np.where(
+            va_ob_explicit, _with_residual64(va_ob_raw, va_ob_res), 0.0
+        )
         va_prospective_pass = np.round(
-            np.maximum(cur_abd_mn_ci - cur_coc64, 0.0), 6
+            np.maximum(cur_abd_mn_ci - va_proj_coc64 - cur_va_old_bills64, 0.0), 6
         ) <= np.round(va_mn_limit, 6)
         va_retrospective_pass = np.round(
-            np.maximum(cur_abd_mn_ci - cur_mn_exp64, 0.0), 6
+            np.maximum(cur_abd_mn_ci - cur_mn_exp64 - cur_va_old_bills64, 0.0), 6
         ) <= np.round(va_mn_limit, 6)
         va_institutional_mn_eligible = (
             (state == states.VA)
