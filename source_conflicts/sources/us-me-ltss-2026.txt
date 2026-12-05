@@ -8,7 +8,7 @@ Extraction: Extracted verbatim from downloaded CMS SPA ME-20-0005 PDF (pp. 11, 1
 Income in excess of the appropriate income standard is considered available for payment of medical or remedial care expenses in budget periods that do not exceed six months.
 1. In determining income eligibility, countable income is reduced by the amount of incurred medical or remedial care expenses during the budget period specified below: a. One budget period of: i. 6 months"
 "B. Types of Eligible Expenses ... 2. The state also includes medical institutional expenses projected to the end of the budget period at the Medicaid reimbursement rate. Yes"
-"C. Timeframe of Deduction of Expenses ... 2. For prospective budget period(s), the state deducts: a. Eligible expenses incurred during the budget period, whether paid or unpaid. b. Payments made during the budget period on eligible expenses incurred at any time prior to the budget period, if not previously deducted in establishing eligibility."
+"C. Timeframe of Deduction of Expenses ... 2. For prospective budget period(s), the state deducts: a. Eligible expenses incurred during the budget period, whether paid or unpaid. b. Payments made during the budget period on eligible expenses incurred at any time prior to the budget period, if not previously deducted in establishing eligibility. c. Unpaid eligible expenses that are carried over from the prior budget period and have not been deducted previously in establishing eligibility."
 
 === 10-144 C.M.R. ch. 332, Part 7 § 2.1.4 (State Disregard, verbatim from Cornell LII) ===
 "Section 2.1.4 : State Disregard

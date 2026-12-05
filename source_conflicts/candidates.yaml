@@ -22821,9 +22821,12 @@ candidates:
   - kind: regulation
     citation: 89 Ill. Adm. Code section 120.379(d)(1) (unindexed $109,560)
     url: https://www.ilga.gov/commission/jcar/admincode/089/089001200H03790R.html
+  - kind: guidance
+    citation: Illinois HFS Provider Notice PRN260122A (Jan. 22, 2026, describing $143,172 as maximum community-spouse resource transfer without federal 50% snapshot share up to $162,660)
+    url: https://hfs.illinois.gov/medicalproviders/notices/notice.prn260122a.html
   readings:
     statute: 305 ILCS 5/5-4 (as amended by Public Act 102-1037) and approved SPA IL-23-0009 page 6 increase Illinois's CSRA state standard annually by $2,784 plus the annual change in the federal maximum ($129,084 in 2024, $135,648 in 2025, $143,172 eff. Jan. 1, 2026, $152,016 eff. Jan. 1, 2027), and 42 U.S.C. section 1396r-5(c), (f) sets initial CSRA to max(state standard, min(50% onset snapshot, federal maximum $162,660)).
-    other: 89 Ill. Adm. Code section 120.379(d)(1) still prints the historical unindexed $109,560 figure as a flat ceiling.
+    other: 89 Ill. Adm. Code section 120.379(d)(1) still prints the historical unindexed $109,560 figure as a flat ceiling, and HFS Provider Notice PRN260122A (Jan. 22, 2026) describes $143,172 as the maximum resource transfer without applying the higher federal 50% onset-snapshot share up to $162,660.
   example: An Illinois institutionalized spouse with a community spouse and $160,672.00 combined countable resources in July 2026 passes under the indexed statutory floor ($143,172 + $17,500 = $160,672), and a couple with a $325,320 onset snapshot and $175,000 current joint resources passes under the federal 50% snapshot share ($162,660 + $17,500 = $180,160 >= $175,000), whereas unindexed section 120.379(d)(1) ($109,560 + $17,500 = $127,060) would deny both.
   pe_us:
     follows: statute

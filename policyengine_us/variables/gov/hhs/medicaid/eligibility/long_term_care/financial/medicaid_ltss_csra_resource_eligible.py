@@ -782,6 +782,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.ND)
             | (state == states.MO)
             | (state == states.CT)
+            | (
+                (state == states.IL)
+                & np.asarray(
+                    person(
+                        "medicaid_ltss_is_initial_eligibility_determination", period
+                    ),
+                    dtype=bool,
+                )
+            )
         )
         csra_floor64 = select(
             [
@@ -789,12 +798,14 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 state == states.SC,
                 state == states.WI,
                 state == states.CT,
+                state == states.IL,
             ],
             [
                 float(max(p.de.csra.state_minimum, p.federal.csra.minimum)),
                 float(max(p.sc.csra.state_minimum, p.federal.csra.minimum)),
                 float(max(p.wi.csra.minimum, p.federal.csra.minimum)),
                 float(max(p.ct.csra.minimum, p.federal.csra.minimum)),
+                float(max(p.il.csra.maximum, p.federal.csra.minimum)),
             ],
             default=float(p.federal.csra.minimum),
         )

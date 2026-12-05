@@ -696,6 +696,45 @@ class medicaid_ltss_individual_countable_income(Variable):
         f64_annual_state = (state != states.DE) & (state != states.AZ)
         in_used_annual_earned = f64_annual_state & used_annual_earned
         in_used_annual_unearned = f64_annual_state & used_annual_unearned
+        if (
+            np.any(in_used_annual_unearned)
+            and getattr(person, "simulation", None) is not None
+        ):
+            _ssdi_h_ci = person.get_holder("social_security_disability")
+            if _ssdi_h_ci is not None:
+                from policyengine_us.tools.social_security_inputs import (
+                    _physical_periods,
+                    _physical_value,
+                    _source_branches,
+                )
+
+                try:
+                    _src_br_ci = _source_branches(person.simulation, branch_name)
+                except Exception:
+                    _src_br_ci = (branch_name,)
+                _phys_ps_ci = set(_physical_periods(_ssdi_h_ci)) | set(
+                    _ssdi_h_ci.get_input_periods(branch_name=branch_name)
+                )
+                _noncal_ssdi_cov = np.zeros(person.count, dtype=bool)
+                for _p_in_ci in _phys_ps_ci:
+                    if _p_in_ci.unit == YEAR and _p_in_ci.start == year.start:
+                        continue
+                    if not (
+                        _p_in_ci.start <= period.start and _p_in_ci.stop >= period.stop
+                    ):
+                        continue
+                    _v_obj_ci = _physical_value(_ssdi_h_ci, _p_in_ci, _src_br_ci)
+                    _arr_ci = _v_obj_ci.array if _v_obj_ci is not None else None
+                    if _arr_ci is None:
+                        _arr_ci = _ssdi_h_ci.get_array(
+                            _p_in_ci, branch_name=branch_name
+                        )
+                    if _arr_ci is not None:
+                        _noncal_ssdi_cov |= np.asarray(_arr_ci, dtype=np.float64) > 0.0
+                if np.any(_noncal_ssdi_cov):
+                    in_used_annual_unearned = in_used_annual_unearned & (
+                        ~_noncal_ssdi_cov
+                    )
         if np.any(in_used_annual_earned):
             earned_sources = parameters(year).gov.ssa.ssi.income.sources.earned
             all_earned_vars = all(source in tbs_vars for source in earned_sources)

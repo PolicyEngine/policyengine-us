@@ -2669,10 +2669,18 @@ class medicaid_ltss_financial_pathway(Variable):
         # BEFORE comparing non-excluded gross income against the 300% cap
         # (10-144 C.M.R. ch. 332 §§ 14-1, 14-5, 17-4).
         if np.any(state == states.ME):
+
+            def _me_rec_cents(arr_in):
+                a64 = np.asarray(arr_in, dtype=np.float64)
+                r2 = np.round(a64, 2)
+                return np.where(
+                    r2.astype(np.float32) == np.asarray(arr_in, dtype=np.float32),
+                    r2,
+                    a64,
+                )
+
             me_pw_excl = np.maximum(
-                np.asarray(
-                    person("me_medicaid_ltss_excluded_income", period), dtype=np.float64
-                ),
+                _me_rec_cents(person("me_medicaid_ltss_excluded_income", period)),
                 0.0,
             )
             me_pw_sl_exp = np.asarray(
@@ -2696,16 +2704,20 @@ class medicaid_ltss_financial_pathway(Variable):
                 or me_pw_sl_v.get_formula(period) is not None
             )
             me_pw_sl_raw = np.maximum(
-                np.asarray(
-                    person("medicaid_ltss_state_local_needs_based_assistance", period),
-                    dtype=np.float64,
+                _me_rec_cents(
+                    person("medicaid_ltss_state_local_needs_based_assistance", period)
                 ),
                 0.0,
             )
             me_pw_sl = np.where(~me_pw_sl_exp & (not me_pw_sl_calc), 0.0, me_pw_sl_raw)
             pathway_income64 = np.where(
                 state == states.ME,
-                np.maximum(pathway_income64 - me_pw_excl - me_pw_sl, 0.0),
+                np.round(
+                    np.maximum(
+                        _me_rec_cents(pathway_income64) - me_pw_excl - me_pw_sl, 0.0
+                    ),
+                    6,
+                ),
                 pathway_income64,
             )
         # CT (DSS L01 § 2540.88 / Policy Transmittal 12-07 p. 6) and ME nursing

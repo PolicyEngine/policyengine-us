@@ -26,7 +26,8 @@ class me_medicaid_ltss_private_pay_facility_rate(Variable):
         "Resets to 0 in unspecified months."
     )
     reference = (
-        "https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-14-5"
+        "https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-14-5",
+        "https://www.ecfr.gov/current/title-42/section-435.831",
     )
 
     def formula(person, period, parameters):
