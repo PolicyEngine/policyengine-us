@@ -21201,17 +21201,17 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: For Arkansas's 300% special income institutional Medicaid pathway, must the applicant satisfy 30 consecutive days in a medical institution under 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. sections 435.236 and 435.622(c), or may Arkansas credit waiver days toward the 30-day institutional stay under Arkansas DHS Medical Services Policy Manual MS I-631 and I-641 (p. 346)?
+  question: For Arkansas's 300% special income institutional Medicaid pathway, must the applicant satisfy 30 consecutive days in a medical institution under 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. sections 435.236 and 435.622(c), or may Arkansas credit waiver days toward the 30-day institutional stay under Arkansas DHS Medical Services Policy Manual MS I-631 (p. 346) and I-641 (p. 348)?
   sources:
   - kind: statute
     citation: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. sections 435.236 and 435.622(c)
     url: https://www.ssa.gov/OP_Home/ssact/title19/1902.htm
   - kind: manual
-    citation: Arkansas DHS Medical Services Policy Manual, MS I-631 and I-641 (30-day institutional stay and waiver-day credit, p. 346)
-    url: https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=346
+    citation: Arkansas DHS Medical Services Policy Manual, MS I-631 (p. 346) and I-641 (waiver-day credit operative text, p. 348)
+    url: https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=348
   readings:
     statute: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. sections 435.236 and 435.622(c) require 30 consecutive days in a medical institution for the 300% special income group.
-    other: Arkansas DHS Medical Services Policy Manual MS I-631 and I-641 (p. 346) credit certain waiver days toward satisfying the 30-day institutional stay requirement.
+    other: Arkansas DHS Medical Services Policy Manual MS I-631 (p. 346) and I-641 (p. 348) credit certain waiver days toward satisfying the 30-day institutional stay requirement.
   example: An Arkansas applicant with fewer than 30 consecutive days in a medical institution (combining waiver days with a shorter facility stay) does not qualify under medicaid_ltss_setting=INSTITUTIONAL (UNKNOWN -> UNMODELED) under federal statute versus qualifying under AR MS I-631/I-641.
   pe_us:
     follows: statute

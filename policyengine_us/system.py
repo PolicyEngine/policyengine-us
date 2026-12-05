@@ -143,28 +143,51 @@ _PENDING_LTCI_MULTIDIM = ContextVar("_pe_us_pending_ltci_multidim", default=None
 def _install_ltci_multidim_hook():
     from policyengine_core.simulations.simulation_builder import SimulationBuilder
 
+    orig_build = SimulationBuilder.build_from_entities
+    if not getattr(orig_build, "_clears_ltci_multidim", False):
+
+        @wraps(orig_build)
+        def wrapped_build_from_entities(self, *args, **kwargs):
+            try:
+                return orig_build(self, *args, **kwargs)
+            finally:
+                _PENDING_LTCI_MULTIDIM.set(None)
+
+        wrapped_build_from_entities._clears_ltci_multidim = True
+        SimulationBuilder.build_from_entities = wrapped_build_from_entities
+
     orig_expand = SimulationBuilder.expand_axes
     if getattr(orig_expand, "_reconciles_ltci_multidim", False):
         return
 
     @wraps(orig_expand)
     def wrapped_expand_axes(self, *args, **kwargs):
-        pending = _PENDING_LTCI_MULTIDIM.get()
-        if pending is None:
+        pending_payload = _PENDING_LTCI_MULTIDIM.get()
+        if pending_payload is None:
             return orig_expand(self, *args, **kwargs)
         _PENDING_LTCI_MULTIDIM.set(None)
+        expected_sig, pending = pending_payload
         result = orig_expand(self, *args, **kwargs)
         import numpy as np
 
         ltci_key = "medicaid_ltss_long_term_care_insurance_income"
+        marker_key = "medicaid_ltss_ltci_explicit_input_marker"
         axes = getattr(self, "axes", None) or []
+        entity = self.get_variable_entity(ltci_key)
+        step = int(self.entity_counts[entity.plural])
+        actual_sig = (
+            len(axes),
+            tuple(int(dim[0]["count"]) for dim in axes if dim),
+            step,
+        )
+        if actual_sig != expected_sig:
+            return result
         cell_count = 1
         for dim in axes:
             if dim:
                 cell_count *= int(dim[0]["count"])
-        entity = self.get_variable_entity(ltci_key)
-        step = int(self.entity_counts[entity.plural])
         variable = entity.get_variable(ltci_key)
+        has_marker = entity.get_variable(marker_key) is not None
         if len(axes) > 1:
             linspaces = [
                 np.linspace(0, int(dim[0]["count"]) - 1, num=int(dim[0]["count"]))
@@ -173,7 +196,15 @@ def _install_ltci_multidim_hook():
             meshes = [m.reshape(cell_count) for m in np.meshgrid(*linspaces)]
         else:
             meshes = [np.arange(cell_count, dtype=np.float64)]
-        for p_idx, _yp, annual_spec, covered_months, rem_months in pending:
+        for entry in pending:
+            if entry[0] == "cleanup_sentinel":
+                sentinel_p = entry[1]
+                if ltci_key in self.input_buffer:
+                    self.input_buffer[ltci_key].pop(sentinel_p, None)
+                    if not self.input_buffer[ltci_key]:
+                        self.input_buffer.pop(ltci_key, None)
+                continue
+            p_idx, _yp, annual_spec, covered_months, rem_months = entry
             if not rem_months:
                 continue
             if annual_spec[0] == "static":
@@ -208,7 +239,17 @@ def _install_ltci_multidim_hook():
                 else:
                     arr = np.array(arr, copy=True)
                 arr[p_idx::step] = rem_vals.astype(arr.dtype)
-                self.input_buffer[ltci_key][rm_str] = arr
+                self.input_buffer.setdefault(ltci_key, {})[rm_str] = arr
+                if has_marker:
+                    m_arr = self.get_input(marker_key, rm_str)
+                    if m_arr is None:
+                        m_arr = np.zeros(cell_count * step, dtype=bool)
+                    elif m_arr.size == step:
+                        m_arr = np.tile(m_arr, cell_count)
+                    else:
+                        m_arr = np.array(m_arr, copy=True)
+                    m_arr[p_idx::step] = True
+                    self.input_buffer.setdefault(marker_key, {})[rm_str] = m_arr
         return result
 
     wrapped_expand_axes._reconciles_ltci_multidim = True
@@ -244,6 +285,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     modelled_policies = COUNTRY_DIR / "programs.yaml"
 
     def preprocess_situation(self, situation, default_period=None):
+        _PENDING_LTCI_MULTIDIM.set(None)
         situation = infer_missing_marital_units(situation, default_period, self)
         people = situation.get("people")
         if isinstance(people, dict):
@@ -404,6 +446,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                             ).append((dim_i, ax_p_o, ax))
                 static_extra_axes = {}
                 pending_multidim = []
+                ltci_sentinel_periods = set()
                 for p_idx, (pid, p_data) in enumerate(people.items()):
                     if not isinstance(p_data, dict) or ltci_key not in p_data:
                         continue
@@ -416,9 +459,11 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         continue
                     modified = False
                     # Split multi-year LTCI inputs (e.g. "year:2026:2": 24000)
-                    # into 1-year entries whenever any covered year is mixed so
-                    # Core does not drop this applicant's months when another
-                    # applicant supplies a monthly axis in one of those years.
+                    # into 1-year or uncovered monthly entries using Core's
+                    # exact remainder allocation whenever any covered year is
+                    # mixed so Core does not drop this applicant's months when
+                    # another applicant supplies a monthly axis.
+                    multi_year_entries = []
                     for k_orig, v_orig in list(out_d.items()):
                         if v_orig is None:
                             continue
@@ -427,19 +472,69 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         except Exception:
                             continue
                         if po_orig.unit == "year" and po_orig.size > 1:
-                            sub_yps = _expand_year_periods(po_orig)
-                            if any(syp in mixed_ltci_years for syp in sub_yps):
-                                out_d.pop(k_orig, None)
-                                split_val = (
-                                    float(v_orig) / float(po_orig.size)
-                                    if ltci_set_input_name
-                                    == "set_input_divide_by_period"
-                                    else v_orig
-                                )
+                            multi_year_entries.append(
+                                (po_orig.size, k_orig, po_orig, v_orig)
+                            )
+                    multi_year_entries.sort(key=lambda item: item[0])
+                    for _, k_orig, po_orig, v_orig in multi_year_entries:
+                        sub_yps = _expand_year_periods(po_orig)
+                        if any(syp in mixed_ltci_years for syp in sub_yps):
+                            out_d.pop(k_orig, None)
+                            if ltci_set_input_name == "set_input_divide_by_period":
+                                parsed_other = {}
+                                for k_o, v_o in out_d.items():
+                                    if v_o is None:
+                                        continue
+                                    try:
+                                        parsed_other[pe_periods.period(str(k_o))] = (
+                                            k_o,
+                                            float(v_o),
+                                        )
+                                    except Exception:
+                                        pass
+                                all_ms = [
+                                    po_orig.first_month.offset(i, "month")
+                                    for i in range(12 * po_orig.size)
+                                ]
+                                covered_ms = set()
+                                covered_sum = 0.0
+                                explicit_sub_yps = set()
+                                for syp in sub_yps:
+                                    if syp in parsed_other:
+                                        explicit_sub_yps.add(syp)
+                                        covered_sum += parsed_other[syp][1]
+                                        covered_ms.update(_year_months(syp))
+                                for syp in sub_yps:
+                                    if syp in explicit_sub_yps:
+                                        continue
+                                    for mp_s in _year_months(syp):
+                                        if mp_s in parsed_other:
+                                            covered_sum += parsed_other[mp_s][1]
+                                            covered_ms.add(mp_s)
+                                uncovered_ms = [
+                                    mp_a for mp_a in all_ms if mp_a not in covered_ms
+                                ]
+                                if uncovered_ms:
+                                    per_month = (float(v_orig) - covered_sum) / float(
+                                        len(uncovered_ms)
+                                    )
+                                    for syp in sub_yps:
+                                        if syp in explicit_sub_yps:
+                                            continue
+                                        syp_ms = _year_months(syp)
+                                        syp_uncov = [
+                                            m for m in syp_ms if m not in covered_ms
+                                        ]
+                                        if len(syp_uncov) == 12:
+                                            out_d[str(syp)] = per_month * 12.0
+                                        else:
+                                            for m in syp_uncov:
+                                                out_d[str(m)] = per_month
+                            else:
                                 for syp in sub_yps:
                                     if str(syp) not in out_d:
-                                        out_d[str(syp)] = split_val
-                                modified = True
+                                        out_d[str(syp)] = v_orig
+                            modified = True
                     parsed_entries = {}
                     for k, v in list(out_d.items()):
                         if v is None:
@@ -566,9 +661,11 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         p_data[ltci_key] = out_d
                 if axes_list is not None:
                     new_axes = []
+                    old_dim_to_new_dim = {}
                     axes_changed = False
                     for dim_i, dim in enumerate(axes_list):
                         if not isinstance(dim, list):
+                            old_dim_to_new_dim[dim_i] = len(new_axes)
                             new_axes.append(dim)
                             continue
                         dim_monthly_axes = {}
@@ -751,30 +848,57 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                             axes_changed = True
                         if not new_dim and dropped_covered_axes:
                             # Preserve grid dimension without empty-dim IndexError
-                            # or colliding annual axis by emitting a constant
-                            # monthly axis matching an already-covered month.
-                            ref_ax, ref_yp, ref_exp = dropped_covered_axes[0]
+                            # or colliding with genuine monthly sweeps in other
+                            # dimensions by emitting a temporary sentinel-month
+                            # axis that wrapped_expand_axes immediately removes.
+                            ref_ax, ref_yp, _ref_exp = dropped_covered_axes[0]
                             dim_cnt = int(ref_ax.get("count", 1))
                             if dim_cnt > 1:
-                                chosen_m = (
-                                    sorted(ref_exp.keys(), key=lambda x: x.start)[0]
-                                    if ref_exp
-                                    else _year_months(ref_yp)[0]
-                                )
-                                chosen_v = (
-                                    float(ref_exp[chosen_m])
-                                    if chosen_m in ref_exp
-                                    else float(ref_ax["min"]) / 12.0
-                                )
+                                used_ps = {
+                                    str(p_m) for p_m in ltci_month_periods
+                                } | ltci_sentinel_periods
+                                sentinel_str = None
+                                for s_yr in range(1800, 1850):
+                                    for s_mo in range(1, 13):
+                                        cand = f"{s_yr:04d}-{s_mo:02d}"
+                                        if cand not in used_ps:
+                                            sentinel_str = cand
+                                            break
+                                    if sentinel_str is not None:
+                                        break
+                                ltci_sentinel_periods.add(sentinel_str)
                                 const_ax = dict(ref_ax)
-                                const_ax["period"] = str(chosen_m)
-                                const_ax["min"] = chosen_v
-                                const_ax["max"] = chosen_v
+                                const_ax["period"] = sentinel_str
+                                const_ax["min"] = 0.0
+                                const_ax["max"] = 0.0
                                 new_dim.append(const_ax)
+                                pending_multidim.append(
+                                    ("cleanup_sentinel", sentinel_str)
+                                )
                             else:
                                 # Single-point redundant dimension: omit cleanly.
                                 continue
+                        old_dim_to_new_dim[dim_i] = len(new_axes)
                         new_axes.append(new_dim)
+                    if pending_multidim:
+                        remapped_pending = []
+                        for entry in pending_multidim:
+                            if entry[0] != "cleanup_sentinel" and entry[2][0] == "axis":
+                                p_idx_e, yp_e, spec_e, cov_e, rem_e = entry
+                                _, old_d, ax_mn, ax_mx, ax_c = spec_e
+                                new_d = old_dim_to_new_dim.get(old_d, old_d)
+                                remapped_pending.append(
+                                    (
+                                        p_idx_e,
+                                        yp_e,
+                                        ("axis", new_d, ax_mn, ax_mx, ax_c),
+                                        cov_e,
+                                        rem_e,
+                                    )
+                                )
+                            else:
+                                remapped_pending.append(entry)
+                        pending_multidim = remapped_pending
                     if axes_changed:
                         situation = dict(situation)
                         if new_axes:
@@ -782,9 +906,20 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         else:
                             situation.pop("axes", None)
                         axes_list = new_axes if new_axes else None
-                if pending_multidim:
+                if pending_multidim and axes_list:
+                    expected_sig = (
+                        len(axes_list),
+                        tuple(
+                            int(dim[0]["count"])
+                            for dim in axes_list
+                            if isinstance(dim, list) and dim
+                        ),
+                        len(people),
+                    )
                     _install_ltci_multidim_hook()
-                    _PENDING_LTCI_MULTIDIM.set(pending_multidim)
+                    _PENDING_LTCI_MULTIDIM.set((expected_sig, pending_multidim))
+            else:
+                ltci_sentinel_periods = set()
 
             for var_key, marker_key in sparse_marker_pairs:
                 all_periods = set()
@@ -827,6 +962,11 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                         cp = str(pe_periods.period(str(ax_p)))
                                     except Exception:
                                         cp = str(ax_p)
+                                    if (
+                                        var_key == ltci_key
+                                        and cp in ltci_sentinel_periods
+                                    ):
+                                        continue
                                     all_periods.add(cp)
                                     person_periods.setdefault(
                                         person_keys[int(ax_idx)], set()

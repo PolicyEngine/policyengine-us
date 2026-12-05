@@ -1938,3 +1938,43 @@
   output:
     medicaid_ltss_financial_pathway: [SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED, UNMODELED]
     is_medicaid_ltss_financial_threshold_eligible: [true, true, false, false]
+
+- name: Case 43, Batch 6 Round-34 Kentucky and Arkansas 30-day institutional stay conflict cases (us-ky:medicaid-ltss-30-day-waiver-credit-and-short-stay-retroactivity & us-ar:medicaid-ltss-30-day-waiver-credit — following 42 U.S.C. 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. 435.236 / 435.622(c), stays under 30 consecutive institutional days relying on KY waiver-day credit, KY separate-short-stay retroactivity, or AR waiver-day credit remain UNKNOWN -> UNMODELED / false).
+  period: 2026-07
+  input:
+    people:
+      ky_waiver_credit_short_stay:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: UNKNOWN
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_individual_countable_resources: 1_500
+      ky_separate_short_stay_retro:
+        age: {2026: 76}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: UNKNOWN
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_individual_countable_resources: 1_500
+      ar_waiver_credit_short_stay:
+        age: {2026: 77}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: UNKNOWN
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_individual_countable_resources: 1_500
+    marital_units:
+      m1: {members: [ky_waiver_credit_short_stay]}
+      m2: {members: [ky_separate_short_stay_retro]}
+      m3: {members: [ar_waiver_credit_short_stay]}
+    households:
+      h1: {members: [ky_waiver_credit_short_stay], state_code: {2026: KY}}
+      h2: {members: [ky_separate_short_stay_retro], state_code: {2026: KY}}
+      h3: {members: [ar_waiver_credit_short_stay], state_code: {2026: AR}}
+  output:
+    medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [false, false, false]
