@@ -65,6 +65,12 @@ DIRECT_GROSS_OVERRIDE_MAP = {
     "medicaid_ltss_gross_earned_income": "medicaid_ltss_gross_earned_income_override",
 }
 
+SPARSE_ALWAYS_FORMULA_VARS = (
+    "medicaid_ltss_qit_adjusted_unearned_income",
+    "medicaid_ltss_qit_adjusted_earned_income",
+    "medicaid_ltss_qit_adjusted_needs_based_income",
+)
+
 CARRY_FORWARD_MONTHLY_VARS = (
     "medicaid_ltss_reported_gross_unearned_income",
     "medicaid_ltss_reported_gross_earned_income",
@@ -161,20 +167,22 @@ UPSTREAM_INVALIDATION_VARS = {
 }
 
 
+def _root_sim(sim):
+    cur = sim
+    seen = set()
+    while cur is not None and id(cur) not in seen:
+        seen.add(id(cur))
+        parent = getattr(cur, "parent_branch", None)
+        if parent is None:
+            return cur
+        cur = parent
+    return sim
+
+
 def _has_cached_ltss(sim):
     if sim is None:
         return False
-    for pop in getattr(sim, "populations", {}).values():
-        holders = getattr(pop, "_holders", None)
-        if not isinstance(holders, dict):
-            continue
-        for v_name, h_obj in holders.items():
-            if (
-                "medicaid_ltss" in v_name
-                and getattr(h_obj, "_memory_storage", None) is not None
-            ):
-                return True
-    return False
+    return bool(getattr(_root_sim(sim), "_ltss_ever_computed", False))
 
 
 def _should_invalidate_ltss(var_name, sim=None):
@@ -182,11 +190,11 @@ def _should_invalidate_ltss(var_name, sim=None):
         "_explicit_marker"
     ):
         return False
-    if var_name in INVALIDATION_TRIGGER_VARS or var_name in UPSTREAM_INVALIDATION_VARS:
-        return True
-    if "medicaid_ltss" in var_name:
-        return True
-    return _has_cached_ltss(sim)
+    if sim is None or not _has_cached_ltss(sim):
+        return False
+    if getattr(sim, "_calculations_in_flight", 0) > 0:
+        return False
+    return True
 
 
 COUNTABLE_INCOME_VAR = "medicaid_ltss_countable_income"
@@ -841,6 +849,21 @@ def preprocess_ltss_mn_situation(
                     (gross_var, _canon_period_str(default_period)), set()
                 ).add(p_idx)
 
+        for qit_var in SPARSE_ALWAYS_FORMULA_VARS:
+            if qit_var not in p_data:
+                continue
+            raw_q = p_data[qit_var]
+            if isinstance(raw_q, dict):
+                for k, v in raw_q.items():
+                    if v is not None:
+                        sparse_reformed_supplied.setdefault(
+                            (qit_var, _canon_period_str(k)), set()
+                        ).add(p_idx)
+            elif raw_q is not None and default_period is not None:
+                sparse_reformed_supplied.setdefault(
+                    (qit_var, _canon_period_str(default_period)), set()
+                ).add(p_idx)
+
         for var_name, res_name in PRECISION_RESIDUAL_MAP.items():
             if var_name not in p_data:
                 continue
@@ -876,11 +899,19 @@ def preprocess_ltss_mn_situation(
                     ax_p = ax.get("period") or default_period
                     ax_i = ax.get("index", 0)
                     if (
-                        ax_n in (COUNTABLE_INCOME_VAR, *DIRECT_GROSS_OVERRIDE_MAP)
+                        ax_n
+                        in (
+                            COUNTABLE_INCOME_VAR,
+                            *DIRECT_GROSS_OVERRIDE_MAP,
+                            *SPARSE_ALWAYS_FORMULA_VARS,
+                        )
                         and ax_p is not None
                         and isinstance(ax_i, int)
                         and 0 <= ax_i < n_base_p
-                        and _is_reformed_at(ax_n, ax_p)
+                        and (
+                            ax_n in SPARSE_ALWAYS_FORMULA_VARS
+                            or _is_reformed_at(ax_n, ax_p)
+                        )
                     ):
                         sparse_reformed_supplied.setdefault(
                             (ax_n, _canon_period_str(ax_p)), set()
@@ -1409,8 +1440,42 @@ def install_ltss_mn_input_hooks():
     set_input_with_ltss_precision._captures_ltss_mn_precision = True
     Holder.set_input = set_input_with_ltss_precision
 
+    orig_put_in_cache = Holder.put_in_cache
+    if not getattr(orig_put_in_cache, "_tracks_ltss_derived_cache", False):
+
+        @wraps(orig_put_in_cache)
+        def put_in_cache_tracking_ltss(
+            holder, value, period, branch_name="default", derived=False
+        ):
+            if derived and "medicaid_ltss" in holder.variable.name:
+                sim = getattr(holder, "simulation", None)
+                if sim is not None:
+                    _root_sim(sim)._ltss_ever_computed = True
+            return orig_put_in_cache(
+                holder, value, period, branch_name=branch_name, derived=derived
+            )
+
+        put_in_cache_tracking_ltss._tracks_ltss_derived_cache = True
+        Holder.put_in_cache = put_in_cache_tracking_ltss
+
     orig_delete_arrays = Holder.delete_arrays
     if not getattr(orig_delete_arrays, "_cleans_ltss_mn_companion", False):
+
+        def _period_matches_delete(cand_p, del_p):
+            if del_p is None:
+                return True
+            try:
+                return cand_p == del_p or (
+                    del_p.start <= cand_p.start and cand_p.stop <= del_p.stop
+                )
+            except Exception:
+                return cand_p == del_p
+
+        def _branch_owns_stored_array(holder_obj, p_check, bn_check):
+            try:
+                return holder_obj._get_array_from_storage(p_check, bn_check) is not None
+            except Exception:
+                return False
 
         @wraps(orig_delete_arrays)
         def delete_arrays_with_ltss_cleanup(holder, period=None, *args, **kwargs):
@@ -1458,45 +1523,55 @@ def install_ltss_mn_input_hooks():
                 try:
                     sr_masks = getattr(sim, "_ltss_sparse_reformed_masks", None)
                     sim_bn = getattr(sim, "branch_name", "default")
+                    # Collect all candidate sparse keys for `var_name` on `sim` or
+                    # any ancestor matching `p_obj` (including sub-periods inside a
+                    # deleted containing year).
+                    cand_keys = set()
                     if sr_masks:
-                        if p_obj is None:
-                            for k_sr in [k for k in list(sr_masks) if k[0] == var_name]:
-                                try:
-                                    k_p = pe_periods.period(k_sr[1])
-                                except Exception:
-                                    k_p = k_sr[1]
-                                if holder.get_array(k_p, branch_name=sim_bn) is None:
-                                    sr_masks.pop(k_sr, None)
-                        elif holder.get_array(p_obj, branch_name=sim_bn) is None:
-                            sr_masks.pop((var_name, _canon_period_str(p_obj)), None)
-                    # If deleting a child-local dense override exposes an inherited
-                    # parent sparse-reformed array, restore the parent's sparse mask.
+                        for k_sr in list(sr_masks):
+                            if k_sr[0] == var_name:
+                                cand_keys.add(k_sr)
+                    anc_chain = []
                     cur_anc = getattr(sim, "parent_branch", None)
                     seen_anc = {id(sim)}
                     while cur_anc is not None and id(cur_anc) not in seen_anc:
                         seen_anc.add(id(cur_anc))
+                        anc_chain.append(cur_anc)
                         anc_sr = getattr(cur_anc, "_ltss_sparse_reformed_masks", None)
                         if anc_sr:
-                            if p_obj is None:
-                                cand_keys = [k for k in anc_sr if k[0] == var_name]
-                            else:
-                                k_one = (var_name, _canon_period_str(p_obj))
-                                cand_keys = [k_one] if k_one in anc_sr else []
-                            for ck in cand_keys:
-                                try:
-                                    ck_p = pe_periods.period(ck[1])
-                                except Exception:
-                                    ck_p = ck[1]
-                                if (
-                                    holder.get_array(ck_p, branch_name=sim_bn)
-                                    is not None
-                                ):
-                                    if sr_masks is None:
-                                        sr_masks = {}
-                                        sim._ltss_sparse_reformed_masks = sr_masks
-                                    if ck not in sr_masks:
-                                        sr_masks[ck] = list(anc_sr[ck])
+                            for k_sr in anc_sr:
+                                if k_sr[0] == var_name:
+                                    cand_keys.add(k_sr)
                         cur_anc = getattr(cur_anc, "parent_branch", None)
+                    for ck in cand_keys:
+                        try:
+                            ck_p = pe_periods.period(ck[1])
+                        except Exception:
+                            ck_p = ck[1]
+                        if not _period_matches_delete(ck_p, p_obj):
+                            continue
+                        if _branch_owns_stored_array(holder, ck_p, sim_bn):
+                            continue
+                        # Find the NEAREST ancestor that directly owns an array for
+                        # `ck_p`; stop immediately so a dense parent override is
+                        # never corrupted by a grandparent's sparse mask.
+                        owner_mask = None
+                        for anc in anc_chain:
+                            anc_bn = getattr(anc, "branch_name", "default")
+                            if _branch_owns_stored_array(holder, ck_p, anc_bn):
+                                anc_sr = getattr(
+                                    anc, "_ltss_sparse_reformed_masks", None
+                                )
+                                if anc_sr and ck in anc_sr:
+                                    owner_mask = list(anc_sr[ck])
+                                break
+                        if owner_mask is not None:
+                            if sr_masks is None:
+                                sr_masks = {}
+                                sim._ltss_sparse_reformed_masks = sr_masks
+                            sr_masks[ck] = owner_mask
+                        elif sr_masks is not None:
+                            sr_masks.pop(ck, None)
                     for comp in companions:
                         if comp in sim.tax_benefit_system.variables:
                             comp_h = sim.get_holder(comp)
@@ -1592,8 +1667,11 @@ def install_ltss_mn_input_hooks():
             if key in in_flight:
                 return result
             variable = self.tax_benefit_system.variables.get(variable_name)
-            if variable is None or not _is_var_reformed(
-                self.tax_benefit_system, variable_name, period_obj=period
+            if variable is None or (
+                variable_name not in SPARSE_ALWAYS_FORMULA_VARS
+                and not _is_var_reformed(
+                    self.tax_benefit_system, variable_name, period_obj=period
+                )
             ):
                 return result
             in_flight.add(key)

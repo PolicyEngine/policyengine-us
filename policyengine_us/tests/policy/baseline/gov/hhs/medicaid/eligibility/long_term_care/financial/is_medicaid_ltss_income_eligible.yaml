@@ -6223,3 +6223,41 @@
       2026-07: [true, false, false, true, true, true, true, false]
       2026-08: [false, true, true, false, false, false, false, false]
       2026-09: [false, false, false, false, false, false, false, false]
+
+- name: Case 84, Batch 8 Round-11 Pennsylvania medically needy SSI-method savings interest exclusion (42 U.S.C. § 1382a(b)(23), 20 CFR § 416.1124(c)(22), 42 CFR § 435.831(b)(2) overriding 55 Pa. Code § 181.101).
+  period: 2026-07
+  input:
+    people:
+      pa_savings_interest_excl_pass:
+        # $3,003/mo gross ($3,000 pension + $3/mo savings interest) with $2,572/mo care:
+        # ($3,003 - $3 interest - $20 general - $2,572 care) * 6 = $408 * 6 = $2,448 <= $2,450 6-month MNIL -> PASS
+        # (without $3/mo interest exclusion: $411 * 6 = $2,466 > $2,450 -> FAIL).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_003
+        medicaid_ltss_reported_interest_income: 3
+        medicaid_ltss_cost_of_care: 2_572
+      pa_no_interest_excl_fail:
+        # Control: $3,003/mo pension with $0 interest and $2,572/mo care -> $411 * 6 = $2,466 > $2,450 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_003
+        medicaid_ltss_cost_of_care: 2_572
+    marital_units:
+      m1: {members: [pa_savings_interest_excl_pass]}
+      m2: {members: [pa_no_interest_excl_fail]}
+    households:
+      h_pa:
+        members: [pa_savings_interest_excl_pass, pa_no_interest_excl_fail]
+        state_code: {2026: PA}
+  output:
+    medicaid_ltss_financial_pathway:
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+    is_medicaid_ltss_income_eligible: [true, false]

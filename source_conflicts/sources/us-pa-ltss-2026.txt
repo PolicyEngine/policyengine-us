@@ -61,3 +61,9 @@ VERBATIM CAPTURE: 55 Pa. Code § 181.131(b)(1)-(2) (https://www.pacodeandbulleti
 (b) First $20 of income in a month other than income based on need. The first $20 of income received in a calendar month by an applicant/recipient group is deducted after allowable expense deductions in subsection (a) are deducted. The application of the deduction is as follows:
 (1) The deduction does not apply to unearned income based on need and funded in whole or in part by the Federal government or by a nongoverment agency.
 (2) The deduction applies to income based on need and funded wholly by the State.
+
+---
+VERBATIM CAPTURE: 55 Pa. Code § 181.101 (https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter181/s181.101.html&d=reduce)
+§ 181.101. Benefits, dividends and interest.
+Annuities, pensions and other periodic payments which include, but are not limited to, private pensions, social security benefits including Part B Medicare premiums, disability benefits, veterans benefits, worker’s compensation, railroad retirement, unemployment insurance benefits, dividends, interest and royalties are counted as unearned income.
+Contrast Social Security Act § 1612(b)(23) (42 U.S.C. § 1382a(b)(23)), 20 CFR § 416.1124(c)(22), and 42 CFR § 435.831(b)(2), which exclude interest and dividends earned on countable resources under the federal SSI income methodology governing Pennsylvania's ABD medically needy spenddown.

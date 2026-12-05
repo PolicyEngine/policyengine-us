@@ -379,12 +379,37 @@ class is_medicaid_ltss_income_eligible(Variable):
             qit_u_direct_in = qit_u_h is not None and (
                 target_period in qit_u_h.get_input_periods(branch_name=branch_name)
             )
+            sim_q = getattr(person, "simulation", None)
+            sr_masks_q = (
+                getattr(sim_q, "_ltss_sparse_reformed_masks", None)
+                if sim_q is not None
+                else None
+            )
+
+            def _sparse_row_mask(var_nm, default_flag):
+                if not default_flag or not sr_masks_q:
+                    return np.full(person.count, bool(default_flag), dtype=bool)
+                bm = sr_masks_q.get((var_nm, str(target_period)))
+                if not bm:
+                    return np.full(person.count, True, dtype=bool)
+                if person.count == len(bm):
+                    return np.asarray(bm, dtype=bool)
+                if len(bm) > 0 and person.count % len(bm) == 0:
+                    return np.tile(np.asarray(bm, dtype=bool), person.count // len(bm))
+                return np.full(person.count, True, dtype=bool)
+
+            qit_e_row_direct = _sparse_row_mask(
+                "medicaid_ltss_qit_adjusted_earned_income", qit_e_direct_in
+            )
+            qit_u_row_direct = _sparse_row_mask(
+                "medicaid_ltss_qit_adjusted_unearned_income", qit_u_direct_in
+            )
             qit_e_unmod = (
-                (not qit_e_direct_in)
-                and _is_unmodified_baseline(
+                (~qit_e_row_direct)
+                & _is_unmodified_baseline(
                     "medicaid_ltss_qit_adjusted_earned_income", target_period
                 )
-                and (
+                & (
                     ge_direct_in
                     or _is_unmodified_baseline(
                         "medicaid_ltss_gross_earned_income", target_period
@@ -392,11 +417,11 @@ class is_medicaid_ltss_income_eligible(Variable):
                 )
             )
             qit_u_unmod = (
-                (not qit_u_direct_in)
-                and _is_unmodified_baseline(
+                (~qit_u_row_direct)
+                & _is_unmodified_baseline(
                     "medicaid_ltss_qit_adjusted_unearned_income", target_period
                 )
-                and (
+                & (
                     gu_direct_in
                     or _is_unmodified_baseline(
                         "medicaid_ltss_gross_unearned_income", target_period
@@ -435,8 +460,24 @@ class is_medicaid_ltss_income_eligible(Variable):
             mn_fed_non_inc = _recover_cents(
                 max_(person("medicaid_ltss_excluded_non_income", target_period), 0)
             )
+            # Social Security Act § 1612(b)(23) (42 U.S.C. § 1382a(b)(23)),
+            # 20 CFR § 416.1124(c)(22), & 42 CFR § 435.831(b)(2): federal SSI
+            # methodology excludes interest and dividends earned on countable
+            # resources from unearned income in Pennsylvania's ABD medically
+            # needy spenddown (governing over 55 Pa. Code § 181.101; see
+            # us-pa:medicaid-ltss-interest-income-exclusion).
+            mn_pa_int_div = np.where(
+                st_t == st_vals.PA,
+                _recover_cents(
+                    max_(person("medicaid_ltss_interest_income", target_period), 0)
+                )
+                + _recover_cents(
+                    max_(person("medicaid_ltss_dividend_income", target_period), 0)
+                ),
+                0.0,
+            )
             mn_unearned_base = np.maximum(
-                mn_unearned_gross - mn_va_aa - mn_fed_non_inc, 0.0
+                mn_unearned_gross - mn_va_aa - mn_fed_non_inc - mn_pa_int_div, 0.0
             )
             mn_state_local_nb = np.minimum(
                 _recover_cents(
