@@ -608,6 +608,7 @@ def install_ltss_input_sync():
                         wrote_in = period in h.get_input_periods(branch_name=bn)
                         snap_fn_cur = variable.get_formula(period)
                         cache_key = (
+                            id(self),
                             bn,
                             period,
                             seq,
@@ -677,11 +678,11 @@ def install_ltss_input_sync():
             res = orig_drop_computed(self, *args, **kwargs)
             self._ltss_drop_gen = getattr(self, "_ltss_drop_gen", 0) + 1
             try:
-                bn = getattr(self, "branch_name", "default")
+                sim_id = id(self)
                 h = self.get_holder(_SNAP_VAR_NAME)
                 pc = getattr(h, "_ltss_probe_cache", None) if h is not None else None
                 if isinstance(pc, dict):
-                    for k in [k for k in pc if k[0] == bn]:
+                    for k in [k for k in pc if k[0] == sim_id]:
                         pc.pop(k, None)
             except Exception:
                 pass
@@ -700,11 +701,11 @@ def install_ltss_input_sync():
             res = orig_drop_arrays(self, *args, **kwargs)
             self._ltss_drop_gen = getattr(self, "_ltss_drop_gen", 0) + 1
             try:
-                bn = getattr(self, "branch_name", "default")
+                sim_id = id(self)
                 h = self.get_holder(_SNAP_VAR_NAME)
                 pc = getattr(h, "_ltss_probe_cache", None) if h is not None else None
                 if isinstance(pc, dict):
-                    for k in [k for k in pc if k[0] == bn]:
+                    for k in [k for k in pc if k[0] == sim_id]:
                         pc.pop(k, None)
             except Exception:
                 pass

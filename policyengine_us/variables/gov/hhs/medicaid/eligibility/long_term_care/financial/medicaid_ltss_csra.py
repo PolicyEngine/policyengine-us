@@ -30,6 +30,25 @@ def _is_variable_abolished(sim, var_name, period):
         return False
 
 
+def _core_latest_input_key(p_item, def_period):
+    try:
+        from policyengine_core.simulations.simulation import (
+            _latest_input_key as _pe_latest_input_key,
+        )
+
+        return _pe_latest_input_key(p_item, def_period)
+    except ImportError:
+        from policyengine_core import periods as _pe_periods
+
+        return (
+            p_item.unit == def_period,
+            p_item.start,
+            p_item.stop,
+            _pe_periods.unit_weight(p_item.unit),
+            str(p_item),
+        )
+
+
 def _core_uprating_factor(sim, var_obj, src_p, period):
     """Return (float_factor, Fraction_factor) matching Core 3.40.0 uprating."""
     from fractions import Fraction
@@ -1125,6 +1144,7 @@ def _resolve_snapshot_exact64(
         cur_params_at = _untraced(sim.tax_benefit_system.parameters)(target_period)
         drop_gen = getattr(sim, "_ltss_drop_gen", 0)
         cache_key = (
+            id(sim),
             branch_name,
             target_period,
             inputs_seq,
@@ -1317,6 +1337,7 @@ def _resolve_snapshot_exact64(
                     )
                     snap_h._ltss_probe_cache[
                         (
+                            id(sim),
                             branch_name,
                             target_period,
                             post_seq,
@@ -1495,6 +1516,7 @@ def _resolve_snapshot_exact64(
                 )
                 snap_h._ltss_probe_cache[
                     (
+                        id(sim),
                         branch_name,
                         target_period,
                         post_seq,
@@ -1943,6 +1965,7 @@ class medicaid_ltss_csra(Variable):
                         _sf_fs = _sv_fs.get_formula(period) if _sv_fs else None
                         _ce_fs = _pc_fs.get(
                             (
+                                id(_sim_fs),
                                 _bn_fs,
                                 period,
                                 getattr(_sim_fs, "_inputs_set", 0),
@@ -1972,11 +1995,7 @@ class medicaid_ltss_csra(Variable):
                                     _fs_def_p = getattr(
                                         _sv_fs, "definition_period", None
                                     )
-                                    _fs_has_up = bool(
-                                        getattr(_sv_fs, "uprating", None)
-                                        and getattr(_sv_fs, "calculate_output", None)
-                                        is None
-                                    )
+                                    _fs_has_up = bool(getattr(_sv_fs, "uprating", None))
                                     _fs_can_carry = bool(
                                         getattr(
                                             _sim_fs.tax_benefit_system,
@@ -2040,6 +2059,25 @@ class medicaid_ltss_csra(Variable):
                                             np.float32(_sv_fs.default_value),
                                             dtype=np.float32,
                                         )
+                                if (
+                                    _reused_uncached_snap is not None
+                                    and getattr(_sv_fs, "defined_for", None) is not None
+                                ):
+                                    _df_fs = (
+                                        np.asarray(
+                                            _sim_fs.calculate(
+                                                _sv_fs.defined_for,
+                                                period,
+                                                map_to=_sv_fs.entity.key,
+                                            )
+                                        )
+                                        > 0
+                                    )
+                                    _reused_uncached_snap = np.where(
+                                        _df_fs,
+                                        _reused_uncached_snap,
+                                        np.float32(_sv_fs.default_value),
+                                    )
             if _reused_uncached_snap is not None:
                 first_snapshot = _reused_uncached_snap
             else:

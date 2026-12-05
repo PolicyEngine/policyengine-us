@@ -44,12 +44,10 @@ class medicaid_ltss_gross_earned_income(Variable):
         state = person.household("state_code", period)
         states = state.possible_values
         batch3_nese_state = (
-            (state == states.GA)
-            | (state == states.IN)
-            | (state == states.ID)
-            | (state == states.AZ)
-            | (state == states.TN)
-            | (state == states.NM)
+            (state == states.GA) | (state == states.IN) | (state == states.ID)
+        )
+        batch4_nese_state = (
+            (state == states.AZ) | (state == states.TN) | (state == states.NM)
         )
         sources = parameters(year).gov.ssa.ssi.income.sources.earned
         p_se = parameters(year).gov.irs.self_employment
@@ -180,11 +178,23 @@ class medicaid_ltss_gross_earned_income(Variable):
             se_total,
         )
         batch3_component_total = non_se_total + nese_se_total
+        batch4_component_total = non_se_total + nese_se_total
         if "employment_income" in sources:
             raw_component_total = raw_component_total - pretax_offset
             batch3_component_total = batch3_component_total - pretax_offset
+            if "pre_tax_health_insurance_premiums" in tbs_vars:
+                batch4_pretax = np.maximum(
+                    _exact_annual_64("pre_tax_health_insurance_premiums"), 0.0
+                )
+            else:
+                batch4_pretax = np.zeros_like(reported, dtype=np.float64)
+            batch4_component_total = batch4_component_total - np.minimum(
+                wages_for_fica, batch4_pretax
+            )
         selected_component_total = np.where(
-            batch3_nese_state, batch3_component_total, raw_component_total
+            batch4_nese_state,
+            batch4_component_total,
+            np.where(batch3_nese_state, batch3_component_total, raw_component_total),
         )
         earned_holder = (
             person.get_holder("ssi_earned_income")

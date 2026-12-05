@@ -20672,17 +20672,17 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: For positive self-employment income under SSI-based Medicaid LTSS eligibility (AZ, TN, NM), does net earnings from self-employment (NESE) multiply Schedule C net profit by the statutory 0.9235 factor under 42 U.S.C. sections 1382a(a)(1)(B) and 411(a)(11), or deduct actual self-employment tax paid as described in TennCare's ABD Earned Income Manual (p. 6) and SSA POMS SI 00820.210?
+  question: For positive self-employment income under SSI-based Medicaid LTSS eligibility (AZ, TN, NM), does net earnings from self-employment (NESE) unconditionally multiply Schedule C net profit by the statutory 0.9235 factor under 42 U.S.C. sections 1382a(a)(1)(B) and 411(a)(11), or condition or replace that deduction on self-employment tax payment as described in TennCare's ABD Earned Income Manual (p. 6) and SSA POMS SI 00820.210?
   sources:
   - kind: statute
     citation: 42 U.S.C. sections 1382a(a)(1)(B) and 411(a)(11)
-    url: https://www.law.cornell.edu/uscode/text/42/1382a
+    url: https://uscode.house.gov/us/usc/119-120/t42/s1382a/
   - kind: manual
     citation: TennCare ABD Earned Income Manual (p. 6) and SSA POMS SI 00820.210
     url: https://www.tn.gov/content/dam/tn/tenncare/documents/ABDEarnedIncome.pdf#page=6
   readings:
     statute: 42 U.S.C. section 1382a(a)(1)(B) incorporates section 411(a)(11), which allows a statutory deduction equal to one-half of the combined OASDI/HI self-employment tax rate (7.65%), multiplying positive Schedule C net profit by 0.9235 regardless of whether SE tax has been paid.
-    other: TennCare's ABD Earned Income Manual (p. 6) and SSA POMS SI 00820.210 describe deducting self-employment tax paid rather than applying the statutory 0.9235 NESE factor unconditionally.
+    other: SSA POMS SI 00820.210 applies a fixed 7.65% deduction (multiplying net profit by 0.9235) subject to a tax-payment condition (disallowing the deduction if Social Security tax is not paid), while TennCare's ABD Earned Income Manual (p. 6) references deducting self-employment tax paid rather than applying the statutory 0.9235 factor unconditionally.
   example: An institutional LTSS applicant in Tennessee, Arizona, or New Mexico with $36,000 annual Schedule C net profit has $2,770.50 monthly countable NESE ($36,000 * 0.9235 / 12 <= $2,982) and passes under 42 U.S.C. sections 1382a(a)(1)(B) and 411(a)(11), whereas unadjusted $3,000/month ($36,000 / 12 > $2,982) would deny.
   pe_us:
     follows: statute
@@ -20692,4 +20692,4 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11754
   state: ruled
-  note: Federal statutory NESE factor (0.9235 under 42 U.S.C. sections 1382a(a)(1)(B) and 411(a)(11)) governs over administrative manual language referencing actual SE tax paid.
+  note: Federal statutory NESE factor (0.9235 under 42 U.S.C. sections 1382a(a)(1)(B) and 411(a)(11)) governs unconditionally over TennCare ABD Earned Income Manual (p. 6) tax-paid language and SSA POMS SI 00820.210's tax-payment condition on the fixed 7.65% deduction.

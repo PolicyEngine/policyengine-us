@@ -14804,6 +14804,8 @@ def test_batch4_round60_regressions():
     )
     child_br = sim_r61_1.get_branch("child_r61")
     child_br.drop_computed_arrays()
+    # R62 P2 #2: Nested child->default branch drop must NOT evict root's probe record.
+    child_br.get_branch("default").drop_computed_arrays()
     parent_csra = sim_r61_1.calculate("medicaid_ltss_csra", PERIOD)
     assert list(np.round(parent_csra, 2)) == [32_532.0, 32_532.0]
 
@@ -14858,7 +14860,7 @@ def test_batch4_round60_regressions():
         },
     )
     sim_r61_2.opt_out_cache = True
-    sim_r61_2.cache_blacklist = {
+    sim_r61_2.tax_benefit_system.cache_blacklist = {
         "medicaid_ltss_couple_countable_resources_at_first_institutionalization"
     }
     sim_r61_2.calculate(
@@ -14866,6 +14868,79 @@ def test_batch4_round60_regressions():
     )
     csra_opt = sim_r61_2.calculate("medicaid_ltss_csra", PERIOD)
     assert list(np.round(csra_opt, 2)) == [50_000.0, 50_000.0]
+
+    # R62 P2 #1: Blacklisted on tax_benefit_system with defined_for masks out TX ($32,532)
+    # and keeps AZ ($50,000), and uprating still runs when calculate_output is set.
+    class _DefinedForOptOutSnapR62(Reform):
+        def apply(self):
+            class is_az_snap_r62(Variable):
+                value_type = bool
+                entity = Person
+                definition_period = MONTH
+                label = "AZ snapshot defined_for R62"
+
+                def formula(person, period, parameters):
+                    st = person.household("state_code", period)
+                    return st == st.possible_values.AZ
+
+            if "is_az_snap_r62" not in self.variables:
+                self.add_variable(is_az_snap_r62)
+
+            class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                Variable
+            ):
+                defined_for = "is_az_snap_r62"
+
+                def formula(person, period, parameters):
+                    return None
+
+            self.update_variable(
+                medicaid_ltss_couple_countable_resources_at_first_institutionalization
+            )
+
+    sim_r62_df = Simulation(
+        reform=_DefinedForOptOutSnapR62,
+        situation={
+            "people": {
+                "az": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2026-06": 100_000.0
+                    },
+                },
+                "tx": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2026-06": 100_000.0
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["az"]}, "m2": {"members": ["tx"]}},
+            "households": {
+                "h1": {"members": ["az"], "state_code": {YEAR: "AZ"}},
+                "h2": {"members": ["tx"], "state_code": {YEAR: "TX"}},
+            },
+        },
+    )
+    sim_r62_df.opt_out_cache = True
+    sim_r62_df.tax_benefit_system.cache_blacklist = {
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization"
+    }
+    sim_r62_df.calculate(
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization", PERIOD
+    )
+    csra_r62_df = sim_r62_df.calculate("medicaid_ltss_csra", PERIOD)
+    assert list(np.round(csra_r62_df, 2)) == [50_000.0, 32_532.0]
 
     # R61 P2 #3: Mixed annual ssi_unearned_income override ($12,000) + monthly reported ($500)
     # must NOT evaluate raising pension reform.
@@ -14899,6 +14974,9 @@ def test_batch4_round60_regressions():
     )
     gu_r61 = sim_r61_3.calculate("medicaid_ltss_gross_unearned_income", PERIOD)
     assert list(np.round(gu_r61, 2)) == [1_000.0, 500.0]
+    # R62 P2 #3: Countable income must also skip unused raising pension reform.
+    ci_r62 = sim_r61_3.calculate("medicaid_ltss_individual_countable_income", PERIOD)
+    assert list(np.round(ci_r62, 2)) == [1_000.0, 500.0]
 
     # R61 P2 #4: Delegating gross earned reform still applies 0.9235 NESE factor in AZ/TN/NM.
     class _DelegateGrossEarnedR61(Reform):
@@ -14945,3 +15023,45 @@ def test_batch4_round60_regressions():
         assert float(
             sim_r61_4.calculate("medicaid_ltss_gross_earned_income", PERIOD)[idx]
         ) == pytest.approx(2_770.50, abs=0.02)
+
+    # R62 P2 #4: Delegating gross earned reform matches baseline on $36k wages + $1,200 dep-care FSA
+    # in AZ/TN/NM (dependent-care FSA is NOT excluded under SSA POMS SI 00820.102 -> $3,000/mo -> False).
+    sim_r62_4 = Simulation(
+        reform=_DelegateGrossEarnedR61,
+        situation={
+            "people": {
+                k: {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "employment_income": {YEAR: 36_000.0},
+                    "dependent_care_employer_benefits": {YEAR: 1_200.0},
+                }
+                for k in ("az", "tn", "nm")
+            },
+            "marital_units": {
+                "m1": {"members": ["az"]},
+                "m2": {"members": ["tn"]},
+                "m3": {"members": ["nm"]},
+            },
+            "households": {
+                "h1": {"members": ["az"], "state_code": {YEAR: "AZ"}},
+                "h2": {"members": ["tn"], "state_code": {YEAR: "TN"}},
+                "h3": {"members": ["nm"], "state_code": {YEAR: "NM"}},
+            },
+        },
+    )
+    assert list(
+        sim_r62_4.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [False, False, False]
+    for idx in range(3):
+        assert float(
+            sim_r62_4.calculate("medicaid_ltss_gross_earned_income", PERIOD)[idx]
+        ) == pytest.approx(3_000.0, abs=0.02)
+        assert float(
+            sim_r62_4.calculate("medicaid_ltss_individual_countable_income", PERIOD)[
+                idx
+            ]
+        ) == pytest.approx(3_000.0, abs=0.02)
