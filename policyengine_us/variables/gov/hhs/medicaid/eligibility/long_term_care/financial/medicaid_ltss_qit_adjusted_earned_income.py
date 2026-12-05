@@ -64,8 +64,24 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         income, _ = compute_medicaid_ltss_gross_earned_effective64(
             person, period, parameters
         )
-        raw_deposits = _recover_cents(
-            max_(person("medicaid_ltss_earned_income_deposited_to_qit", period), 0)
+        raw_dep_val = max_(
+            person("medicaid_ltss_earned_income_deposited_to_qit", period), 0
+        )
+        dep_res = np.asarray(
+            person(
+                "medicaid_ltss_earned_income_deposited_to_qit_precision_residual",
+                period,
+            ),
+            dtype=np.float32,
+        )
+        raw_deposits = np.where(
+            dep_res != 0.0,
+            np.maximum(
+                np.asarray(raw_dep_val, dtype=np.float32).astype(np.float64)
+                + dep_res.astype(np.float64),
+                0.0,
+            ),
+            _recover_cents(raw_dep_val),
         )
         exempt_deposits = _recover_cents(
             max_(

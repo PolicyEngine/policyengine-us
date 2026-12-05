@@ -2833,7 +2833,17 @@ class is_medicaid_ltss_income_eligible(Variable):
                     set(qit_e_h.get_input_periods(branch_name=branch_name))
                     & set(qit_e_h.get_known_periods(branch_name=branch_name))
                 )
+                qit_u_h = (
+                    person.get_holder("medicaid_ltss_qit_adjusted_unearned_income")
+                    if getattr(person, "simulation", None) is not None
+                    else None
+                )
+                qit_u_direct = qit_u_h is not None and target_period in (
+                    set(qit_u_h.get_input_periods(branch_name=branch_name))
+                    & set(qit_u_h.get_known_periods(branch_name=branch_name))
+                )
                 qit_e_reformed = False
+                qit_u_reformed = False
                 sim_qit_e = getattr(person, "simulation", None)
                 if sim_qit_e is not None:
                     from policyengine_us.tools.ltss_mn_inputs import _is_reformed_in_tbs
@@ -2843,20 +2853,70 @@ class is_medicaid_ltss_income_eligible(Variable):
                         "medicaid_ltss_qit_adjusted_earned_income",
                         target_period,
                     )
+                    qit_u_reformed = _is_reformed_in_tbs(
+                        sim_qit_e.tax_benefit_system,
+                        "medicaid_ltss_qit_adjusted_unearned_income",
+                        target_period,
+                    )
+                qit_e_explicit_row = np.zeros(person.count, dtype=bool)
+                if qit_e_direct:
+                    qe_mk_h = (
+                        person.get_holder(
+                            "medicaid_ltss_qit_adjusted_earned_income_sparse_explicit_marker"
+                        )
+                        if sim_qit_e is not None
+                        and "medicaid_ltss_qit_adjusted_earned_income_sparse_explicit_marker"
+                        in sim_qit_e.tax_benefit_system.variables
+                        else None
+                    )
+                    if qe_mk_h is not None and target_period in set(
+                        qe_mk_h.get_input_periods(branch_name=branch_name)
+                    ):
+                        qit_e_explicit_row = np.asarray(
+                            person(
+                                "medicaid_ltss_qit_adjusted_earned_income_sparse_explicit_marker",
+                                target_period,
+                            ),
+                            dtype=bool,
+                        )
+                    else:
+                        qit_e_explicit_row = np.ones(person.count, dtype=bool)
+                qit_e_override_row = qit_e_explicit_row | bool(qit_e_reformed)
+                qit_u_explicit_row = np.zeros(person.count, dtype=bool)
+                if qit_u_direct:
+                    qu_mk_h = (
+                        person.get_holder(
+                            "medicaid_ltss_qit_adjusted_unearned_income_sparse_explicit_marker"
+                        )
+                        if sim_qit_e is not None
+                        and "medicaid_ltss_qit_adjusted_unearned_income_sparse_explicit_marker"
+                        in sim_qit_e.tax_benefit_system.variables
+                        else None
+                    )
+                    if qu_mk_h is not None and target_period in set(
+                        qu_mk_h.get_input_periods(branch_name=branch_name)
+                    ):
+                        qit_u_explicit_row = np.asarray(
+                            person(
+                                "medicaid_ltss_qit_adjusted_unearned_income_sparse_explicit_marker",
+                                target_period,
+                            ),
+                            dtype=bool,
+                        )
+                    else:
+                        qit_u_explicit_row = np.ones(person.count, dtype=bool)
+                qit_u_override_row = qit_u_explicit_row | bool(qit_u_reformed)
                 mn_earned = np.where(
-                    mn_no_qit_state
-                    & ge_is_reformed
-                    & (not qit_e_direct)
-                    & (not qit_e_reformed),
+                    mn_no_qit_state & ge_is_reformed & (~qit_e_override_row),
                     np.maximum(ge_eff64, 0.0),
                     np.where(
-                        mn_no_qit_state & (rep_e_res != 0),
+                        mn_no_qit_state & (rep_e_res != 0) & (~qit_e_override_row),
                         np.maximum(_with_residual64(qit_e, rep_e_res), 0.0),
                         _recover_cents(max_(qit_e, 0)),
                     ),
                 )
                 mn_unearned_gross = np.where(
-                    mn_no_qit_state & (rep_u_res != 0),
+                    mn_no_qit_state & (rep_u_res != 0) & (~qit_u_override_row),
                     np.maximum(_with_residual64(qit_u, rep_u_res), 0.0),
                     _recover_cents(max_(qit_u, 0)),
                 )
@@ -3433,9 +3493,15 @@ class is_medicaid_ltss_income_eligible(Variable):
                     # under age 22 regularly attending school also receives the
                     # shared couple student earned-income exclusion.
                     if return_components:
+                        wi_cal_age_cur, _ = compute_ltss_month_age(
+                            person,
+                            target_period,
+                            branch_name=branch_name,
+                            calendar_month_attainment=True,
+                        )
                         wi_mu_has_abd = (st_t == st_vals.WI) & np.asarray(
                             person.marital_unit.any(
-                                stu_bd | abd_yr_stu | (cur_month_age >= 65)
+                                stu_bd | abd_yr_stu | (wi_cal_age_cur >= 65)
                             ),
                             dtype=bool,
                         )
@@ -3557,11 +3623,27 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 & stu_bd
                                 & (prev_age < stu_p.age_limit)
                             )
+                            if return_components:
+                                prev_wi_cal_age, _ = compute_ltss_month_age(
+                                    person,
+                                    prev_p,
+                                    branch_name=branch_name,
+                                    calendar_month_attainment=True,
+                                )
+                                prev_wi_mu_has_abd = (st_t == st_vals.WI) & np.asarray(
+                                    person.marital_unit.any(
+                                        stu_bd | abd_yr_stu | (prev_wi_cal_age >= 65)
+                                    ),
+                                    dtype=bool,
+                                )
+                                prev_stu_bd_couple = stu_bd | prev_wi_mu_has_abd
+                            else:
+                                prev_stu_bd_couple = stu_bd_couple
                             prev_elig_c = (
                                 stu_state_mask
                                 & prev_in_scope_c
                                 & prev_attending
-                                & stu_bd_couple
+                                & prev_stu_bd_couple
                                 & (prev_age < stu_p.age_limit)
                             )
                             # 20 CFR § 416.1112(c)(2)-(3): deduct qualifying

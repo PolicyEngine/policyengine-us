@@ -9319,7 +9319,7 @@
       wi_couple_stu_cap_app_fail:
         # WI ABD couple starting Jan community (AU size 2 Jan-May, institutional AU size 1 June, offset 5):
         # non-ABD student spouse earns $2,410/mo Jan-Apr ($9,640 of $9,730 cap), $2,410 May (only $90 SEIE left -> $1,127.50 countable earned).
-        # Jan-Apr couple excess = 4 * $1,676.67 + May ($1,676.67 + $1,127.50) + June individual $2,150 = $11,660.85 > $11,000 -> False.
+        # Jan couple ($1,762.50 limit): $1,717.50 + Feb-Apr (3 * $1,676.67) + May ($1,676.67 + $1,127.50) + June individual $2,150 = $11,701.68 > $11,000 -> False.
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting:
@@ -9601,3 +9601,137 @@
       2026-07: [true, false, true, false, true, true, true, true, false, false, false, true, false, true, false, false, false, false, false, true, false, false, true, false, false, true, false, false, false, false, true, false, true, false, false, false, true, false, true, false, true]
       2026-11: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
       2026-01: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false]
+
+- name: "Case 95, Batch 9 Round-20 regressions (AL $262,144.07 QIT deposit residual tie, WI June 15 birthday couple SEIE, WI blank-day historical receipt-order later-month cap, MI/RI explicit $7,085 adjusted wages + $131,072.02 reported gross wages ties, and RI inline July companion preserving June $6,000 source)."
+  input:
+    people:
+      al_qit_262144_07_tie_pass:
+        # $262,144.07 wages - $259,162.07 deposit = $2,982.00 exact <= $2,982 -> True.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 262_144.07}
+        medicaid_ltss_earned_income_deposited_to_qit: {2026-07: 259_162.07}
+      wi_jun15_bday65_couple_stu_app_pass:
+        # Annual age 64 + June 15, 1961 DOB attains 65 in June (WI MEH § 2.8.1) -> student spouse SEIE applies -> $12,426.67 <= $12,427 -> True.
+        age: {2026: 64}
+        birth_year: {2026: 1961}
+        social_security_birth_month: {2026: 6}
+        social_security_birth_day: {2026: 15}
+        medicaid_ltss_setting: {2026-06: UNKNOWN, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 2, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: false, 2026-07: true}
+        wi_medicaid_ltss_deductible_budget_start_offset: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income:
+          2026-06: 3_500
+          2026-07: 3_500
+          2026-08: 3_500
+          2026-09: 3_500
+          2026-10: 3_500
+          2026-11: 3_500
+        medicaid_ltss_medically_needy_expenses: {2026-07: 12_427}
+      wi_jun15_bday65_couple_stu_sp:
+        age: {2026: 20}
+        is_full_time_student: {2026: true}
+        medicaid_ltss_reported_gross_earned_income: {2026-06: 1_000}
+      wi_hist_blank_day_later_cap_app_fail:
+        # Historical receipt-order comparator (Jan blank non-student vs student day 15): non-student gets Jan $30 irregular -> student uses full $2,410 in Jan -> May has $90 SEIE left -> deductible $11,701.68 > $11,700 -> False (buggy student-first would give $11,686.68 -> True).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting:
+          2026-01: UNKNOWN
+          2026-02: UNKNOWN
+          2026-03: UNKNOWN
+          2026-04: UNKNOWN
+          2026-05: UNKNOWN
+          2026-06: INSTITUTIONAL
+        medicaid_ltss_waiver:
+          2026-01: NONE
+          2026-02: NONE
+          2026-03: NONE
+          2026-04: NONE
+          2026-05: NONE
+          2026-06: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size:
+          2026-01: 2
+          2026-02: 2
+          2026-03: 2
+          2026-04: 2
+          2026-05: 2
+          2026-06: 1
+        medicaid_ltss_has_community_spouse:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: true
+        wi_medicaid_ltss_deductible_budget_start_offset: {2026-06: 5}
+        medicaid_ltss_reported_gross_unearned_income:
+          2026-01: 3_500
+          2026-02: 3_500
+          2026-03: 3_500
+          2026-04: 3_500
+          2026-05: 3_500
+          2026-06: 3_500
+        medicaid_ltss_reported_gross_earned_income: {2026-01: 30}
+        medicaid_ltss_infrequent_or_irregular_earned_income: {2026-01: 30}
+        medicaid_ltss_medically_needy_expenses: {2026-06: 11_700}
+      wi_hist_blank_day_later_cap_sp:
+        age: {2026: 20}
+        is_full_time_student: {2026: true}
+        medicaid_ltss_reported_gross_earned_income:
+          2026-01: 2_410
+          2026-02: 2_410
+          2026-03: 2_410
+          2026-04: 2_410
+          2026-05: 2_410
+          2026-06: 0
+        medicaid_ltss_infrequent_or_irregular_earned_income: {2026-01: 30}
+        medicaid_ltss_infrequent_or_irregular_earned_income_receipt_day: {2026-01: 15}
+      mi_explicit_qit_e_ignores_rep_res_pass:
+        # Explicit $7,085 adjusted wages + lower-priority $131,072.02 reported gross wages:
+        # countable earned = 0.5 * ($7,085 - $20 - $65) = $3,500; minus $3,137 care = $363 <= $363 -> True.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_qit_adjusted_earned_income: {2026-07: 7_085}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 131_072.02}
+        medicaid_ltss_cost_of_care: {2026-07: 3_137}
+      ri_explicit_qit_e_ignores_rep_res_pass:
+        # Explicit $7,085 adjusted wages + lower-priority $131,072.02 reported gross wages:
+        # countable earned = $3,500; minus $75 PNA and $2,225 care = $1,200 <= $1,200 -> True.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_qit_adjusted_earned_income: {2026-07: 7_085}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 131_072.02}
+        medicaid_ltss_cost_of_care: {2026-07: 2_225}
+    marital_units:
+      m1: {members: [al_qit_262144_07_tie_pass]}
+      m2: {members: [wi_jun15_bday65_couple_stu_app_pass, wi_jun15_bday65_couple_stu_sp]}
+      m3: {members: [wi_hist_blank_day_later_cap_app_fail, wi_hist_blank_day_later_cap_sp]}
+      m4: {members: [mi_explicit_qit_e_ignores_rep_res_pass]}
+      m5: {members: [ri_explicit_qit_e_ignores_rep_res_pass]}
+    households:
+      h_al: {members: [al_qit_262144_07_tie_pass], state_code: {2026: AL}}
+      h_wi:
+        members:
+          - wi_jun15_bday65_couple_stu_app_pass
+          - wi_jun15_bday65_couple_stu_sp
+          - wi_hist_blank_day_later_cap_app_fail
+          - wi_hist_blank_day_later_cap_sp
+        state_code: {2026: WI}
+      h_mi: {members: [mi_explicit_qit_e_ignores_rep_res_pass], state_code: {2026: MI}}
+      h_ri: {members: [ri_explicit_qit_e_ignores_rep_res_pass], state_code: {2026: RI}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-06: [false, false, false, false, false, false, false]
+      2026-07: [true, true, false, false, false, true, true]

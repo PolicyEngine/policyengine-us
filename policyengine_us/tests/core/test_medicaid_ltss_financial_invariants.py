@@ -14849,3 +14849,133 @@ def test_batch9_round10_regressions():
     assert not bool(
         sim_r18_adj_ov.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+
+
+def test_batch9_round20_companion_precedence_and_dense_set_input():
+    """Batch 9 Round-20 regressions: inline companion preserves other-month source,
+    equivalent period keys clear source residual, and dense set_input updates
+    non-explicit persons' synthesized overrides while preserving explicit ones.
+    """
+    from policyengine_us import Simulation
+
+    # 1. Inline July companion preserves separate June $6,000 source input.
+    sim_inline = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {2026: 75},
+                    "is_ssi_aged_blind_disabled": {2026: True},
+                    "medicaid_ltss_setting": {
+                        "2026-06": "INSTITUTIONAL",
+                        "2026-07": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {
+                        "2026-06": "NONE",
+                        "2026-07": "NONE",
+                    },
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-06": 1,
+                        "2026-07": 1,
+                    },
+                    "medicaid_ltss_countable_income": {"2026-06": 6_000.0},
+                    "medicaid_ltss_countable_income_override": 2_000.0,
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {2026: "RI"}}},
+        },
+        default_input_period="2026-07",
+    )
+    assert (
+        sim_inline.calculate(
+            "medicaid_ltss_financial_pathway", "2026-06"
+        ).decode_to_str()[0]
+        == "INSTITUTIONAL_MEDICALLY_NEEDY"
+    )
+    assert float(
+        sim_inline.calculate("medicaid_ltss_countable_income", "2026-06")[0]
+    ) == pytest.approx(6_000.0, abs=0.01)
+    assert (
+        sim_inline.calculate(
+            "medicaid_ltss_financial_pathway", "2026-07"
+        ).decode_to_str()[0]
+        == "SPECIAL_INCOME"
+    )
+
+    # 2. Equivalent July period keys ("month:2026-07" companion vs "2026-07" source)
+    # discard the superseded source residual.
+    sim_equiv = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {2026: 75},
+                    "is_ssi_aged_blind_disabled": {2026: True},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "medicaid_ltss_countable_income": {"2026-07": 131_072.02},
+                    "medicaid_ltss_countable_income_override": {
+                        "month:2026-07": 2_982.0
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {2026: "RI"}}},
+        }
+    )
+    assert float(
+        sim_equiv.calculate(
+            "medicaid_ltss_countable_income_override_precision_residual", "2026-07"
+        )[0]
+    ) == pytest.approx(0.0, abs=1e-9)
+    assert (
+        sim_equiv.calculate(
+            "medicaid_ltss_financial_pathway", "2026-07"
+        ).decode_to_str()[0]
+        == "SPECIAL_INCOME"
+    )
+
+    # 3. Dense set_input updates non-explicit person's synthesized override
+    # while keeping explicit companion person intact.
+    sim_dense = Simulation(
+        situation={
+            "people": {
+                "p_exp": {
+                    "age": {2026: 75},
+                    "is_ssi_aged_blind_disabled": {2026: True},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "medicaid_ltss_countable_income_override": {"2026-07": 6_000.0},
+                },
+                "p_src": {
+                    "age": {2026: 75},
+                    "is_ssi_aged_blind_disabled": {2026: True},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "medicaid_ltss_countable_income": {"2026-07": 6_000.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["p_exp"]},
+                "m2": {"members": ["p_src"]},
+            },
+            "households": {
+                "h1": {"members": ["p_exp"], "state_code": {2026: "RI"}},
+                "h2": {"members": ["p_src"], "state_code": {2026: "RI"}},
+            },
+        }
+    )
+    assert list(
+        sim_dense.calculate("medicaid_ltss_countable_income_override", "2026-07")
+    ) == pytest.approx([6_000.0, 6_000.0], abs=0.01)
+    sim_dense.set_input("medicaid_ltss_countable_income", "2026-07", [500.0, 2_000.0])
+    assert list(
+        sim_dense.calculate("medicaid_ltss_countable_income_override", "2026-07")
+    ) == pytest.approx([6_000.0, 2_000.0], abs=0.01)
+    assert list(
+        sim_dense.calculate(
+            "medicaid_ltss_financial_pathway", "2026-07"
+        ).decode_to_str()
+    ) == ["INSTITUTIONAL_MEDICALLY_NEEDY", "SPECIAL_INCOME"]
