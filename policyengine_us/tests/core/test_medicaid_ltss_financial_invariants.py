@@ -14303,3 +14303,240 @@ def test_batch4_round45_regressions():
     assert float(sim_r58_4.calculate("medicaid_ltss_csra", PERIOD)[0]) == pytest.approx(
         40_000.0, abs=0.01
     )
+
+    # R59 P1: Annual ssi_unearned_income override on one applicant (GA $12,000) must NOT
+    # erase unrelated applicants' $42,000 annual pensions in DE ($3,480 -> False) or AZ ($3,500 -> False).
+    sim_r59_1 = Simulation(
+        situation={
+            "people": {
+                "ga": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "ssi_unearned_income": {YEAR: 12_000.0},
+                },
+                "de": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "taxable_private_pension_income": {YEAR: 42_000.0},
+                },
+                "az": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 42_000.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["ga"]},
+                "m2": {"members": ["de"]},
+                "m3": {"members": ["az"]},
+            },
+            "households": {
+                "h1": {"members": ["ga"], "state_code": {YEAR: "GA"}},
+                "h2": {"members": ["de"], "state_code": {YEAR: "DE"}},
+                "h3": {"members": ["az"], "state_code": {YEAR: "AZ"}},
+            },
+        }
+    )
+    assert list(
+        sim_r59_1.calculate("medicaid_ltss_individual_countable_income", PERIOD)
+    ) == pytest.approx([1_000.0, 3_480.0, 3_500.0], abs=0.01)
+    assert list(sim_r59_1.calculate("is_medicaid_ltss_income_eligible", PERIOD)) == [
+        True,
+        False,
+        False,
+    ]
+
+    # R59 P2 #1a & #1b: Direct prior read of snapshot must NOT (a) treat Core-carried June
+    # array under a None-returning reform as a formula result (AZ keeps $100k May -> $50k CSRA),
+    # nor (b) lose float64 precision on an actual $200,000.02 formula result ($102,000.01 passes).
+    r59_none_calls = [0]
+
+    class _NoneSnapR59(Reform):
+        def apply(self):
+            class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                Variable
+            ):
+                def formula(person, period, parameters):
+                    r59_none_calls[0] += 1
+                    return None
+
+            self.update_variable(
+                medicaid_ltss_couple_countable_resources_at_first_institutionalization
+            )
+
+    sim_r59_2a = Simulation(
+        reform=_NoneSnapR59,
+        situation={
+            "people": {
+                "tx": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2026-06": 20_000.0
+                    },
+                },
+                "az": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2026-05": 100_000.0
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["tx"]}, "m2": {"members": ["az"]}},
+            "households": {
+                "h1": {"members": ["tx"], "state_code": {YEAR: "TX"}},
+                "h2": {"members": ["az"], "state_code": {YEAR: "AZ"}},
+            },
+        },
+    )
+    sim_r59_2a.calculate(
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization", PERIOD
+    )
+    assert float(
+        sim_r59_2a.calculate("medicaid_ltss_csra", PERIOD)[1]
+    ) == pytest.approx(50_000.0, abs=0.01)
+    assert r59_none_calls[0] == 1
+
+    r59_f64_calls = [0]
+
+    class _ExactF64SnapR59(Reform):
+        def apply(self):
+            class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                Variable
+            ):
+                def formula(person, period, parameters):
+                    r59_f64_calls[0] += 1
+                    return np.full(person.count, 200_000.02, dtype=np.float64)
+
+            self.update_variable(
+                medicaid_ltss_couple_countable_resources_at_first_institutionalization
+            )
+
+    sim_r59_2b = Simulation(
+        reform=_ExactF64SnapR59,
+        situation={
+            "people": {
+                "az": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_individual_countable_resources": {
+                        PERIOD: 102_000.01
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["az"]}},
+            "households": {"h": {"members": ["az"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    sim_r59_2b.calculate(
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization", PERIOD
+    )
+    assert bool(sim_r59_2b.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+    assert r59_f64_calls[0] == 1
+
+    # R59 P2 #2: Uprating candidate (Dec $50k * 2x = $100k -> CSRA $50k) beats Jul-Aug
+    # multi-month carry span ($160k -> $80k) when CSRA runs first.
+    class _UprateBeatsSpanR59(Reform):
+        def apply(self):
+            def _add_idx(parameters):
+                if "r59_snap_idx" not in parameters.gov.children:
+                    parameters.gov.add_child(
+                        "r59_snap_idx",
+                        Parameter(
+                            "gov.r59_snap_idx",
+                            data={"values": {"2025-12-01": 1.0, "2026-07-01": 2.0}},
+                        ),
+                    )
+                return parameters
+
+            self.modify_parameters(_add_idx)
+
+            class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                Variable
+            ):
+                uprating = "gov.r59_snap_idx"
+
+            self.update_variable(
+                medicaid_ltss_couple_countable_resources_at_first_institutionalization
+            )
+
+    sim_r59_3 = Simulation(
+        reform=_UprateBeatsSpanR59,
+        situation={
+            "people": {
+                "az": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2025-12": 50_000.0,
+                        "month:2026-07:2": 160_000.0,
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["az"]}},
+            "households": {"h": {"members": ["az"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert float(sim_r59_3.calculate("medicaid_ltss_csra", PERIOD)[0]) == pytest.approx(
+        50_000.0, abs=0.01
+    )
+
+    # R59 P2 #3: Running CSRA with a None-returning reform and no snapshot inputs leaves
+    # July uncached so a later June $100,000 input makes July snapshot return $100,000.
+    sim_r59_4 = Simulation(
+        reform=_NoneSnapR59,
+        situation={
+            "people": {
+                "az": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                }
+            },
+            "marital_units": {"m": {"members": ["az"]}},
+            "households": {"h": {"members": ["az"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    sim_r59_4.calculate("medicaid_ltss_csra", PERIOD)
+    sim_r59_4.set_input(
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
+        "2026-06",
+        [100_000.0],
+    )
+    assert float(
+        sim_r59_4.calculate(
+            "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
+            PERIOD,
+        )[0]
+    ) == pytest.approx(100_000.0, abs=0.01)
