@@ -32,6 +32,9 @@ PRECISION_RESIDUAL_MAP = {
         "medicaid_ltss_gross_earned_income_override_precision_residual"
     ),
     "medicaid_ltss_cost_of_care": "medicaid_ltss_cost_of_care_precision_residual",
+    "ma_medicaid_ltss_six_month_deductible_bills": (
+        "ma_medicaid_ltss_six_month_deductible_bills_precision_residual"
+    ),
     "medicaid_ltss_medically_needy_expenses": (
         "medicaid_ltss_medically_needy_expenses_precision_residual"
     ),

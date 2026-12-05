@@ -10,10 +10,35 @@ Sources: https://www.revisor.mn.gov/statutes/cite/256B.056 ; https://www.revisor
 === Minn. Stat. § 256B.36 (Personal Allowance for Certain Individuals, verbatim) ===
 "In addition to the personal allowance established in section 256B.35, any disabled recipient of medical assistance who is a resident of a nursing facility or intermediate care facility for the developmentally disabled, shall also be permitted a special personal allowance drawn solely from earnings from any employment under an individual plan of rehabilitation. This special personal allowance shall consist of the sum of the following amounts, deducted from earnings in the following order: (1) $80 for the costs of meals and miscellaneous work expenses; (2) Federal Insurance Contributions Act payments withheld from the person's earned income; (3) actual employment related transportation expenses; (4) other actual employment related expenses; and (5) state and federal income taxes withheld from the person's earned income, if the person cannot be claimed as exempt from federal income tax withholding. The maximum special personal allowance from earnings is the sum of clauses (1) to (5)."
 
-=== MN DHS EPM Appendix F (Basic Shelter Allowance, PNA, and Home Equity, verbatim) ===
-"Basic Shelter Allowance: July 1, 2026 to June 30, 2027 $812; July 1, 2025 to June 30, 2026 $794.
-Maximum Monthly Income Allowance: January 1, 2026 to December 31, 2026 $4,066.50; January 1, 2025 to December 31, 2025 $3,948.00.
-Minimum Monthly Income Allowance: July 1, 2026 to June 30, 2027 $2,705; July 1, 2025 to June 30, 2026 $2,645.
-Clothing and Personal Needs Allowance: $132 (2026); $128 (2025).
-Home Equity Limit: January 1, 2026 to December 31, 2026 $752,000; January 1, 2025 to December 31, 2025 $730,000."
+=== MN DHS EPM Appendix F (Standards and Guidelines, verbatim tables from https://hcopub.dhs.state.mn.us/epm/appendix_f.htm) ===
+Basic Shelter Allowance
+The Basic Shelter Allowance is used to determine if the community spouse has any excess shelter expenses.
+Effective Dates | Basic Shelter Allowance
+July 1, 2026 to June 30, 2027 | $812
+July 1, 2025 to June 30, 2026 | $794
+
+Maximum Monthly Income Allowance
+The Maximum Monthly Income Allowance, along with the Minimum Monthly Income Allowance, is used to determine the community spouse's monthly maintenance needs amount.
+Effective Dates | Maximum Monthly Income Allowance
+January 1, 2026 to December 31, 2026 | $4,066.50
+January 1, 2025 to December 31, 2025 | $3,948.00
+
+Clothing and Personal Needs Allowance
+The Clothing and Personal Needs Allowance is used when the enrollee is not eligible for any of the other LTC needs allowances.
+Effective Dates | Clothing and Personal Needs Allowance
+January 1, 2026 to December 31, 2026 | $132
+January 1, 2025 to December 31, 2025 | $128
+
+Home Maintenance Allowance
+The Home Maintenance Allowance can be deducted from a person's LTC income calculation if certain conditions are met.
+Effective Dates | Home Maintenance Allowance
+July 1, 2026 to June 30, 2027 | $1,330
+July 1, 2025 to June 30, 2026 | $1,305
+
+Home Equity Limit
+The Home Equity Limit is applied only in specific situations and at certain times.
+Effective Dates | Home Equity Limit
+January 1, 2026 to December 31, 2026 | $752,000
+January 1, 2025 to December 31, 2025 | $730,000
+
 (Conflict us-mn:medicaid-ltss-mmmna-shelter-rounding: 42 U.S.C. § 1396r-5(d)(4) exact 30% shelter standard $811.50 Jul 2026 / $793.125 prior governs over Appendix F rounded $812 / $794.)

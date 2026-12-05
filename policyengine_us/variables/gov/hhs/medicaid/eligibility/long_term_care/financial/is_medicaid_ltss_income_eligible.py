@@ -3839,6 +3839,15 @@ class is_medicaid_ltss_income_eligible(Variable):
         # Eligible iff PPA <= non-acute public rate OR 6-month allowable bills
         # >= 6 * max(countable_gross - $72.80, 0).
         ma_pna64 = float(p.ma.medically_needy.personal_needs_allowance)
+        ma_earned_ded64 = np.where(
+            ~cur_b11_ov_active,
+            np.minimum(
+                cur_mn_earned64,
+                float(p.ma.medically_needy.earned_income_deduction),
+            ),
+            0.0,
+        )
+        ma_countable_net64 = np.maximum(cur_wi_gross_ci - ma_earned_ded64, 0.0)
         ma_short_term = np.asarray(
             person("ma_medicaid_ltss_is_short_term_return_home", period), dtype=bool
         )
@@ -3851,13 +3860,33 @@ class is_medicaid_ltss_income_eligible(Variable):
             max_(person("ma_medicaid_ltss_family_allowance", period), 0)
         )
         ma_ppa64 = np.maximum(
-            cur_wi_gross_ci - ma_pna64 - ma_csma64 - ma_fam64 - ma_hma64 - cur_mn_exp64,
+            ma_countable_net64
+            - ma_pna64
+            - ma_csma64
+            - ma_fam64
+            - ma_hma64
+            - cur_mn_exp64,
             0.0,
         )
         ma_ded_mos = float(p.ma.medically_needy.deductible_months)
-        ma_6mo_ded64 = ma_ded_mos * ma_ppa64
-        ma_ded_bills64 = _recover_cents(
-            max_(person("ma_medicaid_ltss_six_month_deductible_bills", period), 0)
+        # 130 CMR 520.030: 6-month deductible starts from countable income
+        # (after 130 CMR 520.014 $11 earned deduction) less the $72.80 PNA
+        # (before health insurance premiums or spousal/family deductions).
+        ma_6mo_ded64 = ma_ded_mos * np.maximum(ma_countable_net64 - ma_pna64, 0.0)
+        ma_ded_bills32 = max_(
+            person("ma_medicaid_ltss_six_month_deductible_bills", period), 0
+        )
+        ma_ded_bills_res = person(
+            "ma_medicaid_ltss_six_month_deductible_bills_precision_residual", period
+        )
+        ma_ded_bills64 = np.where(
+            ma_ded_bills_res != 0,
+            np.maximum(
+                np.asarray(ma_ded_bills32, dtype=np.float32).astype(np.float64)
+                + np.asarray(ma_ded_bills_res, dtype=np.float32).astype(np.float64),
+                0.0,
+            ),
+            _recover_cents(ma_ded_bills32),
         )
         ma_institutional_mn_eligible = (
             (state == states.MA)
@@ -3876,29 +3905,47 @@ class is_medicaid_ltss_income_eligible(Variable):
         # VA Aid & Attendance and ordinary bank interest; deducts CPI-indexed PNA
         # ($132 in 2026 / $128 in 2025) OR single/same-day-couple <=3-month 100%
         # FPG home maintenance allowance ($1,330 eff. Jul 2026 / $1,305 prior,
-        # which includes PNA rather than stacking on top of it), special disabled
-        # work allowance ($80 + work expenses capped at earned income ONLY for
+        # inclusive of PNA and allocated to at most one spouse per marital unit
+        # under Minn. Stat. § 256B.0575), special disabled work allowance ($80 +
+        # work expenses capped at earned income ONLY for SSA/SMRT-certified
         # disabled residents under an individual plan of rehabilitation per
-        # § 256B.36), guardian/conservator fees up to min(5% of gross, $100),
-        # verified/made-available CSMA (with court-ordered floor), family
-        # allocation, and health premiums / medical expenses; eligible iff
-        # contribution <= non-acute cost of care.
+        # § 256B.36 & MN EPM § 2.4.2.5.1), guardian/conservator fees up to
+        # min(5% of gross, $100), verified/made-available CSMA (with court-ordered
+        # floor), family allocation, and health premiums / medical expenses;
+        # eligible iff contribution <= non-acute cost of care.
         mn_pna64 = float(p.mn.medically_needy.personal_needs_allowance)
         mn_is_disabled = np.zeros(person.count, dtype=bool)
         if np.any(state == states.MN):
+            mn_ssdi_yr = np.asarray(
+                person("social_security_disability_entitlement_year", period.this_year),
+                dtype=np.int64,
+            )
+            mn_ssdi_mo = np.asarray(
+                person(
+                    "social_security_disability_entitlement_month", period.this_year
+                ),
+                dtype=np.int64,
+            )
+            mn_ssdi_entitled = (
+                (mn_ssdi_yr <= 0)
+                | (mn_ssdi_yr < period.start.year)
+                | (
+                    (mn_ssdi_yr == period.start.year)
+                    & (mn_ssdi_mo <= period.start.month)
+                )
+            )
             mn_is_disabled = (
                 np.asarray(person("is_disabled", period.this_year), dtype=bool)
                 | np.asarray(person("is_ssi_disabled", period.this_year), dtype=bool)
-                | np.asarray(
-                    person("meets_ssi_disability_criteria", period.this_year),
-                    dtype=bool,
-                )
                 | (
-                    np.asarray(
-                        person("social_security_disability", period.this_year),
-                        dtype=np.float64,
+                    (
+                        np.asarray(
+                            person("social_security_disability", period.this_year),
+                            dtype=np.float64,
+                        )
+                        > 0.0
                     )
-                    > 0.0
+                    & mn_ssdi_entitled
                 )
             )
         mn_has_irp = np.asarray(
@@ -3931,8 +3978,20 @@ class is_medicaid_ltss_income_eligible(Variable):
         mn_short_term = np.asarray(
             person("mn_medicaid_ltss_is_short_term_return_home", period), dtype=bool
         )
+        mn_short_term_eff = (mn_short_term & (~ut_has_cs)).copy()
+        is_mn_st_mask = np.asarray(state == states.MN, dtype=bool)
+        if np.any(mn_short_term_eff & is_mn_st_mask):
+            mu_ids_mn = np.asarray(person.marital_unit.members_entity_id)
+            seen_mu_mn = set()
+            for idx_mn in range(person.count):
+                if mn_short_term_eff[idx_mn] and is_mn_st_mask[idx_mn]:
+                    mid_mn = int(mu_ids_mn[idx_mn])
+                    if mid_mn in seen_mu_mn:
+                        mn_short_term_eff[idx_mn] = False
+                    else:
+                        seen_mu_mn.add(mid_mn)
         mn_hma64 = np.where(
-            mn_short_term & (~ut_has_cs),
+            mn_short_term_eff,
             float(p.mn.medically_needy.home_maintenance_allowance),
             0.0,
         )

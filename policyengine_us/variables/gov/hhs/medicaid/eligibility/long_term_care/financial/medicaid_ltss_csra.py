@@ -389,7 +389,7 @@ class medicaid_ltss_csra(Variable):
                 | mn_pre_1989
                 | mo_pre_1989,
                 # Candidate: us-ma:medicaid-ltss-csra-unindexed-regulation
-                # Candidate: us-mn:medicaid-ltss-csra-unindexed-statute
+                # Minn. Stat. § 256B.059 subd. 3: flat federal maximum CSRA ($162,660 in 2026)
                 florida
                 | georgia
                 | alaska

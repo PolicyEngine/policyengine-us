@@ -151,7 +151,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 "nm_medicaid_ltss_grandfathered_pre_march_2018_home_equity", period
             )
         )
-        # Candidate: us-mn:medicaid-ltss-home-equity-unindexed-statute
+        # Minn. Stat. § 256B.056 subd. 2(d) & 42 U.S.C. § 1396p(f)(1)(C): $752,000 federal-minimum home-equity cap in 2026
         elects_federal_maximum = (
             (state == states.WA)
             | (state == states.NJ)

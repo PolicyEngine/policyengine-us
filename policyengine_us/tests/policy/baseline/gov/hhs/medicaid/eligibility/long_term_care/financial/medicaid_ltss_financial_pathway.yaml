@@ -2835,3 +2835,72 @@
       - INSTITUTIONAL_MEDICALLY_NEEDY
       - INSTITUTIONAL_MEDICALLY_NEEDY
       - UNMODELED
+
+- name: Batch 13 Round 3 — MA under-18 parental deeming in separation month (130 CMR 520.002(B)(3)), MO pre-entitlement SSDI gate, and UT/ND July 20 1961 65th-birthday month routing.
+  period: 2026-07
+  input:
+    people:
+      ma_minor_sep_flag:
+        age: {2026: 17}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ma_medicaid_ltss_is_month_of_separation_from_parents: true
+      ma_minor_with_parent:
+        age: {2026: 17}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ma_parent:
+        age: {2026: 45}
+      ma_minor_post_sep:
+        age: {2026: 17}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      mo_pre_entitlement_ssdi:
+        age: {2026: 55}
+        social_security_disability: {2026: 6_000}
+        social_security_disability_entitlement_year: {2026: 2026}
+        social_security_disability_entitlement_month: {2026: 10}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ut_jul20_bday65:
+        birth_year: {2026: 1961}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 20}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      nd_jul20_bday65:
+        birth_year: {2026: 1961}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 20}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m1: {members: [ma_minor_sep_flag]}
+      m2: {members: [ma_minor_with_parent]}
+      m3: {members: [ma_parent]}
+      m4: {members: [ma_minor_post_sep]}
+      m5: {members: [mo_pre_entitlement_ssdi]}
+      m6: {members: [ut_jul20_bday65]}
+      m7: {members: [nd_jul20_bday65]}
+    households:
+      h1: {members: [ma_minor_sep_flag], state_code: {2026: MA}}
+      h2: {members: [ma_minor_with_parent, ma_parent], state_code: {2026: MA}}
+      h3: {members: [ma_minor_post_sep], state_code: {2026: MA}}
+      h4: {members: [mo_pre_entitlement_ssdi], state_code: {2026: MO}}
+      h5: {members: [ut_jul20_bday65], state_code: {2026: UT}}
+      h6: {members: [nd_jul20_bday65], state_code: {2026: ND}}
+  output:
+    medicaid_ltss_financial_pathway:
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - UNMODELED
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY

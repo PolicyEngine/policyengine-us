@@ -5304,14 +5304,38 @@
         medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 200_000}
         medicaid_ltss_countable_resources: {2026-07: 6_295.50}
         medicaid_ltss_community_spouse_countable_resources: {2026-07: 100_000}
-      mo_dual_inst_couple_pass:
-        # Dual-institutional couple using unit size 2 and statutory $12,591.00 couple limit.
+      mo_dual_inst_spouse_a:
+        # Real two-person dual-institutional married couple aggregating spouse resources
+        # against MO statutory couple limits: Jan-Jun $12,259.40 ($6,129.70+$6,129.70) PASS,
+        # Jul $12,591.00 ($6,295.50+$6,295.50) PASS.
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
-        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
-        medicaid_ltss_waiver: {2026-07: NONE}
-        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
-        medicaid_ltss_countable_resources: {2026-07: 12_591.00}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 2, 2026-07: 2}
+        medicaid_ltss_individual_countable_resources: {2026-06: 6_129.70, 2026-07: 6_295.50}
+      mo_dual_inst_spouse_b:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 2, 2026-07: 2}
+        medicaid_ltss_individual_countable_resources: {2026-06: 6_129.70, 2026-07: 6_295.50}
+      mo_dual_inst_over_a:
+        # One cent above MO statutory couple limits: Jan-Jun $12,259.41 FAIL, Jul $12,591.01 FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 2, 2026-07: 2}
+        medicaid_ltss_individual_countable_resources: {2026-06: 6_129.71, 2026-07: 6_295.51}
+      mo_dual_inst_over_b:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 2, 2026-07: 2}
+        medicaid_ltss_individual_countable_resources: {2026-06: 6_129.70, 2026-07: 6_295.50}
     marital_units:
       m1: {members: [ma_flat_csra_pass]}
       m2: {members: [mn_flat_csra_pass]}
@@ -5320,12 +5344,13 @@
       m5: {members: [mo_exact_stat_limit_pass]}
       m6: {members: [mo_over_stat_limit_fail]}
       m7: {members: [mo_50pct_csra_pass]}
-      m8: {members: [mo_dual_inst_couple_pass]}
+      m8: {members: [mo_dual_inst_spouse_a, mo_dual_inst_spouse_b]}
+      m9: {members: [mo_dual_inst_over_a, mo_dual_inst_over_b]}
     households:
       h_ma: {members: [ma_flat_csra_pass], state_code: {2026: MA}}
       h_mn: {members: [mn_flat_csra_pass, mn_over_3k_fail], state_code: {2026: MN}}
-      h_mo: {members: [mo_jul_stepup, mo_exact_stat_limit_pass, mo_over_stat_limit_fail, mo_50pct_csra_pass, mo_dual_inst_couple_pass], state_code: {2026: MO}}
+      h_mo: {members: [mo_jul_stepup, mo_exact_stat_limit_pass, mo_over_stat_limit_fail, mo_50pct_csra_pass, mo_dual_inst_spouse_a, mo_dual_inst_spouse_b, mo_dual_inst_over_a, mo_dual_inst_over_b], state_code: {2026: MO}}
   output:
     medicaid_ltss_csra_resource_eligible:
-      2026-06: [false, false, false, false, false, false, false, false]
-      2026-07: [true, true, false, true, true, false, true, true]
+      2026-06: [false, false, false, false, false, false, false, true, true, false, false]
+      2026-07: [true, true, false, true, true, false, true, true, true, false, false]

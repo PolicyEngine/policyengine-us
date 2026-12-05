@@ -1,8 +1,13 @@
-Sources: https://revisor.mo.gov/main/OneSection.aspx?section=208.010 ; https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0805-000-00/0805-015-00/0805-015-30/ ; https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0815-000-00/0815-030-00/0815-030-15/ ; https://dssmanuals.mo.gov/wp-content/uploads/2022/07/mhabd-appendix-j.pdf ; https://dssmanuals.mo.gov/wp-content/uploads/2018/10/appendix_k.pdf#page=4 ; https://www.sos.mo.gov/CMSImages/AdRules/csr/current/13csr/13c40-8.pdf#page=2
+Sources: https://revisor.mo.gov/main/OneSection.aspx?section=208.010 ; https://www.sos.mo.gov/CMSImages/AdRules/csr/current/13csr/13c40-8.pdf#page=2 ; https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0805-000-00/0805-015-00/0805-015-30/ ; https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0815-000-00/0815-030-00/0815-030-15/ ; https://dssmanuals.mo.gov/wp-content/uploads/2022/07/mhabd-appendix-j.pdf ; https://dssmanuals.mo.gov/wp-content/uploads/2018/10/appendix_k.pdf#page=4 ; https://dmh.mo.gov/medicaid-eligibility/understanding-types-medicaid/me-codes/explained
 
-=== Mo. Rev. Stat. § 208.010.2(7) (Resource Limits & Annual CPI-U Indexing, verbatim) ===
-"These resource limits shall be increased annually by one thousand dollars and two thousand dollars respectively until the sum of resources reach the amount of five thousand dollars and ten thousand dollars respectively by fiscal year 2021. Beginning in fiscal year 2022 and each successive fiscal year thereafter, the division shall measure the cost-of-living percentage increase, if any, as of the preceding July over the level as of July of the immediately preceding year of the Consumer Price Index for All Urban Consumers or successor index published by the U.S. Department of Labor or its successor agency, and the sum of resources allowed under this subdivision shall be modified accordingly to reflect any increases in the cost-of-living, with the amount of the resource limit rounded to the nearest five cents;"
-(Conflict us-mo:medicaid-ltss-resource-limit-cpi-u-formula: statutory July-over-July BLS CPI-U with annual nickel rounding yields $6,129.70/$12,259.40 Jan-Jun 2026 and $6,295.50/$12,591.00 eff. July 1, 2026, governing over MO DSS Appendix K/J $6,068.80/$12,137.60 and $6,220.50/$12,441.00. Conflict us-mo:medicaid-ltss-resource-boundary-strict-less-than: statutory "not to exceed" (<=) governs over strict less-than phrasing in 13 CSR 40-8.020.)
+=== Mo. Rev. Stat. § 208.010.2(7) (Resource Limits, "not to exceed" Boundary & Annual CPI-U Indexing, verbatim) ===
+"(7) In the case of MO HealthNet blind claimants, MO HealthNet aged claimants, and MO HealthNet permanent and total disability claimants, starting in fiscal year 2018, owns or possesses resources not to exceed two thousand dollars; provided, however, that if such person is married and living with spouse, he or she, or they, individually or jointly, may own resources not to exceed four thousand dollars except for medical savings accounts and independent living accounts as defined and limited under subsection 3 of section 208.146. These resource limits shall be increased annually by one thousand dollars and two thousand dollars respectively until the sum of resources reach the amount of five thousand dollars and ten thousand dollars respectively by fiscal year 2021. Beginning in fiscal year 2022 and each successive fiscal year thereafter, the division shall measure the cost-of-living percentage increase, if any, as of the preceding July over the level as of July of the immediately preceding year of the Consumer Price Index for All Urban Consumers or successor index published by the U.S. Department of Labor or its successor agency, and the sum of resources allowed under this subdivision shall be modified accordingly to reflect any increases in the cost-of-living, with the amount of the resource limit rounded to the nearest five cents;"
+
+=== 13 CSR 40-8.020(4)(B)-(C) (Missouri Code of State Regulations Asset Boundary Language, verbatim) ===
+"(B) Effective July 1, 2017, a household is not eligible for MHABD, regardless of whether eligibility is determined based on age, blindness, or permanent and total disability, if it has countable assets at or in excess of the following limits: ...
+(C) Effective July 1, 2021 (Fiscal Year 2022), the asset limit identified in section (4) of this rule shall increase every July thereafter at the same rate as the increase in the cost-of-living percentage of the Consumer Price Index for All Urban Consumers (CPI-U), or its successor, as determined by the U.S. Department of Labor. The asset limit shall be rounded to the nearest five cents (5¢)."
+
+(Conflict us-mo:medicaid-ltss-resource-limit-cpi-u-formula: statutory July-over-July BLS CPI-U with annual nickel rounding yields $6,129.70/$12,259.40 Jan-Jun 2026 and $6,295.50/$12,591.00 eff. July 1, 2026, governing over MO DSS/DMH agency figures $6,068.80/$12,137.55 Jan-Jun 2026 and $6,220.50/$12,441.00 eff. July 1, 2026. Conflict us-mo:medicaid-ltss-resource-boundary-strict-less-than: statutory "not to exceed" (<=) in RSMo § 208.010.2(7) governs over "at or in excess of" (<) in 13 CSR 40-8.020(4)(B).)
 
 === MO DSS MHABD Manual § 0805.015.30 (Unearned Income, verbatim) ===
 "Gross unearned income is the total amount of all non-excluded, unearned income, including gross unearned income from income producing property minus any overhead expenses such as taxes and insurance. ... Possible sources of unearned income include but are not limited to: ... Interest income ... Property rental ... Income from stocks, bonds, investments, trusts ..."
@@ -10,10 +15,28 @@ Sources: https://revisor.mo.gov/main/OneSection.aspx?section=208.010 ; https://d
 === MO DSS MHABD Manual § 0815.030.15 (Effective Date of Surplus, verbatim) ===
 "The effective date of the participant's surplus must always be the first day of a month. If the participant was in the facility on the first day of the month of request, the surplus is effective on the first day of that month. If the participant was not in the facility on the first day of the month of request, the surplus is effective the first day of the following month."
 
-=== MO DSS MHABD Appendix J (11/2026, verbatim excerpt) ===
-"Vendor Care - in a nursing facility, institution for the intellectually disabled, or mental or psychiatric hospital | Vendor Surplus Calculation: All income paid to the facility as surplus minus $50 personal needs allowance and allowable deductions: medical insurance premiums, allotments, child support | Resource Maximum: $6,220.50 after Division of Assets (07-01-26)
-Spousal share - used to determine Division of Assets: Minimum $32,532 (01-01-26); Maximum $162,660 (01-01-26).
-Allotment of income: Minimum monthly maintenance needs allowance (MMMNA) $2,705.00 (07-01-26); Maximum MMMNA $4,066.50 (01-01-26).
-Shelter Expenses: Shelter standard $812 (07-01-26).
-Maximum home equity - For Vendor, HCB, or PACE: $752,000 (01-01-26)."
+=== MO DSS MHABD Appendix J (11/2026, p. 3 of 4, verbatim table rows) ===
+Vendor Care - in a nursing facility, institution for the intellectually disabled, or mental or psychiatric hospital
+Vendor Surplus Calculation | Resource Maximum | Effective Date
+All income paid to the facility as surplus minus $50 personal needs allowance and allowable deductions: medical insurance premiums, allotments, child support | $6,220.50 after Division of Assets | 07-01-26
+
+Other numbers used for Vendor and HCB calculations
+Spousal share - used to determine Division of Assets | Available assets | Effective Date
+Minimum | $32,532 | 01-01-26
+Maximum | $162,660 | 01-01-26
+
+Allotment of income - used to determine allotments to a community spouse or dependents | Monthly amount | Effective Date
+Minimum monthly maintenance needs allowance (MMMNA) | $2,705.00 | 07-01-26
+Maximum MMMNA | $4,066.50 | 01-01-26
+Maximum allocation to a child | $497.00 | 01-01-26
+
+Shelter Expenses - used to determine allotments to a community spouse
+Allowable Expense | Monthly limit | Effective Date
+Shelter standard | $812 | 07-01-26
+Utility standard | $527 | 10-01-26
+Telephone standard | $84 | 10-01-26
+
+Maximum home equity - For Vendor, HCB, or PACE | Asset Maximum | Effective Date
+| $752,000 | 01-01-26
+
 (Conflict us-mo:medicaid-ltss-mmmna-appendix-b-stale-and-rounded: 42 U.S.C. § 1396r-5(d)(3)-(4) exact $2,705.00/$811.50/$4,066.50 governs over stale 01-01-25 Appendix B and current Appendix J's rounded $812 shelter standard.)

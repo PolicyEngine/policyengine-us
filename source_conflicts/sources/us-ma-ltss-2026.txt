@@ -1,4 +1,21 @@
-Sources: https://www.mass.gov/doc/130-cmr-520000-masshealth-financial-eligibility-0/download ; https://www.mass.gov/doc/130-cmr-519000-masshealth-coverage-types-4/download ; https://www.law.cornell.edu/uscode/text/42/1396r-5
+Sources: https://www.sec.state.ma.us/reg_pub/pdf/100/130520.pdf ; https://www.mass.gov/doc/130-cmr-520000-masshealth-financial-eligibility-0/download ; https://www.mass.gov/doc/130-cmr-519000-masshealth-coverage-types-4/download ; https://www.law.cornell.edu/uscode/text/42/1396r-5
+
+=== 130 CMR 520.002(B)(3): Financial Responsibility — Institutionalized Child (verbatim) ===
+"(3) Institutionalized Child. When a child under age 18 lives in a medical institution, the income and assets of the parents are considered available only through the end of the calendar month of separation."
+
+=== 130 CMR 520.007(G)(3): Fair-market Value and Equity Value (verbatim) ===
+"(3) Fair-market Value and Equity Value. The fair-market value and equity value of all countable real estate owned by the individual and the spouse must be verified at the time of application and when it affects or may affect eligibility. For applications received on or after January 1, 2006, equity interest in the principal place of residence exceeding $750,000 renders an individual ineligible for payment of nursing facility and other long-term-care services, unless the spouse of such individual or the individual's child who is younger than 21 years old or who is blind or permanently and totally disabled resides in the individual's home. The allowable equity interest amount will be adjusted annually, beginning in January 2011. The adjustment will be based year-to-year on the percentage increase in the Consumer Price Index."
+
+=== 130 CMR 520.014: Long-term-care Earned-income Deductions (verbatim) ===
+"(A) The following expenses may be deducted from the earnings of a long-term-care-facility resident:
+(1) a standard deduction of $11; and
+(2) any of the following work-related expenses deducted from salary:
+(a) social security taxes (FICA);
+(b) federal and state income taxes;
+(c) retirement and employee benefit plans;
+(d) health or medical insurance premiums; and
+(e) union dues.
+(B) Deductions that may be used to determine the amount owed to the long-term-care facility (patient-paid amount) are described at 130 CMR 520.026."
 
 === 130 CMR 520.015: Noncountable Income (verbatim) ===
 "The following types of income are not considered in determining the financial eligibility of the applicant or member:
@@ -10,17 +27,41 @@ Sources: https://www.mass.gov/doc/130-cmr-520000-masshealth-financial-eligibilit
 
 === 130 CMR 520.016(A)-(B): Long-term Care: Treatment of Assets (verbatim) ===
 "(A) Institutionalized Individuals. The total value of assets owned by an institutionalized single individual or by a member of an institutionalized couple must not exceed $2,000.
-(B)(1)(a) Requirement. The MassHealth agency completes an assessment of the total value of a couple's combined countable assets and computes the community spouse's asset allowance as of the date of the beginning of the most recent continuous period of institutionalization of one spouse.
-(B)(2)(a) Deduct the community spouse's asset allowance, based on countable assets as of the date of the beginning of the most recent continuous period of institutionalization of the institutionalized spouse, from the remaining assets. The community spouse's asset allowance is the greatest of the following amounts: 1. the combined total countable assets of the institutionalized spouse and the community spouse, not to exceed $109,560; 2. a court-ordered amount; or 3. an amount determined after a fair hearing in accordance with 130 CMR 520.017.
-(B)(2)(b) Compare the amount of the remaining assets to the MassHealth asset standard for one person, which is $2,000. When the amount of the remaining assets is equal to or below $2,000, the institutionalized spouse has met the asset test of eligibility."
+(B) Treatment of a Married Couple's Assets When One Spouse Is Institutionalized.
+(1) Assessment.
+(a) Requirement. The MassHealth agency completes an assessment of the total value of a couple's combined countable assets and computes the community spouse's asset allowance as of the date of the beginning of the most recent continuous period of institutionalization of one spouse.
+(2) Determination of Eligibility for the Institutionalized Spouse. At the time that the institutionalized spouse applies for MassHealth Standard, the MassHealth agency must determine the couple's current total countable assets, regardless of the form of ownership between the couple, and the amount of assets allowed for the community spouse as follows. The community spouse's asset allowance is not considered available to the institutionalized spouse when determining the institutionalized spouse's eligibility for MassHealth Standard.
+(a) Deduct the community spouse's asset allowance, based on countable assets as of the date of the beginning of the most recent continuous period of institutionalization of the institutionalized spouse, from the remaining assets. The community spouse's asset allowance is the greatest of the following amounts:
+1. the combined total countable assets of the institutionalized spouse and the community spouse, not to exceed $109,560;
+2. a court-ordered amount; or
+3. an amount determined after a fair hearing in accordance with 130 CMR 520.017.
+(b) Compare the amount of the remaining assets to the MassHealth asset standard for one person, which is $2,000. When the amount of the remaining assets is equal to or below $2,000, the institutionalized spouse has met the asset test of eligibility."
 
 === 130 CMR 520.026(A)-(B): Long-term-care General Income Deductions (verbatim) ===
 "General income deductions must be taken in the following order: a personal-needs allowance; a spousal-maintenance-needs allowance; a family-maintenance-needs allowance for qualified family members; a home-maintenance allowance; and health-care coverage and incurred medical and remedial-care expenses. These deductions are used in determining the monthly patient-paid amount.
-(A) Personal-needs Allowance. (1) The MassHealth agency deducts $72.80 for a long-term-care resident's personal-needs allowance (PNA).
-(B) Spousal-maintenance-needs-deduction. ... This deduction is the amount by which the minimum-monthly-maintenance-needs allowance exceeds the community spouse's gross income. (1) The MassHealth agency determines the MMMNA by adding the following amounts: (a) $1,822 (the federal standard maintenance allowance); and (b) an excess shelter allowance determined by calculating the difference between the standard shelter expense of $547 and the shelter expenses for the community spouse's principal residence..."
+(A) Personal-needs Allowance.
+(1) The MassHealth agency deducts $72.80 for a long-term-care resident's personal-needs allowance (PNA).
+(2) If an individual does not have income totaling the standard, the MassHealth agency will pay the individual an amount up to that standard on a monthly basis.
+(3) The PNA for SSI recipients is $72.80.
+(B) Spousal-maintenance-needs-deduction. If the community spouse's gross income is less than the amount he or she needs to live in the community (minimum-monthly-maintenance-needs allowance, MMMNA) as determined by the MassHealth agency, the MassHealth agency may deduct an amount from the institutionalized spouse's countable-income amount to meet this need. This amount is the spousal-maintenance-needs deduction. 130 CMR 520.026(B) applies to the first month of eligibility in an institution and terminates the first full calendar month in which the spouse is no longer in an institution or no longer has a spouse in the community. This deduction is the amount by which the minimum-monthly-maintenance-needs allowance exceeds the community spouse's gross income.
+(1) The MassHealth agency determines the MMMNA by adding the following amounts:
+(a) $1,822 (the federal standard maintenance allowance); and
+(b) an excess shelter allowance determined by calculating the difference between the standard shelter expense of $547 and the shelter expenses for the community spouse's principal residence, including
+1. the actual expenses for rent, mortgage (including interest and principal), property taxes and insurance, and any required maintenance charge for a condominium or cooperative; and
+2. the applicable standard deduction under the Supplemental Nutrition Assistance Program for utility expenses. If heat is included in the rent or condominium fee, this amount is $375. If heat is not included in the rent or condominium fee, this amount is $611.
+(2) The maximum-monthly-maintenance-needs allowance is $2,739.00 per month, unless it has been increased as the result of a fair-hearing decision based on exceptional circumstances in accordance with 130 CMR 520.017(D).
+(3) If the institutionalized individual is subject to a court order for the support of the community spouse, the court-ordered amount of support must be used as the spousal-maintenance-needs deduction when it exceeds the spousal-maintenance-needs deduction calculated according to 130 CMR 520.026(B) or resulting from a fair hearing."
+
+=== 130 CMR 520.030: Calculating the Deductible (verbatim) ===
+"The deductible is determined by multiplying the excess monthly income by six. Excess monthly income is the amount by which the applicant's countable-income amount as described in 130 CMR 520.009 exceeds the MassHealth deductible-income standard.
+MASSHEALTH DEDUCTIBLE-INCOME STANDARDS
+Number of Persons | Monthly-Income Standard for Community Residents | Monthly-Income Standard for Long-term-care-facility Residents
+1 | $522 | $72.80
+2 | 650 |"
 
 === 130 CMR 520.032(A): Submission of Bills to Meet the Deductible (verbatim) ===
-"(A) Criteria. To establish eligibility by meeting a deductible, the individual must submit verification of medical bills whose total equals or exceeds the deductible and that meet the following criteria. (1) The bill must not be subject to further payment by health insurance or other liable third-party coverage, including the Health Safety Net. (2) The bill must be for an allowable medical or remedial-care expense in accordance with 130 CMR 520.032(B). ... (3) The bill must be unpaid and a current liability or, if paid, paid during the current six-month deductible period."
-
-=== 130 CMR 520.007(G)(3): Home Equity Limit ===
-Massachusetts elects the federal maximum home-equity limit ($1,130,000 in 2026 under 42 U.S.C. § 1396p(f)(1)(B)-(C)).
+"(A) Criteria. To establish eligibility by meeting a deductible, the individual must submit verification of medical bills whose total equals or exceeds the deductible and that meet the following criteria.
+(1) The bill must not be subject to further payment by health insurance or other liable third-party coverage, including the Health Safety Net.
+(2) The bill must be for an allowable medical or remedial-care expense in accordance with 130 CMR 520.032(B). A remedial-care expense is a nonmedical support service made necessary by the medical condition of the individual or the spouse.
+(3) The bill must be unpaid and a current liability or, if paid, paid during the current six-month deductible period.
+(4) Any bill or portion of a bill used to meet a deductible may not be applied to any other deductible period. However, any portion of a bill not used to meet the current deductible may be used in a future deductible period. The MassHealth agency will not pay any bills or portions of bills that are used to meet the deductible. These bills remain the responsibility of the applicant."
