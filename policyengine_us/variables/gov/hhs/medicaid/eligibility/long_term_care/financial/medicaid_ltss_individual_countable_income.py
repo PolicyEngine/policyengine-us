@@ -1470,6 +1470,13 @@ class medicaid_ltss_individual_countable_income(Variable):
             np.minimum(np.minimum(ia_trustee_fee_raw, 10.0), ia_current_trust_receipts),
             0.0,
         )
+        ri_va_reduced_pen_excluded = where(
+            state == states.RI,
+            _recover_cents(
+                max_(person("ri_medicaid_ltss_reduced_va_pension", period), 0)
+            ),
+            0.0,
+        )
         base_after_exclusions = np.maximum(
             effective_gross
             - washington_excluded
@@ -1481,6 +1488,7 @@ class medicaid_ltss_individual_countable_income(Variable):
             - in_ssi_excluded
             - ar_ltci_excluded
             - federal_non_income_excluded
+            - ri_va_reduced_pen_excluded
             - az_interest_div_excluded
             - ak_collection_excluded,
             0.0,

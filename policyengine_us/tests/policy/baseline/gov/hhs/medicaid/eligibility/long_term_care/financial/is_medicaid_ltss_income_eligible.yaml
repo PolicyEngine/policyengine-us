@@ -7673,7 +7673,28 @@
         medicaid_ltss_waiver: {2026-07: NONE}
         medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
         medicaid_ltss_reported_gross_unearned_income: {2026-07: 4_090}
+        ri_medicaid_ltss_reduced_va_pension: {2026-07: 90}
+        medicaid_ltss_cost_of_care: {2026-07: 2_740}
+      ri_restitution_90_keeps_pna_pass:
+        # 210-RICR-50-00-8 § 8.6(A)(1)(a): $90 restitution in medicaid_ltss_excluded_non_income keeps full $75 PNA ($4,090 - $90 - $20 - $75 - $2,740 = $1,165 <= $1,200 -> PASS).
+        age: {2026: 70}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 4_090}
         medicaid_ltss_excluded_non_income: {2026-07: 90}
+        medicaid_ltss_cost_of_care: {2026-07: 2_740}
+      ri_va_90_plus_restitution_30_replaces_pna_fail:
+        # 210-RICR-50-00-8 § 8.6(A)(1)(b): $90 reduced VA pension + $30 restitution still replaces $75 PNA ($4,120 - $90 - $30 - $20 - $2,740 = $1,240 > $1,200 -> FAIL).
+        age: {2026: 70}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 4_120}
+        ri_medicaid_ltss_reduced_va_pension: {2026-07: 90}
+        medicaid_ltss_excluded_non_income: {2026-07: 30}
         medicaid_ltss_cost_of_care: {2026-07: 2_740}
       ri_midmonth_65_medicare_pass:
         # 42 CFR § 406.10(a)(1): blind RI applicant with annual age 65 born July 15 attains Part A in July -> SPECIAL_INCOME & PASS.
@@ -7787,6 +7808,31 @@
         medicaid_ltss_setting: {2026-06: UNKNOWN, 2026-07: UNKNOWN}
         medicaid_ltss_individual_countable_resources: {2026-06: 1_250, 2026-07: 1_250}
         medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 0}
+      wi_2p_comm_exempt_int_applicant_pass:
+        # WI MEH § 24.5 & 20 CFR § 416.1124(c)(22): $100 exempt interest in spouse's $1,000 June income lowers deductible to $16,446.67 -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: UNKNOWN, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 2, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: false, 2026-07: true}
+        medicaid_ltss_individual_countable_resources: {2026-06: 1_250, 2026-07: 1_250}
+        wi_medicaid_ltss_deductible_budget_start_offset: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income:
+          2026-06: 4_020
+          2026-07: 4_020
+          2026-08: 4_020
+          2026-09: 4_020
+          2026-10: 4_020
+          2026-11: 4_020
+        medicaid_ltss_medically_needy_expenses: {2026-07: 16_446.67}
+      wi_2p_comm_exempt_int_spouse_pass:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: UNKNOWN, 2026-07: UNKNOWN}
+        medicaid_ltss_individual_countable_resources: {2026-06: 1_250, 2026-07: 1_250}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 0}
+        medicaid_ltss_interest_income: {2026-06: 100}
       wi_june_2001_asset_isolation_fail:
         # P2 #4 restored coverage: electing June with $2,001 June inventory & $1,500 July inventory FAILS even when another applicant has direct $1,000 June resources.
         age: {2026: 75}
@@ -7853,6 +7899,8 @@
     marital_units:
       m1: {members: [ri_pna_75_pass]}
       m1b: {members: [ri_va_90_replaces_pna_fail]}
+      m1c: {members: [ri_restitution_90_keeps_pna_pass]}
+      m1d: {members: [ri_va_90_plus_restitution_30_replaces_pna_fail]}
       m2: {members: [ri_midmonth_65_medicare_pass]}
       m2b: {members: [ri_july1_bday_june_medicare_pass]}
       m3: {members: [mi_ssdi_irwe_pass]}
@@ -7860,6 +7908,7 @@
       m5: {members: [wi_acute_hosp_no_proj_fail]}
       m6a: {members: [wi_2p_comm_start_applicant_fail_16k, wi_2p_comm_start_spouse_fail]}
       m6b: {members: [wi_2p_comm_start_applicant_pass, wi_2p_comm_start_spouse_pass]}
+      m6e: {members: [wi_2p_comm_exempt_int_applicant_pass, wi_2p_comm_exempt_int_spouse_pass]}
       m6c: {members: [wi_june_2001_asset_isolation_fail]}
       m6d: {members: [wi_june_1000_direct_peer]}
       m7: {members: [wi_revised_oct_notice_fail]}
@@ -7870,6 +7919,8 @@
         members:
           - ri_pna_75_pass
           - ri_va_90_replaces_pna_fail
+          - ri_restitution_90_keeps_pna_pass
+          - ri_va_90_plus_restitution_30_replaces_pna_fail
           - ri_midmonth_65_medicare_pass
           - ri_july1_bday_june_medicare_pass
         state_code: {2025: RI, 2026: RI}
@@ -7881,6 +7932,8 @@
           - wi_2p_comm_start_spouse_fail
           - wi_2p_comm_start_applicant_pass
           - wi_2p_comm_start_spouse_pass
+          - wi_2p_comm_exempt_int_applicant_pass
+          - wi_2p_comm_exempt_int_spouse_pass
           - wi_june_2001_asset_isolation_fail
           - wi_june_1000_direct_peer
           - wi_revised_oct_notice_fail
@@ -7893,7 +7946,11 @@
         - UNMODELED
         - UNMODELED
         - UNMODELED
+        - UNMODELED
+        - UNMODELED
         - SPECIAL_INCOME
+        - UNMODELED
+        - UNMODELED
         - UNMODELED
         - UNMODELED
         - UNMODELED
@@ -7909,11 +7966,15 @@
       2026-07:
         - INSTITUTIONAL_MEDICALLY_NEEDY
         - INSTITUTIONAL_MEDICALLY_NEEDY
+        - INSTITUTIONAL_MEDICALLY_NEEDY
+        - INSTITUTIONAL_MEDICALLY_NEEDY
         - SPECIAL_INCOME
         - SPECIAL_INCOME
         - INSTITUTIONAL_MEDICALLY_NEEDY
         - SPECIAL_INCOME
         - INSTITUTIONAL_MEDICALLY_NEEDY
+        - INSTITUTIONAL_MEDICALLY_NEEDY
+        - UNMODELED
         - INSTITUTIONAL_MEDICALLY_NEEDY
         - UNMODELED
         - INSTITUTIONAL_MEDICALLY_NEEDY
@@ -7924,7 +7985,7 @@
         - UNMODELED
         - UNMODELED
     is_medicaid_ltss_income_eligible:
-      2026-06: [false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false]
-      2026-07: [true, false, true, true, true, true, false, false, false, true, false, false, true, false, false, false]
-      2026-11: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
-      2026-01: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false]
+      2026-06: [false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+      2026-07: [true, false, true, false, true, true, true, true, false, false, false, true, false, true, false, false, true, false, false, false]
+      2026-11: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+      2026-01: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false]

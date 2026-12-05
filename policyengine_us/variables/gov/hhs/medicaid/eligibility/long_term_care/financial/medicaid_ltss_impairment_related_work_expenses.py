@@ -43,7 +43,14 @@ def compute_medicaid_ltss_irwe_exact64(person, period, parameters):
     )
     expenses = np.zeros(person.count, dtype=np.float64)
     if (working & (monthly > 0.0)).any():
-        received_earnings = person("medicaid_ltss_gross_earned_income", period) > 0
+        from policyengine_us.tools.ltss_mn_inputs import (
+            compute_medicaid_ltss_gross_earned_effective64,
+        )
+
+        ge_cur64, _ = compute_medicaid_ltss_gross_earned_effective64(
+            person, period, parameters
+        )
+        received_earnings = ge_cur64 > 0.0
         expenses = np.where(working & received_earnings, monthly, 0.0)
     # 416.976(e)(2): the allocation begins in the payment month.
     allocation_parameter = parameters.gov.hhs.medicaid.eligibility.long_term_care.financial.federal.irwe.allocation_months
@@ -83,7 +90,14 @@ def compute_medicaid_ltss_irwe_exact64(person, period, parameters):
         # No earnings history is needed for months with no usable payment.
         if not (applies & (net_payment > 0.0)).any():
             continue
-        paid_with_earnings = person("medicaid_ltss_gross_earned_income", paid_month) > 0
+        from policyengine_us.tools.ltss_mn_inputs import (
+            compute_medicaid_ltss_gross_earned_effective64,
+        )
+
+        ge_paid64, _ = compute_medicaid_ltss_gross_earned_effective64(
+            person, paid_month, parameters
+        )
+        paid_with_earnings = ge_paid64 > 0.0
         deduction = np.where(
             allocated_month,
             net_payment / float(paid_allocation_months),

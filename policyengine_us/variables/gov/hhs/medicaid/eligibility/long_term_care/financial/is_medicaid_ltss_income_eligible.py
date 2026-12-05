@@ -176,6 +176,7 @@ class is_medicaid_ltss_income_eligible(Variable):
             apply_general_disregard=True,
             in_budget_mask=None,
             budget_start_period=None,
+            return_components=False,
         ):
             ssi_ex = parameters(target_period).gov.ssa.ssi.income.exclusions
             st_t = person.household("state_code", target_period)
@@ -260,6 +261,16 @@ class is_medicaid_ltss_income_eligible(Variable):
                 ),
                 0.0,
             )
+            mn_ri_va_reduced = np.where(
+                st_t == st_vals.RI,
+                _recover_cents(
+                    max_(
+                        person("ri_medicaid_ltss_reduced_va_pension", target_period),
+                        0,
+                    )
+                ),
+                0.0,
+            )
             # 20 CFR § 416.1124(c)(6) & (22) and § 416.1112(c)(2) (incorporated
             # into federal SSI methodology for MI Approved State Plan MI-25-0101,
             # WI Approved State Plan WI-25-0005 p. 88, and RI 210-RICR-50-00-2
@@ -320,6 +331,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                                         "ri_medicaid_ltss_qualifying_ltci_distributions",
                                         mp,
                                     ),
+                                    0,
+                                )
+                            )
+                            + _recover_cents(
+                                max_(
+                                    person("ri_medicaid_ltss_reduced_va_pension", mp),
                                     0,
                                 )
                             ),
@@ -592,6 +609,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                 - mn_va_aa
                 - mn_fed_non_inc
                 - mn_ri_ltci
+                - mn_ri_va_reduced
                 - mn_b9_int_div
                 - mn_b9_infreq_u
                 - mn_wi_ss_cola,
@@ -1022,6 +1040,20 @@ class is_medicaid_ltss_income_eligible(Variable):
             )
             mn_exp64 = _with_residual64(exp_t, exp_res_t)
             coc64 = _with_residual64(coc_t, coc_res_t)
+            if return_components:
+                return (
+                    abd_mn_ci - mn_exp64 - coc64,
+                    abd_mn_ci,
+                    coc64,
+                    mn_exp64,
+                    (
+                        mn_unearned,
+                        mn_needs_based_bar,
+                        mn_earned_after_student,
+                        mn_irwe,
+                        mn_bwe,
+                    ),
+                )
             return (
                 abd_mn_ci - mn_exp64 - coc64,
                 abd_mn_ci,
@@ -1503,20 +1535,23 @@ class is_medicaid_ltss_income_eligible(Variable):
                 m_notified_ci_list = []
                 for rel in range(-s_off_i, wi_budget_months - s_off_i):
                     m_period = period.offset(rel, "month")
-                    _, m_abd_ci, m_coc64, m_exp64 = _abd_mn_month_balance(
+                    _, m_abd_ci, m_coc64, m_exp64, m_ssi_comps = _abd_mn_month_balance(
                         m_period,
                         in_budget_mask=in_grp,
                         budget_start_period=b_start,
+                        return_components=True,
                     )
                     m_au_wi = person("medicaid_ltss_assistance_unit_size", m_period)
                     m_has_cs_wi = person("medicaid_ltss_has_community_spouse", m_period)
                     # WI MEH §§ 15.1.1 & 24.5: in a 2-person community EBD
                     # month (e.g. an elected pre-institutionalization month with
                     # assistance_unit_size == 2 and no community spouse),
-                    # combine both spouses' countable income under SSI couple
-                    # budgeting (one $20 general disregard and one $65 + 1/2
-                    # earned disregard) unless medicaid_ltss_countable_income
-                    # was explicitly overridden.
+                    # combine both spouses' post-exclusion SSI income components
+                    # (preserving exempt interest/dividends, $60/$30 irregular,
+                    # COLA, needs-based aid, student, IRWE, and BWE exclusions)
+                    # under SSI couple budgeting (one $20 general disregard and
+                    # one $65 + 1/2 earned disregard) unless
+                    # medicaid_ltss_countable_income was explicitly overridden.
                     m_wi_2p_comm = (
                         in_grp
                         & (m_au_wi == 2)
@@ -1541,69 +1576,21 @@ class is_medicaid_ltss_income_eligible(Variable):
                             m_ssi_ex_2p = parameters(
                                 m_period
                             ).gov.ssa.ssi.income.exclusions
-                            m_gu_2p = _recover_cents(
-                                max_(
-                                    person(
-                                        "medicaid_ltss_gross_unearned_income", m_period
-                                    ),
-                                    0,
-                                )
-                            )
-                            m_ge_2p = _recover_cents(
-                                max_(
-                                    person(
-                                        "medicaid_ltss_gross_earned_income", m_period
-                                    ),
-                                    0,
-                                )
-                            )
-                            m_va_2p = _recover_cents(
-                                max_(
-                                    person(
-                                        "medicaid_ltss_va_aid_and_attendance_income",
-                                        m_period,
-                                    ),
-                                    0,
-                                )
-                            )
-                            m_fn_2p = _recover_cents(
-                                max_(
-                                    person(
-                                        "medicaid_ltss_excluded_non_income", m_period
-                                    ),
-                                    0,
-                                )
-                            )
-                            m_nb_2p = _recover_cents(
-                                max_(
-                                    person(
-                                        "medicaid_ltss_state_local_needs_based_assistance",
-                                        m_period,
-                                    ),
-                                    0,
-                                )
-                            )
-                            m_un_net_2p = np.maximum(
-                                m_gu_2p - m_va_2p - m_fn_2p - m_nb_2p, 0.0
-                            )
+                            (
+                                m_un_net_2p,
+                                m_nb_bar_2p,
+                                m_ea_net_2p,
+                                m_irwe_2p,
+                                m_bwe_2p,
+                            ) = m_ssi_comps
                             m_comb_un_2p = np.asarray(
                                 person.marital_unit.sum(m_un_net_2p), dtype=np.float64
                             )
                             m_comb_ea_2p = np.asarray(
-                                person.marital_unit.sum(m_ge_2p), dtype=np.float64
+                                person.marital_unit.sum(m_ea_net_2p), dtype=np.float64
                             )
                             m_comb_nb_elig_2p = np.asarray(
-                                person.marital_unit.sum(
-                                    _recover_cents(
-                                        max_(
-                                            person(
-                                                "medicaid_ltss_needs_based_income",
-                                                m_period,
-                                            ),
-                                            0,
-                                        )
-                                    )
-                                ),
+                                person.marital_unit.sum(m_nb_bar_2p),
                                 dtype=np.float64,
                             )
                             m_gen_elig_u_2p = np.maximum(
@@ -1616,26 +1603,25 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 float(m_ssi_ex_2p.general) - m_gen_u_2p, 0.0
                             )
                             m_comb_irwe_2p = np.asarray(
-                                person.marital_unit.sum(
-                                    _recover_cents(
-                                        max_(
-                                            person(
-                                                "medicaid_ltss_excluded_impairment_related_work_expenses",
-                                                m_period,
-                                            ),
-                                            0,
-                                        )
-                                    )
-                                ),
+                                person.marital_unit.sum(m_irwe_2p),
+                                dtype=np.float64,
+                            )
+                            m_comb_bwe_2p = np.asarray(
+                                person.marital_unit.sum(m_bwe_2p),
                                 dtype=np.float64,
                             )
                             m_comb_ce_2p = np.maximum(
-                                m_comb_ea_2p
-                                - m_rem_gen_2p
-                                - float(m_ssi_ex_2p.earned)
-                                - m_comb_irwe_2p,
+                                np.maximum(
+                                    m_comb_ea_2p
+                                    - m_rem_gen_2p
+                                    - float(m_ssi_ex_2p.earned)
+                                    - m_comb_irwe_2p,
+                                    0.0,
+                                )
+                                * (1.0 - float(m_ssi_ex_2p.earned_share))
+                                - m_comb_bwe_2p,
                                 0.0,
-                            ) * (1.0 - float(m_ssi_ex_2p.earned_share))
+                            )
                             m_couple_ci_2p = np.maximum(
                                 m_comb_un_2p - m_gen_u_2p + m_comb_ce_2p, 0.0
                             )
@@ -1870,14 +1856,16 @@ class is_medicaid_ltss_income_eligible(Variable):
         ri_pna_std = float(p.ri.medically_needy.personal_needs_allowance)
         # 210-RICR-50-00-8 § 8.6(A)(1)(b) & § 8.6(D): an already-reduced $90 VA
         # improved nursing-facility pension (38 U.S.C. § 5503(d), reported in
-        # medicaid_ltss_excluded_non_income) replaces the standard $75 personal
-        # needs allowance rather than stacking on top of it.
-        ri_fed_non_inc = _recover_cents(
-            max_(person("medicaid_ltss_excluded_non_income", period), 0)
+        # ri_medicaid_ltss_reduced_va_pension) replaces the standard $75
+        # personal needs allowance rather than stacking on top of it, while
+        # other federally excluded non-income (e.g. restitution reported in
+        # medicaid_ltss_excluded_non_income) preserves the full $75 PNA.
+        ri_va_reduced_pen = _recover_cents(
+            max_(person("ri_medicaid_ltss_reduced_va_pension", period), 0)
         )
         ri_pna = np.where(
-            (ri_fed_non_inc > 0.0) & (ri_fed_non_inc <= 90.0),
-            np.maximum(ri_pna_std - ri_fed_non_inc, 0.0),
+            ri_va_reduced_pen > 0.0,
+            np.maximum(ri_pna_std - ri_va_reduced_pen, 0.0),
             ri_pna_std,
         )
         ri_balance = np.maximum(

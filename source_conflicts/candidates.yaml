@@ -21708,7 +21708,7 @@ candidates:
   readings:
     statute: 42 U.S.C. section 1382a(b)(3) and 20 C.F.R. sections 416.1112(c)(2) and 416.1124(c)(6) exclude the first $30 per calendar quarter of infrequent or irregular earned income and the first $60 per calendar quarter of infrequent or irregular unearned income even when total quarterly infrequent/irregular income exceeds those amounts, and 42 U.S.C. section 1396a(a)(10)(C)(i)(III) bars a more restrictive medically needy methodology.
     other: 210-RICR-40-00-3 section 3.4.2(A)(1)(a)-(b) disregards amounts less than $30 earned / $60 unearned per calendar quarter, but states that if the amount of irregular/infrequent income is above the disregarded cap, "all of the income is countable."
-  example: A 75-year-old Rhode Island institutional applicant with $3,000 monthly pension and a single $100 irregular unearned gift ($3,100 gross) excludes the first $60 plus the $20 general disregard ($3,020 SSI-method countable) under 42 U.S.C. section 1382a(b)(3) (passing spenddown with $1,820 Medicaid-rate care and $1,200 MNIL), versus counting the entire $100 ($3,080 SSI-method countable, failing spenddown by $60) under 210-RICR-40-00-3 section 3.4.2(A)(1)(b).
+  example: A 75-year-old Rhode Island institutional applicant with $3,000 monthly pension and a single $100 irregular unearned gift ($3,100 gross) excludes the first $60 plus the $20 general disregard ($3,020 SSI-method countable) under 42 U.S.C. section 1382a(b)(3) (passing spenddown after the $75 personal needs allowance and $1,745 Medicaid-rate care at the $1,200 MNIL), versus counting the entire $100 ($3,080 SSI-method countable, leaving $1,260 after $75 PNA and $1,745 care and failing spenddown by $60) under 210-RICR-40-00-3 section 3.4.2(A)(1)(b).
   pe_us:
     follows: statute
     code:
@@ -21737,7 +21737,7 @@ candidates:
   readings:
     statute: Under 42 C.F.R. section 435.831(g)(1) and Approved Rhode Island State Plan SPA RI-19-0002 p. 5 (Section B.2), projected medical institutional expenses deducted to absorb excess income during a medically needy spenddown budget period are projected at the Medicaid reimbursement rate.
     other: 210-RICR-50-00-2 section 2.5(B)(2) directs deducting the projected cost of LTSS at the private pay rate from excess income and granting medically needy eligibility whenever the private-pay cost absorbs the excess.
-  example: A 75-year-old Rhode Island nursing-facility applicant with $9,920 gross unearned income ($9,900 SSI-countable after $20 disregard), a $10,190 private-pay ceiling, and a $7,500 Medicaid reimbursement rate passes the section 2.5(A) $10,190 private-pay ceiling but leaves $2,400 ($9,900 - $7,500) above the $1,200 MNIL under the approved Medicaid-rate projection (failing spenddown unless $1,200+ in additional incurred medical expenses exist, whereas deducting the $10,190 private-pay rate would pass with $0 remaining excess).
+  example: A 75-year-old Rhode Island nursing-facility applicant with $9,920 gross unearned income ($9,900 SSI-countable after $20 disregard), a $75 personal needs allowance (210-RICR-50-00-8 section 8.6(A)(1)(a)), a $10,190 private-pay ceiling, and a $7,500 Medicaid reimbursement rate passes the section 2.5(A) $10,190 private-pay ceiling but leaves $2,325 ($9,900 - $75 - $7,500) above the $1,200 MNIL under the approved Medicaid-rate projection (failing spenddown unless $1,125+ in additional incurred medical expenses exist, whereas deducting the $10,190 private-pay rate would pass with $0 remaining excess).
   pe_us:
     follows: statute
     code:
