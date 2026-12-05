@@ -13543,7 +13543,7 @@ def test_batch10_round6_regressions():
                         f"2026-{m:02d}": 50.0 for m in range(7, 13)
                     },
                     "medicaid_ltss_cost_of_care": {
-                        f"2026-{m:02d}": 2_980.0 for m in range(7, 13)
+                        f"2026-{m:02d}": 2_960.0 for m in range(7, 13)
                     },
                 }
             },
@@ -13551,7 +13551,7 @@ def test_batch10_round6_regressions():
             "households": {"h": {"members": ["p"], "state_code": {YEAR: "MD"}}},
         },
     )
-    # 6 * ($3,109 - $109 PNA - $2,980 care) = $120 > $0 -> False (must NOT double-deduct $50 to -$180!).
+    # COMAR 10.09.24.07K(1) + .10D(6): $3,109 - $20 general - $109 PNA = $2,980 > $2,960 -> False (must NOT double-deduct $50 bank interest to $2,930!).
     assert (
         bool(sim_md_ref.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
         is False
@@ -13889,7 +13889,7 @@ def test_batch10_round7_regressions():
                         f"2026-{m:02d}": 50.0 for m in range(7, 13)
                     },
                     "medicaid_ltss_cost_of_care": {
-                        f"2026-{m:02d}": 2_980.0 for m in range(7, 13)
+                        f"2026-{m:02d}": 2_960.0 for m in range(7, 13)
                     },
                 },
                 "gross_with_interest": {
@@ -13903,7 +13903,7 @@ def test_batch10_round7_regressions():
                         f"2026-{m:02d}": 50.0 for m in range(7, 13)
                     },
                     "medicaid_ltss_cost_of_care": {
-                        f"2026-{m:02d}": 3_000.0 for m in range(7, 13)
+                        f"2026-{m:02d}": 2_980.0 for m in range(7, 13)
                     },
                 },
             },
@@ -13917,8 +13917,8 @@ def test_batch10_round7_regressions():
             },
         },
     )
-    # Person 0: 3109 - 109 = 3000 > 2980 -> False.
-    # Person 1: 3159 - 50 interest - 109 PNA = 3000 <= 3000 -> True!
+    # Person 0: 3109 - 20 general - 109 PNA = 2980 > 2960 -> False (no double-deduction of $50 interest).
+    # Person 1: 3159 - 50 interest - 20 general - 109 PNA = 2980 <= 2980 -> True!
     assert [
         bool(x)
         for x in sim_md_mix.calculate("is_medicaid_ltss_income_eligible", PERIOD)
@@ -14293,7 +14293,7 @@ def test_batch10_round8_regressions():
                     "medicaid_ltss_waiver": {PERIOD: "NONE"},
                     "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
                     "medicaid_ltss_cost_of_care": {
-                        f"2026-{m:02d}": 149_891.02 for m in range(7, 13)
+                        f"2026-{m:02d}": 149_871.02 for m in range(7, 13)
                     },
                 }
             },
@@ -14312,7 +14312,7 @@ def test_batch10_round8_regressions():
             ],
         }
     )
-    # COMAR 10.09.24.10D(6): July PNA = $109; care cost = $149,891.02 -> break-even gross = $149,891.02 + $109 = $150,000.02.
+    # COMAR 10.09.24.07K(1) + .10D(6): July $20 general + $109 PNA; care cost = $149,871.02 -> break-even gross = $149,871.02 + $20 + $109 = $150,000.02.
     # Axis points: [$150,000.01 (True), $150,000.02 (True), $150,000.03 (False)].
     assert list(
         sim_inc_ax.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
@@ -14610,7 +14610,7 @@ def test_batch10_round9_regressions():
                     "medicaid_ltss_waiver": {PERIOD: "NONE"},
                     "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
                     "medicaid_ltss_cost_of_care": {
-                        f"2026-{m:02d}": 2_952.22 for m in range(7, 13)
+                        f"2026-{m:02d}": 2_932.22 for m in range(7, 13)
                     },
                 }
             },
@@ -14629,7 +14629,7 @@ def test_batch10_round9_regressions():
             ],
         }
     )
-    # Descending grid from 3061.47 down to 3060.98 in -0.01 steps; break-even is 2952.22 + 109 = 3061.22 (index 25).
+    # Descending grid from 3061.47 down to 3060.98 in -0.01 steps; break-even is 2932.22 + 20 + 109 = 3061.22 (index 25).
     # Indices 0..24 (> 3061.22) must be False; indices 25..49 (<= 3061.22) must be True.
     desc_elig = list(
         sim_desc_ax.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
@@ -16562,7 +16562,7 @@ def test_batch10_round10_regressions():
     assert bool(sim_r16_3.calculate("is_medicaid_ltss_income_eligible", PERIOD)[1])
 
     # R16 P1 #4: Structurally neutralizing md_medicaid_ltss_d2f_medical_expenses zeros
-    # its precision residual too ($262,144.01 -> $0, leaving $3,030.01 > $3,030 -> False).
+    # its precision residual too ($262,144.01 -> $0, leaving $3,139.01 - $20 - $109 = $3,010.01 > $3,010.00 -> False).
     class _NeutMdD2fR16(Reform):
         def apply(self):
             self.neutralize_variable("md_medicaid_ltss_d2f_medical_expenses")
@@ -16579,7 +16579,7 @@ def test_batch10_round10_regressions():
                     "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
                     "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_139.01},
                     "md_medicaid_ltss_d2f_medical_expenses": {PERIOD: 262_144.01},
-                    "medicaid_ltss_cost_of_care": {PERIOD: 3_030.00},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 3_010.00},
                 }
             },
             "marital_units": {"m": {"members": ["a"]}},
@@ -17551,3 +17551,257 @@ def test_batch10_round19_regressions():
     )
     # Row b gets roll_yr (100 from canonical Jan start, NOT 700) + abol_s (0) + abol_f (0) = 100!
     assert float(coc_r22[1]) == pytest.approx(100.0, abs=0.01)
+
+
+def test_batch10_round24_regressions():
+    """Verify all 5 Batch 10 Round-23 P1 fixes:
+    1. MD overlapping excluded bank interest is never deducted twice (current + prior 6-month cap usage).
+    2. MD medically needy eligibility applies COMAR 10.09.24.07K ABD disregards ($20 general, $65 + IRWE + 1/2 earned, BWE).
+    3. Plain rolling-year reads keep their start date ($700) while ADD canonicalizes ($100).
+    4. Multi-year and multi-day ADD preserve computed rows in mixed sparse inputs.
+    5. Enum-valued reform helpers preserve Core EnumArray encoding and equality comparisons.
+    """
+    from policyengine_core import periods
+    from policyengine_core.enums import Enum
+    from policyengine_core.periods import DAY, MONTH, YEAR as YEAR_UNIT
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import Variable
+    from policyengine_us.model_api import ADD, USD, Person
+    from policyengine_us.tools.ltss_mn_inputs import eval_reformed_sparse_var_core
+
+    YEAR, PERIOD = "2026", "2026-07"
+
+    # P1 #1: MD bank-interest / irregular-unearned overlap in current month & prior cap usage.
+    sim_md_ovl = Simulation(
+        situation={
+            "people": {
+                "cur_ovl_fail": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_100.0},
+                    "md_medicaid_ltss_excluded_bank_interest": {PERIOD: 100.0},
+                    "medicaid_ltss_infrequent_or_irregular_unearned_income": {
+                        PERIOD: 100.0
+                    },
+                    "medicaid_ltss_infrequent_unearned_overlapping_interest_and_dividends": {
+                        PERIOD: 100.0
+                    },
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_850.0},
+                },
+                "prior_ovl_preserves_cap_pass": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-06": "INSTITUTIONAL",
+                        PERIOD: "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-06": "NONE", PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-06": 1,
+                        PERIOD: 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-06": 3_100.0,
+                        PERIOD: 3_100.0,
+                    },
+                    "md_medicaid_ltss_excluded_bank_interest": {
+                        "2026-06": 100.0,
+                        PERIOD: 0.0,
+                    },
+                    "medicaid_ltss_infrequent_or_irregular_unearned_income": {
+                        "2026-06": 100.0,
+                        PERIOD: 120.0,
+                    },
+                    "medicaid_ltss_infrequent_unearned_overlapping_interest_and_dividends": {
+                        "2026-06": 100.0,
+                        PERIOD: 0.0,
+                    },
+                    # June $100 bank interest overlapping $100 irregular uses $0 of $120 6-month cap,
+                    # leaving full $120 in July: 3100 - 120 - 20 - 109 = 2851 <= 2851 -> True.
+                    "medicaid_ltss_cost_of_care": {
+                        "2026-06": 2_900.0,
+                        PERIOD: 2_851.0,
+                    },
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["cur_ovl_fail"]},
+                "m2": {"members": ["prior_ovl_preserves_cap_pass"]},
+            },
+            "households": {
+                "h1": {"members": ["cur_ovl_fail"], "state_code": {YEAR: "MD"}},
+                "h2": {
+                    "members": ["prior_ovl_preserves_cap_pass"],
+                    "state_code": {YEAR: "MD"},
+                },
+            },
+        }
+    )
+    assert list(
+        sim_md_ovl.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [False, True]
+
+    # P1 #2: MD COMAR 10.09.24.07K ABD disregards ($20 general, $65 + IRWE + 1/2 earned, BWE).
+    sim_md_07k = Simulation(
+        situation={
+            "people": {
+                "pension_20_pass": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
+                    # 3000 - 20 general - 109 PNA = 2871 <= 2880 -> True.
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_880.0},
+                },
+                "earned_disregard_pass": {
+                    "age": {YEAR: 55},
+                    "is_blind": {YEAR: True},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 4_000.0},
+                    "medicaid_ltss_excluded_impairment_related_work_expenses": {
+                        PERIOD: 115.0
+                    },
+                    "medicaid_ltss_blind_work_expenses": {PERIOD: 200.0},
+                    # ((4000 - 115 - 20 - 65) * 0.5) - 200 = 1700 - 109 PNA = 1591 <= 1591 -> True.
+                    "medicaid_ltss_cost_of_care": {PERIOD: 1_591.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["pension_20_pass"]},
+                "m2": {"members": ["earned_disregard_pass"]},
+            },
+            "households": {
+                "h1": {"members": ["pension_20_pass"], "state_code": {YEAR: "MD"}},
+                "h2": {
+                    "members": ["earned_disregard_pass"],
+                    "state_code": {YEAR: "MD"},
+                },
+            },
+        }
+    )
+    assert list(
+        sim_md_07k.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [True, True]
+
+    # P1 #3, #4, #5: Plain rolling-year ($700), multi-year ADD ($200), multi-day ADD ($20), Enum helpers.
+    class _R24YN(Enum):
+        NO = "No"
+        YES = "Yes"
+
+    class _R24ProxyReform(Reform):
+        def apply(self):
+            class r24_date_yr(Variable):
+                value_type = float
+                entity = Person
+                definition_period = YEAR_UNIT
+                unit = USD
+                label = "R24 date-sensitive year helper"
+
+                def formula(person, period, parameters):
+                    return np.full(
+                        person.count, float(period.start.month * 100), dtype=np.float32
+                    )
+
+            class r24_day_helper(Variable):
+                value_type = float
+                entity = Person
+                definition_period = DAY
+                unit = USD
+                label = "R24 daily helper reading sparse sibling"
+
+                def formula(person, period, parameters):
+                    return (
+                        person("medicaid_ltss_mmmna", period.first_month) * 0.0
+                    ) + 10.0
+
+            class r24_enum_str(Variable):
+                value_type = Enum
+                possible_values = _R24YN
+                default_value = _R24YN.NO
+                entity = Person
+                definition_period = MONTH
+                label = "R24 enum string helper"
+
+                def formula(person, period, parameters):
+                    return "YES"
+
+            class r24_enum_arr(Variable):
+                value_type = Enum
+                possible_values = _R24YN
+                default_value = _R24YN.NO
+                entity = Person
+                definition_period = MONTH
+                label = "R24 enum array helper"
+
+                def formula(person, period, parameters):
+                    return _R24YN.encode(np.full(person.count, "YES"))
+
+            class medicaid_ltss_cost_of_care(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "R24 cost of care"
+
+                def formula(person, period, parameters):
+                    plain_roll = person("r24_date_yr", "year:2026-07:1")  # 700
+                    add_roll = person(
+                        "r24_date_yr", "year:2026-07:1", options=[ADD]
+                    )  # 100
+                    multi_yr = person(
+                        "r24_date_yr", "year:2026-01:2", options=[ADD]
+                    )  # 200
+                    multi_day = person(
+                        "r24_day_helper", "day:2026-07-01:2", options=[ADD]
+                    )  # 20
+                    e1 = (person("r24_enum_str", period) == _R24YN.YES).astype(
+                        np.float32
+                    ) * 5.0
+                    e2 = (person("r24_enum_arr", period) == _R24YN.YES).astype(
+                        np.float32
+                    ) * 3.0
+                    return plain_roll + add_roll + multi_yr + multi_day + e1 + e2
+
+            for cls in (r24_date_yr, r24_day_helper, r24_enum_str, r24_enum_arr):
+                if cls.__name__ not in self.variables:
+                    self.add_variable(cls)
+            self.update_variable(medicaid_ltss_cost_of_care)
+
+    sim_r24 = Simulation(
+        reform=_R24ProxyReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 50.0},
+                    "medicaid_ltss_mmmna": {PERIOD: 3_000.0},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "MD"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "MD"}},
+            },
+        },
+    )
+    coc_r24 = eval_reformed_sparse_var_core(
+        sim_r24.populations["person"],
+        periods.period(PERIOD),
+        sim_r24.tax_benefit_system.parameters,
+        "medicaid_ltss_cost_of_care",
+        branch_name=sim_r24.branch_name,
+    )
+    assert [float(x) for x in coc_r24] == pytest.approx([50.0, 1_028.0], abs=0.01)

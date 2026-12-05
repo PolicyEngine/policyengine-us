@@ -1293,86 +1293,35 @@ def eval_reformed_sparse_var_core(
                         sub_is_stock = (
                             getattr(sub_v, "quantity_type", None) == QuantityType.STOCK
                         )
+                        is_valid_add = (
+                            has_add
+                            and sub_v.definition_period
+                            in (pe_periods.DAY, pe_periods.MONTH, pe_periods.YEAR)
+                            and pe_periods.unit_weight(sub_v.definition_period)
+                            <= pe_periods.unit_weight(p_norm.unit)
+                        )
                         is_month_stock_annual = (
                             sub_v.definition_period == pe_periods.MONTH
                             and (not has_add)
                             and p_norm.unit == pe_periods.YEAR
+                            and p_norm.size == 1
                             and sub_is_stock
                         )
-                        is_month_add_mode = (
+                        is_month_flow_annual = (
                             sub_v.definition_period == pe_periods.MONTH
-                            and (
-                                (
-                                    has_add
-                                    and p_norm.unit
-                                    in (pe_periods.MONTH, pe_periods.YEAR)
-                                )
-                                or (
-                                    (not has_add)
-                                    and (not sub_is_stock)
-                                    and p_norm.unit == pe_periods.YEAR
-                                )
-                            )
-                        )
-                        p_single = (
-                            p_norm.this_year
-                            if (p_norm.unit == pe_periods.YEAR and p_norm.size == 1)
-                            else p_norm
-                        )
-                        if (
-                            (not has_add)
+                            and (not has_add)
+                            and (not sub_is_stock)
                             and p_norm.unit == pe_periods.YEAR
-                            and is_var_abolished(parameters, p_norm, variable_name)
-                        ):
-                            return np.full(
-                                person.count,
-                                getattr(sub_v, "default_value", 0),
-                                dtype=sub_dtype,
-                            )
-                        if (
-                            (not has_add or p_norm.unit != pe_periods.MONTH)
-                            and p_norm.unit == sub_v.definition_period
                             and p_norm.size == 1
-                        ):
-                            sub_res = eval_reformed_sparse_var_core(
-                                self._wrapped,
-                                p_single,
-                                parameters,
-                                variable_name,
-                                branch_name=branch_name,
-                                nonnegative=False,
-                            )
-                            if sub_res is not None:
-                                out_s = sub_res.astype(sub_dtype)
-                                return (
-                                    out_s.astype(np.int64)
-                                    if (has_add and sub_dtype is bool)
-                                    else out_s
-                                )
-                        elif is_month_stock_annual:
-                            last_m = p_norm.get_subperiods(pe_periods.MONTH)[-1]
-                            sr_last = eval_reformed_sparse_var_core(
-                                self._wrapped,
-                                last_m,
-                                parameters,
-                                variable_name,
-                                branch_name=branch_name,
-                                nonnegative=False,
-                            )
-                            if sr_last is not None:
-                                return sr_last.astype(sub_dtype)
-                        elif is_month_add_mode:
-                            # Sum monthly sparse evaluations across single/multi-month
-                            # ADD or implicit annual read of monthly variables,
-                            # normalizing mid-month starts via get_subperiods(MONTH)
-                            # and using int64 accumulator for bool ADD.
+                        )
+                        if is_valid_add:
                             acc_dtype = np.int64 if sub_dtype is bool else sub_dtype
                             m_tot = np.zeros(person.count, dtype=acc_dtype)
                             any_reformed = False
-                            for m_cur in p_norm.get_subperiods(pe_periods.MONTH):
+                            for sub_p in p_norm.get_subperiods(sub_v.definition_period):
                                 sr = eval_reformed_sparse_var_core(
                                     self._wrapped,
-                                    m_cur,
+                                    sub_p,
                                     parameters,
                                     variable_name,
                                     branch_name=branch_name,
@@ -1385,11 +1334,73 @@ def eval_reformed_sparse_var_core(
                                     )
                                 else:
                                     m_tot = m_tot + np.asarray(
-                                        self._wrapped(variable_name, m_cur),
+                                        self._wrapped(variable_name, sub_p),
                                         dtype=sub_dtype,
                                     ).astype(acc_dtype)
                             if any_reformed:
                                 return m_tot
+                        elif not has_add:
+                            if (
+                                p_norm.unit == pe_periods.YEAR
+                                and p_norm.size == 1
+                                and is_var_abolished(parameters, p_norm, variable_name)
+                            ):
+                                return np.full(
+                                    person.count,
+                                    getattr(sub_v, "default_value", 0),
+                                    dtype=sub_dtype,
+                                )
+                            if (
+                                p_norm.unit == sub_v.definition_period
+                                and p_norm.size == 1
+                            ):
+                                sub_res = eval_reformed_sparse_var_core(
+                                    self._wrapped,
+                                    p_norm,
+                                    parameters,
+                                    variable_name,
+                                    branch_name=branch_name,
+                                    nonnegative=False,
+                                )
+                                if sub_res is not None:
+                                    return sub_res.astype(sub_dtype)
+                            elif is_month_stock_annual:
+                                last_m = p_norm.get_subperiods(pe_periods.MONTH)[-1]
+                                sr_last = eval_reformed_sparse_var_core(
+                                    self._wrapped,
+                                    last_m,
+                                    parameters,
+                                    variable_name,
+                                    branch_name=branch_name,
+                                    nonnegative=False,
+                                )
+                                if sr_last is not None:
+                                    return sr_last.astype(sub_dtype)
+                            elif is_month_flow_annual:
+                                acc_dtype = np.int64 if sub_dtype is bool else sub_dtype
+                                m_tot = np.zeros(person.count, dtype=acc_dtype)
+                                any_reformed = False
+                                for m_cur in p_norm.get_subperiods(pe_periods.MONTH):
+                                    sr = eval_reformed_sparse_var_core(
+                                        self._wrapped,
+                                        m_cur,
+                                        parameters,
+                                        variable_name,
+                                        branch_name=branch_name,
+                                        nonnegative=False,
+                                    )
+                                    if sr is not None:
+                                        any_reformed = True
+                                        m_tot = m_tot + sr.astype(sub_dtype).astype(
+                                            acc_dtype
+                                        )
+                                    else:
+                                        m_tot = m_tot + np.asarray(
+                                            self._wrapped(variable_name, m_cur),
+                                            dtype=sub_dtype,
+                                        ).astype(acc_dtype)
+                                if any_reformed:
+                                    return m_tot
                     elif (
                         sub_v is not None
                         and variable_name not in _visiting
@@ -1400,8 +1411,15 @@ def eval_reformed_sparse_var_core(
                     ):
                         # Recursively proxy custom/reformed intermediate variables so
                         # indirect reads of mixed sparse siblings (e.g., helper -> MMMNA)
-                        # observe computed rows, respect defined_for, preserve dtype,
-                        # and support multi-month ADD without accepting daily ADD.
+                        # observe computed rows, respect defined_for, preserve EnumArray
+                        # encoding/comparisons and numeric/bool dtypes, keep plain rolling
+                        # year start dates, and sum every valid Core ADD subperiod.
+                        from policyengine_core.enums import (
+                            Enum as CoreEnum,
+                            EnumArray,
+                        )
+
+                        sub_is_enum = getattr(sub_v, "value_type", None) is CoreEnum
                         sub_dtype = (
                             bool
                             if getattr(sub_v, "value_type", None) is bool
@@ -1410,11 +1428,44 @@ def eval_reformed_sparse_var_core(
                         sub_default = getattr(sub_v, "default_value", 0)
                         next_visit = _visiting | {variable_name}
 
+                        def _make_sub_default():
+                            if sub_is_enum:
+                                return sub_v.possible_values.encode(
+                                    np.full(person.count, sub_default)
+                                )
+                            return np.full(person.count, sub_default, dtype=sub_dtype)
+
+                        def _cast_sub_val(val):
+                            if sub_is_enum:
+                                pv = sub_v.possible_values
+                                if isinstance(val, EnumArray):
+                                    if val.shape == (person.count,):
+                                        return val
+                                    return EnumArray(
+                                        np.broadcast_to(
+                                            np.asarray(val), (person.count,)
+                                        ).copy(),
+                                        pv,
+                                    )
+                                if isinstance(val, (str, CoreEnum)):
+                                    arr = np.full(person.count, val)
+                                else:
+                                    arr = np.asarray(val)
+                                    if arr.ndim == 0:
+                                        arr = np.full(person.count, arr.item())
+                                    else:
+                                        arr = np.broadcast_to(
+                                            arr, (person.count,)
+                                        ).copy()
+                                return pv.encode(arr)
+                            return np.broadcast_to(
+                                np.asarray(val, dtype=sub_dtype),
+                                (person.count,),
+                            ).copy()
+
                         def _eval_intermediate_single(p_one):
                             if is_var_abolished(parameters, p_one, variable_name):
-                                return np.full(
-                                    person.count, sub_default, dtype=sub_dtype
-                                )
+                                return _make_sub_default()
                             sub_h = self._wrapped.get_holder(variable_name)
                             sub_direct = sub_h is not None and (
                                 p_one
@@ -1425,10 +1476,14 @@ def eval_reformed_sparse_var_core(
                                 p_one.start
                             )
                             if sub_direct or sub_past_end:
-                                return np.asarray(
-                                    self._wrapped(variable_name, p_one),
-                                    dtype=sub_dtype,
-                                )
+                                raw_direct = self._wrapped(variable_name, p_one)
+                                if sub_is_enum:
+                                    return (
+                                        raw_direct
+                                        if isinstance(raw_direct, EnumArray)
+                                        else _cast_sub_val(raw_direct)
+                                    )
+                                return np.asarray(raw_direct, dtype=sub_dtype)
                             sub_proxy = _make_sparse_proxy(
                                 self._wrapped, _visiting=next_visit
                             )
@@ -1451,9 +1506,7 @@ def eval_reformed_sparse_var_core(
                                     else (df_arr_s > 0)
                                 )
                                 if not np.any(sub_df_mask):
-                                    return np.full(
-                                        person.count, sub_default, dtype=sub_dtype
-                                    )
+                                    return _make_sub_default()
                             sub_fn = sub_v.get_formula(p_one)
                             sub_adds = getattr(sub_v, "adds", None)
                             sub_subs = getattr(sub_v, "subtracts", None)
@@ -1464,10 +1517,7 @@ def eval_reformed_sparse_var_core(
                                     if n_p_sub == 2
                                     else sub_fn(sub_proxy, p_one, parameters)
                                 )
-                                res_arr = np.broadcast_to(
-                                    np.asarray(sub_out, dtype=sub_dtype),
-                                    (person.count,),
-                                ).copy()
+                                res_arr = _cast_sub_val(sub_out)
                             elif sub_adds or sub_subs:
                                 res_arr = _eval_adds_subtracts_for_var(
                                     sub_v, p_one, _visiting=next_visit
@@ -1475,9 +1525,20 @@ def eval_reformed_sparse_var_core(
                             else:
                                 return None
                             if sub_df_mask is not None:
-                                res_arr = np.where(
-                                    sub_df_mask, res_arr, sub_default
-                                ).astype(sub_dtype)
+                                if sub_is_enum:
+                                    def_arr = _make_sub_default()
+                                    res_arr = EnumArray(
+                                        np.where(
+                                            sub_df_mask,
+                                            np.asarray(res_arr),
+                                            np.asarray(def_arr),
+                                        ),
+                                        sub_v.possible_values,
+                                    )
+                                else:
+                                    res_arr = np.where(
+                                        sub_df_mask, res_arr, sub_default
+                                    ).astype(sub_dtype)
                             return res_arr
 
                         from policyengine_core.variables import QuantityType
@@ -1485,66 +1546,36 @@ def eval_reformed_sparse_var_core(
                         sub_is_stock = (
                             getattr(sub_v, "quantity_type", None) == QuantityType.STOCK
                         )
+                        is_inter_valid_add = (
+                            has_add
+                            and (not sub_is_enum)
+                            and sub_v.definition_period
+                            in (pe_periods.DAY, pe_periods.MONTH, pe_periods.YEAR)
+                            and pe_periods.unit_weight(sub_v.definition_period)
+                            <= pe_periods.unit_weight(p_norm.unit)
+                        )
                         is_inter_stock_annual = (
                             sub_v.definition_period == pe_periods.MONTH
                             and (not has_add)
                             and p_norm.unit == pe_periods.YEAR
+                            and p_norm.size == 1
                             and sub_is_stock
                         )
-                        is_inter_month_add = (
+                        is_inter_flow_annual = (
                             sub_v.definition_period == pe_periods.MONTH
-                            and (
-                                (
-                                    has_add
-                                    and p_norm.unit
-                                    in (pe_periods.MONTH, pe_periods.YEAR)
-                                )
-                                or (
-                                    (not has_add)
-                                    and (not sub_is_stock)
-                                    and p_norm.unit == pe_periods.YEAR
-                                )
-                            )
-                        )
-                        p_single_c = (
-                            p_norm.this_year
-                            if (p_norm.unit == pe_periods.YEAR and p_norm.size == 1)
-                            else p_norm
-                        )
-                        if (
-                            (not has_add)
+                            and (not has_add)
+                            and (not sub_is_stock)
+                            and (not sub_is_enum)
                             and p_norm.unit == pe_periods.YEAR
-                            and is_var_abolished(parameters, p_norm, variable_name)
-                        ):
-                            return np.full(person.count, sub_default, dtype=sub_dtype)
-                        if (
-                            (not has_add or p_norm.unit != pe_periods.MONTH)
-                            and p_norm.unit == sub_v.definition_period
                             and p_norm.size == 1
-                            and _is_reformed_in_tbs(tbs, variable_name, p_single_c)
-                        ):
-                            one_res = _eval_intermediate_single(p_single_c)
-                            if one_res is not None:
-                                return (
-                                    np.asarray(one_res, dtype=sub_dtype).astype(
-                                        np.int64
-                                    )
-                                    if (has_add and sub_dtype is bool)
-                                    else one_res
-                                )
-                        elif is_inter_stock_annual:
-                            last_m = p_norm.get_subperiods(pe_periods.MONTH)[-1]
-                            if _is_reformed_in_tbs(tbs, variable_name, last_m):
-                                one_last = _eval_intermediate_single(last_m)
-                                if one_last is not None:
-                                    return np.asarray(one_last, dtype=sub_dtype)
-                        elif is_inter_month_add:
+                        )
+                        if is_inter_valid_add:
                             acc_dtype = np.int64 if sub_dtype is bool else sub_dtype
                             m_tot = np.zeros(person.count, dtype=acc_dtype)
                             any_reformed = False
-                            for m_cur in p_norm.get_subperiods(pe_periods.MONTH):
-                                if _is_reformed_in_tbs(tbs, variable_name, m_cur):
-                                    one_res = _eval_intermediate_single(m_cur)
+                            for sub_p in p_norm.get_subperiods(sub_v.definition_period):
+                                if _is_reformed_in_tbs(tbs, variable_name, sub_p):
+                                    one_res = _eval_intermediate_single(sub_p)
                                     if one_res is not None:
                                         any_reformed = True
                                         m_tot = m_tot + np.asarray(
@@ -1552,16 +1583,65 @@ def eval_reformed_sparse_var_core(
                                         ).astype(acc_dtype)
                                     else:
                                         m_tot = m_tot + np.asarray(
-                                            self._wrapped(variable_name, m_cur),
+                                            self._wrapped(variable_name, sub_p),
                                             dtype=sub_dtype,
                                         ).astype(acc_dtype)
                                 else:
                                     m_tot = m_tot + np.asarray(
-                                        self._wrapped(variable_name, m_cur),
+                                        self._wrapped(variable_name, sub_p),
                                         dtype=sub_dtype,
                                     ).astype(acc_dtype)
                             if any_reformed:
                                 return m_tot
+                        elif not has_add:
+                            if (
+                                p_norm.unit == pe_periods.YEAR
+                                and p_norm.size == 1
+                                and is_var_abolished(parameters, p_norm, variable_name)
+                            ):
+                                return _make_sub_default()
+                            if (
+                                p_norm.unit == sub_v.definition_period
+                                and p_norm.size == 1
+                                and _is_reformed_in_tbs(tbs, variable_name, p_norm)
+                            ):
+                                one_res = _eval_intermediate_single(p_norm)
+                                if one_res is not None:
+                                    return one_res
+                            elif is_inter_stock_annual:
+                                last_m = p_norm.get_subperiods(pe_periods.MONTH)[-1]
+                                if _is_reformed_in_tbs(tbs, variable_name, last_m):
+                                    one_last = _eval_intermediate_single(last_m)
+                                    if one_last is not None:
+                                        return (
+                                            one_last
+                                            if sub_is_enum
+                                            else np.asarray(one_last, dtype=sub_dtype)
+                                        )
+                            elif is_inter_flow_annual:
+                                acc_dtype = np.int64 if sub_dtype is bool else sub_dtype
+                                m_tot = np.zeros(person.count, dtype=acc_dtype)
+                                any_reformed = False
+                                for m_cur in p_norm.get_subperiods(pe_periods.MONTH):
+                                    if _is_reformed_in_tbs(tbs, variable_name, m_cur):
+                                        one_res = _eval_intermediate_single(m_cur)
+                                        if one_res is not None:
+                                            any_reformed = True
+                                            m_tot = m_tot + np.asarray(
+                                                one_res, dtype=sub_dtype
+                                            ).astype(acc_dtype)
+                                        else:
+                                            m_tot = m_tot + np.asarray(
+                                                self._wrapped(variable_name, m_cur),
+                                                dtype=sub_dtype,
+                                            ).astype(acc_dtype)
+                                    else:
+                                        m_tot = m_tot + np.asarray(
+                                            self._wrapped(variable_name, m_cur),
+                                            dtype=sub_dtype,
+                                        ).astype(acc_dtype)
+                                if any_reformed:
+                                    return m_tot
                 if options is None and not a_req and not kw_req:
                     return self._wrapped(variable_name, period)
                 return self._wrapped(variable_name, period, options, *a_req, **kw_req)
