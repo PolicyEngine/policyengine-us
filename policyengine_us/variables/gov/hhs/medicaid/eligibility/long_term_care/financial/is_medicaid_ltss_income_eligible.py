@@ -89,7 +89,7 @@ class is_medicaid_ltss_income_eligible(Variable):
         income = person("medicaid_ltss_countable_income", period)
         ci_override = person("medicaid_ltss_countable_income_override", period)
         ci_override_res = person(
-            "medicaid_ltss_countable_income_precision_residual", period
+            "medicaid_ltss_countable_income_override_precision_residual", period
         )
         # The special income limit is zero outside the modeled states and
         # assistance-unit sizes; the SPECIAL_INCOME pathway gate below is what
@@ -166,6 +166,7 @@ class is_medicaid_ltss_income_eligible(Variable):
         #   (period..period+5 months) against the six-month MNIL ($2,550).
         from policyengine_us.tools.ltss_mn_inputs import (
             compute_ltss_month_age,
+            compute_medicaid_ltss_gross_earned_effective64,
             receives_ssi_for_period,
         )
 
@@ -182,6 +183,9 @@ class is_medicaid_ltss_income_eligible(Variable):
             st_t = person.household("state_code", target_period)
             st_vals = st_t.possible_values
             rep_e = person("medicaid_ltss_reported_gross_earned_income", target_period)
+            ge_eff64, ge_is_reformed = compute_medicaid_ltss_gross_earned_effective64(
+                person, target_period, parameters, branch_name=branch_name
+            )
             ge_ov_on = (
                 person("medicaid_ltss_gross_earned_income_override", target_period) >= 0
             ) | person(
@@ -193,9 +197,13 @@ class is_medicaid_ltss_income_eligible(Variable):
                     "medicaid_ltss_gross_earned_income_precision_residual",
                     target_period,
                 ),
-                person(
-                    "medicaid_ltss_reported_gross_earned_income_precision_residual",
-                    target_period,
+                np.where(
+                    (not ge_is_reformed) & (rep_e >= 0),
+                    person(
+                        "medicaid_ltss_reported_gross_earned_income_precision_residual",
+                        target_period,
+                    ),
+                    0.0,
                 ),
             )
             rep_u = person(
@@ -221,7 +229,9 @@ class is_medicaid_ltss_income_eligible(Variable):
             qit_e = person("medicaid_ltss_qit_adjusted_earned_income", target_period)
             qit_u = person("medicaid_ltss_qit_adjusted_unearned_income", target_period)
             # In VA, PA, MI, WI, and RI (no QIT), preserve float64 precision
-            # from reported or directly supplied gross inputs above $131,072.
+            # from reported, directly supplied, or reformed gross inputs above
+            # $131,072 without reapplying a lower-priority reported residual
+            # onto reformed wages.
             mn_no_qit_state = (
                 (st_t == st_vals.VA)
                 | (st_t == st_vals.PA)
@@ -230,9 +240,13 @@ class is_medicaid_ltss_income_eligible(Variable):
                 | (st_t == st_vals.RI)
             )
             mn_earned = np.where(
-                mn_no_qit_state & (rep_e_res != 0),
-                np.maximum(_with_residual64(qit_e, rep_e_res), 0.0),
-                _recover_cents(max_(qit_e, 0)),
+                mn_no_qit_state & ge_is_reformed,
+                np.maximum(ge_eff64, 0.0),
+                np.where(
+                    mn_no_qit_state & (rep_e_res != 0),
+                    np.maximum(_with_residual64(qit_e, rep_e_res), 0.0),
+                    _recover_cents(max_(qit_e, 0)),
+                ),
             )
             mn_unearned_gross = np.where(
                 mn_no_qit_state & (rep_u_res != 0),
@@ -778,9 +792,26 @@ class is_medicaid_ltss_income_eligible(Variable):
                     | stu_ssdi_dis
                     | ((cur_month_age < 65) & abd_yr_stu)
                 )
+                # Under 20 CFR §§ 416.1112(c)(3), 416.1161(a)(1) & SSA POMS
+                # SI 00820.510, in a WI ABD couple budget a non-ABD spouse
+                # under age 22 regularly attending school also receives the
+                # shared couple student earned-income exclusion.
+                if return_components:
+                    wi_mu_has_abd = (st_t == st_vals.WI) & np.asarray(
+                        person.marital_unit.any(stu_bd | abd_yr_stu), dtype=bool
+                    )
+                    stu_bd_couple = stu_bd | wi_mu_has_abd
+                else:
+                    stu_bd_couple = stu_bd
                 stu_age_abd = (cur_month_age < stu_p.age_limit) & stu_bd
                 is_mn_student = stu_state_mask & cur_stu_attending & stu_age_abd
-                if np.any(is_mn_student):
+                is_couple_student = (
+                    stu_state_mask
+                    & cur_stu_attending
+                    & (cur_month_age < stu_p.age_limit)
+                    & stu_bd_couple
+                )
+                if np.any(is_mn_student) or np.any(is_couple_student):
                     stu_mo = float(stu_p.amount)
                     stu_cap = float(stu_p.cap)
                     used_excl = np.zeros_like(mn_earned_ssi, dtype=np.float64)
@@ -847,6 +878,13 @@ class is_medicaid_ltss_income_eligible(Variable):
                             and prev_p.start >= budget_start_period.start
                         ):
                             prev_in_scope = prev_in_scope | in_budget_mask
+                        prev_in_scope_c = (
+                            np.asarray(
+                                person.marital_unit.any(prev_in_scope), dtype=bool
+                            )
+                            if return_components
+                            else prev_in_scope
+                        )
                         prev_reg = np.asarray(
                             person(
                                 "medicaid_ltss_is_ssi_regularly_attending_student",
@@ -876,6 +914,13 @@ class is_medicaid_ltss_income_eligible(Variable):
                             & prev_in_scope
                             & prev_attending
                             & stu_bd
+                            & (prev_age < stu_p.age_limit)
+                        )
+                        prev_elig_c = (
+                            stu_state_mask
+                            & prev_in_scope_c
+                            & prev_attending
+                            & stu_bd_couple
                             & (prev_age < stu_p.age_limit)
                         )
                         # 20 CFR § 416.1112(c)(2)-(3): deduct qualifying
@@ -933,19 +978,64 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 np.maximum(prev_inf_e_cap - c_prev_q_e_used, 0.0),
                             )
                             c_prev_q_e_used = c_prev_q_e_used + c_prev_inf_e
-                            c_prev_stu_inf_share = np.minimum(
-                                np.asarray(
-                                    person.marital_unit.sum(
-                                        np.where(prev_elig, prev_inf_e_raw, 0.0)
-                                    ),
-                                    dtype=np.float64,
+                            prev_rday = np.asarray(
+                                person(
+                                    "medicaid_ltss_infrequent_or_irregular_earned_income_receipt_day",
+                                    prev_p,
                                 ),
-                                c_prev_inf_e,
+                                dtype=np.int64,
+                            )
+                            prev_stu_inf_sum = np.asarray(
+                                person.marital_unit.sum(
+                                    np.where(prev_elig_c, prev_inf_e_raw, 0.0)
+                                ),
+                                dtype=np.float64,
+                            )
+                            prev_nonstu_inf_sum = np.asarray(
+                                person.marital_unit.sum(
+                                    np.where(~prev_elig_c, prev_inf_e_raw, 0.0)
+                                ),
+                                dtype=np.float64,
+                            )
+                            prev_stu_day = np.asarray(
+                                person.marital_unit.min(
+                                    np.where(
+                                        prev_elig_c
+                                        & (prev_inf_e_raw > 0)
+                                        & (prev_rday > 0),
+                                        prev_rday,
+                                        99,
+                                    )
+                                ),
+                                dtype=np.int64,
+                            )
+                            prev_nonstu_day = np.asarray(
+                                person.marital_unit.min(
+                                    np.where(
+                                        (~prev_elig_c)
+                                        & (prev_inf_e_raw > 0)
+                                        & (prev_rday > 0),
+                                        prev_rday,
+                                        99,
+                                    )
+                                ),
+                                dtype=np.int64,
+                            )
+                            prev_stu_first = (prev_stu_day < prev_nonstu_day) & (
+                                prev_stu_day < 99
+                            )
+                            c_prev_stu_inf_share = np.where(
+                                prev_stu_first,
+                                np.minimum(prev_stu_inf_sum, c_prev_inf_e),
+                                np.minimum(
+                                    prev_stu_inf_sum,
+                                    np.maximum(c_prev_inf_e - prev_nonstu_inf_sum, 0.0),
+                                ),
                             )
                             c_prev_stu_e = np.maximum(
                                 np.asarray(
                                     person.marital_unit.sum(
-                                        np.where(prev_elig, prev_e_gross, 0.0)
+                                        np.where(prev_elig_c, prev_e_gross, 0.0)
                                     ),
                                     dtype=np.float64,
                                 )
@@ -963,19 +1053,70 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                     mn_student_excl = np.where(is_mn_student, cur_stu_ex, 0.0)
                     if return_components:
-                        cur_stu_inf_share = np.minimum(
-                            np.asarray(
-                                person.marital_unit.sum(
-                                    np.where(is_mn_student, cur_infreq_e_cand, 0.0)
-                                ),
-                                dtype=np.float64,
+                        cur_rday = np.asarray(
+                            person(
+                                "medicaid_ltss_infrequent_or_irregular_earned_income_receipt_day",
+                                target_period,
                             ),
-                            couple_b9_infreq_e,
+                            dtype=np.int64,
+                        )
+                        cur_stu_inf_sum = np.asarray(
+                            person.marital_unit.sum(
+                                np.where(is_couple_student, cur_infreq_e_cand, 0.0)
+                            ),
+                            dtype=np.float64,
+                        )
+                        cur_nonstu_inf_sum = np.asarray(
+                            person.marital_unit.sum(
+                                np.where(~is_couple_student, cur_infreq_e_cand, 0.0)
+                            ),
+                            dtype=np.float64,
+                        )
+                        cur_stu_day = np.asarray(
+                            person.marital_unit.min(
+                                np.where(
+                                    is_couple_student
+                                    & (cur_infreq_e_cand > 0)
+                                    & (cur_rday > 0),
+                                    cur_rday,
+                                    99,
+                                )
+                            ),
+                            dtype=np.int64,
+                        )
+                        cur_nonstu_day = np.asarray(
+                            person.marital_unit.min(
+                                np.where(
+                                    (~is_couple_student)
+                                    & (cur_infreq_e_cand > 0)
+                                    & (cur_rday > 0),
+                                    cur_rday,
+                                    99,
+                                )
+                            ),
+                            dtype=np.int64,
+                        )
+                        # Under SSA POMS SI 00810.410, apply the shared $30
+                        # quarterly exclusion in chronological receipt order;
+                        # when receipt day is unspecified or tied, allocate to
+                        # the non-student spouse first (most favorable).
+                        cur_stu_first = (cur_stu_day < cur_nonstu_day) & (
+                            cur_stu_day < 99
+                        )
+                        cur_stu_inf_share = np.where(
+                            cur_stu_first,
+                            np.minimum(cur_stu_inf_sum, couple_b9_infreq_e),
+                            np.minimum(
+                                cur_stu_inf_sum,
+                                np.maximum(
+                                    couple_b9_infreq_e - cur_nonstu_inf_sum, 0.0
+                                ),
+                            ),
                         )
                         cur_c_stu_e = np.maximum(
                             np.asarray(
                                 person.marital_unit.sum(
-                                    np.where(is_mn_student, mn_earned, 0.0)
+                                    np.where(is_couple_student, mn_earned, 0.0)
                                 ),
                                 dtype=np.float64,
                             )
@@ -1053,6 +1194,10 @@ class is_medicaid_ltss_income_eligible(Variable):
 
             ov_t = person("medicaid_ltss_countable_income_override", target_period)
             ov_res_t = person(
+                "medicaid_ltss_countable_income_override_precision_residual",
+                target_period,
+            )
+            dir_res_t = person(
                 "medicaid_ltss_countable_income_precision_residual", target_period
             )
             has_ov = ov_t >= 0
@@ -1089,7 +1234,7 @@ class is_medicaid_ltss_income_eligible(Variable):
             if direct_holder_override:
                 inc_t = _with_residual64(
                     person("medicaid_ltss_countable_income", target_period),
-                    ov_res_t,
+                    dir_res_t,
                 )
                 _ci_mk_sim = getattr(person, "simulation", None)
                 _ci_mk_h = (

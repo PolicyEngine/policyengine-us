@@ -7101,21 +7101,34 @@ def test_batch9_round10_regressions():
     )
     assert bool(sim_ri_mc60_bm.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
 
-    # R16 P1 #5: Parameter-backed string `adds` list in mixed batch preserves
-    # $2,500 earnings & $400.12 IRWE -> UNMODELED ($2,099.88 > $1,690 SGA).
+    # R16 P1 #5 + R17 P1 #5 / P2 #2: Formula-free parameter-backed string `adds`
+    # list (including Core bracket path) in mixed batch preserves $2,500 earnings
+    # & $400.12 IRWE -> UNMODELED ($2,099.88 > $1,690 SGA).
     class _ParamAddsGeReformR16(Reform):
         def apply(self):
-            from policyengine_core.parameters import Parameter
+            from policyengine_core.parameters import (
+                Parameter,
+                ParameterNode,
+                ParameterScale,
+            )
+            from policyengine_us.model_api import MONTH, USD, Person
 
             class medicaid_ltss_gross_earned_income(Variable):
-                adds = "gov.test_r16_earned_sources"
+                value_type = float
+                entity = Person
+                label = "Reformed gross earned income"
+                unit = USD
+                definition_period = MONTH
+                adds = "gov.test_r17_earned_sources.main"
+                subtracts = ["gov.test_r17_scale[0].amount"]
 
             def _add_param(parameters):
-                if "test_r16_earned_sources" not in parameters.gov.children:
-                    parameters.gov.add_child(
-                        "test_r16_earned_sources",
+                if "test_r17_earned_sources" not in parameters.gov.children:
+                    node = ParameterNode("test_r17_earned_sources", data={})
+                    node.add_child(
+                        "main",
                         Parameter(
-                            "test_r16_earned_sources",
+                            "main",
                             {
                                 "values": {
                                     "2026-01-01": [
@@ -7125,10 +7138,25 @@ def test_batch9_round10_regressions():
                             },
                         ),
                     )
+                    parameters.gov.add_child("test_r17_earned_sources", node)
+                if "test_r17_scale" not in parameters.gov.children:
+                    scale = ParameterScale(
+                        "test_r17_scale",
+                        file_path=None,
+                        data={
+                            "brackets": [
+                                {
+                                    "threshold": {"2026-01-01": 0},
+                                    "amount": {"2026-01-01": 0},
+                                }
+                            ]
+                        },
+                    )
+                    parameters.gov.add_child("test_r17_scale", scale)
                 return parameters
 
             self.modify_parameters(_add_param)
-            self.update_variable(medicaid_ltss_gross_earned_income)
+            self.replace_variable(medicaid_ltss_gross_earned_income)
 
     sim_r16_adds = Simulation(
         reform=_ParamAddsGeReformR16,
@@ -7395,3 +7423,142 @@ def test_batch9_round10_regressions():
         PERIOD, 7_500.0, branch_name="r16_inline_coc_noop"
     )
     assert coc_dep_h2.get_array(PERIOD, branch_name="r16_inline_coc_noop") is not None
+
+    # R17 P1 #3: RI unrelated companion override preserves no-gross $6,000 reformed
+    # individual countable income -> INSTITUTIONAL_MEDICALLY_NEEDY; same-row direct
+    # $4,000.01 + companion $4,000.02 preserves companion cents for exact $1,200 tie.
+    class _IndCi6000ReformR17(Reform):
+        def apply(self):
+            class medicaid_ltss_individual_countable_income(Variable):
+                def formula(person, period, parameters):
+                    return np.full(person.count, 6_000.0, dtype=np.float32)
+
+            self.update_variable(medicaid_ltss_individual_countable_income)
+
+    sim_r17_ri_ov = Simulation(
+        reform=_IndCi6000ReformR17,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 5_000.0},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_countable_income": {PERIOD: 131_072.01},
+                    "medicaid_ltss_countable_income_override": {PERIOD: 131_072.02},
+                    "ri_medicaid_ltss_private_pay_rate": {PERIOD: 140_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 129_777.02},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "RI"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "RI"}},
+            },
+        },
+    )
+    assert list(
+        sim_r17_ri_ov.calculate(
+            "medicaid_ltss_financial_pathway", PERIOD
+        ).decode_to_str()
+    ) == ["INSTITUTIONAL_MEDICALLY_NEEDY", "INSTITUTIONAL_MEDICALLY_NEEDY"]
+    # b: $131,072.02 - $20 - $75 PNA - $129,777.02 = $1,200.00 exact <= $1,200 -> True.
+    assert bool(sim_r17_ri_ov.calculate("is_medicaid_ltss_income_eligible", PERIOD)[1])
+
+    # R17 P1 #5b: Single-row $131,072.01 reformed gross-earned formula less
+    # $129,382.01 IRWE preserves exact float64 cents at the $1,690 SGA tie.
+    class _Ge131072_01ReformR17(Reform):
+        def apply(self):
+            class medicaid_ltss_gross_earned_income(Variable):
+                def formula(person, period, parameters):
+                    return np.full(person.count, 131_072.01, dtype=np.float64)
+
+            self.update_variable(medicaid_ltss_gross_earned_income)
+
+    sim_r17_solo_ge = Simulation(
+        reform=_Ge131072_01ReformR17,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 50},
+                    "meets_ssi_disability_criteria": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_irwe_working_when_paid": {PERIOD: True},
+                    "medicaid_ltss_irwe_monthly_payments": {PERIOD: 129_382.01},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "MI"}}},
+        },
+    )
+    assert (
+        sim_r17_solo_ge.calculate(
+            "medicaid_ltss_financial_pathway", PERIOD
+        ).decode_to_str()[0]
+        == "INSTITUTIONAL_MEDICALLY_NEEDY"
+    )
+
+    # R17 P1 #6b: RI reformed wages ($7,085) ignores lower-priority reported-wage
+    # precision residual ($131,072.03) -> countable = ($7,085 - $85)/2 = $3,500;
+    # $3,500 - $75 PNA - $2,225 care = $1,200.00 exact -> True.
+    class _Ge7085ReformR17(Reform):
+        def apply(self):
+            class medicaid_ltss_gross_earned_income(Variable):
+                def formula(person, period, parameters):
+                    return np.full(person.count, 7_085.0, dtype=np.float64)
+
+            self.update_variable(medicaid_ltss_gross_earned_income)
+
+    sim_r17_ri_ref_e = Simulation(
+        reform=_Ge7085ReformR17,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 131_072.03},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_225.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "RI"}}},
+        },
+    )
+    assert bool(
+        sim_r17_ri_ref_e.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )
+
+    # R17 P2 #1: Inline medicaid_ltss_cost_of_care: null with year-wide default_input_period
+    # must NOT create explicit residual inputs.
+    sim_r17_null_coc = Simulation(
+        default_input_period=YEAR,
+        situation={
+            "people": {
+                "a": {
+                    "age": 75,
+                    "medicaid_ltss_cost_of_care": None,
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": "RI"}},
+        },
+    )
+    assert not list(
+        sim_r17_null_coc.get_holder(
+            "medicaid_ltss_cost_of_care_precision_residual"
+        ).get_input_periods()
+    )

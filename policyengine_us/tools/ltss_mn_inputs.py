@@ -37,7 +37,7 @@ PRECISION_RESIDUAL_MAP = {
     ),
     "medicaid_ltss_cost_of_care": "medicaid_ltss_cost_of_care_precision_residual",
     "medicaid_ltss_countable_income_override": (
-        "medicaid_ltss_countable_income_precision_residual"
+        "medicaid_ltss_countable_income_override_precision_residual"
     ),
     "medicaid_ltss_countable_income": (
         "medicaid_ltss_countable_income_precision_residual"
@@ -505,8 +505,16 @@ def compute_ltss_medicare_age(person, p_target, base_age, branch_name="default")
     # year (or annual age) and birth month are known, Medicare Part A
     # attainment governs even if monthly_age is explicitly 64 in the preceding
     # month for a 1st-of-month birthday (e.g. July 1 DOB + June monthly_age 64).
+    # When birth_year and annual age are omitted, a 1st-of-month birthday in
+    # the immediately following month still advances Medicare Part A attainment
+    # age by 1 year (e.g. June monthly_age 64 + July 1 DOB -> 65 in June).
     has_bd_info = (eff_by > 0) & (bm_arr > 0)
-    return np.where(has_bd_info, by_mc_age.astype(np.float64), mc_age)
+    next_m = 1 if p_target.start.month == 12 else p_target.start.month + 1
+    first_next_m_bday = (
+        (~has_bd_info) & (mc_age > 0) & (bd_arr == 1) & (bm_arr == next_m)
+    )
+    mc_age_adj = np.where(first_next_m_bday, mc_age + 1.0, mc_age)
+    return np.where(has_bd_info, by_mc_age.astype(np.float64), mc_age_adj)
 
 
 def compute_medicaid_ltss_gross_earned_effective64(
@@ -537,27 +545,62 @@ def compute_medicaid_ltss_gross_earned_effective64(
         person("medicaid_ltss_gross_earned_income_precision_residual", target_period),
         dtype=np.float64,
     )
-    ge_val64 = np.where(
-        ge_res != 0.0,
-        ge_raw.astype(np.float64) + ge_res,
-        _recover_cents_local(ge_raw),
+    ge_ov_on = (
+        person("medicaid_ltss_gross_earned_income_override", target_period) >= 0
+    ) | np.asarray(
+        person("medicaid_ltss_gross_earned_income_explicit_marker", target_period),
+        dtype=bool,
     )
-    if sim is None or not _is_reformed_in_tbs(
+    is_ge_reformed = sim is not None and _is_reformed_in_tbs(
         sim.tax_benefit_system,
         "medicaid_ltss_gross_earned_income",
         period_obj=target_period,
-    ):
+    )
+    rep_e_res = (
+        np.asarray(
+            person(
+                "medicaid_ltss_reported_gross_earned_income_precision_residual",
+                target_period,
+            ),
+            dtype=np.float64,
+        )
+        if not is_ge_reformed
+        else np.zeros(person.count, dtype=np.float64)
+    )
+    rep_e_used = (
+        (~ge_ov_on)
+        & (
+            np.asarray(
+                person("medicaid_ltss_reported_gross_earned_income", target_period),
+                dtype=np.float32,
+            )
+            >= 0.0
+        )
+        if not is_ge_reformed
+        else np.zeros(person.count, dtype=bool)
+    )
+    eff_ge_res = np.where(ge_ov_on, ge_res, np.where(rep_e_used, rep_e_res, 0.0))
+    ge_val64 = np.where(
+        eff_ge_res != 0.0,
+        ge_raw.astype(np.float64) + eff_ge_res,
+        _recover_cents_local(ge_raw),
+    )
+    if not is_ge_reformed:
         return np.maximum(ge_val64, 0.0), False
 
     ge_h = person.get_holder("medicaid_ltss_gross_earned_income")
     ge_direct = ge_h is not None and (
         target_period in set(ge_h.get_input_periods(branch_name=branch_name))
     )
-    ge_mk = np.asarray(
-        person("medicaid_ltss_gross_earned_income_explicit_marker", target_period),
-        dtype=bool,
+    ge_mk = (
+        np.asarray(
+            person("medicaid_ltss_gross_earned_income_explicit_marker", target_period),
+            dtype=bool,
+        )
+        if ge_direct
+        else np.zeros(person.count, dtype=bool)
     )
-    if ge_direct and not np.all(ge_mk):
+    if not np.all(ge_mk):
         ge_v_obj = sim.tax_benefit_system.variables.get(
             "medicaid_ltss_gross_earned_income"
         )
@@ -583,93 +626,99 @@ def compute_medicaid_ltss_gross_earned_effective64(
                 )
             except Exception:
                 ge_abolished = False
-        ge_calc64 = np.full(person.count, ge_default, dtype=np.float64)
-        if not ge_abolished:
-            ge_fn = ge_v_obj.get_formula(target_period)
-            if ge_fn is not None:
-                import inspect
+        ge_fn = None if ge_abolished else ge_v_obj.get_formula(target_period)
+        ge_has_adds_subs = (not ge_abolished) and (
+            getattr(ge_v_obj, "adds", None) is not None
+            or getattr(ge_v_obj, "subtracts", None) is not None
+        )
+        if ge_direct or ge_abolished or ge_fn is not None or ge_has_adds_subs:
+            ge_calc64 = np.full(person.count, ge_default, dtype=np.float64)
+            if not ge_abolished:
+                if ge_fn is not None:
+                    import inspect
 
-                _n_ge = len(inspect.signature(ge_fn).parameters)
-                ge_fn_res = (
-                    ge_fn(person, target_period)
-                    if _n_ge == 2
-                    else ge_fn(person, target_period, parameters)
-                )
-                if ge_fn_res is not None:
-                    _ge_arr = np.asarray(ge_fn_res)
-                    if _ge_arr.dtype == np.float32:
-                        ge_calc64 = np.broadcast_to(
-                            _recover_cents_local(_ge_arr),
-                            (person.count,),
-                        ).copy()
-                    else:
-                        ge_calc64 = np.broadcast_to(
-                            np.asarray(_ge_arr, dtype=np.float64),
-                            (person.count,),
-                        ).copy()
-            elif (
-                getattr(ge_v_obj, "adds", None) is not None
-                or getattr(ge_v_obj, "subtracts", None) is not None
-            ):
-                _ge_tot = np.zeros(person.count, dtype=np.float64)
-
-                def _expand_ge_terms(spec):
-                    if not spec:
-                        return []
-                    if isinstance(spec, str):
-                        if spec in sim.tax_benefit_system.variables:
-                            return [spec]
-                        try:
-                            _pn = parameters(target_period)
-                            for _seg in spec.split("."):
-                                _pn = getattr(_pn, _seg)
-                            if isinstance(_pn, (list, tuple)):
-                                return list(_pn)
-                            return [spec]
-                        except Exception:
-                            return [spec]
-                    return list(spec)
-
-                for _sign, _items in (
-                    (1.0, getattr(ge_v_obj, "adds", None)),
-                    (-1.0, getattr(ge_v_obj, "subtracts", None)),
-                ):
-                    for _it in _expand_ge_terms(_items):
-                        if _it in sim.tax_benefit_system.variables:
-                            _ge_tot = _ge_tot + _sign * _recover_cents_local(
-                                sim.calculate(_it, target_period, map_to="person")
-                            )
-                        else:
-                            try:
-                                _pn = parameters(target_period)
-                                for _seg in str(_it).split("."):
-                                    _pn = getattr(_pn, _seg)
-                                _ge_tot = _ge_tot + _sign * float(_pn)
-                            except Exception:
-                                pass
-                ge_calc64 = _ge_tot
-            df_spec = getattr(ge_v_obj, "defined_for", None)
-            if df_spec is not None:
-                try:
-                    df_name = (
-                        df_spec
-                        if isinstance(df_spec, str)
-                        else getattr(df_spec, "name", None)
+                    _n_ge = len(inspect.signature(ge_fn).parameters)
+                    ge_fn_res = (
+                        ge_fn(person, target_period)
+                        if _n_ge == 2
+                        else ge_fn(person, target_period, parameters)
                     )
-                    if df_name is not None:
-                        df_raw = sim.calculate(
-                            df_name, target_period, map_to=ge_v_obj.entity.key
+                    if ge_fn_res is not None:
+                        _ge_arr = np.asarray(ge_fn_res)
+                        if _ge_arr.dtype == np.float32:
+                            ge_calc64 = np.broadcast_to(
+                                _recover_cents_local(_ge_arr),
+                                (person.count,),
+                            ).copy()
+                        else:
+                            ge_calc64 = np.broadcast_to(
+                                np.asarray(_ge_arr, dtype=np.float64),
+                                (person.count,),
+                            ).copy()
+                elif ge_has_adds_subs:
+                    from policyengine_core.parameters import get_parameter
+
+                    _ge_tot = np.zeros(person.count, dtype=np.float64)
+
+                    def _expand_ge_terms(spec):
+                        if not spec:
+                            return []
+                        if isinstance(spec, str):
+                            if spec in sim.tax_benefit_system.variables:
+                                return [spec]
+                            try:
+                                _pn = get_parameter(
+                                    sim.tax_benefit_system.parameters, spec
+                                )(target_period.start)
+                                if isinstance(_pn, (list, tuple)):
+                                    return list(_pn)
+                                return [spec]
+                            except Exception:
+                                return [spec]
+                        return list(spec)
+
+                    for _sign, _items in (
+                        (1.0, getattr(ge_v_obj, "adds", None)),
+                        (-1.0, getattr(ge_v_obj, "subtracts", None)),
+                    ):
+                        for _it in _expand_ge_terms(_items):
+                            if _it in sim.tax_benefit_system.variables:
+                                _ge_tot = _ge_tot + _sign * _recover_cents_local(
+                                    sim.calculate(_it, target_period, map_to="person")
+                                )
+                            else:
+                                try:
+                                    _pn = get_parameter(
+                                        sim.tax_benefit_system.parameters, str(_it)
+                                    )(target_period.start)
+                                    _ge_tot = _ge_tot + _sign * float(_pn)
+                                except Exception:
+                                    pass
+                    ge_calc64 = _ge_tot
+                df_spec = getattr(ge_v_obj, "defined_for", None)
+                if df_spec is not None:
+                    try:
+                        df_name = (
+                            df_spec
+                            if isinstance(df_spec, str)
+                            else getattr(df_spec, "name", None)
                         )
-                        df_arr = np.asarray(df_raw)
-                        df_mask = (
-                            np.broadcast_to(df_arr > 0, (person.count,))
-                            if df_arr.dtype.kind in "iuf"
-                            else np.broadcast_to(df_arr.astype(bool), (person.count,))
-                        )
-                        ge_calc64 = np.where(df_mask, ge_calc64, ge_default)
-                except Exception:
-                    pass
-        ge_val64 = np.where(ge_mk, ge_val64, ge_calc64)
+                        if df_name is not None:
+                            df_raw = sim.calculate(
+                                df_name, target_period, map_to=ge_v_obj.entity.key
+                            )
+                            df_arr = np.asarray(df_raw)
+                            df_mask = (
+                                np.broadcast_to(df_arr > 0, (person.count,))
+                                if df_arr.dtype.kind in "iuf"
+                                else np.broadcast_to(
+                                    df_arr.astype(bool), (person.count,)
+                                )
+                            )
+                            ge_calc64 = np.where(df_mask, ge_calc64, ge_default)
+                    except Exception:
+                        pass
+            ge_val64 = np.where(ge_mk, ge_val64, ge_calc64)
     return np.maximum(ge_val64, 0.0), True
 
 
@@ -902,6 +951,8 @@ def preprocess_ltss_mn_situation(
             if var_name not in p_data:
                 continue
             raw_val = p_data[var_name]
+            if raw_val is None:
+                continue
             if isinstance(raw_val, dict):
                 res_dict = (
                     dict(p_data.get(res_name, {}))
@@ -909,6 +960,8 @@ def preprocess_ltss_mn_situation(
                     else {}
                 )
                 for k, v in raw_val.items():
+                    if v is None:
+                        continue
                     r = _scalar_residual(v)
                     if r != 0.0 or k not in res_dict:
                         res_dict[k] = r
@@ -922,16 +975,27 @@ def preprocess_ltss_mn_situation(
             if src_var not in p_data:
                 continue
             raw_val = p_data[src_var]
+            src_res = PRECISION_RESIDUAL_MAP.get(src_var)
+            ov_res = PRECISION_RESIDUAL_MAP.get(ov_var)
             if isinstance(raw_val, dict):
                 keep_direct = {}
                 move_ov = (
                     dict(p_data[ov_var]) if isinstance(p_data.get(ov_var), dict) else {}
+                )
+                ov_res_dict = (
+                    dict(p_data[ov_res])
+                    if (ov_res and isinstance(p_data.get(ov_res), dict))
+                    else {}
                 )
                 moved_any = False
                 for p_k, v_k in raw_val.items():
                     if _can_redirect_at(src_var, p_k):
                         if p_k not in move_ov:
                             move_ov[p_k] = v_k
+                            if ov_res and ov_res != src_res and v_k is not None:
+                                r_k = _scalar_residual(v_k)
+                                if r_k != 0.0 or p_k not in ov_res_dict:
+                                    ov_res_dict[p_k] = r_k
                         moved_any = True
                     else:
                         keep_direct[p_k] = v_k
@@ -941,10 +1005,16 @@ def preprocess_ltss_mn_situation(
                     else:
                         p_data.pop(src_var, None)
                     p_data[ov_var] = move_ov
+                    if ov_res and ov_res != src_res and ov_res_dict:
+                        p_data[ov_res] = ov_res_dict
             elif _can_redirect_at(src_var, default_period):
                 p_data.pop(src_var, None)
                 if ov_var not in p_data:
                     p_data[ov_var] = raw_val
+                    if ov_res and ov_res != src_res and raw_val is not None:
+                        r_s = _scalar_residual(raw_val)
+                        if r_s != 0.0 or ov_res not in p_data:
+                            p_data[ov_res] = r_s
     return out
 
 
@@ -1362,6 +1432,24 @@ def install_ltss_mn_input_hooks():
                                 is_noop_write = False
                         if not ov_already_same:
                             set_input(ov_holder, period, ov_new, branch_name)
+                        ov_res_name = PRECISION_RESIDUAL_MAP.get(ov_name)
+                        if (
+                            ov_res_name is not None
+                            and ov_res_name != res_name
+                            and ov_res_name in sim.tax_benefit_system.variables
+                        ):
+                            ov_res_holder = sim.get_holder(ov_res_name)
+                            if not ov_res_holder.variable.is_neutralized:
+                                ov_r_val = (
+                                    arr64 - arr64.astype(np.float32).astype(np.float64)
+                                ).astype(np.float32)
+                                if ov_r_val.ndim == 0 and norm_scalar_arr is not None:
+                                    ov_r_val = np.full(
+                                        norm_scalar_arr.shape,
+                                        float(ov_r_val.item()),
+                                        dtype=np.float32,
+                                    )
+                                set_input(ov_res_holder, period, ov_r_val, branch_name)
         m_var = _ALL_MARKER_MAP.get(var_name)
         if m_var is not None and not in_builder and not holder.variable.is_neutralized:
             if sim is not None and m_var in sim.tax_benefit_system.variables:

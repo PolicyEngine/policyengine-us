@@ -559,6 +559,9 @@ class medicaid_ltss_financial_pathway(Variable):
         # INSTITUTIONAL_MEDICALLY_NEEDY spenddown (no Miller Trust).
         ci_override = person("medicaid_ltss_countable_income_override", period)
         ci_override_res = person(
+            "medicaid_ltss_countable_income_override_precision_residual", period
+        )
+        ci_direct_res = person(
             "medicaid_ltss_countable_income_precision_residual", period
         )
         pathway_income64 = np.where(
@@ -577,7 +580,7 @@ class medicaid_ltss_financial_pathway(Variable):
         ):
             direct_ci = np.asarray(
                 person("medicaid_ltss_countable_income", period), dtype=np.float32
-            ).astype(np.float64) + np.asarray(ci_override_res, dtype=np.float32).astype(
+            ).astype(np.float64) + np.asarray(ci_direct_res, dtype=np.float32).astype(
                 np.float64
             )
             _ci_mk_h_pw = (
@@ -1459,6 +1462,9 @@ class medicaid_ltss_financial_pathway(Variable):
             ri_ssi_ci = ri_unearned - ri_u_dis + ri_c_earned
             ri_ov_t = person("medicaid_ltss_countable_income_override", period)
             ri_ov_res_t = person(
+                "medicaid_ltss_countable_income_override_precision_residual", period
+            )
+            ri_dir_res_t = person(
                 "medicaid_ltss_countable_income_precision_residual", period
             )
             ri_has_ov = ri_ov_t >= 0
@@ -1491,6 +1497,7 @@ class medicaid_ltss_financial_pathway(Variable):
                 )
             )
             ri_no_gross = (ri_earned == 0.0) & (ri_unearned_gross == 0.0)
+            ri_dir_row = np.zeros(person.count, dtype=bool)
             if ri_direct_holder_override:
                 ri_ci_mk_h = (
                     person.get_holder("medicaid_ltss_countable_income_explicit_marker")
@@ -1510,31 +1517,22 @@ class medicaid_ltss_financial_pathway(Variable):
                         dtype=bool,
                     )
                     ri_dir_val64 = _ri_with_res64(
-                        person("medicaid_ltss_countable_income", period), ri_ov_res_t
+                        person("medicaid_ltss_countable_income", period), ri_dir_res_t
                     )
                     ri_ssi_ci = np.where(
                         ri_dir_row & (~ri_has_ov),
                         np.maximum(ri_dir_val64 - ri_gen_excl, 0.0),
                         ri_ssi_ci,
                     )
-                else:
-                    ri_ssi_ci = np.where(
-                        ri_no_gross & (pathway_income64 > 0.0) & (~ri_has_ov),
-                        np.maximum(pathway_income64 - ri_gen_excl, 0.0),
-                        ri_ssi_ci,
-                    )
-            if np.any(ri_has_ov):
-                ri_ssi_ci = np.where(
-                    ri_has_ov,
-                    np.maximum(ri_ov64 - ri_gen_excl, 0.0),
-                    ri_ssi_ci,
-                )
-            else:
-                ri_ssi_ci = np.where(
-                    ri_no_gross,
+            ri_ssi_ci = np.where(
+                ri_has_ov,
+                np.maximum(ri_ov64 - ri_gen_excl, 0.0),
+                np.where(
+                    ri_no_gross & (~ri_dir_row),
                     np.maximum(pathway_income64 - ri_gen_excl, 0.0),
                     ri_ssi_ci,
-                )
+                ),
+            )
             ri_mn_below_floor = (state == states.RI) & (
                 np.round(ri_ssi_ci, 6) <= np.round(special_limit64, 6)
             )
