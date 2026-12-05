@@ -20,7 +20,13 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
         "exceed the special income limit ($2,982), reaches or exceeds the "
         "ceiling, or if total deposits fall short of pre-trust countable "
         "income (excluding non-income VA Aid & Attendance and federal "
-        "non-income payments)."
+        "non-income payments). Under federal statute 42 U.S.C. § 1396p(d)(4)(B)(ii) "
+        "(governing over narrower post-establishment payback wording in OAC "
+        "317:35-5-41.6(a)(6)(B)(vii); conflict "
+        "us-ok:medicaid-ltss-mipt-payback-scope), callers should report MIPT "
+        "deposits only for trusts whose payback clause repays total Medicaid "
+        "paid on behalf of the individual upon death, up to the remaining "
+        "balance in the trust."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/oklahoma/OAC-317-35-5-41.6",

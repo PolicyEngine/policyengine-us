@@ -6,6 +6,14 @@ Extracted: Verbatim OAC 317:35-5-41.6(a)(6)(B), OAC 317:35-19-20, OKDHS Appendix
 (i) The individual is in need of long-term care and has countable income above the categorically needy standard for long-term care (OKDHS Appendix C-1 Schedule VIII.B) but less than the average cost of nursing home care per month (OKDHS Appendix C-1 Schedule VIII.B).
 (ii) The trust is composed only of pension, social security, or other income of the individual along with accumulated income in the trust. Resources cannot be included in the trust.
 (iii) All income is paid into the trust and the applicant is not eligible until the trust is established and the monthly income has been paid into the trust.
+(vii) The State will receive all amounts remaining in the trust up to an amount equal to the total SoonerCare benefits paid on behalf of the individual subsequent to the date of establishment of the trust.
+
+=== Oklahoma MIPT Remainder-Payback Scope Conflict (42 U.S.C. § 1396p(d)(4)(B)(ii) vs. OAC 317:35-5-41.6(a)(6)(B)(vii)) ===
+42 U.S.C. § 1396p(d)(4)(B)(ii) (https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396p.htm):
+"(ii) the State will receive all amounts remaining in the trust upon the death of such individual up to an amount equal to the total medical assistance paid on behalf of the individual under a State plan under this subchapter;"
+OAC 317:35-5-41.6(a)(6)(B)(vii) (https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/eligibility-and-countable-income/countable-income-and-resources/trust-accounts.html):
+"(vii) The State will receive all amounts remaining in the trust up to an amount equal to the total SoonerCare benefits paid on behalf of the individual subsequent to the date of establishment of the trust."
+Conflict (us-ok:medicaid-ltss-mipt-payback-scope): Federal statute requires remainder payback up to the remaining balance in the trust for total medical assistance paid on behalf of the individual, whereas OAC 317:35-5-41.6(a)(6)(B)(vii) limits payback to SoonerCare benefits paid subsequent to the date of establishment of the trust. PolicyEngine US follows federal statute in its shared QIT/MIPT input contract (medicaid_ltss_unearned_income_deposited_to_qit, medicaid_ltss_earned_income_deposited_to_qit, and ok_medicaid_ltss_income_trust_invalid).
 
 === OAC 317:35-19-20 (30-Day Institutional Stay Deemed Met Upon Death) ===
 The rules on determination of income and resources are applicable only when an individual has entered a NF and is likely to remain under care for 30 consecutive days. The 30-day requirement is considered to have been met even if it is interrupted by a hospital stay or the individual is deceased before the 30-day period ends.

@@ -255,6 +255,42 @@ class medicaid_ltss_financial_pathway(Variable):
                 "ky_medicaid_ltss_institutional_separation_explicit_marker",
             )
         )
+        ky_on_magi_medicaid = person("ky_medicaid_ltss_receives_magi_medicaid", period)
+        sim_mc = getattr(person, "simulation", None)
+        b_mc = (
+            getattr(sim_mc, "branch_name", "default")
+            if sim_mc is not None
+            else "default"
+        )
+        mc_h = person.get_holder("medicaid_category") if sim_mc is not None else None
+        ky_explicit_abd_cat = np.zeros(person.count, dtype=bool)
+        if mc_h is not None and period.this_year in mc_h.get_input_periods(
+            branch_name=b_mc
+        ):
+            mc_val = person("medicaid_category", period.this_year)
+            mc_vals = mc_val.possible_values
+            ky_on_magi_medicaid = ky_on_magi_medicaid | (
+                (mc_val == mc_vals.PREGNANT)
+                | (mc_val == mc_vals.PARENT)
+                | (mc_val == mc_vals.ADULT)
+                | (mc_val == mc_vals.INFANT)
+                | (mc_val == mc_vals.YOUNG_CHILD)
+                | (mc_val == mc_vals.OLDER_CHILD)
+                | (mc_val == mc_vals.YOUNG_ADULT)
+            )
+            ky_explicit_abd_cat = (
+                (mc_val == mc_vals.SSI_RECIPIENT)
+                | (mc_val == mc_vals.SENIOR_OR_DISABLED)
+                | (mc_val == mc_vals.MEDICALLY_NEEDY)
+                | (mc_val == mc_vals.WORKING_DISABLED_BUY_IN)
+            )
+        ky_on_magi_medicaid = ky_on_magi_medicaid | (
+            person("is_pregnant", period.this_year) & ~ky_explicit_abd_cat
+        )
+        ky_abd_medicaid_participant = (
+            person("is_ssi_aged_blind_disabled", period.this_year)
+            & ~ky_on_magi_medicaid
+        )
         same_facility_unmodeled_couple = ky_explicit_sep_unmodeled | (
             ((state == states.NJ) | (state == states.GA) | (state == states.KY))
             & (person.marital_unit.nb_persons() == 2)
@@ -287,11 +323,7 @@ class medicaid_ltss_financial_pathway(Variable):
                                 period,
                             )
                             & (
-                                person.marital_unit.sum(
-                                    person(
-                                        "is_ssi_aged_blind_disabled", period.this_year
-                                    )
-                                )
+                                person.marital_unit.sum(ky_abd_medicaid_participant)
                                 >= 2
                             )
                         )

@@ -21246,4 +21246,30 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11766
   state: ruled
-  note: Federal statute (42 U.S.C. section 1396p(d)(4)(B)(ii)) governs; trust legality is caller-validated, and medicaid_ltss_unearned_income_deposited_to_qit documents that Arkansas callers must report deposits only for trusts containing a federal total-assistance payback clause.
+  note: Federal statute (42 U.S.C. section 1396p(d)(4)(B)(ii)) governs; trust legality is caller-validated, and medicaid_ltss_unearned_income_deposited_to_qit and medicaid_ltss_earned_income_deposited_to_qit document that Arkansas callers must report deposits only for trusts containing a federal total-assistance payback clause (up to the remaining balance in the trust).
+- id: us-ok:medicaid-ltss-mipt-payback-scope
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Must an Oklahoma Medicaid Income Pension Trust (MIPT) reimburse the State upon the beneficiary's death for total medical assistance paid on behalf of the individual (up to the remaining balance in the trust) under 42 U.S.C. section 1396p(d)(4)(B)(ii), or only for SoonerCare benefits paid subsequent to the date of establishment of the trust under OAC 317:35-5-41.6(a)(6)(B)(vii)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(d)(4)(B)(ii)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396p.htm
+  - kind: regulation
+    citation: Okla. Admin. Code section 317:35-5-41.6(a)(6)(B)(vii)
+    url: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/eligibility-and-countable-income/countable-income-and-resources/trust-accounts.html
+  readings:
+    statute: 42 U.S.C. section 1396p(d)(4)(B)(ii) requires a qualifying income trust to provide that upon the individual's death the State will receive all amounts remaining in the trust up to an amount equal to the total medical assistance paid on behalf of the individual under the State plan.
+    other: OAC 317:35-5-41.6(a)(6)(B)(vii) restricts the remainder-payback obligation to total SoonerCare benefits paid on behalf of the individual subsequent to the date of establishment of the trust.
+  example: An Oklahoma nursing-facility applicant with $3,500 monthly unearned income, prior SoonerCare assistance, and an MIPT paying back only post-establishment benefits has $0 federally qualifying MIPT deposit ($3,500 countable income, failing the $2,982 cap) under 42 U.S.C. section 1396p(d)(4)(B)(ii), whereas supplying $3,500 under OAC 317:35-5-41.6(a)(6)(B)(vii)'s narrower payback rule would yield $0 countable income and pass.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/ok_medicaid_ltss_income_trust_invalid.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_unearned_income_deposited_to_qit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: Federal statute (42 U.S.C. section 1396p(d)(4)(B)(ii)) governs; trust legality is caller-validated, and ok_medicaid_ltss_income_trust_invalid plus the shared QIT deposit variables document that Oklahoma callers must report MIPT deposits only for trusts containing a federal total-assistance payback clause (up to the remaining balance in the trust).

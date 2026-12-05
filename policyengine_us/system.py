@@ -140,6 +140,92 @@ class UnreformedBuild:
 _PENDING_LTCI_MULTIDIM = ContextVar("_pe_us_pending_ltci_multidim", default=None)
 
 
+def _core_latest_input_key(p_obj, def_period="month"):
+    from policyengine_core import periods as pe_periods
+
+    try:
+        from policyengine_core.simulations import simulation as _pe_sim_mod
+
+        if hasattr(_pe_sim_mod, "_latest_input_key"):
+            return _pe_sim_mod._latest_input_key(p_obj, def_period)
+    except Exception:
+        pass
+    return (
+        p_obj.unit == def_period,
+        p_obj.start,
+        p_obj.stop,
+        pe_periods.unit_weight(p_obj.unit),
+        str(p_obj),
+    )
+
+
+def _resolve_param_node(parameters, param_path):
+    node = parameters
+    for part in str(param_path).split("."):
+        node = getattr(node, part)
+    return node
+
+
+def _core_uprating_factor(parameters, uprating_path, src_start, dst_start):
+    if not uprating_path or parameters is None:
+        return 1.0
+    try:
+        from policyengine_core.simulations import simulation as _pe_sim_mod
+
+        uprating_param = _resolve_param_node(parameters, uprating_path)
+
+        def _idx_val(inst):
+            if hasattr(_pe_sim_mod, "_uprating_index_value"):
+                return _pe_sim_mod._uprating_index_value(uprating_param, inst)
+            val = uprating_param(inst)
+            if val is not None:
+                return val
+            defined = [
+                v_at
+                for v_at in getattr(uprating_param, "values_list", [])
+                if v_at.value is not None
+            ]
+            if not defined:
+                return None
+            inst_s = str(inst)
+            for v_at in defined:
+                if v_at.instant_str <= inst_s:
+                    return v_at.value
+            return defined[-1].value
+
+        v_src = _idx_val(src_start)
+        v_dst = _idx_val(dst_start)
+        if v_src is None or v_dst is None or v_src == 0:
+            return 1.0
+        return float(v_dst) / float(v_src)
+    except Exception:
+        return 1.0
+
+
+def _is_valid_ltci_axis(ax, n_people):
+    import math
+    import numpy as np
+
+    ax_i = ax.get("index", 0)
+    if (
+        not isinstance(ax_i, (int, np.integer))
+        or isinstance(ax_i, bool)
+        or not (0 <= int(ax_i) < n_people)
+    ):
+        return False
+    cnt = ax.get("count")
+    if not isinstance(cnt, (int, np.integer)) or isinstance(cnt, bool) or int(cnt) < 1:
+        return False
+    try:
+        mn = float(ax["min"])
+        mx = float(ax["max"])
+        if not (math.isfinite(mn) and math.isfinite(mx)):
+            return False
+    except Exception:
+        return False
+    return True
+
+
 def _install_ltci_multidim_hook():
     from policyengine_core.simulations.simulation_builder import SimulationBuilder
 
@@ -198,16 +284,76 @@ def _install_ltci_multidim_hook():
             meshes = [m.reshape(cell_count) for m in np.meshgrid(*linspaces)]
         else:
             meshes = [np.arange(cell_count, dtype=np.float64)]
+
+        def _eval_axis_grid(dim_i, ax_min, ax_max, ax_cnt):
+            if ax_cnt <= 1:
+                return np.full(cell_count, float(ax_min), dtype=np.float64)
+            return float(ax_min) + meshes[dim_i] * (
+                float(ax_max) - float(ax_min)
+            ) / float(ax_cnt - 1)
+
         cleanup_sentinels = []
         for entry in pending:
             if entry[0] == "cleanup_sentinel":
                 cleanup_sentinels.append(entry[1])
                 continue
-            if entry[0] == "carry_from":
-                _, p_idx_c, src_mp, dst_mp = entry
-                src_arr = self.get_input(ltci_key, str(src_mp))
-                if src_arr is None:
+            if entry[0] == "check_consistent":
+                _, p_idx_chk, po_chk, spec_chk, cov_chk = entry
+                if spec_chk[0] == "static":
+                    exp_vals = np.full(cell_count, float(spec_chk[1]), dtype=np.float64)
+                else:
+                    _, d_chk, mn_chk, mx_chk, cnt_chk = spec_chk
+                    exp_vals = _eval_axis_grid(d_chk, mn_chk, mx_chk, cnt_chk)
+                cov_sum_chk = np.zeros(cell_count, dtype=np.float64)
+                for mp_chk in cov_chk:
+                    arr_chk = self.get_input(ltci_key, str(mp_chk))
+                    if arr_chk is None:
+                        continue
+                    if arr_chk.size == step:
+                        cov_sum_chk += float(arr_chk[p_idx_chk])
+                    else:
+                        cov_sum_chk += np.asarray(
+                            arr_chk[p_idx_chk::step], dtype=np.float64
+                        )
+                if not np.all(np.abs(exp_vals - cov_sum_chk) <= 1e-3):
+                    raise ValueError(
+                        f"Inconsistent input: variable {ltci_key} has already been set for all months contained in period {po_chk}, and value {exp_vals} provided for {po_chk} doesn't match the total ({cov_sum_chk})."
+                    )
+                continue
+            if entry[0] == "synth_carry":
+                _, p_idx_c, win_src, dst_mp, factor_c = entry
+                src_kind = win_src[0]
+                if src_kind == "buffer_month":
+                    src_arr = self.get_input(ltci_key, str(win_src[1]))
+                    if src_arr is None:
+                        continue
+                    if src_arr.size == step:
+                        src_vals = np.full(
+                            cell_count, float(src_arr[p_idx_c]), dtype=np.float64
+                        )
+                    else:
+                        src_vals = np.asarray(src_arr[p_idx_c::step], dtype=np.float64)
+                elif src_kind in ("axis_1mo", "axis_raw"):
+                    dim_c, mn_c, mx_c, cnt_c = win_src[1]
+                    src_vals = _eval_axis_grid(dim_c, mn_c, mx_c, cnt_c)
+                elif src_kind == "axis_div":
+                    dim_c, mn_c, mx_c, cnt_c, cov_c, n_rem_c = win_src[1]
+                    ann_vals = _eval_axis_grid(dim_c, mn_c, mx_c, cnt_c)
+                    cov_sum_c = np.zeros(cell_count, dtype=np.float64)
+                    for mp_c in cov_c:
+                        c_arr = self.get_input(ltci_key, str(mp_c))
+                        if c_arr is None:
+                            continue
+                        if c_arr.size == step:
+                            cov_sum_c += float(c_arr[p_idx_c])
+                        else:
+                            cov_sum_c += np.asarray(
+                                c_arr[p_idx_c::step], dtype=np.float64
+                            )
+                    src_vals = (ann_vals - cov_sum_c) / float(n_rem_c)
+                else:
                     continue
+                carried_vals = src_vals * float(factor_c)
                 dst_str = str(dst_mp)
                 dst_arr = self.get_input(ltci_key, dst_str)
                 if dst_arr is None:
@@ -216,11 +362,17 @@ def _install_ltci_multidim_hook():
                     dst_arr = np.array(dst_arr, copy=True)
                     if dst_arr.size == step:
                         dst_arr = np.tile(dst_arr, cell_count)
-                if src_arr.size == step:
-                    dst_arr[p_idx_c::step] = src_arr[p_idx_c]
-                else:
-                    dst_arr[p_idx_c::step] = src_arr[p_idx_c::step]
+                dst_arr[p_idx_c::step] = carried_vals.astype(dst_arr.dtype)
                 self.input_buffer.setdefault(ltci_key, {})[dst_str] = dst_arr
+                if has_marker:
+                    m_arr = self.get_input(marker_key, dst_str)
+                    if m_arr is not None:
+                        if m_arr.size == step:
+                            m_arr = np.tile(m_arr, cell_count)
+                        else:
+                            m_arr = np.array(m_arr, copy=True)
+                        m_arr[p_idx_c::step] = False
+                        self.input_buffer.setdefault(marker_key, {})[dst_str] = m_arr
                 continue
             p_idx, _yp, annual_spec, covered_months, rem_months = entry
             if not rem_months:
@@ -231,12 +383,7 @@ def _install_ltci_multidim_hook():
                 )
             else:
                 _, dim_i, ax_min, ax_max, ax_cnt = annual_spec
-                if ax_cnt <= 1:
-                    annual_vals = np.full(cell_count, float(ax_min), dtype=np.float64)
-                else:
-                    annual_vals = float(ax_min) + meshes[dim_i] * (
-                        float(ax_max) - float(ax_min)
-                    ) / float(ax_cnt - 1)
+                annual_vals = _eval_axis_grid(dim_i, ax_min, ax_max, ax_cnt)
             covered_sum = np.zeros(cell_count, dtype=np.float64)
             for mp in covered_months:
                 arr = self.get_input(ltci_key, str(mp))
@@ -374,8 +521,44 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                     return [fm.offset(i, "month") for i in range(12 * p_obj_in.size)]
                 return []
 
+            def _ltci_canon_period(raw_p_in):
+                # Core's SimulationBuilder round-trips period keys through str(),
+                # which normalizes e.g. "month:2026-01:12" to "2026" (unit="year")
+                # while keeping "month:2026-06:2" as unit="month".
+                return pe_periods.period(str(pe_periods.period(str(raw_p_in))))
+
+            def _ltci_is_divided(p_obj_in):
+                # Core invokes set_input_divide_by_period only across units
+                # (Holder.set_input: period.unit != variable.definition_period).
+                return (
+                    ltci_set_input_name == "set_input_divide_by_period"
+                    and p_obj_in.unit != "month"
+                    and len(_ltci_period_months(p_obj_in)) > 1
+                )
+
+            # Unconditionally canonicalize LTCI axis period strings (e.g.
+            # "year:2026:1" -> "2026") so lone noncanonical axes under
+            # set_input=None never trigger KeyError on input_buffer lookup.
+            if axes_list is not None:
+                for dim in axes_list:
+                    if not isinstance(dim, list):
+                        continue
+                    for ax in dim:
+                        if isinstance(ax, dict) and ax.get("name") == ltci_key:
+                            raw_ax_p = ax.get("period")
+                            if raw_ax_p is not None:
+                                try:
+                                    canon_ax_p = str(_ltci_canon_period(raw_ax_p))
+                                    if str(raw_ax_p) != canon_ax_p:
+                                        ax["period"] = canon_ax_p
+                                        axes_changed = True
+                                except Exception:
+                                    pass
+
             ltci_month_periods = set()
-            ltci_multi_periods = set()
+            ltci_divided_periods = set()
+            ltci_nondiv_multi_periods = set()
+            n_people_ltci = len(people)
 
             for pid, p_data in people.items():
                 if not isinstance(p_data, dict) or ltci_key not in p_data:
@@ -394,12 +577,15 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                     if isinstance(raw_v, dict) and raw_v[raw_p] is None:
                         continue
                     try:
-                        p_obj = pe_periods.period(str(raw_p))
+                        p_obj = _ltci_canon_period(raw_p)
                         ms_p = _ltci_period_months(p_obj)
                         if len(ms_p) == 1:
                             ltci_month_periods.add(ms_p[0])
                         elif len(ms_p) > 1:
-                            ltci_multi_periods.add(p_obj)
+                            if _ltci_is_divided(p_obj):
+                                ltci_divided_periods.add(p_obj)
+                            else:
+                                ltci_nondiv_multi_periods.add(p_obj)
                     except Exception:
                         pass
             if axes_list is not None:
@@ -407,64 +593,75 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                     if not isinstance(dim, list):
                         continue
                     for ax in dim:
-                        if isinstance(ax, dict) and ax.get("name") == ltci_key:
+                        if (
+                            isinstance(ax, dict)
+                            and ax.get("name") == ltci_key
+                            and _is_valid_ltci_axis(ax, n_people_ltci)
+                        ):
                             ax_p = ax.get("period") or default_period
                             if ax_p is not None:
                                 try:
-                                    p_obj = pe_periods.period(str(ax_p))
+                                    p_obj = _ltci_canon_period(ax_p)
                                     ms_p = _ltci_period_months(p_obj)
                                     if len(ms_p) == 1:
                                         ltci_month_periods.add(ms_p[0])
                                     elif len(ms_p) > 1:
-                                        ltci_multi_periods.add(p_obj)
+                                        if _ltci_is_divided(p_obj):
+                                            ltci_divided_periods.add(p_obj)
+                                        else:
+                                            ltci_nondiv_multi_periods.add(p_obj)
                                 except Exception:
                                     pass
 
-            # Transitive closure of multi-month LTCI periods intersecting any
-            # 1-month LTCI input/axis — OR, under set_input_divide_by_period,
-            # intersecting any other distinct multi-month LTCI period — so
-            # overlapping annual/multi-year/fiscal-year inputs never cross-zero
-            # or drift in remainder precision across unrelated applicants.
-            affected_multi = set()
-            if ltci_multi_periods and (
-                ltci_month_periods
-                or (
-                    ltci_set_input_name == "set_input_divide_by_period"
-                    and len(ltci_multi_periods) >= 2
-                )
+            # Transitive closure of divided (year-unit) LTCI periods
+            # intersecting any 1-month LTCI input/axis or another distinct
+            # divided period. Same-unit multi-month inputs (e.g.
+            # month:2026-06:2) and set_input=None multi-month inputs are
+            # never divided — they are preserved intact and synthesized via
+            # exact Core carry/uprating for any target 1-month period written
+            # by another applicant.
+            affected_divided = set()
+            if ltci_divided_periods and (
+                ltci_month_periods or len(ltci_divided_periods) >= 2
             ):
-                multi_months_map = {
-                    mp: set(_ltci_period_months(mp)) for mp in ltci_multi_periods
+                div_months_map = {
+                    mp: set(_ltci_period_months(mp)) for mp in ltci_divided_periods
                 }
                 affected_months = set(ltci_month_periods)
-                if ltci_set_input_name == "set_input_divide_by_period":
-                    multi_list = list(ltci_multi_periods)
-                    for idx_i, mp_i in enumerate(multi_list):
-                        ms_i = multi_months_map[mp_i]
-                        for mp_j in multi_list[idx_i + 1 :]:
-                            if ms_i & multi_months_map[mp_j]:
-                                affected_multi.add(mp_i)
-                                affected_multi.add(mp_j)
-                                affected_months.update(ms_i)
-                                affected_months.update(multi_months_map[mp_j])
+                div_list = list(ltci_divided_periods)
+                for idx_i, mp_i in enumerate(div_list):
+                    ms_i = div_months_map[mp_i]
+                    for mp_j in div_list[idx_i + 1 :]:
+                        if ms_i & div_months_map[mp_j]:
+                            affected_divided.add(mp_i)
+                            affected_divided.add(mp_j)
+                            affected_months.update(ms_i)
+                            affected_months.update(div_months_map[mp_j])
                 changed_aff = True
                 while changed_aff:
                     changed_aff = False
-                    for mp_multi in ltci_multi_periods:
-                        if mp_multi in affected_multi:
+                    for mp_div in ltci_divided_periods:
+                        if mp_div in affected_divided:
                             continue
-                        ms_m = multi_months_map[mp_multi]
+                        ms_m = div_months_map[mp_div]
                         if ms_m & affected_months:
-                            affected_multi.add(mp_multi)
+                            affected_divided.add(mp_div)
                             affected_months.update(ms_m)
                             changed_aff = True
 
             ltci_sentinel_periods = set()
             ltci_carry_synthetic_pairs = set()
-            if affected_multi and (
+            need_ltci_isolation = (
                 ltci_set_input_name == "set_input_divide_by_period"
                 or ltci_set_input is None
-            ):
+            ) and (
+                bool(affected_divided)
+                or (
+                    bool(ltci_month_periods)
+                    and (bool(ltci_divided_periods) or bool(ltci_nondiv_multi_periods))
+                )
+            )
+            if need_ltci_isolation:
                 from policyengine_core import tools as _pe_tools
 
                 def _ltci_eval_float(raw_num):
@@ -472,21 +669,29 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         raw_num = _pe_tools.eval_expression(raw_num)
                     return float(raw_num)
 
-                person_keys_ltci = list(people.keys())
                 ltci_v = self.variables.get(ltci_key)
+                ltci_has_adds_subs = ltci_v is not None and bool(
+                    getattr(ltci_v, "adds", None) or getattr(ltci_v, "subtracts", None)
+                )
+                ltci_can_uprate = (
+                    ltci_v is not None
+                    and getattr(ltci_v, "uprating", None) is not None
+                    and not ltci_has_adds_subs
+                )
                 ltci_can_carry = (
                     bool(getattr(self, "auto_carry_over_input_variables", True))
                     and ltci_v is not None
-                    and not getattr(ltci_v, "adds", None)
-                    and not getattr(ltci_v, "subtracts", None)
+                    and getattr(ltci_v, "calculate_output", None) is None
+                    and not ltci_has_adds_subs
                 )
-                # Collect all LTCI axes per person across dimensions.
-                # Canonicalize multi-month periods by their exact month tuple
-                # so equivalent forms (e.g. "2026", "year:2026:1", and
-                # "month:2026-01:12") collide identically to Core.
+
+                # Collect valid LTCI axes per person across dimensions.
+                # Invalid / out-of-range axes are left untouched for Core to reject.
                 person_1mo_axes = {}
-                person_multi_axes = {}
-                person_all_noset_multi_axes = {}
+                person_divided_axes = {}
+                person_divided_axis_order = {}
+                person_unaff_div_axes = {}
+                person_nondiv_axes = {}
                 axis_entries_by_dim = {}
                 if axes_list is not None:
                     for dim_i, dim in enumerate(axes_list):
@@ -494,40 +699,68 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                             continue
                         for ax_pos, ax in enumerate(dim):
                             if not (
-                                isinstance(ax, dict) and ax.get("name") == ltci_key
+                                isinstance(ax, dict)
+                                and ax.get("name") == ltci_key
+                                and _is_valid_ltci_axis(ax, n_people_ltci)
                             ):
                                 continue
                             ax_p_r = ax.get("period") or default_period
                             try:
-                                ax_p_o = pe_periods.period(str(ax_p_r))
+                                ax_p_o = _ltci_canon_period(ax_p_r)
                             except Exception:
                                 continue
                             ax_i = int(ax.get("index", 0))
                             ms_a = _ltci_period_months(ax_p_o)
+                            ax_mn = float(ax["min"])
+                            ax_mx = float(ax["max"])
+                            ax_cnt = int(ax["count"])
                             if len(ms_a) == 1:
                                 person_1mo_axes.setdefault(ax_i, {})[ms_a[0]] = (
                                     dim_i,
-                                    ax,
+                                    ax_mn,
+                                    ax_mx,
+                                    ax_cnt,
                                 )
-                            elif ax_p_o in affected_multi:
+                            elif _ltci_is_divided(ax_p_o):
                                 span_a = tuple(ms_a)
-                                person_multi_axes.setdefault(ax_i, {})[span_a] = (
-                                    ax_p_o,
+                                if ax_p_o in affected_divided:
+                                    # Preserve first insertion position on repeated
+                                    # axes (matches Core's dict key ordering).
+                                    person_divided_axis_order.setdefault(
+                                        ax_i, {}
+                                    ).setdefault(span_a, (dim_i, ax_pos))
+                                    person_divided_axes.setdefault(ax_i, {})[span_a] = (
+                                        ax_p_o,
+                                        dim_i,
+                                        ax_pos,
+                                        ax,
+                                    )
+                                    axis_entries_by_dim.setdefault(dim_i, set()).add(
+                                        ax_pos
+                                    )
+                                else:
+                                    person_unaff_div_axes.setdefault(ax_i, {})[
+                                        span_a
+                                    ] = (
+                                        ax_p_o,
+                                        dim_i,
+                                        ax_pos,
+                                        ax_mn,
+                                        ax_mx,
+                                        ax_cnt,
+                                    )
+                            elif len(ms_a) > 1:
+                                person_nondiv_axes.setdefault(ax_i, {})[ax_p_o] = (
                                     dim_i,
-                                    ax_pos,
-                                    ax,
+                                    ax_mn,
+                                    ax_mx,
+                                    ax_cnt,
                                 )
-                                person_all_noset_multi_axes.setdefault(ax_i, []).append(
-                                    (ax_p_o, dim_i, ax_pos, ms_a)
-                                )
-                                axis_entries_by_dim.setdefault(dim_i, set()).add(ax_pos)
 
                 pending_multidim = []
                 used_sentinel_months = {str(p_m) for p_m in ltci_month_periods}
                 rewritten_months = set()
-                person_covered_months = {}
-                person_dynamic_months = {}
-                person_static_month_vals = {}
+                person_cand_by_period = {}
 
                 def _alloc_sentinel():
                     for s_yr in range(1800, 1850):
@@ -541,6 +774,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
 
                 for p_idx, (pid, p_data) in enumerate(people.items()):
                     if not isinstance(p_data, dict):
+                        person_cand_by_period[p_idx] = {}
                         continue
                     has_static = ltci_key in p_data
                     out_d = {}
@@ -551,18 +785,23 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         elif raw_v is not None and default_period is not None:
                             out_d = {str(default_period): raw_v}
                     p_1mo_ax = person_1mo_axes.get(p_idx, {})
-                    p_multi_ax = person_multi_axes.get(p_idx, {})
+                    p_div_ax = person_divided_axes.get(p_idx, {})
+                    p_div_ax_ord = person_divided_axis_order.get(p_idx, {})
+                    p_unaff_ax = person_unaff_div_axes.get(p_idx, {})
+                    p_nondiv_ax = person_nondiv_axes.get(p_idx, {})
 
                     static_1mo = {}
-                    static_multi = {}
-                    static_multi_keys = {}
-                    static_multi_order = {}
-                    unaffected_static_multi = []
+                    static_div = {}
+                    static_div_keys = {}
+                    static_div_order = {}
+                    unaff_static_div = {}
+                    unaff_static_div_order = {}
+                    static_nondiv_multi = {}
                     for order_pos, (k_orig, v_orig) in enumerate(list(out_d.items())):
                         if v_orig is None:
                             continue
                         try:
-                            po_orig = pe_periods.period(str(k_orig))
+                            po_orig = _ltci_canon_period(k_orig)
                         except Exception:
                             continue
                         ms_o = _ltci_period_months(po_orig)
@@ -572,13 +811,17 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                             continue
                         if len(ms_o) == 1:
                             static_1mo[ms_o[0]] = (k_orig, val_f)
-                        elif po_orig in affected_multi:
+                        elif _ltci_is_divided(po_orig):
                             span_o = tuple(ms_o)
-                            static_multi[span_o] = (po_orig, k_orig, val_f)
-                            static_multi_keys.setdefault(span_o, []).append(k_orig)
-                            static_multi_order.setdefault(span_o, order_pos)
+                            if po_orig in affected_divided:
+                                static_div[span_o] = (po_orig, k_orig, val_f)
+                                static_div_keys.setdefault(span_o, []).append(k_orig)
+                                static_div_order.setdefault(span_o, order_pos)
+                            else:
+                                unaff_static_div[span_o] = (po_orig, ms_o, val_f)
+                                unaff_static_div_order.setdefault(span_o, order_pos)
                         elif len(ms_o) > 1:
-                            unaffected_static_multi.append((order_pos, ms_o, val_f))
+                            static_nondiv_multi[po_orig] = val_f
 
                     covered_months = set(static_1mo.keys()) | set(p_1mo_ax.keys())
                     dynamic_months = set(p_1mo_ax.keys())
@@ -587,99 +830,198 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         for mp_k, (_, val_k) in static_1mo.items()
                         if mp_k not in p_1mo_ax
                     }
-                    # Track unaffected earlier multi-month inputs (e.g. 2025
-                    # annual LTCI) as read-only carry-forward sources so
-                    # rewriting 2026 inputs never breaks cross-year carry.
-                    if (
-                        unaffected_static_multi
-                        and ltci_set_input_name == "set_input_divide_by_period"
-                    ):
-                        unaffected_static_multi.sort(
-                            key=lambda item: (len(item[1]), item[0])
-                        )
-                        for _uo, u_ms, u_val in unaffected_static_multi:
+
+                    # Per-person isolated input candidate pool for exact Core
+                    # carry/uprating synthesis.
+                    cands = {}
+                    for mp_k, (_, val_k) in static_1mo.items():
+                        cands[mp_k] = ("static", val_k)
+                    for mp_k, ax_spec_1 in p_1mo_ax.items():
+                        cands[mp_k] = ("axis_1mo", ax_spec_1)
+                    for po_s, val_s in static_nondiv_multi.items():
+                        cands[po_s] = ("static", val_s)
+                    for po_a, ax_spec_nd in p_nondiv_ax.items():
+                        cands[po_a] = ("axis_raw", ax_spec_nd)
+
+                    # Track unaffected earlier/other divided inputs (both static
+                    # and axis, e.g. 2025 annual sweep $12k-$24k) as read-only
+                    # carry/uprating sources in shortest-first order.
+                    if unaff_static_div or p_unaff_ax:
+                        u_queue = []
+                        for span_ua, (
+                            po_ua,
+                            dim_ua,
+                            pos_ua,
+                            mn_ua,
+                            mx_ua,
+                            cnt_ua,
+                        ) in p_unaff_ax.items():
+                            ord_ua = (
+                                unaff_static_div_order[span_ua]
+                                if span_ua in unaff_static_div_order
+                                else (100000 + dim_ua * 1000 + pos_ua)
+                            )
+                            u_queue.append(
+                                (
+                                    len(span_ua),
+                                    ord_ua,
+                                    "axis",
+                                    list(span_ua),
+                                    (dim_ua, mn_ua, mx_ua, cnt_ua),
+                                )
+                            )
+                        for span_us, (
+                            _po_us,
+                            ms_us,
+                            val_us,
+                        ) in unaff_static_div.items():
+                            if span_us in p_unaff_ax:
+                                continue
+                            u_queue.append(
+                                (
+                                    len(span_us),
+                                    unaff_static_div_order[span_us],
+                                    "static",
+                                    ms_us,
+                                    val_us,
+                                )
+                            )
+                        u_queue.sort(key=lambda item: (item[0], item[1]))
+                        for _un, _uo, u_kind, u_ms, u_pay in u_queue:
                             u_cov = [m for m in u_ms if m in covered_months]
                             u_rem = [m for m in u_ms if m not in covered_months]
                             if not u_rem:
                                 continue
-                            u_cov_sum = sum(
-                                static_month_vals.get(m, 0.0) for m in u_cov
-                            )
-                            u_per_mo = (float(u_val) - u_cov_sum) / float(len(u_rem))
-                            for um in u_rem:
-                                covered_months.add(um)
-                                static_month_vals[um] = u_per_mo
-                    person_covered_months[p_idx] = covered_months
-                    person_dynamic_months[p_idx] = dynamic_months
-                    person_static_month_vals[p_idx] = static_month_vals
-
-                    if not static_multi and not p_multi_ax:
-                        continue
+                            covered_months.update(u_rem)
+                            if u_kind == "static":
+                                if axes_list and any(
+                                    m in dynamic_months for m in u_cov
+                                ):
+                                    dynamic_months.update(u_rem)
+                                    for um in u_rem:
+                                        cands[um] = (
+                                            "axis_div",
+                                            (
+                                                0,
+                                                float(u_pay),
+                                                float(u_pay),
+                                                1,
+                                                u_cov,
+                                                len(u_rem),
+                                            ),
+                                        )
+                                else:
+                                    u_cov_sum = sum(
+                                        static_month_vals.get(m, 0.0) for m in u_cov
+                                    )
+                                    u_per_mo = (float(u_pay) - u_cov_sum) / float(
+                                        len(u_rem)
+                                    )
+                                    for um in u_rem:
+                                        static_month_vals[um] = u_per_mo
+                                        cands[um] = ("static", u_per_mo)
+                            else:
+                                dim_ua, mn_ua, mx_ua, cnt_ua = u_pay
+                                dynamic_months.update(u_rem)
+                                for um in u_rem:
+                                    cands[um] = (
+                                        "axis_div",
+                                        (
+                                            dim_ua,
+                                            mn_ua,
+                                            mx_ua,
+                                            cnt_ua,
+                                            u_cov,
+                                            len(u_rem),
+                                        ),
+                                    )
 
                     modified = False
-                    # Build shortest-first queue combining axis & static multi-month
-                    # entries for this person. Match Core's (unit_weight, size)
-                    # period sort by preserving insertion order for equal-length
-                    # periods (including preserving a replaced static entry's
-                    # insertion position when an axis overrides it).
-                    queue = []
-                    for span_a, (po_a, dim_i, ax_pos_a, ax_obj) in p_multi_ax.items():
-                        if span_a in static_multi:
-                            for rk in static_multi_keys.get(span_a, ()):
-                                out_d.pop(rk, None)
-                            modified = True
-                        ms_a = list(span_a)
-                        ord_a = (
-                            static_multi_order[span_a]
-                            if span_a in static_multi_order
-                            else (100000 + dim_i * 1000 + ax_pos_a)
-                        )
-                        queue.append(
-                            (
-                                len(ms_a),
-                                ord_a,
-                                "axis",
-                                po_a,
-                                ms_a,
-                                dim_i,
-                                ax_obj,
+                    if static_div or p_div_ax:
+                        queue = []
+                        for span_a, (po_a, dim_i, ax_pos_a, ax_obj) in p_div_ax.items():
+                            if span_a in static_div:
+                                for rk in static_div_keys.get(span_a, ()):
+                                    out_d.pop(rk, None)
+                                modified = True
+                            ms_a = list(span_a)
+                            first_dim_a, first_pos_a = p_div_ax_ord.get(
+                                span_a, (dim_i, ax_pos_a)
                             )
-                        )
-                    for span_s, (po_s, k_s, val_s) in static_multi.items():
-                        if span_s in p_multi_ax:
-                            continue
-                        ms_s = list(span_s)
-                        queue.append(
-                            (
-                                len(ms_s),
-                                static_multi_order[span_s],
-                                "static",
-                                po_s,
-                                ms_s,
-                                None,
-                                (span_s, k_s, val_s),
+                            ord_a = (
+                                static_div_order[span_a]
+                                if span_a in static_div_order
+                                else (100000 + first_dim_a * 1000 + first_pos_a)
                             )
-                        )
-                    queue.sort(key=lambda item: (item[0], item[1]))
+                            queue.append(
+                                (
+                                    len(ms_a),
+                                    ord_a,
+                                    "axis",
+                                    po_a,
+                                    ms_a,
+                                    dim_i,
+                                    (ax_pos_a, ax_obj),
+                                )
+                            )
+                        for span_s, (po_s, k_s, val_s) in static_div.items():
+                            if span_s in p_div_ax:
+                                continue
+                            ms_s = list(span_s)
+                            queue.append(
+                                (
+                                    len(ms_s),
+                                    static_div_order[span_s],
+                                    "static",
+                                    po_s,
+                                    ms_s,
+                                    None,
+                                    (span_s, k_s, val_s),
+                                )
+                            )
+                        queue.sort(key=lambda item: (item[0], item[1]))
 
-                    if ltci_set_input_name == "set_input_divide_by_period":
                         for _n, _ord, kind, po_e, ms_e, dim_e, payload in queue:
                             cov_for_e = [m for m in ms_e if m in covered_months]
                             rem_for_e = [m for m in ms_e if m not in covered_months]
                             covered_months.update(rem_for_e)
                             if kind == "static":
                                 span_s, k_s, val_s = payload
-                                for rk in static_multi_keys.get(span_s, (k_s,)):
-                                    out_d.pop(rk, None)
-                                modified = True
-                                if not rem_for_e:
-                                    continue
-                                for rm in rem_for_e:
-                                    rewritten_months.add(rm)
                                 needs_dynamic = bool(
                                     axes_list
                                     and any(m in dynamic_months for m in cov_for_e)
                                 )
+                                if not rem_for_e:
+                                    # Check consistency against covered months
+                                    # without leaking cross-person zeros.
+                                    for rk in static_div_keys.get(span_s, (k_s,)):
+                                        out_d.pop(rk, None)
+                                    modified = True
+                                    if needs_dynamic:
+                                        pending_multidim.append(
+                                            (
+                                                "check_consistent",
+                                                p_idx,
+                                                po_e,
+                                                ("static", float(val_s)),
+                                                cov_for_e,
+                                            )
+                                        )
+                                    else:
+                                        cov_sum = sum(
+                                            static_month_vals.get(m, 0.0)
+                                            for m in cov_for_e
+                                        )
+                                        if abs(float(val_s) - cov_sum) > 1e-3:
+                                            raise ValueError(
+                                                f"Inconsistent input: variable {ltci_key} has already been set for all months contained in period {po_e}, and value {val_s} provided for {po_e} doesn't match the total ({cov_sum})."
+                                            )
+                                    continue
+                                for rk in static_div_keys.get(span_s, (k_s,)):
+                                    out_d.pop(rk, None)
+                                modified = True
+                                for rm in rem_for_e:
+                                    rewritten_months.add(rm)
                                 if needs_dynamic:
                                     dynamic_months.update(rem_for_e)
                                     pending_multidim.append(
@@ -691,6 +1033,8 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                             rem_for_e,
                                         )
                                     )
+                                    for rm in rem_for_e:
+                                        cands[rm] = ("buffer_month", rm)
                                 else:
                                     cov_sum = sum(
                                         static_month_vals.get(m, 0.0) for m in cov_for_e
@@ -701,10 +1045,27 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                     for rm in rem_for_e:
                                         out_d[str(rm)] = per_mo
                                         static_month_vals[rm] = per_mo
+                                        cands[rm] = ("static", per_mo)
                             else:
-                                # Axis multi-month entry: always reconcile post-grid
-                                # in exact shortest-first order.
+                                ax_pos_e, ax_obj_e = payload
                                 if not rem_for_e:
+                                    # Verify fully-covered axis consistency post-grid
+                                    # without leaking cross-person zeros into Core.
+                                    pending_multidim.append(
+                                        (
+                                            "check_consistent",
+                                            p_idx,
+                                            po_e,
+                                            (
+                                                "axis",
+                                                dim_e,
+                                                float(ax_obj_e["min"]),
+                                                float(ax_obj_e["max"]),
+                                                int(ax_obj_e["count"]),
+                                            ),
+                                            cov_for_e,
+                                        )
+                                    )
                                     continue
                                 for rm in rem_for_e:
                                     rewritten_months.add(rm)
@@ -716,77 +1077,88 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                         (
                                             "axis",
                                             dim_e,
-                                            float(payload["min"]),
-                                            float(payload["max"]),
-                                            int(payload["count"]),
+                                            float(ax_obj_e["min"]),
+                                            float(ax_obj_e["max"]),
+                                            int(ax_obj_e["count"]),
                                         ),
                                         cov_for_e,
                                         rem_for_e,
                                     )
                                 )
-                    else:
-                        # set_input is None (formula-free reform): copy value to
-                        # uncovered 1-month periods in ltci_month_periods.
-                        covered_1mo = set(static_1mo.keys()) | set(p_1mo_ax.keys())
-                        for _n, _ord, kind, po_e, ms_e, dim_e, payload in queue:
-                            if kind == "static":
-                                _span_s, k_s, val_s = payload
-                                for m_e in ms_e:
-                                    if (
-                                        m_e in ltci_month_periods
-                                        and m_e not in covered_1mo
-                                    ):
-                                        out_d[str(m_e)] = val_s
-                                        covered_1mo.add(m_e)
-                                        modified = True
-                            else:
-                                # Axis under set_input=None handled below by axis rewrite.
-                                pass
+                                for rm in rem_for_e:
+                                    cands[rm] = ("buffer_month", rm)
 
                     if modified:
                         p_data[ltci_key] = out_d
+                    person_cand_by_period[p_idx] = cands
 
-                # Preserve Core carry-forward for other applicants (e.g. CO
-                # July->August LTCI carry-forward in Case 78) whenever rewriting
-                # a multi-month input writes monthly arrays that would otherwise
-                # zero-pad omitted rows — strictly honoring Core's carry setting
-                # and never overriding an active LTCI formula at target months.
-                if (
-                    rewritten_months
-                    and ltci_set_input_name == "set_input_divide_by_period"
-                    and ltci_can_carry
-                ):
-                    sorted_new_ms = sorted(
-                        (
-                            rm
-                            for rm in rewritten_months
-                            if ltci_v.get_formula(rm) is None
-                        ),
+                # Unified exact Core carry/uprating synthesis for every 1-month
+                # period that will exist in the LTCI holder (explicit 1-month
+                # inputs/axes OR rewritten divided months), matching Core's
+                # Simulation._calculate precedence, uprating factor, carry flag,
+                # and active-formula precedence.
+                all_target_1mo = set(ltci_month_periods) | set(rewritten_months)
+                if all_target_1mo and (ltci_can_uprate or ltci_can_carry):
+                    synth_targets = sorted(
+                        (tm for tm in all_target_1mo if ltci_v.get_formula(tm) is None),
                         key=lambda m_it: m_it.start,
                     )
                     for p_idx, (pid, p_data) in enumerate(people.items()):
                         if not isinstance(p_data, dict):
                             continue
-                        p_cov = person_covered_months.get(p_idx, set())
-                        if not p_cov:
+                        cands_map = person_cand_by_period.get(p_idx, {})
+                        if not cands_map:
                             continue
-                        p_dyn = person_dynamic_months.get(p_idx, set())
-                        p_svals = person_static_month_vals.get(p_idx, {})
+                        own_1mo = {
+                            cp
+                            for cp in cands_map
+                            if cp.unit == "month" and cp.size == 1
+                        }
+                        cands_items = list(cands_map.items())
                         p_dict = None
-                        for rm in sorted_new_ms:
-                            if rm in p_cov:
+                        for tm in synth_targets:
+                            if tm in own_1mo:
                                 continue
-                            prior_ms = [m for m in p_cov if m.start < rm.start]
-                            if not prior_ms:
+                            win_p = None
+                            win_src = None
+                            factor = 1.0
+                            if ltci_can_uprate:
+                                earlier_same_unit = [
+                                    (cp, csrc)
+                                    for cp, csrc in cands_items
+                                    if cp.unit == "month" and cp.start < tm.start
+                                ]
+                                if earlier_same_unit:
+                                    win_p, win_src = max(
+                                        earlier_same_unit,
+                                        key=lambda it: _core_latest_input_key(
+                                            it[0], "month"
+                                        ),
+                                    )
+                                    factor = _core_uprating_factor(
+                                        self.parameters,
+                                        ltci_v.uprating,
+                                        win_p.start,
+                                        tm.start,
+                                    )
+                            if win_p is None and ltci_can_carry:
+                                carry_cands = [
+                                    (cp, csrc)
+                                    for cp, csrc in cands_items
+                                    if cp.start <= tm.start
+                                ]
+                                if carry_cands:
+                                    win_p, win_src = max(
+                                        carry_cands,
+                                        key=lambda it: _core_latest_input_key(
+                                            it[0], "month"
+                                        ),
+                                    )
+                                    factor = 1.0
+                            if win_p is None:
                                 continue
-                            src_m = max(prior_ms, key=lambda m_it: m_it.start)
-                            rm_s = str(rm)
-                            if src_m in p_dyn and axes_list:
-                                pending_multidim.append(
-                                    ("carry_from", p_idx, src_m, rm)
-                                )
-                                ltci_carry_synthetic_pairs.add((pid, rm_s))
-                            elif src_m in p_svals:
+                            tm_s = str(tm)
+                            if win_src[0] == "static":
                                 if p_dict is None:
                                     cur_v = p_data.get(ltci_key)
                                     if isinstance(cur_v, dict):
@@ -797,27 +1169,17 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                         p_dict = {str(default_period): cur_v}
                                     else:
                                         p_dict = {}
-                                p_dict[rm_s] = p_svals[src_m]
-                                ltci_carry_synthetic_pairs.add((pid, rm_s))
+                                p_dict[tm_s] = float(win_src[1]) * float(factor)
+                                ltci_carry_synthetic_pairs.add((pid, tm_s))
+                            elif axes_list:
+                                pending_multidim.append(
+                                    ("synth_carry", p_idx, win_src, tm, factor)
+                                )
+                                ltci_carry_synthetic_pairs.add((pid, tm_s))
                         if p_dict is not None:
                             p_data[ltci_key] = p_dict
 
-                if axes_list is not None and axis_entries_by_dim:
-                    # For set_input=None, match Core's _latest_input_key when
-                    # multiple overlapping multi-month axes cover the same
-                    # colliding 1-month period for the same person.
-                    winning_noset_axis = {}
-                    if ltci_set_input is None:
-                        for ax_i_w, ax_entries_w in person_all_noset_multi_axes.items():
-                            for po_w, d_w, pos_w, ms_w in ax_entries_w:
-                                key_w = (po_w.start, po_w.stop, d_w, pos_w)
-                                for cm_w in ms_w:
-                                    prev_w = winning_noset_axis.get((ax_i_w, cm_w))
-                                    if prev_w is None or key_w > prev_w[0]:
-                                        winning_noset_axis[(ax_i_w, cm_w)] = (
-                                            key_w,
-                                            (d_w, pos_w),
-                                        )
+                if axes_list is not None and any(axis_entries_by_dim.values()):
                     new_axes = []
                     old_dim_to_new_dim = {}
                     for dim_i, dim in enumerate(axes_list):
@@ -835,63 +1197,32 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         for ax_pos, ax in enumerate(dim):
                             if ax_pos not in drop_positions:
                                 new_dim.append(ax)
-                                continue
-                            if ltci_set_input is None:
-                                ax_p_r = ax.get("period") or default_period
-                                ax_p_o = pe_periods.period(str(ax_p_r))
-                                ms_a = _ltci_period_months(ax_p_o)
-                                ax_i = int(ax.get("index", 0))
-                                p_d = (
-                                    people.get(person_keys_ltci[ax_i], {})
-                                    if 0 <= ax_i < len(person_keys_ltci)
-                                    else {}
-                                )
-                                exp_ms = set()
-                                if isinstance(p_d, dict) and isinstance(
-                                    p_d.get(ltci_key), dict
-                                ):
-                                    for mk, mv in p_d[ltci_key].items():
-                                        if mv is not None:
-                                            try:
-                                                mpo = pe_periods.period(str(mk))
-                                                if (
-                                                    mpo.unit == "month"
-                                                    and mpo.size == 1
-                                                ):
-                                                    exp_ms.add(mpo)
-                                            except Exception:
-                                                pass
-                                cand_mps = [
-                                    m
-                                    for m in ms_a
-                                    if m in ltci_month_periods
-                                    and m not in exp_ms
-                                    and m not in person_1mo_axes.get(ax_i, {})
-                                    and winning_noset_axis.get((ax_i, m), (None, None))[
-                                        1
-                                    ]
-                                    == (dim_i, ax_pos)
-                                ]
-                                # Always retain the original multi-month axis
-                                # with canonical Core period string (so e.g.
-                                # "year:2026:1" matches buffer["2026"]) and add
-                                # parallel 1-month copies for winning colliding months.
-                                ax_kept = dict(ax)
-                                ax_kept["period"] = str(ax_p_o)
-                                new_dim.append(ax_kept)
-                                for cm in cand_mps:
-                                    m_ax = dict(ax)
-                                    m_ax["period"] = str(cm)
-                                    new_dim.append(m_ax)
                             else:
                                 dropped_axes.append(ax)
                         if not new_dim and dropped_axes:
                             ref_ax = dropped_axes[0]
                             dim_cnt = int(ref_ax.get("count", 1))
                             has_pending_for_dim = any(
-                                e[0] != "cleanup_sentinel"
-                                and e[2][0] == "axis"
-                                and e[2][1] == dim_i
+                                (
+                                    e[0]
+                                    not in (
+                                        "cleanup_sentinel",
+                                        "synth_carry",
+                                        "check_consistent",
+                                    )
+                                    and e[2][0] == "axis"
+                                    and e[2][1] == dim_i
+                                )
+                                or (
+                                    e[0] == "check_consistent"
+                                    and e[3][0] == "axis"
+                                    and e[3][1] == dim_i
+                                )
+                                or (
+                                    e[0] == "synth_carry"
+                                    and e[2][0] in ("axis_1mo", "axis_raw", "axis_div")
+                                    and e[2][1][0] == dim_i
+                                )
                                 for e in pending_multidim
                             )
                             if dim_cnt > 1 or has_pending_for_dim:
@@ -913,10 +1244,27 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                     if pending_multidim:
                         remapped_pending = []
                         for entry in pending_multidim:
-                            if (
-                                entry[0] not in ("cleanup_sentinel", "carry_from")
-                                and entry[2][0] == "axis"
-                            ):
+                            if entry[0] == "cleanup_sentinel":
+                                remapped_pending.append(entry)
+                            elif entry[0] == "check_consistent":
+                                _, p_idx_e, po_e, spec_e, cov_e = entry
+                                if spec_e[0] == "axis":
+                                    _, old_d, ax_mn, ax_mx, ax_c = spec_e
+                                    new_d = old_dim_to_new_dim.get(old_d, old_d)
+                                    spec_e = ("axis", new_d, ax_mn, ax_mx, ax_c)
+                                remapped_pending.append(
+                                    ("check_consistent", p_idx_e, po_e, spec_e, cov_e)
+                                )
+                            elif entry[0] == "synth_carry":
+                                _, p_idx_e, win_src_e, tm_e, fac_e = entry
+                                if win_src_e[0] in ("axis_1mo", "axis_raw", "axis_div"):
+                                    spec_t = win_src_e[1]
+                                    new_d = old_dim_to_new_dim.get(spec_t[0], spec_t[0])
+                                    win_src_e = (win_src_e[0], (new_d,) + spec_t[1:])
+                                remapped_pending.append(
+                                    ("synth_carry", p_idx_e, win_src_e, tm_e, fac_e)
+                                )
+                            elif entry[2][0] == "axis":
                                 p_idx_e, yp_e, spec_e, cov_e, rem_e = entry
                                 _, old_d, ax_mn, ax_mx, ax_c = spec_e
                                 new_d = old_dim_to_new_dim.get(old_d, old_d)
@@ -1011,7 +1359,10 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 if all_periods:
                     expanded_periods = set(all_periods)
                     multi_strs_to_drop = set()
-                    if var_key == ltci_key:
+                    if (
+                        var_key == ltci_key
+                        and ltci_set_input_name == "set_input_divide_by_period"
+                    ):
                         parsed_all = {}
                         for cp in all_periods:
                             try:
@@ -1507,7 +1858,10 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         self._ltss_init_done = True
 
     def set_input(self, variable_name, period, value):
-        super().set_input(variable_name, period, value)
+        if not _ltci_set_input_per_person(
+            self, super().set_input, variable_name, period, value
+        ):
+            super().set_input(variable_name, period, value)
         _after_ltss_set_input(self, super().set_input, variable_name, period)
 
 
@@ -1522,6 +1876,128 @@ _LTSS_EXPLICIT_MARKERS = {
 }
 
 
+def _ltci_set_input_per_person(
+    simulation, super_set_input, variable_name, period, value
+):
+    """Handle multi-month set_input_divide_by_period on LTCI per person when
+    synthetic (non-explicit) monthly rows from another applicant would otherwise
+    trigger a spurious Inconsistent input error in Core."""
+    ltci_key = "medicaid_ltss_long_term_care_insurance_income"
+    mk_key = "medicaid_ltss_ltci_explicit_input_marker"
+    if variable_name != ltci_key or not (
+        getattr(simulation, "_ltss_init_done", False)
+        or getattr(simulation, "parent_branch", None) is not None
+    ):
+        return False
+    tbs = getattr(simulation, "tax_benefit_system", None)
+    if tbs is None:
+        return False
+    ltci_v = tbs.variables.get(ltci_key)
+    if ltci_v is None or mk_key not in tbs.variables:
+        return False
+    if (
+        getattr(getattr(ltci_v, "set_input", None), "__name__", "")
+        != "set_input_divide_by_period"
+    ):
+        return False
+    from policyengine_core import periods as pe_periods
+
+    p_obj = pe_periods.period(period)
+    if p_obj.unit == "month":
+        return False
+    ltci_h = simulation.get_holder(ltci_key)
+    mk_h = simulation.get_holder(mk_key)
+    if ltci_h is None or mk_h is None:
+        return False
+    import numpy as np
+
+    bn = simulation.branch_name
+    ltci_in_ps = set(ltci_h.get_input_periods(branch_name=bn))
+    mk_in_ps = set(mk_h.get_input_periods(branch_name=bn))
+    after_inst = p_obj.start.offset(p_obj.size, p_obj.unit)
+    sub_months = []
+    cur_m = p_obj.start.period(pe_periods.MONTH)
+    while cur_m.start < after_inst:
+        sub_months.append(cur_m)
+        cur_m = cur_m.offset(1)
+    if not sub_months:
+        return False
+
+    has_mixed_synth = False
+    for sm in sub_months:
+        if sm in ltci_in_ps and sm in mk_in_ps:
+            m_arr = mk_h.get_array(sm, branch_name=bn)
+            if m_arr is not None:
+                m_bool = np.asarray(m_arr, dtype=bool)
+                if not np.all(m_bool):
+                    has_mixed_synth = True
+                    break
+    if not has_mixed_synth:
+        return False
+
+    n_persons = simulation.populations[ltci_v.entity.key].count
+    val_arr = ltci_h._to_array(
+        np.broadcast_to(np.asarray(value), (n_persons,)).copy(), validate_nan=True
+    )
+    existing_vals = {}
+    existing_exp = {}
+    for sm in sub_months:
+        if sm in ltci_in_ps:
+            v_sm = ltci_h.get_array(sm, branch_name=bn)
+            if v_sm is not None:
+                existing_vals[sm] = np.array(v_sm, copy=True)
+                if sm in mk_in_ps:
+                    m_sm = mk_h.get_array(sm, branch_name=bn)
+                    existing_exp[sm] = (
+                        np.asarray(m_sm, dtype=bool).copy()
+                        if m_sm is not None
+                        else np.ones(n_persons, dtype=bool)
+                    )
+                else:
+                    existing_exp[sm] = np.ones(n_persons, dtype=bool)
+
+    new_vals = {
+        sm: (
+            existing_vals[sm].copy()
+            if sm in existing_vals
+            else ltci_h.default_array().copy()
+        )
+        for sm in sub_months
+    }
+    new_exp = {
+        sm: (
+            existing_exp[sm].copy()
+            if sm in existing_exp
+            else np.zeros(n_persons, dtype=bool)
+        )
+        for sm in sub_months
+    }
+    touched_months = set()
+    for i in range(n_persons):
+        exp_ms = [sm for sm in sub_months if sm in existing_exp and existing_exp[sm][i]]
+        unexp_ms = [sm for sm in sub_months if sm not in exp_ms]
+        rem_i = np.asarray(val_arr[i], dtype=val_arr.dtype)
+        for sm in exp_ms:
+            rem_i = rem_i - existing_vals[sm][i]
+        if unexp_ms:
+            div_i = rem_i / len(unexp_ms)
+            for sm in unexp_ms:
+                new_vals[sm][i] = div_i
+                new_exp[sm][i] = True
+                touched_months.add(sm)
+        elif rem_i != 0:
+            raise ValueError(
+                "Inconsistent input: variable {0} has already been set for all months contained in period {1}, and value {2} provided for {1} doesn't match the total ({3}). This error may also be thrown if you try to call set_input twice for the same variable and period.".format(
+                    ltci_key, p_obj, val_arr, val_arr - rem_i
+                )
+            )
+    for sm in sub_months:
+        if sm in touched_months:
+            super_set_input(ltci_key, sm, new_vals[sm])
+            super_set_input(mk_key, sm, new_exp[sm])
+    return True
+
+
 def _fill_ltci_reformed_missing_rows(simulation, super_set_input):
     """When LTCI preprocessing expanded one applicant's multi-month input into
     monthly arrays while a reform defines a formula or adds/subtracts on
@@ -1532,15 +2008,16 @@ def _fill_ltci_reformed_missing_rows(simulation, super_set_input):
     mk_key = "medicaid_ltss_ltci_explicit_input_marker"
     tbs = getattr(simulation, "tax_benefit_system", None)
     if tbs is None:
-        return
+        return False
     ltci_v = tbs.variables.get(ltci_key)
     if ltci_v is None or mk_key not in tbs.variables:
-        return
+        return False
     has_adds_subs = bool(
         getattr(ltci_v, "adds", None) or getattr(ltci_v, "subtracts", None)
     )
     if not has_adds_subs and not getattr(ltci_v, "formulas", None):
-        return
+        return False
+    updated_any = False
     try:
         import inspect
         import numpy as np
@@ -1549,7 +2026,7 @@ def _fill_ltci_reformed_missing_rows(simulation, super_set_input):
         ltci_h = simulation.get_holder(ltci_key)
         mk_h = simulation.get_holder(mk_key)
         if ltci_h is None or mk_h is None:
-            return
+            return False
         mk_in_ps = set(mk_h.get_input_periods(branch_name=bn))
         person = simulation.populations[ltci_v.entity.key]
         parameters = simulation.tax_benefit_system.parameters
@@ -1594,29 +2071,38 @@ def _fill_ltci_reformed_missing_rows(simulation, super_set_input):
                     if not spec:
                         return []
                     if isinstance(spec, str):
-                        node = parameters(lp)
-                        for part in spec.split("."):
-                            node = getattr(node, part)
-                        return list(node)
+                        return list(_resolve_param_node(parameters, spec)(lp.start))
                     return list(spec)
 
                 for t_add in _expand_t(getattr(ltci_v, "adds", None)):
-                    fn_vals = fn_vals + np.asarray(
-                        simulation.calculate(t_add, lp, map_to=ltci_v.entity.key),
-                        dtype=np.float32,
-                    )
+                    if t_add in tbs.variables:
+                        fn_vals = fn_vals + np.asarray(
+                            simulation.calculate(t_add, lp, map_to=ltci_v.entity.key),
+                            dtype=np.float32,
+                        )
+                    else:
+                        fn_vals = fn_vals + np.float32(
+                            _resolve_param_node(parameters, t_add)(lp.start)
+                        )
                 for t_sub in _expand_t(getattr(ltci_v, "subtracts", None)):
-                    fn_vals = fn_vals - np.asarray(
-                        simulation.calculate(t_sub, lp, map_to=ltci_v.entity.key),
-                        dtype=np.float32,
-                    )
+                    if t_sub in tbs.variables:
+                        fn_vals = fn_vals - np.asarray(
+                            simulation.calculate(t_sub, lp, map_to=ltci_v.entity.key),
+                            dtype=np.float32,
+                        )
+                    else:
+                        fn_vals = fn_vals - np.float32(
+                            _resolve_param_node(parameters, t_sub)(lp.start)
+                        )
             if df_mask is not None:
                 fn_vals = np.where(df_mask, fn_vals, np.float32(default_val))
             upd_arr = np.array(lp_arr, copy=True)
             upd_arr[~m_bool] = fn_vals[~m_bool].astype(upd_arr.dtype)
             super_set_input(ltci_key, lp, upd_arr)
+            updated_any = True
     except Exception:
         pass
+    return updated_any
 
 
 def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
@@ -1652,10 +2138,9 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
             pass
     # Keep synthesized LTCI carry-forward months (where explicit_input_marker
     # is False for a row) synchronized when an earlier month is updated via
-    # set_input, matching Core's natural carry-forward on isolated rows.
-    if variable_name == "medicaid_ltss_long_term_care_insurance_income" and getattr(
-        simulation.tax_benefit_system, "auto_carry_over_input_variables", True
-    ):
+    # set_input, matching Core's natural carry-forward and uprating on isolated rows.
+    ltci_key = "medicaid_ltss_long_term_care_insurance_income"
+    if variable_name == ltci_key:
         try:
             import numpy as np
 
@@ -1663,13 +2148,26 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
             ltci_h = simulation.get_holder(variable_name)
             mk_h = simulation.get_holder("medicaid_ltss_ltci_explicit_input_marker")
             ltci_v = simulation.tax_benefit_system.variables.get(variable_name)
-            if (
-                ltci_h is not None
-                and mk_h is not None
-                and ltci_v is not None
+            can_upr = (
+                ltci_v is not None
+                and getattr(ltci_v, "uprating", None) is not None
                 and not getattr(ltci_v, "adds", None)
                 and not getattr(ltci_v, "subtracts", None)
-            ):
+            )
+            can_car = (
+                bool(
+                    getattr(
+                        simulation.tax_benefit_system,
+                        "auto_carry_over_input_variables",
+                        True,
+                    )
+                )
+                and ltci_v is not None
+                and getattr(ltci_v, "calculate_output", None) is None
+                and not getattr(ltci_v, "adds", None)
+                and not getattr(ltci_v, "subtracts", None)
+            )
+            if ltci_h is not None and mk_h is not None and (can_upr or can_car):
                 src_p = (
                     p_obj
                     if (p_obj.unit == "month" and p_obj.size == 1)
@@ -1677,7 +2175,7 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                 )
                 src_arr = ltci_h.get_array(src_p, branch_name=bn)
                 if src_arr is not None:
-                    src_np = np.asarray(src_arr)
+                    src_np = np.asarray(src_arr, dtype=np.float64)
                     mk_in_ps = set(mk_h.get_input_periods(branch_name=bn))
                     later_ps = sorted(
                         (
@@ -1703,8 +2201,18 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                         if np.any(synth_rows) and ltci_v.get_formula(lp) is None:
                             lp_arr = ltci_h.get_array(lp, branch_name=bn)
                             if lp_arr is not None:
+                                fac = (
+                                    _core_uprating_factor(
+                                        simulation.tax_benefit_system.parameters,
+                                        ltci_v.uprating,
+                                        src_p.start,
+                                        lp.start,
+                                    )
+                                    if can_upr
+                                    else 1.0
+                                )
                                 upd_arr = np.array(lp_arr, copy=True)
-                                upd_arr[synth_rows] = src_np[synth_rows].astype(
+                                upd_arr[synth_rows] = (src_np[synth_rows] * fac).astype(
                                     upd_arr.dtype
                                 )
                                 super_set_input(variable_name, lp, upd_arr)
@@ -1712,6 +2220,16 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
         except Exception:
             pass
     tbs_vars = simulation.tax_benefit_system.variables
+    ltci_v_ref = tbs_vars.get(ltci_key)
+    ltci_is_reformed_formula = (
+        variable_name != ltci_key
+        and ltci_v_ref is not None
+        and (
+            bool(getattr(ltci_v_ref, "formulas", None))
+            or bool(getattr(ltci_v_ref, "adds", None))
+            or bool(getattr(ltci_v_ref, "subtracts", None))
+        )
+    )
     all_ltss_deps = [
         v_name
         for v_name in tbs_vars
@@ -1720,7 +2238,7 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
         and not v_name.endswith("_explicit_marker")
         and not v_name.endswith("_explicit_input_marker")
     ]
-    should_invalidate = "medicaid_ltss" in variable_name
+    should_invalidate = "medicaid_ltss" in variable_name or ltci_is_reformed_formula
     if not should_invalidate:
         branch = simulation.branch_name
         fc = getattr(simulation, "_fast_cache", None)
@@ -1760,6 +2278,11 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
         _invalidate_ltss_computed_dependents(
             simulation, variable_name, p_obj, list(touched_deps)
         )
+    if ltci_is_reformed_formula:
+        if _fill_ltci_reformed_missing_rows(simulation, super_set_input):
+            _invalidate_ltss_computed_dependents(
+                simulation, ltci_key, p_obj, list(all_ltss_deps)
+            )
 
 
 _INITIAL_DEFAULT_FLAG_MARKERS = {
@@ -2349,7 +2872,10 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         self._ltss_init_done = True
 
     def set_input(self, variable_name, period, value):
-        super().set_input(variable_name, period, value)
+        if not _ltci_set_input_per_person(
+            self, super().set_input, variable_name, period, value
+        ):
+            super().set_input(variable_name, period, value)
         _after_ltss_set_input(self, super().set_input, variable_name, period)
 
 
