@@ -21716,8 +21716,11 @@ candidates:
     type: calendar
   question: In Rhode Island's institutional medically needy spenddown calculation, are projected institutional care expenses deducted at the Medicaid reimbursement rate under 42 C.F.R. section 435.831(g)(1) and Approved State Plan SPA RI-19-0002 p. 5, or at the private-pay rate under 210-RICR-50-00-2 section 2.5(B)(2)?
   sources:
-  - kind: statute
-    citation: 42 C.F.R. section 435.831(g)(1) and Approved Rhode Island Medicaid State Plan SPA RI-19-0002, Handling of Excess Income (Spenddown), p. 5
+  - kind: regulation
+    citation: 42 C.F.R. section 435.831(g)(1)
+    url: https://www.ecfr.gov/current/title-42/section-435.831
+  - kind: plan
+    citation: Approved Rhode Island Medicaid State Plan SPA RI-19-0002, Handling of Excess Income (Spenddown), p. 5
     url: https://eohhs.ri.gov/sites/g/files/xkgbur226/files/2026-07/MACPro%20Income%20and%20Resource%20Standards.pdf#page=5
   - kind: regulation
     citation: 210-RICR-50-00-2 section 2.5(B)(2)

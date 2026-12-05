@@ -5875,70 +5875,7 @@ def test_batch9_round9_regressions():
     )
     assert bool(sim_wi_csra.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
 
-    # P1 #9: Another person's annual is_medicare_eligible override must not suppress RI 24-month SSDI entitlement.
-    sim_mc = Simulation(
-        situation={
-            "people": {
-                "a": {
-                    "age": {YEAR: 65},
-                    "monthly_age": {PERIOD: 64},
-                    "meets_ssi_disability_criteria": {YEAR: True},
-                    "social_security_disability": {YEAR: 12_000.0},
-                    "months_receiving_social_security_disability": {YEAR: 24},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
-                },
-                "b": {
-                    "age": {YEAR: 45},
-                    "is_medicare_eligible": {YEAR: True},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
-                },
-            },
-            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
-            "households": {
-                "h1": {"members": ["a"], "state_code": {YEAR: "RI"}},
-                "h2": {"members": ["b"], "state_code": {YEAR: "RI"}},
-            },
-        }
-    )
-    pw_mc = sim_mc.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
-    assert pw_mc[0] == "SPECIAL_INCOME"
-    assert pw_mc[1] == "SPECIAL_INCOME"
-
-    # P1 #10: June-only receives_ssi must NOT carry into July for RI pathway, income exemption, or $2,000 resource limit.
-    sim_ssi_nc = Simulation(
-        situation={
-            "people": {
-                "a": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "receives_ssi": {"2026-06": True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_500.0},
-                    "medicaid_ltss_individual_countable_resources": {PERIOD: 3_000.0},
-                }
-            },
-            "marital_units": {"m": {"members": ["a"]}},
-            "households": {"h": {"members": ["a"], "state_code": {YEAR: "RI"}}},
-        }
-    )
-    assert (
-        sim_ssi_nc.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[
-            0
-        ]
-        == "INSTITUTIONAL_MEDICALLY_NEEDY"
-    )
-    assert not bool(sim_ssi_nc.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
-    # Without stale July SSI status, RI uses $4,000 general resource limit -> $3,000 passes!
-    assert bool(sim_ssi_nc.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+    # (Static mixed-Medicare & June-only SSI checks moved to baseline YAML Case 91.)
 
     # P2 #3: Temporary August quarterly irregular cap drop ($60/$20/$60) must NOT erase $60 already used in July.
     class _TempCapDropReform(Reform):
@@ -5979,4 +5916,168 @@ def test_batch9_round9_regressions():
             "medicaid_ltss_financial_pathway", "2026-09"
         ).decode_to_str()[0]
         == "INSTITUTIONAL_MEDICALLY_NEEDY"
+    )
+
+
+def test_batch9_round10_regressions():
+    """Verify Batch 9 Round-10 Core/branch/reform regressions (P1 #1 parent write preserves
+    child branch cache snapshot, P1 #10 future CSRA end date does not suppress Dec 2025 WI
+    $50,000 floor, P1 #11 RI honors neutralized Medicare reforms, and P2 #1 parameter-backed
+    earned income source list does not crash MI SGA)."""
+    from policyengine_core.reforms import Reform
+
+    YEAR = "2026"
+    PERIOD = "2026-07"
+
+    # P1 #1: Parent input write must NOT clear an existing child branch's cached arrays.
+    sim_par = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "taxable_pension_income": {YEAR: 24_000.0},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "MI"}}},
+        }
+    )
+    assert float(sim_par.calculate("ssi_unearned_income", YEAR)[0]) == pytest.approx(
+        24_000.0
+    )
+    assert bool(sim_par.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    br = sim_par.get_branch("b9_r10_snap")
+    assert br.get_holder("ssi_unearned_income").get_array(YEAR) is not None
+    # Mutating parent must NOT clear child branch's cached array!
+    sim_par.set_input("taxable_pension_income", YEAR, [48_000.0])
+    br_arr = br.get_holder("ssi_unearned_income").get_array(YEAR)
+    assert br_arr is not None
+    assert float(br_arr[0]) == pytest.approx(24_000.0)
+
+    # P1 #10: Future end="2026-12-31" on medicaid_ltss_csra must NOT suppress WI Dec 2025 $50,000 floor.
+    class _FutureCsraEndReform(Reform):
+        def apply(self):
+            from policyengine_core.variables import Variable
+
+            class medicaid_ltss_csra(Variable):
+                end = "2026-12-31"
+
+            self.update_variable(medicaid_ltss_csra)
+
+    sim_wi_end = Simulation(
+        reform=_FutureCsraEndReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {"2025": 74, YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {"2025": True, YEAR: True},
+                    "medicaid_ltss_setting": {"2026-01": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-01": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-01": 1},
+                    "medicaid_ltss_has_community_spouse": {
+                        "2025-12": True,
+                        "2026-01": True,
+                    },
+                    "medicaid_ltss_countable_resources": {
+                        "2025-12": 2_000.0,
+                        "2026-01": 2_000.0,
+                    },
+                    "medicaid_ltss_community_spouse_countable_resources": {
+                        "2025-12": 50_000.0,
+                        "2026-01": 50_000.0,
+                    },
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2025-12": 52_000.0,
+                        "2026-01": 52_000.0,
+                    },
+                    "wi_medicaid_ltss_deductible_budget_start_offset": {"2026-01": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2025-12": 3_500.0,
+                        "2026-01": 3_500.0,
+                        "2026-02": 3_500.0,
+                        "2026-03": 3_500.0,
+                        "2026-04": 3_500.0,
+                        "2026-05": 3_500.0,
+                    },
+                    "medicaid_ltss_medically_needy_expenses": {"2026-01": 20_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {
+                "h": {"members": ["a"], "state_code": {"2025": "WI", YEAR: "WI"}}
+            },
+        },
+    )
+    assert bool(sim_wi_end.calculate("is_medicaid_ltss_income_eligible", "2026-01")[0])
+
+    # P1 #11: Neutralizing is_medicare_eligible and medicare_enrolled blocks under-65 RI SPECIAL_INCOME.
+    class _NeutralizeMedicareReform(Reform):
+        def apply(self):
+            self.neutralize_variable("is_medicare_eligible")
+            self.neutralize_variable("medicare_enrolled")
+
+    sim_mc_neut = Simulation(
+        reform=_NeutralizeMedicareReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 64},
+                    "social_security_disability": {YEAR: 12_000.0},
+                    "months_receiving_social_security_disability": {YEAR: 24},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "RI"}}},
+        },
+    )
+    assert (
+        sim_mc_neut.calculate(
+            "medicaid_ltss_financial_pathway", PERIOD
+        ).decode_to_str()[0]
+        == "UNMODELED"
+    )
+
+    # P2 #1: Parameter path in gov.ssa.ssi.income.sources.earned does not crash MI SGA.
+    earned_param_reform = Reform.from_dict(
+        {
+            "gov.ssa.ssi.income.sources.earned": {
+                "2026-01-01.2100-12-31": [
+                    "employment_income",
+                    "self_employment_income",
+                    "gov.ssa.ssi.amount.individual",
+                ]
+            }
+        },
+        country_id="us",
+    )
+    sim_mi_ep = Simulation(
+        reform=earned_param_reform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 50},
+                    "meets_ssi_disability_criteria": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 1_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "MI"}}},
+        },
+    )
+    assert (
+        sim_mi_ep.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[
+            0
+        ]
+        == "SPECIAL_INCOME"
     )

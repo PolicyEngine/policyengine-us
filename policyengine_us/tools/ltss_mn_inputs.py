@@ -38,6 +38,9 @@ PRECISION_RESIDUAL_MAP = {
     "va_medicaid_ltss_home_tax_assessed_value": (
         "va_medicaid_ltss_home_tax_assessed_value_precision_residual"
     ),
+    "wi_medicaid_ltss_notified_deductible_amount": (
+        "wi_medicaid_ltss_notified_deductible_amount_precision_residual"
+    ),
 }
 
 COUNTABLE_INCOME_VAR = "medicaid_ltss_countable_income"
@@ -58,6 +61,12 @@ MC_ELIG_VAR = "is_medicare_eligible"
 MC_ELIG_MARKER_VAR = "medicaid_ltss_is_medicare_eligible_explicit_marker"
 MC_ENR_VAR = "medicare_enrolled"
 MC_ENR_MARKER_VAR = "medicaid_ltss_medicare_enrolled_explicit_marker"
+SSI_SGA_VAR = "ssi_engaged_in_sga"
+SSI_SGA_MARKER_VAR = "medicaid_ltss_ssi_engaged_in_sga_explicit_marker"
+SSI_DIS_VAR = "is_ssi_disabled"
+SSI_DIS_MARKER_VAR = "medicaid_ltss_is_ssi_disabled_explicit_marker"
+GROSS_U_VAR = "medicaid_ltss_gross_unearned_income"
+GROSS_U_MARKER_VAR = "medicaid_ltss_gross_unearned_income_explicit_marker"
 
 _IN_INVALIDATION = ContextVar("_ltss_mn_in_invalidation", default=False)
 
@@ -302,6 +311,9 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
             ABD_VAR: set(),
             MC_ELIG_VAR: set(),
             MC_ENR_VAR: set(),
+            SSI_SGA_VAR: set(),
+            SSI_DIS_VAR: set(),
+            GROSS_U_VAR: set(),
         }
         for pk in people_keys
     }
@@ -326,6 +338,9 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
                             ABD_VAR,
                             MC_ELIG_VAR,
                             MC_ENR_VAR,
+                            SSI_SGA_VAR,
+                            SSI_DIS_VAR,
+                            GROSS_U_VAR,
                         )
                         and ax_p is not None
                     ):
@@ -355,6 +370,9 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
             or ABD_VAR in p_data
             or MC_ELIG_VAR in p_data
             or MC_ENR_VAR in p_data
+            or SSI_SGA_VAR in p_data
+            or SSI_DIS_VAR in p_data
+            or GROSS_U_VAR in p_data
             or any(k in p_data for k in PRECISION_RESIDUAL_MAP)
         ):
             needs_copy = True
@@ -397,7 +415,15 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
                 )
                 dp_key = (
                     str(pe_periods.period(default_period).this_year)
-                    if var_key in (AGE_VAR, ABD_VAR, MC_ELIG_VAR, MC_ENR_VAR)
+                    if var_key
+                    in (
+                        AGE_VAR,
+                        ABD_VAR,
+                        MC_ELIG_VAR,
+                        MC_ENR_VAR,
+                        SSI_SGA_VAR,
+                        SSI_DIS_VAR,
+                    )
                     else str(default_period)
                 )
                 m_dict[dp_key] = True
@@ -434,6 +460,15 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
         )
         _mark_periods(
             p_data, MC_ENR_VAR, MC_ENR_MARKER_VAR, p_ax.get(MC_ENR_VAR, set())
+        )
+        _mark_periods(
+            p_data, SSI_SGA_VAR, SSI_SGA_MARKER_VAR, p_ax.get(SSI_SGA_VAR, set())
+        )
+        _mark_periods(
+            p_data, SSI_DIS_VAR, SSI_DIS_MARKER_VAR, p_ax.get(SSI_DIS_VAR, set())
+        )
+        _mark_periods(
+            p_data, GROSS_U_VAR, GROSS_U_MARKER_VAR, p_ax.get(GROSS_U_VAR, set())
         )
         if not ci_in_axes and COUNTABLE_INCOME_VAR in p_data:
             raw_val = p_data.pop(COUNTABLE_INCOME_VAR)
@@ -550,9 +585,10 @@ def install_ltss_mn_input_hooks():
         period=None,
         branch_name="default",
     ):
-        # Always scope strictly to `sim` and its descendants (never walk up to
-        # live parent simulations when a child branch deletes ancestor keys).
-        for cur_sim in _iter_branch_and_descendants(sim):
+        # Always scope strictly to `sim` (never walk into existing child
+        # branches on parent writes, preserving child branch snapshots & cached
+        # values per PolicyEngine Core's branch isolation contract).
+        for cur_sim in (sim,):
             cur_epoch = getattr(cur_sim, "_ltss_derived_cache_epoch", 0)
             if cur_epoch == 0:
                 continue
@@ -654,6 +690,9 @@ def install_ltss_mn_input_hooks():
                 ABD_VAR,
                 MC_ELIG_VAR,
                 MC_ENR_VAR,
+                SSI_SGA_VAR,
+                SSI_DIS_VAR,
+                GROSS_U_VAR,
             )
             and not _IN_BUILDER_LOAD.get()
             and not holder.variable.is_neutralized
@@ -665,6 +704,9 @@ def install_ltss_mn_input_hooks():
                 ABD_VAR: ABD_MARKER_VAR,
                 MC_ELIG_VAR: MC_ELIG_MARKER_VAR,
                 MC_ENR_VAR: MC_ENR_MARKER_VAR,
+                SSI_SGA_VAR: SSI_SGA_MARKER_VAR,
+                SSI_DIS_VAR: SSI_DIS_MARKER_VAR,
+                GROSS_U_VAR: GROSS_U_MARKER_VAR,
             }[var_name]
             if sim is not None and m_var in sim.tax_benefit_system.variables:
                 sm_holder = sim.get_holder(m_var)
@@ -740,6 +782,17 @@ def install_ltss_mn_input_hooks():
                 cleanup_vars.append(MC_ELIG_MARKER_VAR)
             elif var_name == MC_ENR_VAR:
                 cleanup_vars.append(MC_ENR_MARKER_VAR)
+            elif var_name == SSI_SGA_VAR:
+                cleanup_vars.append(SSI_SGA_MARKER_VAR)
+            elif var_name == SSI_DIS_VAR:
+                cleanup_vars.append(SSI_DIS_MARKER_VAR)
+            elif var_name == GROSS_U_VAR:
+                cleanup_vars.extend(
+                    [
+                        GROSS_U_MARKER_VAR,
+                        PRECISION_RESIDUAL_MAP[GROSS_U_VAR],
+                    ]
+                )
             elif var_name in PRECISION_RESIDUAL_MAP:
                 cleanup_vars.append(PRECISION_RESIDUAL_MAP[var_name])
             bn = kwargs.get(

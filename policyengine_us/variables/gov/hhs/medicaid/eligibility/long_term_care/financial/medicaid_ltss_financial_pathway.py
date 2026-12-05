@@ -143,8 +143,11 @@ class medicaid_ltss_financial_pathway(Variable):
         "their enabled flags exist for reform analysis, so the disabled "
         "branch is reform-only-reachable. All other states, settings, "
         "waivers, and unsupported assistance-unit sizes are unmodeled. "
-        "Aged, blind, or disabled status is an annual input, so it cannot "
-        "change within a year on this monthly screen. The setting input is "
+        "Aged, blind, or disabled status uses annual inputs as a baseline, "
+        "while MI, WI, and RI also evaluate monthly age attainment (turning "
+        "65 within the calendar month in MI/WI or under SSA's day-before "
+        "rule in RI), monthly SGA/IRWE, and monthly SSI status on this "
+        "screen. The setting input is "
         "independent of is_in_medicaid_facility; populating only that "
         "variable leaves the setting UNKNOWN and the pathway unmodeled. "
         "Washington applies represented WAC 182-513-1340 source "
@@ -197,7 +200,12 @@ class medicaid_ltss_financial_pathway(Variable):
         assistance_unit_size = person("medicaid_ltss_assistance_unit_size", period)
         income = person("medicaid_ltss_individual_countable_income", period)
         special_income_limit = person("medicaid_ltss_special_income_limit", period)
-        aged_blind_disabled = person("is_ssi_aged_blind_disabled", period.this_year)
+        try:
+            aged_blind_disabled = person("is_ssi_aged_blind_disabled", period.this_year)
+        except AttributeError:
+            aged_blind_disabled = person("is_ssi_aged", period.this_year) | person(
+                "is_blind", period.this_year
+            )
 
         institutional = (setting == settings.INSTITUTIONAL) & (waiver == waivers.NONE)
         washington_hcbs = (setting == settings.HCBS) & (
@@ -706,9 +714,31 @@ class medicaid_ltss_financial_pathway(Variable):
                 and "is_ssi_disabled" in ri_sim_top.tax_benefit_system.variables
                 else None
             )
+            ssi_dis_m_h = (
+                person.get_holder("medicaid_ltss_is_ssi_disabled_explicit_marker")
+                if ri_sim_top is not None
+                and "medicaid_ltss_is_ssi_disabled_explicit_marker"
+                in ri_sim_top.tax_benefit_system.variables
+                else None
+            )
             ssi_dis_direct = ssi_dis_h is not None and (
                 period.this_year
                 in set(ssi_dis_h.get_input_periods(branch_name=ri_bn_top))
+            )
+            ssi_dis_m_in = ssi_dis_m_h is not None and (
+                period.this_year
+                in set(ssi_dis_m_h.get_input_periods(branch_name=ri_bn_top))
+            )
+            ssi_dis_row_explicit = (
+                np.asarray(
+                    person(
+                        "medicaid_ltss_is_ssi_disabled_explicit_marker",
+                        period.this_year,
+                    ),
+                    dtype=bool,
+                )
+                if ssi_dis_m_in
+                else np.full(person.count, ssi_dis_direct, dtype=bool)
             )
             sga_h = (
                 person.get_holder("ssi_engaged_in_sga")
@@ -716,64 +746,134 @@ class medicaid_ltss_financial_pathway(Variable):
                 and "ssi_engaged_in_sga" in ri_sim_top.tax_benefit_system.variables
                 else None
             )
+            sga_m_h = (
+                person.get_holder("medicaid_ltss_ssi_engaged_in_sga_explicit_marker")
+                if ri_sim_top is not None
+                and "medicaid_ltss_ssi_engaged_in_sga_explicit_marker"
+                in ri_sim_top.tax_benefit_system.variables
+                else None
+            )
             sga_direct = sga_h is not None and (
                 period.this_year in set(sga_h.get_input_periods(branch_name=ri_bn_top))
             )
-            if ssi_dis_direct:
-                b9_ssi_disabled = np.asarray(
-                    person("is_ssi_disabled", period.this_year), dtype=bool
+            sga_m_in = sga_m_h is not None and (
+                period.this_year
+                in set(sga_m_h.get_input_periods(branch_name=ri_bn_top))
+            )
+            sga_row_explicit = (
+                np.asarray(
+                    person(
+                        "medicaid_ltss_ssi_engaged_in_sga_explicit_marker",
+                        period.this_year,
+                    ),
+                    dtype=bool,
                 )
-            elif sga_direct:
-                b9_ssi_disabled = b9_meets_dis & ~np.asarray(
-                    person("ssi_engaged_in_sga", period.this_year), dtype=bool
+                if sga_m_in
+                else np.full(person.count, sga_direct, dtype=bool)
+            )
+
+            def _sga_recover_cents(vals):
+                a32 = np.asarray(vals, dtype=np.float32)
+                a64 = a32.astype(np.float64)
+                r2 = np.round(a64, 2)
+                h_ulp = 0.5 * np.spacing(np.abs(a32)).astype(np.float64)
+                return np.where(
+                    (h_ulp < 0.005) & (np.abs(a64 - r2) <= h_ulp * 1.01),
+                    r2,
+                    a64,
                 )
-            else:
-                rep_e_sga = np.asarray(
-                    person("medicaid_ltss_reported_gross_earned_income", period),
-                    dtype=np.float64,
-                )
-                ann_ssi_e = np.asarray(
-                    person("ssi_earned_income", period.this_year), dtype=np.float64
-                )
+
+            rep_e_sga = _sga_recover_cents(
+                person("medicaid_ltss_reported_gross_earned_income", period)
+            )
+            rep_e_res_sga = np.asarray(
+                person(
+                    "medicaid_ltss_reported_gross_earned_income_precision_residual",
+                    period,
+                ),
+                dtype=np.float64,
+            )
+            rep_e_sga = np.where(rep_e_sga >= 0.0, rep_e_sga + rep_e_res_sga, rep_e_sga)
+            if np.any(rep_e_sga < 0.0):
                 sga_sources = parameters(
                     period.this_year
                 ).gov.ssa.ssi.income.sources.earned
+                sga_tbs_vars = (
+                    ri_sim_top.tax_benefit_system.variables
+                    if ri_sim_top is not None
+                    else {}
+                )
+                ann_ssi_e = np.zeros(person.count, dtype=np.float64)
+                for _src in sga_sources:
+                    if _src in sga_tbs_vars:
+                        ann_ssi_e = ann_ssi_e + _sga_recover_cents(
+                            person(_src, period.this_year)
+                        )
+                    else:
+                        _p_node = parameters(period.this_year)
+                        for _part in str(_src).split("."):
+                            _p_node = getattr(_p_node, _part)
+                        ann_ssi_e = ann_ssi_e + float(_p_node)
                 if "employment_income" in sga_sources:
                     sga_wages = np.maximum(
-                        np.asarray(
-                            person("employment_income", period.this_year),
-                            dtype=np.float64,
+                        _sga_recover_cents(
+                            person("employment_income", period.this_year)
                         ),
                         0.0,
                     )
                     sga_pretax = np.maximum(
-                        np.asarray(
+                        _sga_recover_cents(
                             person(
                                 "pre_tax_health_insurance_premiums", period.this_year
-                            ),
-                            dtype=np.float64,
+                            )
                         ),
                         0.0,
                     )
                     ann_ssi_e = ann_ssi_e + np.minimum(sga_wages, sga_pretax)
-                sga_mo_gross = np.where(
-                    rep_e_sga >= 0.0, rep_e_sga, ann_ssi_e / MONTHS_IN_YEAR
+            else:
+                ann_ssi_e = np.zeros(person.count, dtype=np.float64)
+            sga_mo_gross = np.where(
+                rep_e_sga >= 0.0, rep_e_sga, ann_ssi_e / MONTHS_IN_YEAR
+            )
+            sga_irwe = np.maximum(
+                _sga_recover_cents(
+                    person("medicaid_ltss_impairment_related_work_expenses", period)
+                ),
+                0.0,
+            )
+            sga_countable = np.maximum(sga_mo_gross - sga_irwe, 0.0)
+            sga_lim = float(parameters(period).gov.ssa.sga.non_blind)
+            b9_engaged_in_sga = (
+                np.round(sga_countable, 6) > np.round(sga_lim, 6)
+            ) & ~b9_is_blind_yr
+            # 42 CFR § 435.541(a)(1): active Title II OASDI disability (SSDI)
+            # establishes Medicaid disability in RI without requiring a
+            # redundant raw meets_ssi_disability_criteria flag.
+            ri_ssdi_disabled = (state == states.RI) & (
+                person("social_security_disability", period.this_year) > 0
+            )
+            b9_computed_disabled = (
+                b9_meets_dis & ~b9_engaged_in_sga
+            ) | ri_ssdi_disabled
+            b9_sga_override_disabled = (
+                b9_meets_dis
+                & ~np.asarray(
+                    person("ssi_engaged_in_sga", period.this_year), dtype=bool
                 )
-                sga_irwe = np.maximum(
-                    np.asarray(
-                        person(
-                            "medicaid_ltss_impairment_related_work_expenses", period
-                        ),
-                        dtype=np.float64,
-                    ),
-                    0.0,
-                )
-                sga_countable = np.maximum(sga_mo_gross - sga_irwe, 0.0)
-                sga_lim = float(parameters(period).gov.ssa.sga.non_blind)
-                b9_engaged_in_sga = (
-                    np.round(sga_countable, 6) > np.round(sga_lim, 6)
-                ) & ~b9_is_blind_yr
-                b9_ssi_disabled = b9_meets_dis & ~b9_engaged_in_sga
+                if np.any(sga_row_explicit)
+                else b9_computed_disabled
+            )
+            b9_ssi_disabled = np.where(
+                ssi_dis_row_explicit,
+                np.asarray(person("is_ssi_disabled", period.this_year), dtype=bool)
+                if np.any(ssi_dis_row_explicit)
+                else False,
+                np.where(
+                    sga_row_explicit,
+                    b9_sga_override_disabled,
+                    b9_computed_disabled,
+                ),
+            )
             b9_computed_abd = (
                 b9_elder_ok | b9_is_blind_yr | b9_ssi_disabled | ri_ssi_elig_top
             )
@@ -1062,8 +1162,10 @@ class medicaid_ltss_financial_pathway(Variable):
             )
             ri_ft_cur = np.asarray(person("is_full_time_student", ri_yr), dtype=bool)
             ri_stu_attending = np.where(ri_reg_exp, ri_reg_cur, ri_reg_cur | ri_ft_cur)
-            ri_stu_bd = person("is_blind", ri_yr) | person(
-                "meets_ssi_disability_criteria", ri_yr
+            ri_stu_bd = (
+                person("is_blind", ri_yr)
+                | person("meets_ssi_disability_criteria", ri_yr)
+                | ((ltss_month_age < 65) & b9_effective_abd)
             )
             ri_stu_age_abd = (ltss_month_age < ri_stu_p.age_limit) & ri_stu_bd
             ri_is_student = (state == states.RI) & ri_stu_attending & ri_stu_age_abd
@@ -1349,12 +1451,58 @@ class medicaid_ltss_financial_pathway(Variable):
                 if mc_enr_m_in
                 else np.full(person.count, mc_enr_direct_in, dtype=bool)
             )
+
             # 42 U.S.C. § 426 & RI 210-RICR-50-00-6 § 6.4(C)(2): when
             # eligibility-month age is < 65 (despite annual age 65 or another
             # person's annual Medicare override), do NOT let annual age 65
             # activate age-based Medicare eligibility or formula-derived
             # medicare_enrolled, and preserve the 24-month SSDI Medicare
             # disability pathway per person unless explicitly overridden.
+            # Respect neutralized, abolished, or reformed is_medicare_eligible /
+            # medicare_enrolled instead of bypassing active reforms.
+            def _is_mc_var_reformed(v_name):
+                _mc_sim = getattr(person, "simulation", None)
+                if _mc_sim is None:
+                    return False
+                from policyengine_us.system import system as _b9_base_sys
+
+                _cv = _mc_sim.tax_benefit_system.variables.get(v_name)
+                _bv = _b9_base_sys.variables.get(v_name)
+                if _cv is None or _bv is None:
+                    return True
+                if getattr(_cv, "is_neutralized", False) or getattr(
+                    _cv, "is_deleted", False
+                ):
+                    return True
+                _abol = getattr(
+                    _mc_sim.tax_benefit_system.parameters.gov, "abolitions", None
+                )
+                if _abol is not None and v_name in getattr(_abol, "children", {}):
+                    try:
+                        if bool(getattr(_abol, v_name)(ri_yr_sp.start)):
+                            return True
+                    except Exception:
+                        pass
+                _cf = _cv.get_formula(ri_yr_sp)
+                _bf = _bv.get_formula(ri_yr_sp)
+                return (
+                    getattr(_cv, "defined_for", None)
+                    != getattr(_bv, "defined_for", None)
+                    or getattr(_cv, "default_value", None)
+                    != getattr(_bv, "default_value", None)
+                    or (
+                        _cf is not _bf
+                        and (
+                            _cf is None
+                            or _bf is None
+                            or getattr(_cf, "__code__", None)
+                            != getattr(_bf, "__code__", None)
+                        )
+                    )
+                )
+
+            mc_elig_reformed = _is_mc_var_reformed("is_medicare_eligible")
+            mc_enr_reformed = _is_mc_var_reformed("medicare_enrolled")
             mc_p = parameters(ri_yr_sp).gov.hhs.medicare.eligibility
             mc_gets_ssdi = person("social_security_disability", ri_yr_sp) > 0
             mc_months = person("months_receiving_social_security_disability", ri_yr_sp)
@@ -1364,17 +1512,25 @@ class medicaid_ltss_financial_pathway(Variable):
             mc_status = person("immigration_status", ri_yr_sp)
             mc_allowed = np.isin(mc_status.decode_to_str(), mc_p.immigration_statuses)
             ri_mc_dis_only = mc_dis_elig & mc_allowed
-            ri_mc_elig = where(
-                (ri_age_sp < 65) & ~mc_row_explicit,
-                ri_mc_dis_only,
-                person("is_medicare_eligible", ri_yr_sp),
+            ri_mc_elig = (
+                person("is_medicare_eligible", ri_yr_sp)
+                if mc_elig_reformed
+                else where(
+                    (ri_age_sp < 65) & ~mc_row_explicit,
+                    ri_mc_dis_only,
+                    person("is_medicare_eligible", ri_yr_sp),
+                )
             )
-            ri_mc_enr = where(
-                (ri_age_sp < 65)
-                & ~mc_enr_row_explicit
-                & (ltss_age_supplied | mc_enr_direct_in),
-                False,
-                person("medicare_enrolled", ri_yr_sp),
+            ri_mc_enr = (
+                person("medicare_enrolled", ri_yr_sp)
+                if mc_enr_reformed
+                else where(
+                    (ri_age_sp < 65)
+                    & ~mc_enr_row_explicit
+                    & (ltss_age_supplied | mc_enr_direct_in),
+                    False,
+                    person("medicare_enrolled", ri_yr_sp),
+                )
             )
             ri_medicare_ok = (
                 person(
