@@ -2127,7 +2127,11 @@ def _ltci_set_input_per_person(
                 break
     if not has_mixed_synth and not refresh_only_months:
         return False
-    if getattr(simulation, "read_only", False) or ltci_h.variable.is_neutralized:
+    if (
+        getattr(simulation, "read_only", False)
+        or ltci_h.variable.is_neutralized
+        or (ltci_h.variable.end is not None and p_obj.start.date > ltci_h.variable.end)
+    ):
         return False
     # Validate value using Core's own expression evaluator and NaN/array checks
     # BEFORE deleting refresh_only_months or mutating branch state, so rejected
@@ -2222,10 +2226,29 @@ def _ltci_set_input_per_person(
             ltci_h.delete_arrays(sm_ro, branch_name=bn)
             mk_h.delete_arrays(sm_ro, branch_name=bn)
             refresh_only_set.discard((bn, sm_ro))
+    if simulation.start_instant is None or simulation.start_instant > p_obj.start:
+        simulation.start_instant = p_obj.start
+    _fc_ltci = getattr(simulation, "_fast_cache", None)
     for sm in sub_months:
         if sm in touched_months:
-            super_set_input(ltci_key, sm, new_vals[sm])
-            super_set_input(mk_key, sm, new_exp[sm])
+            # Call Holder.set_input directly (matching Core's
+            # set_input_divide_by_period) so midyear variable.end does not
+            # silently drop post-end sub-months of an accepted annual write.
+            ltci_h.set_input(sm, new_vals[sm], bn)
+            mk_h.set_input(sm, new_exp[sm], bn)
+            if isinstance(_fc_ltci, dict):
+                _fc_ltci.pop((ltci_key, sm), None)
+                _fc_ltci.pop((mk_key, sm), None)
+    if isinstance(_fc_ltci, dict):
+        _fc_ltci.pop((ltci_key, p_obj), None)
+        _fc_ltci.pop((mk_key, p_obj), None)
+    try:
+        from policyengine_core.holders.helpers import _drop_calculated_overlapping
+
+        _drop_calculated_overlapping(ltci_h, p_obj, bn)
+        _drop_calculated_overlapping(mk_h, p_obj, bn)
+    except Exception:
+        pass
     return True
 
 
@@ -2948,39 +2971,149 @@ def _install_sparse_initial_flag_hook():
                     else set()
                 )
 
+                def _csra_period_key(cp_k):
+                    try:
+                        from policyengine_core.simulations.simulation import (
+                            _latest_input_key,
+                        )
+
+                        return _latest_input_key(cp_k, csra_v.definition_period)
+                    except Exception:
+                        return (
+                            cp_k.unit == csra_v.definition_period,
+                            cp_k.start,
+                            cp_k.stop,
+                            str(cp_k),
+                        )
+
+                def _csra_uprating_val(param_u, inst_u):
+                    try:
+                        from policyengine_core.simulations.simulation import (
+                            _uprating_index_value,
+                        )
+
+                        return _uprating_index_value(param_u, inst_u)
+                    except Exception:
+                        v_u = param_u(inst_u)
+                        if v_u is not None:
+                            return v_u
+                        defs_u = [
+                            v_i
+                            for v_i in getattr(param_u, "values_list", [])
+                            if v_i.value is not None
+                        ]
+                        if not defs_u:
+                            return None
+                        i_s = str(inst_u)
+                        for v_i in defs_u:
+                            if v_i.instant_str <= i_s:
+                                return v_i.value
+                        return defs_u[-1].value
+
+                def _csra_defined_for_mask():
+                    if getattr(csra_v, "defined_for", None) is None:
+                        return None
+                    df_var = self.tax_benefit_system.get_variable(csra_v.defined_for)
+                    if df_var is not None and hasattr(
+                        csra_v, "check_defined_for_variable"
+                    ):
+                        csra_v.check_defined_for_variable(df_var)
+                    return (
+                        np.asarray(
+                            self.calculate(
+                                csra_v.defined_for,
+                                period,
+                                map_to=csra_v.entity.key,
+                            )
+                        )
+                        > 0
+                    )
+
                 def _reconstruct_csra_carry(up_to_p, shape_c, default_c):
                     out_c = np.full(shape_c, default_c, dtype=np.float64)
                     found_c = np.zeros(shape_c, dtype=bool)
-                    if not getattr(
-                        self.tax_benefit_system,
-                        "auto_carry_over_input_variables",
-                        True,
+
+                    def _exp_mask_c(cp_i):
+                        if cp_i in mk_csra_in_ps:
+                            m_a = mk_csra_h.get_array(cp_i, branch_name=bn)
+                            if m_a is not None:
+                                return np.asarray(m_a, dtype=bool)
+                        return np.ones(shape_c, dtype=bool)
+
+                    if csra_v.uprating is not None:
+                        if hasattr(csra_v, "check_uprating_value_type"):
+                            csra_v.check_uprating_value_type()
+                        from policyengine_core.parameters import get_parameter
+
+                        upr_param = get_parameter(
+                            self.tax_benefit_system.parameters, csra_v.uprating
+                        )
+                        val_cur = _csra_uprating_val(upr_param, up_to_p.start)
+                        upr_ps = sorted(
+                            (
+                                cp
+                                for cp in csra_in_ps
+                                if cp.unit == csra_v.definition_period
+                                and cp.start < up_to_p.start
+                            ),
+                            key=_csra_period_key,
+                            reverse=True,
+                        )
+                        for cp in upr_ps:
+                            if np.all(found_c):
+                                break
+                            c_arr = csra_h.get_array(cp, branch_name=bn)
+                            if c_arr is None:
+                                continue
+                            take_c = (~found_c) & _exp_mask_c(cp)
+                            if np.any(take_c):
+                                val_last = _csra_uprating_val(upr_param, cp.start)
+                                if val_last is None or val_cur is None or val_last == 0:
+                                    u_fac = 1.0
+                                else:
+                                    u_fac = float(val_cur) / float(val_last)
+                                out_c = np.where(
+                                    take_c,
+                                    np.asarray(c_arr, dtype=np.float64) * u_fac,
+                                    out_c,
+                                )
+                                found_c = found_c | take_c
+
+                    if (
+                        not np.all(found_c)
+                        and getattr(
+                            self.tax_benefit_system,
+                            "auto_carry_over_input_variables",
+                            True,
+                        )
+                        and getattr(csra_v, "calculate_output", None) is None
                     ):
-                        return out_c
-                    cand_ps = sorted(
-                        (
-                            cp
-                            for cp in (csra_in_ps & mk_csra_in_ps)
-                            if cp.unit == "month" and cp.start <= up_to_p.start
-                        ),
-                        key=lambda cp: cp.start,
-                        reverse=True,
-                    )
-                    for cp in cand_ps:
-                        if np.all(found_c):
-                            break
-                        c_mk = mk_csra_h.get_array(cp, branch_name=bn)
-                        c_arr = csra_h.get_array(cp, branch_name=bn)
-                        if c_mk is None or c_arr is None:
-                            continue
-                        take_c = (~found_c) & np.asarray(c_mk, dtype=bool)
-                        if np.any(take_c):
-                            out_c = np.where(
-                                take_c,
-                                np.asarray(c_arr, dtype=np.float64),
-                                out_c,
-                            )
-                            found_c = found_c | take_c
+                        cand_ps = sorted(
+                            (
+                                cp
+                                for cp in csra_in_ps
+                                if cp.start <= up_to_p.start
+                                and (
+                                    cp != up_to_p or cp.unit != csra_v.definition_period
+                                )
+                            ),
+                            key=_csra_period_key,
+                            reverse=True,
+                        )
+                        for cp in cand_ps:
+                            if np.all(found_c):
+                                break
+                            c_arr = csra_h.get_array(cp, branch_name=bn)
+                            if c_arr is None:
+                                continue
+                            take_c = (~found_c) & _exp_mask_c(cp)
+                            if np.any(take_c):
+                                out_c = np.where(
+                                    take_c,
+                                    np.asarray(c_arr, dtype=np.float64),
+                                    out_c,
+                                )
+                                found_c = found_c | take_c
                     return out_c
 
                 if period in csra_in_ps and period in mk_csra_in_ps:
@@ -2991,25 +3124,7 @@ def _install_sparse_initial_flag_hook():
                         dtype=bool,
                     )
                     if not np.all(explicit_dollar_mask):
-                        df_mask = None
-                        if getattr(csra_v, "defined_for", None) is not None:
-                            df_var = self.tax_benefit_system.get_variable(
-                                csra_v.defined_for
-                            )
-                            if df_var is not None and hasattr(
-                                csra_v, "check_defined_for_variable"
-                            ):
-                                csra_v.check_defined_for_variable(df_var)
-                            df_mask = (
-                                np.asarray(
-                                    self.calculate(
-                                        csra_v.defined_for,
-                                        period,
-                                        map_to=csra_v.entity.key,
-                                    )
-                                )
-                                > 0
-                            )
+                        df_mask = _csra_defined_for_mask()
                         need_formula = (
                             ~explicit_dollar_mask
                             if df_mask is None
@@ -3074,13 +3189,25 @@ def _install_sparse_initial_flag_hook():
                         if lat_mk is not None and not np.all(
                             np.asarray(lat_mk, dtype=bool)
                         ):
-                            resolved = _reconstruct_csra_carry(
+                            df_mask = _csra_defined_for_mask()
+                            resolved64 = _reconstruct_csra_carry(
                                 period,
                                 result.shape,
                                 float(csra_v.default_value),
-                            ).astype(result.dtype)
+                            )
+                            if df_mask is not None:
+                                resolved64 = np.where(
+                                    df_mask,
+                                    resolved64,
+                                    float(csra_v.default_value),
+                                )
+                            resolved = resolved64.astype(result.dtype)
                             resolved = np.array(resolved, copy=True)
                             resolved.setflags(write=False)
+                            try:
+                                csra_h.put_in_cache(resolved, period, bn, derived=True)
+                            except Exception:
+                                pass
                             fc = getattr(self, "_fast_cache", None)
                             if isinstance(fc, dict):
                                 fc[(variable_name, period)] = resolved

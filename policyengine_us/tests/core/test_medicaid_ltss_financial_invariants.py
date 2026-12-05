@@ -12989,7 +12989,7 @@ def test_batch6_round47_regressions():
                 "medicaid_ltss_has_community_spouse": {PERIOD: True},
             },
             "other_dollar": {
-                "age": {YEAR: 85},
+                "age": {YEAR: 95},
                 "is_ssi_aged_blind_disabled": {YEAR: True},
                 "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
                 "medicaid_ltss_waiver": {PERIOD: "NONE"},
@@ -13270,4 +13270,225 @@ def test_batch6_round47_regressions():
     mk_h_neut = ch_r52_neut.get_holder("medicaid_ltss_ltci_explicit_input_marker")
     assert len(mk_h_neut.get_input_periods(branch_name="ch_r52_neut")) == 0
     del ch_r52_neut, sim_r52_neut
+    gc.collect()
+
+    # Round-53 P2 #1, #2, #3: Formula-free CSRA carry-forward respects defined_for,
+    # Core uprating & raw annual inputs, and updates holder cache (get_array == calculate).
+    from policyengine_us.model_api import USD
+
+    class _CsraR53UprateAndDefFor(Reform):
+        def apply(self):
+            from policyengine_core.parameters import Parameter
+
+            if "r53_csra_idx" not in self.parameters.gov.children:
+                self.parameters.gov.add_child(
+                    "r53_csra_idx",
+                    Parameter(
+                        "gov.r53_csra_idx",
+                        data={
+                            "values": {
+                                "2026-01-01": 1.0,
+                                "2026-02-01": 1.5,
+                                "2026-03-01": 2.0,
+                            }
+                        },
+                    ),
+                )
+
+            class r53_csra_elig(Variable):
+                value_type = bool
+                entity = Person
+                definition_period = MONTH
+                label = "R53 CSRA defined_for"
+
+                def formula(person, period, parameters):
+                    return person("age", period.this_year) >= 80
+
+            class medicaid_ltss_csra(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                uprating = "gov.r53_csra_idx"
+                defined_for = "r53_csra_elig"
+                label = "R53 formula-free uprated CSRA"
+
+            if "r53_csra_elig" not in self.variables:
+                self.add_variable(r53_csra_elig)
+            self.replace_variable(medicaid_ltss_csra)
+
+    sim_r53_csra = Simulation(
+        reform=_CsraR53UprateAndDefFor,
+        situation={
+            "people": {
+                "p_jan_excl": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-03": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-03": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-03": 1},
+                    "medicaid_ltss_csra": {"2026-01": 90_000.0},
+                    "medicaid_ltss_csra_cents": {"2026-02": 12_345},
+                },
+                "p_feb_incl": {
+                    "age": {YEAR: 85},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-03": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-03": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-03": 1},
+                    "medicaid_ltss_csra": {"2026-02": 50_000.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["p_jan_excl"]},
+                "m2": {"members": ["p_feb_incl"]},
+            },
+            "households": {
+                "h1": {"members": ["p_jan_excl"], "state_code": {YEAR: "OK"}},
+                "h2": {"members": ["p_feb_incl"], "state_code": {YEAR: "OK"}},
+            },
+        },
+    )
+    mar_c = sim_r53_csra.calculate("medicaid_ltss_csra", "2026-03")
+    # Row 0 excluded by defined_for (age 75 < 80 -> 0); row 1 uprated 50k * (2.0/1.5) = 66666.67.
+    assert list(mar_c) == pytest.approx([0.0, 66_666.67], abs=0.05)
+    # Holder cache matches calculate (P2 #3).
+    assert list(
+        sim_r53_csra.get_holder("medicaid_ltss_csra").get_array("2026-03")
+    ) == pytest.approx([0.0, 66_666.67], abs=0.05)
+    del sim_r53_csra
+    gc.collect()
+
+    # Round-53 P2 #2: Uprating without defined_for exclusion gives [180000, 66666.67]
+    # and raw annual input carries for omitted row.
+    class _CsraR53UprateOnly(Reform):
+        def apply(self):
+            from policyengine_core.parameters import Parameter
+
+            if "r53_csra_idx2" not in self.parameters.gov.children:
+                self.parameters.gov.add_child(
+                    "r53_csra_idx2",
+                    Parameter(
+                        "gov.r53_csra_idx2",
+                        data={
+                            "values": {
+                                "2026-01-01": 1.0,
+                                "2026-02-01": 1.5,
+                                "2026-03-01": 2.0,
+                            }
+                        },
+                    ),
+                )
+
+            class medicaid_ltss_csra(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                uprating = "gov.r53_csra_idx2"
+                label = "R53 uprated CSRA"
+
+            self.replace_variable(medicaid_ltss_csra)
+
+    sim_r53_up = Simulation(
+        reform=_CsraR53UprateOnly,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {YEAR: 85},
+                    "medicaid_ltss_csra": {"2026-01": 90_000.0},
+                    "medicaid_ltss_csra_cents": {"2026-02": 12_345},
+                },
+                "p2": {
+                    "age": {YEAR: 85},
+                    "medicaid_ltss_csra": {"2026-02": 50_000.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+            "households": {
+                "h1": {"members": ["p1"], "state_code": {YEAR: "OK"}},
+                "h2": {"members": ["p2"], "state_code": {YEAR: "OK"}},
+            },
+        },
+    )
+    assert list(sim_r53_up.calculate("medicaid_ltss_csra", "2026-03")) == pytest.approx(
+        [180_000.0, 66_666.67], abs=0.05
+    )
+    del sim_r53_up
+    gc.collect()
+
+    class _CsraR53NoFormula(Reform):
+        def apply(self):
+            class medicaid_ltss_csra(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                set_input = None
+                label = "R53 formula-free CSRA"
+
+            self.replace_variable(medicaid_ltss_csra)
+
+    sim_r53_ann = Simulation(
+        reform=_CsraR53NoFormula,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {YEAR: 85},
+                    "medicaid_ltss_csra": {YEAR: 90_000.0},
+                    "medicaid_ltss_csra_cents": {"2026-02": 12_345},
+                },
+                "p2": {
+                    "age": {YEAR: 85},
+                    "medicaid_ltss_csra": {"2026-02": 50_000.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+            "households": {
+                "h1": {"members": ["p1"], "state_code": {YEAR: "OK"}},
+                "h2": {"members": ["p2"], "state_code": {YEAR: "OK"}},
+            },
+        },
+    )
+    assert list(
+        sim_r53_ann.calculate("medicaid_ltss_csra", "2026-03")
+    ) == pytest.approx([90_000.0, 50_000.0], abs=0.05)
+    del sim_r53_ann
+    gc.collect()
+
+    # Round-53 P2 #4: Sparse annual LTCI write with midyear expiration (end="2026-04-30")
+    # preserves exact $1,200 annual allocation for both sparse and omitted rows.
+    class _LtciR53MidyearEnd(Reform):
+        def apply(self):
+            class medicaid_ltss_long_term_care_insurance_income(Variable):
+                end = "2026-04-30"
+
+            self.update_variable(medicaid_ltss_long_term_care_insurance_income)
+
+    sim_r53_end = Simulation(
+        reform=_LtciR53MidyearEnd,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {"2026-02": 200.0},
+                },
+                "p2": {
+                    "age": {YEAR: 75},
+                },
+            },
+            "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+            "households": {
+                "h1": {"members": ["p1"], "state_code": {YEAR: "OK"}},
+                "h2": {"members": ["p2"], "state_code": {YEAR: "OK"}},
+            },
+        },
+    )
+    sim_r53_end.set_input(
+        "medicaid_ltss_long_term_care_insurance_income", YEAR, [1_200.0, 1_200.0]
+    )
+    assert list(
+        sim_r53_end.calculate("medicaid_ltss_long_term_care_insurance_income", YEAR)
+    ) == pytest.approx([1_200.0, 1_200.0], abs=0.05)
+    del sim_r53_end
     gc.collect()

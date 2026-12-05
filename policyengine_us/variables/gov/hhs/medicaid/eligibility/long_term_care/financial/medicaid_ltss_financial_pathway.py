@@ -109,8 +109,12 @@ class medicaid_ltss_financial_pathway(Variable):
         "days), Oklahoma aged, blind, or disabled NF/ICF-IID residents "
         "(OAC 317:35-19-21 and 317:35-9-65; acute hospital stays and "
         "separation-month minors < 18 [initial or continuing] under OAC "
-        "317:35-9-65 / 317:35-7-36 fail closed), Kentucky aged, blind, or "
-        "disabled NF and acute-care "
+        "317:35-9-65 / 317:35-7-36 fail closed), Kentucky Medicaid-category "
+        "(42 U.S.C. § 1396d(a) [SSA § 1905(a)]: aged, blind, or disabled; "
+        "under age 21; pregnant; or parent/caretaker relative per "
+        "42 U.S.C. § 1396a(a)(10)(A)(ii)(V) and CMS-approved SPA KY-25-0001 "
+        "pp. 68-69; adults aged 21-64 outside those statutory categories fail "
+        "closed) NF and acute-care "
         "hospital >= 30-day residents (907 KAR 20:005 § 1(3)(c)1; ICF/IID via "
         "ky_medicaid_ltss_is_icf_iid—where § 1(3)(c)3 compares income against "
         "cost of care when gross income exceeds 300% of SSI, so all flagged "
@@ -187,6 +191,9 @@ class medicaid_ltss_financial_pathway(Variable):
         "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=3",
         "https://apps.legislature.ky.gov/law/kar/titles/907/020/005/",
         "https://apps.legislature.ky.gov/law/kar/titles/907/020/040/",
+        "https://www.medicaid.gov/medicaid/spa/downloads/KY-25-0001.pdf#page=69",
+        "https://www.ssa.gov/OP_Home/ssact/title19/1902.htm",
+        "https://www.ssa.gov/OP_Home/ssact/title19/1905.htm",
         "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=273",
         "https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=168",
         "https://humanservices.arkansas.gov/rules/medical-services-policy-manual/",
@@ -586,6 +593,20 @@ class medicaid_ltss_financial_pathway(Variable):
             & person("medicaid_ltss_is_initial_eligibility_determination", period)
             & person("id_medicaid_ltss_applying_in_separation_month", period)
         )
+        ky_section_1905a_category = (
+            aged_blind_disabled
+            | (person("age", period.this_year) < 21)
+            | (
+                person("is_pregnant_for_medicaid_nfc", period.this_year)
+                if np.any(state == states.KY)
+                else False
+            )
+            | (
+                person("is_parent_for_medicaid_nfc", period.this_year)
+                if np.any(state == states.KY)
+                else False
+            )
+        )
         individual_income_cap_institutional = (
             institutional
             & (
@@ -611,7 +632,7 @@ class medicaid_ltss_financial_pathway(Variable):
                 )
                 | (state == states.OH)
                 | (state == states.AZ)
-                | (state == states.KY)
+                | ((state == states.KY) & ky_section_1905a_category)
             )
             & ~same_facility_unmodeled_couple
             & ~ar_entry_month_unmodeled_couple

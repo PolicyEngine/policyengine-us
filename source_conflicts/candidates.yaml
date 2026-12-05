@@ -21285,18 +21285,18 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Does Kentucky's 300% special-income institutional Medicaid group cover all qualifying individuals in a medical institution for at least 30 consecutive days (including non-ABD applicants under age 21) per CMS-approved State Plan Amendment KY-25-0001 p. 69 and 42 C.F.R. section 435.236, or only aged, blind, or disabled applicants who would otherwise be SSI-eligible under narrower language in 907 KAR 20:005 section 1(3)(c)1?
+  question: Does Kentucky's 300% special-income institutional Medicaid group cover all individuals within a federal Social Security Act section 1905(a) eligibility category (aged, blind, or disabled; under age 21; pregnant; or parent/caretaker relative) who are in a medical institution for at least 30 consecutive days under 42 U.S.C. section 1396a(a)(10)(A)(ii)(V), 42 U.S.C. section 1396d(a), and CMS-approved SPA KY-25-0001 pp. 68-69, or only aged, blind, or disabled applicants who would otherwise be SSI-eligible under narrower language in 907 KAR 20:005 section 1(3)(c)1 and 42 C.F.R. section 435.236?
   sources:
   - kind: statute
-    citation: 42 C.F.R. section 435.236 and CMS-approved Kentucky State Plan Amendment KY-25-0001 pp. 68-69 (eff. July 1, 2025; approved July 3, 2025)
-    url: https://www.medicaid.gov/medicaid/spa/downloads/KY-25-0001.pdf#page=69
+    citation: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) (SSA section 1902(a)(10)(A)(ii)(V)), 42 U.S.C. section 1396d(a) (SSA section 1905(a)), and CMS-approved Kentucky State Plan Amendment KY-25-0001 pp. 68-69 (eff. July 1, 2025; approved July 3, 2025)
+    url: https://www.ssa.gov/OP_Home/ssact/title19/1902.htm
   - kind: regulation
-    citation: 907 KAR 20:005 section 1(3)(c)1
+    citation: 907 KAR 20:005 section 1(3)(c)1 and 42 C.F.R. section 435.236
     url: https://apps.legislature.ky.gov/law/kar/titles/907/020/005/
   readings:
-    statute: CMS-approved SPA KY-25-0001 section B.1 (p. 69) elects "Yes" to cover all individuals who have been in a medical institution for at least 30 consecutive days with income at or below the 300% special income level under 42 C.F.R. section 435.236, including non-ABD individuals under age 21 (confirmed by CMS MACPro Implementation Guide p. 6).
-    other: 907 KAR 20:005 section 1(3)(c)1 frames the special income level around individuals who, if not institutionalized, would not be eligible for SSI or optional state supplement benefits due to income, suggesting an ABD-only restriction.
-  example: A 19-year-old Kentucky applicant without an ABD designation who has a qualifying 30-day medical-institution stay, $2,500 monthly income, and $0 countable resources routes to SPECIAL_INCOME and passes under CMS-approved SPA KY-25-0001 p. 69, whereas an ABD-only gate would return UNMODELED and deny eligibility.
+    statute: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) authorizes states to cover any group of individuals described in 42 U.S.C. section 1396d(a) (SSA section 1905(a) -- aged, blind, disabled, under age 21, pregnant, or parent/caretaker relative) who are in a medical institution for at least 30 consecutive days at up to 300% of SSI. CMS-approved SPA KY-25-0001 section B.1 (p. 69) elects "Yes" to cover all such qualifying individuals (confirmed by CMS MACPro Implementation Guide p. 6), while adults aged 21-64 outside every section 1905(a) category remain excluded.
+    other: 907 KAR 20:005 section 1(3)(c)1 and 42 C.F.R. section 435.236 frame the 300% special income level around aged, blind, or disabled individuals who would otherwise be ineligible for SSI due to income, omitting non-ABD section 1905(a) groups such as individuals under age 21 or pregnant individuals.
+  example: A 19-year-old or pregnant non-ABD Kentucky applicant with a qualifying 30-day medical-institution stay, $2,500 monthly income, and $0 countable resources routes to SPECIAL_INCOME and passes under 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and SPA KY-25-0001 p. 69, while a 21-year-old or 40-year-old childless, nonpregnant, non-ABD applicant returns UNMODELED and fails closed.
   pe_us:
     follows: statute
     code:
@@ -21304,4 +21304,4 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11766
   state: ruled
-  note: CMS-approved State Plan Amendment KY-25-0001 section B.1 (42 C.F.R. section 435.236) governs over narrower SSI/ABD-only framing in 907 KAR 20:005 section 1(3)(c)1.
+  note: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and section 1396d(a) (SSA sections 1902(a)(10)(A)(ii)(V) and 1905(a)), implemented by CMS-approved SPA KY-25-0001 section B.1 (p. 69), govern over narrower SSI/ABD-only framing in 907 KAR 20:005 section 1(3)(c)1 and 42 C.F.R. section 435.236.
