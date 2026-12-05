@@ -7202,3 +7202,222 @@ def test_batch8_round9_regressions():
         bool(sim_va_ci_sep.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
         is False
     )
+
+
+def test_batch8_round10_regressions():
+    """Verify all 5 Batch 8 Round-10 fixes (SSI source mutation/deletion, child deletion preserving inherited sparse reform mask, age=0 at construction, aliased person dict on axis, explicit QIT-adjusted income vs gross residual)."""
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import Variable
+    from policyengine_us.entities import Person
+    from policyengine_us.model_api import MONTH, USD
+
+    YEAR = "2026"
+    PERIOD = "2026-07"
+
+    # P1 #1: Editing & deleting annual ssi_unearned_income refreshes cached WY December LTSS result.
+    sim_wy_ssi = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-12": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-12": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-12": 1},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "WY"}}},
+        }
+    )
+    assert float(
+        sim_wy_ssi.calculate("medicaid_ltss_gross_unearned_income", "2026-12")[0]
+    ) == pytest.approx(0.0)
+    assert bool(sim_wy_ssi.calculate("is_medicaid_ltss_income_eligible", "2026-12")[0])
+    sim_wy_ssi.set_input("ssi_unearned_income", YEAR, [48_000.0])
+    assert float(
+        sim_wy_ssi.calculate("medicaid_ltss_gross_unearned_income", "2026-12")[0]
+    ) == pytest.approx(4_000.0)
+    assert not bool(
+        sim_wy_ssi.calculate("is_medicaid_ltss_income_eligible", "2026-12")[0]
+    )
+    sim_wy_ssi.get_holder("ssi_unearned_income").delete_arrays(YEAR)
+    assert float(
+        sim_wy_ssi.calculate("medicaid_ltss_gross_unearned_income", "2026-12")[0]
+    ) == pytest.approx(0.0)
+    assert bool(sim_wy_ssi.calculate("is_medicaid_ltss_income_eligible", "2026-12")[0])
+
+    # P1 #2: Child-local delete_arrays() & month-specific delete after dense child write preserve parent's sparse reform mask.
+    class _VaCi4800Reform(Reform):
+        def apply(self):
+            class medicaid_ltss_countable_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "Reformed countable income"
+
+                def formula(person, period, parameters):
+                    return np.full(person.count, 4_800.0, dtype=np.float32)
+
+            self.update_variable(medicaid_ltss_countable_income)
+
+    sim_par = Simulation(
+        reform=_VaCi4800Reform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_countable_income": {PERIOD: 2_200.0},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["a"]},
+                "m2": {"members": ["b"]},
+            },
+            "households": {"h1": {"members": ["a", "b"], "state_code": {YEAR: "VA"}}},
+        },
+    )
+    assert list(
+        sim_par.calculate("medicaid_ltss_countable_income", PERIOD)
+    ) == pytest.approx([2_200.0, 4_800.0])
+    child1 = sim_par.get_branch("b8_r10_c1")
+    child1.get_holder("medicaid_ltss_countable_income").delete_arrays(
+        branch_name="b8_r10_c1"
+    )
+    assert list(
+        child1.calculate("medicaid_ltss_countable_income", PERIOD)
+    ) == pytest.approx([2_200.0, 4_800.0])
+    assert list(
+        child1.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+    ) == ["SPECIAL_INCOME", "INSTITUTIONAL_MEDICALLY_NEEDY"]
+
+    child2 = sim_par.get_branch("b8_r10_c2")
+    child2.set_input("medicaid_ltss_countable_income", PERIOD, [1_000.0, 1_000.0])
+    assert list(
+        child2.calculate("medicaid_ltss_countable_income", PERIOD)
+    ) == pytest.approx([1_000.0, 1_000.0])
+    child2.get_holder("medicaid_ltss_countable_income").delete_arrays(
+        PERIOD, branch_name="b8_r10_c2"
+    )
+    assert list(
+        child2.calculate("medicaid_ltss_countable_income", PERIOD)
+    ) == pytest.approx([2_200.0, 4_800.0])
+
+    # P1 #3: Explicit age=0 at construction with LTSS inputs added via set_input -> SPECIAL_INCOME.
+    sim_age0 = Simulation(
+        situation={
+            "people": {
+                "a": {"age": {YEAR: 0}, "is_ssi_aged_blind_disabled": {YEAR: True}}
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "VA"}}},
+        }
+    )
+    sim_age0.set_input("medicaid_ltss_setting", "2026-01", ["INSTITUTIONAL"])
+    sim_age0.set_input("medicaid_ltss_waiver", "2026-01", ["NONE"])
+    sim_age0.set_input(
+        "medicaid_ltss_non_delaware_assistance_unit_size", "2026-01", [1]
+    )
+    assert (
+        sim_age0.calculate(
+            "medicaid_ltss_financial_pathway", "2026-01"
+        ).decode_to_str()[0]
+        == "SPECIAL_INCOME"
+    )
+
+    # P2 #1: Reusing the same person dict across two people does not alias student-axis markers.
+    shared_p = {
+        "age": {YEAR: 20},
+        "is_ssi_aged_blind_disabled": {YEAR: True},
+        "meets_ssi_disability_criteria": {YEAR: True},
+        "is_full_time_student": {YEAR: True},
+        "medicaid_ltss_is_ssi_regularly_attending_student": {
+            "2026-01": True,
+            "2026-02": True,
+            "2026-03": True,
+            "2026-04": True,
+            "2026-05": True,
+        },
+        "medicaid_ltss_setting": {"2026-05": "INSTITUTIONAL"},
+        "medicaid_ltss_waiver": {"2026-05": "NONE"},
+        "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-05": 1},
+        "medicaid_ltss_reported_gross_earned_income": {
+            "2026-01": 2_410.0,
+            "2026-02": 2_410.0,
+            "2026-03": 2_410.0,
+            "2026-04": 2_410.0,
+            "2026-05": 3_200.0,
+        },
+        "medicaid_ltss_cost_of_care": {"2026-05": 20.0},
+    }
+    sim_alias = Simulation(
+        situation={
+            "people": {"a": shared_p, "b": shared_p},
+            "marital_units": {
+                "m1": {"members": ["a"]},
+                "m2": {"members": ["b"]},
+            },
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "VA"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "VA"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "medicaid_ltss_prior_month_student_exclusion_eligible",
+                        "period": "2026-01",
+                        "index": 0,
+                        "min": 0,
+                        "max": 1,
+                        "count": 2,
+                    }
+                ]
+            ],
+        }
+    )
+    # Only person a's Jan prior-month flag is swept (False -> True, True -> False);
+    # person b keeps omitted default (all 4 prior months count -> False in both cells).
+    elig_alias = [
+        bool(x)
+        for x in sim_alias.calculate("is_medicaid_ltss_income_eligible", "2026-05")
+    ]
+    assert elig_alias == [True, False, False, False]
+
+    # P2 #2: Gross-income residual does not alter explicitly supplied QIT-adjusted income.
+    sim_va_qit_exp = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-01": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-01": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-01": 1},
+                    "medicaid_ltss_gross_unearned_income": {"2026-01": 262_144.01},
+                    "medicaid_ltss_qit_adjusted_unearned_income": {
+                        "2026-01": 262_144.00
+                    },
+                    "medicaid_ltss_cost_of_care": {"2026-01": 261_713.95},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "VA"}}},
+        }
+    )
+    # $262,144.00 - $20 - $261,713.95 = $410.05 <= $410.05 -> True!
+    assert (
+        bool(sim_va_qit_exp.calculate("is_medicaid_ltss_income_eligible", "2026-01")[0])
+        is True
+    )

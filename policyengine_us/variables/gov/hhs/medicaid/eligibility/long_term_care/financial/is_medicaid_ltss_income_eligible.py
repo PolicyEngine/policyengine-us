@@ -363,20 +363,44 @@ class is_medicaid_ltss_income_eligible(Variable):
                     == getattr(b_fn, "__code__", None)
                 )
 
-            qit_e_unmod = _is_unmodified_baseline(
-                "medicaid_ltss_qit_adjusted_earned_income", target_period
-            ) and (
-                ge_direct_in
-                or _is_unmodified_baseline(
-                    "medicaid_ltss_gross_earned_income", target_period
+            qit_e_h = (
+                person.get_holder("medicaid_ltss_qit_adjusted_earned_income")
+                if getattr(person, "simulation", None) is not None
+                else None
+            )
+            qit_u_h = (
+                person.get_holder("medicaid_ltss_qit_adjusted_unearned_income")
+                if getattr(person, "simulation", None) is not None
+                else None
+            )
+            qit_e_direct_in = qit_e_h is not None and (
+                target_period in qit_e_h.get_input_periods(branch_name=branch_name)
+            )
+            qit_u_direct_in = qit_u_h is not None and (
+                target_period in qit_u_h.get_input_periods(branch_name=branch_name)
+            )
+            qit_e_unmod = (
+                (not qit_e_direct_in)
+                and _is_unmodified_baseline(
+                    "medicaid_ltss_qit_adjusted_earned_income", target_period
+                )
+                and (
+                    ge_direct_in
+                    or _is_unmodified_baseline(
+                        "medicaid_ltss_gross_earned_income", target_period
+                    )
                 )
             )
-            qit_u_unmod = _is_unmodified_baseline(
-                "medicaid_ltss_qit_adjusted_unearned_income", target_period
-            ) and (
-                gu_direct_in
-                or _is_unmodified_baseline(
-                    "medicaid_ltss_gross_unearned_income", target_period
+            qit_u_unmod = (
+                (not qit_u_direct_in)
+                and _is_unmodified_baseline(
+                    "medicaid_ltss_qit_adjusted_unearned_income", target_period
+                )
+                and (
+                    gu_direct_in
+                    or _is_unmodified_baseline(
+                        "medicaid_ltss_gross_unearned_income", target_period
+                    )
                 )
             )
             qit_e_matches_src = qit_e_unmod & (
