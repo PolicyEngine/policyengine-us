@@ -1,7 +1,8 @@
 import hashlib
+from contextvars import ContextVar
 from copy import deepcopy
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import lru_cache, wraps
 from pathlib import Path
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 from policyengine_us.entities import *
@@ -136,6 +137,84 @@ class UnreformedBuild:
     variables: dict
 
 
+_PENDING_LTCI_MULTIDIM = ContextVar("_pe_us_pending_ltci_multidim", default=None)
+
+
+def _install_ltci_multidim_hook():
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+
+    orig_expand = SimulationBuilder.expand_axes
+    if getattr(orig_expand, "_reconciles_ltci_multidim", False):
+        return
+
+    @wraps(orig_expand)
+    def wrapped_expand_axes(self, *args, **kwargs):
+        pending = _PENDING_LTCI_MULTIDIM.get()
+        if pending is None:
+            return orig_expand(self, *args, **kwargs)
+        _PENDING_LTCI_MULTIDIM.set(None)
+        result = orig_expand(self, *args, **kwargs)
+        import numpy as np
+
+        ltci_key = "medicaid_ltss_long_term_care_insurance_income"
+        axes = getattr(self, "axes", None) or []
+        cell_count = 1
+        for dim in axes:
+            if dim:
+                cell_count *= int(dim[0]["count"])
+        entity = self.get_variable_entity(ltci_key)
+        step = int(self.entity_counts[entity.plural])
+        variable = entity.get_variable(ltci_key)
+        if len(axes) > 1:
+            linspaces = [
+                np.linspace(0, int(dim[0]["count"]) - 1, num=int(dim[0]["count"]))
+                for dim in axes
+            ]
+            meshes = [m.reshape(cell_count) for m in np.meshgrid(*linspaces)]
+        else:
+            meshes = [np.arange(cell_count, dtype=np.float64)]
+        for p_idx, _yp, annual_spec, covered_months, rem_months in pending:
+            if not rem_months:
+                continue
+            if annual_spec[0] == "static":
+                annual_vals = np.full(
+                    cell_count, float(annual_spec[1]), dtype=np.float64
+                )
+            else:
+                _, dim_i, ax_min, ax_max, ax_cnt = annual_spec
+                if ax_cnt <= 1:
+                    annual_vals = np.full(cell_count, float(ax_min), dtype=np.float64)
+                else:
+                    annual_vals = float(ax_min) + meshes[dim_i] * (
+                        float(ax_max) - float(ax_min)
+                    ) / float(ax_cnt - 1)
+            covered_sum = np.zeros(cell_count, dtype=np.float64)
+            for mp in covered_months:
+                arr = self.get_input(ltci_key, str(mp))
+                if arr is None:
+                    continue
+                if arr.size == step:
+                    covered_sum += float(arr[p_idx])
+                else:
+                    covered_sum += np.asarray(arr[p_idx::step], dtype=np.float64)
+            rem_vals = (annual_vals - covered_sum) / float(len(rem_months))
+            for rm in rem_months:
+                rm_str = str(rm)
+                arr = self.get_input(ltci_key, rm_str)
+                if arr is None:
+                    arr = variable.default_array(cell_count * step)
+                elif arr.size == step:
+                    arr = np.tile(arr, cell_count)
+                else:
+                    arr = np.array(arr, copy=True)
+                arr[p_idx::step] = rem_vals.astype(arr.dtype)
+                self.input_buffer[ltci_key][rm_str] = arr
+        return result
+
+    wrapped_expand_axes._reconciles_ltci_multidim = True
+    SimulationBuilder.expand_axes = wrapped_expand_axes
+
+
 class CountryTaxBenefitSystem(TaxBenefitSystem):
     """
     The tax-benefit system for the United States.
@@ -219,6 +298,21 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             ltci_set_input_name = getattr(ltci_set_input, "__name__", "")
             ltci_year_periods = set()
             ltci_month_periods = set()
+
+            def _expand_year_periods(p_obj_in):
+                if p_obj_in.unit == "year" and p_obj_in.size == 1:
+                    return [p_obj_in]
+                if p_obj_in.unit == "year" and p_obj_in.size > 1:
+                    return [
+                        pe_periods.period(
+                            f"year:{p_obj_in.start.year + i}-{p_obj_in.start.month:02d}"
+                            if p_obj_in.start.month != 1
+                            else str(p_obj_in.start.year + i)
+                        )
+                        for i in range(p_obj_in.size)
+                    ]
+                return []
+
             for pid, p_data in people.items():
                 if not isinstance(p_data, dict) or ltci_key not in p_data:
                     continue
@@ -237,8 +331,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         continue
                     try:
                         p_obj = pe_periods.period(str(raw_p))
-                        if p_obj.unit == "year" and p_obj.size == 1:
-                            ltci_year_periods.add(p_obj)
+                        if p_obj.unit == "year" and p_obj.size >= 1:
+                            for yp_sub in _expand_year_periods(p_obj):
+                                ltci_year_periods.add(yp_sub)
                         elif p_obj.unit == "month" and p_obj.size == 1:
                             ltci_month_periods.add(p_obj)
                     except Exception:
@@ -253,8 +348,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                             if ax_p is not None:
                                 try:
                                     p_obj = pe_periods.period(str(ax_p))
-                                    if p_obj.unit == "year" and p_obj.size == 1:
-                                        ltci_year_periods.add(p_obj)
+                                    if p_obj.unit == "year" and p_obj.size >= 1:
+                                        for yp_sub in _expand_year_periods(p_obj):
+                                            ltci_year_periods.add(yp_sub)
                                     elif p_obj.unit == "month" and p_obj.size == 1:
                                         ltci_month_periods.add(p_obj)
                                 except Exception:
@@ -294,7 +390,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                     ax_p_o = pe_periods.period(str(ax_p_r))
                                 except Exception:
                                     continue
-                                ax_i = ax.get("index", 0)
+                                ax_i = int(ax.get("index", 0))
                                 if ax_p_o in mixed_ltci_years:
                                     annual_axis_targets.add((ax_i, ax_p_o))
                                 elif ax_p_o.unit == "month" and ax_p_o.size == 1:
@@ -307,6 +403,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                                 (ax_i, yp_m), []
                                             ).append((dim_i, ax_p_o, ax))
                 static_extra_axes = {}
+                pending_multidim = []
                 for p_idx, (pid, p_data) in enumerate(people.items()):
                     if not isinstance(p_data, dict) or ltci_key not in p_data:
                         continue
@@ -317,6 +414,32 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         out_d = {str(default_period): raw_v}
                     else:
                         continue
+                    modified = False
+                    # Split multi-year LTCI inputs (e.g. "year:2026:2": 24000)
+                    # into 1-year entries whenever any covered year is mixed so
+                    # Core does not drop this applicant's months when another
+                    # applicant supplies a monthly axis in one of those years.
+                    for k_orig, v_orig in list(out_d.items()):
+                        if v_orig is None:
+                            continue
+                        try:
+                            po_orig = pe_periods.period(str(k_orig))
+                        except Exception:
+                            continue
+                        if po_orig.unit == "year" and po_orig.size > 1:
+                            sub_yps = _expand_year_periods(po_orig)
+                            if any(syp in mixed_ltci_years for syp in sub_yps):
+                                out_d.pop(k_orig, None)
+                                split_val = (
+                                    float(v_orig) / float(po_orig.size)
+                                    if ltci_set_input_name
+                                    == "set_input_divide_by_period"
+                                    else v_orig
+                                )
+                                for syp in sub_yps:
+                                    if str(syp) not in out_d:
+                                        out_d[str(syp)] = split_val
+                                modified = True
                     parsed_entries = {}
                     for k, v in list(out_d.items()):
                         if v is None:
@@ -325,7 +448,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                             parsed_entries[pe_periods.period(str(k))] = (k, v)
                         except Exception:
                             pass
-                    modified = False
                     for yp in mixed_ltci_years:
                         if yp not in parsed_entries:
                             continue
@@ -388,6 +510,30 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                             static_extra_axes.setdefault(
                                                 dim_id, []
                                             ).append(ex_ax)
+                                elif m_axes_for_py and len(dim_ids) > 1:
+                                    # Independent monthly axes across multiple
+                                    # dimensions: reconcile remaining months in
+                                    # post-expand_axes hook across full grid.
+                                    covered_s = set(explicit_months.keys()) | {
+                                        mp_a for _, mp_a, _ in m_axes_for_py
+                                    }
+                                    rem_months = [
+                                        mp_y
+                                        for mp_y in _year_months(yp)
+                                        if mp_y not in covered_s
+                                    ]
+                                    if rem_months:
+                                        pending_multidim.append(
+                                            (
+                                                p_idx,
+                                                yp,
+                                                ("static", float(y_val)),
+                                                sorted(
+                                                    covered_s, key=lambda x: x.start
+                                                ),
+                                                rem_months,
+                                            )
+                                        )
                                 else:
                                     rem_months = [
                                         mp_y
@@ -425,10 +571,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         if not isinstance(dim, list):
                             new_axes.append(dim)
                             continue
-                        # Collect parallel monthly LTCI axes in this dimension
-                        # so expanding an annual LTCI axis for the same person
-                        # preserves explicit monthly axes and distributes only
-                        # the remaining balance across uncovered months.
                         dim_monthly_axes = {}
                         for m_ax in dim:
                             if not (
@@ -441,12 +583,13 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                             except Exception:
                                 continue
                             if m_p_obj.unit == "month" and m_p_obj.size == 1:
-                                m_idx = m_ax.get("index", 0)
+                                m_idx = int(m_ax.get("index", 0))
                                 dim_monthly_axes.setdefault(m_idx, {})[m_p_obj] = (
                                     float(m_ax["min"]),
                                     float(m_ax["max"]),
                                 )
                         new_dim = []
+                        dropped_covered_axes = []
                         for ax in dim:
                             if not (
                                 isinstance(ax, dict) and ax.get("name") == ltci_key
@@ -462,11 +605,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                             if ax_p_obj not in mixed_ltci_years:
                                 new_dim.append(ax)
                                 continue
-                            ax_idx = ax.get("index", 0)
+                            ax_idx = int(ax.get("index", 0))
                             explicit_months = {}
-                            if isinstance(ax_idx, int) and 0 <= ax_idx < len(
-                                person_keys_ltci
-                            ):
+                            if 0 <= ax_idx < len(person_keys_ltci):
                                 p_d = people.get(person_keys_ltci[ax_idx])
                                 if isinstance(p_d, dict) and ltci_key in p_d:
                                     raw_p_ltci = p_d.get(ltci_key)
@@ -512,16 +653,50 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                 if ax_p_obj.start <= mp_k.start
                                 and mp_k.stop <= ax_p_obj.stop
                             }
+                            all_m_axes_for_ax = monthly_axes_by_person_year.get(
+                                (ax_idx, ax_p_obj), []
+                            )
+                            other_dim_m_axes = [
+                                (dj, mpj, axj)
+                                for dj, mpj, axj in all_m_axes_for_ax
+                                if dj != dim_i
+                            ]
                             if ltci_set_input_name == "set_input_divide_by_period":
-                                covered = set(explicit_months.keys()) | set(
-                                    par_months.keys()
+                                covered = (
+                                    set(explicit_months.keys())
+                                    | set(par_months.keys())
+                                    | {mpj for _, mpj, _ in other_dim_m_axes}
                                 )
                                 rem_months = [
                                     mp_y
                                     for mp_y in _year_months(ax_p_obj)
                                     if mp_y not in covered
                                 ]
-                                if rem_months:
+                                if rem_months and other_dim_m_axes:
+                                    # Independent annual + monthly axes across
+                                    # different dimensions: place a monthly
+                                    # placeholder in this dimension and solve
+                                    # exact (annual - covered) / n_rem post-grid.
+                                    ph_ax = dict(ax)
+                                    ph_ax["period"] = str(rem_months[0])
+                                    new_dim.append(ph_ax)
+                                    pending_multidim.append(
+                                        (
+                                            ax_idx,
+                                            ax_p_obj,
+                                            (
+                                                "axis",
+                                                dim_i,
+                                                float(ax["min"]),
+                                                float(ax["max"]),
+                                                int(ax["count"]),
+                                            ),
+                                            sorted(covered, key=lambda x: x.start),
+                                            rem_months,
+                                        )
+                                    )
+                                    axes_changed = True
+                                elif rem_months:
                                     exp_sum = sum(
                                         v
                                         for k, v in explicit_months.items()
@@ -543,14 +718,14 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                         m_ax["max"] = ax_max
                                         new_dim.append(m_ax)
                                     axes_changed = True
-                                elif len(dim) > 1 or static_extra_axes.get(dim_i):
-                                    # All 12 months are already covered by
-                                    # explicit inputs / parallel monthly axes:
-                                    # drop redundant annual axis so Core does
-                                    # not reject mixed annual+monthly totals.
-                                    axes_changed = True
                                 else:
-                                    new_dim.append(ax)
+                                    # All 12 months are already covered: always
+                                    # drop the redundant annual axis so Core
+                                    # never raises ValueError.
+                                    dropped_covered_axes.append(
+                                        (ax, ax_p_obj, explicit_months)
+                                    )
+                                    axes_changed = True
                             else:
                                 cand_mps = sorted(
                                     (
@@ -574,11 +749,42 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         if static_extra_axes.get(dim_i):
                             new_dim.extend(static_extra_axes[dim_i])
                             axes_changed = True
+                        if not new_dim and dropped_covered_axes:
+                            # Preserve grid dimension without empty-dim IndexError
+                            # or colliding annual axis by emitting a constant
+                            # monthly axis matching an already-covered month.
+                            ref_ax, ref_yp, ref_exp = dropped_covered_axes[0]
+                            dim_cnt = int(ref_ax.get("count", 1))
+                            if dim_cnt > 1:
+                                chosen_m = (
+                                    sorted(ref_exp.keys(), key=lambda x: x.start)[0]
+                                    if ref_exp
+                                    else _year_months(ref_yp)[0]
+                                )
+                                chosen_v = (
+                                    float(ref_exp[chosen_m])
+                                    if chosen_m in ref_exp
+                                    else float(ref_ax["min"]) / 12.0
+                                )
+                                const_ax = dict(ref_ax)
+                                const_ax["period"] = str(chosen_m)
+                                const_ax["min"] = chosen_v
+                                const_ax["max"] = chosen_v
+                                new_dim.append(const_ax)
+                            else:
+                                # Single-point redundant dimension: omit cleanly.
+                                continue
                         new_axes.append(new_dim)
                     if axes_changed:
                         situation = dict(situation)
-                        situation["axes"] = new_axes
-                        axes_list = new_axes
+                        if new_axes:
+                            situation["axes"] = new_axes
+                        else:
+                            situation.pop("axes", None)
+                        axes_list = new_axes if new_axes else None
+                if pending_multidim:
+                    _install_ltci_multidim_hook()
+                    _PENDING_LTCI_MULTIDIM.set(pending_multidim)
 
             for var_key, marker_key in sparse_marker_pairs:
                 all_periods = set()
