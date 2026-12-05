@@ -1,0 +1,9 @@
+Source: 29 DCMR Chapter 98 (§§ 9800-9804) — https://dcregs.dc.gov/Common/DCMR/RuleList.aspx?ChapterNum=29-98 ; 42 U.S.C. §§ 1396b(f)(4)(C), 1396p(f), 1396r-5 — https://www.law.cornell.edu/uscode/text/42/1396r-5 ; DC DHCF Transmittal 26-02 (eff. Jan. 1, 2026, $109 PNA)
+Extraction: Federal statutory anchors verified verbatim from Cornell LII (42 U.S.C. §§ 1396b, 1396p, 1396r-5) and DC 29 DCMR Chapter 98 index verified from dcregs.dc.gov on 2026-12-05. No editorial commentary.
+
+=== 42 U.S.C. § 1396b(f)(4)(C) (300% SSI Special Income Standard Cap, verbatim) ===
+"(C) in the case of any other individual who is in a medical institution, 300 percent of the supplemental security income benefit rate established by section 1382(b)(1) of this title."
+
+=== 42 U.S.C. § 1396p(f)(1)(B)-(C) (Federal Maximum Home Equity Option, verbatim) ===
+"(B) A State may elect, without regard to the requirements of section 1396a(a)(1) of this title (relating to statewideness) and section 1396a(a)(10)(B) of this title (relating to comparability), to apply subparagraph (A) by substituting for '$500,000', an amount that exceeds such amount, but does not exceed $750,000.
+(C) The dollar amounts specified in this paragraph shall be increased, beginning with 2011, from year to year based on the percentage increase in the consumer price index for all urban consumers (all items; United States city average), rounded to the nearest $1,000."

@@ -22771,3 +22771,61 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11810
   state: ruled
   note: Federal statutory CPI-U indexing under 42 U.S.C. section 1396p(f)(1)(C) and HAR section 17-1725.1-59(c) ($1,130,000 in 2026) governs over the unindexed $750,000 base printed in subsection (a).
+- id: us-ca:medicaid-ltss-mmmna-whole-dollar-rounding
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is California's 2026 flat maximum Monthly Maintenance Needs Allowance (MMMNA) for a Medi-Cal LTC community spouse — the federal statutory CPI-U indexed maximum of $4,066.50 under 42 U.S.C. section 1396r-5(d)(3)(C) and (g) and CMS CIB (April 27, 2026), or the whole-dollar rounded $4,067 printed in California DHCS ACWDL 26-02?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)(C) and (g) (federal maximum MMMNA CPI-U indexing)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: guidance
+    citation: CMS Informational Bulletin, 2026 SSI and Spousal Impoverishment Standards (April 27, 2026, p. 2)
+    url: https://www.medicaid.gov/sites/default/files/2026-04/cib04272026.pdf#page=2
+  - kind: guidance
+    citation: California DHCS All County Welfare Directors Letter (ACWDL) 26-02 (2026 Spousal Impoverishment Figures — $4,067 rounded whole-dollar MMMNA)
+    url: null
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(3)(C) and (g) cap the maximum MMMNA at the exact CPI-U indexed statutory figure ($4,066.50 in 2026, matching CMS CIB April 27, 2026).
+    other: California DHCS ACWDL 26-02 rounds the 2026 maximum MMMNA up to the nearest whole dollar ($4,067).
+  example: A California Medi-Cal LTC applicant in 2026 with a community spouse and $0 shelter expenses receives a flat MMMNA of $4,066.50 under federal statute (42 U.S.C. section 1396r-5(d)(3)(C),(g)), rather than $4,067 under ACWDL 26-02.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11811
+  state: ruled
+  note: Federal statutory 42 U.S.C. section 1396r-5(d)(3)(C) and (g) ($4,066.50 in 2026) governs over the whole-dollar rounded $4,067 in DHCS ACWDL 26-02.
+- id: us-ny:medicaid-ltss-csra-mmmna-unindexed-regulation
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What are New York's 2026 Chronic Care Medicaid CSRA range and flat MMMNA — the annually indexed statutory amounts ($74,820 minimum to $162,660 maximum CSRA; $4,066.50 MMMNA under N.Y. Soc. Serv. Law section 366-c(2)(d),(h), 42 U.S.C. section 1396r-5(g), and NYS DOH GIS 26 MA/05), or the unindexed $60,000 CSRA / $1,500 MMMNA base figures printed in 18 NYCRR section 360-4.10(a)(4)(ii) and (a)(8)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)(C), (f)(2)(A), and (g) (annual CPI-U indexing of CSRA maximum and MMMNA)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: statute
+    citation: N.Y. Soc. Serv. Law section 366-c(2)(d) and (h) (NY $74,820 statutory CSRA floor and indexed federal maximum CSRA/MMMNA)
+    url: null
+  - kind: regulation
+    citation: 18 NYCRR section 360-4.10(a)(4)(ii) and (a)(8) (unindexed $60,000 CSRA and $1,500 MMMNA base text)
+    url: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.10
+  readings:
+    statute: N.Y. Soc. Serv. Law section 366-c(2)(d) and (h) together with 42 U.S.C. section 1396r-5(g) establish New York's 2026 CSRA range at $74,820-$162,660 and flat MMMNA at $4,066.50 (confirmed in NYS DOH GIS 26 MA/05).
+    other: 18 NYCRR section 360-4.10(a)(4)(ii) and (a)(8) still print the unindexed statutory base figures ($60,000 CSRA / $1,500 MMMNA).
+  example: A New York Chronic Care couple in 2026 with a $100,000 snapshot receives the $74,820 statutory CSRA floor (combined resource limit $33,038 + $74,820 = $107,858) and $4,066.50 flat MMMNA, rather than unindexed $60,000 / $1,500 figures.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/ny/csra/state_minimum.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11811
+  state: ruled
+  note: Statutory CPI-U indexing under N.Y. Soc. Serv. Law section 366-c(2)(d),(h) and 42 U.S.C. section 1396r-5(g) ($74,820-$162,660 CSRA; $4,066.50 MMMNA in 2026) governs over unindexed base figures printed in 18 NYCRR section 360-4.10.

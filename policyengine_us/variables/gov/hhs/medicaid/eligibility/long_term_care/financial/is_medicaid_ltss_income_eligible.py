@@ -306,6 +306,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                 | (st_t == st_vals.MA)
                 | (st_t == st_vals.MN)
                 | (st_t == st_vals.MO)
+                | (st_t == st_vals.CA)
+                | (st_t == st_vals.NY)
+                | (st_t == st_vals.DC)
             )
             gross_e_h = (
                 person.get_holder("medicaid_ltss_gross_earned_income")
@@ -1779,6 +1782,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                 | (st_t == st_vals.MA)
                 | (st_t == st_vals.MN)
                 | (st_t == st_vals.MO)
+                | (st_t == st_vals.CA)
+                | (st_t == st_vals.NY)
+                | (st_t == st_vals.DC)
             )
             mn_exp64 = _with_residual64(exp_t, exp_res_t)
             if coc_reformed64 is not None:
@@ -3194,12 +3200,16 @@ class is_medicaid_ltss_income_eligible(Variable):
             | (state == states.MA)
             | (state == states.MN)
             | (state == states.MO)
+            | (state == states.CA)
+            | (state == states.NY)
         ) & (setting == settings.INSTITUTIONAL)
         b11_csma64 = np.zeros(person.count, dtype=np.float64)
         mt_csma64 = np.zeros(person.count, dtype=np.float64)
         ma_csma64 = np.zeros(person.count, dtype=np.float64)
         mn_csma64 = np.zeros(person.count, dtype=np.float64)
         mo_csma64 = np.zeros(person.count, dtype=np.float64)
+        ca_csma64 = np.zeros(person.count, dtype=np.float64)
+        ny_csma64 = np.zeros(person.count, dtype=np.float64)
         if np.any(b11_liab_active):
             b11_has_cs = np.asarray(
                 person("medicaid_ltss_has_community_spouse", period), dtype=bool
@@ -3362,6 +3372,38 @@ class is_medicaid_ltss_income_eligible(Variable):
                     np.maximum(
                         np.minimum(b11_csma_calc64, np.maximum(b11_made_avail, 0.0)),
                         mo_court64,
+                    ),
+                    0.0,
+                )
+                ca_court64 = _recover_cents(
+                    max_(
+                        person(
+                            "ca_medicaid_ltss_court_ordered_spousal_support", period
+                        ),
+                        0,
+                    )
+                )
+                ca_csma64 = np.where(
+                    b11_has_cs & ((b11_made_avail >= 0.0) | (ca_court64 > 0.0)),
+                    np.maximum(
+                        np.minimum(b11_csma_calc64, np.maximum(b11_made_avail, 0.0)),
+                        ca_court64,
+                    ),
+                    0.0,
+                )
+                ny_court64 = _recover_cents(
+                    max_(
+                        person(
+                            "ny_medicaid_ltss_court_ordered_spousal_support", period
+                        ),
+                        0,
+                    )
+                )
+                ny_csma64 = np.where(
+                    b11_has_cs & ((b11_made_avail >= 0.0) | (ny_court64 > 0.0)),
+                    np.maximum(
+                        np.minimum(b11_csma_calc64, np.maximum(b11_made_avail, 0.0)),
+                        ny_court64,
                     ),
                     0.0,
                 )
@@ -4204,6 +4246,99 @@ class is_medicaid_ltss_income_eligible(Variable):
                 & (setting == settings.INSTITUTIONAL)
                 & (hi_ocn_ok | hi_mn_ok)
             )
+        # California (Cal. Welf. & Inst. Code §§ 14005.12(d)(1), 14006;
+        # 22 CCR §§ 50555.2, 50563, 50605(a)(1), 50653(a)(2); ACWDL 26-02):
+        # Pure institutional Medi-Cal Share-of-Cost screen (no 300% cap, no
+        # Miller Trust). Per 22 CCR § 50653(a)(2), adds back community ABD
+        # disregards (§§ 50547-50554), deducts verified/made-available CSMA
+        # (using federal statutory $4,066.50 max MMMNA over ACWDL 26-02's
+        # rounded $4,067; court-ordered floor via ca_medicaid_ltss_court_ordered_spousal_support),
+        # dependent family allocation, and health premiums / medical expenses,
+        # rounds net nonexempt income half-up to the nearest dollar (§ 50653(a)(2)(D)),
+        # and subtracts the $35 PNA (§ 50605(a)(1)); eligible iff SOC <= cost of care.
+        ca_institutional_mn_eligible = np.zeros(person.count, dtype=bool)
+        if np.any((state == states.CA) & (setting == settings.INSTITUTIONAL)):
+            ca_coc64 = np.where(nc_is_hosp_cur, 0.0, cur_coc64)
+            ca_pna64 = float(p.ca.medically_needy.personal_needs_allowance)
+            ca_fam64 = _recover_cents(
+                max_(person("ca_medicaid_ltss_family_allowance", period), 0)
+            )
+            ca_net_nonexempt64 = np.maximum(
+                cur_wi_gross_ci - ca_csma64 - ca_fam64 - cur_mn_exp64, 0.0
+            )
+            ca_net_rounded64 = np.floor(ca_net_nonexempt64 + 0.5 + 1e-9)
+            ca_soc64 = np.maximum(ca_net_rounded64 - ca_pna64, 0.0)
+            ca_institutional_mn_eligible = (
+                (state == states.CA)
+                & (setting == settings.INSTITUTIONAL)
+                & (np.round(ca_soc64, 6) <= np.round(ca_coc64, 6))
+            )
+        # New York (N.Y. SSL §§ 366, 366-c; 18 NYCRR §§ 360-4.9, 360-4.10;
+        # NYS DOH GIS 26 MA/03 & GIS 26 MA/05): Pure institutional chronic-care
+        # NAMI budgeting (no 300% cap, no Miller Trust). Excludes tagged SSI
+        # (§ 360-4.9(a)(5)(iii)), deducts $50 PNA ($35 for Article 31 facility
+        # via ny_medicaid_ltss_is_article_31_facility), verified/made-available
+        # CSMA (flat federal max $4,066.50 MMMNA; court-ordered floor), family
+        # allowance, and health insurance premiums / uncovered medical expenses;
+        # eligible iff NAMI <= non-acute cost of care.
+        ny_institutional_mn_eligible = np.zeros(person.count, dtype=bool)
+        if np.any((state == states.NY) & (setting == settings.INSTITUTIONAL)):
+            ny_coc64 = np.where(nc_is_hosp_cur, 0.0, cur_coc64)
+            ny_is_art31 = np.asarray(
+                person("ny_medicaid_ltss_is_article_31_facility", period), dtype=bool
+            )
+            ny_pna64 = np.where(
+                ny_is_art31,
+                float(p.ny.medically_needy.article_31_personal_needs_allowance),
+                float(p.ny.medically_needy.personal_needs_allowance),
+            )
+            ny_ssi_excl64 = np.where(
+                ~cur_b11_ov_active,
+                np.minimum(
+                    _recover_cents(max_(person("medicaid_ltss_ssi_income", period), 0)),
+                    cur_wi_gross_ci,
+                ),
+                0.0,
+            )
+            ny_fam64 = _recover_cents(
+                max_(person("ny_medicaid_ltss_family_allowance", period), 0)
+            )
+            ny_nami64 = np.maximum(
+                cur_wi_gross_ci
+                - ny_ssi_excl64
+                - ny_pna64
+                - ny_csma64
+                - ny_fam64
+                - cur_mn_exp64,
+                0.0,
+            )
+            ny_institutional_mn_eligible = (
+                (state == states.NY)
+                & (setting == settings.INSTITUTIONAL)
+                & (np.round(ny_nami64, 6) <= np.round(ny_coc64, 6))
+            )
+        # District of Columbia (29 DCMR §§ 9800-9804; D.C. Code § 4-205.52;
+        # DHCF Transmittal 26-02): Hybrid 300% Special Income Standard
+        # (<= $2,982; no Miller Trust) + 6-month medically needy spend-down of
+        # SSI-method countable income over the DC MNIL ($856.90 individual /
+        # $902.00 couple), counting monthly facility cost of care across the
+        # 6-month budget period and one-time incurred bills once.
+        dc_institutional_mn_eligible = np.zeros(person.count, dtype=bool)
+        if np.any((state == states.DC) & (setting == settings.INSTITUTIONAL)):
+            dc_coc64 = np.where(nc_is_hosp_cur, 0.0, cur_coc64)
+            dc_mnil = np.where(
+                person("medicaid_ltss_non_delaware_assistance_unit_size", period) == 2,
+                float(p.dc.medically_needy.income_level.couple),
+                float(p.dc.medically_needy.income_level.individual),
+            )
+            dc_mos = float(p.dc.medically_needy.budget_months)
+            dc_6mo_excess64 = dc_mos * np.maximum(cur_abd_mn_ci - dc_mnil, 0.0)
+            dc_6mo_offset64 = dc_mos * dc_coc64 + cur_mn_exp64
+            dc_institutional_mn_eligible = (
+                (state == states.DC)
+                & (setting == settings.INSTITUTIONAL)
+                & (np.round(dc_6mo_excess64, 6) <= np.round(dc_6mo_offset64, 6))
+            )
         # Maryland (COMAR 10.09.24.07G(1)/J(26), .10B, .10D(2)(f), .10D(6),
         # .10-1C(3)(b), Md. Health-General § 15-122.3, SPA MD-16-0003,
         # Transmittal No. 312, Maryland Coverage Group Guide p. 9, Maryland
@@ -4906,5 +5041,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                 | nh_institutional_mn_eligible
                 | vt_institutional_mn_eligible
                 | hi_institutional_mn_eligible
+                | ca_institutional_mn_eligible
+                | ny_institutional_mn_eligible
+                | dc_institutional_mn_eligible
             )
         )

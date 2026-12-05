@@ -184,7 +184,7 @@
   period: 2026-07
   input:
     state_code:
-      2026: CA
+      2026: PR
     medicaid_ltss_setting: INSTITUTIONAL
     is_ssi_aged_blind_disabled:
       2026: true
@@ -2984,6 +2984,82 @@
       - INSTITUTIONAL_MEDICALLY_NEEDY
       - SPECIAL_INCOME
       - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+
+- name: Batch 16 (CA, NY, DC) institutional pathways and fail-closed HCBS waivers
+  period: 2026-07
+  input:
+    people:
+      ca_inst:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+      ny_inst:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+      dc_300_special:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      dc_over_300_mn:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982.01
+      ca_hcbs:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: HCBS
+        medicaid_ltss_waiver: UNKNOWN
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ny_hcbs:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: HCBS
+        medicaid_ltss_waiver: UNKNOWN
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      dc_hcbs:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: HCBS
+        medicaid_ltss_waiver: UNKNOWN
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m1: {members: [ca_inst]}
+      m2: {members: [ny_inst]}
+      m3: {members: [dc_300_special]}
+      m4: {members: [dc_over_300_mn]}
+      m5: {members: [ca_hcbs]}
+      m6: {members: [ny_hcbs]}
+      m7: {members: [dc_hcbs]}
+    households:
+      h1: {members: [ca_inst], state_code: {2026: CA}}
+      h2: {members: [ny_inst], state_code: {2026: NY}}
+      h3: {members: [dc_300_special], state_code: {2026: DC}}
+      h4: {members: [dc_over_300_mn], state_code: {2026: DC}}
+      h5: {members: [ca_hcbs], state_code: {2026: CA}}
+      h6: {members: [ny_hcbs], state_code: {2026: NY}}
+      h7: {members: [dc_hcbs], state_code: {2026: DC}}
+  output:
+    medicaid_ltss_financial_pathway:
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - SPECIAL_INCOME
       - INSTITUTIONAL_MEDICALLY_NEEDY
       - UNMODELED
       - UNMODELED

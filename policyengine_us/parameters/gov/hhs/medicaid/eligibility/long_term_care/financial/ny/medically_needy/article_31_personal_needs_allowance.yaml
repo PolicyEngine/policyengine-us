@@ -1,0 +1,10 @@
+description: New York Medicaid chronic-care monthly personal needs allowance for a resident of an Article 31 psychiatric care facility, developmental center, or related ICF ($35).
+values:
+  2026-01-01: 35
+metadata:
+  unit: currency-USD
+  period: month
+  label: New York Medicaid LTSS Article 31 facility personal needs allowance
+  reference:
+    - title: 18 NYCRR § 360-4.9(a)(1)
+      href: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.9

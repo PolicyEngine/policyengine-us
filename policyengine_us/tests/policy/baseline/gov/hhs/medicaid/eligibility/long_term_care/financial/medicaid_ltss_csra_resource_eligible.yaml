@@ -5527,3 +5527,142 @@
       h8: {members: [hi_flat_csra_fail], state_code: {2026: HI}}
   output:
     medicaid_ltss_csra_resource_eligible: [true, false, true, false, true, false, true, false]
+
+- name: Batch 16 (CA, NY, DC) resource limits and CSRA boundaries (CA $130k / snapshot-capped CSRA; NY $33,038 / $74,820 floor; DC $4,000 / federal 50% CSRA)
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ca_ind_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_resources: 130_000
+      ca_ind_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_resources: 130_000.01
+      ca_csra_pass:
+        # Snapshot $200k -> CSRA = min($200k, $162,660) = $162,660; combined limit = $130,000 + $162,660 = $292,660.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_countable_resources: 130_000
+        medicaid_ltss_community_spouse_countable_resources: 162_660
+      ca_csra_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_countable_resources: 130_000
+        medicaid_ltss_community_spouse_countable_resources: 162_661
+      ny_ind_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_resources: 33_038
+      ny_ind_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_resources: 33_039
+      ny_csra_floor_pass:
+        # Snapshot $100k -> 50% = $50k < NY $74,820 floor -> CSRA = $74,820; combined limit = $33,038 + $74,820 = $107,858.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 100_000
+        medicaid_ltss_countable_resources: 33_038
+        medicaid_ltss_community_spouse_countable_resources: 74_820
+      ny_csra_floor_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 100_000
+        medicaid_ltss_countable_resources: 33_038
+        medicaid_ltss_community_spouse_countable_resources: 74_821
+      dc_ind_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_resources: 4_000
+      dc_ind_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_resources: 4_001
+      dc_csra_pass:
+        # Snapshot $200k -> federal 50% CSRA = $100k; combined limit = $4,000 + $100,000 = $104,000.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_countable_resources: 4_000
+        medicaid_ltss_community_spouse_countable_resources: 100_000
+      dc_csra_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_countable_resources: 4_000
+        medicaid_ltss_community_spouse_countable_resources: 100_001
+    marital_units:
+      m1: {members: [ca_ind_pass]}
+      m2: {members: [ca_ind_fail]}
+      m3: {members: [ca_csra_pass]}
+      m4: {members: [ca_csra_fail]}
+      m5: {members: [ny_ind_pass]}
+      m6: {members: [ny_ind_fail]}
+      m7: {members: [ny_csra_floor_pass]}
+      m8: {members: [ny_csra_floor_fail]}
+      m9: {members: [dc_ind_pass]}
+      m10: {members: [dc_ind_fail]}
+      m11: {members: [dc_csra_pass]}
+      m12: {members: [dc_csra_fail]}
+    households:
+      h1: {members: [ca_ind_pass], state_code: {2026: CA}}
+      h2: {members: [ca_ind_fail], state_code: {2026: CA}}
+      h3: {members: [ca_csra_pass], state_code: {2026: CA}}
+      h4: {members: [ca_csra_fail], state_code: {2026: CA}}
+      h5: {members: [ny_ind_pass], state_code: {2026: NY}}
+      h6: {members: [ny_ind_fail], state_code: {2026: NY}}
+      h7: {members: [ny_csra_floor_pass], state_code: {2026: NY}}
+      h8: {members: [ny_csra_floor_fail], state_code: {2026: NY}}
+      h9: {members: [dc_ind_pass], state_code: {2026: DC}}
+      h10: {members: [dc_ind_fail], state_code: {2026: DC}}
+      h11: {members: [dc_csra_pass], state_code: {2026: DC}}
+      h12: {members: [dc_csra_fail], state_code: {2026: DC}}
+  output:
+    medicaid_ltss_csra_resource_eligible: [true, false, true, false, true, false, true, false, true, false, true, false]
