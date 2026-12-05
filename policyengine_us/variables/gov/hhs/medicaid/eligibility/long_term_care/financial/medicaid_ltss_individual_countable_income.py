@@ -1112,8 +1112,18 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             or bool(getattr(ar_ltci_var, "subtracts", None))
         )
     )
+    ar_ltci_covering_ps = [
+        sp
+        for sp in ar_ltci_periods
+        if sp != period
+        and sp != period.this_year
+        and sp.start <= period.start
+        and sp.stop >= period.stop
+    ]
     ar_ltci_has_direct = (
-        period in ar_ltci_periods or period.this_year in ar_ltci_periods
+        period in ar_ltci_periods
+        or period.this_year in ar_ltci_periods
+        or bool(ar_ltci_covering_ps)
     )
     ar_ltci_has_period = ar_ltci_has_calc or ar_ltci_has_direct
     ar_ltci_val = person("medicaid_ltss_long_term_care_insurance_income", period)
@@ -1129,16 +1139,19 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             if ar_ltci_m_h is not None
             else set()
         )
-        ar_ltci_m_p = (
-            period
-            if period in ar_ltci_m_ps
-            else (period.this_year if period.this_year in ar_ltci_m_ps else None)
-        )
-        if ar_ltci_m_p is not None:
-            ar_ltci_exp_mask = np.asarray(
-                person("medicaid_ltss_ltci_explicit_input_marker", ar_ltci_m_p),
-                dtype=bool,
-            )
+        ar_ltci_m_covering = [
+            sp
+            for sp in ar_ltci_m_ps
+            if sp.start <= period.start and sp.stop >= period.stop
+        ]
+        if ar_ltci_m_covering:
+            ar_ltci_exp_mask = np.zeros(ar_ltci_val.shape, dtype=bool)
+            for sp_m in ar_ltci_m_covering:
+                sp_m_arr = ar_ltci_m_h.get_array(sp_m, branch_name=branch_name)
+                if sp_m_arr is not None:
+                    ar_ltci_exp_mask = ar_ltci_exp_mask | np.asarray(
+                        sp_m_arr, dtype=bool
+                    )
             if np.any(~ar_ltci_exp_mask):
                 if ar_ltci_has_calc:
                     ar_ltci_end = getattr(ar_ltci_var, "end", None)

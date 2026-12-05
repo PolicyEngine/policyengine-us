@@ -1166,31 +1166,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                             win_p = None
                             win_src = None
                             factor = 1.0
-                            same_unit_containing = [
-                                (cp, csrc)
-                                for cp, csrc in cands_items
-                                if cp.unit == "month"
-                                and cp.start <= tm.start
-                                and cp.stop >= tm.stop
-                            ]
-                            if same_unit_containing:
-                                win_p, win_src = max(
-                                    same_unit_containing,
-                                    key=lambda it: _core_latest_input_key(
-                                        it[0], "month"
-                                    ),
-                                )
-                                factor = (
-                                    _core_uprating_factor(
-                                        self.parameters,
-                                        ltci_v.uprating,
-                                        win_p.start,
-                                        tm.start,
-                                    )
-                                    if ltci_can_uprate and win_p.start < tm.start
-                                    else 1.0
-                                )
-                            if win_p is None and ltci_can_uprate:
+                            if ltci_can_uprate:
                                 earlier_same_unit = [
                                     (cp, csrc)
                                     for cp, csrc in cands_items
@@ -1426,6 +1402,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                     ).add(cp)
                 if all_periods:
                     expanded_periods = set(all_periods)
+                    if var_key == ltci_key and ltci_carry_synthetic_pairs:
+                        for _, synth_tm_s in ltci_carry_synthetic_pairs:
+                            expanded_periods.add(synth_tm_s)
                     multi_strs_to_drop = set()
                     if (
                         var_key == ltci_key
@@ -2340,7 +2319,8 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                                     upd_arr.dtype
                                 )
                                 super_set_input(variable_name, lp, upd_arr)
-                        active_rows = active_rows & (~m_bool)
+                        if _core_latest_input_key(lp, "month") > src_key:
+                            active_rows = active_rows & (~m_bool)
         except Exception:
             pass
     tbs_vars = simulation.tax_benefit_system.variables
@@ -2570,6 +2550,144 @@ def _resolve_sparse_initial_flag(simulation, variable_name, period, raw):
         in_flight.discard(key)
 
 
+def _resolve_sparse_ltci_unmaterialized(simulation, period, raw):
+    """Match isolated Core fallback per person for unmaterialized LTCI months.
+
+    When mixed-person LTCI situations synthesize monthly carry values for one
+    person alongside another person's raw non-month (e.g., annual) inputs under
+    uprating, Core's cross-period fallback on later unmaterialized months
+    (such as January of the next year) would otherwise pick a synthetic month
+    and uprate it instead of carrying the person's explicit annual input.
+    """
+    import numpy as np
+
+    ltci_key = "medicaid_ltss_long_term_care_insurance_income"
+    ltci_v = simulation.tax_benefit_system.variables.get(ltci_key)
+    if (
+        ltci_v is None
+        or getattr(ltci_v, "is_neutralized", False)
+        or getattr(ltci_v, "is_deleted", False)
+    ):
+        return raw
+    ltci_end = getattr(ltci_v, "end", None)
+    if ltci_end is not None and str(ltci_end) < str(period.start):
+        return raw
+    try:
+        ab = simulation.tax_benefit_system.parameters(period).gov.abolitions
+        if ltci_key in ab and bool(ab[ltci_key]):
+            return raw
+    except Exception:
+        pass
+    if (
+        ltci_v.get_formula(period) is not None
+        or bool(getattr(ltci_v, "adds", None))
+        or bool(getattr(ltci_v, "subtracts", None))
+    ):
+        return raw
+    can_upr = getattr(ltci_v, "uprating", None) is not None
+    can_car = (
+        bool(
+            getattr(
+                simulation.tax_benefit_system,
+                "auto_carry_over_input_variables",
+                True,
+            )
+        )
+        and getattr(ltci_v, "calculate_output", None) is None
+    )
+    if not (can_upr or can_car):
+        return raw
+    ltci_h = simulation.get_holder(ltci_key)
+    mk_h = simulation.get_holder("medicaid_ltss_ltci_explicit_input_marker")
+    if ltci_h is None or mk_h is None:
+        return raw
+    bn = getattr(simulation, "branch_name", "default")
+    ltci_in_ps = list(ltci_h.get_input_periods(branch_name=bn))
+    if not ltci_in_ps or period in ltci_in_ps:
+        return raw
+    mk_in_ps = set(mk_h.get_input_periods(branch_name=bn))
+    if not mk_in_ps:
+        return raw
+    has_sparse = False
+    mk_cache = {}
+    for kp in ltci_in_ps:
+        if kp in mk_in_ps:
+            m_arr = mk_h.get_array(kp, branch_name=bn)
+            if m_arr is not None:
+                m_bool = np.asarray(m_arr, dtype=bool)
+                mk_cache[kp] = m_bool
+                if not np.all(m_bool):
+                    has_sparse = True
+        elif kp.unit == "month" and kp.size == 1:
+            cov_m = [
+                mp
+                for mp in mk_in_ps
+                if mp.unit != "month" and mp.start <= kp.start and mp.stop >= kp.stop
+            ]
+            if cov_m:
+                m_comb = np.zeros(raw.shape, dtype=bool)
+                for mp in cov_m:
+                    m_arr = mk_h.get_array(mp, branch_name=bn)
+                    if m_arr is not None:
+                        m_comb = m_comb | np.asarray(m_arr, dtype=bool)
+                mk_cache[kp] = m_comb
+                if not np.all(m_comb):
+                    has_sparse = True
+    if not has_sparse:
+        return raw
+    default_val = float(getattr(ltci_v, "default_value", 0.0) or 0.0)
+    out = np.full(raw.shape, default_val, dtype=np.float64)
+    resolved = np.zeros(raw.shape, dtype=bool)
+    all_true = np.ones(raw.shape, dtype=bool)
+    if can_upr:
+        upr_ps = sorted(
+            (kp for kp in ltci_in_ps if kp.unit == "month" and kp.start < period.start),
+            key=lambda p: _core_latest_input_key(p, "month"),
+            reverse=True,
+        )
+        for kp in upr_ps:
+            if np.all(resolved):
+                break
+            kp_exp = mk_cache.get(kp, all_true)
+            take = (~resolved) & kp_exp
+            if np.any(take):
+                kp_vals = ltci_h.get_array(kp, branch_name=bn)
+                if kp_vals is not None:
+                    fac = _core_uprating_factor(
+                        simulation.tax_benefit_system.parameters,
+                        ltci_v.uprating,
+                        kp.start,
+                        period.start,
+                    )
+                    out = np.where(
+                        take, np.asarray(kp_vals, dtype=np.float64) * fac, out
+                    )
+                    resolved = resolved | take
+    if can_car and not np.all(resolved):
+        car_ps = sorted(
+            (kp for kp in ltci_in_ps if kp.start <= period.start),
+            key=lambda p: _core_latest_input_key(p, "month"),
+            reverse=True,
+        )
+        for kp in car_ps:
+            if np.all(resolved):
+                break
+            kp_exp = mk_cache.get(kp, all_true)
+            take = (~resolved) & kp_exp
+            if np.any(take):
+                kp_vals = ltci_h.get_array(kp, branch_name=bn)
+                if kp_vals is not None:
+                    out = np.where(take, np.asarray(kp_vals, dtype=np.float64), out)
+                    resolved = resolved | take
+    def_for = getattr(ltci_v, "defined_for", None)
+    if def_for is not None:
+        df_raw = simulation.calculate(def_for, period, map_to=ltci_v.entity.key)
+        df_np = np.asarray(df_raw)
+        df_mask = df_np.astype(bool) if df_np.dtype == bool else (df_np > 0)
+        out = np.where(df_mask, out, default_val)
+    return out.astype(raw.dtype)
+
+
 def _install_sparse_initial_flag_hook():
     orig_calc = CoreSimulation._calculate
     if getattr(orig_calc, "_resolves_ltss_sparse_initial_flags", False):
@@ -2580,6 +2698,30 @@ def _install_sparse_initial_flag_hook():
     @wraps(orig_calc)
     def _calculate_with_sparse_initial_flags(self, variable_name, period=None):
         result = orig_calc(self, variable_name, period)
+        if (
+            period is not None
+            and variable_name == "medicaid_ltss_long_term_care_insurance_income"
+            and getattr(period, "unit", None) == "month"
+            and getattr(period, "size", None) == 1
+        ):
+            import numpy as np
+
+            resolved = _resolve_sparse_ltci_unmaterialized(self, period, result)
+            if not np.array_equal(resolved, result):
+                resolved = np.array(resolved, copy=True)
+                resolved.setflags(write=False)
+                ltci_h = self.get_holder(variable_name)
+                if ltci_h is not None:
+                    bn = getattr(self, "branch_name", "default")
+                    if period not in set(ltci_h.get_input_periods(branch_name=bn)):
+                        try:
+                            ltci_h.put_in_cache(resolved, period, bn, derived=True)
+                        except Exception:
+                            pass
+                fc = getattr(self, "_fast_cache", None)
+                if isinstance(fc, dict):
+                    fc[(variable_name, period)] = resolved
+            return resolved
         if (
             period is not None
             and variable_name in _INITIAL_DEFAULT_FLAG_MARKERS
@@ -2720,13 +2862,13 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
                 for ck in list(_fast_cache.keys())
                 if ck[0] == variable_name
                 and (is_sparse_flag or ck[1] not in self_inputs)
-                and ck[1].start > p_obj.start
+                and ck[1].start >= p_obj.start
             ]:
                 _fast_cache.pop(k, None)
         self_to_delete = [
             p_k
             for p_k in list(self_h.get_known_periods(branch_name=branch))
-            if p_k not in self_inputs and p_k.start > p_obj.start
+            if p_k not in self_inputs and p_k.start >= p_obj.start
         ]
         _delete_periods_preserving_inputs(
             self_h, variable_name, self_to_delete, self_inputs

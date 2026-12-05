@@ -7,6 +7,7 @@ class medicaid_ltss_ltci_explicit_input_marker(Variable):
     label = "Internal marker for explicit LTSS LTCI reimbursement input"
     definition_period = MONTH
     default_value = False
+    set_input = None
     documentation = (
         "Internal marker set by situation preprocessing and set_input when "
         "medicaid_ltss_long_term_care_insurance_income is explicitly supplied "

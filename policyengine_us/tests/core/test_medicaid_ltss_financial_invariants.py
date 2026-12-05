@@ -11567,6 +11567,18 @@ def test_batch6_ltci_axis_regressions():
         ]
     ) == pytest.approx(1_047.04, abs=1.0)
     assert bool(sim_r42_1.calculate("is_medicaid_ltss_income_eligible", "2026-01")[0])
+    # R43 P2: Updating the cross-year Dec-Jan span to $1,200 must also update
+    # January with Core uprating ($1,256.45).
+    sim_r42_1.set_input(
+        "medicaid_ltss_long_term_care_insurance_income",
+        "month:2025-12:2",
+        [1_200.0, 0.0],
+    )
+    assert float(
+        sim_r42_1.calculate("medicaid_ltss_long_term_care_insurance_income", "2026-01")[
+            0
+        ]
+    ) == pytest.approx(1_256.45, abs=1.0)
 
     # R42 P1 #2: Explicit July input for A ($1,000) alongside B's raw June-July span
     # ($500): updating raw month:2026-06:2 to [0, 700] updates B's July to $700
@@ -11651,3 +11663,142 @@ def test_batch6_ltci_axis_regressions():
         sim_r42_3.calculate("medicaid_ltss_long_term_care_insurance_income", PERIOD)[0]
     ) == pytest.approx(24_000.0, abs=0.01)
     assert bool(sim_r42_3.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # R43 P1 #4: Extending sim_r42_3 into Jan 2027 must carry A's raw 2026 annual
+    # $24,000 (not uprate synthesized 2026-12 to $24,868.50), and a live 2027 annual
+    # set_input of $36,000 must immediately update Jan 2027 to $36,000.
+    assert float(
+        sim_r42_3.calculate("medicaid_ltss_long_term_care_insurance_income", "2027-01")[
+            0
+        ]
+    ) == pytest.approx(24_000.0, abs=0.01)
+    sim_r42_3.set_input(
+        "medicaid_ltss_long_term_care_insurance_income", "2027", [36_000.0, 0.0]
+    )
+    assert float(
+        sim_r42_3.calculate("medicaid_ltss_long_term_care_insurance_income", "2027-01")[
+            0
+        ]
+    ) == pytest.approx(36_000.0, abs=0.01)
+
+    # R43 P1 #1: Arkansas preserves B's qualifying $700 June-July LTCI span alongside
+    # A's exact July LTCI input ($3,600 gross -> $2,900 countable -> eligible).
+    sim_r43_1 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
+                    "medicaid_ltss_long_term_care_insurance_income": {PERIOD: 500.0},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_600.0},
+                    "medicaid_ltss_long_term_care_insurance_income": {
+                        "month:2026-06:2": 700.0
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "AR"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "AR"}},
+            },
+        }
+    )
+    assert float(
+        sim_r43_1.calculate("medicaid_ltss_individual_countable_income", PERIOD)[1]
+    ) == pytest.approx(2_900.0, abs=0.01)
+    assert bool(sim_r43_1.calculate("is_medicaid_ltss_income_eligible", PERIOD)[1])
+
+    # R43 P1 #2: Newer exact June LTCI ($500) must beat older Jan-Aug span ($1,000)
+    # in July for A even when B supplies an exact July input ($3,700 gross -> ineligible).
+    sim_r43_2 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_700.0},
+                    "medicaid_ltss_long_term_care_insurance_income": {
+                        "month:2026-01:8": 1_000.0,
+                        "2026-06": 500.0,
+                    },
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_long_term_care_insurance_income": {PERIOD: 300.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "CO"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "CO"}},
+            },
+        }
+    )
+    assert float(
+        sim_r43_2.calculate("medicaid_ltss_long_term_care_insurance_income", PERIOD)[0]
+    ) == pytest.approx(500.0, abs=0.01)
+    assert not bool(sim_r43_2.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # R43 P1 #3: Exact June LTCI ($200) must not block live updates to a same-start
+    # June-July span ($500 -> $700) from propagating to A's July when B has exact July.
+    sim_r43_3 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_600.0},
+                    "medicaid_ltss_long_term_care_insurance_income": {
+                        "2026-06": 200.0,
+                        "month:2026-06:2": 500.0,
+                    },
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_long_term_care_insurance_income": {PERIOD: 300.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "CO"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "CO"}},
+            },
+        }
+    )
+    assert float(
+        sim_r43_3.calculate("medicaid_ltss_long_term_care_insurance_income", PERIOD)[0]
+    ) == pytest.approx(500.0, abs=0.01)
+    sim_r43_3.set_input(
+        "medicaid_ltss_long_term_care_insurance_income",
+        "month:2026-06:2",
+        [700.0, 0.0],
+    )
+    assert float(
+        sim_r43_3.calculate("medicaid_ltss_long_term_care_insurance_income", PERIOD)[0]
+    ) == pytest.approx(700.0, abs=0.01)
+    assert bool(sim_r43_3.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
