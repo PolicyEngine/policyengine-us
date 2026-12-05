@@ -10254,3 +10254,378 @@ def test_batch8_round29_regressions():
         }
     )
     assert bool(sim_r29_5.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+
+def test_batch8_round30_regressions():
+    """Verify all 8 Batch 8 Round-30 P2 fixes."""
+    from policyengine_core.periods import MONTH, YEAR as YEAR_UNIT
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import Variable
+    from policyengine_us.model_api import USD, Person
+
+    YEAR = "2026"
+    PERIOD = "2026-07"
+
+    # P2 #1: Midyear monthly parameter-backed alias switching from interest -> unemployment in July
+    # must NOT be classified as pure interest (balance $2,610 > $2,550 -> False).
+    class _MidyearSwitchR30(Reform):
+        def apply(self):
+            class r30_mo_switch(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                adds = "gov.ssa.ssi.income.sources.unearned"
+                label = "R30 midyear switch alias"
+
+            if "r30_mo_switch" not in self.variables:
+                self.add_variable(r30_mo_switch)
+
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = YEAR_UNIT
+                unit = USD
+                adds = ["taxable_private_pension_income", "r30_mo_switch"]
+                label = "SSI unearned R30 P2 #1"
+
+            self.replace_variable(ssi_unearned_income)
+            self.modify_parameters(
+                lambda params: (
+                    params.gov.ssa.ssi.income.sources.unearned.update(
+                        start="2026-01-01", value=["taxable_interest_income"]
+                    ),
+                    params.gov.ssa.ssi.income.sources.unearned.update(
+                        start="2026-07-01", value=["unemployment_compensation"]
+                    ),
+                    params,
+                )[-1]
+            )
+
+    sim_1 = Simulation(
+        reform=_MidyearSwitchR30,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 36_000.0},
+                    "unemployment_compensation": {YEAR: 240.0},
+                    "r30_mo_switch": {"2026-06": 0.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert not bool(sim_1.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # P2 #2: Nested monthly alias with $374 interest + July $0 override + $2,555 care -> exact $2,550 -> True.
+    class _NestedMoAliasR30(Reform):
+        def apply(self):
+            class r30_inner(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                adds = ["taxable_interest_income"]
+                label = "R30 inner monthly alias"
+
+            class r30_outer(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                adds = ["r30_inner"]
+                label = "R30 outer monthly alias"
+
+            if "r30_inner" not in self.variables:
+                self.add_variable(r30_inner)
+            if "r30_outer" not in self.variables:
+                self.add_variable(r30_outer)
+
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = YEAR_UNIT
+                unit = USD
+                adds = ["taxable_private_pension_income", "r30_outer"]
+                label = "SSI unearned R30 P2 #2"
+
+            self.replace_variable(ssi_unearned_income)
+
+    sim_2 = Simulation(
+        reform=_NestedMoAliasR30,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 36_000.0},
+                    "taxable_interest_income": {YEAR: 374.0},
+                    "r30_outer": {"2026-07": 0.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert bool(sim_2.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # P2 #3: Repeated taxable_interest_income in monthly alias excludes BOTH copies -> exact $2,550 -> True.
+    class _RepeatedMoTermR30(Reform):
+        def apply(self):
+            class r30_dup(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                adds = ["taxable_interest_income", "taxable_interest_income"]
+                label = "R30 repeated monthly term"
+
+            if "r30_dup" not in self.variables:
+                self.add_variable(r30_dup)
+
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = YEAR_UNIT
+                unit = USD
+                adds = ["taxable_private_pension_income", "r30_dup"]
+                label = "SSI unearned R30 P2 #3"
+
+            self.replace_variable(ssi_unearned_income)
+
+    sim_3 = Simulation(
+        reform=_RepeatedMoTermR30,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 36_000.0},
+                    "taxable_interest_income": {YEAR: 372.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert bool(sim_3.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # P2 #4: Fixed $3,000/mo QIT replacement with ordinary annual $372 taxable interest & $2,550 care -> False.
+    class _QitFixedOrdinaryIntR30(Reform):
+        def apply(self):
+            class medicaid_ltss_qit_adjusted_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "Fixed $3,000 QIT unearned R30 P2 #4"
+
+                def formula(person, period, parameters):
+                    return np.full(person.count, 3_000.0, dtype=np.float32)
+
+            self.replace_variable(medicaid_ltss_qit_adjusted_unearned_income)
+
+    sim_4 = Simulation(
+        reform=_QitFixedOrdinaryIntR30,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_interest_income": {YEAR: 372.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_550.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert not bool(sim_4.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # P2 #5: Separate applicant's direct July QIT input must NOT deny another applicant's annual alias.
+    class _CombAliasRowIsoR30(Reform):
+        def apply(self):
+            class r30_comb_iso(Variable):
+                value_type = float
+                entity = Person
+                definition_period = YEAR_UNIT
+                unit = USD
+                adds = ["taxable_interest_income", "ordinary_dividend_income"]
+                label = "R30 combined alias iso"
+
+            if "r30_comb_iso" not in self.variables:
+                self.add_variable(r30_comb_iso)
+
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = YEAR_UNIT
+                unit = USD
+                adds = ["taxable_private_pension_income", "r30_comb_iso"]
+                label = "SSI unearned R30 P2 #5"
+
+            self.replace_variable(ssi_unearned_income)
+
+    sim_5 = Simulation(
+        reform=_CombAliasRowIsoR30,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 36_000.0},
+                    "r30_comb_iso": {YEAR: 372.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_qit_adjusted_unearned_income": {PERIOD: 4_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 100.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "PA"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "PA"}},
+            },
+        },
+    )
+    assert list(
+        sim_5.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [True, False]
+
+    # P2 #6: Separate signed annual dividend subtraction (-$240) with monthly interest $31 / div $0
+    # yields $11/mo net exclusion (balance $2,550.06 > $2,550 -> False).
+    class _SeparateSignedSubR30(Reform):
+        def apply(self):
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = YEAR_UNIT
+                unit = USD
+                adds = ["taxable_private_pension_income", "taxable_interest_income"]
+                subtracts = ["ordinary_dividend_income"]
+                label = "SSI unearned R30 P2 #6"
+
+            self.replace_variable(ssi_unearned_income)
+
+    sim_6 = Simulation(
+        reform=_SeparateSignedSubR30,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 36_000.0},
+                    "taxable_interest_income": {YEAR: 372.0},
+                    "ordinary_dividend_income": {YEAR: 240.0},
+                    "medicaid_ltss_reported_interest_income": {PERIOD: 31.0},
+                    "medicaid_ltss_reported_dividend_income": {PERIOD: 0.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_554.99},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert not bool(sim_6.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # P2 #7 & #8: PA multi-month readmission span (month:2026-09:2) restores care projections,
+    # while pre-window acute hospital span (month:2026-05:2) keeps discharged status -> False.
+    sim_7 = Simulation(
+        situation={
+            "people": {
+                "readmit_span": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "HCBS",
+                        "month:2026-09:2": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 3_500.0},
+                },
+                "pre_hosp_span": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-04": "HCBS",
+                        "month:2026-05:2": "INSTITUTIONAL",
+                        "2026-07": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_is_hospital_inpatient": {"month:2026-05:2": True},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 3_500.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["readmit_span"]},
+                "m2": {"members": ["pre_hosp_span"]},
+            },
+            "households": {
+                "h1": {"members": ["readmit_span"], "state_code": {YEAR: "PA"}},
+                "h2": {"members": ["pre_hosp_span"], "state_code": {YEAR: "PA"}},
+            },
+        }
+    )
+    assert list(
+        sim_7.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [True, True]
+    # Also test pre-window discharge + acute span with NO explicit July setting (carried from June) -> False!
+    sim_8 = Simulation(
+        situation={
+            "people": {
+                "pre_hosp_carried": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-04": "HCBS",
+                        "month:2026-05:2": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_is_hospital_inpatient": {"month:2026-05:2": True},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 3_500.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["pre_hosp_carried"]}},
+            "households": {
+                "h": {"members": ["pre_hosp_carried"], "state_code": {YEAR: "PA"}}
+            },
+        }
+    )
+    assert not bool(sim_8.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])

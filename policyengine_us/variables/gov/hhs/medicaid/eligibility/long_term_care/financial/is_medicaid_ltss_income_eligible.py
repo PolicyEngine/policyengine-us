@@ -646,6 +646,11 @@ class is_medicaid_ltss_income_eligible(Variable):
                     if _net_ssi_u and sim_chk is not None:
                         _vars_ce = sim_chk.tax_benefit_system.variables
 
+                        _ce_yr_months = tuple(
+                            target_period.this_year.first_month.offset(m_i, "month")
+                            for m_i in range(MONTHS_IN_YEAR)
+                        )
+
                         def _ce_is_pure_leaf_alias(v_nm, leaf_set, _vis=frozenset()):
                             if v_nm in _vis:
                                 return False
@@ -657,9 +662,24 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 or getattr(_vobj, "is_deleted", False)
                                 or getattr(_vobj, "defined_for", None) is not None
                                 or getattr(_vobj, "subtracts", None)
-                                or _vobj.get_formula(target_period.this_year)
-                                is not None
                             ):
+                                return False
+                            if getattr(_vobj, "definition_period", None) == MONTH:
+                                for _m_chk in _ce_yr_months:
+                                    if _vobj.get_formula(_m_chk) is not None:
+                                        return False
+                                    _adds_m = _expand_decl_spec(
+                                        getattr(_vobj, "adds", None), _m_chk
+                                    )
+                                    if not _adds_m or not all(
+                                        _ce_is_pure_leaf_alias(
+                                            _ch, leaf_set, _vis | {v_nm}
+                                        )
+                                        for _ch in _adds_m
+                                    ):
+                                        return False
+                                return True
+                            if _vobj.get_formula(target_period.this_year) is not None:
                                 return False
                             _adds_l = _expand_decl_spec(
                                 getattr(_vobj, "adds", None), target_period.this_year
@@ -668,11 +688,6 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 _ce_is_pure_leaf_alias(_ch, leaf_set, _vis | {v_nm})
                                 for _ch in _adds_l
                             )
-
-                        _ce_yr_months = tuple(
-                            target_period.this_year.first_month.offset(m_i, "month")
-                            for m_i in range(MONTHS_IN_YEAR)
-                        )
 
                         def _collect_ce_int_div(
                             v_name,
@@ -760,23 +775,27 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 _excl_mos = _ov_mos
                             _cv_is_mo = getattr(_cv, "definition_period", None) == MONTH
                             if _cv_is_mo:
-                                from collections import defaultdict
+                                from collections import Counter, defaultdict
 
                                 _mo_add_map = defaultdict(set)
                                 _mo_sub_map = defaultdict(set)
                                 for _m_it in _ce_yr_months:
                                     if _m_it in _excl_mos:
                                         continue
+                                    _add_occ = Counter()
                                     for _ca in _expand_decl_spec(
                                         getattr(_cv, "adds", None), _m_it
                                     ):
-                                        _mo_add_map[_ca].add(_m_it)
+                                        _mo_add_map[(_ca, _add_occ[_ca])].add(_m_it)
+                                        _add_occ[_ca] += 1
+                                    _sub_occ = Counter()
                                     for _cs in _expand_decl_spec(
                                         getattr(_cv, "subtracts", None), _m_it
                                     ):
-                                        _mo_sub_map[_cs].add(_m_it)
+                                        _mo_sub_map[(_cs, _sub_occ[_cs])].add(_m_it)
+                                        _sub_occ[_cs] += 1
                                 _all_yr_mos = frozenset(_ce_yr_months)
-                                for _ca, _act_mos in _mo_add_map.items():
+                                for (_ca, _), _act_mos in _mo_add_map.items():
                                     _collect_ce_int_div(
                                         _ca,
                                         sign_in,
@@ -784,7 +803,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                                         _seen_ce,
                                         _all_yr_mos - _act_mos,
                                     )
-                                for _cs, _act_mos in _mo_sub_map.items():
+                                for (_cs, _), _act_mos in _mo_sub_map.items():
                                     _collect_ce_int_div(
                                         _cs,
                                         -sign_in,
@@ -887,20 +906,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                 person("medicaid_ltss_reported_dividend_income", target_period),
                 dtype=np.float32,
             )
-            qit_u_h_chk = (
-                person.get_holder("medicaid_ltss_qit_adjusted_unearned_income")
-                if sim_chk is not None
-                else None
-            )
-            qit_u_direct_in = qit_u_h_chk is not None and target_period in (
-                set(qit_u_h_chk.get_input_periods(branch_name=branch_name))
-                & set(qit_u_h_chk.get_known_periods(branch_name=branch_name))
-            )
+            qit_u_direct_row = qit_u_row_direct
             pa_va_use_annual_u = (
                 ssi_int_div_state
                 & (~has_direct_u)
                 & (not gu_reformed)
-                & (not qit_u_direct_in)
+                & (~qit_u_direct_row)
                 & (not ssi_u_direct_in)
                 & ((not ssi_u_reformed) | _ssi_u_declarative_only)
                 & (~int_v_direct_row)
@@ -1017,6 +1028,74 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                 return _recover_cents(max_(person(leaf_name, yr_p), 0))
 
+            def _eval_monthly_decl_at64(v_nm, mp, _seen_m=frozenset()):
+                _mv_obj = (
+                    sim_chk.tax_benefit_system.variables.get(v_nm)
+                    if sim_chk is not None
+                    else None
+                )
+                if _mv_obj is None:
+                    return _recover_cents(person(v_nm, mp))
+                _mv_ent = _mv_obj.entity.key
+                _mv_pop = (
+                    person if _mv_ent == "person" else sim_chk.populations[_mv_ent]
+                )
+                _mv_h = (
+                    sim_chk.get_holder(v_nm)
+                    if sim_chk is not None
+                    else person.get_holder(v_nm)
+                )
+                _mv_in = (
+                    set(_mv_h.get_input_periods(branch_name=branch_name))
+                    & set(_mv_h.get_known_periods(branch_name=branch_name))
+                    if _mv_h is not None
+                    else set()
+                )
+                if (
+                    v_nm in _seen_m
+                    or any(_ip.contains(mp) for _ip in _mv_in)
+                    or getattr(_mv_obj, "definition_period", None) != MONTH
+                    or _mv_obj.get_formula(mp) is not None
+                    or getattr(_mv_obj, "defined_for", None) is not None
+                    or (
+                        getattr(_mv_obj, "adds", None) is None
+                        and getattr(_mv_obj, "subtracts", None) is None
+                    )
+                ):
+                    return _recover_cents(_mv_pop(v_nm, mp))
+                _next_sm = _seen_m | {v_nm}
+                _mtot = np.zeros(_mv_pop.count, dtype=np.float64)
+                for _sgn_m, _spec_m in (
+                    (1.0, getattr(_mv_obj, "adds", None)),
+                    (-1.0, getattr(_mv_obj, "subtracts", None)),
+                ):
+                    for _ch in _expand_decl_spec(_spec_m, mp):
+                        if _ch in sim_chk.tax_benefit_system.variables:
+                            _ch_v = sim_chk.tax_benefit_system.variables[_ch]
+                            _ch_ent = _ch_v.entity.key
+                            if getattr(_ch_v, "definition_period", None) == MONTH:
+                                _ch_val = _eval_monthly_decl_at64(_ch, mp, _next_sm)
+                            else:
+                                _ch_pop = (
+                                    person
+                                    if _ch_ent == "person"
+                                    else sim_chk.populations[_ch_ent]
+                                )
+                                _ch_val = _recover_cents(
+                                    _ch_pop(_ch, mp.this_year)
+                                ) / float(MONTHS_IN_YEAR)
+                            if _ch_ent != _mv_ent:
+                                _ch_val = np.asarray(
+                                    sim_chk.map_result(_ch_val, _ch_ent, _mv_ent),
+                                    dtype=np.float64,
+                                )
+                            _mtot = _mtot + _sgn_m * _ch_val
+                        else:
+                            _mtot = _mtot + _sgn_m * float(
+                                sim_chk.tax_benefit_system.parameters.get_child(_ch)(mp)
+                            )
+                return _mtot
+
             def _eval_ce_chain64(
                 leaf_name, ent_path, yr_p, eval_person_leaf, excl_mos=frozenset()
             ):
@@ -1031,7 +1110,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                 _cur_ent = _ce_v.entity.key if _ce_v is not None else "person"
                 _cur_def_p = getattr(_ce_v, "definition_period", None)
-                if excl_mos and _cur_def_p == MONTH:
+                if _cur_def_p == MONTH:
                     _vp_m = (
                         person
                         if _cur_ent == "person"
@@ -1042,7 +1121,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                         _mp = yr_p.first_month.offset(_mi, "month")
                         if _mp in excl_mos:
                             continue
-                        _cur_arr = _cur_arr + _recover_cents(_vp_m(leaf_name, _mp))
+                        _cur_arr = _cur_arr + _eval_monthly_decl_at64(leaf_name, _mp)
                 else:
                     if _cur_ent == "person":
                         _cur_arr = eval_person_leaf(leaf_name, yr_p)
@@ -1262,13 +1341,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                                                         == MONTH
                                                     ):
                                                         _ch_ent = _ch_v.entity.key
-                                                        _ch_pop = (
-                                                            sim_chk.populations[_ch_ent]
-                                                            if sim_chk is not None
-                                                            else person
-                                                        )
-                                                        _mv = _recover_cents(
-                                                            _ch_pop(_ch, _m_it)
+                                                        _mv = _eval_monthly_decl_at64(
+                                                            _ch, _m_it
                                                         )
                                                         if (
                                                             _ch_ent != _sv_ent
@@ -1374,7 +1448,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                 (~has_direct_u)
                 & (not gu_reformed)
                 & qit_u_unmod
-                & (not qit_u_direct_in)
+                & (~qit_u_direct_row)
                 & (not ssi_u_direct_in)
                 & (np.asarray(rep_u_val, dtype=np.float32) == -1)
             )
@@ -1384,18 +1458,42 @@ class is_medicaid_ltss_income_eligible(Variable):
             ssi_u_uses_annual_div_src = (
                 ssi_u_gross_is_annual & (rep_div_t == -1) & (~div_v_direct_row)
             )
+            _gu_row_direct = _sparse_row_mask(
+                "medicaid_ltss_gross_unearned_income", gu_direct_in
+            )
+            _qit_u_itself_ov = qit_u_direct_row | (
+                not _is_unmodified_baseline(
+                    "medicaid_ltss_qit_adjusted_unearned_income", target_period
+                )
+            )
+            _int_explicit_monthly = (rep_int_t != -1) | int_v_direct_row
+            _div_explicit_monthly = (rep_div_t != -1) | div_v_direct_row
+            _allow_int_fallback = _int_explicit_monthly | (
+                (~_qit_u_itself_ov) & (~(use_ov_u | _gu_row_direct))
+            )
+            _allow_div_fallback = _div_explicit_monthly | (
+                (~_qit_u_itself_ov) & (~(use_ov_u | _gu_row_direct))
+            )
             mn_ssi_int_raw = np.where(
                 ssi_u_uses_annual_int_src,
                 _active_annual_int64(yr_t) / float(MONTHS_IN_YEAR),
-                _recover_cents(
-                    max_(person("medicaid_ltss_interest_income", target_period), 0)
+                np.where(
+                    _allow_int_fallback,
+                    _recover_cents(
+                        max_(person("medicaid_ltss_interest_income", target_period), 0)
+                    ),
+                    0.0,
                 ),
             )
             mn_ssi_div_raw = np.where(
                 ssi_u_uses_annual_div_src,
                 _active_annual_div64(yr_t) / float(MONTHS_IN_YEAR),
-                _recover_cents(
-                    max_(person("medicaid_ltss_dividend_income", target_period), 0)
+                np.where(
+                    _allow_div_fallback,
+                    _recover_cents(
+                        max_(person("medicaid_ltss_dividend_income", target_period), 0)
+                    ),
+                    0.0,
                 ),
             )
             _ann_int_mo = _active_annual_int_signed64(yr_t) / float(MONTHS_IN_YEAR)
@@ -1432,7 +1530,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                         0.0,
                     ),
                     np.where(
-                        ssi_u_gross_is_annual & (_ann_comb_mo > 0.0),
+                        ssi_u_gross_is_annual
+                        & (
+                            (_ann_comb_mo > 0.0)
+                            | (_ann_int_mo < 0.0)
+                            | (_ann_div_mo < 0.0)
+                        ),
                         np.maximum(
                             _ann_comb_mo + _signed_int_cap + _signed_div_cap,
                             0.0,
@@ -2118,12 +2221,33 @@ class is_medicaid_ltss_income_eligible(Variable):
                     },
                     key=lambda pm: pm.start,
                 )
-                for prev_p in _prev_months:
-                    prev_set = person("medicaid_ltss_setting", prev_p)
-                    prev_acute = np.asarray(
-                        person("medicaid_ltss_is_hospital_inpatient", prev_p),
+                pa_hosp_h = (
+                    person.get_holder("medicaid_ltss_is_hospital_inpatient")
+                    if getattr(person, "simulation", None) is not None
+                    else None
+                )
+                pa_hosp_in_ps = (
+                    set(pa_hosp_h.get_input_periods(branch_name=branch_name))
+                    & set(pa_hosp_h.get_known_periods(branch_name=branch_name))
+                    if pa_hosp_h is not None
+                    else set()
+                )
+
+                def _pa_is_acute_at(p_chk):
+                    res_a = np.asarray(
+                        person("medicaid_ltss_is_hospital_inpatient", p_chk),
                         dtype=bool,
                     )
+                    for hp in pa_hosp_in_ps:
+                        if (hp.unit != MONTH or hp.size != 1) and hp.contains(p_chk):
+                            h_arr = pa_hosp_h.get_array(hp, branch_name=branch_name)
+                            if h_arr is not None:
+                                res_a = res_a | np.asarray(h_arr, dtype=bool)
+                    return res_a
+
+                for prev_p in _prev_months:
+                    prev_set = person("medicaid_ltss_setting", prev_p)
+                    prev_acute = _pa_is_acute_at(prev_p)
                     prev_non_acute_inst = (
                         prev_set == prev_set.possible_values.INSTITUTIONAL
                     ) & (~prev_acute)
@@ -2150,16 +2274,13 @@ class is_medicaid_ltss_income_eligible(Variable):
                     # hospital month — until an explicit non-acute INSTITUTIONAL
                     # readmission).
                     m_set = person("medicaid_ltss_setting", m_period)
-                    m_is_acute = np.asarray(
-                        person("medicaid_ltss_is_hospital_inpatient", m_period),
-                        dtype=bool,
-                    )
+                    m_is_acute = _pa_is_acute_at(m_period)
                     m_set_reformed_in_m = pa_set_has_decl or (
                         pa_set_var is not None
                         and pa_set_var.get_formula(m_period) is not None
                     )
-                    m_set_explicit = m_set_reformed_in_m or (
-                        m_period in pa_set_input_periods
+                    m_set_explicit = m_set_reformed_in_m or any(
+                        pp.contains(m_period) for pp in pa_set_input_periods
                     )
                     m_is_non_acute_inst = (
                         (m_set == m_set.possible_values.INSTITUTIONAL)
