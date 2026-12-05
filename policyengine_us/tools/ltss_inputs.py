@@ -691,12 +691,15 @@ def install_ltss_input_sync():
         run_formula_with_ltss_snap_record._records_ltss_snap_formula = True
         CoreSimulation._run_formula = run_formula_with_ltss_snap_record
 
-    def _prune_ltss_bound_after_drop(holder, since, branch_name=None):
+    def _prune_ltss_bound_after_drop(holder, since, branch_name=None, sim=None):
         b_map = getattr(holder, "_ltss_bound_exact64", None)
         if not isinstance(b_map, dict) or not b_map:
             return
+        seq_map = getattr(holder, "_ltss_bound_seq", None)
         if since is None:
             b_map.clear()
+            if isinstance(seq_map, dict):
+                seq_map.clear()
             return
         bn = (
             branch_name
@@ -704,8 +707,34 @@ def install_ltss_input_sync():
             else getattr(getattr(holder, "simulation", None), "branch_name", "default")
         )
         known = set(holder.get_known_periods(branch_name=bn))
+        in_periods = set(holder.get_input_periods(branch_name=bn))
+        cur_hist_id = (
+            id(getattr(sim, "_store_history", None))
+            if sim is not None and getattr(sim, "_store_history", None) is not None
+            else None
+        )
         for kp in list(b_map.keys()):
             vp = b_map[kp]
+            if kp in in_periods:
+                # Core's selective _drop_computed(since=...) never drops an
+                # input period from a holder, so a sparse snapshot's omitted
+                # rows can become stale even when cur_arr is unchanged. Drop
+                # unless we have proof from the SAME StoreHistory that the
+                # probe finished strictly before `since`.
+                b_info = seq_map.get(kp) if isinstance(seq_map, dict) else None
+                if not (
+                    isinstance(b_info, tuple)
+                    and len(b_info) == 2
+                    and cur_hist_id is not None
+                    and b_info[0] == cur_hist_id
+                    and isinstance(b_info[1], int)
+                    and isinstance(since, int)
+                    and since > b_info[1]
+                ):
+                    b_map.pop(kp, None)
+                    if isinstance(seq_map, dict):
+                        seq_map.pop(kp, None)
+                    continue
             if isinstance(vp, tuple) and len(vp) == 4:
                 if (
                     vp[0]  # b_was_none: drop unconditionally
@@ -714,15 +743,21 @@ def install_ltss_input_sync():
                     or kp not in known
                 ):
                     b_map.pop(kp, None)
+                    if isinstance(seq_map, dict):
+                        seq_map.pop(kp, None)
                     continue
                 ref_f32 = vp[2]
             elif isinstance(vp, tuple) and len(vp) == 2:
                 if vp[0] is None or vp[1] is None or kp not in known:
                     b_map.pop(kp, None)
+                    if isinstance(seq_map, dict):
+                        seq_map.pop(kp, None)
                     continue
                 ref_f32 = vp[0]
             else:
                 b_map.pop(kp, None)
+                if isinstance(seq_map, dict):
+                    seq_map.pop(kp, None)
                 continue
             cur_arr = holder.get_array(kp, branch_name=bn)
             if cur_arr is None or not np.array_equal(
@@ -731,49 +766,64 @@ def install_ltss_input_sync():
                 equal_nan=True,
             ):
                 b_map.pop(kp, None)
+                if isinstance(seq_map, dict):
+                    seq_map.pop(kp, None)
 
     def _evict_ltss_on_delete(holder, period=None, branch_name="default"):
+        def _period_matches(kp, period_arg, p_obj_arg):
+            if kp == period_arg or (p_obj_arg is not None and kp == p_obj_arg):
+                return True
+            if p_obj_arg is not None:
+                try:
+                    kp_obj = pe_periods.period(kp)
+                    if (
+                        kp_obj.start <= p_obj_arg.stop
+                        and kp_obj.stop >= p_obj_arg.start
+                    ):
+                        return True
+                except Exception:
+                    pass
+            return False
+
+        p_obj = None
+        if period is not None:
+            try:
+                p_obj = pe_periods.period(period)
+            except Exception:
+                p_obj = None
         b_map = getattr(holder, "_ltss_bound_exact64", None)
+        seq_map = getattr(holder, "_ltss_bound_seq", None)
         if isinstance(b_map, dict) and b_map:
             if period is None:
                 b_map.clear()
+                if isinstance(seq_map, dict):
+                    seq_map.clear()
             else:
-                try:
-                    p_obj = pe_periods.period(period)
-                except Exception:
-                    p_obj = None
-                known = set(holder.get_known_periods(branch_name=branch_name))
                 for kp in list(b_map.keys()):
-                    remove = kp == period or (p_obj is not None and kp == p_obj)
-                    if not remove and p_obj is not None:
-                        try:
-                            kp_obj = pe_periods.period(kp)
-                            if (
-                                kp_obj.start >= p_obj.start
-                                and kp_obj.stop <= p_obj.stop
-                            ):
-                                remove = True
-                        except Exception:
-                            pass
-                    if not remove:
-                        vp = b_map[kp]
-                        if (
-                            isinstance(vp, tuple)
-                            and len(vp) == 4
-                            and vp[2] is not None
-                            and kp not in known
-                        ) or (
-                            isinstance(vp, tuple) and len(vp) == 2 and kp not in known
-                        ):
-                            remove = True
-                    if remove:
+                    if _period_matches(kp, period, p_obj):
                         b_map.pop(kp, None)
+                        if isinstance(seq_map, dict):
+                            seq_map.pop(kp, None)
         pc = getattr(holder, "_ltss_probe_cache", None)
         if isinstance(pc, dict) and pc:
-            pc.clear()
+            if period is None:
+                pc.clear()
+            else:
+                for k in list(pc.keys()):
+                    if not (isinstance(k, tuple) and len(k) >= 3) or _period_matches(
+                        k[2], period, p_obj
+                    ):
+                        pc.pop(k, None)
         ec = getattr(holder, "_ltss_exact64_cache", None)
         if isinstance(ec, dict) and ec:
-            ec.clear()
+            if period is None:
+                ec.clear()
+            else:
+                for k in list(ec.keys()):
+                    if not (isinstance(k, tuple) and len(k) >= 3) or _period_matches(
+                        k[2], period, p_obj
+                    ):
+                        ec.pop(k, None)
 
     orig_drop_computed = getattr(CoreSimulation, "_drop_computed", None)
     if callable(orig_drop_computed) and not getattr(
@@ -794,7 +844,10 @@ def install_ltss_input_sync():
                         pc.pop(k, None)
                 if h is not None:
                     _prune_ltss_bound_after_drop(
-                        h, since, branch_name=getattr(self, "branch_name", "default")
+                        h,
+                        since,
+                        branch_name=getattr(self, "branch_name", "default"),
+                        sim=self,
                     )
             except Exception:
                 pass
@@ -850,6 +903,9 @@ def install_ltss_input_sync():
                     else:
                         copied_b[kp] = vp
                 new._ltss_bound_exact64 = copied_b
+            seq_map = getattr(self, "_ltss_bound_seq", None)
+            if isinstance(seq_map, dict):
+                new._ltss_bound_seq = dict(seq_map)
             pc = getattr(self, "_ltss_probe_cache", None)
             if isinstance(pc, dict):
                 new._ltss_probe_cache = dict(pc)
