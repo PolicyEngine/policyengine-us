@@ -146,13 +146,44 @@ class is_medicaid_ltss_income_eligible(Variable):
             if ci_direct_input_si
             else _recover_cents(income)
         )
-        if ci_reformed_si:
+        from policyengine_us.tools.ltss_mn_inputs import (
+            eval_reformed_sparse_var_core,
+            is_var_inactive,
+        )
+
+        _cap_bn = getattr(getattr(person, "simulation", None), "branch_name", "default")
+        _reformed_cap_ci = eval_reformed_sparse_var_core(
+            person,
+            period,
+            parameters,
+            "medicaid_ltss_countable_income",
+            branch_name=_cap_bn,
+        )
+        _reformed_cap_ind = eval_reformed_sparse_var_core(
+            person,
+            period,
+            parameters,
+            "medicaid_ltss_individual_countable_income",
+            branch_name=_cap_bn,
+        )
+        _ci_abol_cap = is_var_inactive(
+            person, parameters, period, "medicaid_ltss_countable_income"
+        )
+        _b10_cap_st = (state == states.LA) | (state == states.WV) | (state == states.MD)
+        _base_cap_inc = direct_income_cents
+        if _reformed_cap_ci is not None:
+            _base_cap_inc = np.where(_b10_cap_st, _reformed_cap_ci, _base_cap_inc)
+        elif _reformed_cap_ind is not None:
+            _base_cap_inc = np.where(_b10_cap_st, _reformed_cap_ind, _base_cap_inc)
+        if ci_reformed_si and _reformed_cap_ci is None and _reformed_cap_ind is None:
             income_cents = direct_income_cents
         else:
             income_cents = np.where(
-                ci_override >= 0,
+                (ci_override >= 0)
+                & (not _ci_abol_cap)
+                & (~(ci_reformed_si & ~_b10_cap_st)),
                 _with_residual64(ci_override, ci_override_res),
-                direct_income_cents,
+                _base_cap_inc,
             )
         limit_cents = _recover_cents(special_income_limit)
         ms_valid_non_hospital_income_trust = (
@@ -1953,11 +1984,19 @@ class is_medicaid_ltss_income_eligible(Variable):
             )
 
         b9_any_state = (
-            (state == states.MI) | (state == states.WI) | (state == states.RI)
+            (state == states.MI)
+            | (state == states.WI)
+            | (state == states.RI)
+            | (state == states.LA)
+            | (state == states.WV)
+            | (state == states.MD)
         )
         mi_institutional_mn_eligible = np.zeros_like(b9_any_state, dtype=bool)
         wi_institutional_mn_eligible = np.zeros_like(b9_any_state, dtype=bool)
         ri_institutional_mn_eligible = np.zeros_like(b9_any_state, dtype=bool)
+        la_institutional_mn_eligible = np.zeros_like(b9_any_state, dtype=bool)
+        wv_institutional_mn_eligible = np.zeros_like(b9_any_state, dtype=bool)
+        md_institutional_mn_eligible = np.zeros_like(b9_any_state, dtype=bool)
         ri_ssi_income_exempt = np.zeros_like(b9_any_state, dtype=bool)
         if np.any(b9_any_state):
             from policyengine_us.tools.ltss_mn_inputs import (
@@ -1968,12 +2007,26 @@ class is_medicaid_ltss_income_eligible(Variable):
 
             branch_name = getattr(person.simulation, "branch_name", "default")
 
+            def _has_active_calculation(var_name, target_period):
+                sim_c = getattr(person, "simulation", None)
+                if sim_c is None:
+                    return False
+                v_c = sim_c.tax_benefit_system.variables.get(var_name)
+                if v_c is None:
+                    return False
+                return (
+                    v_c.get_formula(target_period) is not None
+                    or bool(getattr(v_c, "adds", None))
+                    or bool(getattr(v_c, "subtracts", None))
+                )
+
             def _abd_mn_month_balance_b9(
                 target_period,
                 apply_general_disregard=True,
                 in_budget_mask=None,
                 budget_start_period=None,
                 return_components=False,
+                return_md_components=False,
             ):
                 ssi_ex = parameters(target_period).gov.ssa.ssi.income.exclusions
                 st_t = person.household("state_code", target_period)
@@ -2045,6 +2098,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                     | (st_t == st_vals.MI)
                     | (st_t == st_vals.WI)
                     | (st_t == st_vals.RI)
+                    | (st_t == st_vals.LA)
+                    | (st_t == st_vals.WV)
+                    | (st_t == st_vals.MD)
                 )
                 qit_e_h = (
                     person.get_holder("medicaid_ltss_qit_adjusted_earned_income")
@@ -2065,6 +2121,70 @@ class is_medicaid_ltss_income_eligible(Variable):
                         "medicaid_ltss_qit_adjusted_earned_income",
                         target_period,
                     )
+                qit_u_h = (
+                    person.get_holder("medicaid_ltss_qit_adjusted_unearned_income")
+                    if getattr(person, "simulation", None) is not None
+                    else None
+                )
+                qit_u_direct = qit_u_h is not None and target_period in (
+                    set(qit_u_h.get_input_periods(branch_name=branch_name))
+                    & set(qit_u_h.get_known_periods(branch_name=branch_name))
+                )
+                qit_u_reformed = False
+                gu_is_reformed = False
+                if sim_qit_e is not None:
+                    qit_u_reformed = _is_reformed_in_tbs(
+                        sim_qit_e.tax_benefit_system,
+                        "medicaid_ltss_qit_adjusted_unearned_income",
+                        target_period,
+                    )
+                    gu_is_reformed = _is_reformed_in_tbs(
+                        sim_qit_e.tax_benefit_system,
+                        "medicaid_ltss_gross_unearned_income",
+                        target_period,
+                    )
+                qit_e_dir_res = person(
+                    "medicaid_ltss_qit_adjusted_earned_income_precision_residual",
+                    target_period,
+                )
+                qit_u_dir_res = person(
+                    "medicaid_ltss_qit_adjusted_unearned_income_precision_residual",
+                    target_period,
+                )
+                eff_e_res_b10 = np.where(
+                    qit_e_direct,
+                    qit_e_dir_res,
+                    np.where(ge_is_reformed | qit_e_reformed, 0.0, rep_e_res),
+                )
+                gu_h = (
+                    person.get_holder("medicaid_ltss_gross_unearned_income")
+                    if sim_qit_e is not None
+                    else None
+                )
+                gu_direct_in = gu_h is not None and target_period in (
+                    set(gu_h.get_input_periods(branch_name=branch_name))
+                    & set(gu_h.get_known_periods(branch_name=branch_name))
+                )
+                eff_u_res_b10 = np.where(
+                    qit_u_direct,
+                    qit_u_dir_res,
+                    np.where(
+                        qit_u_reformed,
+                        0.0,
+                        np.where(
+                            gu_is_reformed,
+                            np.where(
+                                gu_direct_in,
+                                person(
+                                    "medicaid_ltss_gross_unearned_income_precision_residual",
+                                    target_period,
+                                ),
+                                0.0,
+                            ),
+                            rep_u_res,
+                        ),
+                    ),
+                )
                 mn_earned = np.where(
                     mn_no_qit_state
                     & ge_is_reformed
@@ -2072,14 +2192,14 @@ class is_medicaid_ltss_income_eligible(Variable):
                     & (not qit_e_reformed),
                     np.maximum(ge_eff64, 0.0),
                     np.where(
-                        mn_no_qit_state & (rep_e_res != 0),
-                        np.maximum(_with_residual64(qit_e, rep_e_res), 0.0),
+                        mn_no_qit_state & (eff_e_res_b10 != 0),
+                        np.maximum(_with_residual64(qit_e, eff_e_res_b10), 0.0),
                         _recover_cents(max_(qit_e, 0)),
                     ),
                 )
                 mn_unearned_gross = np.where(
-                    mn_no_qit_state & (rep_u_res != 0),
-                    np.maximum(_with_residual64(qit_u, rep_u_res), 0.0),
+                    mn_no_qit_state & (eff_u_res_b10 != 0),
+                    np.maximum(_with_residual64(qit_u, eff_u_res_b10), 0.0),
                     _recover_cents(max_(qit_u, 0)),
                 )
                 mn_va_aa = _recover_cents(
@@ -2130,8 +2250,17 @@ class is_medicaid_ltss_income_eligible(Variable):
                 mn_b9_int_div = np.zeros_like(mn_unearned_gross, dtype=np.float64)
                 mn_b9_infreq_u = np.zeros_like(mn_unearned_gross, dtype=np.float64)
                 mn_b9_infreq_e = np.zeros_like(mn_earned, dtype=np.float64)
+                # 42 U.S.C. § 1382a(b)(3) & (23), 20 C.F.R. § 416.1124(c)(22),
+                # SPA LA-23-0002 p. 56, LA-23-0028 p. 40, WV IMM § 24.7.2.D, WV-25-0003 p. 94:
+                # LA and WV SSI-method medically needy determinations also exclude
+                # countable-resource interest/dividends and $60/$30 quarterly irregular income.
+                # Candidate: us-la:medicaid-ltss-burial-fund-interest
                 b9_ssi_excl_mask = (
-                    (st_t == st_vals.MI) | (st_t == st_vals.WI) | (st_t == st_vals.RI)
+                    (st_t == st_vals.MI)
+                    | (st_t == st_vals.WI)
+                    | (st_t == st_vals.RI)
+                    | (st_t == st_vals.LA)
+                    | (st_t == st_vals.WV)
                 )
                 if np.any(b9_ssi_excl_mask):
 
@@ -2527,15 +2656,31 @@ class is_medicaid_ltss_income_eligible(Variable):
                     0.0,
                 )
                 mn_earned_ssi = np.maximum(mn_earned - mn_b9_infreq_e, 0.0)
+                nb_aid_explicit = person(
+                    "medicaid_ltss_state_local_needs_based_assistance_explicit_marker",
+                    target_period,
+                )
+                nb_aid_has_calc = _has_active_calculation(
+                    "medicaid_ltss_state_local_needs_based_assistance", target_period
+                )
+                nb_aid_single_month_state = (
+                    (st_t == st_vals.LA) | (st_t == st_vals.WV) | (st_t == st_vals.MD)
+                )
                 mn_state_local_nb = np.minimum(
-                    _recover_cents(
-                        max_(
-                            person(
-                                "medicaid_ltss_state_local_needs_based_assistance",
-                                target_period,
-                            ),
-                            0,
-                        )
+                    np.where(
+                        nb_aid_single_month_state
+                        & ~nb_aid_explicit
+                        & (not nb_aid_has_calc),
+                        0.0,
+                        _recover_cents(
+                            max_(
+                                person(
+                                    "medicaid_ltss_state_local_needs_based_assistance",
+                                    target_period,
+                                ),
+                                0,
+                            )
+                        ),
                     ),
                     mn_unearned_base,
                 )
@@ -2551,6 +2696,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                     | (st_t == st_vals.MI)
                     | (st_t == st_vals.WI)
                     | (st_t == st_vals.RI)
+                    | (st_t == st_vals.LA)
+                    | (st_t == st_vals.WV)
+                    | (st_t == st_vals.MD)
                 )
                 mn_unearned_after_sl = np.where(
                     excl_state_local_nb,
@@ -2606,7 +2754,10 @@ class is_medicaid_ltss_income_eligible(Variable):
                 mn_student_excl = np.zeros_like(mn_earned_ssi, dtype=np.float64)
                 couple_student_excl = np.zeros_like(mn_earned_ssi, dtype=np.float64)
                 stu_state_mask = (
-                    (st_t == st_vals.MI) | (st_t == st_vals.WI) | (st_t == st_vals.RI)
+                    (st_t == st_vals.MI)
+                    | (st_t == st_vals.WI)
+                    | (st_t == st_vals.RI)
+                    | (st_t == st_vals.MD)
                 )
                 cur_month_age = None
                 if np.any(stu_state_mask):
@@ -3073,8 +3224,32 @@ class is_medicaid_ltss_income_eligible(Variable):
                 dir_res_t = person(
                     "medicaid_ltss_countable_income_precision_residual", target_period
                 )
-                has_ov = ov_t >= 0
-                ov64 = _with_residual64(ov_t, ov_res_t)
+                ind_ov_t = person(
+                    "medicaid_ltss_individual_countable_income_override", target_period
+                )
+                ind_ov_res_t = person(
+                    "medicaid_ltss_individual_countable_income_precision_residual",
+                    target_period,
+                )
+                _sim_ab = getattr(person, "simulation", None)
+                ci_abol_t = is_var_inactive(
+                    _sim_ab, parameters, target_period, "medicaid_ltss_countable_income"
+                )
+                ind_abol_t = is_var_inactive(
+                    _sim_ab,
+                    parameters,
+                    target_period,
+                    "medicaid_ltss_individual_countable_income",
+                )
+                has_ci_ov = (ov_t >= 0) & (not ci_abol_t)
+                has_ind_ov = (ind_ov_t >= 0) & (not ind_abol_t)
+                has_ov = has_ci_ov | has_ind_ov
+                ov64 = np.where(
+                    has_ci_ov,
+                    _with_residual64(ov_t, ov_res_t),
+                    _with_residual64(ind_ov_t, ind_ov_res_t),
+                )
+                ind_ov64 = _with_residual64(ind_ov_t, ind_ov_res_t)
                 countable_h = (
                     person.get_holder("medicaid_ltss_countable_income")
                     if getattr(person, "simulation", None) is not None
@@ -3111,7 +3286,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                 direct_holder_override = (
                     (
-                        countable_h is not None
+                        (not ci_abol_t)
+                        and countable_h is not None
                         and target_period
                         in (
                             set(countable_h.get_input_periods(branch_name=branch_name))
@@ -3119,15 +3295,16 @@ class is_medicaid_ltss_income_eligible(Variable):
                         )
                     )
                     or (
-                        ind_h is not None
+                        (not ind_abol_t)
+                        and ind_h is not None
                         and target_period
                         in (
                             set(ind_h.get_input_periods(branch_name=branch_name))
                             & ind_known
                         )
                     )
-                    or countable_reformed
-                    or ind_reformed
+                    or (countable_reformed and not ci_abol_t)
+                    or (ind_reformed and not ind_abol_t)
                 )
                 no_gross = (mn_earned == 0.0) & (mn_unearned_gross == 0.0)
                 if direct_holder_override:
@@ -3208,23 +3385,42 @@ class is_medicaid_ltss_income_eligible(Variable):
                 coc_explicit = person(
                     "medicaid_ltss_cost_of_care_explicit_marker", target_period
                 )
+                coc_reformed64 = eval_reformed_sparse_var_core(
+                    person,
+                    target_period,
+                    parameters,
+                    "medicaid_ltss_cost_of_care",
+                    branch_name=branch_name,
+                )
+                coc_has_calc = (coc_reformed64 is not None) or _has_active_calculation(
+                    "medicaid_ltss_cost_of_care", target_period
+                )
                 coc_single_month_state = (
-                    (st_t == st_vals.MI) | (st_t == st_vals.WI) | (st_t == st_vals.RI)
-                )
-                coc_t = np.where(
-                    coc_single_month_state & ~coc_explicit,
-                    0.0,
-                    max_(person("medicaid_ltss_cost_of_care", target_period), 0),
-                )
-                coc_res_t = np.where(
-                    coc_single_month_state & ~coc_explicit,
-                    0.0,
-                    person(
-                        "medicaid_ltss_cost_of_care_precision_residual", target_period
-                    ),
+                    (st_t == st_vals.MI)
+                    | (st_t == st_vals.WI)
+                    | (st_t == st_vals.RI)
+                    | (st_t == st_vals.LA)
+                    | (st_t == st_vals.WV)
+                    | (st_t == st_vals.MD)
                 )
                 mn_exp64 = _with_residual64(exp_t, exp_res_t)
-                coc64 = _with_residual64(coc_t, coc_res_t)
+                if coc_reformed64 is not None:
+                    coc64 = np.maximum(coc_reformed64, 0.0)
+                else:
+                    coc_t = np.where(
+                        coc_single_month_state & ~coc_explicit & (not coc_has_calc),
+                        0.0,
+                        max_(person("medicaid_ltss_cost_of_care", target_period), 0),
+                    )
+                    coc_res_t = np.where(
+                        ~coc_explicit & (coc_single_month_state | coc_has_calc),
+                        0.0,
+                        person(
+                            "medicaid_ltss_cost_of_care_precision_residual",
+                            target_period,
+                        ),
+                    )
+                    coc64 = _with_residual64(coc_t, coc_res_t)
                 if return_components:
                     # 42 U.S.C. § 1382a(b)(3) & SSA POMS SI 00820.510 B.1: apply
                     # couple-shared quarterly infrequent/irregular caps ($60/$30)
@@ -3284,11 +3480,139 @@ class is_medicaid_ltss_income_eligible(Variable):
                             mn_bwe,
                         ),
                     )
+                direct_ci_in = (
+                    countable_h is not None
+                    and target_period
+                    in countable_h.get_input_periods(branch_name=branch_name)
+                )
+                direct_ind_in = (
+                    ind_h is not None
+                    and target_period
+                    in ind_h.get_input_periods(branch_name=branch_name)
+                )
+                ci_mk = np.asarray(
+                    person(
+                        "medicaid_ltss_countable_income_explicit_marker", target_period
+                    ),
+                    dtype=bool,
+                )
+                ind_mk = np.asarray(
+                    person(
+                        "medicaid_ltss_individual_countable_income_explicit_marker",
+                        target_period,
+                    ),
+                    dtype=bool,
+                )
+                _reformed_md_ci = eval_reformed_sparse_var_core(
+                    person,
+                    target_period,
+                    parameters,
+                    "medicaid_ltss_countable_income",
+                    branch_name=branch_name,
+                )
+                _reformed_md_ind = eval_reformed_sparse_var_core(
+                    person,
+                    target_period,
+                    parameters,
+                    "medicaid_ltss_individual_countable_income",
+                    branch_name=branch_name,
+                )
+                ci_reformed = _reformed_md_ci is not None
+                ind_ci_reformed = _reformed_md_ind is not None
+                base_gross_ci = mn_earned + mn_unearned
+                md_used_scalar_ov = np.zeros(person.count, dtype=bool)
+                if _reformed_md_ci is not None:
+                    wi_gross_ci = np.where(
+                        st_t == st_vals.MD, _reformed_md_ci, base_gross_ci
+                    )
+                    md_used_scalar_ov = md_used_scalar_ov | (st_t == st_vals.MD)
+                elif _reformed_md_ind is not None:
+                    wi_gross_ci = np.where(
+                        st_t == st_vals.MD, _reformed_md_ind, base_gross_ci
+                    )
+                    md_used_scalar_ov = md_used_scalar_ov | (st_t == st_vals.MD)
+                else:
+                    wi_gross_ci = base_gross_ci
+                md_seasonal_raw_t = _recover_cents(
+                    person(
+                        "md_medicaid_ltss_annual_seasonal_or_irregular_earned_income",
+                        target_period.this_year,
+                    )
+                )
+                has_md_seasonal_t = (
+                    (st_t == st_vals.MD)
+                    & (md_seasonal_raw_t >= 0)
+                    & (not ci_reformed)
+                    & (not ind_ci_reformed)
+                )
+                md_earned_eff = np.where(
+                    has_md_seasonal_t,
+                    np.maximum(md_seasonal_raw_t * 0.5 / 6.0, 0.0),
+                    mn_earned,
+                )
+                if np.any(has_md_seasonal_t):
+                    wi_gross_ci = np.where(
+                        has_md_seasonal_t,
+                        md_earned_eff + mn_unearned,
+                        wi_gross_ci,
+                    )
+                if direct_ind_in and not ind_abol_t:
+                    ind_dir64 = _with_residual64(
+                        person(
+                            "medicaid_ltss_individual_countable_income", target_period
+                        ),
+                        ind_ov_res_t,
+                    )
+                    use_ind_dir = (
+                        ind_mk if np.any(ind_mk) else np.ones_like(has_ov, dtype=bool)
+                    ) & ~((st_t == st_vals.MD) & ci_reformed)
+                    wi_gross_ci = np.where(
+                        use_ind_dir, np.maximum(ind_dir64, 0.0), wi_gross_ci
+                    )
+                    md_used_scalar_ov = md_used_scalar_ov | use_ind_dir
+                if direct_ci_in and not ci_abol_t:
+                    ci_dir64 = _with_residual64(
+                        person("medicaid_ltss_countable_income", target_period),
+                        ov_res_t,
+                    )
+                    use_ci_dir = (
+                        ci_mk if np.any(ci_mk) else np.ones_like(has_ov, dtype=bool)
+                    ) & ~((st_t == st_vals.MD) & ci_reformed)
+                    wi_gross_ci = np.where(
+                        use_ci_dir, np.maximum(ci_dir64, 0.0), wi_gross_ci
+                    )
+                    md_used_scalar_ov = md_used_scalar_ov | use_ci_dir
+                wi_gross_ci = np.where(
+                    has_ci_ov,
+                    np.maximum(_with_residual64(ov_t, ov_res_t), 0.0),
+                    np.where(
+                        has_ind_ov & ~((st_t == st_vals.MD) & ci_reformed),
+                        np.maximum(ind_ov64, 0.0),
+                        wi_gross_ci,
+                    ),
+                )
+                md_used_scalar_ov = (
+                    md_used_scalar_ov
+                    | has_ci_ov
+                    | (has_ind_ov & ~((st_t == st_vals.MD) & ci_reformed))
+                )
+                if return_md_components:
+                    return (
+                        wi_gross_ci,
+                        md_earned_eff,
+                        mn_unearned,
+                        mn_needs_based_bar,
+                        mn_irwe,
+                        shared_bwe,
+                        mn_student_excl,
+                        md_used_scalar_ov,
+                    )
                 return (
                     abd_mn_ci - mn_exp64 - coc64,
                     abd_mn_ci,
                     coc64,
                     mn_exp64,
+                    wi_gross_ci,
                 )
 
             va_group = person("va_medicaid_ltss_locality_group", period)
@@ -3298,6 +3622,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                 cur_abd_mn_ci,
                 cur_coc64,
                 cur_mn_exp64,
+                cur_wi_gross_ci,
             ) = _abd_mn_month_balance_b9(period)
 
             # Michigan (BEM 166, BEM 541, BEM 545, RFT 240; 42 U.S.C.
@@ -4155,6 +4480,797 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                 )
 
+            # Louisiana (LAC 50:III.2313, Approved SPA LA-23-0002 pp. 8-9, OMB
+            # Bulletin 23-01, Manual H-1040, H-1041.4 & Z-300): one-month LTC
+            # Spend-Down Medically Needy compares SSI-disregarded income less
+            # medical expenses and monthly cost of care (converted at 30.4167
+            # days/mo per LDH H-1041.4) against the single MNIES ($100 across all
+            # 37 OMB MSA urban parishes; $92 across the remaining 27 rural
+            # parishes). Guard parish lookup on LA institutional rows so other
+            # states never trigger county CSV/Pandas work.
+            la_mn_active = (state == states.LA) & (setting == settings.INSTITUTIONAL)
+            if np.any(la_mn_active):
+                la_region = person("la_medicaid_ltss_parish_region", period)
+                la_regions = la_region.possible_values
+                la_mnies = where(
+                    la_region == la_regions.URBAN,
+                    float(p.la.medically_needy.income_level.URBAN),
+                    float(p.la.medically_needy.income_level.RURAL),
+                )
+                la_institutional_mn_eligible = la_mn_active & (
+                    np.round(np.maximum(cur_month_balance, 0.0), 6)
+                    <= np.round(la_mnies, 6)
+                )
+            else:
+                la_institutional_mn_eligible = np.zeros_like(
+                    ri_institutional_mn_eligible, dtype=bool
+                )
+            # West Virginia (WV IMM §§ 24.7.2.D, 24.7.2.D.1 & Ch. 4 App. A p. 239;
+            # Approved WV State Plan WV-25-0003 p. 11; 42 CFR § 435.831(g)(1)):
+            # one-month SSI-related institutional spenddown compares SSI-disregarded
+            # income less incurred medical expenses and (for non-hospital NF/ICF-IID
+            # stays only — acute-care hospital costs are never projected under 42 CFR
+            # § 435.831(g)(1)) monthly Medicaid facility rate (30 days/mo per WV IMM
+            # § 24.7.2.D.1) against the 1-person monthly MNIL ($200).
+            wv_is_hosp = np.asarray(
+                person("medicaid_ltss_is_hospital_inpatient", period), dtype=bool
+            )
+            wv_balance = np.where(
+                wv_is_hosp,
+                np.maximum(cur_abd_mn_ci - cur_mn_exp64, 0.0),
+                np.maximum(cur_month_balance, 0.0),
+            )
+            wv_institutional_mn_eligible = (
+                (state == states.WV)
+                & (setting == settings.INSTITUTIONAL)
+                & (
+                    np.round(wv_balance, 6)
+                    <= np.round(float(p.wv.medically_needy.income_level), 6)
+                )
+            )
+            # Maryland (COMAR 10.09.24.07G(1)/J(26), .10B, .10D(2)(f), .10D(6),
+            # .10-1C(3)(b), Md. Health-General § 15-122.3, SPA MD-16-0003,
+            # Transmittal No. 312, Maryland Coverage Group Guide p. 9, Maryland
+            # Medicaid Manual §§ 1000.2, 1000.6, 1000.8):
+            # applies the .10D(6) L98 available-income test (including D(2)(f)
+            # allowable medical deductions) to BOTH categorically needy and
+            # medically needy institutional LTSS applicants. COMAR 10.09.24.10D(8)
+            # spend-down (L99) covers non-LTSS State Plan services only and excludes
+            # institutional LTC facility cost of care.
+            md_inst_active = (
+                (state == states.MD)
+                & (setting == settings.INSTITUTIONAL)
+                & (
+                    (pathway == pathways.SPECIAL_INCOME)
+                    | (pathway == pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
+                )
+            )
+            if np.any(md_inst_active):
+                import calendar
+                from policyengine_us.tools.ltss_mn_inputs import _is_reformed_in_tbs
+
+                md_sim = getattr(person, "simulation", None)
+                md_tbs = md_sim.tax_benefit_system if md_sim is not None else None
+                md_ci_h = (
+                    person.get_holder("medicaid_ltss_countable_income")
+                    if md_sim is not None
+                    else None
+                )
+                md_ind_ci_h = (
+                    person.get_holder("medicaid_ltss_individual_countable_income")
+                    if md_sim is not None
+                    else None
+                )
+                md_ci_mk_h = (
+                    person.get_holder("medicaid_ltss_countable_income_explicit_marker")
+                    if md_sim is not None
+                    else None
+                )
+                md_ind_ci_mk_h = (
+                    person.get_holder(
+                        "medicaid_ltss_individual_countable_income_explicit_marker"
+                    )
+                    if md_sim is not None
+                    else None
+                )
+                md_mmmna_h = (
+                    person.get_holder("medicaid_ltss_mmmna")
+                    if md_sim is not None
+                    else None
+                )
+
+                def _md_mmmna_exact64(target_p):
+                    t_p_fed = parameters(
+                        target_p
+                    ).gov.hhs.medicaid.eligibility.long_term_care.financial.federal
+                    t_mmmna_direct = md_mmmna_h is not None and target_p in (
+                        set(md_mmmna_h.get_input_periods(branch_name=branch_name))
+                        & set(md_mmmna_h.get_known_periods(branch_name=branch_name))
+                    )
+                    t_mmmna_abol = is_var_inactive(
+                        md_sim, parameters, target_p, "medicaid_ltss_mmmna"
+                    )
+                    t_mmmna_reformed64 = eval_reformed_sparse_var_core(
+                        person,
+                        target_p,
+                        parameters,
+                        "medicaid_ltss_mmmna",
+                        branch_name=branch_name,
+                    )
+                    t_min_m = float(t_p_fed.mmmna.minimum)
+                    t_max_m = float(t_p_fed.mmmna.maximum)
+                    t_sh_r = float(t_p_fed.mmmna.shelter_threshold_rate)
+                    t_sh64 = _recover_cents(
+                        max_(
+                            person(
+                                "medicaid_ltss_community_spouse_shelter_expenses",
+                                target_p,
+                            ),
+                            0,
+                        )
+                    )
+                    t_modeled = np.minimum(
+                        t_min_m + np.maximum(t_sh64 - t_min_m * t_sh_r, 0.0),
+                        t_max_m,
+                    )
+                    t_ov = person("medicaid_ltss_mmmna_override", target_p)
+                    t_ov_res = person(
+                        "medicaid_ltss_mmmna_override_precision_residual", target_p
+                    )
+                    t_dir_res = person(
+                        "medicaid_ltss_mmmna_precision_residual", target_p
+                    )
+                    if t_mmmna_abol:
+                        return np.zeros_like(t_modeled, dtype=np.float64)
+                    if t_mmmna_reformed64 is not None:
+                        return np.maximum(t_mmmna_reformed64, 0.0)
+                    if t_mmmna_direct:
+                        t_val32 = np.asarray(
+                            person("medicaid_ltss_mmmna", target_p), dtype=np.float32
+                        )
+                        t_res_ok = (
+                            t_mmmna_direct
+                            & (t_dir_res != 0)
+                            & (
+                                np.abs(np.asarray(t_dir_res, dtype=np.float64))
+                                <= 16.0 * np.spacing(np.abs(t_val32)).astype(np.float64)
+                            )
+                        )
+                        return np.maximum(
+                            np.where(
+                                t_res_ok,
+                                _with_residual64(t_val32, t_dir_res),
+                                _recover_cents(t_val32),
+                            ),
+                            0.0,
+                        )
+                    return np.where(
+                        t_ov >= 0,
+                        np.maximum(_with_residual64(t_ov, t_ov_res), 0.0),
+                        t_modeled,
+                    )
+
+                def _md_has_ci_override_at(target_p):
+                    t_ci_abol = is_var_inactive(
+                        md_sim, parameters, target_p, "medicaid_ltss_countable_income"
+                    )
+                    t_ind_abol = is_var_inactive(
+                        md_sim,
+                        parameters,
+                        target_p,
+                        "medicaid_ltss_individual_countable_income",
+                    )
+                    t_ci_ref = (
+                        _is_reformed_in_tbs(
+                            md_tbs, "medicaid_ltss_countable_income", target_p
+                        )
+                        if md_tbs is not None
+                        else False
+                    )
+                    t_ci_direct = md_ci_h is not None and target_p in (
+                        set(md_ci_h.get_input_periods(branch_name=branch_name))
+                        & set(md_ci_h.get_known_periods(branch_name=branch_name))
+                    )
+                    t_ind_direct = md_ind_ci_h is not None and target_p in (
+                        set(md_ind_ci_h.get_input_periods(branch_name=branch_name))
+                        & set(md_ind_ci_h.get_known_periods(branch_name=branch_name))
+                    )
+                    t_ci_mk_in = md_ci_mk_h is not None and target_p in (
+                        set(md_ci_mk_h.get_input_periods(branch_name=branch_name))
+                        & set(md_ci_mk_h.get_known_periods(branch_name=branch_name))
+                    )
+                    t_ind_mk_in = md_ind_ci_mk_h is not None and target_p in (
+                        set(md_ind_ci_mk_h.get_input_periods(branch_name=branch_name))
+                        & set(md_ind_ci_mk_h.get_known_periods(branch_name=branch_name))
+                    )
+                    t_ci_row = (
+                        np.asarray(
+                            person(
+                                "medicaid_ltss_countable_income_explicit_marker",
+                                target_p,
+                            ),
+                            dtype=bool,
+                        )
+                        if t_ci_mk_in
+                        else t_ci_direct
+                    )
+                    t_ind_row = (
+                        np.asarray(
+                            person(
+                                "medicaid_ltss_individual_countable_income_explicit_marker",
+                                target_p,
+                            ),
+                            dtype=bool,
+                        )
+                        if t_ind_mk_in
+                        else t_ind_direct
+                    )
+                    # When aggregate countable_income is reformed, any shadowed direct
+                    # or override individual_countable_income does NOT win and must
+                    # NOT suppress Maryland bank-interest or irregular exclusions.
+                    t_ci_ov = (
+                        person("medicaid_ltss_countable_income_override", target_p) >= 0
+                    ) & (not t_ci_abol)
+                    t_ind_ov = (
+                        person(
+                            "medicaid_ltss_individual_countable_income_override",
+                            target_p,
+                        )
+                        >= 0
+                    ) & (not t_ind_abol)
+                    return (
+                        t_ci_ov
+                        | (t_ci_row & (not t_ci_abol))
+                        | ((not t_ci_ref) & (t_ind_ov | (t_ind_row & (not t_ind_abol))))
+                    )
+
+                md_bn_w = (
+                    getattr(md_sim, "branch_name", "default")
+                    if md_sim is not None
+                    else "default"
+                )
+                init_h_w = (
+                    person.get_holder(
+                        "medicaid_ltss_is_initial_eligibility_determination"
+                    )
+                    if md_sim is not None
+                    else None
+                )
+                init_mk_h_w = (
+                    person.get_holder(
+                        "medicaid_ltss_is_initial_eligibility_determination_explicit_marker"
+                    )
+                    if md_sim is not None
+                    and "medicaid_ltss_is_initial_eligibility_determination_explicit_marker"
+                    in md_sim.tax_benefit_system.variables
+                    else None
+                )
+                init_in_ps = (
+                    set(init_h_w.get_input_periods(branch_name=md_bn_w))
+                    if init_h_w is not None
+                    else set()
+                )
+                init_mk_in_ps = (
+                    set(init_mk_h_w.get_input_periods(branch_name=md_bn_w))
+                    if init_mk_h_w is not None
+                    else set()
+                )
+
+                def _md_explicit_init_true(p_check):
+                    if p_check not in init_in_ps:
+                        return np.zeros(person.count, dtype=bool)
+                    v_init = np.asarray(
+                        person(
+                            "medicaid_ltss_is_initial_eligibility_determination",
+                            p_check,
+                        ),
+                        dtype=bool,
+                    )
+                    if p_check in init_mk_in_ps:
+                        m_init = np.asarray(
+                            person(
+                                "medicaid_ltss_is_initial_eligibility_determination_explicit_marker",
+                                p_check,
+                            ),
+                            dtype=bool,
+                        )
+                        return v_init & m_init
+                    return v_init
+
+                md_is_init_cur = _md_explicit_init_true(period)
+                md_win_back = np.zeros(person.count, dtype=np.int32)
+                # Restrict historical lookback strictly to Maryland active rows so
+                # unrelated state rows (e.g. LA/WV) never trigger historical scans.
+                md_need_scan = md_inst_active & (~md_is_init_cur)
+                if np.any(md_need_scan) and md_sim is not None:
+                    set_h_w = person.get_holder("medicaid_ltss_setting")
+                    earliest_p = period
+                    for hh_w in (init_h_w, set_h_w):
+                        if hh_w is None:
+                            continue
+                        for kp_w in hh_w.get_input_periods(branch_name=md_bn_w):
+                            if kp_w.start < earliest_p.start:
+                                earliest_p = kp_w
+                    max_span_m = (period.start.year - earliest_p.start.year) * 12 + (
+                        period.start.month - earliest_p.start.month
+                    )
+                    if max_span_m > 0:
+                        md_active_scan = md_need_scan.copy()
+                        md_elapsed = np.zeros(person.count, dtype=np.int32)
+                        for back in range(1, max_span_m + 1):
+                            if not np.any(md_active_scan):
+                                break
+                            bp = period.offset(-back, "month")
+                            bp_inst = (
+                                person("medicaid_ltss_setting", bp)
+                                == settings.INSTITUTIONAL
+                            )
+                            md_active_scan = md_active_scan & bp_inst
+                            if not np.any(md_active_scan):
+                                break
+                            md_elapsed = np.where(md_active_scan, back, md_elapsed)
+                            hit_init = md_active_scan & _md_explicit_init_true(bp)
+                            md_active_scan = md_active_scan & (~hit_init)
+                        md_win_back = np.where(md_need_scan, md_elapsed % 6, 0)
+
+                def _md_month_avail_and_proj(target_p, use_cur_vals=False):
+                    if use_cur_vals:
+                        t_gross = cur_wi_gross_ci
+                        t_coc = cur_coc64
+                        t_exp = cur_mn_exp64
+                        t_pw = pathway
+                    else:
+                        _, _, t_coc, t_exp, t_gross = _abd_mn_month_balance(target_p)
+                        t_pw = person("medicaid_ltss_financial_pathway", target_p)
+                    t_p_md = parameters(
+                        target_p
+                    ).gov.hhs.medicaid.eligibility.long_term_care.financial.md
+                    t_pna_std = float(t_p_md.medically_needy.personal_needs_allowance)
+                    t_mnil = float(t_p_md.medically_needy.income_level)
+                    t_pna_base = np.maximum(
+                        t_pna_std,
+                        np.minimum(
+                            _recover_cents(
+                                max_(
+                                    person(
+                                        "md_medicaid_ltss_icf_iid_therapeutic_work_pna",
+                                        target_p,
+                                    ),
+                                    0,
+                                )
+                            ),
+                            t_mnil,
+                        ),
+                    )
+                    t_g_cap = float(t_p_md.medically_needy.guardianship_fee_cap)
+                    t_g_1 = _recover_cents(
+                        max_(
+                            person("md_medicaid_ltss_guardianship_pna_addon", target_p),
+                            0,
+                        )
+                    )
+                    t_g_2 = _recover_cents(
+                        max_(
+                            person(
+                                "md_medicaid_ltss_second_guardian_pna_addon", target_p
+                            ),
+                            0,
+                        )
+                    )
+                    t_guard = np.where(t_g_1 > 0, t_g_cap, 0.0) + np.where(
+                        person("md_medicaid_ltss_has_two_distinct_guardians", target_p)
+                        & (t_g_2 > 0),
+                        t_g_cap,
+                        0.0,
+                    )
+                    t_has_cs = person("medicaid_ltss_has_community_spouse", target_p)
+                    t_cs_inc_raw = _recover_cents(
+                        person(
+                            "medicaid_ltss_community_spouse_countable_income", target_p
+                        )
+                    )
+                    # Use exact float64 shelter-formula MMMNA for Maryland's monthly
+                    # COMAR 10.09.24.10D(6) L98 available-income determination (not
+                    # float32 public MMMNA).
+                    t_mmmna = _md_mmmna_exact64(target_p)
+                    t_ord_gap = np.where(
+                        t_has_cs & (t_cs_inc_raw >= 0),
+                        np.maximum(t_mmmna - t_cs_inc_raw, 0.0),
+                        0.0,
+                    )
+                    t_court = np.where(
+                        t_has_cs,
+                        _recover_cents(
+                            max_(
+                                person(
+                                    "md_medicaid_ltss_court_ordered_spousal_support",
+                                    target_p,
+                                ),
+                                0,
+                            )
+                        ),
+                        0.0,
+                    )
+                    t_made_avail = _recover_cents(
+                        max_(
+                            person(
+                                "md_medicaid_ltss_income_made_available_to_spouse",
+                                target_p,
+                            ),
+                            0,
+                        )
+                    )
+                    t_csma = np.where(
+                        t_has_cs,
+                        np.minimum(np.maximum(t_ord_gap, t_court), t_made_avail),
+                        0.0,
+                    )
+                    t_fam = _recover_cents(
+                        max_(person("md_medicaid_ltss_family_allowance", target_p), 0)
+                    )
+                    t_res_m = np.where(
+                        (~t_has_cs) & (t_fam <= 0.0),
+                        np.minimum(
+                            _recover_cents(
+                                max_(
+                                    person(
+                                        "md_medicaid_ltss_residential_maintenance_allowance",
+                                        target_p,
+                                    ),
+                                    0,
+                                )
+                            ),
+                            t_mnil,
+                        ),
+                        0.0,
+                    )
+                    t_d2f_exp = (
+                        np.zeros(person.count, dtype=np.float64)
+                        if is_var_inactive(
+                            md_sim,
+                            parameters,
+                            target_p,
+                            "md_medicaid_ltss_d2f_medical_expenses",
+                        )
+                        else _with_residual64(
+                            max_(
+                                person(
+                                    "md_medicaid_ltss_d2f_medical_expenses", target_p
+                                ),
+                                0,
+                            ),
+                            person(
+                                "md_medicaid_ltss_d2f_medical_expenses_precision_residual",
+                                target_p,
+                            ),
+                        )
+                    )
+                    t_has_ov = _md_has_ci_override_at(target_p)
+                    t_interest = np.where(
+                        t_has_ov,
+                        0.0,
+                        np.minimum(
+                            _recover_cents(
+                                max_(
+                                    person(
+                                        "md_medicaid_ltss_excluded_bank_interest",
+                                        target_p,
+                                    ),
+                                    0,
+                                )
+                            ),
+                            t_gross,
+                        ),
+                    )
+                    t_is_hosp = person("medicaid_ltss_is_hospital_inpatient", target_p)
+                    t_coc_explicit = person(
+                        "medicaid_ltss_cost_of_care_explicit_marker", target_p
+                    )
+                    t_coc_has_calc = _has_active_calculation(
+                        "medicaid_ltss_cost_of_care", target_p
+                    ) or (
+                        _is_reformed_in_tbs(
+                            md_tbs, "medicaid_ltss_cost_of_care", target_p
+                        )
+                        if md_tbs is not None
+                        else False
+                    )
+                    t_proj_coc = np.where(t_is_hosp, 0.0, t_coc)
+                    return (
+                        t_gross,
+                        t_interest,
+                        t_pna_base,
+                        t_guard,
+                        t_csma,
+                        t_fam,
+                        t_res_m,
+                        t_d2f_exp,
+                        t_has_ov,
+                        t_pw,
+                        t_proj_coc,
+                        t_exp,
+                        t_is_hosp,
+                        t_coc_explicit,
+                        t_coc_has_calc,
+                    )
+
+                def _md_net_infreq_u_at(mp, int_val):
+                    raw_iu = _recover_cents(
+                        max_(
+                            person(
+                                "medicaid_ltss_infrequent_or_irregular_unearned_income",
+                                mp,
+                            ),
+                            0,
+                        )
+                    )
+                    raw_ovl = _recover_cents(
+                        person(
+                            "medicaid_ltss_infrequent_unearned_overlapping_interest_and_dividends",
+                            mp,
+                        )
+                    )
+                    # COMAR 10.09.24.07J(15) & (26): never deduct overlapping
+                    # excluded bank interest twice (neither in current receipts
+                    # nor in prior 6-month cap usage). Default -1 fails closed
+                    # by treating min(raw_iu, int_val) as overlapping; explicit
+                    # >= 0 removes min(raw_ovl, int_val).
+                    int_ovl = np.where(
+                        raw_ovl >= 0.0,
+                        np.minimum(raw_ovl, int_val),
+                        int_val,
+                    )
+                    eff_ovl = np.minimum(raw_iu, int_ovl)
+                    return np.maximum(raw_iu - eff_ovl, 0.0)
+
+                def _md_infreq_excl_at(
+                    target_p, win_start_offset, t_gross, t_interest, t_pw, t_has_ov
+                ):
+                    t_u_cap = float(
+                        parameters(
+                            target_p
+                        ).gov.hhs.medicaid.eligibility.long_term_care.financial.md.medically_needy.infrequent_irregular_unearned_six_month_cap
+                    )
+                    t_e_cap = float(
+                        parameters(
+                            target_p
+                        ).gov.hhs.medicaid.eligibility.long_term_care.financial.md.medically_needy.infrequent_irregular_earned_quarterly_cap
+                    )
+                    t_u_used = np.zeros_like(t_gross, dtype=np.float64)
+                    t_e_used = np.zeros_like(t_gross, dtype=np.float64)
+                    max_b = (
+                        int(np.max(win_start_offset)) if win_start_offset.size else 0
+                    )
+                    for back in range(max_b, 0, -1):
+                        in_win = win_start_offset >= back
+                        if not np.any(in_win):
+                            continue
+                        pp = target_p.offset(-back, "month")
+                        pp_ov = _md_has_ci_override_at(pp)
+                        pp_mn = (
+                            person("medicaid_ltss_financial_pathway", pp)
+                            == pathways.INSTITUTIONAL_MEDICALLY_NEEDY
+                        )
+                        pp_int_raw = _recover_cents(
+                            max_(
+                                person("md_medicaid_ltss_excluded_bank_interest", pp),
+                                0,
+                            )
+                        )
+                        if np.any(in_win & pp_mn & (~pp_ov) & (pp_int_raw > 0)):
+                            pp_gross = _abd_mn_month_balance_b9(pp)[4]
+                            pp_interest = np.where(
+                                pp_ov, 0.0, np.minimum(pp_int_raw, pp_gross)
+                            )
+                        else:
+                            pp_interest = np.zeros_like(t_gross, dtype=np.float64)
+                        pp_u_raw = np.where(
+                            pp_mn & (~pp_ov),
+                            _md_net_infreq_u_at(pp, pp_interest),
+                            0.0,
+                        )
+                        pp_u_cap = float(
+                            parameters(
+                                pp
+                            ).gov.hhs.medicaid.eligibility.long_term_care.financial.md.medically_needy.infrequent_irregular_unearned_six_month_cap
+                        )
+                        t_u_used = np.where(
+                            in_win,
+                            t_u_used
+                            + np.minimum(
+                                pp_u_raw, np.maximum(pp_u_cap - t_u_used, 0.0)
+                            ),
+                            t_u_used,
+                        )
+                    t_q_start = ((target_p.start.month - 1) // 3) * 3 + 1
+                    for pm in range(t_q_start, target_p.start.month):
+                        pp = target_p.offset(pm - target_p.start.month, "month")
+                        pp_ov = _md_has_ci_override_at(pp)
+                        pp_mn = (
+                            person("medicaid_ltss_financial_pathway", pp)
+                            == pathways.INSTITUTIONAL_MEDICALLY_NEEDY
+                        )
+                        pp_e_raw = np.where(
+                            pp_mn & (~pp_ov),
+                            _recover_cents(
+                                max_(
+                                    person(
+                                        "medicaid_ltss_infrequent_or_irregular_earned_income",
+                                        pp,
+                                    ),
+                                    0,
+                                )
+                            ),
+                            0.0,
+                        )
+                        pp_e_cap = float(
+                            parameters(
+                                pp
+                            ).gov.hhs.medicaid.eligibility.long_term_care.financial.md.medically_needy.infrequent_irregular_earned_quarterly_cap
+                        )
+                        t_e_used = t_e_used + np.minimum(
+                            pp_e_raw, np.maximum(pp_e_cap - t_e_used, 0.0)
+                        )
+                    t_u_raw = _md_net_infreq_u_at(target_p, t_interest)
+                    t_e_raw = _recover_cents(
+                        max_(
+                            person(
+                                "medicaid_ltss_infrequent_or_irregular_earned_income",
+                                target_p,
+                            ),
+                            0,
+                        )
+                    )
+                    is_mn_no_ov = (
+                        t_pw == pathways.INSTITUTIONAL_MEDICALLY_NEEDY
+                    ) & ~t_has_ov
+                    u_excl = np.where(
+                        is_mn_no_ov,
+                        np.minimum(
+                            np.minimum(t_u_raw, np.maximum(t_u_cap - t_u_used, 0.0)),
+                            np.maximum(t_gross - t_interest, 0.0),
+                        ),
+                        0.0,
+                    )
+                    e_excl = np.where(
+                        is_mn_no_ov,
+                        np.minimum(
+                            np.minimum(t_e_raw, np.maximum(t_e_cap - t_e_used, 0.0)),
+                            np.maximum(t_gross - t_interest - u_excl, 0.0),
+                        ),
+                        0.0,
+                    )
+                    return u_excl, e_excl
+
+                (
+                    md_gross_cur,
+                    md_interest,
+                    md_pna_base,
+                    md_guard,
+                    md_csma,
+                    md_fam_allow,
+                    md_res_maint,
+                    md_d2f_cur,
+                    md_has_ci_ov,
+                    _,
+                    md_proj_coc_cur,
+                    _,
+                    md_is_hosp_cur,
+                    cur_coc_expl,
+                    cur_coc_has_calc,
+                ) = _md_month_avail_and_proj(period, use_cur_vals=True)
+                md_infreq_u, md_infreq_e = _md_infreq_excl_at(
+                    period,
+                    md_win_back,
+                    md_gross_cur,
+                    md_interest,
+                    pathway,
+                    md_has_ci_ov,
+                )
+                # COMAR 10.09.24.07K, Maryland Medicaid Manual § 1000.1(h)-(i),
+                # and 42 CFR § 435.831(b)(2): apply ABD income disregards ($20
+                # general disregard on non-needs-based unearned income with
+                # carryover to earned income, student earned-income exclusion,
+                # $65 + IRWE + 1/2 earned-income disregard, and post-halving
+                # blind work expenses) to medically needy countable income
+                # after COMAR 10.09.24.07J exclusions and before COMAR
+                # 10.09.24.10D(2) institutional deductions.
+                (
+                    _,
+                    md_earned_cur,
+                    md_unearned_cur,
+                    md_nb_bar_cur,
+                    md_irwe_cur,
+                    md_bwe_cur,
+                    md_stu_cur,
+                    md_used_scalar_ov,
+                ) = _abd_mn_month_balance_b9(period, return_md_components=True)
+                md_ssi_ex = parameters(period).gov.ssa.ssi.income.exclusions
+                md_int_u = np.minimum(md_interest, md_unearned_cur)
+                md_int_rem = np.maximum(md_interest - md_int_u, 0.0)
+                md_u_after_j = np.maximum(md_unearned_cur - md_int_u - md_infreq_u, 0.0)
+                md_e_after_j = np.maximum(md_earned_cur - md_int_rem - md_infreq_e, 0.0)
+                md_gen_u = np.minimum(
+                    np.maximum(md_u_after_j - md_nb_bar_cur, 0.0),
+                    float(md_ssi_ex.general),
+                )
+                md_unused_gen = np.maximum(float(md_ssi_ex.general) - md_gen_u, 0.0)
+                md_e_after_stu = np.maximum(
+                    md_e_after_j - np.minimum(md_stu_cur, md_e_after_j), 0.0
+                )
+                md_countable_earned_mn = np.maximum(
+                    np.maximum(
+                        md_e_after_stu
+                        - md_irwe_cur
+                        - md_unused_gen
+                        - float(md_ssi_ex.earned),
+                        0.0,
+                    )
+                    * (1.0 - float(md_ssi_ex.earned_share))
+                    - md_bwe_cur,
+                    0.0,
+                )
+                md_countable_net_mn = np.where(
+                    md_used_scalar_ov,
+                    np.maximum(
+                        md_gross_cur
+                        - md_interest
+                        - md_infreq_u
+                        - md_infreq_e
+                        - float(md_ssi_ex.general),
+                        0.0,
+                    ),
+                    (md_u_after_j - md_gen_u) + md_countable_earned_mn,
+                )
+                md_countable_for_d2 = np.where(
+                    pathway == pathways.INSTITUTIONAL_MEDICALLY_NEEDY,
+                    md_countable_net_mn,
+                    np.maximum(md_gross_cur - md_interest, 0.0),
+                )
+                # COMAR 10.09.24.10D(2)(f) & D(6): deduct allowable D(2)(f) medical
+                # expenses (Medicare/health insurance premiums, deductibles,
+                # coinsurance; non-covered necessary services) BEFORE testing
+                # available income against projected cost of care under D(6).
+                md_avail_pre_spenddown = np.maximum(
+                    md_countable_for_d2
+                    - md_pna_base
+                    - md_guard
+                    - md_csma
+                    - md_fam_allow
+                    - md_res_maint
+                    - md_d2f_cur,
+                    0.0,
+                )
+                md_d6_ok = md_inst_active & (
+                    np.round(md_avail_pre_spenddown, 6) <= np.round(md_proj_coc_cur, 6)
+                )
+                # COMAR 10.09.24.10D(6)-(8), Maryland Coverage Group Guide p. 9
+                # (L98 vs L99), and Maryland Medicaid Manual §§ 1000.4-1000.8:
+                # Institutional LTSS cost-of-care coverage (L98) requires available
+                # income after D(2) disregards (including D(2)(f) medical expenses)
+                # <= projected cost of care. When available income exceeds facility
+                # cost of care, Maryland's L99 spend-down group (D(8)) covers only
+                # other non-LTC medical services and explicitly does NOT cover cost
+                # of care in the long-term care facility, so it does not pass this
+                # institutional LTSS screen.
+                md_available_ok = md_d6_ok
+                md_institutional_mn_eligible = (
+                    pathway == pathways.INSTITUTIONAL_MEDICALLY_NEEDY
+                ) & md_available_ok
+            else:
+                md_available_ok = np.zeros_like(
+                    va_institutional_mn_eligible, dtype=bool
+                )
+                md_institutional_mn_eligible = np.zeros_like(
+                    va_institutional_mn_eligible, dtype=bool
+                )
+
+            special_income_eligible = np.where(
+                state == states.MD,
+                special_income_eligible & md_available_ok,
+                special_income_eligible,
+            )
+
         return (
             (pathway == pathways.SPECIAL_INCOME)
             & (special_income_eligible | ri_ssi_income_exempt)
@@ -4173,5 +5289,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                 | mi_institutional_mn_eligible
                 | wi_institutional_mn_eligible
                 | ri_institutional_mn_eligible
+                | la_institutional_mn_eligible
+                | wv_institutional_mn_eligible
+                | md_institutional_mn_eligible
             )
         )

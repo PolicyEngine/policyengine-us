@@ -1,0 +1,11 @@
+description: West Virginia sets the Medicaid LTSS special income limit at this multiple of the SSI federal benefit rate for an eligible individual.
+values:
+  2026-01-01: 3.0
+
+metadata:
+  unit: /1
+  period: month
+  label: West Virginia Medicaid LTSS special income limit rate
+  reference:
+    - title: West Virginia Income Maintenance Manual § 24.7.2.C & Chapter 4 Appendix A (p. 239)
+      href: https://bfa.wv.gov/media/40020/download?inline
