@@ -925,9 +925,22 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         "medicaid_ltss_gross_earned_income", period
     ):
         _ge_h = person.get_holder("medicaid_ltss_gross_earned_income")
+        _ge_hit = None
+        _ge_b = getattr(_ge_h, "_ltss_bound_exact64", None)
+        if isinstance(_ge_b, dict) and period in _ge_b:
+            _b_cand = _ge_b[period]
+            if (
+                isinstance(_b_cand, tuple)
+                and len(_b_cand) == 2
+                and np.array_equal(
+                    np.asarray(gross_earned_raw, dtype=np.float32),
+                    _b_cand[0],
+                    equal_nan=True,
+                )
+            ):
+                _ge_hit = _b_cand
         _ge_c = getattr(_ge_h, "_ltss_exact64_cache", None)
-        if isinstance(_ge_c, dict):
-            _ge_hit = None
+        if _ge_hit is None and isinstance(_ge_c, dict):
             _cur_ge = _sim_ge
             while _cur_ge is not None:
                 _cand_ge = _ge_c.get(
@@ -947,42 +960,42 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                     _ge_hit = _cand_ge
                     break
                 _cur_ge = getattr(_cur_ge, "parent_branch", None)
-            if _ge_hit is not None:
-                gross_earned_f64 = np.maximum(_ge_hit[1], 0.0)
-                if not _has_direct_input(
-                    "medicaid_ltss_qit_adjusted_earned_income", period
-                ) and _is_unmodified_baseline(
-                    "medicaid_ltss_qit_adjusted_earned_income", period
-                ):
-                    _qit_e_dep = _recover_cents(
-                        max_(
-                            person(
-                                "medicaid_ltss_earned_income_deposited_to_qit",
-                                period,
-                            ),
-                            0,
-                        )
+        if _ge_hit is not None:
+            gross_earned_f64 = np.maximum(_ge_hit[1], 0.0)
+            if not _has_direct_input(
+                "medicaid_ltss_qit_adjusted_earned_income", period
+            ) and _is_unmodified_baseline(
+                "medicaid_ltss_qit_adjusted_earned_income", period
+            ):
+                _qit_e_dep = _recover_cents(
+                    max_(
+                        person(
+                            "medicaid_ltss_earned_income_deposited_to_qit",
+                            period,
+                        ),
+                        0,
                     )
-                    _qit_e_ex = _recover_cents(
-                        max_(
-                            person(
-                                "medicaid_ltss_exempt_earned_income_deposited_to_qit",
-                                period,
-                            ),
-                            0,
-                        )
+                )
+                _qit_e_ex = _recover_cents(
+                    max_(
+                        person(
+                            "medicaid_ltss_exempt_earned_income_deposited_to_qit",
+                            period,
+                        ),
+                        0,
                     )
-                    _qit_e_net = np.minimum(
-                        np.maximum(_qit_e_dep - _qit_e_ex, 0.0),
-                        gross_earned_f64,
-                    )
-                    _exact_e_qit = np.maximum(gross_earned_f64 - _qit_e_net, 0.0)
-                    earned = where(
-                        np.asarray(earned_raw_val, dtype=np.float32)
-                        == _exact_e_qit.astype(np.float32),
-                        _exact_e_qit,
-                        earned,
-                    )
+                )
+                _qit_e_net = np.minimum(
+                    np.maximum(_qit_e_dep - _qit_e_ex, 0.0),
+                    gross_earned_f64,
+                )
+                _exact_e_qit = np.maximum(gross_earned_f64 - _qit_e_net, 0.0)
+                earned = where(
+                    np.asarray(earned_raw_val, dtype=np.float32)
+                    == _exact_e_qit.astype(np.float32),
+                    _exact_e_qit,
+                    earned,
+                )
     gross_unearned_f64 = _recover_cents(
         max_(person("medicaid_ltss_gross_unearned_income", period), 0)
     )

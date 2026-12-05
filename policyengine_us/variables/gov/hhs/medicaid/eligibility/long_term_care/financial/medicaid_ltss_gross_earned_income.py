@@ -427,4 +427,9 @@ class medicaid_ltss_gross_earned_income(Variable):
                         getattr(sim_ge, "_ltss_drop_gen", 0),
                     )
                 ] = (res64.astype(np.float32), res64.copy())
+                b64 = getattr(ge_h, "_ltss_bound_exact64", None)
+                if not isinstance(b64, dict):
+                    b64 = {}
+                    ge_h._ltss_bound_exact64 = b64
+                b64[period] = (res64.astype(np.float32), res64.copy())
         return res64

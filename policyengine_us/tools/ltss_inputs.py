@@ -654,13 +654,34 @@ def install_ltss_input_sync():
                                     )
                                 except Exception:
                                     pass
+                            bl_vars = getattr(
+                                self.tax_benefit_system, "cache_blacklist", None
+                            )
+                            is_uncached = (
+                                bool(bl_vars) and variable.name in bl_vars
+                            ) or (
+                                bool(getattr(self, "opt_out_cache", False))
+                                and (not bl_vars or variable.name in bl_vars)
+                            )
+                            stored_c32 = None if is_uncached else cast32
                             h._ltss_probe_cache[cache_key] = (
                                 False,
                                 exact64,
                                 wrote_in,
-                                cast32,
+                                stored_c32,
                                 params_at,
                             )
+                            if not is_uncached and not wrote_in:
+                                b_map = getattr(h, "_ltss_bound_exact64", None)
+                                if not isinstance(b_map, dict):
+                                    b_map = {}
+                                    h._ltss_bound_exact64 = b_map
+                                b_map[period] = (
+                                    False,
+                                    exact64.copy(),
+                                    cast32.copy(),
+                                    id(snap_fn_cur),
+                                )
                 except Exception:
                     pass
             return res
@@ -713,3 +734,78 @@ def install_ltss_input_sync():
 
         drop_arrays_with_ltss_gen._bumps_ltss_drop_gen = True
         CoreSimulation.drop_computed_arrays = drop_arrays_with_ltss_gen
+
+    from policyengine_core.holders import Holder as CoreHolder
+
+    orig_holder_clone = getattr(CoreHolder, "clone", None)
+    if callable(orig_holder_clone) and not getattr(
+        orig_holder_clone, "_clones_ltss_bound_exact64", False
+    ):
+
+        @wraps(orig_holder_clone)
+        def clone_holder_with_ltss_bound(self, *args, **kwargs):
+            new = orig_holder_clone(self, *args, **kwargs)
+            b_map = getattr(self, "_ltss_bound_exact64", None)
+            if isinstance(b_map, dict):
+                copied_b = {}
+                for kp, vp in b_map.items():
+                    if isinstance(vp, tuple):
+                        copied_b[kp] = tuple(
+                            el.copy() if hasattr(el, "copy") else el for el in vp
+                        )
+                    else:
+                        copied_b[kp] = vp
+                new._ltss_bound_exact64 = copied_b
+            pc = getattr(self, "_ltss_probe_cache", None)
+            if isinstance(pc, dict):
+                new._ltss_probe_cache = dict(pc)
+            ec = getattr(self, "_ltss_exact64_cache", None)
+            if isinstance(ec, dict):
+                new._ltss_exact64_cache = dict(ec)
+            return new
+
+        clone_holder_with_ltss_bound._clones_ltss_bound_exact64 = True
+        CoreHolder.clone = clone_holder_with_ltss_bound
+
+    orig_holder_drop = getattr(CoreHolder, "_drop_computed", None)
+    if callable(orig_holder_drop) and not getattr(
+        orig_holder_drop, "_clears_ltss_bound_exact64", False
+    ):
+
+        @wraps(orig_holder_drop)
+        def drop_holder_with_ltss_bound(self, *args, **kwargs):
+            res = orig_holder_drop(self, *args, **kwargs)
+            b_map = getattr(self, "_ltss_bound_exact64", None)
+            if isinstance(b_map, dict) and b_map:
+                try:
+                    bn = getattr(
+                        getattr(self, "simulation", None), "branch_name", "default"
+                    )
+                    known = set(self.get_known_periods(branch_name=bn))
+                    for kp in [kp for kp in b_map if kp not in known]:
+                        b_map.pop(kp, None)
+                except Exception:
+                    b_map.clear()
+            return res
+
+        drop_holder_with_ltss_bound._clears_ltss_bound_exact64 = True
+        CoreHolder._drop_computed = drop_holder_with_ltss_bound
+
+    orig_holder_del = getattr(CoreHolder, "_delete_arrays", None)
+    if callable(orig_holder_del) and not getattr(
+        orig_holder_del, "_clears_ltss_bound_exact64", False
+    ):
+
+        @wraps(orig_holder_del)
+        def del_holder_with_ltss_bound(self, period=None, *args, **kwargs):
+            res = orig_holder_del(self, period, *args, **kwargs)
+            b_map = getattr(self, "_ltss_bound_exact64", None)
+            if isinstance(b_map, dict) and b_map:
+                if period is None:
+                    b_map.clear()
+                else:
+                    b_map.pop(period, None)
+            return res
+
+        del_holder_with_ltss_bound._clears_ltss_bound_exact64 = True
+        CoreHolder._delete_arrays = del_holder_with_ltss_bound
