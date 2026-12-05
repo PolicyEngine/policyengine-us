@@ -22646,3 +22646,157 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11808
   state: ruled
   note: Statutory RSMo section 208.010.2(7) "not to exceed" (<=) governs over strict less-than regulatory phrasing in 13 CSR 40-8.020.
+- id: us-ct:medicaid-ltss-300-percent-cap-less-than-vs-inclusive
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is Connecticut's 300% SSI special income limit for institutional LTSS an inclusive ceiling (<= $2,982 under 42 U.S.C. section 1396b(f)(4)(C)) or a strict less-than ceiling (< $2,982 under CT DSS UPM section 5520.15(B))?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C) ("does not exceed 300 percent of the supplemental security income benefit rate")
+    url: https://www.law.cornell.edu/uscode/text/42/1396b
+  - kind: manual
+    citation: CT DSS Uniform Policy Manual section 5520.15(B) ("less than the amount which represents 300% of the maximum SSI benefit")
+    url: https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/Common-Elements/Uniform-Policy-Manual/552015doc.doc
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) sets an inclusive ceiling ("does not exceed 300 percent"), so exact $2,982.00 gross monthly income in 2026 qualifies under the Special Income Limit pathway.
+    other: CT DSS UPM section 5520.15(B) phrases the threshold as "less than" 300% of the maximum SSI benefit.
+  example: A Connecticut nursing-facility applicant in July 2026 with exact $2,982.00 gross unearned income qualifies under the Special Income Limit pathway (<= $2,982), whereas $2,982.01 routes to medically needy spenddown.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/ct/special_income_limit/rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11809
+  state: ruled
+  note: Federal statutory inclusive ceiling in 42 U.S.C. section 1396b(f)(4)(C) (<= $2,982) governs over strict less-than phrasing in CT DSS UPM section 5520.15(B).
+- id: us-il:medicaid-ltss-csra-unindexed-regulation
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is Illinois's flat Community Spouse Resource Allowance (CSRA) in 2026 — the indexed statutory figure of $143,172 effective January 1, 2026 under 305 ILCS 5/5-4 (Public Act 102-1037) and IDHS PM 07-02-22, or the unindexed $109,560 figure in 89 Ill. Adm. Code section 120.379(d)(1)?
+  sources:
+  - kind: statute
+    citation: 305 ILCS 5/5-4 (Public Act 102-1037 annual CPI-U indexing of Illinois flat CSRA to $143,172 eff. Jan. 1, 2026)
+    url: https://www.ilga.gov/legislation/ilcs/fulltext.asp?DocName=030500050K5-4
+  - kind: regulation
+    citation: 89 Ill. Adm. Code section 120.379(d)(1) (unindexed $109,560)
+    url: https://www.ilga.gov/commission/jcar/admincode/089/089001200H03790R.html
+  readings:
+    statute: 305 ILCS 5/5-4 (as amended by Public Act 102-1037) mandates annual CPI-U indexing of Illinois's flat CSRA, yielding $129,084 (2024), $135,648 (2025), and $143,172 effective January 1, 2026 (published in IDHS PM 07-02-22).
+    other: 89 Ill. Adm. Code section 120.379(d)(1) still prints the historical unindexed $109,560 figure.
+  example: An Illinois institutionalized spouse with a community spouse and $160,672.00 combined countable resources in July 2026 passes under the indexed statutory CSRA ($143,172 + $17,500 = $160,672), whereas unindexed section 120.379(d)(1) ($109,560 + $17,500 = $127,060) would deny.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/il/csra/maximum.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11809
+  state: ruled
+  note: Indexed statutory flat CSRA under 305 ILCS 5/5-4 / P.A. 102-1037 ($143,172 in 2026) governs over unindexed $109,560 in 89 Ill. Adm. Code section 120.379(d)(1).
+- id: us-il:medicaid-ltss-mmmna-unindexed-regulation
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is Illinois's flat Minimum Monthly Maintenance Needs Allowance (MMMNA) in 2026 — the indexed federal-maximum $4,066.50 under 42 U.S.C. section 1396r-5(g) and 305 ILCS 5/5-4 (Public Act 102-1037), or the unindexed $2,739 figure in 89 Ill. Adm. Code section 120.379(e)(1)(A)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)(C), (g) and 305 ILCS 5/5-4 (Public Act 102-1037)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: regulation
+    citation: 89 Ill. Adm. Code section 120.379(e)(1)(A) (unindexed $2,739)
+    url: https://www.ilga.gov/commission/jcar/admincode/089/089001200H03790R.html
+  readings:
+    statute: Federal annual CPI-U indexing under 42 U.S.C. section 1396r-5(g) and 305 ILCS 5/5-4 sets Illinois's flat MMMNA at the federal maximum of $4,066.50 effective January 1, 2026.
+    other: 89 Ill. Adm. Code section 120.379(e)(1)(A) still prints the historical unindexed $2,739 floor.
+  example: An Illinois community spouse in July 2026 with $0 shelter costs receives a flat $4,066.50 MMMNA under indexed federal and state statute, rather than $2,739 under unindexed section 120.379(e)(1)(A).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11809
+  state: ruled
+  note: Indexed statutory federal-maximum flat MMMNA ($4,066.50 in 2026) governs over unindexed $2,739 in 89 Ill. Adm. Code section 120.379(e)(1)(A).
+- id: us-me:medicaid-ltss-300-percent-cap-below-vs-inclusive
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is Maine's 300% SSI special income limit for institutional LTSS an inclusive ceiling (<= $2,982 under 42 U.S.C. section 1396b(f)(4)(C) and 10-144 C.M.R. ch. 332 section 14-1.1(I)(A)) or a strict below-limit ceiling (< $2,982 under section 14-5.2.1)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C) ("does not exceed 300 percent") and 10-144 C.M.R. ch. 332 section 14-1.1(I)(A) ("equal to or less than")
+    url: https://www.law.cornell.edu/uscode/text/42/1396b
+  - kind: regulation
+    citation: 10-144 C.M.R. ch. 332 section 14-5.2.1 ("below the categorically needy income limit") and section 14-5.2.2 ("equal to or over")
+    url: https://www.law.cornell.edu/regulations/maine/10-144-CMR-ch-332-SS-14-5
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) ("does not exceed 300 percent") and MaineCare section 14-1.1(I)(A) ("equal to or less than") set an inclusive <= $2,982 ceiling in 2026.
+    other: MaineCare section 14-5.2.1 uses "below" and section 14-5.2.2 triggers a deductible at income "equal to or over" the limit.
+  example: A Maine institutional applicant in July 2026 with exact $2,982.00 gross unearned income qualifies directly under the Special Income Limit pathway without a 6-month deductible, whereas $2,982.01 routes to the medically needy deductible pathway.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/me/special_income_limit/rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11809
+  state: ruled
+  note: Federal statutory inclusive <= $2,982 ceiling (consistent with MaineCare section 14-1.1(I)(A)) governs over strict below-limit wording in section 14-5.2.1.
+- id: us-me:medicaid-ltss-resource-limit-under-vs-inclusive
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is Maine's $2,000 institutional countable asset limit inclusive (<= $2,000 under federal SSI methodology 42 U.S.C. section 1382(a)(3)(B)) or strict less-than (< $2,000 under 10-144 C.M.R. ch. 332 sections 14-1.1(I)(B) and 14-4)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1382(a)(3)(B) (inclusive SSI resource ceiling "does not exceed $2,000")
+    url: https://www.law.cornell.edu/uscode/text/42/1382
+  - kind: regulation
+    citation: 10-144 C.M.R. ch. 332 sections 14-1.1(I)(B) and 14-4 ("must be under $2,000")
+    url: https://www.law.cornell.edu/regulations/maine/10-144-CMR-ch-332-SS-14-4
+  readings:
+    statute: Federal SSI methodology under 42 U.S.C. section 1382(a)(3)(B) establishes an inclusive <= $2,000 resource ceiling for an individual (plus up to $8,000 excluded savings under MaineCare Part 16 section 4.47).
+    other: MaineCare sections 14-1.1(I)(B) and 14-4 phrase the individual asset limit as "under $2,000".
+  example: A single Maine institutional applicant in July 2026 with $0 excluded savings and exact $2,000.00 countable resources passes under federal inclusive <= $2,000, whereas $2,000.01 fails.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/me/resources/individual.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11809
+  state: ruled
+  note: Federal statutory inclusive <= $2,000 resource ceiling governs over "under $2,000" phrasing in 10-144 C.M.R. ch. 332 sections 14-1.1(I)(B) and 14-4.
+- id: us-me:medicaid-ltss-home-equity-unindexed-regulation
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What home equity limit and resident-child exemption govern Maine institutional LTSS in 2026 — the indexed $1,130,000 federal maximum and child-under-21 exemption under 42 U.S.C. section 1396p(f)(1)(B)-(C), (f)(2)(B), or the unindexed $750,000 figure and "dependent, or disabled child" wording in 10-144 C.M.R. ch. 332 Part 16 section 4(B)(2)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(1)(B)-(C) and (f)(2)(B) (CPI-U indexed federal maximum $1,130,000 in 2026; exemption for child under age 21 or blind/disabled child)
+    url: https://www.law.cornell.edu/uscode/text/42/1396p
+  - kind: regulation
+    citation: 10-144 C.M.R. ch. 332 Part 16 section 4(B)(2) (unindexed $750,000 and "dependent, or disabled child")
+    url: https://www.law.cornell.edu/regulations/maine/10-144-CMR-ch-332-SS-16-4
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(1)(C) mandates annual CPI-U indexing of Maine's elected $750,000 baseline to $1,130,000 in 2026, and section 1396p(f)(2)(B) exempts any resident child under age 21 (or blind/disabled child).
+    other: MaineCare Part 16 section 4(B)(2) still prints the historical unindexed $750,000 amount and omits explicit age-21 wording.
+  example: A Maine institutional applicant in July 2026 with $1,130,000.00 home equity passes under indexed federal statute (whereas $1,130,001.00 fails), and an applicant with higher home equity whose 20-year-old child resides in the home is exempt under 42 U.S.C. section 1396p(f)(2)(B).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11809
+  state: ruled
+  note: Indexed federal statutory maximum ($1,130,000 in 2026) and child-under-21 exemption under 42 U.S.C. section 1396p(f) govern over unindexed $750,000 and narrower child phrasing in MaineCare Part 16 section 4(B)(2).
