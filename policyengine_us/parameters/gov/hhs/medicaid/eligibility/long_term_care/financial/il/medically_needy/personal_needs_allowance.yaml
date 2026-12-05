@@ -1,0 +1,10 @@
+description: Illinois nursing facility monthly personal needs allowance (89 Ill. Adm. Code § 120.61(f)(2)(A)(ii); $60 effective January 1, 2024).
+values:
+  2024-01-01: 60
+metadata:
+  unit: currency-USD
+  period: month
+  label: Illinois Medicaid LTSS personal needs allowance
+  reference:
+    - title: 89 Ill. Adm. Code § 120.61(f)(2)(A)(ii) — Long Term Care Personal Needs Allowance
+      href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.61

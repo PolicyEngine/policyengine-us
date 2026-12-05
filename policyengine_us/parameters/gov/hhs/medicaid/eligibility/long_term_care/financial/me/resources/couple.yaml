@@ -1,0 +1,12 @@
+description: MaineCare institutional countable asset limit for a same-room married couple (10-144 C.M.R. ch. 332 § 14-4.2 and 2026 MaineCare Eligibility Guidelines p. 5).
+values:
+  2026-01-01: 3000
+metadata:
+  unit: currency-USD
+  period: month
+  label: Maine Medicaid LTSS couple countable resource limit
+  reference:
+    - title: 10-144 C.M.R. ch. 332 § 14-4 — Institutional Asset Criteria
+      href: https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-14-4
+    - title: 2026 MaineCare Eligibility Guidelines (p. 5)
+      href: https://www.coverme.gov/sites/default/files/inline-files/2026%20MaineCare%20Eligibility%20Guidelines%206.23..26.pdf#page=5

@@ -1473,3 +1473,119 @@
       h_mo: {members: [mo_composite_pass], state_code: {2026: MO}}
   output:
     is_medicaid_ltss_financial_threshold_eligible: [true, true, true]
+
+- name: Batch 14 Round-3 — Connecticut, Illinois, and Maine primary-law edge cases (CT same-room 6-mo MNIL Mar-1 step + IRWE before halving; IL cents truncation, $1,803 couple MNIL, 42 CFR 435.831(g)(1) Medicaid-rate projection, cross-year prior CSRA award without uprating, redetermination CSRA freeze; ME Medicaid-rate projection and acute-hospital UNMODELED).
+  period: 2026-07
+  input:
+    people:
+      ct_same_room_sp1_pass:
+        # 2026-02..2026-07 6-month window (Mar 1 MNIL step); same-room institutional couple
+        # with IRWE before halving and $562 per-member disregard passes coherent couple budget.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_reported_gross_unearned_income: 1_500
+        medicaid_ltss_reported_gross_earned_income: 400
+        medicaid_ltss_impairment_related_work_expenses: 200
+        medicaid_ltss_cost_of_care: 2_000
+        medicaid_ltss_countable_resources: 1_200
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      ct_same_room_sp2_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_reported_gross_unearned_income: 1_500
+        medicaid_ltss_cost_of_care: 2_000
+        medicaid_ltss_countable_resources: 1_200
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      il_medicaid_rate_proj_fail:
+        # 42 CFR 435.831(g)(1): prospective projection uses Medicaid rate ($2,000), NOT private rate ($8,000);
+        # $3,500 - $25 - $1,330 = $2,145 > $2,000 -> FAIL even with $8,000 private rate.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_cost_of_care: 2_000
+        medicaid_ltss_countable_resources: 17_500
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      il_prior_csra_cross_year_fail:
+        # Dec 2025 prior CSRA $135,648 must NOT uprate in July 2026 on continuing determination;
+        # $153,500 own assets with $136,000 awaiting transfer leaves $153,500 - $135,648 = $17,852 > $17,500 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        il_medicaid_ltss_prior_csra_award: {2025-12: 135_648}
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_individual_countable_resources: 153_500
+        medicaid_ltss_csra_resources_awaiting_transfer: 136_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      il_prior_csra_cross_year_pass:
+        # Same continuing determination with $153,148 own assets and $135,648 awaiting transfer
+        # leaves exact $17,500 <= $17,500 -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        il_medicaid_ltss_prior_csra_award: {2025-12: 135_648}
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_individual_countable_resources: 153_148
+        medicaid_ltss_csra_resources_awaiting_transfer: 135_648
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      me_medicaid_rate_proj_fail:
+        # 42 CFR 435.831(g)(1): ME prospective projection uses Medicaid rate ($2,000), NOT private-pay rate ($9,000).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_cost_of_care: 2_000
+        me_medicaid_ltss_private_pay_facility_rate: 9_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 1_130_000
+        medicaid_ltss_home_ownership_share: 1.0
+      me_acute_hospital_exact_2982_pass:
+        # 10-144 C.M.R. ch. 332 § 14-1.1(I)(A): ME acute hospital applies inclusive <= $2,982 cutoff -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 500_000
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m_ct:
+        members: [ct_same_room_sp1_pass, ct_same_room_sp2_pass]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m_il1: {members: [il_medicaid_rate_proj_fail]}
+      m_il2: {members: [il_prior_csra_cross_year_fail]}
+      m_il3: {members: [il_prior_csra_cross_year_pass]}
+      m_me1: {members: [me_medicaid_rate_proj_fail]}
+      m_me2: {members: [me_acute_hospital_exact_2982_pass]}
+    households:
+      h_ct: {members: [ct_same_room_sp1_pass, ct_same_room_sp2_pass], state_code: {2026: CT}}
+      h_il: {members: [il_medicaid_rate_proj_fail, il_prior_csra_cross_year_fail, il_prior_csra_cross_year_pass], state_code: {2026: IL}}
+      h_me: {members: [me_medicaid_rate_proj_fail, me_acute_hospital_exact_2982_pass], state_code: {2026: ME}}
+  output:
+    is_medicaid_ltss_financial_threshold_eligible: [true, true, false, false, true, false, true]

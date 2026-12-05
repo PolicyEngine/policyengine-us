@@ -1,0 +1,12 @@
+description: Connecticut institutional long-term care facility special income limit as a multiple of the federal SSI individual benefit rate (300% under CT DSS UPM 5520.15(B) and 42 U.S.C. § 1396b(f)(4)(C)).
+values:
+  2026-01-01: 3
+metadata:
+  unit: /1
+  period: year
+  label: Connecticut Medicaid LTSS special income limit rate
+  reference:
+    - title: CT DSS Uniform Policy Manual § 5520.15(B) — Long Term Care Facilities
+      href: https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/Common-Elements/Uniform-Policy-Manual/552015doc.doc
+    - title: CT DSS Program Standards Chart (eff. 03/01/2026)
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart-effective-030126.pdf

@@ -5513,3 +5513,195 @@
       h: {members: [mo_sr_fail_6295_51, mo_sr_pass_6295_50], state_code: {2026: MO}}
   output:
     medicaid_ltss_csra_resource_eligible: [false, true]
+
+- name: Batch 14 — Connecticut ($1,600 + $50,000 min CSRA), Illinois ($17,500 single/couple + $143,172 flat CSRA), and Maine ($2,000 + up to $8,000 savings exclusion + flat $162,660 CSRA).
+  period: 2026-07
+  input:
+    people:
+      ct_single_1600_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_resources: 1_600
+      ct_50k_min_csra_pass:
+        # $60,000 snapshot -> 50% = $30,000 clamped up to CT statutory $50,000 floor + $1,600 = $51,600 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 60_000
+        medicaid_ltss_countable_resources: 1_600
+        medicaid_ltss_community_spouse_countable_resources: 50_000
+      il_17500_flat_csra_pass:
+        # Conflict us-il:medicaid-ltss-csra-unindexed-regulation: $143,172 flat CSRA + $17,500 = $160,672 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 160_672
+        medicaid_ltss_countable_resources: 17_500
+        medicaid_ltss_community_spouse_countable_resources: 143_172
+      il_over_csra_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 160_673
+        medicaid_ltss_countable_resources: 17_501
+        medicaid_ltss_community_spouse_countable_resources: 143_172
+      me_exact_2000_pass:
+        # Conflict us-me:medicaid-ltss-resource-limit-under-vs-inclusive: exact $2,000 passes (<= per SSI).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_resources: 2_000
+      me_savings_excl_csra_pass:
+        # $162,660 flat CSRA + $2,000 base + $8,000 Part 16 § 4.47 savings exclusion = $172,660 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 172_660
+        medicaid_ltss_countable_resources: 10_000
+        medicaid_ltss_community_spouse_countable_resources: 162_660
+        me_medicaid_ltss_excluded_savings: 8_000
+      me_savings_excl_over_fail:
+        # Savings exclusion capped at $8,000 even if $10,000 entered -> $172,661 > $172,660 FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 172_661
+        medicaid_ltss_countable_resources: 10_001
+        medicaid_ltss_community_spouse_countable_resources: 162_660
+        me_medicaid_ltss_excluded_savings: 10_000
+    marital_units:
+      m1: {members: [ct_single_1600_pass]}
+      m2: {members: [ct_50k_min_csra_pass]}
+      m3: {members: [il_17500_flat_csra_pass]}
+      m4: {members: [il_over_csra_fail]}
+      m5: {members: [me_exact_2000_pass]}
+      m6: {members: [me_savings_excl_csra_pass]}
+      m7: {members: [me_savings_excl_over_fail]}
+    households:
+      h_ct: {members: [ct_single_1600_pass, ct_50k_min_csra_pass], state_code: {2026: CT}}
+      h_il: {members: [il_17500_flat_csra_pass, il_over_csra_fail], state_code: {2026: IL}}
+      h_me: {members: [me_exact_2000_pass, me_savings_excl_csra_pass, me_savings_excl_over_fail], state_code: {2026: ME}}
+  output:
+    medicaid_ltss_csra_resource_eligible: [true, true, true, false, true, true, false]
+
+- name: Batch 14 Round-2 — CT & ME same-room couple resources (plus separate-room control), IL resource spenddown (resource-only & combined), and IL continuing Dec 2025 CSRA ($135,648).
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ct_cpl_s1:
+        # Approved CT-20-0003 p. 12: couple $2,000 + $0 = $2,000 <= $2,400 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_reported_gross_unearned_income: 500
+        medicaid_ltss_individual_countable_resources: 2_000
+      ct_cpl_s2:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_reported_gross_unearned_income: 500
+        medicaid_ltss_individual_countable_resources: 0
+      ct_sep_s1:
+        # Separate-room control (unit size 1): $2,000 > $1,600 individual limit -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 500
+        medicaid_ltss_individual_countable_resources: 2_000
+      me_cpl_s1:
+        # 10-144 C.M.R. ch. 332 § 14-4.2: $2,500 + $400 = $2,900 <= $3,000 couple limit (plus $12k savings exclusion).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_reported_gross_unearned_income: 500
+        medicaid_ltss_individual_countable_resources: 14_500
+        me_medicaid_ltss_excluded_savings: 12_000
+      me_cpl_s2:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_reported_gross_unearned_income: 500
+        medicaid_ltss_individual_countable_resources: 400
+      il_res_only_sd_pass:
+        # 89 Ill. Adm. Code § 120.61(d): $1,000 income ($0 income SD), $18,000 resources ($500 excess), $500 bills -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_countable_resources: 18_000
+        medicaid_ltss_medically_needy_expenses: 500
+      il_comb_sd_fail:
+        # $9,555 income -> $8,200 income SD; $8,000 care + $500 bills = $8,500 -> only $300 left < $500 resource excess -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 9_555
+        medicaid_ltss_cost_of_care: 8_000
+        medicaid_ltss_countable_resources: 18_000
+        medicaid_ltss_medically_needy_expenses: 500
+      il_cont_2025_csra_fail:
+        # Continuing case with Dec 2025 established CSRA ($135,648): $159,000 own - $135,648 cap = $23,352 > $17,500 -> FAIL.
+        age: {2025: 74, 2026: 75}
+        is_ssi_aged_blind_disabled: {2025: true, 2026: true}
+        medicaid_ltss_setting: {2025-12: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2025-12: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2025-12: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2025-12: true, 2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2025-12: true, 2026-07: false}
+        medicaid_ltss_countable_resources: {2026-07: 159_000}
+        medicaid_ltss_csra_resources_awaiting_transfer: {2026-07: 141_500}
+    marital_units:
+      m1: {members: [ct_cpl_s1, ct_cpl_s2]}
+      m2: {members: [ct_sep_s1]}
+      m3: {members: [me_cpl_s1, me_cpl_s2]}
+      m4: {members: [il_res_only_sd_pass]}
+      m5: {members: [il_comb_sd_fail]}
+      m6: {members: [il_cont_2025_csra_fail]}
+    households:
+      h1: {members: [ct_cpl_s1, ct_cpl_s2], state_code: {2026: CT}}
+      h2: {members: [ct_sep_s1], state_code: {2026: CT}}
+      h3: {members: [me_cpl_s1, me_cpl_s2], state_code: {2026: ME}}
+      h4: {members: [il_res_only_sd_pass, il_comb_sd_fail, il_cont_2025_csra_fail], state_code: {2025: IL, 2026: IL}}
+  output:
+    medicaid_ltss_csra_resource_eligible:
+      2026-07: [true, true, false, true, true, true, false, false]
