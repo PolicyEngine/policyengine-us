@@ -22215,7 +22215,7 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Does Nebraska's ABD/OMB 100%-FPL Title II Social Security COLA disregard continue through the month after federal poverty guideline publication (January and February) under 42 U.S.C. section 1396d(p)(2)(D)(ii), or end in the month the poverty guidelines are updated under 477 Neb. Admin. Code ch. 22 section 005.02(K)(iii)?
+  question: Does Nebraska's ABD/OMB 100%-FPL Title II Social Security COLA disregard continue through the month following federal poverty guideline publication (January and February) under 42 U.S.C. section 1396d(p)(2)(D)(ii), or begin counting the COLA in the month after federal publication under 477 Neb. Admin. Code ch. 22 section 005.02(K)(iii)?
   sources:
   - kind: statute
     citation: 42 U.S.C. section 1396d(p)(2)(D)(ii) (incorporated via 42 U.S.C. section 1396a(m)(2)(C))
@@ -22224,8 +22224,8 @@ candidates:
     citation: 477 Neb. Admin. Code ch. 22 section 005.02(K)(iii)
     url: https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-22-SS-005
   readings:
-    statute: 42 U.S.C. section 1396d(p)(2)(D)(ii) excludes annual Title II OASDI COLA increases through the month following the month in which the annual federal poverty-guideline update is published (i.e., through February when published in January).
-    other: 477 Neb. Admin. Code ch. 22 section 005.02(K)(iii) begins counting the COLA in the month the federal poverty level is updated rather than continuing the disregard through the following month.
+    statute: 42 U.S.C. section 1396d(p)(2)(D)(ii) excludes annual Title II OASDI COLA increases through the month following the month in which the annual revision of the official federal poverty line is published (continuing the exclusion through February when HHS publishes in January).
+    other: 477 Neb. Admin. Code ch. 22 section 005.02(K)(iii) states that the RSDI COLA "is not counted until the month after the month in which the annual revision to the federal poverty line (FPL) is published", starting to count the COLA in February when HHS publishes in January.
   example: A Nebraska ABD/OMB applicant in February 2026 with $1,387 monthly Social Security ($37 payable 2026 COLA from $1,350 prior benefit) has $1,330 countable income ($1,387 - $37 - $20) and passes the $1,330 100%-FPL categorical threshold under 42 U.S.C. section 1396d(p)(2)(D)(ii), whereas counting the COLA in February yields $1,367 and denies.
   pe_us:
     follows: statute

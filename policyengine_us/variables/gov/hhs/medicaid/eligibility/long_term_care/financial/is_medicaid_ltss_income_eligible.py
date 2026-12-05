@@ -596,11 +596,13 @@ class is_medicaid_ltss_income_eligible(Variable):
             if np.any(ssi_infreq_excl_mask | ssi_int_div_excl_mask):
 
                 def _mn_b9_int_div_at(mp):
-                    raw_id = _recover_cents(
+                    raw_int = _recover_cents(
                         max_(person("medicaid_ltss_interest_income", mp), 0)
-                    ) + _recover_cents(
+                    )
+                    raw_div = _recover_cents(
                         max_(person("medicaid_ltss_dividend_income", mp), 0)
                     )
+                    raw_id = raw_int + raw_div
                     countable_id = _recover_cents(
                         max_(
                             person(
@@ -610,7 +612,29 @@ class is_medicaid_ltss_income_eligible(Variable):
                             0,
                         )
                     )
-                    return np.maximum(raw_id - countable_id, 0.0)
+                    base_excl = np.maximum(raw_id - countable_id, 0.0)
+                    rem_c_int = np.minimum(raw_int, countable_id)
+                    rem_c_div = np.minimum(
+                        raw_div, np.maximum(countable_id - rem_c_int, 0.0)
+                    )
+                    # Approved SPA KS-25-0019 p. 46 & KDHE KEESM § 6410:
+                    # interest income not exceeding $50/month is exempt in KS
+                    # Stage 1 medically needy budgeting (if > $50/month, the
+                    # full otherwise-countable amount is counted).
+                    ks_extra = np.where(
+                        (st_t == st_vals.KS) & (np.round(rem_c_int, 6) <= 50.0),
+                        rem_c_int,
+                        0.0,
+                    )
+                    # 477 Neb. Admin. Code ch. 22 §§ 005.02(F) & 005.02(M):
+                    # otherwise-countable interest and dividends each receive a
+                    # $10/month per-source disregard in Nebraska ABD budgeting.
+                    ne_extra = np.where(
+                        st_t == st_vals.NE,
+                        np.minimum(rem_c_int, 10.0) + np.minimum(rem_c_div, 10.0),
+                        0.0,
+                    )
+                    return base_excl + ks_extra + ne_extra
 
                 def _mn_b9_non_int_other_u_excl_at(mp):
                     # SSA POMS SI 00810.410 H.1: exclude unearned income
@@ -2065,8 +2089,26 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 )
                                 / MONTHS_IN_YEAR
                             )
+                            # SSA POMS RS 00601.020: dual-entitlement benefits
+                            # truncate each entitlement separately down to the
+                            # lower dollar before summing, so a legitimate
+                            # reported increase (e.g. $1,348 -> $1,387 = $39 at
+                            # 2.8% COLA) can exceed a single-benefit floor by
+                            # up to $1 per additional entitlement.
+                            cola_max_dual = (
+                                np.maximum(
+                                    np.floor(
+                                        ss_prev_mo * cola_r
+                                        + 2.0 * (1.0 + cola_r)
+                                        + 1e-9
+                                    ),
+                                    cola_max,
+                                )
+                                if cola_r > 0.0
+                                else np.zeros_like(ss_cur_mo, dtype=np.float64)
+                            )
                             ss_prev_cola_cap = np.minimum(
-                                np.maximum(ss_cur_mo - ss_prev_mo, 0.0), cola_max
+                                np.maximum(ss_cur_mo - ss_prev_mo, 0.0), cola_max_dual
                             )
                             if has_prev_ss_mk:
                                 ss_prev_explicit = np.asarray(
@@ -2148,6 +2190,13 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     ),
                                     dtype=bool,
                                 )
+                                _prev_init_explicit = np.asarray(
+                                    person(
+                                        "medicaid_ltss_is_initial_eligibility_determination_explicit_marker",
+                                        _prev_mp,
+                                    ),
+                                    dtype=bool,
+                                )
                                 _prev_had_income = _prev_gross > 0.0
                                 _prev_elig_no_cola = _prev_had_income & (
                                     np.round(np.maximum(_prev_ci, 0.0), 6)
@@ -2155,7 +2204,10 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 )
                                 nc_cola_expired = nc_cola_expired | (
                                     (st_t == st_vals.NC)
-                                    & (_prev_elig_no_cola | _prev_is_init)
+                                    & (
+                                        _prev_elig_no_cola
+                                        | (_prev_is_init & _prev_init_explicit)
+                                    )
                                 )
                         nc_cola_elig = nc_in_window | (
                             nc_is_continuing & (~nc_cola_expired)
@@ -2244,12 +2296,13 @@ class is_medicaid_ltss_income_eligible(Variable):
                     coc64,
                     mn_exp64,
                     wi_gross_ci,
-                    mn_earned_ssi,
+                    mn_earned,
                     mn_irwe,
                     mn_bwe,
                     b11_ov_active,
                     b11_cn_ci,
                     mn_b9_int_div,
+                    mn_b9_infreq_u,
                 )
             return (
                 abd_mn_ci - mn_exp64 - coc64,
@@ -2286,6 +2339,7 @@ class is_medicaid_ltss_income_eligible(Variable):
             cur_b11_ov_active,
             cur_b11_cn_ci,
             cur_b11_int_div64,
+            cur_b11_infreq_u64,
         ) = _abd_mn_month_balance(period, return_b11_details=True)
         va_institutional_mn_eligible = (
             (state == states.VA)
@@ -3333,11 +3387,15 @@ class is_medicaid_ltss_income_eligible(Variable):
             0.0,
         )
         # MA-2270 V.C.3 pp. 6-7: combined total for all four PNA types (basic
-        # $70 + guardianship fees + non-discretionary mandatory withholdings +
+        # $70 + guardianship fees + non-discretionary mandatory withholdings
+        # [unearned for all levels of care; earned limited to ICF/IID] +
         # ICF/IID work incentive) cannot exceed the $242 individual PLA
         # medically needy maintenance level.
+        nc_step2_mand_wh64 = nc_unearned_wh64 + np.where(
+            nc_is_icf_iid, nc_earned_wh64, 0.0
+        )
         nc_total_pna64 = np.minimum(
-            nc_pna64 + nc_guard_ded64 + nc_mand_wh_total64 + nc_icf_work_inc64,
+            nc_pna64 + nc_guard_ded64 + nc_step2_mand_wh64 + nc_icf_work_inc64,
             float(p.nc.medically_needy.income_level),
         )
         nc_fam64 = _recover_cents(
@@ -3377,7 +3435,24 @@ class is_medicaid_ltss_income_eligible(Variable):
         # remainder], $62 institutional PNA, verified/made-available CSMA, and
         # dependent family allowance) <= allowable facility Medicaid-rate care +
         # incurred medical expenses.
-        ks_stage1_ok = np.round(wv_balance, 6) <= np.round(
+        ks_is_temp_hosp_from_ltss = np.asarray(
+            person(
+                "medicaid_ltss_is_temporary_hospitalization_from_nursing_facility",
+                period,
+            ),
+            dtype=bool,
+        ) | np.asarray(
+            person(
+                "medicaid_ltss_is_temporary_hospitalization_from_icf_iid",
+                period,
+            ),
+            dtype=bool,
+        )
+        ks_stage1_coc_restore64 = np.where(
+            ks_is_temp_hosp_from_ltss & nc_is_hosp_cur, cur_coc64, 0.0
+        )
+        ks_stage1_balance64 = np.maximum(wv_balance - ks_stage1_coc_restore64, 0.0)
+        ks_stage1_ok = np.round(ks_stage1_balance64, 6) <= np.round(
             float(p.ks.medically_needy.income_level), 6
         )
         ks_pna64 = float(p.ks.medically_needy.personal_needs_allowance)
@@ -3411,53 +3486,28 @@ class is_medicaid_ltss_income_eligible(Variable):
             np.maximum(cur_mn_earned64 - ks_countable_earned64, 0.0),
             0.0,
         )
-        # KDHE § 8150: Stage 2 patient liability uses gross countable income
-        # INCLUDING countable-resource interest/dividends (which are excluded
-        # only in Stage 1 preliminary spenddown per SPA KS-25-0019 p. 46).
+        # KDHE §§ 8150-8151: Stage 2 patient liability uses gross countable
+        # income INCLUDING Stage 1 interest/dividend exclusions and irregular
+        # income exclusions (both unearned and earned; cur_mn_earned64 is
+        # already raw gross earned income before Stage 1 irregular earnings).
         # KDHE § 8112.3(3): ordinary general-hospital stays (not temporary
-        # bed-hold hospitalizations from an NF or ICF/IID) use Stage 1
+        # reserve-day hospitalizations from an NF or ICF/IID) use Stage 1
         # medically needy spenddown without establishing facility patient
         # liability.
         ks_stage2_gross_ci64 = cur_wi_gross_ci + np.where(
-            ~cur_b11_ov_active, cur_b11_int_div64, 0.0
+            ~cur_b11_ov_active, cur_b11_int_div64 + cur_b11_infreq_u64, 0.0
         )
         ks_client_obligation64 = np.maximum(
             ks_stage2_gross_ci64 - ks_earned_ded64 - ks_pna64 - b11_csma64 - ks_fam64,
             0.0,
         )
-        _ks_tbs_vars = (
-            person.simulation.tax_benefit_system.variables
-            if getattr(person, "simulation", None) is not None
-            else {}
-        )
-        ks_is_temp_hosp_from_ltss = (
-            np.asarray(
-                person(
-                    "medicaid_ltss_is_temporary_hospitalization_from_nursing_facility",
-                    period,
-                ),
-                dtype=bool,
-            )
-            if "medicaid_ltss_is_temporary_hospitalization_from_nursing_facility"
-            in _ks_tbs_vars
-            else np.zeros(person.count, dtype=bool)
-        ) | (
-            np.asarray(
-                person(
-                    "medicaid_ltss_is_temporary_hospitalization_from_icf_iid",
-                    period,
-                ),
-                dtype=bool,
-            )
-            if "medicaid_ltss_is_temporary_hospitalization_from_icf_iid" in _ks_tbs_vars
-            else np.zeros(person.count, dtype=bool)
-        )
         ks_is_general_hosp = nc_is_hosp_cur & (~ks_is_temp_hosp_from_ltss)
+        ks_stage2_coc64 = np.where(ks_is_temp_hosp_from_ltss, cur_coc64, wv_proj_coc64)
         ks_stage2_ok = np.where(
             ks_is_general_hosp,
             True,
             np.round(ks_client_obligation64, 6)
-            <= np.round(wv_proj_coc64 + cur_mn_exp64, 6),
+            <= np.round(ks_stage2_coc64 + cur_mn_exp64, 6),
         )
         ks_institutional_mn_eligible = (
             (state == states.KS)

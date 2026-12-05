@@ -2137,11 +2137,25 @@ def install_ltss_mn_input_hooks():
                         _register_sim_input_var(sim, m_var)
                     if m_var == SS_MARKER_VAR:
                         p_ss_rec = p_norm if p_norm is not None else period
-                        ss_set_rec = getattr(sim, "_ltss_ss_set_inputs", None)
-                        if not isinstance(ss_set_rec, set):
-                            ss_set_rec = set()
-                            sim._ltss_ss_set_inputs = ss_set_rec
-                        ss_set_rec.add((branch_name, var_name, p_ss_rec))
+                        ss_set_prev = getattr(sim, "_ltss_ss_set_inputs", frozenset())
+                        if not isinstance(ss_set_prev, frozenset):
+                            ss_set_prev = frozenset(ss_set_prev)
+                        sim._ltss_ss_set_inputs = ss_set_prev | {
+                            (branch_name, var_name, p_ss_rec)
+                        }
+                        ss_del_prev = getattr(
+                            sim, "_ltss_ss_deleted_inputs", frozenset()
+                        )
+                        if ss_del_prev:
+                            sim._ltss_ss_deleted_inputs = frozenset(
+                                item
+                                for item in ss_del_prev
+                                if not (
+                                    item[0] == branch_name
+                                    and item[1] == var_name
+                                    and (item[2] is None or item[2] == p_ss_rec)
+                                )
+                            )
                         try:
                             prev_ss_m = sm_holder.get_array(
                                 p_ss_rec, branch_name=branch_name
@@ -2212,21 +2226,28 @@ def install_ltss_mn_input_hooks():
                         cleanup_vars.append(ov_r)
                 if mk_v is not None and mk_v not in cleanup_vars:
                     if mk_v == SS_MARKER_VAR:
-                        ss_set_rec = getattr(sim, "_ltss_ss_set_inputs", None)
+                        ss_set_prev = getattr(sim, "_ltss_ss_set_inputs", frozenset())
+                        if not isinstance(ss_set_prev, frozenset):
+                            ss_set_prev = frozenset(ss_set_prev)
                         p_del_norm = (
                             pe_periods.period(period) if period is not None else None
                         )
-                        if isinstance(ss_set_rec, set):
-                            if p_del_norm is None:
-                                ss_set_rec.difference_update(
-                                    {
-                                        item
-                                        for item in ss_set_rec
-                                        if item[0] == bn and item[1] == var_name
-                                    }
-                                )
-                            else:
-                                ss_set_rec.discard((bn, var_name, p_del_norm))
+                        if p_del_norm is None:
+                            ss_set_rec = frozenset(
+                                item
+                                for item in ss_set_prev
+                                if not (item[0] == bn and item[1] == var_name)
+                            )
+                        else:
+                            ss_set_rec = ss_set_prev - {(bn, var_name, p_del_norm)}
+                        sim._ltss_ss_set_inputs = ss_set_rec
+                        ss_del_prev = getattr(
+                            sim, "_ltss_ss_deleted_inputs", frozenset()
+                        )
+                        if not isinstance(ss_del_prev, frozenset):
+                            ss_del_prev = frozenset(ss_del_prev)
+                        ss_del_rec = ss_del_prev | {(bn, var_name, p_del_norm)}
+                        sim._ltss_ss_deleted_inputs = ss_del_rec
                         if SS_MARKER_VAR in sim.tax_benefit_system.variables:
                             ss_mk_h = sim.get_holder(SS_MARKER_VAR)
                             target_mk_ps = (
@@ -2257,44 +2278,43 @@ def install_ltss_mn_input_hooks():
                                 for _ss_v in (SS_VAR, *SS_COMPONENT_VARS):
                                     if _ss_v not in sim.tax_benefit_system.variables:
                                         continue
+                                    if (bn, _ss_v, p_mk) in ss_del_rec or (
+                                        bn,
+                                        _ss_v,
+                                        None,
+                                    ) in ss_del_rec:
+                                        continue
                                     _oh = sim.get_holder(_ss_v)
                                     _has_bn = p_mk in (
                                         set(_oh.get_input_periods(branch_name=bn))
                                         & set(_oh.get_known_periods(branch_name=bn))
                                     )
+                                    if not _has_bn and not _ss_v.endswith("_reported"):
+                                        _has_bn = p_mk in (
+                                            set(
+                                                _oh.get_input_periods(
+                                                    branch_name="__social_security_source__"
+                                                )
+                                            )
+                                            & set(
+                                                _oh.get_known_periods(
+                                                    branch_name="__social_security_source__"
+                                                )
+                                            )
+                                        )
                                     if not _has_bn:
                                         continue
-                                    if (
-                                        isinstance(ss_set_rec, set)
-                                        and (
-                                            bn,
-                                            _ss_v,
-                                            p_mk,
-                                        )
-                                        in ss_set_rec
-                                    ):
+                                    if (bn, _ss_v, p_mk) in ss_set_rec:
                                         surv[:] = True
                                         continue
                                     if len(pids) == n_p and sit_p:
                                         row_hit = np.zeros(n_p, dtype=bool)
                                         any_hit = False
-                                        _ss_keys = (
-                                            (_ss_v, _ss_v[:-9])
-                                            if _ss_v.endswith("_reported")
-                                            else (_ss_v,)
-                                        )
                                         for idx_p, pid_p in enumerate(pids):
                                             pd = sit_p.get(pid_p)
                                             if not isinstance(pd, dict):
                                                 continue
-                                            v_raw = None
-                                            for _sk in _ss_keys:
-                                                if (
-                                                    _sk in pd
-                                                    and pd.get(_sk) is not None
-                                                ):
-                                                    v_raw = pd.get(_sk)
-                                                    break
+                                            v_raw = pd.get(_ss_v)
                                             if v_raw is None:
                                                 continue
                                             if isinstance(v_raw, dict):

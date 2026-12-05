@@ -1027,18 +1027,40 @@ class medicaid_ltss_financial_pathway(Variable):
                 np.round(sga_countable, 6) > np.round(sga_lim, 6)
             ) & ~b9_is_blind_yr
             # 42 CFR § 435.541(b)(1)(i), MI BEM 260 p. 2, WI MEH § 5.4.1,
-            # NC MA-2525 p. 2, KDHE § 2662: active Title II OASDI disability
-            # (SSDI) establishes Medicaid disability in MI, WI, RI, NC, KS,
-            # and NE without requiring a redundant raw meets_ssi_disability_criteria
-            # flag.
+            # NC MA-2525 p. 3, KDHE § 2662: active Title II OASDI disability
+            # (SSDI) establishes Medicaid disability for the period covered by
+            # the entitlement (excluding months before a supplied entitlement
+            # start year/month).
+            ssdi_ent_yr = np.asarray(
+                person("social_security_disability_entitlement_year", period.this_year),
+                dtype=np.int64,
+            )
+            ssdi_ent_mo = np.asarray(
+                person(
+                    "social_security_disability_entitlement_month", period.this_year
+                ),
+                dtype=np.int64,
+            )
+            ssdi_entitled_in_period = (
+                (ssdi_ent_yr <= 0)
+                | (ssdi_ent_yr < period.start.year)
+                | (
+                    (ssdi_ent_yr == period.start.year)
+                    & (ssdi_ent_mo <= period.start.month)
+                )
+            )
             b9_ssdi_disabled = (
-                (state == states.RI)
-                | (state == states.MI)
-                | (state == states.WI)
-                | (state == states.NC)
-                | (state == states.KS)
-                | (state == states.NE)
-            ) & (person("social_security_disability", period.this_year) > 0)
+                (
+                    (state == states.RI)
+                    | (state == states.MI)
+                    | (state == states.WI)
+                    | (state == states.NC)
+                    | (state == states.KS)
+                    | (state == states.NE)
+                )
+                & (person("social_security_disability", period.this_year) > 0)
+                & ssdi_entitled_in_period
+            )
             b9_computed_disabled = (
                 b9_meets_dis & ~b9_engaged_in_sga
             ) | b9_ssdi_disabled
