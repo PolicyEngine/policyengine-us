@@ -1526,6 +1526,15 @@ def _resolve_snapshot_exact64(
                             stored_cache32.copy(),
                             id(snap_fn),
                         )
+                        s_map_s = getattr(snap_h, "_ltss_bound_seq", None)
+                        if not isinstance(s_map_s, dict):
+                            s_map_s = {}
+                            snap_h._ltss_bound_seq = s_map_s
+                        _sh_s = getattr(sim, "_store_history", None)
+                        s_map_s[target_period] = (
+                            id(_sh_s) if _sh_s is not None else None,
+                            post_seq,
+                        )
                 probe_cached_val = probe_arr32
             elif snap_h is not None:
                 probe_returned_none = True
