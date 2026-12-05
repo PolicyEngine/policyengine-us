@@ -1405,7 +1405,9 @@ class medicaid_ltss_financial_pathway(Variable):
             & (person.marital_unit.sum(institutional) == 2)
             & (
                 (state != states.MO)
-                | person.marital_unit("mo_medicaid_ltss_spouses_share_same_room", period)
+                | person.marital_unit(
+                    "mo_medicaid_ltss_spouses_share_same_room", period
+                )
             )
         )
         medically_needy_modeled_setting = (
@@ -2662,7 +2664,8 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.MO)
             | (state == states.IL)
         )
-        # Maine Part 17 exclusions (me_medicaid_ltss_excluded_income) apply
+        # Maine Part 17 exclusions (me_medicaid_ltss_excluded_income and
+        # single-month medicaid_ltss_state_local_needs_based_assistance) apply
         # BEFORE comparing non-excluded gross income against the 300% cap
         # (10-144 C.M.R. ch. 332 §§ 14-1, 14-5, 17-4).
         if np.any(state == states.ME):
@@ -2672,9 +2675,37 @@ class medicaid_ltss_financial_pathway(Variable):
                 ),
                 0.0,
             )
+            me_pw_sl_exp = np.asarray(
+                person(
+                    "medicaid_ltss_state_local_needs_based_assistance_explicit_marker",
+                    period,
+                ),
+                dtype=bool,
+            )
+            me_pw_sim = getattr(person, "simulation", None)
+            me_pw_sl_v = (
+                me_pw_sim.tax_benefit_system.variables.get(
+                    "medicaid_ltss_state_local_needs_based_assistance"
+                )
+                if me_pw_sim is not None
+                else None
+            )
+            me_pw_sl_calc = me_pw_sl_v is not None and (
+                bool(getattr(me_pw_sl_v, "adds", None))
+                or bool(getattr(me_pw_sl_v, "subtracts", None))
+                or me_pw_sl_v.get_formula(period) is not None
+            )
+            me_pw_sl_raw = np.maximum(
+                np.asarray(
+                    person("medicaid_ltss_state_local_needs_based_assistance", period),
+                    dtype=np.float64,
+                ),
+                0.0,
+            )
+            me_pw_sl = np.where(~me_pw_sl_exp & (not me_pw_sl_calc), 0.0, me_pw_sl_raw)
             pathway_income64 = np.where(
                 state == states.ME,
-                np.maximum(pathway_income64 - me_pw_excl, 0.0),
+                np.maximum(pathway_income64 - me_pw_excl - me_pw_sl, 0.0),
                 pathway_income64,
             )
         # CT (DSS L01 § 2540.88 / Policy Transmittal 12-07 p. 6) and ME nursing
@@ -2683,7 +2714,8 @@ class medicaid_ltss_financial_pathway(Variable):
         # ME acute hospitals (§ 14-1.1(I)(A)) apply an inclusive <= cutoff.
         # ME applies the $2,982 cap individually per CMS MACPro IG p. 3 and
         # Part 14 § 1. CT same-room spouses choose ONE coherent living-arrangement
-        # budget (individual vs couple) across pathway, income, and resources.
+        # budget (individual vs couple) across pathway, income, and resources,
+        # comparing unit gross income against the single $2,982 cap (DSS P-5520.15).
         is_hosp_cur_pw = np.asarray(
             person("medicaid_ltss_is_hospital_inpatient", period), dtype=bool
         )
@@ -2709,11 +2741,7 @@ class medicaid_ltss_financial_pathway(Variable):
             person.marital_unit.sum(pathway_income64),
             pathway_income64,
         )
-        eff_special_limit64 = np.where(
-            ct_couple_au & ct_pw_choose_ind,
-            special_limit64 * 0.5,
-            special_limit64,
-        )
+        eff_special_limit64 = special_limit64
         under_special_cap = np.where(
             strict_lt_cap_state,
             np.round(eff_pathway_income64, 9) < np.round(eff_special_limit64, 9),

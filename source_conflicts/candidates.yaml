@@ -22810,21 +22810,21 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: What is Illinois's flat Community Spouse Resource Allowance (CSRA) in 2026 — the indexed statutory figure of $143,172 effective January 1, 2026 under 305 ILCS 5/5-4 (Public Act 102-1037), approved SPA IL-23-0009 page 5 ($2,784 plus the annual change in the federal maximum), and IDHS PM 07-02-22, or the unindexed $109,560 figure in 89 Ill. Adm. Code section 120.379(d)(1)?
+  question: What is Illinois's initial Community Spouse Resource Allowance (CSRA) in 2026 — the greater of the indexed statutory state standard ($143,172 eff. Jan. 1, 2026 under 305 ILCS 5/5-4, Public Act 102-1037, and approved SPA IL-23-0009 page 6) and the federally capped 50% onset snapshot share (up to $162,660 under 42 U.S.C. section 1396r-5(c), (f)), or the unindexed $109,560 ceiling in 89 Ill. Adm. Code section 120.379(d)(1)?
   sources:
   - kind: statute
-    citation: 305 ILCS 5/5-4 (Public Act 102-1037 annual CSRA increase of $2,784 plus the change in the federal maximum, yielding $143,172 eff. Jan. 1, 2026)
-    url: https://www.ilga.gov/legislation/ilcs/fulltext.asp?DocName=030500050K5-4
+    citation: 42 U.S.C. section 1396r-5(c), (f) and 305 ILCS 5/5-4 (Public Act 102-1037 annual CSRA state standard $143,172 eff. Jan. 1, 2026 as floor beneath the federally capped 50% snapshot share up to $162,660)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
   - kind: plan
-    citation: Approved Illinois Medicaid State Plan Amendment IL-23-0009, page 5 (statutory CSRA indexing formula)
-    url: https://www.medicaid.gov/medicaid/spa/downloads/IL-23-0009.pdf#page=5
+    citation: Approved Illinois Medicaid State Plan Amendment IL-23-0009, page 6 (statutory CSRA indexing formula)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/IL-23-0009.pdf#page=6
   - kind: regulation
     citation: 89 Ill. Adm. Code section 120.379(d)(1) (unindexed $109,560)
     url: https://www.ilga.gov/commission/jcar/admincode/089/089001200H03790R.html
   readings:
-    statute: 305 ILCS 5/5-4 (as amended by Public Act 102-1037) and approved SPA IL-23-0009 page 5 increase Illinois's flat CSRA annually by $2,784 plus the annual change in the federal maximum, yielding $129,084 (2024), $135,648 (2025), and $143,172 effective January 1, 2026 (published in HFS PRN260122A and IDHS PM 07-02-22).
-    other: 89 Ill. Adm. Code section 120.379(d)(1) still prints the historical unindexed $109,560 figure.
-  example: An Illinois institutionalized spouse with a community spouse and $160,672.00 combined countable resources in July 2026 passes under the indexed statutory CSRA ($143,172 + $17,500 = $160,672), whereas unindexed section 120.379(d)(1) ($109,560 + $17,500 = $127,060) would deny.
+    statute: 305 ILCS 5/5-4 (as amended by Public Act 102-1037) and approved SPA IL-23-0009 page 6 increase Illinois's CSRA state standard annually by $2,784 plus the annual change in the federal maximum ($129,084 in 2024, $135,648 in 2025, $143,172 eff. Jan. 1, 2026, $152,016 eff. Jan. 1, 2027), and 42 U.S.C. section 1396r-5(c), (f) sets initial CSRA to max(state standard, min(50% onset snapshot, federal maximum $162,660)).
+    other: 89 Ill. Adm. Code section 120.379(d)(1) still prints the historical unindexed $109,560 figure as a flat ceiling.
+  example: An Illinois institutionalized spouse with a community spouse and $160,672.00 combined countable resources in July 2026 passes under the indexed statutory floor ($143,172 + $17,500 = $160,672), and a couple with a $325,320 onset snapshot and $175,000 current joint resources passes under the federal 50% snapshot share ($162,660 + $17,500 = $180,160 >= $175,000), whereas unindexed section 120.379(d)(1) ($109,560 + $17,500 = $127,060) would deny both.
   pe_us:
     follows: statute
     code:
@@ -22833,7 +22833,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11809
   state: ruled
-  note: Indexed statutory flat CSRA under 305 ILCS 5/5-4 / P.A. 102-1037 and approved SPA IL-23-0009 p. 5 ($143,172 in 2026) governs over unindexed $109,560 in 89 Ill. Adm. Code section 120.379(d)(1).
+  note: Indexed statutory state CSRA floor under 305 ILCS 5/5-4 / P.A. 102-1037 and approved SPA IL-23-0009 p. 6 ($143,172 in 2026) combined with 42 U.S.C. section 1396r-5(c), (f)'s 50% onset-snapshot share (up to $162,660 federal maximum) governs over unindexed $109,560 in 89 Ill. Adm. Code section 120.379(d)(1).
 - id: us-il:medicaid-ltss-pna-60-vs-stale-manual-30
   program: medicaid-ltss
   years:
@@ -22988,7 +22988,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11809
   state: ruled
-  note: Controlling federal 42 C.F.R. section 435.831(g)(1) (Medicaid reimbursement rate for prospective projections) governs over 89 Ill. Adm. Code section 120.61(d)(3)'s private-pay projection wording when private charges are not yet incurred.
+  note: Controlling federal 42 C.F.R. section 435.831(g)(1) (Medicaid reimbursement rate for prospective projections) governs over 89 Ill. Adm. Code section 120.61(d)(3)'s private-pay projection wording when private charges are not yet incurred; actually or deemed-incurred monthly facility charges replace projected care via medicaid_ltss_incurred_facility_care_expenses under 42 C.F.R. section 435.831(i)(2).
 - id: us-me:medicaid-ltss-projected-cost-of-care-rate
   program: medicaid-ltss
   years:
@@ -23013,4 +23013,4 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11809
   state: ruled
-  note: Controlling federal 42 C.F.R. section 435.831(g)(1) (Medicaid reimbursement rate for prospective projections) governs over MaineCare section 14-5.2.2(K)(2)'s private-rate projection wording while preserving the private-pay rate as the section 14-5.2 gross-income ceiling.
+  note: Controlling federal 42 C.F.R. section 435.831(g)(1) (Medicaid reimbursement rate for prospective projections) governs over MaineCare section 14-5.2.2(K)(2)'s private-rate projection wording while preserving the private-pay rate as the section 14-5.2 gross-income ceiling; actually or deemed-incurred monthly facility charges replace projected care for that month via medicaid_ltss_incurred_facility_care_expenses under 42 C.F.R. section 435.831(i)(2).

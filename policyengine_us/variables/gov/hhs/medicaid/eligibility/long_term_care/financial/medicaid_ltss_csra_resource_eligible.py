@@ -1599,18 +1599,18 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             )
         )
         if np.any(me_cpl_res_mask):
-            me_ind_sav = np.minimum(
-                np.maximum(
-                    _recover_cents(person("me_medicaid_ltss_excluded_savings", period)),
-                    0.0,
-                ),
-                float(p.me.resources.savings_exclusion_individual),
+            from policyengine_us.tools.ltss_mn_inputs import (
+                compute_me_same_room_budgets64,
             )
-            me_ind_lim64 = float(p.me.resources.individual) + me_ind_sav
-            me_ind_res_ok = np.round(ind_res64, 6) <= np.round(me_ind_lim64, 6)
+
+            me_res_b = compute_me_same_room_budgets64(person, period, parameters)
             no_community_spouse_eligible = where(
                 me_cpl_res_mask,
-                no_community_spouse_eligible | me_ind_res_ok,
+                where(
+                    me_res_b["me_choose_ind"],
+                    me_res_b["me_ind_res_ok"],
+                    me_res_b["me_cpl_res_ok"],
+                ),
                 no_community_spouse_eligible,
             )
         # 89 Ill. Adm. Code §§ 120.61(d), 120.382, 120.384(c), 42 CFR
@@ -1642,6 +1642,13 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     0.0,
                 )
                 proj_m = np.where(is_h_m, 0.0, coc_m)
+                inc_fac_m = _recover_cents(
+                    max_(
+                        person("medicaid_ltss_incurred_facility_care_expenses", p_eval),
+                        0,
+                    )
+                )
+                fac_m = np.where(inc_fac_m > 0.0, inc_fac_m, proj_m)
                 mn_exp_m = _recover_cents(
                     max_(person("medicaid_ltss_medically_needy_expenses", p_eval), 0)
                 )
@@ -1650,8 +1657,8 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 )
                 tot_off_m = np.where(
                     is_cpl_m,
-                    person.marital_unit.sum(proj_m) + person.marital_unit.sum(mn_exp_m),
-                    proj_m + mn_exp_m,
+                    person.marital_unit.sum(fac_m) + person.marital_unit.sum(mn_exp_m),
+                    fac_m + mn_exp_m,
                 )
                 return np.maximum(tot_off_m - inc_ex_m, 0.0), is_cpl_m
 
@@ -1671,6 +1678,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 bn_il_r = getattr(sim_il_r, "branch_name", "default")
                 exp_h_il = person.get_holder("medicaid_ltss_medically_needy_expenses")
                 coc_h_il = person.get_holder("medicaid_ltss_cost_of_care")
+                fac_h_il = person.get_holder(
+                    "medicaid_ltss_incurred_facility_care_expenses"
+                )
                 exp_ps_il = (
                     set(exp_h_il.get_input_periods(branch_name=bn_il_r))
                     if exp_h_il is not None
@@ -1679,6 +1689,11 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 coc_ps_il = (
                     set(coc_h_il.get_input_periods(branch_name=bn_il_r))
                     if coc_h_il is not None
+                    else set()
+                )
+                fac_ps_il = (
+                    set(fac_h_il.get_input_periods(branch_name=bn_il_r))
+                    if fac_h_il is not None
                     else set()
                 )
                 active_hist = (state == states.IL) & ~il_is_redet_cur
@@ -1717,7 +1732,11 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                         dtype=bool,
                     )
                     used_acc = np.where(prev_redet, 0.0, used_acc)
-                    if p_prev not in exp_ps_il and p_prev not in coc_ps_il:
+                    if (
+                        p_prev not in exp_ps_il
+                        and p_prev not in coc_ps_il
+                        and p_prev not in fac_ps_il
+                    ):
                         continue
                     prev_set = person("medicaid_ltss_setting", p_prev)
                     in_prev = active_hist & (
@@ -1752,9 +1771,47 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     prev_has_cs = np.asarray(
                         person("medicaid_ltss_has_community_spouse", p_prev), dtype=bool
                     )
+                    prev_is_init = np.asarray(
+                        person(
+                            "medicaid_ltss_is_initial_eligibility_determination",
+                            p_prev,
+                        ),
+                        dtype=bool,
+                    )
+                    prev_csra = _recover_cents(
+                        max_(person("medicaid_ltss_csra", p_prev), 0)
+                    )
+                    prev_sp_res = _recover_cents(
+                        max_(
+                            person(
+                                "medicaid_ltss_community_spouse_countable_resources",
+                                p_prev,
+                            ),
+                            0,
+                        )
+                    )
+                    prev_await = _recover_cents(
+                        max_(
+                            person(
+                                "medicaid_ltss_csra_resources_awaiting_transfer", p_prev
+                            ),
+                            0,
+                        )
+                    )
+                    prev_couple_res = prev_ind_res + prev_sp_res
+                    prev_cont_res = np.maximum(
+                        prev_ind_res - np.minimum(prev_await, prev_csra), 0.0
+                    )
+                    prev_cs_ex = np.where(
+                        prev_is_init,
+                        np.maximum(
+                            prev_couple_res - used_acc - (prev_csra + prev_lim), 0.0
+                        ),
+                        np.maximum(prev_cont_res - used_acc - prev_lim, 0.0),
+                    )
                     prev_ex = np.where(
                         prev_has_cs,
-                        0.0,
+                        prev_cs_ex,
                         np.maximum(prev_res - used_acc - prev_lim, 0.0),
                     )
                     prev_met = (

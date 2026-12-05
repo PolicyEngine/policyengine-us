@@ -428,40 +428,61 @@ class medicaid_ltss_csra(Variable):
                     for ip in earlier_init_ps:
                         if np.all(resolved_il):
                             break
+                        ip_arr = init_h.get_array(ip, branch_name=bn_il)
+                        if ip_arr is None:
+                            continue
+                        ip_bool = np.asarray(ip_arr, dtype=bool)
                         mk_arr = (
                             init_mk_h.get_array(ip, branch_name=bn_il)
                             if init_mk_h is not None
                             else None
                         )
                         if mk_arr is not None:
-                            # Marker == 1 means explicitly True; 0 means omitted
-                            # (prevents another person's explicit True in ip from
-                            # polluting an omitted row that defaulted to True).
+                            # Marker == 1 means explicitly supplied in ip; check
+                            # ip_bool too so explicit False in June/July never
+                            # overwrites an earlier intake-year CSRA.
                             ip_true = (
-                                np.asarray(mk_arr, dtype=np.int32) == 1
-                            ) & ~resolved_il
+                                (np.asarray(mk_arr, dtype=np.int32) == 1)
+                                & ip_bool
+                                & ~resolved_il
+                            )
                         else:
-                            ip_arr = init_h.get_array(ip, branch_name=bn_il)
-                            if ip_arr is None:
-                                continue
-                            ip_true = np.asarray(ip_arr, dtype=bool) & ~resolved_il
+                            ip_true = ip_bool & ~resolved_il
                         if np.any(ip_true):
                             try:
-                                ip_val = float(
-                                    parameters(
-                                        ip
-                                    ).gov.hhs.medicaid.eligibility.long_term_care.financial.il.csra.maximum
-                                )
+                                p_ip = parameters(
+                                    ip
+                                ).gov.hhs.medicaid.eligibility.long_term_care.financial
+                                ip_std = float(p_ip.il.csra.maximum)
+                                ip_fed_max = float(p_ip.federal.csra.maximum)
                             except Exception:
-                                ip_val = float(p.il.csra.maximum)
+                                ip_std = float(p.il.csra.maximum)
+                                ip_fed_max = float(p.federal.csra.maximum)
+                            ip_val = np.minimum(
+                                np.maximum(
+                                    snapshot * float(p.federal.csra.snapshot_share),
+                                    ip_std,
+                                ),
+                                ip_fed_max,
+                            )
                             il_established_award = np.where(
                                 ip_true, ip_val, il_established_award
                             )
                             resolved_il = resolved_il | ip_true
+        # 42 U.S.C. § 1396r-5(c), (f) & Approved SPA IL-23-0009 p. 6: Illinois's
+        # statutory CSRA standard ($143,172 in 2026) is the state floor; initial
+        # CSRA is max(state standard, min(50% onset snapshot, federal maximum)).
+        il_initial_csra = np.minimum(
+            np.maximum(
+                snapshot * float(p.federal.csra.snapshot_share),
+                float(p.il.csra.maximum),
+            ),
+            float(p.federal.csra.maximum),
+        )
         il_allowance = where(
             ~is_initial & (il_prior_award_exact >= 0),
             il_prior_award_exact,
-            where(~is_initial, il_established_award, p.il.csra.maximum),
+            where(~is_initial, il_established_award, il_initial_csra),
         )
         nv_allowance = where(
             ~is_initial & (nv_prior_award >= 0),

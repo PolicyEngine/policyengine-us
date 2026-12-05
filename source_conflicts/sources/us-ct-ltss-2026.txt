@@ -5,7 +5,8 @@ Extraction: Extracted verbatim from downloaded CMS SPA CT-20-0003 PDF (pp. 12, 2
 "C. Financial Responsibility of Relatives
 1. In determining financial eligibility for an individual, the state does not include income and resources from anyone other than the individual's spouse, and for individuals under age 21 or who have blindness or disability, the individual's parent.
 a. The state includes the income and resources of a spouse or parent only when they are living with the individual in the same household, except as follows:
-i. In the case of spouses who are age 65 or older or who have blindness or disability and who share the same room in a Medicaid institution, the state" elects whichever living-arrangement budget (couple or individual) is more favorable, applied coherently across income and resources.
+i. In the case of spouses who are age 65 or older or who have blindness or disability and who share the same room in a Medicaid institution, the state:
+(1) Considers these couples either as living together or as living separately for the purpose of counting income and resources, whichever is more advantageous to the couple."
 "A. Budget Periods
 Income in excess of the appropriate income standard is considered available for payment of medical or remedial care expenses in budget periods that do not exceed six months."
 "B. Types of Eligible Expenses

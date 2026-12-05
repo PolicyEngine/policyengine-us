@@ -156,7 +156,7 @@ class medicaid_ltss_special_income_limit(Variable):
                 p.md.special_income_limit.rate * fbr.individual,
                 p.ks.special_income_limit.rate * fbr.individual,
                 p.ct.special_income_limit.rate * fbr.individual,
-                p.ct.special_income_limit.rate * fbr.individual * 2,
+                p.ct.special_income_limit.rate * fbr.individual,
                 p.me.special_income_limit.rate * fbr.individual,
                 p.me.special_income_limit.rate * fbr.individual,
             ],
