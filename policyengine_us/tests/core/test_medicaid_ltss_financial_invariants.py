@@ -6479,7 +6479,7 @@ def test_batch4_round19_az_reform_regressions():
     ):
         assert float(
             sim_nm_2027.calculate("medicaid_ltss_csra", "2027-03")[0]
-        ) == pytest.approx(168_720.0, abs=0.01)
+        ) == pytest.approx(168_780.0, abs=0.01)
 
 
 def test_batch4_round22_regressions():
@@ -6528,13 +6528,13 @@ def test_batch4_round22_regressions():
     # Warm the cache first BEFORE setting absent 2026-12 on branch.
     assert float(
         nm_base.calculate("medicaid_ltss_csra", "2027-03")[0]
-    ) == pytest.approx(168_720.0, abs=0.01)
+    ) == pytest.approx(168_780.0, abs=0.01)
     b_parent = nm_base.get_branch("parent_dec")
     del nm_base
     gc.collect()
     assert float(
         b_parent.calculate("medicaid_ltss_csra", "2027-03")[0]
-    ) == pytest.approx(168_720.0, abs=0.01)
+    ) == pytest.approx(168_780.0, abs=0.01)
     b_parent.set_input(
         "medicaid_ltss_is_initial_eligibility_determination", "2026-12", [True]
     )
@@ -6598,7 +6598,7 @@ def test_batch4_round22_regressions():
     sim_timing_axes = Simulation(situation=nm_timing_axes_sit)
     np.testing.assert_allclose(
         sim_timing_axes.calculate("medicaid_ltss_csra", "2027-03"),
-        [168_720.0, 162_660.0],
+        [168_780.0, 162_660.0],
         atol=0.01,
     )
     del sim_timing_axes
@@ -6850,7 +6850,7 @@ def test_batch4_round23_regressions():
         }
 
     # 1a (Round-23 P1). Two-person Dec axis sweep where only p2 has a Dec input:
-    # p1 swept [0, 1] -> [$168,720, $168,720, $162,660, $168,720].
+    # p1 swept [0, 1] -> [$168,780, $168,780, $162,660, $168,780].
     sit_axis_p2 = _two_nm_people(p2_has_dec=True)
     sit_axis_p2["axes"] = [
         [
@@ -6866,7 +6866,7 @@ def test_batch4_round23_regressions():
     ]
     np.testing.assert_allclose(
         Simulation(situation=sit_axis_p2).calculate("medicaid_ltss_csra", "2027-03"),
-        [168_720.0, 168_720.0, 162_660.0, 168_720.0],
+        [168_780.0, 168_780.0, 162_660.0, 168_780.0],
         atol=0.01,
     )
 
@@ -6878,23 +6878,23 @@ def test_batch4_round23_regressions():
         Simulation(situation=sit_axis_neither).calculate(
             "medicaid_ltss_csra", "2027-03"
         ),
-        [168_720.0, 168_720.0, 162_660.0, 168_720.0],
+        [168_780.0, 168_780.0, 162_660.0, 168_780.0],
         atol=0.01,
     )
 
     # 1c (Round-23 P1). Warm branch writing [True, False] (same inherited values as parent)
-    # must immediately invalidate cached $168,720 -> [$162,660, $168,720] and stay consistent
+    # must immediately invalidate cached $168,780 -> [$162,660, $168,780] and stay consistent
     # after drop_computed_arrays().
     sim_warm = Simulation(situation=_two_nm_people(p2_has_dec=True))
     np.testing.assert_allclose(
         sim_warm.calculate("medicaid_ltss_csra", "2027-03"),
-        [168_720.0, 168_720.0],
+        [168_780.0, 168_780.0],
         atol=0.01,
     )
     b_warm = sim_warm.get_branch("explicit_same_vals")
     np.testing.assert_allclose(
         b_warm.calculate("medicaid_ltss_csra", "2027-03"),
-        [168_720.0, 168_720.0],
+        [168_780.0, 168_780.0],
         atol=0.01,
     )
     b_warm.set_input(
@@ -6902,13 +6902,13 @@ def test_batch4_round23_regressions():
     )
     np.testing.assert_allclose(
         b_warm.calculate("medicaid_ltss_csra", "2027-03"),
-        [162_660.0, 168_720.0],
+        [162_660.0, 168_780.0],
         atol=0.01,
     )
     b_warm.drop_computed_arrays()
     np.testing.assert_allclose(
         b_warm.calculate("medicaid_ltss_csra", "2027-03"),
-        [162_660.0, 168_720.0],
+        [162_660.0, 168_780.0],
         atol=0.01,
     )
 
@@ -7025,8 +7025,8 @@ def test_batch4_round24_regressions():
                         "2027-01": 2_000,
                     },
                     "medicaid_ltss_community_spouse_countable_resources": {
-                        "2026-12": 168_720,
-                        "2027-01": 168_720,
+                        "2026-12": 168_780,
+                        "2027-01": 168_780,
                     },
                 },
                 "b": {
@@ -7076,7 +7076,7 @@ def test_batch4_round24_regressions():
     child_nm = sim_nm.get_branch("child_nm_iso")
     assert float(
         child_nm.calculate("medicaid_ltss_csra", "2027-01")[0]
-    ) == pytest.approx(168_720.0, abs=0.01)
+    ) == pytest.approx(168_780.0, abs=0.01)
     assert bool(
         child_nm.calculate("medicaid_ltss_csra_resource_eligible", "2027-01")[0]
     )
@@ -7086,7 +7086,7 @@ def test_batch4_round24_regressions():
     child_nm.drop_computed_arrays()
     assert float(
         child_nm.calculate("medicaid_ltss_csra", "2027-01")[0]
-    ) == pytest.approx(168_720.0, abs=0.01)
+    ) == pytest.approx(168_780.0, abs=0.01)
     assert bool(
         child_nm.calculate("medicaid_ltss_csra_resource_eligible", "2027-01")[0]
     )
@@ -7167,9 +7167,9 @@ def test_batch4_round24_regressions():
         )
         csra_2027 = sim_tup.calculate("medicaid_ltss_csra", "2027-01")
         # Axis point 1 has a=True in Dec 2026 -> $162,660 persists in Jan 2027;
-        # b never had Dec True -> $168,720 in Jan 2027.
+        # b never had Dec True -> $168,780 in Jan 2027.
         assert float(csra_2027[2]) == pytest.approx(162_660.0, abs=0.01)
-        assert float(csra_2027[3]) == pytest.approx(168_720.0, abs=0.01)
+        assert float(csra_2027[3]) == pytest.approx(168_780.0, abs=0.01)
 
     # 3. AZ TaxUnit -> Person -> Household chain excludes full $200/mo -> $2,980 passes.
     class AzTuPersonHhReform(Reform):
@@ -7417,7 +7417,7 @@ def test_batch4_round25_regressions():
         csra_2027 = sb_np.calculate("medicaid_ltss_csra", "2027-01")
         # Axes expands [swept(False), other, swept(True), other] -> index 2 is swept(True) = $162,660.
         assert float(csra_2027[2]) == pytest.approx(162_660.0, abs=0.01)
-        expected_other = 162_660.0 if second_has_dec else 168_720.0
+        expected_other = 162_660.0 if second_has_dec else 168_780.0
         assert float(csra_2027[1]) == pytest.approx(expected_other, abs=0.01)
         assert float(csra_2027[3]) == pytest.approx(expected_other, abs=0.01)
 
@@ -7457,7 +7457,7 @@ def test_batch4_round25_regressions():
     )
     assert float(
         base_branch_sim.calculate("medicaid_ltss_csra", "2027-01")[0]
-    ) == pytest.approx(168_720.0, abs=0.01)
+    ) == pytest.approx(168_780.0, abs=0.01)
     branch_sim = base_branch_sim.get_branch("explicit_dec")
     branch_sim.set_input(
         "medicaid_ltss_is_initial_eligibility_determination", "2026-12", [True]
@@ -16158,4 +16158,190 @@ def test_batch4_round63_regressions():
         ch_r65_4.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
     ) == [False, False, False]
     del ch_r65_4, sim_r65_4
+    gc.collect()
+
+    # R67 P2 #1: Core cache storage predicate matches holder.py (_do_not_store OR (opt_out_cache AND cache_blacklist)).
+    for mode_label in ("blacklist_only", "opt_out_only", "do_not_store"):
+        calls_r67_1 = [0]
+
+        class _SnapUncachedR67(Reform):
+            def apply(self):
+                class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                    Variable
+                ):
+                    def formula(person, period, parameters):
+                        calls_r67_1[0] += 1
+                        if calls_r67_1[0] == 1:
+                            return np.full(person.count, 200_000.006, dtype=np.float64)
+                        return np.full(person.count, 199_999.994, dtype=np.float64)
+
+                self.update_variable(
+                    medicaid_ltss_couple_countable_resources_at_first_institutionalization
+                )
+
+        sim_r67_1 = Simulation(
+            reform=_SnapUncachedR67,
+            situation={
+                "people": {
+                    "p1": {
+                        "age": {YEAR: 75},
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                        "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                        "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                        "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                        "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                        "medicaid_ltss_is_initial_eligibility_determination": {
+                            PERIOD: True
+                        },
+                        "medicaid_ltss_countable_resources": {PERIOD: 2_000.0},
+                        "medicaid_ltss_community_spouse_countable_resources": {
+                            PERIOD: 100_000.003
+                        },
+                    },
+                    "p2": {
+                        "age": {YEAR: 75},
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                        "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                        "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                        "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                        "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                        "medicaid_ltss_is_initial_eligibility_determination": {
+                            PERIOD: True
+                        },
+                        "medicaid_ltss_countable_resources": {PERIOD: 2_000.0},
+                        "medicaid_ltss_community_spouse_countable_resources": {
+                            PERIOD: 99_999.0
+                        },
+                    },
+                },
+                "marital_units": {
+                    "m1": {"members": ["p1"]},
+                    "m2": {"members": ["p2"]},
+                },
+                "households": {
+                    "h1": {"members": ["p1"], "state_code": {YEAR: "AZ"}},
+                    "h2": {"members": ["p2"], "state_code": {YEAR: "AZ"}},
+                },
+            },
+        )
+        snap_nm = (
+            "medicaid_ltss_couple_countable_resources_at_first_institutionalization"
+        )
+        if mode_label == "blacklist_only":
+            sim_r67_1.tax_benefit_system.cache_blacklist = [snap_nm]
+            sim_r67_1.opt_out_cache = False
+        elif mode_label == "opt_out_only":
+            sim_r67_1.tax_benefit_system.cache_blacklist = []
+            sim_r67_1.opt_out_cache = True
+        else:
+            sim_r67_1.get_holder(snap_nm)._do_not_store = True
+        _ = sim_r67_1.calculate(snap_nm, PERIOD)
+        elig_r67_1 = list(
+            sim_r67_1.calculate("medicaid_ltss_csra_resource_eligible", PERIOD).astype(
+                bool
+            )
+        )
+        if mode_label == "do_not_store":
+            assert elig_r67_1 == [True, True]
+            assert calls_r67_1[0] == 1
+        else:
+            # Core stores the float32 array when only one of opt_out_cache/cache_blacklist is set -> 1 call, exact64 preserved.
+            assert elig_r67_1 == [True, True]
+            assert calls_r67_1[0] == 1
+        del sim_r67_1
+        gc.collect()
+
+    # R67 P2 #2 & #3: Sparse None fallback invalidated on child input edit + drop_computed_arrays(),
+    # AND untouched fork with finite sparse snapshot reuses bound exact64 in 1 call.
+    calls_r67_2 = [0]
+
+    class _SparseNoneDropR67(Reform):
+        def apply(self):
+            class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                Variable
+            ):
+                def formula(person, period, parameters):
+                    calls_r67_2[0] += 1
+                    emp = person("employment_income", period.this_year)
+                    if np.any(emp > 0):
+                        return np.full(person.count, 160_000.0, dtype=np.float64)
+                    return None
+
+            self.update_variable(
+                medicaid_ltss_couple_countable_resources_at_first_institutionalization
+            )
+
+    sparse_r67_sit = {
+        "people": {
+            "p1": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                    "2026-06": 200_000.0
+                },
+            },
+            "p2": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                    "2026-07": 180_000.0
+                },
+            },
+        },
+        "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+        "households": {
+            "h1": {"members": ["p1"], "state_code": {YEAR: "AZ"}},
+            "h2": {"members": ["p2"], "state_code": {YEAR: "AZ"}},
+        },
+    }
+    sim_r67_2 = Simulation(reform=_SparseNoneDropR67, situation=sparse_r67_sit)
+    assert list(sim_r67_2.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [100_000.0, 90_000.0], abs=0.01
+    )
+    ch_r67_2 = sim_r67_2.get_branch("ch_r67_2")
+    ch_r67_2.set_input("employment_income", YEAR, [100.0, 0.0])
+    ch_r67_2.drop_computed_arrays()
+    assert list(ch_r67_2.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [80_000.0, 90_000.0], abs=0.01
+    )
+    assert calls_r67_2[0] == 2
+    del ch_r67_2, sim_r67_2
+    gc.collect()
+
+    calls_r67_3 = [0]
+
+    class _SparseFiniteForkR67(Reform):
+        def apply(self):
+            class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                Variable
+            ):
+                def formula(person, period, parameters):
+                    calls_r67_3[0] += 1
+                    if calls_r67_3[0] == 1:
+                        return np.full(person.count, 200_000.0, dtype=np.float64)
+                    return np.full(person.count, 160_000.0, dtype=np.float64)
+
+            self.update_variable(
+                medicaid_ltss_couple_countable_resources_at_first_institutionalization
+            )
+
+    sim_r67_3 = Simulation(reform=_SparseFiniteForkR67, situation=sparse_r67_sit)
+    assert list(sim_r67_3.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [100_000.0, 90_000.0], abs=0.01
+    )
+    sim_r67_3.delete_arrays("medicaid_ltss_csra", PERIOD)
+    ch_r67_3 = sim_r67_3.get_branch("ch_r67_3")
+    assert list(ch_r67_3.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [100_000.0, 90_000.0], abs=0.01
+    )
+    assert calls_r67_3[0] == 1
+    del ch_r67_3, sim_r67_3
     gc.collect()

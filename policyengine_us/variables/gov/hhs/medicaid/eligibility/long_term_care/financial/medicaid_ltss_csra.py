@@ -1239,8 +1239,6 @@ def _resolve_snapshot_exact64(
                             b_exact64 is not None
                             and b_f32 is not None
                             and cur_b_arr is not None
-                            and target_period
-                            not in snap_h.get_input_periods(branch_name=branch_name)
                             and np.array_equal(
                                 np.broadcast_to(
                                     np.asarray(cur_b_arr, dtype=np.float32), shape
