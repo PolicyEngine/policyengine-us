@@ -7244,31 +7244,37 @@ def test_batch7_round27_regressions():
         sim_rest.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(0.0)
 
-    # R30 P2 #1: Retrieving an existing branch via get_branch() from an inactive parent
-    # preserves the branch's LTSS tracking flags so subsequent delete_arrays invalidates cache.
+    # R30/31 P2 #1: Retrieving an existing branch via get_branch() from an inactive parent
+    # (parent has NO LTSS inputs and has never computed LTSS, so parent._ltss_has_any_input
+    # and parent._ltss_ever_computed are both False) preserves the branch's LTSS tracking
+    # flags so subsequent delete_arrays invalidates cache instead of leaving stale $70.
     sim_br_par = Simulation(
         situation={
             "people": {
                 "a": {
                     "age": {YEAR: 75},
                     "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 70.0},
                 }
             },
             "marital_units": {"m": {"members": ["a"]}},
             "households": {"h": {"members": ["a"], "state_code": {YEAR: "NV"}}},
         }
     )
+    assert not getattr(sim_br_par, "_ltss_has_any_input", False)
+    assert not getattr(sim_br_par, "_ltss_ever_computed", False)
     br_cached = sim_br_par.get_branch("existing_ltss")
+    br_cached.set_input("medicaid_ltss_setting", PERIOD, ["INSTITUTIONAL"])
+    br_cached.set_input("medicaid_ltss_waiver", PERIOD, ["NONE"])
+    br_cached.set_input("medicaid_ltss_non_delaware_assistance_unit_size", PERIOD, [1])
+    br_cached.set_input("medicaid_ltss_reported_gross_unearned_income", PERIOD, [70.0])
     assert float(
         br_cached.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(70.0)
-    # Re-retrieve existing branch from inactive parent (parent._ltss_ever_computed is False).
+    # Re-retrieve existing branch from inactive parent (both parent flags remain False).
     br_again = sim_br_par.get_branch("existing_ltss")
     assert br_again is br_cached
+    assert getattr(br_again, "_ltss_has_any_input", False)
+    assert getattr(br_again, "_ltss_ever_computed", False)
     br_again.delete_arrays("medicaid_ltss_reported_gross_unearned_income", PERIOD)
     assert float(
         br_again.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]

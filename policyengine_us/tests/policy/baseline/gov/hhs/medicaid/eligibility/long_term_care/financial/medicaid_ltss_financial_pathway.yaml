@@ -2327,3 +2327,94 @@
     is_medicaid_ltss_financial_threshold_eligible:
       2026-01: [false, false, true, true, false, false, false]
       2026-07: [true, true, false, false, true, true, true]
+
+- name: Case 46, Batch 7 Round-31 explicit monthly_age=0 infant preservation (IA/NV/SC) alongside adult age=75 isolation, and exact monthly_age=18 July-2 birthday NV/SC parental deeming without annual age or birth_year (20 CFR 416.120, 416.1165).
+  period: 2026-07
+  input:
+    people:
+      ia_infant_monthly_age_zero_unmodeled:
+        monthly_age: 0
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+      nv_infant_monthly_age_zero_unmodeled:
+        monthly_age: 0
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+      sc_infant_monthly_age_zero_unmodeled:
+        monthly_age: 0
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+      nv_monthly_age_18_jul2_unmodeled:
+        monthly_age: 18
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 2}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+      sc_monthly_age_18_jul2_unmodeled:
+        monthly_age: 18
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 2}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+      nv_adult_75_in_mixed_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+    marital_units:
+      m1: {members: [ia_infant_monthly_age_zero_unmodeled]}
+      m2: {members: [nv_infant_monthly_age_zero_unmodeled]}
+      m3: {members: [sc_infant_monthly_age_zero_unmodeled]}
+      m4: {members: [nv_monthly_age_18_jul2_unmodeled]}
+      m5: {members: [sc_monthly_age_18_jul2_unmodeled]}
+      m6: {members: [nv_adult_75_in_mixed_pass]}
+    households:
+      h_ia: {members: [ia_infant_monthly_age_zero_unmodeled], state_code: {2026: IA}}
+      h_nv:
+        members:
+          [
+            nv_infant_monthly_age_zero_unmodeled,
+            nv_monthly_age_18_jul2_unmodeled,
+            nv_adult_75_in_mixed_pass,
+          ]
+        state_code: {2026: NV}
+      h_sc:
+        members:
+          [
+            sc_infant_monthly_age_zero_unmodeled,
+            sc_monthly_age_18_jul2_unmodeled,
+          ]
+        state_code: {2026: SC}
+  output:
+    medicaid_ltss_financial_pathway:
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+      - SPECIAL_INCOME
+    is_medicaid_ltss_financial_threshold_eligible:
+      [false, false, false, false, false, true]

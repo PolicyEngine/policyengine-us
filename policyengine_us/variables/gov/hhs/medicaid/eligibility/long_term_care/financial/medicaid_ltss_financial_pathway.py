@@ -411,11 +411,17 @@ class medicaid_ltss_financial_pathway(Variable):
         # applications): fail closed as UNMODELED.
         monthly_age = person("monthly_age", period)
         annual_age = person("age", period.this_year)
+        monthly_age_explicit = person(
+            "medicaid_ltss_monthly_age_explicit_marker", period
+        )
         # If an unrelated household supplies monthly_age directly, Core pads
         # omitted adult rows with 0 in the monthly_age holder; restore annual
-        # age whenever monthly_age == 0 and annual_age > 0.
+        # age ONLY when monthly_age was NOT explicitly supplied for this person
+        # (preserving explicit monthly_age=0 infants instead of defaulting to 40).
         effective_age = where(
-            (monthly_age == 0) & (annual_age > 0), annual_age, monthly_age
+            (monthly_age == 0) & (~monthly_age_explicit) & (annual_age > 0),
+            annual_age,
+            monthly_age,
         )
         birth_month = person("social_security_birth_month", period.this_year)
         birth_day = person("social_security_birth_day", period.this_year)
@@ -429,15 +435,35 @@ class medicaid_ltss_financial_pathway(Variable):
         # the birth month itself (or birth_month == 0 within < 18 + 1/12).
         # When effective_age == 18 exactly (annual age=18), birth_month >
         # cur_month indicates the applicant is still 17 in cur_month unless
-        # birth_year already places them past 18 in the prior calendar year.
+        # an explicit birth_year (or non-default annual age) places them past
+        # 18 in the prior calendar year.
         born_first_of_cur_month = (birth_month == cur_month) & (birth_day == 1)
         exact_int_18 = np.abs(effective_age - 18.0) <= 1e-6
         frac_in_month_18 = (effective_age > 18.0 + 1e-6) & (
             effective_age < 18.0 + (1.0 / 12.0) - 1e-6
         )
+        sim_age = getattr(person, "simulation", None)
+        bn_age = getattr(sim_age, "branch_name", "default")
+        has_by_input = False
+        has_age_input = False
+        if sim_age is not None:
+            if "birth_year" in sim_age.tax_benefit_system.variables:
+                by_h = person.get_holder("birth_year")
+                has_by_input = by_h is not None and (
+                    period.this_year in set(by_h.get_input_periods(branch_name=bn_age))
+                )
+            age_h = person.get_holder("age")
+            has_age_input = age_h is not None and (
+                period.this_year in set(age_h.get_input_periods(branch_name=bn_age))
+            )
         birth_year = person("birth_year", period.this_year)
-        turned_18_prior_year = (birth_year > 0) & (
-            (period.start.year - birth_year) > 18
+        # Never derive birth_year from default age=40 when caller supplied
+        # explicit monthly_age=18 without annual age or birth_year.
+        use_birth_year_prior = has_by_input | (has_age_input & (~monthly_age_explicit))
+        turned_18_prior_year = (
+            use_birth_year_prior
+            & (birth_year > 0)
+            & ((period.start.year - birth_year) > 18)
         )
         nv_sc_minor_deemable_age = (
             (effective_age < 18)

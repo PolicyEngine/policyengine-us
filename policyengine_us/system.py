@@ -568,79 +568,94 @@ def _backfill_state_code_from_str(simulation):
 
 
 def _mark_ltss_explicit_marital_separation_inputs(situation, default_period=None):
-    """Mark persons/periods where marital_separation was explicitly provided.
+    """Mark persons/periods where sparse LTSS inputs (marital_separation,
+    monthly_age) were explicitly provided.
 
-    Without an explicit-input marker, passing
-    ``medicaid_ltss_is_month_of_marital_separation=False`` for one couple in a
-    multi-couple simulation causes PolicyEngine Core to skip the variable's
-    fallback formula for every other couple and pad them with ``default_value``
-    (``False``), silently bypassing their institutional-admission fallback.
+    Without explicit-input markers, passing
+    ``medicaid_ltss_is_month_of_marital_separation=False`` for one couple pads
+    other couples with ``False``, and passing ``monthly_age`` for one person
+    pads omitted adults with ``0`` while explicit ``monthly_age=0`` infants
+    must not be overwritten by annual ``age``'s default of ``40``.
     """
     if not isinstance(situation, dict):
         return situation
     people = situation.get("people")
     if not isinstance(people, dict):
         return situation
-    src_var = "medicaid_ltss_is_month_of_marital_separation"
-    marker_var = "medicaid_ltss_marital_separation_explicit_marker"
-    axes = situation.get("axes")
-    has_sep_axis = isinstance(axes, list) and any(
-        isinstance(ax, dict) and ax.get("name") == src_var
-        for dim in axes
-        if isinstance(dim, list)
-        for ax in dim
+    sparse_pairs = (
+        (
+            "medicaid_ltss_is_month_of_marital_separation",
+            "medicaid_ltss_marital_separation_explicit_marker",
+        ),
+        (
+            "monthly_age",
+            "medicaid_ltss_monthly_age_explicit_marker",
+        ),
     )
-    if not has_sep_axis and not any(
-        isinstance(person_data, dict) and src_var in person_data
-        for person_data in people.values()
-    ):
+    axes = situation.get("axes")
+    active_pairs = []
+    for src_var, marker_var in sparse_pairs:
+        has_axis = isinstance(axes, list) and any(
+            isinstance(ax, dict) and ax.get("name") == src_var
+            for dim in axes
+            if isinstance(dim, list)
+            for ax in dim
+        )
+        has_input = any(
+            isinstance(person_data, dict) and src_var in person_data
+            for person_data in people.values()
+        )
+        if has_axis or has_input:
+            active_pairs.append((src_var, marker_var, has_axis))
+    if not active_pairs:
         return situation
     situation = deepcopy(situation)
     person_keys = list(situation["people"].keys())
-    for person_data in situation["people"].values():
-        if not isinstance(person_data, dict) or src_var not in person_data:
-            continue
-        raw_val = person_data[src_var]
-        if raw_val is None:
-            continue
-        if isinstance(raw_val, dict):
-            non_null_keys = [k for k, v in raw_val.items() if v is not None]
-            if not non_null_keys:
+    for src_var, marker_var, has_axis in active_pairs:
+        for person_data in situation["people"].values():
+            if not isinstance(person_data, dict) or src_var not in person_data:
                 continue
-            marker_map = person_data.get(marker_var)
-            if not isinstance(marker_map, dict):
-                marker_map = {}
-                person_data[marker_var] = marker_map
-            for pkey in non_null_keys:
-                marker_map[pkey] = True
-        elif default_period is not None:
-            person_data[marker_var] = {str(default_period): True}
-        else:
-            person_data[marker_var] = True
-    if has_sep_axis:
-        for dim in situation["axes"]:
-            if not isinstance(dim, list):
+            raw_val = person_data[src_var]
+            if raw_val is None:
                 continue
-            for ax in dim:
-                if not isinstance(ax, dict) or ax.get("name") != src_var:
+            if isinstance(raw_val, dict):
+                non_null_keys = [k for k, v in raw_val.items() if v is not None]
+                if not non_null_keys:
                     continue
-                ax_idx = ax.get("index", 0)
-                ax_p = ax.get("period") or default_period
-                if (
-                    isinstance(ax_idx, int)
-                    and not isinstance(ax_idx, bool)
-                    and 0 <= ax_idx < len(person_keys)
-                ):
-                    p_data = situation["people"][person_keys[ax_idx]]
-                    if isinstance(p_data, dict):
-                        if ax_p is not None:
-                            marker_map = p_data.get(marker_var)
-                            if not isinstance(marker_map, dict):
-                                marker_map = {}
-                                p_data[marker_var] = marker_map
-                            marker_map[str(ax_p)] = True
-                        else:
-                            p_data[marker_var] = True
+                marker_map = person_data.get(marker_var)
+                if not isinstance(marker_map, dict):
+                    marker_map = {}
+                    person_data[marker_var] = marker_map
+                for pkey in non_null_keys:
+                    marker_map[pkey] = True
+            elif default_period is not None:
+                person_data[marker_var] = {str(default_period): True}
+            else:
+                person_data[marker_var] = True
+        if has_axis:
+            for dim in situation["axes"]:
+                if not isinstance(dim, list):
+                    continue
+                for ax in dim:
+                    if not isinstance(ax, dict) or ax.get("name") != src_var:
+                        continue
+                    ax_idx = ax.get("index", 0)
+                    ax_p = ax.get("period") or default_period
+                    if (
+                        isinstance(ax_idx, int)
+                        and not isinstance(ax_idx, bool)
+                        and 0 <= ax_idx < len(person_keys)
+                    ):
+                        p_data = situation["people"][person_keys[ax_idx]]
+                        if isinstance(p_data, dict):
+                            if ax_p is not None:
+                                marker_map = p_data.get(marker_var)
+                                if not isinstance(marker_map, dict):
+                                    marker_map = {}
+                                    p_data[marker_var] = marker_map
+                                marker_map[str(ax_p)] = True
+                            else:
+                                p_data[marker_var] = True
     return situation
 
 
@@ -968,6 +983,14 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
         _IN_LTSS_INVALIDATION.reset(inv_tok)
 
 
+_LTSS_EXPLICIT_MARKER_MAP = {
+    "medicaid_ltss_is_month_of_marital_separation": (
+        "medicaid_ltss_marital_separation_explicit_marker"
+    ),
+    "monthly_age": "medicaid_ltss_monthly_age_explicit_marker",
+}
+
+
 def _sync_ltss_marital_separation_set_input(
     simulation, variable_name, period, value, raw_set_input=None
 ):
@@ -975,12 +998,16 @@ def _sync_ltss_marital_separation_set_input(
         return
     if isinstance(variable_name, str) and "medicaid_ltss" in variable_name:
         simulation._ltss_has_any_input = True
-    if variable_name == "medicaid_ltss_is_month_of_marital_separation":
+    marker_var = (
+        _LTSS_EXPLICIT_MARKER_MAP.get(variable_name)
+        if isinstance(variable_name, str)
+        else None
+    )
+    if marker_var is not None:
         import numpy as np
 
         arr = np.asarray(value)
         marker_val = np.ones(arr.shape, dtype=bool) if arr.ndim > 0 else True
-        marker_var = "medicaid_ltss_marital_separation_explicit_marker"
         if marker_var in simulation.tax_benefit_system.variables:
             mk_tok = _IN_LTSS_INVALIDATION.set(True)
             try:
@@ -1003,11 +1030,7 @@ def _sync_ltss_marital_separation_set_input(
                 for k in list(fc.keys())
                 if isinstance(k, tuple)
                 and len(k) >= 2
-                and k[0]
-                in (
-                    "medicaid_ltss_is_month_of_marital_separation",
-                    "medicaid_ltss_marital_separation_explicit_marker",
-                )
+                and k[0] in (variable_name, marker_var)
             ]:
                 fc.pop(ck, None)
         _invalidate_ltss_sep_dependents(simulation, period, exclude_var=variable_name)
@@ -1016,12 +1039,14 @@ def _sync_ltss_marital_separation_set_input(
 
 
 def _sync_ltss_marital_separation_delete_arrays(simulation, variable_name, period=None):
-    if not isinstance(variable_name, str) or "medicaid_ltss" not in variable_name:
+    if not isinstance(variable_name, str):
+        return
+    marker_var = _LTSS_EXPLICIT_MARKER_MAP.get(variable_name)
+    if marker_var is None and "medicaid_ltss" not in variable_name:
         return
     from policyengine_core import periods as pe_periods
 
-    if variable_name == "medicaid_ltss_is_month_of_marital_separation":
-        marker_var = "medicaid_ltss_marital_separation_explicit_marker"
+    if marker_var is not None:
         if marker_var in simulation.tax_benefit_system.variables:
             marker_holder = simulation.get_holder(marker_var)
             if marker_holder is not None:
