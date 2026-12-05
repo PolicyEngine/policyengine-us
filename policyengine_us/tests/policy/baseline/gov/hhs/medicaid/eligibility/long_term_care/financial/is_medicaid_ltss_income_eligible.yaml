@@ -10720,3 +10720,87 @@
       - true
       - true
       - false
+
+- name: Batch 11 Round 11 — NC May COLA preserved with annual Social Security + April status alone (CN-03-26 / MA-2250), KS general-hospital spenddown at 300% ceiling (K.A.R. 129-6-54 / KDHE 8112.3(3)), and NE $10 per-source gaming winnings disregard (477 NAC ch. 22 § 005.02(M)).
+  period: 2026-05
+  input:
+    people:
+      nc_ann_ss_apr_setting_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        social_security_retirement: {2026: 16_200}
+        medicaid_ltss_setting: {2026-04: INSTITUTIONAL, 2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-05: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 1_361}
+        nc_medicaid_ltss_social_security_cola_disregard: {2026-05: 36}
+      nc_ann_ss_apr_init_false_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        social_security_retirement: {2026: 16_200}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-04: false, 2026-05: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 1_361}
+        nc_medicaid_ltss_social_security_cola_disregard: {2026-05: 36}
+      ks_gen_hosp_2982_no_exp_fail:
+        # KS ordinary general-hospital stay at $2,982 gross with $0 expenses must still meet $1,968 spenddown -> False.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {2026-05: true}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 2_982}
+      ks_gen_hosp_2982_with_exp_pass:
+        # Same ordinary general-hospital stay with $1,968 allowable medical expenses meets $2,982 - $20 - $994 = $1,968 spenddown -> True.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {2026-05: true}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 2_982}
+        medicaid_ltss_medically_needy_expenses: {2026-05: 1_968}
+      ne_winnings_override_pass:
+        # $1,280 pension + $80 recurring gaming winnings ($1,360 gross) - $10 per-source disregard - $20 general = $1,330 <= $1,330 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 1_360}
+        ne_medicaid_ltss_interest_dividend_per_source_disregard: {2026-05: 10}
+      ne_winnings_auto_pass:
+        # Same scenario supplying $960/yr ($80/mo) gambling_winnings -> automatic $10 disregard -> $1,330 <= $1,330 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 1_360}
+        gambling_winnings: {2026: 960}
+    marital_units:
+      m1: {members: [nc_ann_ss_apr_setting_pass]}
+      m2: {members: [nc_ann_ss_apr_init_false_pass]}
+      m3: {members: [ks_gen_hosp_2982_no_exp_fail]}
+      m4: {members: [ks_gen_hosp_2982_with_exp_pass]}
+      m5: {members: [ne_winnings_override_pass]}
+      m6: {members: [ne_winnings_auto_pass]}
+    households:
+      h1: {members: [nc_ann_ss_apr_setting_pass], state_code: {2026: NC}}
+      h2: {members: [nc_ann_ss_apr_init_false_pass], state_code: {2026: NC}}
+      h3: {members: [ks_gen_hosp_2982_no_exp_fail], state_code: {2026: KS}}
+      h4: {members: [ks_gen_hosp_2982_with_exp_pass], state_code: {2026: KS}}
+      h5: {members: [ne_winnings_override_pass], state_code: {2026: NE}}
+      h6: {members: [ne_winnings_auto_pass], state_code: {2026: NE}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      - true
+      - true
+      - false
+      - true
+      - true
+      - true

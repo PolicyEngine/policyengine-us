@@ -636,9 +636,35 @@ class is_medicaid_ltss_income_eligible(Variable):
                     _ne_c_div_hi = np.maximum(rem_c_total - _ne_c_int_lo, 0.0)
                     _ne_c_int_hi = np.minimum(raw_int, rem_c_total)
                     _ne_c_div_lo = np.maximum(rem_c_total - _ne_c_int_hi, 0.0)
-                    _ne_disregard_guaranteed = np.minimum(
-                        np.minimum(_ne_c_int_lo, 10.0) + np.minimum(_ne_c_div_hi, 10.0),
-                        np.minimum(_ne_c_int_hi, 10.0) + np.minimum(_ne_c_div_lo, 10.0),
+                    _ne_sim = getattr(person, "simulation", None)
+                    _ne_gambling_mo = (
+                        _recover_cents(
+                            max_(person("gambling_winnings", mp.this_year), 0)
+                        )
+                        / float(MONTHS_IN_YEAR)
+                        if (
+                            _ne_sim is not None
+                            and "gambling_winnings"
+                            in _ne_sim.tax_benefit_system.variables
+                        )
+                        else np.zeros(person.count, dtype=np.float64)
+                    )
+                    _ne_rep_u_mp = _recover_cents(
+                        person("medicaid_ltss_reported_gross_unearned_income", mp)
+                    )
+                    _ne_gambling_auto = np.where(
+                        _ne_rep_u_mp >= 0.0,
+                        np.minimum(np.minimum(_ne_gambling_mo, 10.0), _ne_rep_u_mp),
+                        0.0,
+                    )
+                    _ne_disregard_guaranteed = (
+                        np.minimum(
+                            np.minimum(_ne_c_int_lo, 10.0)
+                            + np.minimum(_ne_c_div_hi, 10.0),
+                            np.minimum(_ne_c_int_hi, 10.0)
+                            + np.minimum(_ne_c_div_lo, 10.0),
+                        )
+                        + _ne_gambling_auto
                     )
                     _ne_per_src_in = _recover_cents(
                         max_(
@@ -651,7 +677,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                     _ne_disregard_eff = np.maximum(
                         _ne_disregard_guaranteed,
-                        np.minimum(_ne_per_src_in, rem_c_total),
+                        _ne_per_src_in,
                     )
                     ne_extra = np.where(
                         st_t == st_vals.NE,
@@ -2397,14 +2423,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                                         _prev_explicit_mo_inc
                                         | _has_exact_month_input_nc(_ev_exact, _prev_mp)
                                     )
-                                # Require April income evidence before treating a
-                                # computed $0 April balance as confirmed $0 income:
-                                # April status alone (setting or is_initial=False)
-                                # without April income inputs must NOT expire May COLA.
-                                _prev_observed = _prev_explicit_mo_inc | (
-                                    (_prev_in_inst | _prev_init_explicit)
-                                    & (np.round(_prev_ci, 6) > 0.0)
-                                )
+                                # Require explicit April monthly income evidence
+                                # before expiring May COLA: April status alone
+                                # (setting or is_initial=False) without April
+                                # monthly income inputs must NOT expire May COLA
+                                # even when annual Social Security is prorated.
+                                _prev_observed = _prev_explicit_mo_inc
                                 _prev_elig_no_cola = _prev_observed & (
                                     np.round(np.maximum(_prev_ci, 0.0), 6)
                                     <= np.round(_prev_nc_lim, 6)
@@ -2435,15 +2459,10 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 target_period,
                             )
                         )
-                        cur_ne_cn = float(
-                            b11_fin_cur.ne.medically_needy.categorically_needy_income_level
+                        ne_cola_end_m = int(
+                            b11_fin_cur.ne.medically_needy.cola_disregard_end_month
                         )
-                        prev_ne_cn = float(
-                            b11_fin_prev.ne.medically_needy.categorically_needy_income_level
-                        )
-                        ne_in_window = (target_period.start.month in (1, 2)) or (
-                            target_period.start.month == 3 and cur_ne_cn <= prev_ne_cn
-                        )
+                        ne_in_window = target_period.start.month <= ne_cola_end_m
                         if ne_in_window:
                             if b11_cola_auto is None:
                                 b11_cola_auto = _derive_b11_ss_cola()
@@ -4369,7 +4388,8 @@ class is_medicaid_ltss_income_eligible(Variable):
             special_income_eligible & md_available_ok,
             np.where(
                 state == states.KS,
-                special_income_eligible & ks_stage2_ok,
+                special_income_eligible
+                & np.where(ks_is_general_hosp, ks_stage1_ok, ks_stage2_ok),
                 special_income_eligible,
             ),
         )

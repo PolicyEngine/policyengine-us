@@ -1,0 +1,12 @@
+description: Final calendar month of Nebraska's statutory Title II Social Security COLA disregard transition window (through the month following annual HHS poverty guideline publication under 42 U.S.C. §§ 1396a(m)(2)(C) and 1396d(p)(2)(D)(ii); 2026 HHS guidelines published Jan. 15, 2026 at 91 FR 1797, protecting January through February).
+values:
+  2026-01-01: 2
+metadata:
+  unit: month
+  period: year
+  label: Nebraska Medicaid LTSS Social Security COLA disregard end month
+  reference:
+    - title: 42 U.S.C. § 1396d(p)(2)(D)(ii) — Transition months through month following FPL publication
+      href: https://uscode.house.gov/us/usc/t42/s1396d/
+    - title: 91 FR 1797 (Jan. 15, 2026) — Annual Update of the HHS Poverty Guidelines
+      href: https://www.federalregister.gov/documents/2026/01/15/2026-00755/annual-update-of-the-hhs-poverty-guidelines
