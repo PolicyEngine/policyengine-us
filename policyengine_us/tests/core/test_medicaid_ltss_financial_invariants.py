@@ -6,6 +6,8 @@ population evaluated in one vectorized simulation, and check that the derived
 limits agree with the parameters they are derived from.
 """
 
+import gc
+
 import numpy as np
 import pytest
 
@@ -13,6 +15,13 @@ from policyengine_core.reforms import Reform
 
 from policyengine_us import Simulation
 from policyengine_us.system import system
+
+
+@pytest.fixture(autouse=True)
+def _release_simulation_memory():
+    yield
+    gc.collect()
+
 
 PERIOD = "2026-07"
 YEAR = "2026"
@@ -1545,8 +1554,12 @@ def test_named_branch_explicit_ssi_and_id_aabd_overrides_invalidate_cache():
         ga_earned_sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
     br_earned = ga_earned_sim.get_branch("ga_earned_override")
+    del ga_earned_sim
+    gc.collect()
     br_earned.set_input("ssi_earned_income", YEAR, [0.0])
     assert bool(br_earned.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del br_earned
+    gc.collect()
 
     ga_unearned_sim = Simulation(
         situation={
@@ -1567,8 +1580,12 @@ def test_named_branch_explicit_ssi_and_id_aabd_overrides_invalidate_cache():
         ga_unearned_sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
     br_unearned = ga_unearned_sim.get_branch("ga_unearned_override")
+    del ga_unearned_sim
+    gc.collect()
     br_unearned.set_input("ssi_unearned_income", YEAR, [0.0])
     assert bool(br_unearned.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del br_unearned
+    gc.collect()
 
     id_sim = Simulation(
         situation={
@@ -1602,6 +1619,8 @@ def test_named_branch_explicit_ssi_and_id_aabd_overrides_invalidate_cache():
     # Without id_aabd, CP split halves $5,000 -> $2,500 <= $2,982 (eligible).
     assert bool(id_sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
     br_id = id_sim.get_branch("id_aabd_override")
+    del id_sim
+    gc.collect()
     br_id.set_input("id_aabd", PERIOD, [30.0, 0.0])
     assert not bool(br_id.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
 
@@ -1637,6 +1656,8 @@ def test_batch3_round17_regressions():
         True,
         True,
     ]
+    del de_sim
+    gc.collect()
 
     # 2. Reformed float64 $752,000.01 TX limit & inf WA limit with 1/1 rational share.
     tx_ref = Reform.from_dict(
@@ -1665,6 +1686,8 @@ def test_batch3_round17_regressions():
         },
     )
     assert bool(sim_tx.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0])
+    del sim_tx
+    gc.collect()
 
     wa_inf = Reform.from_dict(
         {
@@ -1691,6 +1714,8 @@ def test_batch3_round17_regressions():
         },
     )
     assert bool(sim_wa.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0])
+    del sim_wa
+    gc.collect()
 
     # 3. ID FSI passing budget ($2,900) not overridden by non-FSI election;
     #    reformed $2,500 SIL triggers CP fallback ($2,700 -> $1,350 -> True).
@@ -1721,6 +1746,8 @@ def test_batch3_round17_regressions():
         id_fsi.calculate("medicaid_ltss_countable_income", PERIOD)[0]
     ) == pytest.approx(2_900.0, abs=0.01)
     assert bool(id_fsi.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del id_fsi
+    gc.collect()
 
     id_ref_sil = Simulation(
         situation={
@@ -1744,6 +1771,8 @@ def test_batch3_round17_regressions():
         id_ref_sil.calculate("medicaid_ltss_countable_income", PERIOD)[0]
     ) == pytest.approx(1_350.0, abs=0.01)
     assert bool(id_ref_sil.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del id_ref_sil
+    gc.collect()
 
     # 4. ID exact-cap annual fallback ($1,202 wages + $52,582 pension - $1,500 QIT = $2,982).
     id_exact = Simulation(
@@ -1764,6 +1793,8 @@ def test_batch3_round17_regressions():
         }
     )
     assert bool(id_exact.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del id_exact
+    gc.collect()
 
     # 5. ID AABD receipt/approval flag in June does not carry into July.
     id_carry = Simulation(
@@ -1825,6 +1856,8 @@ def test_batch3_round17_regressions():
         id_carry.calculate("is_medicaid_ltss_income_eligible", "2026-06")[0]
     )
     assert bool(id_carry.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0])
+    del id_carry
+    gc.collect()
 
     # 6. Core SSI formula reform ($48,000 ssi_unearned_income) respected in shared fallback.
     class ssi_unearned_income(Variable):
@@ -1859,6 +1892,8 @@ def test_batch3_round17_regressions():
         sim_ssi.calculate("medicaid_ltss_gross_unearned_income", PERIOD)[0]
     ) == pytest.approx(4_000.0, abs=0.01)
     assert not bool(sim_ssi.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_ssi
+    gc.collect()
 
     # 7. AL initial CSRA exact limit ($2,000.99 + $162,659.01 = $164,660 -> True).
     al_sim = Simulation(
@@ -1943,6 +1978,8 @@ def test_batch3_round18_regressions():
         id_cp_cap.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_982.0, abs=1e-4)
     assert bool(id_cp_cap.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del id_cp_cap
+    gc.collect()
 
     # 3. gov.abolitions.ssi_earned_income and ssi_unearned_income respected in GA, IN, ID.
     abolish_earned = Reform.from_dict(
@@ -2026,6 +2063,8 @@ def test_batch3_round18_regressions():
     assert float(
         sim_ps.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(994.0 / 12.0, abs=0.05)
+    del sim_ps
+    gc.collect()
 
     # 5a. ID named-branch SIL override invalidates cache and triggers CP ($1,350 -> True).
     id_branch = Simulation(
@@ -2049,11 +2088,15 @@ def test_batch3_round18_regressions():
         id_branch.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_700.0, abs=0.01)
     b = id_branch.get_branch("lower_sil")
+    del id_branch
+    gc.collect()
     b.set_input("medicaid_ltss_special_income_limit", PERIOD, [2_500.0])
     assert float(
         b.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(1_350.0, abs=0.01)
     assert bool(b.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del b
+    gc.collect()
 
     # 5b. ID fresh $0 SIL override triggers CP ($2,000 gross, $1,200 QIT -> $0 -> True).
     id_zero_sil = Simulation(
@@ -2079,6 +2122,8 @@ def test_batch3_round18_regressions():
         id_zero_sil.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(0.0, abs=0.01)
     assert bool(id_zero_sil.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del id_zero_sil
+    gc.collect()
 
     # 6. ID June-only receives_ssi and medicaid_ltss_ssi_income do not carry into July.
     for extra_june in (
@@ -2180,6 +2225,8 @@ def test_batch3_round18_regressions():
     assert all(
         bool(v) for v in de_9dec.calculate("medicaid_ltss_home_equity_eligible", PERIOD)
     )
+    del de_9dec
+    gc.collect()
 
     # 8. NaN home_equity.limit fails closed on rational 1/1 path (matches legacy 1.0).
     nan_limit_reform = Reform.from_dict(
@@ -2208,6 +2255,8 @@ def test_batch3_round18_regressions():
         },
     )
     assert not bool(tx_nan.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0])
+    del tx_nan
+    gc.collect()
 
     # 9. Infinite home market value with hardship waiver passes on rational 1/1 path.
     tx_inf = Simulation(
@@ -2270,6 +2319,8 @@ def test_batch3_round19_regressions():
         True,
         False,
     ]
+    del id_couple
+    gc.collect()
 
     # 2 (P2). ID named-branch SIL override works in mixed-state simulation with TX and DE.
     mixed_id = Simulation(
@@ -2314,6 +2365,8 @@ def test_batch3_round19_regressions():
         mixed_id.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_700.0, abs=0.01)
     mb = mixed_id.get_branch("lower_id_sil")
+    del mixed_id
+    gc.collect()
     mb.set_input(
         "medicaid_ltss_special_income_limit", PERIOD, [2_500.0, 2_982.0, 2_485.0]
     )
@@ -2321,6 +2374,8 @@ def test_batch3_round19_regressions():
         mb.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(1_350.0, abs=0.01)
     assert bool(mb.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del mb
+    gc.collect()
 
     # 3 (P2). TX couple exact $5,964 cap with annual wages, pensions, and alimony QIT.
     tx_couple = Simulation(
@@ -2359,6 +2414,8 @@ def test_batch3_round19_regressions():
         True,
         True,
     ]
+    del tx_couple
+    gc.collect()
 
     # 4 (P2). WA explicit medicaid_ltss_assistance_unit_size=1 gets $2,982 limit without TX.
     wa_au = Simulation(
@@ -2380,6 +2437,8 @@ def test_batch3_round19_regressions():
         wa_au.calculate("medicaid_ltss_special_income_limit", PERIOD)[0]
     ) == pytest.approx(2_982.0, abs=0.01)
     assert bool(wa_au.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del wa_au
+    gc.collect()
 
     # 5 (P2). Parameter path in gov.ssa.ssi.income.sources.earned does not crash.
     earned_param_reform = Reform.from_dict(
@@ -2412,6 +2471,8 @@ def test_batch3_round19_regressions():
     assert float(
         sim_ep.calculate("medicaid_ltss_gross_earned_income", PERIOD)[0]
     ) == pytest.approx(994.0 / 12.0, abs=0.05)
+    del sim_ep
+    gc.collect()
 
     # 6 (P2). Indiana separate annual pension components ($32,780.19 + $32,760.21 - $2,479.70 QIT = $2,982).
     in_pensions = Simulation(
@@ -2437,6 +2498,8 @@ def test_batch3_round19_regressions():
         in_pensions.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_982.0, abs=1e-4)
     assert bool(in_pensions.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del in_pensions
+    gc.collect()
 
     # 7 (P2). June-only restitution (IN), VA A&A (GA), and separation-month False (ID) do not carry into July.
     in_rest = Simulation(
@@ -2466,6 +2529,8 @@ def test_batch3_round19_regressions():
     )
     assert bool(in_rest.calculate("is_medicaid_ltss_income_eligible", "2026-06")[0])
     assert not bool(in_rest.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del in_rest
+    gc.collect()
 
     ga_va = Simulation(
         situation={
@@ -2494,6 +2559,8 @@ def test_batch3_round19_regressions():
     )
     assert bool(ga_va.calculate("is_medicaid_ltss_income_eligible", "2026-06")[0])
     assert not bool(ga_va.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del ga_va
+    gc.collect()
 
     id_sep = Simulation(
         situation={
@@ -2536,6 +2603,8 @@ def test_batch3_round19_regressions():
     )
     assert bool(id_sep.calculate("is_medicaid_ltss_income_eligible", "2026-06")[0])
     assert not bool(id_sep.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del id_sep
+    gc.collect()
 
     # 8 (P2). Initial spousal resources $33,587.93 + $131,072.08 = $164,660.01 fails in GA, IN, ID.
     for st in ("GA", "IN", "ID"):
@@ -2637,6 +2706,8 @@ def test_batch3_round20_regressions():
         False,
         False,
     ]
+    del id_sep_couple
+    gc.collect()
 
     # 2 (P1 #2). Indiana acute-only hospital inpatient is exempt from federal LTSS home-equity bar (42 USC 1396p(f)).
     in_hosp = Simulation(
@@ -2662,6 +2733,8 @@ def test_batch3_round20_regressions():
     assert bool(
         in_hosp.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
     )
+    del in_hosp
+    gc.collect()
 
     # 3 (P2 #1). Delaware assistance_unit_size respects named-branch overrides and abolition of individual_countable_income.
     de_base = Simulation(
@@ -2701,8 +2774,12 @@ def test_batch3_round20_regressions():
         2,
     ]
     de_b = de_base.get_branch("indiv_override")
+    del de_base
+    gc.collect()
     de_b.set_input("medicaid_ltss_individual_countable_income", PERIOD, [2_485.0, 0.0])
     assert list(de_b.calculate("medicaid_ltss_assistance_unit_size", PERIOD)) == [1, 1]
+    del de_b
+    gc.collect()
 
     abol_ref = Reform.from_dict(
         {
@@ -2749,6 +2826,8 @@ def test_batch3_round20_regressions():
         1,
         1,
     ]
+    del de_abol
+    gc.collect()
 
     # 4 (P2 #2 & #3). Parameter-path earned source works in Idaho AND invalidates TX named-branch ssi_earned_income.
     earned_sources = list(
@@ -2778,6 +2857,8 @@ def test_batch3_round20_regressions():
         },
     )
     assert bool(sim_id_ep.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_id_ep
+    gc.collect()
 
     sim_tx_ep = Simulation(
         reform=earned_param_reform,
@@ -2796,11 +2877,15 @@ def test_batch3_round20_regressions():
     )
     assert bool(sim_tx_ep.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
     tx_b = sim_tx_ep.get_branch("override_ssi_earned")
+    del sim_tx_ep
+    gc.collect()
     tx_b.set_input("ssi_earned_income", YEAR, [36_000.0])
     assert float(
         tx_b.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(3_000.0, abs=0.01)
     assert not bool(tx_b.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del tx_b
+    gc.collect()
 
     # 5 (P2 #4). Idaho shared CP respects direct medicaid_ltss_assistance_unit_size=1.
     id_direct_au = Simulation(
@@ -2838,6 +2923,8 @@ def test_batch3_round20_regressions():
         True,
         True,
     ]
+    del id_direct_au
+    gc.collect()
 
     # 6 (P2 #5). June-only spouse income (ID), rational home share (TX), and exempt QIT deposit (GA) do not carry into July.
     id_cs_carry = Simulation(
@@ -2873,6 +2960,8 @@ def test_batch3_round20_regressions():
     assert not bool(
         id_cs_carry.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del id_cs_carry
+    gc.collect()
 
     tx_share_carry = Simulation(
         situation={
@@ -2903,6 +2992,8 @@ def test_batch3_round20_regressions():
     assert not bool(
         tx_share_carry.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0]
     )
+    del tx_share_carry
+    gc.collect()
 
     ga_exempt_carry = Simulation(
         situation={
@@ -3554,6 +3645,8 @@ def test_batch4_round12_regressions():
         }
     )
     assert not bool(al_sim.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+    del al_sim
+    gc.collect()
 
     # 2. AZ community-spouse attribution respects effective medicaid_ltss_special_income_limit.
     az_sil = Simulation(
@@ -3578,6 +3671,8 @@ def test_batch4_round12_regressions():
         az_sil.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(3_000.0, abs=0.01)
     assert bool(az_sil.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del az_sil
+    gc.collect()
 
     # Named-branch SIL override also invalidates AZ cached budget.
     az_branch_base = Simulation(
@@ -3601,11 +3696,15 @@ def test_batch4_round12_regressions():
         az_branch_base.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(3_100.0, abs=0.01)
     az_b = az_branch_base.get_branch("higher_sil")
+    del az_branch_base
+    gc.collect()
     az_b.set_input("medicaid_ltss_special_income_limit", PERIOD, [3_050.0])
     assert float(
         az_b.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(3_000.0, abs=0.01)
     assert bool(az_b.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del az_b
+    gc.collect()
 
     # 3. AZ retains interest exclusion when ssi_unearned_income.adds explicitly includes interest_income.
     class ssi_unearned_income(Variable):
@@ -3640,6 +3739,8 @@ def test_batch4_round12_regressions():
         sim_adds.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_980.0, abs=0.01)
     assert bool(sim_adds.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_adds
+    gc.collect()
 
     # 4a. NM exact-cap annual wages + pension + community-spouse income ($2,982 -> True).
     nm_cap = Simulation(
@@ -3666,6 +3767,8 @@ def test_batch4_round12_regressions():
         nm_cap.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_982.0, abs=1e-4)
     assert bool(nm_cap.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del nm_cap
+    gc.collect()
 
     # 4b. TN exact-cap annual wages + pension - QIT deposit ($2,982 -> True).
     tn_cap = Simulation(
@@ -3729,6 +3832,8 @@ def test_batch4_round13_regressions():
         atol=0.01,
     )
     assert not any(tn_hosp.calculate("is_medicaid_ltss_income_eligible", PERIOD))
+    del tn_hosp
+    gc.collect()
 
     # 2 (P1). TN declined CSRMA cannot reduce statutory initial CSRA under 42 USC 1396r-5(c)(2)(B).
     tn_dec = Simulation(
@@ -3756,6 +3861,8 @@ def test_batch4_round13_regressions():
         }
     )
     assert bool(tn_dec.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+    del tn_dec
+    gc.collect()
 
     # 3 (P2 #1). Shared cent recovery preserves fail for $131,072.07 wages + $0.10 pension - $7,940.68 QIT.
     for st in ("TX", "NJ", "FL", "OH", "AL", "IN", "ID"):
@@ -3821,6 +3928,8 @@ def test_batch4_round13_regressions():
         mixed.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(3_100.0, abs=0.01)
     mb = mixed.get_branch("az_sil_override")
+    del mixed
+    gc.collect()
     mb.set_input(
         "medicaid_ltss_special_income_limit", PERIOD, [3_050.0, 2_982.0, 2_485.0]
     )
@@ -3828,6 +3937,8 @@ def test_batch4_round13_regressions():
         mb.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(3_000.0, abs=0.01)
     assert bool(mb.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del mb
+    gc.collect()
 
     # 5 (P2 #3). AZ ssi_unearned_income.adds with cross-entity tax_unit_rental_income does not crash.
     class ssi_unearned_income(Variable):
@@ -3862,6 +3973,8 @@ def test_batch4_round13_regressions():
         sim_ce.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_980.0, abs=0.01)
     assert bool(sim_ce.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_ce
+    gc.collect()
 
     # 6 (P2 #4). Split annual pensions reach exact $2,982 in TN and NM.
     tn_split = Simulation(
@@ -3885,6 +3998,8 @@ def test_batch4_round13_regressions():
         tn_split.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_982.0, abs=1e-4)
     assert bool(tn_split.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del tn_split
+    gc.collect()
 
     nm_split = Simulation(
         situation={
@@ -4770,6 +4885,8 @@ def test_batch7_round2_ia_mait_reform_compatibility():
         sim.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_700.0, abs=0.01)
     assert bool(sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim
+    gc.collect()
 
     # Round-3 P2 #1: Neutralizing pension_income must not reconstruct pension in IA MAIT ceiling.
     class NeutralizePensionReform(Reform):
@@ -4799,6 +4916,8 @@ def test_batch7_round2_ia_mait_reform_compatibility():
         sim_neut.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_700.0, abs=0.01)
     assert bool(sim_neut.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_neut
+    gc.collect()
 
     # Round-3 P1 #5: Ohio carry-forward on a branch invalidates August when July refusal is set later.
     oh_sim = Simulation(
@@ -4838,6 +4957,8 @@ def test_batch7_round2_ia_mait_reform_compatibility():
         }
     )
     oh_branch = oh_sim.get_branch("oh_refusal_update")
+    del oh_sim
+    gc.collect()
     assert not bool(
         oh_branch.calculate(
             "medicaid_ltss_community_spouse_refusal_exception", "2026-08"
@@ -4857,6 +4978,8 @@ def test_batch7_round2_ia_mait_reform_compatibility():
     assert bool(
         oh_branch.calculate("medicaid_ltss_csra_resource_eligible", "2026-08")[0]
     )
+    del oh_branch
+    gc.collect()
 
     # 3 (Round-4 P1 #5). Ohio carry-forward across year boundary (2025-12 -> 2026-01
     # branch invalidation and fresh 2025-12 -> 2026-12 without intermediate months).
@@ -4910,6 +5033,8 @@ def test_batch7_round2_ia_mait_reform_compatibility():
         }
     )
     oh_yb_branch = oh_yb_sim.get_branch("oh_dec_2025_update")
+    del oh_yb_sim
+    gc.collect()
     assert not bool(
         oh_yb_branch.calculate(
             "medicaid_ltss_community_spouse_refusal_exception", "2026-01"
@@ -4929,6 +5054,8 @@ def test_batch7_round2_ia_mait_reform_compatibility():
     assert bool(
         oh_yb_branch.calculate("medicaid_ltss_csra_resource_eligible", "2026-01")[0]
     )
+    del oh_yb_branch
+    gc.collect()
     oh_fresh_12mo = Simulation(
         situation={
             "people": {
@@ -4979,6 +5106,8 @@ def test_batch7_round2_ia_mait_reform_compatibility():
     assert bool(
         oh_fresh_12mo.calculate("medicaid_ltss_csra_resource_eligible", "2026-12")[0]
     )
+    del oh_fresh_12mo
+    gc.collect()
 
     # 4 (Round-4 additional P1). Iowa MAIT ceiling respects a reform returning
     # $3,500 in monthly medicaid_ltss_gross_unearned_income instead of rebuilding
@@ -5566,6 +5695,8 @@ def test_batch8_round5_regressions():
         }
     )
     elig_dg = sim_dg.calculate("is_medicaid_ltss_income_eligible", PERIOD)
+    del sim_dg
+    gc.collect()
     assert [bool(elig_dg[0]), bool(elig_dg[1])] == [False, True]
 
     # 2 (P1 #7b): Perpendicular 3-point VA assessment axis x 1-point age axis does not crash and keeps exact cents.
@@ -5605,6 +5736,8 @@ def test_batch8_round5_regressions():
         False,
         False,
     ]
+    del sim_perp
+    gc.collect()
 
     # 3 (P1 #8a & #8b): Swept July VA assessment carries into August when unrelated B supplies August,
     # and post-build correction propagates across ALL replicated axis cells.
@@ -5656,6 +5789,8 @@ def test_batch8_round5_regressions():
     assert list(
         sim_sw.calculate("medicaid_ltss_home_equity_eligible", "2026-08")[0::2]
     ) == [False, False, False]
+    del sim_sw
+    gc.collect()
 
     # 4 (P1 #8c & #8d): Named-branch update propagates July -> August without mutating default branch,
     # and explicit August update propagates August -> synthesized September.
@@ -5692,6 +5827,8 @@ def test_batch8_round5_regressions():
         np.array([752_100.0, 0.0]),
     )
     assert not bool(br.calculate("medicaid_ltss_home_equity_eligible", "2026-08")[0])
+    del br
+    gc.collect()
     assert bool(sim_br.calculate("medicaid_ltss_home_equity_eligible", "2026-08")[0])
     sim_br.set_input(
         "va_medicaid_ltss_home_tax_assessed_value",
@@ -5701,6 +5838,8 @@ def test_batch8_round5_regressions():
     assert not bool(
         sim_br.calculate("medicaid_ltss_home_equity_eligible", "2026-09")[0]
     )
+    del sim_br
+    gc.collect()
 
     # 5 (P1 #9a): Reformed direct gross variable keeps caller's explicit $2,500 input (not redirected away).
     class _WyGrossReform(Reform):
@@ -5733,6 +5872,8 @@ def test_batch8_round5_regressions():
         },
     )
     assert bool(sim_ref1.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_ref1
+    gc.collect()
 
     # 6 (P1 #9b): Reformed QIT-adjusted income ($4,000) does NOT add stale residual from $132,000.02 reported gross.
     class _VaQitReform(Reform):
@@ -5871,6 +6012,8 @@ def test_batch8_round6_regressions():
             bool
         )
     )
+    del sim_pa_two_win
+    gc.collect()
     assert pa_win_res == [True, False]
 
     # 3 (P1 #6): New branch inherits parent's updated August carry-forward for September.
@@ -5911,10 +6054,14 @@ def test_batch8_round6_regressions():
         "medicaid_ltss_home_market_value", "2026-08", [751_000.0, 700_000.0]
     )
     br_child = sim_br.get_branch("child_edit_jul")
+    del sim_br
+    gc.collect()
     br_child.set_input(
         "medicaid_ltss_home_market_value", "2026-07", [752_100.0, 700_000.0]
     )
     assert bool(br_child.calculate("medicaid_ltss_home_equity_eligible", "2026-09")[0])
+    del br_child
+    gc.collect()
 
     # 7 (P1 #7): WY QIT precision works in both directions:
     # (a) reform setting gross to $265,126 does NOT inherit stale -$0.01 reported residual;
@@ -5950,6 +6097,8 @@ def test_batch8_round6_regressions():
         },
     )
     assert not bool(sim_wy_ref.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_wy_ref
+    gc.collect()
 
     sim_wy_post = Simulation(
         situation={
@@ -5971,6 +6120,8 @@ def test_batch8_round6_regressions():
     )
     sim_wy_post.set_input("medicaid_ltss_gross_unearned_income", PERIOD, [265_125.99])
     assert bool(sim_wy_post.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_wy_post
+    gc.collect()
 
     # 8 (P1 #8): Countable-income inputs do not bypass reforms (June-ended formula OR
     # post-build write followed by delete_arrays).
@@ -6001,6 +6152,8 @@ def test_batch8_round6_regressions():
     assert float(
         sim_ci_end.calculate("medicaid_ltss_countable_income_override", PERIOD)[0]
     ) == pytest.approx(-1.0)
+    del sim_ci_end
+    gc.collect()
 
     class _CiFixed3200Reform(Reform):
         def apply(self):
@@ -6044,36 +6197,7 @@ def test_batch8_round7_regressions():
     YEAR = "2026"
     PERIOD = "2026-07"
 
-    # 1 (P1 #1 / R8 P2 #1 / R9 P2 #1): Prior-year 2025 birth_year input with explicit
-    # 2026 age=18 in NF (non-ICF/IID) does NOT treat calculated 2026 birth_year (2008,
-    # which under July-1 default birthday would have made Jan 2026 age=17 -> SPECIAL_INCOME
-    # under the old buggy formula!) as a 2026 input; age stays 18 -> UNMODELED.
-    sim_by25 = Simulation(
-        situation={
-            "people": {
-                "a": {
-                    "age": {"2026": 18},
-                    "birth_year": {"2025": 2007},
-                    "medicaid_ltss_setting": {"2026-01": "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {"2026-01": "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-01": 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-01": 2_000.0
-                    },
-                }
-            },
-            "marital_units": {"m1": {"members": ["a"]}},
-            "households": {
-                "h1": {"members": ["a"], "state_code": {"2025": "VA", "2026": "VA"}}
-            },
-        }
-    )
-    assert (
-        sim_by25.calculate(
-            "medicaid_ltss_financial_pathway", "2026-01"
-        ).decode_to_str()[0]
-        == "UNMODELED"
-    )
+    # 1 (VA prior-year birth_year test migrated to medicaid_ltss_financial_pathway.yaml)
 
     # 2 (P1 #6): Child forked BEFORE parent's August edit retains July->Sept carry-forward
     # independently of parent's post-fork mutation.
@@ -6120,7 +6244,11 @@ def test_batch8_round7_regressions():
     assert not bool(
         br_before.calculate("medicaid_ltss_home_equity_eligible", "2026-09")[0]
     )
+    del br_before
+    gc.collect()
     assert bool(sim_iso.calculate("medicaid_ltss_home_equity_eligible", "2026-09")[0])
+    del sim_iso
+    gc.collect()
 
     # 3 (P1 #7): Direct $265,125.99 WY input retains -$0.01 residual even when a
     # gross-income reform is active -> $2,981.99 <= $2,982 passes.
@@ -6153,6 +6281,8 @@ def test_batch8_round7_regressions():
         },
     )
     assert bool(sim_wy_both.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_wy_both
+    gc.collect()
 
     # 4 (P1 #8 & #9): Editing July care cost preserves submitted countable-income override;
     # full delete_arrays() clears stale pathway cache.
@@ -6188,6 +6318,8 @@ def test_batch8_round7_regressions():
         sim_inv.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[0]
         == "SPECIAL_INCOME"
     )
+    del sim_inv
+    gc.collect()
 
     # 5 (P1 #10): VA spenddown honors active countable-income reform even when reported gross > 0.
     class _Ci4500Reform(Reform):
@@ -6218,6 +6350,8 @@ def test_batch8_round7_regressions():
         },
     )
     assert not bool(sim_va_ref.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_va_ref
+    gc.collect()
 
     # 6 (P1 #11): Future Jan 2027 reform does NOT disable July 2026 sparse redirection.
     class _CiFuture2027Reform(Reform):
@@ -6301,6 +6435,8 @@ def test_batch8_round8_regressions():
         bool(pa_ssi_sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
         is False
     )
+    del pa_ssi_sim
+    gc.collect()
 
     # 2 (P1 #2 / R19 P1 #1): PA 10-year-old elementary student does NOT get grade 7-12
     # federal SSI student exclusion via fallback, whereas VA approved SPA VA-24-0004 § C
@@ -6361,6 +6497,8 @@ def test_batch8_round8_regressions():
     assert list(
         va_pa_elem.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
     ) == [False, False, True]
+    del va_pa_elem
+    gc.collect()
 
     # 3 (P1 #3): VA under-18 applicant with community spouse is exempt from resource test.
     va_u18_cs = Simulation(
@@ -6394,6 +6532,8 @@ def test_batch8_round8_regressions():
     assert list(
         va_u18_cs.calculate("medicaid_ltss_csra_resource_eligible", PERIOD).astype(bool)
     ) == [True, True]
+    del va_u18_cs
+    gc.collect()
 
     # 4 (P1 #4): IRWE age check honors supplied birth_year (1950 -> 75 >= 65 -> no IRWE without prior receipt).
     va_irwe_by = Simulation(
@@ -6429,6 +6569,8 @@ def test_batch8_round8_regressions():
         bool(va_irwe_by.calculate("is_medicaid_ltss_income_eligible", "2026-01")[0])
         is False
     )
+    del va_irwe_by
+    gc.collect()
 
     # 5 (P1 #5): Full deletion in child branch clears inherited cached pathway.
     br_parent = Simulation(
@@ -6454,11 +6596,15 @@ def test_batch8_round8_regressions():
         == "INSTITUTIONAL_MEDICALLY_NEEDY"
     )
     br_child = br_parent.get_branch("child_del")
+    del br_parent
+    gc.collect()
     br_child.delete_arrays("medicaid_ltss_countable_income")
     assert (
         br_child.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[0]
         == "SPECIAL_INCOME"
     )
+    del br_child
+    gc.collect()
 
     # 6 (P1 #6): Direct clone preserves carry-forward edits cleanly (no overwrite of explicit September).
     clone_src = Simulation(
@@ -6502,6 +6648,8 @@ def test_batch8_round8_regressions():
         "medicaid_ltss_home_market_value", "2026-09", [700_000.0, 500_000.0]
     )
     cloned = clone_src.clone()
+    del clone_src
+    gc.collect()
     cloned.set_input(
         "medicaid_ltss_home_market_value", "2026-08", [900_000.0, 500_000.0]
     )
@@ -6556,6 +6704,8 @@ def test_batch8_round8_regressions():
     assert list(
         wy_mix_ref.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
     ) == [True, False]
+    del wy_mix_ref
+    gc.collect()
 
     va_fut_ax = Simulation(
         situation={
@@ -6603,6 +6753,8 @@ def test_batch8_round8_regressions():
         "SPECIAL_INCOME",
         "INSTITUTIONAL_MEDICALLY_NEEDY",
     ]
+    del va_fut_ax
+    gc.collect()
 
     # 8 (P1 #8): VA branch formula reform on countable_income governs pathway selection too.
     va_base = Simulation(
@@ -6638,10 +6790,14 @@ def test_batch8_round8_regressions():
 
     va_br = va_base.get_branch("ci_4500")
     va_br.tax_benefit_system = _VaCi4500Reform(va_base.tax_benefit_system.clone())
+    del va_base
+    gc.collect()
     assert (
         va_br.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[0]
         == "INSTITUTIONAL_MEDICALLY_NEEDY"
     )
+    del va_br
+    gc.collect()
 
     # P2 #2: WY direct gross $265,126.00 does NOT inherit override's -$0.01 precision residual.
     wy_prec = Simulation(
@@ -6756,6 +6912,8 @@ def test_batch8_round9_regressions():
         }
     )
     stu_elig = sim_stu.calculate("is_medicaid_ltss_income_eligible", PERIOD)
+    del sim_stu
+    gc.collect()
     # explicit_false has full $2,410 July exclusion -> (3500-2410-85)/2 = 502.50 - 200 = 302.50 <= 421.94 -> True
     # omitted_flag exhausted $9,730 annual cap in Jan-May -> (3500-85)/2 = 1707.50 - 200 = 1507.50 > 421.94 -> False
     assert bool(stu_elig[0]) is True
@@ -6800,6 +6958,8 @@ def test_batch8_round9_regressions():
         bool(sim_pa_ssi.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
         is False
     )
+    del sim_pa_ssi
+    gc.collect()
 
     # P1 #3: One applicant's explicit age=40 does NOT disable another applicant's birth_year=1950 for IRWE.
     sim_irwe = Simulation(
@@ -6837,6 +6997,8 @@ def test_batch8_round9_regressions():
     irwe_vals = sim_irwe.calculate(
         "medicaid_ltss_excluded_impairment_related_work_expenses", PERIOD
     )
+    del sim_irwe
+    gc.collect()
     assert np.isclose(float(irwe_vals[0]), 200.0)
     assert np.isclose(float(irwe_vals[1]), 0.0)
 
@@ -6877,8 +7039,12 @@ def test_batch8_round9_regressions():
     b1 = sim_reopen.get_branch("b1")
     # Explicit Sept write detaches Sept from July/Aug carry-forward on b1.
     b1.set_input("medicaid_ltss_home_market_value", "2026-09", [700_000.0, 700_000.0])
+    del b1
+    gc.collect()
     # Reopen b1 via get_branch("b1") and update August -> MUST NOT overwrite Sept $700,000!
     b1_again = sim_reopen.get_branch("b1")
+    del sim_reopen
+    gc.collect()
     b1_again.set_input(
         "medicaid_ltss_home_market_value", "2026-08", [900_000.0, 700_000.0]
     )
@@ -6886,6 +7052,8 @@ def test_batch8_round9_regressions():
         float(b1_again.calculate("medicaid_ltss_home_market_value", "2026-09")[0]),
         700_000.0,
     )
+    del b1_again
+    gc.collect()
 
     # P1 #5: Branch-local holder deletion on child does NOT erase inherited parent companion override.
     sim_del_br = Simulation(
@@ -6905,6 +7073,8 @@ def test_batch8_round9_regressions():
         }
     )
     child_del = sim_del_br.get_branch("child_del")
+    del sim_del_br
+    gc.collect()
     child_del.set_input("medicaid_ltss_countable_income", PERIOD, [2_000.0])
     assert (
         child_del.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[
@@ -6922,6 +7092,8 @@ def test_batch8_round9_regressions():
         ]
         == "INSTITUTIONAL_MEDICALLY_NEEDY"
     )
+    del child_del
+    gc.collect()
 
     # P1 #6: Income axes do NOT zero unswept applicants (with or without reform).
     class _WyGross5000(Reform):
@@ -6982,6 +7154,8 @@ def test_batch8_round9_regressions():
     wy_ax_vals = list(
         sim_wy_ax.calculate("medicaid_ltss_gross_unearned_income", PERIOD)
     )
+    del sim_wy_ax
+    gc.collect()
     assert np.allclose(wy_ax_vals, [2_000.0, 5_000.0, 2_500.0, 5_000.0])
 
     # Same-month VA countable-income axis WITHOUT reform keeps unswept applicant's $3,500 income!
@@ -7027,6 +7201,8 @@ def test_batch8_round9_regressions():
         }
     )
     va_ax_vals = list(sim_va_ax.calculate("medicaid_ltss_countable_income", PERIOD))
+    del sim_va_ax
+    gc.collect()
     assert np.allclose(va_ax_vals, [2_000.0, 3_500.0, 2_500.0, 3_500.0])
 
     # P1 #7: Sparse reform fallback respects defined_for and gov.abolitions.
@@ -7088,6 +7264,8 @@ def test_batch8_round9_regressions():
         },
     )
     df_vals = list(sim_df.calculate("medicaid_ltss_gross_unearned_income", PERIOD))
+    del sim_df
+    gc.collect()
     assert np.allclose(df_vals, [2_000.0, 0.0, 5_000.0])
 
     # P1 #8: Pathway and special-income eligibility BOTH honor countable-income reform
@@ -7124,6 +7302,8 @@ def test_batch8_round9_regressions():
     )
     va_low_br = va_hi.get_branch("ci_2500")
     va_low_br.tax_benefit_system = _VaCi2500Reform(va_hi.tax_benefit_system.clone())
+    del va_hi
+    gc.collect()
     assert (
         va_low_br.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[
             0
@@ -7133,6 +7313,8 @@ def test_batch8_round9_regressions():
     assert (
         bool(va_low_br.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]) is True
     )
+    del va_low_br
+    gc.collect()
 
     # P2 #2: VA spenddown reads direct gross precision residual for $131,072.01 (Jan Group I limit $410.05).
     sim_va_dir_g = Simulation(
@@ -7158,6 +7340,8 @@ def test_batch8_round9_regressions():
         bool(sim_va_dir_g.calculate("is_medicaid_ltss_income_eligible", "2026-01")[0])
         is True
     )
+    del sim_va_dir_g
+    gc.collect()
 
     # P2 #3: Direct countable income and unused override have separate precision residuals.
     sim_va_ci_sep = Simulation(
@@ -7228,6 +7412,8 @@ def test_batch8_round10_regressions():
         sim_wy_ssi.calculate("medicaid_ltss_gross_unearned_income", "2026-12")[0]
     ) == pytest.approx(0.0)
     assert bool(sim_wy_ssi.calculate("is_medicaid_ltss_income_eligible", "2026-12")[0])
+    del sim_wy_ssi
+    gc.collect()
 
     # P1 #2: Child-local delete_arrays() & month-specific delete after dense child write preserve parent's sparse reform mask.
     class _VaCi4800Reform(Reform):
@@ -7284,8 +7470,12 @@ def test_batch8_round10_regressions():
     assert list(
         child1.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
     ) == ["SPECIAL_INCOME", "INSTITUTIONAL_MEDICALLY_NEEDY"]
+    del child1
+    gc.collect()
 
     child2 = sim_par.get_branch("b8_r10_c2")
+    del sim_par
+    gc.collect()
     child2.set_input("medicaid_ltss_countable_income", PERIOD, [1_000.0, 1_000.0])
     assert list(
         child2.calculate("medicaid_ltss_countable_income", PERIOD)
@@ -7296,6 +7486,8 @@ def test_batch8_round10_regressions():
     assert list(
         child2.calculate("medicaid_ltss_countable_income", PERIOD)
     ) == pytest.approx([2_200.0, 4_800.0])
+    del child2
+    gc.collect()
 
     # P1 #3: Explicit age=0 at construction with LTSS inputs added via set_input -> SPECIAL_INCOME.
     sim_age0 = Simulation(
@@ -7318,6 +7510,8 @@ def test_batch8_round10_regressions():
         ).decode_to_str()[0]
         == "SPECIAL_INCOME"
     )
+    del sim_age0
+    gc.collect()
 
     # P2 #1: Reusing the same person dict across two people does not alias student-axis markers.
     shared_p = {
@@ -7375,6 +7569,8 @@ def test_batch8_round10_regressions():
         bool(x)
         for x in sim_alias.calculate("is_medicaid_ltss_income_eligible", "2026-05")
     ]
+    del sim_alias
+    gc.collect()
     assert elig_alias == [True, False, False, False]
 
     # P2 #2: Gross-income residual does not alter explicitly supplied QIT-adjusted income.
@@ -7464,6 +7660,8 @@ def test_batch8_round11_regressions():
         parent_br.calculate("medicaid_ltss_gross_unearned_income", PERIOD)
     ) == pytest.approx([1_040.0, 1_060.0])
     leaf_br = parent_br.get_branch("leaf_override")
+    del parent_br
+    gc.collect()
     leaf_br.set_input("medicaid_ltss_gross_unearned_income", PERIOD, [2_000.0, 2_100.0])
     assert list(
         leaf_br.calculate("medicaid_ltss_gross_unearned_income", PERIOD)
@@ -7474,9 +7672,13 @@ def test_batch8_round11_regressions():
     assert list(
         leaf_br.calculate("medicaid_ltss_gross_unearned_income", PERIOD)
     ) == pytest.approx([1_040.0, 1_060.0])
+    del leaf_br
+    gc.collect()
 
     # P1 #1b: Deleting by containing YEAR on a child branch restores parent's sparse fallback.
     sparse_child = sim_nested.get_branch("sparse_child_yr_del")
+    del sim_nested
+    gc.collect()
     sparse_child.set_input(
         "medicaid_ltss_gross_unearned_income", PERIOD, [2_000.0, 2_100.0]
     )
@@ -7489,6 +7691,8 @@ def test_batch8_round11_regressions():
     assert list(
         sparse_child.calculate("medicaid_ltss_gross_unearned_income", PERIOD)
     ) == pytest.approx([1_000.0, 4_850.0])
+    del sparse_child
+    gc.collect()
 
     # P1 #2: Sparse QIT-adjusted unearned income for Applicant 0 does NOT zero Applicant 1's income.
     sim_qit_sparse = Simulation(
@@ -7523,6 +7727,8 @@ def test_batch8_round11_regressions():
             bool
         )
     ) == [True, False]
+    del sim_qit_sparse
+    gc.collect()
 
     # P2 #1: Household with ONLY explicit age marker and NO LTSS calculation never evicts unrelated caches.
     sim_non_ltss = Simulation(
@@ -7541,6 +7747,8 @@ def test_batch8_round11_regressions():
     assert agi_h.get_array(YEAR) is not None
     # Mutating an unrelated input (e.g. state_code) must NOT evict adjusted_gross_income via LTSS hooks.
     sim_non_ltss.set_input("medicaid_ltss_home_market_value", PERIOD, [100_000.0])
+    del sim_non_ltss
+    gc.collect()
     assert agi_h.get_array(YEAR) is not None
 
 
@@ -7612,6 +7820,8 @@ def test_batch8_round12_regressions():
     ch_p1.set_input("medicaid_ltss_gross_unearned_income", PERIOD, [2_000.0, 2_000.0])
     # Post-branch dense write on parent must NOT corrupt child's branch-time snapshot.
     sim_p1.set_input("medicaid_ltss_gross_unearned_income", PERIOD, [2_500.0, 2_500.0])
+    del sim_p1
+    gc.collect()
     ch_p1.get_holder("medicaid_ltss_gross_unearned_income").delete_arrays(
         YEAR, branch_name="b8_r12_ch"
     )
@@ -7621,6 +7831,8 @@ def test_batch8_round12_regressions():
     assert list(
         ch_p1.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
     ) == [True, False]
+    del ch_p1
+    gc.collect()
 
     # P1 #2: Caching an annual aggregate over 12 monthly $4,000 reports and deleting an
     # unrelated July home-value input must NOT delete the supplied July monthly income report.
@@ -7653,6 +7865,8 @@ def test_batch8_round12_regressions():
         sim_p2.calculate("medicaid_ltss_reported_gross_unearned_income", PERIOD)[0]
     ) == pytest.approx(4_000.0)
     assert not bool(sim_p2.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_p2
+    gc.collect()
 
     # P1 #3: Deleting applicant A's July $4,000 source report clears A's synthesized August carry-forward.
     sim_p3 = Simulation(
@@ -7715,6 +7929,8 @@ def test_batch8_round12_regressions():
     assert list(
         sim_p3.calculate("is_medicaid_ltss_income_eligible", "2026-08").astype(bool)
     ) == [True, True]
+    del sim_p3
+    gc.collect()
 
     # P1 #4: Sparse QIT-adjusted override retains row isolation across Core dump_simulation + restore_simulation.
     import tempfile
@@ -7762,6 +7978,8 @@ def test_batch8_round12_regressions():
         assert list(
             rest_p4.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
         ) == [True, False]
+    del sim_p4
+    gc.collect()
 
     # P1 #10: Direct set_input update on medicaid_ltss_gross_unearned_income updates override residual.
     sim_p10 = Simulation(
@@ -7785,6 +8003,8 @@ def test_batch8_round12_regressions():
     assert bool(sim_p10.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
     sim_p10.set_input("medicaid_ltss_gross_unearned_income", PERIOD, [200_000.02])
     assert not bool(sim_p10.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_p10
+    gc.collect()
 
     # P2 #1: Child-only LTSS calculation does NOT cause a root write to evict root AGI cache.
     sim_root = Simulation(
@@ -7805,7 +8025,11 @@ def test_batch8_round12_regressions():
     assert root_agi_h.get_array(YEAR) is not None
     ch_ltss = sim_root.get_branch("child_ltss_only")
     ch_ltss.calculate("medicaid_ltss_financial_pathway", PERIOD)
+    del ch_ltss
+    gc.collect()
     sim_root.set_input("medicaid_ltss_home_market_value", PERIOD, [100_000.0])
+    del sim_root
+    gc.collect()
     assert root_agi_h.get_array(YEAR) is not None
 
 
@@ -7943,6 +8167,8 @@ def test_batch8_round13_regressions():
     }
     sim_br = Simulation(situation=sit_cf)
     ch_br = sim_br.get_branch("b8_r13_cf")
+    del sim_br
+    gc.collect()
     ch_br.set_input(
         "medicaid_ltss_reported_gross_unearned_income", "2026-07", [1_000.0, -1.0]
     )
@@ -7956,6 +8182,8 @@ def test_batch8_round13_regressions():
     assert list(
         ch_br.calculate("is_medicaid_ltss_income_eligible", "2026-08").astype(bool)
     ) == [False, True]
+    del ch_br
+    gc.collect()
 
     sim_dr = Simulation(situation=sit_cf)
     assert list(
@@ -7976,6 +8204,8 @@ def test_batch8_round13_regressions():
                 bool
             )
         ) == [True, True]
+    del sim_dr
+    gc.collect()
 
     # P1 #3: Sparse PA gross override reform must NOT suppress applicant B's savings interest.
     class _PaGrossWrapReform(Reform):
@@ -8033,6 +8263,8 @@ def test_batch8_round13_regressions():
     assert list(
         sim_pa_sp.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
     ) == [False, True]
+    del sim_pa_sp
+    gc.collect()
 
     # P1 #4: Annual ssi_unearned_income precedence + separate interest_income must NOT double-subtract interest.
     sim_ssi_prec = Simulation(
@@ -8056,6 +8288,8 @@ def test_batch8_round13_regressions():
     assert not bool(
         sim_ssi_prec.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_ssi_prec
+    gc.collect()
 
     # R14 P1 #1: Child overrides synthesized Aug, deletes child Aug override, then updates
     # child July to $2,500 -> Aug & Sep MUST propagate to $2,500 (not stay stale $4,000).
@@ -8117,6 +8351,8 @@ def test_batch8_round13_regressions():
         }
     )
     ch_del = sim_ch_del.get_branch("child_del")
+    del sim_ch_del
+    gc.collect()
     ch_del.set_input(
         "medicaid_ltss_reported_gross_unearned_income", "2026-08", [5_000.0, 1_000.0]
     )
@@ -8130,6 +8366,8 @@ def test_batch8_round13_regressions():
     assert float(
         ch_del.calculate("medicaid_ltss_reported_gross_unearned_income", "2026-09")[0]
     ) == pytest.approx(2_500.0)
+    del ch_del
+    gc.collect()
 
     # R14 P1 #2a & #2b: Direct Jul-Dec medicaid_ltss_interest_income=0 blocks annual shortcut;
     # pension-only ssi_unearned_income reform does not subtract uncounted separate interest.
@@ -8157,6 +8395,8 @@ def test_batch8_round13_regressions():
     assert not bool(
         sim_dir_zero_int.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_dir_zero_int
+    gc.collect()
 
     class _PensionOnlySsiReform(Reform):
         def apply(self):
@@ -8188,6 +8428,8 @@ def test_batch8_round13_regressions():
     assert not bool(
         sim_pen_only.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_pen_only
+    gc.collect()
 
     # R14 P1 #4: Adding applicant B's explicit August 0 for countable excluded-resource interest
     # must NOT erase applicant A's carried $3/month countable interest in PA 6-month balance.
@@ -8226,6 +8468,8 @@ def test_batch8_round13_regressions():
         }
     )
     assert not bool(sim_cnt_cf.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_cnt_cf
+    gc.collect()
 
     # R14 P1 #6: VA va_medicaid_ltss_incurred_institutional_expenses preserves exact cents above $131,072.
     sim_va_inc_prec = Simulation(
@@ -8253,6 +8497,8 @@ def test_batch8_round13_regressions():
     assert bool(
         sim_va_inc_prec.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_va_inc_prec
+    gc.collect()
 
     # R15 P1 #1: Nested grandchild branch-local delete restores parent child-branch $4,500
     # (via parent_branch, not root $4,000), and holder-local annual delete restores
@@ -8292,6 +8538,8 @@ def test_batch8_round13_regressions():
         "medicaid_ltss_reported_gross_unearned_income", "2026-08", [4_500.0, 100.0]
     )
     br_grand = br_child.get_branch("b8_r15_grand")
+    del br_child
+    gc.collect()
     br_grand.set_input(
         "medicaid_ltss_reported_gross_unearned_income", "2026-08", [5_000.0, 100.0]
     )
@@ -8308,8 +8556,12 @@ def test_batch8_round13_regressions():
     assert float(
         br_grand.calculate("medicaid_ltss_reported_gross_unearned_income", "2026-08")[0]
     ) == pytest.approx(4_500.0)
+    del br_grand
+    gc.collect()
     # Annual holder-local delete on child restores root synth bit for Aug/Sep -> July edit propagates.
     br_ann = sim_nest.get_branch("b8_r15_ann_del")
+    del sim_nest
+    gc.collect()
     br_ann.set_input(
         "medicaid_ltss_reported_gross_unearned_income", "2026-08", [4_500.0, 100.0]
     )
@@ -8325,6 +8577,8 @@ def test_batch8_round13_regressions():
     assert float(
         br_ann.calculate("medicaid_ltss_reported_gross_unearned_income", "2026-09")[0]
     ) == pytest.approx(2_500.0)
+    del br_ann
+    gc.collect()
 
     # R15 P1 #2a & #2b: Explicit adds reform retaining pension + interest keeps PA True,
     # while parameter-only reform removing interest from SSI sources returns PA False.
@@ -8357,6 +8611,8 @@ def test_batch8_round13_regressions():
         },
     )
     assert bool(sim_pa_adds.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_pa_adds
+    gc.collect()
 
     no_int_param_reform = Reform.from_dict(
         {
@@ -8390,6 +8646,8 @@ def test_batch8_round13_regressions():
     assert not bool(
         sim_pa_noint.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_pa_noint
+    gc.collect()
 
     # R15 P1 #3: Two-person PA simulation where B sets direct Jul-Dec interest=0
     # and A uses annual interest -> [True, False].
@@ -8430,6 +8688,8 @@ def test_batch8_round13_regressions():
     assert list(
         sim_pa_2p.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
     ) == [True, False]
+    del sim_pa_2p
+    gc.collect()
 
     # R15 P1 #4: WY birth_year=2009 entrant with explicit July ssi=0 and annual
     # ssi_reported=180 from before admission remains UNMODELED / False per M901 § 14.
@@ -8462,6 +8722,8 @@ def test_batch8_round13_regressions():
     assert not bool(
         sim_wy_ann_ssi.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_wy_ann_ssi
+    gc.collect()
 
     # R15 P2 #2: Negative VA incurred institutional expense (-$131,072.02) floors to
     # $0.00 after applying signed precision residual -> exact $421.94 PASS.
@@ -8487,6 +8749,8 @@ def test_batch8_round13_regressions():
         }
     )
     assert bool(sim_va_neg.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_va_neg
+    gc.collect()
 
     # R16/R17 P1 #2: Deleting from default branch via child holder must NOT
     # overwrite child's explicit $5,000; sub-month delete 2026-08-15 must NOT alter
@@ -8559,8 +8823,12 @@ def test_batch8_round13_regressions():
         and np.float32(aug_res_rebuilt[0]) == exp_res_4000_02
     )
     assert bool(br_cf2.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0])
+    del br_cf2
+    gc.collect()
 
     br_cf = sim_cf.get_branch("child_r16")
+    del sim_cf
+    gc.collect()
     br_cf.set_input(
         "medicaid_ltss_reported_gross_unearned_income", "2026-08", [5_000.0, 1_000.0]
     )
@@ -8596,6 +8864,8 @@ def test_batch8_round13_regressions():
         br_cf.calculate("medicaid_ltss_reported_gross_unearned_income", "2026-08")[0]
     ) == pytest.approx(4_000.02)
     assert bool(br_cf.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0])
+    del br_cf
+    gc.collect()
 
     # Grandchild deleting parent's August override restores parent synth marker so editing July
     # to $4,500.02 updates August to $4,500.02 and FAILS VA ($921.94 > $421.94).
@@ -8638,6 +8908,8 @@ def test_batch8_round13_regressions():
         }
     )
     br_p = sim_gc.get_branch("parent_r17")
+    del sim_gc
+    gc.collect()
     br_p.set_input(
         "medicaid_ltss_reported_gross_unearned_income", "2026-08", [5_000.0, 1_000.0]
     )
@@ -8645,6 +8917,8 @@ def test_batch8_round13_regressions():
     br_gc.get_holder("medicaid_ltss_reported_gross_unearned_income").delete_arrays(
         "2026-08", branch_name=br_p.branch_name
     )
+    del br_p
+    gc.collect()
     assert float(
         br_gc.calculate("medicaid_ltss_reported_gross_unearned_income", "2026-08")[0]
     ) == pytest.approx(4_000.0)
@@ -8655,6 +8929,8 @@ def test_batch8_round13_regressions():
         br_gc.calculate("medicaid_ltss_reported_gross_unearned_income", "2026-08")[0]
     ) == pytest.approx(4_500.02)
     assert not bool(br_gc.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0])
+    del br_gc
+    gc.collect()
 
     # R16 P1 #4 & R17 P1 #3 & #4: PA declarative SSI unearned reforms (adds-only, subtracts
     # canceling interest, gov.abolitions.interest_income, and exact float64 annual reconstruction).
@@ -8690,6 +8966,8 @@ def test_batch8_round13_regressions():
     assert not bool(
         sim_pa_tint.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_pa_tint
+    gc.collect()
 
     # R17 P1 #4: Exact $2,550.00 six-month balance under declarative taxable-interest-only adds
     # ($36,000 pension + $0.02 taxable interest, $2,555 care) -> PASS in float64.
@@ -8715,6 +8993,8 @@ def test_batch8_round13_regressions():
     assert bool(
         sim_pa_exact_decl.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_pa_exact_decl
+    gc.collect()
 
     # R17 P1 #3a: Canceling interest_income via subtracts on ssi_unearned_income must NOT double-deduct interest -> FAIL.
     class _PaSubIntReform(Reform):
@@ -8748,6 +9028,8 @@ def test_batch8_round13_regressions():
     assert not bool(
         sim_pa_sub_int.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_pa_sub_int
+    gc.collect()
 
     # R17 P1 #3b: Abolishing interest_income via gov.abolitions must NOT deduct $30/mo interest -> FAIL.
     class _PaAbolIntReform(Reform):
@@ -8785,6 +9067,8 @@ def test_batch8_round13_regressions():
     assert not bool(
         sim_pa_abol_int.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_pa_abol_int
+    gc.collect()
 
     # R18 P1 #4: Subtracting a component (tax_exempt_interest_income) of interest_income leaves only $12 excludable -> PA & VA FAIL.
     class _SubTaxExemptIntReform(Reform):
@@ -8836,6 +9120,8 @@ def test_batch8_round13_regressions():
             bool
         )
     ) == [False, False]
+    del sim_r18_sub_comp
+    gc.collect()
 
     # R18 P1 #5: Declarative adds=["pension_income", "interest_income"] with $200,000 + $0.01 interest keeps exact $2,550 PA boundary PASS.
     class _AddsAggIntReform(Reform):
@@ -8870,6 +9156,8 @@ def test_batch8_round13_regressions():
     assert bool(
         sim_r18_agg_int.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_r18_agg_int
+    gc.collect()
 
     # R18 P1 #6: Cross-entity declarative adds=["pension_income", "tax_unit_rental_income"] does not raise ValueError.
     class _CrossEntityAddsReform(Reform):
@@ -8903,6 +9191,8 @@ def test_batch8_round13_regressions():
     assert not bool(
         sim_r18_cross.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_r18_cross
+    gc.collect()
 
     # R18 P1 #7 & #8: Deep ancestor delete (default -> a -> b -> c) & root delete preserve carry-forward cleanly.
     sim_r18_del = Simulation(
@@ -8960,6 +9250,8 @@ def test_batch8_round13_regressions():
     )
     br_a = sim_r18_del.get_branch("r18_a")
     br_b = br_a.get_branch("r18_b")
+    del br_a
+    gc.collect()
     br_b.set_input(
         "medicaid_ltss_reported_gross_unearned_income", "2026-08", [5_000.0, 1_000.0]
     )
@@ -8967,10 +9259,14 @@ def test_batch8_round13_regressions():
     br_c.get_holder("medicaid_ltss_reported_gross_unearned_income").delete_arrays(
         "2026-08", branch_name=br_b.branch_name
     )
+    del br_b
+    gc.collect()
     br_c.set_input(
         "medicaid_ltss_reported_gross_unearned_income", "2026-07", [4_500.02, 0.0]
     )
     assert not bool(br_c.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0])
+    del br_c
+    gc.collect()
 
     # Root delete of August must NOT manufacture a dense [-1, -1] August input blocking carry-forward.
     sim_r18_del.delete_arrays("medicaid_ltss_reported_gross_unearned_income", "2026-08")
@@ -8984,6 +9280,8 @@ def test_batch8_round13_regressions():
     assert not bool(
         sim_r18_del.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0]
     )
+    del sim_r18_del
+    gc.collect()
 
     # R19 P1 #4: Signed component netting cancels matching add/subtract so interest_income
     # retains full $372 excludable interest ($2,550 <= $2,550 -> PASS).
@@ -9022,6 +9320,8 @@ def test_batch8_round13_regressions():
         },
     )
     assert bool(sim_r19_net.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_r19_net
+    gc.collect()
 
     # R19 P1 #5: Recursive float64 reconstruction of unmodified pension_income ->
     # taxable_pension_income -> public + private leaves preserves $0.01 above $300,000
@@ -9057,6 +9357,8 @@ def test_batch8_round13_regressions():
     assert not bool(
         sim_r19_pen.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_r19_pen
+    gc.collect()
 
     # R20 P2 #1: MedicaidLTSSSetting preserves legacy numeric indices (INSTITUTIONAL=0,
     # HCBS=1, UNKNOWN=2) with NONE appended at index 3.
@@ -9105,6 +9407,8 @@ def test_batch8_round13_regressions():
     assert not bool(
         sim_r20_ce_div.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_r20_ce_div
+    gc.collect()
 
     sim_r21_ce_exp_zero = Simulation(
         reform=_CrossEntDivCancelReform,
@@ -9131,6 +9435,8 @@ def test_batch8_round13_regressions():
     assert bool(
         sim_r21_ce_exp_zero.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_r21_ce_exp_zero
+    gc.collect()
 
     # R22 P1 #2: Inactive future (2027) setting formula must NOT treat Sep 2026
     # carried-forward acute setting as an explicit Oct 2026 non-acute readmission.
@@ -9170,6 +9476,8 @@ def test_batch8_round13_regressions():
         },
     )
     assert not bool(sim_r22_pa.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_r22_pa
+    gc.collect()
 
     # R22 P2 #3a: Abolishing subtractive taxsim_dividends keeps $372 dividends excluded -> PASS.
     sim_r22_abol = Simulation(
@@ -9198,6 +9506,8 @@ def test_batch8_round13_regressions():
         },
     )
     assert bool(sim_r22_abol.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_r22_abol
+    gc.collect()
 
     # R22 P2 #3b: Positive explicit taxsim_dividends added to SSI unearned retains dividend exclusion -> PASS.
     class _CrossEntDivAddReformR22(Reform):
@@ -9230,6 +9540,8 @@ def test_batch8_round13_regressions():
         },
     )
     assert bool(sim_r22_add.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_r22_add
+    gc.collect()
 
     # R23 P2 #1 + R24 P2 #3: Nested household -> tax_unit dividend alias with two tax units ($0 and $372)
     # uses replace_variable (never mutating shared baseline) so PA excludes the full $372 ($2,520 <= $2,550 -> True)
@@ -9285,6 +9597,8 @@ def test_batch8_round13_regressions():
         },
     )
     assert bool(sim_r23_hh.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_r23_hh
+    gc.collect()
 
     # Baseline simulation after _NestedHhDivReformR23 remains unmutated.
     sim_r24_base_chk = Simulation(
@@ -9303,6 +9617,8 @@ def test_batch8_round13_regressions():
     assert float(
         sim_r24_base_chk.calculate("ssi_unearned_income", YEAR)[0]
     ) == pytest.approx(12_000.0)
+    del sim_r24_base_chk
+    gc.collect()
 
     # R24 P2 #1: 3-hop tax_unit -> household -> tax_unit dividend alias preserves
     # intermediate household projection ($186 per tax unit -> $15.50/mo excluded).
@@ -9378,6 +9694,8 @@ def test_batch8_round13_regressions():
     assert list(
         sim_r24_3hop.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
     ) == [True, False]
+    del sim_r24_3hop
+    gc.collect()
 
     # R24 P2 #2: Explicitly supplied combined interest-and-dividend household alias ($372)
     # is recognized as excludable under 20 C.F.R. § 416.1124(c)(22) ($2,520 <= $2,550 -> True).
@@ -9430,6 +9748,8 @@ def test_batch8_round13_regressions():
         },
     )
     assert bool(sim_r24_comb.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_r24_comb
+    gc.collect()
 
     # R25 P2 #1: PA 3-hop tax_unit ($372.01) -> household -> tax_unit -> person keeps exact float64 cancellation ($2,550.00 exact pass).
     sim_r25_3hop = Simulation(
@@ -9466,6 +9786,8 @@ def test_batch8_round13_regressions():
     assert list(
         sim_r25_3hop.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
     ) == [True, False]
+    del sim_r25_3hop
+    gc.collect()
 
     # R25 P2 #2: PA combined alias ($372) minus subtracted dividends ($240) leaves only $132 excludable -> fails at $2,554.99 care cost.
     class _CombAliasMinusDivReformR25(Reform):
@@ -9521,6 +9843,8 @@ def test_batch8_round13_regressions():
     assert not bool(
         sim_r25_sub.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_r25_sub
+    gc.collect()
 
     # R25 P2 #3: Directly supplied Person-level combined int+div alias ($372) is excluded -> passes.
     class _PersonCombAliasReformR25(Reform):
@@ -9567,6 +9891,8 @@ def test_batch8_round13_regressions():
         },
     )
     assert bool(sim_r25_pcomb.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_r25_pcomb
+    gc.collect()
 
     # R25 P2 #4: Reforming federal SSI student age limit to 19 must NOT disable VA's calendar under-19 SPA VA-24-0004 § C disregard for a July 2 birthday student.
     class _FedStuAgeLimit19R25(Reform):
@@ -9603,6 +9929,8 @@ def test_batch8_round13_regressions():
     assert bool(
         sim_r25_va_fed19.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_r25_va_fed19
+    gc.collect()
 
     # R26 P2 #1: Annual reconstruction in _decl_src_val64 honors explicit monthly
     # inputs on a declarative household alias ($372 entered for July -> $36,372
@@ -9665,6 +9993,8 @@ def test_batch8_round13_regressions():
     assert not bool(
         sim_r26_mo_hh.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_r26_mo_hh
+    gc.collect()
 
     # R26 P2 #2: Computed Person alias adding $372 interest and subtracting $240
     # dividends contributes $132 net to gross; exclusion must be $132 (not $372),
@@ -9722,6 +10052,8 @@ def test_batch8_round13_regressions():
     assert not bool(
         sim_r26_comp_sub.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_r26_comp_sub
+    gc.collect()
 
     # R26 P2 #3: Directly supplied $372 annual combined alias with $0 monthly
     # dividend report still excludes the $31/mo interest from the combined alias
@@ -9749,6 +10081,8 @@ def test_batch8_round13_regressions():
     assert bool(
         sim_r26_zero_div.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_r26_zero_div
+    gc.collect()
 
     # R27 P2 #1: Directly supplied monthly household interest alias ($372 in July)
     # is collected by _collect_ce_int_div and excluded -> $2,520 <= $2,550 -> True.
@@ -9806,6 +10140,8 @@ def test_batch8_round13_regressions():
         },
     )
     assert bool(sim_r27_hh_int.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_r27_hh_int
+    gc.collect()
 
     # R27 P2 #2: Directly supplied $372 annual combined alias ($31/mo) with $10/mo
     # reported dividends in all 6 months must NOT double-deduct ($31 once, not $41)
@@ -9835,6 +10171,8 @@ def test_batch8_round13_regressions():
     assert not bool(
         sim_r27_no_double.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_r27_no_double
+    gc.collect()
 
     # R28 P2 #1: July $0 override on a monthly household alias adding interest +
     # alimony preserves the remaining 11 months ($341) of traceable interest ->
@@ -9894,6 +10232,8 @@ def test_batch8_round13_regressions():
         },
     )
     assert bool(sim_r28_1.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_r28_1
+    gc.collect()
 
     # R28 P2 #2: $372 annual combined alias ($31/mo) with $41/mo reported dividend
     # must NOT exclude more than the $31/mo actually in gross -> at $2,550 care,
@@ -9921,6 +10261,8 @@ def test_batch8_round13_regressions():
         },
     )
     assert not bool(sim_r28_2.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_r28_2
+    gc.collect()
 
     # R28 P2 #3: $372 annual combined alias ($31/mo) with BOTH monthly interest &
     # dividend reports = $0 still preserves the $31/mo exclusion -> at $2,560 care,
@@ -9951,6 +10293,8 @@ def test_batch8_round13_regressions():
         },
     )
     assert bool(sim_r28_3.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_r28_3
+    gc.collect()
 
     # R28 P2 #4: VA disabled 18-year-old reporting attendance solely via monthly
     # medicaid_ltss_is_ssi_regularly_attending_student gets full under-19 student
@@ -9974,6 +10318,8 @@ def test_batch8_round13_regressions():
         }
     )
     assert bool(sim_r28_4.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_r28_4
+    gc.collect()
 
     # R28 P2 #5: PA Jan $4,000 NF cost, May discharge, June acute-only hospital stay
     # must NOT revive $24,000 NF projection in a new July budget without explicit
@@ -10323,6 +10669,8 @@ def test_batch8_round30_regressions():
         },
     )
     assert not bool(sim_1.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_1
+    gc.collect()
 
     # P2 #2: Nested monthly alias with $374 interest + July $0 override + $2,555 care -> exact $2,550 -> True.
     class _NestedMoAliasR30(Reform):
@@ -10379,6 +10727,8 @@ def test_batch8_round30_regressions():
         },
     )
     assert bool(sim_2.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_2
+    gc.collect()
 
     # P2 #3: Repeated taxable_interest_income in monthly alias excludes BOTH copies -> exact $2,550 -> True.
     class _RepeatedMoTermR30(Reform):
@@ -10424,6 +10774,8 @@ def test_batch8_round30_regressions():
         },
     )
     assert bool(sim_3.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_3
+    gc.collect()
 
     # P2 #4: Fixed $3,000/mo QIT replacement with ordinary annual $372 taxable interest & $2,550 care -> False.
     class _QitFixedOrdinaryIntR30(Reform):
@@ -10459,6 +10811,8 @@ def test_batch8_round30_regressions():
         },
     )
     assert not bool(sim_4.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_4
+    gc.collect()
 
     # P2 #5: Separate applicant's direct July QIT input must NOT deny another applicant's annual alias.
     class _CombAliasRowIsoR30(Reform):
@@ -10518,6 +10872,8 @@ def test_batch8_round30_regressions():
     assert list(
         sim_5.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
     ) == [True, False]
+    del sim_5
+    gc.collect()
 
     # P2 #6: Separate signed annual dividend subtraction (-$240) with monthly interest $31 / div $0
     # yields $11/mo net exclusion (balance $2,550.06 > $2,550 -> False).
@@ -10557,6 +10913,8 @@ def test_batch8_round30_regressions():
         },
     )
     assert not bool(sim_6.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_6
+    gc.collect()
 
     # P2 #7 & #8: PA multi-month readmission span (month:2026-09:2) restores care projections,
     # while pre-window acute hospital span (month:2026-05:2) keeps discharged status -> False.
@@ -10604,6 +10962,8 @@ def test_batch8_round30_regressions():
     assert list(
         sim_7.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
     ) == [True, True]
+    del sim_7
+    gc.collect()
     # Also test pre-window discharge + acute span with NO explicit July setting (carried from June) -> False!
     sim_8 = Simulation(
         situation={
@@ -10696,6 +11056,8 @@ def test_batch8_round31_regressions():
         },
     )
     assert bool(sim_1.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_1
+    gc.collect()
 
     # 2. Annual STOCK inside a monthly alias must NOT be divided by 12.
     class _AnnualStockInMonthlyAliasR31(Reform):
@@ -10747,6 +11109,8 @@ def test_batch8_round31_regressions():
     )
     # 3000 + 60 = 3060 - 20 - 2555 = 485 * 6 = 2910 > 2550 -> False.
     assert not bool(sim_2.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_2
+    gc.collect()
 
     # 3. Delegating QIT unearned reform returning baseline $3,031 still excludes $31 interest.
     class _DelegatingQitUnearnedR31(Reform):
@@ -10782,6 +11146,8 @@ def test_batch8_round31_regressions():
         },
     )
     assert bool(sim_3.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_3
+    gc.collect()
 
     # 4. PA June-July hospital span overridden by exact July False keeps July NF care costs.
     sim_4 = Simulation(
@@ -10812,8 +11178,12 @@ def test_batch8_round31_regressions():
     )
     # 3000 - 20 - 2600 = 380 * 6 = 2280 <= 2550 -> True.
     assert bool(sim_4.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_4
+    gc.collect()
 
-    # 5. PA readmission isolation across two applicants (B's May-July span never flips discharged A).
+    # 5. PA readmission isolation across two applicants (A's Feb HCBS + Apr-May acute hospital
+    # carries INSTITUTIONAL into July with pathway=INSTITUTIONAL_MEDICALLY_NEEDY and stays
+    # discharged -> False, even when B has a Mar-Jun INSTITUTIONAL span -> True).
     sim_5 = Simulation(
         situation={
             "people": {
@@ -10821,10 +11191,10 @@ def test_batch8_round31_regressions():
                     "age": {YEAR: 75},
                     "is_ssi_aged_blind_disabled": {YEAR: True},
                     "medicaid_ltss_setting": {
-                        "2026-04": "HCBS",
-                        "month:2026-05:2": "INSTITUTIONAL",
+                        "2026-02": "HCBS",
+                        "month:2026-04:2": "INSTITUTIONAL",
                     },
-                    "medicaid_ltss_is_hospital_inpatient": {"month:2026-05:2": True},
+                    "medicaid_ltss_is_hospital_inpatient": {"month:2026-04:2": True},
                     "medicaid_ltss_waiver": {PERIOD: "NONE"},
                     "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
                     "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
@@ -10833,7 +11203,7 @@ def test_batch8_round31_regressions():
                 "readmit_b": {
                     "age": {YEAR: 75},
                     "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {"month:2026-05:3": "INSTITUTIONAL"},
+                    "medicaid_ltss_setting": {"month:2026-03:4": "INSTITUTIONAL"},
                     "medicaid_ltss_waiver": {PERIOD: "NONE"},
                     "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
                     "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
@@ -10850,9 +11220,13 @@ def test_batch8_round31_regressions():
             },
         }
     )
-    assert list(
-        sim_5.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
-    ) == [False, True]
+    assert (
+        sim_5.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[0]
+        == "INSTITUTIONAL_MEDICALLY_NEEDY"
+    )
+    assert not bool(sim_5.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_5
+    gc.collect()
 
     # 6. Nested monthly alias consuming annual declarative aggregate preserves float64 precision.
     class _NestedAnnualAggPrecisionR31(Reform):
@@ -10904,6 +11278,8 @@ def test_batch8_round31_regressions():
         },
     )
     assert bool(sim_6.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_6
+    gc.collect()
 
     # 7. Signed -$20 dividend offset preserved when ONLY July dividend report is $0 (no July interest report).
     class _SignedDivOffsetOneReportR31(Reform):
@@ -10940,3 +11316,459 @@ def test_batch8_round31_regressions():
     # Gross = 3000 + 30 - 20 = 3010; signed exclusion = 30 - 20 = 10 -> net unearned = 3000;
     # 3000 - 20 - 2554.99 = 425.01 * 6 = 2550.06 > 2550 -> False.
     assert not bool(sim_7.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+
+def test_batch8_round32_regressions():
+    """Verify all 11 Batch 8 Round-32 behavioral fixes (#1-#11)."""
+    from policyengine_core.periods import MONTH, YEAR as PE_YEAR
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import QuantityType, Variable
+    from policyengine_us.entities import Person
+
+    YEAR = "2026"
+    PERIOD = "2026-07"
+
+    # P2 #1: Expired child (end="2025-12-31") inside monthly alias does not raise TypeError.
+    class _ExpiredChildAliasR32(Reform):
+        def apply(self):
+            class r32_expired_child(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                label = "R32 expired child"
+                end = "2025-12-31"
+                default_value = 0
+
+            class r32_mo_alias(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                label = "R32 monthly alias"
+                adds = ["r32_expired_child"]
+
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = PE_YEAR
+                adds = ["alimony_income", "r32_mo_alias"]
+
+            if "r32_expired_child" not in self.variables:
+                self.add_variable(r32_expired_child)
+            if "r32_mo_alias" not in self.variables:
+                self.add_variable(r32_mo_alias)
+            self.update_variable(ssi_unearned_income)
+
+    sim_1 = Simulation(
+        reform=_ExpiredChildAliasR32,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "alimony_income": {YEAR: 36_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert bool(sim_1.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_1
+    gc.collect()
+
+    # P2 #2: Delegating QIT unearned reform preserves active SSI annual-source tracking.
+    class _DelegateQitAndAlimonyOnlyR32(Reform):
+        def apply(self):
+            orig = self.variables[
+                "medicaid_ltss_qit_adjusted_unearned_income"
+            ].get_formula(PERIOD)
+
+            class medicaid_ltss_qit_adjusted_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+
+                def formula(person, period, parameters):
+                    return orig(person, period, parameters)
+
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = PE_YEAR
+                adds = ["alimony_income"]
+
+            self.update_variable(medicaid_ltss_qit_adjusted_unearned_income)
+            self.update_variable(ssi_unearned_income)
+
+    sim_2 = Simulation(
+        reform=_DelegateQitAndAlimonyOnlyR32,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "alimony_income": {YEAR: 36_000.0},
+                    "interest_income": {YEAR: 372.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_554.99},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert not bool(sim_2.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_2
+    gc.collect()
+
+    # P2 #3: Monthly STOCK alias inside annual SSI unearned uses final month ($36,060 not $36,720).
+    class _MonthlyStockAliasR32(Reform):
+        def apply(self):
+            class r32_ann_stock(Variable):
+                value_type = float
+                entity = Person
+                definition_period = PE_YEAR
+                label = "R32 annual stock"
+                quantity_type = QuantityType.STOCK
+                default_value = 0
+
+            class r32_mo_stock(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                label = "R32 monthly stock"
+                quantity_type = QuantityType.STOCK
+                adds = ["r32_ann_stock"]
+
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = PE_YEAR
+                adds = ["alimony_income", "r32_mo_stock"]
+
+            if "r32_ann_stock" not in self.variables:
+                self.add_variable(r32_ann_stock)
+            if "r32_mo_stock" not in self.variables:
+                self.add_variable(r32_mo_stock)
+            self.update_variable(ssi_unearned_income)
+
+    sim_3 = Simulation(
+        reform=_MonthlyStockAliasR32,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "alimony_income": {YEAR: 36_000.0},
+                    "r32_ann_stock": {YEAR: 60.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_560.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert bool(sim_3.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_3
+    gc.collect()
+
+    # P2 #4: Negative combined investment alias offset (-$120) preserved in signed cap.
+    class _NegCombinedAliasR32(Reform):
+        def apply(self):
+            class r32_comb_inv(Variable):
+                value_type = float
+                entity = Person
+                definition_period = PE_YEAR
+                label = "R32 combined investment alias"
+                adds = ["interest_income", "dividend_income"]
+
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = PE_YEAR
+                adds = ["alimony_income", "interest_income", "dividend_income"]
+                subtracts = ["r32_comb_inv"]
+
+            if "r32_comb_inv" not in self.variables:
+                self.add_variable(r32_comb_inv)
+            self.update_variable(ssi_unearned_income)
+
+    sim_4 = Simulation(
+        reform=_NegCombinedAliasR32,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "alimony_income": {YEAR: 36_000.0},
+                    "interest_income": {YEAR: 360.0},
+                    "dividend_income": {YEAR: 240.0},
+                    "r32_comb_inv": {YEAR: 120.0},
+                    "medicaid_ltss_reported_interest_income": {PERIOD: 30.0},
+                    "medicaid_ltss_reported_dividend_income": {PERIOD: 20.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_554.99},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert not bool(sim_4.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_4
+    gc.collect()
+
+    # P2 #5: Midyear dated formula on monthly alias ($720 pension Jan-Jun only -> $36,360).
+    class _MidyearAliasFormulaR32(Reform):
+        def apply(self):
+            class r32_midyr_mo_base(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                label = "R32 midyear monthly alias"
+
+                def formula_2026_07_01(person, period, parameters):
+                    return np.zeros(person.count, dtype=np.float32)
+
+            r32_midyr_mo_base.__name__ = "r32_midyr_mo"
+
+            class r32_midyr_mo(Variable):
+                adds = ["pension_income"]
+
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = PE_YEAR
+                adds = ["alimony_income", "r32_midyr_mo"]
+
+            if "r32_midyr_mo" not in self.variables:
+                self.add_variable(r32_midyr_mo_base)
+            self.update_variable(r32_midyr_mo)
+            self.update_variable(ssi_unearned_income)
+
+    sim_5 = Simulation(
+        reform=_MidyearAliasFormulaR32,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "alimony_income": {YEAR: 36_000.0},
+                    "pension_income": {YEAR: 720.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_585.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert bool(sim_5.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_5
+    gc.collect()
+
+    # P2 #7: Multi-month hospital span honored by current-month pathway gate (-> UNMODELED / False).
+    sim_7 = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_hospital_inpatient": {"month:2026-06:2": True},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert (
+        sim_7.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[0]
+        == "UNMODELED"
+    )
+    assert not bool(sim_7.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_7
+    gc.collect()
+
+    # P2 #8: Dense post-build set_input updates PA hospital explicit provenance for both rows.
+    sim_8 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_hospital_inpatient": {"month:2026-06:2": True},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_600.0},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_hospital_inpatient": {PERIOD: False},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_600.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["a"]},
+                "m2": {"members": ["b"]},
+            },
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "PA"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "PA"}},
+            },
+        },
+    )
+    sim_8.set_input("medicaid_ltss_is_hospital_inpatient", PERIOD, [False, False])
+    assert list(
+        sim_8.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [True, True]
+    del sim_8
+    gc.collect()
+
+    # P2 #9: Abolishing medicaid_ltss_is_hospital_inpatient suppresses stored hospital span.
+    class _AbolishHospitalR32(Reform):
+        def apply(self):
+            from policyengine_core.parameters import Parameter
+
+            abol = self.parameters.gov.abolitions
+            if "medicaid_ltss_is_hospital_inpatient" not in abol.children:
+                abol.add_child(
+                    "medicaid_ltss_is_hospital_inpatient",
+                    Parameter(
+                        "medicaid_ltss_is_hospital_inpatient",
+                        data={"values": {"2026-01-01": True}},
+                    ),
+                )
+            else:
+                abol.medicaid_ltss_is_hospital_inpatient.update(
+                    start="2026-01-01", value=True
+                )
+
+    sim_9 = Simulation(
+        reform=_AbolishHospitalR32,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_hospital_inpatient": {"month:2026-06:2": True},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_600.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert bool(sim_9.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_9
+    gc.collect()
+
+    # P2 #10: WY annual-source QIT deposit preserves float64 cent residual ($297,018.01 -> $2,981.99 -> True).
+    sim_10 = Simulation(
+        situation={
+            "people": {
+                "wy": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "pension_income": {YEAR: 3_600_000.0},
+                    "medicaid_ltss_unearned_income_deposited_to_qit": {
+                        PERIOD: 297_018.01
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["wy"]}},
+            "households": {"h": {"members": ["wy"], "state_code": {YEAR: "WY"}}},
+        },
+    )
+    assert float(
+        sim_10.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(2_981.99, abs=0.005)
+    assert bool(sim_10.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_10
+    gc.collect()
+
+    # P2 #11: VA va_medicaid_ltss_locality_group carries forward per-person in mixed batch.
+    sim_11 = Simulation(
+        situation={
+            "people": {
+                "va_a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "va_medicaid_ltss_locality_group": {"2026-07": "GROUP_III"},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-08": 3_600.0
+                    },
+                    "medicaid_ltss_cost_of_care": {"2026-08": 3_000.0},
+                },
+                "va_b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-08": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-08": 1},
+                    "va_medicaid_ltss_locality_group": {"2026-08": "GROUP_I"},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-08": 3_600.0
+                    },
+                    "medicaid_ltss_cost_of_care": {"2026-08": 3_000.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["va_a"]},
+                "m2": {"members": ["va_b"]},
+            },
+            "households": {
+                "h1": {"members": ["va_a"], "state_code": {YEAR: "VA"}},
+                "h2": {"members": ["va_b"], "state_code": {YEAR: "VA"}},
+            },
+        },
+    )
+    assert (
+        sim_11.calculate("va_medicaid_ltss_locality_group", "2026-08").decode_to_str()[
+            0
+        ]
+        == "GROUP_III"
+    )
+    assert bool(sim_11.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0])
+    del sim_11
+    gc.collect()
+    gc.collect()

@@ -714,16 +714,32 @@ class medicaid_ltss_individual_countable_income(Variable):
             gross_unearned_f64 = where(
                 in_used_annual_unearned, in_gross_unearned, gross_unearned_f64
             )
+            _in_u_dep_raw = person(
+                "medicaid_ltss_unearned_income_deposited_to_qit", period
+            )
+            _in_u_dep_res = (
+                np.asarray(
+                    person(
+                        "medicaid_ltss_unearned_income_deposited_to_qit_precision_residual",
+                        period,
+                    ),
+                    dtype=np.float64,
+                )
+                if "medicaid_ltss_unearned_income_deposited_to_qit_precision_residual"
+                in tbs_vars
+                else np.zeros_like(in_gross_unearned, dtype=np.float64)
+            )
+            _in_u_dep_64 = np.where(
+                _in_u_dep_res != 0.0,
+                np.maximum(
+                    np.asarray(_in_u_dep_raw, dtype=np.float64) + _in_u_dep_res,
+                    0.0,
+                ),
+                _recover_cents(max_(_in_u_dep_raw, 0)),
+            )
             in_u_dep = np.minimum(
                 np.maximum(
-                    _recover_cents(
-                        max_(
-                            person(
-                                "medicaid_ltss_unearned_income_deposited_to_qit", period
-                            ),
-                            0,
-                        )
-                    )
+                    _in_u_dep_64
                     - _recover_cents(
                         max_(
                             person(

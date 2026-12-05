@@ -117,6 +117,7 @@ CARRY_FORWARD_MONTHLY_VARS = (
     "medicaid_ltss_home_market_value",
     "medicaid_ltss_home_encumbrances",
     "medicaid_ltss_home_ownership_share",
+    "va_medicaid_ltss_locality_group",
 )
 MN_EXPENSES_VAR = "medicaid_ltss_medically_needy_expenses"
 CARRY_SYNTH_BITMASK_VAR = "medicaid_ltss_carry_forward_synth_bitmask"
@@ -1451,6 +1452,16 @@ def install_ltss_mn_input_hooks():
                 period_obj = pe_periods.period(period)
             except Exception:
                 period_obj = period
+
+            if var_name in (
+                "medicaid_ltss_is_hospital_inpatient",
+                "medicaid_ltss_setting",
+            ):
+                rec_s = getattr(holder, "_ltss_set_inputs", None)
+                if not isinstance(rec_s, set):
+                    rec_s = set()
+                    holder._ltss_set_inputs = rec_s
+                rec_s.add((branch_name, period_obj))
 
             # Propagate post-build updates from a source month to any Holder-
             # marked synthetically carried months (survives branches & dump/restore).

@@ -2053,3 +2053,21 @@
           UNMODELED,
           UNMODELED,
         ]
+
+- name: Virginia prior-year birth_year with explicit current-year age 18 in ordinary NF remains UNMODELED
+  period: 2026-01
+  input:
+    people:
+      va_by25_age18_nf:
+        age: {2026: 18}
+        birth_year: {2025: 2007}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+    marital_units:
+      m1: {members: [va_by25_age18_nf]}
+    households:
+      h1: {members: [va_by25_age18_nf], state_code: {2025: VA, 2026: VA}}
+  output:
+    medicaid_ltss_financial_pathway: [UNMODELED]
