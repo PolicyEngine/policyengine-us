@@ -116,10 +116,13 @@ class medicaid_ltss_financial_pathway(Variable):
         "cost of care when gross income exceeds 300% of SSI, so all flagged "
         "ICF/IID applicants conservatively fail closed—separation-month "
         "married non-community-spouse applicants, post-separation "
-        "same-facility couples sharing a room via "
-        "ky_medicaid_ltss_spouses_share_same_room per MS 3540 p. 273 "
-        "[continuing same-facility spouses in separate rooms use individual "
-        "SPECIAL_INCOME budgeting], and "
+        "same-facility ABD couples jointly applying for or receiving "
+        "institutional Medicaid and sharing a room via "
+        "ky_medicaid_ltss_spouses_share_same_room and "
+        "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility "
+        "per MS 3540 p. 273 [continuing same-facility spouses in separate "
+        "rooms, single-applicant shared-room stays, and ABD+MAGI mixed couples "
+        "use individual SPECIAL_INCOME budgeting], and "
         "separation-month minors < 18 fail closed), and Arkansas aged, blind, "
         "or disabled NF/ICF-IID residents (AR MS H-111 / E-502; acute "
         "hospital stays and entry-month dual-institutional couples flagged "
@@ -282,6 +285,14 @@ class medicaid_ltss_financial_pathway(Variable):
                             & person.marital_unit(
                                 "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
                                 period,
+                            )
+                            & (
+                                person.marital_unit.sum(
+                                    person(
+                                        "is_ssi_aged_blind_disabled", period.this_year
+                                    )
+                                )
+                                >= 2
                             )
                         )
                     )

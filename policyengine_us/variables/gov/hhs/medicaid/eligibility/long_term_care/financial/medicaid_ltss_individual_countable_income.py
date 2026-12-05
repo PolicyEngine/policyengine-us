@@ -1062,7 +1062,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             0.0,
         ),
     )
-    # Arkansas MS H-112 (eff. 08/29/22) & 20 CFR 416.1103(a)(3),(5):
+    # Arkansas MS H-112 (eff. 08/29/22) & 20 CFR 416.1103(a)(5)(i)-(ii):
     # qualifying LTCI medical reimbursements/restricted payments are
     # month-scoped for Arkansas (preserving Colorado carry-forward on the
     # shared input); MS H-401 disregards temporary first-3-month

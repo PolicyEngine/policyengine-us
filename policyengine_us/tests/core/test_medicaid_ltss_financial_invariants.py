@@ -10045,3 +10045,305 @@ def test_batch6_ltci_axis_regressions():
         sim_r36_7.calculate("medicaid_ltss_countable_income", "2026-08")[1]
     ) == pytest.approx(2_500.0, abs=1e-4)
     assert bool(sim_r36_7.calculate("is_medicaid_ltss_income_eligible", "2026-08")[1])
+
+    # R37 P1 #7: Updating CO July LTCI via set_input ($1,000 -> $2,000) updates synthetic August carry.
+    sim_r36_7.set_input(
+        "medicaid_ltss_long_term_care_insurance_income", "2026-07", [1_000.0, 2_000.0]
+    )
+    assert float(
+        sim_r36_7.calculate("medicaid_ltss_long_term_care_insurance_income", "2026-08")[
+            1
+        ]
+    ) == pytest.approx(2_000.0, abs=1e-4)
+
+    # R37 P1 #2: Axis override preserves replaced static entry's insertion position
+    # ({"2026": 200, "year:2026-07": 18000} + 2026 axis $12k-$24k -> July [1000, 2000]).
+    sim_r37_2 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {
+                        "2026": 200.0,
+                        "year:2026-07": 18_000.0,
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "AR"}}},
+            "axes": [
+                [
+                    {
+                        "name": "medicaid_ltss_long_term_care_insurance_income",
+                        "period": "2026",
+                        "index": 0,
+                        "min": 12_000.0,
+                        "max": 24_000.0,
+                        "count": 2,
+                    }
+                ]
+            ],
+        }
+    )
+    assert list(
+        sim_r37_2.calculate("medicaid_ltss_long_term_care_insurance_income", "2026-07")
+    ) == pytest.approx([1_000.0, 2_000.0], abs=1e-4)
+
+    # R37 P1 #3a: Equivalent static periods {"2026": 24000, "month:2026-01:12": 12000} -> July $1,000.
+    sim_r37_3a = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {
+                        "2026": 24_000.0,
+                        "month:2026-01:12": 12_000.0,
+                    },
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {"2026-07": 500.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "AR"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "AR"}},
+            },
+        }
+    )
+    assert float(
+        sim_r37_3a.calculate(
+            "medicaid_ltss_long_term_care_insurance_income", "2026-07"
+        )[0]
+    ) == pytest.approx(1_000.0, abs=1e-4)
+
+    # R37 P1 #3b & #4: Under set_input=None, year:2026:1 builds cleanly without KeyError,
+    # and overlapping Feb-start ($5k-$6k) vs Jan-start ($1k-$1.5k) picks Feb-start in July.
+    sim_r37_3b = Simulation(
+        reform=_NoSetInputLtciReform,
+        situation={
+            "people": {
+                "a": {"age": {YEAR: 75}},
+                "b": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {"2026-07": 500.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "AR"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "AR"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "medicaid_ltss_long_term_care_insurance_income",
+                        "period": "year:2026:1",
+                        "index": 0,
+                        "min": 1_000.0,
+                        "max": 2_000.0,
+                        "count": 2,
+                    }
+                ]
+            ],
+        },
+    )
+    assert list(
+        sim_r37_3b.calculate(
+            "medicaid_ltss_long_term_care_insurance_income", "2026-07"
+        )[0::2]
+    ) == pytest.approx([1_000.0, 2_000.0], abs=1e-4)
+
+    sim_r37_4 = Simulation(
+        reform=_NoSetInputLtciReform,
+        situation={
+            "people": {
+                "a": {"age": {YEAR: 75}},
+                "b": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {"2026-07": 500.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "AR"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "AR"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "medicaid_ltss_long_term_care_insurance_income",
+                        "period": "year:2026-02",
+                        "index": 0,
+                        "min": 5_000.0,
+                        "max": 6_000.0,
+                        "count": 2,
+                    },
+                    {
+                        "name": "medicaid_ltss_long_term_care_insurance_income",
+                        "period": "2026",
+                        "index": 0,
+                        "min": 1_000.0,
+                        "max": 1_500.0,
+                        "count": 2,
+                    },
+                ]
+            ],
+        },
+    )
+    assert list(
+        sim_r37_4.calculate("medicaid_ltss_long_term_care_insurance_income", "2026-07")[
+            0::2
+        ]
+    ) == pytest.approx([5_000.0, 6_000.0], abs=1e-4)
+
+    # R37 P1 #5: CO 2025 annual $12k carries $1,000 into Aug 2026 alongside AR 2026 + third Sept input.
+    sim_r37_5 = Simulation(
+        situation={
+            "people": {
+                "ar_p": {
+                    "age": {"2025": 74, YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {YEAR: 12_000.0},
+                },
+                "co_25": {
+                    "age": {"2025": 74, YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {"2025": 12_000.0},
+                },
+                "co_jul": {
+                    "age": {"2025": 74, YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {
+                        "2026-07": 1_000.0
+                    },
+                },
+                "other_sep": {
+                    "age": {"2025": 74, YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {"2026-09": 500.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["ar_p"]},
+                "m2": {"members": ["co_25"]},
+                "m3": {"members": ["co_jul"]},
+                "m4": {"members": ["other_sep"]},
+            },
+            "households": {
+                "h1": {"members": ["ar_p"], "state_code": {"2025": "AR", YEAR: "AR"}},
+                "h2": {"members": ["co_25"], "state_code": {"2025": "CO", YEAR: "CO"}},
+                "h3": {"members": ["co_jul"], "state_code": {"2025": "CO", YEAR: "CO"}},
+                "h4": {
+                    "members": ["other_sep"],
+                    "state_code": {"2025": "AR", YEAR: "AR"},
+                },
+            },
+        }
+    )
+    assert float(
+        sim_r37_5.calculate("medicaid_ltss_long_term_care_insurance_income", "2026-08")[
+            1
+        ]
+    ) == pytest.approx(1_000.0, abs=1e-4)
+    assert [
+        float(
+            sim_r37_5.calculate("medicaid_ltss_long_term_care_insurance_income", m)[2]
+        )
+        for m in ("2026-08", "2026-09", "2026-10")
+    ] == pytest.approx([1_000.0, 1_000.0, 1_000.0], abs=1e-4)
+
+    # R37 P1 #6: Synthetic carry never overrides auto_carry_over_input_variables=False or an active formula.
+    class _LtciFormula250Reform(Reform):
+        def apply(self):
+            from policyengine_core.variables import Variable
+
+            class medicaid_ltss_long_term_care_insurance_income(Variable):
+                def formula(person, period, parameters):
+                    return np.full(person.count, 250.0, dtype=np.float32)
+
+            self.update_variable(medicaid_ltss_long_term_care_insurance_income)
+
+    sim_r37_6f = Simulation(
+        reform=_LtciFormula250Reform,
+        situation={
+            "people": {
+                "ar_p": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {YEAR: 12_000.0},
+                },
+                "co_p": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {
+                        "2026-07": 1_000.0
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["ar_p"]}, "m2": {"members": ["co_p"]}},
+            "households": {
+                "h1": {"members": ["ar_p"], "state_code": {YEAR: "AR"}},
+                "h2": {"members": ["co_p"], "state_code": {YEAR: "CO"}},
+            },
+        },
+    )
+    assert float(
+        sim_r37_6f.calculate(
+            "medicaid_ltss_long_term_care_insurance_income", "2026-08"
+        )[1]
+    ) == pytest.approx(250.0, abs=1e-4)
+
+    class _NoCarryReform(Reform):
+        def apply(self):
+            self.auto_carry_over_input_variables = False
+
+    sim_r37_6nc = Simulation(
+        reform=_NoCarryReform,
+        situation={
+            "people": {
+                "ar_p": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {YEAR: 12_000.0},
+                },
+                "co_p": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {
+                        "2026-07": 1_000.0
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["ar_p"]}, "m2": {"members": ["co_p"]}},
+            "households": {
+                "h1": {"members": ["ar_p"], "state_code": {YEAR: "AR"}},
+                "h2": {"members": ["co_p"], "state_code": {YEAR: "CO"}},
+            },
+        },
+    )
+    assert float(
+        sim_r37_6nc.calculate(
+            "medicaid_ltss_long_term_care_insurance_income", "2026-08"
+        )[1]
+    ) == pytest.approx(0.0, abs=1e-4)
+
+    # R37 P2 #1: Fresh-interpreter check verifies malformed first axis build clears
+    # _PENDING_LTCI_MULTIDIM before any earlier axis build has installed hooks.
+    import subprocess
+    import sys
+
+    fresh_code = (
+        "import pytest\n"
+        "from policyengine_core.errors import SituationParsingError\n"
+        "from policyengine_us import Simulation\n"
+        "from policyengine_us.system import _PENDING_LTCI_MULTIDIM\n"
+        "with pytest.raises(SituationParsingError):\n"
+        "    Simulation(situation={\n"
+        "        'people': {'a': {'age': {'2026': 75}, 'medicaid_ltss_long_term_care_insurance_income': {'2026-07': 500.0}}},\n"
+        "        'marital_units': {'m': {'members': ['a', 'missing_person']}},\n"
+        "        'households': {'h': {'members': ['a'], 'state_code': {'2026': 'AR'}}},\n"
+        "        'axes': [[{'name': 'medicaid_ltss_long_term_care_insurance_income', 'period': '2026', 'index': 0, 'min': 12000.0, 'max': 24000.0, 'count': 2}]],\n"
+        "    })\n"
+        "assert _PENDING_LTCI_MULTIDIM.get() is None\n"
+    )
+    proc_fresh = subprocess.run(
+        [sys.executable, "-c", fresh_code],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc_fresh.returncode == 0, proc_fresh.stderr

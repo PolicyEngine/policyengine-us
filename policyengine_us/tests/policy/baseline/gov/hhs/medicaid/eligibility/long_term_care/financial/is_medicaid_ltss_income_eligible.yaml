@@ -5233,6 +5233,25 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 3_100
         ar_medicaid_ltss_excluded_income: 200
+      ar_qit_post_establishment_only_payback_fails:
+        # Conflict us-ar:medicaid-ltss-qit-payback-scope (42 U.S.C. § 1396p(d)(4)(B)(ii) vs AR MS H-111 p. 263):
+        # a trust whose payback clause covers only post-establishment Medicaid assistance fails federal
+        # total-assistance payback, so callers omit the non-qualifying deposit -> $3,500 > $2,982 -> false.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+      ar_qit_federal_total_payback_passes:
+        # Conflict us-ar:medicaid-ltss-qit-payback-scope (42 U.S.C. § 1396p(d)(4)(B)(ii)):
+        # a trust compliant with federal total-medical-assistance payback excludes the qualifying $600 deposit
+        # ($3,500 - $600 = $2,900 <= $2,982 -> true).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 600
     marital_units:
       m1: {members: [ok_at_cap_passes]}
       m2: {members: [ok_jan_mipt_below_7535_passes]}
@@ -5249,6 +5268,8 @@
       m12: {members: [ar_va_ume_excluded_passes]}
       m13: {members: [ar_life_insurance_dividend_counts_fails]}
       m14: {members: [ar_temp_ssi_excluded_passes]}
+      m15: {members: [ar_qit_post_establishment_only_payback_fails]}
+      m16: {members: [ar_qit_federal_total_payback_passes]}
     households:
       h_ok:
         members:
@@ -5278,11 +5299,13 @@
             ar_va_ume_excluded_passes,
             ar_life_insurance_dividend_counts_fails,
             ar_temp_ssi_excluded_passes,
+            ar_qit_post_establishment_only_payback_fails,
+            ar_qit_federal_total_payback_passes,
           ]
         state_code: {2026: AR}
   output:
-    medicaid_ltss_countable_income: [2_982, 0, 7_535, 4_000, 2_900, 2_970, 2_900, 2_900, 0, 2_000, 2_982, 2_500, 2_950, 3_010, 2_900]
-    is_medicaid_ltss_income_eligible: [true, true, false, false, true, true, true, true, true, true, true, true, true, false, true]
+    medicaid_ltss_countable_income: [2_982, 0, 7_535, 4_000, 2_900, 2_970, 2_900, 2_900, 0, 2_000, 2_982, 2_500, 2_950, 3_010, 2_900, 3_500, 2_900]
+    is_medicaid_ltss_income_eligible: [true, true, false, false, true, true, true, true, true, true, true, true, true, false, true, false, true]
 
 - name: Case 74, Oklahoma July 1, 2026 rebased MIPT ceiling ($7,637 per OK SPA 26-0013) and strict > $2,982 floor (OAC 317:35-5-41.6(a)(6)(B)(i)).
   period: 2026-07
