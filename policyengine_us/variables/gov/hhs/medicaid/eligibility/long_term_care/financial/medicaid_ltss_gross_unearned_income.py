@@ -44,14 +44,89 @@ class medicaid_ltss_gross_unearned_income(Variable):
         if not use_annual.any():
             return np.maximum(reported, 0.0)
         year = period.this_year
-        sources = parameters(year).gov.ssa.ssi.income.sources.unearned
         tbs_vars = (
             person.simulation.tax_benefit_system.variables
             if getattr(person, "simulation", None) is not None
             else {}
         )
-        all_sources_are_vars = all(source in tbs_vars for source in sources)
         branch_name = getattr(person.simulation, "branch_name", "default")
+        unearned_holder = (
+            person.get_holder("ssi_unearned_income")
+            if getattr(person, "simulation", None) is not None
+            else None
+        )
+        ssi_reformed = False
+        if getattr(person, "simulation", None) is not None:
+            from policyengine_us.system import system as _baseline_system
+
+            var_obj = tbs_vars.get("ssi_unearned_income")
+            base_obj = _baseline_system.variables.get("ssi_unearned_income")
+            if var_obj is None or base_obj is None:
+                ssi_reformed = True
+            else:
+                var_fn = var_obj.get_formula(year)
+                base_fn = base_obj.get_formula(year)
+                var_end = getattr(var_obj, "end", None)
+                base_end = getattr(base_obj, "end", None)
+                end_changed = var_end != base_end and (
+                    var_end is not None and str(var_end) < str(year.start)
+                ) != (base_end is not None and str(base_end) < str(year.start))
+                abolished = False
+                try:
+                    abolitions = parameters(year).gov.abolitions
+                    abolished = "ssi_unearned_income" in abolitions and bool(
+                        abolitions["ssi_unearned_income"]
+                    )
+                except Exception:
+                    pass
+                ssi_reformed = (
+                    getattr(var_obj, "is_neutralized", False)
+                    or getattr(var_obj, "is_deleted", False)
+                    or abolished
+                    or end_changed
+                    or getattr(var_obj, "definition_period", None)
+                    != getattr(base_obj, "definition_period", None)
+                    or getattr(var_obj, "defined_for", None)
+                    != getattr(base_obj, "defined_for", None)
+                    or getattr(var_obj, "default_value", None)
+                    != getattr(base_obj, "default_value", None)
+                    or getattr(var_obj, "adds", None) != getattr(base_obj, "adds", None)
+                    or getattr(var_obj, "subtracts", None)
+                    != getattr(base_obj, "subtracts", None)
+                    or (
+                        var_fn is not base_fn
+                        and (
+                            var_fn is None
+                            or base_fn is None
+                            or getattr(var_fn, "__code__", None)
+                            != getattr(base_fn, "__code__", None)
+                        )
+                    )
+                )
+        ssi_year_direct = (
+            unearned_holder is not None
+            and year in unearned_holder.get_input_periods(branch_name=branch_name)
+        )
+        ssi_overridden = ssi_year_direct or ssi_reformed
+        if ssi_overridden:
+            ssi_var_cur = tbs_vars.get("ssi_unearned_income")
+            if (
+                not ssi_year_direct
+                and ssi_var_cur is not None
+                and getattr(ssi_var_cur, "definition_period", None) == MONTH
+            ):
+                yr_num = year.start.year
+                ssi_unearned_value = np.zeros_like(reported, dtype=np.float64)
+                for m_i in range(1, 13):
+                    ssi_unearned_value = ssi_unearned_value + _recover_cents(
+                        person("ssi_unearned_income", f"{yr_num}-{m_i:02d}")
+                    )
+            else:
+                ssi_unearned_value = _recover_cents(person("ssi_unearned_income", year))
+            annual_default = np.maximum(ssi_unearned_value / float(MONTHS_IN_YEAR), 0.0)
+            return where(use_annual, annual_default, np.maximum(reported, 0.0))
+        sources = parameters(year).gov.ssa.ssi.income.sources.unearned
+        all_sources_are_vars = all(source in tbs_vars for source in sources)
 
         def _is_unmodified_leaf_base(var_name):
             if getattr(person, "simulation", None) is None:

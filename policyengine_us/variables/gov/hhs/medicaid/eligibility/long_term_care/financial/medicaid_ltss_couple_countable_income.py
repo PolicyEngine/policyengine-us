@@ -422,9 +422,21 @@ class medicaid_ltss_couple_countable_income(Variable):
                 e_cov - e_cov_dep,
                 0.0,
             )
+            is_temp_hosp_from_ltss_facility = person(
+                "medicaid_ltss_is_temporary_hospitalization_from_nursing_facility",
+                period,
+            ) | person(
+                "medicaid_ltss_is_temporary_hospitalization_from_icf_iid",
+                period,
+            )
             e_no_qit = (
                 person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
                 | person("or_medicaid_ltss_income_trust_invalid", period)
+                | (
+                    (state == states.TN)
+                    & person("medicaid_ltss_is_hospital_inpatient", period)
+                    & (~is_temp_hosp_from_ltss_facility)
+                )
                 | (state == states.WA)
                 | (state == states.CO)
             )
@@ -660,10 +672,22 @@ class medicaid_ltss_couple_countable_income(Variable):
                 u_cov - u_cov_dep,
                 0.0,
             )
+            is_temp_hosp_from_ltss_u = person(
+                "medicaid_ltss_is_temporary_hospitalization_from_nursing_facility",
+                period,
+            ) | person(
+                "medicaid_ltss_is_temporary_hospitalization_from_icf_iid",
+                period,
+            )
             u_no_qit = (
                 person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
                 | person("co_medicaid_ltss_income_trust_invalid", period)
                 | person("or_medicaid_ltss_income_trust_invalid", period)
+                | (
+                    (state == states.TN)
+                    & person("medicaid_ltss_is_hospital_inpatient", period)
+                    & (~is_temp_hosp_from_ltss_u)
+                )
                 | (state == states.WA)
             )
             own_unearned = where(

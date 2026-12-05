@@ -1,0 +1,581 @@
+"""Synchronize precision residuals and LTSS determination provenance across Core paths."""
+
+from contextvars import ContextVar
+from functools import wraps
+
+import numpy as np
+
+from policyengine_core import periods as pe_periods
+from policyengine_core.holders import Holder
+from policyengine_core.simulations import Simulation as CoreSimulation
+from policyengine_core.simulations.simulation_builder import SimulationBuilder
+from policyengine_core.tools import simulation_dumper
+
+LTSS_PRECISION_PAIRS = (
+    (
+        "medicaid_ltss_home_market_value",
+        "medicaid_ltss_home_market_value_precision_residual",
+    ),
+    (
+        "medicaid_ltss_home_encumbrances",
+        "medicaid_ltss_home_encumbrances_precision_residual",
+    ),
+    (
+        "medicaid_ltss_individual_countable_resources",
+        "medicaid_ltss_individual_countable_resources_precision_residual",
+    ),
+    (
+        "medicaid_ltss_countable_resources",
+        "medicaid_ltss_countable_resources_precision_residual",
+    ),
+    (
+        "medicaid_ltss_non_delaware_community_spouse_countable_resources",
+        "medicaid_ltss_non_delaware_community_spouse_countable_resources_precision_residual",
+    ),
+    (
+        "medicaid_ltss_community_spouse_countable_resources",
+        "medicaid_ltss_community_spouse_countable_resources_precision_residual",
+    ),
+    (
+        "medicaid_ltss_csra_resources_awaiting_transfer",
+        "medicaid_ltss_csra_resources_awaiting_transfer_precision_residual",
+    ),
+    (
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization_precision_residual",
+    ),
+    (
+        "nm_medicaid_ltss_prior_csra_award",
+        "nm_medicaid_ltss_prior_csra_award_precision_residual",
+    ),
+    (
+        "tn_medicaid_ltss_declined_csrma",
+        "tn_medicaid_ltss_declined_csrma_precision_residual",
+    ),
+    (
+        "medicaid_ltss_csra",
+        "medicaid_ltss_csra_precision_residual",
+    ),
+)
+LTSS_PRECISION_MAP = dict(LTSS_PRECISION_PAIRS)
+LTSS_DERIVED_PRECISION_KEYS = frozenset(
+    (
+        "medicaid_ltss_countable_resources",
+        "medicaid_ltss_community_spouse_countable_resources",
+    )
+)
+LTSS_EXPLICIT_MARKER_PAIRS = (
+    (
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization_explicit_marker",
+    ),
+    (
+        "nm_medicaid_ltss_prior_csra_award",
+        "nm_medicaid_ltss_prior_csra_award_explicit_marker",
+    ),
+)
+LTSS_EXPLICIT_MARKER_MAP = dict(LTSS_EXPLICIT_MARKER_PAIRS)
+
+_INIT_VAR = "medicaid_ltss_is_initial_eligibility_determination"
+_INIT_MARKER_VAR = "nm_medicaid_ltss_explicit_initial_determination"
+_IN_BUILDER_LOAD = ContextVar("ltss_in_builder_load", default=False)
+_IN_SYNC = ContextVar("ltss_in_sync", default=False)
+
+
+def _ltss_enabled(sim):
+    tbs = getattr(sim, "tax_benefit_system", None)
+    return bool(getattr(tbs, "_ltss_input_sync", False))
+
+
+def _eval_numeric_value(value):
+    if isinstance(value, str):
+        from policyengine_core.tools import eval_expression
+
+        return eval_expression(value)
+    if isinstance(value, (list, tuple)) and any(isinstance(x, str) for x in value):
+        from policyengine_core.tools import eval_expression
+
+        return [eval_expression(x) if isinstance(x, str) else x for x in value]
+    if isinstance(value, np.ndarray) and value.dtype.kind in "OSU":
+        from policyengine_core.tools import eval_expression
+
+        return np.array(
+            [eval_expression(x) if isinstance(x, str) else x for x in value.flat],
+            dtype=np.float64,
+        ).reshape(value.shape)
+    return value
+
+
+def _compute_residual_f32(value):
+    if isinstance(value, np.ndarray) and value.dtype == np.float32:
+        return np.zeros_like(value, dtype=np.float32)
+    value = _eval_numeric_value(value)
+    arr64 = np.asarray(value, dtype=np.float64)
+    return np.where(
+        np.isfinite(arr64),
+        arr64 - arr64.astype(np.float32).astype(np.float64),
+        0.0,
+    ).astype(np.float32)
+
+
+def install_ltss_input_sync():
+    """Install Core hooks so flat dicts, axes, and plain Core branches stay synced."""
+    if getattr(Holder.set_input, "_syncs_ltss_inputs", False):
+        return
+
+    orig_holder_set_input = Holder.set_input
+
+    def _delete_non_input_preserving_inputs(
+        h, known_periods_to_delete, in_periods, b_name
+    ):
+        if not known_periods_to_delete:
+            return
+        saved_inputs = {}
+        for inp_p in in_periods:
+            if any(
+                inp_p.start <= kp.stop and kp.start <= inp_p.stop
+                for kp in known_periods_to_delete
+            ):
+                arr = h.get_array(inp_p, branch_name=b_name)
+                if arr is not None:
+                    saved_inputs[inp_p] = arr.copy()
+        for kp in known_periods_to_delete:
+            h.delete_arrays(kp, branch_name=b_name)
+        for inp_p, arr_copy in saved_inputs.items():
+            orig_holder_set_input(h, inp_p, arr_copy, branch_name=b_name)
+
+    def _init_write_is_unchanged(sim_obj, holder, p_obj, array, b_name):
+        try:
+            if p_obj not in set(holder.get_input_periods(branch_name=b_name)):
+                return False
+            prev_arr = holder.get_array(p_obj, branch_name=b_name)
+            if prev_arr is None:
+                return False
+            new_bool = np.broadcast_to(np.asarray(array, dtype=bool), prev_arr.shape)
+            if not np.array_equal(np.asarray(prev_arr, dtype=bool), new_bool):
+                return False
+            marker_holder = sim_obj.get_holder(_INIT_MARKER_VAR)
+            if marker_holder is None:
+                return False
+            if p_obj not in set(marker_holder.get_input_periods(branch_name=b_name)):
+                return False
+            prev_m = marker_holder.get_array(p_obj, branch_name=b_name)
+            if prev_m is None:
+                return False
+            n_people = sim_obj.populations["person"].count
+            expected_m = np.broadcast_to(
+                np.where(np.asarray(array, dtype=bool), 1, -1).astype(np.int32),
+                (n_people,),
+            )
+            return bool(np.array_equal(np.asarray(prev_m, dtype=np.int32), expected_m))
+        except Exception:
+            return False
+
+    def _invalidate_init_dependents(sim_obj, p_obj, b_name):
+        if getattr(sim_obj, "parent_branch", None) is not None:
+            sim_obj._drop_values_that_may_depend_on(_INIT_VAR, p_obj)
+            sim_obj._drop_values_that_may_depend_on(
+                "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
+                p_obj,
+            )
+            scan_bns = {b_name, getattr(sim_obj, "branch_name", "default")}
+            has_warmed_ltss = False
+            for dep_var in (
+                "medicaid_ltss_csra",
+                "medicaid_ltss_csra_resource_eligible",
+                "medicaid_ltss_home_equity_eligible",
+                "is_medicaid_ltss_financial_threshold_eligible",
+            ):
+                try:
+                    dep_h = sim_obj.get_holder(dep_var)
+                    if dep_h is not None:
+                        for scan_bn in scan_bns:
+                            in_ps = set(dep_h.get_input_periods(branch_name=scan_bn))
+                            if any(
+                                kp not in in_ps
+                                for kp in dep_h.get_known_periods(branch_name=scan_bn)
+                            ):
+                                has_warmed_ltss = True
+                                break
+                        if has_warmed_ltss:
+                            break
+                except Exception:
+                    pass
+            if has_warmed_ltss:
+                drop_fn = getattr(sim_obj, "_drop_computed", None)
+                if callable(drop_fn):
+                    drop_fn(0)
+                else:
+                    drop_all = getattr(sim_obj, "drop_computed_arrays", None)
+                    if callable(drop_all):
+                        drop_all()
+            return
+        for self_var in (_INIT_VAR, _INIT_MARKER_VAR):
+            try:
+                sh = sim_obj.get_holder(self_var)
+                if sh is not None:
+                    s_in = set(sh.get_input_periods(branch_name=b_name))
+                    to_del = [
+                        kp
+                        for kp in list(sh.get_known_periods(branch_name=b_name))
+                        if kp not in s_in and kp.start > p_obj.start
+                    ]
+                    _delete_non_input_preserving_inputs(sh, to_del, s_in, b_name)
+                    fc_i = getattr(sim_obj, "_fast_cache", None)
+                    if isinstance(fc_i, dict):
+                        for k in [
+                            ck
+                            for ck in fc_i
+                            if isinstance(ck, tuple)
+                            and len(ck) >= 2
+                            and ck[0] == self_var
+                            and ck[1] not in s_in
+                            and ck[1].start > p_obj.start
+                        ]:
+                            fc_i.pop(k, None)
+            except Exception:
+                pass
+        for dep_var in (
+            "medicaid_ltss_csra",
+            "medicaid_ltss_csra_resource_eligible",
+            "medicaid_ltss_home_equity_eligible",
+            "is_medicaid_ltss_financial_threshold_eligible",
+        ):
+            try:
+                dep_h = sim_obj.get_holder(dep_var)
+                if dep_h is not None:
+                    in_periods = set(dep_h.get_input_periods(branch_name=b_name))
+                    to_del = [
+                        known_p
+                        for known_p in list(dep_h.get_known_periods(branch_name=b_name))
+                        if known_p not in in_periods
+                    ]
+                    _delete_non_input_preserving_inputs(
+                        dep_h, to_del, in_periods, b_name
+                    )
+                    fc = getattr(sim_obj, "_fast_cache", None)
+                    if isinstance(fc, dict):
+                        for k in [
+                            ck
+                            for ck in fc
+                            if isinstance(ck, tuple)
+                            and len(ck) >= 2
+                            and ck[0] == dep_var
+                            and ck[1] not in in_periods
+                        ]:
+                            fc.pop(k, None)
+            except Exception:
+                pass
+
+    @wraps(orig_holder_set_input)
+    def synced_holder_set_input(holder, period, array, branch_name="default"):
+        sim = getattr(holder, "simulation", None)
+        init_unchanged = False
+        orig_arg = array
+        if (
+            not _IN_SYNC.get()
+            and not _IN_BUILDER_LOAD.get()
+            and sim is not None
+            and _ltss_enabled(sim)
+            and holder.variable.name == _INIT_VAR
+        ):
+            p_chk = pe_periods.period(period)
+            init_unchanged = _init_write_is_unchanged(
+                sim, holder, p_chk, array, branch_name
+            )
+            if init_unchanged:
+                prev_arr = holder.get_array(p_chk, branch_name=branch_name)
+                if prev_arr is not None:
+                    orig_arg = np.broadcast_to(
+                        np.asarray(array, dtype=prev_arr.dtype), prev_arr.shape
+                    ).copy()
+        result = orig_holder_set_input(holder, period, orig_arg, branch_name)
+        if init_unchanged or _IN_SYNC.get():
+            return result
+        if sim is None or not _ltss_enabled(sim):
+            return result
+        var_name = holder.variable.name
+        in_builder = _IN_BUILDER_LOAD.get()
+        token = _IN_SYNC.set(True)
+        try:
+            p_obj = pe_periods.period(period)
+            if var_name in LTSS_PRECISION_MAP:
+                # During build_from_entities / restore_simulation, precision
+                # residuals were already populated by preprocess_situation or
+                # expand_axes (and restored dumps carry their own residuals).
+                if not in_builder:
+                    res_var = LTSS_PRECISION_MAP[var_name]
+                    try:
+                        res_holder = sim.get_holder(res_var)
+                        if res_holder is not None:
+                            lo = _compute_residual_f32(array)
+                            orig_holder_set_input(res_holder, p_obj, lo, branch_name)
+                    except Exception:
+                        pass
+            if var_name in LTSS_EXPLICIT_MARKER_MAP and (
+                not in_builder or branch_name != "default"
+            ):
+                marker_var = LTSS_EXPLICIT_MARKER_MAP[var_name]
+                try:
+                    m_holder = sim.get_holder(marker_var)
+                    if m_holder is not None:
+                        n_people = sim.populations["person"].count
+                        orig_holder_set_input(
+                            m_holder,
+                            p_obj,
+                            np.ones(n_people, dtype=bool),
+                            branch_name,
+                        )
+                except Exception:
+                    pass
+            if var_name == _INIT_VAR and (not in_builder or branch_name != "default"):
+                try:
+                    rec = getattr(holder, "_ltss_set_inputs", None)
+                    holder._ltss_set_inputs = (
+                        frozenset(rec) if rec is not None else frozenset()
+                    ) | {(branch_name, p_obj)}
+                except Exception:
+                    pass
+                try:
+                    marker_holder = sim.get_holder(_INIT_MARKER_VAR)
+                    if marker_holder is not None:
+                        n_people = sim.populations["person"].count
+                        marker_vals = np.broadcast_to(
+                            np.where(np.asarray(array, dtype=bool), 1, -1).astype(
+                                np.int32
+                            ),
+                            (n_people,),
+                        ).copy()
+                        orig_holder_set_input(
+                            marker_holder, p_obj, marker_vals, branch_name
+                        )
+                except Exception:
+                    pass
+                if not in_builder:
+                    _invalidate_init_dependents(sim, p_obj, branch_name)
+            elif (
+                var_name
+                == "medicaid_ltss_couple_countable_resources_at_first_institutionalization"
+                and not in_builder
+            ):
+                _invalidate_init_dependents(sim, p_obj, branch_name)
+        finally:
+            _IN_SYNC.reset(token)
+        return result
+
+    synced_holder_set_input._syncs_ltss_inputs = True
+    Holder.set_input = synced_holder_set_input
+
+    orig_core_set_input = CoreSimulation.set_input
+
+    @wraps(orig_core_set_input)
+    def synced_core_set_input(self, variable_name, period, value):
+        init_unchanged = False
+        orig_val = value
+        if (
+            not _IN_SYNC.get()
+            and not _IN_BUILDER_LOAD.get()
+            and _ltss_enabled(self)
+            and variable_name == _INIT_VAR
+        ):
+            p_chk = pe_periods.period(period)
+            h_chk = self.get_holder(_INIT_VAR)
+            if h_chk is not None:
+                init_unchanged = _init_write_is_unchanged(
+                    self, h_chk, p_chk, value, self.branch_name
+                )
+                if init_unchanged:
+                    prev_arr = h_chk.get_array(p_chk, branch_name=self.branch_name)
+                    if prev_arr is not None:
+                        orig_val = np.broadcast_to(
+                            np.asarray(value, dtype=prev_arr.dtype), prev_arr.shape
+                        ).copy()
+        result = orig_core_set_input(self, variable_name, period, orig_val)
+        if (
+            init_unchanged
+            or _IN_SYNC.get()
+            or _IN_BUILDER_LOAD.get()
+            or not _ltss_enabled(self)
+        ):
+            return result
+        if variable_name in (
+            _INIT_VAR,
+            "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
+        ):
+            p_obj = pe_periods.period(period)
+            _invalidate_init_dependents(self, p_obj, self.branch_name)
+        return result
+
+    CoreSimulation.set_input = synced_core_set_input
+
+    orig_build_from_entities = SimulationBuilder.build_from_entities
+
+    @wraps(orig_build_from_entities)
+    def wrapped_build_from_entities(self, tax_benefit_system, input_dict, *args, **kw):
+        token = _IN_BUILDER_LOAD.set(True)
+        try:
+            return orig_build_from_entities(
+                self, tax_benefit_system, input_dict, *args, **kw
+            )
+        finally:
+            _IN_BUILDER_LOAD.reset(token)
+
+    SimulationBuilder.build_from_entities = wrapped_build_from_entities
+
+    orig_restore_simulation = simulation_dumper.restore_simulation
+
+    @wraps(orig_restore_simulation)
+    def wrapped_restore_simulation(*args, **kwargs):
+        token = _IN_BUILDER_LOAD.set(True)
+        try:
+            return orig_restore_simulation(*args, **kwargs)
+        finally:
+            _IN_BUILDER_LOAD.reset(token)
+
+    simulation_dumper.restore_simulation = wrapped_restore_simulation
+
+    orig_expand_axes = SimulationBuilder.expand_axes
+
+    @wraps(orig_expand_axes)
+    def synced_expand_axes(self):
+        result = orig_expand_axes(self)
+        perpendicular_dimensions = self.axes
+        if not perpendicular_dimensions:
+            return result
+        cell_count = 1
+        for parallel_axes in perpendicular_dimensions:
+            if not parallel_axes:
+                continue
+            cell_count *= parallel_axes[0]["count"]
+        if len(perpendicular_dimensions) == 1 and len(perpendicular_dimensions[0]):
+            parallel_axes = perpendicular_dimensions[0]
+            axis_count = parallel_axes[0]["count"]
+            axis_entity = self.get_variable_entity(parallel_axes[0]["name"])
+            axis_entity_step_size = self.entity_counts[axis_entity.plural]
+            explicit_axis_names = {ax.get("name") for ax in parallel_axes}
+            for axis in parallel_axes:
+                axis_name = axis["name"]
+                if axis_name not in LTSS_PRECISION_MAP:
+                    continue
+                res_name = LTSS_PRECISION_MAP[axis_name]
+                if res_name in explicit_axis_names:
+                    continue
+                try:
+                    axis_entity.get_variable(res_name)
+                except Exception:
+                    continue
+                axis_index = axis.get("index", 0)
+                axis_period = axis.get("period") or self.default_period
+                p_str = str(axis_period)
+                res_arr = self.get_input(res_name, p_str)
+                if res_arr is None:
+                    res_arr = np.zeros(
+                        axis_count * axis_entity_step_size, dtype=np.float32
+                    )
+                elif res_arr.size == axis_entity_step_size:
+                    res_arr = np.tile(res_arr, axis_count)
+                else:
+                    res_arr = res_arr.copy()
+                vals64 = np.linspace(
+                    float(axis["min"]),
+                    float(axis["max"]),
+                    num=axis_count,
+                    dtype=np.float64,
+                )
+                lo = _compute_residual_f32(vals64)
+                res_arr[axis_index::axis_entity_step_size] = lo
+                self.input_buffer[res_name][p_str] = res_arr
+                if axis_name in LTSS_EXPLICIT_MARKER_MAP:
+                    m_name = LTSS_EXPLICIT_MARKER_MAP[axis_name]
+                    if m_name not in explicit_axis_names:
+                        try:
+                            axis_entity.get_variable(m_name)
+                            m_arr = self.get_input(m_name, p_str)
+                            if m_arr is None:
+                                m_arr = np.zeros(
+                                    axis_count * axis_entity_step_size, dtype=bool
+                                )
+                            elif m_arr.size == axis_entity_step_size:
+                                m_arr = np.tile(m_arr, axis_count)
+                            else:
+                                m_arr = m_arr.copy()
+                            m_arr[axis_index::axis_entity_step_size] = True
+                            self.input_buffer[m_name][p_str] = m_arr
+                        except Exception:
+                            pass
+        else:
+            if not any(
+                axis.get("name") in LTSS_PRECISION_MAP
+                or axis.get("name") in LTSS_EXPLICIT_MARKER_MAP
+                for parallel_axes in perpendicular_dimensions
+                for axis in parallel_axes
+            ):
+                return result
+            first_axes_count = [
+                parallel_axes[0]["count"] for parallel_axes in perpendicular_dimensions
+            ]
+            axes_linspaces = [
+                np.linspace(0, axis_count - 1, num=axis_count)
+                for axis_count in first_axes_count
+            ]
+            axes_meshes = np.meshgrid(*axes_linspaces)
+            for parallel_axes, mesh in zip(perpendicular_dimensions, axes_meshes):
+                axis_count = parallel_axes[0]["count"]
+                axis_entity = self.get_variable_entity(parallel_axes[0]["name"])
+                axis_entity_step_size = self.entity_counts[axis_entity.plural]
+                explicit_axis_names = {ax.get("name") for ax in parallel_axes}
+                for axis in parallel_axes:
+                    axis_name = axis["name"]
+                    if axis_name not in LTSS_PRECISION_MAP:
+                        continue
+                    res_name = LTSS_PRECISION_MAP[axis_name]
+                    if res_name in explicit_axis_names:
+                        continue
+                    try:
+                        axis_entity.get_variable(res_name)
+                    except Exception:
+                        continue
+                    axis_index = axis.get("index", 0)
+                    axis_period = axis.get("period") or self.default_period
+                    p_str = str(axis_period)
+                    res_arr = self.get_input(res_name, p_str)
+                    if res_arr is None:
+                        res_arr = np.zeros(
+                            cell_count * axis_entity_step_size, dtype=np.float32
+                        )
+                    elif res_arr.size == axis_entity_step_size:
+                        res_arr = np.tile(res_arr, cell_count)
+                    else:
+                        res_arr = res_arr.copy()
+                    if axis_count == 1:
+                        vals64 = np.full(
+                            cell_count, float(axis["min"]), dtype=np.float64
+                        )
+                    else:
+                        vals64 = float(axis["min"]) + mesh.reshape(cell_count) * (
+                            float(axis["max"]) - float(axis["min"])
+                        ) / (axis_count - 1)
+                    lo = _compute_residual_f32(vals64)
+                    res_arr[axis_index::axis_entity_step_size] = lo
+                    self.input_buffer[res_name][p_str] = res_arr
+                    if axis_name in LTSS_EXPLICIT_MARKER_MAP:
+                        m_name = LTSS_EXPLICIT_MARKER_MAP[axis_name]
+                        if m_name not in explicit_axis_names:
+                            try:
+                                axis_entity.get_variable(m_name)
+                                m_arr = self.get_input(m_name, p_str)
+                                if m_arr is None:
+                                    m_arr = np.zeros(
+                                        cell_count * axis_entity_step_size, dtype=bool
+                                    )
+                                elif m_arr.size == axis_entity_step_size:
+                                    m_arr = np.tile(m_arr, cell_count)
+                                else:
+                                    m_arr = m_arr.copy()
+                                m_arr[axis_index::axis_entity_step_size] = True
+                                self.input_buffer[m_name][p_str] = m_arr
+                            except Exception:
+                                pass
+        return result
+
+    SimulationBuilder.expand_axes = synced_expand_axes

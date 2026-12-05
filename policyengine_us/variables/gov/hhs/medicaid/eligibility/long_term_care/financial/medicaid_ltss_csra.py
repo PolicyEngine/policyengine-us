@@ -1,4 +1,1677 @@
+from contextvars import ContextVar
+
 from policyengine_us.model_api import *
+
+_RESIDUAL_PROBE_STACK = ContextVar("ltss_residual_probe_stack", default=frozenset())
+_SNAP_MARKER_VAR = "medicaid_ltss_couple_countable_resources_at_first_institutionalization_explicit_marker"
+_PRIOR_AWARD_MARKER_VAR = "nm_medicaid_ltss_prior_csra_award_explicit_marker"
+
+
+def _is_variable_abolished(sim, var_name, period):
+    """Return True iff Core neutralizes, deletes, or abolishes `var_name` at `period`."""
+    if sim is None:
+        return False
+    var_obj = sim.tax_benefit_system.variables.get(var_name)
+    if (
+        var_obj is None
+        or getattr(var_obj, "is_neutralized", False)
+        or getattr(var_obj, "is_deleted", False)
+    ):
+        return True
+    try:
+        from policyengine_core.simulations.simulation import _untraced
+
+        return bool(
+            _untraced(sim.tax_benefit_system.parameters(period)).gov.abolitions[
+                var_name
+            ]
+        )
+    except Exception:
+        return False
+
+
+def _core_uprating_factor(sim, var_obj, src_p, period):
+    """Return (float_factor, Fraction_factor) matching Core 3.40.0 uprating."""
+    from fractions import Fraction
+    from policyengine_core.parameters import get_parameter
+    from policyengine_core.simulations.simulation import _uprating_index_value
+
+    try:
+        up_param = get_parameter(sim.tax_benefit_system.parameters, var_obj.uprating)
+        v_last = _uprating_index_value(up_param, src_p.start)
+        v_this = _uprating_index_value(up_param, period.start)
+        if v_last is None or v_this is None or v_last == 0:
+            return 1.0, Fraction(1, 1)
+        return float(v_this) / float(v_last), Fraction(str(v_this)) / Fraction(
+            str(v_last)
+        )
+    except Exception:
+        return 1.0, Fraction(1, 1)
+
+
+def _core_selected_input_with_uprating(sim, var_name, period, branch_name):
+    """Return (src_p, uprate_factor, uprate_frac) matching Core 3.40.0's selector."""
+    from fractions import Fraction
+
+    if sim is None:
+        return None, 1.0, Fraction(1, 1)
+    holder = sim.get_holder(var_name)
+    var_obj = sim.tax_benefit_system.variables.get(var_name)
+    if holder is None or var_obj is None:
+        return None, 1.0, Fraction(1, 1)
+    in_ps = list(holder.get_input_periods(branch_name=branch_name))
+    if not in_ps:
+        return None, 1.0, Fraction(1, 1)
+    if period in in_ps:
+        return period, 1.0, Fraction(1, 1)
+    try:
+        from policyengine_core.simulations.simulation import (
+            _latest_input_key as _core_latest_input_key,
+        )
+    except ImportError:
+        from policyengine_core import periods as _pe_periods
+
+        def _core_latest_input_key(p_item, def_period):
+            return (
+                p_item.unit == def_period,
+                p_item.start,
+                p_item.stop,
+                _pe_periods.unit_weight(p_item.unit),
+                str(p_item),
+            )
+
+    def_period = getattr(var_obj, "definition_period", period.unit)
+    # Core 3.40.0 uprating runs BEFORE auto-carry-over and selects strictly
+    # from earlier same-unit inputs (p_in.start < period.start).
+    if getattr(var_obj, "uprating", None) is not None:
+        earlier_uprate = [
+            p_in
+            for p_in in in_ps
+            if p_in.unit == def_period and p_in.start < period.start
+        ]
+        if earlier_uprate:
+            selected_up = max(
+                earlier_uprate,
+                key=lambda p_in: _core_latest_input_key(p_in, def_period),
+            )
+            up_factor, up_frac = _core_uprating_factor(
+                sim, var_obj, selected_up, period
+            )
+            return selected_up, up_factor, up_frac
+    if (
+        not getattr(sim.tax_benefit_system, "auto_carry_over_input_variables", True)
+        or getattr(var_obj, "calculate_output", None) is not None
+    ):
+        return None, 1.0, Fraction(1, 1)
+    carried = max(
+        (p_in for p_in in in_ps if p_in.start <= period.start),
+        key=lambda p_in: _core_latest_input_key(p_in, def_period),
+        default=None,
+    )
+    return carried, 1.0, Fraction(1, 1)
+
+
+def _core_selected_input_period(sim, var_name, period, branch_name):
+    """Match policyengine-core 3.40.0's exact input period selector (uprating BEFORE auto-carry-over)."""
+    src_p, up_factor, _ = _core_selected_input_with_uprating(
+        sim, var_name, period, branch_name
+    )
+    if src_p is not None and up_factor != 1.0:
+        return None
+    return src_p
+
+
+def _core_formula_returns_none_mask(sim, var_obj, population, period):
+    """Return (returns_none, defined_mask) matching Core's defined_for + _run_formula behavior."""
+    active_stack = _RESIDUAL_PROBE_STACK.get()
+    if sim is None or var_obj is None or var_obj.name in active_stack:
+        return False, None
+    defined_mask = None
+    defined_for = getattr(var_obj, "defined_for", None)
+    if defined_for is not None:
+        try:
+            defined_mask = np.asarray(
+                sim.calculate(defined_for, period, map_to=var_obj.entity.key) > 0,
+                dtype=bool,
+            )
+            if np.all(~defined_mask):
+                return False, defined_mask
+        except Exception:
+            return False, None
+    from policyengine_core.simulations.simulation import _formula_simulation
+
+    tok_probe = _RESIDUAL_PROBE_STACK.set(active_stack | {var_obj.name})
+    tok_sim = _formula_simulation.set(sim)
+    try:
+        probe_arr = sim._run_formula(var_obj, population, period)
+    except Exception:
+        return False, defined_mask
+    finally:
+        _formula_simulation.reset(tok_sim)
+        _RESIDUAL_PROBE_STACK.reset(tok_probe)
+    return probe_arr is None, defined_mask
+
+
+def _core_formula_returns_none(sim, var_obj, population, period):
+    """Return True iff Core's formula evaluation for `var_obj` at `period` returns None."""
+    is_none, _ = _core_formula_returns_none_mask(sim, var_obj, population, period)
+    return is_none
+
+
+def _residual_period_match(person, period, src_var_name, res_var_name, has_calc):
+    """Return (nonzero_ok, exact_zero_ok, src_p, matched_res_arr, preserve_exact_f32).
+
+    - Honors Core abolitions / neutralization / deletion before reading inputs.
+    - Matches Core's exact input selection (uprating precedence before carry-over):
+      flat-index uprating (`factor == 1.0`, including across years) preserves the
+      source residual unchanged; non-unit uprating (`factor != 1.0`) flags
+      `preserve_exact_f32=True` so callers compute exact uprated float64 values.
+    - Intersects carried/uprated precision with Core's `defined_for` mask even
+      for input-only variables (`has_calc=False`).
+    - Ignores future residuals (`rp.start > period.start`) when evaluating
+      legacy `exact_zero_ok`.
+    """
+    sim = getattr(person, "simulation", None)
+    if sim is None:
+        return False, False, None, None, False
+    if _is_variable_abolished(sim, src_var_name, period):
+        return False, False, None, None, True
+    bn = getattr(sim, "branch_name", "default")
+    src_p, up_factor, _ = _core_selected_input_with_uprating(
+        sim, src_var_name, period, bn
+    )
+    defined_mask = None
+    if src_p is None:
+        # No matching input; if computed by an active formula, preserve exact float32.
+        return False, False, None, None, bool(has_calc)
+    var_obj = sim.tax_benefit_system.variables.get(src_var_name)
+    if src_p != period:
+        if has_calc:
+            is_none, defined_mask = _core_formula_returns_none_mask(
+                sim, var_obj, person, period
+            )
+            if not is_none:
+                return False, False, None, None, True
+        else:
+            defined_for = getattr(var_obj, "defined_for", None)
+            if defined_for is not None:
+                try:
+                    defined_mask = np.asarray(
+                        sim.calculate(defined_for, period, map_to=var_obj.entity.key)
+                        > 0,
+                        dtype=bool,
+                    )
+                    if np.all(~defined_mask):
+                        return False, False, None, None, True
+                except Exception:
+                    defined_mask = None
+        if up_factor != 1.0:
+            return False, False, src_p, None, True
+    res_h = sim.get_holder(res_var_name)
+    res_in_ps = (
+        set(res_h.get_input_periods(branch_name=bn)) if res_h is not None else set()
+    )
+    prior_res_in_ps = {rp for rp in res_in_ps if rp.start <= period.start}
+    has_stored_res = src_p in res_in_ps
+    matched_res_arr = None
+    if has_stored_res and res_h is not None:
+        arr = res_h.get_array(src_p, branch_name=bn)
+        if arr is not None:
+            matched_res_arr = np.asarray(arr, dtype=np.float32)
+    nonzero_ok = has_stored_res and matched_res_arr is not None
+    exact_zero_ok = nonzero_ok or (not prior_res_in_ps)
+    preserve_exact_f32 = False
+    if defined_mask is not None:
+        nonzero_ok = np.asarray(defined_mask, dtype=bool) & bool(nonzero_ok)
+        exact_zero_ok = np.asarray(defined_mask, dtype=bool) & bool(exact_zero_ok)
+        preserve_exact_f32 = ~np.asarray(defined_mask, dtype=bool)
+    return nonzero_ok, exact_zero_ok, src_p, matched_res_arr, preserve_exact_f32
+
+
+def _recover_unique_cent64(values):
+    arr32 = np.asarray(values, dtype=np.float32)
+    arr64 = arr32.astype(np.float64)
+    rounded = np.round(arr64, 2)
+    unique_cent = (
+        (rounded.astype(np.float32) == arr32)
+        & (np.round(rounded - 0.01, 2).astype(np.float32) != arr32)
+        & (np.round(rounded + 0.01, 2).astype(np.float32) != arr32)
+    )
+    return np.where(unique_cent, rounded, arr64)
+
+
+def _exact_input_at_period64(sim, var_name, src_p, branch_name):
+    """Return (src_exact64, has_exact_decimal_mask) for a stored input period `src_p`."""
+    holder = sim.get_holder(var_name)
+    if holder is None:
+        return None, None
+    src_raw = holder.get_array(src_p, branch_name=branch_name)
+    if src_raw is None:
+        return None, None
+    src_f32 = np.asarray(src_raw, dtype=np.float32)
+    res_var_name = f"{var_name}_precision_residual"
+    res_h = (
+        sim.get_holder(res_var_name)
+        if res_var_name in sim.tax_benefit_system.variables
+        else None
+    )
+    res_in_ps = (
+        set(res_h.get_input_periods(branch_name=branch_name))
+        if res_h is not None
+        else set()
+    )
+    prior_res_in_ps = {rp for rp in res_in_ps if rp.start <= src_p.start}
+    has_stored_res = src_p in res_in_ps
+    src_res = None
+    if has_stored_res and res_h is not None:
+        r_arr = res_h.get_array(src_p, branch_name=branch_name)
+        if r_arr is not None:
+            src_res = np.asarray(r_arr, dtype=np.float32)
+    if src_res is None:
+        src_res = np.zeros_like(src_f32)
+        has_stored_res = False
+    res_valid = (
+        has_stored_res
+        & np.isfinite(src_res)
+        & (src_res != 0.0)
+        & (
+            np.abs(src_res.astype(np.float64))
+            <= 0.51 * np.spacing(np.abs(src_f32)).astype(np.float64)
+        )
+    )
+    exact_zero_in = (has_stored_res or (not prior_res_in_ps)) & (src_res == 0.0)
+    raw_ex = src_f32.astype(np.float64) + src_res.astype(np.float64)
+    r2 = np.round(raw_ex, 2)
+    snapped = np.where(np.abs(raw_ex - r2) <= 1e-5, r2, np.round(raw_ex, 6))
+    rec_cent = _recover_unique_cent64(src_f32)
+    src_exact64 = np.where(
+        res_valid,
+        snapped,
+        np.where(exact_zero_in, src_f32.astype(np.float64), rec_cent),
+    )
+    is_decimal = res_valid | (~exact_zero_in)
+    return src_exact64, is_decimal
+
+
+def _compute_uprated_exact(
+    sim, var_name, period, val_f32, defined_mask=None, return_fractions=False
+):
+    """Compute exact float64 (and optional exact Fraction list) for a non-unit Core uprated input."""
+    from fractions import Fraction
+
+    base64 = val_f32.astype(np.float64)
+    none_fracs = [None] * base64.size if return_fractions else None
+    bn = getattr(sim, "branch_name", "default")
+    src_p, up_factor, up_frac = _core_selected_input_with_uprating(
+        sim, var_name, period, bn
+    )
+    if src_p is None or src_p == period or up_factor == 1.0:
+        return (base64, none_fracs) if return_fractions else base64
+    src_exact64, is_decimal = _exact_input_at_period64(sim, var_name, src_p, bn)
+    if src_exact64 is None:
+        return (base64, none_fracs) if return_fractions else base64
+    out64 = np.empty(src_exact64.shape, dtype=np.float64)
+    flat_src = src_exact64.ravel()
+    flat_dec = np.broadcast_to(is_decimal, src_exact64.shape).ravel()
+    flat_out = out64.ravel()
+    raw_fracs = [None] * flat_src.size if return_fractions else None
+    for i in range(flat_src.size):
+        x = float(flat_src[i])
+        if not np.isfinite(x):
+            flat_out[i] = x * up_factor
+        elif flat_dec[i]:
+            fx = Fraction(f"{x:.6f}") * up_frac
+            flat_out[i] = float(fx)
+            if return_fractions:
+                raw_fracs[i] = fx
+        else:
+            fx = Fraction(x) * up_frac
+            flat_out[i] = float(fx)
+            if return_fractions:
+                raw_fracs[i] = fx
+    out64 = np.broadcast_to(out64, val_f32.shape)
+    within_tol = np.isfinite(out64) & (
+        np.abs(out64 - base64)
+        <= np.maximum(
+            2.5 * np.spacing(np.abs(val_f32)).astype(np.float64),
+            1e-9,
+        )
+    )
+    if defined_mask is not None:
+        within_tol = within_tol & defined_mask
+    res64 = np.where(within_tol, out64, base64)
+    if not return_fractions:
+        return res64
+    flat_tol = within_tol.ravel()
+    if len(raw_fracs) == 1 and flat_tol.size > 1:
+        raw_fracs = raw_fracs * flat_tol.size
+    out_fracs = [
+        raw_fracs[i] if (flat_tol[i] and i < len(raw_fracs)) else None
+        for i in range(flat_tol.size)
+    ]
+    return res64, out_fracs
+
+
+def _compute_uprated_exact64(sim, var_name, period, val_f32, defined_mask=None):
+    return _compute_uprated_exact(
+        sim,
+        var_name,
+        period,
+        val_f32,
+        defined_mask=defined_mask,
+        return_fractions=False,
+    )
+
+
+def _float64_to_exact_fraction(x):
+    from fractions import Fraction
+
+    fx = float(x)
+    r2 = round(fx, 2)
+    if abs(fx - r2) <= 1e-5:
+        return Fraction(f"{r2:.2f}")
+    return Fraction(str(fx))
+
+
+def _probe_exact_adds_subtracts(
+    sim, var_obj, person, period, parameters, val_f32, defined_mask, return_fractions
+):
+    """Evaluate Core's adds/subtracts in float64 (and optional exact Fractions)."""
+    from fractions import Fraction
+    from policyengine_core.parameters import get_parameter
+
+    base64 = val_f32.astype(np.float64)
+    none_fracs = [None] * base64.size if return_fractions else None
+    adds_attr = getattr(var_obj, "adds", None)
+    subs_attr = getattr(var_obj, "subtracts", None)
+    has_adds = adds_attr is not None and len(adds_attr) > 0
+    has_subs = subs_attr is not None and len(subs_attr) > 0
+    if not has_adds and not has_subs:
+        return None
+    n = base64.size
+    acc64 = np.zeros(val_f32.shape, dtype=np.float64)
+    term_ulp_budget = np.zeros(val_f32.shape, dtype=np.float64)
+    acc_fracs = [Fraction(0, 1)] * n if return_fractions else None
+    frac_ok = return_fractions
+
+    def _resolve_list(attr):
+        if isinstance(attr, str):
+            p_node = get_parameter(sim.tax_benefit_system.parameters, attr)
+            return list(p_node(period.start))
+        return list(attr)
+
+    try:
+        terms = []
+        if has_adds:
+            for item in _resolve_list(adds_attr):
+                terms.append((1, item))
+        if has_subs:
+            for item in _resolve_list(subs_attr):
+                terms.append((-1, item))
+        for sign, item in terms:
+            if item in sim.tax_benefit_system.variables:
+                c_raw = sim.calculate(item, period, map_to=var_obj.entity.key)
+                c_raw_arr = np.asarray(c_raw)
+                if c_raw_arr.dtype.kind in "iu":
+                    # Preserve exact integer arithmetic (e.g. 2000 + 16777217 -
+                    # 16777216 = 2001) without narrowing to float32.
+                    c_i64 = np.broadcast_to(c_raw_arr.astype(np.int64), val_f32.shape)
+                    c_ex64 = c_i64.astype(np.float64)
+                    c_f32 = c_ex64.astype(np.float32)
+                    c_fracs = (
+                        [Fraction(int(x)) for x in c_i64.ravel()] if frac_ok else None
+                    )
+                else:
+                    c_f32 = np.broadcast_to(
+                        np.asarray(c_raw, dtype=np.float32), val_f32.shape
+                    )
+                    c_var = sim.tax_benefit_system.variables[item]
+                    c_fracs = None
+                    if c_var.entity.key == var_obj.entity.key:
+                        if (
+                            f"{item}_precision_residual"
+                            in sim.tax_benefit_system.variables
+                        ):
+                            c_ex64 = _apply_precision_residual64(
+                                person, period, c_f32, item, parameters=parameters
+                            )
+                            if frac_ok:
+                                _, c_fracs = _probe_exact_formula(
+                                    person,
+                                    period,
+                                    parameters,
+                                    item,
+                                    c_f32,
+                                    return_fractions=True,
+                                )
+                        else:
+                            if frac_ok:
+                                c_ex64, c_fracs = _probe_exact_formula(
+                                    person,
+                                    period,
+                                    parameters,
+                                    item,
+                                    c_f32,
+                                    return_fractions=True,
+                                )
+                            else:
+                                c_ex64 = _probe_exact_formula64(
+                                    person, period, parameters, item, c_f32
+                                )
+                    else:
+                        c_ex64 = c_f32.astype(np.float64)
+                acc64 = acc64 + sign * c_ex64
+                # Account for both operand representation rounding, intermediate
+                # float32 accumulation rounding at running magnitude (e.g.
+                # $2,000 + $150,000 + 10*$0.0078125 - $150,000), and any
+                # cancellation error inherited from a nested adds/subtracts child.
+                step_mag = np.maximum(
+                    np.abs(c_f32),
+                    np.abs(np.asarray(acc64, dtype=np.float32)),
+                )
+                child_diff = np.abs(c_ex64 - c_f32.astype(np.float64))
+                term_ulp_budget = (
+                    term_ulp_budget
+                    + 0.6 * np.spacing(np.abs(c_f32)).astype(np.float64)
+                    + 0.6 * np.spacing(step_mag).astype(np.float64)
+                    + child_diff
+                )
+                if frac_ok:
+                    flat_c = c_ex64.ravel()
+                    for i in range(n):
+                        if c_fracs is not None and c_fracs[i] is not None:
+                            cf = c_fracs[i]
+                        elif np.isfinite(flat_c[i]):
+                            cf = _float64_to_exact_fraction(flat_c[i])
+                        else:
+                            frac_ok = False
+                            break
+                        acc_fracs[i] = acc_fracs[i] + sign * cf
+            else:
+                p_node = get_parameter(sim.tax_benefit_system.parameters, item)
+                pv = p_node(period.start)
+                pv_f = float(pv)
+                acc64 = acc64 + sign * pv_f
+                step_mag_p = np.maximum(
+                    np.float32(abs(pv_f)),
+                    np.abs(np.asarray(acc64, dtype=np.float32)),
+                )
+                term_ulp_budget = (
+                    term_ulp_budget
+                    + 0.6 * float(np.spacing(np.float32(abs(pv_f))))
+                    + 0.6 * np.spacing(step_mag_p).astype(np.float64)
+                )
+                if frac_ok:
+                    if np.isfinite(pv_f):
+                        pf = Fraction(str(pv))
+                        for i in range(n):
+                            acc_fracs[i] = acc_fracs[i] + sign * pf
+                    else:
+                        frac_ok = False
+    except Exception:
+        return (base64, none_fracs) if return_fractions else base64
+    within_ulp = np.isfinite(acc64) & (
+        np.abs(acc64 - base64)
+        <= np.maximum(
+            2.5 * np.spacing(np.abs(val_f32)).astype(np.float64) + term_ulp_budget,
+            1e-9,
+        )
+    )
+    if defined_mask is not None:
+        within_ulp = within_ulp & defined_mask
+    res64 = np.where(within_ulp, acc64, base64)
+    if not return_fractions:
+        return res64
+    flat_u = within_ulp.ravel()
+    out_fracs = [acc_fracs[i] if (frac_ok and flat_u[i]) else None for i in range(n)]
+    return res64, out_fracs
+
+
+def _probe_exact_formula(
+    person, period, parameters, var_name, val_f32, return_fractions=False
+):
+    """Evaluate an active variable formula, adds/subtracts, or non-unit uprating in float64 / exact Fraction."""
+    base64 = val_f32.astype(np.float64)
+    none_fracs = [None] * base64.size if return_fractions else None
+    sim = getattr(person, "simulation", None)
+    active_stack = _RESIDUAL_PROBE_STACK.get()
+    if sim is None or var_name in active_stack:
+        return (base64, none_fracs) if return_fractions else base64
+    if _is_variable_abolished(sim, var_name, period):
+        return (base64, none_fracs) if return_fractions else base64
+    var_obj = sim.tax_benefit_system.variables.get(var_name)
+    if var_obj is None:
+        return (base64, none_fracs) if return_fractions else base64
+    var_h = sim.get_holder(var_name)
+    bn_probe = getattr(sim, "branch_name", "default")
+    if var_h is not None and period in set(
+        var_h.get_input_periods(branch_name=bn_probe)
+    ):
+        return (base64, none_fracs) if return_fractions else base64
+    defined_mask = None
+    defined_for = getattr(var_obj, "defined_for", None)
+    if defined_for is not None:
+        try:
+            defined_mask = np.asarray(
+                sim.calculate(defined_for, period, map_to=var_obj.entity.key) > 0,
+                dtype=bool,
+            )
+            if np.all(~defined_mask):
+                return (base64, none_fracs) if return_fractions else base64
+        except Exception:
+            return (base64, none_fracs) if return_fractions else base64
+    ref_fn = var_obj.get_formula(period)
+    if ref_fn is None:
+        tok_probe = _RESIDUAL_PROBE_STACK.set(active_stack | {var_name})
+        try:
+            as_res = _probe_exact_adds_subtracts(
+                sim,
+                var_obj,
+                person,
+                period,
+                parameters,
+                val_f32,
+                defined_mask,
+                return_fractions,
+            )
+        finally:
+            _RESIDUAL_PROBE_STACK.reset(tok_probe)
+        if as_res is not None:
+            return as_res
+        if getattr(var_obj, "uprating", None) is not None:
+            return _compute_uprated_exact(
+                sim,
+                var_name,
+                period,
+                val_f32,
+                defined_mask=defined_mask,
+                return_fractions=return_fractions,
+            )
+        return (base64, none_fracs) if return_fractions else base64
+    import inspect as _inspect
+    from policyengine_core.simulations.simulation import _formula_simulation
+
+    tok_probe = _RESIDUAL_PROBE_STACK.set(active_stack | {var_name})
+    tok_sim = _formula_simulation.set(sim)
+    try:
+        sig = _inspect.signature(ref_fn)
+        pos = [
+            pr
+            for pr in sig.parameters.values()
+            if pr.kind
+            in (
+                _inspect.Parameter.POSITIONAL_ONLY,
+                _inspect.Parameter.POSITIONAL_OR_KEYWORD,
+            )
+        ]
+        has_varargs = any(
+            pr.kind == _inspect.Parameter.VAR_POSITIONAL
+            for pr in sig.parameters.values()
+        )
+        if len(pos) >= 3 or has_varargs:
+            raw_ref = ref_fn(person, period, parameters)
+        else:
+            raw_ref = ref_fn(person, period)
+    except Exception:
+        return (base64, none_fracs) if return_fractions else base64
+    finally:
+        _formula_simulation.reset(tok_sim)
+        _RESIDUAL_PROBE_STACK.reset(tok_probe)
+    if raw_ref is None:
+        if getattr(var_obj, "uprating", None) is not None:
+            return _compute_uprated_exact(
+                sim,
+                var_name,
+                period,
+                val_f32,
+                defined_mask=defined_mask,
+                return_fractions=return_fractions,
+            )
+        return (base64, none_fracs) if return_fractions else base64
+    try:
+        ref64 = np.broadcast_to(np.asarray(raw_ref, dtype=np.float64), val_f32.shape)
+    except Exception:
+        return (base64, none_fracs) if return_fractions else base64
+    within_ulp = np.isfinite(ref64) & (
+        np.abs(ref64 - base64) <= 0.51 * np.spacing(np.abs(val_f32)).astype(np.float64)
+    )
+    if defined_mask is not None:
+        within_ulp = within_ulp & defined_mask
+    res64 = np.where(within_ulp, ref64, base64)
+    if not return_fractions:
+        return res64
+    flat_u = within_ulp.ravel()
+    flat_r = ref64.ravel()
+    out_fracs = [
+        _float64_to_exact_fraction(flat_r[i]) if flat_u[i] else None
+        for i in range(flat_u.size)
+    ]
+    return res64, out_fracs
+
+
+def _probe_exact_formula64(person, period, parameters, var_name, val_f32):
+    return _probe_exact_formula(
+        person, period, parameters, var_name, val_f32, return_fractions=False
+    )
+
+
+def _probe_exact_formula_fractions(person, period, parameters, var_name, val_f32):
+    return _probe_exact_formula(
+        person, period, parameters, var_name, val_f32, return_fractions=True
+    )
+
+
+def _apply_precision_residual64(person, period, raw_val, var_name, parameters=None):
+    val_f32 = np.asarray(raw_val, dtype=np.float32)
+    res_var_name = f"{var_name}_precision_residual"
+    sim = getattr(person, "simulation", None)
+    sim_vars = sim.tax_benefit_system.variables if sim is not None else {}
+    v_obj = sim_vars.get(var_name)
+    has_calc = v_obj is not None and (
+        v_obj.get_formula(period) is not None
+        or bool(getattr(v_obj, "adds", None))
+        or bool(getattr(v_obj, "subtracts", None))
+    )
+    nonzero_ok, exact_zero_ok, _, matched_res, preserve_exact_f32 = (
+        _residual_period_match(person, period, var_name, res_var_name, has_calc)
+    )
+    res_f32 = (
+        matched_res
+        if matched_res is not None
+        else (
+            np.asarray(person(res_var_name, period), dtype=np.float32)
+            if res_var_name in sim_vars
+            else np.zeros_like(val_f32)
+        )
+    )
+    res_valid = (
+        nonzero_ok
+        & np.isfinite(res_f32)
+        & (res_f32 != 0.0)
+        & (
+            np.abs(res_f32.astype(np.float64))
+            <= 0.51 * np.spacing(np.abs(val_f32)).astype(np.float64)
+        )
+    )
+    exact64 = val_f32.astype(np.float64) + res_f32.astype(np.float64)
+    rounded2 = np.round(exact64, 2)
+    snapped = np.where(
+        np.abs(exact64 - rounded2) <= 1e-5, rounded2, np.round(exact64, 6)
+    )
+    formula_exact64 = (
+        _probe_exact_formula64(person, period, parameters, var_name, val_f32)
+        if np.any(preserve_exact_f32)
+        else val_f32.astype(np.float64)
+    )
+    exact_zero_in = exact_zero_ok & (res_f32 == 0.0)
+    return np.where(
+        res_valid,
+        snapped,
+        np.where(
+            preserve_exact_f32,
+            formula_exact64,
+            np.where(
+                exact_zero_in,
+                val_f32.astype(np.float64),
+                _recover_unique_cent64(val_f32),
+            ),
+        ),
+    )
+
+
+def _resolve_nm_prior_award_exact64(person, period, parameters):
+    """Resolve `nm_medicaid_ltss_prior_csra_award` and its exact float64 value per applicant.
+
+    In multi-person simulations, setting a later-period award for Applicant B
+    pads Applicant A's later row with default `-1`. Walk all input periods
+    `p_in <= period` in chronological Core precedence order and update each
+    applicant's award + period-matched residual independently wherever >= 0.
+    """
+    var_name = "nm_medicaid_ltss_prior_csra_award"
+    cur_raw = np.asarray(person(var_name, period), dtype=np.float32)
+    cur_exact64 = _apply_precision_residual64(
+        person, period, cur_raw, var_name, parameters=parameters
+    )
+    sim = getattr(person, "simulation", None)
+    if sim is None or _is_variable_abolished(sim, var_name, period):
+        return cur_raw >= 0, cur_exact64
+    var_obj = sim.tax_benefit_system.variables.get(var_name)
+    if var_obj is None:
+        return cur_raw >= 0, cur_exact64
+    has_calc = (
+        var_obj.get_formula(period) is not None
+        or bool(getattr(var_obj, "adds", None))
+        or bool(getattr(var_obj, "subtracts", None))
+    )
+    defined_mask = None
+    if has_calc:
+        is_none, defined_mask = _core_formula_returns_none_mask(
+            sim, var_obj, person, period
+        )
+        if not is_none:
+            return cur_raw >= 0, cur_exact64
+    else:
+        defined_for = getattr(var_obj, "defined_for", None)
+        if defined_for is not None:
+            try:
+                defined_mask = np.asarray(
+                    sim.calculate(defined_for, period, map_to=var_obj.entity.key) > 0,
+                    dtype=bool,
+                )
+            except Exception:
+                defined_mask = None
+    holder = sim.get_holder(var_name)
+    if holder is None:
+        return cur_raw >= 0, cur_exact64
+    bn = getattr(sim, "branch_name", "default")
+    in_ps = [
+        p_in
+        for p_in in holder.get_input_periods(branch_name=bn)
+        if p_in.start <= period.start
+    ]
+    if not in_ps:
+        return cur_raw >= 0, cur_exact64
+    allow_carry = (
+        getattr(sim.tax_benefit_system, "auto_carry_over_input_variables", True)
+        and getattr(var_obj, "calculate_output", None) is None
+    )
+    has_uprating = getattr(var_obj, "uprating", None) is not None
+    if not allow_carry and not has_uprating:
+        return cur_raw >= 0, cur_exact64
+    _sh = getattr(sim, "_store_history", None)
+    if _sh is not None:
+        from policyengine_core.data_storage.store_history import next_sequence_number
+
+        _sh.record_derived(var_name, next_sequence_number())
+    try:
+        from policyengine_core.simulations.simulation import (
+            _latest_input_key as _core_latest_input_key,
+        )
+    except ImportError:
+        from policyengine_core import periods as _pe_periods
+
+        def _core_latest_input_key(p_item, def_period):
+            return (
+                p_item.unit == def_period,
+                p_item.start,
+                p_item.stop,
+                _pe_periods.unit_weight(p_item.unit),
+                str(p_item),
+            )
+
+    def_period = getattr(var_obj, "definition_period", period.unit)
+    in_ps_sorted = sorted(
+        in_ps,
+        key=lambda p_item: (
+            p_item == period,
+            _core_latest_input_key(p_item, def_period),
+        ),
+    )
+    from fractions import Fraction
+
+    prior_m_h = sim.get_holder(_PRIOR_AWARD_MARKER_VAR)
+    prior_m_in_ps = (
+        set(prior_m_h.get_input_periods(branch_name=bn))
+        if prior_m_h is not None
+        else set()
+    )
+    resolved_has = np.zeros(cur_raw.shape, dtype=bool)
+    resolved_val64 = np.full(cur_raw.shape, -1.0, dtype=np.float64)
+    for p_in in in_ps_sorted:
+        if p_in != period and not allow_carry:
+            if not (
+                has_uprating and p_in.unit == def_period and p_in.start < period.start
+            ):
+                continue
+        raw_p = holder.get_array(p_in, branch_name=bn)
+        if raw_p is None:
+            continue
+        raw_p_f32 = np.asarray(raw_p, dtype=np.float32)
+        p_exact64, p_is_dec = _exact_input_at_period64(sim, var_name, p_in, bn)
+        if p_exact64 is None:
+            continue
+        if has_uprating and p_in.unit == def_period and p_in.start < period.start:
+            up_factor, up_frac = _core_uprating_factor(sim, var_obj, p_in, period)
+            if up_factor != 1.0:
+                up_out = np.empty(p_exact64.shape, dtype=np.float64)
+                flat_src = p_exact64.ravel()
+                flat_dec = np.broadcast_to(p_is_dec, p_exact64.shape).ravel()
+                flat_out = up_out.ravel()
+                for i in range(flat_src.size):
+                    x = float(flat_src[i])
+                    if not np.isfinite(x):
+                        flat_out[i] = x * up_factor
+                    elif flat_dec[i]:
+                        flat_out[i] = float(Fraction(f"{x:.6f}") * up_frac)
+                    else:
+                        flat_out[i] = float(Fraction(x) * up_frac)
+                p_exact64 = up_out
+        if p_in in prior_m_in_ps:
+            pm_arr = prior_m_h.get_array(p_in, branch_name=bn)
+            if pm_arr is not None:
+                row_explicit = np.asarray(pm_arr, dtype=bool)
+                row_set = row_explicit & (raw_p_f32 >= 0)
+                row_reset = row_explicit & (raw_p_f32 < 0)
+            else:
+                row_set = raw_p_f32 >= 0
+                row_reset = np.zeros(cur_raw.shape, dtype=bool)
+        else:
+            # Legacy pre-marker dumps cannot distinguish an explicit -1 reset
+            # from Core's -1 padding for unrelated applicants; treat unmarked
+            # negative rows as padding rather than erasing an earlier award.
+            row_set = raw_p_f32 >= 0
+            row_reset = np.zeros(cur_raw.shape, dtype=bool)
+        if p_in != period and defined_mask is not None:
+            row_set = row_set & defined_mask
+            row_reset = row_reset & defined_mask
+        resolved_has = np.where(row_set, True, np.where(row_reset, False, resolved_has))
+        resolved_val64 = np.where(
+            row_set, p_exact64, np.where(row_reset, -1.0, resolved_val64)
+        )
+    return resolved_has, resolved_val64
+
+
+def _resolve_snapshot_exact64(
+    person,
+    target_period,
+    parameters,
+    fallback_arr=None,
+    exact_span_period=None,
+    active_rows=None,
+):
+    """Resolve each applicant's first-institutionalization snapshot at
+    ``target_period`` in float64, isolating per-applicant sparse input periods
+    and honoring ``defined_for``, ``end``, ``is_neutralized``, abolitions, and
+    ``default_value`` on reforms."""
+    snap_var_name = (
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization"
+    )
+    sim = getattr(person, "simulation", None)
+    if sim is None:
+        raw = person(snap_var_name, target_period)
+        return _apply_precision_residual64(
+            person, target_period, raw, snap_var_name, parameters=parameters
+        )
+    branch_name = getattr(sim, "branch_name", "default")
+    snap_h = sim.get_holder(snap_var_name)
+    snap_v = sim.tax_benefit_system.variables.get(snap_var_name)
+    if snap_v is None:
+        raw = person(snap_var_name, target_period)
+        return _apply_precision_residual64(
+            person, target_period, raw, snap_var_name, parameters=parameters
+        )
+    snap_fn = snap_v.get_formula(target_period)
+    snap_has_calc = bool(getattr(snap_v, "adds", None)) or bool(
+        getattr(snap_v, "subtracts", None)
+    )
+    snap_default = float(getattr(snap_v, "default_value", 0.0))
+    shape = (person.count,)
+    # Check neutralization / abolition / end date before inspecting inputs or probing reforms
+    snap_abol = False
+    try:
+        ab_p = parameters(target_period).gov.abolitions
+        snap_abol = snap_var_name in ab_p and bool(ab_p[snap_var_name])
+    except Exception:
+        pass
+    if snap_abol:
+        return np.full(shape, snap_default, dtype=np.float64)
+    if getattr(snap_v, "is_neutralized", False):
+        return np.full(shape, snap_default, dtype=np.float64)
+    snap_end = getattr(snap_v, "end", None)
+    if snap_end is not None and str(snap_end) < str(target_period.start):
+        return np.full(shape, snap_default, dtype=np.float64)
+    # Inspect explicit stored inputs BEFORE calling person(snap_var_name, target_period)
+    # or probing snap_fn so side-effecting None-returning reforms and adds+defined_for
+    # reforms never overwrite or bypass a stored exact-span or same-month snapshot.
+    has_snap_row = np.zeros(shape, dtype=bool)
+    has_same_month_snap = np.zeros(shape, dtype=bool)
+    has_nonzero_snap_row = np.zeros(shape, dtype=bool)
+    resolved_snap = np.full(shape, snap_default, dtype=np.float64)
+    if snap_h is not None:
+        snap_m_h = sim.get_holder(_SNAP_MARKER_VAR)
+        snap_def_p = getattr(snap_v, "definition_period", None)
+        snap_has_up = getattr(snap_v, "uprating", None) is not None
+        cand_sps = [
+            sp
+            for sp in snap_h.get_input_periods(branch_name=branch_name)
+            if sp.start <= target_period.start
+        ]
+        try:
+            from policyengine_core.simulations.simulation import (
+                _latest_input_key as _core_latest_input_key,
+            )
+        except ImportError:
+            from policyengine_core import periods as _pe_periods
+
+            def _core_latest_input_key(p_item, def_period):
+                return (
+                    p_item.unit == def_period,
+                    p_item.start,
+                    p_item.stop,
+                    _pe_periods.unit_weight(p_item.unit),
+                    str(p_item),
+                )
+
+        cand_sps.sort(
+            key=lambda sp: (
+                2
+                if (exact_span_period is not None and sp == exact_span_period)
+                else (1 if sp == target_period else 0),
+                _core_latest_input_key(sp, snap_def_p),
+            )
+        )
+        snap_res_h = sim.get_holder(
+            "medicaid_ltss_couple_countable_resources_at_first_institutionalization_precision_residual"
+        )
+
+        def _scan_snap_periods(periods_to_scan, lock_mask=None):
+            nonlocal \
+                resolved_snap, \
+                has_snap_row, \
+                has_same_month_snap, \
+                has_nonzero_snap_row
+            snap_m_in_now = (
+                set(snap_m_h.get_input_periods(branch_name=branch_name))
+                if snap_m_h is not None
+                else set()
+            )
+            snap_res_in_now = (
+                set(snap_res_h.get_input_periods(branch_name=branch_name))
+                if snap_res_h is not None
+                else set()
+            )
+            for sp in periods_to_scan:
+                sp_exact64, sp_is_dec = _exact_input_at_period64(
+                    sim,
+                    snap_var_name,
+                    sp,
+                    branch_name,
+                )
+                if sp_exact64 is None:
+                    continue
+                raw_arr_sp = snap_h.get_array(sp, branch_name=branch_name)
+                raw_cmp = (
+                    np.asarray(raw_arr_sp, dtype=np.float64)
+                    if raw_arr_sp is not None
+                    else sp_exact64
+                )
+                snap_res_arr = (
+                    snap_res_h.get_array(sp, branch_name=branch_name)
+                    if snap_res_h is not None and sp in snap_res_in_now
+                    else None
+                )
+                # Same-period precision residuals are recorded strictly for explicit
+                # non-float32-exact inputs (never for Core-padded default rows), so a
+                # nonzero residual at period `sp` identifies an explicit entry even when
+                # its value equals a non-float32-exact reformed default_value.
+                has_distinct_res = (
+                    np.asarray(snap_res_arr, dtype=np.float64) != 0.0
+                    if snap_res_arr is not None
+                    else np.zeros(raw_cmp.shape, dtype=bool)
+                )
+                snap_default_f32 = float(np.float32(snap_default))
+                is_default_pad = (~has_distinct_res) & (
+                    (raw_cmp == snap_default) | (raw_cmp == snap_default_f32)
+                )
+                not_default_row = ~is_default_pad
+                if (
+                    snap_has_up
+                    and sp.unit == snap_def_p
+                    and sp.start < target_period.start
+                ):
+                    up_f, up_fr = _core_uprating_factor(sim, snap_v, sp, target_period)
+                    if up_f != 1.0:
+                        from fractions import Fraction
+
+                        up_o = np.empty(sp_exact64.shape, dtype=np.float64)
+                        fl_s = sp_exact64.ravel()
+                        fl_d = np.broadcast_to(sp_is_dec, sp_exact64.shape).ravel()
+                        fl_o = up_o.ravel()
+                        for i_u in range(fl_s.size):
+                            xv = float(fl_s[i_u])
+                            if not np.isfinite(xv):
+                                fl_o[i_u] = xv * up_f
+                            elif fl_d[i_u]:
+                                fl_o[i_u] = float(Fraction(f"{xv:.6f}") * up_fr)
+                            else:
+                                fl_o[i_u] = float(Fraction(xv) * up_fr)
+                        sp_exact64 = up_o
+                if sp in snap_m_in_now:
+                    sm_arr = snap_m_h.get_array(sp, branch_name=branch_name)
+                    row_exp = (
+                        np.asarray(sm_arr, dtype=bool)
+                        if sm_arr is not None
+                        else (~has_nonzero_snap_row) | not_default_row
+                    )
+                else:
+                    # Legacy unmarked input arrays: Core pads omitted rows with
+                    # default_value (stored in float32); never let a padded default
+                    # in a later period overwrite an applicant's earlier explicit
+                    # snapshot (even under reformed defaults or uprating).
+                    row_exp = (~has_nonzero_snap_row) | not_default_row
+                if lock_mask is not None:
+                    row_exp = row_exp & (~lock_mask)
+                resolved_snap = np.where(row_exp, sp_exact64, resolved_snap)
+                has_snap_row = has_snap_row | row_exp
+                if sp == target_period or (
+                    exact_span_period is not None and sp == exact_span_period
+                ):
+                    has_same_month_snap = has_same_month_snap | row_exp
+                has_nonzero_snap_row = has_nonzero_snap_row | (
+                    row_exp & not_default_row
+                )
+
+        pre_probe_snap_ps = set(cand_sps)
+        _scan_snap_periods(cand_sps)
+    if np.all(has_same_month_snap):
+        return resolved_snap
+    # Evaluate defined_for mask at target_period if reformed with defined_for.
+    # Match PolicyEngine Core semantics: numeric defined_for checks > 0
+    # (excluding negative values such as -1).
+    df_mask = None
+    df_spec = getattr(snap_v, "defined_for", None)
+    if df_spec is not None:
+        try:
+            df_name = (
+                df_spec if isinstance(df_spec, str) else getattr(df_spec, "name", None)
+            )
+            if df_name is not None:
+                df_raw = sim.calculate(df_name, target_period, map_to=snap_v.entity.key)
+                df_arr = np.asarray(df_raw)
+                if df_arr.dtype.kind in "iuf":
+                    df_mask = np.broadcast_to(df_arr > 0, shape)
+                else:
+                    df_mask = np.broadcast_to(df_arr.astype(bool), shape)
+        except Exception:
+            df_mask = None
+    need_calc_mask = (~has_same_month_snap) & (
+        df_mask if df_mask is not None else np.ones(shape, dtype=bool)
+    )
+    if active_rows is not None:
+        need_calc_mask = need_calc_mask & np.asarray(active_rows, dtype=bool)
+    probe_cached_val = None
+    probe_exact64 = None
+    probe_returned_none = False
+    if snap_fn is not None and not snap_has_calc and np.any(need_calc_mask):
+        from policyengine_core.simulations.simulation import _untraced
+
+        inputs_seq = getattr(sim, "_inputs_set", 0)
+        probe_cache = (
+            getattr(snap_h, "_ltss_probe_cache", None) if snap_h is not None else None
+        )
+        # Key by strong identity of the untraced ParameterNodeAtInstant so
+        # tracing wrappers never miss the cache and Python GC can never recycle
+        # an invalidated parameter snapshot's id() while the cache entry lives.
+        cur_params_at = _untraced(sim.tax_benefit_system.parameters)(target_period)
+        cache_key = (
+            branch_name,
+            target_period,
+            inputs_seq,
+            id(snap_v),
+            id(snap_fn),
+        )
+        cached_entry = (
+            probe_cache.get(cache_key) if isinstance(probe_cache, dict) else None
+        )
+        if cached_entry is not None and snap_h is not None:
+            (
+                cached_was_none,
+                cached_exact64,
+                cached_wrote_in,
+                cached_cache32,
+                cached_params_at,
+            ) = cached_entry
+            still_valid = cached_params_at is cur_params_at and (
+                target_period in snap_h.get_input_periods(branch_name=branch_name)
+                if cached_wrote_in
+                else target_period in snap_h.get_known_periods(branch_name=branch_name)
+            )
+            if still_valid and not cached_wrote_in and cached_cache32 is not None:
+                cur_h_arr = snap_h.get_array(target_period, branch_name=branch_name)
+                if cur_h_arr is None or not np.array_equal(
+                    np.asarray(cur_h_arr, dtype=np.float32),
+                    cached_cache32,
+                    equal_nan=True,
+                ):
+                    still_valid = False
+            if not still_valid:
+                cached_entry = None
+        if cached_entry is not None:
+            cached_was_none, cached_exact64, _, _, _ = cached_entry
+            if cached_was_none:
+                probe_returned_none = True
+            else:
+                probe_exact64 = cached_exact64.copy()
+                snap_has_calc = True
+        else:
+            import inspect
+
+            pre_in_arr = (
+                np.array(
+                    snap_h.get_array(target_period, branch_name=branch_name),
+                    copy=True,
+                )
+                if snap_h is not None
+                and target_period in snap_h.get_input_periods(branch_name=branch_name)
+                and snap_h.get_array(target_period, branch_name=branch_name) is not None
+                else None
+            )
+            n_args = len(inspect.signature(snap_fn).parameters)
+            probe_errored = False
+            try:
+                probe_val = (
+                    snap_fn(person, target_period)
+                    if n_args == 2
+                    else snap_fn(person, target_period, parameters)
+                )
+            except Exception:
+                probe_val = None
+                probe_errored = True
+            post_seq = getattr(sim, "_inputs_set", 0)
+            post_params_at = _untraced(sim.tax_benefit_system.parameters)(target_period)
+            if snap_h is not None and not isinstance(
+                getattr(snap_h, "_ltss_probe_cache", None), dict
+            ):
+                snap_h._ltss_probe_cache = {}
+            if probe_errored:
+                snap_has_calc = True
+            elif probe_val is not None:
+                snap_has_calc = True
+                probe_exact64 = np.broadcast_to(
+                    np.asarray(probe_val, dtype=np.float64), shape
+                ).copy()
+                if df_mask is not None:
+                    probe_exact64 = np.where(
+                        df_mask, probe_exact64, float(snap_default)
+                    )
+                wrote_same_period_input = False
+                if snap_h is not None and target_period in snap_h.get_input_periods(
+                    branch_name=branch_name
+                ):
+                    post_in_raw = snap_h.get_array(
+                        target_period, branch_name=branch_name
+                    )
+                    if post_in_raw is not None and (
+                        pre_in_arr is None
+                        or not np.array_equal(pre_in_arr, post_in_raw)
+                    ):
+                        wrote_same_period_input = True
+                        post_in32 = np.broadcast_to(
+                            np.asarray(post_in_raw, dtype=np.float32), shape
+                        )
+                        _post_a64 = post_in32.astype(np.float64)
+                        _post_r2 = np.round(_post_a64, 2)
+                        _post_hulp = 0.5 * np.spacing(np.abs(post_in32)).astype(
+                            np.float64
+                        )
+                        post_in64 = np.where(
+                            (_post_hulp < 0.005)
+                            & (np.abs(_post_a64 - _post_r2) <= _post_hulp * 1.01),
+                            _post_r2,
+                            _post_a64,
+                        )
+                        if (
+                            sim is not None
+                            and "medicaid_ltss_couple_countable_resources_at_first_institutionalization_precision_residual"
+                            in sim.tax_benefit_system.variables
+                        ):
+                            _post_res_h = person.get_holder(
+                                "medicaid_ltss_couple_countable_resources_at_first_institutionalization_precision_residual"
+                            )
+                            if (
+                                _post_res_h is not None
+                                and target_period
+                                in _post_res_h.get_known_periods(
+                                    branch_name=branch_name
+                                )
+                            ):
+                                _post_res = np.broadcast_to(
+                                    np.asarray(
+                                        _post_res_h.get_array(
+                                            target_period, branch_name=branch_name
+                                        ),
+                                        dtype=np.float64,
+                                    ),
+                                    shape,
+                                )
+                                post_in64 = np.where(
+                                    _post_res != 0.0,
+                                    _post_a64 + _post_res,
+                                    post_in64,
+                                )
+                        if pre_in_arr is None:
+                            probe_exact64 = post_in64
+                        else:
+                            pre_in32 = np.broadcast_to(
+                                np.asarray(pre_in_arr, dtype=np.float32), shape
+                            )
+                            probe_exact64 = np.where(
+                                post_in32 != pre_in32, post_in64, probe_exact64
+                            )
+                probe_arr32 = probe_exact64.astype(np.float32)
+                cache_arr32 = (
+                    np.where(
+                        has_same_month_snap | df_mask,
+                        probe_arr32,
+                        np.float32(snap_v.default_value),
+                    )
+                    if df_mask is not None
+                    else probe_arr32
+                )
+                if snap_h is not None:
+                    if not wrote_same_period_input:
+                        try:
+                            snap_h.put_in_cache(
+                                cache_arr32,
+                                target_period,
+                                branch_name=branch_name,
+                                derived=True,
+                            )
+                        except TypeError:
+                            try:
+                                snap_h.put_in_cache(
+                                    cache_arr32,
+                                    target_period,
+                                    branch_name=branch_name,
+                                )
+                            except Exception:
+                                pass
+                        except Exception:
+                            pass
+                    # Record the array Core actually retained in the holder (e.g.
+                    # preserving a sparse explicit same-month input) so the next
+                    # consumer validates against what is actually stored.
+                    actual_h_arr = snap_h.get_array(
+                        target_period, branch_name=branch_name
+                    )
+                    stored_cache32 = (
+                        np.array(actual_h_arr, dtype=np.float32, copy=True)
+                        if actual_h_arr is not None
+                        else cache_arr32.copy()
+                    )
+                    snap_h._ltss_probe_cache[
+                        (
+                            branch_name,
+                            target_period,
+                            post_seq,
+                            id(snap_v),
+                            id(snap_fn),
+                        )
+                    ] = (
+                        False,
+                        probe_exact64.copy(),
+                        wrote_same_period_input,
+                        stored_cache32,
+                        post_params_at,
+                    )
+                probe_cached_val = probe_arr32
+            elif snap_h is not None:
+                probe_returned_none = True
+                # A side-effecting None-returning reform may have inserted or
+                # overwritten snapshot inputs during the probe. Re-rank all
+                # eligible periods for unlocked rows while locking pre-probe
+                # exact-span rows.
+                all_post_sps = [
+                    sp
+                    for sp in snap_h.get_input_periods(branch_name=branch_name)
+                    if sp.start <= target_period.start
+                ]
+                if all_post_sps:
+                    pre_same_lock = has_same_month_snap.copy()
+                    resolved_snap = np.where(pre_same_lock, resolved_snap, snap_default)
+                    has_snap_row = pre_same_lock.copy()
+                    has_same_month_snap = pre_same_lock.copy()
+                    has_nonzero_snap_row = pre_same_lock & has_nonzero_snap_row
+                    all_post_sps.sort(
+                        key=lambda sp: (
+                            2
+                            if (
+                                exact_span_period is not None
+                                and sp == exact_span_period
+                            )
+                            else (1 if sp == target_period else 0),
+                            _core_latest_input_key(sp, snap_def_p),
+                        )
+                    )
+                    _scan_snap_periods(all_post_sps, lock_mask=pre_same_lock)
+                wrote_same_in_none = target_period in snap_h.get_input_periods(
+                    branch_name=branch_name
+                )
+                if not wrote_same_in_none:
+                    # Publish Core's own latest-period carry (NOT cross-period
+                    # stitched resolved_snap) so non-Batch-4 states like TX see
+                    # identical values regardless of calculation order.
+                    if all_post_sps and bool(
+                        getattr(
+                            sim.tax_benefit_system,
+                            "auto_carry_over_input_variables",
+                            True,
+                        )
+                    ):
+                        core_latest_sp = max(
+                            all_post_sps,
+                            key=lambda sp: _core_latest_input_key(sp, snap_def_p),
+                        )
+                        core_latest_raw = snap_h.get_array(
+                            core_latest_sp, branch_name=branch_name
+                        )
+                        fb_cache32 = (
+                            np.broadcast_to(
+                                np.asarray(core_latest_raw, dtype=np.float32), shape
+                            ).copy()
+                            if core_latest_raw is not None
+                            else np.full(shape, np.float32(snap_v.default_value))
+                        )
+                    else:
+                        fb_cache32 = np.full(shape, np.float32(snap_v.default_value))
+                    if df_mask is not None:
+                        fb_cache32 = np.where(
+                            has_same_month_snap | df_mask,
+                            fb_cache32,
+                            np.float32(snap_v.default_value),
+                        )
+                    try:
+                        snap_h.put_in_cache(
+                            fb_cache32,
+                            target_period,
+                            branch_name=branch_name,
+                            derived=True,
+                        )
+                    except TypeError:
+                        try:
+                            snap_h.put_in_cache(
+                                fb_cache32,
+                                target_period,
+                                branch_name=branch_name,
+                            )
+                        except Exception:
+                            pass
+                    except Exception:
+                        pass
+                actual_fb_arr = snap_h.get_array(target_period, branch_name=branch_name)
+                stored_fb32 = (
+                    np.array(actual_fb_arr, dtype=np.float32, copy=True)
+                    if actual_fb_arr is not None
+                    else None
+                )
+                snap_h._ltss_probe_cache[
+                    (
+                        branch_name,
+                        target_period,
+                        post_seq,
+                        id(snap_v),
+                        id(snap_fn),
+                    )
+                ] = (
+                    True,
+                    None,
+                    wrote_same_in_none,
+                    stored_fb32,
+                    post_params_at,
+                )
+    if snap_has_calc:
+        if np.any(need_calc_mask):
+            if probe_exact64 is not None:
+                calc_arr = probe_exact64
+            else:
+                raw = (
+                    probe_cached_val
+                    if probe_cached_val is not None
+                    else person(snap_var_name, target_period)
+                )
+                calc_arr = _apply_precision_residual64(
+                    person, target_period, raw, snap_var_name, parameters=parameters
+                )
+        else:
+            calc_arr = np.full(shape, snap_default, dtype=np.float64)
+        return np.where(has_same_month_snap, resolved_snap, calc_arr)
+    need_fb = (~has_snap_row) & (
+        df_mask if df_mask is not None else np.ones(shape, dtype=bool)
+    )
+    if fallback_arr is not None:
+        raw_fallback = fallback_arr
+    elif probe_returned_none:
+        raw_fallback = np.full(shape, snap_default, dtype=np.float64)
+    elif np.any(need_fb):
+        raw_fallback = _apply_precision_residual64(
+            person,
+            target_period,
+            person(snap_var_name, target_period),
+            snap_var_name,
+            parameters=parameters,
+        )
+    else:
+        raw_fallback = np.full(shape, snap_default, dtype=np.float64)
+    out_snap = np.where(has_snap_row, resolved_snap, raw_fallback)
+    if df_mask is not None:
+        # Both Core 3.40 and 3.42 return an explicit same-month input before
+        # evaluating defined_for; apply defined_for only to carried/fallback rows.
+        out_snap = np.where(has_same_month_snap | df_mask, out_snap, snap_default)
+    return out_snap
+
+
+def _compute_batch4_csra_exact64(person, period, parameters):
+    from policyengine_core.errors import ParameterNotFoundError
+
+    p = parameters(period).gov.hhs.medicaid.eligibility.long_term_care.financial
+    state = person.household("state_code", period)
+    states = state.possible_values
+    arizona = state == states.AZ
+    tennessee = state == states.TN
+    new_mexico = state == states.NM
+    batch4_preserve = arizona | tennessee | new_mexico
+    has_cs = person("medicaid_ltss_has_community_spouse", period)
+    is_initial = person("medicaid_ltss_is_initial_eligibility_determination", period)
+    nm_has_prior, nm_prior64 = _resolve_nm_prior_award_exact64(
+        person, period, parameters
+    )
+    nm_pre_1989 = new_mexico & person(
+        "nm_medicaid_ltss_pre_sept_30_1989_institutionalization", period
+    )
+    has_prior_override = new_mexico & nm_has_prior
+    n_people = len(state)
+    selected_ord = np.full(n_people, -1, dtype=np.int64)
+    preserved_hist = np.zeros(n_people, dtype=np.float64)
+    if np.any(
+        batch4_preserve
+        & has_cs
+        & (~nm_pre_1989)
+        & (~is_initial)
+        & (~has_prior_override)
+    ):
+        sim = getattr(person, "simulation", None)
+        if sim is not None:
+            branch_name = getattr(sim, "branch_name", "default")
+            init_var_name = "medicaid_ltss_is_initial_eligibility_determination"
+            # Register a derived-period dependency so setting a previously
+            # absent prior determination month on a branch invalidates
+            # cached medicaid_ltss_csra results.
+            _sh = getattr(sim, "_store_history", None)
+            if _sh is not None:
+                from policyengine_core.data_storage.store_history import (
+                    next_sequence_number,
+                )
+
+                _sh.record_derived(init_var_name, next_sequence_number())
+            init_h = person.get_holder(init_var_name)
+            marker_h = person.get_holder(
+                "nm_medicaid_ltss_explicit_initial_determination"
+            )
+            if init_h is not None:
+                cur_ord = (
+                    period.start.year * 10000
+                    + period.start.month * 100
+                    + period.start.day
+                )
+                first_stored = getattr(_sh, "_first_stored", {})
+                seq_map = getattr(
+                    getattr(init_h, "_memory_storage", None),
+                    "_sequence_numbers",
+                    {},
+                )
+                ancestor_branches = []
+                cur_sim = sim
+                while cur_sim is not None:
+                    b_n = getattr(cur_sim, "branch_name", "default")
+                    if b_n != "default":
+                        ancestor_branches.append(b_n)
+                    cur_sim = getattr(cur_sim, "parent_branch", None)
+                for p_in in sorted(
+                    init_h.get_input_periods(branch_name=branch_name),
+                    key=lambda p_item: (
+                        p_item.start.year * 10000
+                        + p_item.start.month * 100
+                        + p_item.start.day
+                    ),
+                ):
+                    p_ord = (
+                        p_in.start.year * 10000
+                        + p_in.start.month * 100
+                        + p_in.start.day
+                    )
+                    if p_ord >= cur_ord:
+                        continue
+                    arr = init_h.get_array(p_in, branch_name=branch_name)
+                    if arr is None:
+                        continue
+                    was_init = np.asarray(arr, dtype=bool)
+                    has_ancestor_branch_write = any(
+                        init_h._get_array_from_storage(p_in, b_n) is not None
+                        for b_n in ancestor_branches
+                    )
+                    recorded_set = getattr(init_h, "_ltss_set_inputs", None)
+                    has_recorded_write = bool(
+                        recorded_set
+                        and any(
+                            (b_n, p_in) in recorded_set
+                            for b_n in (*ancestor_branches, "default")
+                        )
+                    )
+                    cur_seq = seq_map.get(f"{branch_name}:{p_in}")
+                    first_seq = first_stored.get(init_var_name, {}).get(p_in)
+                    is_branch_or_overwrite = (
+                        has_ancestor_branch_write
+                        or has_recorded_write
+                        or (
+                            cur_seq is not None
+                            and first_seq is not None
+                            and cur_seq > first_seq
+                        )
+                    )
+                    marker_arr = (
+                        marker_h.get_array(p_in, branch_name=branch_name)
+                        if marker_h is not None
+                        else None
+                    )
+                    if is_branch_or_overwrite or marker_arr is None:
+                        valid_init = was_init
+                    else:
+                        # marker == 0 identifies omitted periods padded
+                        # with default True; marker in {1, -1} marks
+                        # explicit entries (including False entries later
+                        # swept to True by a timing axis).
+                        valid_init = was_init & (
+                            np.asarray(marker_arr, dtype=np.int64) != 0
+                        )
+                    newer = (
+                        batch4_preserve
+                        & has_cs
+                        & (~nm_pre_1989)
+                        & (~is_initial)
+                        & (~has_prior_override)
+                        & valid_init
+                        & (p_ord > selected_ord)
+                    )
+                    if np.any(newer):
+                        # MCCA spousal impoverishment CSRA rules took effect for
+                        # continuous institutionalization beginning on or after
+                        # September 30, 1989 (42 USC 1396r-5(c)(1)(A);
+                        # 8.281.500.15(A)-(B) NMAC). Monthly periods before
+                        # September 1989 (p_ord < 19890901) are unambiguously
+                        # pre-MCCA; September 1989 (1989-09) contains Sept. 30,
+                        # 1989 and stays in the modern regime unless flagged via
+                        # nm_medicaid_ltss_pre_sept_30_1989_institutionalization.
+                        if p_ord < 19890901:
+                            init_val = np.zeros(n_people, dtype=np.float64)
+                        else:
+                            try:
+                                p_init_param_date = (
+                                    "1989-09-30" if p_ord == 19890901 else p_in.start
+                                )
+                                p_init_fin = parameters(
+                                    p_init_param_date
+                                ).gov.hhs.medicaid.eligibility.long_term_care.financial
+                                p_init_csra = p_init_fin.federal.csra
+                                # Resolve snapshot strictly as of the opening month
+                                # of p_in (never pulling a future snapshot backward
+                                # and avoiding Core multi-month whole-month ValueError).
+                                snap_eval_p = (
+                                    p_in.first_month
+                                    if (p_in.unit != "month" or p_in.size != 1)
+                                    else p_in
+                                )
+                                snap_for_init = _resolve_snapshot_exact64(
+                                    person,
+                                    snap_eval_p,
+                                    parameters,
+                                    fallback_arr=None,
+                                    exact_span_period=p_in,
+                                    active_rows=newer,
+                                )
+                                init_min = np.where(
+                                    state == states.NM,
+                                    max(
+                                        float(p_init_csra.minimum),
+                                        float(p_init_fin.nm.csra.state_minimum),
+                                    ),
+                                    float(p_init_csra.minimum),
+                                )
+                                init_val = np.minimum(
+                                    np.maximum(
+                                        snap_for_init
+                                        * float(p_init_csra.snapshot_share),
+                                        init_min,
+                                    ),
+                                    float(p_init_csra.maximum),
+                                )
+                            except ParameterNotFoundError:
+                                init_val = np.zeros(n_people, dtype=np.float64)
+                        preserved_hist = np.where(newer, init_val, preserved_hist)
+                        selected_ord = np.where(newer, p_ord, selected_ord)
+    settled_by_history = selected_ord >= 0
+    needs_cur_snap = (
+        batch4_preserve
+        & has_cs
+        & (~nm_pre_1989)
+        & ~(has_prior_override & (~is_initial))
+        & (~settled_by_history)
+    )
+    snap_arr = (
+        _resolve_snapshot_exact64(
+            person,
+            period,
+            parameters,
+            fallback_arr=None,
+            active_rows=needs_cur_snap,
+        )
+        if np.any(needs_cur_snap)
+        else np.zeros(n_people, dtype=np.float64)
+    )
+    modern64 = np.minimum(
+        np.maximum(
+            snap_arr * float(p.federal.csra.snapshot_share),
+            float(p.federal.csra.minimum),
+        ),
+        float(p.federal.csra.maximum),
+    )
+    batch4_allowance = np.where(
+        has_prior_override & (~is_initial),
+        nm_prior64,
+        np.where(settled_by_history, preserved_hist, modern64),
+    )
+    if np.any(state == states.NM):
+        batch4_allowance = np.where(nm_pre_1989, 0.0, batch4_allowance)
+    return batch4_allowance
 
 
 class medicaid_ltss_csra(Variable):
@@ -11,17 +1684,22 @@ class medicaid_ltss_csra(Variable):
     documentation = (
         "Modeled community spouse resource allowance before court or "
         "fair-hearing adjustments. Texas, Delaware, New Jersey, Ohio, "
-        "Oregon, Alabama, Indiana, and Idaho apply their floor, half of "
-        "the first-period snapshot, and federal cap (42 USC "
-        "1396r-5(c)(1)(A) and (f)(2); N.J.A.C. 10:71-4.8(a)1, modeling "
-        "post-September 30, 1989 institutionalizations; N.J.A.C. "
-        "10:71-4.8(a) excludes stays begun before September 30, 1989, "
-        "which return zero when flagged via "
+        "Oregon, Alabama, Indiana, Idaho, Arizona, Tennessee, and New "
+        "Mexico apply their floor, half of the first-period snapshot, and "
+        "federal cap (42 USC 1396r-5(c)(1)(A) and (f)(2); N.J.A.C. "
+        "10:71-4.8(a)1, modeling post-September 30, 1989 "
+        "institutionalizations; N.J.A.C. 10:71-4.8(a) excludes stays begun "
+        "before September 30, 1989, which return zero when flagged via "
         "nj_medicaid_ltss_pre_october_1989_institutionalization; Ohio Admin. "
         "Code 5160:1-6-04(E)(4)(a)(i)-(ii); OAR 461-160-0580(2); Ala. Admin. Code r. "
         "560-X-25-.16(2)(h) and (9); 405 IAC 2-3-14, 2-3-17, and 2-3-26; IDAPA "
         "16.03.05.736 and .742-.743, following the exact federal bounds in "
-        "Idaho's approved State Plan SPAs ID-20-0001 and ID-21-0010). "
+        "Idaho's approved State Plan SPAs ID-20-0001 and ID-21-0010; "
+        "A.A.C. R9-28-410(B)(1); Tenn. Comp. R. & Regs. "
+        "1200-13-20-.08(5)(n)1-2 (formerly (m)1-2); N.M. Admin. Code "
+        "§§ 8.281.500.15(B) and 8.200.510.11(LL), following federal "
+        "42 USC 1396r-5(f)(2)(A) and (g) service-year bounds rather than "
+        "onset-year frozen caps, see us-nm:medicaid-ltss-onset-year-csra-cap). "
         "Under 42 USC 1396r-5(e)(2)(C) and "
         "(f)(2)(A) and Oregon's State Plan, upward annuity-based CSRA "
         "revisions for a community-spouse income shortfall remain post-"
@@ -66,6 +1744,10 @@ class medicaid_ltss_csra(Variable):
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=54",
         "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ID/ID-20-0001.pdf#page=4",
         "https://www.medicaid.gov/Medicaid/spa/downloads/ID-21-0010.pdf#page=4",
+        "https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R9-28-410",
+        "https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.08",
+        "https://www.srca.nm.gov/parts/title08/08.281.0500.html",
+        "https://www.srca.nm.gov/nmac-home/new-mexico-register/volume-xxxvii-issue-16/adopted-rules-issue-16/",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -81,6 +1763,9 @@ class medicaid_ltss_csra(Variable):
         georgia = state == states.GA
         indiana = state == states.IN
         idaho = state == states.ID
+        arizona = state == states.AZ
+        tennessee = state == states.TN
+        new_mexico = state == states.NM
         floor = select(
             [
                 (state == states.TX)
@@ -89,7 +1774,10 @@ class medicaid_ltss_csra(Variable):
                 | oregon
                 | alabama
                 | indiana
-                | idaho,
+                | idaho
+                | arizona
+                | tennessee
+                | new_mexico,
                 state == states.DE,
                 washington,
             ],
@@ -100,10 +1788,40 @@ class medicaid_ltss_csra(Variable):
             ],
             default=0,
         )
-        first_snapshot = person(
-            "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
-            period,
+        has_spouse = person("medicaid_ltss_has_community_spouse", period)
+        batch4_preserve = arizona | tennessee | new_mexico
+        nj_pre_1989 = (state == states.NJ) & person(
+            "nj_medicaid_ltss_pre_october_1989_institutionalization", period
         )
+        nm_pre_1989 = (state == states.NM) & person(
+            "nm_medicaid_ltss_pre_sept_30_1989_institutionalization", period
+        )
+        # 8.281.500.15(B)(1)(h) and (3)-(5) NMAC (NM), AHCCCS EPM MA0707 (AZ),
+        # and TennCare Resource Assessment § 7.b (TN): an assessed CSRA
+        # persists across calendar-year boundaries on continuing cases absent a
+        # qualifying revision rather than jumping to the later year's federal
+        # maximum. Honor an explicit nm_medicaid_ltss_prior_csra_award override
+        # in New Mexico, or automatically preserve the CSRA computed at the
+        # most recent prior initial-determination month recorded in the
+        # simulation (including ancestor branches and timing axes). Evaluate
+        # Batch 4 before other states' Core snapshot read so mixed AZ/TX batches
+        # probe a reformed snapshot formula strictly once and share the cached
+        # result.
+        batch4_allowance = (
+            _compute_batch4_csra_exact64(person, period, parameters)
+            if np.any(batch4_preserve & has_spouse & (~nm_pre_1989))
+            else np.zeros(person.count, dtype=np.float64)
+        )
+        need_first_snapshot = has_spouse & ~(
+            batch4_preserve | washington | florida | georgia | colorado | nj_pre_1989
+        )
+        if np.any(need_first_snapshot):
+            first_snapshot = person(
+                "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
+                period,
+            )
+        else:
+            first_snapshot = np.zeros(person.count, dtype=np.float32)
         snapshot = where(
             washington,
             person(
@@ -135,9 +1853,6 @@ class medicaid_ltss_csra(Variable):
             min_(current_couple_resources, p.federal.csra.maximum),
             where(co_prior_award >= 0, co_prior_award, 0),
         )
-        nj_pre_1989 = (state == states.NJ) & person(
-            "nj_medicaid_ltss_pre_october_1989_institutionalization", period
-        )
         start_year = person(
             "wa_medicaid_ltss_most_recent_institutionalization_start_year", period
         )
@@ -151,9 +1866,10 @@ class medicaid_ltss_csra(Variable):
             [
                 washington & (onset < p.wa.csra.maximum_regime_start),
                 washington & (onset < p.wa.csra.snapshot_regime_start),
-                nj_pre_1989,
+                nj_pre_1989 | nm_pre_1989,
                 florida | georgia,
                 colorado,
+                batch4_preserve,
             ],
             [
                 0,
@@ -161,10 +1877,10 @@ class medicaid_ltss_csra(Variable):
                 0,
                 p.federal.csra.maximum,
                 colorado_allowance,
+                batch4_allowance,
             ],
             default=modern,
         )
-        has_spouse = person("medicaid_ltss_has_community_spouse", period)
         supported = (
             (state == states.TX)
             | (state == states.DE)
@@ -178,6 +1894,9 @@ class medicaid_ltss_csra(Variable):
             | georgia
             | indiana
             | idaho
+            | arizona
+            | tennessee
+            | new_mexico
         )
         valid_onset = (
             (start_year >= 1)

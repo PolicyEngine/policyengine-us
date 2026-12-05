@@ -34,9 +34,17 @@ class medicaid_ltss_csra_resources_awaiting_transfer(Variable):
         "approval with prior written intent and extensions under IDAPA "
         "16.03.05.746-.748 (limited to the CSRA less assets already owned "
         "by the community spouse; untransferred assets count back to "
-        "admission if the deadline is missed). Callers must supply the "
-        "state-determined protected amount; the screen caps this input at "
-        "the modeled CSRA and does not independently adjudicate those "
+        "admission if the deadline is missed); Arizona's 12-month transfer "
+        "period from initial eligibility approval (restarting after a "
+        "break in institutionalization over 30 days) under A.A.C. "
+        "R9-28-410(B)(1)(c)(ii); Tennessee's 12-month grace period from "
+        "initial approval (requiring bilateral agreement) under Tenn. "
+        "Comp. R. & Regs. 1200-13-20-.08(5)(n)5.(i) (formerly (m)5.(i)) "
+        "and TennCare Resource Assessment Policy p. 5; and New Mexico's "
+        "transfer window through the first periodic review (12 months) "
+        "under N.M. Admin. Code § 8.281.500.15(B)(5). Callers must supply "
+        "the state-determined protected amount; the screen caps this input "
+        "at the modeled CSRA and does not independently adjudicate those "
         "state timing, written-intent, or community-spouse offset rules. "
         "Eligibility for the transfer window assumes any state procedural "
         "prerequisites are met (such as New Jersey's written intent-to-"
@@ -58,4 +66,8 @@ class medicaid_ltss_csra_resources_awaiting_transfer(Variable):
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2502/",
         "https://www.in.gov/fssa/ompp/files/Medicaid_PM_2600.pdf#page=72",
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=55",
+        "https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R9-28-410",
+        "https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.08",
+        "https://www.tn.gov/content/dam/tn/tenncare/documents/ResourceAssessment.pdf#page=5",
+        "https://www.srca.nm.gov/parts/title08/08.281.0500.html",
     )

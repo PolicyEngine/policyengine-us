@@ -20372,3 +20372,499 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11745
   state: ruled
   note: Statute-first caller contract. Only qualifying reimbursements or restricted future medical-care payments under 20 C.F.R. section 416.1103(a)(3) and (5) belong in medicaid_ltss_long_term_care_insurance_income for Indiana; unrestricted direct cash advances belong solely in gross unearned income and remain countable.
+
+- id: us-az:medicaid-ltss-mmmna-rounded-shelter-standard
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Arizona's ALTCS community spouse MMMNA use the exact federal statutory arithmetic under 42 U.S.C. section 1396r-5(d)(3)-(4) ($2,705.00 base, $811.50 shelter threshold in July 2026) or AHCCCS's whole-dollar rounded manual shelter figures?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)-(4)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#d
+  - kind: regulation
+    citation: A.A.C. R9-28-410(C)(4)
+    url: https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R9-28-410
+  - kind: manual
+    citation: AHCCCS EPM Example E1201A (Community Spouse Share of Cost)
+    url: https://epm.azahcccs.gov/epmplus/Examples/E1201_ALTCS_Share_of_Cost_%28SOC%29_Examples%29/A_Community_Spouse_SOC_Examples.htm
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(3)-(4) compute the minimum MMMNA as 150% of FPL for 2 plus qualifying shelter expenses above 30% of that base, capped at the federal maximum ($4,066.50 in 2026).
+    other: AHCCCS manual examples round the shelter threshold to whole dollars.
+  example: In July 2026, an Arizona community spouse with $1,000 in qualifying shelter expenses receives $2,893.50 under exact federal arithmetic versus $2,893.00 under a whole-dollar rounded $812 shelter threshold.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11754
+  state: ruled
+  note: Statute-first rule applies. Exact federal statutory arithmetic governs.
+- id: us-az:medicaid-ltss-transfer-window-combined-resources
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: During Arizona's 12-month post-approval CSRA transfer window, are community spouse resources excluded during continuing eligibility under 42 U.S.C. section 1396r-5(c)(4) or budgeted with applicant resources under AHCCCS MA0707?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. sections 1396r-5(c)(4) and 1396r-5(f)(1)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_4
+  - kind: regulation
+    citation: A.A.C. R9-28-410(B)(1)(c)(ii)
+    url: https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R9-28-410
+  - kind: manual
+    citation: AHCCCS Eligibility Policy Manual MA0707
+    url: https://epm.azahcccs.gov/EligibilityPolicyManual/Policy/Chapter_700_Resources/MA0707.htm
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(4) excludes resources owned solely by the community spouse during continuing eligibility while section 1396r-5(f)(1) protects applicant-held CSRA resources awaiting transfer during the transfer window.
+    other: AHCCCS MA0707 continues combined-resource budgeting until the 12-month transfer period ends.
+  example: During a continuing month in Arizona, resources acquired solely by the community spouse after initial approval are excluded under 42 U.S.C. section 1396r-5(c)(4), while applicant-held protected CSRA resources awaiting transfer remain disregarded via medicaid_ltss_csra_resources_awaiting_transfer.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11754
+  state: ruled
+  note: Statute-first rule applies. Continuing eligibility excludes community-spouse resources under 42 U.S.C. section 1396r-5(c)(4) while protecting applicant-held CSRA resources awaiting transfer.
+- id: us-tn:medicaid-ltss-investment-income-above-federal-cap
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Can Tennessee's regulatory exclusion of interest and investment income from countable resources (Tenn. Comp. R. & Regs. 1200-13-20-.06(3)(b)32 and 34) pass an Institutional Medicaid applicant whose gross income exceeds the 300% SSI federal statutory ceiling under 42 U.S.C. section 1396b(f)(4)(C) and approved SPA TN-25-0007 (eff. July 1, 2025, superseding TN-21-0010)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. sections 1396a(a)(10)(A)(ii)(V), 1396b(f)(4)(C), and 1382a(a)(2)(F)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396b.htm
+  - kind: plan
+    citation: Approved Tennessee Medicaid State Plan Amendment TN-25-0007, pages 44-45 (eff. July 1, 2025, superseding TN-21-0010)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/TN-25-0007.pdf#page=44
+  - kind: regulation
+    citation: Tenn. Comp. R. & Regs. 1200-13-20-.06(3)(b)32 and 34
+    url: https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.06
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) caps FFP for the special-income-level group at 300% of the individual SSI FBR without section 1382a(b) disregards, section 1382a(a)(2)(F) classifies interest and dividends as unearned income, and approved SPA TN-25-0007 (eff. July 1, 2025, superseding TN-21-0010) applies no-disregard methodology.
+    other: Tenn. Comp. R. & Regs. 1200-13-20-.06(3)(b)32 and 34 exclude interest and dividends earned on countable resources.
+  example: In 2026, a Tennessee nursing-facility applicant with $3,000 gross unearned income including $25 of bank interest and no QIT fails the 300% federal gross cap ($2,982) under 42 U.S.C. section 1396b(f)(4)(C) and SPA TN-25-0007 (eff. July 1, 2025, superseding TN-21-0010) versus passing at $2,975 under .06(3)(b)32.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11754
+  state: ruled
+  note: Statute-first and approved State Plan rule applies. Countable-resource interest/dividends do not bypass the 300% federal gross income cap without a QIT.
+- id: us-nm:medicaid-ltss-income-cap-equality
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does New Mexico Institutional Care Medicaid include exact equality at 300% of the SSI FBR ($2,982.00 in 2026) under 42 U.S.C. section 1396b(f)(4)(C), 42 C.F.R. section 435.1005, and New Mexico's approved State Plan (page 152), or exclude equality under N.M. Admin. Code section 8.281.500.17 ("less than")?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C) and 42 C.F.R. section 435.1005
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396b.htm
+  - kind: plan
+    citation: Approved New Mexico Medicaid State Plan, 300% SSI Election, page 152
+    url: https://www.hsd.state.nm.us/wp-content/uploads/State-Plan-Pages-searchable-031121.pdf#page=152
+  - kind: regulation
+    citation: N.M. Admin. Code section 8.281.500.17
+    url: https://www.srca.nm.gov/parts/title08/08.281.0500.html
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C), 42 C.F.R. section 435.1005, and New Mexico's approved State Plan (page 152) set an inclusive ceiling ("does not exceed 300 percent" / up to and including $2,982.00 in 2026).
+    other: N.M. Admin. Code section 8.281.500.17 states that countable income must be "less than" the 300% SSI maximum institutional care standard.
+  example: In 2026, a New Mexico nursing-facility applicant with exact $2,982.00 countable income and no Income Diversion Trust passes under the approved State Plan and 42 U.S.C. section 1396b(f)(4)(C) versus failing under literal "less than" wording in N.M. Admin. Code section 8.281.500.17.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11754
+  state: ruled
+  note: Statute-first and approved State Plan rule applies. New Mexico's 300% SSI cap is inclusive at exact $2,982.00.
+- id: us-nm:medicaid-ltss-ssi-disregards-above-federal-cap
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Can New Mexico's regulatory SSI income disregards ($20 general, $65 earned, half of remaining earned, and blind work expenses under N.M. Admin. Code section 8.281.500.21(A)-(C)) pass an Institutional Care Medicaid applicant whose post-community-property gross income exceeds the 300% SSI FFP ceiling under 42 U.S.C. section 1396b(f)(4)(C), 42 C.F.R. section 435.1005, and Approved State Plan Supplement 8a?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C) and 42 C.F.R. section 435.1005
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396b.htm
+  - kind: plan
+    citation: Approved New Mexico Medicaid State Plan, Supplement 8a, page 176
+    url: https://www.hsd.state.nm.us/wp-content/uploads/State-Plan-Pages-searchable-031121.pdf#page=176
+  - kind: regulation
+    citation: N.M. Admin. Code section 8.281.500.21(A)-(C)
+    url: https://www.srca.nm.gov/parts/title08/08.281.0500.html
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C), 42 C.F.R. section 435.1005, and Approved State Plan Supplement 8a expressly mandate that no applicant whose post-community-property gross income exceeds 300% of the current SSI FBR ($2,982 in 2026) may be made eligible via section 1382a(b) disregards.
+    other: N.M. Admin. Code section 8.281.500.21(A)-(C) lists $20 general, $65 plus half earned, and blind work expense disregards without a gross-cap ceiling.
+  example: In 2026, an unmarried New Mexico nursing-facility applicant with $3,001 unearned income (or $5,065 earned income) and no Income Diversion Trust fails the 300% federal gross cap ($2,982) under 42 U.S.C. section 1396b(f)(4)(C) and Supplement 8a versus passing after SSI disregards under section 8.281.500.21.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11754
+  state: ruled
+  note: Statute-first and approved State Plan Supplement 8a rule applies. Community-property attribution applies before testing against the 300% gross cap, without section 1382a(b) disregards.
+- id: us-nm:medicaid-ltss-onset-year-csra-cap
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a New Mexico couple whose continuous institutionalization began in a prior calendar year (e.g., 2025), does the CSRA cap use the service/application-year indexed federal maximum ($162,660 in 2026 under 42 U.S.C. section 1396r-5(f)(2)(A) and (g)) or the onset-year frozen cap ($157,920 for 2025 under N.M. Admin. Code sections 8.281.500.15(B) and 8.200.510.11(KK)-(LL))?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c), (f)(2)(A), and (g)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#f_2
+  - kind: regulation
+    citation: N.M. Admin. Code sections 8.281.500.15(B) and 8.200.510.11(KK)-(LL) (effective Sept. 1, 2026)
+    url: https://www.srca.nm.gov/nmac-home/new-mexico-register/volume-xxxvii-issue-16/adopted-rules-issue-16/
+  readings:
+    statute: 42 U.S.C. section 1396r-5(f)(2)(A) and (g) index the CSRA floor and ceiling for the calendar year of the eligibility determination ($32,532 to $162,660 in 2026).
+    other: N.M. Admin. Code sections 8.281.500.15(B) and 8.200.510.11(KK)-(LL) freeze the CSRA floor and cap to the calendar year institutionalization began ($31,584 to $157,920 for 2025 onsets).
+  example: For a $400,000 snapshot from a 2025 institutionalization onset with $162,000 in current combined resources at a 2026 initial application, the couple passes under the 2026 federal cap ($162,660 + $2,000 = $164,660) versus failing under New Mexico's 2025-onset cap ($157,920 + $2,000 = $159,920).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11754
+  state: ruled
+  note: Statute-first rule applies. The screen evaluates CSRA bounds using the service/application-year indexed federal standards under 42 U.S.C. section 1396r-5(f)(2)(A) and (g).
+- id: us-nm:medicaid-ltss-first-of-month-snapshot
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is New Mexico's spousal resource snapshot measured as of the beginning of the first continuous period of institutionalization (42 U.S.C. section 1396r-5(c)(1)(A)) or as of the first moment of the first month of institutionalization (N.M. Admin. Code section 8.281.500.15(B))?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(1)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_1
+  - kind: regulation
+    citation: N.M. Admin. Code section 8.281.500.15(B)
+    url: https://www.srca.nm.gov/parts/title08/08.281.0500.html
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A) assesses combined countable resources as of the beginning of the first continuous period of institutionalization.
+    other: N.M. Admin. Code section 8.281.500.15(B) values the snapshot as of the first moment of the month institutionalization began.
+  example: When a couple spends down or acquires assets between the first of the month and a mid-month admission date, the two snapshot dates produce different CSRAs.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_couple_countable_resources_at_first_institutionalization.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11754
+  state: ruled
+  note: Statute-first rule applies. The screen consumes the caller-supplied first-period snapshot under 42 U.S.C. section 1396r-5(c)(1)(A).
+- id: us-nm:medicaid-ltss-mmmna-flat-max-vs-shelter-formula
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does New Mexico's community spouse MMMNA follow the CMS-approved State Plan election of the 42 U.S.C. section 1396r-5(d)(3)(C) flat federal maximum ($4,066.50 in 2026 regardless of shelter expenses, Attachment 2.6-A Page 4b, TN 00-10) or the shelter-allowance formula in N.M. Admin. Code section 8.200.510.12 ($2,643.75 July 2025 base / $2,705 July 2026 federal minimum plus excess shelter capped at $4,066.50)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. sections 1396r-5(d)(3)(A), (C) and 1396a(a)(1); 42 C.F.R. section 430.10
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#d
+  - kind: plan
+    citation: Approved New Mexico Medicaid State Plan, Attachment 2.6-A, Page 4b (TN 00-10, approved Dec. 14, 2000, eff. July 1, 2000; PDF page 102)
+    url: https://www.hsd.state.nm.us/wp-content/uploads/State-Plan-Pages-searchable-031121.pdf#page=102
+  - kind: regulation
+    citation: N.M. Admin. Code section 8.200.510.12 (amended effective Sept. 1, 2026)
+    url: https://www.srca.nm.gov/nmac-home/new-mexico-register/volume-xxxvii-issue-16/adopted-rules-issue-16/
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(3)(A) and (C) expressly permit a state to elect the flat federal maximum for all community spouses, and New Mexico's CMS-approved State Plan Attachment 2.6-A Page 4b (TN 00-10, with no superseding approved SPA published) checks that flat-maximum election ($4,066.50 in 2026 regardless of shelter expenses).
+    other: N.M. Admin. Code section 8.200.510.12 applies the minimum plus excess shelter allowance formula ($2,643.75 stale July 2025 base or $2,705.00 July 2026 federal minimum plus excess shelter above 30%, capped at $4,066.50).
+  example: In July 2026, a New Mexico community spouse with $0 shelter expenses receives $4,066.50 under the CMS-approved State Plan flat-maximum election versus $2,705.00 under the 2026 federal shelter formula or $2,643.75 under the un-updated July 2025 base printed in N.M. Admin. Code section 8.200.510.12.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11754
+  state: ruled
+  note: Controlling federal-state State Plan rule applies. Because 42 U.S.C. section 1396r-5(d)(3)(A) and (C) authorize a flat federal-maximum MMMNA election and no superseding CMS-approved SPA amends Attachment 2.6-A Page 4b (TN 00-10), the screen follows the approved State Plan flat federal maximum ($4,066.50 in 2026).
+- id: us-nm:medicaid-ltss-initial-resource-attribution-order
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: At initial eligibility in New Mexico, is the full statutory community spouse resource allowance deducted once from the couple's combined countable resources under 42 U.S.C. section 1396r-5(c)(2)(B), or is the community spouse's existing asset balance first subtracted from the allowance before subtracting the remainder from the couple's combined countable resources as literally worded in N.M. Admin. Code section 8.281.500.15(B)(1)(h)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. sections 1396r-5(c)(2)(B) and 1396r-5(f)(2)(A)
+    url: https://uscode.house.gov/us/usc/t42/s1396r-5/
+  - kind: regulation
+    citation: N.M. Admin. Code section 8.281.500.15(B)(1)(h)
+    url: https://www.srca.nm.gov/parts/title08/08.281.0500.html
+  readings:
+    statute: Under 42 U.S.C. section 1396r-5(c)(2)(B) and (f)(2)(A), resources are considered available to the institutionalized spouse only to the extent total combined resources exceed the greatest of the statutory minimum/spousal-share allowance (capped at the ordinary federal maximum under clauses (i)-(ii)) or a separate fair-hearing award or court support order (separate statutory alternatives under clauses (iii)-(iv), outside this screen's scope), so the community spouse's existing resources are counted once inside the protected allowance rather than double-counted against the applicant.
+    other: N.M. Admin. Code section 8.281.500.15(B)(1)(h) defines the CSRA as the excess of the spousal share or state minimum over resources otherwise available to the community spouse, and then states that the remainder of the couple's total countable resources in excess of that net CSRA is considered available to the institutionalized spouse.
+  example: With a $200,000 institutionalization snapshot ($100,000 spousal share) and current balances of $60,000 held by the applicant and $42,000 held by the community spouse ($102,000 combined), 42 U.S.C. section 1396r-5(c)(2)(B) deducts the full $100,000 allowance from $102,000 leaving $2,000 countable (eligible), whereas literal N.M. Admin. Code section 8.281.500.15(B)(1)(h) nets $42,000 from $100,000 to get a $58,000 CSRA and attributes $102,000 minus $58,000 equals $44,000 to the applicant (ineligible).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11754
+  state: ruled
+  note: Statute-first rule applies. The screen deducts the full statutory community spouse allowance once from combined countable resources under 42 U.S.C. section 1396r-5(c)(2)(B).
+- id: us-az:medicaid-ltss-trust-third-party-food-payments
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Do third-party payments made from an Arizona ALTCS Income-Only Trust for the beneficiary's food count as monthly income under A.R.S. section 36-2934.01(D), or are they excluded under AHCCCS EPM MA803E and Example E803A?
+  sources:
+  - kind: statute
+    citation: A.R.S. section 36-2934.01(D)
+    url: https://www.azleg.gov/ars/36/02934-01.htm
+  - kind: manual
+    citation: AHCCCS Eligibility Policy Manual MA803E and Example E803A
+    url: https://epm.azahcccs.gov/epmplus/Policy/Chapter_800_Trusts/803_Special_Treatment_Trusts/E_Special_Treatment_Trusts_and_ALTCS_Eligibility.htm
+  readings:
+    statute: A.R.S. section 36-2934.01(D) expressly mandates that each month the administration shall count for income eligibility purposes any disbursements made to the beneficiary and any payments made on behalf of the beneficiary for food or shelter.
+    other: AHCCCS EPM MA803E and Example E803A state that only direct beneficiary payments and third-party shelter payments count, excluding third-party food payments (such as $100 paid to a grocer).
+  example: An Arizona ALTCS applicant with $2,950 of countable income plus a $100 trust payment to a grocer for food has $3,050 countable income and fails the $2,982 cap under A.R.S. section 36-2934.01(D), versus $2,950 and passing under AHCCCS MA803E.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/az_medicaid_ltss_income_only_trust_countable_distributions.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11754
+  state: ruled
+  note: Statute-first rule applies. Callers report direct beneficiary disbursements and third-party payments for food or shelter per A.R.S. section 36-2934.01(D).
+- id: us-tn:medicaid-ltss-mandatory-withholding-above-federal-cap
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Can Tennessee's regulatory exclusion of mandatory tax withholding on pensions and other unearned income (Tenn. Comp. R. & Regs. 1200-13-20-.06(3)(f)) pass an Institutional Medicaid applicant whose gross income exceeds the 300% SSI federal ceiling under 42 U.S.C. section 1396b(f)(4)(C), 20 C.F.R. section 416.1123(b)(2), and approved SPA TN-25-0007 (eff. July 1, 2025, superseding TN-21-0010)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C); 20 C.F.R. section 416.1123(b)(2)
+    url: https://www.ssa.gov/OP_Home/cfr20/416/416-1123.htm
+  - kind: plan
+    citation: Approved Tennessee Medicaid State Plan Amendment TN-25-0007, pages 44-45 (eff. July 1, 2025, superseding TN-21-0010)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/TN-25-0007.pdf#page=44
+  - kind: regulation
+    citation: Tenn. Comp. R. & Regs. 1200-13-20-.06(3)(f)
+    url: https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.06
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) caps FFP at 300% of the individual SSI FBR on gross income without section 1382a(b) disregards, approved SPA TN-25-0007 (eff. July 1, 2025, superseding TN-21-0010) uses SSI methodology, and 20 C.F.R. section 416.1123(b)(2) counts gross unearned income before tax withholding.
+    other: Tenn. Comp. R. & Regs. 1200-13-20-.06(3)(f) excludes mandatory FICA and tax withholding on pensions and other unearned income from gross income.
+  example: In 2026, a Tennessee nursing-facility applicant with a $3,000 gross pension and $30 of tax withholding and no QIT fails the $2,982 cap at $3,000 under federal SSI gross-income methodology and SPA TN-25-0007 (eff. July 1, 2025, superseding TN-21-0010) versus passing at $2,970 under .06(3)(f).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11754
+  state: ruled
+  note: Federal statute-first and approved State Plan rule applies. Gross unearned income before tax withholding is tested against the $2,982 cap.
+- id: us-tn:medicaid-ltss-onset-year-csrma-cap
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a Tennessee Institutional Medicaid applicant whose first continuous period of institutionalization began in a prior calendar year, do the CSRMA minimum and maximum bounds follow the service/application-year indexed federal standards under 42 U.S.C. section 1396r-5(f)(2)(A) and (g) ($32,532 to $162,660 in 2026) or the snapshot-year bounds in TennCare Policy Manual 125.015 ($31,584 to $157,920 for a 2025 snapshot)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(f)(2)(A) and (g)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#f_2
+  - kind: manual
+    citation: TennCare Aged, Blind and Disabled Manual Policy 125.015 (Resource Assessment, Jan. 5, 2026), p. 4
+    url: https://www.tn.gov/content/dam/tn/tenncare/documents/ResourceAssessment.pdf#page=4
+  readings:
+    statute: 42 U.S.C. section 1396r-5(f)(2)(A) and (g) index the federal CSRA floor and ceiling annually on January 1 for initial eligibility determinations in that year ($32,532 to $162,660 in 2026).
+    other: TennCare Policy Manual 125.015 (p. 4) pins the CSRMA floor and ceiling to the calendar year of the resource-assessment snapshot date ($31,584 to $157,920 for a 2025 snapshot).
+  example: For a $400,000 snapshot from 2025 and $162,000 of combined countable resources at a 2026 initial determination, the couple passes under the 2026 federal limit ($162,660 + $2,000 = $164,660) versus failing under the manual's 2025-snapshot limit ($157,920 + $2,000 = $159,920).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11754
+  state: ruled
+  note: Federal statute-first rule applies. The screen evaluates Tennessee CSRMA bounds using the service/application-year indexed federal standards under 42 U.S.C. section 1396r-5(f)(2)(A) and (g).
+- id: us-az:medicaid-ltss-self-employment-loss-offset
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For an Arizona ALTCS applicant with both wages and a net self-employment loss, does the self-employment loss offset wages under federal SSI earned-income methodology incorporated by A.A.C. R9-28-408 (20 C.F.R. section 416.1111(b)), or is net self-employment income floored at $0 without offsetting wages per AHCCCS Eligibility Policy Manual MA606.CCC?
+  sources:
+  - kind: regulation
+    citation: A.A.C. R9-28-408 and 20 C.F.R. section 416.1111(b)
+    url: https://apps.azsos.gov/public_services/Title_09/9-28.pdf#page=24
+  - kind: manual
+    citation: AHCCCS Eligibility Policy Manual MA606.CCC (Self-Employment, Revised 04/09/2024)
+    url: https://epm.azahcccs.gov/epmplus/Policy/Chapter_600_Income_Eligibility/606_Types_of_Income/CCC_Self-Employment.htm
+  readings:
+    statute: A.A.C. R9-28-408 incorporates federal SSI income methodology (42 U.S.C. section 1396a(a)(10)(C)(i)(III) and 20 C.F.R. section 416.1111(b)), which deducts net self-employment losses from other earned income before flooring total earned income at zero.
+    other: AHCCCS Eligibility Policy Manual MA606.CCC states that for ALTCS, net self-employment loss is counted as $0 and excess expenses are not deducted from the budget group's other income.
+  example: In 2026, an Arizona ALTCS applicant with $37,200 in annual wages ($3,100/mo) and a -$2,400 annual self-employment loss (-$200/mo) has $2,900/mo countable earned income (eligible <= $2,982) under A.A.C. R9-28-408 and 20 C.F.R. section 416.1111(b), versus $3,100/mo (ineligible) under AHCCCS MA606.CCC.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_gross_earned_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11754
+  state: ruled
+  note: Codified Arizona regulation incorporating federal SSI methodology governs over agency manual text. The screen allows net self-employment losses to offset other earned income under A.A.C. R9-28-408 and 20 C.F.R. section 416.1111(b).
+- id: us-tn:medicaid-ltss-declined-csrma-initial-resources
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: At initial Institutional Medicaid eligibility in Tennessee, when a community spouse declines part or all of the Community Spouse Resource Maintenance Allowance (CSRMA), are resources up to the full statutory CSRA still excluded from the institutionalized spouse under 42 U.S.C. section 1396r-5(c)(2)(B), or is the declined portion attributed to the institutionalized spouse under Tenn. Comp. R. & Regs. 1200-13-20-.08(5)(m)4 and TennCare Policy Manual 125.015 section 5.b?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(2)(B) and (f)(2)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_2_B
+  - kind: regulation
+    citation: Tenn. Comp. R. & Regs. 1200-13-20-.08(5)(m)4 (renumbered (n)4)
+    url: https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.08
+  - kind: manual
+    citation: TennCare Aged, Blind and Disabled Manual Policy 125.015 (Resource Assessment, Jan. 5, 2026), section 5.b, p. 5
+    url: https://www.tn.gov/content/dam/tn/tenncare/documents/ResourceAssessment.pdf#page=5
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(2)(B) provides that resources are considered available to the institutionalized spouse at initial eligibility only to the extent that total combined resources exceed the community spouse resource allowance computed under subsection (f)(2)(A), without authorizing a state to reduce that initial deduction when a community spouse declines a transfer.
+    other: Tenn. Comp. R. & Regs. 1200-13-20-.08(5)(m)4 and TennCare Policy Manual 125.015 section 5.b allow a community spouse receiving needs-based assistance to decline all or part of the CSRMA and count the unclaimed portion toward the institutionalized spouse's resources.
+  example: In 2026, a Tennessee couple with a $200,000 snapshot ($100,000 CSRMA) and $10,000 of combined countable resources at initial application whose community spouse declines all $100,000 has $0 attributable resources and passes under 42 U.S.C. section 1396r-5(c)(2)(B), versus failing at $10,000 > $2,000 under Tenn. Comp. R. & Regs. 1200-13-20-.08(5)(m)4.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/tn_medicaid_ltss_declined_csrma.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11754
+  state: ruled
+  note: Federal statute-first rule applies. At initial determination, combined current resources are tested against the full statutory CSRA plus the $2,000 individual limit under 42 U.S.C. section 1396r-5(c)(2)(B); declining the CSRMA only reduces the continuing transfer-window cap under 42 U.S.C. section 1396r-5(f)(1).
+- id: us-az:medicaid-ltss-burial-space-agreement-interest-exclusion
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Under Arizona ALTCS institutional Medicaid income eligibility, is recurring or paid-out interest earned on resources excluded under 42 U.S.C. section 1382b(a) — including paid-out interest on an excluded burial-space purchase agreement (section 1382b(a)(2)(B)) and recurring interest on retained retroactive Title II or SSI benefits during their nine-month exclusion (section 1382b(a)(7)) — countable unearned income under 42 U.S.C. section 1382a(b)(16) and (b)(23), 20 C.F.R. section 416.1124(c)(15), SSA POMS SI 01130.600, and A.A.C. R9-28-408(B), or excluded under AHCCCS Eligibility Policy Manual MA606.KK's blanket exclusion of interest and dividends for ALTCS?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1382a(b)(16) and (b)(23)
+    url: https://uscode.house.gov/us/usc/t42/s1382a/
+  - kind: statute
+    citation: 42 U.S.C. section 1382b(a)(2)(B), (a)(7), and (d)(1)
+    url: https://uscode.house.gov/us/usc/t42/s1382b/
+  - kind: regulation
+    citation: 20 C.F.R. section 416.1124(c)(15)
+    url: https://www.ssa.gov/OP_Home/cfr20/416/416-1124.htm
+  - kind: manual
+    citation: SSA POMS SI 01130.600 (Retroactive Social Security and SSI Benefits)
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501130600
+  - kind: regulation
+    citation: Arizona Administrative Code R9-28-408(B)
+    url: https://apps.azsos.gov/public_services/Title_09/9-28.pdf#page=24
+  - kind: manual
+    citation: AHCCCS Eligibility Policy Manual MA606.KK (Interest and Dividends)
+    url: https://epm.azahcccs.gov/epmplus/Policy/Chapter_600_Income_Eligibility/606_Types_of_Income/KK_Interest_and_Dividends.htm
+  readings:
+    statute: A.A.C. R9-28-408(B) incorporates federal SSI income methodology (42 U.S.C. section 1382a and 20 C.F.R. Part 416 Subpart K). Under 42 U.S.C. section 1382a(b)(23), the interest/dividend exclusion applies only to resources not excluded under section 1382b(a) (such as countable bank accounts or a separately designated burial fund excluded under section 1382b(d)(1)). Resources excluded under section 1382b(a) — including burial-space purchase agreements under section 1382b(a)(2)(B) (whose interest is excluded under section 1382a(b)(16) and 20 C.F.R. section 416.1124(c)(15) only if left to accumulate) and retained retroactive Title II or SSI benefits during their nine-month exclusion under section 1382b(a)(7) (see SSA POMS SI 01130.600) — fall outside section 1382a(b)(23), leaving their non-accumulating or recurring interest countable unearned income.
+    other: AHCCCS Eligibility Policy Manual MA606.KK defines "Interest and dividends" to include "burial accounts" and bank/financial accounts and states without qualification that interest and dividends are "Excluded" for ALTCS.
+  example: An Arizona ALTCS nursing-facility applicant with a $2,979 monthly pension and $5 of paid-out interest from an excluded burial-space purchase agreement (42 U.S.C. section 1382b(a)(2)(B)) or $5 of recurring interest on retained retroactive Title II benefits during their nine-month resource exclusion (42 U.S.C. section 1382b(a)(7)) has $2,984 countable income and fails the $2,982 cap under 42 U.S.C. section 1382a(b)(16)/(b)(23), 20 C.F.R. section 416.1124(c)(15), SSA POMS SI 01130.600, and A.A.C. R9-28-408(B), versus $2,979 and passing under AHCCCS MA606.KK (whereas $5 paid out from a separately designated burial fund excluded under section 1382b(d)(1) is excluded under section 1382a(b)(23)(B), leaving $2,979 and passing).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/az_medicaid_ltss_burial_space_agreement_paid_out_interest.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/az_medicaid_ltss_excluded_resource_countable_interest.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11754
+  state: ruled
+  note: Federal statute and codified Arizona regulation govern over broader agency manual text. Interest on countable resources and separately designated burial funds (42 U.S.C. section 1382b(d)(1), covered by section 1382a(b)(23)(B)) remains excluded even when paid out, while interest on section 1382b(a)-excluded resources — including paid-out interest from an excluded burial-space purchase agreement (section 1382b(a)(2)(B), az_medicaid_ltss_burial_space_agreement_paid_out_interest) and recurring interest on retained retroactive Title II or SSI benefits during their 9-month resource exclusion (section 1382b(a)(7), SSA POMS SI 01130.600(E), az_medicaid_ltss_excluded_resource_countable_interest) — remains countable.
+- id: us-az:medicaid-ltss-home-equity-grandfathering-cutoff
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For Arizona ALTCS continuing beneficiaries, does the substantial home-equity grandfathering exemption under Deficit Reduction Act of 2005 section 6014(b) turn on an application filed before January 1, 2006 (with uninterrupted eligibility), or on ALTCS approval before July 1, 2006 with no break in eligibility since July 1, 2006 as stated in AHCCCS Eligibility Policy Manual MA705K.2?
+  sources:
+  - kind: statute
+    citation: Deficit Reduction Act of 2005, P.L. 109-171 section 6014(b), 120 Stat. 65
+    url: https://www.govinfo.gov/content/pkg/PLAW-109publ171/html/PLAW-109publ171.htm
+  - kind: manual
+    citation: AHCCCS Eligibility Policy Manual MA705K.2 (Home Property Equity Value Limit)
+    url: https://epm.azahcccs.gov/epmplus/Policy/Chapter_700_Resources/705_Resource_Types/K_Home_Property.htm
+  readings:
+    statute: Deficit Reduction Act of 2005 section 6014(b) provides that 42 U.S.C. section 1396p(f) applies to individuals determined eligible for medical assistance for nursing facility or other long-term care services based on an application filed on or after January 1, 2006, leaving only pre-January 1, 2006 applicants (with continuous eligibility) grandfathered.
+    other: AHCCCS Eligibility Policy Manual MA705K.2 states that a customer is exempt from the Home Property Equity Value Limit if approved for ALTCS before July 1, 2006 with no break in ALTCS eligibility since July 1, 2006.
+  example: An Arizona ALTCS beneficiary who filed an application in February 2006, was approved in March 2006 with continuous eligibility since, and holds $900,000 in home equity is subject to the $752,000 limit and ineligible under federal DRA section 6014(b) (medicaid_ltss_grandfathered_pre_2006_home_equity=false), whereas AHCCCS MA705K.2 would treat the beneficiary as grandfathered and exempt.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_grandfathered_pre_2006_home_equity.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11754
+  state: ruled
+  note: Federal statute governs over later agency manual cutoff dates. The shared medicaid_ltss_grandfathered_pre_2006_home_equity exemption follows DRA section 6014(b)'s national pre-January 1, 2006 application-filing cutoff rather than AHCCCS MA705K.2's July 1, 2006 approval cutoff.
+- id: us-fl:medicaid-ltss-home-equity-grandfathering-cutoff
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For Florida Institutional Care Program (ICP) continuing beneficiaries, does the substantial home-equity grandfathering exemption under Deficit Reduction Act of 2005 section 6014(b) turn on an application filed before January 1, 2006 (with uninterrupted eligibility), or on Florida's November 1, 2007 implementation date stated in Florida DCF ESS Policy Manual section 1640.0307.04?
+  sources:
+  - kind: statute
+    citation: Deficit Reduction Act of 2005, P.L. 109-171 section 6014(b), 120 Stat. 65
+    url: https://www.govinfo.gov/content/pkg/PLAW-109publ171/html/PLAW-109publ171.htm
+  - kind: manual
+    citation: Florida Department of Children and Families ESS Policy Manual section 1640.0307.04 (PDF p. 12)
+    url: https://ffic.myflfamilies.com/manual/1630.pdf#page=12
+  readings:
+    statute: Deficit Reduction Act of 2005 section 6014(b) provides that 42 U.S.C. section 1396p(f) applies to individuals determined eligible for medical assistance for nursing facility or other long-term care services based on an application filed on or after January 1, 2006, leaving only pre-January 1, 2006 applicants (with continuous eligibility) grandfathered.
+    other: Florida DCF ESS Policy Manual section 1640.0307.04 states that the home-equity value limit applies to Florida institutional Medicaid applications filed on or after November 1, 2007, treating earlier 2006-2007 continuous beneficiaries as exempt.
+  example: A Florida ICP beneficiary who filed an application in May 2006 with continuous eligibility since and holds $900,000 in home equity is subject to the $752,000 federal limit and ineligible under federal DRA section 6014(b) (medicaid_ltss_grandfathered_pre_2006_home_equity=false), whereas Florida DCF Manual section 1640.0307.04's November 1, 2007 cutoff would treat the beneficiary as exempt.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_grandfathered_pre_2006_home_equity.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11754
+  state: ruled
+  note: Federal statute governs over later state administrative implementation dates. The shared medicaid_ltss_grandfathered_pre_2006_home_equity exemption follows DRA section 6014(b)'s national pre-January 1, 2006 application-filing cutoff rather than Florida DCF Manual section 1640.0307.04's November 1, 2007 date.
+- id: us-nm:medicaid-ltss-1989-csra-floor-vs-maximum
+  program: medicaid-ltss
+  years:
+    from: 1989
+    type: calendar
+  question: For New Mexico institutionalizations beginning September 30 through December 31, 1989, is the $30,000 Community Spouse Resource Allowance (CSRA) a state statutory minimum floor under NMSA 1978 section 27-2-12.2 (with 50% of snapshot permitted up to the $60,000 federal maximum under 42 U.S.C. section 1396r-5(f)(2)(A)), or a $30,000 state maximum cap as labeled in 8.200.510.11(A) NMAC?
+  sources:
+  - kind: statute
+    citation: NMSA 1978, section 27-2-12.2 and 42 U.S.C. section 1396r-5(f)(2)(A)
+    url: https://openjurist.org/state-code/nm/27/27-2-12.2
+  - kind: regulation
+    citation: 8.200.510.11(A) NMAC (Resource Standards — CSRA historical schedule)
+    url: https://www.srca.nm.gov/wp-content/uploads/2025/06/8.200.510amend.html
+  readings:
+    statute: NMSA 1978 section 27-2-12.2 establishes $30,000 as New Mexico's state minimum CSRA floor effective September 30, 1989, allowing 50% of combined couple resources between $30,000 and the $60,000 federal maximum under 42 U.S.C. section 1396r-5(f)(2)(A).
+    other: 8.200.510.11(A) NMAC labels $30,000 as the "state maximum" for the September 30 through December 31, 1989 row in its historical table.
+  example: For a New Mexico couple institutionalized on September 30, 1989 with $80,000 in snapshot resources, NMSA 1978 section 27-2-12.2 treats $30,000 as the floor and yields a $40,000 CSRA (50% of $80,000), whereas treating $30,000 as a maximum cap under 8.200.510.11(A) NMAC would cap CSRA at $30,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/nm/csra/state_minimum.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11754
+  state: ruled
+  note: Statute governs over administrative table label. PolicyEngine US follows NMSA 1978 section 27-2-12.2 and 42 U.S.C. section 1396r-5(f)(2)(A), treating $30,000 as New Mexico's Sept. 30-Dec. 31, 1989 minimum floor rather than a cap.
