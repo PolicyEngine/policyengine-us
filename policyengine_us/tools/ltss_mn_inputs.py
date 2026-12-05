@@ -29,9 +29,6 @@ PRECISION_RESIDUAL_MAP = {
         "medicaid_ltss_medically_needy_expenses_precision_residual"
     ),
     "medicaid_ltss_cost_of_care": "medicaid_ltss_cost_of_care_precision_residual",
-    "wi_medicaid_ltss_private_pay_cost_of_care": (
-        "wi_medicaid_ltss_private_pay_cost_of_care_precision_residual"
-    ),
     "medicaid_ltss_countable_income_override": (
         "medicaid_ltss_countable_income_precision_residual"
     ),
@@ -55,40 +52,10 @@ MONTHLY_AGE_VAR = "monthly_age"
 MONTHLY_AGE_MARKER_VAR = "medicaid_ltss_monthly_age_explicit_marker"
 AGE_VAR = "age"
 AGE_MARKER_VAR = "medicaid_ltss_age_explicit_marker"
+ABD_VAR = "is_ssi_aged_blind_disabled"
+ABD_MARKER_VAR = "medicaid_ltss_abd_explicit_marker"
 
-_LTSS_UPSTREAM_TRIGGERS = frozenset(
-    (
-        "ssi",
-        "ssi_earned_income",
-        "ssi_unearned_income",
-        "ssi_countable_earned_income",
-        "ssi_countable_unearned_income",
-        "interest_income",
-        "taxable_interest_income",
-        "tax_exempt_interest_income",
-        "dividend_income",
-        "ordinary_dividend_income",
-        "qualified_dividend_income",
-        "non_qualified_dividend_income",
-        "pension_income",
-        "social_security",
-        "employment_income",
-        "self_employment_income",
-        "state_code",
-        "state_fips",
-        "age",
-        "monthly_age",
-        "birth_year",
-        "social_security_birth_month",
-        "social_security_birth_day",
-        "is_full_time_student",
-        "is_blind",
-        "meets_ssi_disability_criteria",
-        "is_ssi_aged_blind_disabled",
-        "is_medicare_eligible",
-        "medicare_enrolled",
-    )
-)
+_IN_INVALIDATION = ContextVar("_ltss_mn_in_invalidation", default=False)
 
 
 def _scalar_residual(val):
@@ -120,8 +87,10 @@ def _to_float64_array(raw):
     return arr.astype(np.float64)
 
 
-def compute_ltss_month_age(person, p_target, branch_name="default"):
-    """Compute per-person SSA month-aware age and explicit-age presence mask."""
+def compute_ltss_month_age(
+    person, p_target, branch_name="default", calendar_month_attainment=False
+):
+    """Compute per-person SSA or calendar-month age and explicit-age presence mask."""
     yr_t = p_target.this_year
     sim_a = getattr(person, "simulation", None)
     sim_vars = sim_a.tax_benefit_system.variables if sim_a is not None else {}
@@ -227,10 +196,16 @@ def compute_ltss_month_age(person, p_target, branch_name="default"):
     # SSA POMS GN 00302.400 / 20 CFR § 416.120(c)(4): a person attains an age
     # the day before their birthday, so someone born on the 2nd of a month
     # attains age 65 on the 1st of that month and is aged for the full month.
+    # For states testing age attainment within the calendar month (MI BEM 240
+    # p. 4; WI MEH § 2.8.1), calendar_month_attainment=True treats any birthday
+    # during the calendar month as attaining that age for the month.
     has_bm = bm_arr > 0
     eff_bd = np.where(bd_arr > 0, bd_arr, 3)
     cm = p_target.start.month
-    before_bday = (cm < bm_arr) | ((cm == bm_arr) & (eff_bd > 2))
+    if calendar_month_attainment:
+        before_bday = cm < bm_arr
+    else:
+        before_bday = (cm < bm_arr) | ((cm == bm_arr) & (eff_bd > 2))
 
     by_age = p_target.start.year - by_arr
     age_consistent_with_by = row_has_age & (
@@ -297,6 +272,7 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
             STUDENT_REG_VAR: set(),
             MONTHLY_AGE_VAR: set(),
             AGE_VAR: set(),
+            ABD_VAR: set(),
         }
         for pk in people_keys
     }
@@ -313,7 +289,13 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
                         ci_in_axes = True
                     elif (
                         ax_name
-                        in (COST_OF_CARE_VAR, STUDENT_REG_VAR, MONTHLY_AGE_VAR, AGE_VAR)
+                        in (
+                            COST_OF_CARE_VAR,
+                            STUDENT_REG_VAR,
+                            MONTHLY_AGE_VAR,
+                            AGE_VAR,
+                            ABD_VAR,
+                        )
                         and ax_p is not None
                     ):
                         ax_idx = ax.get("index", 0)
@@ -339,6 +321,7 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
             or STUDENT_REG_VAR in p_data
             or MONTHLY_AGE_VAR in p_data
             or AGE_VAR in p_data
+            or ABD_VAR in p_data
             or any(k in p_data for k in PRECISION_RESIDUAL_MAP)
         ):
             needs_copy = True
@@ -346,6 +329,7 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
     if not needs_copy:
         return situation
     out = deepcopy(situation)
+    out["people"] = {k: deepcopy(v) for k, v in people.items()}
 
     def _mark_periods(p_data, var_key, marker_key, axis_periods):
         if axis_periods:
@@ -380,7 +364,7 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
                 )
                 dp_key = (
                     str(pe_periods.period(default_period).this_year)
-                    if var_key == AGE_VAR
+                    if var_key in (AGE_VAR, ABD_VAR)
                     else str(default_period)
                 )
                 m_dict[dp_key] = True
@@ -411,6 +395,7 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
             p_ax.get(MONTHLY_AGE_VAR, set()),
         )
         _mark_periods(p_data, AGE_VAR, AGE_MARKER_VAR, p_ax.get(AGE_VAR, set()))
+        _mark_periods(p_data, ABD_VAR, ABD_MARKER_VAR, p_ax.get(ABD_VAR, set()))
         if not ci_in_axes and COUNTABLE_INCOME_VAR in p_data:
             raw_val = p_data.pop(COUNTABLE_INCOME_VAR)
             if COUNTABLE_INCOME_OVERRIDE_VAR not in p_data:
@@ -458,18 +443,69 @@ def install_ltss_mn_input_hooks():
     if getattr(set_input, "_captures_ltss_mn_precision", False):
         return
 
-    def _has_cached_ltss(sim):
-        for pop in getattr(sim, "populations", {}).values():
-            holders = getattr(pop, "_holders", None)
-            if not isinstance(holders, dict):
+    def _iter_branch_and_descendants(target_sim):
+        stack = [target_sim]
+        seen = set()
+        while stack:
+            cur = stack.pop()
+            if id(cur) in seen:
                 continue
-            for v_name, h_obj in holders.items():
-                if (
-                    "medicaid_ltss" in v_name
-                    and getattr(h_obj, "_memory_storage", None) is not None
-                ):
-                    return True
-        return False
+            seen.add(id(cur))
+            yield cur
+            branches = getattr(cur, "branches", None)
+            if isinstance(branches, dict):
+                stack.extend(branches.values())
+
+    def _note_ltss_derived_write(holder):
+        sim = getattr(holder, "simulation", None)
+        if sim is None:
+            return
+        is_ltss = "medicaid_ltss" in holder.variable.name
+        if is_ltss:
+            sim._ltss_ever_computed = True
+        if is_ltss or getattr(sim, "_ltss_ever_computed", False):
+            sim._ltss_derived_cache_epoch = (
+                getattr(sim, "_ltss_derived_cache_epoch", 0) + 1
+            )
+
+    orig_put_in_cache = Holder.put_in_cache
+    if not getattr(orig_put_in_cache, "_tracks_ltss_derived_cache", False):
+
+        @wraps(orig_put_in_cache)
+        def put_in_cache_tracking_ltss(
+            holder, value, period, branch_name="default", derived=False
+        ):
+            if derived:
+                _note_ltss_derived_write(holder)
+            return orig_put_in_cache(
+                holder, value, period, branch_name=branch_name, derived=derived
+            )
+
+        put_in_cache_tracking_ltss._tracks_ltss_derived_cache = True
+        Holder.put_in_cache = put_in_cache_tracking_ltss
+
+    orig_holder_set = getattr(Holder, "_set", None)
+    if orig_holder_set is not None and not getattr(
+        orig_holder_set, "_tracks_ltss_derived_cache", False
+    ):
+
+        @wraps(orig_holder_set)
+        def holder_set_tracking_ltss(holder, *args, **kwargs):
+            derived = kwargs.get("derived", args[4] if len(args) > 4 else False)
+            if derived:
+                _note_ltss_derived_write(holder)
+            return orig_holder_set(holder, *args, **kwargs)
+
+        holder_set_tracking_ltss._tracks_ltss_derived_cache = True
+        Holder._set = holder_set_tracking_ltss
+
+    def _needs_ltss_invalidation(sim, branch_name="default"):
+        if getattr(sim, "_calculations_in_flight", 0) > 0:
+            return False
+        epoch = getattr(sim, "_ltss_derived_cache_epoch", 0)
+        if epoch == 0:
+            return False
+        return getattr(sim, "_ltss_last_invalidated_epoch", -1) != epoch
 
     def _invalidate_ltss_downstream(
         sim,
@@ -479,68 +515,38 @@ def install_ltss_mn_input_hooks():
         period=None,
         branch_name="default",
     ):
-        p_obj = None
-        if period is not None:
-            try:
-                p_obj = pe_periods.period(period)
-            except Exception:
-                p_obj = period
-        get_vis = getattr(sim, "_get_visible_branch_names", None)
-        vis_branches = list(get_vis()) if callable(get_vis) else [branch_name]
-        dep_holders = []
-        for pop in getattr(sim, "populations", {}).values():
-            holders = getattr(pop, "_holders", None)
-            if not isinstance(holders, dict):
+        # Always scope strictly to `sim` and its descendants (never walk up to
+        # live parent simulations when a child branch deletes ancestor keys).
+        for cur_sim in _iter_branch_and_descendants(sim):
+            cur_epoch = getattr(cur_sim, "_ltss_derived_cache_epoch", 0)
+            if cur_epoch == 0:
                 continue
-            for v_name, dep_h in list(holders.items()):
-                if (
-                    v_name == exclude_var
-                    or v_name.endswith("_explicit_marker")
-                    or v_name.endswith("_explicit_input_marker")
-                ):
-                    continue
-                if "medicaid_ltss" in v_name or v_name in (
-                    "ssi",
-                    "ssi_earned_income",
-                    "ssi_unearned_income",
-                    "ssi_countable_earned_income",
-                    "ssi_countable_unearned_income",
-                    "interest_income",
-                    "dividend_income",
-                    "ordinary_dividend_income",
-                    "monthly_age",
-                    "age",
-                    "is_ssi_aged_blind_disabled",
-                    "is_medicare_eligible",
-                ):
-                    dep_holders.append(dep_h)
-        for dep_h in dep_holders:
-            for vb in vis_branches:
-                vis_inputs = set(dep_h.get_input_periods(branch_name=vb))
-                to_delete = [
-                    kp
-                    for kp in list(dep_h.get_known_periods(branch_name=vb))
-                    if kp not in vis_inputs
-                    and (p_obj is None or kp.stop >= p_obj.start)
-                ]
-                if not to_delete:
-                    continue
-                saved_inputs = {}
-                for inp_p in vis_inputs:
-                    if any(
-                        inp_p.start <= td.stop and td.start <= inp_p.stop
-                        for td in to_delete
-                    ):
-                        arr = dep_h.get_array(inp_p, branch_name=vb)
-                        if arr is not None:
-                            saved_inputs[inp_p] = arr.copy()
-                for td in to_delete:
-                    raw_delete_arrays(dep_h, td, branch_name=vb)
-                for inp_p, arr_copy in saved_inputs.items():
-                    raw_set_input(dep_h, inp_p, arr_copy, branch_name=vb)
-        fc = getattr(sim, "_fast_cache", None)
-        if isinstance(fc, dict):
-            fc.clear()
+            if getattr(cur_sim, "_ltss_last_invalidated_epoch", -1) == cur_epoch:
+                continue
+            drop_fn = getattr(cur_sim, "_drop_computed", None)
+            if callable(drop_fn):
+                drop_fn(None)
+            else:
+                cur_bn = getattr(cur_sim, "branch_name", branch_name)
+                for pop in getattr(cur_sim, "populations", {}).values():
+                    holders = getattr(pop, "_holders", None)
+                    if not isinstance(holders, dict):
+                        continue
+                    for v_name, dep_h in list(holders.items()):
+                        if (
+                            v_name == exclude_var
+                            or v_name.endswith("_explicit_marker")
+                            or v_name.endswith("_explicit_input_marker")
+                        ):
+                            continue
+                        vis_inputs = set(dep_h.get_input_periods(branch_name=cur_bn))
+                        for kp in list(dep_h.get_known_periods(branch_name=cur_bn)):
+                            if kp not in vis_inputs:
+                                raw_delete_arrays(dep_h, kp, branch_name=cur_bn)
+                fc = getattr(cur_sim, "_fast_cache", None)
+                if isinstance(fc, dict):
+                    fc.clear()
+            cur_sim._ltss_last_invalidated_epoch = cur_epoch
 
     raw_delete_arrays_orig = Holder.delete_arrays
 
@@ -605,19 +611,16 @@ def install_ltss_mn_input_hooks():
                             ov_holder, period, arr64.astype(np.float32), branch_name
                         )
         if (
-            var_name in (STUDENT_REG_VAR, MONTHLY_AGE_VAR, AGE_VAR)
+            var_name in (STUDENT_REG_VAR, MONTHLY_AGE_VAR, AGE_VAR, ABD_VAR)
             and not _IN_BUILDER_LOAD.get()
             and not holder.variable.is_neutralized
         ):
-            m_var = (
-                STUDENT_REG_MARKER_VAR
-                if var_name == STUDENT_REG_VAR
-                else (
-                    MONTHLY_AGE_MARKER_VAR
-                    if var_name == MONTHLY_AGE_VAR
-                    else AGE_MARKER_VAR
-                )
-            )
+            m_var = {
+                STUDENT_REG_VAR: STUDENT_REG_MARKER_VAR,
+                MONTHLY_AGE_VAR: MONTHLY_AGE_MARKER_VAR,
+                AGE_VAR: AGE_MARKER_VAR,
+                ABD_VAR: ABD_MARKER_VAR,
+            }[var_name]
             if sim is not None and m_var in sim.tax_benefit_system.variables:
                 sm_holder = sim.get_holder(m_var)
                 if not sm_holder.variable.is_neutralized:
@@ -629,25 +632,25 @@ def install_ltss_mn_input_hooks():
         if (
             sim is not None
             and not _IN_BUILDER_LOAD.get()
+            and not _IN_INVALIDATION.get()
             and not holder.variable.is_neutralized
-            and (
-                "medicaid_ltss" in var_name
-                or res_name is not None
-                or var_name in _LTSS_UPSTREAM_TRIGGERS
-                or _has_cached_ltss(sim)
-            )
             and not var_name.endswith("_precision_residual")
             and not var_name.endswith("_explicit_marker")
             and not var_name.endswith("_explicit_input_marker")
+            and _needs_ltss_invalidation(sim, branch_name=branch_name)
         ):
-            _invalidate_ltss_downstream(
-                sim,
-                raw_delete_arrays_orig,
-                set_input,
-                exclude_var=var_name,
-                period=None,
-                branch_name=branch_name,
-            )
+            tok_inv = _IN_INVALIDATION.set(True)
+            try:
+                _invalidate_ltss_downstream(
+                    sim,
+                    raw_delete_arrays_orig,
+                    set_input,
+                    exclude_var=var_name,
+                    period=None,
+                    branch_name=branch_name,
+                )
+            finally:
+                _IN_INVALIDATION.reset(tok_inv)
         return result
 
     set_input_with_ltss_precision._captures_ltss_mn_precision = True
@@ -659,6 +662,8 @@ def install_ltss_mn_input_hooks():
         @wraps(delete_arrays)
         def delete_arrays_with_ltss_cleanup(holder, period=None, *args, **kwargs):
             result = delete_arrays(holder, period, *args, **kwargs)
+            if _IN_INVALIDATION.get():
+                return result
             var_name = holder.variable.name
             sim = getattr(holder, "simulation", None)
             if sim is None:
@@ -684,36 +689,38 @@ def install_ltss_mn_input_hooks():
                 cleanup_vars.append(MONTHLY_AGE_MARKER_VAR)
             elif var_name == AGE_VAR:
                 cleanup_vars.append(AGE_MARKER_VAR)
+            elif var_name == ABD_VAR:
+                cleanup_vars.append(ABD_MARKER_VAR)
             elif var_name in PRECISION_RESIDUAL_MAP:
                 cleanup_vars.append(PRECISION_RESIDUAL_MAP[var_name])
-            for cv in cleanup_vars:
-                if cv in sim.tax_benefit_system.variables:
-                    ch = sim.get_holder(cv)
-                    if ch is not None:
-                        delete_arrays(ch, period, *args, **kwargs)
-            should_inv = bool(cleanup_vars) or (
-                (
-                    "medicaid_ltss" in var_name
-                    or var_name in _LTSS_UPSTREAM_TRIGGERS
-                    or _has_cached_ltss(sim)
-                )
-                and not var_name.endswith("_precision_residual")
+            bn = kwargs.get(
+                "branch_name",
+                args[0] if args else getattr(sim, "branch_name", "default"),
+            )
+            should_inv = (
+                not var_name.endswith("_precision_residual")
                 and not var_name.endswith("_explicit_marker")
                 and not var_name.endswith("_explicit_input_marker")
+                and _needs_ltss_invalidation(sim, branch_name=bn)
             )
-            if should_inv:
-                bn = kwargs.get(
-                    "branch_name",
-                    args[0] if args else getattr(sim, "branch_name", "default"),
-                )
-                _invalidate_ltss_downstream(
-                    sim,
-                    delete_arrays,
-                    set_input,
-                    exclude_var=var_name,
-                    period=None,
-                    branch_name=bn,
-                )
+            tok_inv = _IN_INVALIDATION.set(True)
+            try:
+                for cv in cleanup_vars:
+                    if cv in sim.tax_benefit_system.variables:
+                        ch = sim.get_holder(cv)
+                        if ch is not None:
+                            delete_arrays(ch, period, *args, **kwargs)
+                if should_inv:
+                    _invalidate_ltss_downstream(
+                        sim,
+                        delete_arrays,
+                        set_input,
+                        exclude_var=var_name,
+                        period=None,
+                        branch_name=bn,
+                    )
+            finally:
+                _IN_INVALIDATION.reset(tok_inv)
             return result
 
         delete_arrays_with_ltss_cleanup._clears_ltss_mn_overrides = True

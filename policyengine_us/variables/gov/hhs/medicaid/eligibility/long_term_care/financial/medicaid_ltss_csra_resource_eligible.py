@@ -209,16 +209,17 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 ri_ssi_cash_r = ri_ssi_cash_r | (person("ssi", period) > 0)
             if period.this_year in ri_ssi_in_ps_r:
                 ri_ssi_cash_r = ri_ssi_cash_r | (person("ssi", period.this_year) > 0)
-            ri_ssi_elig_r = (
-                (person("medicaid_ltss_ssi_income", period) > 0)
-                | person("medicaid_ltss_has_section_1619b_ssi_status", period)
-                | ri_ssi_cash_r
+            ri_ssi_elig_r = person(
+                "medicaid_ltss_has_section_1619b_ssi_status", period
+            ) | (
+                ~person("ri_medicaid_ltss_ssi_requires_reevaluation", period)
+                & (
+                    (person("medicaid_ltss_ssi_income", period) > 0)
+                    | person("receives_ssi", period)
+                    | ri_ssi_cash_r
+                )
             )
-            ri_ssi_group_limit = (
-                (state == states.RI)
-                & ri_ssi_elig_r
-                & ~person("ri_medicaid_ltss_ssi_requires_reevaluation", period)
-            )
+            ri_ssi_group_limit = (state == states.RI) & ri_ssi_elig_r
         resource_limit = select(
             [
                 individual_ssi_resource_state & (assistance_unit_size == 1),

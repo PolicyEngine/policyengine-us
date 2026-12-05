@@ -35,3 +35,10 @@ For Medicaid LTSS, there is no deeming and the evaluation of resources is always
 SSA POMS SI 00815.050 D.2.c.1 (verbatim, https://secure.ssa.gov/poms.nsf/lnx/0500815050):
 "Cash from any insurance policy which pays a flat rate benefit to the recipient without regard to the actual charges or expenses incurred is income."
 Contrast 210-RICR-50-00-6 § 6.4(F) above, which excludes qualifying LTCI distributions used to pay for LTSS under Rhode Island's state regulation.
+
+=== 210-RICR-40-00-3 § 3.4.2(A)(1)(a)-(b) vs. 42 U.S.C. § 1382a(b)(3) — Infrequent/Irregular Income Cap ===
+210-RICR-40-00-3 § 3.4.2(A)(1) (verbatim, https://rules.sos.ri.gov/regulations/part/210-40-00-3):
+"1. Infrequent/Irregular Income Disregards – Income is considered to be infrequent if received only once during a calendar quarter from a single source. Income is considered to be received irregularly if a person is not expected to receive such income on a routine basis. Treatment of irregular and infrequent income is as follows:
+a. Disregarded. Amounts less than thirty dollars ($30.00) per calendar quarter of earned income and sixty dollars ($60.00) per calendar quarter of unearned income is disregarded.
+b. Countable. If the amount of irregular/infrequent income is above the amount allowed to be disregarded, all of the income is countable."
+42 U.S.C. § 1382a(b)(3) (https://uscode.house.gov/us/usc/t42/s1382a/) and 20 C.F.R. §§ 416.1112(c)(2) & 416.1124(c)(6) exclude the first $30 per calendar quarter of earned income and the first $60 per calendar quarter of unearned income received infrequently or irregularly (even when total quarterly amounts exceed $30/$60), overriding § 3.4.2(A)(1)(b)'s all-or-nothing cliff under 42 U.S.C. § 1396a(a)(10)(C)(i)(III).

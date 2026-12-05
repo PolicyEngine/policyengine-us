@@ -21357,7 +21357,7 @@ candidates:
   readings:
     statute: Under federal SSI methodology (20 C.F.R. section 416.1112(c)(8)), Blind Work Expenses are deducted after the $20 general exclusion, $65 earned-income exclusion, and 1/2 earned-income reduction (giving full dollar-for-dollar value rather than half), and states may not use a more restrictive methodology for medically needy groups under 42 U.S.C. section 1396a(a)(10)(C)(i)(III).
     other: Michigan BEM 541 pages 1-3 subtract Blind Work Expenses from earned income before the $20 disregard and before the $65 + 1/2 earned-income disregard, cutting the net BWE reduction in half.
-  example: A blind Michigan Area I applicant with $3,200 wages, $400 BWE, and $900 cost of care has a $257.50 balance (<= $341 Area I PIL, eligible) under federal post-halving order versus $457.50 (> $341, ineligible) under BEM 541's pre-halving order.
+  example: A blind Michigan Area I applicant with $3,200 wages, $400 BWE, and $900 cost of care has a $257.50 balance (<= $363 Area I PIL statutory floor effective Dec. 1, 2024, eligible) under federal post-halving order versus $457.50 (> $363, ineligible) under BEM 541's pre-halving order.
   pe_us:
     follows: statute
     code:
@@ -21500,7 +21500,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
-  note: Federal/state statute and Approved State Plan SPAs WI-25-0005 and WI-19-0011 govern over more-restrictive manual worksheets. Wisconsin institutional medically needy passes when either the statutory 6-month SSI-method spenddown (using the SSI-Related MNIL) or the Worksheet 04 Monthly Need test (including full post-65 IRWE and optional strict-< combined couple need) is satisfied.
+  note: Federal/state statute, 42 C.F.R. section 435.601(f), and Approved State Plan SPAs WI-25-0005 and WI-19-0011 govern exclusively over DHS Worksheet 04. PolicyEngine US evaluates Wisconsin institutional medically needy eligibility strictly under the approved 6-month SSI-method spenddown (using the SSI-Related MNIL and projected Medicaid-rate care) with no independent Worksheet 04 bypass.
 - id: us-wi:medicaid-ltss-under-19-resource-disregard-special-income
   program: medicaid-ltss
   years:
@@ -21517,7 +21517,7 @@ candidates:
   readings:
     statute: Approved State Plan SPA WI-25-0005 pp. 65-66 and 94 (with WI-20-0013 p. 4 superseding the 2013 Attachment 2.6-A ABD medically needy supplement) apply the $2,000 SSI resource standard to the Special Income institutional group and to ABD medically needy adults (including 18-year-olds), enumerating specific disregards (burial trust excess up to $1,500, LTC partnership disregard, etc.) without a general under-19 child asset disregard. Current Approved SPA WI-20-0016 (MACPro p. 83) restricts the no-resource-test total disregard to the separate Medically Needy Children under Age 18 group.
     other: WI MEH section 16.1 states that "Children under the age of 19 are not subject to an asset test for any category of EBD Medicaid," and MEH section 27.5.1 incorporates section 16.1 into ILTC asset determinations without carving out the Special Income group or 18-year-olds.
-  example: A disabled 17-year-old Wisconsin nursing-facility applicant with $2,000 monthly unearned income, $5,000 countable resources, and $0 care cannot qualify under SPECIAL_INCOME ($2,000 resource cap per WI-25-0005 pp. 65-66) and falls back to INSTITUTIONAL_MEDICALLY_NEEDY (where resources are disregarded under SPA WI-20-0016, but the $3,900 6-month SSI-method deductible fails overall without care/medical expenses — whereas the same 17-year-old with $2,000 monthly care passes overall via medically needy), while an 18-year-old with $2,001 in own resources stays subject to the $2,000 resource test and fails (versus passing under WI MEH sections 16.1 and 27.5.1).
+  example: A disabled 17-year-old Wisconsin nursing-facility applicant with $2,000 monthly unearned income and $2,000 countable resources qualifies under SPECIAL_INCOME ($2,000 resource cap per WI-25-0005 pp. 65-66), whereas an over-resource 17-year-old ($5,000 resources) or 18-year-old ($2,001 resources) without a community spouse fails closed as UNMODELED because the separate under-18 MAGI Medically Needy Children group (SPA WI-20-0016 pp. 18 & 83, no resource test) and optional under-21 institutional group (Attachment 2.2-A p. 54) are outside this ABD screen — while a disabled 20-year-old with $3,500 income, $1,000 resources (<= $2,000), and $10,000 care independently qualifies under the approved ABD Medically Needy group (WI-25-0005 pp. 86-87, 42 C.F.R. section 435.324).
   pe_us:
     follows: statute
     code:
@@ -21526,7 +21526,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
-  note: Approved State Plan governs over broader manual text. PolicyEngine US enforces the $2,000 resource standard on WI SPECIAL_INCOME and on 18-year-old ABD medically needy applicants per SPA WI-25-0005 pp. 65-66 & 94 and WI-20-0013 p. 4, routing only over-resource children strictly under age 18 to WI INSTITUTIONAL_MEDICALLY_NEEDY where SPA WI-20-0016 disregards resources and tests the 6-month medically needy deductible.
+  note: Approved State Plan governs over broader manual text. PolicyEngine US enforces the $2,000 resource standard on WI SPECIAL_INCOME and ABD medically needy applicants per SPA WI-25-0005 pp. 65-66, 86-87, & 94 and WI-20-0013 p. 4; blind/disabled under-21 applicants within $2,000 resources qualify under ABD SPECIAL_INCOME or INSTITUTIONAL_MEDICALLY_NEEDY, while over-resource under-21 applicants without a community spouse fail closed as UNMODELED rather than being evaluated under non-ABD child medically needy rules.
 - id: us-ri:medicaid-ltss-csra-first-of-month-snapshot
   program: medicaid-ltss
   years:
@@ -21683,3 +21683,29 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
   note: Federal statute-first rule applies. PolicyEngine US counts ri_medicaid_ltss_qualifying_ltci_distributions in the federal 300% SPECIAL_INCOME gross cap (limiting non-income exclusion on the 300% cap to federal 20 C.F.R. § 416.1103(a)(5) reimbursements via medicaid_ltss_excluded_non_income) while continuing to exclude ri_medicaid_ltss_qualifying_ltci_distributions in Rhode Island's state SSI-method medically needy calculation per 210-RICR-50-00-6 § 6.4(F).
+- id: us-ri:medicaid-ltss-infrequent-irregular-income-cap
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Rhode Island's SSI-related institutional medically needy budget, does infrequent or irregular income exceeding $30 per calendar quarter (earned) or $60 per calendar quarter (unearned) still receive the first $30/$60 federal exclusion under 42 U.S.C. section 1382a(b)(3), 42 U.S.C. section 1396a(a)(10)(C)(i)(III), and 20 C.F.R. sections 416.1112(c)(2) and 416.1124(c)(6), or does all of it become countable under 210-RICR-40-00-3 section 3.4.2(A)(1)(b)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. sections 1382a(b)(3) and 1396a(a)(10)(C)(i)(III); 20 C.F.R. sections 416.1112(c)(2) and 416.1124(c)(6)
+    url: https://uscode.house.gov/us/usc/t42/s1382a/
+  - kind: regulation
+    citation: 210-RICR-40-00-3 section 3.4.2(A)(1)(a)-(b)
+    url: https://rules.sos.ri.gov/regulations/part/210-40-00-3
+  readings:
+    statute: 42 U.S.C. section 1382a(b)(3) and 20 C.F.R. sections 416.1112(c)(2) and 416.1124(c)(6) exclude the first $30 per calendar quarter of infrequent or irregular earned income and the first $60 per calendar quarter of infrequent or irregular unearned income even when total quarterly infrequent/irregular income exceeds those amounts, and 42 U.S.C. section 1396a(a)(10)(C)(i)(III) bars a more restrictive medically needy methodology.
+    other: 210-RICR-40-00-3 section 3.4.2(A)(1)(a)-(b) disregards amounts less than $30 earned / $60 unearned per calendar quarter, but states that if the amount of irregular/infrequent income is above the disregarded cap, "all of the income is countable."
+  example: A 75-year-old Rhode Island institutional applicant with $3,000 monthly pension and a single $100 irregular unearned gift ($3,100 gross) excludes the first $60 plus the $20 general disregard ($3,020 SSI-method countable) under 42 U.S.C. section 1382a(b)(3) (passing spenddown with $1,820 Medicaid-rate care and $1,200 MNIL), versus counting the entire $100 ($3,080 SSI-method countable, failing spenddown by $60) under 210-RICR-40-00-3 section 3.4.2(A)(1)(b).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal statute-first rule applies. PolicyEngine US excludes the first $30/quarter of infrequent/irregular earned income and the first $60/quarter of non-overlapping infrequent/irregular unearned income per 42 U.S.C. section 1382a(b)(3) over 210-RICR-40-00-3 section 3.4.2(A)(1)(b)'s all-or-nothing cliff.

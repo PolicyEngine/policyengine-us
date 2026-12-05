@@ -1,5 +1,6 @@
 description: The Department of Health and Human Services limits the community spouse resource allowance to this amount under the Medicaid long-term services and supports program.
 values:
+  2025-01-01: 157_920
   2026-01-01: 162_660
 
 metadata:
