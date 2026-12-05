@@ -1959,15 +1959,87 @@ class medicaid_ltss_csra(Variable):
                             if _ce_fs[4] is _untraced_fs(
                                 _sim_fs.tax_benefit_system.parameters
                             )(period):
-                                _reused_uncached_snap = (
-                                    _ce_fs[3]
-                                    if _ce_fs[3] is not None
-                                    else np.full(
-                                        person.count,
-                                        np.float32(_sv_fs.default_value),
-                                        dtype=np.float32,
+                                if _ce_fs[3] is not None:
+                                    _reused_uncached_snap = _ce_fs[3]
+                                else:
+                                    _fs_in_ps = [
+                                        sp
+                                        for sp in _sh_fs.get_input_periods(
+                                            branch_name=_bn_fs
+                                        )
+                                        if sp.start <= period.start
+                                    ]
+                                    _fs_def_p = getattr(
+                                        _sv_fs, "definition_period", None
                                     )
-                                )
+                                    _fs_has_up = bool(
+                                        getattr(_sv_fs, "uprating", None)
+                                        and getattr(_sv_fs, "calculate_output", None)
+                                        is None
+                                    )
+                                    _fs_can_carry = bool(
+                                        getattr(
+                                            _sim_fs.tax_benefit_system,
+                                            "auto_carry_over_input_variables",
+                                            True,
+                                        )
+                                        and getattr(_sv_fs, "calculate_output", None)
+                                        is None
+                                    )
+                                    _fs_up_sps = (
+                                        [
+                                            sp
+                                            for sp in _fs_in_ps
+                                            if sp.unit == _fs_def_p
+                                            and sp.start < period.start
+                                        ]
+                                        if _fs_has_up
+                                        else []
+                                    )
+                                    if _fs_up_sps:
+                                        _fs_sp = max(
+                                            _fs_up_sps,
+                                            key=lambda sp: _core_latest_input_key(
+                                                sp, _fs_def_p
+                                            ),
+                                        )
+                                        _fs_raw = _sh_fs.get_array(
+                                            _fs_sp, branch_name=_bn_fs
+                                        )
+                                        if _fs_raw is not None:
+                                            _fs_upf, _ = _core_uprating_factor(
+                                                _sim_fs, _sv_fs, _fs_sp, period
+                                            )
+                                            _reused_uncached_snap = (
+                                                np.broadcast_to(
+                                                    np.asarray(
+                                                        _fs_raw, dtype=np.float32
+                                                    ),
+                                                    (person.count,),
+                                                )
+                                                * _fs_upf
+                                            ).astype(np.float32)
+                                    elif _fs_in_ps and _fs_can_carry:
+                                        _fs_sp = max(
+                                            _fs_in_ps,
+                                            key=lambda sp: _core_latest_input_key(
+                                                sp, _fs_def_p
+                                            ),
+                                        )
+                                        _fs_raw = _sh_fs.get_array(
+                                            _fs_sp, branch_name=_bn_fs
+                                        )
+                                        if _fs_raw is not None:
+                                            _reused_uncached_snap = np.broadcast_to(
+                                                np.asarray(_fs_raw, dtype=np.float32),
+                                                (person.count,),
+                                            ).copy()
+                                    if _reused_uncached_snap is None:
+                                        _reused_uncached_snap = np.full(
+                                            person.count,
+                                            np.float32(_sv_fs.default_value),
+                                            dtype=np.float32,
+                                        )
             if _reused_uncached_snap is not None:
                 first_snapshot = _reused_uncached_snap
             else:

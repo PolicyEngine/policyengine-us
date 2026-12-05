@@ -20667,3 +20667,29 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11754
   state: ruled
   note: Statute governs over administrative table label. PolicyEngine US follows NMSA 1978 section 27-2-12.2 and 42 U.S.C. section 1396r-5(f)(2)(A), treating $30,000 as New Mexico's Sept. 30-Dec. 31, 1989 minimum floor rather than a cap.
+- id: us-tn:medicaid-ltss-nese-09235-vs-tenncare-tax-paid
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For positive self-employment income under SSI-based Medicaid LTSS eligibility (AZ, TN, NM), does net earnings from self-employment (NESE) multiply Schedule C net profit by the statutory 0.9235 factor under 42 U.S.C. sections 1382a(a)(1)(B) and 411(a)(11), or deduct actual self-employment tax paid as described in TennCare's ABD Earned Income Manual (p. 6) and SSA POMS SI 00820.210?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. sections 1382a(a)(1)(B) and 411(a)(11)
+    url: https://www.law.cornell.edu/uscode/text/42/1382a
+  - kind: manual
+    citation: TennCare ABD Earned Income Manual (p. 6) and SSA POMS SI 00820.210
+    url: https://www.tn.gov/content/dam/tn/tenncare/documents/ABDEarnedIncome.pdf#page=6
+  readings:
+    statute: 42 U.S.C. section 1382a(a)(1)(B) incorporates section 411(a)(11), which allows a statutory deduction equal to one-half of the combined OASDI/HI self-employment tax rate (7.65%), multiplying positive Schedule C net profit by 0.9235 regardless of whether SE tax has been paid.
+    other: TennCare's ABD Earned Income Manual (p. 6) and SSA POMS SI 00820.210 describe deducting self-employment tax paid rather than applying the statutory 0.9235 NESE factor unconditionally.
+  example: An institutional LTSS applicant in Tennessee, Arizona, or New Mexico with $36,000 annual Schedule C net profit has $2,770.50 monthly countable NESE ($36,000 * 0.9235 / 12 <= $2,982) and passes under 42 U.S.C. sections 1382a(a)(1)(B) and 411(a)(11), whereas unadjusted $3,000/month ($36,000 / 12 > $2,982) would deny.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_gross_earned_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11754
+  state: ruled
+  note: Federal statutory NESE factor (0.9235 under 42 U.S.C. sections 1382a(a)(1)(B) and 411(a)(11)) governs over administrative manual language referencing actual SE tax paid.

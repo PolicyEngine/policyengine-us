@@ -616,16 +616,11 @@ def install_ltss_input_sync():
                             id(snap_fn_cur),
                         )
                         if res is None:
-                            def_arr32 = np.full(
-                                (population.count,),
-                                np.float32(variable.default_value),
-                                dtype=np.float32,
-                            )
                             h._ltss_probe_cache[cache_key] = (
                                 True,
                                 None,
                                 wrote_in,
-                                def_arr32,
+                                None,
                                 params_at,
                             )
                         else:
@@ -679,16 +674,18 @@ def install_ltss_input_sync():
 
         @wraps(orig_drop_computed)
         def drop_computed_with_ltss_gen(self, *args, **kwargs):
+            res = orig_drop_computed(self, *args, **kwargs)
             self._ltss_drop_gen = getattr(self, "_ltss_drop_gen", 0) + 1
             try:
+                bn = getattr(self, "branch_name", "default")
                 h = self.get_holder(_SNAP_VAR_NAME)
-                if h is not None and isinstance(
-                    getattr(h, "_ltss_probe_cache", None), dict
-                ):
-                    h._ltss_probe_cache.clear()
+                pc = getattr(h, "_ltss_probe_cache", None) if h is not None else None
+                if isinstance(pc, dict):
+                    for k in [k for k in pc if k[0] == bn]:
+                        pc.pop(k, None)
             except Exception:
                 pass
-            return orig_drop_computed(self, *args, **kwargs)
+            return res
 
         drop_computed_with_ltss_gen._bumps_ltss_drop_gen = True
         CoreSimulation._drop_computed = drop_computed_with_ltss_gen
@@ -700,16 +697,18 @@ def install_ltss_input_sync():
 
         @wraps(orig_drop_arrays)
         def drop_arrays_with_ltss_gen(self, *args, **kwargs):
+            res = orig_drop_arrays(self, *args, **kwargs)
             self._ltss_drop_gen = getattr(self, "_ltss_drop_gen", 0) + 1
             try:
+                bn = getattr(self, "branch_name", "default")
                 h = self.get_holder(_SNAP_VAR_NAME)
-                if h is not None and isinstance(
-                    getattr(h, "_ltss_probe_cache", None), dict
-                ):
-                    h._ltss_probe_cache.clear()
+                pc = getattr(h, "_ltss_probe_cache", None) if h is not None else None
+                if isinstance(pc, dict):
+                    for k in [k for k in pc if k[0] == bn]:
+                        pc.pop(k, None)
             except Exception:
                 pass
-            return orig_drop_arrays(self, *args, **kwargs)
+            return res
 
         drop_arrays_with_ltss_gen._bumps_ltss_drop_gen = True
         CoreSimulation.drop_computed_arrays = drop_arrays_with_ltss_gen

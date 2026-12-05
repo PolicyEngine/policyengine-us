@@ -314,7 +314,7 @@ class medicaid_ltss_gross_unearned_income(Variable):
             unearned_holder, "ssi_unearned_income"
         )
         component_total = np.zeros_like(reported, dtype=np.float64)
-        if not np.all(ssi_override_mask):
+        if np.any(use_annual & (~ssi_override_mask)):
             for source in sources:
                 # Under SSI rules (20 CFR 416.1121; POMS SI 00830.505), net rental
                 # losses cannot offset unrelated unearned income such as pensions.

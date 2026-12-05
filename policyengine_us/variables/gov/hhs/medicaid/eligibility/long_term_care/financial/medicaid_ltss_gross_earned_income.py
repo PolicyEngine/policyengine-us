@@ -44,7 +44,12 @@ class medicaid_ltss_gross_earned_income(Variable):
         state = person.household("state_code", period)
         states = state.possible_values
         batch3_nese_state = (
-            (state == states.GA) | (state == states.IN) | (state == states.ID)
+            (state == states.GA)
+            | (state == states.IN)
+            | (state == states.ID)
+            | (state == states.AZ)
+            | (state == states.TN)
+            | (state == states.NM)
         )
         sources = parameters(year).gov.ssa.ssi.income.sources.earned
         p_se = parameters(year).gov.irs.self_employment

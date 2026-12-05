@@ -5203,3 +5203,79 @@
   output:
     medicaid_ltss_individual_countable_income: [2_984, 2_984, 2_979, 2_979]
     is_medicaid_ltss_income_eligible: [false, false, true, true]
+
+- name: Batch 4 Round-61 policy vectors (AZ opaque annual ssi_unearned_income override with interest, GA ssi_earned_income=0 isolation alongside AZ wages, and AZ/TN/NM 0.9235 statutory NESE factor on positive Schedule C profit per us-tn:medicaid-ltss-nese-09235-vs-tenncare-tax-paid).
+  period: 2026-07
+  input:
+    people:
+      az_ssi_u_override_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ssi_unearned_income: {2026: 36_000}
+        taxable_interest_income: {2026: 1_200}
+      az_ssi_u_src_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_private_pension_income: {2026: 34_800}
+        taxable_interest_income: {2026: 1_200}
+      ga_zero_earned_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ssi_earned_income: {2026: 0}
+      az_wages_isolated_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 42_000}
+      az_nese_se_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        self_employment_income: {2026: 36_000}
+      tn_nese_se_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        self_employment_income: {2026: 36_000}
+      nm_nese_se_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        self_employment_income: {2026: 36_000}
+    marital_units:
+      m1: {members: [az_ssi_u_override_fail]}
+      m2: {members: [az_ssi_u_src_pass]}
+      m3: {members: [ga_zero_earned_pass]}
+      m4: {members: [az_wages_isolated_fail]}
+      m5: {members: [az_nese_se_pass]}
+      m6: {members: [tn_nese_se_pass]}
+      m7: {members: [nm_nese_se_pass]}
+    households:
+      h1: {members: [az_ssi_u_override_fail], state_code: {2026: AZ}}
+      h2: {members: [az_ssi_u_src_pass], state_code: {2026: AZ}}
+      h3: {members: [ga_zero_earned_pass], state_code: {2026: GA}}
+      h4: {members: [az_wages_isolated_fail], state_code: {2026: AZ}}
+      h5: {members: [az_nese_se_pass], state_code: {2026: AZ}}
+      h6: {members: [tn_nese_se_pass], state_code: {2026: TN}}
+      h7: {members: [nm_nese_se_pass], state_code: {2026: NM}}
+  output:
+    medicaid_ltss_gross_earned_income: [0, 0, 0, 3_500, 2_770.50, 2_770.50, 2_770.50]
+    medicaid_ltss_individual_countable_income: [3_000, 2_900, 0, 3_500, 2_770.50, 2_770.50, 2_770.50]
+    is_medicaid_ltss_income_eligible: [false, true, true, false, true, true, true]
