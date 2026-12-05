@@ -1071,3 +1071,27 @@
   output:
     # Tax-unit order follows the explicit row names above.
     me_personal_exemption_deduction: [4150]
+
+- name: 2026 joint return below the phaseout gets two $5,300 exemptions
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      head:
+        age: 40
+      spouse:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        me_agi: 50_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: ME
+  output:
+    # 2026 Maine Individual Income Tax Rates (MRS, revised May 20, 2026):
+    # "Personal Exemption: $5,300 - applicable to the taxpayer (and spouse if
+    # married filing jointly)"; 2 x 5,300 = 10,600.
+    me_personal_exemption_deduction: 10_600
