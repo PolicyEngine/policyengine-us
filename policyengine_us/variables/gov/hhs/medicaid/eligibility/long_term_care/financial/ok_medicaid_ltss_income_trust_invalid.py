@@ -120,22 +120,20 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
         # default_value reforms) evaluate directly and fall back to ok_sil_base
         # only if the reform itself cycles.
         if sil_abolished:
-            ok_sil = 0.0
+            ok_sil = float(getattr(sil_v, "default_value", 0.0))
         elif sil_direct and sil_h is not None:
             direct_arr = sil_h.get_array(period, branch_name=sil_b)
             if direct_arr is not None:
-                eff_sil = _recover_cents(direct_arr)
-                ok_sil = np.where(eff_sil > 0, eff_sil, ok_sil_base)
+                ok_sil = _recover_cents(direct_arr)
             else:
                 ok_sil = ok_sil_base
         elif sil_reformed:
             from policyengine_core.errors import CycleError
 
             try:
-                eff_sil = _recover_cents(
+                ok_sil = _recover_cents(
                     person("medicaid_ltss_special_income_limit", period)
                 )
-                ok_sil = np.where(eff_sil > 0, eff_sil, ok_sil_base)
             except CycleError:
                 ok_sil = ok_sil_base
         else:

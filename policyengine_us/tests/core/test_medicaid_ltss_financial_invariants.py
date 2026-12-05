@@ -8206,16 +8206,19 @@ def test_batch6_round27_regressions():
             "households": {"h": {"members": ["a"], "state_code": {YEAR: "OR"}}},
         }
     )
-    or_h = sim_raw.get_holder("medicaid_ltss_special_income_limit")
+    or_h = sim_raw.get_holder("medicaid_ltss_reported_gross_unearned_income")
     or_h.put_in_cache(np.array([33.0], dtype=np.float32), pe_p.period(PERIOD))
     or_h.put_in_cache(
         np.array([396.0], dtype=np.float32), pe_p.period(YEAR), derived=True
     )
     sim_raw.set_input("age", YEAR, [76])
     inp_dict = sim_raw.to_input_dict()
-    assert "medicaid_ltss_special_income_limit" not in inp_dict.get("people", {}).get(
-        "a", {}
-    )
+    assert "medicaid_ltss_reported_gross_unearned_income" not in inp_dict
+    assert (
+        "medicaid_ltss_reported_gross_unearned_income",
+        "default",
+        pe_p.period(PERIOD),
+    ) not in getattr(sim_raw, "_user_input_keys", set())
     assert float(or_h.get_array(pe_p.period(PERIOD))[0]) == 33.0
 
     # P2 #4: Equal-valued sparse timing result is read-only after make_read_only().
@@ -8259,3 +8262,252 @@ def test_batch6_round27_regressions():
         "ky_medicaid_ltss_is_month_of_separation_from_parents", PERIOD
     )
     assert arr_eq.flags.writeable is False
+
+
+def test_batch6_round28_regressions():
+    """Verify Batch 6 Round-28 fixes: OK exact $0 SIL (end reform / direct zero) & abolition+default=$2,500, disk-backed user input preserved over shadowing raw memory cache, and KY continuing separate-room same-facility spouses."""
+    from policyengine_core import periods as pe_p
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import Variable
+
+    YEAR = "2026"
+    PERIOD = "2026-07"
+
+    # P1 #1a: OK end reform making SIL=$0 honors $0 (trust valid for $2,700).
+    class _OkEndSilReform(Reform):
+        def apply(self):
+            class medicaid_ltss_special_income_limit(Variable):
+                end = "2025-12-31"
+
+            self.update_variable(medicaid_ltss_special_income_limit)
+
+    ok_sit_base = {
+        "people": {
+            "a": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_700.0},
+                "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 2_700.0},
+            }
+        },
+        "marital_units": {"m": {"members": ["a"]}},
+        "households": {"h": {"members": ["a"], "state_code": {YEAR: "OK"}}},
+    }
+    for first_v in (
+        "medicaid_ltss_special_income_limit",
+        "ok_medicaid_ltss_income_trust_invalid",
+    ):
+        s_end = Simulation(reform=_OkEndSilReform, situation=ok_sit_base)
+        _ = s_end.calculate(first_v, PERIOD)
+        assert not bool(
+            s_end.calculate("ok_medicaid_ltss_income_trust_invalid", PERIOD)[0]
+        )
+
+    # P1 #1b: Direct zero SIL input honors $0 (trust valid for $2,700).
+    s_zero = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    **ok_sit_base["people"]["a"],
+                    "medicaid_ltss_special_income_limit": {PERIOD: 0.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "OK"}}},
+        }
+    )
+    assert not bool(
+        s_zero.calculate("ok_medicaid_ltss_income_trust_invalid", PERIOD)[0]
+    )
+
+    # P1 #1c: Abolition + reformed default_value=$2,500 uses $2,500 (invalid for $2,000, valid for $2,700).
+    class _OkAbolDef2500Reform(Reform):
+        def apply(self):
+            class medicaid_ltss_special_income_limit(Variable):
+                default_value = 2_500.0
+
+            self.update_variable(medicaid_ltss_special_income_limit)
+            self.parameters.gov.abolitions.medicaid_ltss_special_income_limit.update(
+                start="2026-01-01", value=True
+            )
+
+    for inc, expected_invalid in ((2_000.0, True), (2_700.0, False)):
+        s_ad = Simulation(
+            reform=_OkAbolDef2500Reform,
+            situation={
+                "people": {
+                    "a": {
+                        **ok_sit_base["people"]["a"],
+                        "medicaid_ltss_reported_gross_unearned_income": {PERIOD: inc},
+                        "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: inc},
+                    }
+                },
+                "marital_units": {"m": {"members": ["a"]}},
+                "households": {"h": {"members": ["a"], "state_code": {YEAR: "OK"}}},
+            },
+        )
+        assert (
+            bool(s_ad.calculate("ok_medicaid_ltss_income_trust_invalid", PERIOD)[0])
+            is expected_invalid
+        )
+
+    # P1 #2: Genuine disk user input (123) shadowed by raw memory cache (999) is NOT overwritten by 999 during invalidation.
+    class _DiskMock:
+        def __init__(self):
+            self._data = {}
+            self._derived = {}
+            self._files = {}
+            self._sequence_numbers = {}
+
+        def put(
+            self,
+            value,
+            period,
+            branch_name="default",
+            derived=False,
+            sequence_number=None,
+        ):
+            self._data[(branch_name, period)] = value.copy()
+            self._derived[(branch_name, period)] = bool(derived)
+            self._files[f"{branch_name}_{period}"] = True
+            if sequence_number is not None:
+                self._sequence_numbers[(branch_name, period)] = sequence_number
+
+        def get(self, period, branch_name="default"):
+            return self._data.get((branch_name, period))
+
+        def has(self, period, branch_name="default"):
+            return (branch_name, period) in self._data
+
+        def is_derived(self, period, branch_name="default"):
+            return self._derived.get((branch_name, period), False)
+
+        def delete(self, period=None, branch_name="default"):
+            for k in list(self._data.keys()):
+                if k[0] == branch_name and (
+                    period is None
+                    or (k[1].start >= period.start and k[1].stop <= period.stop)
+                ):
+                    self._data.pop(k, None)
+                    self._derived.pop(k, None)
+                    self._files.pop(f"{k[0]}_{k[1]}", None)
+
+        def get_known_periods(self, branch_name="default"):
+            return [k[1] for k in self._data.keys() if k[0] == branch_name]
+
+        def get_known_branch_periods(self):
+            return list(self._data.keys())
+
+        def _forget_dropped_keys(self):
+            pass
+
+    sim_dm = Simulation(situation=ok_sit_base)
+    h_u = sim_dm.get_holder("medicaid_ltss_reported_gross_unearned_income")
+    h_u._disk_storage = _DiskMock()
+    sim_dm.set_input("medicaid_ltss_reported_gross_unearned_income", PERIOD, [123.0])
+    h_u._disk_storage.put(
+        np.array([123.0], dtype=np.float32),
+        pe_p.period(PERIOD),
+        "default",
+        derived=False,
+    )
+    h_u._user_input_storage = {("default", PERIOD): (pe_p.period(PERIOD), {"disk"})}
+    h_u._memory_storage.put(
+        np.array([999.0], dtype=np.float32),
+        pe_p.period(PERIOD),
+        "default",
+        derived=False,
+    )
+    h_u.put_in_cache(
+        np.array([1476.0], dtype=np.float32), pe_p.period(YEAR), derived=True
+    )
+    sim_dm.set_input("age", YEAR, [76])
+    assert float(h_u.get_array(pe_p.period(PERIOD))[0]) == 123.0
+
+    # P1 #3: KY continuing spouses in separate rooms of the same facility stay SPECIAL_INCOME; sharing a room -> UNMODELED.
+    sim_ky_rooms = Simulation(
+        situation={
+            "people": {
+                "sep_a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: False
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                    "medicaid_ltss_individual_countable_resources": {PERIOD: 1_500.0},
+                },
+                "sep_b": {
+                    "age": {YEAR: 74},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: False
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                    "medicaid_ltss_individual_countable_resources": {PERIOD: 1_500.0},
+                },
+                "same_a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: False
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                    "medicaid_ltss_individual_countable_resources": {PERIOD: 1_500.0},
+                },
+                "same_b": {
+                    "age": {YEAR: 74},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: False
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                    "medicaid_ltss_individual_countable_resources": {PERIOD: 1_500.0},
+                },
+            },
+            "marital_units": {
+                "m_sep": {
+                    "members": ["sep_a", "sep_b"],
+                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility": {
+                        PERIOD: True
+                    },
+                },
+                "m_same": {
+                    "members": ["same_a", "same_b"],
+                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility": {
+                        PERIOD: True
+                    },
+                    "ky_medicaid_ltss_spouses_share_same_room": {PERIOD: True},
+                },
+            },
+            "households": {
+                "h1": {"members": ["sep_a", "sep_b"], "state_code": {YEAR: "KY"}},
+                "h2": {"members": ["same_a", "same_b"], "state_code": {YEAR: "KY"}},
+            },
+        }
+    )
+    assert list(
+        sim_ky_rooms.calculate(
+            "medicaid_ltss_financial_pathway", PERIOD
+        ).decode_to_str()
+    ) == ["SPECIAL_INCOME", "SPECIAL_INCOME", "UNMODELED", "UNMODELED"]
+    assert list(
+        sim_ky_rooms.calculate(
+            "is_medicaid_ltss_financial_threshold_eligible", PERIOD
+        ).astype(bool)
+    ) == [True, True, False, False]

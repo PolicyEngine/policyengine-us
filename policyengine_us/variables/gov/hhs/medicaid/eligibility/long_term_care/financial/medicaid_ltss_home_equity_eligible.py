@@ -137,6 +137,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-103-4.22",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=20",
         "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=4",
+        "https://apps.legislature.ky.gov/law/kar/titles/907/020/025/",
+        "https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=188",
+        "https://humanservices.arkansas.gov/rules/medical-services-policy-manual/",
     )
 
     def formula_2026_01_01(person, period, parameters):

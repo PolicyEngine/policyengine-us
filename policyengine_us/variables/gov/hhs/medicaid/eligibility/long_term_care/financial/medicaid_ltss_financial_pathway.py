@@ -176,6 +176,12 @@ class medicaid_ltss_financial_pathway(Variable):
         "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=47.07.020&secEnd=47.07.020",
         "https://www.law.cornell.edu/regulations/alaska/7-AAC-100.502",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=26",
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=4",
+        "https://apps.legislature.ky.gov/law/kar/titles/907/020/005/",
+        "https://apps.legislature.ky.gov/law/kar/titles/907/020/040/",
+        "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=273",
+        "https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=168",
+        "https://humanservices.arkansas.gov/rules/medical-services-policy-manual/",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -245,9 +251,12 @@ class medicaid_ltss_financial_pathway(Variable):
             ((state == states.NJ) | (state == states.GA) | (state == states.KY))
             & (person.marital_unit.nb_persons() == 2)
             & (
-                person.marital_unit(
-                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
-                    period,
+                (
+                    ((state == states.NJ) | (state == states.GA))
+                    & person.marital_unit(
+                        "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
+                        period,
+                    )
                 )
                 | (
                     (state == states.GA)
@@ -259,7 +268,12 @@ class medicaid_ltss_financial_pathway(Variable):
                 | (
                     (state == states.KY)
                     & ~person("medicaid_ltss_has_community_spouse", period)
-                    & ky_couple_separation_month
+                    & (
+                        ky_couple_separation_month
+                        | person.marital_unit(
+                            "ky_medicaid_ltss_spouses_share_same_room", period
+                        )
+                    )
                 )
             )
         )

@@ -1223,6 +1223,26 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
         if not to_delete:
             continue
         user_input_keys = getattr(simulation, "_user_input_keys", None)
+        stores_ui = getattr(dep_h, "_stores_user_input", None)
+        get_stored = getattr(dep_h, "get_stored_input", None)
+        mem_st = getattr(dep_h, "_memory_storage", None)
+        disk_st = getattr(dep_h, "_disk_storage", None)
+
+        def _read_genuine_user_input(inp_p):
+            if callable(get_stored):
+                val = get_stored(inp_p, branch)
+                if val is not None:
+                    return val
+            if callable(stores_ui):
+                for loc, st_obj in (("memory", mem_st), ("disk", disk_st)):
+                    if st_obj is not None and stores_ui(
+                        inp_p, branch, storage_name=loc
+                    ):
+                        val = st_obj.get(inp_p, branch)
+                        if val is not None:
+                            return val
+            return dep_h.get_array(inp_p, branch_name=branch)
+
         saved_inputs = {}
         saved_raw_caches = {}
         for inp_p in input_periods:
@@ -1230,18 +1250,19 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
                 inp_p.start <= td.stop and td.start <= inp_p.stop for td in to_delete
             ):
                 continue
-            arr = dep_h.get_array(inp_p, branch_name=branch)
-            if arr is None:
-                continue
             is_user_input = (
                 (dep, branch, inp_p) in user_input_keys
                 if isinstance(user_input_keys, set)
                 else True
             )
             if is_user_input:
-                saved_inputs[inp_p] = arr.copy()
+                arr = _read_genuine_user_input(inp_p)
+                if arr is not None:
+                    saved_inputs[inp_p] = arr.copy()
             else:
-                saved_raw_caches[inp_p] = arr.copy()
+                arr = dep_h.get_array(inp_p, branch_name=branch)
+                if arr is not None:
+                    saved_raw_caches[inp_p] = arr.copy()
         for kp in to_delete:
             dep_h.delete_arrays(kp, branch_name=branch)
             if _fast_cache is not None:
