@@ -1123,10 +1123,12 @@ def _resolve_snapshot_exact64(
         # tracing wrappers never miss the cache and Python GC can never recycle
         # an invalidated parameter snapshot's id() while the cache entry lives.
         cur_params_at = _untraced(sim.tax_benefit_system.parameters)(target_period)
+        drop_gen = getattr(sim, "_ltss_drop_gen", 0)
         cache_key = (
             branch_name,
             target_period,
             inputs_seq,
+            drop_gen,
             id(snap_v),
             id(snap_fn),
         )
@@ -1318,6 +1320,7 @@ def _resolve_snapshot_exact64(
                             branch_name,
                             target_period,
                             post_seq,
+                            getattr(sim, "_ltss_drop_gen", 0),
                             id(snap_v),
                             id(snap_fn),
                         )
@@ -1495,6 +1498,7 @@ def _resolve_snapshot_exact64(
                         branch_name,
                         target_period,
                         post_seq,
+                        getattr(sim, "_ltss_drop_gen", 0),
                         id(snap_v),
                         id(snap_fn),
                     )
@@ -1942,12 +1946,28 @@ class medicaid_ltss_csra(Variable):
                                 _bn_fs,
                                 period,
                                 getattr(_sim_fs, "_inputs_set", 0),
+                                getattr(_sim_fs, "_ltss_drop_gen", 0),
                                 id(_sv_fs),
                                 id(_sf_fs),
                             )
                         )
-                        if _ce_fs is not None and _ce_fs[0] and _ce_fs[3] is not None:
-                            _reused_uncached_snap = _ce_fs[3]
+                        if _ce_fs is not None and _ce_fs[0]:
+                            from policyengine_core.simulations.simulation import (
+                                _untraced as _untraced_fs,
+                            )
+
+                            if _ce_fs[4] is _untraced_fs(
+                                _sim_fs.tax_benefit_system.parameters
+                            )(period):
+                                _reused_uncached_snap = (
+                                    _ce_fs[3]
+                                    if _ce_fs[3] is not None
+                                    else np.full(
+                                        person.count,
+                                        np.float32(_sv_fs.default_value),
+                                        dtype=np.float32,
+                                    )
+                                )
             if _reused_uncached_snap is not None:
                 first_snapshot = _reused_uncached_snap
             else:

@@ -679,6 +679,9 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         and not getattr(ssi_u_obj, "subtracts", None)
     )
     ssi_u_opaque = ssi_u_overridden and not ssi_u_reformed_adds
+    ssi_u_opaque_row = ssi_u_opaque | (
+        ssi_u_partial_year_direct & ssi_u_direct_row_mask
+    )
     need_unearned_sources = (
         not ssi_u_reformed_adds and not ssi_u_opaque and np.any(used_annual_unearned)
     )
@@ -894,14 +897,14 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         & (person("medicaid_ltss_reported_gross_unearned_income", period) == -1)
         & (not direct_interest_override)
         & (not direct_unearned_override)
-        & (not ssi_u_opaque)
+        & (~ssi_u_opaque_row)
     )
     used_annual_dividend = (
         (person("medicaid_ltss_reported_dividend_income", period) == -1)
         & (person("medicaid_ltss_reported_gross_unearned_income", period) == -1)
         & (not direct_dividend_override)
         & (not direct_unearned_override)
-        & (not ssi_u_opaque)
+        & (~ssi_u_opaque_row)
     )
     earned_raw_val = person("medicaid_ltss_qit_adjusted_earned_income", period)
     unearned_raw_val = person("medicaid_ltss_qit_adjusted_unearned_income", period)
@@ -1137,7 +1140,8 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         raw_earned_sum = np.zeros_like(earned, dtype=np.float64)
         non_se_sum = np.zeros_like(earned, dtype=np.float64)
         se_sum = np.zeros_like(earned, dtype=np.float64)
-        tn_nm_earned_sum = np.zeros_like(earned, dtype=np.float64)
+        tn_nm_non_se_sum = np.zeros_like(earned, dtype=np.float64)
+        tn_nm_se_sum = np.zeros_like(earned, dtype=np.float64)
         has_tn_nm_earned = np.any(
             in_used_annual_earned & ((state == states.TN) | (state == states.NM))
         )
@@ -1164,15 +1168,20 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             raw_earned_sum = raw_earned_sum + val
             if source in se_source_names:
                 se_sum = se_sum + val
+                tn_nm_se_sum = tn_nm_se_sum + val_tn_nm
             else:
                 non_se_sum = non_se_sum + val
-            tn_nm_earned_sum = tn_nm_earned_sum + val_tn_nm
+                tn_nm_non_se_sum = tn_nm_non_se_sum + val_tn_nm
         for extra_se_source in (
             "farm_operations_income",
             "partnership_self_employment_net_earnings",
         ):
             if extra_se_source not in earned_sources and extra_se_source in tbs_vars:
                 se_sum = se_sum + _exact_annual_64(extra_se_source)
+                if has_tn_nm_earned:
+                    tn_nm_se_sum = tn_nm_se_sum + _exact_annual_64(
+                        extra_se_source, recover_fn=_recover_cents_az
+                    )
         wages_for_fica = np.maximum(_exact_annual_64("employment_income"), 0.0)
         fica_pretax_sources = parameters(
             year
@@ -1188,7 +1197,13 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             se_sum * nese_factor,
             se_sum,
         )
+        tn_nm_nese_se_sum = np.where(
+            tn_nm_se_sum > 0.0,
+            tn_nm_se_sum * nese_factor,
+            tn_nm_se_sum,
+        )
         batch3_earned_sum = non_se_sum + nese_se_sum
+        tn_nm_earned_sum = tn_nm_non_se_sum + tn_nm_nese_se_sum
         if "employment_income" in earned_sources:
             raw_earned_sum = raw_earned_sum - pretax_offset
             batch3_earned_sum = batch3_earned_sum - pretax_offset
@@ -1495,39 +1510,71 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     if np.any((state == states.AZ) & used_annual_earned):
         earned_sources = parameters(year).gov.ssa.ssi.income.sources.earned
         az_all_earned_vars = all(source in tbs_vars for source in earned_sources)
+        az_ssi_e_override_mask = _ssi_direct_override_mask("ssi_earned_income", year)
+        az_ssi_e_any_overridden = bool(np.any(az_ssi_e_override_mask))
+        az_p_se = parameters(year).gov.irs.self_employment
+        az_nese_factor = 1.0 - 0.5 * (
+            float(az_p_se.rate.social_security) + float(az_p_se.rate.medicare)
+        )
+        az_se_source_names = {
+            "self_employment_income",
+            "sstb_self_employment_income",
+            "farm_operations_income",
+            "partnership_self_employment_net_earnings",
+        }
         az_earned_sum = np.zeros_like(earned, dtype=np.float64)
-        for source in earned_sources:
-            val = (
-                _exact_annual_64(source, recover_fn=_recover_cents_az)
-                if source in tbs_vars
-                else np.full_like(
-                    earned,
-                    float(
-                        person.simulation.tax_benefit_system.parameters.get_child(
-                            source
-                        )(year)
-                    ),
-                    dtype=np.float64,
+        if not np.all(az_ssi_e_override_mask):
+            az_non_se_sum = np.zeros_like(earned, dtype=np.float64)
+            az_se_sum = np.zeros_like(earned, dtype=np.float64)
+            for source in earned_sources:
+                val = (
+                    _exact_annual_64(source, recover_fn=_recover_cents_az)
+                    if source in tbs_vars
+                    else np.full_like(
+                        earned,
+                        float(
+                            person.simulation.tax_benefit_system.parameters.get_child(
+                                source
+                            )(year)
+                        ),
+                        dtype=np.float64,
+                    )
                 )
+                if source in az_se_source_names:
+                    az_se_sum = az_se_sum + val
+                else:
+                    az_non_se_sum = az_non_se_sum + val
+            for extra_se_source in (
+                "farm_operations_income",
+                "partnership_self_employment_net_earnings",
+            ):
+                if (
+                    extra_se_source not in earned_sources
+                    and extra_se_source in tbs_vars
+                ):
+                    az_se_sum = az_se_sum + _exact_annual_64(
+                        extra_se_source, recover_fn=_recover_cents_az
+                    )
+            az_nese_se_sum = np.where(
+                az_se_sum > 0.0,
+                az_se_sum * az_nese_factor,
+                az_se_sum,
             )
-            az_earned_sum = az_earned_sum + val
-        if "employment_income" in earned_sources:
-            az_wages = np.maximum(
-                _exact_annual_64("employment_income", recover_fn=_recover_cents_az),
-                0.0,
-            )
-            az_pretax = np.maximum(
-                _exact_annual_64(
-                    "pre_tax_health_insurance_premiums",
-                    recover_fn=_recover_cents_az,
-                ),
-                0.0,
-            )
-            az_earned_sum = az_earned_sum - np.minimum(az_wages, az_pretax)
-        ssi_e_overridden = _has_direct_input(
-            "ssi_earned_income", year
-        ) or not _is_unmodified_baseline("ssi_earned_income", year)
-        if az_all_earned_vars or ssi_e_overridden:
+            az_earned_sum = az_non_se_sum + az_nese_se_sum
+            if "employment_income" in earned_sources:
+                az_wages = np.maximum(
+                    _exact_annual_64("employment_income", recover_fn=_recover_cents_az),
+                    0.0,
+                )
+                az_pretax = np.maximum(
+                    _exact_annual_64(
+                        "pre_tax_health_insurance_premiums",
+                        recover_fn=_recover_cents_az,
+                    ),
+                    0.0,
+                )
+                az_earned_sum = az_earned_sum - np.minimum(az_wages, az_pretax)
+        if az_all_earned_vars or az_ssi_e_any_overridden:
             try:
                 ssi_e_val = _recover_cents_az(person("ssi_earned_income", year))
             except AttributeError:
@@ -1548,7 +1595,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                 )
 
                 _sh.record_store("ssi_earned_income", year, next_sequence_number())
-        az_annual_earned = ssi_e_val if ssi_e_overridden else az_earned_sum
+        az_annual_earned = where(az_ssi_e_override_mask, ssi_e_val, az_earned_sum)
         az_gross_earned = np.maximum(az_annual_earned / float(MONTHS_IN_YEAR), 0.0)
         gross_earned_f64 = where(
             (state == states.AZ) & used_annual_earned,
@@ -1984,12 +2031,12 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     az_skip_annual_interest = (
         (person("medicaid_ltss_reported_interest_income", period) == -1)
         & (not direct_interest_override)
-        & (direct_unearned_override | ssi_u_opaque | (not interest_in_ssi_sources))
+        & (direct_unearned_override | ssi_u_opaque_row | (not interest_in_ssi_sources))
     )
     az_skip_annual_dividend = (
         (person("medicaid_ltss_reported_dividend_income", period) == -1)
         & (not direct_dividend_override)
-        & (direct_unearned_override | ssi_u_opaque | (not dividend_in_ssi_sources))
+        & (direct_unearned_override | ssi_u_opaque_row | (not dividend_in_ssi_sources))
     )
     az_interest_raw = where(
         (state == states.AZ) & az_skip_annual_interest, 0.0, az_interest_raw

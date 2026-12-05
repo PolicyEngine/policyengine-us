@@ -178,23 +178,6 @@ class medicaid_ltss_gross_unearned_income(Variable):
                 return tot
             return val
 
-        component_total = np.zeros_like(reported, dtype=np.float64)
-        for source in sources:
-            # Under SSI rules (20 CFR 416.1121; POMS SI 00830.505), net rental
-            # losses cannot offset unrelated unearned income such as pensions.
-            if source in tbs_vars:
-                val = _exact_annual_64(source)
-            else:
-                val = np.full_like(
-                    reported,
-                    float(
-                        person.simulation.tax_benefit_system.parameters.get_child(
-                            source
-                        )(year)
-                    ),
-                    dtype=np.float64,
-                )
-            component_total = component_total + np.maximum(val, 0.0)
         n_people = len(reported)
 
         def _ssi_direct_override_mask(holder, var_name):
@@ -330,6 +313,24 @@ class medicaid_ltss_gross_unearned_income(Variable):
         ssi_override_mask = _ssi_direct_override_mask(
             unearned_holder, "ssi_unearned_income"
         )
+        component_total = np.zeros_like(reported, dtype=np.float64)
+        if not np.all(ssi_override_mask):
+            for source in sources:
+                # Under SSI rules (20 CFR 416.1121; POMS SI 00830.505), net rental
+                # losses cannot offset unrelated unearned income such as pensions.
+                if source in tbs_vars:
+                    val = _exact_annual_64(source)
+                else:
+                    val = np.full_like(
+                        reported,
+                        float(
+                            person.simulation.tax_benefit_system.parameters.get_child(
+                                source
+                            )(year)
+                        ),
+                        dtype=np.float64,
+                    )
+                component_total = component_total + np.maximum(val, 0.0)
         # Always evaluate ssi_unearned_income so PolicyEngine's dependency
         # tracker invalidates cached results if a named branch sets an
         # explicit override after initial calculation.

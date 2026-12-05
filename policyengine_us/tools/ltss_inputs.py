@@ -601,6 +601,7 @@ def install_ltss_input_sync():
                             h._ltss_probe_cache = {}
                         bn = getattr(self, "branch_name", "default")
                         seq = getattr(self, "_inputs_set", 0)
+                        drop_gen = getattr(self, "_ltss_drop_gen", 0)
                         params_at = _untraced(self.tax_benefit_system.parameters)(
                             period
                         )
@@ -610,15 +611,21 @@ def install_ltss_input_sync():
                             bn,
                             period,
                             seq,
+                            drop_gen,
                             id(variable),
                             id(snap_fn_cur),
                         )
                         if res is None:
+                            def_arr32 = np.full(
+                                (population.count,),
+                                np.float32(variable.default_value),
+                                dtype=np.float32,
+                            )
                             h._ltss_probe_cache[cache_key] = (
                                 True,
                                 None,
                                 wrote_in,
-                                None,
+                                def_arr32,
                                 params_at,
                             )
                         else:
@@ -629,6 +636,28 @@ def install_ltss_input_sync():
                             cast32 = np.broadcast_to(
                                 res_arr.astype(np.float32), (population.count,)
                             ).copy()
+                            if getattr(variable, "defined_for", None) is not None:
+                                try:
+                                    df_mask = (
+                                        np.asarray(
+                                            self.calculate(
+                                                variable.defined_for,
+                                                period,
+                                                map_to=variable.entity.key,
+                                            )
+                                        )
+                                        > 0
+                                    )
+                                    exact64 = np.where(
+                                        df_mask, exact64, float(variable.default_value)
+                                    )
+                                    cast32 = np.where(
+                                        df_mask,
+                                        cast32,
+                                        np.float32(variable.default_value),
+                                    )
+                                except Exception:
+                                    pass
                             h._ltss_probe_cache[cache_key] = (
                                 False,
                                 exact64,
@@ -642,3 +671,45 @@ def install_ltss_input_sync():
 
         run_formula_with_ltss_snap_record._records_ltss_snap_formula = True
         CoreSimulation._run_formula = run_formula_with_ltss_snap_record
+
+    orig_drop_computed = getattr(CoreSimulation, "_drop_computed", None)
+    if callable(orig_drop_computed) and not getattr(
+        orig_drop_computed, "_bumps_ltss_drop_gen", False
+    ):
+
+        @wraps(orig_drop_computed)
+        def drop_computed_with_ltss_gen(self, *args, **kwargs):
+            self._ltss_drop_gen = getattr(self, "_ltss_drop_gen", 0) + 1
+            try:
+                h = self.get_holder(_SNAP_VAR_NAME)
+                if h is not None and isinstance(
+                    getattr(h, "_ltss_probe_cache", None), dict
+                ):
+                    h._ltss_probe_cache.clear()
+            except Exception:
+                pass
+            return orig_drop_computed(self, *args, **kwargs)
+
+        drop_computed_with_ltss_gen._bumps_ltss_drop_gen = True
+        CoreSimulation._drop_computed = drop_computed_with_ltss_gen
+
+    orig_drop_arrays = getattr(CoreSimulation, "drop_computed_arrays", None)
+    if callable(orig_drop_arrays) and not getattr(
+        orig_drop_arrays, "_bumps_ltss_drop_gen", False
+    ):
+
+        @wraps(orig_drop_arrays)
+        def drop_arrays_with_ltss_gen(self, *args, **kwargs):
+            self._ltss_drop_gen = getattr(self, "_ltss_drop_gen", 0) + 1
+            try:
+                h = self.get_holder(_SNAP_VAR_NAME)
+                if h is not None and isinstance(
+                    getattr(h, "_ltss_probe_cache", None), dict
+                ):
+                    h._ltss_probe_cache.clear()
+            except Exception:
+                pass
+            return orig_drop_arrays(self, *args, **kwargs)
+
+        drop_arrays_with_ltss_gen._bumps_ltss_drop_gen = True
+        CoreSimulation.drop_computed_arrays = drop_arrays_with_ltss_gen
