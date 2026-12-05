@@ -8264,3 +8264,957 @@
       2026-07: [true, false, true, false, true, true, true, true, false, false, false, true, false, true, false, false, false, false, false, true, false, false, true, false, false, true, false, false, false, false, true, false, false, false, true, false, true]
       2026-11: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
       2026-01: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false]
+
+- name: Case 79, Batch 10 Louisiana ($100 urban / $92 rural MNIES), West Virginia ($200 monthly MNIL), and Maryland (COMAR 10.09.24.10D $106->$109 July PNA, <=$100 guardianship addon, CSMA deduction), plus state/local aid exclusion, prohibited QIT, and calendar-month cost_of_care non-carryover.
+  input:
+    people:
+      la_urban_pass_then_nocare_fail:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        la_medicaid_ltss_parish_region: {2026-06: URBAN, 2026-07: URBAN}
+        # Gross 3,620 (excludes $500 state/local needs-based aid): countable after $20 disregard = 3,100.
+        # Minus $3,000 June cost of care = $100 <= $100 urban MNIES (pass); July cost_of_care omitted (0) -> fail.
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_620, 2026-07: 3_620}
+        medicaid_ltss_state_local_needs_based_assistance: {2026-06: 500, 2026-07: 500}
+        medicaid_ltss_cost_of_care: {2026-06: 3_000}
+      la_rural_pass_vs_fail:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        la_medicaid_ltss_parish_region: {2026-06: RURAL, 2026-07: RURAL}
+        # June: 3,112 - 20 - 3,000 = 92 <= 92 rural MNIES (pass); July: 3,112.01 - 20 - 3,000 = 92.01 > 92 (fail).
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_112, 2026-07: 3_112.01}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-06: 500, 2026-07: 500}
+        medicaid_ltss_cost_of_care: {2026-06: 3_000, 2026-07: 3_000}
+      wv_mn_pass_then_fail:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        # June: 3,720 - 500 state/local - 20 - 3,000 = 200 <= $200 MNIL (pass);
+        # July: 3,720.01 - 500 - 20 - 3,000 = 200.01 > $200 MNIL (fail, QIT ignored).
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_720, 2026-07: 3_720.01}
+        medicaid_ltss_state_local_needs_based_assistance: {2026-06: 500, 2026-07: 500}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-06: 500, 2026-07: 500}
+        medicaid_ltss_cost_of_care: {2026-06: 3_000, 2026-07: 3_000}
+      wv_nocare_noncarryover:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_220, 2026-07: 3_220}
+        medicaid_ltss_cost_of_care: {2026-06: 3_000}
+      md_july_pna_step:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        # Gross 3,609 - 500 state/local = 3,109.
+        # June PNA $106: 3,109 - 106 = 3,003 > 3,000 cost_of_care (fail).
+        # July PNA $109 (Nursing Home Transmittal No. 312): 3,109 - 109 = 3,000 <= 3,000 (pass).
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_609, 2026-07: 3_609}
+        medicaid_ltss_state_local_needs_based_assistance: {2026-06: 500, 2026-07: 500}
+        medicaid_ltss_cost_of_care: {2026-06: 3_000, 2026-07: 3_000}
+      md_guard_csma_noncarryover:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_shelter_expenses: {2026-06: 1_000, 2026-07: 1_000}
+        medicaid_ltss_community_spouse_countable_income: {2026-06: 1_500, 2026-07: 1_500}
+        md_medicaid_ltss_guardianship_pna_addon: {2026-06: 60, 2026-07: 60}
+        md_medicaid_ltss_second_guardian_pna_addon: {2026-06: 60, 2026-07: 60}
+        md_medicaid_ltss_has_two_distinct_guardians: {2026-06: true, 2026-07: true}
+        md_medicaid_ltss_income_made_available_to_spouse: {2026-06: 1_500, 2026-07: 1_500}
+        # June MMMNA = 2,850.625 -> CSMA = min(1,350.625, 1,500) = 1,350.625; PNA = 106 + 100 (two-guardian cap) = 206.
+        # Available = 5,000 - 206 - 1,350.625 = 3,443.375 <= 3,443.38 (pass).
+        # July cost_of_care omitted -> 0 -> fail.
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 5_000, 2026-07: 5_000}
+        medicaid_ltss_cost_of_care: {2026-06: 3_443.38}
+    marital_units:
+      m1: {members: [la_urban_pass_then_nocare_fail]}
+      m2: {members: [la_rural_pass_vs_fail]}
+      m3: {members: [wv_mn_pass_then_fail]}
+      m4: {members: [wv_nocare_noncarryover]}
+      m5: {members: [md_july_pna_step]}
+      m6: {members: [md_guard_csma_noncarryover]}
+    households:
+      h_la: {members: [la_urban_pass_then_nocare_fail, la_rural_pass_vs_fail], state_code: {2026: LA}}
+      h_wv: {members: [wv_mn_pass_then_fail, wv_nocare_noncarryover], state_code: {2026: WV}}
+      h_md: {members: [md_july_pna_step, md_guard_csma_noncarryover], state_code: {2026: MD}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-06: [true, true, true, true, false, true]
+      2026-07: [false, false, false, false, true, false]
+
+- name: Case 80, Batch 10 Round-2 regressions (LA/WV/MD >$131k cent-exact spenddown precision, MD float64 CSMA precision, month-scoped state/local aid non-carryover, MD single-guardian $50 cap, MD actual-support CSMA, MD CN .10D(6) available-income test, and MD .07J(26) bank-interest exclusion).
+  input:
+    people:
+      la_high_cents_pass:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        la_medicaid_ltss_parish_region: {2026-06: RURAL, 2026-07: RURAL}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 132_000.01, 2026-07: 132_000.01}
+        medicaid_ltss_cost_of_care: {2026-06: 131_888.01, 2026-07: 131_888.00}
+      wv_high_cents_pass:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 132_000.01, 2026-07: 132_000.01}
+        medicaid_ltss_cost_of_care: {2026-06: 131_780.01, 2026-07: 131_780.00}
+      md_high_cents_pass:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 132_000.01, 2026-07: 132_000.01}
+        medicaid_ltss_cost_of_care:
+          2026-06: 131_894.01
+          2026-07: 131_891.00
+          2026-08: 131_891.00
+          2026-09: 131_891.00
+          2026-10: 131_891.00
+          2026-11: 131_891.00
+          2026-12: 131_891.00
+      md_csma_float64_pass:
+        # July MMMNA = 2,705 + (1,000.11 - 811.50) = 2,893.61 -> CSMA = 1,393.61; PNA = 109 -> avail = 3,497.39 <= 3,497.39.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_shelter_expenses: {2026-06: 1_000.11, 2026-07: 1_000.11}
+        medicaid_ltss_community_spouse_countable_income: {2026-06: 1_500, 2026-07: 1_500}
+        md_medicaid_ltss_income_made_available_to_spouse: {2026-06: 1_500, 2026-07: 1_500}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 5_000, 2026-07: 5_000}
+        medicaid_ltss_cost_of_care: {2026-06: 3_497.39, 2026-07: 3_497.39}
+      wv_aid_no_carryover:
+        # June $500 aid passes ($3,720 - $500 - $20 - $3,000 = $200 <= $200); July omitted aid fails ($700 > $200).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_720, 2026-07: 3_720}
+        medicaid_ltss_state_local_needs_based_assistance: {2026-06: 500}
+        medicaid_ltss_cost_of_care: {2026-06: 3_000, 2026-07: 3_000}
+      md_one_guardian_50_cap_fail:
+        # One dual-role guardian capped at $50 (not $100): July 3,209 - 109 - 50 = 3,050 > 3,000 (fail); June 3,053 > 3,000 (fail).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_209, 2026-07: 3_209}
+        medicaid_ltss_countable_resources: {2026-06: 2_300, 2026-07: 2_300}
+        md_medicaid_ltss_guardianship_pna_addon: {2026-06: 100, 2026-07: 100}
+        medicaid_ltss_cost_of_care: {2026-06: 3_000, 2026-07: 3_000}
+      md_csma_zero_made_avail_fail:
+        # 42 U.S.C. § 1396r-5(d)(1)(B): CSMA = 0 when $0 actually made available -> July 3,209 - 109 = 3,100 > 3,000 (fail).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_countable_income: {2026-06: 2_605, 2026-07: 2_605}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_209, 2026-07: 3_209}
+        medicaid_ltss_cost_of_care: {2026-06: 3_000, 2026-07: 3_000}
+      md_cn_available_income_test:
+        # COMAR 10.09.24.10B(2) & .10D(6): CN $2,982 gross -> June avail $2,876 <= $2,876 (pass); July avail $2,873 > $2,800 (fail).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 2_982, 2026-07: 2_982}
+        medicaid_ltss_countable_resources: {2026-06: 2_000, 2026-07: 2_000}
+        medicaid_ltss_cost_of_care: {2026-06: 2_876, 2026-07: 2_800}
+      md_bank_interest_excl_pass:
+        # COMAR 10.09.24.07J(26): July 3,209 gross - 50 excludable bank interest - 109 PNA = 3,050 <= 3,050 (pass); June 3,053 > 3,050 (fail).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_209, 2026-07: 3_209}
+        md_medicaid_ltss_excluded_bank_interest: {2026-06: 50, 2026-07: 50}
+        medicaid_ltss_countable_resources: {2026-06: 2_300, 2026-07: 2_300}
+        medicaid_ltss_cost_of_care: {2026-06: 3_050, 2026-07: 3_050}
+    marital_units:
+      m1: {members: [la_high_cents_pass]}
+      m2: {members: [wv_high_cents_pass]}
+      m3: {members: [md_high_cents_pass]}
+      m4: {members: [md_csma_float64_pass]}
+      m5: {members: [wv_aid_no_carryover]}
+      m6: {members: [md_one_guardian_50_cap_fail]}
+      m7: {members: [md_csma_zero_made_avail_fail]}
+      m8: {members: [md_cn_available_income_test]}
+      m9: {members: [md_bank_interest_excl_pass]}
+    households:
+      h_la: {members: [la_high_cents_pass], state_code: {2026: LA}}
+      h_wv: {members: [wv_high_cents_pass, wv_aid_no_carryover], state_code: {2026: WV}}
+      h_md:
+        members:
+          [
+            md_high_cents_pass,
+            md_csma_float64_pass,
+            md_one_guardian_50_cap_fail,
+            md_csma_zero_made_avail_fail,
+            md_cn_available_income_test,
+            md_bank_interest_excl_pass,
+          ]
+        state_code: {2026: MD}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-06: [true, true, true, false, true, false, false, true, false]
+      2026-07: [false, false, false, true, false, false, false, false, true]
+
+- name: "Case 81, Batch 10 Round-3/Round-4 regressions (MD statutory flat $50/guardian allowance, $350-capped ICF/IID therapeutic-work PNA, dedicated month-scoped bank interest vs countable generic interest, direct individual_countable_income override, MD court-ordered CSMA floor & mutually exclusive family/residential allowances, partial positive actual-support CSMA cap, LA MSA urban vs rural Livingston Parish boundary, and WV float32-colliding $132,000.01 vs $132,000.02 pair)."
+  input:
+    people:
+      md_two_guard_flat_100_pass:
+        # Enacted Md. Code, Health-Gen. § 15-122.3(c) & COMAR 10.09.24.10D(3)(d)-(4) (statute-first over SPA MD-16-0003 lesser-of): two distinct guardians billing $75 and $10 yield flat $50+$50=$100; July 3,209 - 109 - 100 = 3,000 <= 3,020 (pass); June 3,209 - 106 - 100 = 3,003 <= 3,020 (pass).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_209, 2026-07: 3_209}
+        md_medicaid_ltss_has_two_distinct_guardians: {2026-06: true, 2026-07: true}
+        md_medicaid_ltss_guardianship_pna_addon: {2026-06: 75, 2026-07: 75}
+        md_medicaid_ltss_second_guardian_pna_addon: {2026-06: 10, 2026-07: 10}
+        medicaid_ltss_cost_of_care: {2026-06: 3_020, 2026-07: 3_020}
+      md_generic_interest_countable_fail:
+        # Generic interest (e.g. bond/investment interest) is NOT excluded under COMAR .07J(26): July 3,209 - 109 = 3,100 > 3,050 (fail).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_209, 2026-07: 3_209}
+        medicaid_ltss_reported_interest_income: {2026-06: 50, 2026-07: 50}
+        medicaid_ltss_cost_of_care: {2026-06: 3_050, 2026-07: 3_050}
+      md_bank_int_no_carryover:
+        # June-only $50 bank interest: June 3,209 - 50 - 106 = 3,053 <= 3,053 (pass); July 3,209 - 109 = 3,100 > 3,053 (fail).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_209, 2026-07: 3_209}
+        md_medicaid_ltss_excluded_bank_interest: {2026-06: 50}
+        medicaid_ltss_cost_of_care: {2026-06: 3_053, 2026-07: 3_053}
+      md_direct_ind_ci_fail:
+        # Direct $3,000 individual_countable_income with no gross inputs -> July 3,000 - 109 = 2,891 > 2,800 (fail).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_individual_countable_income:
+          2026-06: 3_000
+          2026-07: 3_000
+          2026-08: 3_000
+          2026-09: 3_000
+          2026-10: 3_000
+          2026-11: 3_000
+        medicaid_ltss_cost_of_care:
+          2026-06: 2_800
+          2026-07: 2_800
+          2026-08: 2_800
+          2026-09: 2_800
+          2026-10: 2_800
+          2026-11: 2_800
+      md_court_supp_csma_pass:
+        # 42 U.S.C. § 1396r-5(d)(5) & COMAR .10-1C(3)(b): $100 ordinary gap, $300 court-ordered support paid -> CSMA = $300; July 3,300 - 109 - 300 = 2,891 <= 3,000 (pass).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_countable_income: {2026-06: 2_543.75, 2026-07: 2_605}
+        md_medicaid_ltss_court_ordered_spousal_support: {2026-06: 300, 2026-07: 300}
+        md_medicaid_ltss_income_made_available_to_spouse: {2026-06: 300, 2026-07: 300}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_300, 2026-07: 3_300}
+        medicaid_ltss_cost_of_care: {2026-06: 3_000, 2026-07: 3_000}
+      md_fam_and_res_maint_fail:
+        # COMAR .10D(2)(d)-(e): family maintenance ($200) and single-person residential maintenance ($350) are mutually exclusive; residential maintenance is barred when a qualifying child/dependent is at home -> July 3,659 - 109 - 200 = 3,350 > 3,000 (fail both months).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_659, 2026-07: 3_659}
+        md_medicaid_ltss_residential_maintenance_allowance: {2026-06: 500, 2026-07: 500}
+        md_medicaid_ltss_family_allowance: {2026-06: 200, 2026-07: 200}
+        medicaid_ltss_cost_of_care: {2026-06: 3_000, 2026-07: 3_000}
+      md_res_maint_only_pass:
+        # COMAR .10D(2)(e): single person without spouse or dependent with $500 residential maintenance (capped at $350 MNIL) -> July 3,459 - 109 - 350 = 3,000 <= 3,000 (pass); June 3,003 > 3,000 (fail).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_459, 2026-07: 3_459}
+        md_medicaid_ltss_residential_maintenance_allowance: {2026-06: 500, 2026-07: 500}
+        medicaid_ltss_cost_of_care: {2026-06: 3_000, 2026-07: 3_000}
+      md_icf_iid_work_pna_pass:
+        # COMAR 10.09.24.10D(2)(b)(iii): ICF/IID resident with approved $350 work-related PNA -> 3,300 - 350 = 2,950 <= 3,000 (pass both months).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_300, 2026-07: 3_300}
+        md_medicaid_ltss_icf_iid_therapeutic_work_pna: {2026-06: 350, 2026-07: 350}
+        medicaid_ltss_cost_of_care: {2026-06: 3_000, 2026-07: 3_000}
+      md_icf_iid_work_pna_over_350_cap_fail:
+        # COMAR 10.09.24.10D(2)(b)(iii): supplied $500 therapeutic-work PNA is capped at $350 -> 3,450 - 350 = 3,100 > 3,000 (fail both months).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_450, 2026-07: 3_450}
+        md_medicaid_ltss_icf_iid_therapeutic_work_pna: {2026-06: 500, 2026-07: 500}
+        medicaid_ltss_cost_of_care: {2026-06: 3_000, 2026-07: 3_000}
+      md_partial_positive_made_avail_fail:
+        # P2 #3: CSMA allowance $300, positive actual support $150 < $300 -> capped at $150; July 3,300 - 109 - 150 = 3,041 > 3,000 (fail).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_countable_income: {2026-06: 2_343.75, 2026-07: 2_405}
+        md_medicaid_ltss_income_made_available_to_spouse: {2026-06: 150, 2026-07: 150}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_300, 2026-07: 3_300}
+        medicaid_ltss_cost_of_care: {2026-06: 3_000, 2026-07: 3_000}
+      la_livingston_msa_urban_pass:
+        # SPA LA-23-0002 pp. 8-9 & OMB Bulletin 23-01 p. 48 (Livingston Parish is in Baton Rouge MSA -> URBAN $100): $3,100 - $20 - $2,985 = $95 <= $100 (pass).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        la_medicaid_ltss_parish_region: {2026-06: URBAN, 2026-07: URBAN}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_100, 2026-07: 3_100}
+        medicaid_ltss_cost_of_care: {2026-06: 2_985, 2026-07: 2_985}
+      la_non_msa_rural_fail:
+        # SPA LA-23-0002 pp. 8-9 (outside MSA -> RURAL $92): $3,100 - $20 - $2,985 = $95 > $92 (fail).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        la_medicaid_ltss_parish_region: {2026-06: RURAL, 2026-07: RURAL}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_100, 2026-07: 3_100}
+        medicaid_ltss_cost_of_care: {2026-06: 2_985, 2026-07: 2_985}
+      wv_f32_collide_pass:
+        # P2 #3: $132,000.01 and $132,000.02 collapse to the same float32 (132000.015625); float64 residuals distinguish them exactly.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 132_000.01, 2026-07: 132_000.01}
+        medicaid_ltss_cost_of_care: {2026-06: 131_780.01, 2026-07: 131_780.01}
+      wv_f32_collide_fail:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 132_000.02, 2026-07: 132_000.02}
+        medicaid_ltss_cost_of_care: {2026-06: 131_780.01, 2026-07: 131_780.01}
+      wv_acute_hospital_inpatient_no_projected_cost_fail:
+        # 42 CFR 435.831(g)(1) & SPA WV-25-0003 p. 11: acute-care hospital inpatients cannot deduct projected nursing-facility care; without incurred expenses, $3,220 - $20 = $3,200 > $200 WV MNIL (fail).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {2026-06: true, 2026-07: true}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_220, 2026-07: 3_220}
+        medicaid_ltss_cost_of_care: {2026-06: 3_000, 2026-07: 3_000}
+    marital_units:
+      m1: {members: [md_two_guard_flat_100_pass]}
+      m2: {members: [md_generic_interest_countable_fail]}
+      m3: {members: [md_bank_int_no_carryover]}
+      m4: {members: [md_direct_ind_ci_fail]}
+      m5: {members: [md_court_supp_csma_pass]}
+      m6: {members: [md_fam_and_res_maint_fail]}
+      m6b: {members: [md_res_maint_only_pass]}
+      m6c: {members: [md_icf_iid_work_pna_pass]}
+      m6d: {members: [md_icf_iid_work_pna_over_350_cap_fail]}
+      m7: {members: [md_partial_positive_made_avail_fail]}
+      m7b: {members: [la_livingston_msa_urban_pass]}
+      m7c: {members: [la_non_msa_rural_fail]}
+      m8: {members: [wv_f32_collide_pass]}
+      m9: {members: [wv_f32_collide_fail]}
+      m10: {members: [wv_acute_hospital_inpatient_no_projected_cost_fail]}
+    households:
+      h_md:
+        members:
+          [
+            md_two_guard_flat_100_pass,
+            md_generic_interest_countable_fail,
+            md_bank_int_no_carryover,
+            md_direct_ind_ci_fail,
+            md_court_supp_csma_pass,
+            md_fam_and_res_maint_fail,
+            md_res_maint_only_pass,
+            md_icf_iid_work_pna_pass,
+            md_icf_iid_work_pna_over_350_cap_fail,
+            md_partial_positive_made_avail_fail,
+          ]
+        state_code: {2026: MD}
+      h_la:
+        members: [la_livingston_msa_urban_pass, la_non_msa_rural_fail]
+        state_code: {2026: LA}
+      h_wv:
+        members:
+          [
+            wv_f32_collide_pass,
+            wv_f32_collide_fail,
+            wv_acute_hospital_inpatient_no_projected_cost_fail,
+          ]
+        state_code: {2026: WV}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-06: [true, false, true, false, true, false, false, true, false, false, true, false, true, false, false]
+      2026-07: [true, false, false, false, true, false, true, true, false, false, true, false, true, false, false]
+
+- name: Case 86, Batch 10 Round-10/11/12 regressions (LA SNF coinsurance $900k home-equity exemption, LA continuously hospitalized newborn exempt from parental deeming per LDH H-851.4 & I-1422, MD COMAR .07F(4) seasonal earnings projection applied only in available income while federal 300% gross cap uses receipt-month wages, MD COMAR .07J(14)/(15) & SPA MD-09-03 $30/qtr earned and $200/6-mo unearned boundary vectors, and MD acute-hospital non-projection).
+  period: 2026-07
+  input:
+    people:
+      la_snf_coinsurance_home_equity_exempt_pass:
+        # LDH H-841.4(D): full-month Medicare SNF coinsurance <= $2,982 routes to SPECIAL_INCOME and is exempt from the $752,000 home-equity bar ($900,000 home passes).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        la_medicaid_ltss_medicare_snf_full_month_coinsurance: true
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_individual_countable_resources: 1_000
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+      la_hospitalized_newborn_exempt_pass:
+        # LDH H-851.4 & I-1422 p. 6: continuously hospitalized newborn (> 30 days) is exempt from parental deeming ($1,000 gross -> SPECIAL_INCOME & PASS).
+        monthly_age: 0
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+      md_seasonal_earnings_projected_pass:
+        # 42 CFR § 435.1005 & 20 CFR § 416.1111 count $3,600 July wages + $2,000 pension = $5,600 -> INSTITUTIONAL_MEDICALLY_NEEDY; COMAR 10.09.24.07F(4) projects $3,600/12 = $300/mo inside MD available income ($2,300 - $109 = $2,191 <= $3,000 care -> PASS).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_reported_gross_earned_income: 3_600
+        md_medicaid_ltss_annual_seasonal_or_irregular_earned_income: {2026: 3_600}
+        medicaid_ltss_cost_of_care: 3_000
+      md_irreg_unearned_200_pass:
+        # COMAR 10.09.24.07J(15) & SPA MD-09-03 Item 8: $3,400 regular + $200 irregular unearned ($3,600 gross -> MN) excludes $200 -> $3,400 - $109 = $3,291 <= $3,300 care -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_600
+        medicaid_ltss_infrequent_or_irregular_unearned_income: 200
+        medicaid_ltss_cost_of_care: 3_300
+      md_irreg_unearned_201_partial_pass:
+        # SPA MD-09-03 Item 8 ("up to $200" over COMAR .07J(15) cliff, conflict us-md:medicaid-ltss-infrequent-irregular-income-cap-cliff-vs-partial): $3,400 regular + $201 irregular unearned excludes $200 -> $3,401 - $109 = $3,292 <= $3,300 -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_601
+        medicaid_ltss_infrequent_or_irregular_unearned_income: 201
+        medicaid_ltss_cost_of_care: 3_300
+      md_irreg_unearned_210_cap_fail:
+        # At $3,400 regular + $210 irregular unearned, excluding $200 cap leaves $3,410 - $109 = $3,301 > $3,300 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_610
+        medicaid_ltss_infrequent_or_irregular_unearned_income: 210
+        medicaid_ltss_cost_of_care: 3_300
+      md_irreg_earned_30_pass:
+        # COMAR 10.09.24.07J(14) & SPA MD-09-03 Item 8: $3,400 regular + $30 irregular earned ($3,430 gross -> MN) excludes $30 -> $3,400 - $109 = $3,291 <= $3,291 care -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_400
+        medicaid_ltss_reported_gross_earned_income: 30
+        medicaid_ltss_infrequent_or_irregular_earned_income: 30
+        medicaid_ltss_cost_of_care: 3_291
+      md_irreg_earned_31_cap_fail:
+        # SPA MD-09-03 Item 8 ($30/quarter cap): $3,400 regular + $31 irregular earned excludes $30 -> $3,401 - $109 = $3,292 > $3,291 explicit monthly care -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_400
+        medicaid_ltss_reported_gross_earned_income: 31
+        medicaid_ltss_infrequent_or_irregular_earned_income: 31
+        medicaid_ltss_cost_of_care:
+          2026-07: 3_291
+          2026-08: 3_291
+          2026-09: 3_291
+          2026-10: 3_291
+          2026-11: 3_291
+          2026-12: 3_291
+      md_acute_hosp_no_proj_fail:
+        # 42 CFR § 435.831(g)(1): acute hospital applicant with $3,500 gross, $0 incurred expenses, and $4,000 projected acute care fails because acute hospital stays cannot be projected.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_cost_of_care: 4_000
+      md_rep_sp_app:
+        # Moved from Python (P2 #3): represented MD community spouse ($150,000.07) vs $300,000.13 snapshot ($150,000.065 CSRA) -> MN & PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 300_000.13
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_cost_of_care: 2_500
+      md_rep_sp_spouse:
+        age: {2026: 73}
+        medicaid_ltss_individual_countable_resources: 150_000.07
+    marital_units:
+      m2: {members: [la_snf_coinsurance_home_equity_exempt_pass]}
+      m_nb: {members: [la_hospitalized_newborn_exempt_pass]}
+      m3: {members: [md_seasonal_earnings_projected_pass]}
+      m4: {members: [md_irreg_unearned_200_pass]}
+      m5: {members: [md_irreg_unearned_201_partial_pass]}
+      m6: {members: [md_irreg_unearned_210_cap_fail]}
+      m7: {members: [md_irreg_earned_30_pass]}
+      m8: {members: [md_irreg_earned_31_cap_fail]}
+      m9: {members: [md_acute_hosp_no_proj_fail]}
+      m10: {members: [md_rep_sp_app, md_rep_sp_spouse]}
+    households:
+      h_la:
+        members: [la_snf_coinsurance_home_equity_exempt_pass, la_hospitalized_newborn_exempt_pass]
+        state_code: {2026: LA}
+      h_md:
+        members:
+          - md_seasonal_earnings_projected_pass
+          - md_irreg_unearned_200_pass
+          - md_irreg_unearned_201_partial_pass
+          - md_irreg_unearned_210_cap_fail
+          - md_irreg_earned_30_pass
+          - md_irreg_earned_31_cap_fail
+          - md_acute_hosp_no_proj_fail
+          - md_rep_sp_app
+          - md_rep_sp_spouse
+        state_code: {2026: MD}
+  output:
+    medicaid_ltss_financial_pathway:
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - UNMODELED
+    is_medicaid_ltss_income_eligible: [true, true, true, true, true, false, true, false, false, true, false]
+    is_medicaid_ltss_financial_threshold_eligible: [true, true, true, true, true, false, true, false, false, true, false]
+
+- name: Case 87, Batch 10 Round-10/11 LA infant monthly_age=0 admission-month parental deeming fail-closed without annual age or birth_year (LDH H-831.4).
+  period: 2026-07
+  input:
+    people:
+      la_infant_monthly_age_zero_unmodeled:
+        monthly_age: 0
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        la_medicaid_ltss_is_month_of_separation_from_parents: true
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+    marital_units:
+      m1: {members: [la_infant_monthly_age_zero_unmodeled]}
+    households:
+      h_la:
+        members: [la_infant_monthly_age_zero_unmodeled]
+        state_code: {2026: LA}
+  output:
+    medicaid_ltss_financial_pathway:
+      - UNMODELED
+    is_medicaid_ltss_income_eligible: [false]
+    is_medicaid_ltss_financial_threshold_eligible: [false]
+
+- name: Case 95, Batch 10 Round-15 & migrated static policy regressions (MD L98 D(2)(f) before D(6) pass vs L99 D(8) non-LTSS spenddown fail, MD >$131,072 D(2)(f) cent-exact tie, MD first-time July anchor & 13-month fresh 6-month window, LA 12yo acute-hospital minor exempt from parental deeming, LA/WV $60 quarterly infrequent/irregular & LA partial-$60 over Manual I-1534 cliff, and LA/WV 42 U.S.C. § 1382a(b)(23) bank interest exclusion).
+  period: 2026-07
+  input:
+    people:
+      md_d2f_before_d6_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_reported_gross_unearned_income: 3_600
+        medicaid_ltss_cost_of_care: 3_400
+        md_medicaid_ltss_d2f_medical_expenses: 91
+      md_l99_spenddown_fail:
+        # MD Coverage Group Guide p. 9 & Manual § 1000.6/.8: L99 spend-down covers non-LTSS services only (not LTC facility cost of care).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_reported_gross_unearned_income: 3_600
+        medicaid_ltss_cost_of_care: 3_400
+        medicaid_ltss_medically_needy_expenses:
+          2026-06: 546
+          2026-07: 546
+      md_d2f_large_exact_tie_pass:
+        # R15 P1 #10: $134,211.02 - $109 - $131,072.02 = $3,030.00 exact D(6) tie via D(2)(f) precision residual.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 134_211.02
+        md_medicaid_ltss_d2f_medical_expenses: 131_072.02
+        medicaid_ltss_cost_of_care: 3_030
+      md_d2f_large_1cent_over_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 134_211.03
+        md_medicaid_ltss_d2f_medical_expenses: 131_072.02
+        medicaid_ltss_cost_of_care: 3_030
+      md_first_time_jul_anchor_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_500, 2026-07: 3_500}
+        medicaid_ltss_infrequent_or_irregular_unearned_income: {2026-06: 150, 2026-07: 150}
+        medicaid_ltss_cost_of_care: {2026-06: 3_300, 2026-07: 3_300}
+      md_13m_stay_fresh_jul_pass:
+        age: {2025: 74, 2026: 75}
+        is_ssi_aged_blind_disabled: {2025: true, 2026: true}
+        medicaid_ltss_setting:
+          2025-07: INSTITUTIONAL
+          2025-08: INSTITUTIONAL
+          2025-09: INSTITUTIONAL
+          2025-10: INSTITUTIONAL
+          2025-11: INSTITUTIONAL
+          2025-12: INSTITUTIONAL
+          2026-01: INSTITUTIONAL
+          2026-02: INSTITUTIONAL
+          2026-03: INSTITUTIONAL
+          2026-04: INSTITUTIONAL
+          2026-05: INSTITUTIONAL
+          2026-06: INSTITUTIONAL
+          2026-07: INSTITUTIONAL
+        medicaid_ltss_waiver:
+          2025-07: NONE
+          2025-08: NONE
+          2025-09: NONE
+          2025-10: NONE
+          2025-11: NONE
+          2025-12: NONE
+          2026-01: NONE
+          2026-02: NONE
+          2026-03: NONE
+          2026-04: NONE
+          2026-05: NONE
+          2026-06: NONE
+          2026-07: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size:
+          2025-07: 1
+          2025-08: 1
+          2025-09: 1
+          2025-10: 1
+          2025-11: 1
+          2025-12: 1
+          2026-01: 1
+          2026-02: 1
+          2026-03: 1
+          2026-04: 1
+          2026-05: 1
+          2026-06: 1
+          2026-07: 1
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_500, 2026-07: 3_500}
+        medicaid_ltss_infrequent_or_irregular_unearned_income: {2026-06: 150, 2026-07: 150}
+        medicaid_ltss_cost_of_care: {2026-06: 3_300, 2026-07: 3_300}
+      la_hosp_minor_12_pass:
+        age: {2026: 12}
+        monthly_age: 12
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        la_medicaid_ltss_is_month_of_separation_from_parents: true
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+      la_infreq_60_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        la_medicaid_ltss_parish_region: URBAN
+        medicaid_ltss_reported_gross_unearned_income: 3_180
+        medicaid_ltss_infrequent_or_irregular_unearned_income: 60
+        medicaid_ltss_cost_of_care: 3_000
+      la_infreq_70_partial_60_pass:
+        # Conflict us-la:medicaid-ltss-infrequent-irregular-income-cap: 42 U.S.C. § 1382a(b)(3)(A) excludes first $60 ($3,170 - $20 - $60 - $3,000 = $90 <= $100) over Manual I-1534 cliff.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        la_medicaid_ltss_parish_region: URBAN
+        medicaid_ltss_reported_gross_unearned_income: 3_170
+        medicaid_ltss_infrequent_or_irregular_unearned_income: 70
+        medicaid_ltss_cost_of_care: 3_000
+      la_urban_bank_interest_1_pass:
+        # R15 P1 #13: 42 U.S.C. § 1382a(b)(23) & SPA LA-23-0028 p. 40 exclude $1/mo ordinary bank interest -> $3,120 - $20 - $3,000 = $100 <= $100.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        taxable_pension_income: {2026: 37_440}
+        taxable_interest_income: {2026: 12}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        la_medicaid_ltss_parish_region: URBAN
+        medicaid_ltss_cost_of_care: 3_000
+      wv_infreq_60_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_280
+        medicaid_ltss_infrequent_or_irregular_unearned_income: 60
+        medicaid_ltss_cost_of_care: 3_000
+      wv_bank_interest_1_pass:
+        # R15 P1 #13: 42 U.S.C. § 1382a(b)(23) & SPA WV-25-0003 p. 94 exclude $1/mo ordinary bank interest -> $3,220 - $20 - $3,000 = $200 <= $200.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        taxable_pension_income: {2026: 38_640}
+        taxable_interest_income: {2026: 12}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_cost_of_care: 3_000
+    marital_units:
+      m1: {members: [md_d2f_before_d6_pass]}
+      m2: {members: [md_l99_spenddown_fail]}
+      m3: {members: [md_d2f_large_exact_tie_pass]}
+      m4: {members: [md_d2f_large_1cent_over_fail]}
+      m5: {members: [md_first_time_jul_anchor_pass]}
+      m6: {members: [md_13m_stay_fresh_jul_pass]}
+      m7: {members: [la_hosp_minor_12_pass]}
+      m8: {members: [la_infreq_60_pass]}
+      m9: {members: [la_infreq_70_partial_60_pass]}
+      m10: {members: [la_urban_bank_interest_1_pass]}
+      m11: {members: [wv_infreq_60_pass]}
+      m12: {members: [wv_bank_interest_1_pass]}
+    households:
+      h_md:
+        members:
+          - md_d2f_before_d6_pass
+          - md_l99_spenddown_fail
+          - md_d2f_large_exact_tie_pass
+          - md_d2f_large_1cent_over_fail
+          - md_first_time_jul_anchor_pass
+          - md_13m_stay_fresh_jul_pass
+        state_code: {2025: MD, 2026: MD}
+      h_la:
+        members:
+          - la_hosp_minor_12_pass
+          - la_infreq_60_pass
+          - la_infreq_70_partial_60_pass
+          - la_urban_bank_interest_1_pass
+        state_code: {2026: LA}
+      h_wv:
+        members:
+          - wv_infreq_60_pass
+          - wv_bank_interest_1_pass
+        state_code: {2026: WV}
+  output:
+    medicaid_ltss_financial_pathway:
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - SPECIAL_INCOME
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+    is_medicaid_ltss_income_eligible: [true, false, true, false, true, true, true, true, true, true, true, true]
+    is_medicaid_ltss_financial_threshold_eligible: [true, false, true, false, true, true, true, true, true, true, true, true]
+
+- name: Case 96, Batch 10 Round-15 & migrated August MD irregular-income history (July countable_income override does not debit August $200 cap, July initial anchor persists into August, and 13-month stay exhausts $150 in July leaving $50 in August).
+  period: 2026-08
+  input:
+    people:
+      md_jul_override_aug_irreg_200_pass:
+        # R15 P1 #7: July countable_income override includes raw $200 irregular income, so it did not consume the SPA MD-09-03 $200 cap -> August excludes $200.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_countable_income: {2026-07: 3_600}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_600, 2026-08: 3_500}
+        medicaid_ltss_infrequent_or_irregular_unearned_income: {2026-07: 200, 2026-08: 200}
+        medicaid_ltss_cost_of_care: {2026-07: 3_600, 2026-08: 3_191}
+      md_jul_anchor_persists_aug_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1, 2026-08: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_500, 2026-07: 3_500, 2026-08: 3_500}
+        medicaid_ltss_infrequent_or_irregular_unearned_income: {2026-06: 150, 2026-08: 150}
+        medicaid_ltss_cost_of_care: {2026-06: 3_300, 2026-07: 3_300, 2026-08: 3_300}
+      md_no_jul_anchor_aug_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_500, 2026-07: 3_500, 2026-08: 3_500}
+        medicaid_ltss_infrequent_or_irregular_unearned_income: {2026-06: 150, 2026-08: 150}
+        medicaid_ltss_cost_of_care: {2026-06: 3_300, 2026-07: 3_300, 2026-08: 3_300}
+      md_13m_stay_aug_exhausted_fail:
+        age: {2025: 74, 2026: 75}
+        is_ssi_aged_blind_disabled: {2025: true, 2026: true}
+        medicaid_ltss_setting:
+          2025-07: INSTITUTIONAL
+          2025-08: INSTITUTIONAL
+          2025-09: INSTITUTIONAL
+          2025-10: INSTITUTIONAL
+          2025-11: INSTITUTIONAL
+          2025-12: INSTITUTIONAL
+          2026-01: INSTITUTIONAL
+          2026-02: INSTITUTIONAL
+          2026-03: INSTITUTIONAL
+          2026-04: INSTITUTIONAL
+          2026-05: INSTITUTIONAL
+          2026-06: INSTITUTIONAL
+          2026-07: INSTITUTIONAL
+          2026-08: INSTITUTIONAL
+        medicaid_ltss_waiver:
+          2025-07: NONE
+          2025-08: NONE
+          2025-09: NONE
+          2025-10: NONE
+          2025-11: NONE
+          2025-12: NONE
+          2026-01: NONE
+          2026-02: NONE
+          2026-03: NONE
+          2026-04: NONE
+          2026-05: NONE
+          2026-06: NONE
+          2026-07: NONE
+          2026-08: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size:
+          2025-07: 1
+          2025-08: 1
+          2025-09: 1
+          2025-10: 1
+          2025-11: 1
+          2025-12: 1
+          2026-01: 1
+          2026-02: 1
+          2026-03: 1
+          2026-04: 1
+          2026-05: 1
+          2026-06: 1
+          2026-07: 1
+          2026-08: 1
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_500, 2026-07: 3_500, 2026-08: 3_500}
+        medicaid_ltss_infrequent_or_irregular_unearned_income: {2026-06: 150, 2026-07: 150, 2026-08: 150}
+        medicaid_ltss_cost_of_care: {2026-06: 3_300, 2026-07: 3_300, 2026-08: 3_300}
+    marital_units:
+      m1: {members: [md_jul_override_aug_irreg_200_pass]}
+      m2: {members: [md_jul_anchor_persists_aug_pass]}
+      m3: {members: [md_no_jul_anchor_aug_fail]}
+      m4: {members: [md_13m_stay_aug_exhausted_fail]}
+    households:
+      h_md:
+        members:
+          - md_jul_override_aug_irreg_200_pass
+          - md_jul_anchor_persists_aug_pass
+          - md_no_jul_anchor_aug_fail
+          - md_13m_stay_aug_exhausted_fail
+        state_code: {2025: MD, 2026: MD}
+  output:
+    is_medicaid_ltss_income_eligible: [true, true, false, false]
+    is_medicaid_ltss_financial_threshold_eligible: [true, true, false, false]
+
+- name: Case 97, Batch 10 migrated exact float64 MMMNA precision in MD COMAR 10.09.24.10D(6) L98 budget (Jan 2026 $2,850.775 MMMNA -> $1,543.225 available vs $1,543.23 pass and $1,543.22 fail).
+  period: 2026-01
+  input:
+    people:
+      md_mmmna_exact_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000.15
+        md_medicaid_ltss_income_made_available_to_spouse: 3_500
+        medicaid_ltss_reported_gross_unearned_income: 4_500
+        medicaid_ltss_cost_of_care: 1_543.23
+      md_mmmna_exact_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000.15
+        md_medicaid_ltss_income_made_available_to_spouse: 3_500
+        medicaid_ltss_reported_gross_unearned_income: 4_500
+        medicaid_ltss_cost_of_care: 1_543.22
+    marital_units:
+      m1: {members: [md_mmmna_exact_pass]}
+      m2: {members: [md_mmmna_exact_fail]}
+    households:
+      h_md:
+        members: [md_mmmna_exact_pass, md_mmmna_exact_fail]
+        state_code: {2026: MD}
+  output:
+    is_medicaid_ltss_income_eligible: [true, false]
+    is_medicaid_ltss_financial_threshold_eligible: [true, false]

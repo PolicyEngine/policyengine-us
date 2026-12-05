@@ -466,6 +466,7 @@ class medicaid_ltss_individual_countable_income(Variable):
         used_annual_interest = (
             (person("medicaid_ltss_reported_interest_income", period) == -1)
             & (person("medicaid_ltss_reported_gross_unearned_income", period) == -1)
+            & (person("medicaid_ltss_gross_unearned_income_override", period) < 0)
             & (not direct_interest_override)
             & (not direct_unearned_override)
             & (not ssi_u_opaque)
@@ -473,6 +474,7 @@ class medicaid_ltss_individual_countable_income(Variable):
         used_annual_dividend = (
             (person("medicaid_ltss_reported_dividend_income", period) == -1)
             & (person("medicaid_ltss_reported_gross_unearned_income", period) == -1)
+            & (person("medicaid_ltss_gross_unearned_income_override", period) < 0)
             & (not direct_dividend_override)
             & (not direct_unearned_override)
             & (not ssi_u_opaque)
@@ -489,6 +491,191 @@ class medicaid_ltss_individual_countable_income(Variable):
             _recover_cents_az(unearned_raw_val),
             _recover_cents(unearned_raw_val),
         )
+        # Apply float64 precision residuals for directly supplied QIT-adjusted
+        # earned/unearned income above $131,072 in LA/WV/MD (e.g., WV
+        # $300,000.01 - $297,018.00 excluded = $2,982.01 > $2,982 cap).
+        b10_qit_state = (
+            (state == states.LA) | (state == states.WV) | (state == states.MD)
+        )
+        if np.any(b10_qit_state):
+            sim_qit = getattr(person, "simulation", None)
+            bn_qit = getattr(sim_qit, "branch_name", "default")
+            qe_h = (
+                person.get_holder("medicaid_ltss_qit_adjusted_earned_income")
+                if sim_qit is not None
+                else None
+            )
+            qu_h = (
+                person.get_holder("medicaid_ltss_qit_adjusted_unearned_income")
+                if sim_qit is not None
+                else None
+            )
+            qe_direct = qe_h is not None and period in (
+                set(qe_h.get_input_periods(branch_name=bn_qit))
+                & set(qe_h.get_known_periods(branch_name=bn_qit))
+            )
+            qu_direct = qu_h is not None and period in (
+                set(qu_h.get_input_periods(branch_name=bn_qit))
+                & set(qu_h.get_known_periods(branch_name=bn_qit))
+            )
+            if qe_direct:
+                qe_f32 = np.asarray(earned_raw_val, dtype=np.float32)
+                qe_res = np.asarray(
+                    person(
+                        "medicaid_ltss_qit_adjusted_earned_income_precision_residual",
+                        period,
+                    ),
+                    dtype=np.float32,
+                )
+                qe_max_ulp = (
+                    float(np.spacing(np.max(np.abs(qe_f32)))) if qe_f32.size else 0.0
+                )
+                qe_lim = np.maximum(
+                    512.0 * np.spacing(np.abs(qe_f32)).astype(np.float64),
+                    8.0 * qe_max_ulp,
+                )
+                qe_res_ok = (
+                    b10_qit_state
+                    & (qe_res != 0.0)
+                    & (np.abs(qe_res.astype(np.float64)) <= qe_lim)
+                )
+                earned = np.where(
+                    qe_res_ok,
+                    qe_f32.astype(np.float64) + qe_res.astype(np.float64),
+                    earned,
+                )
+            else:
+                # Also restore float64 precision residuals for directly/reported
+                # gross earned income in no-QIT states (LA/WV/MD) when QIT
+                # earned was not directly overridden (e.g. $300,000.01 less
+                # $297,018 excluded non-income).
+                ge_f32 = np.asarray(earned_raw_val, dtype=np.float32)
+                ge_h = (
+                    person.get_holder("medicaid_ltss_gross_earned_income")
+                    if sim_qit is not None
+                    else None
+                )
+                ge_dir = ge_h is not None and period in (
+                    set(ge_h.get_input_periods(branch_name=bn_qit))
+                    & set(ge_h.get_known_periods(branch_name=bn_qit))
+                )
+                ge_ov = person("medicaid_ltss_gross_earned_income_override", period)
+                rep_e_v = person("medicaid_ltss_reported_gross_earned_income", period)
+                ge_res = np.where(
+                    ge_dir,
+                    person(
+                        "medicaid_ltss_gross_earned_income_precision_residual", period
+                    ),
+                    np.where(
+                        ge_ov >= 0,
+                        person(
+                            "medicaid_ltss_gross_earned_income_override_precision_residual",
+                            period,
+                        ),
+                        np.where(
+                            rep_e_v >= 0,
+                            person(
+                                "medicaid_ltss_reported_gross_earned_income_precision_residual",
+                                period,
+                            ),
+                            0.0,
+                        ),
+                    ),
+                )
+                ge_max_ulp = (
+                    float(np.spacing(np.max(np.abs(ge_f32)))) if ge_f32.size else 0.0
+                )
+                ge_lim = np.maximum(
+                    512.0 * np.spacing(np.abs(ge_f32)).astype(np.float64),
+                    8.0 * ge_max_ulp,
+                )
+                ge_res_ok = (
+                    b10_qit_state
+                    & (ge_res != 0.0)
+                    & (np.abs(ge_res.astype(np.float64)) <= ge_lim)
+                )
+                earned = np.where(
+                    ge_res_ok,
+                    ge_f32.astype(np.float64) + ge_res.astype(np.float64),
+                    earned,
+                )
+            if qu_direct:
+                qu_f32 = np.asarray(unearned_raw_val, dtype=np.float32)
+                qu_res = np.asarray(
+                    person(
+                        "medicaid_ltss_qit_adjusted_unearned_income_precision_residual",
+                        period,
+                    ),
+                    dtype=np.float32,
+                )
+                qu_max_ulp = (
+                    float(np.spacing(np.max(np.abs(qu_f32)))) if qu_f32.size else 0.0
+                )
+                qu_lim = np.maximum(
+                    512.0 * np.spacing(np.abs(qu_f32)).astype(np.float64),
+                    8.0 * qu_max_ulp,
+                )
+                qu_res_ok = (
+                    b10_qit_state
+                    & (qu_res != 0.0)
+                    & (np.abs(qu_res.astype(np.float64)) <= qu_lim)
+                )
+                unearned = np.where(
+                    qu_res_ok,
+                    qu_f32.astype(np.float64) + qu_res.astype(np.float64),
+                    unearned,
+                )
+            else:
+                gu_f32 = np.asarray(unearned_raw_val, dtype=np.float32)
+                gu_h = (
+                    person.get_holder("medicaid_ltss_gross_unearned_income")
+                    if sim_qit is not None
+                    else None
+                )
+                gu_dir = gu_h is not None and period in (
+                    set(gu_h.get_input_periods(branch_name=bn_qit))
+                    & set(gu_h.get_known_periods(branch_name=bn_qit))
+                )
+                gu_ov = person("medicaid_ltss_gross_unearned_income_override", period)
+                rep_u_v = person("medicaid_ltss_reported_gross_unearned_income", period)
+                gu_res = np.where(
+                    gu_dir,
+                    person(
+                        "medicaid_ltss_gross_unearned_income_precision_residual", period
+                    ),
+                    np.where(
+                        gu_ov >= 0,
+                        person(
+                            "medicaid_ltss_gross_unearned_income_override_precision_residual",
+                            period,
+                        ),
+                        np.where(
+                            rep_u_v >= 0,
+                            person(
+                                "medicaid_ltss_reported_gross_unearned_income_precision_residual",
+                                period,
+                            ),
+                            0.0,
+                        ),
+                    ),
+                )
+                gu_max_ulp = (
+                    float(np.spacing(np.max(np.abs(gu_f32)))) if gu_f32.size else 0.0
+                )
+                gu_lim = np.maximum(
+                    512.0 * np.spacing(np.abs(gu_f32)).astype(np.float64),
+                    8.0 * gu_max_ulp,
+                )
+                gu_res_ok = (
+                    b10_qit_state
+                    & (gu_res != 0.0)
+                    & (np.abs(gu_res.astype(np.float64)) <= gu_lim)
+                )
+                unearned = np.where(
+                    gu_res_ok,
+                    gu_f32.astype(np.float64) + gu_res.astype(np.float64),
+                    unearned,
+                )
         gross_earned_f64 = _recover_cents(
             max_(person("medicaid_ltss_gross_earned_income", period), 0)
         )
@@ -635,6 +822,9 @@ class medicaid_ltss_individual_countable_income(Variable):
                 | (state == states.MI)
                 | (state == states.WI)
                 | (state == states.RI)
+                | (state == states.LA)
+                | (state == states.WV)
+                | (state == states.MD)
                 | (state == states.CO)
                 | (state == states.NV)
             )
@@ -784,6 +974,9 @@ class medicaid_ltss_individual_countable_income(Variable):
                 | (state == states.MI)
                 | (state == states.WI)
                 | (state == states.RI)
+                | (state == states.LA)
+                | (state == states.WV)
+                | (state == states.MD)
             )
             unearned = where(
                 in_used_annual_unearned,
@@ -1055,6 +1248,9 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.MI)
             | (state == states.WI)
             | (state == states.RI)
+            | (state == states.LA)
+            | (state == states.WV)
+            | (state == states.MD)
         )
         va_aa_excluded = where(
             va_aa_state,
@@ -1122,6 +1318,9 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.MI)
             | (state == states.WI)
             | (state == states.RI)
+            | (state == states.LA)
+            | (state == states.WV)
+            | (state == states.MD)
         )
         # Rhode Island 210-RICR-50-00-6 § 6.4(F) excludes qualifying LTCI
         # distributions in state SSI-method medically needy budgeting, but
@@ -1853,8 +2052,10 @@ class medicaid_ltss_individual_countable_income(Variable):
             ),
             non_de_budget,
         )
-        return where(
+        result = where(
             state == states.DE,
             delaware_budget,
             non_de_budget,
         )
+        ind_ov = person("medicaid_ltss_individual_countable_income_override", period)
+        return where(ind_ov >= 0, ind_ov, result)

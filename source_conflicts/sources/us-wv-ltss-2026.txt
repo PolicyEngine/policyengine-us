@@ -1,0 +1,32 @@
+Source: https://bms.wv.gov/media/34766/download?inline=#page=3 ; https://oig.wv.gov/media/39504/download?inline= ; https://oig.wv.gov/media/5106/download?inline= ; https://oig.wv.gov/media/39473/download?inline= ; https://www.medicaid.gov/medicaid/spa/downloads/WV-25-0003.pdf
+Extracted: Literal verbatim excerpts from West Virginia Approved Medicaid State Plan Attachment 2.6-A Page 5a, Board of Review fair-hearing decisions quoting WV IMM Chapter 24, and approved CMS State Plan Amendment WV-25-0003 on 2026-12-04
+
+=== West Virginia Approved Medicaid State Plan, Attachment 2.6-A, Page 5a (TN No. 90-8, Approved Dec. 5, 1991, Eff. July 1, 1990) ===
+7. Maintenance standards for community spouses and other dependent family members used to calculate monthly income allowances under Section 1924 of the Act
+a. Community spouses
+___ 1. A standard based on the formula contained in Section 1924(d) is used.
+_X_ 2. The maximum standard contained in Section 1924(d)(3)(C).
+
+=== WV Board of Review Decision 26-BOR-1142 (pp. 3-4), quoting WV IMM § 24.8.1.B ===
+The spouse’s share is computed as follows:
+Step 1: Determine the FMV of the couple’s combined countable assets, as of the beginning of the first continuous period of institutionalization.
+Step 2: Compare the amount from Step 1 to $32,532, the Community Spouse Asset limit. If the Step 1 amount is equal to or less than $32,532, all assets are attributed to the community spouse. If not, go to Step 3.
+Step 3: Divide the Step 1 amount by 2 and compare to $32,532. If one-half of the Step 1 amount is equal to or less than $32,532, the community spouse is attributed $31,584 and the remainder belongs to the institutionalized spouse. If not, go to Step 4.
+Step 4: When one-half of the Step 1 amount is greater than $32,532, one-half of the total assets (Step 1 amount) is attributed to the community spouse, not to exceed $162,660, the maximum community spouse asset limit.
+Step 5: The amount not attributed to the community spouse is attributed to the institutionalized spouse. If an application for nursing facility services is not made when the assessment is completed, the community spouse retains the amount attributed to him at the assessment, regardless of the couple’s combined assets at the time of application.
+
+=== WV Board of Review Decision 24-BOR-2929 (p. 8), quoting WV IMM § 24.7.3.A.2 ===
+The following steps are used to determine the amount of the CSMA:
+• Step 1: Add the actual shelter cost and the amount of the current SNAP Heating/Cooling Standard (HCS). See Chapter 4, Appendix B. The shelter cost must be for the home the institutionalized spouse and the community spouse shared prior to institutionalization, and in which the community spouse continues to live. It must have been the client's principal place of residence. Shelter costs include rent or mortgage payments, interest, principal, taxes, insurance and required maintenance charges for a condominium or cooperative.
+• Step 2: Compare the total of the costs in Step 1 to 30% of the minimum SMS. See Chapter 4, Appendix A. When the shelter/utility costs exceed 30% of the minimum SMS, subtract the 30% amount from the shelter/utility costs.
+• Step 3: Add the remainder from Step 2 to the minimum SMS. This amount, not to exceed the maximum SMS, is used in Step 5. See Chapter 4, Appendix A.
+
+=== WV Board of Review Decision 25-BOR-2705 (p. 4), quoting WV IMM § 24.8 ===
+West Virginia Income Maintenance Manual (WVIMM) § 24.8 Assets provides that applicants for nursing facility services must meet the asset test for their eligibility coverage groups. The asset level for those eligible in the Nursing Facility coverage group and Supplemental Security Income (SSI)-related/monthly Spenddown is the same as SSI-Related Medicaid. When both spouses are institutionalized and both apply for nursing facility services, the SSI-Related Medicaid asset limit for a couple is used to determine eligibility.
+
+=== Approved CMS State Plan Amendment WV-25-0003 (p. 19) — Medically Needy Resource Level ===
+B. Resource Level Used
+The level used is:
+Household size    Standard
+1                 $2000.00
+2                 $3000.00

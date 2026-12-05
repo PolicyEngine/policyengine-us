@@ -236,6 +236,9 @@ class medicaid_ltss_financial_pathway(Variable):
             "medicaid_ltss_is_month_of_institutional_admission", period
         )
         both_institutional = person.marital_unit.sum(institutional) == 2
+        both_in_institution = (
+            person.marital_unit.sum(setting == settings.INSTITUTIONAL) == 2
+        )
         same_facility_unmodeled_couple = (person.marital_unit.nb_persons() == 2) & (
             (
                 (
@@ -247,6 +250,9 @@ class medicaid_ltss_financial_pathway(Variable):
                     | (state == states.WY)
                     | (state == states.VA)
                     | (state == states.PA)
+                    | (state == states.LA)
+                    | (state == states.WV)
+                    | (state == states.MD)
                 )
                 & person.marital_unit(
                     "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
@@ -254,6 +260,7 @@ class medicaid_ltss_financial_pathway(Variable):
                 )
             )
             | (((state == states.KY) | (state == states.RI)) & both_institutional)
+            | ((state == states.WV) & both_in_institution)
             | (
                 (state == states.IA)
                 & (
@@ -564,20 +571,61 @@ class medicaid_ltss_financial_pathway(Variable):
         ci_direct_res = person(
             "medicaid_ltss_countable_income_precision_residual", period
         )
-        pathway_income64 = np.where(
-            ci_override >= 0,
-            np.asarray(ci_override, dtype=np.float32).astype(np.float64)
-            + np.asarray(ci_override_res, dtype=np.float32).astype(np.float64),
-            np.asarray(income, dtype=np.float32).astype(np.float64),
+        pw_sim = getattr(person, "simulation", None)
+        from policyengine_us.tools.ltss_mn_inputs import (
+            eval_reformed_sparse_var_core,
+            is_var_inactive,
         )
+
+        _reformed_ci_pw = eval_reformed_sparse_var_core(
+            person,
+            period,
+            parameters,
+            "medicaid_ltss_countable_income",
+            branch_name=branch_name,
+        )
+        _reformed_ind_pw = eval_reformed_sparse_var_core(
+            person,
+            period,
+            parameters,
+            "medicaid_ltss_individual_countable_income",
+            branch_name=branch_name,
+        )
+        ci_abol_pw = is_var_inactive(
+            pw_sim, parameters, period, "medicaid_ltss_countable_income"
+        )
+        ci_reformed_pw = _reformed_ci_pw is not None or _reformed_ind_pw is not None
         countable_h = (
             person.get_holder("medicaid_ltss_countable_income")
-            if getattr(person, "simulation", None) is not None
+            if pw_sim is not None
             else None
         )
-        if countable_h is not None and period in countable_h.get_input_periods(
-            branch_name=branch_name
-        ):
+        direct_ci_pw = (
+            countable_h is not None
+            and period in countable_h.get_input_periods(branch_name=branch_name)
+        )
+        if _reformed_ci_pw is not None:
+            b10_ci_reform_state = (
+                (state == states.LA) | (state == states.WV) | (state == states.MD)
+            )
+            base_pw_inc = np.where(b10_ci_reform_state, _reformed_ci_pw, income)
+        elif _reformed_ind_pw is not None:
+            b10_ci_reform_state = (
+                (state == states.LA) | (state == states.WV) | (state == states.MD)
+            )
+            base_pw_inc = np.where(b10_ci_reform_state, _reformed_ind_pw, income)
+        else:
+            base_pw_inc = income
+        # Never let a preprocessed medicaid_ltss_countable_income_override
+        # companion override an abolished medicaid_ltss_countable_income
+        # variable (e.g. via sim.apply_reform or constructor tbs+reform).
+        pathway_income64 = np.where(
+            (ci_override >= 0) & (not ci_abol_pw),
+            np.asarray(ci_override, dtype=np.float32).astype(np.float64)
+            + np.asarray(ci_override_res, dtype=np.float32).astype(np.float64),
+            np.asarray(base_pw_inc, dtype=np.float64),
+        )
+        if not ci_abol_pw and direct_ci_pw:
             direct_ci = np.asarray(
                 person("medicaid_ltss_countable_income", period), dtype=np.float32
             ).astype(np.float64) + np.asarray(ci_direct_res, dtype=np.float32).astype(
@@ -997,12 +1045,94 @@ class medicaid_ltss_financial_pathway(Variable):
                 aged_blind_disabled,
             )
         ri_unmodeled_minor = (state == states.RI) & (ltss_month_age < 19)
+        # Louisiana LDH H-831.4, H-851.4 & I-1422/I-1423.2: unmarried minors
+        # under age 18 who lived with an ineligible parent in the admission
+        # month are subject to parental resource deeming beyond the parent's
+        # $2,000 allowance. Per LDH H-851.4, ALL qualifying acute-care hospital
+        # inpatients (expected to stay > 30 days) use only the minor's own
+        # income and resources without admission-month parental deeming.
+        la_unmodeled_entry_month_minor = np.zeros_like(aged_blind_disabled, dtype=bool)
+        if np.any(state == states.LA):
+            la_sim = getattr(person, "simulation", None)
+            la_bn = getattr(la_sim, "branch_name", "default")
+            la_vars = la_sim.tax_benefit_system.variables if la_sim is not None else {}
+            la_by_in = (
+                "birth_year" in la_vars
+                and (la_bh := person.get_holder("birth_year")) is not None
+                and bool(la_bh.get_input_periods(branch_name=la_bn))
+            )
+            la_ma_explicit = np.asarray(
+                person("medicaid_ltss_monthly_age_explicit_marker", period),
+                dtype=bool,
+            )
+            la_ann_age = person("age", period.this_year)
+            la_eff_age = where(
+                (monthly_age == 0) & (~la_ma_explicit) & (la_ann_age > 0),
+                la_ann_age,
+                monthly_age,
+            )
+            la_exact_18 = np.abs(la_eff_age - 18.0) <= 1e-6
+            la_frac_18 = (la_eff_age > 18.0 + 1e-6) & (
+                la_eff_age < 18.0 + (1.0 / 12.0) - 1e-6
+            )
+            la_minor_age = (
+                (la_eff_age < 18)
+                | (
+                    la_exact_18
+                    & (
+                        (birth_month == 0)
+                        | (birth_month > cur_month)
+                        | ((birth_month == cur_month) & ~born_first_of_cur_month)
+                    )
+                )
+                | (
+                    la_frac_18
+                    & (
+                        (birth_month == 0)
+                        | ((birth_month == cur_month) & ~born_first_of_cur_month)
+                    )
+                )
+            )
+            if la_by_in:
+                la_by = person("birth_year", period.this_year)
+                la_bm = birth_month
+                if "birth_month" in la_vars:
+                    la_bm_raw = person("birth_month", period.this_year)
+                    la_bm = np.where(la_bm_raw > 0, la_bm_raw, la_bm)
+                la_yr_age = period.start.year - la_by
+                la_by_in_18 = la_yr_age == 18
+                la_by_first = (la_bm == cur_month) & (birth_day == 1)
+                la_by_minor = (la_yr_age < 18) | (
+                    la_by_in_18
+                    & (
+                        (la_bm == 0)
+                        | (la_bm > cur_month)
+                        | ((la_bm == cur_month) & ~la_by_first)
+                    )
+                )
+                la_minor_age = np.where(la_by > 0, la_by_minor, la_minor_age)
+            la_hosp_minor_exempt = person("medicaid_ltss_is_hospital_inpatient", period)
+            la_unmodeled_entry_month_minor = (
+                (state == states.LA)
+                & la_minor_age
+                & ~la_hosp_minor_exempt
+                & (person.marital_unit.nb_persons() == 1)
+                & person("la_medicaid_ltss_is_month_of_separation_from_parents", period)
+            )
+        # Louisiana LAC 50:III.2313(B)(2)-(3), H-850, H-1041: acute hospital
+        # inpatients cap at $2,982 SPECIAL_INCOME and full-month Medicare SNF
+        # coinsurance cases cannot use projected care under LTC Spend-Down MNP.
+        la_unmodeled_mn = (state == states.LA) & (
+            person("medicaid_ltss_is_hospital_inpatient", period)
+            | person("la_medicaid_ltss_medicare_snf_full_month_coinsurance", period)
+        )
         medically_needy_modeled_setting = (
             b9_effective_abd
             & (assistance_unit_size == 1)
             & ~same_facility_unmodeled_couple
             & ~unmodeled_hospital_inpatient
             & ~ri_unmodeled_minor
+            & ~la_unmodeled_entry_month_minor
             & (
                 ((state == states.WA) & (institutional | washington_hcbs))
                 | (
@@ -1012,6 +1142,9 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.MI)
                         | (state == states.WI)
                         | (state == states.RI)
+                        | (state == states.LA)
+                        | (state == states.WV)
+                        | (state == states.MD)
                     )
                     & institutional
                 )
@@ -1460,6 +1593,11 @@ class medicaid_ltss_financial_pathway(Variable):
                 0.0,
             )
             ri_ssi_ci = ri_unearned - ri_u_dis + ri_c_earned
+            ri_sim = getattr(person, "simulation", None)
+            ri_bn = getattr(ri_sim, "branch_name", "default")
+            ri_ci_inact = is_var_inactive(
+                ri_sim, parameters, period, "medicaid_ltss_countable_income"
+            )
             ri_ov_t = person("medicaid_ltss_countable_income_override", period)
             ri_ov_res_t = person(
                 "medicaid_ltss_countable_income_override_precision_residual", period
@@ -1467,10 +1605,8 @@ class medicaid_ltss_financial_pathway(Variable):
             ri_dir_res_t = person(
                 "medicaid_ltss_countable_income_precision_residual", period
             )
-            ri_has_ov = ri_ov_t >= 0
+            ri_has_ov = (ri_ov_t >= 0) & (not ri_ci_inact)
             ri_ov64 = _ri_with_res64(ri_ov_t, ri_ov_res_t)
-            ri_sim = getattr(person, "simulation", None)
-            ri_bn = getattr(ri_sim, "branch_name", "default")
             ri_countable_h = (
                 person.get_holder("medicaid_ltss_countable_income")
                 if ri_sim is not None
@@ -1769,10 +1905,441 @@ class medicaid_ltss_financial_pathway(Variable):
                 & ~wi_has_cs
                 & (np.round(wi_own_res, 6) > np.round(wi_res_lim, 6))
             )
+        # Maryland COMAR 10.09.24.10B(2)-(3): applicants whose income is at or
+        # below 300% SSI ($2,982) but whose countable resources exceed Schedule
+        # MA-2A ($2,000 individual; or CSRA + $2,000 at initial CS determination)
+        # route automatically to INSTITUTIONAL_MEDICALLY_NEEDY (Schedule MA-2
+        # $2,500 resource standard).
+        md_exceeds_cn_res = np.zeros_like(medically_needy_modeled_setting, dtype=bool)
+        if np.any(state == states.MD):
+
+            def _md_recover_unique_cent(values):
+                arr32 = np.asarray(values, dtype=np.float32)
+                arr64 = arr32.astype(np.float64)
+                rounded = np.round(arr64, 2)
+                unique_cent = (
+                    (rounded.astype(np.float32) == arr32)
+                    & (np.round(rounded - 0.01, 2).astype(np.float32) != arr32)
+                    & (np.round(rounded + 0.01, 2).astype(np.float32) != arr32)
+                )
+                return np.where(unique_cent, rounded, arr64)
+
+            md_p = parameters(
+                period
+            ).gov.hhs.medicaid.eligibility.long_term_care.financial.md
+            md_cn_lim = float(md_p.resources.categorically_needy_individual)
+            md_res_f32 = np.asarray(
+                person("medicaid_ltss_countable_resources", period), dtype=np.float32
+            )
+            md_res_cents = person("medicaid_ltss_countable_resources_cents", period)
+            md_has_res_cents = md_res_cents >= 0
+            md_sim = getattr(person, "simulation", None)
+            md_branch = getattr(md_sim, "branch_name", "default")
+            md_res_h = (
+                person.get_holder("medicaid_ltss_countable_resources")
+                if md_sim is not None
+                else None
+            )
+            md_res_direct = (
+                md_res_h is not None
+                and period in md_res_h.get_input_periods(branch_name=md_branch)
+            )
+
+            def _is_md_res_reformed(v_name):
+                if md_sim is None:
+                    return False
+                from policyengine_us.system import system as _md_r_base
+
+                _mrv = md_sim.tax_benefit_system.variables.get(v_name)
+                _mbrv = _md_r_base.variables.get(v_name)
+                if _mrv is None or _mbrv is None:
+                    return True
+                _mrfn = _mrv.get_formula(period)
+                _mbrfn = _mbrv.get_formula(period)
+                return (
+                    getattr(_mrv, "is_neutralized", False)
+                    or getattr(_mrv, "is_deleted", False)
+                    or getattr(_mrv, "adds", None) != getattr(_mbrv, "adds", None)
+                    or getattr(_mrv, "subtracts", None)
+                    != getattr(_mbrv, "subtracts", None)
+                    or getattr(_mrv, "defined_for", None)
+                    != getattr(_mbrv, "defined_for", None)
+                    or getattr(_mrv, "default_value", None)
+                    != getattr(_mbrv, "default_value", None)
+                    or (
+                        _mrfn is not _mbrfn
+                        and (
+                            _mrfn is None
+                            or _mbrfn is None
+                            or getattr(_mrfn, "__code__", None)
+                            != getattr(_mbrfn, "__code__", None)
+                        )
+                    )
+                )
+
+            md_res_reformed = _is_md_res_reformed("medicaid_ltss_countable_resources")
+            md_ind_res_reformed = _is_md_res_reformed(
+                "medicaid_ltss_individual_countable_resources"
+            )
+            md_cs_res_reformed = _is_md_res_reformed(
+                "medicaid_ltss_community_spouse_countable_resources"
+            )
+            md_res_direct_prec = np.asarray(
+                person("medicaid_ltss_countable_resources_precision_residual", period),
+                dtype=np.float32,
+            )
+            md_ind_res_f32 = np.asarray(
+                person("medicaid_ltss_individual_countable_resources", period),
+                dtype=np.float32,
+            )
+            md_raw_ind_res_prec = np.asarray(
+                person(
+                    "medicaid_ltss_individual_countable_resources_precision_residual",
+                    period,
+                ),
+                dtype=np.float32,
+            )
+            md_ind_res_prec = np.where(
+                (not md_res_reformed)
+                & (not md_ind_res_reformed)
+                & (md_res_f32 == md_ind_res_f32),
+                md_raw_ind_res_prec,
+                np.float32(0.0),
+            )
+            md_res_prec = md_res_direct_prec if md_res_direct else md_ind_res_prec
+            md_res_max_ulp = (
+                float(np.spacing(np.max(np.abs(md_res_f32))))
+                if md_res_f32.size
+                else 0.0
+            )
+            md_res_lim = np.maximum(
+                512.0 * np.spacing(np.abs(md_res_f32)).astype(np.float64),
+                8.0 * md_res_max_ulp,
+            )
+            md_has_res_prec = (md_res_prec != 0.0) & (
+                np.abs(md_res_prec.astype(np.float64)) <= md_res_lim
+            )
+            md_res64 = np.where(
+                md_has_res_cents,
+                md_res_cents.astype(np.float64) / 100.0,
+                np.where(
+                    md_has_res_prec,
+                    md_res_f32.astype(np.float64) + md_res_prec.astype(np.float64),
+                    _md_recover_unique_cent(md_res_f32),
+                ),
+            )
+            md_has_cs = person("medicaid_ltss_has_community_spouse", period)
+            md_is_init = person(
+                "medicaid_ltss_is_initial_eligibility_determination", period
+            )
+            md_cs_res_f32 = np.asarray(
+                person("medicaid_ltss_community_spouse_countable_resources", period),
+                dtype=np.float32,
+            )
+            md_cs_res_cents = person(
+                "medicaid_ltss_community_spouse_countable_resources_cents", period
+            )
+            md_has_cs_cents = md_cs_res_cents >= 0
+            md_cs_h = (
+                person.get_holder("medicaid_ltss_community_spouse_countable_resources")
+                if md_sim is not None
+                else None
+            )
+            md_cs_direct = md_cs_h is not None and period in md_cs_h.get_input_periods(
+                branch_name=md_branch
+            )
+            md_cs_res_prec_direct = np.asarray(
+                person(
+                    "medicaid_ltss_community_spouse_countable_resources_precision_residual",
+                    period,
+                ),
+                dtype=np.float32,
+            )
+            md_ext_cs_prec = np.asarray(
+                person(
+                    "medicaid_ltss_non_delaware_community_spouse_countable_resources_precision_residual",
+                    period,
+                ),
+                dtype=np.float32,
+            )
+            md_rep_sp_mu = person.marital_unit.nb_persons() == 2
+            md_mu_sp_prec = np.asarray(
+                person.marital_unit.sum(md_raw_ind_res_prec) - md_raw_ind_res_prec,
+                dtype=np.float32,
+            )
+            if md_cs_res_reformed:
+                md_cs_res_prec = (
+                    md_cs_res_prec_direct
+                    if md_cs_direct
+                    else np.zeros_like(md_cs_res_prec_direct, dtype=np.float32)
+                )
+            else:
+                md_cs_res_prec = (
+                    md_cs_res_prec_direct
+                    if md_cs_direct
+                    else np.where(
+                        md_rep_sp_mu,
+                        np.zeros_like(md_mu_sp_prec, dtype=np.float32)
+                        if md_ind_res_reformed
+                        else md_mu_sp_prec,
+                        md_ext_cs_prec,
+                    )
+                )
+            md_cs_max_ulp = (
+                float(np.spacing(np.max(np.abs(md_cs_res_f32))))
+                if md_cs_res_f32.size
+                else 0.0
+            )
+            md_cs_lim = np.maximum(
+                512.0 * np.spacing(np.abs(md_cs_res_f32)).astype(np.float64),
+                8.0 * md_cs_max_ulp,
+            )
+            md_has_cs_prec = (md_cs_res_prec != 0.0) & (
+                np.abs(md_cs_res_prec.astype(np.float64)) <= md_cs_lim
+            )
+            md_cs_res64 = np.where(
+                md_has_cs_cents,
+                md_cs_res_cents.astype(np.float64) / 100.0,
+                np.where(
+                    md_has_cs_prec,
+                    md_cs_res_f32.astype(np.float64)
+                    + md_cs_res_prec.astype(np.float64),
+                    _md_recover_unique_cent(md_cs_res_f32),
+                ),
+            )
+            md_res_r2 = np.round(md_res_f32.astype(np.float64), 2)
+            md_cs_r2 = np.round(md_cs_res_f32.astype(np.float64), 2)
+            md_res_unique = (
+                (md_res_r2.astype(np.float32) == md_res_f32)
+                & (np.round(md_res_r2 - 0.01, 2).astype(np.float32) != md_res_f32)
+                & (np.round(md_res_r2 + 0.01, 2).astype(np.float32) != md_res_f32)
+            )
+            md_cs_unique = (
+                (md_cs_r2.astype(np.float32) == md_cs_res_f32)
+                & (np.round(md_cs_r2 - 0.01, 2).astype(np.float32) != md_cs_res_f32)
+                & (np.round(md_cs_r2 + 0.01, 2).astype(np.float32) != md_cs_res_f32)
+            )
+            md_both_exact_init = (
+                md_has_res_cents | md_has_res_prec | md_res_unique
+            ) & (md_has_cs_cents | md_has_cs_prec | md_cs_unique)
+            md_any_init_exact = (
+                md_has_res_cents | md_has_res_prec | md_has_cs_cents | md_has_cs_prec
+            )
+            md_couple_res64 = np.where(
+                md_both_exact_init,
+                md_res64 + md_cs_res64,
+                np.where(
+                    md_any_init_exact,
+                    np.round(
+                        np.where(
+                            md_has_res_cents | md_has_res_prec,
+                            md_res64,
+                            md_res_f32.astype(np.float64),
+                        )
+                        + np.where(
+                            md_has_cs_cents | md_has_cs_prec,
+                            md_cs_res64,
+                            md_cs_res_f32.astype(np.float64),
+                        ),
+                        2,
+                    ),
+                    (md_res_f32 + md_cs_res_f32).astype(np.float64),
+                ),
+            )
+            md_csra_f32 = np.asarray(
+                person("medicaid_ltss_csra", period), dtype=np.float32
+            )
+            md_csra_res = np.asarray(
+                person("medicaid_ltss_csra_precision_residual", period),
+                dtype=np.float32,
+            )
+            md_snap_cents = person(
+                "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents",
+                period,
+            )
+            md_csra_h = person.get_holder("medicaid_ltss_csra")
+            md_csra_sim = getattr(person, "simulation", None)
+            md_direct_csra = (person("medicaid_ltss_csra_override", period) >= 0) | (
+                md_csra_h is not None
+                and md_csra_sim is not None
+                and period
+                in set(
+                    md_csra_h.get_input_periods(
+                        branch_name=getattr(md_csra_sim, "branch_name", "default")
+                    )
+                )
+            )
+            md_csra_reformed = False
+            _md_csra_abol = False
+            if md_csra_sim is not None:
+                from policyengine_us.system import system as _md_base_sys
+
+                _mcv = md_csra_sim.tax_benefit_system.variables.get(
+                    "medicaid_ltss_csra"
+                )
+                _mbv = _md_base_sys.variables.get("medicaid_ltss_csra")
+                if _mcv is None or _mbv is None:
+                    md_csra_reformed = True
+                else:
+                    _mcfn = _mcv.get_formula(period)
+                    _mbfn = _mbv.get_formula(period)
+                    _md_csra_abol = is_var_inactive(
+                        person, parameters, period, "medicaid_ltss_csra"
+                    )
+                    _mcv_end = getattr(_mcv, "end", None)
+                    _mbv_end = getattr(_mbv, "end", None)
+                    _md_csra_end_changed = _mcv_end != _mbv_end and (
+                        _mcv_end is not None and str(_mcv_end) < str(period.start)
+                    ) != (_mbv_end is not None and str(_mbv_end) < str(period.start))
+                    md_csra_reformed = (
+                        _md_csra_abol
+                        or _md_csra_end_changed
+                        or getattr(_mcv, "is_neutralized", False)
+                        or getattr(_mcv, "is_deleted", False)
+                        or getattr(_mcv, "default_value", None)
+                        != getattr(_mbv, "default_value", None)
+                        or getattr(_mcv, "adds", None) != getattr(_mbv, "adds", None)
+                        or getattr(_mcv, "subtracts", None)
+                        != getattr(_mbv, "subtracts", None)
+                        or getattr(_mcv, "defined_for", None)
+                        != getattr(_mbv, "defined_for", None)
+                        or (
+                            _mcfn is not _mbfn
+                            and (
+                                _mcfn is None
+                                or _mbfn is None
+                                or getattr(_mcfn, "__code__", None)
+                                != getattr(_mbfn, "__code__", None)
+                            )
+                        )
+                    )
+            md_csra_half_ulp = 0.5 * np.spacing(np.abs(md_csra_f32)).astype(np.float64)
+            md_csra_r2 = np.round(md_csra_f32.astype(np.float64), 2)
+            md_csra_res_valid = (
+                (not _md_csra_abol)
+                & (md_csra_res != 0.0)
+                & (
+                    np.abs(md_csra_res.astype(np.float64))
+                    <= 16.0 * np.spacing(np.abs(md_csra_f32)).astype(np.float64)
+                )
+            )
+            md_csra_raw64 = (
+                np.zeros_like(md_csra_f32, dtype=np.float64)
+                if _md_csra_abol
+                else np.where(
+                    md_csra_res_valid,
+                    md_csra_f32.astype(np.float64) + md_csra_res.astype(np.float64),
+                    np.where(
+                        (md_csra_half_ulp < 0.005)
+                        & (
+                            np.abs(md_csra_f32.astype(np.float64) - md_csra_r2)
+                            <= md_csra_half_ulp * 1.01
+                        ),
+                        md_csra_r2,
+                        md_csra_f32.astype(np.float64),
+                    ),
+                )
+            )
+            md_csra64 = np.where(
+                (md_snap_cents >= 0) & (~md_direct_csra) & (not md_csra_reformed),
+                np.minimum(
+                    np.maximum(
+                        (md_snap_cents.astype(np.float64) / 100.0)
+                        * float(p.federal.csra.snapshot_share),
+                        float(p.federal.csra.minimum),
+                    ),
+                    float(p.federal.csra.maximum),
+                ),
+                md_csra_raw64,
+            )
+            md_await_raw = np.asarray(
+                person("medicaid_ltss_csra_resources_awaiting_transfer", period),
+                dtype=np.float32,
+            )
+            md_await_cents = person(
+                "medicaid_ltss_csra_resources_awaiting_transfer_cents", period
+            )
+            md_await_res = np.asarray(
+                person(
+                    "medicaid_ltss_csra_resources_awaiting_transfer_precision_residual",
+                    period,
+                ),
+                dtype=np.float32,
+            )
+            md_await_res_valid = (md_await_res != 0.0) & (
+                np.abs(md_await_res.astype(np.float64))
+                <= 16.0 * np.spacing(np.abs(md_await_raw)).astype(np.float64)
+            )
+            md_await64 = np.maximum(
+                np.where(
+                    md_await_cents >= 0,
+                    md_await_cents.astype(np.float64) / 100.0,
+                    np.where(
+                        md_await_res_valid,
+                        md_await_raw.astype(np.float64)
+                        + md_await_res.astype(np.float64),
+                        _md_recover_unique_cent(md_await_raw),
+                    ),
+                ),
+                0.0,
+            )
+            md_cont_res64 = np.maximum(
+                md_res64 - np.minimum(md_await64, md_csra64), 0.0
+            )
+            md_pre1989 = np.asarray(
+                person(
+                    "md_medicaid_ltss_first_institutionalized_before_oct_1989",
+                    period,
+                ),
+                dtype=bool,
+            )
+            md_raw_refusal = np.asarray(
+                person("medicaid_ltss_community_spouse_refusal_exception", period),
+                dtype=bool,
+            )
+            if np.any((state == states.MD) & md_raw_refusal):
+                sim_md_ref = getattr(person, "simulation", None)
+                md_ref_has_period_input = False
+                md_ref_has_formula = False
+                if sim_md_ref is not None:
+                    md_ref_var = sim_md_ref.tax_benefit_system.variables.get(
+                        "medicaid_ltss_community_spouse_refusal_exception"
+                    )
+                    if md_ref_var is not None and (
+                        md_ref_var.get_formula(period) is not None
+                        or getattr(md_ref_var, "adds", None) is not None
+                        or getattr(md_ref_var, "subtracts", None) is not None
+                    ):
+                        md_ref_has_formula = True
+                    md_ref_h = person.get_holder(
+                        "medicaid_ltss_community_spouse_refusal_exception"
+                    )
+                    if md_ref_h is not None:
+                        md_b_name = getattr(sim_md_ref, "branch_name", "default")
+                        md_ref_has_period_input = period in set(
+                            md_ref_h.get_input_periods(branch_name=md_b_name)
+                        )
+                if not md_ref_has_formula and not md_ref_has_period_input:
+                    md_raw_refusal = np.where(state == states.MD, False, md_raw_refusal)
+            md_mcca_cs = md_has_cs & ~md_pre1989
+            md_exceeds_cn_res = (state == states.MD) & np.where(
+                md_mcca_cs,
+                np.where(
+                    md_is_init,
+                    (np.round(md_couple_res64, 6) > np.round(md_csra64 + md_cn_lim, 6))
+                    & ~(
+                        md_raw_refusal
+                        & (np.round(md_res64, 6) <= np.round(md_cn_lim, 6))
+                    ),
+                    np.round(md_cont_res64, 6) > np.round(md_cn_lim, 6),
+                ),
+                np.round(md_res64, 6) > np.round(md_cn_lim, 6),
+            )
         mn_special_income = (
             medically_needy_modeled_setting
             & ~ri_19_64_special_barred
             & ~wi_under21_unmodeled_mn
+            & ~md_exceeds_cn_res
             & (
                 ri_ssi_protected
                 | (np.round(pathway_income64, 9) <= np.round(special_limit64, 9))
@@ -1782,7 +2349,11 @@ class medicaid_ltss_financial_pathway(Variable):
             medically_needy_modeled_setting
             & ~ri_ssi_protected
             & ~wi_under21_unmodeled_mn
-            & (np.round(pathway_income64, 9) > np.round(special_limit64, 9))
+            & ~la_unmodeled_mn
+            & (
+                (np.round(pathway_income64, 9) > np.round(special_limit64, 9))
+                | md_exceeds_cn_res
+            )
             & ~ri_mn_below_floor
         )
 

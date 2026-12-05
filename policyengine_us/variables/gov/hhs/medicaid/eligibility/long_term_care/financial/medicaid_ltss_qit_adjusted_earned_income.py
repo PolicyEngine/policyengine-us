@@ -129,6 +129,9 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
             | (state == states.MI)
             | (state == states.WI)
             | (state == states.RI)
+            | (state == states.LA)
+            | (state == states.WV)
+            | (state == states.MD)
             | (state == states.CO)
             | (state == states.NV),
             income,

@@ -134,3 +134,27 @@
       h_pa: {members: [pa_1, pa_2], state_code: {2026: PA}}
   output:
     medicaid_ltss_special_income_limit: [2_982, 0, 2_982, 0, 2_982, 0]
+
+- name: Case 5, Louisiana, West Virginia, and Maryland set 300% individual special income limits and zero for couples.
+  period: 2026-07
+  input:
+    people:
+      la_1: {medicaid_ltss_non_delaware_assistance_unit_size: 1}
+      la_2: {medicaid_ltss_non_delaware_assistance_unit_size: 2}
+      wv_1: {medicaid_ltss_non_delaware_assistance_unit_size: 1}
+      wv_2: {medicaid_ltss_non_delaware_assistance_unit_size: 2}
+      md_1: {medicaid_ltss_non_delaware_assistance_unit_size: 1}
+      md_2: {medicaid_ltss_non_delaware_assistance_unit_size: 2}
+    marital_units:
+      m1: {members: [la_1]}
+      m2: {members: [la_2]}
+      m3: {members: [wv_1]}
+      m4: {members: [wv_2]}
+      m5: {members: [md_1]}
+      m6: {members: [md_2]}
+    households:
+      h_la: {members: [la_1, la_2], state_code: {2026: LA}}
+      h_wv: {members: [wv_1, wv_2], state_code: {2026: WV}}
+      h_md: {members: [md_1, md_2], state_code: {2026: MD}}
+  output:
+    medicaid_ltss_special_income_limit: [2_982, 0, 2_982, 0, 2_982, 0]

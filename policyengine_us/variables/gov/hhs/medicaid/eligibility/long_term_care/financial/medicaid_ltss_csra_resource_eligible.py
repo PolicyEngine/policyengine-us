@@ -209,6 +209,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.PA)
             | (state == states.WI)
             | (state == states.RI)
+            | (state == states.LA)
+            | (state == states.WV)
+            | (state == states.MD)
         )
         individual_ssi_resource_state = texas_or_delaware | (
             transfer_window_state
@@ -216,6 +219,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & (state != states.PA)
             & (state != states.MI)
             & (state != states.RI)
+            & (state != states.MD)
         )
         # Rhode Island 210-RICR-50-00-1 § 1.9(A)(1)(a)-(b): SSI-eligible
         # beneficiaries (cash SSI recipients and confirmed § 1619(b)
@@ -271,6 +275,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 (state == states.PA)
                 & (pathway != pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
                 & (assistance_unit_size == 1),
+                (state == states.MD)
+                & (pathway == pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
+                & (assistance_unit_size == 1),
+                (state == states.MD)
+                & (pathway != pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
+                & (assistance_unit_size == 1),
             ],
             [
                 ssi_resource_limit.individual,
@@ -282,6 +292,8 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 p.ri.resources.individual,
                 p.pa.resources.mno_individual,
                 p.pa.resources.nmp_individual,
+                p.md.resources.medically_needy_individual,
+                p.md.resources.categorically_needy_individual,
             ],
             default=0,
         )
@@ -310,10 +322,139 @@ class medicaid_ltss_csra_resource_eligible(Variable):
 
         resources_cents = person("medicaid_ltss_countable_resources_cents", period)
         has_resources_cents = resources_cents >= 0
+        resources_f32_top = np.asarray(resources, dtype=np.float32)
+        res_sim = getattr(person, "simulation", None)
+        res_branch = getattr(res_sim, "branch_name", "default")
+        agg_res_holder = (
+            person.get_holder("medicaid_ltss_countable_resources")
+            if res_sim is not None
+            else None
+        )
+        agg_res_direct = (
+            agg_res_holder is not None
+            and period in agg_res_holder.get_input_periods(branch_name=res_branch)
+        )
+        resources_res_direct = np.asarray(
+            person("medicaid_ltss_countable_resources_precision_residual", period),
+            dtype=np.float32,
+        )
+        ind_resources_f32 = np.asarray(
+            person("medicaid_ltss_individual_countable_resources", period),
+            dtype=np.float32,
+        )
+        ind_resources_res = np.asarray(
+            person(
+                "medicaid_ltss_individual_countable_resources_precision_residual",
+                period,
+            ),
+            dtype=np.float32,
+        )
+
+        def _is_res_var_reformed(v_name):
+            _r_sim = getattr(person, "simulation", None)
+            if _r_sim is None:
+                return False
+            from policyengine_us.system import system as _csra_base_sys
+
+            _rv = _r_sim.tax_benefit_system.variables.get(v_name)
+            _bv = _csra_base_sys.variables.get(v_name)
+            if _rv is None or _bv is None:
+                return True
+            _rfn = _rv.get_formula(period)
+            _bfn = _bv.get_formula(period)
+            return (
+                getattr(_rv, "is_neutralized", False)
+                or getattr(_rv, "is_deleted", False)
+                or getattr(_rv, "adds", None) != getattr(_bv, "adds", None)
+                or getattr(_rv, "subtracts", None) != getattr(_bv, "subtracts", None)
+                or getattr(_rv, "defined_for", None)
+                != getattr(_bv, "defined_for", None)
+                or getattr(_rv, "default_value", None)
+                != getattr(_bv, "default_value", None)
+                or getattr(_rv, "end", None) != getattr(_bv, "end", None)
+                or getattr(_rv, "uprating", None) != getattr(_bv, "uprating", None)
+                or (
+                    _rfn is not _bfn
+                    and (
+                        _rfn is None
+                        or _bfn is None
+                        or getattr(_rfn, "__code__", None)
+                        != getattr(_bfn, "__code__", None)
+                    )
+                )
+            )
+
+        is_couple_au = person("medicaid_ltss_assistance_unit_size", period) == 2
+        ind_res_reformed = _is_res_var_reformed(
+            "medicaid_ltss_individual_countable_resources"
+        )
+        ind_res_max_ulp = (
+            float(np.spacing(np.max(np.abs(ind_resources_f32))))
+            if ind_resources_f32.size
+            else 0.0
+        )
+        ind_res_lim = np.maximum(
+            512.0 * np.spacing(np.abs(ind_resources_f32)).astype(np.float64),
+            8.0 * ind_res_max_ulp,
+        )
+        ind_res_valid = (
+            (not ind_res_reformed)
+            & (ind_resources_res != 0.0)
+            & (np.abs(ind_resources_res.astype(np.float64)) <= ind_res_lim)
+        )
+        ind_res64 = where(
+            ind_res_valid,
+            ind_resources_f32.astype(np.float64) + ind_resources_res.astype(np.float64),
+            _recover_cents(ind_resources_f32),
+        )
+        couple_ind_sum64 = person.marital_unit.sum(ind_res64)
+        couple_ind_sum_f32 = person.marital_unit.sum(ind_resources_f32)
+        dir_res_max_ulp = (
+            float(np.spacing(np.max(np.abs(resources_f32_top))))
+            if resources_f32_top.size
+            else 0.0
+        )
+        dir_res_lim = np.maximum(
+            512.0 * np.spacing(np.abs(resources_f32_top)).astype(np.float64),
+            8.0 * dir_res_max_ulp,
+        )
+        direct_res_valid = (resources_res_direct != 0.0) & (
+            np.abs(resources_res_direct.astype(np.float64)) <= dir_res_lim
+        )
+        agg_res_reformed = _is_res_var_reformed("medicaid_ltss_countable_resources")
+        use_couple_exact_sum = (
+            (not agg_res_direct)
+            & (not agg_res_reformed)
+            & is_couple_au
+            & (resources_f32_top == np.asarray(couple_ind_sum_f32, dtype=np.float32))
+        )
+        use_ind_res = (
+            (not agg_res_direct)
+            & (not agg_res_reformed)
+            & ~is_couple_au
+            & ind_res_valid
+            & (resources_f32_top == ind_resources_f32)
+        )
+        has_resources_res = (
+            (agg_res_direct & direct_res_valid) | use_couple_exact_sum | use_ind_res
+        )
         resources64 = where(
             has_resources_cents,
             resources_cents.astype(np.float64) / 100.0,
-            _recover_cents(resources),
+            where(
+                agg_res_direct & direct_res_valid,
+                resources_f32_top.astype(np.float64)
+                + resources_res_direct.astype(np.float64),
+                where(
+                    use_couple_exact_sum,
+                    couple_ind_sum64,
+                    where(
+                        use_ind_res,
+                        ind_res64,
+                        _recover_cents(resources),
+                    ),
+                ),
+            ),
         )
         resource_limit64 = _recover_cents(resource_limit)
         no_community_spouse_eligible = np.round(resources64, 6) <= np.round(
@@ -332,9 +473,10 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             return np.where(unique_cent, rounded, arr64)
 
         csra = person("medicaid_ltss_csra", period)
-        # Use half_ulp < 0.005 legacy recovery on the float32 CSRA so half-cent
-        # legacy snapshots (e.g. $300,000.15 -> $150,000.075) are not rounded up.
-        csra64 = _recover_cents_legacy(csra)
+        csra_f32 = np.asarray(csra, dtype=np.float32)
+        csra_res = np.asarray(
+            person("medicaid_ltss_csra_precision_residual", period), dtype=np.float32
+        )
         branch_name = getattr(person.simulation, "branch_name", "default")
         csra_holder = (
             person.get_holder("medicaid_ltss_csra")
@@ -380,6 +522,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                             _recover_cents_legacy(_csra_calc),
                         )
         csra_reformed = False
+        csra_abolished = False
         if getattr(person, "simulation", None) is not None:
             from policyengine_us.system import system as _baseline_system
 
@@ -397,10 +540,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 end_changed = v_end != b_end and (
                     v_end is not None and str(v_end) < str(period.start)
                 ) != (b_end is not None and str(b_end) < str(period.start))
-                abolished = False
                 try:
                     ab = parameters(period).gov.abolitions
-                    abolished = "medicaid_ltss_csra" in ab and bool(
+                    csra_abolished = "medicaid_ltss_csra" in ab and bool(
                         ab["medicaid_ltss_csra"]
                     )
                 except Exception:
@@ -408,7 +550,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 csra_reformed = (
                     getattr(v_obj, "is_neutralized", False)
                     or getattr(v_obj, "is_deleted", False)
-                    or abolished
+                    or csra_abolished
                     or end_changed
                     or getattr(v_obj, "defined_for", None)
                     != getattr(b_obj, "defined_for", None)
@@ -427,6 +569,26 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                         )
                     )
                 )
+        # Use float64 residual when directly supplied above $131,072 so pathway
+        # routing and the CSRA resource gate agree on exact cents, while
+        # rejecting stale residuals when CSRA is abolished or reformed away.
+        csra_res_valid = (
+            (not csra_abolished)
+            & (csra_res != 0.0)
+            & (
+                np.abs(csra_res.astype(np.float64))
+                <= 16.0 * np.spacing(np.abs(csra_f32)).astype(np.float64)
+            )
+        )
+        csra64 = (
+            np.zeros_like(csra_f32, dtype=np.float64)
+            if csra_abolished
+            else np.where(
+                csra_res_valid,
+                csra_f32.astype(np.float64) + csra_res.astype(np.float64),
+                _recover_cents_legacy(csra),
+            )
+        )
         # Preserve exact float64 50% CSRA precision when an exact-cent
         # first-institutionalization snapshot override is supplied (above
         # PolicyEngine Core's $131,072 float32 ceiling, e.g., $300,000.10
@@ -459,6 +621,8 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.MI)
             | (state == states.WI)
             | (state == states.RI)
+            | (state == states.WV)
+            | (state == states.MD)
         )
         csra_floor64 = select(
             [state == states.DE, state == states.SC, state == states.WI],
@@ -519,6 +683,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         ri_pre_1989 = (state == states.RI) & person(
             "ri_medicaid_ltss_first_institutionalized_before_oct_1989", period
         )
+        la_pre_1989 = (state == states.LA) & person(
+            "la_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        wv_pre_1989 = (state == states.WV) & person(
+            "wv_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        md_pre_1989 = (state == states.MD) & person(
+            "md_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
         exact_snapshot_active = (
             has_snapshot_cents
             & federal_range_snapshot_state
@@ -536,6 +709,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & ~mi_pre_1989
             & ~wi_pre_1989
             & ~ri_pre_1989
+            & ~la_pre_1989
+            & ~wv_pre_1989
+            & ~md_pre_1989
             & ~csra_row_explicit
             & (not csra_reformed)
         )
@@ -581,13 +757,78 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             period,
         )
         has_spouse_cents = spouse_resources_cents >= 0
+        resources_f32 = np.asarray(resources, dtype=np.float32)
+        spouse_resources_f32 = np.asarray(spouse_resources, dtype=np.float32)
+        sp_holder = (
+            person.get_holder("medicaid_ltss_community_spouse_countable_resources")
+            if res_sim is not None
+            else None
+        )
+        sp_direct = sp_holder is not None and period in sp_holder.get_input_periods(
+            branch_name=res_branch
+        )
+        spouse_res_direct = np.asarray(
+            person(
+                "medicaid_ltss_community_spouse_countable_resources_precision_residual",
+                period,
+            ),
+            dtype=np.float32,
+        )
+        ext_spouse_res = np.asarray(
+            person(
+                "medicaid_ltss_non_delaware_community_spouse_countable_resources_precision_residual",
+                period,
+            ),
+            dtype=np.float32,
+        )
+        represented_spouse_mu = person.marital_unit.nb_persons() == 2
+        sp_res_reformed = _is_res_var_reformed(
+            "medicaid_ltss_community_spouse_countable_resources"
+        )
+        mu_spouse_res = np.asarray(
+            person.marital_unit.sum(ind_resources_res) - ind_resources_res,
+            dtype=np.float32,
+        )
+        if sp_res_reformed:
+            spouse_res_raw = (
+                spouse_res_direct
+                if sp_direct
+                else np.zeros_like(spouse_res_direct, dtype=np.float32)
+            )
+        else:
+            spouse_res_raw = (
+                spouse_res_direct
+                if sp_direct
+                else np.where(
+                    represented_spouse_mu,
+                    np.zeros_like(mu_spouse_res, dtype=np.float32)
+                    if ind_res_reformed
+                    else mu_spouse_res,
+                    ext_spouse_res,
+                )
+            )
+        sp_max_ulp = (
+            float(np.spacing(np.max(np.abs(spouse_resources_f32))))
+            if spouse_resources_f32.size
+            else 0.0
+        )
+        sp_res_lim = np.maximum(
+            512.0 * np.spacing(np.abs(spouse_resources_f32)).astype(np.float64),
+            8.0 * sp_max_ulp,
+        )
+        has_spouse_res = (spouse_res_raw != 0.0) & (
+            np.abs(spouse_res_raw.astype(np.float64)) <= sp_res_lim
+        )
         spouse_resources64 = where(
             has_spouse_cents,
             spouse_resources_cents.astype(np.float64) / 100.0,
-            _recover_cents(spouse_resources),
+            where(
+                has_spouse_res,
+                spouse_resources_f32.astype(np.float64)
+                + spouse_res_raw.astype(np.float64),
+                _recover_cents(spouse_resources),
+            ),
         )
-        resources_f32 = np.asarray(resources, dtype=np.float32)
-        spouse_resources_f32 = np.asarray(spouse_resources, dtype=np.float32)
         res_r2 = np.round(resources_f32.astype(np.float64), 2)
         sp_r2 = np.round(spouse_resources_f32.astype(np.float64), 2)
         res_unique_cent = (
@@ -600,10 +841,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & (np.round(sp_r2 - 0.01, 2).astype(np.float32) != spouse_resources_f32)
             & (np.round(sp_r2 + 0.01, 2).astype(np.float32) != spouse_resources_f32)
         )
-        both_exact_init = (has_resources_cents | res_unique_cent) & (
-            has_spouse_cents | sp_unique_cent
+        both_exact_init = (
+            has_resources_cents | has_resources_res | res_unique_cent
+        ) & (has_spouse_cents | has_spouse_res | sp_unique_cent)
+        any_init_cents = (
+            has_resources_cents | has_resources_res | has_spouse_cents | has_spouse_res
         )
-        any_init_cents = has_resources_cents | has_spouse_cents
         current_couple_resources = where(
             both_exact_init,
             resources64 + spouse_resources64,
@@ -611,12 +854,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 any_init_cents,
                 np.round(
                     where(
-                        has_resources_cents,
+                        has_resources_cents | has_resources_res,
                         resources64,
                         resources_f32.astype(np.float64),
                     )
                     + where(
-                        has_spouse_cents,
+                        has_spouse_cents | has_spouse_res,
                         spouse_resources64,
                         spouse_resources_f32.astype(np.float64),
                     ),
@@ -630,6 +873,29 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             "medicaid_ltss_is_initial_eligibility_determination", period
         )
         co_prior_award = person("co_medicaid_ltss_prior_csra_award", period)
+        la_prior_award = person("la_medicaid_ltss_prior_csra_award", period)
+        la_prior_f32 = np.asarray(la_prior_award, dtype=np.float32)
+        la_prior_res = np.asarray(
+            person("la_medicaid_ltss_prior_csra_award_precision_residual", period),
+            dtype=np.float32,
+        )
+        la_prior_res_ok = (
+            (state == states.LA)
+            & (~is_initial_determination)
+            & (not direct_csra_override)
+            & (not csra_reformed)
+            & (la_prior_award >= 0)
+            & (la_prior_res != 0.0)
+            & (
+                np.abs(la_prior_res.astype(np.float64))
+                <= 16.0 * np.spacing(np.abs(la_prior_f32)).astype(np.float64)
+            )
+        )
+        la_prior64 = np.where(
+            la_prior_res_ok,
+            la_prior_f32.astype(np.float64) + la_prior_res.astype(np.float64),
+            effective_csra64,
+        )
         transfer_cap64 = where(
             state == states.CO,
             where(
@@ -637,10 +903,26 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 _recover_cents(co_prior_award),
                 _recover_cents(p.federal.csra.maximum),
             ),
-            effective_csra64,
+            where(
+                la_prior_res_ok,
+                la_prior64,
+                effective_csra64,
+            ),
         )
         raw_awaiting_transfer = person(
             "medicaid_ltss_csra_resources_awaiting_transfer", period
+        )
+        awaiting_f32_raw = np.asarray(raw_awaiting_transfer, dtype=np.float32)
+        awaiting_res_raw = np.asarray(
+            person(
+                "medicaid_ltss_csra_resources_awaiting_transfer_precision_residual",
+                period,
+            ),
+            dtype=np.float32,
+        )
+        has_awaiting_res = (awaiting_res_raw != 0.0) & (
+            np.abs(awaiting_res_raw.astype(np.float64))
+            <= 16.0 * np.spacing(np.abs(awaiting_f32_raw)).astype(np.float64)
         )
         awaiting_transfer_cents = person(
             "medicaid_ltss_csra_resources_awaiting_transfer_cents", period
@@ -649,7 +931,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         awaiting_transfer_raw64 = where(
             has_awaiting_cents,
             awaiting_transfer_cents.astype(np.float64) / 100.0,
-            _recover_cents(raw_awaiting_transfer),
+            where(
+                has_awaiting_res,
+                awaiting_f32_raw.astype(np.float64)
+                + awaiting_res_raw.astype(np.float64),
+                _recover_cents(raw_awaiting_transfer),
+            ),
         )
         awaiting_transfer = where(
             transfer_window_state,
@@ -728,7 +1015,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             awaiting_transfer_raw64 > transfer_cap64
         )
         any_continuing_cents = (
-            has_resources_cents | has_awaiting_cents | snapshot_caps_awaiting
+            has_resources_cents
+            | has_awaiting_cents
+            | snapshot_caps_awaiting
+            | (state == states.LA)
+            | (state == states.WV)
+            | (state == states.MD)
         )
         continuing_applicant_resources = where(
             any_continuing_cents,
@@ -760,6 +1052,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.MI)
             | (state == states.WI)
             | (state == states.RI)
+            | (state == states.LA)
+            | (state == states.WV)
+            | (state == states.MD)
         )
         raw_refusal = np.asarray(
             person("medicaid_ltss_community_spouse_refusal_exception", period),
@@ -775,6 +1070,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.MI)
             | (state == states.WI)
             | (state == states.RI)
+            | (state == states.LA)
+            | (state == states.WV)
+            | (state == states.MD)
         )
         if np.any(no_carryforward_refusal_state & raw_refusal):
             sim_ref = getattr(person, "simulation", None)
@@ -901,7 +1199,10 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | pa_pre_1989
             | mi_pre_1989
             | wi_pre_1989
-            | ri_pre_1989,
+            | ri_pre_1989
+            | la_pre_1989
+            | wv_pre_1989
+            | md_pre_1989,
             (assistance_unit_size == 1) & no_community_spouse_eligible,
             community_spouse_eligible,
         )

@@ -384,11 +384,20 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | (state == states.MI)
             | (state == states.WI)
             | (state == states.RI)
+            | (state == states.LA)
+            | (state == states.WV)
+            | (state == states.MD)
             | (
                 (state == states.SC)
                 & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
             )
         ) & person("medicaid_ltss_is_hospital_inpatient", period)
+        # Louisiana LDH H-841.4(D) & 42 U.S.C. § 1396p(f)(1)(A): full-month
+        # Medicare SNF coinsurance determinations are exempt from the Medicaid
+        # vendor-payment substantial home-equity bar.
+        la_snf_coinsurance_exempt = (state == states.LA) & person(
+            "la_medicaid_ltss_medicare_snf_full_month_coinsurance", period
+        )
         # DRA § 6014(b) (P.L. 109-171): federal home-equity grandfathering for
         # applicants who filed before January 1, 2006 with uninterrupted
         # eligibility.
@@ -411,6 +420,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
             )
             | or_dependent_relative
             | acute_hospital_only_exempt
+            | la_snf_coinsurance_exempt
             | pre_2006_grandfathered
         )
 

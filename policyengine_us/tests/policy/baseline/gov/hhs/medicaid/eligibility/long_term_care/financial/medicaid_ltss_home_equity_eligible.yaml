@@ -1471,3 +1471,84 @@
       h_ri: {members: [ri_child_under_21_exempt, ri_fail], state_code: {2026: RI}}
   output:
     medicaid_ltss_home_equity_eligible: [true, false, true, true, false, true, false]
+
+- name: Case 41, Batch 10 Louisiana ($752,000 over unindexed $500,000 LAC reg + DRA Jan 1 2006 cutoff over Nov 1 2007 I-1630), West Virginia ($752,000), and Maryland ($752,000 + DRA Jan 1 2006 cutoff over Jan 1 2007 COMAR) home equity limits and acute-hospital exemptions.
+  period: 2026-07
+  input:
+    people:
+      la_752k_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      la_2006_conflict_fail:
+        # Conflict us-la:medicaid-ltss-home-equity-grandfathering-cutoff:
+        # DRA § 6014(b) Jan. 1, 2006 cutoff denies a June 2006 application over $752,000.
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+        medicaid_ltss_grandfathered_pre_2006_home_equity: false
+      la_2005_grandfathered_pass:
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+        medicaid_ltss_grandfathered_pre_2006_home_equity: true
+      la_hosp_exempt:
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+      wv_752k_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      wv_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1.0
+      md_752k_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      md_2006_conflict_fail:
+        # Conflict us-md:medicaid-ltss-home-equity-grandfathering-cutoff:
+        # DRA § 6014(b) Jan. 1, 2006 cutoff denies a June 2006 application over $752,000.
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+        medicaid_ltss_grandfathered_pre_2006_home_equity: false
+      md_hosp_exempt:
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m1: {members: [la_752k_pass]}
+      m2: {members: [la_2006_conflict_fail]}
+      m3: {members: [la_2005_grandfathered_pass]}
+      m4: {members: [la_hosp_exempt]}
+      m5: {members: [wv_752k_pass]}
+      m6: {members: [wv_fail]}
+      m7: {members: [md_752k_pass]}
+      m8: {members: [md_2006_conflict_fail]}
+      m9: {members: [md_hosp_exempt]}
+    households:
+      h_la: {members: [la_752k_pass, la_2006_conflict_fail, la_2005_grandfathered_pass, la_hosp_exempt], state_code: {2026: LA}}
+      h_wv: {members: [wv_752k_pass, wv_fail], state_code: {2026: WV}}
+      h_md: {members: [md_752k_pass, md_2006_conflict_fail, md_hosp_exempt], state_code: {2026: MD}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, true, true, false, true, false, true]
+
+- name: Case 42, Batch 10 Round-2 exact-cent home equity one-cent boundary ($752,000.01 fails in LA, WV, and MD via medicaid_ltss_home_market_value_cents).
+  period: 2026-07
+  input:
+    people:
+      la_exact_cent_fail:
+        medicaid_ltss_home_market_value_cents: 75_200_001
+        medicaid_ltss_home_ownership_share: 1.0
+      wv_exact_cent_fail:
+        medicaid_ltss_home_market_value_cents: 75_200_001
+        medicaid_ltss_home_ownership_share: 1.0
+      md_exact_cent_fail:
+        medicaid_ltss_home_market_value_cents: 75_200_001
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m1: {members: [la_exact_cent_fail]}
+      m2: {members: [wv_exact_cent_fail]}
+      m3: {members: [md_exact_cent_fail]}
+    households:
+      h_la: {members: [la_exact_cent_fail], state_code: {2026: LA}}
+      h_wv: {members: [wv_exact_cent_fail], state_code: {2026: WV}}
+      h_md: {members: [md_exact_cent_fail], state_code: {2026: MD}}
+  output:
+    medicaid_ltss_home_equity_eligible: [false, false, false]

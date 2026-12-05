@@ -1,0 +1,101 @@
+Source: https://mgaleg.maryland.gov/2016RS/chapters_noln/Ch_390_sb0449T.pdf#page=3 ; https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MD/MD-16-0003.pdf#page=6 ; https://regs.maryland.gov/us/md/exec/comar/10.09.24.08 ; https://regs.maryland.gov/us/md/exec/comar/10.09.24.10 ; https://regs.maryland.gov/us/md/exec/comar/10.09.24.10-1 ; https://regs.maryland.gov/us/md/exec/comar/10.09.24.10-2
+Extracted: Literal verbatim Maryland statutory (2016 Md. Laws ch. 390), CMS-approved SPA MD-16-0003, and Code of Maryland Regulations (COMAR 10.09.24) excerpts on 2026-12-04
+
+=== COMAR 10.09.24.08M and .08N ===
+M. Schedule MA-2.
+Individuals | Medically Needy Resource Standard (ABD)
+1 | 2,500
+2 | 3,000
+
+N. Schedule MA-2A.
+Categorically Needy Resource Standard
+Effective | Individual | Couple
+January 1, 1987 | $1,800 | $2,700
+January 1, 1988 | 1,900 | 2,850
+January 1, 1989 | 2,000 | 3,000
+
+=== COMAR 10.09.24.10B(2)-(3) and D(3)-(4), (6) ===
+(2) A person is categorically needy if his total income before deductions does not exceed 300 percent of the current SSI payment standard and his countable resources are within the applicable amount in Schedule MA-2A.
+(3) A person is medically needy if his total income before deductions exceeds 300 percent of the SSI payment standard or if countable resources exceed the applicable amount in Schedule MA-2A.
+
+(3) Subject to the requirements of §D(4) of this regulation, effective October 1, 2016, the personal needs allowance is increased as follows:
+(a) For a Medicaid recipient who has been assigned a guardian of the person, $50 per month;
+(b) For a Medicaid recipient who has been assigned a guardian of the property, $50 per month;
+(c) For a Medicaid recipient who has been assigned a single guardian serving all purposes, $50 per month;
+(d) For a Medicaid recipient who has been assigned one individual to serve as guardian of the person and one different individual to serve as guardian of the property, $100 per month.
+(4) A guardian shall submit a monthly bill to the Medicaid recipient or authorized representative in order for a guardianship fee to be added to the recipient’s personal needs allowance set forth in §D(2) of this regulation.
+
+(6) If, after application of the disregards in §D(2) of this regulation, the person's income equals or is less than the projected cost-of-care, eligibility exists and may begin on the first day of the period under consideration. The amount remaining after application of the disregards in §D(2) of this regulation is available income to be applied to the person's cost-of-care. Certification is established under Regulation .11D of this chapter.
+
+=== COMAR 10.09.24.10-1D(3)-(7) ===
+(3) Assignment of Support Rights. The institutionalized spouse may not be ineligible by reason of resources determined under §D(2) of this regulation when:
+(a) The resources are unavailable to the institutionalized spouse;
+(b) Payments are not being made for the care of the institutionalized spouse;
+(c) The institutionalized spouse, or that person's guardian or attorney in fact or representative, agrees to cooperate with the State in bringing a criminal action for nonsupport under Family Law Article, §§10-201 and 10-202, Annotated Code of Maryland; and
+(d) The institutionalized spouse, if capable of executing an assignment, has assigned all support rights from the community spouse to the State.
+(4) Resources may not be considered to be unavailable to the institutionalized spouse under §D3(a) of this regulation if the institutionalized spouse, or:
+(a) That spouse's guardian or attorney in fact has the legal authority to withdraw, liquidate, or otherwise access those resources; or
+(b) The institutionalized spouse's guardian or attorney in fact, has assisted in making those resources unavailable unless it can be demonstrated, to the Department's satisfaction, that the:
+(i) Action was primarily for a purpose unrelated to Medical Assistance eligibility, and
+(ii) Denial of eligibility would work an undue hardship.
+(5) Resources shall be considered to be unavailable to the institutionalized spouse under §D(3)(a) of this regulation only if the community spouse has willfully failed to, and refuses to, pay for care of the institutionalized spouse or cannot be located.
+(6) Section D(3)(c) or (d) of this regulation may not be considered to be satisfied if the institutionalized spouse, or the institutionalized spouse's guardian or attorney in fact, has taken any action or otherwise assisted in limiting his or her support rights from the community spouse.
+(7) The Department shall waive the requirements of §D(3)(c) or (d) of this regulation if the Department determines that denial of eligibility would work an undue hardship.
+
+=== COMAR 10.09.24.10-2B ===
+B. For all applications received on January 1, 2007 or after, the Department shall evaluate the institutionalized individual’s equity interest in the individual’s home property if the individual is determined eligible for Medical Assistance based on:
+(1) An initial determination of nursing facility or waiver eligibility;
+(2) A reapplication for nursing facility or waiver eligibility after a break in nursing facility or waiver eligibility; or
+(3) A redetermination after an initial determination or reapplication in accordance with §B(1) or (2) of this regulation.
+
+=== 2016 Md. Laws Ch. 390 (SB 449, eff. Oct. 1, 2016, p. 3), enacting Md. Code, Health-Gen. § 15-122.3(b)-(c) ===
+(B) SUBJECT TO SUBSECTION (C) OF THIS SECTION, WHEN DETERMINING THE AVAILABLE INCOME OF A RECIPIENT WHO IS A DISABLED PERSON AND HAS A GUARDIAN, THE DEPARTMENT SHALL INCLUDE AS PART OF THE PERSONAL NEEDS ALLOWANCE GUARDIANSHIP FEES PAYABLE FOR GUARDIANSHIP SERVICES.
+(C) THE PERSONAL NEEDS ALLOWANCE FOR GUARDIANSHIP FEES SHALL BE AS FOLLOWS:
+(1) IF ONE PERSON IS SERVING AS BOTH THE GUARDIAN OF THE PERSON AND THE GUARDIAN OF THE PROPERTY OF THE RECIPIENT, THE PERSONAL NEEDS ALLOWANCE SHALL BE $50 PER MONTH; AND
+(2) IF ONE PERSON IS SERVING AS THE GUARDIAN OF THE PERSON OF THE RECIPIENT AND A DIFFERENT PERSON IS SERVING AS THE GUARDIAN OF THE PROPERTY OF THE RECIPIENT, THE PERSONAL NEEDS ALLOWANCE SHALL BE $50 PER MONTH FOR EACH GUARDIAN.
+SECTION 2. AND BE IT FURTHER ENACTED, That this Act shall take effect October 1, 2016.
+
+=== CMS-Approved SPA MD-16-0003 (Approved Aug. 2016, eff. Oct. 1, 2016, Supplement 12 to Attachment 2.6-A p. 3 / PDF p. 6) ===
+In the case of an individual receiving nursing facility services for whom a court has ordered a guardian of the person, guardian of the property, or both, the State will increase the allowance to allow each such individual $50 per month for each such guardian, or the guardian’s court-ordered fee, whichever is less.
+
+=== COMAR 10.09.24.04-1C (Period Under Consideration) ===
+C. Period Under Consideration. Current eligibility shall have a period of consideration of a 6-month period beginning with the month of application for Medical Assistance, except as specified in Regulation .04H(3) of this chapter.
+
+=== COMAR 10.09.24.07F(4) & J(14)-(15) (Seasonal Projection & Infrequent/Irregular Income Exclusions) ===
+F(4) When a member of a MAGI exempt assistance unit works for less than 12 months but receives an annual salary, is self-employed, or has irregular or seasonal earning, the amount to be considered is one-half the expected annual income based on the prior year's gross income;
+J(14) Infrequent or Irregular Earned Income. Infrequent or irregular earned income shall be excluded if:
+(a) The total gross amount does not exceed $30 per quarter; and
+(b) It is received less frequently than twice per quarter or cannot be reasonably anticipated.
+J(15) Infrequent or Irregular Unearned Income. Infrequent or irregular unearned income shall be excluded if:
+(a) The total amount does not exceed $200 per 6 months; and
+(b) It is received less frequently than twice per quarter or cannot be reasonably anticipated.
+
+=== CMS-Approved SPA MD-09-03 (Supplement 8a to Attachment 2.6-A, p. 6 / PDF p. 2, Item 8) ===
+8. Infrequent or irregular unearned income is excluded up to $200 per 6 months, and earned income is excluded up to $30 per quarter.
+
+=== COMAR 10.09.24.10D(2)(f), (6)-(8) (Current Eligibility & Spend-Down) ===
+(2)(f) The following incurred medical expenses that are not subject to payment by a third party:
+(i) Medicare and other health insurance premiums, deductibles or co-insurance charges;
+(ii) For eligibility determinations before August 1, 2005, necessary medical care or remedial service recognized under State law but not covered under the State Plan; and
+(iii) For eligibility determinations on or after August 1, 2005, unless a court of competent jurisdiction issues a contrary ruling in a final unappealable order, necessary medical care or remedial service recognized under State law but not subject to Medical Assistance reimbursement.
+(6) If, after application of the disregards in §D(2) of this regulation, the person's income equals or is less than the projected cost-of-care, eligibility exists and may begin on the first day of the period under consideration. The amount remaining after application of the disregards in §D(2) of this regulation is available income to be applied to the person's cost-of-care. Certification is established under Regulation .11D of this chapter.
+(7) If, after application of the disregards in §D(2) of this regulation, the person's income exceeds the projected cost-of-care, eligibility may be established under §D(8) of this regulation.
+(8)(b) Medical expenses incurred before the month of application shall be considered if the expenses: (i) Were not considered in any retroactive certification; (ii) Were not used to establish spend-down eligibility for a prior certification; (iii) Have not been paid for by any third party, including a family member or an insurer, and are not required to be paid for by any third party, such as an insurer; (iv) Were not incurred during a penalty period; (v) Remain the obligation of any person whose income and resources are considered in determining eligibility; and (vi) Have not been forgiven by the provider of the services, as evidenced by account statements dating up to 3 months before the month of application.
+(8)(f) Spend-down eligibility is established for the remainder of the period under consideration on the day the incurred medical expenses, considered under §D(8)(e) of this regulation, including projected private cost-of-care obligations, equal or exceed the amount of excess available income. Certification is established under Regulation .11D of this chapter.
+
+=== Maryland Medicaid Coverage Group Guide (Revised April 2025, p. 9; https://health.maryland.gov/mmcp/Coverage%20Groups/coverage-group-guide.pdf#page=9) ===
+L98  ABD Long-term Care
+Medical Assistance is provided to cover a portion of the cost of care in long-term care facilities, for aged, blind or disabled persons whose available income is insufficient to meet the entire cost in the long-term care facility. The resource limit is $2,500. Other medical services are also covered.
+
+L99  ABD Long-term Care – Spend-down
+Medical Assistance is provided to aged, blind or disabled persons if their available income exceeds the cost of care in a long-term care facility, but they have other incurred medical expenses that exceed their excess available income. The resource limit is $2,500. Medical Assistance does not cover cost of care in the long-term care facility, but does cover other medical services that are not used for spend-down.
+
+=== State of Maryland Medical Assistance Manual § 1000.6, § 1000.8, and § 1000.10 (Revised April 2014; https://health.maryland.gov/mmcp/Medicaid%20Manual/Section%201000-Eligibility%20for%20Institutionalized%20Persons.Final%205-15-14.pdf#page=20) ===
+1000.6 Available Income Greater than Cost of Care
+If the monthly available income is greater than the average monthly cost of care, the Program will not assist with payments towards the cost of care, but the person may be eligible for MA under spenddown. To determine whether the person is eligible, compare the excess available income for the entire period under consideration to the incurred medical expenses for the period. If the incurred expenses equal or exceed the excess available income, the person is eligible for MA and certification begins on the day spend-down is met.
+
+1000.8 Determine Spend-Down Eligibility
+[...] The Program will not assist with payments towards the cost of care.
+
+1000.10F Change in Income
+If the recipient’s available income is now greater than the cost of care, the recipient is no longer eligible, and the CM must give timely notice of adverse action. The MA-LTC assistance unit will trickle to spend-down (L99) due to excess income. If the individual has incurred medical expenses (not including bills for the non-covered long-term care services), the individual may qualify under spend-down for MA to cover State Plan services other than long-term care, once a spend-down of the excess income is met (coverage group L99).
