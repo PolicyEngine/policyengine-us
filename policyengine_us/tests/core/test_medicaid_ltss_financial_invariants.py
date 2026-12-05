@@ -9057,3 +9057,114 @@ def test_batch8_round13_regressions():
     assert not bool(
         sim_r19_pen.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+
+    # R20 P1 #1: VA 11-year-old full-time 6th-grade student with explicit federal
+    # medicaid_ltss_is_ssi_regularly_attending_student=False still receives VA-24-0004 § C
+    # full earned-income disregard ($0 countable <= $421.94 -> PASS).
+    sim_r20_va_stu = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 11},
+                    "is_full_time_student": {YEAR: True},
+                    "medicaid_ltss_is_ssi_regularly_attending_student": {PERIOD: False},
+                    "meets_ssi_disability_criteria": {YEAR: True},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "va_medicaid_ltss_locality_group": {PERIOD: "GROUP_I"},
+                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 5_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "VA"}}},
+        }
+    )
+    assert bool(sim_r20_va_stu.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # R20 P1 #2: PA discharge in August (NONE or HCBS) with omitted Sep-Dec does NOT
+    # revive July's $3,100 cost projection when a second person sets a September setting.
+    for disc_val in ("NONE", "HCBS"):
+        sim_r20_pa_disc = Simulation(
+            situation={
+                "people": {
+                    "pa_disc": {
+                        "age": {YEAR: 75},
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                        "pension_income": {YEAR: 36_000.0},
+                        "medicaid_ltss_setting": {
+                            "2026-07": "INSTITUTIONAL",
+                            "2026-08": disc_val,
+                        },
+                        "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                        "medicaid_ltss_non_delaware_assistance_unit_size": {
+                            "2026-07": 1
+                        },
+                        "medicaid_ltss_cost_of_care": {"2026-07": 3_100.0},
+                    },
+                    "peer_sep": {
+                        "age": {YEAR: 75},
+                        "medicaid_ltss_setting": {"2026-09": "INSTITUTIONAL"},
+                    },
+                },
+                "marital_units": {
+                    "m1": {"members": ["pa_disc"]},
+                    "m2": {"members": ["peer_sep"]},
+                },
+                "households": {
+                    "h1": {"members": ["pa_disc"], "state_code": {YEAR: "PA"}},
+                    "h2": {"members": ["peer_sep"], "state_code": {YEAR: "PA"}},
+                },
+            }
+        )
+        assert not bool(
+            sim_r20_pa_disc.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+        )
+
+    # R20 P2 #1: MedicaidLTSSSetting preserves legacy numeric indices (INSTITUTIONAL=0,
+    # HCBS=1, UNKNOWN=2) with NONE appended at index 3.
+    from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_setting import (
+        MedicaidLTSSSetting,
+    )
+
+    assert MedicaidLTSSSetting.INSTITUTIONAL.index == 0
+    assert MedicaidLTSSSetting.HCBS.index == 1
+    assert MedicaidLTSSSetting.UNKNOWN.index == 2
+    assert MedicaidLTSSSetting.NONE.index == 3
+
+    # R20 P2 #2: Cross-entity SSI reform (adds=["pension_income", "dividend_income"],
+    # subtracts=["taxsim_dividends"]) cancels the $372 dividend in a 1-person tax unit
+    # without double-deducting it ($2,562 > $2,550 -> FAIL).
+    class _CrossEntDivCancelReform(Reform):
+        def apply(self):
+            from policyengine_core.variables import Variable
+
+            class ssi_unearned_income(Variable):
+                adds = ["pension_income", "dividend_income"]
+                subtracts = ["taxsim_dividends"]
+
+            self.update_variable(ssi_unearned_income)
+
+    sim_r20_ce_div = Simulation(
+        reform=_CrossEntDivCancelReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "pension_income": {YEAR: 36_024.0},
+                    "qualified_dividend_income": {YEAR: 372.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert not bool(
+        sim_r20_ce_div.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )

@@ -69,16 +69,28 @@ VA-23-0004 (PDF p. 9) supersedes historical Attachment 2.6-A TN No. 03-14 in the
 See also 12VAC30-110-1050 (https://law.lis.virginia.gov/admincode/title12/agency30/chapter110/section1050/) governing deduction of incurred medical expenses (including Medicare coinsurance and health insurance premiums) alongside 12VAC30-110-1080 projected non-acute institutional care.
 
 ---
-VERBATIM CAPTURE: Virginia DMAS Medical Assistance Eligibility Manual, M0820 S0820.535 (Blind Work Expenses, rev. Nov. 1995, Page 34 / PDF p. 96, https://www.dmas.virginia.gov/media/bzbpogf5/m08-1-1-26.pdf#page=96)
+VERBATIM CAPTURE: Virginia DMAS Medical Assistance Eligibility Manual, M0820 S0820.535 (Blind Work Expenses, rev. Nov. 1995, Page 34 / PDF p. 96, https://www.dmas.virginia.gov/media/bzbpogf5/m08-1-1-26.pdf#page=96) — complete text on PDF p. 96 (sections A and B.1–B.3; B.4 continues on p. 97)
 S0820.535 BLIND WORK EXPENSES (BWE)
 A. Definition
 BWE represent any earned income of a blind person which is used to meet any expenses reasonably attributable to earning the income.
 B. Policy
 1. Eligibility Requirements
 BWE are deducted from earned income if the blind person:
-- is under age 65; or
-- is age 65 or older; and
-- received Medicaid due to blindness (or received payments under a former State plan for aid to the blind) for the month before attaining age 65.
+• is under age 65; or
+• is age 65 or older; and
+• received Medicaid due to blindness (or received payments under a former State plan for aid to the blind) for the month before attaining age 65.
+2. Application of Exclusion
+a. The BWE exclusion applies only to earned income. BWE in excess of the earned income an individual receives during the month are never deducted from unearned income.
+b. The BWE exclusion is applied to earned income immediately after applying:
+• any portion of the general income exclusion which has not been deducted from unearned income; and
+• all other earned income exclusion except the exclusion of income used to fulfill an approved plan for achieving self-support (PASS).
+3. Deductible Items
+a. Except for items in 4. below, the cost of any work-related item paid by a blind person may be deducted as BWE, regardless of:
+• any nonwork benefit that may be derived from the item; or
+• the item's relationship to the person's blindness.
+b. A blind individual can claim the amount withheld for Federal, State, and local income taxes even though other factors may affect his or her tax liability (e.g., number of dependents, business loss, etc.).
+c. Examples of items which may be deductible as BWE are identified in S0820.555.
+[End of PDF p. 96 excerpt; B.4 non-deductible items continues on PDF p. 97.]
 (Omits federal blindness-based SSI-only payment history for the month before attaining age 65 under 42 U.S.C. § 1382a(b)(4)(A), 20 CFR § 416.1112(c)(8), and 42 CFR § 435.831(b).)
 
 ---

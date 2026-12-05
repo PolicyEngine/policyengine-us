@@ -21470,8 +21470,11 @@ candidates:
     citation: Virginia Medicaid State Plan SPA VA-23-0004 (section 209(b) methodology unit, PDF p. 9, superseding historical Attachment 2.6-A TN No. 03-14)
     url: https://www.medicaid.gov/medicaid/spa/downloads/VA-23-0004.pdf#page=9
   - kind: plan
-    citation: Virginia Medicaid State Plan SPA VA-24-0004 (ABD medically needy methodology unit, CMS copy PDF p. 38; DMAS approval-letter copy PDF p. 50)
+    citation: Virginia Medicaid State Plan SPA VA-24-0004 (ABD medically needy methodology unit, CMS copy PDF p. 38)
     url: https://www.medicaid.gov/medicaid/spa/downloads/VA-24-0004.pdf#page=38
+  - kind: plan
+    citation: Virginia Medicaid State Plan SPA VA-24-0004 (ABD medically needy methodology unit, DMAS approval-letter copy PDF p. 50)
+    url: https://www.dmas.virginia.gov/media/fhdfntyb/spa-24-004_cms-approval-letter_02.pdf#page=50
   - kind: manual
     citation: Virginia DMAS Medical Assistance Eligibility Manual, M0830.500 (Dividends and Interest, rev. Nov. 1995, pp. 62-63)
     url: https://www.dmas.virginia.gov/media/bzbpogf5/m08-1-1-26.pdf#page=186
@@ -21537,8 +21540,11 @@ candidates:
     citation: Virginia Medicaid State Plan SPA VA-23-0004 (section 209(b) methodology unit, PDF p. 9)
     url: https://www.medicaid.gov/medicaid/spa/downloads/VA-23-0004.pdf#page=9
   - kind: plan
-    citation: Virginia Medicaid State Plan SPA VA-24-0004 (ABD medically needy SSI income methodology, CMS copy PDF p. 38; DMAS copy PDF p. 50) and 12VAC30-40-100
+    citation: Virginia Medicaid State Plan SPA VA-24-0004 (ABD medically needy SSI income methodology, CMS copy PDF p. 38) and 12VAC30-40-100
     url: https://www.medicaid.gov/medicaid/spa/downloads/VA-24-0004.pdf#page=38
+  - kind: plan
+    citation: Virginia Medicaid State Plan SPA VA-24-0004 (ABD medically needy SSI income methodology, DMAS approval-letter copy PDF p. 50)
+    url: https://www.dmas.virginia.gov/media/fhdfntyb/spa-24-004_cms-approval-letter_02.pdf#page=50
   - kind: manual
     citation: Virginia DMAS Medical Assistance Eligibility Manual, S0820.535 (Blind Work Expenses, p. 96)
     url: https://www.dmas.virginia.gov/media/bzbpogf5/m08-1-1-26.pdf#page=96

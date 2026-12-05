@@ -4,8 +4,8 @@ from policyengine_us.model_api import *
 class MedicaidLTSSSetting(Enum):
     INSTITUTIONAL = "Institutional"
     HCBS = "Home and community-based services"
-    NONE = "None"
     UNKNOWN = "Unknown"
+    NONE = "None"
 
 
 class medicaid_ltss_setting(Variable):

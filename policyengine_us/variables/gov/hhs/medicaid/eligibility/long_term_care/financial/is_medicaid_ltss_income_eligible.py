@@ -625,22 +625,67 @@ class is_medicaid_ltss_income_eligible(Variable):
                     else:
                         _net_ssi_u = Counter()
                         _active_ssi_u_sources = set()
-                ssi_u_includes_interest = bool(
-                    _active_ssi_u_sources
-                    & {
+                    _int_leaf_set = {
                         "interest_income",
                         "taxable_interest_income",
                         "tax_exempt_interest_income",
                     }
-                )
-                ssi_u_includes_dividend = bool(
-                    _active_ssi_u_sources
-                    & {
+                    _div_leaf_set = {
                         "dividend_income",
                         "ordinary_dividend_income",
                         "qualified_dividend_income",
                         "non_qualified_dividend_income",
                     }
+                    _cross_ent_int_terms = []
+                    _cross_ent_div_terms = []
+                    if _net_ssi_u and sim_chk is not None:
+                        _vars_ce = sim_chk.tax_benefit_system.variables
+
+                        def _collect_ce_int_div(v_name, sign_in, ent_k, _seen_ce):
+                            if v_name in _seen_ce:
+                                return
+                            _seen_ce = _seen_ce | {v_name}
+                            if v_name in _int_leaf_set:
+                                _cross_ent_int_terms.append((sign_in, v_name, ent_k))
+                                return
+                            if v_name in _div_leaf_set:
+                                _cross_ent_div_terms.append((sign_in, v_name, ent_k))
+                                return
+                            _cv = _vars_ce.get(v_name)
+                            if _cv is None:
+                                return
+                            if (
+                                getattr(_cv, "is_neutralized", False)
+                                or getattr(_cv, "is_deleted", False)
+                                or getattr(_cv, "defined_for", None) is not None
+                                or _cv.get_formula(target_period.this_year) is not None
+                            ):
+                                return
+                            for _ca in _expand_decl_spec(
+                                getattr(_cv, "adds", None), target_period.this_year
+                            ):
+                                _collect_ce_int_div(_ca, sign_in, ent_k, _seen_ce)
+                            for _cs in _expand_decl_spec(
+                                getattr(_cv, "subtracts", None), target_period.this_year
+                            ):
+                                _collect_ce_int_div(_cs, -sign_in, ent_k, _seen_ce)
+
+                        for _kn, _kc in list(_net_ssi_u.items()):
+                            if _kc == 0 or _kn in _int_leaf_set or _kn in _div_leaf_set:
+                                continue
+                            _kv = _vars_ce.get(_kn)
+                            if _kv is not None and _kv.entity.key != "person":
+                                _collect_ce_int_div(
+                                    _kn, _kc, _kv.entity.key, frozenset()
+                                )
+
+                ssi_u_includes_interest = bool(
+                    (_active_ssi_u_sources & _int_leaf_set)
+                    or any(s > 0 for s, _, _ in _cross_ent_int_terms)
+                )
+                ssi_u_includes_dividend = bool(
+                    (_active_ssi_u_sources & _div_leaf_set)
+                    or any(s > 0 for s, _, _ in _cross_ent_div_terms)
                 )
                 int_v_h = person.get_holder("medicaid_ltss_interest_income")
                 int_v_direct_in = int_v_h is not None and target_period in (
@@ -765,16 +810,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                 )
 
-            def _active_annual_int64(yr_p):
-                if not ssi_u_includes_interest:
-                    return np.zeros(person.count, dtype=np.float64)
-                c_int = _net_ssi_u.get("interest_income", 0)
-                c_tax = _net_ssi_u.get("taxable_interest_income", 0)
-                c_ex = _net_ssi_u.get("tax_exempt_interest_income", 0)
-                if c_int == 0 and c_tax == 0 and c_ex == 0:
-                    return np.zeros(person.count, dtype=np.float64)
-                tot_i = np.zeros(person.count, dtype=np.float64)
-                if c_int != 0:
+            def _eval_int_leaf64(leaf_name, yr_p):
+                if leaf_name == "interest_income":
                     int_h = (
                         person.get_holder("interest_income")
                         if sim_chk is not None
@@ -784,33 +821,16 @@ class is_medicaid_ltss_income_eligible(Variable):
                         branch_name=branch_name
                     )
                     if int_direct or _is_ann_var_reformed("interest_income", yr_p):
-                        tot_i = tot_i + float(c_int) * _recover_cents(
-                            max_(person("interest_income", yr_p), 0)
-                        )
-                    else:
-                        c_tax += c_int
-                        c_ex += c_int
-                if c_tax != 0:
-                    tot_i = tot_i + float(c_tax) * _recover_cents(
+                        return _recover_cents(max_(person("interest_income", yr_p), 0))
+                    return _recover_cents(
                         max_(person("taxable_interest_income", yr_p), 0)
-                    )
-                if c_ex != 0:
-                    tot_i = tot_i + float(c_ex) * _recover_cents(
+                    ) + _recover_cents(
                         max_(person("tax_exempt_interest_income", yr_p), 0)
                     )
-                return np.maximum(tot_i, 0.0)
+                return _recover_cents(max_(person(leaf_name, yr_p), 0))
 
-            def _active_annual_div64(yr_p):
-                if not ssi_u_includes_dividend:
-                    return np.zeros(person.count, dtype=np.float64)
-                c_div = _net_ssi_u.get("dividend_income", 0)
-                c_ord = _net_ssi_u.get("ordinary_dividend_income", 0)
-                c_qual = _net_ssi_u.get("qualified_dividend_income", 0)
-                c_nonq = _net_ssi_u.get("non_qualified_dividend_income", 0)
-                if c_div == 0 and c_ord == 0 and c_qual == 0 and c_nonq == 0:
-                    return np.zeros(person.count, dtype=np.float64)
-                tot_d = np.zeros(person.count, dtype=np.float64)
-                if c_div != 0:
+            def _eval_div_leaf64(leaf_name, yr_p):
+                if leaf_name == "dividend_income":
                     div_h = (
                         person.get_holder("dividend_income")
                         if sim_chk is not None
@@ -820,38 +840,95 @@ class is_medicaid_ltss_income_eligible(Variable):
                         branch_name=branch_name
                     )
                     if div_direct or _is_ann_var_reformed("dividend_income", yr_p):
-                        tot_d = tot_d + float(c_div) * _recover_cents(
-                            max_(person("dividend_income", yr_p), 0)
-                        )
-                    else:
-                        c_ord += c_div
-                if c_ord != 0:
-                    ord_div_h = (
+                        return _recover_cents(max_(person("dividend_income", yr_p), 0))
+                    return _eval_div_leaf64("ordinary_dividend_income", yr_p)
+                if leaf_name == "ordinary_dividend_income":
+                    ord_h = (
                         person.get_holder("ordinary_dividend_income")
                         if sim_chk is not None
                         else None
                     )
-                    ord_div_direct = (
-                        ord_div_h is not None
-                        and yr_p in ord_div_h.get_input_periods(branch_name=branch_name)
+                    ord_direct = ord_h is not None and yr_p in ord_h.get_input_periods(
+                        branch_name=branch_name
                     )
-                    if ord_div_direct or _is_ann_var_reformed(
+                    if ord_direct or _is_ann_var_reformed(
                         "ordinary_dividend_income", yr_p
                     ):
-                        tot_d = tot_d + float(c_ord) * _recover_cents(
+                        return _recover_cents(
                             max_(person("ordinary_dividend_income", yr_p), 0)
                         )
-                    else:
-                        c_qual += c_ord
-                        c_nonq += c_ord
-                if c_qual != 0:
-                    tot_d = tot_d + float(c_qual) * _recover_cents(
+                    return _recover_cents(
                         max_(person("qualified_dividend_income", yr_p), 0)
-                    )
-                if c_nonq != 0:
-                    tot_d = tot_d + float(c_nonq) * _recover_cents(
+                    ) + _recover_cents(
                         max_(person("non_qualified_dividend_income", yr_p), 0)
                     )
+                return _recover_cents(max_(person(leaf_name, yr_p), 0))
+
+            def _active_annual_int64(yr_p):
+                if not ssi_u_includes_interest:
+                    return np.zeros(person.count, dtype=np.float64)
+                c_int = _net_ssi_u.get("interest_income", 0)
+                c_tax = _net_ssi_u.get("taxable_interest_income", 0)
+                c_ex = _net_ssi_u.get("tax_exempt_interest_income", 0)
+                if c_int == 0 and c_tax == 0 and c_ex == 0 and not _cross_ent_int_terms:
+                    return np.zeros(person.count, dtype=np.float64)
+                tot_i = np.zeros(person.count, dtype=np.float64)
+                if c_int != 0:
+                    tot_i = tot_i + float(c_int) * _eval_int_leaf64(
+                        "interest_income", yr_p
+                    )
+                if c_tax != 0:
+                    tot_i = tot_i + float(c_tax) * _eval_int_leaf64(
+                        "taxable_interest_income", yr_p
+                    )
+                if c_ex != 0:
+                    tot_i = tot_i + float(c_ex) * _eval_int_leaf64(
+                        "tax_exempt_interest_income", yr_p
+                    )
+                for _ce_s, _ce_leaf, _ce_ent in _cross_ent_int_terms:
+                    _lv64 = _eval_int_leaf64(_ce_leaf, yr_p)
+                    _grp = getattr(person, _ce_ent, None)
+                    _mapped64 = _grp.sum(_lv64) if _grp is not None else _lv64
+                    tot_i = tot_i + float(_ce_s) * _mapped64
+                return np.maximum(tot_i, 0.0)
+
+            def _active_annual_div64(yr_p):
+                if not ssi_u_includes_dividend:
+                    return np.zeros(person.count, dtype=np.float64)
+                c_div = _net_ssi_u.get("dividend_income", 0)
+                c_ord = _net_ssi_u.get("ordinary_dividend_income", 0)
+                c_qual = _net_ssi_u.get("qualified_dividend_income", 0)
+                c_nonq = _net_ssi_u.get("non_qualified_dividend_income", 0)
+                if (
+                    c_div == 0
+                    and c_ord == 0
+                    and c_qual == 0
+                    and c_nonq == 0
+                    and not _cross_ent_div_terms
+                ):
+                    return np.zeros(person.count, dtype=np.float64)
+                tot_d = np.zeros(person.count, dtype=np.float64)
+                if c_div != 0:
+                    tot_d = tot_d + float(c_div) * _eval_div_leaf64(
+                        "dividend_income", yr_p
+                    )
+                if c_ord != 0:
+                    tot_d = tot_d + float(c_ord) * _eval_div_leaf64(
+                        "ordinary_dividend_income", yr_p
+                    )
+                if c_qual != 0:
+                    tot_d = tot_d + float(c_qual) * _eval_div_leaf64(
+                        "qualified_dividend_income", yr_p
+                    )
+                if c_nonq != 0:
+                    tot_d = tot_d + float(c_nonq) * _eval_div_leaf64(
+                        "non_qualified_dividend_income", yr_p
+                    )
+                for _ce_s, _ce_leaf, _ce_ent in _cross_ent_div_terms:
+                    _lv64 = _eval_div_leaf64(_ce_leaf, yr_p)
+                    _grp = getattr(person, _ce_ent, None)
+                    _mapped64 = _grp.sum(_lv64) if _grp is not None else _lv64
+                    tot_d = tot_d + float(_ce_s) * _mapped64
                 return np.maximum(tot_d, 0.0)
 
             yr_t = target_period.this_year
@@ -1069,7 +1146,13 @@ class is_medicaid_ltss_income_eligible(Variable):
                 ft_cur = (
                     person("is_full_time_student", tp_yr) & ft_age_ok_cur & in_elig_cur
                 )
-                stu_att_cur = np.where(reg_exp_cur, reg_att_cur, reg_att_cur | ft_cur)
+                va_under19_state_student = (
+                    (st_t == st_vals.VA) & (cur_stu_age < 19) & ft_cur
+                )
+                stu_att_cur = (
+                    np.where(reg_exp_cur, reg_att_cur, reg_att_cur | ft_cur)
+                    | va_under19_state_student
+                )
                 is_stu_bd = stu_state_mask & (
                     person("is_blind", tp_yr)
                     | person("meets_ssi_disability_criteria", tp_yr)
@@ -1551,6 +1634,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                 )
                 win_start_period = period.offset(-start_off, "month")
                 win_bal = np.zeros(person.count, dtype=np.float64)
+                win_discharged = np.zeros(person.count, dtype=bool)
                 for k in range(b_len):
                     rel = k - start_off
                     m_period = period.offset(rel, "month")
@@ -1562,16 +1646,22 @@ class is_medicaid_ltss_income_eligible(Variable):
                     # 42 CFR § 435.831(g)(1), (i)(2) & 55 Pa. Code § 181.14(e)(7):
                     # institutional care expenses are projected only for non-acute
                     # institutional stays, NOT acute-care hospital inpatient months
-                    # or months after a documented discharge to HCBS/community.
+                    # or months after a documented discharge to HCBS/community
+                    # (preserving discharged status across subsequent unspecified
+                    # months in mixed batches until an explicit INSTITUTIONAL readmission).
                     m_set = person("medicaid_ltss_setting", m_period)
-                    m_discharged = (m_set == m_set.possible_values.HCBS) | (
+                    m_is_inst = m_set == m_set.possible_values.INSTITUTIONAL
+                    m_is_disc = (m_set == m_set.possible_values.HCBS) | (
                         m_set == m_set.possible_values.NONE
+                    )
+                    win_discharged = np.where(
+                        m_is_inst, False, win_discharged | m_is_disc
                     )
                     m_is_acute = np.asarray(
                         person("medicaid_ltss_is_hospital_inpatient", m_period),
                         dtype=bool,
                     )
-                    m_coc_eff = np.where(m_is_acute | m_discharged, 0.0, m_coc)
+                    m_coc_eff = np.where(m_is_acute | win_discharged, 0.0, m_coc)
                     win_bal = win_bal + (m_ci - m_exp - m_coc_eff)
                 # 55 Pa. Code § 181.1(b) & § 181.12(c): even when a deceased
                 # applicant's retroactive MNO income period is shortened below
