@@ -783,8 +783,21 @@ class medicaid_ltss_financial_pathway(Variable):
                     a64,
                 )
 
-            rep_e_sga = _sga_recover_cents(
-                person("medicaid_ltss_reported_gross_earned_income", period)
+            rep_e_raw32 = np.asarray(
+                person("medicaid_ltss_reported_gross_earned_income", period),
+                dtype=np.float32,
+            )
+            ge_ov_raw32 = np.asarray(
+                person("medicaid_ltss_gross_earned_income_override", period),
+                dtype=np.float32,
+            )
+            ge_h_sga = (
+                person.get_holder("medicaid_ltss_gross_earned_income")
+                if ri_sim_top is not None
+                else None
+            )
+            ge_direct_sga = ge_h_sga is not None and (
+                period in set(ge_h_sga.get_input_periods(branch_name=branch_name))
             )
             rep_e_res_sga = np.asarray(
                 person(
@@ -793,8 +806,46 @@ class medicaid_ltss_financial_pathway(Variable):
                 ),
                 dtype=np.float64,
             )
-            rep_e_sga = np.where(rep_e_sga >= 0.0, rep_e_sga + rep_e_res_sga, rep_e_sga)
-            if np.any(rep_e_sga < 0.0):
+
+            def _exact_sga_amount(raw32_arr, res64_arr):
+                raw64 = raw32_arr.astype(np.float64)
+                return np.where(
+                    res64_arr != 0.0,
+                    raw64 + res64_arr,
+                    _sga_recover_cents(raw32_arr),
+                )
+
+            rep_e_sga = np.where(
+                rep_e_raw32 >= 0.0,
+                _exact_sga_amount(rep_e_raw32, rep_e_res_sga),
+                -1.0,
+            )
+            ge_ov_sga = np.where(
+                ge_ov_raw32 >= 0.0,
+                _exact_sga_amount(ge_ov_raw32, rep_e_res_sga),
+                -1.0,
+            )
+            if ge_direct_sga:
+                ge_dir_raw32 = np.asarray(
+                    person("medicaid_ltss_gross_earned_income", period),
+                    dtype=np.float32,
+                )
+                ge_mk_sga = np.asarray(
+                    person("medicaid_ltss_gross_earned_income_explicit_marker", period),
+                    dtype=bool,
+                )
+                ge_use_dir = (
+                    ge_mk_sga
+                    if np.any(ge_mk_sga)
+                    else np.ones(person.count, dtype=bool)
+                )
+                ge_ov_sga = np.where(
+                    (ge_ov_sga < 0.0) & ge_use_dir,
+                    _exact_sga_amount(ge_dir_raw32, rep_e_res_sga),
+                    ge_ov_sga,
+                )
+            direct_e_sga = np.where(ge_ov_sga >= 0.0, ge_ov_sga, rep_e_sga)
+            if np.any(direct_e_sga < 0.0):
                 sga_sources = parameters(
                     period.this_year
                 ).gov.ssa.ssi.income.sources.earned
@@ -814,26 +865,10 @@ class medicaid_ltss_financial_pathway(Variable):
                         for _part in str(_src).split("."):
                             _p_node = getattr(_p_node, _part)
                         ann_ssi_e = ann_ssi_e + float(_p_node)
-                if "employment_income" in sga_sources:
-                    sga_wages = np.maximum(
-                        _sga_recover_cents(
-                            person("employment_income", period.this_year)
-                        ),
-                        0.0,
-                    )
-                    sga_pretax = np.maximum(
-                        _sga_recover_cents(
-                            person(
-                                "pre_tax_health_insurance_premiums", period.this_year
-                            )
-                        ),
-                        0.0,
-                    )
-                    ann_ssi_e = ann_ssi_e + np.minimum(sga_wages, sga_pretax)
             else:
                 ann_ssi_e = np.zeros(person.count, dtype=np.float64)
             sga_mo_gross = np.where(
-                rep_e_sga >= 0.0, rep_e_sga, ann_ssi_e / MONTHS_IN_YEAR
+                direct_e_sga >= 0.0, direct_e_sga, ann_ssi_e / MONTHS_IN_YEAR
             )
             sga_irwe = np.maximum(
                 _sga_recover_cents(
@@ -846,20 +881,24 @@ class medicaid_ltss_financial_pathway(Variable):
             b9_engaged_in_sga = (
                 np.round(sga_countable, 6) > np.round(sga_lim, 6)
             ) & ~b9_is_blind_yr
-            # 42 CFR § 435.541(a)(1): active Title II OASDI disability (SSDI)
-            # establishes Medicaid disability in RI without requiring a
-            # redundant raw meets_ssi_disability_criteria flag.
-            ri_ssdi_disabled = (state == states.RI) & (
-                person("social_security_disability", period.this_year) > 0
-            )
+            # 42 CFR § 435.541(b)(1)(i), MI BEM 260 p. 2, WI MEH § 5.4.1:
+            # active Title II OASDI disability (SSDI) establishes Medicaid
+            # disability in MI, WI, and RI without requiring a redundant raw
+            # meets_ssi_disability_criteria flag.
+            b9_ssdi_disabled = (
+                (state == states.RI) | (state == states.MI) | (state == states.WI)
+            ) & (person("social_security_disability", period.this_year) > 0)
             b9_computed_disabled = (
                 b9_meets_dis & ~b9_engaged_in_sga
-            ) | ri_ssdi_disabled
+            ) | b9_ssdi_disabled
             b9_sga_override_disabled = (
-                b9_meets_dis
-                & ~np.asarray(
-                    person("ssi_engaged_in_sga", period.this_year), dtype=bool
+                (
+                    b9_meets_dis
+                    & ~np.asarray(
+                        person("ssi_engaged_in_sga", period.this_year), dtype=bool
+                    )
                 )
+                | b9_ssdi_disabled
                 if np.any(sga_row_explicit)
                 else b9_computed_disabled
             )
@@ -1504,6 +1543,7 @@ class medicaid_ltss_financial_pathway(Variable):
             mc_elig_reformed = _is_mc_var_reformed("is_medicare_eligible")
             mc_enr_reformed = _is_mc_var_reformed("medicare_enrolled")
             mc_p = parameters(ri_yr_sp).gov.hhs.medicare.eligibility
+            mc_min_age = float(mc_p.min_age)
             mc_gets_ssdi = person("social_security_disability", ri_yr_sp) > 0
             mc_months = person("months_receiving_social_security_disability", ri_yr_sp)
             mc_dis_elig = mc_gets_ssdi & (
@@ -1516,7 +1556,7 @@ class medicaid_ltss_financial_pathway(Variable):
                 person("is_medicare_eligible", ri_yr_sp)
                 if mc_elig_reformed
                 else where(
-                    (ri_age_sp < 65) & ~mc_row_explicit,
+                    (ri_age_sp < mc_min_age) & ~mc_row_explicit,
                     ri_mc_dis_only,
                     person("is_medicare_eligible", ri_yr_sp),
                 )
@@ -1525,7 +1565,7 @@ class medicaid_ltss_financial_pathway(Variable):
                 person("medicare_enrolled", ri_yr_sp)
                 if mc_enr_reformed
                 else where(
-                    (ri_age_sp < 65)
+                    (ri_age_sp < mc_min_age)
                     & ~mc_enr_row_explicit
                     & (ltss_age_supplied | mc_enr_direct_in),
                     False,

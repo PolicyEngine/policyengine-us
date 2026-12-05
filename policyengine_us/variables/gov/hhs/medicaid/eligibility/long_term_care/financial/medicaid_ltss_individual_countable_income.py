@@ -367,11 +367,15 @@ class medicaid_ltss_individual_countable_income(Variable):
             "medicaid_ltss_dividend_income", period
         ) or not _is_unmodified_baseline("medicaid_ltss_dividend_income", period)
         used_annual_earned = (
-            person("medicaid_ltss_reported_gross_earned_income", period) == -1
-        ) & (not direct_earned_override)
+            (person("medicaid_ltss_reported_gross_earned_income", period) == -1)
+            & (person("medicaid_ltss_gross_earned_income_override", period) < 0)
+            & (not direct_earned_override)
+        )
         used_annual_unearned = (
-            person("medicaid_ltss_reported_gross_unearned_income", period) == -1
-        ) & (not direct_unearned_override)
+            (person("medicaid_ltss_reported_gross_unearned_income", period) == -1)
+            & (person("medicaid_ltss_gross_unearned_income_override", period) < 0)
+            & (not direct_unearned_override)
+        )
         ssi_u_overridden = _has_direct_input(
             "ssi_unearned_income", year
         ) or not _is_unmodified_baseline("ssi_unearned_income", year)
@@ -1151,15 +1155,28 @@ class medicaid_ltss_individual_countable_income(Variable):
         # monthly interest/dividend report or override) or the annual stream was
         # removed from SSI unearned sources, do not deduct annual interest or
         # dividends that were never included in gross unearned income.
+        gu_ov_active = (
+            person("medicaid_ltss_gross_unearned_income_override", period) >= 0
+        )
         az_skip_annual_interest = (
             (person("medicaid_ltss_reported_interest_income", period) == -1)
             & (not direct_interest_override)
-            & (direct_unearned_override | ssi_u_opaque | (not interest_in_ssi_sources))
+            & (
+                direct_unearned_override
+                | gu_ov_active
+                | ssi_u_opaque
+                | (not interest_in_ssi_sources)
+            )
         )
         az_skip_annual_dividend = (
             (person("medicaid_ltss_reported_dividend_income", period) == -1)
             & (not direct_dividend_override)
-            & (direct_unearned_override | ssi_u_opaque | (not dividend_in_ssi_sources))
+            & (
+                direct_unearned_override
+                | gu_ov_active
+                | ssi_u_opaque
+                | (not dividend_in_ssi_sources)
+            )
         )
         az_interest_raw = where(
             (state == states.AZ) & az_skip_annual_interest, 0.0, az_interest_raw
@@ -1168,7 +1185,7 @@ class medicaid_ltss_individual_countable_income(Variable):
             (state == states.AZ) & az_skip_annual_dividend, 0.0, az_dividend_raw
         )
         if interest_in_ssi_sources and np.any(
-            (state == states.AZ) & used_annual_interest
+            (state == states.AZ) & used_annual_interest & (~az_skip_annual_interest)
         ):
             az_int_total = np.zeros_like(az_interest_raw, dtype=np.float64)
             for src in az_interest_sources:
@@ -1176,12 +1193,14 @@ class medicaid_ltss_individual_countable_income(Variable):
                     _exact_annual_64(src, recover_fn=_recover_cents_az), 0.0
                 )
             az_interest_raw = where(
-                (state == states.AZ) & used_annual_interest,
+                (state == states.AZ)
+                & used_annual_interest
+                & (~az_skip_annual_interest),
                 np.maximum(az_int_total / float(MONTHS_IN_YEAR), 0.0),
                 az_interest_raw,
             )
         if dividend_in_ssi_sources and np.any(
-            (state == states.AZ) & used_annual_dividend
+            (state == states.AZ) & used_annual_dividend & (~az_skip_annual_dividend)
         ):
             az_div_total = np.zeros_like(az_dividend_raw, dtype=np.float64)
             for src in az_dividend_sources:
@@ -1189,7 +1208,9 @@ class medicaid_ltss_individual_countable_income(Variable):
                     _exact_annual_64(src, recover_fn=_recover_cents_az), 0.0
                 )
             az_dividend_raw = where(
-                (state == states.AZ) & used_annual_dividend,
+                (state == states.AZ)
+                & used_annual_dividend
+                & (~az_skip_annual_dividend),
                 np.maximum(az_div_total / float(MONTHS_IN_YEAR), 0.0),
                 az_dividend_raw,
             )

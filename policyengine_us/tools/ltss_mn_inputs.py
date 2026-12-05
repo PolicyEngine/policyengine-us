@@ -1,5 +1,6 @@
 """Precision residual capture and sparse override preprocessing for LTSS MN inputs."""
 
+import numbers
 from contextvars import ContextVar
 from copy import deepcopy
 from functools import wraps
@@ -41,6 +42,9 @@ PRECISION_RESIDUAL_MAP = {
     "wi_medicaid_ltss_notified_deductible_amount": (
         "wi_medicaid_ltss_notified_deductible_amount_precision_residual"
     ),
+    "wi_medicaid_ltss_notified_monthly_countable_income": (
+        "wi_medicaid_ltss_notified_monthly_countable_income_precision_residual"
+    ),
 }
 
 COUNTABLE_INCOME_VAR = "medicaid_ltss_countable_income"
@@ -66,7 +70,46 @@ SSI_SGA_MARKER_VAR = "medicaid_ltss_ssi_engaged_in_sga_explicit_marker"
 SSI_DIS_VAR = "is_ssi_disabled"
 SSI_DIS_MARKER_VAR = "medicaid_ltss_is_ssi_disabled_explicit_marker"
 GROSS_U_VAR = "medicaid_ltss_gross_unearned_income"
+GROSS_U_OVERRIDE_VAR = "medicaid_ltss_gross_unearned_income_override"
 GROSS_U_MARKER_VAR = "medicaid_ltss_gross_unearned_income_explicit_marker"
+GROSS_E_VAR = "medicaid_ltss_gross_earned_income"
+GROSS_E_OVERRIDE_VAR = "medicaid_ltss_gross_earned_income_override"
+GROSS_E_MARKER_VAR = "medicaid_ltss_gross_earned_income_explicit_marker"
+SS_VAR = "social_security"
+SS_MARKER_VAR = "medicaid_ltss_social_security_explicit_marker"
+CR_VAR = "medicaid_ltss_countable_resources"
+CR_MARKER_VAR = "medicaid_ltss_countable_resources_explicit_marker"
+CS_CR_VAR = "medicaid_ltss_community_spouse_countable_resources"
+CS_CR_MARKER_VAR = "medicaid_ltss_community_spouse_countable_resources_explicit_marker"
+CSRA_VAR = "medicaid_ltss_csra"
+CSRA_MARKER_VAR = "medicaid_ltss_csra_explicit_marker"
+
+_YEAR_MARKER_VARS = (
+    AGE_VAR,
+    ABD_VAR,
+    MC_ELIG_VAR,
+    MC_ENR_VAR,
+    SSI_SGA_VAR,
+    SSI_DIS_VAR,
+    SS_VAR,
+)
+_ALL_MARKER_MAP = {
+    COST_OF_CARE_VAR: COST_OF_CARE_MARKER_VAR,
+    STUDENT_REG_VAR: STUDENT_REG_MARKER_VAR,
+    MONTHLY_AGE_VAR: MONTHLY_AGE_MARKER_VAR,
+    AGE_VAR: AGE_MARKER_VAR,
+    ABD_VAR: ABD_MARKER_VAR,
+    MC_ELIG_VAR: MC_ELIG_MARKER_VAR,
+    MC_ENR_VAR: MC_ENR_MARKER_VAR,
+    SSI_SGA_VAR: SSI_SGA_MARKER_VAR,
+    SSI_DIS_VAR: SSI_DIS_MARKER_VAR,
+    GROSS_U_VAR: GROSS_U_MARKER_VAR,
+    GROSS_E_VAR: GROSS_E_MARKER_VAR,
+    SS_VAR: SS_MARKER_VAR,
+    CR_VAR: CR_MARKER_VAR,
+    CS_CR_VAR: CS_CR_MARKER_VAR,
+    CSRA_VAR: CSRA_MARKER_VAR,
+}
 
 _IN_INVALIDATION = ContextVar("_ltss_mn_in_invalidation", default=False)
 
@@ -302,20 +345,10 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
     axes = situation.get("axes")
     people_keys = list(people.keys())
     ci_in_axes = False
+    gu_in_axes = False
+    ge_in_axes = False
     axis_periods_by_person = {
-        pk: {
-            COST_OF_CARE_VAR: set(),
-            STUDENT_REG_VAR: set(),
-            MONTHLY_AGE_VAR: set(),
-            AGE_VAR: set(),
-            ABD_VAR: set(),
-            MC_ELIG_VAR: set(),
-            MC_ENR_VAR: set(),
-            SSI_SGA_VAR: set(),
-            SSI_DIS_VAR: set(),
-            GROSS_U_VAR: set(),
-        }
-        for pk in people_keys
+        pk: {v_k: set() for v_k in _ALL_MARKER_MAP} for pk in people_keys
     }
     has_any_axis_marker = False
     if isinstance(axes, (list, tuple)):
@@ -328,26 +361,19 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
                     ax_p = ax.get("period", default_period)
                     if ax_name == COUNTABLE_INCOME_VAR:
                         ci_in_axes = True
-                    elif (
-                        ax_name
-                        in (
-                            COST_OF_CARE_VAR,
-                            STUDENT_REG_VAR,
-                            MONTHLY_AGE_VAR,
-                            AGE_VAR,
-                            ABD_VAR,
-                            MC_ELIG_VAR,
-                            MC_ENR_VAR,
-                            SSI_SGA_VAR,
-                            SSI_DIS_VAR,
-                            GROSS_U_VAR,
-                        )
-                        and ax_p is not None
-                    ):
+                    elif ax_name == GROSS_U_VAR:
+                        gu_in_axes = True
+                    elif ax_name == GROSS_E_VAR:
+                        ge_in_axes = True
+                    if ax_name in _ALL_MARKER_MAP and ax_p is not None:
                         ax_idx = ax.get("index", 0)
                         target_keys = []
-                        if isinstance(ax_idx, int) and 0 <= ax_idx < len(people_keys):
-                            target_keys = [people_keys[ax_idx]]
+                        if (
+                            isinstance(ax_idx, numbers.Integral)
+                            and not isinstance(ax_idx, bool)
+                            and 0 <= int(ax_idx) < len(people_keys)
+                        ):
+                            target_keys = [people_keys[int(ax_idx)]]
                         elif (
                             isinstance(ax_idx, str) and ax_idx in axis_periods_by_person
                         ):
@@ -363,16 +389,7 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
             continue
         if (
             (not ci_in_axes and COUNTABLE_INCOME_VAR in p_data)
-            or COST_OF_CARE_VAR in p_data
-            or STUDENT_REG_VAR in p_data
-            or MONTHLY_AGE_VAR in p_data
-            or AGE_VAR in p_data
-            or ABD_VAR in p_data
-            or MC_ELIG_VAR in p_data
-            or MC_ENR_VAR in p_data
-            or SSI_SGA_VAR in p_data
-            or SSI_DIS_VAR in p_data
-            or GROSS_U_VAR in p_data
+            or any(k in p_data for k in _ALL_MARKER_MAP)
             or any(k in p_data for k in PRECISION_RESIDUAL_MAP)
         ):
             needs_copy = True
@@ -415,15 +432,7 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
                 )
                 dp_key = (
                     str(pe_periods.period(default_period).this_year)
-                    if var_key
-                    in (
-                        AGE_VAR,
-                        ABD_VAR,
-                        MC_ELIG_VAR,
-                        MC_ENR_VAR,
-                        SSI_SGA_VAR,
-                        SSI_DIS_VAR,
-                    )
+                    if var_key in _YEAR_MARKER_VARS
                     else str(default_period)
                 )
                 m_dict[dp_key] = True
@@ -435,45 +444,8 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
         if not isinstance(p_data, dict):
             continue
         p_ax = axis_periods_by_person.get(p_key, {})
-        _mark_periods(
-            p_data,
-            COST_OF_CARE_VAR,
-            COST_OF_CARE_MARKER_VAR,
-            p_ax.get(COST_OF_CARE_VAR, set()),
-        )
-        _mark_periods(
-            p_data,
-            STUDENT_REG_VAR,
-            STUDENT_REG_MARKER_VAR,
-            p_ax.get(STUDENT_REG_VAR, set()),
-        )
-        _mark_periods(
-            p_data,
-            MONTHLY_AGE_VAR,
-            MONTHLY_AGE_MARKER_VAR,
-            p_ax.get(MONTHLY_AGE_VAR, set()),
-        )
-        _mark_periods(p_data, AGE_VAR, AGE_MARKER_VAR, p_ax.get(AGE_VAR, set()))
-        _mark_periods(p_data, ABD_VAR, ABD_MARKER_VAR, p_ax.get(ABD_VAR, set()))
-        _mark_periods(
-            p_data, MC_ELIG_VAR, MC_ELIG_MARKER_VAR, p_ax.get(MC_ELIG_VAR, set())
-        )
-        _mark_periods(
-            p_data, MC_ENR_VAR, MC_ENR_MARKER_VAR, p_ax.get(MC_ENR_VAR, set())
-        )
-        _mark_periods(
-            p_data, SSI_SGA_VAR, SSI_SGA_MARKER_VAR, p_ax.get(SSI_SGA_VAR, set())
-        )
-        _mark_periods(
-            p_data, SSI_DIS_VAR, SSI_DIS_MARKER_VAR, p_ax.get(SSI_DIS_VAR, set())
-        )
-        _mark_periods(
-            p_data, GROSS_U_VAR, GROSS_U_MARKER_VAR, p_ax.get(GROSS_U_VAR, set())
-        )
-        if not ci_in_axes and COUNTABLE_INCOME_VAR in p_data:
-            raw_val = p_data.pop(COUNTABLE_INCOME_VAR)
-            if COUNTABLE_INCOME_OVERRIDE_VAR not in p_data:
-                p_data[COUNTABLE_INCOME_OVERRIDE_VAR] = raw_val
+        for v_k, m_k in _ALL_MARKER_MAP.items():
+            _mark_periods(p_data, v_k, m_k, p_ax.get(v_k, set()))
         for var_name, res_name in PRECISION_RESIDUAL_MAP.items():
             if var_name not in p_data:
                 continue
@@ -494,6 +466,18 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
                 r = _scalar_residual(raw_val)
                 if r != 0.0:
                     p_data[res_name] = r
+        if not ci_in_axes and COUNTABLE_INCOME_VAR in p_data:
+            raw_val = p_data.pop(COUNTABLE_INCOME_VAR)
+            if COUNTABLE_INCOME_OVERRIDE_VAR not in p_data:
+                p_data[COUNTABLE_INCOME_OVERRIDE_VAR] = raw_val
+        if not gu_in_axes and GROSS_U_VAR in p_data:
+            raw_val = p_data.pop(GROSS_U_VAR)
+            if GROSS_U_OVERRIDE_VAR not in p_data:
+                p_data[GROSS_U_OVERRIDE_VAR] = raw_val
+        if not ge_in_axes and GROSS_E_VAR in p_data:
+            raw_val = p_data.pop(GROSS_E_VAR)
+            if GROSS_E_OVERRIDE_VAR not in p_data:
+                p_data[GROSS_E_OVERRIDE_VAR] = raw_val
     return out
 
 
@@ -512,6 +496,118 @@ def install_ltss_mn_input_hooks():
 
         wrapped_build_from_entities._tracks_ltss_mn_builder_load = True
         SimulationBuilder.build_from_entities = wrapped_build_from_entities
+
+    expand_axes = SimulationBuilder.expand_axes
+    if not getattr(expand_axes, "_captures_ltss_mn_axis_precision", False):
+
+        @wraps(expand_axes)
+        def wrapped_expand_axes(self, *args, **kwargs):
+            result = expand_axes(self, *args, **kwargs)
+            axes_list = getattr(self, "axes", None)
+            if not axes_list:
+                return result
+            has_prec_axis = any(
+                isinstance(ax, dict) and ax.get("name") in PRECISION_RESIDUAL_MAP
+                for parallel_axes in axes_list
+                if parallel_axes
+                for ax in parallel_axes
+            )
+            if not has_prec_axis:
+                return result
+            axes_counts = [
+                parallel_axes[0]["count"]
+                for parallel_axes in axes_list
+                if parallel_axes
+            ]
+            if not axes_counts:
+                return result
+            cell_count = int(np.prod(axes_counts))
+
+            def _apply_axis_precision(
+                ax_name, res_name, ax_idx, ax_p, step, vals64, total_cells
+            ):
+                if res_name is None or res_name not in self.variable_entities:
+                    return
+                src_arr = self.get_input(ax_name, ax_p)
+                if src_arr is not None and src_arr.size >= total_cells * step:
+                    stored64 = np.asarray(
+                        src_arr[ax_idx::step], dtype=np.float32
+                    ).astype(np.float64)
+                else:
+                    stored64 = vals64.astype(np.float32).astype(np.float64)
+                res_vals = (vals64 - stored64).astype(np.float32)
+                res_arr = self.get_input(res_name, ax_p)
+                if res_arr is None:
+                    res_arr = np.zeros(total_cells * step, dtype=np.float32)
+                else:
+                    res_arr = np.array(res_arr, dtype=np.float32, copy=True)
+                res_arr[ax_idx::step] = res_vals
+                self.input_buffer.setdefault(res_name, {})[ax_p] = res_arr
+
+            if len(axes_list) == 1:
+                parallel_axes = axes_list[0]
+                axis_count = parallel_axes[0]["count"]
+                for axis in parallel_axes:
+                    ax_name = axis.get("name")
+                    res_name = PRECISION_RESIDUAL_MAP.get(ax_name)
+                    if res_name is None:
+                        continue
+                    ax_entity = self.get_variable_entity(ax_name)
+                    step = self.entity_counts[ax_entity.plural]
+                    ax_idx = int(axis.get("index", 0))
+                    ax_p = str(
+                        pe_periods.period(axis.get("period") or self.default_period)
+                    )
+                    if axis_count == 1:
+                        vals64 = np.array([float(axis["min"])], dtype=np.float64)
+                    else:
+                        vals64 = np.linspace(
+                            float(axis["min"]),
+                            float(axis["max"]),
+                            int(axis_count),
+                            dtype=np.float64,
+                        )
+                    _apply_axis_precision(
+                        ax_name, res_name, ax_idx, ax_p, step, vals64, cell_count
+                    )
+            else:
+                grids = np.meshgrid(
+                    *[np.arange(c, dtype=np.intp) for c in axes_counts],
+                    indexing="ij",
+                )
+                for dim_idx, parallel_axes in enumerate(axes_list):
+                    if not parallel_axes:
+                        continue
+                    axis_count = parallel_axes[0]["count"]
+                    dim_flat = grids[dim_idx].ravel()
+                    for axis in parallel_axes:
+                        ax_name = axis.get("name")
+                        res_name = PRECISION_RESIDUAL_MAP.get(ax_name)
+                        if res_name is None:
+                            continue
+                        ax_entity = self.get_variable_entity(ax_name)
+                        step = self.entity_counts[ax_entity.plural]
+                        ax_idx = int(axis.get("index", 0))
+                        ax_p = str(
+                            pe_periods.period(axis.get("period") or self.default_period)
+                        )
+                        if axis_count == 1:
+                            base_vals = np.array([float(axis["min"])], dtype=np.float64)
+                        else:
+                            base_vals = np.linspace(
+                                float(axis["min"]),
+                                float(axis["max"]),
+                                int(axis_count),
+                                dtype=np.float64,
+                            )
+                        vals64 = base_vals[dim_flat]
+                        _apply_axis_precision(
+                            ax_name, res_name, ax_idx, ax_p, step, vals64, cell_count
+                        )
+            return result
+
+        wrapped_expand_axes._captures_ltss_mn_axis_precision = True
+        SimulationBuilder.expand_axes = wrapped_expand_axes
 
     set_input = Holder.set_input
     if getattr(set_input, "_captures_ltss_mn_precision", False):
@@ -625,10 +721,40 @@ def install_ltss_mn_input_hooks():
     def set_input_with_ltss_precision(holder, period, array, branch_name="default"):
         var_name = holder.variable.name
         res_name = PRECISION_RESIDUAL_MAP.get(var_name)
+        in_builder = _IN_BUILDER_LOAD.get()
+        sim = getattr(holder, "simulation", None)
+        ltss_active = (
+            sim is not None
+            and not in_builder
+            and not _IN_INVALIDATION.get()
+            and not holder.variable.is_neutralized
+            and not var_name.endswith("_precision_residual")
+            and not var_name.endswith("_explicit_marker")
+            and not var_name.endswith("_explicit_input_marker")
+            and _needs_ltss_invalidation(sim, branch_name=branch_name)
+        )
+        is_noop_write = False
+        if ltss_active:
+            try:
+                if period in holder.get_input_periods(branch_name=branch_name):
+                    prev_arr = holder.get_array(period, branch_name=branch_name)
+                    if prev_arr is not None:
+                        prev_np = np.asarray(prev_arr)
+                        new_np = np.asarray(array)
+                        if prev_np.shape == new_np.shape:
+                            if np.issubdtype(prev_np.dtype, np.floating):
+                                new_cast = new_np.astype(prev_np.dtype, copy=False)
+                                is_noop_write = bool(
+                                    np.array_equal(prev_np, new_cast, equal_nan=True)
+                                )
+                            else:
+                                is_noop_write = bool(np.array_equal(prev_np, new_np))
+            except Exception:
+                is_noop_write = False
         residual = None
         if (
             res_name is not None
-            and not _IN_BUILDER_LOAD.get()
+            and not in_builder
             and not holder.variable.is_neutralized
         ):
             try:
@@ -639,75 +765,56 @@ def install_ltss_mn_input_hooks():
                 residual = diff.astype(np.float32)
             except (TypeError, ValueError, OverflowError, SyntaxError):
                 residual = None
+            if is_noop_write and residual is not None and sim is not None:
+                try:
+                    if res_name in sim.tax_benefit_system.variables:
+                        rh = sim.get_holder(res_name)
+                        prev_r = rh.get_array(period, branch_name=branch_name)
+                        if prev_r is None or not np.array_equal(
+                            np.asarray(prev_r), residual, equal_nan=True
+                        ):
+                            is_noop_write = False
+                except Exception:
+                    is_noop_write = False
         result = set_input(holder, period, array, branch_name)
-        sim = getattr(holder, "simulation", None)
         if residual is not None:
             if sim is not None and res_name in sim.tax_benefit_system.variables:
                 res_holder = sim.get_holder(res_name)
                 if not res_holder.variable.is_neutralized:
                     set_input(res_holder, period, residual, branch_name)
         if (
-            var_name == COST_OF_CARE_VAR
-            and not _IN_BUILDER_LOAD.get()
+            var_name in (COUNTABLE_INCOME_VAR, GROSS_U_VAR, GROSS_E_VAR)
+            and not in_builder
             and not holder.variable.is_neutralized
         ):
-            if (
-                sim is not None
-                and COST_OF_CARE_MARKER_VAR in sim.tax_benefit_system.variables
-            ):
-                m_holder = sim.get_holder(COST_OF_CARE_MARKER_VAR)
-                if not m_holder.variable.is_neutralized:
-                    arr_in = np.asarray(array)
-                    m_val = (
-                        np.ones(arr_in.shape, dtype=bool) if arr_in.ndim > 0 else True
-                    )
-                    set_input(m_holder, period, m_val, branch_name)
-        if (
-            var_name == COUNTABLE_INCOME_VAR
-            and not _IN_BUILDER_LOAD.get()
-            and not holder.variable.is_neutralized
-        ):
-            if (
-                sim is not None
-                and COUNTABLE_INCOME_OVERRIDE_VAR in sim.tax_benefit_system.variables
-            ):
+            ov_name = {
+                COUNTABLE_INCOME_VAR: COUNTABLE_INCOME_OVERRIDE_VAR,
+                GROSS_U_VAR: GROSS_U_OVERRIDE_VAR,
+                GROSS_E_VAR: GROSS_E_OVERRIDE_VAR,
+            }[var_name]
+            if sim is not None and ov_name in sim.tax_benefit_system.variables:
                 try:
                     arr64 = _to_float64_array(array)
                 except (TypeError, ValueError, OverflowError, SyntaxError):
                     arr64 = None
                 if arr64 is not None:
-                    ov_holder = sim.get_holder(COUNTABLE_INCOME_OVERRIDE_VAR)
+                    ov_holder = sim.get_holder(ov_name)
                     if not ov_holder.variable.is_neutralized:
-                        set_input(
-                            ov_holder, period, arr64.astype(np.float32), branch_name
-                        )
-        if (
-            var_name
-            in (
-                STUDENT_REG_VAR,
-                MONTHLY_AGE_VAR,
-                AGE_VAR,
-                ABD_VAR,
-                MC_ELIG_VAR,
-                MC_ENR_VAR,
-                SSI_SGA_VAR,
-                SSI_DIS_VAR,
-                GROSS_U_VAR,
-            )
-            and not _IN_BUILDER_LOAD.get()
-            and not holder.variable.is_neutralized
-        ):
-            m_var = {
-                STUDENT_REG_VAR: STUDENT_REG_MARKER_VAR,
-                MONTHLY_AGE_VAR: MONTHLY_AGE_MARKER_VAR,
-                AGE_VAR: AGE_MARKER_VAR,
-                ABD_VAR: ABD_MARKER_VAR,
-                MC_ELIG_VAR: MC_ELIG_MARKER_VAR,
-                MC_ENR_VAR: MC_ENR_MARKER_VAR,
-                SSI_SGA_VAR: SSI_SGA_MARKER_VAR,
-                SSI_DIS_VAR: SSI_DIS_MARKER_VAR,
-                GROSS_U_VAR: GROSS_U_MARKER_VAR,
-            }[var_name]
+                        ov_new = arr64.astype(np.float32)
+                        if is_noop_write:
+                            try:
+                                prev_ov = ov_holder.get_array(
+                                    period, branch_name=branch_name
+                                )
+                                if prev_ov is None or not np.array_equal(
+                                    np.asarray(prev_ov), ov_new, equal_nan=True
+                                ):
+                                    is_noop_write = False
+                            except Exception:
+                                is_noop_write = False
+                        set_input(ov_holder, period, ov_new, branch_name)
+        m_var = _ALL_MARKER_MAP.get(var_name)
+        if m_var is not None and not in_builder and not holder.variable.is_neutralized:
             if sim is not None and m_var in sim.tax_benefit_system.variables:
                 sm_holder = sim.get_holder(m_var)
                 if not sm_holder.variable.is_neutralized:
@@ -715,17 +822,20 @@ def install_ltss_mn_input_hooks():
                     m_val = (
                         np.ones(arr_in.shape, dtype=bool) if arr_in.ndim > 0 else True
                     )
+                    if is_noop_write:
+                        try:
+                            prev_m = sm_holder.get_array(
+                                period, branch_name=branch_name
+                            )
+                            if prev_m is None or not np.array_equal(
+                                np.asarray(prev_m, dtype=bool),
+                                np.broadcast_to(m_val, np.asarray(prev_m).shape),
+                            ):
+                                is_noop_write = False
+                        except Exception:
+                            is_noop_write = False
                     set_input(sm_holder, period, m_val, branch_name)
-        if (
-            sim is not None
-            and not _IN_BUILDER_LOAD.get()
-            and not _IN_INVALIDATION.get()
-            and not holder.variable.is_neutralized
-            and not var_name.endswith("_precision_residual")
-            and not var_name.endswith("_explicit_marker")
-            and not var_name.endswith("_explicit_input_marker")
-            and _needs_ltss_invalidation(sim, branch_name=branch_name)
-        ):
+        if ltss_active and not is_noop_write:
             tok_inv = _IN_INVALIDATION.set(True)
             try:
                 _invalidate_ltss_downstream(
@@ -757,43 +867,14 @@ def install_ltss_mn_input_hooks():
                 return result
             cleanup_vars = []
             if var_name == COUNTABLE_INCOME_VAR:
-                cleanup_vars.extend(
-                    [
-                        COUNTABLE_INCOME_OVERRIDE_VAR,
-                        "medicaid_ltss_countable_income_precision_residual",
-                    ]
-                )
-            elif var_name == COST_OF_CARE_VAR:
-                cleanup_vars.extend(
-                    [
-                        COST_OF_CARE_MARKER_VAR,
-                        "medicaid_ltss_cost_of_care_precision_residual",
-                    ]
-                )
-            elif var_name == STUDENT_REG_VAR:
-                cleanup_vars.append(STUDENT_REG_MARKER_VAR)
-            elif var_name == MONTHLY_AGE_VAR:
-                cleanup_vars.append(MONTHLY_AGE_MARKER_VAR)
-            elif var_name == AGE_VAR:
-                cleanup_vars.append(AGE_MARKER_VAR)
-            elif var_name == ABD_VAR:
-                cleanup_vars.append(ABD_MARKER_VAR)
-            elif var_name == MC_ELIG_VAR:
-                cleanup_vars.append(MC_ELIG_MARKER_VAR)
-            elif var_name == MC_ENR_VAR:
-                cleanup_vars.append(MC_ENR_MARKER_VAR)
-            elif var_name == SSI_SGA_VAR:
-                cleanup_vars.append(SSI_SGA_MARKER_VAR)
-            elif var_name == SSI_DIS_VAR:
-                cleanup_vars.append(SSI_DIS_MARKER_VAR)
+                cleanup_vars.append(COUNTABLE_INCOME_OVERRIDE_VAR)
             elif var_name == GROSS_U_VAR:
-                cleanup_vars.extend(
-                    [
-                        GROSS_U_MARKER_VAR,
-                        PRECISION_RESIDUAL_MAP[GROSS_U_VAR],
-                    ]
-                )
-            elif var_name in PRECISION_RESIDUAL_MAP:
+                cleanup_vars.append(GROSS_U_OVERRIDE_VAR)
+            elif var_name == GROSS_E_VAR:
+                cleanup_vars.append(GROSS_E_OVERRIDE_VAR)
+            if var_name in _ALL_MARKER_MAP:
+                cleanup_vars.append(_ALL_MARKER_MAP[var_name])
+            if var_name in PRECISION_RESIDUAL_MAP:
                 cleanup_vars.append(PRECISION_RESIDUAL_MAP[var_name])
             bn = kwargs.get(
                 "branch_name",

@@ -6045,7 +6045,8 @@ def test_batch9_round10_regressions():
         == "UNMODELED"
     )
 
-    # P2 #1: Parameter path in gov.ssa.ssi.income.sources.earned does not crash MI SGA.
+    # P2 #1: Parameter path in gov.ssa.ssi.income.sources.earned does not crash MI SGA
+    # or is_medicaid_ltss_income_eligible even without a reported wages override.
     earned_param_reform = Reform.from_dict(
         {
             "gov.ssa.ssi.income.sources.earned": {
@@ -6065,10 +6066,10 @@ def test_batch9_round10_regressions():
                 "a": {
                     "age": {YEAR: 50},
                     "meets_ssi_disability_criteria": {YEAR: True},
+                    "employment_income": {YEAR: 12_000.0},
                     "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
                     "medicaid_ltss_waiver": {PERIOD: "NONE"},
                     "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 1_000.0},
                 }
             },
             "marital_units": {"m": {"members": ["a"]}},
@@ -6080,4 +6081,108 @@ def test_batch9_round10_regressions():
             0
         ]
         == "SPECIAL_INCOME"
+    )
+    assert bool(sim_mi_ep.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # R11 P1 #7: 3-point sweep of wi_medicaid_ltss_notified_deductible_amount from
+    # $132,000.00 to $132,000.02 captures exact float64 residual at midpoint $132,000.01.
+    sim_wi_ax = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 30_000.0,
+                        "2026-08": 30_000.0,
+                        "2026-09": 30_000.0,
+                        "2026-10": 30_000.0,
+                        "2026-11": 30_000.0,
+                        "2026-12": 30_000.0,
+                    },
+                    "medicaid_ltss_medically_needy_expenses": {PERIOD: 132_000.01},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "WI"}}},
+            "axes": [
+                [
+                    {
+                        "name": "wi_medicaid_ltss_notified_deductible_amount",
+                        "min": 132_000.00,
+                        "max": 132_000.02,
+                        "count": 3,
+                        "period": PERIOD,
+                    }
+                ]
+            ],
+        }
+    )
+    wi_ax_el = sim_wi_ax.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(
+        bool
+    )
+    assert list(wi_ax_el) == [True, True, False]
+
+    # R11 P1 #10: Lowering Medicare min_age to 60 makes an otherwise qualifying 62yo
+    # RI applicant Medicare-eligible and routes them to SPECIAL_INCOME / True.
+    mc_age60_reform = Reform.from_dict(
+        {"gov.hhs.medicare.eligibility.min_age": {"2026-01-01.2100-12-31": 60}},
+        country_id="us",
+    )
+    sim_ri_mc60 = Simulation(
+        reform=mc_age60_reform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 62},
+                    "meets_ssi_disability_criteria": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "RI"}}},
+        },
+    )
+    assert bool(sim_ri_mc60.calculate("is_medicare_eligible", YEAR)[0])
+    assert (
+        sim_ri_mc60.calculate(
+            "medicaid_ltss_financial_pathway", PERIOD
+        ).decode_to_str()[0]
+        == "SPECIAL_INCOME"
+    )
+    assert bool(sim_ri_mc60.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # R11 P2 #2: Same-value write inside a child branch preserves unrelated cached arrays
+    # even when the simulation has never calculated LTSS.
+    from policyengine_core import periods as pe_periods
+
+    sim_noop = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 40},
+                    "employment_income": {YEAR: 50_000.0},
+                    "taxable_pension_income": {YEAR: 12_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "MI"}}},
+        }
+    )
+    br_noop = sim_noop.get_branch("child_noop")
+    br_noop.set_input("employment_income", YEAR, [50_000.0])
+    _ = br_noop.calculate("is_adult", YEAR)
+    adult_h = br_noop.get_holder("is_adult")
+    assert pe_periods.period(YEAR) in adult_h.get_known_periods(
+        branch_name=br_noop.branch_name
+    )
+    br_noop.set_input("employment_income", YEAR, [50_000.0])
+    assert pe_periods.period(YEAR) in adult_h.get_known_periods(
+        branch_name=br_noop.branch_name
     )

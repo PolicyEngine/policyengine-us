@@ -19,8 +19,10 @@ class medicaid_ltss_excluded_impairment_related_work_expenses(Variable):
         "at this person's work income remaining outside a qualified "
         "income trust. Individual and couple budgets further cap the "
         "deduction at earnings left after the $20 and $65 exclusions; "
-        "expenses cannot reduce unearned income. Disability, blindness, "
-        "and age use the existing annual facts."
+        "expenses cannot reduce unearned income. Disability and blindness use "
+        "the existing annual facts; Michigan, Wisconsin, and Rhode Island "
+        "honor explicit monthly_age inputs when supplied (falling back to "
+        "annual age when omitted)."
     )
     reference = (
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=5",
