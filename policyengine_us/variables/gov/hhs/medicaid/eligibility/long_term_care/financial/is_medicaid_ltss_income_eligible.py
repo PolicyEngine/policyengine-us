@@ -704,10 +704,19 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 else ent_path
                             )
                             _ce_h = sim_chk.get_holder(v_name)
-                            if _ce_h is not None and (
-                                target_period.this_year
-                                in set(_ce_h.get_input_periods(branch_name=branch_name))
-                            ):
+                            _ce_has_yr_in = False
+                            if _ce_h is not None:
+                                _ce_in_ps = set(
+                                    _ce_h.get_input_periods(branch_name=branch_name)
+                                ) & set(
+                                    _ce_h.get_known_periods(branch_name=branch_name)
+                                )
+                                _ce_has_yr_in = any(
+                                    target_period.this_year.contains(_ip)
+                                    or _ip.contains(target_period.this_year)
+                                    for _ip in _ce_in_ps
+                                )
+                            if _ce_has_yr_in:
                                 if _ce_is_pure_leaf_alias(v_name, _int_leaf_set):
                                     _cross_ent_int_terms.append(
                                         (sign_in, v_name, _next_path)
@@ -1210,23 +1219,35 @@ class is_medicaid_ltss_income_eligible(Variable):
                     max_(person("medicaid_ltss_dividend_income", target_period), 0)
                 ),
             )
-            mn_ssi_int_div_mixed = np.maximum(
-                np.where(
-                    ssi_u_uses_annual_int_src,
-                    _active_annual_int_signed64(yr_t) / float(MONTHS_IN_YEAR),
-                    mn_ssi_int_raw,
-                )
-                + np.where(
-                    ssi_u_uses_annual_div_src,
-                    _active_annual_div_signed64(yr_t) / float(MONTHS_IN_YEAR),
-                    mn_ssi_div_raw,
-                )
-                + np.where(
-                    ssi_u_uses_annual_int_src | ssi_u_uses_annual_div_src,
-                    _active_annual_combined_signed64(yr_t) / float(MONTHS_IN_YEAR),
+            _ann_int_mo = _active_annual_int_signed64(yr_t) / float(MONTHS_IN_YEAR)
+            _ann_div_mo = _active_annual_div_signed64(yr_t) / float(MONTHS_IN_YEAR)
+            _ann_comb_mo = _active_annual_combined_signed64(yr_t) / float(
+                MONTHS_IN_YEAR
+            )
+            mn_ssi_int_div_mixed = np.where(
+                ssi_u_uses_annual_int_src & (~ssi_u_uses_annual_div_src),
+                np.maximum(
+                    _ann_int_mo
+                    + np.where(
+                        _ann_comb_mo > 0.0,
+                        np.maximum(_ann_comb_mo, mn_ssi_div_raw),
+                        _ann_comb_mo + mn_ssi_div_raw,
+                    ),
                     0.0,
                 ),
-                0.0,
+                np.where(
+                    (~ssi_u_uses_annual_int_src) & ssi_u_uses_annual_div_src,
+                    np.maximum(
+                        _ann_div_mo
+                        + np.where(
+                            _ann_comb_mo > 0.0,
+                            np.maximum(_ann_comb_mo, mn_ssi_int_raw),
+                            _ann_comb_mo + mn_ssi_int_raw,
+                        ),
+                        0.0,
+                    ),
+                    np.maximum(mn_ssi_int_raw + mn_ssi_div_raw, 0.0),
+                ),
             )
             mn_ssi_int_div_raw = np.where(
                 ssi_u_uses_annual_int_src & ssi_u_uses_annual_div_src,

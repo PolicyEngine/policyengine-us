@@ -9749,3 +9749,89 @@ def test_batch8_round13_regressions():
     assert bool(
         sim_r26_zero_div.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+
+    # R27 P2 #1: Directly supplied monthly household interest alias ($372 in July)
+    # is collected by _collect_ce_int_div and excluded -> $2,520 <= $2,550 -> True.
+    class _HhMonthlyIntAliasR27(Reform):
+        def apply(self):
+            from policyengine_us.model_api import Household, MONTH, USD, Variable, YEAR
+
+            class r27_hh_monthly_int_alias(Variable):
+                value_type = float
+                entity = Household
+                label = "R27 household monthly interest alias"
+                definition_period = MONTH
+                unit = USD
+                adds = ["interest_income"]
+
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                label = "SSI unearned income"
+                definition_period = YEAR
+                unit = USD
+                adds = [
+                    "taxable_private_pension_income",
+                    "r27_hh_monthly_int_alias",
+                ]
+
+            if "r27_hh_monthly_int_alias" not in self.variables:
+                self.add_variable(r27_hh_monthly_int_alias)
+            else:
+                self.replace_variable(r27_hh_monthly_int_alias)
+            self.replace_variable(ssi_unearned_income)
+
+    sim_r27_hh_int = Simulation(
+        reform=_HhMonthlyIntAliasR27,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 36_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_560.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {
+                "h": {
+                    "members": ["a"],
+                    "state_code": {YEAR: "PA"},
+                    "r27_hh_monthly_int_alias": {PERIOD: 372.0},
+                }
+            },
+        },
+    )
+    assert bool(sim_r27_hh_int.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # R27 P2 #2: Directly supplied $372 annual combined alias ($31/mo) with $10/mo
+    # reported dividends in all 6 months must NOT double-deduct ($31 once, not $41)
+    # -> at $2,550 monthly care, 6-mo balance is $2,580 > $2,550 -> False.
+    sim_r27_no_double = Simulation(
+        reform=_PersonCombAliasReformR25,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 36_000.0},
+                    "r25_person_int_div": {YEAR: 372.0},
+                    "medicaid_ltss_reported_dividend_income": {
+                        f"2026-{m:02d}": 10.0 for m in range(7, 13)
+                    },
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_550.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert not bool(
+        sim_r27_no_double.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )
