@@ -12855,3 +12855,169 @@ def test_batch6_round47_regressions():
     )
     del sim_r49_df
     gc.collect()
+
+    # R50 P2 #1: Annual LTCI set_input supports Core numexpr expressions ("70 ** 2 - 700")
+    # on synthetic-month paths, and a rejected NaN write never mutates _inputs_set,
+    # _input_epoch, or macro_cache_read on a refresh-only child branch.
+    sim_r50_expr = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                }
+            },
+            "marital_units": {"m1": {"members": ["a"]}},
+            "households": {"h1": {"members": ["a"], "state_code": {YEAR: "CO"}}},
+        },
+    )
+    sim_r50_expr.get_holder("medicaid_ltss_long_term_care_insurance_income").set_input(
+        pe_period(PERIOD), [0.0], branch_name="default"
+    )
+    sim_r50_expr.get_holder("medicaid_ltss_ltci_explicit_input_marker").set_input(
+        pe_period(PERIOD), [False], branch_name="default"
+    )
+    sim_r50_expr.set_input(
+        "medicaid_ltss_long_term_care_insurance_income", YEAR, "70 ** 2 - 700"
+    )
+    assert float(
+        sim_r50_expr.calculate(
+            "medicaid_ltss_long_term_care_insurance_income", "2026-01"
+        )[0]
+    ) == pytest.approx(350.0, abs=0.01)
+    # Refresh-only child branch: rejected NaN must leave _inputs_set, _input_epoch,
+    # and macro_cache_read completely untouched.
+    sim_r50_nan = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                }
+            },
+            "marital_units": {"m1": {"members": ["a"]}},
+            "households": {"h1": {"members": ["a"], "state_code": {YEAR: "AR"}}},
+        },
+    )
+    child_nan = sim_r50_nan.get_branch("child_r50_nan")
+    child_nan.set_input(
+        "medicaid_ltss_long_term_care_insurance_income", PERIOD, [400.0]
+    )
+    ltci_h_nan = child_nan.get_holder("medicaid_ltss_long_term_care_insurance_income")
+    ltci_h_nan._ltss_formula_refresh_only = {(child_nan.branch_name, pe_period(PERIOD))}
+    child_nan.macro_cache_read = True
+    pre_inputs_set = getattr(child_nan, "_inputs_set", None)
+    pre_epoch = getattr(child_nan, "_input_epoch", None)
+    with pytest.raises(ValueError):
+        child_nan.set_input(
+            "medicaid_ltss_long_term_care_insurance_income", YEAR, [float("nan")]
+        )
+    assert getattr(child_nan, "_inputs_set", None) == pre_inputs_set
+    assert getattr(child_nan, "_input_epoch", None) == pre_epoch
+    assert child_nan.macro_cache_read is True
+    del child_nan, sim_r50_nan, sim_r50_expr
+    gc.collect()
+
+    # R50 P2 #2: Mixed CSRA reporting matches solo Core under (a) defined_for excluding
+    # all non-override rows (formula must not run), (b) variadic *args formula
+    # (co_argcount == 2 -> 2 args, returning 123), and (c) adds reform (returning 43210).
+    class _CsraR50DefinedForSkip(Reform):
+        def apply(self):
+            class r50_allow_none(Variable):
+                value_type = bool
+                entity = Person
+                definition_period = PE_MONTH
+                label = "R50 defined_for skip"
+
+                def formula(person, period, parameters):
+                    return person("age", period.this_year) >= 90
+
+            class medicaid_ltss_csra(Variable):
+                defined_for = "r50_allow_none"
+
+                def formula_2026_01_01(person, period, parameters):
+                    raise RuntimeError("must not run when non-override rows excluded")
+
+            if "r50_allow_none" not in self.variables:
+                self.add_variable(r50_allow_none)
+            self.update_variable(medicaid_ltss_csra)
+
+    class _CsraR50Variadic(Reform):
+        def apply(self):
+            class medicaid_ltss_csra(Variable):
+                def formula_2026_01_01(person, period, *args):
+                    return 123.0 if len(args) == 0 else 456.0
+
+            self.update_variable(medicaid_ltss_csra)
+
+    class _CsraR50Adds(Reform):
+        def apply(self):
+            class r50_csra_addend(Variable):
+                value_type = float
+                entity = Person
+                definition_period = PE_MONTH
+                label = "R50 CSRA addend"
+
+                def formula(person, period, parameters):
+                    return 43_210.0
+
+            class medicaid_ltss_csra(Variable):
+                value_type = float
+                entity = Person
+                definition_period = PE_MONTH
+                label = "CSRA adds reform"
+                adds = ["r50_csra_addend"]
+
+            if "r50_csra_addend" not in self.variables:
+                self.add_variable(r50_csra_addend)
+            self.replace_variable(medicaid_ltss_csra)
+
+    _r50_mixed_sit = {
+        "people": {
+            "ok_non_override": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_has_community_spouse": {PERIOD: True},
+            },
+            "other_dollar": {
+                "age": {YEAR: 85},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                "medicaid_ltss_csra": {PERIOD: 50_000.0},
+            },
+        },
+        "marital_units": {
+            "m1": {"members": ["ok_non_override"]},
+            "m2": {"members": ["other_dollar"]},
+        },
+        "households": {
+            "h1": {"members": ["ok_non_override"], "state_code": {YEAR: "OK"}},
+            "h2": {"members": ["other_dollar"], "state_code": {YEAR: "OK"}},
+        },
+    }
+    sim_r50_df = Simulation(reform=_CsraR50DefinedForSkip, situation=_r50_mixed_sit)
+    assert list(sim_r50_df.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [0.0, 50_000.0], abs=0.01
+    )
+    sim_r50_var = Simulation(reform=_CsraR50Variadic, situation=_r50_mixed_sit)
+    assert list(sim_r50_var.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [123.0, 50_000.0], abs=0.01
+    )
+    sim_r50_adds = Simulation(reform=_CsraR50Adds, situation=_r50_mixed_sit)
+    assert list(sim_r50_adds.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [43_210.0, 50_000.0], abs=0.01
+    )
+    del sim_r50_df, sim_r50_var, sim_r50_adds
+    gc.collect()
