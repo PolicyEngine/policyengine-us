@@ -10,7 +10,6 @@ class medicaid_ltss_reported_gross_earned_income_precision_residual(Variable):
     default_value = 0
     documentation = (
         "Internal float64-minus-float32 precision residual for "
-        "medicaid_ltss_reported_gross_earned_income (and direct "
-        "medicaid_ltss_gross_earned_income inputs) so cent-exact boundaries "
+        "medicaid_ltss_reported_gross_earned_income so cent-exact boundaries "
         "above $131,072 are preserved without changing input schemas."
     )

@@ -648,6 +648,9 @@ class medicaid_ltss_individual_countable_income(Variable):
                 | (state == states.WA)
                 | (state == states.VA)
                 | (state == states.PA)
+                | (state == states.MI)
+                | (state == states.WI)
+                | (state == states.RI)
                 | (state == states.CO)
                 | (state == states.NV)
             )
@@ -814,6 +817,9 @@ class medicaid_ltss_individual_countable_income(Variable):
                 | (state == states.WA)
                 | (state == states.VA)
                 | (state == states.PA)
+                | (state == states.MI)
+                | (state == states.WI)
+                | (state == states.RI)
             )
             unearned = where(
                 in_used_annual_unearned,
@@ -1082,6 +1088,9 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.WY)
             | (state == states.VA)
             | (state == states.PA)
+            | (state == states.MI)
+            | (state == states.WI)
+            | (state == states.RI)
         )
         va_aa_excluded = where(
             va_aa_state,
@@ -1146,7 +1155,17 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.WY)
             | (state == states.VA)
             | (state == states.PA)
+            | (state == states.MI)
+            | (state == states.WI)
+            | (state == states.RI)
         )
+        # Rhode Island 210-RICR-50-00-6 § 6.4(F) excludes qualifying LTCI
+        # distributions in state SSI-method medically needy budgeting, but
+        # federal 42 U.S.C. § 1396b(f)(4)(C), 20 CFR § 416.1103(a)(5), and
+        # SSA POMS SI 00815.050 D.2.c.1 count unrestricted flat-rate/per-diem
+        # LTCI payments in the federal 300% gross cap (conflict
+        # us-ri:medicaid-ltss-flat-rate-ltci-300-cap). Do NOT subtract
+        # ri_medicaid_ltss_qualifying_ltci_distributions here.
         federal_non_income_excluded = where(
             federal_non_income_state,
             np.minimum(
@@ -1172,7 +1191,7 @@ class medicaid_ltss_individual_countable_income(Variable):
         # monthly interest/dividend report or override) or the annual stream was
         # removed from SSI unearned sources, do not deduct annual interest or
         # dividends that were never included in gross unearned income.
-        az_has_direct_u_ov = (
+        gu_ov_active = (
             person("medicaid_ltss_gross_unearned_income_override", period) >= 0
         )
         az_skip_annual_interest = (
@@ -1180,7 +1199,7 @@ class medicaid_ltss_individual_countable_income(Variable):
             & (not direct_interest_override)
             & (
                 direct_unearned_override
-                | az_has_direct_u_ov
+                | gu_ov_active
                 | ssi_u_opaque
                 | (not interest_in_ssi_sources)
             )
@@ -1190,7 +1209,7 @@ class medicaid_ltss_individual_countable_income(Variable):
             & (not direct_dividend_override)
             & (
                 direct_unearned_override
-                | az_has_direct_u_ov
+                | gu_ov_active
                 | ssi_u_opaque
                 | (not dividend_in_ssi_sources)
             )
@@ -1202,7 +1221,7 @@ class medicaid_ltss_individual_countable_income(Variable):
             (state == states.AZ) & az_skip_annual_dividend, 0.0, az_dividend_raw
         )
         if interest_in_ssi_sources and np.any(
-            (state == states.AZ) & used_annual_interest
+            (state == states.AZ) & used_annual_interest & (~az_skip_annual_interest)
         ):
             az_int_total = np.zeros_like(az_interest_raw, dtype=np.float64)
             for src in az_interest_sources:
@@ -1210,12 +1229,14 @@ class medicaid_ltss_individual_countable_income(Variable):
                     _exact_annual_64(src, recover_fn=_recover_cents_az), 0.0
                 )
             az_interest_raw = where(
-                (state == states.AZ) & used_annual_interest,
+                (state == states.AZ)
+                & used_annual_interest
+                & (~az_skip_annual_interest),
                 np.maximum(az_int_total / float(MONTHS_IN_YEAR), 0.0),
                 az_interest_raw,
             )
         if dividend_in_ssi_sources and np.any(
-            (state == states.AZ) & used_annual_dividend
+            (state == states.AZ) & used_annual_dividend & (~az_skip_annual_dividend)
         ):
             az_div_total = np.zeros_like(az_dividend_raw, dtype=np.float64)
             for src in az_dividend_sources:
@@ -1223,7 +1244,9 @@ class medicaid_ltss_individual_countable_income(Variable):
                     _exact_annual_64(src, recover_fn=_recover_cents_az), 0.0
                 )
             az_dividend_raw = where(
-                (state == states.AZ) & used_annual_dividend,
+                (state == states.AZ)
+                & used_annual_dividend
+                & (~az_skip_annual_dividend),
                 np.maximum(az_div_total / float(MONTHS_IN_YEAR), 0.0),
                 az_dividend_raw,
             )
@@ -1483,6 +1506,13 @@ class medicaid_ltss_individual_countable_income(Variable):
             np.minimum(np.minimum(ia_trustee_fee_raw, 10.0), ia_current_trust_receipts),
             0.0,
         )
+        ri_va_reduced_pen_excluded = where(
+            state == states.RI,
+            _recover_cents(
+                max_(person("ri_medicaid_ltss_reduced_va_pension", period), 0)
+            ),
+            0.0,
+        )
         base_after_exclusions = np.maximum(
             effective_gross
             - washington_excluded
@@ -1494,6 +1524,7 @@ class medicaid_ltss_individual_countable_income(Variable):
             - in_ssi_excluded
             - ar_ltci_excluded
             - federal_non_income_excluded
+            - ri_va_reduced_pen_excluded
             - az_interest_div_excluded
             - ak_collection_excluded,
             0.0,
@@ -1621,13 +1652,35 @@ class medicaid_ltss_individual_countable_income(Variable):
                         period,
                         next_sequence_number(),
                     )
-        id_institutional = (
-            (setting == setting.possible_values.INSTITUTIONAL)
-            & (waiver == waiver.possible_values.NONE)
-            & person("is_ssi_aged_blind_disabled", period.this_year)
-            & ~ltss_is_hospital_inpatient_at(person, period, parameters)
-            & (id_au_size == 1)
-        )
+        if np.any(state == states.ID):
+            try:
+                id_abd = person("is_ssi_aged_blind_disabled", period.this_year)
+            except AttributeError:
+                id_abd = (
+                    person("is_ssi_aged", period.this_year)
+                    | person("is_blind", period.this_year)
+                    | person("meets_ssi_disability_criteria", period.this_year)
+                )
+                _sh = getattr(person.simulation, "_store_history", None)
+                if _sh is not None:
+                    from policyengine_core.data_storage.store_history import (
+                        next_sequence_number,
+                    )
+
+                    _sh.record_store(
+                        "is_ssi_aged_blind_disabled",
+                        period.this_year,
+                        next_sequence_number(),
+                    )
+            id_institutional = (
+                (setting == setting.possible_values.INSTITUTIONAL)
+                & (waiver == waiver.possible_values.NONE)
+                & id_abd
+                & ~ltss_is_hospital_inpatient_at(person, period, parameters)
+                & (id_au_size == 1)
+            )
+        else:
+            id_institutional = np.zeros(person.count, dtype=bool)
         # IDAPA 16.03.05.762: for a non-FSI married couple (no community
         # spouse), the SSI method is mandatory whenever either spouse
         # receives SSI, receives AABD cash, or has a filed and approved SSI
