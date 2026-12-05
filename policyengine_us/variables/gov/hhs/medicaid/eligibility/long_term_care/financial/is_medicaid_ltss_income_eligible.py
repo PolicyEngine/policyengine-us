@@ -412,6 +412,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                 q_start_m = ((target_period.start.month - 1) // 3) * 3 + 1
                 q_u_used = np.zeros_like(mn_unearned_gross, dtype=np.float64)
                 q_e_used = np.zeros_like(mn_earned, dtype=np.float64)
+                cq_u_used = np.zeros_like(mn_unearned_gross, dtype=np.float64)
+                cq_e_used = np.zeros_like(mn_earned, dtype=np.float64)
                 for qm in range(q_start_m, target_period.start.month):
                     qp = target_period.offset(qm - target_period.start.month, "month")
                     qp_ex = parameters(qp).gov.ssa.ssi.income.exclusions
@@ -419,54 +421,101 @@ class is_medicaid_ltss_income_eligible(Variable):
                         qp_ex.infrequent_or_irregular.unearned_quarterly_cap
                     )
                     qp_e_cap = float(qp_ex.infrequent_or_irregular.earned_quarterly_cap)
+                    q_u_cand_m = _mn_b9_net_infreq_u_at(
+                        qp,
+                        _mn_b9_int_div_at(qp),
+                        _mn_b9_non_int_other_u_excl_at(qp),
+                    )
                     q_u_excl_m = np.minimum(
-                        _mn_b9_net_infreq_u_at(
-                            qp,
-                            _mn_b9_int_div_at(qp),
-                            _mn_b9_non_int_other_u_excl_at(qp),
-                        ),
+                        q_u_cand_m,
                         np.maximum(qp_u_cap - q_u_used, 0.0),
                     )
+                    q_e_cand_m = _recover_cents(
+                        max_(
+                            person(
+                                "medicaid_ltss_infrequent_or_irregular_earned_income",
+                                qp,
+                            ),
+                            0,
+                        )
+                    )
                     q_e_excl_m = np.minimum(
-                        _recover_cents(
-                            max_(
-                                person(
-                                    "medicaid_ltss_infrequent_or_irregular_earned_income",
-                                    qp,
-                                ),
-                                0,
-                            )
-                        ),
+                        q_e_cand_m,
                         np.maximum(qp_e_cap - q_e_used, 0.0),
                     )
                     q_u_used = q_u_used + q_u_excl_m
                     q_e_used = q_e_used + q_e_excl_m
-                mn_b9_infreq_u = np.where(
+                    if return_components:
+                        cq_u_cand_m = np.asarray(
+                            person.marital_unit.sum(
+                                np.where(b9_ssi_excl_mask, q_u_cand_m, 0.0)
+                            ),
+                            dtype=np.float64,
+                        )
+                        cq_e_cand_m = np.asarray(
+                            person.marital_unit.sum(
+                                np.where(b9_ssi_excl_mask, q_e_cand_m, 0.0)
+                            ),
+                            dtype=np.float64,
+                        )
+                        cq_u_used = cq_u_used + np.minimum(
+                            cq_u_cand_m, np.maximum(qp_u_cap - cq_u_used, 0.0)
+                        )
+                        cq_e_used = cq_e_used + np.minimum(
+                            cq_e_cand_m, np.maximum(qp_e_cap - cq_e_used, 0.0)
+                        )
+                cur_infreq_u_cand = np.where(
                     b9_ssi_excl_mask,
-                    np.minimum(
-                        _mn_b9_net_infreq_u_at(
-                            target_period, b9_cur_int_div, b9_cur_non_int_other_u_excl
-                        ),
-                        np.maximum(infreq_u_cap - q_u_used, 0.0),
+                    _mn_b9_net_infreq_u_at(
+                        target_period, b9_cur_int_div, b9_cur_non_int_other_u_excl
                     ),
                     0.0,
                 )
-                mn_b9_infreq_e = np.where(
+                cur_infreq_e_cand = np.where(
                     b9_ssi_excl_mask,
-                    np.minimum(
-                        _recover_cents(
-                            max_(
-                                person(
-                                    "medicaid_ltss_infrequent_or_irregular_earned_income",
-                                    target_period,
-                                ),
-                                0,
-                            )
-                        ),
-                        np.maximum(infreq_e_cap - q_e_used, 0.0),
+                    _recover_cents(
+                        max_(
+                            person(
+                                "medicaid_ltss_infrequent_or_irregular_earned_income",
+                                target_period,
+                            ),
+                            0,
+                        )
                     ),
                     0.0,
                 )
+                mn_b9_infreq_u = np.minimum(
+                    cur_infreq_u_cand,
+                    np.maximum(infreq_u_cap - q_u_used, 0.0),
+                )
+                mn_b9_infreq_e = np.minimum(
+                    cur_infreq_e_cand,
+                    np.maximum(infreq_e_cap - q_e_used, 0.0),
+                )
+                if return_components:
+                    couple_b9_infreq_u = np.minimum(
+                        np.asarray(
+                            person.marital_unit.sum(cur_infreq_u_cand),
+                            dtype=np.float64,
+                        ),
+                        np.maximum(infreq_u_cap - cq_u_used, 0.0),
+                    )
+                    couple_b9_infreq_e = np.minimum(
+                        np.asarray(
+                            person.marital_unit.sum(cur_infreq_e_cand),
+                            dtype=np.float64,
+                        ),
+                        np.maximum(infreq_e_cap - cq_e_used, 0.0),
+                    )
+                else:
+                    couple_b9_infreq_u = np.zeros_like(
+                        mn_unearned_gross, dtype=np.float64
+                    )
+                    couple_b9_infreq_e = np.zeros_like(mn_earned, dtype=np.float64)
+            else:
+                cur_infreq_e_cand = np.zeros_like(mn_earned, dtype=np.float64)
+                couple_b9_infreq_u = np.zeros_like(mn_unearned_gross, dtype=np.float64)
+                couple_b9_infreq_e = np.zeros_like(mn_earned, dtype=np.float64)
             # Approved WI State Plan SPA WI-25-0005 p. 90 & WI MEH § 15.3.35:
             # temporary Social Security COLA disregard in Wisconsin SSI-related
             # medically needy spenddown budgeting from January until new FPL
@@ -687,6 +736,7 @@ class is_medicaid_ltss_income_eligible(Variable):
             # consecutively from January up to the annual cap before $20, $65,
             # IRWE, halving, and BWE.
             mn_student_excl = np.zeros_like(mn_earned_ssi, dtype=np.float64)
+            couple_student_excl = np.zeros_like(mn_earned_ssi, dtype=np.float64)
             stu_state_mask = (
                 (st_t == st_vals.MI) | (st_t == st_vals.WI) | (st_t == st_vals.RI)
             )
@@ -734,6 +784,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                     stu_mo = float(stu_p.amount)
                     stu_cap = float(stu_p.cap)
                     used_excl = np.zeros_like(mn_earned_ssi, dtype=np.float64)
+                    c_used_excl = np.zeros_like(mn_earned_ssi, dtype=np.float64)
                     cur_m = target_period.start.month
                     sim_s = getattr(person, "simulation", None)
                     ssi_h_s = (
@@ -749,9 +800,13 @@ class is_medicaid_ltss_income_eligible(Variable):
                         else set()
                     )
                     prev_q_e_used = np.zeros_like(mn_earned_ssi, dtype=np.float64)
+                    c_prev_q_e_used = np.zeros_like(mn_earned_ssi, dtype=np.float64)
                     for prev_m in range(1, cur_m):
                         if (prev_m - 1) % 3 == 0:
                             prev_q_e_used = np.zeros_like(
+                                mn_earned_ssi, dtype=np.float64
+                            )
+                            c_prev_q_e_used = np.zeros_like(
                                 mn_earned_ssi, dtype=np.float64
                             )
                         prev_p = target_period.offset(prev_m - cur_m, "month")
@@ -869,11 +924,68 @@ class is_medicaid_ltss_income_eligible(Variable):
                             np.maximum(stu_cap - used_excl, 0.0),
                         )
                         used_excl = used_excl + prev_ex
+                        if return_components:
+                            c_prev_inf_e = np.minimum(
+                                np.asarray(
+                                    person.marital_unit.sum(prev_inf_e_raw),
+                                    dtype=np.float64,
+                                ),
+                                np.maximum(prev_inf_e_cap - c_prev_q_e_used, 0.0),
+                            )
+                            c_prev_q_e_used = c_prev_q_e_used + c_prev_inf_e
+                            c_prev_stu_inf_share = np.minimum(
+                                np.asarray(
+                                    person.marital_unit.sum(
+                                        np.where(prev_elig, prev_inf_e_raw, 0.0)
+                                    ),
+                                    dtype=np.float64,
+                                ),
+                                c_prev_inf_e,
+                            )
+                            c_prev_stu_e = np.maximum(
+                                np.asarray(
+                                    person.marital_unit.sum(
+                                        np.where(prev_elig, prev_e_gross, 0.0)
+                                    ),
+                                    dtype=np.float64,
+                                )
+                                - c_prev_stu_inf_share,
+                                0.0,
+                            )
+                            c_prev_ex = np.minimum(
+                                np.minimum(stu_mo, c_prev_stu_e),
+                                np.maximum(stu_cap - c_used_excl, 0.0),
+                            )
+                            c_used_excl = c_used_excl + c_prev_ex
                     cur_stu_ex = np.minimum(
                         np.minimum(stu_mo, mn_earned_ssi),
                         np.maximum(stu_cap - used_excl, 0.0),
                     )
                     mn_student_excl = np.where(is_mn_student, cur_stu_ex, 0.0)
+                    if return_components:
+                        cur_stu_inf_share = np.minimum(
+                            np.asarray(
+                                person.marital_unit.sum(
+                                    np.where(is_mn_student, cur_infreq_e_cand, 0.0)
+                                ),
+                                dtype=np.float64,
+                            ),
+                            couple_b9_infreq_e,
+                        )
+                        cur_c_stu_e = np.maximum(
+                            np.asarray(
+                                person.marital_unit.sum(
+                                    np.where(is_mn_student, mn_earned, 0.0)
+                                ),
+                                dtype=np.float64,
+                            )
+                            - cur_stu_inf_share,
+                            0.0,
+                        )
+                        couple_student_excl = np.minimum(
+                            np.minimum(stu_mo, cur_c_stu_e),
+                            np.maximum(stu_cap - c_used_excl, 0.0),
+                        )
             mn_earned_after_student = np.maximum(mn_earned_ssi - mn_student_excl, 0.0)
             mn_irwe = _recover_cents(
                 max_(
@@ -974,13 +1086,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                 in (set(ind_h.get_input_periods(branch_name=branch_name)) & ind_known)
             )
             no_gross = (mn_earned == 0.0) & (mn_unearned_gross == 0.0)
-            if np.any(has_ov):
-                abd_mn_ci = np.where(
-                    has_ov,
-                    np.maximum(ov64 - general_excl, 0.0),
-                    abd_mn_ci,
-                )
-            elif direct_holder_override:
+            if direct_holder_override:
                 inc_t = _with_residual64(
                     person("medicaid_ltss_countable_income", target_period),
                     ov_res_t,
@@ -1008,8 +1114,14 @@ class is_medicaid_ltss_income_eligible(Variable):
                 else:
                     per_person_direct = no_gross & (inc_t > 0.0)
                 abd_mn_ci = np.where(
-                    per_person_direct,
+                    per_person_direct & (~has_ov),
                     np.maximum(inc_t - general_excl, 0.0),
+                    abd_mn_ci,
+                )
+            if np.any(has_ov):
+                abd_mn_ci = np.where(
+                    has_ov,
+                    np.maximum(ov64 - general_excl, 0.0),
                     abd_mn_ci,
                 )
             exp_t = max_(
@@ -1041,15 +1153,60 @@ class is_medicaid_ltss_income_eligible(Variable):
             mn_exp64 = _with_residual64(exp_t, exp_res_t)
             coc64 = _with_residual64(coc_t, coc_res_t)
             if return_components:
+                # 42 U.S.C. § 1382a(b)(3) & SSA POMS SI 00820.510 B.1: apply
+                # couple-shared quarterly infrequent/irregular caps ($60/$30)
+                # and the single couple student earned-income exclusion cap to
+                # the marital unit's combined income rather than once per spouse.
+                mn_un_pre_infreq_base = np.maximum(
+                    mn_unearned_gross
+                    - mn_va_aa
+                    - mn_fed_non_inc
+                    - mn_ri_ltci
+                    - mn_ri_va_reduced
+                    - mn_b9_int_div
+                    - mn_wi_ss_cola,
+                    0.0,
+                )
+                mn_sl_pre = np.minimum(
+                    _recover_cents(
+                        max_(
+                            person(
+                                "medicaid_ltss_state_local_needs_based_assistance",
+                                target_period,
+                            ),
+                            0,
+                        )
+                    ),
+                    mn_un_pre_infreq_base,
+                )
+                mn_un_pre_infreq = np.where(
+                    excl_state_local_nb,
+                    np.maximum(mn_un_pre_infreq_base - mn_sl_pre, 0.0),
+                    mn_un_pre_infreq_base,
+                )
+                mn_un_pre_infreq = np.maximum(mn_un_pre_infreq - mn_mi_fip_rca, 0.0)
+                couple_comb_un = np.maximum(
+                    np.asarray(
+                        person.marital_unit.sum(mn_un_pre_infreq), dtype=np.float64
+                    )
+                    - couple_b9_infreq_u,
+                    0.0,
+                )
+                couple_comb_ea = np.maximum(
+                    np.asarray(person.marital_unit.sum(mn_earned), dtype=np.float64)
+                    - couple_b9_infreq_e
+                    - couple_student_excl,
+                    0.0,
+                )
                 return (
                     abd_mn_ci - mn_exp64 - coc64,
                     abd_mn_ci,
                     coc64,
                     mn_exp64,
                     (
-                        mn_unearned,
+                        couple_comb_un,
                         mn_needs_based_bar,
-                        mn_earned_after_student,
+                        couple_comb_ea,
                         mn_irwe,
                         mn_bwe,
                     ),
@@ -1577,18 +1734,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 m_period
                             ).gov.ssa.ssi.income.exclusions
                             (
-                                m_un_net_2p,
+                                m_comb_un_2p,
                                 m_nb_bar_2p,
-                                m_ea_net_2p,
+                                m_comb_ea_2p,
                                 m_irwe_2p,
                                 m_bwe_2p,
                             ) = m_ssi_comps
-                            m_comb_un_2p = np.asarray(
-                                person.marital_unit.sum(m_un_net_2p), dtype=np.float64
-                            )
-                            m_comb_ea_2p = np.asarray(
-                                person.marital_unit.sum(m_ea_net_2p), dtype=np.float64
-                            )
                             m_comb_nb_elig_2p = np.asarray(
                                 person.marital_unit.sum(m_nb_bar_2p),
                                 dtype=np.float64,
@@ -1854,7 +2005,7 @@ class is_medicaid_ltss_income_eligible(Variable):
             person("medicaid_ltss_is_hospital_inpatient", period), 0.0, cur_coc64
         )
         ri_pna_std = float(p.ri.medically_needy.personal_needs_allowance)
-        # 210-RICR-50-00-8 § 8.6(A)(1)(b) & § 8.6(D): an already-reduced $90 VA
+        # 210-RICR-50-00-8 § 8.6(A)(1)(b): an already-reduced $90 VA
         # improved nursing-facility pension (38 U.S.C. § 5503(d), reported in
         # ri_medicaid_ltss_reduced_va_pension) replaces the standard $75
         # personal needs allowance rather than stacking on top of it, while

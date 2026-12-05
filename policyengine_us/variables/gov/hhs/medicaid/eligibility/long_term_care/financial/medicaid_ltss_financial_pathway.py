@@ -1102,6 +1102,12 @@ class medicaid_ltss_financial_pathway(Variable):
                     0,
                 )
             )
+            ri_reduced_va = _ri_recover_cents(
+                max_(
+                    person("ri_medicaid_ltss_reduced_va_pension", period),
+                    0,
+                )
+            )
 
             # 20 CFR § 416.1124(c)(6) & (22), § 416.1112(c)(2), and SSA POMS
             # SI 00810.410 H.1 (incorporated via 210-RICR-50-00-2 § 2.5(B)(1)
@@ -1158,6 +1164,12 @@ class medicaid_ltss_financial_pathway(Variable):
                             0,
                         )
                     )
+                    + _ri_recover_cents(
+                        max_(
+                            person("ri_medicaid_ltss_reduced_va_pension", mp),
+                            0,
+                        )
+                    )
                 )
 
             def _ri_net_infreq_u_at(mp, int_div_val, non_int_other_excl_val):
@@ -1195,7 +1207,9 @@ class medicaid_ltss_financial_pathway(Variable):
                 return np.maximum(raw_iu - eff_ovl, 0.0)
 
             ri_int_div = _ri_int_div_at(period)
-            ri_non_int_excl_cur = ri_va_aa + ri_fed_non_inc + ri_nb_aid + ri_ltci
+            ri_non_int_excl_cur = (
+                ri_va_aa + ri_fed_non_inc + ri_nb_aid + ri_ltci + ri_reduced_va
+            )
             q_start_m = ((period.start.month - 1) // 3) * 3 + 1
             ri_infreq_u_used = np.zeros_like(ri_unearned_gross, dtype=np.float64)
             ri_infreq_e_used = np.zeros_like(ri_earned, dtype=np.float64)
@@ -1244,6 +1258,7 @@ class medicaid_ltss_financial_pathway(Variable):
                 - ri_va_aa
                 - ri_fed_non_inc
                 - ri_ltci
+                - ri_reduced_va
                 - ri_int_div
                 - ri_infreq_u,
                 0.0,
@@ -1476,13 +1491,7 @@ class medicaid_ltss_financial_pathway(Variable):
                 )
             )
             ri_no_gross = (ri_earned == 0.0) & (ri_unearned_gross == 0.0)
-            if np.any(ri_has_ov):
-                ri_ssi_ci = np.where(
-                    ri_has_ov,
-                    np.maximum(ri_ov64 - ri_gen_excl, 0.0),
-                    ri_ssi_ci,
-                )
-            elif ri_direct_holder_override:
+            if ri_direct_holder_override:
                 ri_ci_mk_h = (
                     person.get_holder("medicaid_ltss_countable_income_explicit_marker")
                     if ri_sim is not None
@@ -1504,16 +1513,22 @@ class medicaid_ltss_financial_pathway(Variable):
                         person("medicaid_ltss_countable_income", period), ri_ov_res_t
                     )
                     ri_ssi_ci = np.where(
-                        ri_dir_row,
+                        ri_dir_row & (~ri_has_ov),
                         np.maximum(ri_dir_val64 - ri_gen_excl, 0.0),
                         ri_ssi_ci,
                     )
                 else:
                     ri_ssi_ci = np.where(
-                        ri_no_gross & (pathway_income64 > 0.0),
+                        ri_no_gross & (pathway_income64 > 0.0) & (~ri_has_ov),
                         np.maximum(pathway_income64 - ri_gen_excl, 0.0),
                         ri_ssi_ci,
                     )
+            if np.any(ri_has_ov):
+                ri_ssi_ci = np.where(
+                    ri_has_ov,
+                    np.maximum(ri_ov64 - ri_gen_excl, 0.0),
+                    ri_ssi_ci,
+                )
             else:
                 ri_ssi_ci = np.where(
                     ri_no_gross,

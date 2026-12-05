@@ -11,8 +11,8 @@ class ri_medicaid_ltss_reduced_va_pension(Variable):
     documentation = (
         "Monthly amount of an already-reduced $90 VA improved nursing-facility "
         "pension (38 U.S.C. § 5503(d)) received by an institutionalized Rhode "
-        "Island Medicaid LTSS applicant. Under 210-RICR-50-00-8 §§ 8.6(A)(1)(b) "
-        "and 8.6(D), this reduced VA pension is excluded from countable income "
+        "Island Medicaid LTSS applicant. Under 210-RICR-50-00-8 § 8.6(A)(1)(b), "
+        "this reduced VA pension is excluded from countable income "
         "and replaces (rather than stacks on top of) Rhode Island's standard "
         "$75 personal needs allowance. Report other federally excluded "
         "non-income (such as qualifying restitution payments) separately in "

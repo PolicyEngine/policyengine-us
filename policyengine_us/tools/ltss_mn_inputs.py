@@ -486,7 +486,7 @@ def compute_ltss_medicare_age(person, p_target, base_age, branch_name="default")
     eff_by = np.where(
         row_has_by,
         by_arr,
-        np.where(age_int > 0, p_target.start.year - age_int, 0),
+        np.where(row_has_age & (age_int > 0), p_target.start.year - age_int, 0),
     )
     jan1 = (bm_arr == 1) & (bd_arr == 1)
     eff_m = np.where(bd_arr == 1, bm_arr - 1, bm_arr)
@@ -596,26 +596,48 @@ def compute_medicaid_ltss_gross_earned_effective64(
                     else ge_fn(person, target_period, parameters)
                 )
                 if ge_fn_res is not None:
-                    ge_calc64 = np.broadcast_to(
-                        np.asarray(ge_fn_res, dtype=np.float32),
-                        (person.count,),
-                    ).astype(np.float64)
+                    _ge_arr = np.asarray(ge_fn_res)
+                    if _ge_arr.dtype == np.float32:
+                        ge_calc64 = np.broadcast_to(
+                            _recover_cents_local(_ge_arr),
+                            (person.count,),
+                        ).copy()
+                    else:
+                        ge_calc64 = np.broadcast_to(
+                            np.asarray(_ge_arr, dtype=np.float64),
+                            (person.count,),
+                        ).copy()
             elif (
                 getattr(ge_v_obj, "adds", None) is not None
                 or getattr(ge_v_obj, "subtracts", None) is not None
             ):
                 _ge_tot = np.zeros(person.count, dtype=np.float64)
+
+                def _expand_ge_terms(spec):
+                    if not spec:
+                        return []
+                    if isinstance(spec, str):
+                        if spec in sim.tax_benefit_system.variables:
+                            return [spec]
+                        try:
+                            _pn = parameters(target_period)
+                            for _seg in spec.split("."):
+                                _pn = getattr(_pn, _seg)
+                            if isinstance(_pn, (list, tuple)):
+                                return list(_pn)
+                            return [spec]
+                        except Exception:
+                            return [spec]
+                    return list(spec)
+
                 for _sign, _items in (
                     (1.0, getattr(ge_v_obj, "adds", None)),
                     (-1.0, getattr(ge_v_obj, "subtracts", None)),
                 ):
-                    for _it in (
-                        [_items] if isinstance(_items, str) else list(_items or ())
-                    ):
+                    for _it in _expand_ge_terms(_items):
                         if _it in sim.tax_benefit_system.variables:
-                            _ge_tot = _ge_tot + _sign * np.asarray(
-                                sim.calculate(_it, target_period, map_to="person"),
-                                dtype=np.float64,
+                            _ge_tot = _ge_tot + _sign * _recover_cents_local(
+                                sim.calculate(_it, target_period, map_to="person")
                             )
                         else:
                             try:
@@ -894,7 +916,7 @@ def preprocess_ltss_mn_situation(
                     p_data[res_name] = res_dict
             else:
                 r = _scalar_residual(raw_val)
-                if r != 0.0:
+                if r != 0.0 or res_name not in p_data:
                     p_data[res_name] = r
         for src_var, ov_var in _REDIRECT_MAP.items():
             if src_var not in p_data:
@@ -1255,6 +1277,7 @@ def install_ltss_mn_input_hooks():
                         )
             except (TypeError, ValueError, OverflowError, SyntaxError):
                 residual = None
+            res_already_same = False
             if is_noop_write and residual is not None and sim is not None:
                 try:
                     if res_name in sim.tax_benefit_system.variables:
@@ -1263,9 +1286,13 @@ def install_ltss_mn_input_hooks():
                             p_norm if p_norm is not None else period,
                             branch_name=branch_name,
                         )
-                        if prev_r is None or not np.array_equal(
+                        if prev_r is not None and np.array_equal(
                             np.asarray(prev_r), residual, equal_nan=True
                         ):
+                            res_already_same = True
+                        elif prev_r is None and np.all(residual == 0.0):
+                            res_already_same = True
+                        else:
                             is_noop_write = False
                 except Exception:
                     is_noop_write = False
@@ -1275,7 +1302,7 @@ def install_ltss_mn_input_hooks():
             norm_scalar_arr if norm_scalar_arr is not None else array,
             branch_name,
         )
-        if residual is not None:
+        if residual is not None and not res_already_same:
             if sim is not None and res_name in sim.tax_benefit_system.variables:
                 res_holder = sim.get_holder(res_name)
                 if not res_holder.variable.is_neutralized:

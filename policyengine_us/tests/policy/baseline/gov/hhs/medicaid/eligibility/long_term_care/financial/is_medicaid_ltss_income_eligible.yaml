@@ -7833,6 +7833,119 @@
         medicaid_ltss_individual_countable_resources: {2026-06: 1_250, 2026-07: 1_250}
         medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 0}
         medicaid_ltss_interest_income: {2026-06: 100}
+      wi_2p_comm_exempt_int_applicant_fail:
+        # One cent below $16,446.67 fails.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: UNKNOWN, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 2, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: false, 2026-07: true}
+        medicaid_ltss_individual_countable_resources: {2026-06: 1_250, 2026-07: 1_250}
+        wi_medicaid_ltss_deductible_budget_start_offset: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income:
+          2026-06: 4_020
+          2026-07: 4_020
+          2026-08: 4_020
+          2026-09: 4_020
+          2026-10: 4_020
+          2026-11: 4_020
+        medicaid_ltss_medically_needy_expenses: {2026-07: 16_446.66}
+      wi_2p_comm_exempt_int_spouse_fail:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: UNKNOWN, 2026-07: UNKNOWN}
+        medicaid_ltss_individual_countable_resources: {2026-06: 1_250, 2026-07: 1_250}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 0}
+        medicaid_ltss_interest_income: {2026-06: 100}
+      wi_2p_comm_shared_gift_applicant_fail:
+        # 42 U.S.C. § 1382a(b)(3): two $60 June gifts share ONE $60 couple cap -> $16,486.67 deductible ($16,450 FAILS).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: UNKNOWN, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 2, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: false, 2026-07: true}
+        medicaid_ltss_individual_countable_resources: {2026-06: 1_250, 2026-07: 1_250}
+        wi_medicaid_ltss_deductible_budget_start_offset: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income:
+          2026-06: 4_020
+          2026-07: 4_020
+          2026-08: 4_020
+          2026-09: 4_020
+          2026-10: 4_020
+          2026-11: 4_020
+        medicaid_ltss_infrequent_or_irregular_unearned_income: {2026-06: 60}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 16_450}
+      wi_2p_comm_shared_gift_spouse_fail:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: UNKNOWN, 2026-07: UNKNOWN}
+        medicaid_ltss_individual_countable_resources: {2026-06: 1_250, 2026-07: 1_250}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 0}
+        medicaid_ltss_infrequent_or_irregular_unearned_income: {2026-06: 60}
+      wi_2p_comm_shared_gift_applicant_pass:
+        # Exact $16,486.67 deductible PASSES with shared $60 couple gift cap.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: UNKNOWN, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 2, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: false, 2026-07: true}
+        medicaid_ltss_individual_countable_resources: {2026-06: 1_250, 2026-07: 1_250}
+        wi_medicaid_ltss_deductible_budget_start_offset: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income:
+          2026-06: 4_020
+          2026-07: 4_020
+          2026-08: 4_020
+          2026-09: 4_020
+          2026-10: 4_020
+          2026-11: 4_020
+        medicaid_ltss_infrequent_or_irregular_unearned_income: {2026-06: 60}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 16_486.67}
+      wi_2p_comm_shared_gift_spouse_pass:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: UNKNOWN, 2026-07: UNKNOWN}
+        medicaid_ltss_individual_countable_resources: {2026-06: 1_250, 2026-07: 1_250}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 0}
+        medicaid_ltss_infrequent_or_irregular_unearned_income: {2026-06: 60}
+      ri_va_90_floor_unmodeled:
+        # 210-RICR-50-00-2 § 2.5(B)(1) & 210-RICR-50-00-8 § 8.6(A)(1)(b): $3,080 gross including $90 reduced VA pension -> $2,990 SI (> $2,982) and $2,970 SSI-method (<= $2,982) -> UNMODELED / False.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_080}
+        ri_medicaid_ltss_reduced_va_pension: {2026-07: 90}
+        medicaid_ltss_cost_of_care: {2026-07: 2_500}
+      ri_mc_2025_jul15_pass:
+        # 42 CFR § 406.10: 2025-supplied DOB (July 15, 1961) attains Medicare Part A in July 2026 -> SPECIAL_INCOME / True.
+        age: {2025: 64}
+        birth_year: {2025: 1961}
+        social_security_birth_month: {2025: 7}
+        social_security_birth_day: {2025: 15}
+        is_blind: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        medicare_quarters_of_coverage: {2026: 40}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+      ri_mc_2025_jul1_pass:
+        # 42 CFR § 406.10(b)(1): 2025-supplied July 1, 1961 DOB attains Medicare Part A in June 2026 -> SPECIAL_INCOME / True.
+        age: {2025: 64}
+        birth_year: {2025: 1961}
+        social_security_birth_month: {2025: 7}
+        social_security_birth_day: {2025: 1}
+        is_blind: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        medicare_quarters_of_coverage: {2026: 40}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 2_000}
       wi_june_2001_asset_isolation_fail:
         # P2 #4 restored coverage: electing June with $2,001 June inventory & $1,500 July inventory FAILS even when another applicant has direct $1,000 June resources.
         age: {2026: 75}
@@ -7909,6 +8022,12 @@
       m6a: {members: [wi_2p_comm_start_applicant_fail_16k, wi_2p_comm_start_spouse_fail]}
       m6b: {members: [wi_2p_comm_start_applicant_pass, wi_2p_comm_start_spouse_pass]}
       m6e: {members: [wi_2p_comm_exempt_int_applicant_pass, wi_2p_comm_exempt_int_spouse_pass]}
+      m6f: {members: [wi_2p_comm_exempt_int_applicant_fail, wi_2p_comm_exempt_int_spouse_fail]}
+      m6g: {members: [wi_2p_comm_shared_gift_applicant_fail, wi_2p_comm_shared_gift_spouse_fail]}
+      m6h: {members: [wi_2p_comm_shared_gift_applicant_pass, wi_2p_comm_shared_gift_spouse_pass]}
+      m1e: {members: [ri_va_90_floor_unmodeled]}
+      m2c: {members: [ri_mc_2025_jul15_pass]}
+      m2d: {members: [ri_mc_2025_jul1_pass]}
       m6c: {members: [wi_june_2001_asset_isolation_fail]}
       m6d: {members: [wi_june_1000_direct_peer]}
       m7: {members: [wi_revised_oct_notice_fail]}
@@ -7923,6 +8042,9 @@
           - ri_va_90_plus_restitution_30_replaces_pna_fail
           - ri_midmonth_65_medicare_pass
           - ri_july1_bday_june_medicare_pass
+          - ri_va_90_floor_unmodeled
+          - ri_mc_2025_jul15_pass
+          - ri_mc_2025_jul1_pass
         state_code: {2025: RI, 2026: RI}
       h_mi: {members: [mi_ssdi_irwe_pass, mi_irwe_over_131072_sga_tie_pass], state_code: {2025: MI, 2026: MI}}
       h_wi:
@@ -7934,6 +8056,12 @@
           - wi_2p_comm_start_spouse_pass
           - wi_2p_comm_exempt_int_applicant_pass
           - wi_2p_comm_exempt_int_spouse_pass
+          - wi_2p_comm_exempt_int_applicant_fail
+          - wi_2p_comm_exempt_int_spouse_fail
+          - wi_2p_comm_shared_gift_applicant_fail
+          - wi_2p_comm_shared_gift_spouse_fail
+          - wi_2p_comm_shared_gift_applicant_pass
+          - wi_2p_comm_shared_gift_spouse_pass
           - wi_june_2001_asset_isolation_fail
           - wi_june_1000_direct_peer
           - wi_revised_oct_notice_fail
@@ -7958,6 +8086,15 @@
         - UNMODELED
         - UNMODELED
         - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - SPECIAL_INCOME
         - INSTITUTIONAL_MEDICALLY_NEEDY
         - INSTITUTIONAL_MEDICALLY_NEEDY
         - UNMODELED
@@ -7980,12 +8117,21 @@
         - INSTITUTIONAL_MEDICALLY_NEEDY
         - UNMODELED
         - INSTITUTIONAL_MEDICALLY_NEEDY
+        - UNMODELED
+        - INSTITUTIONAL_MEDICALLY_NEEDY
+        - UNMODELED
+        - INSTITUTIONAL_MEDICALLY_NEEDY
+        - UNMODELED
+        - UNMODELED
+        - SPECIAL_INCOME
+        - UNMODELED
+        - INSTITUTIONAL_MEDICALLY_NEEDY
         - INSTITUTIONAL_MEDICALLY_NEEDY
         - INSTITUTIONAL_MEDICALLY_NEEDY
         - UNMODELED
         - UNMODELED
     is_medicaid_ltss_income_eligible:
-      2026-06: [false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
-      2026-07: [true, false, true, false, true, true, true, true, false, false, false, true, false, true, false, false, true, false, false, false]
-      2026-11: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
-      2026-01: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false]
+      2026-06: [false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false]
+      2026-07: [true, false, true, false, true, true, true, true, false, false, false, true, false, true, false, false, false, false, false, true, false, false, true, false, false, true, false, false, false]
+      2026-11: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+      2026-01: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false]

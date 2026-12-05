@@ -57,8 +57,12 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
             half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
             return np.where(np.abs(arr64 - rounded) <= half_ulp * 1.01, rounded, arr64)
 
-        income = _recover_cents(
-            max_(person("medicaid_ltss_gross_earned_income", period), 0)
+        from policyengine_us.tools.ltss_mn_inputs import (
+            compute_medicaid_ltss_gross_earned_effective64,
+        )
+
+        income, _ = compute_medicaid_ltss_gross_earned_effective64(
+            person, period, parameters
         )
         raw_deposits = _recover_cents(
             max_(person("medicaid_ltss_earned_income_deposited_to_qit", period), 0)

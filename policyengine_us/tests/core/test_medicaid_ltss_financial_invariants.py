@@ -7017,207 +7017,14 @@ def test_batch9_round10_regressions():
     )
     assert irwe_dep_h.get_array(PERIOD, branch_name="r14_scalar_noop") is not None
 
-    # R15 P1 #1: WI 2-person community EBD couple budget preserves SSI exclusions
-    # ($100 exempt interest in spouse's $1,000 June income lowers deductible to $16,446.67).
-    for exp_amt, exp_pass in ((16_446.67, True), (16_446.66, False)):
-        sim_wi_int = Simulation(
-            situation={
-                "people": {
-                    "app": {
-                        "age": {YEAR: 75},
-                        "is_ssi_aged_blind_disabled": {YEAR: True},
-                        "medicaid_ltss_setting": {
-                            "2026-06": "UNKNOWN",
-                            "2026-07": "INSTITUTIONAL",
-                        },
-                        "medicaid_ltss_waiver": {"2026-06": "NONE", "2026-07": "NONE"},
-                        "medicaid_ltss_non_delaware_assistance_unit_size": {
-                            "2026-06": 2,
-                            "2026-07": 1,
-                        },
-                        "medicaid_ltss_has_community_spouse": {
-                            "2026-06": False,
-                            "2026-07": True,
-                        },
-                        "medicaid_ltss_individual_countable_resources": {
-                            "2026-06": 1_250.0,
-                            "2026-07": 1_250.0,
-                        },
-                        "wi_medicaid_ltss_deductible_budget_start_offset": {
-                            "2026-07": 1
-                        },
-                        "medicaid_ltss_reported_gross_unearned_income": {
-                            f"2026-{m:02d}": 4_020.0 for m in range(6, 12)
-                        },
-                        "medicaid_ltss_medically_needy_expenses": {"2026-07": exp_amt},
-                    },
-                    "sp": {
-                        "age": {YEAR: 74},
-                        "is_ssi_aged_blind_disabled": {YEAR: True},
-                        "medicaid_ltss_setting": {
-                            "2026-06": "UNKNOWN",
-                            "2026-07": "UNKNOWN",
-                        },
-                        "medicaid_ltss_individual_countable_resources": {
-                            "2026-06": 1_250.0,
-                            "2026-07": 1_250.0,
-                        },
-                        "medicaid_ltss_reported_gross_unearned_income": {
-                            "2026-06": 1_000.0,
-                            "2026-07": 0.0,
-                        },
-                        "medicaid_ltss_interest_income": {"2026-06": 100.0},
-                    },
-                },
-                "marital_units": {"m": {"members": ["app", "sp"]}},
-                "households": {
-                    "h": {"members": ["app", "sp"], "state_code": {YEAR: "WI"}}
-                },
-            }
-        )
-        assert (
-            bool(sim_wi_int.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
-            is exp_pass
-        )
+    # (Pure-policy WI 2-person exempt interest, shared couple gift cap, RI $90
+    # reduced VA pension / restitution / floor, and RI 2025 DOB Medicare cases
+    # live in YAML Case 94 per CLAUDE.md test-design guidance.)
 
-    # R15 P1 #2: RI $90 restitution preserves $75 PNA ($1,165 -> True), while $90
-    # reduced VA pension (alone or + $30 restitution) replaces $75 PNA ($1,240 -> False).
-    sim_ri_pna_sep = Simulation(
-        situation={
-            "people": {
-                "rest": {
-                    "age": {YEAR: 70},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 4_090.0},
-                    "medicaid_ltss_excluded_non_income": {PERIOD: 90.0},
-                    "medicaid_ltss_cost_of_care": {PERIOD: 2_740.0},
-                },
-                "va_only": {
-                    "age": {YEAR: 70},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 4_090.0},
-                    "ri_medicaid_ltss_reduced_va_pension": {PERIOD: 90.0},
-                    "medicaid_ltss_cost_of_care": {PERIOD: 2_740.0},
-                },
-                "va_plus_rest": {
-                    "age": {YEAR: 70},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 4_120.0},
-                    "ri_medicaid_ltss_reduced_va_pension": {PERIOD: 90.0},
-                    "medicaid_ltss_excluded_non_income": {PERIOD: 30.0},
-                    "medicaid_ltss_cost_of_care": {PERIOD: 2_740.0},
-                },
-            },
-            "marital_units": {
-                "m1": {"members": ["rest"]},
-                "m2": {"members": ["va_only"]},
-                "m3": {"members": ["va_plus_rest"]},
-            },
-            "households": {
-                "h": {
-                    "members": ["rest", "va_only", "va_plus_rest"],
-                    "state_code": {YEAR: "RI"},
-                }
-            },
-        }
-    )
-    assert list(
-        sim_ri_pna_sep.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(
-            bool
-        )
-    ) == [True, False, False]
-
-    # R15 P1 #3: RI Medicare Part A birthday eligibility honors 2025-supplied DOB/age
-    # (July 15 in July 2026, July 1 in June 2026) AND July 1 DOB + explicit June monthly_age=64.
-    sim_ri_mc_25 = Simulation(
-        situation={
-            "people": {
-                "jul15_25": {
-                    "age": {"2025": 64},
-                    "birth_year": {"2025": 1961},
-                    "social_security_birth_month": {"2025": 7},
-                    "social_security_birth_day": {"2025": 15},
-                    "is_blind": {YEAR: True},
-                    "immigration_status": {YEAR: "CITIZEN"},
-                    "medicare_quarters_of_coverage": {YEAR: 40},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
-                },
-                "jul1_25": {
-                    "age": {"2025": 64},
-                    "birth_year": {"2025": 1961},
-                    "social_security_birth_month": {"2025": 7},
-                    "social_security_birth_day": {"2025": 1},
-                    "is_blind": {YEAR: True},
-                    "immigration_status": {YEAR: "CITIZEN"},
-                    "medicare_quarters_of_coverage": {YEAR: 40},
-                    "medicaid_ltss_setting": {"2026-06": "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {"2026-06": "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-06": 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-06": 2_000.0
-                    },
-                },
-                "jul1_26_ma64": {
-                    "birth_year": {YEAR: 1961},
-                    "social_security_birth_month": {YEAR: 7},
-                    "social_security_birth_day": {YEAR: 1},
-                    "monthly_age": {"2026-06": 64},
-                    "is_blind": {YEAR: True},
-                    "immigration_status": {YEAR: "CITIZEN"},
-                    "medicare_quarters_of_coverage": {YEAR: 40},
-                    "medicaid_ltss_setting": {"2026-06": "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {"2026-06": "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-06": 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-06": 2_000.0
-                    },
-                },
-            },
-            "marital_units": {
-                "m1": {"members": ["jul15_25"]},
-                "m2": {"members": ["jul1_25"]},
-                "m3": {"members": ["jul1_26_ma64"]},
-            },
-            "households": {
-                "h": {
-                    "members": ["jul15_25", "jul1_25", "jul1_26_ma64"],
-                    "state_code": {"2025": "RI", YEAR: "RI"},
-                }
-            },
-        }
-    )
-    assert (
-        sim_ri_mc_25.calculate(
-            "medicaid_ltss_financial_pathway", PERIOD
-        ).decode_to_str()[0]
-        == "SPECIAL_INCOME"
-    )
-    assert bool(sim_ri_mc_25.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
-    assert list(
-        sim_ri_mc_25.calculate(
-            "medicaid_ltss_financial_pathway", "2026-06"
-        ).decode_to_str()[1:]
-    ) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
-    assert list(
-        sim_ri_mc_25.calculate("is_medicaid_ltss_income_eligible", "2026-06")[
-            1:
-        ].astype(bool)
-    ) == [True, True]
-
-    # R15 P1 #4: Direct medicaid_ltss_countable_income=$4,000 overrides $2,500 reported
-    # earnings BEFORE RI pathway threshold even under a $6,000 countable-income reform.
+    # R15 P1 #4 + R16 P1 #3: Mixed batch where Row A uses direct
+    # medicaid_ltss_countable_income=$4,000 and Row B uses companion
+    # medicaid_ltss_countable_income_override=$4,000 under a $6,000 reform —
+    # BOTH pass medically needy at $2,705 care + $75 PNA ($1,200 MNIL).
     sim_ri_ci_low_e = Simulation(
         reform=_Ci6000Reform,
         situation={
@@ -7231,6 +7038,55 @@ def test_batch9_round10_regressions():
                     "medicaid_ltss_reported_gross_earned_income": {PERIOD: 2_500.0},
                     "medicaid_ltss_countable_income": {PERIOD: 4_000.0},
                     "medicaid_ltss_cost_of_care": {PERIOD: 2_705.0},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 2_500.0},
+                    "medicaid_ltss_countable_income_override": {PERIOD: 4_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_705.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "RI"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "RI"}},
+            },
+        },
+    )
+    assert list(
+        sim_ri_ci_low_e.calculate(
+            "medicaid_ltss_financial_pathway", PERIOD
+        ).decode_to_str()
+    ) == ["INSTITUTIONAL_MEDICALLY_NEEDY", "INSTITUTIONAL_MEDICALLY_NEEDY"]
+    assert list(
+        sim_ri_ci_low_e.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(
+            bool
+        )
+    ) == [True, True]
+
+    # R16 P1 #4: Under Medicare min_age=60 reform, monthly_age=60 + birth_month=7
+    # (without explicit annual age or birth_year) still passes (no age=40 fallback).
+    sim_ri_mc60_bm = Simulation(
+        reform=Reform.from_dict(
+            {"gov.hhs.medicare.eligibility.min_age": {"2026-01-01.2100-12-31": 60}},
+            country_id="us",
+        ),
+        situation={
+            "people": {
+                "a": {
+                    "monthly_age": {PERIOD: 60},
+                    "social_security_birth_month": {YEAR: 7},
+                    "is_blind": {YEAR: True},
+                    "immigration_status": {YEAR: "CITIZEN"},
+                    "medicare_quarters_of_coverage": {YEAR: 40},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
                 }
             },
             "marital_units": {"m": {"members": ["a"]}},
@@ -7238,13 +7094,164 @@ def test_batch9_round10_regressions():
         },
     )
     assert (
-        sim_ri_ci_low_e.calculate(
+        sim_ri_mc60_bm.calculate(
             "medicaid_ltss_financial_pathway", PERIOD
         ).decode_to_str()[0]
-        == "INSTITUTIONAL_MEDICALLY_NEEDY"
+        == "SPECIAL_INCOME"
     )
-    assert bool(
-        sim_ri_ci_low_e.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    assert bool(sim_ri_mc60_bm.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # R16 P1 #5: Parameter-backed string `adds` list in mixed batch preserves
+    # $2,500 earnings & $400.12 IRWE -> UNMODELED ($2,099.88 > $1,690 SGA).
+    class _ParamAddsGeReformR16(Reform):
+        def apply(self):
+            from policyengine_core.parameters import Parameter
+
+            class medicaid_ltss_gross_earned_income(Variable):
+                adds = "gov.test_r16_earned_sources"
+
+            def _add_param(parameters):
+                if "test_r16_earned_sources" not in parameters.gov.children:
+                    parameters.gov.add_child(
+                        "test_r16_earned_sources",
+                        Parameter(
+                            "test_r16_earned_sources",
+                            {
+                                "values": {
+                                    "2026-01-01": [
+                                        "medicaid_ltss_reported_gross_earned_income"
+                                    ]
+                                }
+                            },
+                        ),
+                    )
+                return parameters
+
+            self.modify_parameters(_add_param)
+            self.update_variable(medicaid_ltss_gross_earned_income)
+
+    sim_r16_adds = Simulation(
+        reform=_ParamAddsGeReformR16,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 50},
+                    "meets_ssi_disability_criteria": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_gross_earned_income": {PERIOD: 1_000.0},
+                },
+                "b": {
+                    "age": {YEAR: 50},
+                    "meets_ssi_disability_criteria": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 2_500.0},
+                    "medicaid_ltss_irwe_working_when_paid": {PERIOD: True},
+                    "medicaid_ltss_irwe_monthly_payments": {PERIOD: 400.12},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "MI"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "MI"}},
+            },
+        },
+    )
+    assert (
+        sim_r16_adds.calculate(
+            "medicaid_ltss_financial_pathway", PERIOD
+        ).decode_to_str()[1]
+        == "UNMODELED"
+    )
+
+    # R16 P1 #6: Mixed-batch reformed formula returning $2,090.12 with $400.12
+    # IRWE preserves exact cents at the $1,690 SGA tie -> SPECIAL_INCOME.
+    class _Ge2090_12ReformR16(Reform):
+        def apply(self):
+            class medicaid_ltss_gross_earned_income(Variable):
+                def formula(person, period, parameters):
+                    return np.full(person.count, 2_090.12, dtype=np.float64)
+
+            self.update_variable(medicaid_ltss_gross_earned_income)
+
+    sim_r16_cents = Simulation(
+        reform=_Ge2090_12ReformR16,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 50},
+                    "meets_ssi_disability_criteria": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_gross_earned_income": {PERIOD: 1_000.0},
+                },
+                "b": {
+                    "age": {YEAR: 50},
+                    "meets_ssi_disability_criteria": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_irwe_working_when_paid": {PERIOD: True},
+                    "medicaid_ltss_irwe_monthly_payments": {PERIOD: 400.12},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "MI"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "MI"}},
+            },
+        },
+    )
+    assert (
+        sim_r16_cents.calculate(
+            "medicaid_ltss_financial_pathway", PERIOD
+        ).decode_to_str()[1]
+        == "SPECIAL_INCOME"
+    )
+
+    # R16 P1 #7: Income budget uses effective gross earned helper in mixed batches
+    # (75yo RI applicant with $6,000 reformed wages & no care fails even with direct peer).
+    class _Ge6000ReformR16(Reform):
+        def apply(self):
+            class medicaid_ltss_gross_earned_income(Variable):
+                def formula(person, period, parameters):
+                    return np.full(person.count, 6_000.0, dtype=np.float64)
+
+            self.update_variable(medicaid_ltss_gross_earned_income)
+
+    sim_r16_ri_bud = Simulation(
+        reform=_Ge6000ReformR16,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_gross_earned_income": {PERIOD: 1_000.0},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "RI"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "RI"}},
+            },
+        },
+    )
+    assert not bool(
+        sim_r16_ri_bud.calculate("is_medicaid_ltss_income_eligible", PERIOD)[1]
     )
 
     # R15 P1 #5: Mixed reformed $2,500 earnings reach IRWE ($900 -> $1,600 <= $1,690 SGA
@@ -7333,8 +7340,9 @@ def test_batch9_round10_regressions():
         ).decode_to_str()
     ) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
 
-    # R15 P2 #2: Same-value scalar write to medicaid_ltss_cost_of_care on child branch
-    # preserves cached eligibility result (normalized companion marker write).
+    # R15 P2 #2 + R16 P2 #1: Same-value scalar write to medicaid_ltss_cost_of_care
+    # on child branch (both period-keyed AND inline scalar via default_input_period)
+    # preserves cached eligibility result.
     sim_coc_br = Simulation(
         situation={
             "people": {
@@ -7360,3 +7368,30 @@ def test_batch9_round10_regressions():
         PERIOD, 7_500.0, branch_name="r15_coc_scalar_noop"
     )
     assert coc_dep_h.get_array(PERIOD, branch_name="r15_coc_scalar_noop") is not None
+
+    sim_coc_inline = Simulation(
+        default_input_period=PERIOD,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": "INSTITUTIONAL",
+                    "medicaid_ltss_waiver": "NONE",
+                    "medicaid_ltss_non_delaware_assistance_unit_size": 1,
+                    "medicaid_ltss_reported_gross_unearned_income": 8_740.0,
+                    "medicaid_ltss_cost_of_care": 7_500.0,
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "RI"}}},
+        },
+    )
+    br_coc2 = sim_coc_inline.get_branch("r16_inline_coc_noop")
+    assert bool(br_coc2.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    coc_dep_h2 = br_coc2.get_holder("is_medicaid_ltss_income_eligible")
+    assert coc_dep_h2.get_array(PERIOD, branch_name="r16_inline_coc_noop") is not None
+    br_coc2.get_holder("medicaid_ltss_cost_of_care").set_input(
+        PERIOD, 7_500.0, branch_name="r16_inline_coc_noop"
+    )
+    assert coc_dep_h2.get_array(PERIOD, branch_name="r16_inline_coc_noop") is not None
