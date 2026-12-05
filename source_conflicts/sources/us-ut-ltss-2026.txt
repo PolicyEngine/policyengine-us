@@ -1,0 +1,64 @@
+Source: https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R414-304-11 ; https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R414-305-3 ; https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R414-305-6 ; https://oepmanuals.dhhs.utah.gov/Medicaid/463.htm ; https://oepmanuals.dhhs.utah.gov/Medicaid/463-1.htm ; https://oepmanuals.dhhs.utah.gov/Medicaid/431-4.htm ; https://oepmanuals.dhhs.utah.gov/Medicaid/431-9.htm ; https://oepmanuals.dhhs.utah.gov/Medicaid/431-10.htm ; https://oepmanuals.dhhs.utah.gov/Medicaid/Table_II_A.htm
+Extracted: Verbatim Utah Administrative Code R414-304-11, R414-305-3, R414-305-6, and Utah DHHS Medicaid Policy Manual §§ 463, 463-1, 431-4, 431-9, 431-10, and Table II-A (Effective October 1, 2026) on 2026-12-05
+
+=== Utah Admin. Code R414-304-11 (Aged, Blind and Disabled Institutional Medicaid Income Deductions) ===
+R414-304-11(1):
+"The Department shall determine income deductions based on the financial methodologies in 42 CFR 435.601 and the deductions defined in 42 CFR 435.725, 435.726, 435.832, and 42 USC 1396a(r)(1), and 1396r-5(d)."
+
+R414-304-11(11):
+"The eligibility agency shall require institutionalized clients to pay all countable income remaining after allowable income deductions to the institution in which an individual resides, as the individual's cost-of-care contribution."
+
+R414-304-11(13):
+"The eligibility agency shall deduct a personal needs allowance for residents of medical institutions equal to $45."
+
+R414-304-11(14):
+"When a doctor verifies a single person or a person whose spouse resides in a medical institution is expected to return home within six months of entering a medical institution or nursing home, the eligibility agency shall deduct a personal needs allowance equal to the BMS for one person defined in Subsection R414-304-13(6), for up to six months to maintain the individual's community residence."
+
+R414-304-11(15):
+"A client is not eligible for Medicaid coverage if medical costs are not at least equal to the contribution required towards the cost of care."
+
+=== Utah DHHS Medicaid Policy Manual § 463 (Payments for Long-Term Care) & § 463-1 (Cost-of-Care Contribution) ===
+§ 463(A)(1):
+"The contribution is determined using the member's total income, minus certain allowed deductions. Residents pay the contribution to cost of care directly to the facility. A member's contribution must be less than the private-pay rate for the medical coverage they will get from Medicaid (833)."
+
+§ 463-1(A)(1):
+"Use the member's total income excluding only the following types of income:
+- SSI and SSP benefits paid under 1611(e)(1)(E) and (G) of the Act to individuals who receive care in a hospital, nursing home, SNF, or ICF.
+- Austrian Reparation Payments; German Reparations Payments; Japanese and Aleutian Restitution Payments; Netherlands Reparation Payments; Agent Orange Settlement Fund; Radiation Exposure Compensation.
+- VA pensions limited to $90 per month under 38 U.S.C. 5503."
+
+§ 463-1(C)(1)-(2):
+"1. Deduct these amounts from the member's total income in the following order to determine the member's contribution to the cost of care:
+a. Earned income deduction (431-4).
+b. Personal Needs Allowance (PNA) (431-8) or the BMS, see 'Short Term Stay for Unmarried members' below.
+c. Spousal Needs Allowance (SNA) (431-9).
+d. Deduction for Dependent Family Members (431-10).
+e. Health Insurance Premiums (431-1.3).
+f. Medical Expenses (463-3).
+2. If the member's contribution to the cost of care is equal to or less than what the nursing home would charge a private pay resident, open the case for nursing home care."
+
+=== Utah DHHS Medicaid Policy Manual § 431-4 (Earned Income Deductions) & Table II-A (Effective October 1, 2026) ===
+§ 431-4(1)-(2):
+"1. General Income Exclusion: Institutionalized members are not allowed the $20 general disregard. Therefore, do not deduct any part of the general income deduction from the earned income of institutionalized individuals.
+2. Earned Income Deduction for Institutionalized members: Allow an earned income deduction from the gross earned income of members who are residents of medical institutions. Do not deduct the earned income deduction from unearned income even if the earned income is less than the deduction."
+
+Table II-A (Effective October 1, 2026):
+"Personal Needs Allowance (PNA): Institutional Long Term Stay $45; Institutional Short Term Stay One person BMS $382.
+Institutional/Waiver Earned Income Deductions: Aging, Brain Injury, New Choices and Institutional $125.
+Spousal Impoverishment Information:
+Spousal Needs Standard: Minimum $2,705 (Changes each July); Maximum $4,066.50 (Changes each January).
+Spousal Needs Allowance Calculation: Shelter Standard $812 (Changes each July); Standard Utility Allowance $532 (Changes each October).
+Assessment of Assets Limits: Minimum Spousal Asset Share $32,532 (Changes each January); Maximum Spousal Asset Share $162,660 (Changes each January).
+Home Equity Limits: Maximum $752,000 (Changes each January)."
+
+=== Utah Admin. Code R414-305-3(3), (13) & R414-305-6 (Resources, Home Equity, and CSRA) ===
+R414-305-3(3):
+"Except for the Medicaid Work Incentive Program, the resource limit for aged, blind or disabled Medicaid is $2,000 for a one-person household and $3,000 for a two-person household."
+
+R414-305-3(13):
+"Even if the conditions in Subsection R414-305-3(12) are met, an individual is ineligible to receive nursing facility services or other long-term care services if the full equity value of the individual's home or life estate exceeds $500,000, or increased value according to the provisions of 42 U.S.C. 1396p(f)(1)(C) unless the individual's spouse, or the individual's child who is under the age of 21 or is blind or permanently disabled lawfully resides in the home."
+
+R414-305-6(1)-(2), (4)(b)-(c):
+"(1) The eligibility agency shall apply the provisions of 42 U.S.C. 1396r-5 to determine the value of the total joint resources of an institutionalized individual and a community spouse, and the spousal assessed share.
+(2) The resource limit for an institutionalized individual is $2,000.
+(4)(b) Upon application for Medicaid, the eligibility agency shall set the protected share of resources for the community spouse when countable resources equal no more than the community spouse's protected share as determined under 42 U.S.C. 1396r-5(f) plus the resource limit for the institutionalized spouse."

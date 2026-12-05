@@ -12097,3 +12097,95 @@ def test_batch11_nc_ks_ne_invariants():
             bool
         )
     ) == [True, False]
+
+
+def test_batch12_ut_mt_nd_invariants():
+    """Verify Batch 12 (UT, MT, ND) Reform parameter sensitivity and aggregate-only countable-income reform."""
+    from policyengine_core.reforms import Reform
+    from policyengine_us.model_api import MONTH, USD, Person, Variable
+
+    YEAR = "2026"
+    PERIOD = "2026-07"
+
+    # 1. Reform changing ND PNA parameter ($118 -> $200) and UT PNA ($45 -> $100)
+    # immediately flows through institutional income eligibility without hardcoded constants.
+    pna_reform = Reform.from_dict(
+        {
+            "gov.hhs.medicaid.eligibility.long_term_care.financial.ut.medically_needy.personal_needs_allowance": {
+                "2026-01-01.2100-12-31": 100.0
+            },
+            "gov.hhs.medicaid.eligibility.long_term_care.financial.nd.medically_needy.personal_needs_allowance": {
+                "2026-01-01.2100-12-31": 200.0
+            },
+        },
+        country_id="us",
+    )
+    sit_pna = {
+        "people": {
+            "ut_p": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 7_080.0},
+                "ut_medicaid_ltss_private_pay_rate": {PERIOD: 7_000.0},
+            },
+            "nd_p": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 5_180.0},
+                "medicaid_ltss_cost_of_care": {PERIOD: 5_000.0},
+            },
+        },
+        "marital_units": {"m1": {"members": ["ut_p"]}, "m2": {"members": ["nd_p"]}},
+        "households": {
+            "h1": {"members": ["ut_p"], "state_code": {YEAR: "UT"}},
+            "h2": {"members": ["nd_p"], "state_code": {YEAR: "ND"}},
+        },
+    }
+    sim_base = Simulation(situation=sit_pna)
+    assert list(
+        sim_base.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [False, False]
+    sim_ref = Simulation(reform=pna_reform, situation=sit_pna)
+    assert list(
+        sim_ref.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [True, True]
+
+    # 2. Aggregate-only medicaid_ltss_countable_income reform governs MT/UT/ND screens.
+    class _CiFixed6900B12(Reform):
+        def apply(self):
+            class medicaid_ltss_countable_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "Fixed $6,900 CI B12"
+
+                def formula(person, period, parameters):
+                    return np.full(person.count, 6_900.0, dtype=np.float32)
+
+            self.replace_variable(medicaid_ltss_countable_income)
+
+    sim_ci = Simulation(
+        reform=_CiFixed6900B12,
+        situation={
+            "people": {
+                "mt_p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 6_850.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["mt_p"]}},
+            "households": {"h": {"members": ["mt_p"], "state_code": {YEAR: "MT"}}},
+        },
+    )
+    assert bool(sim_ci.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])

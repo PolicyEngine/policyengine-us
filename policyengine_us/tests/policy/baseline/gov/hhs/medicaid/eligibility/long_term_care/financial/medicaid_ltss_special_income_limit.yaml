@@ -178,3 +178,37 @@
       h_ne: {members: [ne_1], state_code: {2026: NE}}
   output:
     medicaid_ltss_special_income_limit: [2_982, 0, 0, 0]
+
+- name: Case 7, Batch 12 pure institutional cost-of-care / medically needy states Utah, Montana, and North Dakota set zero special income limit.
+  period: 2026-07
+  absolute_error_margin: 0.001
+  input:
+    people:
+      ut_p:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+      mt_p:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+      nd_p:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+    marital_units:
+      m1: {members: [ut_p]}
+      m2: {members: [mt_p]}
+      m3: {members: [nd_p]}
+    households:
+      h1: {members: [ut_p], state_code: {2026: UT}}
+      h2: {members: [mt_p], state_code: {2026: MT}}
+      h3: {members: [nd_p], state_code: {2026: ND}}
+  output:
+    medicaid_ltss_special_income_limit: [0, 0, 0]

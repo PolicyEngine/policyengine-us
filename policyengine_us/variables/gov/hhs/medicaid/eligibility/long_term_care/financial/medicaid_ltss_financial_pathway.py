@@ -1244,6 +1244,9 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.NC)
                         | (state == states.KS)
                         | (state == states.NE)
+                        | (state == states.UT)
+                        | (state == states.MT)
+                        | (state == states.ND)
                     )
                     & institutional
                 )
@@ -2434,12 +2437,19 @@ class medicaid_ltss_financial_pathway(Variable):
                 ),
                 np.round(md_res64, 6) > np.round(md_cn_lim, 6),
             )
-        # North Carolina (10A NCAC 23E .0203; MA-2252 & MA-2270) and Nebraska
-        # (477 NAC ch. 25 §§ 002-003; NE DHHS 477-000-012) have no 300% special
-        # income cap; all modeled institutional applicants route directly to
-        # INSTITUTIONAL_MEDICALLY_NEEDY (testing both categorical 100% FPL ABD
-        # and monthly medically needy spenddown inside income eligibility).
-        pure_mn_only_state = (state == states.NC) | (state == states.NE)
+        # North Carolina (10A NCAC 23E .0203; MA-2252 & MA-2270), Nebraska
+        # (477 NAC ch. 25 §§ 002-003; NE DHHS 477-000-012), Utah (Utah Admin.
+        # Code R414-304-11(11)-(15); Manual § 463-1), Montana (ARM 37.82.1313,
+        # .1320; ABD 013), and North Dakota (N.D. Admin. Code §§ 75-02-02.1-38.1,
+        # -40, -41.1) have no 300% special income cap; all modeled institutional
+        # applicants route directly to INSTITUTIONAL_MEDICALLY_NEEDY.
+        pure_mn_only_state = (
+            (state == states.NC)
+            | (state == states.NE)
+            | (state == states.UT)
+            | (state == states.MT)
+            | (state == states.ND)
+        )
         mn_special_income = (
             medically_needy_modeled_setting
             & ~ri_19_64_special_barred

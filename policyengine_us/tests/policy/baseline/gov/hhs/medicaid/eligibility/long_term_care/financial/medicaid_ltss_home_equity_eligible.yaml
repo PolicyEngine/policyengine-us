@@ -1599,3 +1599,115 @@
       h_ne: {members: [ne_752k_pass, ne_752k_1c_fail, ne_hosp_exempt], state_code: {2026: NE}}
   output:
     medicaid_ltss_home_equity_eligible: [true, false, true, false, true, true, false, true]
+
+- name: Case 44, Batch 12 Utah, Montana, and North Dakota $752,000 federal-minimum home equity limits ($752,000 passes, $752,000.01 fails, spouse/disabled-child occupancy, DRA § 6014(b) pre-Jan. 1, 2006 grandfathering, and acute-hospital inpatients are exempt).
+  period: 2026-07
+  absolute_error_margin: 0.001
+  input:
+    people:
+      ut_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_home_market_value: {2026-07: 752000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+      ut_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_home_market_value_cents: {2026-07: 75200001}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+      ut_spouse_exempt:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_home_market_value: {2026-07: 1200000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+        medicaid_ltss_home_occupied_by_spouse: {2026-07: true}
+      mt_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_home_market_value: {2026-07: 752000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+      mt_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_home_market_value_cents: {2026-07: 75200001}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+      nd_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_home_market_value: {2026-07: 752000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+      nd_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_home_market_value_cents: {2026-07: 75200001}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+      nd_grandfathered:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_home_market_value: {2026-07: 1500000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+        medicaid_ltss_grandfathered_pre_2006_home_equity: {2026-07: true}
+      nd_hosp_exempt:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_home_market_value: {2026-07: 1500000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+    marital_units:
+      m1: {members: [ut_pass]}
+      m2: {members: [ut_fail]}
+      m3: {members: [ut_spouse_exempt]}
+      m4: {members: [mt_pass]}
+      m5: {members: [mt_fail]}
+      m6: {members: [nd_pass]}
+      m7: {members: [nd_fail]}
+      m8: {members: [nd_grandfathered]}
+      m9: {members: [nd_hosp_exempt]}
+    households:
+      h1: {members: [ut_pass], state_code: {2026: UT}}
+      h2: {members: [ut_fail], state_code: {2026: UT}}
+      h3: {members: [ut_spouse_exempt], state_code: {2026: UT}}
+      h4: {members: [mt_pass], state_code: {2026: MT}}
+      h5: {members: [mt_fail], state_code: {2026: MT}}
+      h6: {members: [nd_pass], state_code: {2026: ND}}
+      h7: {members: [nd_fail], state_code: {2026: ND}}
+      h8: {members: [nd_grandfathered], state_code: {2026: ND}}
+      h9: {members: [nd_hosp_exempt], state_code: {2026: ND}}
+  output:
+    medicaid_ltss_home_equity_eligible:
+      - true
+      - false
+      - true
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true

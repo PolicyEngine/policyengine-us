@@ -393,6 +393,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | (state == states.NC)
             | (state == states.KS)
             | (state == states.NE)
+            | (state == states.UT)
+            | (state == states.MT)
+            | (state == states.ND)
             | (
                 (state == states.SC)
                 & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)

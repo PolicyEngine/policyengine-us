@@ -1345,3 +1345,83 @@
       h_ne: {members: [ne_blind_4000_eligible, ne_4000_01_fail], state_code: {2026: NE}}
   output:
     is_medicaid_ltss_financial_threshold_eligible: [true, true, true, true, false]
+
+- name: Case 24, Batch 12 Utah, Montana, and North Dakota composite institutional financial-threshold screens (UT cost-of-care contribution + $2,000 resource limit, MT Step 2 patient liability + $2,000 resource limit, and ND recipient liability + $3,000 resource limit pass vs $3,000.01 fail).
+  period: 2026-07
+  absolute_error_margin: 0.001
+  input:
+    people:
+      ut_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7045}
+        ut_medicaid_ltss_private_pay_rate: {2026-07: 7000}
+        medicaid_ltss_countable_resources: {2026-07: 2000}
+        medicaid_ltss_home_market_value: {2026-07: 752000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+      ut_fail_res:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7045}
+        ut_medicaid_ltss_private_pay_rate: {2026-07: 7000}
+        medicaid_ltss_countable_resources: {2026-07: 2001}
+        medicaid_ltss_home_market_value: {2026-07: 752000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+      mt_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7050}
+        medicaid_ltss_cost_of_care: {2026-07: 7000}
+        medicaid_ltss_countable_resources: {2026-07: 2000}
+        medicaid_ltss_home_market_value: {2026-07: 752000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+      nd_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 5118}
+        medicaid_ltss_cost_of_care: {2026-07: 5001}
+        medicaid_ltss_countable_resources: {2026-07: 3000}
+        medicaid_ltss_home_market_value: {2026-07: 752000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+      nd_fail_res:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 5118}
+        medicaid_ltss_cost_of_care: {2026-07: 5001}
+        medicaid_ltss_countable_resources: {2026-07: 3000.01}
+        medicaid_ltss_home_market_value: {2026-07: 752000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+    marital_units:
+      m1: {members: [ut_pass]}
+      m2: {members: [ut_fail_res]}
+      m3: {members: [mt_pass]}
+      m4: {members: [nd_pass]}
+      m5: {members: [nd_fail_res]}
+    households:
+      h1: {members: [ut_pass], state_code: {2026: UT}}
+      h2: {members: [ut_fail_res], state_code: {2026: UT}}
+      h3: {members: [mt_pass], state_code: {2026: MT}}
+      h4: {members: [nd_pass], state_code: {2026: ND}}
+      h5: {members: [nd_fail_res], state_code: {2026: ND}}
+  output:
+    is_medicaid_ltss_financial_threshold_eligible:
+      - true
+      - false
+      - true
+      - true
+      - false

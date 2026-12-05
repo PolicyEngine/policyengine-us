@@ -1,0 +1,13 @@
+description: Utah institutional Medicaid monthly personal needs allowance for long-term stay ($45; Utah Admin. Code R414-304-11(13), DHHS Manual § 431-8 & Table II-A).
+values:
+  2025-01-01: 45
+  2026-01-01: 45
+metadata:
+  unit: currency-USD
+  period: month
+  label: Utah Medicaid LTSS institutional personal needs allowance
+  reference:
+    - title: Utah Admin. Code R414-304-11(13)
+      href: https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R414-304-11
+    - title: Utah DHHS Medicaid Policy Manual Table II-A (Effective Oct. 1, 2026)
+      href: https://oepmanuals.dhhs.utah.gov/Medicaid/Table_II_A.htm

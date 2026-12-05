@@ -215,6 +215,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.NC)
             | (state == states.KS)
             | (state == states.NE)
+            | (state == states.UT)
+            | (state == states.MT)
+            | (state == states.ND)
         )
         individual_ssi_resource_state = texas_or_delaware | (
             transfer_window_state
@@ -226,6 +229,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & (state != states.NC)
             & (state != states.KS)
             & (state != states.NE)
+            & (state != states.UT)
+            & (state != states.MT)
+            & (state != states.ND)
         )
         # Rhode Island 210-RICR-50-00-1 § 1.9(A)(1)(a)-(b): SSI-eligible
         # beneficiaries (cash SSI recipients and confirmed § 1619(b)
@@ -290,6 +296,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 (state == states.NC) & (assistance_unit_size == 1),
                 (state == states.KS) & (assistance_unit_size == 1),
                 (state == states.NE) & (assistance_unit_size == 1),
+                (state == states.UT) & (assistance_unit_size == 1),
+                (state == states.UT) & (assistance_unit_size == 2),
+                (state == states.MT) & (assistance_unit_size == 1),
+                (state == states.MT) & (assistance_unit_size == 2),
+                (state == states.ND) & (assistance_unit_size == 1),
+                (state == states.ND) & (assistance_unit_size == 2),
             ],
             [
                 ssi_resource_limit.individual,
@@ -306,6 +318,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 p.nc.resources.individual,
                 p.ks.resources.individual,
                 p.ne.resources.individual,
+                p.ut.resources.individual,
+                p.ut.resources.couple,
+                p.mt.resources.individual,
+                p.mt.resources.couple,
+                p.nd.resources.individual,
+                p.nd.resources.couple,
             ],
             default=0,
         )
@@ -638,6 +656,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.NC)
             | (state == states.KS)
             | (state == states.NE)
+            | (state == states.UT)
+            | (state == states.MT)
+            | (state == states.ND)
         )
         csra_floor64 = select(
             [state == states.DE, state == states.SC, state == states.WI],
@@ -716,6 +737,19 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         ne_pre_1989 = (state == states.NE) & person(
             "ne_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
         )
+        ut_pre_1989 = (state == states.UT) & person(
+            "ut_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        # Candidate: us-mt:medicaid-ltss-pre-mcca-cutoff
+        # Federal 42 U.S.C. § 1396r-5(c)(1)(A) sets the MCCA spousal-impoverishment
+        # cutoff at continuous stays beginning on or after September 30, 1989 (governing
+        # over Montana ARM 37.82.1331(1)'s October 1, 1989 phrasing).
+        mt_pre_1989 = (state == states.MT) & person(
+            "mt_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        nd_pre_1989 = (state == states.ND) & person(
+            "nd_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
         exact_snapshot_active = (
             has_snapshot_cents
             & federal_range_snapshot_state
@@ -739,6 +773,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & ~nc_pre_1989
             & ~ks_pre_1989
             & ~ne_pre_1989
+            & ~ut_pre_1989
+            & ~mt_pre_1989
+            & ~nd_pre_1989
             & ~csra_row_explicit
             & (not csra_reformed)
         )
@@ -1051,6 +1088,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.NC)
             | (state == states.KS)
             | (state == states.NE)
+            | (state == states.UT)
+            | (state == states.MT)
+            | (state == states.ND)
         )
         continuing_applicant_resources = where(
             any_continuing_cents,
@@ -1088,6 +1128,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.NC)
             | (state == states.KS)
             | (state == states.NE)
+            | (state == states.UT)
+            | (state == states.MT)
+            | (state == states.ND)
         )
         raw_refusal = np.asarray(
             person("medicaid_ltss_community_spouse_refusal_exception", period),
@@ -1109,6 +1152,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.NC)
             | (state == states.KS)
             | (state == states.NE)
+            | (state == states.UT)
+            | (state == states.MT)
+            | (state == states.ND)
         )
         if np.any(no_carryforward_refusal_state & raw_refusal):
             sim_ref = getattr(person, "simulation", None)
@@ -1148,6 +1194,10 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         # institutionalized spouse at initial eligibility (see conflict
         # us-tn:medicaid-ltss-declined-csrma-initial-attribution); a declined
         # CSRMA only reduces the continuing transfer-window cap (transfer_cap64).
+        # Candidate: us-nd:medicaid-ltss-csra-strict-less-than
+        # Federal 42 U.S.C. § 1396r-5(c)(2)(B) makes the initial resource boundary
+        # inclusive (combined <= CSRA + individual limit), governing over North
+        # Dakota N.D. Admin. Code § 75-02-02.1-24(5)'s strict "<" wording.
         ordinary_initial_eligible = np.round(current_couple_resources, 6) <= np.round(
             csra64 + ak_additional_csra64 + resource_limit64, 6
         )
@@ -1241,7 +1291,10 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | md_pre_1989
             | nc_pre_1989
             | ks_pre_1989
-            | ne_pre_1989,
+            | ne_pre_1989
+            | ut_pre_1989
+            | mt_pre_1989
+            | nd_pre_1989,
             (assistance_unit_size == 1) & no_community_spouse_eligible,
             community_spouse_eligible,
         )

@@ -1087,7 +1087,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US follows the manual; obtain its version effective on 2010-01-01 to confirm historical overlap.
 - id: us-ar:sra-no-copay-threshold
@@ -1111,7 +1112,8 @@ candidates:
     code:
     - policyengine_us/parameters/gov/states/ar/ade/oec/sra/rates/no_copay_smi_threshold.yaml
     - policyengine_us/variables/gov/states/ar/ade/oec/sra/rates/ar_sra_daily_copay.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US follows the sheet from 2025-11-01; obtain the plan URL and verify dates and waiver conditions.
 - id: us-az:claim-of-right-addback-condition
@@ -1138,7 +1140,8 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/az/tax/income/az_additions.py
     - policyengine_us/variables/gov/states/az/tax/income/az_agi.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: Verify the statutory reading and the instruction's limitation when Arizona uses its standard deduction.
 - id: us-az:claim-of-right-small-repayment-amendment
@@ -1163,7 +1166,8 @@ candidates:
   pe_us:
     follows: not-modelled
     code: []
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: Verify the legal basis for the amended-return remedy and treatment of exactly $3,000.
 - id: us-az:military-survivor-benefit-recipient
@@ -1746,7 +1750,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US follows state rules; verify the report's period of 2022-10-01 through 2023-09-30.
 - id: us-ca:snap-sua-elderly-disabled-implementation-timing
@@ -1997,7 +2002,8 @@ candidates:
   pe_us:
     follows: not-modelled
     code: []
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: Historical gap-fill candidate; verify contemporaneous law, the practice transition, eligible years, amount
     and refundability.
@@ -2083,7 +2089,8 @@ candidates:
     code:
     - policyengine_us/parameters/gov/states/co/tax/income/additions/federal_deductions/agi_threshold.yaml
     - policyengine_us/variables/gov/states/co/tax/income/additions/federal_deductions/co_federal_deduction_addback.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: Verify the guide's year coverage and the model's comparison operator.
 - id: us-co:federal-deduction-addback-net-of-state-tax-addback
@@ -3094,7 +3101,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US follows the state rule; verify report periods from 2022-10-01 through 2024-09-30.
 - id: us-fl:liheap-energy-in-unsubsidized-rent
@@ -4066,7 +4074,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US follows state rules; verify their effective text throughout the historical periods.
 - id: us-hi:tdi-wage-base-rounded-average
@@ -4977,7 +4986,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/states/il/idor/scretd/household_income_additions.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PolicyEngine adds tax_exempt_pension_income, the part of pension and annuity payments left out of gross income,
     because section 3.07(C) reaches annuities paid under "any other contract or agreement" and the form itself counts
@@ -5005,7 +5015,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US follows the state release; verify concurrent applicability during October 2022-September 2023.
 - id: us-in:claim-of-right-federal-deduction-eligibility
@@ -5369,7 +5380,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ky/tax/income/deductions/ky_itemized_deductions_unit.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: open
   note: A source-choice decision was requested; resolve the incorporated restriction and verify applicability beyond
     2025.
@@ -5574,7 +5586,8 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/la/tax/income/exemptions/personal/blind/la_blind_exemption.py
     - policyengine_us/variables/gov/states/la/tax/income/exemptions/personal/blind/la_blind_exemption_person.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: The statute-first rule requires adding the statutory qualifying conditions; first identify the section and
     verify the 2022 form treatment.
@@ -5601,7 +5614,8 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/la/tax/income/exempt_income/la_agi_exempt_income.py
     - policyengine_us/variables/gov/states/la/tax/income/la_agi.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: Verify the ruling's authority and continuing application in 2022-2026 after itemized deductions were restricted.
 - id: us-la:cpi-u-indexing-method
@@ -5833,7 +5847,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US follows the regulation from October 1, 2023; verify contemporaneous source versions.
 - id: us-ma:abd-couple-income-standard
@@ -6087,7 +6102,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US follows the regulation; the October 2016-September 2024 span is approximate and needs contemporaneous-source
     verification.
@@ -6544,7 +6560,8 @@ candidates:
     follows: conflicting-source
     code:
     - policyengine_us/parameters/gov/states/md/tax/income/agi/subtractions/pension/max_amount.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: The statute-first rule requires changing worksheet-based amounts after verifying the statutory benefit definition
     and annual comparisons.
@@ -6729,7 +6746,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US follows state rules; verify contemporaneous versions and precise years for the report editions.
 - id: us-md:unmarried-childless-eitc-filing-status
@@ -6750,7 +6768,8 @@ candidates:
     follows: gap-fill
     code:
     - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/md_qualifies_for_unmarried_childless_eitc.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: Identify the instructions and years, then determine whether the gloss fills a silence or impermissibly narrows
     eligibility.
@@ -7027,7 +7046,8 @@ candidates:
     follows: not-modelled
     code:
     - policyengine_us/parameters/gov/states/mi/tax/income/credits/refundable.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: Verify annual applicability, especially the small-repayment example after federal deduction changes.
 - id: us-mi:household-resources-dependent-amounts
@@ -7117,7 +7137,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US follows the manual and surrounding report editions; obtain contemporaneous BEM 556 for October 2022-September
     2023.
@@ -7377,7 +7398,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/mn/tax/income/deductions/mn_itemized_deductions.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: Establish the guidance's statutory basis and reconcile M1SA with M1REF.
 - id: us-mn:wagering-losses-itemized-limitation-exclusion
@@ -8146,7 +8168,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/variables/gov/states/mo/dss/ssp/mo_sab_countable_income.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US follows the manual; establish applicable years and reconcile the table.
 - id: us-mo:snap-child-support-exclusion
@@ -8171,7 +8194,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US follows state sources; verify October 2017-September 2022 versions and the report page anchor.
 - id: us-mo:snap-student-child-care-claim-cap
@@ -8393,7 +8417,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/states/ms/mdhs/liheap/unearned_income_sources.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US follows the manual from October 1, 2025; verify the checklist's meaning and the manual's administrative-code
     status.
@@ -9055,7 +9080,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/variables/gov/states/nc/ncdhhs/lieap/nc_lieap_income.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US follows the manual; verify the plan item and supplied page anchor and reconcile income definitions.
 - id: us-nc:lieap-insurance-payments
@@ -9080,7 +9106,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/states/nc/ncdhhs/lieap/unearned_income_sources.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US follows the manual from October 1, 2025; verify the insurance category's scope and whether unchecked
     means excluded.
@@ -9105,7 +9132,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US follows state rules from October 1, 2017; obtain historical versions because the supplied manual is
     a 2026 revision.
@@ -9659,7 +9687,8 @@ candidates:
     follows: not-modelled
     code:
     - policyengine_us/parameters/gov/states/ne/tax/income/agi/subtractions/subtractions.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: Verify whether the still-listed ruling applies during these years despite its obsolete tax base.
 - id: us-ne:ui-new-employer-rate-2022
@@ -9990,7 +10019,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/variables/gov/states/nj/dca/liheap/eligibility/nj_liheap_income_limit.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US follows the handbooks; establish authority for departure from the regulation readopted in 2025.
 - id: us-nj:liheap-income-floor-vs-smi-limit
@@ -10045,7 +10075,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/variables/gov/states/nj/dca/liheap/income/nj_liheap_countable_income.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US counts TANF under the handbook; obtain the plan URL, verify the anchor and General Assistance treatment,
     and do not infer a contrary handbook rule for strike pay.
@@ -10700,7 +10731,8 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/ny/otda/heap/eligibility/ny_heap_household_size.py
     - policyengine_us/variables/gov/states/ny/otda/heap/eligibility/ny_heap_is_excluded_person.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US follows the manual; resolve the regulation-manual hierarchy without assuming a statute ruling.
 - id: us-ny:heap-income-limits-for-large-households
@@ -10729,7 +10761,8 @@ candidates:
     code:
     - policyengine_us/parameters/gov/states/ny/otda/heap/eligibility/fpg_rate.yaml
     - policyengine_us/variables/gov/states/ny/otda/heap/eligibility/ny_heap_income_limit.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US follows the manual and plan; verify the matrix discrepancy for sizes 14 and above.
 - id: us-ny:heap-other-income-catch-all
@@ -12220,7 +12253,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/states/or/ohcs/liheap/payment/income_band.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US extends the final band through the eligibility limit; verify the table bounds and payment effect at
     the boundary.
@@ -12471,7 +12505,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US follows the handbook; verify its historical applicability to the report periods.
 - id: us-pa:ssp-care-home-levels
@@ -12656,7 +12691,8 @@ candidates:
     follows: gap-fill
     code:
     - policyengine_us/parameters/gov/territories/pr/tax/income/credits/earned_income/eligibility/min.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: Verify whether statutory silence permits the instruction's age restriction; no individual policy ruling
     is supplied.
@@ -12681,7 +12717,8 @@ candidates:
     follows: gap-fill
     code:
     - policyengine_us/parameters/gov/territories/pr/tax/income/credits/earned_income/eligibility/separate_filer.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: Verify whether statutory silence permits the filing-status restriction; no individual policy ruling is supplied.
 - id: us-ri:liheap-income-floor-vs-smi-limit
@@ -14940,7 +14977,8 @@ candidates:
     follows: not-modelled
     code:
     - policyengine_us/parameters/gov/states/va/tax/income/credits/refundable.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: Retain as a disputable gap-fill; verify authority for the binding federal method and refundable withholding
     treatment.
@@ -15074,7 +15112,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US follows Virginia's regulation; verify the federal-fiscal-2024 report against the contemporaneous rule.
 - id: us-va:tanf-up-standards-below-tanf
@@ -15431,7 +15470,8 @@ candidates:
     follows: gap-fill
     code:
     - policyengine_us/variables/gov/states/vt/tax/income/adjusted_gross_income/subtractions/vt_medical_expense_deduction.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US treats the worksheet as filling silence about actual itemization; verify that interpretation against
     the statutory phrase.
@@ -15705,7 +15745,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
   state: unreviewed
   note: PE-US follows Vermont's deduction; evidence concerns federal fiscal 2016-2017 and 2024 only, with intervening
     years unasserted.
@@ -22235,3 +22276,196 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11806
   state: ruled
   note: Federal statutory COLA exclusion window (42 U.S.C. section 1396d(p)(2)(D)(ii)) governs over Nebraska's narrower regulatory cutoff.
+- id: us-ut:medicaid-ltss-cost-of-care-equality
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is a Utah institutionalized Medicaid applicant whose cost-of-care contribution equals the nursing facility private-pay rate eligible under Utah Admin. Code R414-304-11(15) and Manual section 463-1(C)(2), or ineligible under Manual section 463(A)(1)'s "must be less than" summary?
+  sources:
+  - kind: regulation
+    citation: Utah Admin. Code R414-304-11(15)
+    url: https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R414-304-11
+  - kind: guidance
+    citation: Utah DHHS Medicaid Policy Manual section 463-1(C)(2)
+    url: https://oepmanuals.dhhs.utah.gov/Medicaid/463-1.htm
+  - kind: guidance
+    citation: Utah DHHS Medicaid Policy Manual section 463(A)(1)
+    url: https://oepmanuals.dhhs.utah.gov/Medicaid/463.htm
+  readings:
+    statute: Utah Admin. Code R414-304-11(15) disqualifies a client only if medical costs are "not at least equal to" the required cost-of-care contribution (and Manual section 463-1(C)(2) opens the case if contribution is "equal to or less than" the private-pay rate).
+    other: Utah DHHS Medicaid Policy Manual section 463(A)(1) summarizes that a member's contribution "must be less than" the private-pay rate.
+  example: A Utah single long-term nursing facility applicant with $7,045 monthly pension, $45 PNA (contribution $7,000), and a $7,000 facility private-pay rate is income-eligible under R414-304-11(15) and section 463-1(C)(2) ($7,000 <= $7,000), whereas section 463(A)(1)'s strict "<" phrasing would deny.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
+  state: ruled
+  note: Operative Utah Admin. Code R414-304-11(15) and detailed Manual section 463-1(C)(2) inclusive "<=" test govern over Manual section 463(A)(1)'s introductory summary.
+- id: us-ut:medicaid-ltss-mmmna-shelter-standard-rounding
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Utah's community spouse MMMNA excess-shelter threshold use the exact federal statutory 30% figure ($811.50 eff. July 1, 2026; $793.125 Jan-Jun 2026) under 42 U.S.C. section 1396r-5(d)(4)(A), or the whole-dollar rounded $812 published in Utah DHHS Table II-A?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)(A), (d)(4)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: guidance
+    citation: CMS 2026 Spousal Impoverishment CIB (July 1, 2026 update, Apr. 27, 2026)
+    url: https://www.medicaid.gov/sites/default/files/2026-04/cib04272026.pdf#page=2
+  - kind: guidance
+    citation: Utah DHHS Medicaid Policy Manual Table II-A (Effective October 1, 2026)
+    url: https://oepmanuals.dhhs.utah.gov/Medicaid/Table_II_A.htm
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(4)(A) sets the excess shelter standard at 30% of the basic MMMNA ($811.50 eff. July 1, 2026; $793.125 Jan-Jun 2026).
+    other: Utah DHHS Table II-A publishes a whole-dollar rounded Shelter Standard of $812.
+  example: A Utah married institutional applicant in July 2026 with $1,000 community-spouse shelter expenses receives $2,893.50 MMMNA ($2,705.00 + $1,000.00 - $811.50) under 42 U.S.C. section 1396r-5(d)(4)(A) rather than $2,893.00 under Table II-A's rounded $812 standard.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
+  state: ruled
+  note: Exact federal statutory 30% excess-shelter threshold ($811.50 / $793.125) governs over Utah Table II-A whole-dollar rounding.
+- id: us-mt:medicaid-ltss-mmmna-rounding
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Montana's community spouse MMMNA use the exact federal statutory standards ($811.50 excess-shelter threshold eff. July 1, 2026 and $4,066.50 maximum cap) under 42 U.S.C. section 1396r-5(d)(3)(C), (d)(4)(A) and ARM 37.82.1320(9), or whole-dollar rounded figures ($811 shelter threshold and $4,067 maximum cap) in Montana DPHHS ABD 013?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)(C), (d)(4)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: regulation
+    citation: Mont. Admin. R. 37.82.1320(9)
+    url: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37-82-1320
+  - kind: guidance
+    citation: Montana DPHHS Policy Manual ABD 013 (Effective 07/01/2026)
+    url: https://dphhs.mt.gov/assets/hcsd/PolicyManuals/ABD/ABD013.pdf
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(3)(C), (d)(4)(A) and ARM 37.82.1320(9) compute exact federal MMMNA ($811.50 excess shelter threshold eff. July 1, 2026 and $4,066.50 CPI-U maximum cap).
+    other: Montana DPHHS ABD 013 publishes rounded whole-dollar figures ($811 basic shelter allowance and $4,067 maximum cap).
+  example: A Montana married institutional applicant in July 2026 with $1,000 shelter receives $2,893.50 MMMNA (not $2,894.00) and at $3,000 shelter caps at $4,066.50 (not $4,067.00).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
+  state: ruled
+  note: Exact federal statutory MMMNA and ARM 37.82.1320(9) formula govern over Montana ABD 013 whole-dollar rounding.
+- id: us-mt:medicaid-ltss-pre-mcca-cutoff
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Montana's MCCA spousal-impoverishment resource assessment apply to continuous periods of institutionalization beginning on or after September 30, 1989 under 42 U.S.C. section 1396r-5(c)(1)(A), or October 1, 1989 under Mont. Admin. R. 37.82.1331(1)(a)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(1)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: regulation
+    citation: Mont. Admin. R. 37.82.1331(1)-(2)
+    url: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37-82-1331
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A) establishes MCCA spousal-impoverishment resource assessments for continuous periods of institutionalization beginning on or after September 30, 1989.
+    other: Mont. Admin. R. 37.82.1331(1)(a) states "entered a medical institution on or after October 1, 1989" (and subsection (2) states "after September 30, 1989"), omitting September 30, 1989 itself.
+  example: A Montana married applicant whose first continuous stay began on September 30, 1989 (mt_medicaid_ltss_first_institutionalized_before_sept_30_1989 = false) receives federal MCCA CSRA protection under 42 U.S.C. section 1396r-5(c)(1)(A), whereas ARM 37.82.1331(1)(a) would treat September 30, 1989 as pre-MCCA.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
+  state: ruled
+  note: Federal statutory September 30, 1989 effective date (42 U.S.C. section 1396r-5(c)(1)(A)) governs over Montana ARM 37.82.1331(1)-(2)'s October 1 / after-September-30 phrasing.
+- id: us-nd:medicaid-ltss-mmmna-excess-shelter-omission
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does North Dakota's community spouse MMMNA include the federal excess-shelter allowance up to $4,066.50 under 42 U.S.C. section 1396r-5(d)(3)-(4) and N.D. Admin. Code section 75-02-02.1-24(1)(e), or stop at the flat $2,705 basic standard shown in ND HHS Manual section 510-05-85-40?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)-(4)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: regulation
+    citation: N.D. Admin. Code sections 75-02-02.1-24(1)(e) and 75-02-02.1-40(1)(b)(3)
+    url: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf
+  - kind: guidance
+    citation: ND HHS Non-ACA Medicaid Policy Manual section 510-05-85-40 (Rev. 7/1/2026)
+    url: https://www.nd.gov/dhs/policymanuals/51005/Content/510_05_85_40.htm
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(3)-(4) mandates that the community spouse MMMNA equal 150% of 1/12 of the 2-person FPL plus excess shelter expenses above 30% of that amount, capped at the indexed federal maximum ($4,066.50 in 2026).
+    other: ND HHS Manual section 510-05-85-40 lists a flat $2,705 community spouse income level without applying the federal excess-shelter allowance (absent a court or hearing order).
+  example: A North Dakota married institutional applicant in July 2026 with $1,000 community-spouse shelter expenses receives $2,893.50 MMMNA ($2,705.00 + $1,000.00 - $811.50) under 42 U.S.C. section 1396r-5(d)(3)-(4), rather than a flat $2,705.00.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
+  state: ruled
+  note: Mandatory federal excess-shelter MMMNA formula (42 U.S.C. section 1396r-5(d)(3)-(4)) governs over ND Manual 510-05-85-40's flat basic-standard summary.
+- id: us-nd:medicaid-ltss-csra-strict-less-than
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is a North Dakota married institutional applicant whose initial combined countable resources equal exactly CSRA + $3,000 eligible under 42 U.S.C. section 1396r-5(c)(2)(B) and N.D. Admin. Code section 75-02-02.1-24(2)(c), or ineligible under ND HHS Manual section 510-05-65-15's "less than" wording?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(2)(B)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: regulation
+    citation: N.D. Admin. Code sections 75-02-02.1-24(2)(c) and 75-02-02.1-26(1)
+    url: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf
+  - kind: guidance
+    citation: ND HHS Non-ACA Medicaid Policy Manual section 510-05-65-15
+    url: https://www.nd.gov/dhs/policymanuals/51005/Content/510_05_65_15.htm
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(2)(B) and N.D. Admin. Code sections 75-02-02.1-24(2)(c) & -26(1) make an applicant resource-eligible if combined countable resources do not exceed (<=) CSRA plus the $3,000 individual limit.
+    other: ND HHS Manual section 510-05-65-15 states an applicant is asset-eligible if total countable assets are "less than" the total of the CSRA and individual limit.
+  example: A North Dakota married institutional applicant with a $200,000 snapshot ($100,000 CSRA) and exactly $103,000 combined countable resources ($3,000 applicant + $100,000 community spouse) is resource-eligible under 42 U.S.C. section 1396r-5(c)(2)(B) ($103,000 <= $103,000), whereas Manual 510-05-65-15's strict "<" wording would deny.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
+  state: ruled
+  note: Federal statutory and N.D. Admin. Code inclusive "<=" initial resource threshold governs over Manual 510-05-65-15's strict "<" wording.
+- id: us-nd:medicaid-ltss-pna-manual-stale
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is North Dakota's institutional nursing care personal needs allowance in 2026 — $115 Jan-Jun / $118 eff. July 1, 2026 under N.D.C.C. section 50-24.1-02.6(6), 2025 HB 1485 section 2, and Manual section 510-05-85-40 (Rev. 7/1/2026), or the stale $100 cited in Manual section 510-05-85-45 (Rev. 8/1/2024)?
+  sources:
+  - kind: statute
+    citation: N.D.C.C. section 50-24.1-02.6(6) and 2025 N.D. Sess. Laws HB 1485 section 2
+    url: https://ndlegis.gov/cencode/t50c24-1.pdf
+  - kind: guidance
+    citation: ND HHS Non-ACA Medicaid Policy Manual section 510-05-85-40 (Rev. 7/1/2026)
+    url: https://www.nd.gov/dhs/policymanuals/51005/Content/510_05_85_40.htm
+  - kind: guidance
+    citation: ND HHS Non-ACA Medicaid Policy Manual section 510-05-85-45 (Rev. 8/1/2024)
+    url: https://www.nd.gov/dhs/policymanuals/51005/Content/510_05_85_45.htm
+  readings:
+    statute: N.D.C.C. section 50-24.1-02.6(6) mandates annual inflation indexing and 2025 HB 1485 section 2 added $15/mo for the 2025-2027 biennium, setting the nursing care income level to $115 (Jan-Jun 2026) and $118 (eff. July 1, 2026) as published in Manual section 510-05-85-40 (Rev. 7/1/2026).
+    other: Unrevised ND HHS Manual section 510-05-85-45 (Rev. 8/1/2024) still refers to "the $100 income level" for an institutionalized spouse with an ineligible community spouse.
+  example: A North Dakota nursing facility resident in July 2026 with $5,118 monthly pension and $5,001 cost of care has $5,000 recipient liability ($5,118 - $118 < $5,001, eligible), whereas using the stale $100 PNA from section 510-05-85-45 yields $5,018 >= $5,001 (ineligible).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
+  state: ruled
+  note: Enacted N.D.C.C. section 50-24.1-02.6(6), 2025 HB 1485 section 2, and current Manual section 510-05-85-40 ($118 eff. July 1, 2026 / $115 prior) govern over stale $100 text in Manual section 510-05-85-45.

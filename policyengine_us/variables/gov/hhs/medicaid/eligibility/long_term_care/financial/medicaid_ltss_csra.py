@@ -124,6 +124,9 @@ class medicaid_ltss_csra(Variable):
         north_carolina = state == states.NC
         kansas = state == states.KS
         nebraska = state == states.NE
+        utah = state == states.UT
+        montana = state == states.MT
+        north_dakota = state == states.ND
         floor = select(
             [
                 (state == states.TX)
@@ -149,7 +152,10 @@ class medicaid_ltss_csra(Variable):
                 | maryland
                 | north_carolina
                 | kansas
-                | nebraska,
+                | nebraska
+                | utah
+                | montana
+                | north_dakota,
                 state == states.DE,
                 washington,
                 south_carolina,
@@ -312,6 +318,16 @@ class medicaid_ltss_csra(Variable):
         ne_pre_1989 = nebraska & person(
             "ne_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
         )
+        ut_pre_1989 = utah & person(
+            "ut_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        # Candidate: us-mt:medicaid-ltss-pre-mcca-cutoff
+        mt_pre_1989 = montana & person(
+            "mt_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        nd_pre_1989 = north_dakota & person(
+            "nd_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
         start_year = person(
             "wa_medicaid_ltss_most_recent_institutionalization_start_year", period
         )
@@ -351,7 +367,10 @@ class medicaid_ltss_csra(Variable):
                 | md_pre_1989
                 | nc_pre_1989
                 | ks_pre_1989
-                | ne_pre_1989,
+                | ne_pre_1989
+                | ut_pre_1989
+                | mt_pre_1989
+                | nd_pre_1989,
                 florida | georgia | alaska | mississippi | wyoming,
                 louisiana,
                 nevada,
@@ -410,6 +429,9 @@ class medicaid_ltss_csra(Variable):
             | north_carolina
             | kansas
             | nebraska
+            | utah
+            | montana
+            | north_dakota
         )
         valid_onset = (
             (start_year >= 1)

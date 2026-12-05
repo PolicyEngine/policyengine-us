@@ -1,0 +1,11 @@
+description: Utah aged, blind, and disabled institutional Medicaid individual countable resource limit ($2,000; Utah Admin. Code R414-305-3(3), R414-305-6(2)).
+values:
+  2025-01-01: 2000
+  2026-01-01: 2000
+metadata:
+  unit: currency-USD
+  period: month
+  label: Utah Medicaid LTSS individual resource limit
+  reference:
+    - title: Utah Admin. Code R414-305-3(3) (Resource Limits)
+      href: https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R414-305-3

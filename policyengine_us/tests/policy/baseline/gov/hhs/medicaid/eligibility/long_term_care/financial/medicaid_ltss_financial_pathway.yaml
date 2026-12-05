@@ -2697,3 +2697,97 @@
       - INSTITUTIONAL_MEDICALLY_NEEDY
       - UNMODELED
       - INSTITUTIONAL_MEDICALLY_NEEDY
+
+- name: Case 39, Batch 12 Utah, Montana, and North Dakota pathway routing (pure institutional cost-of-care / medically needy screens route ABD institutional applicants directly to INSTITUTIONAL_MEDICALLY_NEEDY while HCBS waivers and non-ABD applicants fail closed as UNMODELED).
+  period: 2026-07
+  absolute_error_margin: 0.001
+  input:
+    people:
+      ut_inst:
+        age:
+          2026: 75
+        is_ssi_aged_blind_disabled:
+          2026: true
+        medicaid_ltss_setting:
+          2026-07: INSTITUTIONAL
+        medicaid_ltss_waiver:
+          2026-07: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size:
+          2026-07: 1
+      ut_hcbs:
+        age:
+          2026: 75
+        is_ssi_aged_blind_disabled:
+          2026: true
+        medicaid_ltss_setting:
+          2026-07: HCBS
+        medicaid_ltss_waiver:
+          2026-07: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size:
+          2026-07: 1
+      mt_inst:
+        age:
+          2026: 75
+        is_ssi_aged_blind_disabled:
+          2026: true
+        medicaid_ltss_setting:
+          2026-07: INSTITUTIONAL
+        medicaid_ltss_waiver:
+          2026-07: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size:
+          2026-07: 1
+      mt_non_abd:
+        age:
+          2026: 40
+        is_ssi_aged_blind_disabled:
+          2026: false
+        medicaid_ltss_setting:
+          2026-07: INSTITUTIONAL
+        medicaid_ltss_waiver:
+          2026-07: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size:
+          2026-07: 1
+      nd_inst:
+        age:
+          2026: 75
+        is_ssi_aged_blind_disabled:
+          2026: true
+        medicaid_ltss_setting:
+          2026-07: INSTITUTIONAL
+        medicaid_ltss_waiver:
+          2026-07: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size:
+          2026-07: 1
+      nd_hcbs:
+        age:
+          2026: 75
+        is_ssi_aged_blind_disabled:
+          2026: true
+        medicaid_ltss_setting:
+          2026-07: HCBS
+        medicaid_ltss_waiver:
+          2026-07: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size:
+          2026-07: 1
+    marital_units:
+      m1: {members: [ut_inst]}
+      m2: {members: [ut_hcbs]}
+      m3: {members: [mt_inst]}
+      m4: {members: [mt_non_abd]}
+      m5: {members: [nd_inst]}
+      m6: {members: [nd_hcbs]}
+    households:
+      h1: {members: [ut_inst], state_code: {2026: UT}}
+      h2: {members: [ut_hcbs], state_code: {2026: UT}}
+      h3: {members: [mt_inst], state_code: {2026: MT}}
+      h4: {members: [mt_non_abd], state_code: {2026: MT}}
+      h5: {members: [nd_inst], state_code: {2026: ND}}
+      h6: {members: [nd_hcbs], state_code: {2026: ND}}
+  output:
+    medicaid_ltss_financial_pathway:
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - UNMODELED
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - UNMODELED
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - UNMODELED
