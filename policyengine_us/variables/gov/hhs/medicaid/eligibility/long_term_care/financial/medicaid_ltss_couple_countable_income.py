@@ -167,11 +167,13 @@ class medicaid_ltss_couple_countable_income(Variable):
         used_annual_earned = (
             (state != states.DE)
             & (person("medicaid_ltss_reported_gross_earned_income", period) == -1)
+            & (person("medicaid_ltss_gross_earned_income_override", period) < 0)
             & (not direct_earned_override)
         )
         used_annual_unearned = (
             (state != states.DE)
             & (person("medicaid_ltss_reported_gross_unearned_income", period) == -1)
+            & (person("medicaid_ltss_gross_unearned_income_override", period) < 0)
             & (not direct_unearned_override)
         )
         if np.any(used_annual_earned):

@@ -112,6 +112,9 @@ class medicaid_ltss_csra(Variable):
         wyoming = state == states.WY
         virginia = state == states.VA
         pennsylvania = state == states.PA
+        michigan = state == states.MI
+        wisconsin = state == states.WI
+        rhode_island = state == states.RI
         floor = select(
             [
                 (state == states.TX)
@@ -130,16 +133,20 @@ class medicaid_ltss_csra(Variable):
                 | arkansas
                 | iowa
                 | virginia
-                | pennsylvania,
+                | pennsylvania
+                | michigan
+                | rhode_island,
                 state == states.DE,
                 washington,
                 south_carolina,
+                wisconsin,
             ],
             [
                 p.federal.csra.minimum,
                 max_(p.de.csra.state_minimum, p.federal.csra.minimum),
                 max_(p.wa.csra.state_minimum, p.federal.csra.minimum),
                 max_(p.sc.csra.state_minimum, p.federal.csra.minimum),
+                max_(p.wi.csra.minimum, p.federal.csra.minimum),
             ],
             default=0,
         )
@@ -264,6 +271,15 @@ class medicaid_ltss_csra(Variable):
         pa_pre_1989 = pennsylvania & person(
             "pa_medicaid_ltss_first_institutionalized_before_oct_1989", period
         )
+        mi_pre_1989 = michigan & person(
+            "mi_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        wi_pre_1989 = wisconsin & person(
+            "wi_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        ri_pre_1989 = rhode_island & person(
+            "ri_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
         start_year = person(
             "wa_medicaid_ltss_most_recent_institutionalization_start_year", period
         )
@@ -293,7 +309,10 @@ class medicaid_ltss_csra(Variable):
                 | sc_pre_1989
                 | wy_pre_1989
                 | va_pre_1989
-                | pa_pre_1989,
+                | pa_pre_1989
+                | mi_pre_1989
+                | wi_pre_1989
+                | ri_pre_1989,
                 florida | georgia | alaska | mississippi | wyoming,
                 nevada,
                 colorado,
@@ -337,6 +356,9 @@ class medicaid_ltss_csra(Variable):
             | wyoming
             | virginia
             | pennsylvania
+            | michigan
+            | wisconsin
+            | rhode_island
         )
         valid_onset = (
             (start_year >= 1)
@@ -344,4 +366,13 @@ class medicaid_ltss_csra(Variable):
             & (start_month <= 12)
             & (onset <= period.start.year * 100 + period.start.month)
         )
-        return where(has_spouse & supported & (~washington | valid_onset), allowance, 0)
+        mi_existing_ssi_exc = michigan & person(
+            "mi_medicaid_ltss_existing_ssi_related_recipient_exception", period
+        )
+        computed = where(
+            has_spouse & supported & (~washington | valid_onset) & ~mi_existing_ssi_exc,
+            allowance,
+            0,
+        )
+        csra_ov = person("medicaid_ltss_csra_override", period)
+        return where(csra_ov >= 0, csra_ov, computed)

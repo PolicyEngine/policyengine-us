@@ -1,5 +1,6 @@
 """Precision residual capture and sparse override preprocessing for LTSS MN inputs."""
 
+import numbers
 from contextvars import ContextVar
 from copy import deepcopy
 from functools import wraps
@@ -63,6 +64,30 @@ PRECISION_RESIDUAL_MAP = {
     ),
     "va_medicaid_ltss_incurred_institutional_expenses": (
         "va_medicaid_ltss_incurred_institutional_expenses_precision_residual"
+    ),
+    "wi_medicaid_ltss_notified_deductible_amount": (
+        "wi_medicaid_ltss_notified_deductible_amount_precision_residual"
+    ),
+    "wi_medicaid_ltss_notified_monthly_countable_income": (
+        "wi_medicaid_ltss_notified_monthly_countable_income_precision_residual"
+    ),
+    "medicaid_ltss_irwe_monthly_payments": (
+        "medicaid_ltss_irwe_monthly_payments_precision_residual"
+    ),
+    "medicaid_ltss_irwe_monthly_reimbursements": (
+        "medicaid_ltss_irwe_monthly_reimbursements_precision_residual"
+    ),
+    "medicaid_ltss_irwe_monthly_business_expenses": (
+        "medicaid_ltss_irwe_monthly_business_expenses_precision_residual"
+    ),
+    "medicaid_ltss_irwe_nonrecurring_payment": (
+        "medicaid_ltss_irwe_nonrecurring_payment_precision_residual"
+    ),
+    "medicaid_ltss_irwe_nonrecurring_reimbursement": (
+        "medicaid_ltss_irwe_nonrecurring_reimbursement_precision_residual"
+    ),
+    "medicaid_ltss_irwe_nonrecurring_business_expenses": (
+        "medicaid_ltss_irwe_nonrecurring_business_expenses_precision_residual"
     ),
 }
 
@@ -176,6 +201,7 @@ INVALIDATED_DEPENDENT_VARS = (
     "medicaid_ltss_countable_income",
     "medicaid_ltss_financial_pathway",
     "is_medicaid_ltss_income_eligible",
+    "medicaid_ltss_csra",
     "medicaid_ltss_csra_resource_eligible",
     "medicaid_ltss_home_equity_eligible",
     "is_medicaid_ltss_financial_threshold_eligible",
@@ -208,6 +234,15 @@ UPSTREAM_INVALIDATION_VARS = {
     "interest_income",
     "dividend_income",
     "ordinary_dividend_income",
+    "is_medicare_eligible",
+    "medicare_enrolled",
+    "ssi_engaged_in_sga",
+    "is_ssi_disabled",
+    "social_security_disability",
+    "medicaid_ltss_csra",
+    "medicaid_ltss_csra_override",
+    "medicaid_ltss_countable_resources",
+    "medicaid_ltss_community_spouse_countable_resources",
 }
 
 
@@ -226,7 +261,23 @@ def _root_sim(sim):
 def _has_cached_ltss(sim):
     if sim is None:
         return False
-    return bool(getattr(sim, "_ltss_ever_computed", False))
+    if getattr(sim, "_ltss_ever_computed", False):
+        return True
+    bn = getattr(sim, "branch_name", "default")
+    for up_v in (
+        "ssi_unearned_income",
+        "ssi_earned_income",
+    ):
+        try:
+            h = sim.get_holder(up_v)
+            if h is not None:
+                known = set(h.get_known_periods(branch_name=bn))
+                inp = set(h.get_input_periods(branch_name=bn))
+                if known - inp:
+                    return True
+        except Exception:
+            pass
+    return False
 
 
 def _should_invalidate_ltss(var_name, sim=None):
@@ -261,6 +312,701 @@ AGE_VAR = "age"
 AGE_MARKER_VAR = "medicaid_ltss_age_explicit_marker"
 BIRTH_YEAR_VAR = "birth_year"
 BIRTH_YEAR_MARKER_VAR = "medicaid_ltss_birth_year_explicit_marker"
+
+COUNTABLE_INCOME_MARKER_VAR = "medicaid_ltss_countable_income_explicit_marker"
+COST_OF_CARE_VAR = "medicaid_ltss_cost_of_care"
+COST_OF_CARE_MARKER_VAR = "medicaid_ltss_cost_of_care_explicit_marker"
+MONTHLY_AGE_VAR = "monthly_age"
+MONTHLY_AGE_MARKER_VAR = "medicaid_ltss_monthly_age_explicit_marker"
+ABD_VAR = "is_ssi_aged_blind_disabled"
+ABD_MARKER_VAR = "medicaid_ltss_abd_explicit_marker"
+MC_ELIG_VAR = "is_medicare_eligible"
+MC_ELIG_MARKER_VAR = "medicaid_ltss_is_medicare_eligible_explicit_marker"
+MC_ENR_VAR = "medicare_enrolled"
+MC_ENR_MARKER_VAR = "medicaid_ltss_medicare_enrolled_explicit_marker"
+SSI_SGA_VAR = "ssi_engaged_in_sga"
+SSI_SGA_MARKER_VAR = "medicaid_ltss_ssi_engaged_in_sga_explicit_marker"
+SSI_DIS_VAR = "is_ssi_disabled"
+SSI_DIS_MARKER_VAR = "medicaid_ltss_is_ssi_disabled_explicit_marker"
+GROSS_U_VAR = "medicaid_ltss_gross_unearned_income"
+GROSS_U_OVERRIDE_VAR = "medicaid_ltss_gross_unearned_income_override"
+GROSS_U_MARKER_VAR = "medicaid_ltss_gross_unearned_income_explicit_marker"
+GROSS_E_VAR = "medicaid_ltss_gross_earned_income"
+GROSS_E_OVERRIDE_VAR = "medicaid_ltss_gross_earned_income_override"
+GROSS_E_MARKER_VAR = "medicaid_ltss_gross_earned_income_explicit_marker"
+SS_VAR = "social_security"
+SS_MARKER_VAR = "medicaid_ltss_social_security_explicit_marker"
+CR_VAR = "medicaid_ltss_countable_resources"
+CR_MARKER_VAR = "medicaid_ltss_countable_resources_explicit_marker"
+CS_CR_VAR = "medicaid_ltss_community_spouse_countable_resources"
+CS_CR_MARKER_VAR = "medicaid_ltss_community_spouse_countable_resources_explicit_marker"
+CSRA_VAR = "medicaid_ltss_csra"
+CSRA_OVERRIDE_VAR = "medicaid_ltss_csra_override"
+CSRA_MARKER_VAR = "medicaid_ltss_csra_explicit_marker"
+
+_YEAR_MARKER_VARS = (
+    AGE_VAR,
+    ABD_VAR,
+    MC_ELIG_VAR,
+    MC_ENR_VAR,
+    SSI_SGA_VAR,
+    SSI_DIS_VAR,
+    SS_VAR,
+)
+_ALL_MARKER_MAP = {
+    COST_OF_CARE_VAR: COST_OF_CARE_MARKER_VAR,
+    STUDENT_REG_VAR: STUDENT_REG_MARKER_VAR,
+    MONTHLY_AGE_VAR: MONTHLY_AGE_MARKER_VAR,
+    AGE_VAR: AGE_MARKER_VAR,
+    ABD_VAR: ABD_MARKER_VAR,
+    MC_ELIG_VAR: MC_ELIG_MARKER_VAR,
+    MC_ENR_VAR: MC_ENR_MARKER_VAR,
+    SSI_SGA_VAR: SSI_SGA_MARKER_VAR,
+    SSI_DIS_VAR: SSI_DIS_MARKER_VAR,
+    GROSS_U_VAR: GROSS_U_MARKER_VAR,
+    GROSS_E_VAR: GROSS_E_MARKER_VAR,
+    SS_VAR: SS_MARKER_VAR,
+    CR_VAR: CR_MARKER_VAR,
+    CS_CR_VAR: CS_CR_MARKER_VAR,
+    CSRA_VAR: CSRA_MARKER_VAR,
+    COUNTABLE_INCOME_VAR: COUNTABLE_INCOME_MARKER_VAR,
+}
+
+
+def receives_ssi_for_period(person, target_period, branch_name="default"):
+    """Return per-person receives_ssi strictly for target_period (or its year/formula), blocking prior-month auto-carryover."""
+    sim = getattr(person, "simulation", None)
+    if sim is None or "receives_ssi" not in sim.tax_benefit_system.variables:
+        return np.zeros(person.count, dtype=bool)
+    h = person.get_holder("receives_ssi")
+    in_ps = (
+        set(h.get_input_periods(branch_name=branch_name))
+        & set(h.get_known_periods(branch_name=branch_name))
+        if h is not None
+        else set()
+    )
+    v_obj = sim.tax_benefit_system.variables.get("receives_ssi")
+    has_calc = v_obj is not None and (
+        v_obj.get_formula(target_period) is not None
+        or getattr(v_obj, "adds", None) is not None
+        or getattr(v_obj, "subtracts", None) is not None
+    )
+    if target_period in in_ps or target_period.this_year in in_ps or has_calc:
+        return np.asarray(person("receives_ssi", target_period), dtype=bool)
+    return np.zeros(person.count, dtype=bool)
+
+
+def compute_ltss_month_age(
+    person, p_target, branch_name="default", calendar_month_attainment=False
+):
+    """Compute per-person SSA or calendar-month age and explicit-age presence mask."""
+    yr_t = p_target.this_year
+    sim_a = getattr(person, "simulation", None)
+    sim_vars = sim_a.tax_benefit_system.variables if sim_a is not None else {}
+    age_h = person.get_holder("age") if "age" in sim_vars else None
+    age_m_h = person.get_holder(AGE_MARKER_VAR) if AGE_MARKER_VAR in sim_vars else None
+    by_h = person.get_holder("birth_year") if "birth_year" in sim_vars else None
+    bm_h = (
+        person.get_holder("social_security_birth_month")
+        if "social_security_birth_month" in sim_vars
+        else None
+    )
+    bd_h = (
+        person.get_holder("social_security_birth_day")
+        if "social_security_birth_day" in sim_vars
+        else None
+    )
+    ma_h = person.get_holder("monthly_age") if "monthly_age" in sim_vars else None
+    ma_m_h = (
+        person.get_holder(MONTHLY_AGE_MARKER_VAR)
+        if MONTHLY_AGE_MARKER_VAR in sim_vars
+        else None
+    )
+
+    def _prior_input_periods(holder_obj, target_yr):
+        if holder_obj is None:
+            return []
+        in_ps = [
+            ip
+            for ip in holder_obj.get_input_periods(branch_name=branch_name)
+            if ip.start <= target_yr.start
+        ]
+        return sorted(in_ps, key=lambda ip: (ip.start, ip.stop))
+
+    n_p = person.count
+    age_in_ps = _prior_input_periods(age_h, yr_t)
+    by_in_ps = _prior_input_periods(by_h, yr_t)
+    bm_in_ps = _prior_input_periods(bm_h, yr_t)
+    bd_in_ps = _prior_input_periods(bd_h, yr_t)
+    ma_in = ma_h is not None and (
+        p_target in set(ma_h.get_input_periods(branch_name=branch_name))
+    )
+
+    age_arr = np.asarray(person("age", yr_t), dtype=np.float64).copy()
+    row_has_age = np.zeros(n_p, dtype=bool)
+    age_m_in_ps = (
+        set(age_m_h.get_input_periods(branch_name=branch_name))
+        if age_m_h is not None
+        else set()
+    )
+    for ip in age_in_ps:
+        raw_age = age_h.get_array(ip, branch_name=branch_name)
+        if raw_age is None:
+            continue
+        raw_age64 = np.asarray(raw_age, dtype=np.float64)
+        if ip in age_m_in_ps:
+            m_arr = age_m_h.get_array(ip, branch_name=branch_name)
+            row_marked = (
+                np.asarray(m_arr, dtype=bool)
+                if m_arr is not None
+                else np.ones(n_p, dtype=bool)
+            )
+        else:
+            row_marked = np.ones(n_p, dtype=bool)
+        yr_delta = float(yr_t.start.year - ip.start.year)
+        age_arr = np.where(row_marked, raw_age64 + yr_delta, age_arr)
+        row_has_age = row_has_age | row_marked
+
+    by_arr = np.zeros(n_p, dtype=np.float64)
+    row_has_by = np.zeros(n_p, dtype=bool)
+    for ip in by_in_ps:
+        raw_by = (
+            person("birth_year", yr_t)
+            if ip == yr_t
+            else by_h.get_array(ip, branch_name=branch_name)
+        )
+        if raw_by is None:
+            continue
+        raw_by64 = np.asarray(raw_by, dtype=np.float64)
+        has_ip = raw_by64 > 0
+        by_arr = np.where(has_ip, raw_by64, by_arr)
+        row_has_by = row_has_by | has_ip
+
+    bm_arr = np.asarray(
+        person("social_security_birth_month", yr_t), dtype=np.int64
+    ).copy()
+    for ip in bm_in_ps:
+        raw_bm = bm_h.get_array(ip, branch_name=branch_name)
+        if raw_bm is None:
+            continue
+        raw_bm_i = np.asarray(raw_bm, dtype=np.int64)
+        bm_arr = np.where(raw_bm_i > 0, raw_bm_i, bm_arr)
+
+    bd_arr = np.asarray(
+        person("social_security_birth_day", yr_t), dtype=np.int64
+    ).copy()
+    for ip in bd_in_ps:
+        raw_bd = bd_h.get_array(ip, branch_name=branch_name)
+        if raw_bd is None:
+            continue
+        raw_bd_i = np.asarray(raw_bd, dtype=np.int64)
+        bd_arr = np.where(raw_bd_i > 0, raw_bd_i, bd_arr)
+
+    # SSA POMS GN 00302.400 / 20 CFR § 416.120(c)(4): a person attains an age
+    # the day before their birthday, so someone born on the 2nd of a month
+    # attains age 65 on the 1st of that month and is aged for the full month.
+    # For states testing age attainment within the calendar month (MI BEM 240
+    # p. 4; WI MEH § 2.8.1), calendar_month_attainment=True treats any birthday
+    # during the calendar month as attaining that age for the month.
+    has_bm = bm_arr > 0
+    eff_bd = np.where(bd_arr > 0, bd_arr, 3)
+    cm = p_target.start.month
+    if calendar_month_attainment:
+        before_bday = cm < bm_arr
+    else:
+        before_bday = (cm < bm_arr) | ((cm == bm_arr) & (eff_bd > 2))
+
+    by_age = p_target.start.year - by_arr
+    age_consistent_with_by = row_has_age & (
+        (age_arr == by_age) | (age_arr == by_age - 1)
+    )
+    ann_age = np.where(
+        has_bm & row_has_by,
+        by_age - before_bday.astype(np.float64),
+        np.where(
+            has_bm & ~row_has_by,
+            age_arr - before_bday.astype(np.float64),
+            np.where(
+                row_has_by & ~age_consistent_with_by,
+                by_age,
+                age_arr,
+            ),
+        ),
+    )
+
+    if ma_in:
+        ma_arr = np.asarray(person("monthly_age", p_target), dtype=np.float64)
+        if ma_m_h is not None and p_target in set(
+            ma_m_h.get_input_periods(branch_name=branch_name)
+        ):
+            ma_m_arr = ma_m_h.get_array(p_target, branch_name=branch_name)
+            row_has_ma = (
+                (ma_arr > 0) | np.asarray(ma_m_arr, dtype=bool)
+                if ma_m_arr is not None
+                else (ma_arr > 0)
+            )
+        else:
+            row_has_ma = ma_arr > 0
+        eff_age = np.where(row_has_ma, ma_arr, ann_age)
+    else:
+        row_has_ma = np.zeros(person.count, dtype=bool)
+        eff_age = ann_age
+
+    age_supplied = np.asarray(row_has_ma | row_has_age | row_has_by, dtype=bool)
+    return eff_age, age_supplied
+
+
+def compute_ltss_medicare_age(person, p_target, base_age, branch_name="default"):
+    """Compute per-person Medicare Part A attainment age under 42 CFR § 406.10.
+
+    Scans all prior/current input periods (<= p_target.this_year) for
+    birth_year, social_security_birth_month/birth_month,
+    social_security_birth_day/birth_day, and age (incremented by year delta) so
+    2025-supplied DOB/age and explicit monthly_age=64 alongside a July 1 65th
+    birthday still grant Part A in the statutory attainment month.
+    """
+    yr_t = p_target.this_year
+    sim_a = getattr(person, "simulation", None)
+    mc_age = np.asarray(base_age, dtype=np.float64).copy()
+    if sim_a is None:
+        return mc_age
+    sim_vars = sim_a.tax_benefit_system.variables
+    n_p = person.count
+
+    def _prior_input_periods(holder_obj, target_yr):
+        if holder_obj is None:
+            return []
+        in_ps = [
+            ip
+            for ip in holder_obj.get_input_periods(branch_name=branch_name)
+            if ip.start <= target_yr.start
+        ]
+        return sorted(in_ps, key=lambda ip: (ip.start, ip.stop))
+
+    age_h = person.get_holder("age") if "age" in sim_vars else None
+    age_m_h = person.get_holder(AGE_MARKER_VAR) if AGE_MARKER_VAR in sim_vars else None
+    by_h = person.get_holder("birth_year") if "birth_year" in sim_vars else None
+    ss_bm_h = (
+        person.get_holder("social_security_birth_month")
+        if "social_security_birth_month" in sim_vars
+        else None
+    )
+    bm_h = person.get_holder("birth_month") if "birth_month" in sim_vars else None
+    ss_bd_h = (
+        person.get_holder("social_security_birth_day")
+        if "social_security_birth_day" in sim_vars
+        else None
+    )
+    bd_h = person.get_holder("birth_day") if "birth_day" in sim_vars else None
+
+    age_arr = (
+        np.asarray(person("age", yr_t), dtype=np.float64).copy()
+        if "age" in sim_vars
+        else np.zeros(n_p, dtype=np.float64)
+    )
+    row_has_age = np.zeros(n_p, dtype=bool)
+    age_m_in_ps = (
+        set(age_m_h.get_input_periods(branch_name=branch_name))
+        if age_m_h is not None
+        else set()
+    )
+    for ip in _prior_input_periods(age_h, yr_t):
+        raw_age = age_h.get_array(ip, branch_name=branch_name)
+        if raw_age is None:
+            continue
+        raw_age64 = np.asarray(raw_age, dtype=np.float64)
+        if ip in age_m_in_ps:
+            m_arr = age_m_h.get_array(ip, branch_name=branch_name)
+            row_marked = (
+                np.asarray(m_arr, dtype=bool)
+                if m_arr is not None
+                else np.ones(n_p, dtype=bool)
+            )
+        else:
+            row_marked = np.ones(n_p, dtype=bool)
+        yr_delta = float(yr_t.start.year - ip.start.year)
+        age_arr = np.where(row_marked, raw_age64 + yr_delta, age_arr)
+        row_has_age = row_has_age | row_marked
+
+    by_arr = np.zeros(n_p, dtype=np.int64)
+    row_has_by = np.zeros(n_p, dtype=bool)
+    for ip in _prior_input_periods(by_h, yr_t):
+        raw_by = (
+            person("birth_year", yr_t)
+            if ip == yr_t
+            else by_h.get_array(ip, branch_name=branch_name)
+        )
+        if raw_by is None:
+            continue
+        raw_by_i = np.asarray(raw_by, dtype=np.int64)
+        has_ip = raw_by_i > 0
+        by_arr = np.where(has_ip, raw_by_i, by_arr)
+        row_has_by = row_has_by | has_ip
+
+    bm_arr = (
+        np.asarray(person("social_security_birth_month", yr_t), dtype=np.int64).copy()
+        if "social_security_birth_month" in sim_vars
+        else np.zeros(n_p, dtype=np.int64)
+    )
+    for ip in _prior_input_periods(ss_bm_h, yr_t):
+        raw_bm = ss_bm_h.get_array(ip, branch_name=branch_name)
+        if raw_bm is None:
+            continue
+        raw_bm_i = np.asarray(raw_bm, dtype=np.int64)
+        bm_arr = np.where(raw_bm_i > 0, raw_bm_i, bm_arr)
+    if bm_h is not None:
+        raw_bm_cur = np.asarray(person("birth_month", yr_t), dtype=np.int64)
+        bm_arr = np.where(raw_bm_cur > 0, raw_bm_cur, bm_arr)
+        for ip in _prior_input_periods(bm_h, yr_t):
+            raw_bm = bm_h.get_array(ip, branch_name=branch_name)
+            if raw_bm is None:
+                continue
+            raw_bm_i = np.asarray(raw_bm, dtype=np.int64)
+            bm_arr = np.where(raw_bm_i > 0, raw_bm_i, bm_arr)
+
+    bd_arr = (
+        np.asarray(person("social_security_birth_day", yr_t), dtype=np.int64).copy()
+        if "social_security_birth_day" in sim_vars
+        else np.zeros(n_p, dtype=np.int64)
+    )
+    for ip in _prior_input_periods(ss_bd_h, yr_t):
+        raw_bd = ss_bd_h.get_array(ip, branch_name=branch_name)
+        if raw_bd is None:
+            continue
+        raw_bd_i = np.asarray(raw_bd, dtype=np.int64)
+        bd_arr = np.where(raw_bd_i > 0, raw_bd_i, bd_arr)
+    if bd_h is not None:
+        raw_bd_cur = np.asarray(person("birth_day", yr_t), dtype=np.int64)
+        bd_arr = np.where(raw_bd_cur > 0, raw_bd_cur, bd_arr)
+        for ip in _prior_input_periods(bd_h, yr_t):
+            raw_bd = bd_h.get_array(ip, branch_name=branch_name)
+            if raw_bd is None:
+                continue
+            raw_bd_i = np.asarray(raw_bd, dtype=np.int64)
+            bd_arr = np.where(raw_bd_i > 0, raw_bd_i, bd_arr)
+
+    age_int = np.rint(age_arr).astype(np.int64)
+    eff_by = np.where(
+        row_has_by,
+        by_arr,
+        np.where(row_has_age & (age_int > 0), p_target.start.year - age_int, 0),
+    )
+    jan1 = (bm_arr == 1) & (bd_arr == 1)
+    eff_m = np.where(bd_arr == 1, bm_arr - 1, bm_arr)
+    by_mc_age = np.where(
+        jan1,
+        np.where(
+            p_target.start.month == 12,
+            (p_target.start.year + 1) - eff_by,
+            p_target.start.year - eff_by,
+        ),
+        p_target.start.year
+        - eff_by
+        - np.where((bm_arr > 0) & (eff_m > p_target.start.month), 1, 0),
+    )
+    # 42 CFR § 406.10(a)(1) & (b)(1), 20 CFR § 404.2(c)(4): when exact birth
+    # year (or annual age) and birth month are known, Medicare Part A
+    # attainment governs even if monthly_age is explicitly 64 in the preceding
+    # month for a 1st-of-month birthday (e.g. July 1 DOB + June monthly_age 64).
+    # When birth_year and annual age are omitted, a 1st-of-month birthday in
+    # the immediately following month still advances Medicare Part A attainment
+    # age by 1 year (e.g. June monthly_age 64 + July 1 DOB -> 65 in June).
+    has_bd_info = (eff_by > 0) & (bm_arr > 0)
+    next_m = 1 if p_target.start.month == 12 else p_target.start.month + 1
+    first_next_m_bday = (
+        (~has_bd_info) & (mc_age > 0) & (bd_arr == 1) & (bm_arr == next_m)
+    )
+    mc_age_adj = np.where(first_next_m_bday, mc_age + 1.0, mc_age)
+    return np.where(has_bd_info, by_mc_age.astype(np.float64), mc_age_adj)
+
+
+def compute_medicaid_ltss_gross_earned_effective64(
+    person, target_period, parameters, branch_name=None
+):
+    """Evaluate effective monthly gross earned income in exact float64,
+    honoring mixed-batch reformed formulas (including defined_for, adds,
+    subtracts, and abolitions) for rows without direct gross-earned input."""
+    sim = getattr(person, "simulation", None)
+    if branch_name is None:
+        branch_name = getattr(sim, "branch_name", "default")
+
+    def _recover_cents_local(vals):
+        a32 = np.asarray(vals, dtype=np.float32)
+        a64 = a32.astype(np.float64)
+        r2 = np.round(a64, 2)
+        h_ulp = 0.5 * np.spacing(np.abs(a32)).astype(np.float64)
+        return np.where(
+            (h_ulp < 0.005) & (np.abs(a64 - r2) <= h_ulp * 1.01),
+            r2,
+            a64,
+        )
+
+    ge_raw = np.asarray(
+        person("medicaid_ltss_gross_earned_income", target_period), dtype=np.float32
+    )
+    ge_res = np.asarray(
+        person("medicaid_ltss_gross_earned_income_precision_residual", target_period),
+        dtype=np.float64,
+    )
+    if (
+        sim is not None
+        and "medicaid_ltss_gross_earned_income_override_precision_residual"
+        in sim.tax_benefit_system.variables
+    ):
+        ge_ov_res = np.asarray(
+            person(
+                "medicaid_ltss_gross_earned_income_override_precision_residual",
+                target_period,
+            ),
+            dtype=np.float64,
+        )
+        ge_res = np.where(
+            (person("medicaid_ltss_gross_earned_income_override", target_period) >= 0)
+            & (ge_ov_res != 0.0),
+            ge_ov_res,
+            ge_res,
+        )
+    ge_ov_on = (
+        person("medicaid_ltss_gross_earned_income_override", target_period) >= 0
+    ) | np.asarray(
+        person("medicaid_ltss_gross_earned_income_explicit_marker", target_period),
+        dtype=bool,
+    )
+    is_ge_reformed = sim is not None and _is_reformed_in_tbs(
+        sim.tax_benefit_system,
+        "medicaid_ltss_gross_earned_income",
+        period_obj=target_period,
+    )
+    rep_e_res = (
+        np.asarray(
+            person(
+                "medicaid_ltss_reported_gross_earned_income_precision_residual",
+                target_period,
+            ),
+            dtype=np.float64,
+        )
+        if not is_ge_reformed
+        else np.zeros(person.count, dtype=np.float64)
+    )
+    rep_e_used = (
+        (~ge_ov_on)
+        & (
+            np.asarray(
+                person("medicaid_ltss_reported_gross_earned_income", target_period),
+                dtype=np.float32,
+            )
+            >= 0.0
+        )
+        if not is_ge_reformed
+        else np.zeros(person.count, dtype=bool)
+    )
+    eff_ge_res = np.where(ge_ov_on, ge_res, np.where(rep_e_used, rep_e_res, 0.0))
+    ge_val64 = np.where(
+        eff_ge_res != 0.0,
+        ge_raw.astype(np.float64) + eff_ge_res,
+        _recover_cents_local(ge_raw),
+    )
+    if not is_ge_reformed:
+        return np.maximum(ge_val64, 0.0), False
+
+    ge_h = person.get_holder("medicaid_ltss_gross_earned_income")
+    ge_direct = ge_h is not None and (
+        target_period in set(ge_h.get_input_periods(branch_name=branch_name))
+    )
+    ge_mk = (
+        np.asarray(
+            person("medicaid_ltss_gross_earned_income_explicit_marker", target_period),
+            dtype=bool,
+        )
+        if ge_direct
+        else np.zeros(person.count, dtype=bool)
+    )
+    if not np.all(ge_mk):
+        ge_v_obj = sim.tax_benefit_system.variables.get(
+            "medicaid_ltss_gross_earned_income"
+        )
+        ge_default = (
+            float(getattr(ge_v_obj, "default_value", 0.0))
+            if ge_v_obj is not None
+            else 0.0
+        )
+        ge_abolished = False
+        if ge_v_obj is None or (
+            getattr(ge_v_obj, "is_neutralized", False)
+            or getattr(ge_v_obj, "is_deleted", False)
+        ):
+            ge_abolished = True
+        else:
+            try:
+                from policyengine_core.simulations.simulation import _untraced
+
+                ge_abolished = bool(
+                    _untraced(
+                        sim.tax_benefit_system.parameters(target_period)
+                    ).gov.abolitions["medicaid_ltss_gross_earned_income"]
+                )
+            except Exception:
+                ge_abolished = False
+        ge_fn = None if ge_abolished else ge_v_obj.get_formula(target_period)
+        ge_has_adds_subs = (not ge_abolished) and (
+            getattr(ge_v_obj, "adds", None) is not None
+            or getattr(ge_v_obj, "subtracts", None) is not None
+        )
+        if ge_direct or ge_abolished or ge_fn is not None or ge_has_adds_subs:
+            ge_calc64 = np.full(person.count, ge_default, dtype=np.float64)
+            if not ge_abolished:
+                if ge_fn is not None:
+                    import inspect
+
+                    _n_ge = len(inspect.signature(ge_fn).parameters)
+                    ge_fn_res = (
+                        ge_fn(person, target_period)
+                        if _n_ge == 2
+                        else ge_fn(person, target_period, parameters)
+                    )
+                    if ge_fn_res is not None:
+                        _ge_arr = np.asarray(ge_fn_res)
+                        if _ge_arr.dtype == np.float32:
+                            ge_calc64 = np.broadcast_to(
+                                _recover_cents_local(_ge_arr),
+                                (person.count,),
+                            ).copy()
+                        else:
+                            ge_calc64 = np.broadcast_to(
+                                np.asarray(_ge_arr, dtype=np.float64),
+                                (person.count,),
+                            ).copy()
+                elif ge_has_adds_subs:
+                    from policyengine_core.parameters import get_parameter
+
+                    _ge_tot = np.zeros(person.count, dtype=np.float64)
+
+                    def _expand_ge_terms(spec):
+                        if not spec:
+                            return []
+                        if isinstance(spec, str):
+                            if spec in sim.tax_benefit_system.variables:
+                                return [spec]
+                            try:
+                                _pn = get_parameter(
+                                    sim.tax_benefit_system.parameters, spec
+                                )(target_period.start)
+                                if isinstance(_pn, (list, tuple)):
+                                    return list(_pn)
+                                return [spec]
+                            except Exception:
+                                return [spec]
+                        return list(spec)
+
+                    for _sign, _items in (
+                        (1.0, getattr(ge_v_obj, "adds", None)),
+                        (-1.0, getattr(ge_v_obj, "subtracts", None)),
+                    ):
+                        for _it in _expand_ge_terms(_items):
+                            if _it in sim.tax_benefit_system.variables:
+                                _ge_tot = _ge_tot + _sign * _recover_cents_local(
+                                    sim.calculate(_it, target_period, map_to="person")
+                                )
+                            else:
+                                try:
+                                    _pn = get_parameter(
+                                        sim.tax_benefit_system.parameters, str(_it)
+                                    )(target_period.start)
+                                    _ge_tot = _ge_tot + _sign * float(_pn)
+                                except Exception:
+                                    pass
+                    ge_calc64 = _ge_tot
+                df_spec = getattr(ge_v_obj, "defined_for", None)
+                if df_spec is not None:
+                    try:
+                        df_name = (
+                            df_spec
+                            if isinstance(df_spec, str)
+                            else getattr(df_spec, "name", None)
+                        )
+                        if df_name is not None:
+                            df_raw = sim.calculate(
+                                df_name, target_period, map_to=ge_v_obj.entity.key
+                            )
+                            df_arr = np.asarray(df_raw)
+                            df_mask = (
+                                np.broadcast_to(df_arr > 0, (person.count,))
+                                if df_arr.dtype.kind in "iuf"
+                                else np.broadcast_to(
+                                    df_arr.astype(bool), (person.count,)
+                                )
+                            )
+                            ge_calc64 = np.where(df_mask, ge_calc64, ge_default)
+                    except Exception:
+                        pass
+            ge_val64 = np.where(ge_mk, ge_val64, ge_calc64)
+    return np.maximum(ge_val64, 0.0), True
+
+
+def _is_reformed_in_tbs(tax_benefit_system, var_name, period_obj=None):
+    if tax_benefit_system is None:
+        return False
+    from policyengine_us.system import system as _base_sys
+
+    cv = tax_benefit_system.variables.get(var_name)
+    bv = _base_sys.variables.get(var_name)
+    if cv is None or bv is None:
+        return True
+    if getattr(cv, "is_neutralized", False) or getattr(cv, "is_deleted", False):
+        return True
+    if period_obj is not None:
+        try:
+            p_check = (
+                period_obj
+                if isinstance(period_obj, pe_periods.Period)
+                else pe_periods.period(str(period_obj))
+            )
+            ab = tax_benefit_system.parameters(p_check).gov.abolitions
+            if var_name in ab and bool(ab[var_name]):
+                return True
+        except Exception:
+            p_check = None
+    else:
+        p_check = None
+    cv_end = getattr(cv, "end", None)
+    bv_end = getattr(bv, "end", None)
+    if p_check is not None:
+        end_changed = cv_end != bv_end and (
+            cv_end is not None and str(cv_end) < str(p_check.start)
+        ) != (bv_end is not None and str(bv_end) < str(p_check.start))
+    else:
+        end_changed = cv_end != bv_end
+    if (
+        end_changed
+        or getattr(cv, "defined_for", None) != getattr(bv, "defined_for", None)
+        or getattr(cv, "default_value", None) != getattr(bv, "default_value", None)
+        or getattr(cv, "adds", None) != getattr(bv, "adds", None)
+        or getattr(cv, "subtracts", None) != getattr(bv, "subtracts", None)
+    ):
+        return True
+    if p_check is not None:
+        cf = cv.get_formula(p_check)
+        bf = bv.get_formula(p_check)
+        if cf is not bf and (
+            cf is None
+            or bf is None
+            or getattr(cf, "__code__", None) != getattr(bf, "__code__", None)
+        ):
+            return True
+        return False
+    cf_map = getattr(cv, "formulas", {}) or {}
+    bf_map = getattr(bv, "formulas", {}) or {}
+    if set(cf_map.keys()) != set(bf_map.keys()):
+        return True
+    for k, cf in cf_map.items():
+        bf = bf_map.get(k)
+        if cf is not bf and (
+            cf is None
+            or bf is None
+            or getattr(cf, "__code__", None) != getattr(bf, "__code__", None)
+        ):
+            return True
+    return False
 
 
 def _canon_period_str(p_val):
@@ -426,6 +1172,7 @@ def preprocess_ltss_mn_situation(
                         ci_axis_periods.add(_canon_period_str(ax_p_c))
                 if (
                     ax_name in PRECISION_RESIDUAL_MAP
+                    or ax_name in _ALL_MARKER_MAP
                     or ax_name
                     in (
                         MN_EXPENSES_VAR,
@@ -441,6 +1188,7 @@ def preprocess_ltss_mn_situation(
         set(PRECISION_RESIDUAL_MAP)
         | set(CARRY_FORWARD_MONTHLY_VARS)
         | set(DIRECT_GROSS_OVERRIDE_MAP)
+        | set(_ALL_MARKER_MAP)
         | {
             COUNTABLE_INCOME_VAR,
             MN_EXPENSES_VAR,
@@ -476,6 +1224,122 @@ def preprocess_ltss_mn_situation(
             else dim
             for dim in out_axes
         ]
+
+    # 0. Record Batch 9 per-person explicit markers (_ALL_MARKER_MAP, incl. axes)
+    #    BEFORE sparse redirection pops/rewrites COUNTABLE_INCOME/GROSS_U/GROSS_E/CSRA,
+    #    and redirect 2026+ unreformed CSRA inputs/axes into CSRA_OVERRIDE_VAR.
+    b9_axis_periods = {pk: {vk: set() for vk in _ALL_MARKER_MAP} for pk in person_keys}
+    if axes_list is not None:
+        for dim in axes_list:
+            if not isinstance(dim, (list, tuple)):
+                continue
+            for ax in dim:
+                if not isinstance(ax, dict):
+                    continue
+                ax_n = ax.get("name")
+                ax_p = ax.get("period", default_period)
+                if ax_n in _ALL_MARKER_MAP and ax_p is not None:
+                    ax_idx = ax.get("index", 0)
+                    t_keys = []
+                    if (
+                        isinstance(ax_idx, numbers.Integral)
+                        and not isinstance(ax_idx, bool)
+                        and 0 <= int(ax_idx) < len(person_keys)
+                    ):
+                        t_keys = [person_keys[int(ax_idx)]]
+                    elif isinstance(ax_idx, str) and ax_idx in b9_axis_periods:
+                        t_keys = [ax_idx]
+                    elif ax_idx is None and person_keys:
+                        t_keys = [person_keys[0]]
+                    for tk in t_keys:
+                        b9_axis_periods[tk][ax_n].add(str(ax_p))
+                if (
+                    ax_n == CSRA_VAR
+                    and _is_2026_or_later(str(ax_p))
+                    and not _is_var_reformed(
+                        tax_benefit_system, CSRA_VAR, period_obj=ax_p
+                    )
+                ):
+                    ax["name"] = CSRA_OVERRIDE_VAR
+        out["axes"] = axes_list
+
+    def _b9_mark_periods(p_data_m, v_k, m_k, extra_ps):
+        if v_k not in p_data_m and not extra_ps:
+            return
+        cur_m = dict(p_data_m[m_k]) if isinstance(p_data_m.get(m_k), dict) else {}
+        raw_v = p_data_m.get(v_k)
+        is_yr = v_k in _YEAR_MARKER_VARS
+        if isinstance(raw_v, dict):
+            for pk_m, pv_m in raw_v.items():
+                if pv_m is None:
+                    continue
+                if is_yr:
+                    try:
+                        cur_m[str(pe_periods.period(str(pk_m)).this_year)] = True
+                    except Exception:
+                        cur_m[str(pk_m)[:4]] = True
+                else:
+                    cur_m[str(pk_m)] = True
+        elif raw_v is not None and default_period is not None:
+            if is_yr:
+                try:
+                    cur_m[str(pe_periods.period(str(default_period)).this_year)] = True
+                except Exception:
+                    cur_m[str(default_period)[:4]] = True
+            else:
+                cur_m[str(default_period)] = True
+        for ep_m in extra_ps:
+            if is_yr:
+                try:
+                    cur_m[str(pe_periods.period(str(ep_m)).this_year)] = True
+                except Exception:
+                    cur_m[str(ep_m)[:4]] = True
+            else:
+                cur_m[str(ep_m)] = True
+        if cur_m:
+            p_data_m[m_k] = cur_m
+
+    for p_key_b9, p_data_b9 in out_people.items():
+        if not isinstance(p_data_b9, dict):
+            continue
+        p_ax_b9 = b9_axis_periods.get(p_key_b9, {})
+        for v_k_b9, m_k_b9 in _ALL_MARKER_MAP.items():
+            _b9_mark_periods(p_data_b9, v_k_b9, m_k_b9, p_ax_b9.get(v_k_b9, set()))
+        if CSRA_VAR in p_data_b9:
+            raw_csra = p_data_b9[CSRA_VAR]
+            if isinstance(raw_csra, dict):
+                keep_c = {}
+                move_c = (
+                    dict(p_data_b9[CSRA_OVERRIDE_VAR])
+                    if isinstance(p_data_b9.get(CSRA_OVERRIDE_VAR), dict)
+                    else (
+                        {str(default_period): p_data_b9[CSRA_OVERRIDE_VAR]}
+                        if CSRA_OVERRIDE_VAR in p_data_b9 and default_period is not None
+                        else {}
+                    )
+                )
+                moved_c = False
+                for pk_c, vk_c in raw_csra.items():
+                    if _is_2026_or_later(str(pk_c)) and not _is_var_reformed(
+                        tax_benefit_system, CSRA_VAR, period_obj=pk_c
+                    ):
+                        if pk_c not in move_c:
+                            move_c[pk_c] = vk_c
+                        moved_c = True
+                    else:
+                        keep_c[pk_c] = vk_c
+                if moved_c:
+                    if keep_c:
+                        p_data_b9[CSRA_VAR] = keep_c
+                    else:
+                        p_data_b9.pop(CSRA_VAR, None)
+                    p_data_b9[CSRA_OVERRIDE_VAR] = move_c
+            elif _is_2026_or_later(str(default_period)) and not _is_var_reformed(
+                tax_benefit_system, CSRA_VAR, period_obj=default_period
+            ):
+                p_data_b9.pop(CSRA_VAR, None)
+                if CSRA_OVERRIDE_VAR not in p_data_b9:
+                    p_data_b9[CSRA_OVERRIDE_VAR] = raw_csra
 
     # 1. Record explicit input months for medicaid_ltss_medically_needy_expenses
     #    BEFORE carry-forward expansion so VA/PA only deduct explicit months
@@ -1434,7 +2298,44 @@ def install_ltss_mn_input_hooks():
         res_name = PRECISION_RESIDUAL_MAP.get(var_name)
         residual = None
         arr64 = None
+        sim = getattr(holder, "simulation", None)
         post_build = not _IN_BUILDER_LOAD.get() and not holder.variable.is_neutralized
+        is_noop_write = False
+        norm_scalar_arr = None
+        if sim is not None and post_build and not _IN_INVALIDATION.get():
+            try:
+                p_norm_np = (
+                    period
+                    if isinstance(period, pe_periods.Period)
+                    else pe_periods.period(period)
+                )
+                if p_norm_np in holder.get_input_periods(branch_name=branch_name):
+                    prev_arr_np = holder.get_array(p_norm_np, branch_name=branch_name)
+                    if prev_arr_np is not None:
+                        prev_np = np.asarray(prev_arr_np)
+                        new_np = np.asarray(array)
+                        was_scalar = new_np.ndim == 0 and prev_np.ndim > 0
+                        if was_scalar:
+                            new_np = np.broadcast_to(new_np, prev_np.shape)
+                        if prev_np.shape == new_np.shape:
+                            if np.issubdtype(prev_np.dtype, np.floating):
+                                new_cast = new_np.astype(prev_np.dtype, copy=False)
+                                is_noop_write = bool(
+                                    np.array_equal(prev_np, new_cast, equal_nan=True)
+                                )
+                                if is_noop_write and was_scalar:
+                                    norm_scalar_arr = np.array(
+                                        new_cast, dtype=prev_np.dtype, copy=True
+                                    )
+                            else:
+                                is_noop_write = bool(np.array_equal(prev_np, new_np))
+                                if is_noop_write and was_scalar:
+                                    norm_scalar_arr = np.array(
+                                        new_np, dtype=prev_np.dtype, copy=True
+                                    )
+            except Exception:
+                is_noop_write = False
+                norm_scalar_arr = None
         if res_name is not None and post_build:
             try:
                 arr64 = _to_float64_array(array)
@@ -1442,10 +2343,41 @@ def install_ltss_mn_input_hooks():
                 diff = arr64 - arr32_64
                 diff = np.where(np.isfinite(diff), diff, 0.0)
                 residual = diff.astype(np.float32)
+                if residual.ndim == 0 and norm_scalar_arr is not None:
+                    residual = np.full(
+                        norm_scalar_arr.shape, float(residual), dtype=np.float32
+                    )
             except (TypeError, ValueError, OverflowError, SyntaxError):
                 residual = None
-        result = set_input(holder, period, array, branch_name)
-        sim = getattr(holder, "simulation", None)
+        call_array = norm_scalar_arr if norm_scalar_arr is not None else array
+        result = set_input(holder, period, call_array, branch_name)
+        if is_noop_write:
+            if (
+                res_name is not None
+                and residual is not None
+                and sim is not None
+                and post_build
+                and res_name in sim.tax_benefit_system.variables
+            ):
+                rh_np = sim.get_holder(res_name)
+                if not rh_np.variable.is_neutralized:
+                    try:
+                        p_n = (
+                            period
+                            if isinstance(period, pe_periods.Period)
+                            else pe_periods.period(period)
+                        )
+                        prev_r = rh_np.get_array(p_n, branch_name=branch_name)
+                        if prev_r is None and np.all(residual == 0.0):
+                            return result
+                        if prev_r is not None and np.array_equal(
+                            np.asarray(prev_r), np.asarray(residual), equal_nan=True
+                        ):
+                            return result
+                    except Exception:
+                        pass
+            else:
+                return result
         if sim is not None and post_build:
             try:
                 period_obj = pe_periods.period(period)
@@ -1645,6 +2577,52 @@ def install_ltss_mn_input_hooks():
                         else period
                     )
                     set_input(bmk_holder, yr_by, np.ones(n_p, dtype=bool), branch_name)
+
+            def _has_explicit_companion_ov(ov_nm_chk):
+                ov_h_chk = sim.get_holder(ov_nm_chk)
+                if period_obj not in set(
+                    ov_h_chk.get_input_periods(branch_name=branch_name)
+                ):
+                    return False
+                _exp_set = getattr(sim, "_ltss_explicit_companion_overrides", None)
+                if isinstance(_exp_set, set) and (ov_nm_chk, period_obj) in _exp_set:
+                    return True
+                _sit_in = getattr(sim, "situation_input", None)
+                _ppl_in = _sit_in.get("people") if isinstance(_sit_in, dict) else None
+                if isinstance(_ppl_in, dict):
+                    _def_p_raw = getattr(sim, "default_input_period", None) or getattr(
+                        sim, "default_period", None
+                    )
+                    for _pd in _ppl_in.values():
+                        if not isinstance(_pd, dict) or ov_nm_chk not in _pd:
+                            continue
+                        _ov_v = _pd[ov_nm_chk]
+                        if isinstance(_ov_v, dict):
+                            for _ok in _ov_v:
+                                try:
+                                    if pe_periods.period(str(_ok)) == period_obj:
+                                        return True
+                                except Exception:
+                                    pass
+                        elif _ov_v is not None and _def_p_raw is not None:
+                            try:
+                                if pe_periods.period(str(_def_p_raw)) == period_obj:
+                                    return True
+                            except Exception:
+                                pass
+                return False
+
+            if var_name in (
+                COUNTABLE_INCOME_OVERRIDE_VAR,
+                GROSS_U_OVERRIDE_VAR,
+                GROSS_E_OVERRIDE_VAR,
+                CSRA_OVERRIDE_VAR,
+            ):
+                _exp_ov_set = getattr(sim, "_ltss_explicit_companion_overrides", None)
+                if not isinstance(_exp_ov_set, set):
+                    _exp_ov_set = set()
+                    sim._ltss_explicit_companion_overrides = _exp_ov_set
+                _exp_ov_set.add((var_name, period_obj))
             if (
                 var_name == COUNTABLE_INCOME_VAR
                 and arr64 is not None
@@ -1653,6 +2631,7 @@ def install_ltss_mn_input_hooks():
                     sim.tax_benefit_system, COUNTABLE_INCOME_VAR, period_obj=period_obj
                 )
                 and COUNTABLE_INCOME_OVERRIDE_VAR in sim.tax_benefit_system.variables
+                and not _has_explicit_companion_ov(COUNTABLE_INCOME_OVERRIDE_VAR)
             ):
                 ov_holder = sim.get_holder(COUNTABLE_INCOME_OVERRIDE_VAR)
                 if not ov_holder.variable.is_neutralized:
@@ -1697,6 +2676,40 @@ def install_ltss_mn_input_hooks():
                             gov_res_h = sim.get_holder(gov_res_name)
                             if not gov_res_h.variable.is_neutralized:
                                 set_input(gov_res_h, period, residual, branch_name)
+            if (
+                var_name in _ALL_MARKER_MAP
+                and var_name not in (AGE_VAR, STUDENT_REG_VAR)
+                and _ALL_MARKER_MAP[var_name] in sim.tax_benefit_system.variables
+            ):
+                b9_mk_h = sim.get_holder(_ALL_MARKER_MAP[var_name])
+                if not b9_mk_h.variable.is_neutralized:
+                    n_p_b9 = sim.populations["person"].count
+                    p_mk_b9 = (
+                        period_obj.this_year
+                        if var_name in _YEAR_MARKER_VARS
+                        and hasattr(period_obj, "this_year")
+                        else period
+                    )
+                    set_input(
+                        b9_mk_h, p_mk_b9, np.ones(n_p_b9, dtype=bool), branch_name
+                    )
+            if (
+                var_name == CSRA_VAR
+                and arr64 is not None
+                and _is_2026_or_later(str(period_obj))
+                and not _is_var_reformed(
+                    sim.tax_benefit_system, CSRA_VAR, period_obj=period_obj
+                )
+                and CSRA_OVERRIDE_VAR in sim.tax_benefit_system.variables
+            ):
+                csra_ov_h = sim.get_holder(CSRA_OVERRIDE_VAR)
+                if not csra_ov_h.variable.is_neutralized:
+                    set_input(
+                        csra_ov_h,
+                        period,
+                        arr64.astype(np.float32),
+                        branch_name,
+                    )
             if _should_invalidate_ltss(var_name, sim):
                 _invalidate_ltss_dependents(sim, period_obj, branch_name=branch_name)
         return result
@@ -1805,6 +2818,13 @@ def install_ltss_mn_input_hooks():
                 sparse_comp = SPARSE_EXPLICIT_MARKER_MAP.get(var_name)
                 if sparse_comp is not None:
                     companions.append(sparse_comp)
+                if var_name == CSRA_VAR:
+                    companions.append(CSRA_OVERRIDE_VAR)
+                if (
+                    var_name in _ALL_MARKER_MAP
+                    and _ALL_MARKER_MAP[var_name] not in companions
+                ):
+                    companions.append(_ALL_MARKER_MAP[var_name])
                 inv_tok = _IN_INVALIDATION.set(True)
                 try:
                     sim_bn = getattr(sim, "branch_name", "default")
