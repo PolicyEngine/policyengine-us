@@ -6,6 +6,8 @@ population evaluated in one vectorized simulation, and check that the derived
 limits agree with the parameters they are derived from.
 """
 
+import gc
+
 import numpy as np
 import pytest
 
@@ -13,6 +15,13 @@ from policyengine_core.reforms import Reform
 
 from policyengine_us import Simulation
 from policyengine_us.system import system
+
+
+@pytest.fixture(autouse=True)
+def _release_simulation_memory():
+    yield
+    gc.collect()
+
 
 PERIOD = "2026-07"
 YEAR = "2026"
@@ -1421,8 +1430,12 @@ def test_named_branch_explicit_ssi_and_id_aabd_overrides_invalidate_cache():
         ga_earned_sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
     br_earned = ga_earned_sim.get_branch("ga_earned_override")
+    del ga_earned_sim
+    gc.collect()
     br_earned.set_input("ssi_earned_income", YEAR, [0.0])
     assert bool(br_earned.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del br_earned
+    gc.collect()
 
     ga_unearned_sim = Simulation(
         situation={
@@ -1443,8 +1456,12 @@ def test_named_branch_explicit_ssi_and_id_aabd_overrides_invalidate_cache():
         ga_unearned_sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
     br_unearned = ga_unearned_sim.get_branch("ga_unearned_override")
+    del ga_unearned_sim
+    gc.collect()
     br_unearned.set_input("ssi_unearned_income", YEAR, [0.0])
     assert bool(br_unearned.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del br_unearned
+    gc.collect()
 
     id_sim = Simulation(
         situation={
@@ -1478,6 +1495,8 @@ def test_named_branch_explicit_ssi_and_id_aabd_overrides_invalidate_cache():
     # Without id_aabd, CP split halves $5,000 -> $2,500 <= $2,982 (eligible).
     assert bool(id_sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
     br_id = id_sim.get_branch("id_aabd_override")
+    del id_sim
+    gc.collect()
     br_id.set_input("id_aabd", PERIOD, [30.0, 0.0])
     assert not bool(br_id.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
 
@@ -1513,6 +1532,8 @@ def test_batch3_round17_regressions():
         True,
         True,
     ]
+    del de_sim
+    gc.collect()
 
     # 2. Reformed float64 $752,000.01 TX limit & inf WA limit with 1/1 rational share.
     tx_ref = Reform.from_dict(
@@ -1541,6 +1562,8 @@ def test_batch3_round17_regressions():
         },
     )
     assert bool(sim_tx.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0])
+    del sim_tx
+    gc.collect()
 
     wa_inf = Reform.from_dict(
         {
@@ -1567,6 +1590,8 @@ def test_batch3_round17_regressions():
         },
     )
     assert bool(sim_wa.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0])
+    del sim_wa
+    gc.collect()
 
     # 3. ID FSI passing budget ($2,900) not overridden by non-FSI election;
     #    reformed $2,500 SIL triggers CP fallback ($2,700 -> $1,350 -> True).
@@ -1597,6 +1622,8 @@ def test_batch3_round17_regressions():
         id_fsi.calculate("medicaid_ltss_countable_income", PERIOD)[0]
     ) == pytest.approx(2_900.0, abs=0.01)
     assert bool(id_fsi.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del id_fsi
+    gc.collect()
 
     id_ref_sil = Simulation(
         situation={
@@ -1620,6 +1647,8 @@ def test_batch3_round17_regressions():
         id_ref_sil.calculate("medicaid_ltss_countable_income", PERIOD)[0]
     ) == pytest.approx(1_350.0, abs=0.01)
     assert bool(id_ref_sil.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del id_ref_sil
+    gc.collect()
 
     # 4. ID exact-cap annual fallback ($1,202 wages + $52,582 pension - $1,500 QIT = $2,982).
     id_exact = Simulation(
@@ -1640,6 +1669,8 @@ def test_batch3_round17_regressions():
         }
     )
     assert bool(id_exact.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del id_exact
+    gc.collect()
 
     # 5. ID AABD receipt/approval flag in June does not carry into July.
     id_carry = Simulation(
@@ -1701,6 +1732,8 @@ def test_batch3_round17_regressions():
         id_carry.calculate("is_medicaid_ltss_income_eligible", "2026-06")[0]
     )
     assert bool(id_carry.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0])
+    del id_carry
+    gc.collect()
 
     # 6. Core SSI formula reform ($48,000 ssi_unearned_income) respected in shared fallback.
     class ssi_unearned_income(Variable):
@@ -1735,6 +1768,8 @@ def test_batch3_round17_regressions():
         sim_ssi.calculate("medicaid_ltss_gross_unearned_income", PERIOD)[0]
     ) == pytest.approx(4_000.0, abs=0.01)
     assert not bool(sim_ssi.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_ssi
+    gc.collect()
 
     # 7. AL initial CSRA exact limit ($2,000.99 + $162,659.01 = $164,660 -> True).
     al_sim = Simulation(
@@ -1819,6 +1854,8 @@ def test_batch3_round18_regressions():
         id_cp_cap.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_982.0, abs=1e-4)
     assert bool(id_cp_cap.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del id_cp_cap
+    gc.collect()
 
     # 3. gov.abolitions.ssi_earned_income and ssi_unearned_income respected in GA, IN, ID.
     abolish_earned = Reform.from_dict(
@@ -1902,6 +1939,8 @@ def test_batch3_round18_regressions():
     assert float(
         sim_ps.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(994.0 / 12.0, abs=0.05)
+    del sim_ps
+    gc.collect()
 
     # 5a. ID named-branch SIL override invalidates cache and triggers CP ($1,350 -> True).
     id_branch = Simulation(
@@ -1925,11 +1964,15 @@ def test_batch3_round18_regressions():
         id_branch.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_700.0, abs=0.01)
     b = id_branch.get_branch("lower_sil")
+    del id_branch
+    gc.collect()
     b.set_input("medicaid_ltss_special_income_limit", PERIOD, [2_500.0])
     assert float(
         b.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(1_350.0, abs=0.01)
     assert bool(b.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del b
+    gc.collect()
 
     # 5b. ID fresh $0 SIL override triggers CP ($2,000 gross, $1,200 QIT -> $0 -> True).
     id_zero_sil = Simulation(
@@ -1955,6 +1998,8 @@ def test_batch3_round18_regressions():
         id_zero_sil.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(0.0, abs=0.01)
     assert bool(id_zero_sil.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del id_zero_sil
+    gc.collect()
 
     # 6. ID June-only receives_ssi and medicaid_ltss_ssi_income do not carry into July.
     for extra_june in (
@@ -2056,6 +2101,8 @@ def test_batch3_round18_regressions():
     assert all(
         bool(v) for v in de_9dec.calculate("medicaid_ltss_home_equity_eligible", PERIOD)
     )
+    del de_9dec
+    gc.collect()
 
     # 8. NaN home_equity.limit fails closed on rational 1/1 path (matches legacy 1.0).
     nan_limit_reform = Reform.from_dict(
@@ -2084,6 +2131,8 @@ def test_batch3_round18_regressions():
         },
     )
     assert not bool(tx_nan.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0])
+    del tx_nan
+    gc.collect()
 
     # 9. Infinite home market value with hardship waiver passes on rational 1/1 path.
     tx_inf = Simulation(
@@ -2146,6 +2195,8 @@ def test_batch3_round19_regressions():
         True,
         False,
     ]
+    del id_couple
+    gc.collect()
 
     # 2 (P2). ID named-branch SIL override works in mixed-state simulation with TX and DE.
     mixed_id = Simulation(
@@ -2190,6 +2241,8 @@ def test_batch3_round19_regressions():
         mixed_id.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_700.0, abs=0.01)
     mb = mixed_id.get_branch("lower_id_sil")
+    del mixed_id
+    gc.collect()
     mb.set_input(
         "medicaid_ltss_special_income_limit", PERIOD, [2_500.0, 2_982.0, 2_485.0]
     )
@@ -2197,6 +2250,8 @@ def test_batch3_round19_regressions():
         mb.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(1_350.0, abs=0.01)
     assert bool(mb.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del mb
+    gc.collect()
 
     # 3 (P2). TX couple exact $5,964 cap with annual wages, pensions, and alimony QIT.
     tx_couple = Simulation(
@@ -2235,6 +2290,8 @@ def test_batch3_round19_regressions():
         True,
         True,
     ]
+    del tx_couple
+    gc.collect()
 
     # 4 (P2). WA explicit medicaid_ltss_assistance_unit_size=1 gets $2,982 limit without TX.
     wa_au = Simulation(
@@ -2256,6 +2313,8 @@ def test_batch3_round19_regressions():
         wa_au.calculate("medicaid_ltss_special_income_limit", PERIOD)[0]
     ) == pytest.approx(2_982.0, abs=0.01)
     assert bool(wa_au.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del wa_au
+    gc.collect()
 
     # 5 (P2). Parameter path in gov.ssa.ssi.income.sources.earned does not crash.
     earned_param_reform = Reform.from_dict(
@@ -2332,8 +2391,12 @@ def test_batch3_round20_regressions():
         2,
     ]
     de_b = de_base.get_branch("indiv_override")
+    del de_base
+    gc.collect()
     de_b.set_input("medicaid_ltss_individual_countable_income", PERIOD, [2_485.0, 0.0])
     assert list(de_b.calculate("medicaid_ltss_assistance_unit_size", PERIOD)) == [1, 1]
+    del de_b
+    gc.collect()
 
     abol_ref = Reform.from_dict(
         {
@@ -2380,6 +2443,8 @@ def test_batch3_round20_regressions():
         1,
         1,
     ]
+    del de_abol
+    gc.collect()
 
     # 4 (P2 #2 & #3). Parameter-path earned source works in Idaho AND invalidates TX named-branch ssi_earned_income.
     earned_sources = list(
@@ -2409,6 +2474,8 @@ def test_batch3_round20_regressions():
         },
     )
     assert bool(sim_id_ep.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_id_ep
+    gc.collect()
 
     sim_tx_ep = Simulation(
         reform=earned_param_reform,
@@ -2427,6 +2494,8 @@ def test_batch3_round20_regressions():
     )
     assert bool(sim_tx_ep.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
     tx_b = sim_tx_ep.get_branch("override_ssi_earned")
+    del sim_tx_ep
+    gc.collect()
     tx_b.set_input("ssi_earned_income", YEAR, [36_000.0])
     assert float(
         tx_b.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
@@ -2868,6 +2937,8 @@ def test_batch3_round25_reform_and_branch_regressions():
         in_ltci_sim.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_950.0, abs=0.01)
     assert bool(in_ltci_sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del in_ltci_sim
+    gc.collect()
 
     # 2 (P2 #3). IN needs-based QIT current-month reform formula is preserved ($0 remaining outside trust).
     class InNeedsBasedQitReform(Reform):
@@ -2903,6 +2974,8 @@ def test_batch3_round25_reform_and_branch_regressions():
     assert float(
         in_nb_sim.calculate("medicaid_ltss_qit_adjusted_needs_based_income", PERIOD)[0]
     ) == pytest.approx(0.0, abs=0.01)
+    del in_nb_sim
+    gc.collect()
 
     # 3 (P2 #2). DefinedForGroupSilReform produces identical ID result with or without unrelated DE household.
     class DefinedForGroupSilParityReform(Reform):
@@ -2975,6 +3048,8 @@ def test_batch3_round25_reform_and_branch_regressions():
     assert bool(
         id_only.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     ) == bool(id_plus_de.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del id_only, id_plus_de
+    gc.collect()
 
     # 4 (P2 #5). Exact rational home ownership share per-person and named-branch precedence across all 4 Case 23 July variants.
     def _base_case23():
@@ -3039,11 +3114,15 @@ def test_batch3_round25_reform_and_branch_regressions():
     # Variant 4: ordinary [0.5, 1] supplied on a named branch -> [True, False].
     sim4 = Simulation(situation=_base_case23())
     branch4 = sim4.get_branch("july_ordinary_override")
+    del sim4
+    gc.collect()
     branch4.set_input("medicaid_ltss_home_ownership_share", "2026-07", [0.5, 1.0])
     assert list(branch4.calculate("medicaid_ltss_home_equity_eligible", "2026-07")) == [
         True,
         False,
     ]
+    del branch4
+    gc.collect()
 
     # 5 (Round-26 P2 #3). SimulationBuilder sparse July zero + default-branch set_input overwrite.
     from policyengine_core.simulations.simulation_builder import SimulationBuilder
@@ -3062,6 +3141,8 @@ def test_batch3_round25_reform_and_branch_regressions():
     assert list(
         sim_unrelated.calculate("medicaid_ltss_home_equity_eligible", "2026-07")
     ) == [False, True]
+    del sim_unrelated
+    gc.collect()
     # Round-27 P2 #2: scalar sparse zero with default_period="2026-07" via SimulationBuilder.
     sit2_scalar = {
         "people": {
@@ -3103,11 +3184,15 @@ def test_batch3_round25_reform_and_branch_regressions():
         False,
         True,
     ]
+    del sim_str
+    gc.collect()
     sim_overwrite = Simulation(situation=sit2)
     sim_overwrite.set_input("medicaid_ltss_home_ownership_share", "2026-07", [0.0, 0.0])
     assert list(
         sim_overwrite.calculate("medicaid_ltss_home_equity_eligible", "2026-07")
     ) == [True, True]
+    del sim_overwrite
+    gc.collect()
 
     # 6 (Round-26 P2 #4 + Round-27 P2 #4). Explicit Idaho SIL with defined_for
     # pointing at individual income avoids CycleError without mutating shared baseline.
@@ -3144,6 +3229,8 @@ def test_batch3_round25_reform_and_branch_regressions():
     assert bool(
         sim_id_sil_cycle.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_id_sil_cycle
+    gc.collect()
     # Fresh baseline Idaho simulation in the same process must stay unmutated.
     assert system.variables["medicaid_ltss_special_income_limit"].defined_for is None
     sim_id_baseline_after = Simulation(
@@ -3164,6 +3251,8 @@ def test_batch3_round25_reform_and_branch_regressions():
             "medicaid_ltss_individual_countable_income", PERIOD
         )[0]
     ) == pytest.approx(2_750.0, abs=0.01)
+    del sim_id_baseline_after
+    gc.collect()
 
     # 7 (Round-26 P2 #5). Indiana home equity honors reform-produced hospital status.
     class InReformHospitalStatus(Reform):
@@ -3283,6 +3372,8 @@ def test_batch3_round28_regressions():
     assert list(
         sim_scalar_direct.calculate("medicaid_ltss_home_equity_eligible", "2026-07")
     ) == [False, True]
+    del sim_scalar_direct
+    gc.collect()
 
     sit_null_july = {
         "people": {
@@ -3334,15 +3425,23 @@ def test_batch3_round28_regressions():
     assert list(
         sim_drop.calculate("medicaid_ltss_home_equity_eligible", "2026-07")
     ) == [True, True]
+    del sim_drop
+    gc.collect()
 
     sim_nested = Simulation(situation=sit_over)
     b_parent = sim_nested.get_branch("parent_over")
+    del sim_nested
+    gc.collect()
     b_parent.set_input("medicaid_ltss_home_ownership_share", "2026-07", [0.0, 0.0])
     b_child = b_parent.get_branch("child_over")
+    del b_parent
+    gc.collect()
     assert list(b_child.calculate("medicaid_ltss_home_equity_eligible", "2026-07")) == [
         True,
         True,
     ]
+    del b_child
+    gc.collect()
 
     sim_rat_reset = Simulation(situation=sit_over)
     sim_rat_reset.set_input(
@@ -3354,6 +3453,8 @@ def test_batch3_round28_regressions():
     assert list(
         sim_rat_reset.calculate("medicaid_ltss_home_equity_eligible", "2026-07")
     ) == [True, True]
+    del sim_rat_reset
+    gc.collect()
 
     # 4 (Round-28 P2 #4). preprocess_situation handles "2026-6" and "1 + 0" in SimulationBuilder.
     sit_spellings = {
@@ -3423,6 +3524,8 @@ def test_batch3_round28_regressions():
         sim_emp_zero.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_924.42, abs=0.01)
     assert bool(sim_emp_zero.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_emp_zero
+    gc.collect()
 
     # 6 (Round-28 P1 #5). Sparse ssi_earned_income override in an unrelated household
     # must NOT erase a GA applicant's $36,000 annual wages ($3,000 -> False).
@@ -4385,6 +4488,8 @@ def test_batch3_round32_regressions():
         },
     )
     alias_inc = sim_alias.calculate("medicaid_ltss_individual_countable_income", PERIOD)
+    del sim_alias
+    gc.collect()
     assert float(alias_inc[0]) == pytest.approx(0.0, abs=0.01)
     assert float(alias_inc[2]) == pytest.approx(10.0, abs=0.01)
     assert float(alias_inc[1]) == pytest.approx(3_000.0, abs=0.01)
@@ -4422,6 +4527,8 @@ def test_batch3_round32_regressions():
     assert bool(
         sim_ref_den.calculate("medicaid_ltss_home_equity_eligible", "2026-08")[0]
     )
+    del sim_ref_den
+    gc.collect()
 
     sim_neg2 = Simulation(
         situation={
@@ -4446,6 +4553,8 @@ def test_batch3_round32_regressions():
     assert not bool(
         sim_neg2.calculate("medicaid_ltss_home_equity_eligible", "2026-07")[0]
     )
+    del sim_neg2
+    gc.collect()
 
     # 5 (P2 #5): Standalone SimulationBuilder preserves post-build [-1, 1] numerator reset & explicit -0.0 ordinary share.
     sb = SimulationBuilder()
@@ -4531,9 +4640,13 @@ def test_batch3_round32_regressions():
     ) == bool(
         sim_ord_post.calculate("medicaid_ltss_home_equity_eligible", "2026-08")[0]
     )
+    del sim_ord_post
+    gc.collect()
     assert bool(
         sim_ord_sit.calculate("medicaid_ltss_home_equity_eligible", "2026-08")[0]
     )
+    del sim_ord_sit
+    gc.collect()
 
     # 7 (R33 P2 #3): default_input_period="year:2026" with null-period multidimensional axes preserves both unswept peers' scalar earnings ($12,000 and $24,000).
     sim_alias_peers = Simulation(
@@ -4570,6 +4683,8 @@ def test_batch3_round32_regressions():
         },
     )
     emp_vals = sim_alias_peers.calculate("employment_income", 2026).tolist()
+    del sim_alias_peers
+    gc.collect()
     assert emp_vals[1::3] == [12_000.0] * 4
     assert emp_vals[2::3] == [24_000.0] * 4
 
@@ -4618,6 +4733,8 @@ def test_batch3_round32_regressions():
     assert not bool(
         sim_inv_r33.calculate("medicaid_ltss_home_equity_eligible", "2026-08")[1]
     )
+    del sim_inv_r33
+    gc.collect()
 
     # 9 (R33 P2 #5 & R34 P2 #2): Standalone SimulationBuilder same-period dense overwrite [-0.0, 0.0] + immediate drop_computed_arrays() preserves both sparse marker override and same-period precedence over July 1/1 rational shares.
     sb_same = SimulationBuilder().build_from_entities(
@@ -4703,6 +4820,8 @@ def test_batch3_round32_regressions():
     assert list(
         sim_drop_first.calculate("medicaid_ltss_home_equity_eligible", "2026-07")
     ) == [True, True]
+    del sim_drop_first
+    gc.collect()
 
     sim_calc_first = Simulation(situation=sit_same_r35)
     sim_calc_first.set_input(
@@ -4717,6 +4836,8 @@ def test_batch3_round32_regressions():
     assert list(
         sim_calc_first.calculate("medicaid_ltss_home_equity_eligible", "2026-07")
     ) == [True, True]
+    del sim_calc_first
+    gc.collect()
 
     # Direct Holder.set_input (bypassing Simulation.set_input) + immediate drop_computed_arrays()
     # exercises the persisted marker-value-2 check ahead of the original situation_input mask.
@@ -4728,6 +4849,8 @@ def test_batch3_round32_regressions():
     assert list(
         sim_holder_drop_first.calculate("medicaid_ltss_home_equity_eligible", "2026-07")
     ) == [True, True]
+    del sim_holder_drop_first
+    gc.collect()
 
     sim_holder_calc_first = Simulation(situation=sit_same_r35)
     sim_holder_calc_first.get_holder("medicaid_ltss_home_ownership_share").set_input(
@@ -5334,6 +5457,8 @@ def test_batch4_round15_regressions():
         az_u_param.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(3_000.0, abs=0.01)
     assert not bool(az_u_param.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del az_u_param
+    gc.collect()
 
     # 3 (P2 #2). AZ cross-entity group sum preserves float64 cents across tax-unit members.
     class AzCrossEntityAddsReform(Reform):
@@ -5374,6 +5499,8 @@ def test_batch4_round15_regressions():
         az_tu_cents.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_982.0, abs=1e-4)
     assert bool(az_tu_cents.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del az_tu_cents
+    gc.collect()
 
     # 4 (Round-17 P2 #6). TX and AZ explicitly reported monthly income work when annual SSI unearned list is genuinely retired (without neutralizing ssi_unearned_income).
     class RetireSsiUnearnedReform(Reform):
@@ -5432,6 +5559,8 @@ def test_batch4_round15_regressions():
         True,
         True,
     ]
+    del tx_az_reported
+    gc.collect()
 
     # 5 (Round-16 P2 #5). Cross-entity group-to-group adds (hud_gross_rent: household -> spm_unit) uses Core's allocation.
     class HudGrossRentReform(Reform):
@@ -5481,6 +5610,8 @@ def test_batch4_round15_regressions():
         True,
         True,
     ]
+    del hud_sim
+    gc.collect()
 
     # 6 (Round-17 P2 #5). AZ alternate parameter-backed adds list and nested additive wrapper both preserve interest exclusion.
     class ParamBackedAddsReform(Reform):
@@ -5548,6 +5679,8 @@ def test_batch4_round15_regressions():
         az_param_list.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_980.0, abs=0.01)
     assert bool(az_param_list.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del az_param_list
+    gc.collect()
 
     # 7 (Round-18 P2 #3a). Overriding nested wrapper to 0 must not deduct unincluded interest ($36k pension -> $3,000 fails).
     az_override_wrapper = Simulation(
@@ -5576,6 +5709,8 @@ def test_batch4_round15_regressions():
     assert not bool(
         az_override_wrapper.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del az_override_wrapper
+    gc.collect()
 
     # 8 (Round-18 P2 #3b). Shared TaxUnit wrapper projects group-summed interest onto applicant ($35,760 pension + $1,200 spouse interest -> $2,980 passes).
     from policyengine_us.entities import TaxUnit
@@ -5625,6 +5760,8 @@ def test_batch4_round15_regressions():
         az_tu_sim.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_980.0, abs=0.01)
     assert bool(az_tu_sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del az_tu_sim
+    gc.collect()
 
     # 9 (Round-18 P2 #4). Retiring legacy gov.ssa.ssi.income.sources.unearned with alternate custom_az_unearned works for annual income without ParameterNotFoundError.
     class RetireLegacyUnearnedParamAnnualReform(Reform):
@@ -5781,6 +5918,8 @@ def test_batch4_round19_az_reform_regressions():
         True,
         True,
     ]
+    del sim_two
+    gc.collect()
 
     # 2 (P2 #4). Per-person alias selection: wrapper A adds interest_income, wrapper B adds taxable_interest_income -> both $2,980 pass.
     class PerPersonAliasReform(Reform):
@@ -5873,6 +6012,8 @@ def test_batch4_round19_az_reform_regressions():
         True,
         True,
     ]
+    del sim_alias
+    gc.collect()
 
     # 3 (P2 #5a). Negative numeric defined_for (-$1) evaluates False per Core > 0 -> $3,000 fails.
     class NegativeDefinedForReform(Reform):
@@ -5919,6 +6060,8 @@ def test_batch4_round19_az_reform_regressions():
         sim_neg.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(3_000.0, abs=0.01)
     assert not bool(sim_neg.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_neg
+    gc.collect()
 
     # 4 (P2 #5b). TaxUnit wrapper with defined_for="is_tax_unit_head" active when other member is head -> $2,980 passes.
     class TaxUnitHeadDefinedForReform(Reform):
@@ -5969,6 +6112,8 @@ def test_batch4_round19_az_reform_regressions():
         sim_tu_head.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_980.0, abs=0.01)
     assert bool(sim_tu_head.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_tu_head
+    gc.collect()
 
     # 5 (Round-20 P2 #5). Monthly reform wrapper active only in January deducts 1/12 ($20/mo), not $240/mo.
     from policyengine_us.model_api import MONTH as PE_MONTH
@@ -6029,6 +6174,8 @@ def test_batch4_round19_az_reform_regressions():
         sim_jan.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(3_000.0, abs=0.01)
     assert not bool(sim_jan.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_jan
+    gc.collect()
 
     # 6 (Round-20 P1 #7). Unrelated AZ household's Feb 2027 timing flag must not overwrite NM Dec 2026 CSRA ($162,660).
     from policyengine_core.simulations.simulation_builder import SimulationBuilder
@@ -6176,6 +6323,8 @@ def test_batch4_round19_az_reform_regressions():
         sim_nested_jan.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_982.0, abs=0.01)
     assert bool(sim_nested_jan.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_nested_jan
+    gc.collect()
 
     # 8 (Round-21 P1 #7). NM CSRA preservation across named branch, axes expansion,
     # and SimulationBuilder with unrelated earlier AZ timing flag.
@@ -6214,12 +6363,16 @@ def test_batch4_round19_az_reform_regressions():
         }
     )
     nm_branch = nm_branch_base.get_branch("nm_dec_init")
+    del nm_branch_base
+    gc.collect()
     nm_branch.set_input(
         "medicaid_ltss_is_initial_eligibility_determination", "2026-12", [True]
     )
     assert float(
         nm_branch.calculate("medicaid_ltss_csra", "2027-03")[0]
     ) == pytest.approx(162_660.0, abs=0.01)
+    del nm_branch
+    gc.collect()
 
     nm_axes_sit = {
         "people": {
@@ -6260,6 +6413,8 @@ def test_batch4_round19_az_reform_regressions():
         [162_660.0, 162_660.0, 162_660.0],
         atol=0.01,
     )
+    del sim_axes
+    gc.collect()
 
     nm_sb_jan2027_sit = {
         "people": {
@@ -6375,6 +6530,8 @@ def test_batch4_round22_regressions():
         nm_base.calculate("medicaid_ltss_csra", "2027-03")[0]
     ) == pytest.approx(168_720.0, abs=0.01)
     b_parent = nm_base.get_branch("parent_dec")
+    del nm_base
+    gc.collect()
     assert float(
         b_parent.calculate("medicaid_ltss_csra", "2027-03")[0]
     ) == pytest.approx(168_720.0, abs=0.01)
@@ -6386,9 +6543,13 @@ def test_batch4_round22_regressions():
     ) == pytest.approx(162_660.0, abs=0.01)
     # Nested child branch inherits parent branch's 2026-12=True determination.
     b_child = b_parent.get_branch("child_inherits_dec")
+    del b_parent
+    gc.collect()
     assert float(
         b_child.calculate("medicaid_ltss_csra", "2027-03")[0]
     ) == pytest.approx(162_660.0, abs=0.01)
+    del b_child
+    gc.collect()
 
     # 1b (Round-22 P1 #1b): Axes sweeping Dec 2026 timing flag from False -> True.
     nm_timing_axes_sit = {
@@ -6440,6 +6601,8 @@ def test_batch4_round22_regressions():
         [168_720.0, 162_660.0],
         atol=0.01,
     )
+    del sim_timing_axes
+    gc.collect()
 
     # 2 (Round-22 P2 #2): AZ inner January wrapper set directly to 0 at 2026-01
     # must NOT subtract taxable_interest_income ($3,000 stays ineligible).
@@ -6489,6 +6652,8 @@ def test_batch4_round22_regressions():
     assert not bool(
         sim_az_direct.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_az_direct
+    gc.collect()
 
     # 3 (Round-22 P2 #3): AZ January interest_income wrapper + July
     # taxable_interest_income wrapper must exclude BOTH paths ($2,982 eligible).
@@ -6568,6 +6733,8 @@ def test_batch4_round22_regressions():
         sim_az_dual.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_982.0, abs=0.01)
     assert bool(sim_az_dual.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_az_dual
+    gc.collect()
 
     # 4 (Round-22 P2 #4): AZ TaxUnit wrapper summing a head-only Person wrapper
     # must evaluate person-level defined_for BEFORE TaxUnit.sum() (non-head $2,980 passes).
@@ -7472,6 +7639,8 @@ def test_batch4_round26_regressions(tmp_path):
         True,
         False,
     ]
+    del sim_ax
+    gc.collect()
 
     for mv in (752_000.01, "752000 + 0.01"):
         sim_flat = SimulationBuilder().build_from_variables(
@@ -7509,6 +7678,8 @@ def test_batch4_round26_regressions(tmp_path):
     assert not bool(
         sim_expr_nested.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0]
     )
+    del sim_expr_nested
+    gc.collect()
 
     # 2. Direct Core SimulationBuilder branch preserves determination provenance across dump + restore + cache clear.
     nm_branch_sit = {
@@ -7561,6 +7732,8 @@ def test_batch4_round26_regressions(tmp_path):
     dump_dir = tmp_path / "core_branch_dump"
     core_branch.drop_computed_arrays()
     dump_simulation(core_branch, str(dump_dir))
+    del core_branch
+    gc.collect()
     restored = restore_simulation(str(dump_dir), system)
     restored.delete_arrays("medicaid_ltss_csra")
     assert float(
@@ -7702,6 +7875,8 @@ def test_batch4_round26_regressions(tmp_path):
     assert not bool(
         sim_az_inactive.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_az_inactive
+    gc.collect()
 
     # 5 (R29 P2 #1): All-year-inactive defined_for on excluded interest leaf still excludes direct $120 Feb interest override ($35,760 pension -> $2,980/mo -> True).
     class AzInactiveInterestReform(Reform):
@@ -7755,6 +7930,8 @@ def test_batch4_round26_regressions(tmp_path):
         sim_az_int.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_980.0, abs=0.01)
     assert bool(sim_az_int.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_az_int
+    gc.collect()
 
     # 6 (R30 P2 #1): Direct monthly override on reformed monthly ssi_unearned_income ($35,760 pension + $3,100 Feb override -> $2,990/mo -> fails $2,982 cap).
     class AzMonthlySsiUnearnedReform(Reform):
@@ -7789,6 +7966,8 @@ def test_batch4_round26_regressions(tmp_path):
     assert not bool(
         sim_az_mo_ov.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_az_mo_ov
+    gc.collect()
 
     # 7 (R30 P2 #2): Annual stock snapshot & declined CSRMA (2026) preserve 1-cent
     # precision without dividing residuals by 12:
@@ -7846,6 +8025,8 @@ def test_batch4_round26_regressions(tmp_path):
         True,
         False,
     ]
+    del sim_tn_ann
+    gc.collect()
 
     # 8 (R31 P2 #1): Monthly override on reformed monthly ssi_unearned_income only
     # suppresses AZ interest exclusion in the overridden month, keeping the 11
@@ -7881,6 +8062,8 @@ def test_batch4_round26_regressions(tmp_path):
         sim_az_mo_int.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_981.67, abs=0.01)
     assert bool(sim_az_mo_int.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_az_mo_int
+    gc.collect()
 
     # 9 (R31 P2 #2): Annual nm_medicaid_ltss_prior_csra_award is STOCK (not divided by 12).
     sim_nm_stock = Simulation(
@@ -7909,6 +8092,8 @@ def test_batch4_round26_regressions(tmp_path):
     assert bool(
         sim_nm_stock.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+    del sim_nm_stock
+    gc.collect()
 
     # 10 (R31 P2 #3): Direct input on home_market_value retains 1-cent precision
     # residual even when a Reform attaches a formula to home_market_value.
@@ -7936,6 +8121,8 @@ def test_batch4_round26_regressions(tmp_path):
     assert not bool(
         sim_hv_ref.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0]
     )
+    del sim_hv_ref
+    gc.collect()
 
     # 11 (R32 P2 #1): Monthly ssi_unearned_income with March 1 formula excludes only Jan $10 interest -> $2,998.33 -> ineligible.
     class AzMarchFormulaReform(Reform):
@@ -7971,6 +8158,8 @@ def test_batch4_round26_regressions(tmp_path):
         sim_az_mar.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_998.33, abs=0.02)
     assert not bool(sim_az_mar.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_az_mar
+    gc.collect()
 
     # 12 (R32 P2 #2): Monthly ssi_unearned_income adds monthly parameter ($994/mo * 11) -> $3,452.83 -> ineligible.
     class AzMonthlyParamAddsReform(Reform):
@@ -8008,6 +8197,8 @@ def test_batch4_round26_regressions(tmp_path):
         sim_az_par.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(3_452.83, abs=0.02)
     assert not bool(sim_az_par.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_az_par
+    gc.collect()
 
     # 13 (R32 P2 #3): Direct annual NM prior CSRA award & awaiting transfer preserve 1-cent residuals under formula reforms.
     class NmAwardFormulaReform(Reform):
@@ -8043,6 +8234,8 @@ def test_batch4_round26_regressions(tmp_path):
         },
     )
     assert bool(sim_nm_ref.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+    del sim_nm_ref
+    gc.collect()
 
     # 14 (R32 P2 #4): Reformed medicaid_ltss_csra returning $150,000.01 is NOT replaced by baseline $150,000.02.
     class CsraMinusCentReform(Reform):
@@ -8080,6 +8273,8 @@ def test_batch4_round26_regressions(tmp_path):
     assert not bool(
         sim_csra_ref.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+    del sim_csra_ref
+    gc.collect()
 
     # 15 (R32 P2 #5): January home-value axis must NOT contaminate February exact $752,000 direct input.
     sim_hv_ax = Simulation(
@@ -8114,6 +8309,8 @@ def test_batch4_round26_regressions(tmp_path):
         True,
         True,
     ]
+    del sim_hv_ax
+    gc.collect()
 
     # 16 (R32 P2 #6): Home-value `adds` reform in Feb must NOT reuse Jan's carried 1-cent residual.
     class HvAddsReform(Reform):
@@ -8211,6 +8408,8 @@ def test_batch4_round33_regressions():
     )
     assert abs(ci1 - 2_996.67) < 0.02, f"Expected ~2996.67, got {ci1}"
     assert not bool(sim1.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0])
+    del sim1
+    gc.collect()
 
     # 2 (P2 #2): AZ nested monthly variable summing monthly parameter -> $3,494 & ineligible.
     class nested_m_param(Variable):
@@ -8256,6 +8455,8 @@ def test_batch4_round33_regressions():
     )
     assert abs(ci2 - 3_494.0) < 0.05, f"Expected ~3494, got {ci2}"
     assert not bool(sim2.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0])
+    del sim2
+    gc.collect()
 
     # 3 (P2 #3): AZ monthly ssi_unearned_income.adds dated parameter changing in March -> $3,328.33 & ineligible.
     class r3(Reform):
@@ -8309,6 +8510,8 @@ def test_batch4_round33_regressions():
     )
     assert abs(ci3 - 3_328.33) < 0.05, f"Expected ~3328.33, got {ci3}"
     assert not bool(sim3.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0])
+    del sim3
+    gc.collect()
 
     # 4 (P2 #4): NM reformed CSRA $150,000.02 retains exact cent precision -> True.
     class r4(Reform):
@@ -8344,6 +8547,8 @@ def test_batch4_round33_regressions():
         },
     )
     assert bool(sim4.calculate("medicaid_ltss_csra_resource_eligible", "2026-07")[0])
+    del sim4
+    gc.collect()
 
     # 5 (P2 #5): NM exact transfer $150,000.125 preserves $152,000.13 resource residual -> $2,000.005 -> False.
     sim5 = Simulation(
@@ -8373,6 +8578,8 @@ def test_batch4_round33_regressions():
     assert not bool(
         sim5.calculate("medicaid_ltss_csra_resource_eligible", "2026-07")[0]
     )
+    del sim5
+    gc.collect()
 
     # 6 (P2 #6): TN adds reform on tn_medicaid_ltss_declined_csrma does not reuse January's residual.
     class r6(Reform):
@@ -8421,6 +8628,8 @@ def test_batch4_round33_regressions():
         },
     )
     assert bool(sim6.calculate("medicaid_ltss_csra_resource_eligible", "2026-02")[0])
+    del sim6
+    gc.collect()
 
     # 7 (P2 #7): NM 2024 historical CSRA preserves $31,290 state minimum (8.200.510.11 NMAC).
     sim7 = Simulation(
@@ -8459,6 +8668,8 @@ def test_batch4_round33_regressions():
         }
     )
     assert float(sim7.calculate("medicaid_ltss_csra", "2026-01")[0]) == 31_290.0
+    del sim7
+    gc.collect()
 
     # 8 (P2 #8): Empty adds=[] reform on home market value preserves January carried cent in February.
     class r8(Reform):
@@ -8482,6 +8693,8 @@ def test_batch4_round33_regressions():
         },
     )
     assert not bool(sim8.calculate("medicaid_ltss_home_equity_eligible", "2026-02")[0])
+    del sim8
+    gc.collect()
 
     # 9 (P2 #9): Changing NM initial-determination flag via set_input invalidates home-equity & composite eligibility.
     sim9 = Simulation(
@@ -8606,6 +8819,8 @@ def test_batch4_round34_regressions():
         )
         < 0.02
     )
+    del sim1
+    gc.collect()
 
     # 2 (P2 #2): AZ preserves repeated entries in dated adds lists ($4,156.67).
     class AzRepeatedAddsReform(Reform):
@@ -8673,6 +8888,8 @@ def test_batch4_round34_regressions():
         )
         < 0.02
     )
+    del sim2
+    gc.collect()
 
     # 3 (P2 #3): AZ counts group-level parameter ONCE per TaxUnit (not once per member).
     class AzGroupParamReform(Reform):
@@ -8737,6 +8954,8 @@ def test_batch4_round34_regressions():
         < 0.02
     )
     assert bool(sim3.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim3
+    gc.collect()
 
     # 4 (P2 #4): AZ monthly wrapper abolished from March onward yields $500/mo average and passes.
     class AzMarchAbolishReform(Reform):
@@ -8799,6 +9018,8 @@ def test_batch4_round34_regressions():
         < 0.02
     )
     assert bool(sim4.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim4
+    gc.collect()
 
     # 5 (P2 #5): NM exact float32 resources ($152,000.125) - $150,000.12 transfer = $2,000.005 -> FAIL.
     sim5 = Simulation(
@@ -8828,6 +9049,8 @@ def test_batch4_round34_regressions():
         }
     )
     assert not bool(sim5.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+    del sim5
+    gc.collect()
 
     # 6 (P2 #6): NM carried transfer residual under adds=[] ($152,000.02 - $150,000.01 = $2,000.01 -> FAIL).
     class NmEmptyAddsTransferReform(Reform):
@@ -8881,6 +9104,8 @@ def test_batch4_round34_regressions():
     assert not bool(
         sim6.calculate("medicaid_ltss_csra_resource_eligible", "2026-02")[0]
     )
+    del sim6
+    gc.collect()
 
     # 7 (P2 #7): NM direct CSRA override preserves exact cents ($152,000.02 - $150,000.02 = $2,000 -> PASS).
     sim7 = Simulation(
@@ -8908,6 +9133,8 @@ def test_batch4_round34_regressions():
         }
     )
     assert bool(sim7.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+    del sim7
+    gc.collect()
 
     # (8 NM Dec 1989 statutory $30,000 CSRA floor moved to baseline YAML Case 55.)
 
@@ -9014,6 +9241,8 @@ def test_batch4_round35_regressions():
         atol=0.01,
     )
     assert bool(sim1.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim1
+    gc.collect()
 
     # 2 (P2 #2): AZ repeated dated interest in adds is excluded for every occurrence (yields $2,500 pass).
     class _AzRepDatedInterestReform(Reform):
@@ -9067,6 +9296,8 @@ def test_batch4_round35_regressions():
         atol=0.01,
     )
     assert bool(sim2.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim2
+    gc.collect()
 
     # 3 (P2 #3): AZ January null followed by March abolition still applies March-Dec abolition ($500 pass).
     class _AzJanNullMarchAbolReform(Reform):
@@ -9126,6 +9357,8 @@ def test_batch4_round35_regressions():
         atol=0.01,
     )
     assert bool(sim3.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim3
+    gc.collect()
 
     # 4 (P2 #4): NM exact float32 zero-residual $152,000.140625 - $150,000.14 = $2,000.000625 -> FAIL.
     sim4 = Simulation(
@@ -9155,6 +9388,8 @@ def test_batch4_round35_regressions():
         }
     )
     assert not bool(sim4.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+    del sim4
+    gc.collect()
 
     # 5 (P2 #5): NM annual CSRA override $150,000.02 retains STOCK residual without /12 division -> PASS.
     sim5 = Simulation(
@@ -9184,6 +9419,8 @@ def test_batch4_round35_regressions():
         }
     )
     assert bool(sim5.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+    del sim5
+    gc.collect()
 
     # 6 (P2 #6): Direct Holder.set_input on January initial flag invalidates warmed February carry-over too.
     sim6 = Simulation(
@@ -9907,6 +10144,8 @@ def test_batch4_round41_regressions():
         "medicaid_ltss_home_encumbrances_precision_residual"
     ).delete_arrays("2026-06")
     assert bool(sim_he_span.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0])
+    del sim_he_span
+    gc.collect()
 
     # (2b) CSRA applicant, external-spouse, and transfer-window paths: May-July vs June.
     for res_holder_name, own_v, sp_v in (
@@ -9985,6 +10224,8 @@ def test_batch4_round41_regressions():
     assert not bool(
         sim_tw_span.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+    del sim_tw_span
+    gc.collect()
 
     # 3 (P2 #3): Distinguish exact-float32 formula output ($152,000.09375) from None-returning reform.
     class _ExactF32FormulaReform(Reform):
@@ -10024,6 +10265,8 @@ def test_batch4_round41_regressions():
     assert not bool(
         sim_f32_formula.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+    del sim_f32_formula
+    gc.collect()
 
     class _NoneAggregateResourceReform(Reform):
         def apply(self):
@@ -10060,6 +10303,8 @@ def test_batch4_round41_regressions():
     assert bool(
         sim_agg_none.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+    del sim_agg_none
+    gc.collect()
 
     # 4 (P2 #4): TN declined CSRMA, initial resource snapshot, and NM prior CSRA award reject stale June residuals.
     sim_tn_dec = Simulation(
@@ -10098,6 +10343,8 @@ def test_batch4_round41_regressions():
     assert not bool(
         sim_tn_dec.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+    del sim_tn_dec
+    gc.collect()
 
     sim_snap = Simulation(
         situation={
@@ -10131,6 +10378,8 @@ def test_batch4_round41_regressions():
     assert not bool(
         sim_snap.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+    del sim_snap
+    gc.collect()
 
     sim_nm_prior = Simulation(
         situation={
@@ -10454,6 +10703,8 @@ def test_batch4_round43_regressions():
             bool
         )
     ) == [True, True]
+    del sim_nm_2p
+    gc.collect()
     sim_nm_2p_over = Simulation(situation=sit_nm_2p)
     sim_nm_2p_over.set_input(
         "medicaid_ltss_individual_countable_resources",
@@ -10465,6 +10716,8 @@ def test_batch4_round43_regressions():
             "medicaid_ltss_csra_resource_eligible", "2026-01"
         ).astype(bool)
     ) == [False, True]
+    del sim_nm_2p_over
+    gc.collect()
 
     # P2 #1a & #1b: Uprating precision (flat index across years keeps residual; 1.02 factor scales exact value).
     class _FlatAndGrowingUprateReform(Reform):
@@ -10526,6 +10779,8 @@ def test_batch4_round43_regressions():
     assert not bool(
         sim_up.calculate("medicaid_ltss_csra_resource_eligible", "2026-07")[0]
     )
+    del sim_up
+    gc.collect()
 
     # P2 #2: Future August residual does NOT change July's legacy exact float32 ($125,000.0234375) eligibility.
     base_p2_sit = {
@@ -10561,6 +10816,8 @@ def test_batch4_round43_regressions():
     assert not bool(
         sim_jul_only.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+    del sim_jul_only
+    gc.collect()
     sim_jul_aug = Simulation(situation=base_p2_sit)
     sim_jul_aug.get_holder("medicaid_ltss_countable_resources").set_input(
         pe_p.period(PERIOD), np.array([125_000.0234375], dtype=np.float32)
@@ -10579,6 +10836,8 @@ def test_batch4_round43_regressions():
     assert not bool(
         sim_jul_aug.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+    del sim_jul_aug
+    gc.collect()
 
     # P2 #3: Represented-spouse 2-person MU maps spouse's precision mask onto the spouse row.
     class _SpouseOnlyMaskReform(Reform):
@@ -10628,6 +10887,8 @@ def test_batch4_round43_regressions():
     assert bool(
         sim_sp_mask.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+    del sim_sp_mask
+    gc.collect()
 
     class _SpouseDefaultFloat32Reform(Reform):
         def apply(self):
@@ -10677,6 +10938,8 @@ def test_batch4_round43_regressions():
     assert not bool(
         sim_sp_f32.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+    del sim_sp_f32
+    gc.collect()
 
     # P2 #4: Input-only defined_for reform (no formula!) masks residual for NM home equity.
     # Use default_value = float(np.float32(150_000.02)) == 150_000.015625 so b's raw float32 matches
@@ -10730,6 +10993,8 @@ def test_batch4_round43_regressions():
     assert list(
         sim_he_df.calculate("medicaid_ltss_home_equity_eligible", PERIOD).astype(bool)
     ) == [True, False]
+    del sim_he_df
+    gc.collect()
 
     # P2 #5: Abolished/neutralized input ignores stored residual and uses Core's exact default.
     class _AbolishEncReform(Reform):
@@ -11144,6 +11409,8 @@ def test_batch4_round45_regressions():
     sim_leg_nm.delete_arrays("nm_medicaid_ltss_prior_csra_award_explicit_marker")
     assert float(sim_leg_nm.calculate("medicaid_ltss_csra", "2026-02")[0]) == 120_000.0
     assert float(sim_leg_nm.calculate("medicaid_ltss_csra", "2026-02")[1]) == 130_000.0
+    del sim_leg_nm
+    gc.collect()
 
     # P2 #1: Direct input on nested `adds` variable ($150,000.015625) takes precedence over its $150,000.02 formula.
     class _AddsDirectLienReform(Reform):
@@ -11188,6 +11455,8 @@ def test_batch4_round45_regressions():
     assert not bool(
         sim_adds_dir.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0]
     )
+    del sim_adds_dir
+    gc.collect()
 
     # P2 #2: adds/subtracts cancellation ($150,000.02 - $148,000.01 = $2,000.01 vs f32 $2,000) preserves exact $2,000.01 -> FAIL.
     class _CancelResReform(Reform):
@@ -11247,6 +11516,8 @@ def test_batch4_round45_regressions():
     assert not bool(
         sim_cancel.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+    del sim_cancel
+    gc.collect()
 
     # P2 #3: Aggregate defined_for reform (flag False -> exact default $125,000.0234375) must not inherit external leaf residual ($125,000.02).
     class _DefinedForSpouseAggReform(Reform):
@@ -11286,6 +11557,8 @@ def test_batch4_round45_regressions():
     assert not bool(
         sim_df_sp.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+    del sim_df_sp
+    gc.collect()
 
     # R46 P2 #1: Historical snapshot resolver honors defined_for on continuing determination.
     class _SnapDefinedForReform(Reform):
@@ -11335,6 +11608,8 @@ def test_batch4_round45_regressions():
     )
     assert float(sim_snap_df.calculate("medicaid_ltss_csra", "2026-02")[0]) == 32_532.0
     assert float(sim_snap_df.calculate("medicaid_ltss_csra", "2026-03")[0]) == 32_532.0
+    del sim_snap_df
+    gc.collect()
 
     # R46 P2 #2 & #3: Multi-term cancellation ($2,000 + $150,000 + 10*$0.0078125 - $150,000 = $2,000.078125)
     # fails for non-CS applicant AND initial spousal-refusal applicant.
@@ -11427,6 +11702,8 @@ def test_batch4_round45_regressions():
     assert not any(
         sim_mc.calculate("medicaid_ltss_csra_resource_eligible", PERIOD).astype(bool)
     )
+    del sim_mc
+    gc.collect()
 
     # R46 P2 #4: AZ annual income reconstruction preserves nonzero default_value when defined_for is False.
     class _AzDefaultIncomeReform(Reform):
@@ -11471,6 +11748,8 @@ def test_batch4_round45_regressions():
     )
     # $35,760 / 12 = $2,980 + $120 / 12 = $10 -> $2,990 > $2,982 cap -> FAIL.
     assert not bool(sim_az_def.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_az_def
+    gc.collect()
 
     # R47 P1 #1: Legacy unmarked snapshot arrays preserve A's Jan $100k ($50k CSRA) alongside B's Feb $120k ($60k CSRA).
     sim_leg = Simulation(
@@ -11548,6 +11827,8 @@ def test_batch4_round45_regressions():
     assert list(sim_leg.calculate("medicaid_ltss_csra", "2026-03")) == pytest.approx(
         [50_000.0, 60_000.0]
     )
+    del sim_leg
+    gc.collect()
 
     # R47 P2 #1a & #1b: Abolished snapshot uses reformed default_value ($120k -> $60k CSRA);
     # negative numeric defined_for (-1) excludes carried $120k snapshot ($32,532 CSRA).
@@ -11599,6 +11880,8 @@ def test_batch4_round45_regressions():
     assert float(
         sim_ab_def.calculate("medicaid_ltss_csra", PERIOD)[0]
     ) == pytest.approx(60_000.0)
+    del sim_ab_def
+    gc.collect()
 
     class _NegDefinedForSnapReform(Reform):
         def apply(self):
@@ -11648,6 +11931,8 @@ def test_batch4_round45_regressions():
     assert float(
         sim_neg_df.calculate("medicaid_ltss_csra", PERIOD)[0]
     ) == pytest.approx(32_532.0)
+    del sim_neg_df
+    gc.collect()
 
     # R47 P2 #2: Backdated Feb snapshot write on branch invalidates warmed Mar CSRA ($50k -> $55k).
     sim_br_snap = Simulation(
@@ -11687,6 +11972,8 @@ def test_batch4_round45_regressions():
         sim_br_snap.calculate("medicaid_ltss_csra", "2026-03")[0]
     ) == pytest.approx(50_000.0)
     br_s = sim_br_snap.get_branch("b4_r47_snap")
+    del sim_br_snap
+    gc.collect()
     br_s.set_input(
         "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
         "2026-02",
@@ -11695,6 +11982,8 @@ def test_batch4_round45_regressions():
     assert float(br_s.calculate("medicaid_ltss_csra", "2026-03")[0]) == pytest.approx(
         55_000.0
     )
+    del br_s
+    gc.collect()
 
     # R47 P2 #3: Exact integer reform 2000 + 16777217 - 16777216 = 2001 fails NM $2,000 limit.
     class _IntResReform(Reform):
@@ -11743,6 +12032,8 @@ def test_batch4_round45_regressions():
     assert not bool(
         sim_int_res.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+    del sim_int_res
+    gc.collect()
 
     # R47 P2 #4: AZ root ssi_unearned_income nonzero default_value ($35,880) when defined_for is False.
     class _AzRootDefaultReform(Reform):
@@ -11774,6 +12065,8 @@ def test_batch4_round45_regressions():
     assert not bool(
         sim_az_root.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    del sim_az_root
+    gc.collect()
 
     # R47 P2 #7: Plain non-LTSS multidimensional axes invoke np.meshgrid only ONCE.
     mesh_calls = []
@@ -11858,6 +12151,8 @@ def test_batch4_round45_regressions():
         sim_br_exp.calculate("medicaid_ltss_csra_resource_eligible", "2026-03")[0]
     )
     br_exp = sim_br_exp.get_branch("b4_r48_exp_init")
+    del sim_br_exp
+    gc.collect()
     br_exp.set_input(
         "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
         "2026-02",
@@ -11867,6 +12162,8 @@ def test_batch4_round45_regressions():
         55_000.0
     )
     assert bool(br_exp.calculate("medicaid_ltss_csra_resource_eligible", "2026-03")[0])
+    del br_exp
+    gc.collect()
 
     # R48 P2 #2: Reformed default_value=$70,000.01 (float32-stored as $70,000.0078125)
     # on snapshot does not replace applicant A's earlier $100,000 legacy unmarked snapshot.
@@ -11924,6 +12221,8 @@ def test_batch4_round45_regressions():
     assert float(
         sim_rdef.calculate("medicaid_ltss_csra", "2026-03")[0]
     ) == pytest.approx(50_000.0)
+    del sim_rdef
+    gc.collect()
 
     # R48 P2 #3: Negative defined_for (-1) must NOT mask an explicit same-month snapshot.
     sim_neg_same = Simulation(
@@ -11949,6 +12248,8 @@ def test_batch4_round45_regressions():
     assert float(
         sim_neg_same.calculate("medicaid_ltss_csra", PERIOD)[0]
     ) == pytest.approx(60_000.0)
+    del sim_neg_same
+    gc.collect()
 
     # R48 P2 #4: NM Sept 30, 1989 start represented in 1989-09 stays in modern MCCA regime
     # (gets CSRA & passes at $2,000), while explicit pre-Sept 30 flag enforces $0 CSRA & < $2,000.
@@ -12011,6 +12312,8 @@ def test_batch4_round45_regressions():
     el_sep89 = sim_nm_sep89.calculate(
         "medicaid_ltss_csra_resource_eligible", PERIOD
     ).astype(bool)
+    del sim_nm_sep89
+    gc.collect()
     assert float(csra_sep89[0]) > 0.0 and bool(el_sep89[0])
     assert float(csra_sep89[1]) == 0.0 and (not bool(el_sep89[1]))
 
@@ -12057,9 +12360,13 @@ def test_batch4_round45_regressions():
         55_000.0
     )
     assert bool(br_h.calculate("medicaid_ltss_csra_resource_eligible", "2026-03")[0])
+    del br_h
+    gc.collect()
     assert float(
         sim_h_br.calculate("medicaid_ltss_csra", "2026-03")[0]
     ) == pytest.approx(50_000.0)
+    del sim_h_br
+    gc.collect()
 
     # R49 P2 #2: Reformed default $70,000.009 legacy padding compared against raw holder
     # value before precision recovery preserves A's January $100,000.02 snapshot.
@@ -12115,6 +12422,8 @@ def test_batch4_round45_regressions():
     assert float(
         sim_pad009.calculate("medicaid_ltss_csra", "2026-03")[0]
     ) == pytest.approx(50_000.01, abs=0.01)
+    del sim_pad009
+    gc.collect()
 
     # R50 P2 #3: Explicit $70,000.01 input sharing float32 with reformed $70,000.009 default
     # keeps its explicit snapshot ($35,000.005 CSRA) via stored precision residual.
@@ -12157,6 +12466,8 @@ def test_batch4_round45_regressions():
     assert float(
         sim_exp01.calculate("medicaid_ltss_csra", "2026-03")[0]
     ) == pytest.approx(35_000.005, abs=0.01)
+    del sim_exp01
+    gc.collect()
 
     # R49 P2 #3: Snapshot reform returning None still performs per-applicant carry-forward.
     class _NoneSnapFormulaReform(Reform):
@@ -12208,6 +12519,8 @@ def test_batch4_round45_regressions():
     assert float(
         sim_none_fn.calculate("medicaid_ltss_csra", "2026-03")[0]
     ) == pytest.approx(50_000.0)
+    del sim_none_fn
+    gc.collect()
 
     # R49 P2 #4: NM pre-MCCA initial determination enforces strict < $2,000 (not <= $2,000).
     sim_nm_init_pre = Simulation(
@@ -12259,6 +12572,8 @@ def test_batch4_round45_regressions():
             "medicaid_ltss_csra_resource_eligible", PERIOD
         ).astype(bool)
     ) == [False, True]
+    del sim_nm_init_pre
+    gc.collect()
 
     # R49 P2 #5: Multi-month span month:1989-09:5 selects Sept 30, 1989 $30,000 floor
     # and does not raise whole-month ValueError when snapshot is at 1989-09.
@@ -12324,6 +12639,8 @@ def test_batch4_round45_regressions():
     assert bool(
         sim_nm_pre_split.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+    del sim_nm_pre_split
+    gc.collect()
 
     # R50 P2 #2: Side-effecting None-returning snapshot reform formula must NOT run or overwrite
     # an explicit March $100,000 snapshot.
@@ -12376,6 +12693,8 @@ def test_batch4_round45_regressions():
     assert not bool(
         sim_se_snap.calculate("medicaid_ltss_csra_resource_eligible", "2026-03")[0]
     )
+    del sim_se_snap
+    gc.collect()
 
     # R50 P2 #4: Explicit $80,000.02 snapshot & initial=True on month:1989-09:5 retain exact-span
     # precedence over a negative defined_for mask -> preserved CSRA = $40,000.01 (not $30,000).
@@ -12432,6 +12751,8 @@ def test_batch4_round45_regressions():
     assert float(
         sim_span_df.calculate("medicaid_ltss_csra", PERIOD)[0]
     ) == pytest.approx(40_000.01, abs=0.01)
+    del sim_span_df
+    gc.collect()
 
     # R51 P2 #1a: Side-effecting None-returning Sept reform must NOT overwrite stored month:1989-09:5 snapshot ($40,000.01).
     class _SideEffectSeptNoneReform(Reform):
@@ -12483,6 +12804,8 @@ def test_batch4_round45_regressions():
     assert float(
         sim_span_se.calculate("medicaid_ltss_csra", PERIOD)[0]
     ) == pytest.approx(40_000.01, abs=0.01)
+    del sim_span_se
+    gc.collect()
 
     # R51 P2 #1b: adds reform + negative defined_for still honors stored month:1989-09:5 snapshot ($40,000.01).
     class _AddsNegDfSnapReform(Reform):
@@ -12539,6 +12862,8 @@ def test_batch4_round45_regressions():
     assert float(
         sim_span_adds.calculate("medicaid_ltss_csra", PERIOD)[0]
     ) == pytest.approx(40_000.01, abs=0.01)
+    del sim_span_adds
+    gc.collect()
 
     # R51 P2 #2: Manual formula probe must NOT bypass an all-negative defined_for gate.
     class _NegDfSideEffectReform(Reform):
@@ -12600,6 +12925,8 @@ def test_batch4_round45_regressions():
     assert not bool(
         sim_probe_df.calculate("medicaid_ltss_csra_resource_eligible", "2026-03")[0]
     )
+    del sim_probe_df
+    gc.collect()
 
     # R51 P2 #3: Explicit $70,000.009 snapshot equal to reformed default_value=70_000.009 retains
     # nonzero residual (when legacy markers deleted) and yields $35,000.0045 CSRA -> $40,000 FAIL.
@@ -12650,6 +12977,8 @@ def test_batch4_round45_regressions():
     assert not bool(
         sim_eq_def.calculate("medicaid_ltss_csra_resource_eligible", "2026-03")[0]
     )
+    del sim_eq_def
+    gc.collect()
 
     # R51 P2 #4: NM pre-MCCA married applicant whose spouse is in a different facility
     # (has_community_spouse=False) still faces strict < $2,000 limit under 8.281.500.15(A) NMAC.
@@ -12687,6 +13016,8 @@ def test_batch4_round45_regressions():
     assert not bool(
         sim_nm_diff_fac.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+    del sim_nm_diff_fac
+    gc.collect()
 
     # R52 P2 #1: Side-effecting None-returning reform storing $100,000 in Sept
     # updates an unresolved row with an Aug $80,000 input to $50,000 CSRA,
@@ -12779,6 +13110,8 @@ def test_batch4_round45_regressions():
         },
     )
     csra_se = sim_se_refresh.calculate("medicaid_ltss_csra", "2026-01")
+    del sim_se_refresh
+    gc.collect()
     assert float(csra_se[0]) == pytest.approx(50_000.0, abs=0.01)
     assert float(csra_se[1]) == pytest.approx(40_000.0, abs=0.01)
 
@@ -12821,6 +13154,8 @@ def test_batch4_round45_regressions():
         ).get_array(PERIOD)
         is None
     )
+    del sim_no_eager
+    gc.collect()
     assert not snap_trace_hits
 
     # R52 P2 #3: NM widowed continuing recipient (marital_unit size 1) with
@@ -12852,6 +13187,8 @@ def test_batch4_round45_regressions():
     assert bool(
         sim_nm_widowed.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+    del sim_nm_widowed
+    gc.collect()
 
     # R53 P2 #1a: Post-probe None-returning reform inserting older July $100k
     # must NOT displace newer August $80k; R53 P2 #1b: overwriting August
@@ -12900,6 +13237,8 @@ def test_batch4_round45_regressions():
     assert float(
         sim_r53_1a.calculate("medicaid_ltss_csra", "2026-09")[0]
     ) == pytest.approx(40_000.0, abs=0.01)
+    del sim_r53_1a
+    gc.collect()
 
     class _OverwriteAugSnapReform(Reform):
         def apply(self):
@@ -12945,6 +13284,8 @@ def test_batch4_round45_regressions():
     assert float(
         sim_r53_1b.calculate("medicaid_ltss_csra", "2026-09")[0]
     ) == pytest.approx(50_000.0, abs=0.01)
+    del sim_r53_1b
+    gc.collect()
 
     # R53 P2 #2: Florida-only population skips unused snapshot & Batch 4 helper.
     class _RaisingSnapReform(Reform):
@@ -12982,6 +13323,8 @@ def test_batch4_round45_regressions():
     assert float(
         sim_r53_fl.calculate("medicaid_ltss_csra", PERIOD)[0]
     ) == pytest.approx(162_660.0, abs=0.01)
+    del sim_r53_fl
+    gc.collect()
 
     # R53 P2 #3: Stateful AZ snapshot reform evaluated once -> $80k -> $40k CSRA.
     r53_calls = {"n": 0}
@@ -13023,6 +13366,8 @@ def test_batch4_round45_regressions():
     assert float(
         sim_r53_once.calculate("medicaid_ltss_csra", PERIOD)[0]
     ) == pytest.approx(40_000.0, abs=0.01)
+    del sim_r53_once
+    gc.collect()
     assert r53_calls["n"] == 1
 
     # R53 P2 #4: NM pre-MCCA singleton marital unit with explicit family is_married=True
@@ -13056,6 +13401,8 @@ def test_batch4_round45_regressions():
     assert not bool(
         sim_nm_sep_married.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+    del sim_nm_sep_married
+    gc.collect()
 
     # R54 P2 #1: Mixed AZ/TX with None-returning snapshot reform where TX's August
     # $100,000 warms Core's carry cache must NOT overwrite AZ's July $80,000 -> $40,000 CSRA.
@@ -13117,6 +13464,8 @@ def test_batch4_round45_regressions():
     assert float(
         sim_r54_1.calculate("medicaid_ltss_csra", "2026-08")[0]
     ) == pytest.approx(40_000.0, abs=0.01)
+    del sim_r54_1
+    gc.collect()
 
     # R54 P2 #2: Probe honors same-period input written by reform ($100k written,
     # $80k returned -> $50k CSRA matching direct Core).
@@ -13160,6 +13509,8 @@ def test_batch4_round45_regressions():
     assert float(sim_r54_2.calculate("medicaid_ltss_csra", PERIOD)[0]) == pytest.approx(
         50_000.0, abs=0.01
     )
+    del sim_r54_2
+    gc.collect()
 
     # R54 P2 #3: Stateful reform returning None on first call and $100k thereafter
     # runs strictly ONCE and returns $32,532 floor (not $50k).
@@ -13203,6 +13554,8 @@ def test_batch4_round45_regressions():
     assert float(sim_r54_3.calculate("medicaid_ltss_csra", PERIOD)[0]) == pytest.approx(
         32_532.0, abs=0.01
     )
+    del sim_r54_3
+    gc.collect()
     assert r54_none_calls["n"] == 1
 
     # R54 P2 #4: Exact float64 snapshot reform ($80,000.04) allows exact $42,000.02
@@ -13242,6 +13595,8 @@ def test_batch4_round45_regressions():
     )
     _ = sim_r54_4.calculate("medicaid_ltss_csra", PERIOD)
     assert bool(sim_r54_4.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+    del sim_r54_4
+    gc.collect()
 
     # R54 P2 #5: Raising snapshot reform does NOT abort public CSRA for AZ without
     # community spouse ($0) or continuing NM with explicit $45,000 prior award.
@@ -13277,6 +13632,8 @@ def test_batch4_round45_regressions():
     assert float(
         sim_r54_5_az.calculate("medicaid_ltss_csra", PERIOD)[0]
     ) == pytest.approx(0.0, abs=0.01)
+    del sim_r54_5_az
+    gc.collect()
 
     sim_r54_5_nm = Simulation(
         reform=_RaisingSnapReformR54,
@@ -13302,6 +13659,8 @@ def test_batch4_round45_regressions():
     assert float(
         sim_r54_5_nm.calculate("medicaid_ltss_csra", PERIOD)[0]
     ) == pytest.approx(45_000.0, abs=0.01)
+    del sim_r54_5_nm
+    gc.collect()
 
     # R54 P2 #6: NM pre-MCCA widow sharing a Family with a married couple PASSES at
     # $2,000, while an explicitly married singleton marked as a tax dependent FAILS.
@@ -13351,6 +13710,8 @@ def test_batch4_round45_regressions():
     assert bool(
         sim_r54_6_widow.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+    del sim_r54_6_widow
+    gc.collect()
 
     sim_r54_6_dep = Simulation(
         situation={
@@ -13382,6 +13743,8 @@ def test_batch4_round45_regressions():
     assert not bool(
         sim_r54_6_dep.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+    del sim_r54_6_dep
+    gc.collect()
 
     # R55 P2 #1: apply_reform invalidates the snapshot probe cache on both
     # variable replacement ($80,000.04 -> $100,000) and parameter edits.
@@ -13451,6 +13814,8 @@ def test_batch4_round45_regressions():
     assert float(sim_r55_1.calculate("medicaid_ltss_csra", PERIOD)[0]) == pytest.approx(
         50_000.0, abs=0.01
     )
+    del sim_r55_1
+    gc.collect()
 
     # R55 P2 #2: Mixed AZ/TX evaluates a reformed snapshot formula strictly once
     # (both returning $80k-first/$100k-second and None-first/$100k-second).
@@ -13509,6 +13874,8 @@ def test_batch4_round45_regressions():
         },
     )
     csra_2a = sim_r55_2a.calculate("medicaid_ltss_csra", PERIOD)
+    del sim_r55_2a
+    gc.collect()
     assert calls_r55_2a[0] == 1
     assert float(csra_2a[0]) == pytest.approx(40_000.0, abs=0.01)
     assert float(csra_2a[1]) == pytest.approx(40_000.0, abs=0.01)
@@ -13569,6 +13936,8 @@ def test_batch4_round45_regressions():
         },
     )
     csra_2b = sim_r55_2b.calculate("medicaid_ltss_csra", PERIOD)
+    del sim_r55_2b
+    gc.collect()
     assert calls_r55_2b[0] == 1
     assert float(csra_2b[0]) == pytest.approx(32_532.0, abs=0.01)
     assert float(csra_2b[1]) == pytest.approx(32_532.0, abs=0.01)
@@ -13598,6 +13967,8 @@ def test_batch4_round45_regressions():
     assert float(sim_r55_3.calculate("medicaid_ltss_csra", PERIOD)[0]) == pytest.approx(
         0.0, abs=0.01
     )
+    del sim_r55_3
+    gc.collect()
 
     # R56 P2 #1: Parameter-only apply_reform followed by direct snapshot lookup
     # before recalculating CSRA must invalidate the probe cache and return $50,000.02.
@@ -13669,6 +14040,8 @@ def test_batch4_round45_regressions():
     assert float(sim_r56_1.calculate("medicaid_ltss_csra", PERIOD)[0]) == pytest.approx(
         50_000.02, abs=0.01
     )
+    del sim_r56_1
+    gc.collect()
 
     # R56 P2 #2: None-returning snapshot probe with defined_for excluding TX
     # populates TX cache with default_value ($0 -> $32,532 floor), NOT unmasked $100,000.
@@ -13738,6 +14111,8 @@ def test_batch4_round45_regressions():
         },
     )
     csra_r56_2 = sim_r56_2.calculate("medicaid_ltss_csra", PERIOD)
+    del sim_r56_2
+    gc.collect()
     assert float(csra_r56_2[0]) == pytest.approx(40_000.0, abs=0.01)
     assert float(csra_r56_2[1]) == pytest.approx(32_532.0, abs=0.01)
 
@@ -13772,6 +14147,8 @@ def test_batch4_round45_regressions():
         0.0, abs=0.01
     )
     assert bool(sim_r56_3.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+    del sim_r56_3
+    gc.collect()
 
     # R57 P2 #1 & #2: Tracing-enabled CSRA + resource eligibility and sparse same-month
     # TX input each invoke a stateful snapshot formula at most once so AZ at $42,000 passes.
@@ -13822,6 +14199,8 @@ def test_batch4_round45_regressions():
     assert bool(
         sim_r57_trace.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+    del sim_r57_trace
+    gc.collect()
     assert _r57_calls["n"] == 1
 
     _r57_calls["n"] = 0
@@ -13866,6 +14245,8 @@ def test_batch4_round45_regressions():
     assert bool(
         sim_r57_sparse.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+    del sim_r57_sparse
+    gc.collect()
     assert _r57_calls["n"] == 1
 
     # R57 P2 #3: None-returning snapshot reform with older TX ($100k in May) and later
@@ -13919,6 +14300,8 @@ def test_batch4_round45_regressions():
         },
     )
     csra_r57_none = sim_r57_none.calculate("medicaid_ltss_csra", PERIOD)
+    del sim_r57_none
+    gc.collect()
     assert float(csra_r57_none[0]) == pytest.approx(40_000.0, abs=0.01)
     assert float(csra_r57_none[1]) == pytest.approx(32_532.0, abs=0.01)
 
@@ -13991,6 +14374,8 @@ def test_batch4_round45_regressions():
         },
     )
     csra_r57_nr = sim_r57_no_raise.calculate("medicaid_ltss_csra", PERIOD)
+    del sim_r57_no_raise
+    gc.collect()
     assert list(csra_r57_nr) == pytest.approx([0.0, 50_000.0, 0.0, 0.0], abs=0.01)
 
     # R58 P1: Batch 3 GA post-admission same-facility couple stays SPECIAL_INCOME after rebase onto 7e8ca63cf79.
@@ -14028,6 +14413,8 @@ def test_batch4_round45_regressions():
     assert list(
         sim_r58_ga.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
     ) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
+    del sim_r58_ga
+    gc.collect()
 
     # R58 P2 #1: Direct snapshot read before CSRA (with trace=True and trace=False) reuses Core cache instead of invoking stateful snap_fn twice.
     r58_calls = []
@@ -14130,6 +14517,8 @@ def test_batch4_round45_regressions():
     assert list(sim_r58_2a.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
         [32_532.0, 32_532.0], abs=0.01
     )
+    del sim_r58_2a
+    gc.collect()
 
     class _NoneWithUpratingR58(Reform):
         def apply(self):
@@ -14202,6 +14591,8 @@ def test_batch4_round45_regressions():
     assert list(sim_r58_2b.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
         [50_000.0, 50_000.0], abs=0.01
     )
+    del sim_r58_2b
+    gc.collect()
 
     # R58 P2 #3: Historical fallback respects active_rows (explicit AZ month:1989-09:5 + inactive pre-MCCA NM row never invokes raising Sept formula).
     class _RaiseSept89SnapR58(Reform):
@@ -14259,6 +14650,8 @@ def test_batch4_round45_regressions():
     assert list(sim_r58_3.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
         [40_000.0, 0.0], abs=0.01
     )
+    del sim_r58_3
+    gc.collect()
 
     # R58 P2 #4: Historical scan runs newest-first so a newer June explicit snapshot ($80k -> $40k) skips a superseded raising January formula.
     class _RaiseJan26SnapR58(Reform):
@@ -14303,6 +14696,8 @@ def test_batch4_round45_regressions():
     assert float(sim_r58_4.calculate("medicaid_ltss_csra", PERIOD)[0]) == pytest.approx(
         40_000.0, abs=0.01
     )
+    del sim_r58_4
+    gc.collect()
 
     # R59 P1: Annual ssi_unearned_income override on one applicant (GA $12,000) must NOT
     # erase unrelated applicants' $42,000 annual pensions in DE ($3,480 -> False) or AZ ($3,500 -> False).
@@ -14353,6 +14748,8 @@ def test_batch4_round45_regressions():
         False,
         False,
     ]
+    del sim_r59_1
+    gc.collect()
 
     # R59 P2 #1a & #1b: Direct prior read of snapshot must NOT (a) treat Core-carried June
     # array under a None-returning reform as a formula result (AZ keeps $100k May -> $50k CSRA),
@@ -14412,6 +14809,8 @@ def test_batch4_round45_regressions():
     assert float(
         sim_r59_2a.calculate("medicaid_ltss_csra", PERIOD)[1]
     ) == pytest.approx(50_000.0, abs=0.01)
+    del sim_r59_2a
+    gc.collect()
     assert r59_none_calls[0] == 1
 
     r59_f64_calls = [0]
@@ -14456,6 +14855,8 @@ def test_batch4_round45_regressions():
         "medicaid_ltss_couple_countable_resources_at_first_institutionalization", PERIOD
     )
     assert bool(sim_r59_2b.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+    del sim_r59_2b
+    gc.collect()
     assert r59_f64_calls[0] == 1
 
     # R59 P2 #2: Uprating candidate (Dec $50k * 2x = $100k -> CSRA $50k) beats Jul-Aug
@@ -14508,6 +14909,8 @@ def test_batch4_round45_regressions():
     assert float(sim_r59_3.calculate("medicaid_ltss_csra", PERIOD)[0]) == pytest.approx(
         50_000.0, abs=0.01
     )
+    del sim_r59_3
+    gc.collect()
 
     # R59 P2 #3: Running CSRA with a None-returning reform and no snapshot inputs leaves
     # July uncached so a later June $100,000 input makes July snapshot return $100,000.
@@ -14614,6 +15017,8 @@ def test_batch4_round60_regressions():
         "medicaid_ltss_couple_countable_resources_at_first_institutionalization", PERIOD
     )
     csra_df = sim_p2_1.calculate("medicaid_ltss_csra", PERIOD)
+    del sim_p2_1
+    gc.collect()
     assert df_calls[0] == 1
     assert float(csra_df[0]) == pytest.approx(100_000.01, abs=0.01)
 
@@ -14662,6 +15067,8 @@ def test_batch4_round60_regressions():
     assert float(sim_p2_2.calculate("medicaid_ltss_csra", PERIOD)[0]) == pytest.approx(
         40_000.0, abs=0.01
     )
+    del sim_p2_2
+    gc.collect()
 
     # P2 #3: Mixed AZ/TX CSRA after direct uncached None read uses one consistent outcome ($32,532 for both).
     mix_calls = [0]
@@ -14713,6 +15120,8 @@ def test_batch4_round60_regressions():
         "medicaid_ltss_couple_countable_resources_at_first_institutionalization", PERIOD
     )
     csra_mix = sim_p2_3.calculate("medicaid_ltss_csra", PERIOD)
+    del sim_p2_3
+    gc.collect()
     assert mix_calls[0] == 1
     assert float(csra_mix[0]) == pytest.approx(32_532.0, abs=0.01)
     assert float(csra_mix[1]) == pytest.approx(32_532.0, abs=0.01)
@@ -14752,6 +15161,8 @@ def test_batch4_round60_regressions():
     assert float(
         sim_p2_4.calculate("medicaid_ltss_gross_unearned_income", PERIOD)[0]
     ) == pytest.approx(1_000.0, abs=0.01)
+    del sim_p2_4
+    gc.collect()
 
     # R61 P2 #1: Dropping child branch's computed arrays preserves parent's snapshot record.
     child_calls = [0]
@@ -14806,7 +15217,11 @@ def test_batch4_round60_regressions():
     child_br.drop_computed_arrays()
     # R62 P2 #2: Nested child->default branch drop must NOT evict root's probe record.
     child_br.get_branch("default").drop_computed_arrays()
+    del child_br
+    gc.collect()
     parent_csra = sim_r61_1.calculate("medicaid_ltss_csra", PERIOD)
+    del sim_r61_1
+    gc.collect()
     assert list(np.round(parent_csra, 2)) == [32_532.0, 32_532.0]
 
     # R61 P2 #2: Blacklisted + cache opt-out preserves carried June $100,000 snapshot for AZ & TX.
@@ -14867,6 +15282,8 @@ def test_batch4_round60_regressions():
         "medicaid_ltss_couple_countable_resources_at_first_institutionalization", PERIOD
     )
     csra_opt = sim_r61_2.calculate("medicaid_ltss_csra", PERIOD)
+    del sim_r61_2
+    gc.collect()
     assert list(np.round(csra_opt, 2)) == [50_000.0, 50_000.0]
 
     # R62 P2 #1: Blacklisted on tax_benefit_system with defined_for masks out TX ($32,532)
@@ -14940,6 +15357,8 @@ def test_batch4_round60_regressions():
         "medicaid_ltss_couple_countable_resources_at_first_institutionalization", PERIOD
     )
     csra_r62_df = sim_r62_df.calculate("medicaid_ltss_csra", PERIOD)
+    del sim_r62_df
+    gc.collect()
     assert list(np.round(csra_r62_df, 2)) == [50_000.0, 32_532.0]
 
     # R61 P2 #3: Mixed annual ssi_unearned_income override ($12,000) + monthly reported ($500)
@@ -14976,6 +15395,8 @@ def test_batch4_round60_regressions():
     assert list(np.round(gu_r61, 2)) == [1_000.0, 500.0]
     # R62 P2 #3: Countable income must also skip unused raising pension reform.
     ci_r62 = sim_r61_3.calculate("medicaid_ltss_individual_countable_income", PERIOD)
+    del sim_r61_3
+    gc.collect()
     assert list(np.round(ci_r62, 2)) == [1_000.0, 500.0]
 
     # R61 P2 #4: Delegating gross earned reform still applies 0.9235 NESE factor in AZ/TN/NM.
@@ -15023,45 +15444,255 @@ def test_batch4_round60_regressions():
         assert float(
             sim_r61_4.calculate("medicaid_ltss_gross_earned_income", PERIOD)[idx]
         ) == pytest.approx(2_770.50, abs=0.02)
+    del sim_r61_4
+    gc.collect()
 
-    # R62 P2 #4: Delegating gross earned reform matches baseline on $36k wages + $1,200 dep-care FSA
-    # in AZ/TN/NM (dependent-care FSA is NOT excluded under SSA POMS SI 00820.102 -> $3,000/mo -> False).
-    sim_r62_4 = Simulation(
-        reform=_DelegateGrossEarnedR61,
+    # R63 P1 #1: Qualified dependent-care salary reduction ($1,200 inside $36,000 employment_income)
+    # is excluded from FICA & SSI countable wages (42 U.S.C. § 409(a)(15), SSA POMS SI 00820.102)
+    # in BOTH baseline and delegating gross-earned reform -> $2,900/mo <= $2,982 -> True.
+    dep_care_sit = {
+        "people": {
+            k: {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "employment_income": {YEAR: 36_000.0},
+                "dependent_care_employer_benefits": {YEAR: 1_200.0},
+            }
+            for k in ("az", "tn", "nm")
+        },
+        "marital_units": {
+            "m1": {"members": ["az"]},
+            "m2": {"members": ["tn"]},
+            "m3": {"members": ["nm"]},
+        },
+        "households": {
+            "h1": {"members": ["az"], "state_code": {YEAR: "AZ"}},
+            "h2": {"members": ["tn"], "state_code": {YEAR: "TN"}},
+            "h3": {"members": ["nm"], "state_code": {YEAR: "NM"}},
+        },
+    }
+    for ref_opt in (None, _DelegateGrossEarnedR61):
+        sim_r62_4 = Simulation(reform=ref_opt, situation=dep_care_sit)
+        assert list(
+            sim_r62_4.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+        ) == [True, True, True]
+        for idx in range(3):
+            assert float(
+                sim_r62_4.calculate("medicaid_ltss_gross_earned_income", PERIOD)[idx]
+            ) == pytest.approx(2_900.0, abs=0.02)
+            assert float(
+                sim_r62_4.calculate(
+                    "medicaid_ltss_individual_countable_income", PERIOD
+                )[idx]
+            ) == pytest.approx(2_900.0, abs=0.02)
+
+
+def test_batch4_round63_regressions():
+    """Verify Batch 4 Round-63 fixes (P1 #1 dependent-care exclusion, P2 #2 blacklisted finite snapshot evaluated once, P2 #3 child branch inherits root snapshot without re-running formula, P2 #4 delegating gross-earned exact float64 precision at $2,982 cap, P2 #5 NM singleton nm_medicaid_ltss_is_married community-property income)."""
+    from policyengine_core.periods import MONTH
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import Variable
+    from policyengine_us.entities import Person
+
+    # P2 #2: Blacklisted stateful finite snapshot runs ONCE across mixed AZ/TX CSRA calculation.
+    calls_bl = [0]
+
+    class _StatefulSnapR63(Reform):
+        def apply(self):
+            class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                Variable
+            ):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                default_value = 0
+
+                def formula(person, period, parameters):
+                    calls_bl[0] += 1
+                    val = 200_000.0 if calls_bl[0] == 1 else 80_000.0
+                    return np.full(person.count, val, dtype=np.float32)
+
+            self.update_variable(
+                medicaid_ltss_couple_countable_resources_at_first_institutionalization
+            )
+            self.cache_blacklist = {
+                "medicaid_ltss_couple_countable_resources_at_first_institutionalization"
+            }
+
+    sim_bl = Simulation(
+        reform=_StatefulSnapR63,
         situation={
             "people": {
-                k: {
+                "az_p": {
                     "age": {YEAR: 75},
                     "is_ssi_aged_blind_disabled": {YEAR: True},
                     "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
                     "medicaid_ltss_waiver": {PERIOD: "NONE"},
                     "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "employment_income": {YEAR: 36_000.0},
-                    "dependent_care_employer_benefits": {YEAR: 1_200.0},
-                }
-                for k in ("az", "tn", "nm")
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                },
+                "tx_p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                },
             },
             "marital_units": {
-                "m1": {"members": ["az"]},
-                "m2": {"members": ["tn"]},
-                "m3": {"members": ["nm"]},
+                "m1": {"members": ["az_p"]},
+                "m2": {"members": ["tx_p"]},
             },
             "households": {
-                "h1": {"members": ["az"], "state_code": {YEAR: "AZ"}},
-                "h2": {"members": ["tn"], "state_code": {YEAR: "TN"}},
-                "h3": {"members": ["nm"], "state_code": {YEAR: "NM"}},
+                "h1": {"members": ["az_p"], "state_code": {YEAR: "AZ"}},
+                "h2": {"members": ["tx_p"], "state_code": {YEAR: "TX"}},
             },
         },
     )
-    assert list(
-        sim_r62_4.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
-    ) == [False, False, False]
-    for idx in range(3):
-        assert float(
-            sim_r62_4.calculate("medicaid_ltss_gross_earned_income", PERIOD)[idx]
-        ) == pytest.approx(3_000.0, abs=0.02)
-        assert float(
-            sim_r62_4.calculate("medicaid_ltss_individual_countable_income", PERIOD)[
-                idx
-            ]
-        ) == pytest.approx(3_000.0, abs=0.02)
+    csra_bl = sim_bl.calculate("medicaid_ltss_csra", PERIOD)
+    assert calls_bl[0] == 1
+    assert float(csra_bl[0]) == pytest.approx(100_000.0, abs=0.01)
+    assert float(csra_bl[1]) == pytest.approx(100_000.0, abs=0.01)
+    del sim_bl
+    gc.collect()
+
+    # P2 #3: Child branch reuses root's cached snapshot without re-running stateful formula.
+    calls_ch = [0]
+
+    class _StatefulSnapChildR63(Reform):
+        def apply(self):
+            class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                Variable
+            ):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                default_value = 0
+
+                def formula(person, period, parameters):
+                    calls_ch[0] += 1
+                    val = 200_000.0 if calls_ch[0] == 1 else 80_000.0
+                    return np.full(person.count, val, dtype=np.float32)
+
+            self.update_variable(
+                medicaid_ltss_couple_countable_resources_at_first_institutionalization
+            )
+
+    sim_root = Simulation(
+        reform=_StatefulSnapChildR63,
+        situation={
+            "people": {
+                "az_p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                },
+            },
+            "marital_units": {"m1": {"members": ["az_p"]}},
+            "households": {"h1": {"members": ["az_p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert float(
+        sim_root.calculate(
+            "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
+            PERIOD,
+        )[0]
+    ) == pytest.approx(200_000.0, abs=0.01)
+    child = sim_root.get_branch("child_r63")
+    assert float(
+        child.calculate(
+            "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
+            PERIOD,
+        )[0]
+    ) == pytest.approx(200_000.0, abs=0.01)
+    assert float(child.calculate("medicaid_ltss_csra", PERIOD)[0]) == pytest.approx(
+        100_000.0, abs=0.01
+    )
+    assert calls_ch[0] == 1
+    del child, sim_root
+    gc.collect()
+
+    # P2 #4: Unchanged delegating gross-earned reform preserves exact float64 ($2,982.0000446 -> False)
+    # on $35,400 wages + $415.81 Schedule C profit across AZ, TN, and NM.
+    class _DelegateGrossEarnedR63(Reform):
+        def apply(self):
+            orig = self.variables["medicaid_ltss_gross_earned_income"].get_formula(
+                PERIOD
+            )
+
+            class medicaid_ltss_gross_earned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+
+                def formula(person, period, parameters):
+                    return orig(person, period, parameters)
+
+            self.update_variable(medicaid_ltss_gross_earned_income)
+
+    cap_sit = {
+        "people": {
+            k: {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "employment_income": {YEAR: 35_400.0},
+                "self_employment_income": {YEAR: 415.81},
+            }
+            for k in ("az", "tn", "nm")
+        },
+        "marital_units": {
+            "m1": {"members": ["az"]},
+            "m2": {"members": ["tn"]},
+            "m3": {"members": ["nm"]},
+        },
+        "households": {
+            "h1": {"members": ["az"], "state_code": {YEAR: "AZ"}},
+            "h2": {"members": ["tn"], "state_code": {YEAR: "TN"}},
+            "h3": {"members": ["nm"], "state_code": {YEAR: "NM"}},
+        },
+    }
+    for ref_opt in (None, _DelegateGrossEarnedR63):
+        sim_cap = Simulation(reform=ref_opt, situation=cap_sit)
+        assert list(
+            sim_cap.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+        ) == [False, False, False]
+        del sim_cap
+    gc.collect()
+
+    # P2 #5: NM singleton with nm_medicaid_ltss_is_married=True applies community-property 50/50 split.
+    sim_nm_s = Simulation(
+        situation={
+            "people": {
+                "nm_p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "nm_medicaid_ltss_is_married": {PERIOD: True},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 4_000.0},
+                    "medicaid_ltss_community_spouse_countable_income": {
+                        PERIOD: 1_000.0
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["nm_p"]}},
+            "households": {"h1": {"members": ["nm_p"], "state_code": {YEAR: "NM"}}},
+        },
+    )
+    assert float(
+        sim_nm_s.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(2_500.0, abs=0.01)
+    assert (
+        bool(sim_nm_s.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]) is True
+    )

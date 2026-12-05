@@ -4184,3 +4184,25 @@
     medicaid_ltss_csra_resource_eligible:
       2026-01: [true, false, true, true, false, false]
       2026-03: [false, false, false, false, false, false]
+
+- name: Batch 4 Round-63 historical 2020 continuing CSRA statutory CPI-U cap ($128,580 vs CMS $128,640)
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      nm_2020_statutory_csra_cap:
+        age: {2020: 69, 2026: 75}
+        is_ssi_aged_blind_disabled: {2020: true, 2026: true}
+        medicaid_ltss_setting: {2020-07: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2020-07: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2020-07: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2020-07: true, 2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2020-07: true, 2026-07: false}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2020-07: 300_000}
+    marital_units:
+      m1: {members: [nm_2020_statutory_csra_cap]}
+    households:
+      h1: {members: [nm_2020_statutory_csra_cap], state_code: {2020: NM, 2026: NM}}
+  output:
+    medicaid_ltss_csra:
+      2026-07: [128_580]

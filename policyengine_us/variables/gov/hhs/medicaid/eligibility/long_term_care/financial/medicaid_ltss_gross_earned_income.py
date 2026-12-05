@@ -44,10 +44,12 @@ class medicaid_ltss_gross_earned_income(Variable):
         state = person.household("state_code", period)
         states = state.possible_values
         batch3_nese_state = (
-            (state == states.GA) | (state == states.IN) | (state == states.ID)
-        )
-        batch4_nese_state = (
-            (state == states.AZ) | (state == states.TN) | (state == states.NM)
+            (state == states.GA)
+            | (state == states.IN)
+            | (state == states.ID)
+            | (state == states.AZ)
+            | (state == states.TN)
+            | (state == states.NM)
         )
         sources = parameters(year).gov.ssa.ssi.income.sources.earned
         p_se = parameters(year).gov.irs.self_employment
@@ -178,23 +180,11 @@ class medicaid_ltss_gross_earned_income(Variable):
             se_total,
         )
         batch3_component_total = non_se_total + nese_se_total
-        batch4_component_total = non_se_total + nese_se_total
         if "employment_income" in sources:
             raw_component_total = raw_component_total - pretax_offset
             batch3_component_total = batch3_component_total - pretax_offset
-            if "pre_tax_health_insurance_premiums" in tbs_vars:
-                batch4_pretax = np.maximum(
-                    _exact_annual_64("pre_tax_health_insurance_premiums"), 0.0
-                )
-            else:
-                batch4_pretax = np.zeros_like(reported, dtype=np.float64)
-            batch4_component_total = batch4_component_total - np.minimum(
-                wages_for_fica, batch4_pretax
-            )
         selected_component_total = np.where(
-            batch4_nese_state,
-            batch4_component_total,
-            np.where(batch3_nese_state, batch3_component_total, raw_component_total),
+            batch3_nese_state, batch3_component_total, raw_component_total
         )
         earned_holder = (
             person.get_holder("ssi_earned_income")
@@ -414,4 +404,27 @@ class medicaid_ltss_gross_earned_income(Variable):
             ssi_override_mask, ssi_earned_value, selected_component_total
         )
         annual_default = np.maximum(annual_total / float(MONTHS_IN_YEAR), 0.0)
-        return where(use_annual, annual_default, np.maximum(reported, 0.0))
+        res64 = np.asarray(
+            where(use_annual, annual_default, np.maximum(reported, 0.0)),
+            dtype=np.float64,
+        )
+        sim_ge = getattr(person, "simulation", None)
+        if sim_ge is not None:
+            ge_h = person.get_holder("medicaid_ltss_gross_earned_income")
+            if ge_h is not None:
+                c64 = getattr(ge_h, "_ltss_exact64_cache", None)
+                if not isinstance(c64, dict):
+                    c64 = {}
+                    ge_h._ltss_exact64_cache = c64
+                if len(c64) > 64:
+                    c64.clear()
+                c64[
+                    (
+                        id(sim_ge),
+                        branch_name,
+                        period,
+                        getattr(sim_ge, "_inputs_set", 0),
+                        getattr(sim_ge, "_ltss_drop_gen", 0),
+                    )
+                ] = (res64.astype(np.float32), res64.copy())
+        return res64
