@@ -534,9 +534,10 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             def _ltci_is_divided(p_obj_in):
                 # Core invokes set_input_divide_by_period only across units
                 # (Holder.set_input: period.unit != variable.definition_period).
+                ltci_def_unit = getattr(ltci_var, "definition_period", "month")
                 return (
                     ltci_set_input_name == "set_input_divide_by_period"
-                    and p_obj_in.unit != "month"
+                    and p_obj_in.unit != ltci_def_unit
                     and len(_ltci_period_months(p_obj_in)) > 1
                 )
 
@@ -1973,19 +1974,38 @@ def _ltci_set_input_per_person(
     if not sub_months:
         return False
 
+    n_persons = simulation.populations[ltci_v.entity.key].count
+
+    def _effective_mk_for_sm(sm_p):
+        eff = np.zeros(n_persons, dtype=bool)
+        found = False
+        if sm_p in mk_in_ps:
+            m_arr = mk_h.get_array(sm_p, branch_name=bn)
+            if m_arr is not None:
+                eff = eff | np.asarray(m_arr, dtype=bool)
+                found = True
+        for mp_c in mk_in_ps:
+            if (
+                mp_c.unit != "month"
+                and mp_c.start <= sm_p.start
+                and mp_c.stop >= sm_p.stop
+            ):
+                m_arr = mk_h.get_array(mp_c, branch_name=bn)
+                if m_arr is not None:
+                    eff = eff | np.asarray(m_arr, dtype=bool)
+                    found = True
+        return eff if found else None
+
     has_mixed_synth = False
     for sm in sub_months:
-        if sm in ltci_in_ps and sm in mk_in_ps:
-            m_arr = mk_h.get_array(sm, branch_name=bn)
-            if m_arr is not None:
-                m_bool = np.asarray(m_arr, dtype=bool)
-                if not np.all(m_bool):
-                    has_mixed_synth = True
-                    break
+        if sm in ltci_in_ps:
+            m_bool = _effective_mk_for_sm(sm)
+            if m_bool is not None and not np.all(m_bool):
+                has_mixed_synth = True
+                break
     if not has_mixed_synth:
         return False
 
-    n_persons = simulation.populations[ltci_v.entity.key].count
     val_arr = ltci_h._to_array(value, validate_nan=True)
     existing_vals = {}
     existing_exp = {}
@@ -1994,15 +2014,12 @@ def _ltci_set_input_per_person(
             v_sm = ltci_h.get_array(sm, branch_name=bn)
             if v_sm is not None:
                 existing_vals[sm] = np.array(v_sm, copy=True)
-                if sm in mk_in_ps:
-                    m_sm = mk_h.get_array(sm, branch_name=bn)
-                    existing_exp[sm] = (
-                        np.asarray(m_sm, dtype=bool).copy()
-                        if m_sm is not None
-                        else np.ones(n_persons, dtype=bool)
-                    )
-                else:
-                    existing_exp[sm] = np.ones(n_persons, dtype=bool)
+                m_sm_eff = _effective_mk_for_sm(sm)
+                existing_exp[sm] = (
+                    m_sm_eff.copy()
+                    if m_sm_eff is not None
+                    else np.ones(n_persons, dtype=bool)
+                )
 
     new_vals = {
         sm: (
@@ -2297,6 +2314,8 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                         src_is_upr = (
                             can_upr and src_p.unit == "month" and src_p.start < lp.start
                         )
+                        if not (src_is_upr or can_car):
+                            continue
                         for op in all_in_ps:
                             if op == src_p or op == lp:
                                 continue
@@ -2308,7 +2327,8 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                                 (op_is_upr and not src_is_upr)
                                 or (op_is_upr and src_is_upr and op_key > src_key)
                                 or (
-                                    (not op_is_upr)
+                                    can_car
+                                    and (not op_is_upr)
                                     and (not src_is_upr)
                                     and op.start <= lp.start
                                     and op_key > src_key
