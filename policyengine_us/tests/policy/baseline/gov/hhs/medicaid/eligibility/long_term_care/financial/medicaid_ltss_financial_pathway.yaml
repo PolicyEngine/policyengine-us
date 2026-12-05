@@ -1871,3 +1871,58 @@
       2026-07: [SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED, UNMODELED]
     is_medicaid_ltss_financial_threshold_eligible:
       2026-07: [true, true, true, true, true, false, false]
+
+- name: Case 40, Batch 6 Round-29 Kentucky post-separation same-facility spouses (MS 3540 p. 273 & 907 KAR 20:040 — separate rooms use individual SPECIAL_INCOME budgeting; shared room fails closed as UNMODELED).
+  period: 2026-07
+  input:
+    people:
+      ky_sep_room_a:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_individual_countable_resources: 1_500
+      ky_sep_room_b:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_individual_countable_resources: 1_500
+      ky_same_room_a:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_individual_countable_resources: 1_500
+      ky_same_room_b:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_individual_countable_resources: 1_500
+    marital_units:
+      m_sep:
+        members: [ky_sep_room_a, ky_sep_room_b]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m_same:
+        members: [ky_same_room_a, ky_same_room_b]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+        ky_medicaid_ltss_spouses_share_same_room: true
+    households:
+      h1: {members: [ky_sep_room_a, ky_sep_room_b], state_code: {2026: KY}}
+      h2: {members: [ky_same_room_a, ky_same_room_b], state_code: {2026: KY}}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [true, true, false, false]

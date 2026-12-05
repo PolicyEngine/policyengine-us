@@ -113,8 +113,12 @@ class medicaid_ltss_financial_pathway(Variable):
         "hospital >= 30-day residents (907 KAR 20:005 § 1(3)(c)1; ICF/IID via "
         "ky_medicaid_ltss_is_icf_iid—where § 1(3)(c)3 compares income against "
         "cost of care when gross income exceeds 300% of SSI, so all flagged "
-        "ICF/IID applicants conservatively fail closed—dual-institutional "
-        "couples, and "
+        "ICF/IID applicants conservatively fail closed—separation-month "
+        "married non-community-spouse applicants, post-separation "
+        "same-facility couples sharing a room via "
+        "ky_medicaid_ltss_spouses_share_same_room per MS 3540 p. 273 "
+        "[continuing same-facility spouses in separate rooms use individual "
+        "SPECIAL_INCOME budgeting], and "
         "separation-month minors < 18 fail closed), and Arkansas aged, blind, "
         "or disabled NF/ICF-IID residents (AR MS H-111 / E-502; acute "
         "hospital stays and entry-month dual-institutional couples flagged "
@@ -176,7 +180,7 @@ class medicaid_ltss_financial_pathway(Variable):
         "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=47.07.020&secEnd=47.07.020",
         "https://www.law.cornell.edu/regulations/alaska/7-AAC-100.502",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=26",
-        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=4",
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=3",
         "https://apps.legislature.ky.gov/law/kar/titles/907/020/005/",
         "https://apps.legislature.ky.gov/law/kar/titles/907/020/040/",
         "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=273",

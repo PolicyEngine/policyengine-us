@@ -1230,9 +1230,7 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
 
         def _read_genuine_user_input(inp_p):
             if callable(get_stored):
-                val = get_stored(inp_p, branch)
-                if val is not None:
-                    return val
+                return get_stored(inp_p, branch)
             if callable(stores_ui):
                 for loc, st_obj in (("memory", mem_st), ("disk", disk_st)):
                     if st_obj is not None and stores_ui(
@@ -1241,6 +1239,7 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
                         val = st_obj.get(inp_p, branch)
                         if val is not None:
                             return val
+                return None
             return dep_h.get_array(inp_p, branch_name=branch)
 
         saved_inputs = {}
@@ -1259,6 +1258,13 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
                 arr = _read_genuine_user_input(inp_p)
                 if arr is not None:
                     saved_inputs[inp_p] = arr.copy()
+                else:
+                    # Stale _user_input_keys entry with no surviving genuine user
+                    # input (e.g., overwritten in the same tier by a raw cache):
+                    # preserve as a raw cache only, never promote via set_input.
+                    raw_arr = dep_h.get_array(inp_p, branch_name=branch)
+                    if raw_arr is not None:
+                        saved_raw_caches[inp_p] = raw_arr.copy()
             else:
                 arr = dep_h.get_array(inp_p, branch_name=branch)
                 if arr is not None:

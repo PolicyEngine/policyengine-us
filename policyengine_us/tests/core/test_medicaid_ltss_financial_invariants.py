@@ -8427,87 +8427,26 @@ def test_batch6_round28_regressions():
     sim_dm.set_input("age", YEAR, [76])
     assert float(h_u.get_array(pe_p.period(PERIOD))[0]) == 123.0
 
-    # P1 #3: KY continuing spouses in separate rooms of the same facility stay SPECIAL_INCOME; sharing a room -> UNMODELED.
-    sim_ky_rooms = Simulation(
-        situation={
-            "people": {
-                "sep_a": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_is_initial_eligibility_determination": {
-                        PERIOD: False
-                    },
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
-                    "medicaid_ltss_individual_countable_resources": {PERIOD: 1_500.0},
-                },
-                "sep_b": {
-                    "age": {YEAR: 74},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_is_initial_eligibility_determination": {
-                        PERIOD: False
-                    },
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
-                    "medicaid_ltss_individual_countable_resources": {PERIOD: 1_500.0},
-                },
-                "same_a": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_is_initial_eligibility_determination": {
-                        PERIOD: False
-                    },
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
-                    "medicaid_ltss_individual_countable_resources": {PERIOD: 1_500.0},
-                },
-                "same_b": {
-                    "age": {YEAR: 74},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_is_initial_eligibility_determination": {
-                        PERIOD: False
-                    },
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
-                    "medicaid_ltss_individual_countable_resources": {PERIOD: 1_500.0},
-                },
-            },
-            "marital_units": {
-                "m_sep": {
-                    "members": ["sep_a", "sep_b"],
-                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility": {
-                        PERIOD: True
-                    },
-                },
-                "m_same": {
-                    "members": ["same_a", "same_b"],
-                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility": {
-                        PERIOD: True
-                    },
-                    "ky_medicaid_ltss_spouses_share_same_room": {PERIOD: True},
-                },
-            },
-            "households": {
-                "h1": {"members": ["sep_a", "sep_b"], "state_code": {YEAR: "KY"}},
-                "h2": {"members": ["same_a", "same_b"], "state_code": {YEAR: "KY"}},
-            },
-        }
+    # R29 P1 #1: Overwriting a $123 user input with a raw $999 cache value in the SAME
+    # tier + overlapping annual cache must NOT promote $999 to an exported user input
+    # after an age update (`to_input_dict()` must continue to omit the monthly slot).
+    sim_same_tier = Simulation(situation=ok_sit_base)
+    h_st = sim_same_tier.get_holder("medicaid_ltss_reported_gross_unearned_income")
+    sim_same_tier.set_input(
+        "medicaid_ltss_reported_gross_unearned_income", PERIOD, [123.0]
     )
-    assert list(
-        sim_ky_rooms.calculate(
-            "medicaid_ltss_financial_pathway", PERIOD
-        ).decode_to_str()
-    ) == ["SPECIAL_INCOME", "SPECIAL_INCOME", "UNMODELED", "UNMODELED"]
-    assert list(
-        sim_ky_rooms.calculate(
-            "is_medicaid_ltss_financial_threshold_eligible", PERIOD
-        ).astype(bool)
-    ) == [True, True, False, False]
+    h_st.put_in_cache(
+        np.array([999.0], dtype=np.float32), pe_p.period(PERIOD), derived=False
+    )
+    h_st.put_in_cache(
+        np.array([1476.0], dtype=np.float32), pe_p.period(YEAR), derived=True
+    )
+    in_before = sim_same_tier.to_input_dict()
+    assert PERIOD not in in_before.get(
+        "medicaid_ltss_reported_gross_unearned_income", {}
+    )
+    sim_same_tier.set_input("age", YEAR, [76])
+    in_after = sim_same_tier.to_input_dict()
+    assert PERIOD not in in_after.get(
+        "medicaid_ltss_reported_gross_unearned_income", {}
+    )
