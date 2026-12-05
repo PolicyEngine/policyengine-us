@@ -1131,6 +1131,17 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                     for pm_nd in ltci_nondiv_multi_periods:
                         if pm_nd.unit == "month" and pm_nd.size > 1:
                             all_target_1mo.update(_ltci_period_months(pm_nd))
+                # If a variable uprates and any person supplies a month-unit
+                # input (single-month or multi-month span), Core's monthly
+                # uprating would outrank another person's newer raw non-month
+                # (e.g. annual) input unless that non-month input's months are
+                # also materialized for per-person carry isolation.
+                if n_people_ltci >= 2 and ltci_can_uprate and all_target_1mo:
+                    earliest_1mo_start = min(m_it.start for m_it in all_target_1mo)
+                    for p_cands_i in person_cand_by_period.values():
+                        for cp_i in p_cands_i:
+                            if cp_i.unit != "month" and cp_i.stop >= earliest_1mo_start:
+                                all_target_1mo.update(_ltci_period_months(cp_i))
                 if all_target_1mo and (ltci_can_uprate or ltci_can_carry):
                     synth_targets = sorted(
                         (tm for tm in all_target_1mo if ltci_v.get_formula(tm) is None),
@@ -1169,7 +1180,16 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                         it[0], "month"
                                     ),
                                 )
-                                factor = 1.0
+                                factor = (
+                                    _core_uprating_factor(
+                                        self.parameters,
+                                        ltci_v.uprating,
+                                        win_p.start,
+                                        tm.start,
+                                    )
+                                    if ltci_can_uprate and win_p.start < tm.start
+                                    else 1.0
+                                )
                             if win_p is None and ltci_can_uprate:
                                 earlier_same_unit = [
                                     (cp, csrc)
@@ -1423,11 +1443,12 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         )
                         if has_any_1mo:
                             for m_cp, m_po in parsed_all.items():
-                                ms_c = _ltci_period_months(m_po)
-                                if len(ms_c) > 1:
-                                    multi_strs_to_drop.add(m_cp)
-                                    for m_obj in ms_c:
-                                        expanded_periods.add(str(m_obj))
+                                if m_po.unit != "month":
+                                    ms_c = _ltci_period_months(m_po)
+                                    if len(ms_c) > 1:
+                                        multi_strs_to_drop.add(m_cp)
+                                        for m_obj in ms_c:
+                                            expanded_periods.add(str(m_obj))
                             expanded_periods -= multi_strs_to_drop
                     for pid, p_data in people.items():
                         if not isinstance(p_data, dict):
@@ -1438,10 +1459,11 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                             for sp_s in supplied:
                                 try:
                                     sp_o = pe_periods.period(sp_s)
-                                    ms_sp = _ltci_period_months(sp_o)
-                                    if len(ms_sp) > 1:
-                                        for m_obj in ms_sp:
-                                            supplied_expanded.add(str(m_obj))
+                                    if sp_o.unit != "month":
+                                        ms_sp = _ltci_period_months(sp_o)
+                                        if len(ms_sp) > 1:
+                                            for m_obj in ms_sp:
+                                                supplied_expanded.add(str(m_obj))
                                 except Exception:
                                     pass
                         else:
@@ -2309,10 +2331,7 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                                     if (
                                         can_upr
                                         and src_p.unit == "month"
-                                        and not (
-                                            src_p.start <= lp.start
-                                            and src_p.stop >= lp.stop
-                                        )
+                                        and src_p.start < lp.start
                                     )
                                     else 1.0
                                 )
