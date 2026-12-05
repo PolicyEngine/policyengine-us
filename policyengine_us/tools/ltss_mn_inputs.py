@@ -61,6 +61,9 @@ PRECISION_RESIDUAL_MAP = {
     "va_medicaid_ltss_prior_period_unpaid_medical_bills": (
         "va_medicaid_ltss_prior_period_unpaid_medical_bills_precision_residual"
     ),
+    "va_medicaid_ltss_incurred_institutional_expenses": (
+        "va_medicaid_ltss_incurred_institutional_expenses_precision_residual"
+    ),
 }
 
 DIRECT_GROSS_OVERRIDE_MAP = {
@@ -101,6 +104,7 @@ CARRY_FORWARD_MONTHLY_VARS = (
     "medicaid_ltss_cost_of_care",
     "medicaid_ltss_state_local_needs_based_assistance",
     "medicaid_ltss_needs_based_income",
+    "medicaid_ltss_countable_interest_and_dividend_income",
     "va_medicaid_ltss_home_tax_assessed_value",
     "medicaid_ltss_home_market_value",
     "medicaid_ltss_home_encumbrances",
@@ -1809,6 +1813,46 @@ def install_ltss_mn_input_hooks():
                     ):
                         mask_h_d = sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
                         if mask_h_d is not None:
+                            # If a child branch previously overrode a synthesized
+                            # month (clearing var_bit_del on its branch) and now
+                            # deletes that branch override, restore the inherited
+                            # parent synth bit so later source edits still propagate.
+                            if sim_bn != "default":
+                                parent_sim = getattr(sim, "parent", None)
+                                parent_bn = (
+                                    getattr(parent_sim, "branch_name", "default")
+                                    if parent_sim is not None
+                                    else "default"
+                                )
+                                check_ps = (
+                                    [p_obj]
+                                    if p_obj is not None
+                                    else list(
+                                        mask_h_d.get_input_periods(branch_name=sim_bn)
+                                    )
+                                )
+                                for cp in check_ps:
+                                    if cp is None or not _branch_owns_stored_array(
+                                        mask_h_d, cp, sim_bn
+                                    ):
+                                        continue
+                                    ch_m = _get_holder_array(mask_h_d, cp, sim_bn)
+                                    par_m = _get_holder_array(mask_h_d, cp, parent_bn)
+                                    if ch_m is not None and par_m is not None:
+                                        ch_i = np.asarray(ch_m, dtype=np.int64)
+                                        par_i = np.asarray(par_m, dtype=np.int64)
+                                        restored_m = (ch_i & ~var_bit_del) | (
+                                            par_i & var_bit_del
+                                        )
+                                        if not np.array_equal(ch_i, restored_m):
+                                            set_input(
+                                                mask_h_d,
+                                                cp,
+                                                restored_m.astype(
+                                                    mask_h_d.variable.dtype
+                                                ),
+                                                sim_bn,
+                                            )
                             mask_ps_d = sorted(
                                 mask_h_d.get_input_periods(branch_name=sim_bn),
                                 key=lambda rp: rp.start,
@@ -1828,7 +1872,7 @@ def install_ltss_mn_input_hooks():
                                 if (
                                     p_obj is not None
                                     and getattr(p_obj, "start", None) is not None
-                                    and e_target.start <= p_obj.start
+                                    and e_target.start < p_obj.start
                                 ):
                                     continue
                                 m_arr_d = _get_holder_array(mask_h_d, e_target, sim_bn)

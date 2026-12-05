@@ -21467,13 +21467,13 @@ candidates:
     citation: 12VAC30-40-100 (Methods of determining income)
     url: https://law.lis.virginia.gov/admincode/title12/agency30/chapter40/section100/
   - kind: plan
-    citation: Virginia Medicaid State Plan, Attachment 2.6-A, Page 8 (TN No. 03-14, Approved Mar. 25, 2004, eff. Dec. 3, 2003)
-    url: https://www.dmas.virginia.gov/media/3338/26a-eligibility-conditions-and-requirements.pdf#page=18
+    citation: Virginia Medicaid State Plan, Attachment 2.6-A, printed pages 7a, 9, and 10 (ABD income methodology; TN No. 03-14, Approved Mar. 25, 2004, eff. Dec. 3, 2003)
+    url: https://www.dmas.virginia.gov/media/3338/26a-eligibility-conditions-and-requirements.pdf#page=17
   - kind: manual
     citation: Virginia DMAS Medical Assistance Eligibility Manual, M0830.500 (Dividends and Interest, rev. Nov. 1995, pp. 62-63)
     url: https://www.dmas.virginia.gov/media/bzbpogf5/m08-1-1-26.pdf#page=186
   readings:
-    statute: 12VAC30-40-100 and Virginia State Plan Attachment 2.6-A Page 8 (TN No. 03-14) adopt federal SSI income methodologies for aged, blind, and disabled individuals, which exclude interest and dividends earned on countable resources under 42 U.S.C. section 1382a(b)(23) and 20 C.F.R. section 416.1124(c)(22) (while keeping excluded-resource interest countable via medicaid_ltss_countable_interest_and_dividend_income).
+    statute: 12VAC30-40-100 and Virginia State Plan Attachment 2.6-A printed pages 7a, 9, and 10 (TN No. 03-14) adopt federal SSI income methodologies for aged, blind, and disabled individuals, which exclude interest and dividends earned on countable resources under 42 U.S.C. section 1382a(b)(23) and 20 C.F.R. section 416.1124(c)(22) (while keeping excluded-resource interest countable via medicaid_ltss_countable_interest_and_dividend_income).
     other: Virginia DMAS Eligibility Manual M0830.500 (last revised Nov. 1995, predating the 2004 SSI interest/dividend exclusion) states that when a financial institution credits interest or dividends to a customer account, "the interest is income."
   example: A July 2026 Virginia Group I institutional medically needy applicant with $3,005/month gross unearned income (including $5/month countable-resource savings interest) and $2,559/month projected care has $421/month balance (<= $421.94 Group I MNIL, eligible) after excluding the $5 interest and $20 general disregard under federal SSI methodology, versus $426/month (> $421.94, ineligible) under DMAS M0830.500.
   pe_us:

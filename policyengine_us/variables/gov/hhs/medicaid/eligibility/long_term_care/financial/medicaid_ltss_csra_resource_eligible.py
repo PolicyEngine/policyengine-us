@@ -234,6 +234,10 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 & (va_eff_age < 18)
                 & (assistance_unit_size == 1)
             )
+            # DMAS M0330.501 & M1460.400: non-ABD ICF/IID or qualifying foster-
+            # care applicants ages 18-20 without a community spouse use the
+            # $1,000 F&C resource limit (even when married without a community
+            # spouse); applicants with a community spouse use $2,000 + CSRA.
             va_non_abd_18_to_20_unmarried = (
                 (state == states.VA)
                 & (~va_abd)
@@ -241,7 +245,6 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 & (va_eff_age >= 18)
                 & (va_eff_age < 21)
                 & va_18_to_20_category
-                & (person.marital_unit.nb_persons() == 1)
                 & ~person("medicaid_ltss_has_community_spouse", period)
             )
         resource_limit = select(

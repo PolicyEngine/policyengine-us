@@ -17,7 +17,7 @@ class medicaid_ltss_countable_interest_and_dividend_income(Variable):
         "from the sale of an excluded home under 20 CFR § 416.1212(h), "
         "paid-out burial-space-agreement interest, or interest on retained "
         "retroactive Title II/SSI benefits during their 9-month exclusion per "
-        "SSA POMS SI 00830.455 and SI 00830.500). Subtracted from the "
+        "SSA POMS SI 01130.600 § E and SI 00830.500). Subtracted from the "
         "SSI-methodology interest/dividend exclusion in Pennsylvania and "
         "Virginia medically needy spenddown budgets."
     )

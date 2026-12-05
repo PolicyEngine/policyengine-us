@@ -56,9 +56,10 @@ class is_medicaid_ltss_income_eligible(Variable):
         "$65 + IRWE + 1/2 earned, excluding state/local needs-based "
         "assistance per 20 CFR § 416.1124(c)(2), less medical expenses and "
         "cost of care against Virginia's Group I/II/III monthly limits or "
-        "Pennsylvania's codified $2,450 six-month MNO limit ($408.33/month "
-        "over a 1-6 month prospective or retroactive+prospective budget "
-        "period under 55 Pa. Code § 181.14 and Chapter 181 Appendix F))."
+        "Pennsylvania's $2,550 six-month MNO limit ($425/month over a 1-6 "
+        "month prospective or retroactive+prospective budget period under "
+        "CMS-approved PA State Plan Supplement 1 to Attachment 2.6-A TN No. "
+        "90-01, PA DHS published schedule, and 55 Pa. Code § 181.14))."
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.236",
@@ -199,7 +200,7 @@ class is_medicaid_ltss_income_eligible(Variable):
         #   period only when pa_medicaid_ltss_mno_shortened_budget_permitted is
         #   True, e.g., death during the budget period per 62 P.S. § 442.1(c) &
         #   55 Pa. Code § 181.1(b)) against the sum of monthly MNO limits
-        #   ($2,450 for 6 months in 2026 under PA State Plan Attachment 2.6-A).
+        #   ($2,550 for 6 months / $425/month in 2026 under PA State Plan TN 90-01).
         branch_name = getattr(person.simulation, "branch_name", "default")
 
         def _ssa_month_age(p_target):
@@ -480,12 +481,57 @@ class is_medicaid_ltss_income_eligible(Variable):
             # medicaid_ltss_countable_interest_and_dividend_income.
             ssi_int_div_state = (st_t == st_vals.PA) | (st_t == st_vals.VA)
             ssi_u_direct_in = False
-            if getattr(person, "simulation", None) is not None:
+            ssi_u_reformed = False
+            int_v_direct_in = False
+            div_v_direct_in = False
+            sim_chk = getattr(person, "simulation", None)
+            if sim_chk is not None:
                 ssi_u_h = person.get_holder("ssi_unearned_income")
                 if ssi_u_h is not None and target_period.this_year in (
                     ssi_u_h.get_input_periods(branch_name=branch_name)
                 ):
                     ssi_u_direct_in = True
+                from policyengine_us.system import system as _b8_base_sys
+
+                _su_v = sim_chk.tax_benefit_system.variables.get("ssi_unearned_income")
+                _su_b = _b8_base_sys.variables.get("ssi_unearned_income")
+                if _su_v is None or _su_b is None:
+                    ssi_u_reformed = True
+                else:
+                    _su_fn = _su_v.get_formula(target_period.this_year)
+                    _su_bfn = _su_b.get_formula(target_period.this_year)
+                    ssi_u_reformed = (
+                        getattr(_su_v, "is_neutralized", False)
+                        or getattr(_su_v, "is_deleted", False)
+                        or getattr(_su_v, "adds", None) != getattr(_su_b, "adds", None)
+                        or getattr(_su_v, "subtracts", None)
+                        != getattr(_su_b, "subtracts", None)
+                        or getattr(_su_v, "defined_for", None)
+                        != getattr(_su_b, "defined_for", None)
+                        or getattr(_su_v, "default_value", None)
+                        != getattr(_su_b, "default_value", None)
+                        or (
+                            _su_fn is not _su_bfn
+                            and (
+                                _su_fn is None
+                                or _su_bfn is None
+                                or getattr(_su_fn, "__code__", None)
+                                != getattr(_su_bfn, "__code__", None)
+                            )
+                        )
+                    )
+                int_v_h = person.get_holder("medicaid_ltss_interest_income")
+                if int_v_h is not None and target_period in (
+                    set(int_v_h.get_input_periods(branch_name=branch_name))
+                    & set(int_v_h.get_known_periods(branch_name=branch_name))
+                ):
+                    int_v_direct_in = True
+                div_v_h = person.get_holder("medicaid_ltss_dividend_income")
+                if div_v_h is not None and target_period in (
+                    set(div_v_h.get_input_periods(branch_name=branch_name))
+                    & set(div_v_h.get_known_periods(branch_name=branch_name))
+                ):
+                    div_v_direct_in = True
             rep_int_t = np.asarray(
                 person("medicaid_ltss_reported_interest_income", target_period),
                 dtype=np.float32,
@@ -498,6 +544,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                 ssi_int_div_state
                 & (~has_direct_u)
                 & (not ssi_u_direct_in)
+                & (not ssi_u_reformed)
+                & (not int_v_direct_in)
+                & (not div_v_direct_in)
                 & (np.asarray(rep_u_val, dtype=np.float32) == -1)
                 & (rep_int_t == -1)
                 & (rep_div_t == -1)
@@ -531,7 +580,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                 # Reconstruct annual interest and dividends in float64 from leaf
                 # components when not directly supplied, matching _annual_unearned_total64
                 # so split taxable + tax-exempt interest ($0.01 + $32.01 = $32.02)
-                # never suffers float32 drift at exact boundaries.
+                # and direct ordinary_dividend_income never lose cents.
                 sim_int = getattr(person, "simulation", None)
                 int_h = (
                     person.get_holder("interest_income")
@@ -559,9 +608,22 @@ class is_medicaid_ltss_income_eligible(Variable):
                 div_direct = div_h is not None and yr_t in div_h.get_input_periods(
                     branch_name=branch_name
                 )
+                ord_div_h = (
+                    person.get_holder("ordinary_dividend_income")
+                    if sim_int is not None
+                    else None
+                )
+                ord_div_direct = (
+                    ord_div_h is not None
+                    and yr_t in ord_div_h.get_input_periods(branch_name=branch_name)
+                )
                 if div_direct:
                     pa_ann_div64 = _recover_cents(
                         max_(person("dividend_income", yr_t), 0)
+                    )
+                elif ord_div_direct:
+                    pa_ann_div64 = _recover_cents(
+                        max_(person("ordinary_dividend_income", yr_t), 0)
                     )
                 else:
                     pa_ann_div64 = _recover_cents(
@@ -580,11 +642,39 @@ class is_medicaid_ltss_income_eligible(Variable):
                 )
             else:
                 pa_exact_unearned_after_int_div = mn_unearned_gross
-            mn_ssi_int_div_raw = _recover_cents(
-                max_(person("medicaid_ltss_interest_income", target_period), 0)
-            ) + _recover_cents(
-                max_(person("medicaid_ltss_dividend_income", target_period), 0)
+            # When ssi_unearned_income is reformed (e.g. pension-only reform
+            # omitting interest/dividends), do not subtract uncounted annual
+            # interest/dividends unless interest/dividends were explicitly
+            # supplied monthly for this period.
+            ssi_u_blocks_annual_int = (
+                ssi_u_reformed
+                & (~has_direct_u)
+                & (np.asarray(rep_u_val, dtype=np.float32) == -1)
+                & (rep_int_t == -1)
+                & (not int_v_direct_in)
             )
+            ssi_u_blocks_annual_div = (
+                ssi_u_reformed
+                & (~has_direct_u)
+                & (np.asarray(rep_u_val, dtype=np.float32) == -1)
+                & (rep_div_t == -1)
+                & (not div_v_direct_in)
+            )
+            mn_ssi_int_raw = np.where(
+                ssi_u_blocks_annual_int,
+                0.0,
+                _recover_cents(
+                    max_(person("medicaid_ltss_interest_income", target_period), 0)
+                ),
+            )
+            mn_ssi_div_raw = np.where(
+                ssi_u_blocks_annual_div,
+                0.0,
+                _recover_cents(
+                    max_(person("medicaid_ltss_dividend_income", target_period), 0)
+                ),
+            )
+            mn_ssi_int_div_raw = mn_ssi_int_raw + mn_ssi_div_raw
             mn_pa_int_div = np.where(
                 ssi_int_div_state & (~pa_va_use_annual_u),
                 np.maximum(mn_ssi_int_div_raw - countable_excl_res_int_div, 0.0),
@@ -1062,8 +1152,15 @@ class is_medicaid_ltss_income_eligible(Variable):
         # prior-period unpaid medical bills (cur_va_old_bills64) against
         # spenddown liability, while keeping non-institutional medical expenses
         # (cur_mn_exp64) on the retrospective incurred-expense path.
-        cur_va_incurred_inst64 = _recover_cents(
-            max_(person("va_medicaid_ltss_incurred_institutional_expenses", period), 0)
+        cur_va_incurred_inst_raw = max_(
+            person("va_medicaid_ltss_incurred_institutional_expenses", period), 0
+        )
+        cur_va_incurred_inst_res = person(
+            "va_medicaid_ltss_incurred_institutional_expenses_precision_residual",
+            period,
+        )
+        cur_va_incurred_inst64 = _with_residual64(
+            cur_va_incurred_inst_raw, cur_va_incurred_inst_res
         )
         va_prospective_pass = np.round(
             np.maximum(

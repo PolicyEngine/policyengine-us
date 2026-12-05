@@ -6387,7 +6387,7 @@
       2026-08: [false, false, false, false, true, true]
       2026-09: [false, false, false, false, false, false]
 
-- name: Case 86, Batch 8 Round-14 PA acute-hospital non-projection, VA combined incurred+projected+old bills (12VAC30-110-1080), VA married 18-20 ICF/IID with CS (DMAS M0330.501), VA SSI countable-resource savings interest exclusion vs excluded-resource interest, WY birth_year entry-month parental deeming, and WY sparse direct gross isolation.
+- name: Case 86, Batch 8 Round-14/15 PA acute-hospital non-projection, PA ordinary_dividend_income SSI exclusion, VA combined incurred+projected+old bills requiring old bill (12VAC30-110-1080), VA married 18-20 ICF/IID with CS (2-person marital unit, $2,000+CSRA) vs without CS ($1,000 F&C limit per DMAS M1460.400), VA SSI countable-resource savings interest exclusion vs excluded-resource interest, WY birth_year entry-month parental deeming vs institutional SSI exemption (WY EOM M901 § 14), and WY sparse direct gross isolation.
   period: 2026-07
   input:
     people:
@@ -6401,8 +6401,18 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 3_000
         medicaid_ltss_cost_of_care: 2_600
+      pa_ord_div_36_exact_2550_pass:
+        # 42 U.S.C. § 1382a(b)(23): $36,000 pension + $36 ordinary_dividend_income + $2,555/mo care -> excludes $3/mo dividend -> ($3,000 - $20 - $2,555) * 6 = $2,550 <= $2,550 -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_pension_income: {2026: 36_000}
+        ordinary_dividend_income: {2026: 36}
+        medicaid_ltss_cost_of_care: 2_555
       va_incurred_plus_proj_plus_old_bills_pass:
-        # 12VAC30-110-1080: $3,000 gross -> $2,558.06 liability; $1,000 incurred NF + $1,600 projected Medicaid per diem + $10 old bills = $2,610 >= $2,558.06 -> PASS.
+        # 12VAC30-110-1080: $3,000 gross -> $2,980 after $20 -> $2,558.06 liability; $1,000 incurred NF + $1,550 projected Medicaid per diem + $10 old bills = $2,560 >= $2,558.06 -> PASS (without $10 old bill, $2,550 < $2,558.06 -> FAIL).
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
@@ -6411,10 +6421,10 @@
         va_medicaid_ltss_locality_group: GROUP_I
         medicaid_ltss_reported_gross_unearned_income: 3_000
         va_medicaid_ltss_incurred_institutional_expenses: 1_000
-        medicaid_ltss_cost_of_care: 1_600
+        medicaid_ltss_cost_of_care: 1_550
         va_medicaid_ltss_prior_period_unpaid_medical_bills: 10
       va_married_20yo_icf_iid_cs_pass:
-        # DMAS M0330.501 pp. 16-17: married non-ABD 20yo ICF/IID resident with community spouse -> SPECIAL_INCOME using ABD M1480 ($2,000 + CSRA) resources -> PASS.
+        # DMAS M0330.501 pp. 16-17: married non-ABD 20yo ICF/IID resident in 2-person marital unit WITH community spouse -> SPECIAL_INCOME using ABD M1480 ($2,000 + CSRA) resources -> PASS.
         age: {2026: 20}
         is_ssi_aged_blind_disabled: {2026: false}
         medicaid_ltss_setting: INSTITUTIONAL
@@ -6424,10 +6434,25 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 2_500
         medicaid_ltss_individual_countable_resources: 2_000
-        medicaid_ltss_non_delaware_community_spouse_countable_resources: 50_000
         medicaid_ltss_couple_countable_resources_at_first_institutionalization: 100_000
+      va_married_20yo_cs_spouse:
+        age: {2026: 22}
+        medicaid_ltss_individual_countable_resources: 50_000
+      va_married_20yo_icf_iid_no_cs_1500_fail:
+        # DMAS M0330.501 & M1460.400: married non-ABD 20yo ICF/IID resident WITHOUT community spouse uses $1,000 F&C resource limit -> $1,500 resources FAILS.
+        age: {2026: 20}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        va_medicaid_ltss_is_icf_iid: true
+        medicaid_ltss_has_community_spouse: false
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_individual_countable_resources: 1_500
+      va_married_20yo_no_cs_spouse:
+        age: {2026: 22}
       va_savings_interest_excl_pass:
-        # 42 U.S.C. § 1382a(b)(23), 12VAC30-40-100, VA State Plan Att. 2.6-A TN 03-14 over DMAS M0830.500: $3,005 ($5 savings interest) - $5 - $20 - $2,559 care = $421 <= $421.94 -> PASS.
+        # 42 U.S.C. § 1382a(b)(23), 12VAC30-40-100, VA State Plan Att. 2.6-A printed pp. 7a, 9, 10 (TN 03-14) over DMAS M0830.500: $3,005 ($5 savings interest) - $5 - $20 - $2,559 care = $421 <= $421.94 -> PASS.
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
@@ -6450,7 +6475,7 @@
         medicaid_ltss_countable_interest_and_dividend_income: 5
         medicaid_ltss_cost_of_care: 2_559
       wy_minor_birth_year_2009_unmodeled:
-        # WY POL M901 #14: birth_year=2009 (Aug 15, 2009 -> age 16 in July 2026) unmarried disabled first-month institutional resident -> UNMODELED.
+        # WY POL M901 #14: birth_year=2009 (Aug 15, 2009 -> age 16 in July 2026) unmarried disabled first-month institutional resident without SSI -> UNMODELED.
         birth_year: {2026: 2009}
         social_security_birth_month: {2026: 8}
         social_security_birth_day: {2026: 15}
@@ -6460,6 +6485,18 @@
         wy_medicaid_ltss_is_month_of_separation_from_parents: true
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 2_500
+      wy_ssi_minor_birth_year_2009_pass:
+        # WY EOM M901 § 14: disabled minor receiving institutional SSI is exempt from parental deeming -> SPECIAL_INCOME & PASS.
+        birth_year: {2026: 2009}
+        social_security_birth_month: {2026: 8}
+        social_security_birth_day: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        ssi: 30
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        wy_medicaid_ltss_is_month_of_separation_from_parents: true
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 30
       wy_sparse_reported_a_fail:
         # Sparse direct medicaid_ltss_gross_unearned_income override on wy_sparse_direct_b_pass must NOT zero wy_sparse_reported_a_fail.
         age: {2026: 75}
@@ -6477,20 +6514,28 @@
         medicaid_ltss_gross_unearned_income: 2_500
     marital_units:
       m1: {members: [pa_aug_acute_hosp_non_proj_fail]}
+      m1b: {members: [pa_ord_div_36_exact_2550_pass]}
       m2: {members: [va_incurred_plus_proj_plus_old_bills_pass]}
-      m3: {members: [va_married_20yo_icf_iid_cs_pass]}
+      m3: {members: [va_married_20yo_icf_iid_cs_pass, va_married_20yo_cs_spouse]}
+      m3b: {members: [va_married_20yo_icf_iid_no_cs_1500_fail, va_married_20yo_no_cs_spouse]}
       m4: {members: [va_savings_interest_excl_pass]}
       m5: {members: [va_excluded_resource_interest_fail]}
       m6: {members: [wy_minor_birth_year_2009_unmodeled]}
+      m6b: {members: [wy_ssi_minor_birth_year_2009_pass]}
       m7: {members: [wy_sparse_reported_a_fail]}
       m8: {members: [wy_sparse_direct_b_pass]}
     households:
-      h_pa: {members: [pa_aug_acute_hosp_non_proj_fail], state_code: {2026: PA}}
+      h_pa:
+        members: [pa_aug_acute_hosp_non_proj_fail, pa_ord_div_36_exact_2550_pass]
+        state_code: {2026: PA}
       h_va:
         members:
           [
             va_incurred_plus_proj_plus_old_bills_pass,
             va_married_20yo_icf_iid_cs_pass,
+            va_married_20yo_cs_spouse,
+            va_married_20yo_icf_iid_no_cs_1500_fail,
+            va_married_20yo_no_cs_spouse,
             va_savings_interest_excl_pass,
             va_excluded_resource_interest_fail,
           ]
@@ -6499,6 +6544,7 @@
         members:
           [
             wy_minor_birth_year_2009_unmodeled,
+            wy_ssi_minor_birth_year_2009_pass,
             wy_sparse_reported_a_fail,
             wy_sparse_direct_b_pass,
           ]
@@ -6507,11 +6553,16 @@
     medicaid_ltss_financial_pathway:
       - INSTITUTIONAL_MEDICALLY_NEEDY
       - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
       - SPECIAL_INCOME
+      - UNMODELED
+      - SPECIAL_INCOME
+      - UNMODELED
       - INSTITUTIONAL_MEDICALLY_NEEDY
       - INSTITUTIONAL_MEDICALLY_NEEDY
       - UNMODELED
       - SPECIAL_INCOME
       - SPECIAL_INCOME
-    is_medicaid_ltss_income_eligible: [false, true, true, true, false, false, false, true]
-    medicaid_ltss_csra_resource_eligible: [true, true, true, true, true, false, true, true]
+      - SPECIAL_INCOME
+    is_medicaid_ltss_income_eligible: [false, true, true, true, false, true, false, true, false, false, true, false, true]
+    medicaid_ltss_csra_resource_eligible: [true, true, true, true, false, false, false, true, true, false, true, true, true]

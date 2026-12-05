@@ -521,9 +521,33 @@ class medicaid_ltss_financial_pathway(Variable):
                     )
                 )
                 wy_minor_age = np.where(wy_has_by, wy_by_minor, wy_minor_age)
+        # WY EOM M901 § 14 exempts disabled minors actually receiving
+        # institutional SSI (explicitly supplied `ssi` or `ssi_reported` > 0,
+        # never auto-simulated community SSI) from parental income deeming.
+        wy_ssi_explicit = np.zeros_like(aged_blind_disabled, dtype=bool)
+        if np.any(state == states.WY):
+            _wy_sim = getattr(person, "simulation", None)
+            _wy_bn = getattr(_wy_sim, "branch_name", "default")
+            if _wy_sim is not None:
+                _ssi_h = person.get_holder("ssi")
+                _ssi_in_ps = (
+                    set(_ssi_h.get_input_periods(branch_name=_wy_bn))
+                    if _ssi_h is not None
+                    else set()
+                )
+                if any(
+                    ip.start <= period.stop and period.start <= ip.stop
+                    for ip in _ssi_in_ps
+                ):
+                    wy_ssi_explicit = wy_ssi_explicit | (person("ssi", period) > 0)
+                if "ssi_reported" in _wy_sim.tax_benefit_system.variables:
+                    wy_ssi_explicit = wy_ssi_explicit | (
+                        person("ssi_reported", period.this_year) > 0
+                    )
         wy_unmodeled_entry_month_minor = (
             (state == states.WY)
             & wy_minor_age
+            & (~wy_ssi_explicit)
             & (person.marital_unit.nb_persons() == 1)
             & person("medicaid_ltss_is_initial_eligibility_determination", period)
             & person("wy_medicaid_ltss_is_month_of_separation_from_parents", period)
