@@ -7279,3 +7279,85 @@ def test_batch7_round27_regressions():
     assert float(
         br_again.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(0.0)
+
+    # R32 P2 #1: Inferred marital units (when marital_units is omitted) must NOT pair a
+    # 45-year-old parent with an infant supplying monthly_age=0 (and omitting age) as spouses;
+    # both NV and SC must keep the infant UNMODELED and ineligible.
+    for st in ("NV", "SC"):
+        sim_inf_mu = Simulation(
+            situation={
+                "people": {
+                    "parent": {
+                        "age": {YEAR: 45},
+                    },
+                    "infant": {
+                        "monthly_age": {PERIOD: 0},
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                        "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                        "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                        "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                        "medicaid_ltss_is_month_of_institutional_admission": {
+                            PERIOD: True
+                        },
+                    },
+                },
+                "tax_units": {"tu": {"members": ["parent", "infant"]}},
+                "households": {
+                    "hh": {"members": ["parent", "infant"], "state_code": {YEAR: st}}
+                },
+            }
+        )
+        assert (
+            sim_inf_mu.calculate(
+                "medicaid_ltss_financial_pathway", PERIOD
+            ).decode_to_str()[1]
+            == "UNMODELED"
+        )
+        assert not bool(
+            sim_inf_mu.calculate(
+                "is_medicaid_ltss_financial_threshold_eligible", PERIOD
+            )[1]
+        )
+
+    # R32 P2 #2: NumPy integer axis index (np.int64(0)) on monthly_age via Core
+    # SimulationBuilder sets the explicit monthly_age marker so an explicit 0-age
+    # NV row stays UNMODELED instead of falling back to default annual age=40.
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+
+    sim_np_idx = SimulationBuilder().build_from_entities(
+        _us_system,
+        {
+            "people": {
+                "infant": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_month_of_institutional_admission": {PERIOD: True},
+                }
+            },
+            "marital_units": {"m": {"members": ["infant"]}},
+            "households": {"h": {"members": ["infant"], "state_code": {YEAR: "NV"}}},
+            "axes": [
+                [
+                    {
+                        "name": "monthly_age",
+                        "index": np.int64(0),
+                        "min": 0,
+                        "max": 2,
+                        "count": 3,
+                        "period": PERIOD,
+                    }
+                ]
+            ],
+        },
+    )
+    assert (
+        sim_np_idx.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[
+            0
+        ]
+        == "UNMODELED"
+    )
+    assert not bool(
+        sim_np_idx.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )

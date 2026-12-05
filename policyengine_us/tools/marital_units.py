@@ -56,15 +56,31 @@ def _is_minor(person, default_period):
         if not isinstance(supplied, dict):
             supplied = {default_period: supplied}
         return any(_is_true(value) for value in supplied.values())
-    values = person.get("age", {})
-    if not isinstance(values, dict):
-        values = {default_period: values}
-    return any(
-        isinstance(value, numbers.Number)
-        and not isinstance(value, bool)
-        and value < _ADULT_AGE
-        for value in values.values()
-    )
+    raw_age = person.get("age")
+    if raw_age is not None:
+        values = raw_age if isinstance(raw_age, dict) else {default_period: raw_age}
+        non_null = [v for v in values.values() if v is not None]
+        if non_null:
+            return any(
+                isinstance(value, numbers.Number)
+                and not isinstance(value, bool)
+                and value < _ADULT_AGE
+                for value in non_null
+            )
+    raw_monthly = person.get("monthly_age")
+    if raw_monthly is not None:
+        m_values = (
+            raw_monthly
+            if isinstance(raw_monthly, dict)
+            else {default_period: raw_monthly}
+        )
+        return any(
+            isinstance(value, numbers.Number)
+            and not isinstance(value, bool)
+            and value < _ADULT_AGE
+            for value in m_values.values()
+        )
+    return False
 
 
 def _membership(situation, plural, people):
@@ -210,6 +226,31 @@ def _infer_units(situation, people, default_period, system):
         groups.setdefault((tax_units[name], households[name]), []).append(name)
         tax_unit_members.setdefault(tax_units[name], []).append(name)
 
+    people_keys = list(people.keys())
+    axis_monthly_ages = {}
+    axes = situation.get("axes")
+    if isinstance(axes, list):
+        for dim in axes:
+            if not isinstance(dim, list):
+                continue
+            for ax in dim:
+                if not isinstance(ax, dict) or ax.get("name") != "monthly_age":
+                    continue
+                ax_idx = ax.get("index", 0)
+                if (
+                    isinstance(ax_idx, numbers.Integral)
+                    and not isinstance(ax_idx, bool)
+                    and 0 <= int(ax_idx) < len(people_keys)
+                ):
+                    ax_min = ax.get("min")
+                    if isinstance(ax_min, numbers.Number) and not isinstance(
+                        ax_min, bool
+                    ):
+                        p_name = people_keys[int(ax_idx)]
+                        prev_min = axis_monthly_ages.get(p_name)
+                        axis_monthly_ages[p_name] = (
+                            ax_min if prev_min is None else min(prev_min, ax_min)
+                        )
     filled_years = _situation_input_years(people, default_period)
     units = {name: {"members": [name]} for name in people}
     for (tax_unit, _), members in groups.items():
@@ -224,6 +265,7 @@ def _infer_units(situation, people, default_period, system):
                 system,
                 filled_years,
                 joint=_filing_status(situation, tax_unit) == "JOINT",
+                axis_monthly_ages=axis_monthly_ages,
             )
         except _Ambiguous:
             pair = None
@@ -314,6 +356,7 @@ def _group_pair(
     system,
     filled_years,
     joint=False,
+    axis_monthly_ages=None,
 ):
     """The couple, if any, among the members of one tax unit and household."""
     heads = _true_role_inputs(members, people, "is_tax_unit_head", default_period)
@@ -351,6 +394,7 @@ def _group_pair(
         # Only a married couple files jointly (26 USC 6013(a)), so a JOINT
         # input pairs the head with the next adult whatever the age test says.
         age_test=not joint,
+        axis_monthly_ages=axis_monthly_ages,
     )
     # Only a couple who share this household share a marital unit.
     if pair is None or not set(pair) <= set(members):
@@ -524,7 +568,15 @@ def _value_in_year(person, variable, year, default_period, default, carries):
 
 
 def _tax_fallback_pair(
-    members, people, default_period, system, filled_years, head, spouse, age_test
+    members,
+    people,
+    default_period,
+    system,
+    filled_years,
+    head,
+    spouse,
+    age_test,
+    axis_monthly_ages=None,
 ):
     """The couple is_tax_unit_head and is_tax_unit_spouse infer from age order.
 
@@ -546,6 +598,7 @@ def _tax_fallback_pair(
             head,
             spouse,
             age_test,
+            axis_monthly_ages=axis_monthly_ages,
         )
         for year in years
     }
@@ -558,7 +611,16 @@ def _oldest(names, ages):
 
 
 def _fallback_pair_in_year(
-    members, people, year, default_period, system, filled_years, head, spouse, age_test
+    members,
+    people,
+    year,
+    default_period,
+    system,
+    filled_years,
+    head,
+    spouse,
+    age_test,
+    axis_monthly_ages=None,
 ):
     def value(name, variable, default=False):
         own = _dated_values(people[name], variable, default_period)
@@ -576,6 +638,25 @@ def _fallback_pair_in_year(
 
     ages = {}
     for name in members:
+        own_age = _dated_values(people[name], "age", default_period)
+        has_own_age = any(start is None or start.year == year for start, _ in own_age)
+        if not has_own_age:
+            own_monthly = [
+                val
+                for start, val in _dated_values(
+                    people[name], "monthly_age", default_period
+                )
+                if start is None or start.year == year
+            ]
+            if own_monthly and all(
+                isinstance(v, numbers.Number) and not isinstance(v, bool)
+                for v in own_monthly
+            ):
+                ages[name] = min(own_monthly)
+                continue
+            if axis_monthly_ages and name in axis_monthly_ages:
+                ages[name] = axis_monthly_ages[name]
+                continue
         age = value(name, "age", system.get_variable("age").default_value)
         if not isinstance(age, numbers.Number) or isinstance(age, bool):
             raise _LeaveToCore

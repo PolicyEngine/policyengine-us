@@ -633,6 +633,8 @@ def _mark_ltss_explicit_marital_separation_inputs(situation, default_period=None
             else:
                 person_data[marker_var] = True
         if has_axis:
+            import numbers
+
             for dim in situation["axes"]:
                 if not isinstance(dim, list):
                     continue
@@ -642,11 +644,11 @@ def _mark_ltss_explicit_marital_separation_inputs(situation, default_period=None
                     ax_idx = ax.get("index", 0)
                     ax_p = ax.get("period") or default_period
                     if (
-                        isinstance(ax_idx, int)
+                        isinstance(ax_idx, numbers.Integral)
                         and not isinstance(ax_idx, bool)
-                        and 0 <= ax_idx < len(person_keys)
+                        and 0 <= int(ax_idx) < len(person_keys)
                     ):
-                        p_data = situation["people"][person_keys[ax_idx]]
+                        p_data = situation["people"][person_keys[int(ax_idx)]]
                         if isinstance(p_data, dict):
                             if ax_p is not None:
                                 marker_map = p_data.get(marker_var)

@@ -1597,13 +1597,17 @@ class medicaid_ltss_individual_countable_income(Variable):
                 )
             )
         )
-        # 42 U.S.C. § 1396a(r)(1)(B)(i) (statute-first over NV MAM E-300 p. 44's
-        # blanket financial-eligibility exclusion without initial/continuing or
-        # $90-floor limits; see us-nv:medicaid-ltss-state-veterans-home-va-pension-exclusion):
-        # after initial Medicaid eligibility, only the portion of a single,
-        # childless State Veterans Home resident's VA pension IN EXCESS OF $90/mo
+        # 42 U.S.C. § 1396a(r)(1)(B)(i)-(ii) (enacted by Pub. L. 105-33 § 4715;
+        # statute-first over NV MAM E-300 p. 44's blanket financial-eligibility
+        # exclusion without prior-Medicaid or $90-floor limits; see
+        # us-nv:medicaid-ltss-state-veterans-home-va-pension-exclusion): once
+        # State-plan Medicaid eligibility is established (continuing
+        # determinations or initial LTSS determinations with prior State-plan
+        # Medicaid eligibility), for an unmarried, childless veteran (clause
+        # (i)) or surviving spouse (clause (ii)) residing in a qualifying State
+        # Veterans Home, only the VA pension portion IN EXCESS OF $90/mo
         # (including any A&A/UME portion) is restricted to post-eligibility care
-        # costs and excluded from continuing financial eligibility.
+        # costs and excluded from financial eligibility.
         svh_va_floor = float(
             parameters(
                 period
