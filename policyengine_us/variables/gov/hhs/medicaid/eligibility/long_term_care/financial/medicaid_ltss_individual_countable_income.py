@@ -570,16 +570,25 @@ class medicaid_ltss_individual_countable_income(Variable):
             gross_earned_f64 = where(
                 in_used_annual_earned, in_gross_earned, gross_earned_f64
             )
+            in_e_dep_raw = person(
+                "medicaid_ltss_earned_income_deposited_to_qit", period
+            )
+            in_e_dep_res = person(
+                "medicaid_ltss_earned_income_deposited_to_qit_precision_residual",
+                period,
+            )
+            in_e_dep_64 = np.where(
+                in_e_dep_res != 0,
+                np.maximum(
+                    np.asarray(in_e_dep_raw, dtype=np.float32).astype(np.float64)
+                    + np.asarray(in_e_dep_res, dtype=np.float32).astype(np.float64),
+                    0.0,
+                ),
+                _recover_cents(max_(in_e_dep_raw, 0)),
+            )
             in_e_dep = np.minimum(
                 np.maximum(
-                    _recover_cents(
-                        max_(
-                            person(
-                                "medicaid_ltss_earned_income_deposited_to_qit", period
-                            ),
-                            0,
-                        )
-                    )
+                    in_e_dep_64
                     - _recover_cents(
                         max_(
                             person(

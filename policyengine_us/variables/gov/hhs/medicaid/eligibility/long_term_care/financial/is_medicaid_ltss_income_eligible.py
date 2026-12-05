@@ -804,10 +804,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 for _m_it in _iter_mos:
                                     if _m_it in _excl_mos:
                                         continue
-                                    if _cv.get_formula(_m_it) is not None or (
-                                        _cv_end is not None
-                                        and str(_cv_end) < str(_m_it.start)
-                                    ):
+                                    if _cv.get_formula(_m_it) is not None:
                                         continue
                                     _add_occ = Counter()
                                     for _ca in _expand_decl_spec(
@@ -824,48 +821,55 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 _all_yr_mos = frozenset(_ce_yr_months)
                                 for (_ca, _), _act_mos in _mo_add_map.items():
                                     _ca_v = _vars_ce.get(_ca)
+                                    _ca_is_ann_stock = (
+                                        _ca_v is not None
+                                        and getattr(_ca_v, "definition_period", None)
+                                        != MONTH
+                                        and getattr(_ca_v, "quantity_type", None)
+                                        == QuantityType.STOCK
+                                    )
                                     _ca_mult = (
-                                        float(MONTHS_IN_YEAR)
-                                        if (
-                                            (not _cv_is_stock)
-                                            and _ca_v is not None
-                                            and getattr(
-                                                _ca_v, "definition_period", None
-                                            )
-                                            != MONTH
-                                            and getattr(_ca_v, "quantity_type", None)
-                                            == QuantityType.STOCK
-                                        )
+                                        float(len(_act_mos))
+                                        if _ca_is_ann_stock
                                         else 1.0
+                                    )
+                                    _ca_excl = (
+                                        frozenset()
+                                        if _ca_is_ann_stock
+                                        else (_all_yr_mos - _act_mos)
                                     )
                                     _collect_ce_int_div(
                                         _ca,
                                         sign_in * _ca_mult,
                                         _next_path,
                                         _seen_ce,
-                                        _all_yr_mos - _act_mos,
+                                        _ca_excl,
                                     )
                                 for (_cs, _), _act_mos in _mo_sub_map.items():
                                     _cs_v = _vars_ce.get(_cs)
+                                    _cs_is_ann_stock = (
+                                        _cs_v is not None
+                                        and getattr(_cs_v, "definition_period", None)
+                                        != MONTH
+                                        and getattr(_cs_v, "quantity_type", None)
+                                        == QuantityType.STOCK
+                                    )
                                     _cs_mult = (
-                                        float(MONTHS_IN_YEAR)
-                                        if (
-                                            _cs_v is not None
-                                            and getattr(
-                                                _cs_v, "definition_period", None
-                                            )
-                                            != MONTH
-                                            and getattr(_cs_v, "quantity_type", None)
-                                            == QuantityType.STOCK
-                                        )
+                                        float(len(_act_mos))
+                                        if _cs_is_ann_stock
                                         else 1.0
+                                    )
+                                    _cs_excl = (
+                                        frozenset()
+                                        if _cs_is_ann_stock
+                                        else (_all_yr_mos - _act_mos)
                                     )
                                     _collect_ce_int_div(
                                         _cs,
                                         -sign_in * _cs_mult,
                                         _next_path,
                                         _seen_ce,
-                                        _all_yr_mos - _act_mos,
+                                        _cs_excl,
                                     )
                             else:
                                 for _ca in _expand_decl_spec(
@@ -1300,10 +1304,14 @@ class is_medicaid_ltss_income_eligible(Variable):
                     else:
                         _cur_arr = _eval_annual_decl_at64(leaf_name, yr_p)
                     if excl_mos:
-                        _keep_frac = max(MONTHS_IN_YEAR - len(excl_mos), 0) / float(
-                            MONTHS_IN_YEAR
-                        )
-                        _cur_arr = _cur_arr * _keep_frac
+                        if getattr(_ce_v, "quantity_type", None) == QuantityType.STOCK:
+                            if len(excl_mos) >= MONTHS_IN_YEAR:
+                                _cur_arr = np.zeros_like(_cur_arr, dtype=np.float64)
+                        else:
+                            _keep_frac = max(MONTHS_IN_YEAR - len(excl_mos), 0) / float(
+                                MONTHS_IN_YEAR
+                            )
+                            _cur_arr = _cur_arr * _keep_frac
                 for _tgt_ent in reversed(ent_path):
                     if _tgt_ent == _cur_ent:
                         continue
@@ -2267,9 +2275,9 @@ class is_medicaid_ltss_income_eligible(Variable):
         #   (va_medicaid_ltss_prior_period_unpaid_medical_bills, month-scoped).
         # - Retrospective spenddown uses actual incurred expenses (plus any
         #   qualifying prior-period unpaid bills) without unincurred projections.
-        va_is_acute_hosp = np.asarray(
-            person("medicaid_ltss_is_hospital_inpatient", period), dtype=bool
-        )
+        from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
+
+        va_is_acute_hosp = ltss_is_hospital_inpatient_at(person, period, parameters)
         va_proj_coc64 = np.where(va_is_acute_hosp, 0.0, cur_coc64)
         va_ob_raw = person("va_medicaid_ltss_prior_period_unpaid_medical_bills", period)
         va_ob_res = person(
@@ -2545,59 +2553,46 @@ class is_medicaid_ltss_income_eligible(Variable):
                     return rmask if any_found else np.ones(n_p, dtype=bool)
 
                 def _pa_is_acute_at(p_chk):
-                    res_a = np.asarray(
-                        person("medicaid_ltss_is_hospital_inpatient", p_chk),
-                        dtype=bool,
-                    )
-                    _h_v = (
-                        pa_sim.tax_benefit_system.variables.get(
-                            "medicaid_ltss_is_hospital_inpatient"
-                        )
-                        if pa_sim is not None
-                        else None
-                    )
-                    _h_ab = False
-                    try:
-                        _ab_p = parameters(p_chk).gov.abolitions
-                        _h_ab = "medicaid_ltss_is_hospital_inpatient" in _ab_p and bool(
-                            _ab_p["medicaid_ltss_is_hospital_inpatient"]
-                        )
-                    except Exception:
-                        pass
-                    _h_end = getattr(_h_v, "end", None) if _h_v is not None else None
-                    if (
-                        _h_v is None
-                        or _h_ab
-                        or getattr(_h_v, "is_neutralized", False)
-                        or getattr(_h_v, "is_deleted", False)
-                        or (_h_end is not None and str(_h_end) < str(p_chk.start))
+                    return ltss_is_hospital_inpatient_at(person, p_chk, parameters)
+
+                def _pa_setting_at(p_chk):
+                    res_s = person("medicaid_ltss_setting", p_chk)
+                    if pa_set_has_decl or (
+                        pa_set_var is not None
+                        and pa_set_var.get_formula(p_chk) is not None
                     ):
-                        return res_a
-                    exact_mask = (
-                        _pa_row_explicit_for_period(
-                            "medicaid_ltss_is_hospital_inpatient", pa_hosp_h, p_chk
-                        )
-                        if p_chk in pa_hosp_in_ps
-                        else np.zeros(person.count, dtype=bool)
+                        return res_s
+                    cov_ps = [pp for pp in pa_set_input_periods if pp.contains(p_chk)]
+                    if len(cov_ps) <= 1 and (not cov_ps or cov_ps[0] == p_chk):
+                        return res_s
+                    # Overlay covering spans from longest to shortest (exact month last)
+                    # using per-row explicitness so overlapping spans from other rows
+                    # never mask a resident's own covering span to UNKNOWN.
+                    cov_ps.sort(
+                        key=lambda pp: (
+                            (pp.stop.date - pp.start.date).days
+                            if hasattr(pp.stop, "date") and hasattr(pp.start, "date")
+                            else 0
+                        ),
+                        reverse=True,
                     )
-                    for hp in pa_hosp_in_ps:
-                        if (hp.unit != MONTH or hp.size != 1) and hp.contains(p_chk):
-                            h_arr = pa_hosp_h.get_array(hp, branch_name=branch_name)
-                            if h_arr is not None:
-                                span_rows = _pa_row_explicit_for_period(
-                                    "medicaid_ltss_is_hospital_inpatient",
-                                    pa_hosp_h,
-                                    hp,
-                                ) & (~exact_mask)
-                                res_a = np.where(
-                                    span_rows,
-                                    res_a | np.asarray(h_arr, dtype=bool),
-                                    res_a,
-                                )
-                    return res_a
+                    out_codes = np.array(res_s, copy=True)
+                    pv_s = res_s.possible_values
+                    for pp in cov_ps:
+                        arr_pp = pa_set_h.get_array(pp, branch_name=branch_name)
+                        if arr_pp is None:
+                            continue
+                        exp_pp = _pa_row_explicit_for_period(
+                            "medicaid_ltss_setting", pa_set_h, pp
+                        )
+                        pp_codes = np.asarray(arr_pp)
+                        out_codes = np.where(exp_pp, pp_codes, out_codes)
+                    from policyengine_core.enums import EnumArray
+
+                    return EnumArray(out_codes, pv_s)
 
                 for prev_p in _prev_months:
-                    prev_set = person("medicaid_ltss_setting", prev_p)
+                    prev_set = _pa_setting_at(prev_p)
                     prev_acute = _pa_is_acute_at(prev_p)
                     prev_set_reformed = pa_set_has_decl or (
                         pa_set_var is not None

@@ -239,6 +239,8 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         ok_invalid_trust = person("ok_medicaid_ltss_income_trust_invalid", period)
         ia_invalid_trust = person("ia_medicaid_ltss_mait_invalid", period)
         state = person.household("state_code", period)
+        from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
+
         hospital_no_qit = (
             (state == state.possible_values.TN)
             | (state == state.possible_values.MS)
@@ -247,7 +249,7 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
                 (state == state.possible_values.SC)
                 & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
             )
-        ) & person("medicaid_ltss_is_hospital_inpatient", period)
+        ) & ltss_is_hospital_inpatient_at(person, period, parameters)
         wy_hospice_no_qit = (state == state.possible_values.WY) & person(
             "wy_medicaid_ltss_is_hospice", period
         )

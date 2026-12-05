@@ -127,13 +127,14 @@ class medicaid_ltss_financial_pathway(Variable):
         "SC MPPM 304.19; entry-month dual-institutional couples and "
         "entry-month unmarried minors through their 18th-birthday attainment "
         "month under 20 CFR 416.120(c)(4) and SSA POMS SI 01310.115 fail "
-        "closed), Wyoming aged, blind, or disabled NF/ICF-IID/hospice "
-        "residents (Wyo. Rules & Regs. 048.0037.2 § 6(b) / § 7; acute-care "
-        "hospital stays fail closed; hospice residents cannot use a Miller "
-        "Trust), Virginia aged, blind, or disabled NF/ICF-IID residents "
-        "(12VAC30-40-220, Virginia DMAS M07/M08; hybrid 300% special income "
-        "cap and medically needy spenddown with locality Groups I-III), and "
-        "Pennsylvania aged, blind, or disabled NF/ICF-IID residents "
+        "closed), Wyoming aged, blind, or disabled NF/ICF-IID/hospice/"
+        "inpatient hospital residents (Wyo. Rules & Regs. 048.0037.2 § 6(b) / "
+        "§ 7; WY EOM M1001D; acute-care hospital and hospice residents cannot "
+        "use a Miller Trust), Virginia aged, blind, or disabled NF/ICF-IID "
+        "residents and non-ABD Families and Children institutional applicants "
+        "(12VAC30-40-220, Virginia DMAS M03/M07/M08; hybrid 300% special "
+        "income cap and medically needy spenddown with locality Groups I-III), "
+        "and Pennsylvania aged, blind, or disabled NF/ICF-IID residents "
         "(55 Pa. Code §§ 181.71, 181.14, 181.281; hybrid 300% special income "
         "cap and 6-month MNO spenddown; acute hospital inpatient stays fail "
         "closed) route to SPECIAL_INCOME (or INSTITUTIONAL_MEDICALLY_NEEDY "
@@ -382,138 +383,9 @@ class medicaid_ltss_financial_pathway(Variable):
                 period,
             )
         )
-        hosp_inpatient = np.asarray(
-            person("medicaid_ltss_is_hospital_inpatient", period), dtype=bool
-        )
-        _pw_sim = getattr(person, "simulation", None)
-        if _pw_sim is not None:
-            _pw_bn = getattr(_pw_sim, "branch_name", "default")
-            _pw_hv = _pw_sim.tax_benefit_system.variables.get(
-                "medicaid_ltss_is_hospital_inpatient"
-            )
-            _pw_h_ab = False
-            try:
-                _pw_ab = parameters(period).gov.abolitions
-                _pw_h_ab = "medicaid_ltss_is_hospital_inpatient" in _pw_ab and bool(
-                    _pw_ab["medicaid_ltss_is_hospital_inpatient"]
-                )
-            except Exception:
-                pass
-            _pw_h_end = getattr(_pw_hv, "end", None) if _pw_hv is not None else None
-            _pw_h_active = (
-                _pw_hv is not None
-                and not _pw_h_ab
-                and not getattr(_pw_hv, "is_neutralized", False)
-                and not getattr(_pw_hv, "is_deleted", False)
-                and (_pw_h_end is None or str(_pw_h_end) >= str(period.start))
-            )
-            if _pw_h_active:
-                _pw_hh = _pw_sim.get_holder("medicaid_ltss_is_hospital_inpatient")
-                _pw_h_in = (
-                    set(_pw_hh.get_input_periods(branch_name=_pw_bn))
-                    & set(_pw_hh.get_known_periods(branch_name=_pw_bn))
-                    if _pw_hh is not None
-                    else set()
-                )
-                _pw_spans = [
-                    hp
-                    for hp in _pw_h_in
-                    if (hp.unit != MONTH or hp.size != 1) and hp.contains(period)
-                ]
-                if _pw_spans:
+        from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
 
-                    def _pw_hosp_explicit(pp):
-                        n_p = person.count
-                        cur_s = _pw_sim
-                        anc_b = []
-                        while cur_s is not None:
-                            b_n = getattr(cur_s, "branch_name", "default")
-                            if b_n not in anc_b:
-                                anc_b.append(b_n)
-                            cur_s = getattr(cur_s, "parent_branch", None)
-                        for ab in anc_b:
-                            if (
-                                ab != "default"
-                                and _pw_hh._get_array_from_storage(pp, ab) is not None
-                            ):
-                                return np.ones(n_p, dtype=bool)
-                        rec_set = getattr(_pw_hh, "_ltss_set_inputs", None)
-                        if rec_set and any((ab, pp) in rec_set for ab in anc_b):
-                            return np.ones(n_p, dtype=bool)
-                        sit_p = (
-                            _pw_sim.situation_input.get("people", {})
-                            if isinstance(
-                                getattr(_pw_sim, "situation_input", None), dict
-                            )
-                            else {}
-                        )
-                        pids = list(getattr(person, "ids", ()))
-                        if len(pids) != n_p or not sit_p:
-                            return np.ones(n_p, dtype=bool)
-                        from policyengine_core import periods as _pw_pe_periods
-
-                        raw_def = getattr(_pw_sim, "default_input_period", None)
-                        def_p = None
-                        if raw_def is not None:
-                            try:
-                                def_p = _pw_pe_periods.period(str(raw_def))
-                            except Exception:
-                                def_p = None
-                        bkeys = list(sit_p.keys())
-                        nb = len(bkeys)
-                        is_ax = (
-                            nb > 0
-                            and n_p >= nb
-                            and n_p % nb == 0
-                            and all(
-                                pids[i] == f"{bkeys[i % nb]}{i // nb}"
-                                for i in range(n_p)
-                            )
-                        )
-                        rmask = np.zeros(n_p, dtype=bool)
-                        any_found = False
-                        for idx, pid in enumerate(pids):
-                            opid = bkeys[idx % nb] if is_ax else pid
-                            pd = sit_p.get(opid)
-                            if (
-                                not isinstance(pd, dict)
-                                or "medicaid_ltss_is_hospital_inpatient" not in pd
-                            ):
-                                continue
-                            vin = pd.get("medicaid_ltss_is_hospital_inpatient")
-                            if vin is None:
-                                continue
-                            if isinstance(vin, dict):
-                                for k_str, val in vin.items():
-                                    if val is None:
-                                        continue
-                                    try:
-                                        pk = _pw_pe_periods.period(str(k_str))
-                                    except Exception:
-                                        continue
-                                    if pk == pp:
-                                        rmask[idx] = True
-                                        any_found = True
-                                        break
-                            elif def_p is not None and def_p == pp:
-                                rmask[idx] = True
-                                any_found = True
-                        return rmask if any_found else np.ones(n_p, dtype=bool)
-
-                    _pw_exact_m = (
-                        _pw_hosp_explicit(period)
-                        if period in _pw_h_in
-                        else np.zeros(person.count, dtype=bool)
-                    )
-                    for hp in _pw_spans:
-                        h_arr = _pw_hh.get_array(hp, branch_name=_pw_bn)
-                        if h_arr is not None:
-                            s_rows = _pw_hosp_explicit(hp) & (~_pw_exact_m)
-                            hosp_inpatient = np.where(
-                                s_rows,
-                                hosp_inpatient | np.asarray(h_arr, dtype=bool),
-                                hosp_inpatient,
-                            )
+        hosp_inpatient = ltss_is_hospital_inpatient_at(person, period, parameters)
         unmodeled_hospital_inpatient = (
             (state == states.NJ)
             | (state == states.GA)

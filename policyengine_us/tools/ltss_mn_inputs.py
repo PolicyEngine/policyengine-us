@@ -121,6 +121,7 @@ CARRY_FORWARD_MONTHLY_VARS = (
 )
 MN_EXPENSES_VAR = "medicaid_ltss_medically_needy_expenses"
 CARRY_SYNTH_BITMASK_VAR = "medicaid_ltss_carry_forward_synth_bitmask"
+HOSP_EXPLICIT_BIT = 1 << 29
 CARRY_FORWARD_VAR_BITS = {
     v_name: (1 << idx)
     for idx, v_name in enumerate(CARRY_FORWARD_MONTHLY_VARS + (MN_EXPENSES_VAR,))
@@ -805,11 +806,12 @@ def preprocess_ltss_mn_situation(
                 if changed:
                     p_data[var_key] = out_d
 
-    # Record synthesized carry-forward positions into a Holder-backed int
-    # bitmask so branch deletions and dump/restore preserve carry provenance.
+    # Record synthesized carry-forward positions AND exact-month hospital
+    # explicitness into a Holder-backed int bitmask so branch forks, deletions,
+    # axes, and dump/restore preserve row provenance without shared side-state.
+    synth_bits_by_pid_p = {}
+    all_synth_target_ps = set()
     if synth_carry:
-        synth_bits_by_pid_p = {}
-        all_synth_target_ps = set()
         for v_k, p_idx_s, tgt_p, _ in synth_carry:
             bit_v = CARRY_FORWARD_VAR_BITS.get(v_k, 0)
             if bit_v == 0:
@@ -820,11 +822,67 @@ def preprocess_ltss_mn_situation(
             synth_bits_by_pid_p.setdefault(pid_s, {})[p_str_s] = (
                 synth_bits_by_pid_p.get(pid_s, {}).get(p_str_s, 0) | bit_v
             )
+    # Record exact single-month medicaid_ltss_is_hospital_inpatient inputs
+    # (including axes) with HOSP_EXPLICIT_BIT so multi-month spans never mask
+    # explicit single-month cells across forks, axes, or dump/restore.
+    _hosp_exact_ps = set()
+    for pid_h, p_data_h in out_people.items():
+        if not isinstance(p_data_h, dict):
+            continue
+        raw_h = p_data_h.get("medicaid_ltss_is_hospital_inpatient")
+        if raw_h is None:
+            continue
+        h_dict = _period_dict(raw_h, default_period)
+        for hk_str, h_val in h_dict.items():
+            if h_val is None:
+                continue
+            try:
+                hp_obj = pe_periods.period(str(hk_str))
+            except Exception:
+                continue
+            if hp_obj.unit == pe_periods.MONTH and hp_obj.size == 1:
+                ps_h = str(hp_obj)
+                _hosp_exact_ps.add(ps_h)
+                all_synth_target_ps.add(ps_h)
+                synth_bits_by_pid_p.setdefault(pid_h, {})[ps_h] = (
+                    synth_bits_by_pid_p.get(pid_h, {}).get(ps_h, 0) | HOSP_EXPLICIT_BIT
+                )
+    if isinstance(axes, list):
+        for ax_group_h in axes:
+            if not isinstance(ax_group_h, list):
+                continue
+            for ax_h in ax_group_h:
+                if (
+                    isinstance(ax_h, dict)
+                    and ax_h.get("name") == "medicaid_ltss_is_hospital_inpatient"
+                ):
+                    try:
+                        ax_p_h = pe_periods.period(
+                            str(ax_h.get("period") or default_period)
+                        )
+                    except Exception:
+                        ax_p_h = None
+                    if (
+                        ax_p_h is not None
+                        and ax_p_h.unit == pe_periods.MONTH
+                        and ax_p_h.size == 1
+                    ):
+                        ax_i_h = int(ax_h.get("index", 0))
+                        if 0 <= ax_i_h < len(person_keys):
+                            pid_ax = person_keys[ax_i_h]
+                            ps_ax = str(ax_p_h)
+                            _hosp_exact_ps.add(ps_ax)
+                            all_synth_target_ps.add(ps_ax)
+                            synth_bits_by_pid_p.setdefault(pid_ax, {})[ps_ax] = (
+                                synth_bits_by_pid_p.get(pid_ax, {}).get(ps_ax, 0)
+                                | HOSP_EXPLICIT_BIT
+                            )
+    if all_synth_target_ps:
         for pid_s, p_data_s in out_people.items():
             if not isinstance(p_data_s, dict):
                 continue
             p_bits = synth_bits_by_pid_p.get(pid_s, {})
-            if p_bits:
+            if p_bits or _hosp_exact_ps:
                 bm_d = (
                     dict(p_data_s[CARRY_SYNTH_BITMASK_VAR])
                     if isinstance(p_data_s.get(CARRY_SYNTH_BITMASK_VAR), dict)
@@ -1453,10 +1511,30 @@ def install_ltss_mn_input_hooks():
             except Exception:
                 period_obj = period
 
-            if var_name in (
-                "medicaid_ltss_is_hospital_inpatient",
-                "medicaid_ltss_setting",
+            if (
+                var_name == "medicaid_ltss_is_hospital_inpatient"
+                and getattr(period_obj, "unit", None) == pe_periods.MONTH
+                and getattr(period_obj, "size", None) == 1
+                and CARRY_SYNTH_BITMASK_VAR in sim.tax_benefit_system.variables
             ):
+                mask_h_hp = sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
+                if mask_h_hp is not None and not mask_h_hp.variable.is_neutralized:
+                    n_p_hp = sim.populations["person"].count
+                    cur_m_hp = _get_holder_array(mask_h_hp, period_obj, branch_name)
+                    base_m_hp = (
+                        np.asarray(cur_m_hp, dtype=np.int64)
+                        if cur_m_hp is not None
+                        else np.zeros(n_p_hp, dtype=np.int64)
+                    )
+                    set_input(
+                        mask_h_hp,
+                        period_obj,
+                        (base_m_hp | HOSP_EXPLICIT_BIT).astype(
+                            mask_h_hp.variable.dtype
+                        ),
+                        branch_name,
+                    )
+            if var_name == "medicaid_ltss_setting":
                 rec_s = getattr(holder, "_ltss_set_inputs", None)
                 if not isinstance(rec_s, set):
                     rec_s = set()
@@ -2071,12 +2149,26 @@ def install_ltss_mn_input_hooks():
                                                     else 0.0
                                                 )
                                             continue
-                                    upd_t[i_p] = def_val
+                                    upd_t[i_p] = (
+                                        def_val.index
+                                        if hasattr(def_val, "index")
+                                        else def_val
+                                    )
                                     if upd_r is not None:
                                         upd_r[i_p] = 0.0
                                     new_m_int[i_p] = new_m_int[i_p] & ~var_bit_del
                                     mask_changed = True
-                                set_input(holder, e_target, upd_t, eff_bn)
+                                if hasattr(cur_t, "possible_values"):
+                                    from policyengine_core.enums import EnumArray
+
+                                    set_input(
+                                        holder,
+                                        e_target,
+                                        EnumArray(upd_t, cur_t.possible_values),
+                                        eff_bn,
+                                    )
+                                else:
+                                    set_input(holder, e_target, upd_t, eff_bn)
                                 if (
                                     upd_r is not None
                                     and res_h is not None
@@ -2256,3 +2348,143 @@ def install_ltss_mn_input_hooks():
             True
         )
         CoreSimulation._calculate = _calculate_with_sparse_reformed_income
+
+
+def ltss_is_hospital_inpatient_at(person, period, parameters):
+    """Return effective acute-hospital inpatient flags for ``period``.
+
+    Honors variable abolition/neutralization/deletion/expiration (returning
+    ``False`` even if Core carries a prior input past ``end``) and overlays
+    multi-month hospital spans onto rows without an explicit single-month value,
+    using Holder-backed ``CARRY_SYNTH_BITMASK_VAR`` (``HOSP_EXPLICIT_BIT``) so
+    branch forks, axes, and dump/restore preserve row-level provenance.
+    """
+    sim = getattr(person, "simulation", None)
+    if sim is None:
+        return np.asarray(
+            person("medicaid_ltss_is_hospital_inpatient", period), dtype=bool
+        )
+    bn = getattr(sim, "branch_name", "default")
+    hv = sim.tax_benefit_system.variables.get("medicaid_ltss_is_hospital_inpatient")
+    h_ab = False
+    try:
+        ab_p = parameters(period).gov.abolitions
+        h_ab = "medicaid_ltss_is_hospital_inpatient" in ab_p and bool(
+            ab_p["medicaid_ltss_is_hospital_inpatient"]
+        )
+    except Exception:
+        pass
+    h_end = getattr(hv, "end", None) if hv is not None else None
+    if (
+        hv is None
+        or h_ab
+        or getattr(hv, "is_neutralized", False)
+        or getattr(hv, "is_deleted", False)
+        or (h_end is not None and str(h_end) < str(period.start))
+    ):
+        return np.zeros(person.count, dtype=bool)
+    res = np.asarray(person("medicaid_ltss_is_hospital_inpatient", period), dtype=bool)
+    hh = sim.get_holder("medicaid_ltss_is_hospital_inpatient")
+    if hh is None:
+        return res
+    h_in = set(hh.get_input_periods(branch_name=bn)) & set(
+        hh.get_known_periods(branch_name=bn)
+    )
+    spans = [
+        hp
+        for hp in h_in
+        if (hp.unit != pe_periods.MONTH or hp.size != 1) and hp.contains(period)
+    ]
+    if not spans:
+        return res
+    n_p = person.count
+    # Check Holder-backed exact-month bitmask first (survives forks, axes, restore).
+    exact_mask = None
+    if period in h_in:
+        if CARRY_SYNTH_BITMASK_VAR in sim.tax_benefit_system.variables:
+            mask_h = sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
+            if mask_h is not None and period in set(
+                mask_h.get_known_periods(branch_name=bn)
+            ):
+                m_arr = mask_h.get_array(period, branch_name=bn)
+                if m_arr is not None:
+                    exact_mask = (
+                        np.asarray(m_arr, dtype=np.int64) & HOSP_EXPLICIT_BIT
+                    ) != 0
+        if exact_mask is None:
+            # Fallback for callers that bypassed preprocess_ltss_mn_inputs.
+            sit = getattr(sim, "situation_input", None)
+            sit_p = sit.get("people", {}) if isinstance(sit, dict) else {}
+            pids = list(getattr(person, "ids", ()))
+            if len(pids) == n_p and sit_p:
+                raw_def = getattr(sim, "default_input_period", None)
+                def_p = None
+                if raw_def is not None:
+                    try:
+                        def_p = pe_periods.period(str(raw_def))
+                    except Exception:
+                        def_p = None
+                bkeys = list(sit_p.keys())
+                nb = len(bkeys)
+                is_ax = (
+                    nb > 0
+                    and n_p >= nb
+                    and n_p % nb == 0
+                    and all(pids[i] == f"{bkeys[i % nb]}{i // nb}" for i in range(n_p))
+                )
+                rmask = np.zeros(n_p, dtype=bool)
+                any_found = False
+                for idx, pid in enumerate(pids):
+                    opid = bkeys[idx % nb] if is_ax else pid
+                    pd = sit_p.get(opid)
+                    if (
+                        isinstance(pd, dict)
+                        and "medicaid_ltss_is_hospital_inpatient" in pd
+                    ):
+                        vin = pd.get("medicaid_ltss_is_hospital_inpatient")
+                        if isinstance(vin, dict):
+                            for k_str, val in vin.items():
+                                if val is None:
+                                    continue
+                                try:
+                                    if pe_periods.period(str(k_str)) == period:
+                                        rmask[idx] = True
+                                        any_found = True
+                                        break
+                                except Exception:
+                                    continue
+                        elif vin is not None and def_p is not None and def_p == period:
+                            rmask[idx] = True
+                            any_found = True
+                axes_in = sit.get("axes") if isinstance(sit, dict) else None
+                if isinstance(axes_in, list) and nb > 0:
+                    for ax_g in axes_in:
+                        if not isinstance(ax_g, list):
+                            continue
+                        for ax in ax_g:
+                            if (
+                                isinstance(ax, dict)
+                                and ax.get("name")
+                                == "medicaid_ltss_is_hospital_inpatient"
+                            ):
+                                try:
+                                    ap = pe_periods.period(
+                                        str(ax.get("period") or raw_def)
+                                    )
+                                except Exception:
+                                    ap = None
+                                if ap == period:
+                                    ai = int(ax.get("index", 0))
+                                    if 0 <= ai < nb:
+                                        rmask[ai::nb] = True
+                                        any_found = True
+                exact_mask = rmask if any_found else np.ones(n_p, dtype=bool)
+            else:
+                exact_mask = np.ones(n_p, dtype=bool)
+    else:
+        exact_mask = np.zeros(n_p, dtype=bool)
+    for hp in spans:
+        h_arr = hh.get_array(hp, branch_name=bn)
+        if h_arr is not None:
+            res = np.where(~exact_mask, res | np.asarray(h_arr, dtype=bool), res)
+    return res

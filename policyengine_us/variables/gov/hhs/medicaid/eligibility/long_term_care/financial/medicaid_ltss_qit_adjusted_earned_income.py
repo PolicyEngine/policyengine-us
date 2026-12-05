@@ -188,6 +188,8 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         # SC MPPM 304.05.03 Ex. 1 & 304.19.01 disallow Income Trusts for acute
         # hospital inpatients; NV MAM F-520.6(a)(2) restricts Miller Trusts to
         # unearned income only.
+        from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
+
         hospital_no_qit = (
             (state == states.TN)
             | (state == states.MS)
@@ -196,7 +198,7 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
                 (state == states.SC)
                 & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
             )
-        ) & person("medicaid_ltss_is_hospital_inpatient", period)
+        ) & ltss_is_hospital_inpatient_at(person, period, parameters)
         wy_hospice_no_qit = (state == states.WY) & person(
             "wy_medicaid_ltss_is_hospice", period
         )
