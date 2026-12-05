@@ -3358,7 +3358,7 @@
   output:
     medicaid_ltss_csra_resource_eligible: [false]
 
-- name: "Case 43, Round-19/67 statutory January 2027 spousal standards (42 U.S.C. § 1396r-5(g) CPI-U: $33,756 min CSRA, $168,780 max CSRA over CMS CIB $33,744/$168,720; $4,218 max MMMNA)."
+- name: "Case 43, Round-19/68 statutory January 2027 spousal standards (42 U.S.C. § 1396r-5(g) CPI-U: $33,756 min CSRA, $168,780 max CSRA, $4,219.50 max MMMNA over CMS CIB $33,744/$168,720/$4,218)."
   period: 2027-01
   input:
     people:
@@ -3402,7 +3402,7 @@
       h_nm: {members: [nm_2027_min_csra_and_mmmna], state_code: {2027: NM}}
   output:
     medicaid_ltss_csra: [168_780, 168_780, 33_756]
-    medicaid_ltss_mmmna: [2_705, 2_705, 4_218]
+    medicaid_ltss_mmmna: [2_705, 2_705, 4_219.5]
     medicaid_ltss_csra_resource_eligible: [true, false, true]
 
 

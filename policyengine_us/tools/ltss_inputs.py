@@ -691,6 +691,90 @@ def install_ltss_input_sync():
         run_formula_with_ltss_snap_record._records_ltss_snap_formula = True
         CoreSimulation._run_formula = run_formula_with_ltss_snap_record
 
+    def _prune_ltss_bound_after_drop(holder, since, branch_name=None):
+        b_map = getattr(holder, "_ltss_bound_exact64", None)
+        if not isinstance(b_map, dict) or not b_map:
+            return
+        if since is None:
+            b_map.clear()
+            return
+        bn = (
+            branch_name
+            if branch_name is not None
+            else getattr(getattr(holder, "simulation", None), "branch_name", "default")
+        )
+        known = set(holder.get_known_periods(branch_name=bn))
+        for kp in list(b_map.keys()):
+            vp = b_map[kp]
+            if isinstance(vp, tuple) and len(vp) == 4:
+                if (
+                    vp[0]  # b_was_none: drop unconditionally
+                    or vp[1] is None  # b_exact64
+                    or vp[2] is None  # b_f32
+                    or kp not in known
+                ):
+                    b_map.pop(kp, None)
+                    continue
+                ref_f32 = vp[2]
+            elif isinstance(vp, tuple) and len(vp) == 2:
+                if vp[0] is None or vp[1] is None or kp not in known:
+                    b_map.pop(kp, None)
+                    continue
+                ref_f32 = vp[0]
+            else:
+                b_map.pop(kp, None)
+                continue
+            cur_arr = holder.get_array(kp, branch_name=bn)
+            if cur_arr is None or not np.array_equal(
+                np.asarray(cur_arr, dtype=np.float32),
+                np.asarray(ref_f32, dtype=np.float32),
+                equal_nan=True,
+            ):
+                b_map.pop(kp, None)
+
+    def _evict_ltss_on_delete(holder, period=None, branch_name="default"):
+        b_map = getattr(holder, "_ltss_bound_exact64", None)
+        if isinstance(b_map, dict) and b_map:
+            if period is None:
+                b_map.clear()
+            else:
+                try:
+                    p_obj = pe_periods.period(period)
+                except Exception:
+                    p_obj = None
+                known = set(holder.get_known_periods(branch_name=branch_name))
+                for kp in list(b_map.keys()):
+                    remove = kp == period or (p_obj is not None and kp == p_obj)
+                    if not remove and p_obj is not None:
+                        try:
+                            kp_obj = pe_periods.period(kp)
+                            if (
+                                kp_obj.start >= p_obj.start
+                                and kp_obj.stop <= p_obj.stop
+                            ):
+                                remove = True
+                        except Exception:
+                            pass
+                    if not remove:
+                        vp = b_map[kp]
+                        if (
+                            isinstance(vp, tuple)
+                            and len(vp) == 4
+                            and vp[2] is not None
+                            and kp not in known
+                        ) or (
+                            isinstance(vp, tuple) and len(vp) == 2 and kp not in known
+                        ):
+                            remove = True
+                    if remove:
+                        b_map.pop(kp, None)
+        pc = getattr(holder, "_ltss_probe_cache", None)
+        if isinstance(pc, dict) and pc:
+            pc.clear()
+        ec = getattr(holder, "_ltss_exact64_cache", None)
+        if isinstance(ec, dict) and ec:
+            ec.clear()
+
     orig_drop_computed = getattr(CoreSimulation, "_drop_computed", None)
     if callable(orig_drop_computed) and not getattr(
         orig_drop_computed, "_bumps_ltss_drop_gen", False
@@ -698,6 +782,7 @@ def install_ltss_input_sync():
 
         @wraps(orig_drop_computed)
         def drop_computed_with_ltss_gen(self, *args, **kwargs):
+            since = args[0] if args else kwargs.get("since")
             res = orig_drop_computed(self, *args, **kwargs)
             self._ltss_drop_gen = getattr(self, "_ltss_drop_gen", 0) + 1
             try:
@@ -707,9 +792,10 @@ def install_ltss_input_sync():
                 if isinstance(pc, dict):
                     for k in [k for k in pc if k[0] == sim_id]:
                         pc.pop(k, None)
-                bm = getattr(h, "_ltss_bound_exact64", None) if h is not None else None
-                if isinstance(bm, dict):
-                    bm.clear()
+                if h is not None:
+                    _prune_ltss_bound_after_drop(
+                        h, since, branch_name=getattr(self, "branch_name", "default")
+                    )
             except Exception:
                 pass
             return res
@@ -782,10 +868,9 @@ def install_ltss_input_sync():
 
         @wraps(orig_holder_drop)
         def drop_holder_with_ltss_bound(self, *args, **kwargs):
+            since = args[0] if args else kwargs.get("since")
             res = orig_holder_drop(self, *args, **kwargs)
-            b_map = getattr(self, "_ltss_bound_exact64", None)
-            if isinstance(b_map, dict) and b_map:
-                b_map.clear()
+            _prune_ltss_bound_after_drop(self, since)
             return res
 
         drop_holder_with_ltss_bound._clears_ltss_bound_exact64 = True
@@ -797,15 +882,28 @@ def install_ltss_input_sync():
     ):
 
         @wraps(orig_holder_del)
-        def del_holder_with_ltss_bound(self, period=None, *args, **kwargs):
-            res = orig_holder_del(self, period, *args, **kwargs)
-            b_map = getattr(self, "_ltss_bound_exact64", None)
-            if isinstance(b_map, dict) and b_map:
-                if period is None:
-                    b_map.clear()
-                else:
-                    b_map.pop(period, None)
+        def del_holder_with_ltss_bound(
+            self, period=None, branch_name="default", *args, **kwargs
+        ):
+            res = orig_holder_del(self, period, branch_name, *args, **kwargs)
+            _evict_ltss_on_delete(self, period=period, branch_name=branch_name)
             return res
 
         del_holder_with_ltss_bound._clears_ltss_bound_exact64 = True
         CoreHolder._delete_arrays = del_holder_with_ltss_bound
+    elif orig_holder_del is None:
+        orig_holder_pub_del = getattr(CoreHolder, "delete_arrays", None)
+        if callable(orig_holder_pub_del) and not getattr(
+            orig_holder_pub_del, "_clears_ltss_bound_exact64", False
+        ):
+
+            @wraps(orig_holder_pub_del)
+            def del_pub_holder_with_ltss_bound(
+                self, period=None, branch_name="default", *args, **kwargs
+            ):
+                res = orig_holder_pub_del(self, period, branch_name, *args, **kwargs)
+                _evict_ltss_on_delete(self, period=period, branch_name=branch_name)
+                return res
+
+            del_pub_holder_with_ltss_bound._clears_ltss_bound_exact64 = True
+            CoreHolder.delete_arrays = del_pub_holder_with_ltss_bound
