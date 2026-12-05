@@ -4127,7 +4127,7 @@
       h_ok: {members: [ok_explicit_csra_override_passes, ok_simultaneous_csra_and_cents_uses_dollar_passes], state_code: {2026: OK}}
       h_ok_unrelated: {members: [ok_unrelated_household_cents_only_passes], state_code: {2026: OK}}
   output:
-    medicaid_ltss_csra: [100_000, 100_000, 0]
+    medicaid_ltss_csra: [100_000, 100_000, 90_000]
     medicaid_ltss_csra_resource_eligible: [true, true, true]
     is_medicaid_ltss_financial_threshold_eligible: [true, true, true]
 

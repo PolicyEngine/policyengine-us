@@ -1145,11 +1145,8 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             except Exception:
                 pass
     if ar_ltci_abolished:
-        ar_ltci_val = np.full(
-            ar_ltci_val.shape,
-            float(getattr(ar_ltci_var, "default_value", 0.0)),
-            dtype=np.float32,
-        )
+        ar_ltci_has_period = False
+        ar_ltci_val = np.zeros_like(ar_ltci_val, dtype=np.float32)
     elif ar_ltci_has_direct:
         ar_ltci_sim = person.simulation
         ar_ltci_m_h = (
@@ -1185,11 +1182,38 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                 key=lambda sp: _core_latest_input_key(sp, "month"),
                 reverse=True,
             )
+            ar_ltci_df_mask = None
+            ar_ltci_df_spec = (
+                getattr(ar_ltci_var, "defined_for", None)
+                if ar_ltci_var is not None
+                else None
+            )
+            if ar_ltci_df_spec is not None and ar_ltci_sim is not None:
+                try:
+                    ar_df_name = (
+                        ar_ltci_df_spec
+                        if isinstance(ar_ltci_df_spec, str)
+                        else getattr(ar_ltci_df_spec, "name", None)
+                    )
+                    if ar_df_name is not None:
+                        ar_df_raw = ar_ltci_sim.calculate(
+                            ar_df_name, period, map_to=ar_ltci_var.entity.key
+                        )
+                        ar_df_arr = np.asarray(ar_df_raw)
+                        ar_ltci_df_mask = (
+                            ar_df_arr > 0
+                            if ar_df_arr.dtype.kind in "iuf"
+                            else ar_df_arr.astype(bool)
+                        )
+                except Exception:
+                    ar_ltci_df_mask = None
             for sp_m in ar_ltci_cov_other:
                 sp_m_arr = ar_ltci_m_h.get_array(sp_m, branch_name=branch_name)
                 if sp_m_arr is None:
                     continue
                 sp_take = (~ar_ltci_exp_mask) & np.asarray(sp_m_arr, dtype=bool)
+                if ar_ltci_df_mask is not None:
+                    sp_take = sp_take & ar_ltci_df_mask
                 if not np.any(sp_take):
                     continue
                 if sp_m in ar_ltci_periods and ar_ltci_holder is not None:

@@ -1133,8 +1133,17 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 # inputs/axes OR rewritten divided months), matching Core's
                 # Simulation._calculate precedence, uprating factor, carry flag,
                 # and active-formula precedence.
-                all_target_1mo = set(ltci_month_periods) | set(rewritten_months)
-                if n_people_ltci >= 2 and ltci_nondiv_multi_periods:
+                ltci_def_unit = getattr(ltci_v, "definition_period", "month")
+                all_target_1mo = (
+                    set(ltci_month_periods) | set(rewritten_months)
+                    if ltci_def_unit == "month"
+                    else set()
+                )
+                if (
+                    ltci_def_unit == "month"
+                    and n_people_ltci >= 2
+                    and ltci_nondiv_multi_periods
+                ):
                     for pm_nd in ltci_nondiv_multi_periods:
                         if pm_nd.unit == "month" and pm_nd.size > 1:
                             all_target_1mo.update(_ltci_period_months(pm_nd))
@@ -1143,13 +1152,22 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 # uprating would outrank another person's newer raw non-month
                 # (e.g. annual) input unless that non-month input's months are
                 # also materialized for per-person carry isolation.
-                if n_people_ltci >= 2 and ltci_can_uprate and all_target_1mo:
+                if (
+                    ltci_def_unit == "month"
+                    and n_people_ltci >= 2
+                    and ltci_can_uprate
+                    and all_target_1mo
+                ):
                     earliest_1mo_start = min(m_it.start for m_it in all_target_1mo)
                     for p_cands_i in person_cand_by_period.values():
                         for cp_i in p_cands_i:
                             if cp_i.unit != "month" and cp_i.stop >= earliest_1mo_start:
                                 all_target_1mo.update(_ltci_period_months(cp_i))
-                if all_target_1mo and (ltci_can_uprate or ltci_can_carry):
+                if (
+                    ltci_def_unit == "month"
+                    and all_target_1mo
+                    and (ltci_can_uprate or ltci_can_carry)
+                ):
                     synth_targets = sorted(
                         (tm for tm in all_target_1mo if ltci_v.get_formula(tm) is None),
                         key=lambda m_it: m_it.start,
@@ -1408,6 +1426,57 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                         person_keys[int(ax_idx)], set()
                                     ).add(cp)
                 if all_periods:
+                    if var_key == "medicaid_ltss_csra":
+                        # When one person supplies a direct dollar medicaid_ltss_csra
+                        # override at a period, preserve any other person's explicit
+                        # medicaid_ltss_csra_cents award in the reported dollar array
+                        # while keeping their explicit-dollar marker False.
+                        for pid_c, p_data_c in people.items():
+                            if not isinstance(p_data_c, dict):
+                                continue
+                            raw_cents = p_data_c.get("medicaid_ltss_csra_cents")
+                            if raw_cents is None:
+                                continue
+                            cents_by_p = {}
+                            if isinstance(raw_cents, dict):
+                                for rc_p, rc_v in raw_cents.items():
+                                    if rc_v is None:
+                                        continue
+                                    try:
+                                        rc_k = str(pe_periods.period(str(rc_p)))
+                                    except Exception:
+                                        rc_k = str(rc_p)
+                                    cents_by_p[rc_k] = rc_v
+                            elif default_period is not None:
+                                try:
+                                    rc_k = str(pe_periods.period(str(default_period)))
+                                except Exception:
+                                    rc_k = str(default_period)
+                                cents_by_p[rc_k] = raw_cents
+                            if not cents_by_p:
+                                continue
+                            own_csra = person_periods.get(pid_c, set())
+                            cur_csra_d = p_data_c.get("medicaid_ltss_csra")
+                            if isinstance(cur_csra_d, dict):
+                                out_csra_d = dict(cur_csra_d)
+                            elif cur_csra_d is not None and default_period is not None:
+                                out_csra_d = {str(default_period): cur_csra_d}
+                            else:
+                                out_csra_d = {}
+                            csra_filled = False
+                            for p_str in all_periods:
+                                if p_str in own_csra:
+                                    continue
+                                cv = cents_by_p.get(p_str)
+                                if cv is not None:
+                                    try:
+                                        if float(cv) >= 0:
+                                            out_csra_d[p_str] = float(cv) / 100.0
+                                            csra_filled = True
+                                    except (TypeError, ValueError):
+                                        pass
+                            if csra_filled:
+                                p_data_c["medicaid_ltss_csra"] = out_csra_d
                     expanded_periods = set(all_periods)
                     if var_key == ltci_key and ltci_carry_synthetic_pairs:
                         for _, synth_tm_s in ltci_carry_synthetic_pairs:
@@ -1971,7 +2040,15 @@ def _ltci_set_input_per_person(
 
     bn = simulation.branch_name
 
+    try:
+        from policyengine_core.holders.helpers import (
+            get_stored_input as _core_get_stored_input,
+        )
+    except ImportError:
+        _core_get_stored_input = None
+
     def _own_branch_input_periods(holder_obj, b_name):
+        refresh_only = getattr(holder_obj, "_ltss_formula_refresh_only", ())
         out_ps = set()
         used_storage = False
         for storage in (
@@ -1985,15 +2062,28 @@ def _ltci_set_input_per_person(
                 used_storage = True
                 is_der = getattr(storage, "is_derived", None)
                 for sb, sp in get_kbp():
-                    if sb == b_name and not (callable(is_der) and is_der(sp, b_name)):
+                    if (
+                        sb == b_name
+                        and (b_name, sp) not in refresh_only
+                        and not (callable(is_der) and is_der(sp, b_name))
+                    ):
+                        if _core_get_stored_input is not None:
+                            if _core_get_stored_input(holder_obj, sp, b_name) is None:
+                                continue
                         out_ps.add(sp)
         if not used_storage:
             if b_name == "default":
-                return set(holder_obj.get_input_periods(branch_name=b_name))
+                return {
+                    sp
+                    for sp in holder_obj.get_input_periods(branch_name=b_name)
+                    if (b_name, sp) not in refresh_only
+                }
             return set()
         return out_ps
 
     def _own_branch_input_array(holder_obj, p_in, b_name):
+        if _core_get_stored_input is not None:
+            return _core_get_stored_input(holder_obj, p_in, b_name)
         for storage in (
             getattr(holder_obj, "_memory_storage", None),
             getattr(holder_obj, "_disk_storage", None),
@@ -2008,10 +2098,6 @@ def _ltci_set_input_per_person(
                 return arr
         return None
 
-    # Match Core's set_input_divide_by_period / get_stored_input: only inspect
-    # inputs stored directly on this branch (bn), never inherited parent inputs.
-    ltci_in_ps = _own_branch_input_periods(ltci_h, bn)
-    mk_in_ps = _own_branch_input_periods(mk_h, bn)
     after_inst = p_obj.start.offset(p_obj.size, p_obj.unit)
     sub_months = []
     cur_m = p_obj.start.period(pe_periods.MONTH)
@@ -2020,6 +2106,19 @@ def _ltci_set_input_per_person(
         cur_m = cur_m.offset(1)
     if not sub_months:
         return False
+    # Clear any formula-refresh-only sub-months on this branch before applying
+    # the annual override so Core divides cleanly across all 12 months.
+    refresh_only_set = getattr(ltci_h, "_ltss_formula_refresh_only", None)
+    if refresh_only_set:
+        for sm_ro in sub_months:
+            if (bn, sm_ro) in refresh_only_set:
+                ltci_h.delete_arrays(sm_ro, branch_name=bn)
+                mk_h.delete_arrays(sm_ro, branch_name=bn)
+                refresh_only_set.discard((bn, sm_ro))
+    # Match Core's set_input_divide_by_period / get_stored_input: only inspect
+    # inputs stored directly on this branch (bn), never inherited parent inputs.
+    ltci_in_ps = _own_branch_input_periods(ltci_h, bn)
+    mk_in_ps = _own_branch_input_periods(mk_h, bn)
 
     n_persons = simulation.populations[ltci_v.entity.key].count
 
@@ -2220,9 +2319,25 @@ def _fill_ltci_reformed_missing_rows(simulation, super_set_input):
                         )
             if df_mask is not None:
                 fn_vals = np.where(df_mask, fn_vals, np.float32(default_val))
+            was_own_branch_in = False
+            try:
+                from policyengine_core.holders.helpers import (
+                    get_stored_input as _ref_gsi,
+                )
+
+                was_own_branch_in = _ref_gsi(ltci_h, lp, bn) is not None
+            except Exception:
+                pass
             upd_arr = np.array(lp_arr, copy=True)
             upd_arr[~m_bool] = fn_vals[~m_bool].astype(upd_arr.dtype)
             super_set_input(ltci_key, lp, upd_arr)
+            super_set_input(mk_key, lp, m_bool)
+            if bn != "default" and not was_own_branch_in:
+                ro_set = getattr(ltci_h, "_ltss_formula_refresh_only", None)
+                if not isinstance(ro_set, set):
+                    ro_set = set()
+                    ltci_h._ltss_formula_refresh_only = ro_set
+                ro_set.add((bn, lp))
             updated_any = True
     except Exception:
         pass
@@ -2246,6 +2361,9 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
             holder._ltss_set_inputs = (
                 frozenset(rec) if rec is not None else frozenset()
             ) | {(simulation.branch_name, p_obj)}
+            ro_s = getattr(holder, "_ltss_formula_refresh_only", None)
+            if isinstance(ro_s, set):
+                ro_s.discard((simulation.branch_name, p_obj))
     except Exception:
         pass
     if variable_name in _LTSS_EXPLICIT_MARKERS:

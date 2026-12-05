@@ -407,8 +407,8 @@ programs:
       The screen does not feed Medicaid eligibility, enrollment, or benefit
       values, and states other than Texas, Delaware, Washington, New Jersey,
       Florida, Colorado, Ohio, Oregon, Alabama, Georgia, Indiana, Idaho,
-      Arizona, Tennessee, New Mexico, South Dakota, Alaska, and Mississippi
-      are unmodeled.
+      Arizona, Tennessee, New Mexico, South Dakota, Alaska, Mississippi,
+      Oklahoma, Kentucky, and Arkansas are unmodeled.
     state_implementations:
       - state: TX
         status: partial
