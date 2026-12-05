@@ -1530,10 +1530,22 @@ def _resolve_snapshot_exact64(
                         if not isinstance(s_map_s, dict):
                             s_map_s = {}
                             snap_h._ltss_bound_seq = s_map_s
-                        _sh_s = getattr(sim, "_store_history", None)
+                        try:
+                            from policyengine_core.data_storage.store_history import (
+                                next_sequence_number,
+                            )
+
+                            _probe_done_seq = next_sequence_number()
+                        except Exception:
+                            _probe_done_seq = None
+                        _sh_s = (
+                            sim._get_store_history()
+                            if hasattr(sim, "_get_store_history")
+                            else getattr(sim, "_store_history", None)
+                        )
                         s_map_s[target_period] = (
                             id(_sh_s) if _sh_s is not None else None,
-                            post_seq,
+                            _probe_done_seq,
                         )
                 probe_cached_val = probe_arr32
             elif snap_h is not None:
