@@ -53,6 +53,13 @@ from .tools.social_security_inputs import (
 )
 from .tools.section_911 import validate_section_911_batch_inputs
 from .tools.ltss_home_share_inputs import install_ltss_home_share_sync
+from .tools.ltss_inputs import (
+    LTSS_DERIVED_PRECISION_KEYS as _LTSS_DERIVED_PRECISION_KEYS,
+    LTSS_EXPLICIT_MARKER_PAIRS as _LTSS_EXPLICIT_MARKER_PAIRS,
+    LTSS_PRECISION_MAP as _LTSS_PRECISION_MAP,
+    LTSS_PRECISION_PAIRS as _LTSS_PRECISION_PAIRS,
+    install_ltss_input_sync,
+)
 from .tools.unemployment_compensation_inputs import install_start_month_validation
 from .tools.per_capita_uprating import (
     add_per_capita_parameters_for_parameter_uprating,
@@ -86,6 +93,7 @@ from policyengine_us.spm import (
 install_social_security_input_compatibility()
 install_start_month_validation()
 install_ltss_home_share_sync()
+install_ltss_input_sync()
 
 COUNTRY_DIR = Path(__file__).parent
 
@@ -138,6 +146,12 @@ class UnreformedBuild:
     variables: dict
 
 
+def _sync_ltss_set_input(sim, base_set_input, variable_name, period, value):
+    # Precision residuals and determination provenance are synchronized via
+    # install_ltss_input_sync() across all Core and US Simulation paths.
+    return None
+
+
 class CountryTaxBenefitSystem(TaxBenefitSystem):
     """
     The tax-benefit system for the United States.
@@ -159,6 +173,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     variables_dir = COUNTRY_DIR / "variables"
     _social_security_input_compatibility = True
     _ltss_home_share_sync = True
+    _ltss_input_sync = True
     auto_carry_over_input_variables = True
     basic_inputs = [
         "state_name",
@@ -168,6 +183,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     modelled_policies = COUNTRY_DIR / "programs.yaml"
 
     def preprocess_situation(self, situation, default_period=None):
+        import math
+        import numpy as np
+
         situation = infer_missing_marital_units(situation, default_period, self)
         people = situation.get("people")
         if isinstance(people, dict):
@@ -223,28 +241,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 isinstance(p_data, dict) and num_key in p_data
                 for p_data in people.values()
             ):
-                from policyengine_core import tools as pe_tools
-
-                def _as_period_dict(raw_val):
-                    if isinstance(raw_val, dict):
-                        return raw_val
-                    if raw_val is not None and default_period is not None:
-                        return {str(default_period): raw_val}
-                    return None
-
-                def _try_float(val):
-                    if val is None or isinstance(val, bool):
-                        return None
-                    if isinstance(val, str):
-                        try:
-                            return float(pe_tools.eval_expression(val))
-                        except Exception:
-                            pass
-                    try:
-                        return float(val)
-                    except (TypeError, ValueError):
-                        return None
-
                 for p_data in people.values():
                     if not isinstance(p_data, dict):
                         continue
@@ -323,8 +319,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         per_person_periods[pid] = set()
                 axes = situation.get("axes")
                 if isinstance(axes, (list, tuple)):
-                    import numpy as np
-
                     for ax_group in axes:
                         if not isinstance(ax_group, (list, tuple)):
                             continue
@@ -363,8 +357,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                     p_data[var_name] = target_d
 
             def _mark_explicit_sparse_inputs(var_name, marker_name):
-                import numpy as np
-
                 per_person_periods = {}
                 all_periods = set()
                 person_keys = list(people.keys())
@@ -439,6 +431,174 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             )
             for ssi_key in ("ssi_earned_income", "ssi_unearned_income"):
                 _tag_omitted_sparse_zero_default_inputs(ssi_key, omitted_sentinel=-0.0)
+
+            init_key = "medicaid_ltss_is_initial_eligibility_determination"
+            marker_key = "nm_medicaid_ltss_explicit_initial_determination"
+            axes = situation.get("axes")
+            swept_init_targets = []
+            swept_precision_targets = {k: set() for k, _ in _LTSS_PRECISION_PAIRS}
+            swept_explicit_targets = {k: set() for k, _ in _LTSS_EXPLICIT_MARKER_PAIRS}
+            if isinstance(axes, (list, tuple)):
+                person_keys = list(people.keys())
+                for dim in axes:
+                    if not isinstance(dim, (list, tuple)):
+                        continue
+                    for ax in dim:
+                        if not isinstance(ax, dict):
+                            continue
+                        ax_name = ax.get("name")
+                        ax_idx = ax.get("index", 0)
+                        ax_p = ax.get("period") or default_period
+                        if (
+                            ax_p is not None
+                            and isinstance(ax_idx, (int, np.integer))
+                            and not isinstance(ax_idx, bool)
+                            and 0 <= int(ax_idx) < len(person_keys)
+                        ):
+                            target = (person_keys[int(ax_idx)], str(ax_p))
+                            if ax_name == init_key:
+                                swept_init_targets.append(target)
+                            if ax_name in swept_precision_targets:
+                                swept_precision_targets[ax_name].add(target)
+                            if ax_name in swept_explicit_targets:
+                                swept_explicit_targets[ax_name].add(target)
+            if swept_init_targets or any(
+                isinstance(p_data, dict) and init_key in p_data
+                for p_data in people.values()
+            ):
+                for p_data in people.values():
+                    if not isinstance(p_data, dict) or init_key not in p_data:
+                        continue
+                    if marker_key in p_data:
+                        continue
+                    raw_init = p_data.get(init_key)
+                    if isinstance(raw_init, dict):
+                        marker_dict = {}
+                        for p_str, val in raw_init.items():
+                            if val is None:
+                                continue
+                            marker_dict[str(p_str)] = 1 if bool(val) else -1
+                        if marker_dict:
+                            p_data[marker_key] = marker_dict
+                    elif raw_init is not None and default_period is not None:
+                        p_data[marker_key] = {
+                            str(default_period): 1 if bool(raw_init) else -1
+                        }
+                for pid, ax_p_str in swept_init_targets:
+                    p_data = people.get(pid)
+                    if not isinstance(p_data, dict):
+                        continue
+                    existing = p_data.get(marker_key)
+                    if isinstance(existing, dict):
+                        existing.setdefault(ax_p_str, 1)
+                    elif existing is None:
+                        p_data[marker_key] = {ax_p_str: 1}
+            for base_key, m_key in _LTSS_EXPLICIT_MARKER_PAIRS:
+                swept_m = swept_explicit_targets[base_key]
+                if not swept_m and not any(
+                    isinstance(p_data, dict) and base_key in p_data
+                    for p_data in people.values()
+                ):
+                    continue
+                for pid, p_data in people.items():
+                    if (
+                        not isinstance(p_data, dict)
+                        or base_key not in p_data
+                        or m_key in p_data
+                    ):
+                        continue
+                    raw_val = p_data.get(base_key)
+                    if isinstance(raw_val, dict):
+                        m_dict = {
+                            str(p_str): True
+                            for p_str, v in raw_val.items()
+                            if v is not None
+                        }
+                        if m_dict:
+                            p_data[m_key] = m_dict
+                    elif raw_val is not None and default_period is not None:
+                        p_data[m_key] = {str(default_period): True}
+                for pid, ax_p_str in swept_m:
+                    p_data = people.get(pid)
+                    if not isinstance(p_data, dict):
+                        continue
+                    existing_m = p_data.get(m_key)
+                    if isinstance(existing_m, dict):
+                        existing_m.setdefault(ax_p_str, True)
+                    elif existing_m is None:
+                        p_data[m_key] = {ax_p_str: True}
+            for base_key, res_key in _LTSS_PRECISION_PAIRS:
+                if not any(
+                    isinstance(p_data, dict) and base_key in p_data
+                    for p_data in people.values()
+                ):
+                    continue
+                swept_set = swept_precision_targets[base_key]
+                force_write = (
+                    (base_key in _LTSS_DERIVED_PRECISION_KEYS)
+                    or (
+                        base_key
+                        in (
+                            "medicaid_ltss_home_market_value",
+                            "medicaid_ltss_home_encumbrances",
+                        )
+                    )
+                    or bool(swept_set)
+                )
+                for pid, p_data in people.items():
+                    if (
+                        not isinstance(p_data, dict)
+                        or base_key not in p_data
+                        or res_key in p_data
+                    ):
+                        continue
+                    raw_val = p_data.get(base_key)
+                    if isinstance(raw_val, dict):
+                        res_dict = {}
+                        any_nonzero = False
+                        for p_str, v in raw_val.items():
+                            if (
+                                v is None
+                                or isinstance(v, bool)
+                                or (pid, str(p_str)) in swept_set
+                            ):
+                                continue
+                            try:
+                                if isinstance(v, str):
+                                    from policyengine_core.tools import eval_expression
+
+                                    fv = float(eval_expression(v))
+                                else:
+                                    fv = float(v)
+                            except Exception:
+                                continue
+                            if not math.isfinite(fv):
+                                continue
+                            lo = float(np.float32(fv - float(np.float32(fv))))
+                            res_dict[str(p_str)] = lo
+                            if lo != 0.0:
+                                any_nonzero = True
+                        if res_dict and (any_nonzero or force_write):
+                            p_data[res_key] = res_dict
+                    elif (
+                        raw_val is not None
+                        and not isinstance(raw_val, bool)
+                        and default_period is not None
+                        and (pid, str(default_period)) not in swept_set
+                    ):
+                        try:
+                            if isinstance(raw_val, str):
+                                from policyengine_core.tools import eval_expression
+
+                                fv = float(eval_expression(raw_val))
+                            else:
+                                fv = float(raw_val)
+                        except Exception:
+                            fv = float("nan")
+                        if math.isfinite(fv):
+                            lo = float(np.float32(fv - float(np.float32(fv))))
+                            if lo != 0.0 or force_write:
+                                p_data[res_key] = {str(default_period): lo}
         return situation
 
     def __init__(
@@ -905,6 +1065,7 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
                     ) | {(self.branch_name, pe_periods.period(period))}
             except Exception:
                 pass
+        _sync_ltss_set_input(self, super().set_input, variable_name, period, value)
 
 
 def _download_or_explain(dataset_str, download):
@@ -1153,6 +1314,7 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
                     ) | {(self.branch_name, pe_periods.period(period))}
             except Exception:
                 pass
+        _sync_ltss_set_input(self, super().set_input, variable_name, period, value)
 
 
 class IndividualSim(CoreIndividualSim):  # Deprecated

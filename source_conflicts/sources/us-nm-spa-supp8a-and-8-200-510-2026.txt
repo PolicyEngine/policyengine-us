@@ -1,0 +1,92 @@
+Source: https://www.hsd.state.nm.us/wp-content/uploads/State-Plan-Pages-searchable-031121.pdf#page=102 ; https://www.hsd.state.nm.us/wp-content/uploads/State-Plan-Pages-searchable-031121.pdf#page=176 ; https://www.srca.nm.gov/nmac-home/new-mexico-register/volume-xxxvii-issue-16/adopted-rules-issue-16/
+Extracted: Verbatim transcription from Approved New Mexico Medicaid State Plan Attachment 2.6-A Page 4b (TN 00-10, approved Dec. 14, 2000, eff. July 1, 2000; PDF p. 102) and Supplement 8a to Attachment 2.6-A Page 1 (TN 91-19, approved Jan. 15, 1992, eff. Oct. 1, 1991; PDF p. 176), plus PDF text extraction from New Mexico Register Vol. XXXVII Issue 16 (8.200.510.11-.12 NMAC, eff. Sept. 1, 2026) on 2026-12-03
+
+=== New Mexico Medicaid State Plan, Attachment 2.6-A, Page 4b (TN No. 00-10, Approved 12-14-00, Effective 07-01-00; PDF p. 102) ===
+State: New Mexico
+1924 of the Act
+3. In addition to the amounts under item 2., the following monthly amounts are deducted from the remaining income of an institutionalized individual with a community spouse:
+a. The monthly income allowance for the community spouse, calculated using the formula in §1924(d)(2), is the amount by which the maintenance needs standard exceeds the community spouse's income. The maintenance needs standard cannot exceed the maximum prescribed in §1924(d)(3)(C). The maintenance needs standard consists of a poverty level component plus an excess shelter allowance.
+_____ The poverty level component is calculated using the applicable percentage (set out §1924(d)(3)(B) of the Act) of the official poverty level.
+_____ The poverty level component is calculated using a percentage greater than the applicable percentage, equal to _____%, of the official poverty level (still subject to maximum maintenance needs standard).
+__X__ The maintenance needs standard for all community spouses is set at the maximum permitted by §1924(d)(3)(C).
+Except that, when applicable, the State will set the community spouse's monthly income allowance at the amount by which exceptional maintenance needs, established at a fair hearing, exceed the community spouse's income, or at the amount of any court-ordered support.
+
+=== New Mexico Medicaid State Plan, Supplement 8a to Attachment 2.6-A, Page 1 (TN No. 91-19, Approved Jan. 15, 1992, Effective Oct. 1, 1991; PDF p. 176) ===
+STATE PLAN UNDER TITLE XIX OF THE SOCIAL SECURITY ACT
+State: NEW MEXICO
+MORE LIBERAL METHODS OF TREATING INCOME UNDER SECTION 1902(r)(2) OF THE ACT*
+[ ] Section 1902(f) State    [X] Non-Section 1902(f) State
+For individuals in institutions, who are eligible under a special income cap, the state uses the following more liberal income policy.
+For married individuals, there is a rebuttable presumption that the total monthly income received by spouses is community property income. One half of the total community income will be attributed to the spouse at home. If the spouse at home receives more than one half of the total community income in his or her name, only the institutionalized spouse's income in his/her name will be considered for eligibility purposes. Community property principles are applicable only for purposes of establishing eligibility.
+This policy will not apply in any situation where use of the rule would result in an individual not being eligible for Medicaid where he would have been eligible using name-on-the-check methodology.
+Noone whose income exceeds the FFP limits of 300% of the current SSI FBR will be made eligible by use of this more liberal income eligibility methodology. For married institutionalized individuals with more income in their own name than the spouse at home, this test will be done using their community property share (1/2) of the total community income.
+*More liberal methods may not result in exceeding gross income limitations under section 1903(f).
+
+=== New Mexico Register Vol. XXXVII Issue 16 (8.200.510.11-.12 NMAC, eff. 9/1/2026) ===
+On or after January 1, 2024, the state minimum is $31,290 and the federal maximum CSRA is $154,140.
+KK.
+On or after January 1, 2025, the state minimum is $31,584 and the federal maximum CSRA is $157,920.
+LL.
+On or after January 1, 2026, the state minimum is $32,532 and the federal maximum CSRA is $162,660.
+[8.200.510.11 NMAC - Rp, 8.200.510.11 NMAC, 7/1/2015; A/E, 1/1/2016; A/E, 3/1/2017; A/E, 8/30/2018; A/E, 4/11/2019; A, 7/30/2019; A/E, 8/11/2020; A, 12/15/2020; A/E, 4/1/2021; A, 9/1/2021; A/E, 4/1/2022; A, 8/9/2022; A/E, 4/1/2023; A/E, 4/1/2024; A, 8/1/2024; A/E, 4/1/2025; A, 8/1/2025; A/E, 4/1/2026; A, 9/1/2026]
+8.200.510.12
+POST-ELIGIBILITY CALCULATION (MEDICAL CARE CREDIT): Apply applicable deductions in the order listed below when determining the medical care credit for an institutionalized spouse.
+DEDUCTION
+AMOUNT
+A.
+Personal needs allowance for institutionalized spouse:
+July 1, [2024] 2025
+[$94] $97
+B.
+Minimum monthly maintenance needs allowance (MMMNA):
+July 1, [2024] 2025
+[$2,555] $2,643.75
+C.
+The community spouse monthly income allowance (CSMIA) is calculated by subtracting the community spouse's gross income from the MMMNA:
+(1)
+If allowable shelter expenses of the community spouse exceeds the minimum allowance then deduct an excess shelter allowance from community spouse's income that includes: expenses for rent; mortgage (including interest and principal); taxes and insurance; any maintenance charge for a condominium or cooperative; and an amount for utilities (if not part of maintenance charge above); use the standard utility allowance (SUA) deduction used in the food stamp program for the utility allowance.
+July 1, [2024] 2025
+[$766.50] $793.13
+(2)
+Excess shelter allowance may not exceed the maximum:
+(a) Jan. 1, 2026 $1,422.75
+[(a)] (b) Jan. 1, 2025 $1,393
+[(b)] (c) Jan. 1, 2024 $1,388.50
+[(c)] (d) July 1, 2023 $1,251
+[(d)] (e) Jan. 1, 2023 $1,427
+[(e)] (f) July 1, 2022 $1,146
+[(f)] (g) Jan. 1, 2022 $1,257
+[(g)] (h) July 1, 2021 $1,082
+[(h)] (i) Jan. 1, 2021 $1,105
+D.
+Any extra maintenance allowance ordered by a court of jurisdiction or a state administrative hearing officer.
+E.
+Dependent family member income allowance (if applicable) calculated as follows: 1/3 X MMMNA - dependent member's income).
+F.
+Non-covered medical expenses.
+G.
+The maximum total of the community spouse monthly income allowance and excess shelter deduction may not exceed [$3,853.50] $4,066.50.
+
+=== N.M. Admin. Code 8.281.500.15(B)(1)(h) (https://www.srca.nm.gov/parts/title08/08.281.0500.html) ===
+(h) When the amount of the couple's total countable resources has been determined, the resulting amount is divided by two to determine the spousal shares. The community spouse is entitled to their spousal share or the MAD minimum resource allowance, whichever is greater, up to the applicable federal maximum standard or an amount determined at a HSD administrative hearing or an amount transferred pursuant to a district court order. The CSRA is the amount by which the greatest of the spousal shares or state minimum resource allowance exceeds the amount of resources otherwise available to the community spouse without regard to such an allowance. The CSRA remains in effect until one of the spouses dies. The remainder of the couple's total countable resources in excess of the CSRA is considered available to the institutionalized spouse.
+
+=== NMSA 1978, Section 27-2-12.2 (Laws 1989, ch. 74, § 1; codified compilation transcription at https://openjurist.org/state-code/nm/27/27-2-12.2; see also 1998 Regular Session HB 208, https://www.nmlegis.gov/sessions/98%20Regular/bills/house/HB0208.html) ===
+27-2-12.2. MEDICAL ASSISTANCE PROGRAM -- ELIGIBILITY OF MARRIED INDIVIDUALS.--For the purpose of determining medical assistance for institutional care program eligibility under the Public Assistance Act, the community spouse resource allowance for a community spouse as defined and authorized by the federal Medicare Catastrophic Coverage Act of 1988 shall be a minimum of thirty thousand dollars ($30,000).
+
+=== N.M. Admin. Code 8.200.510.11(A) NMAC (historical 1989 CSRA row) ===
+COMMUNITY SPOUSE RESOURCE ALLOWANCE (CSRA): The CSRA standard varies based on when the applicant or recipient become institutionalized for a continuous period. The CSRA remains constant even if it was calculated prior to submission of a formal MAP application. If institutionalization began:
+A. Between September 30, 1989 and December 31, 1989, the state maximum CSRA is $30,000 and the federal maximum CRSA is $60,000.
+
+=== N.M. Admin. Code § 8.281.500.15(B)(1) & (B)(1)(f) (First-of-Month Resource Snapshot Timing vs. 42 U.S.C. § 1396r-5(c)(1)(A), verbatim from official NMAC PDF https://www.srca.nm.gov/wp-content/uploads/attachments/08.281.0500.pdf#page=18) ===
+"(1) Resource assessment: A resource assessment must be completed to evaluate a couple's resources as of the first moment of the first day of the month one member of the married couple is institutionalized for a continuous period of at least 30 consecutive days beginning on or after September 30, 1989."
+"(f) Assessments include the total value of the couple's countable resources held jointly or separately as of the first moment of the first day of the month one spouse became institutionalized for a continuous period of at least 30 consecutive days beginning on or after September 30, 1989."
+
+=== 42 U.S.C. § 1382a(a)(1)(B) & § 411(a)(11) vs. TennCare ABD Earned Income Manual (p. 6) & SSA POMS SI 00820.210(A)(3) (Positive Self-Employment NESE 0.9235 Factor) ===
+42 U.S.C. § 1382a(a)(1)(B) (verbatim, https://uscode.house.gov/us/usc/119-120/t42/s1382a/): "net earnings from self-employment, as defined in section 411 of this title (without the application of the second and third sentences following subsection (a)(11), the last paragraph of subsection (a), and section 410(j)(3) of this title), including earnings for services described in paragraphs (4), (5), and (6) of subsection (c);"
+42 U.S.C. § 411(a)(11) (verbatim, https://uscode.house.gov/us/usc/119-120/t42/s411/): "in lieu of the deduction provided by section 164(f) of the Internal Revenue Code of 1986 (relating to deduction for one-half of self-employment taxes), there shall be allowed a deduction equal to the product of— (A) the taxpayer's net earnings from self-employment for the taxable year (determined without regard to this paragraph), and (B) one-half of the sum of the rates imposed by subsections (a) and (b) of section 1401 of such Code for such year;"
+TennCare ABD Earned Income Manual, Policy Manual Number 110.025 (Nov. 1, 2021), p. 6 (verbatim, https://www.tn.gov/content/dam/tn/tenncare/documents/ABDEarnedIncome.pdf#page=6): "Verify net earnings from self-employment on Schedule SE. The amount of net earnings from self-employment that should be reported based on a Schedule SE may be found under: Section A, line 4; or Section B, line 4.c. If line 4 or 4.c. show a positive amount of less than $400, then line 3 is used even if the amount on line 3 is greater than $400."
+SSA POMS SI 00820.210(A)(3) (verbatim, https://secure.ssa.gov/poms.nsf/lnx/0500820210): "For taxable years beginning after 1989, a 7.65 percent deduction is applied to net profit in determining NESE. Therefore, net profit is multiplied by .9235 to determine NESE. ... NOTE: This deduction recognizes, as a business expense, part of the Social Security taxes paid. If Social Security tax is not paid (e.g., in situations involving less than $400 per year in NESE, net losses, and when no tax return is filed), the deduction does not apply."
+
+=== 42 U.S.C. § 1396r-5(g) vs. Historical CMS Spousal Impoverishment CIBs (2010, 2011, 2016, 2020, 2023 CSRA Bounds) ===
+42 U.S.C. § 1396r-5(g) (verbatim, https://uscode.house.gov/us/usc/119-120/t42/s1396r-5/): "For services furnished during a calendar year after 1989, the dollar amounts specified in subsections (d)(3)(C), (f)(2)(A)(i), and (f)(2)(A)(ii)(II) shall be increased by the same percentage as the percentage increase in the consumer price index for all urban consumers (all items; U.S. city average) between September 1988 and the September before the calendar year involved."
+BLS CPI-U NSA (CUUR0000SA0, Sept. 1988 = 119.8; Sept. 2019 = 256.759; Sept. 2022 = 296.808; Sept. 2026 = 336.940): Applying 42 U.S.C. § 1396r-5(g) with $12/$60 rounding yields $25,716/$128,580 for 2020, $29,736/$148,680 for 2023, and $33,756/$168,780 for 2027 (and $21,636/$108,180 for 2010, $21,876/$109,380 for 2011, $23,832/$119,160 for 2016; matching CMS identically in 2024-2026), whereas CMS Informational Bulletins published $25,728/$128,640 for 2020 (cib062420-new.pdf#page=2), $29,724/$148,620 for 2023, $21,912/$109,560 for 2010-2011, $23,844/$119,220 for 2016, and $33,744/$168,720 for 2027 (cib11242026.pdf#page=3). PolicyEngine US follows the statute-first 42 U.S.C. § 1396r-5(g) CPI-U values consistently across all years including 2027 ($33,756/$168,780).

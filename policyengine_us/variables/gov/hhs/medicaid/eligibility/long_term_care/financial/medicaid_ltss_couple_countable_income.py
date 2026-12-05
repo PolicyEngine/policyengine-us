@@ -423,9 +423,21 @@ class medicaid_ltss_couple_countable_income(Variable):
                 e_cov - e_cov_dep,
                 0.0,
             )
+            is_temp_hosp_from_ltss_facility = person(
+                "medicaid_ltss_is_temporary_hospitalization_from_nursing_facility",
+                period,
+            ) | person(
+                "medicaid_ltss_is_temporary_hospitalization_from_icf_iid",
+                period,
+            )
             e_no_qit = (
                 person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
                 | person("or_medicaid_ltss_income_trust_invalid", period)
+                | (
+                    (state == states.TN)
+                    & person("medicaid_ltss_is_hospital_inpatient", period)
+                    & (~is_temp_hosp_from_ltss_facility)
+                )
                 | (state == states.WA)
                 | (state == states.CO)
             )
@@ -435,23 +447,7 @@ class medicaid_ltss_couple_countable_income(Variable):
                 own_earned,
             )
         if np.any(used_annual_unearned):
-            unearned_sources = parameters(year).gov.ssa.ssi.income.sources.unearned
             raw_u_sum = np.zeros_like(own_unearned, dtype=np.float64)
-            for source in unearned_sources:
-                val = (
-                    _exact_annual_64(source)
-                    if source in tbs_vars
-                    else np.full_like(
-                        own_unearned,
-                        float(
-                            person.simulation.tax_benefit_system.parameters.get_child(
-                                source
-                            )(year)
-                        ),
-                        dtype=np.float64,
-                    )
-                )
-                raw_u_sum = raw_u_sum + np.maximum(val, 0.0)
             n_people_u = len(own_unearned)
             if not _is_unmodified_baseline("ssi_unearned_income", year):
                 ssi_u_override_mask = np.ones(n_people_u, dtype=bool)
@@ -609,6 +605,25 @@ class medicaid_ltss_couple_countable_income(Variable):
                             ssi_u_override_mask = (arr_u_f32 != 0.0) | (
                                 ~np.signbit(arr_u_f32)
                             )
+                if np.any(used_annual_unearned & (~ssi_u_override_mask)):
+                    unearned_sources = parameters(
+                        year
+                    ).gov.ssa.ssi.income.sources.unearned
+                    for source in unearned_sources:
+                        val = (
+                            _exact_annual_64(source)
+                            if source in tbs_vars
+                            else np.full_like(
+                                own_unearned,
+                                float(
+                                    person.simulation.tax_benefit_system.parameters.get_child(
+                                        source
+                                    )(year)
+                                ),
+                                dtype=np.float64,
+                            )
+                        )
+                        raw_u_sum = raw_u_sum + np.maximum(val, 0.0)
             ssi_u_val = _recover_cents(person("ssi_unearned_income", year))
             g_u = np.maximum(
                 where(ssi_u_override_mask, ssi_u_val, raw_u_sum)
@@ -661,10 +676,22 @@ class medicaid_ltss_couple_countable_income(Variable):
                 u_cov - u_cov_dep,
                 0.0,
             )
+            is_temp_hosp_from_ltss_u = person(
+                "medicaid_ltss_is_temporary_hospitalization_from_nursing_facility",
+                period,
+            ) | person(
+                "medicaid_ltss_is_temporary_hospitalization_from_icf_iid",
+                period,
+            )
             u_no_qit = (
                 person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
                 | person("co_medicaid_ltss_income_trust_invalid", period)
                 | person("or_medicaid_ltss_income_trust_invalid", period)
+                | (
+                    (state == states.TN)
+                    & person("medicaid_ltss_is_hospital_inpatient", period)
+                    & (~is_temp_hosp_from_ltss_u)
+                )
                 | (state == states.WA)
             )
             own_unearned = where(

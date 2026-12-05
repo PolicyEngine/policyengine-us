@@ -28,7 +28,14 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         "deposits leave Colorado earned income unchanged. Oregon requires "
         "an Income Cap Trust to contain all of the individual's monthly "
         "income under OAR 461-145-0540(9)(c) and ODHS IM-26-010; partial "
-        "deposits invalidate both streams."
+        "deposits invalidate both streams. Tennessee does not permit "
+        "Qualified Income Trusts for standalone Institutional Medicaid Hospital "
+        "(acute-care hospital inpatient) applicants under TennCare Policy "
+        "115.015 (p. 3), so earned-income deposits leave standalone Tennessee "
+        "hospital inpatient income unchanged unless "
+        "medicaid_ltss_is_temporary_hospitalization_from_nursing_facility or "
+        "medicaid_ltss_is_temporary_hospitalization_from_icf_iid is true "
+        "(TennCare MCO Contract p. 91)."
     )
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/f-6800-qualified-income-trust",
@@ -40,6 +47,7 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-03.2",
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0540",
         "https://www.oregon.gov/odhs/transmittals/oeptransmittals/im26010.pdf#page=2",
+        "https://www.tn.gov/content/dam/tn/tenncare/documents/InstitutionalMedicaid.pdf#page=3",
     )
 
     def formula(person, period, parameters):
@@ -148,9 +156,22 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         state = person.household("state_code", period)
         states = state.possible_values
         base_net = income - deposits
+        is_temp_hosp_from_ltss_facility = person(
+            "medicaid_ltss_is_temporary_hospitalization_from_nursing_facility",
+            period,
+        ) | person(
+            "medicaid_ltss_is_temporary_hospitalization_from_icf_iid",
+            period,
+        )
+        tn_hospital_no_qit = (
+            (state == states.TN)
+            & person("medicaid_ltss_is_hospital_inpatient", period)
+            & (~is_temp_hosp_from_ltss_facility)
+        )
         return where(
             invalid_opening_deposit
             | or_invalid_trust
+            | tn_hospital_no_qit
             | (state == states.WA)
             | (state == states.CO),
             income,

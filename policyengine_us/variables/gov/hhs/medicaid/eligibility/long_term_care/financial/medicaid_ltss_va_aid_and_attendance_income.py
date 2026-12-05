@@ -18,13 +18,20 @@ class medicaid_ltss_va_aid_and_attendance_income(Variable):
         "Policy Manual § 2499 (covering both VA Aid and Attendance and VA "
         "Housebound Allowance), 405 IAC 2-1.1-5(g) and Indiana Medicaid PM "
         "2840.10.10 (covering both VA Aid and Attendance and VA Housebound "
-        "Allowance), and IDAPA 16.03.05.720.04.c (Idaho), these non-income "
-        "VA allowances are excluded from countable income for institutional "
-        "Medicaid LTSS eligibility. (Report Veterans Affairs Unusual "
-        "Medical Expense reimbursements under 20 CFR 416.1103(a)(7) and "
-        "GA PAMMS § 2499 in medicaid_ltss_excluded_non_income without "
-        "duplicating them here.) Any portion also deposited into a "
-        "qualified income trust must be reported in "
+        "Allowance), IDAPA 16.03.05.720.04.c (Idaho), A.A.C. R9-28-408(B) "
+        "(Arizona), Tenn. Comp. R. & Regs. 1200-13-20-.06(3)(b)61.(i) "
+        "(Tennessee, covering VA Aid and Attendance and Housebound "
+        "Allowances; VA unusual medical expense reimbursements and reduced "
+        "$90 pensions are reported in medicaid_ltss_excluded_non_income), "
+        "and N.M. Admin. Code § 8.281.500.19(B)(4) (New Mexico; VA unusual "
+        "medical expense reimbursements are reported in "
+        "medicaid_ltss_excluded_non_income), these "
+        "non-income VA allowances are excluded from countable income for "
+        "institutional Medicaid LTSS eligibility. (Report Veterans Affairs "
+        "Unusual Medical Expense reimbursements under 20 CFR 416.1103(a)(7) "
+        "and GA PAMMS § 2499 in medicaid_ltss_excluded_non_income without "
+        "duplicating them here.) Any portion also "
+        "deposited into a qualified income trust must be reported in "
         "medicaid_ltss_exempt_unearned_income_deposited_to_qit so it is not "
         "deducted twice."
     )
@@ -37,4 +44,7 @@ class medicaid_ltss_va_aid_and_attendance_income(Variable):
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5",
         "https://www.in.gov/dA/0080ff1385/Medicaid_PM_2800.pdf?language_id=1#page=32",
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=47",
+        "https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R9-28-408",
+        "https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.06",
+        "https://www.srca.nm.gov/parts/title08/08.281.0500.html",
     )

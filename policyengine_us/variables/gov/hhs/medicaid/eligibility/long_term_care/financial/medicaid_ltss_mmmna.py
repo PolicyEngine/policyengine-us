@@ -11,8 +11,15 @@ class medicaid_ltss_mmmna(Variable):
     documentation = (
         "Calculates the community spouse minimum monthly maintenance needs "
         "allowance standard for the modeled states. Texas (TX Appendix XXXI; "
-        "MEPD J-7200) and Georgia (GA DHS Medicaid Policy Manual § 2554 and "
-        "Appendix A1 Chart A1.10) pay the federal maximum as a flat spousal "
+        "MEPD J-7200), Georgia (GA DHS Medicaid Policy Manual § 2554 and "
+        "Appendix A1 Chart A1.10), and New Mexico (Approved New Mexico "
+        "Medicaid State Plan Attachment 2.6-A, Page 4b, TN 00-10, approved "
+        "Dec. 14, 2000, eff. July 1, 2000, published at State Plan PDF "
+        "p. 102, electing the federal maximum permitted under 42 USC "
+        "1396r-5(d)(3)(A) and (C) with no superseding CMS-approved SPA; "
+        "see us-nm:medicaid-ltss-mmmna-flat-max-vs-shelter-formula for the "
+        "divergent shelter formula in N.M. Admin. Code § 8.200.510.12) pay "
+        "the federal maximum as a flat spousal "
         "allowance. Delaware, New Jersey (N.J.A.C. 10:71-5.7(c); DMAHS "
         "Medicaid Communication No. 26-05), Florida (Fla. Admin. Code Ann. "
         "R. 65A-1.716(5)(c)2-5), Colorado (10 CCR 2505-10 § 8.100.7.Q), "
@@ -20,11 +27,14 @@ class medicaid_ltss_mmmna(Variable):
         "Oregon (OAR 461-160-0620(3)(d)(A)), Alabama (42 USC "
         "1396r-5(d)(3)-(4); Ala. Admin. Code r. 560-X-25-.16(7)), Indiana "
         "(405 IAC 2-3-17(b)(2), following exact federal arithmetic rather "
-        "than FSSA's rounded table figures), and Idaho (IDAPA "
+        "than FSSA's rounded table figures), Idaho (IDAPA "
         "16.03.05.725.01-.02, using the SNAP utility allowance reduced for "
         "utilities already included in condo or co-op fees; Idaho rounds "
         "only the later spousal income allocation after subtracting spouse "
-        "income) "
+        "income), Arizona (A.A.C. R9-28-410(C)(4), following exact "
+        "federal arithmetic rather than rounded manual shelter figures), "
+        "and Tennessee (Tenn. Comp. R. & Regs. 1200-13-20-.08(5)(m)3, "
+        "formerly (l)3) "
         "use the federal statutory arithmetic (150% FPL minimum and 30% "
         "shelter threshold under 42 USC 1396r-5(d)(3)-(4); Ohio follows the "
         "federal statutory minimum on actual qualifying shelter expenses "
@@ -72,6 +82,11 @@ class medicaid_ltss_mmmna(Variable):
         "https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a1/2026-abd-limits/",
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-17",
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=50",
+        "https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R9-28-410",
+        "https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.08",
+        "https://www.srca.nm.gov/parts/title08/08.281.0500.html",
+        "https://www.hsd.state.nm.us/wp-content/uploads/State-Plan-Pages-searchable-031121.pdf#page=102",
+        "https://www.srca.nm.gov/nmac-home/new-mexico-register/volume-xxxvii-issue-16/adopted-rules-issue-16/",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -102,7 +117,7 @@ class medicaid_ltss_mmmna(Variable):
             p.federal.mmmna.maximum,
         )
         mmmna = where(
-            (state == states.TX) | (state == states.GA),
+            (state == states.TX) | (state == states.GA) | (state == states.NM),
             p.federal.mmmna.maximum,
             formula_mmmna,
         )
