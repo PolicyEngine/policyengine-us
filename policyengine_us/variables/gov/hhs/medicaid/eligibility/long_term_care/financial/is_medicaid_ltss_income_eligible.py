@@ -641,6 +641,29 @@ class is_medicaid_ltss_income_eligible(Variable):
                     if _net_ssi_u and sim_chk is not None:
                         _vars_ce = sim_chk.tax_benefit_system.variables
 
+                        def _ce_is_pure_leaf_alias(v_nm, leaf_set, _vis=frozenset()):
+                            if v_nm in _vis:
+                                return False
+                            if v_nm in leaf_set:
+                                return True
+                            _vobj = _vars_ce.get(v_nm)
+                            if _vobj is None or (
+                                getattr(_vobj, "is_neutralized", False)
+                                or getattr(_vobj, "is_deleted", False)
+                                or getattr(_vobj, "defined_for", None) is not None
+                                or getattr(_vobj, "subtracts", None)
+                                or _vobj.get_formula(target_period.this_year)
+                                is not None
+                            ):
+                                return False
+                            _adds_l = _expand_decl_spec(
+                                getattr(_vobj, "adds", None), target_period.this_year
+                            )
+                            return bool(_adds_l) and all(
+                                _ce_is_pure_leaf_alias(_ch, leaf_set, _vis | {v_nm})
+                                for _ch in _adds_l
+                            )
+
                         def _collect_ce_int_div(v_name, sign_in, ent_k, _seen_ce):
                             if v_name in _seen_ce:
                                 return
@@ -654,18 +677,30 @@ class is_medicaid_ltss_income_eligible(Variable):
                             _cv = _vars_ce.get(v_name)
                             if _cv is None:
                                 return
-                            _ce_h = sim_chk.get_holder(v_name)
-                            if _ce_h is not None and (
-                                target_period.this_year
-                                in set(_ce_h.get_input_periods(branch_name=branch_name))
-                            ):
-                                return
+                            try:
+                                _ab_ce = parameters(
+                                    target_period.this_year
+                                ).gov.abolitions
+                                if v_name in _ab_ce and bool(_ab_ce[v_name]):
+                                    return
+                            except Exception:
+                                pass
                             if (
                                 getattr(_cv, "is_neutralized", False)
                                 or getattr(_cv, "is_deleted", False)
                                 or getattr(_cv, "defined_for", None) is not None
                                 or _cv.get_formula(target_period.this_year) is not None
                             ):
+                                return
+                            _ce_h = sim_chk.get_holder(v_name)
+                            if _ce_h is not None and (
+                                target_period.this_year
+                                in set(_ce_h.get_input_periods(branch_name=branch_name))
+                            ):
+                                if _ce_is_pure_leaf_alias(v_name, _int_leaf_set):
+                                    _cross_ent_int_terms.append((sign_in, v_name, None))
+                                elif _ce_is_pure_leaf_alias(v_name, _div_leaf_set):
+                                    _cross_ent_div_terms.append((sign_in, v_name, None))
                                 return
                             for _ca in _expand_decl_spec(
                                 getattr(_cv, "adds", None), target_period.this_year
@@ -892,9 +927,14 @@ class is_medicaid_ltss_income_eligible(Variable):
                         "tax_exempt_interest_income", yr_p
                     )
                 for _ce_s, _ce_leaf, _ce_ent in _cross_ent_int_terms:
-                    _lv64 = _eval_int_leaf64(_ce_leaf, yr_p)
-                    _grp = getattr(person, _ce_ent, None)
-                    _mapped64 = _grp.sum(_lv64) if _grp is not None else _lv64
+                    if _ce_ent is None:
+                        _mapped64 = _recover_cents(
+                            sim_chk.calculate(_ce_leaf, yr_p, map_to="person")
+                        )
+                    else:
+                        _lv64 = _eval_int_leaf64(_ce_leaf, yr_p)
+                        _grp = getattr(person, _ce_ent, None)
+                        _mapped64 = _grp.sum(_lv64) if _grp is not None else _lv64
                     tot_i = tot_i + float(_ce_s) * _mapped64
                 return np.maximum(tot_i, 0.0)
 
@@ -931,9 +971,14 @@ class is_medicaid_ltss_income_eligible(Variable):
                         "non_qualified_dividend_income", yr_p
                     )
                 for _ce_s, _ce_leaf, _ce_ent in _cross_ent_div_terms:
-                    _lv64 = _eval_div_leaf64(_ce_leaf, yr_p)
-                    _grp = getattr(person, _ce_ent, None)
-                    _mapped64 = _grp.sum(_lv64) if _grp is not None else _lv64
+                    if _ce_ent is None:
+                        _mapped64 = _recover_cents(
+                            sim_chk.calculate(_ce_leaf, yr_p, map_to="person")
+                        )
+                    else:
+                        _lv64 = _eval_div_leaf64(_ce_leaf, yr_p)
+                        _grp = getattr(person, _ce_ent, None)
+                        _mapped64 = _grp.sum(_lv64) if _grp is not None else _lv64
                     tot_d = tot_d + float(_ce_s) * _mapped64
                 return np.maximum(tot_d, 0.0)
 
@@ -1152,20 +1197,32 @@ class is_medicaid_ltss_income_eligible(Variable):
                 ft_cur = (
                     person("is_full_time_student", tp_yr) & ft_age_ok_cur & in_elig_cur
                 )
-                va_pt_cur = (
-                    np.asarray(
-                        person("is_part_time_college_student", tp_yr), dtype=bool
-                    )
-                    if getattr(person, "simulation", None) is not None
-                    and "is_part_time_college_student"
-                    in person.simulation.tax_benefit_system.variables
-                    else np.zeros(person.count, dtype=bool)
+                va_stu_any = np.asarray(
+                    person("is_full_time_student", tp_yr), dtype=bool
                 )
+                _va_stu_sim = getattr(person, "simulation", None)
+                _va_stu_vars = (
+                    _va_stu_sim.tax_benefit_system.variables
+                    if _va_stu_sim is not None
+                    else {}
+                )
+                # Note: `is_full_time_student` already incorporates `is_in_k12_school`
+                # (which imputes True for ages 5-17) while allowing callers to explicitly
+                # pass `is_full_time_student=False`, so do not OR raw `is_in_k12_school`.
+                for _va_stu_v in (
+                    "is_part_time_college_student",
+                    "is_full_time_college_student",
+                    "four_year_college_student",
+                    "technical_institution_student",
+                    "is_in_secondary_school",
+                    "is_in_k12_nonpublic_school",
+                ):
+                    if _va_stu_v in _va_stu_vars:
+                        va_stu_any = va_stu_any | np.asarray(
+                            person(_va_stu_v, tp_yr), dtype=bool
+                        )
                 va_under19_state_student = (
-                    (st_t == st_vals.VA)
-                    & (cur_stu_age < 19)
-                    & in_elig_cur
-                    & (person("is_full_time_student", tp_yr) | va_pt_cur)
+                    (st_t == st_vals.VA) & (cur_stu_age < 19) & in_elig_cur & va_stu_any
                 )
                 stu_att_cur = (
                     np.where(reg_exp_cur, reg_att_cur, reg_att_cur | ft_cur)
@@ -1656,11 +1713,10 @@ class is_medicaid_ltss_income_eligible(Variable):
                 if pa_tbs is not None
                 else None
             )
-            pa_set_is_reformed = bool(
+            pa_set_has_decl = bool(
                 pa_set_var is not None
                 and (
-                    getattr(pa_set_var, "formulas", None)
-                    or getattr(pa_set_var, "adds", None)
+                    getattr(pa_set_var, "adds", None)
                     or getattr(pa_set_var, "subtracts", None)
                 )
             )
@@ -1699,7 +1755,11 @@ class is_medicaid_ltss_income_eligible(Variable):
                         person("medicaid_ltss_is_hospital_inpatient", m_period),
                         dtype=bool,
                     )
-                    m_set_explicit = pa_set_is_reformed or (
+                    m_set_reformed_in_m = pa_set_has_decl or (
+                        pa_set_var is not None
+                        and pa_set_var.get_formula(m_period) is not None
+                    )
+                    m_set_explicit = m_set_reformed_in_m or (
                         m_period in pa_set_input_periods
                     )
                     m_is_non_acute_inst = (

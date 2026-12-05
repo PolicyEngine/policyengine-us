@@ -9131,3 +9131,102 @@ def test_batch8_round13_regressions():
     assert bool(
         sim_r21_ce_exp_zero.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+
+    # R22 P1 #2: Inactive future (2027) setting formula must NOT treat Sep 2026
+    # carried-forward acute setting as an explicit Oct 2026 non-acute readmission.
+    class _Future2027SettingReformR22(Reform):
+        def apply(self):
+            from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_setting import (
+                MedicaidLTSSSetting,
+            )
+
+            class medicaid_ltss_setting(Variable):
+                def formula_2027_01_01(person, period, parameters):
+                    return np.full(person.count, MedicaidLTSSSetting.NONE)
+
+            self.update_variable(medicaid_ltss_setting)
+
+    sim_r22_pa = Simulation(
+        reform=_Future2027SettingReformR22,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "pension_income": {YEAR: 36_000.0},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "NONE",
+                        "2026-09": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_is_hospital_inpatient": {"2026-09": True},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "medicaid_ltss_cost_of_care": {"2026-07": 4_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert not bool(sim_r22_pa.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # R22 P2 #3a: Abolishing subtractive taxsim_dividends keeps $372 dividends excluded -> PASS.
+    sim_r22_abol = Simulation(
+        reform=(
+            _CrossEntDivCancelReform,
+            Reform.from_dict(
+                {"gov.abolitions.taxsim_dividends": {"2026-01-01.2026-12-31": True}},
+                country_id="us",
+            ),
+        ),
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "pension_income": {YEAR: 36_000.0},
+                    "qualified_dividend_income": {YEAR: 372.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_560.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert bool(sim_r22_abol.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # R22 P2 #3b: Positive explicit taxsim_dividends added to SSI unearned retains dividend exclusion -> PASS.
+    class _CrossEntDivAddReformR22(Reform):
+        def apply(self):
+            class ssi_unearned_income(Variable):
+                adds = ["pension_income", "taxsim_dividends"]
+                formula = None
+
+            self.update_variable(ssi_unearned_income)
+
+    sim_r22_add = Simulation(
+        reform=_CrossEntDivAddReformR22,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "pension_income": {YEAR: 36_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_560.0},
+                }
+            },
+            "tax_units": {
+                "tu": {"members": ["a"], "taxsim_dividends": {YEAR: 372.0}},
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert bool(sim_r22_add.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
