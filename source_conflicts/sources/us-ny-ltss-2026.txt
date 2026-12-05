@@ -1,0 +1,20 @@
+Source: 18 NYCRR §§ 360-4.9, 360-4.10 — https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.9 ; https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.10 ; 42 U.S.C. § 1396r-5 — https://www.law.cornell.edu/uscode/text/42/1396r-5 ; NYS DOH GIS 26 MA/03 & GIS 26 MA/05 — https://www.health.ny.gov/health_care/medicaid/publications/docs/gis/26ma03.pdf
+Extraction: Verbatim regulatory text extracted via HTTP GET HTML-to-text from Cornell LII (18 NYCRR §§ 360-4.9, 360-4.10) on 2026-12-05. No editorial commentary.
+
+=== 18 NYCRR § 360-4.9(a)(1)-(5) (Post-eligibility Utilization of Income / Chronic Care NAMI, verbatim) ===
+"For a person in permanent absence status in a medical facility, after MA eligibility is established the person is subject to chronic care budgeting. Under chronic care budgeting, all income must be applied toward the cost of care in the facility, including income disregarded or considered unavailable for the purpose of determining MA eligibility. However, before any income is required to be applied to the person's cost of care, deductions will be made in the following order:
+(a) For an institutionalized person without a community spouse:
+(1) A personal needs allowance of $50 will be allotted to an applicant/recipient who is a resident of a residential health care facility, as defined by article 28 of the Public Health Law, or who is in permanent absence status in an acute care hospital certified under article 28 of the Public Health Law. A personal needs allowance of $35 will be allotted to an applicant/recipient who is a resident of a psychiatric care facility, developmental center, or related intermediate care facility regulated by article 31 of the Mental Hygiene Law. A personal needs allowance equal to the amount of a reduced veteran's pension pursuant to 38 U.S.C. 5503(f), but not to exceed $90, will be allotted to an applicant/recipient who receives such pension or who has elected a greater compensation benefit under 38 CFR 3.701 in lieu of such pension.
+(2) An amount will be deducted to cover third-party health insurance premiums.
+(3) An amount will be set aside to meet any maintenance needs of dependent members of the applicant's/recipient's former family household.
+(4) An amount will be deducted to cover any expenses incurred for medical care, services, supplies, or remedial care for the institutionalized individual not subject to payment under this Title or by a third party.
+(5) The following income received by an applicant/recipient in a residential health care facility is not required to be applied toward the cost of medical care: ... (iii) SSI benefits paid under section 1611(e)(1)(E) of the Social Security Act;"
+
+=== 18 NYCRR § 360-4.10(a)(4)(ii) & (a)(8) (Community Spouse Resource Allowance & MMMNA, verbatim) ===
+"(4) Community spouse resource allowance. ...
+(ii) On and after January 1, 1996, community spouse resource allowance means the amount by which the greatest of the following amount exceeds the total value of the community spouse's resources:
+(a) $74,820;
+(b) the lesser of the spousal share (as defined in paragraph [11] of this subdivision), or $60,000 (as increased annually by the same percentage as the percentage increase in the Federal consumer price index);
+(c) the amount established for support of the community spouse pursuant to a fair hearing under Part 358 of this Title; or
+(d) the amount transferred pursuant to court order for the support of the community spouse."
+"(8) Minimum monthly maintenance needs allowance means an amount equal to $1,500 to be increased annually by the same percentage as the percentage increase in the Federal consumer price index."

@@ -136,6 +136,9 @@ class medicaid_ltss_csra(Variable):
         new_hampshire = state == states.NH
         vermont = state == states.VT
         hawaii = state == states.HI
+        california = state == states.CA
+        new_york = state == states.NY
+        district_of_columbia = state == states.DC
         floor = select(
             [
                 (state == states.TX)
@@ -166,12 +169,14 @@ class medicaid_ltss_csra(Variable):
                 | montana
                 | north_dakota
                 | missouri
-                | new_hampshire,
+                | new_hampshire
+                | district_of_columbia,
                 state == states.DE,
                 washington,
                 south_carolina,
                 wisconsin,
                 connecticut,
+                new_york,
             ],
             [
                 p.federal.csra.minimum,
@@ -180,6 +185,7 @@ class medicaid_ltss_csra(Variable):
                 max_(p.sc.csra.state_minimum, p.federal.csra.minimum),
                 max_(p.wi.csra.minimum, p.federal.csra.minimum),
                 max_(p.ct.csra.minimum, p.federal.csra.minimum),
+                max_(p.ny.csra.state_minimum, p.federal.csra.minimum),
             ],
             default=0,
         )
@@ -369,6 +375,15 @@ class medicaid_ltss_csra(Variable):
         hi_pre_1989 = hawaii & person(
             "hi_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
         )
+        ca_pre_1989 = california & person(
+            "ca_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        ny_pre_1989 = new_york & person(
+            "ny_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        dc_pre_1989 = district_of_columbia & person(
+            "dc_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
         start_year = person(
             "wa_medicaid_ltss_most_recent_institutionalization_start_year", period
         )
@@ -420,7 +435,10 @@ class medicaid_ltss_csra(Variable):
                 | me_pre_1989
                 | nh_pre_1989
                 | vt_pre_1989
-                | hi_pre_1989,
+                | hi_pre_1989
+                | ca_pre_1989
+                | ny_pre_1989
+                | dc_pre_1989,
                 # Candidate: us-ma:medicaid-ltss-csra-unindexed-regulation
                 # Candidate: us-mn:medicaid-ltss-csra-unindexed-statute
                 florida
@@ -433,6 +451,9 @@ class medicaid_ltss_csra(Variable):
                 | maine
                 | vermont
                 | hawaii,
+                # California (W&I Code § 14006.2; ACWDL 26-02): 100% of combined
+                # snapshot countable assets up to the federal maximum ($162,660).
+                california,
                 illinois,
                 louisiana,
                 nevada,
@@ -443,6 +464,7 @@ class medicaid_ltss_csra(Variable):
                 p.federal.csra.maximum,
                 0,
                 p.federal.csra.maximum,
+                np.minimum(np.maximum(snapshot, 0.0), float(p.federal.csra.maximum)),
                 p.il.csra.maximum,
                 where(
                     ~is_initial & (la_prior_award >= 0),
@@ -504,6 +526,9 @@ class medicaid_ltss_csra(Variable):
             | new_hampshire
             | vermont
             | hawaii
+            | california
+            | new_york
+            | district_of_columbia
         )
         valid_onset = (
             (start_year >= 1)

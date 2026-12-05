@@ -1,0 +1,10 @@
+description: California Medi-Cal non-MAGI individual countable asset limit reinstated effective January 1, 2026 under AB 116 (W&I Code § 14006; ACWDL 25-14).
+values:
+  2026-01-01: 130_000
+metadata:
+  unit: currency-USD
+  period: month
+  label: California Medicaid LTSS individual resource limit
+  reference:
+    - title: Cal. Welf. & Inst. Code § 14006 (as amended by AB 116, 2025); DHCS ACWDL 25-14
+      href: https://www.dhcs.ca.gov/services/medi-cal/eligibility/letters/Documents/c25-14.pdf

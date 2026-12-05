@@ -1,0 +1,10 @@
+description: District of Columbia monthly Medically Needy Income Level (MNIL) for a two-person household ($902.00 under 29 DCMR § 9801 and D.C. Code § 4-205.52).
+values:
+  2026-01-01: 902.00
+metadata:
+  unit: currency-USD
+  period: month
+  label: District of Columbia Medicaid LTSS couple MNIL
+  reference:
+    - title: 29 DCMR § 9801; D.C. Code § 4-205.52
+      href: https://dcregs.dc.gov/Common/DCMR/SectionList.aspx?SectionNumber=29-9801

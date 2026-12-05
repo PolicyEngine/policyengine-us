@@ -10976,3 +10976,104 @@
       h10: {members: [hi_mn_spenddown_fail], state_code: {2026: HI}}
   output:
     is_medicaid_ltss_income_eligible: [true, true, false, true, false, true, true, false, true, false]
+
+- name: Batch 16 (CA, NY, DC) income eligibility (CA SOC half-up rounding & $35 PNA; NY Art 28 $50 vs Art 31 $35 PNA & SSI exclusion; DC $2,982 cap & 6-month MN spenddown)
+  period: 2026-07
+  input:
+    people:
+      ca_round_down_pass:
+        # 22 CCR § 50653(a)(2)(D): net $8,035.49 rounds down to $8,035 - $35 PNA = $8,000 <= $8,000 cost -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 8_035.49
+        medicaid_ltss_cost_of_care: 8_000
+      ca_round_up_fail:
+        # 22 CCR § 50653(a)(2)(D): net $8,035.50 rounds half-up to $8,036 - $35 PNA = $8,001 > $8,000 cost -> false.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 8_035.50
+        medicaid_ltss_cost_of_care: 8_000
+      ny_art28_pass:
+        # 18 NYCRR § 360-4.9(a)(1): Art 28 NF $50 PNA -> $8,050 - $50 = $8,000 <= $8,000 -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 8_050
+        medicaid_ltss_cost_of_care: 8_000
+      ny_art31_fail:
+        # 18 NYCRR § 360-4.9(a)(1): Art 31 facility $35 PNA -> $8,050 - $35 = $8,015 > $8,000 -> false.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ny_medicaid_ltss_is_article_31_facility: true
+        medicaid_ltss_reported_gross_unearned_income: 8_050
+        medicaid_ltss_cost_of_care: 8_000
+      ny_ssi_excl_pass:
+        # 42 U.S.C. § 1382(e)(1)(E): $30 SSI excluded -> $8,050 non-SSI - $50 PNA = $8,000 <= $8,000 -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 8_080
+        medicaid_ltss_ssi_income: 30
+        medicaid_ltss_cost_of_care: 8_000
+      dc_300_pass:
+        # 29 DCMR § 9801: $2,982 <= 300% SSI cap -> true without cost of care.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      dc_mn_6mo_pass:
+        # 6-month spenddown: monthly countable ($3,020 - $20) = $3,000; 6-mo excess = 6 * ($3,000 - $856.90) = $12,858.60;
+        # offset = 6 * $2,000 cost + $858.60 one-time bill (counted once) = $12,858.60 -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_020
+        medicaid_ltss_cost_of_care: 2_000
+        medicaid_ltss_medically_needy_expenses: 858.60
+      dc_mn_6mo_fail:
+        # One cent short on one-time bill ($858.59 -> $12,858.59 < $12,858.60) -> false.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_020
+        medicaid_ltss_cost_of_care: 2_000
+        medicaid_ltss_medically_needy_expenses: 858.59
+    marital_units:
+      m1: {members: [ca_round_down_pass]}
+      m2: {members: [ca_round_up_fail]}
+      m3: {members: [ny_art28_pass]}
+      m4: {members: [ny_art31_fail]}
+      m5: {members: [ny_ssi_excl_pass]}
+      m6: {members: [dc_300_pass]}
+      m7: {members: [dc_mn_6mo_pass]}
+      m8: {members: [dc_mn_6mo_fail]}
+    households:
+      h1: {members: [ca_round_down_pass], state_code: {2026: CA}}
+      h2: {members: [ca_round_up_fail], state_code: {2026: CA}}
+      h3: {members: [ny_art28_pass], state_code: {2026: NY}}
+      h4: {members: [ny_art31_fail], state_code: {2026: NY}}
+      h5: {members: [ny_ssi_excl_pass], state_code: {2026: NY}}
+      h6: {members: [dc_300_pass], state_code: {2026: DC}}
+      h7: {members: [dc_mn_6mo_pass], state_code: {2026: DC}}
+      h8: {members: [dc_mn_6mo_fail], state_code: {2026: DC}}
+  output:
+    is_medicaid_ltss_income_eligible: [true, false, true, false, true, true, true, false]

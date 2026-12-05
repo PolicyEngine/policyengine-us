@@ -1,0 +1,10 @@
+description: District of Columbia Medicaid LTSS individual countable resource limit ($4,000 under 29 DCMR § 9802).
+values:
+  2026-01-01: 4_000
+metadata:
+  unit: currency-USD
+  period: month
+  label: District of Columbia Medicaid LTSS individual resource limit
+  reference:
+    - title: 29 DCMR § 9802
+      href: https://dcregs.dc.gov/Common/DCMR/SectionList.aspx?SectionNumber=29-9802

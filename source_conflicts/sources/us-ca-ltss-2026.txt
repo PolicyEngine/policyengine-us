@@ -1,0 +1,22 @@
+Source: Cal. Code Regs. tit. 22, §§ 50555.2, 50605, 50653 — https://www.law.cornell.edu/regulations/california/22-CCR-50605 ; https://www.law.cornell.edu/regulations/california/22-CCR-50653 ; https://www.law.cornell.edu/regulations/california/22-CCR-50555.2 ; 42 U.S.C. § 1396r-5(d)(3)(C), (g) — https://www.law.cornell.edu/uscode/text/42/1396r-5 ; DHCS ACWDL 25-14 & ACWDL 26-02 — https://www.dhcs.ca.gov/services/medi-cal/eligibility/letters/Documents/c26-02.pdf
+Extraction: Verbatim regulatory text extracted via HTTP GET HTML-to-text from Cornell LII (22 CCR §§ 50555.2, 50605, 50653) on 2026-12-05. No editorial commentary.
+
+=== Cal. Code Regs. tit. 22, § 50605(a)(1) (Maintenance Need — Persons in Long-Term Care, verbatim) ===
+"(a) The maintenance need for a member of the MFBU in long-term care shall be either of the following:
+(1) Thirty-five dollars for personal and incidental needs, when the beneficiary will remain in long-term care for the entire calendar month."
+
+=== Cal. Code Regs. tit. 22, § 50653(a)(2) (Share of Cost — LTC, verbatim) ===
+"(2) For MFBUs which include a person in LTC:
+(A) Determine the total countable income available to the MFBU in the month.
+(B) Add to the total countable income any amounts previously deducted in accordance with Sections 50547 through 50554.
+(C) Subtract from the amount determined in (B) the deductions and allocations specified in Sections 50555.1 through 50555.4 and 50563. This is the net nonexempt income available to the MFBU.
+(D) Round the total net nonexempt income determined in (C) to the nearest dollar, with amounts ending in 50 cents or more to the next highest dollar.
+(E) Determine the appropriate maintenance need in accordance with Section 50601.
+(F) Subtract the amount determined in (E) from the amount determined in (D). This amount, if any, is the share of the cost."
+
+=== Cal. Code Regs. tit. 22, § 50555.2(a) (Health Insurance Premiums, verbatim) ===
+"(a) Health insurance premiums shall be deducted if paid by and purchased for any person in the family."
+
+=== 42 U.S.C. § 1396r-5(d)(3)(C) & (g) (Federal Maximum MMMNA Indexing, verbatim) ===
+"(C) Maximum amount.—The minimum monthly maintenance needs allowance established under subparagraph (A) may not exceed $1,500 (subject to adjustment under subsections (e) and (g))."
+"(g) Indexing dollar amounts.—For services furnished during a calendar year after 1989, the dollar amounts specified in subsections (d)(3)(C), (f)(2)(A)(i), and (f)(2)(A)(ii)(II) shall be increased by the same percentage as the percentage increase in the consumer price index for all urban consumers (all items; U.S. city average) between September 1988 and the September before the calendar year involved."

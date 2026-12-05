@@ -41,7 +41,7 @@ STATES = [
     "IA",
     "NV",
     "SC",
-    "CA",
+    "PR",
 ]
 PEOPLE_PER_STATE = 120
 SEED = 9184
@@ -317,7 +317,7 @@ def test_unmodeled_pathway_fails_closed(population):
         assert not base[variable][unmodeled].any(), variable
     assert (base["medicaid_ltss_mmmna"][unmodeled] == 0).all()
     assert (
-        base["medicaid_ltss_financial_pathway"][column("state") == "CA"] == "UNMODELED"
+        base["medicaid_ltss_financial_pathway"][column("state") == "PR"] == "UNMODELED"
     ).all()
 
 
@@ -800,7 +800,7 @@ def election_couples():
     people = []
     for index in range(72):
         regime = index % 9
-        state = ["DE"] * 6 + ["TX", "WA", "CA"]
+        state = ["DE"] * 6 + ["TX", "WA", "PR"]
         couple = {
             "state": state[regime],
             "same_facility": regime not in [4, 5],

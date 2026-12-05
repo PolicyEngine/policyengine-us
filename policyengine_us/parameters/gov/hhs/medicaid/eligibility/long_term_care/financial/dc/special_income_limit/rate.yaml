@@ -1,0 +1,10 @@
+description: District of Columbia Medicaid LTSS special income standard multiplier as a share of the monthly federal SSI benefit rate (300% under 29 DCMR §§ 9800-9801).
+values:
+  2026-01-01: 3.0
+metadata:
+  unit: /1
+  period: month
+  label: District of Columbia Medicaid LTSS special income limit rate
+  reference:
+    - title: 29 DCMR §§ 9800-9801
+      href: https://dcregs.dc.gov/Common/DCMR/SectionList.aspx?SectionNumber=29-9801

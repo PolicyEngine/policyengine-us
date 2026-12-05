@@ -1,0 +1,10 @@
+description: District of Columbia long-term-care medically needy spend-down budget period length in months (6 months under 29 DCMR § 9801).
+values:
+  2026-01-01: 6
+metadata:
+  unit: month
+  period: month
+  label: District of Columbia Medicaid LTSS medically needy budget months
+  reference:
+    - title: 29 DCMR § 9801
+      href: https://dcregs.dc.gov/Common/DCMR/SectionList.aspx?SectionNumber=29-9801

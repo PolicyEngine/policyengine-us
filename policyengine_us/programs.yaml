@@ -398,20 +398,16 @@ programs:
     verified_years: "2026"
     notes: >-
       Opt-in screen of the financial thresholds for Medicaid long-term
-      services and supports: the special income limit, qualified income
-      trusts, Washington's medically needy route, resources, the community
-      spouse resource allowance, home equity, and the community spouse
-      maintenance needs allowance. Income exclusions and couple budgets are
-      derived from each person's gross receipts, deposit facts, and comprehensive
+      services and supports across all 50 states and the District of Columbia
+      (51 jurisdictions): the special income limit, qualified income trusts,
+      medically needy and spenddown routes, resources, the community spouse
+      resource allowance, home equity, and the community spouse maintenance
+      needs allowance. Income exclusions and couple budgets are derived from
+      each person's gross receipts, deposit facts, and comprehensive
       countable-resource inventory; asset classification remains caller-supplied.
       The screen does not feed Medicaid eligibility, enrollment, or benefit
-      values, and states other than Texas, Delaware, Washington, New Jersey,
-      Florida, Colorado, Ohio, Oregon, Alabama, Georgia, Indiana, Idaho,
-      Arizona, Tennessee, New Mexico, South Dakota, Alaska, Mississippi,
-      Oklahoma, Kentucky, Arkansas, Iowa, Nevada, South Carolina, Wyoming,
-      Virginia, Pennsylvania, Michigan, Wisconsin, Rhode Island, Louisiana,
-      West Virginia, Maryland, North Carolina, Kansas, Nebraska, Utah, Montana,
-      North Dakota, Massachusetts, Minnesota, and Missouri are unmodeled.
+      values, and HCBS waiver settings remain fail-closed except where expressly
+      modeled.
     state_implementations:
       - state: TX
         status: partial
@@ -797,6 +793,30 @@ programs:
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.hi
         verified_years: "2026"
         notes: "Institutional Med-QUEST ABD screen (Haw. Code R. §§ 17-1719-11.1, 17-1719-12, 17-1724.1-63, 17-1725.1-43, 17-1725.1-50, 17-1725.1-59, 17-1730.1-11 to -13; HCBS waivers fail closed; no 300% cap; no Miller Trust): pure institutional OCN (100% current HI FPL: $1,500 Jan 2026 / $1,530 eff. Feb. 2026) plus unlimited-ceiling Medically Needy spenddown over $469 MNIL (50% of 2006 HI FPL) offset by monthly LTC cost of care + incurred medical expenses; $75 PNA (SPA HI-24-0012 overriding unamended $50 in HAR § 17-1724.1-63(b)(1)(A)). $2,000 individual / $3,000 couple SSI resource limit, flat federal-maximum CSRA ($162,660 in 2026 per HAR § 17-1725.1-50(a)) with Sept. 30, 1989 pre-MCCA guard (hi_medicaid_ltss_first_institutionalized_before_sept_30_1989) and month-scoped federal spousal refusal, flat federal-maximum MMMNA ($4,066.50 in 2026 per HAR § 17-1724.1-63(b)(2)(A)), and $1,130,000 federal-maximum home equity limit (HAR § 17-1725.1-59(a),(c),(f) CPI-U indexing overriding unindexed $750,000 text; acute-hospital exempt)."
+      - state: CA
+        status: partial
+        name: California Medicaid LTSS financial screen
+        full_name: California Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ca
+        verified_years: "2026"
+        notes: "Institutional Medi-Cal LTC screen (Cal. Welf. & Inst. Code §§ 14005.7, 14006, 14006.15 as amended by AB 116 / Stats. 2025 ch. 21; 22 CCR §§ 50555.2, 50603, 50605, 50653; ACWDL 25-14 & 26-02; HCBS waivers fail closed; no 300% cap; no Miller Trust): institutional LTC Share of Cost (SOC) screen adding back community ABD disregards, deducting health insurance premiums, CSMA/court-ordered spousal support, family allowance, and incurred medical expenses, rounding net nonexempt income to the nearest whole dollar (half-up at $0.50 per 22 CCR § 50653(a)(2)(D)), and subtracting the $35 PNA (22 CCR § 50605(a)(1)), eligible when SOC <= monthly LTC cost of care. Restored 2026 resource limits of $130,000 individual / $195,000 couple (eff. Jan. 1, 2026 per AB 116), snapshot-capped federal-maximum CSRA (min(snapshot, $162,660) in 2026) with Sept. 30, 1989 pre-MCCA guard (ca_medicaid_ltss_first_institutionalized_before_sept_30_1989) and month-scoped federal spousal refusal, flat federal-maximum MMMNA ($4,066.50 in 2026 per 42 U.S.C. § 1396r-5(d)(3)(C),(g) overriding ACWDL 26-02 whole-dollar $4,067), and $1,130,000 federal-maximum home equity limit (acute-hospital exempt)."
+      - state: NY
+        status: partial
+        name: New York Medicaid LTSS financial screen
+        full_name: New York Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ny
+        verified_years: "2026"
+        notes: "Institutional Chronic Care Medicaid screen (N.Y. Soc. Serv. Law §§ 366(2)(a)(1)(iii), 366-c; 18 NYCRR §§ 360-4.9, 360-4.10; GIS 26 MA/03 & 26 MA/05; HCBS waivers fail closed; no 300% cap; no Miller Trust): chronic care Net Available Monthly Income (NAMI) screen excluding SSI under 42 U.S.C. § 1382(e)(1)(E), deducting $50 Article 28 nursing-facility PNA ($35 for Article 31 facilities via ny_medicaid_ltss_is_article_31_facility per 18 NYCRR § 360-4.9(a)(1)), CSMA/court-ordered spousal support, family allowance, health insurance premiums, and incurred medical expenses, eligible when NAMI <= monthly LTC cost of care. 2026 resource limits of $33,038 individual / $44,796 couple, NY statutory CSRA range ($74,820 state minimum to $162,660 federal maximum in 2026 per SSL § 366-c(2)(d), overriding unindexed $60,000 in 18 NYCRR § 360-4.10(a)(4)(ii)) with Sept. 30, 1989 pre-MCCA guard (ny_medicaid_ltss_first_institutionalized_before_sept_30_1989) and month-scoped federal spousal refusal, flat federal-maximum MMMNA ($4,066.50 in 2026 per SSL § 366-c(2)(h)), and $1,130,000 federal-maximum home equity limit (acute-hospital exempt)."
+      - state: DC
+        status: partial
+        name: District of Columbia Medicaid LTSS financial screen
+        full_name: District of Columbia Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.dc
+        verified_years: "2026"
+        notes: "Institutional Medicaid LTC screen (29 DCMR §§ 9800-9802; D.C. Code § 4-205.52; DHCF Transmittal 26-02; HCBS waivers fail closed; no Miller Trust): hybrid 300% SSI special income limit (<= $2,982 in 2026) plus 6-month Medically Needy spenddown of SSI-method countable income over DC MNIL ($856.90 individual / $902.00 couple in 2026) offset by 6 months of recurring LTC cost of care plus one-time incurred medical bills counted once; $109 PNA (DHCF Transmittal 26-02). Resource limits of $4,000 individual / $6,000 couple (29 DCMR § 9802), federal 50%-snapshot CSRA ($32,532-$162,660 in 2026) with Sept. 30, 1989 pre-MCCA guard (dc_medicaid_ltss_first_institutionalized_before_sept_30_1989) and month-scoped federal spousal refusal, exact federal shelter-formula MMMNA, and $1,130,000 federal-maximum home equity limit (acute-hospital exempt)."
   - id: chip
     name: CHIP
     full_name: Children's Health Insurance Program
