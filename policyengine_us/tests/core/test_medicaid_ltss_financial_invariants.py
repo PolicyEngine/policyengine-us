@@ -10629,3 +10629,314 @@ def test_batch8_round30_regressions():
         }
     )
     assert not bool(sim_8.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+
+def test_batch8_round31_regressions():
+    """Verify all 7 Batch 8 Round-31 P2 findings (neutralized monthly alias,
+    annual STOCK inside monthly alias, delegating QIT reform returning baseline,
+    PA hospital span overridden by exact July False, PA readmission isolation
+    across applicants, nested monthly->annual float64 alias precision, and
+    signed offset with only one monthly report)."""
+    from policyengine_core.periods import MONTH, YEAR as YEAR_UNIT
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import QuantityType, Variable
+    from policyengine_us.model_api import USD, Person
+
+    YEAR = "2026"
+    PERIOD = "2026-07"
+
+    # 1. Neutralized monthly child inside monthly alias must evaluate to $0, not +$60/mo.
+    class _NeutralizedMonthlyChildR31(Reform):
+        def apply(self):
+            class r31_neut_child(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "R31 neutralized monthly child"
+                adds = ["pension_income"]
+
+            class r31_mo_alias(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "R31 monthly alias with neutralized child"
+                adds = ["interest_income", "r31_neut_child"]
+
+            if "r31_neut_child" not in self.variables:
+                self.add_variable(r31_neut_child)
+            if "r31_mo_alias" not in self.variables:
+                self.add_variable(r31_mo_alias)
+            self.neutralize_variable("r31_neut_child")
+
+            class ssi_unearned_income(Variable):
+                adds = ["alimony_income", "r31_mo_alias"]
+
+            self.update_variable(ssi_unearned_income)
+
+    sim_1 = Simulation(
+        reform=_NeutralizedMonthlyChildR31,
+        situation={
+            "people": {
+                "pa_neut": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "alimony_income": {YEAR: 36_000.0},
+                    "pension_income": {YEAR: 720.0},
+                    "interest_income": {YEAR: 372.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["pa_neut"]}},
+            "households": {"h": {"members": ["pa_neut"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert bool(sim_1.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 2. Annual STOCK inside a monthly alias must NOT be divided by 12.
+    class _AnnualStockInMonthlyAliasR31(Reform):
+        def apply(self):
+            class r31_ann_stock(Variable):
+                value_type = float
+                entity = Person
+                definition_period = YEAR_UNIT
+                quantity_type = QuantityType.STOCK
+                unit = USD
+                label = "R31 annual stock"
+
+            class r31_mo_stock_alias(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "R31 monthly alias adding annual stock"
+                adds = ["r31_ann_stock"]
+
+            if "r31_ann_stock" not in self.variables:
+                self.add_variable(r31_ann_stock)
+            if "r31_mo_stock_alias" not in self.variables:
+                self.add_variable(r31_mo_stock_alias)
+
+            class ssi_unearned_income(Variable):
+                adds = ["alimony_income", "r31_mo_stock_alias"]
+
+            self.update_variable(ssi_unearned_income)
+
+    sim_2 = Simulation(
+        reform=_AnnualStockInMonthlyAliasR31,
+        situation={
+            "people": {
+                "pa_stock": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "alimony_income": {YEAR: 36_000.0},
+                    "r31_ann_stock": {YEAR: 60.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["pa_stock"]}},
+            "households": {"h": {"members": ["pa_stock"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    # 3000 + 60 = 3060 - 20 - 2555 = 485 * 6 = 2910 > 2550 -> False.
+    assert not bool(sim_2.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 3. Delegating QIT unearned reform returning baseline $3,031 still excludes $31 interest.
+    class _DelegatingQitUnearnedR31(Reform):
+        def apply(self):
+            base_q = self.variables["medicaid_ltss_qit_adjusted_unearned_income"]
+            base_fn = base_q.get_formula("2026-07")
+
+            class medicaid_ltss_qit_adjusted_unearned_income(Variable):
+                def formula(person, period, parameters):
+                    return base_fn(person, period, parameters)
+
+            self.update_variable(medicaid_ltss_qit_adjusted_unearned_income)
+
+    sim_3 = Simulation(
+        reform=_DelegatingQitUnearnedR31,
+        situation={
+            "people": {
+                "pa_qit_del": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "alimony_income": {YEAR: 36_000.0},
+                    "interest_income": {YEAR: 372.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["pa_qit_del"]}},
+            "households": {
+                "h": {"members": ["pa_qit_del"], "state_code": {YEAR: "PA"}}
+            },
+        },
+    )
+    assert bool(sim_3.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 4. PA June-July hospital span overridden by exact July False keeps July NF care costs.
+    sim_4 = Simulation(
+        situation={
+            "people": {
+                "pa_hosp_ov": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-06": "INSTITUTIONAL",
+                        PERIOD: "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_is_hospital_inpatient": {
+                        "month:2026-06:2": True,
+                        PERIOD: False,
+                    },
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_600.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["pa_hosp_ov"]}},
+            "households": {
+                "h": {"members": ["pa_hosp_ov"], "state_code": {YEAR: "PA"}}
+            },
+        }
+    )
+    # 3000 - 20 - 2600 = 380 * 6 = 2280 <= 2550 -> True.
+    assert bool(sim_4.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 5. PA readmission isolation across two applicants (B's May-July span never flips discharged A).
+    sim_5 = Simulation(
+        situation={
+            "people": {
+                "discharged_a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-04": "HCBS",
+                        "month:2026-05:2": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_is_hospital_inpatient": {"month:2026-05:2": True},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 3_500.0},
+                },
+                "readmit_b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"month:2026-05:3": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 3_500.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["discharged_a"]},
+                "m2": {"members": ["readmit_b"]},
+            },
+            "households": {
+                "h1": {"members": ["discharged_a"], "state_code": {YEAR: "PA"}},
+                "h2": {"members": ["readmit_b"], "state_code": {YEAR: "PA"}},
+            },
+        }
+    )
+    assert list(
+        sim_5.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [False, True]
+
+    # 6. Nested monthly alias consuming annual declarative aggregate preserves float64 precision.
+    class _NestedAnnualAggPrecisionR31(Reform):
+        def apply(self):
+            class r31_ann_agg(Variable):
+                value_type = float
+                entity = Person
+                definition_period = YEAR_UNIT
+                unit = USD
+                label = "R31 annual aggregate"
+                adds = ["interest_income"]
+
+            class r31_mo_agg(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "R31 monthly alias of annual aggregate"
+                adds = ["r31_ann_agg"]
+
+            if "r31_ann_agg" not in self.variables:
+                self.add_variable(r31_ann_agg)
+            if "r31_mo_agg" not in self.variables:
+                self.add_variable(r31_mo_agg)
+
+            class ssi_unearned_income(Variable):
+                adds = ["alimony_income", "r31_mo_agg"]
+
+            self.update_variable(ssi_unearned_income)
+
+    sim_6 = Simulation(
+        reform=_NestedAnnualAggPrecisionR31,
+        situation={
+            "people": {
+                "pa_prec": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "alimony_income": {YEAR: 36_000.0},
+                    "taxable_interest_income": {YEAR: 100_000.01},
+                    "tax_exempt_interest_income": {YEAR: 100_000.01},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["pa_prec"]}},
+            "households": {"h": {"members": ["pa_prec"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert bool(sim_6.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 7. Signed -$20 dividend offset preserved when ONLY July dividend report is $0 (no July interest report).
+    class _SignedDivOffsetOneReportR31(Reform):
+        def apply(self):
+            class ssi_unearned_income(Variable):
+                adds = ["alimony_income", "interest_income"]
+                subtracts = ["dividend_income"]
+
+            self.update_variable(ssi_unearned_income)
+
+    sim_7 = Simulation(
+        reform=_SignedDivOffsetOneReportR31,
+        situation={
+            "people": {
+                "pa_signed1": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "alimony_income": {YEAR: 36_000.0},
+                    "interest_income": {YEAR: 360.0},
+                    "dividend_income": {YEAR: 240.0},
+                    "medicaid_ltss_reported_dividend_income": {PERIOD: 0.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_554.99},
+                }
+            },
+            "marital_units": {"m": {"members": ["pa_signed1"]}},
+            "households": {
+                "h": {"members": ["pa_signed1"], "state_code": {YEAR: "PA"}}
+            },
+        },
+    )
+    # Gross = 3000 + 30 - 20 = 3010; signed exclusion = 30 - 20 = 10 -> net unearned = 3000;
+    # 3000 - 20 - 2554.99 = 425.01 * 6 = 2550.06 > 2550 -> False.
+    assert not bool(sim_7.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
