@@ -55,6 +55,14 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
         sil_reformed = False
         sil_h = None
         sil_b = "default"
+        sil_abolished = False
+        try:
+            ab_ok = parameters(period).gov.abolitions
+            sil_abolished = "medicaid_ltss_special_income_limit" in ab_ok and bool(
+                ab_ok["medicaid_ltss_special_income_limit"]
+            )
+        except Exception:
+            pass
         if sim_sil is not None:
             from policyengine_us.system import system as _baseline_system
 
@@ -73,13 +81,26 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
             sil_base_fn = (
                 sil_base_v.get_formula(period) if sil_base_v is not None else None
             )
+            sil_v_end = getattr(sil_v, "end", None) if sil_v is not None else None
+            sil_b_end = (
+                getattr(sil_base_v, "end", None) if sil_base_v is not None else None
+            )
+            sil_end_changed = sil_v_end != sil_b_end and (
+                sil_v_end is not None and str(sil_v_end) < str(period.start)
+            ) != (sil_b_end is not None and str(sil_b_end) < str(period.start))
             sil_reformed = (
-                sil_v is None
+                sil_abolished
+                or sil_end_changed
+                or sil_v is None
                 or sil_base_v is None
                 or getattr(sil_v, "is_neutralized", False)
                 or getattr(sil_v, "is_deleted", False)
                 or getattr(sil_v, "adds", None) is not None
                 or getattr(sil_v, "subtracts", None) is not None
+                or getattr(sil_v, "defined_for", None)
+                != getattr(sil_base_v, "defined_for", None)
+                or getattr(sil_v, "default_value", None)
+                != getattr(sil_base_v, "default_value", None)
                 or (
                     sil_fn is not sil_base_fn
                     and (
@@ -93,10 +114,14 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
         # In baseline (unreformed, no direct input), Oklahoma's special income
         # limit is ok_sil_base directly without calling medicaid_ltss_special_income_limit
         # (which depends on assistance_unit_size and would cycle in mixed DE/OK
-        # batches under QIT reforms). For direct inputs read the holder array
-        # directly; for reformed formulas evaluate directly (order-independently)
-        # and fall back to ok_sil_base only if the reform itself cycles.
-        if sil_direct and sil_h is not None:
+        # batches under QIT reforms). Core's abolition check takes precedence over
+        # direct inputs; for non-abolished direct inputs read the holder array
+        # directly; for reformed formulas (including metadata-only defined_for /
+        # default_value reforms) evaluate directly and fall back to ok_sil_base
+        # only if the reform itself cycles.
+        if sil_abolished:
+            ok_sil = 0.0
+        elif sil_direct and sil_h is not None:
             direct_arr = sil_h.get_array(period, branch_name=sil_b)
             if direct_arr is not None:
                 eff_sil = _recover_cents(direct_arr)

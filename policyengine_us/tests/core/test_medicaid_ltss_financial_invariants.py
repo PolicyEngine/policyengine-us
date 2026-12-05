@@ -8052,3 +8052,210 @@ def test_batch6_round26_regressions():
         "ky_medicaid_ltss_is_month_of_institutional_separation",
         _pe_p.period("2026-08"),
     ) in getattr(sim_ro, "_fast_cache", {})
+
+
+def test_batch6_round27_regressions():
+    """Verify all 4 Batch 6 Round-27 fixes (metadata-only SIL reform & abolition, sparse KY timing fast-cache invalidation, non-input cache preservation, read-only equal-valued sparse result)."""
+    from policyengine_core import periods as pe_p
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import Variable
+    from policyengine_us.entities import Person
+    from policyengine_us.model_api import MONTH
+
+    YEAR = "2026"
+    PERIOD = "2026-07"
+
+    # P1 #1a: Metadata-only defined_for + default_value=$2,500 SIL reform is honored by OK trust validator in both orders.
+    class _OkMetaSilReform(Reform):
+        def apply(self):
+            class ok_never_true(Variable):
+                value_type = bool
+                entity = Person
+                definition_period = MONTH
+                label = "Never true"
+                default_value = False
+
+            if "ok_never_true" not in self.variables:
+                self.add_variable(ok_never_true)
+
+            class medicaid_ltss_special_income_limit(Variable):
+                defined_for = "ok_never_true"
+                default_value = 2_500.0
+
+            self.update_variable(medicaid_ltss_special_income_limit)
+
+    ok_meta_sit = {
+        "people": {
+            "a": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_700.0},
+                "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 2_700.0},
+            }
+        },
+        "marital_units": {"m": {"members": ["a"]}},
+        "households": {"h": {"members": ["a"], "state_code": {YEAR: "OK"}}},
+    }
+    for first_v in (
+        "ok_medicaid_ltss_income_trust_invalid",
+        "is_medicaid_ltss_income_eligible",
+    ):
+        s_m = Simulation(reform=_OkMetaSilReform, situation=ok_meta_sit)
+        _ = s_m.calculate(first_v, PERIOD)
+        assert not bool(
+            s_m.calculate("ok_medicaid_ltss_income_trust_invalid", PERIOD)[0]
+        )
+        assert bool(s_m.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # P1 #1b: Direct SIL input does NOT bypass Core's abolition of medicaid_ltss_special_income_limit.
+    class _OkSilAbolReform(Reform):
+        def apply(self):
+            self.parameters.gov.abolitions.medicaid_ltss_special_income_limit.update(
+                start="2026-01-01", value=True
+            )
+
+    s_ab = Simulation(
+        reform=_OkSilAbolReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_special_income_limit": {PERIOD: 2_982.0},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                    "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 2_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "OK"}}},
+        },
+    )
+    # With SIL abolished (0), $2,000 > $0 -> trust is valid (not invalid)!
+    assert not bool(s_ab.calculate("ok_medicaid_ltss_income_trust_invalid", PERIOD)[0])
+
+    # P1 #2: Sparse KY timing flag refreshes after changing initial_eligibility_determination to False.
+    sim_ky_sp = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 15},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                    "ky_medicaid_ltss_is_month_of_separation_from_parents": {
+                        PERIOD: False
+                    },
+                },
+                "b": {
+                    "age": {YEAR: 15},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "KY"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "KY"}},
+            },
+        }
+    )
+    assert [
+        bool(x)
+        for x in sim_ky_sp.calculate(
+            "ky_medicaid_ltss_is_month_of_separation_from_parents", PERIOD
+        )
+    ] == [False, True]
+    sim_ky_sp.set_input(
+        "medicaid_ltss_is_initial_eligibility_determination", PERIOD, [False, False]
+    )
+    assert [
+        bool(x)
+        for x in sim_ky_sp.calculate(
+            "ky_medicaid_ltss_is_month_of_separation_from_parents", PERIOD
+        )
+    ] == [False, False]
+
+    # P1 #3: Broad invalidation does NOT promote a raw cache entry into to_input_dict().
+    sim_raw = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "OR"}}},
+        }
+    )
+    or_h = sim_raw.get_holder("medicaid_ltss_special_income_limit")
+    or_h.put_in_cache(np.array([33.0], dtype=np.float32), pe_p.period(PERIOD))
+    or_h.put_in_cache(
+        np.array([396.0], dtype=np.float32), pe_p.period(YEAR), derived=True
+    )
+    sim_raw.set_input("age", YEAR, [76])
+    inp_dict = sim_raw.to_input_dict()
+    assert "medicaid_ltss_special_income_limit" not in inp_dict.get("people", {}).get(
+        "a", {}
+    )
+    assert float(or_h.get_array(pe_p.period(PERIOD))[0]) == 33.0
+
+    # P2 #4: Equal-valued sparse timing result is read-only after make_read_only().
+    sim_eq = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 15},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: False
+                    },
+                    "ky_medicaid_ltss_is_month_of_separation_from_parents": {
+                        PERIOD: False
+                    },
+                },
+                "b": {
+                    "age": {YEAR: 15},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: False
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "KY"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "KY"}},
+            },
+        }
+    )
+    if hasattr(sim_eq, "make_read_only"):
+        sim_eq.make_read_only()
+    arr_eq = sim_eq.calculate(
+        "ky_medicaid_ltss_is_month_of_separation_from_parents", PERIOD
+    )
+    assert arr_eq.flags.writeable is False

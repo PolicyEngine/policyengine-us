@@ -1150,6 +1150,9 @@ def _install_sparse_initial_flag_hook():
                 fc = getattr(self, "_fast_cache", None)
                 if isinstance(fc, dict):
                     fc[(variable_name, period)] = resolved
+            elif isinstance(resolved, np.ndarray) and resolved.flags.writeable:
+                resolved = np.array(resolved, copy=True)
+                resolved.setflags(write=False)
             return resolved
         return result
 
@@ -1194,12 +1197,13 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
         if dep_h is None:
             continue
         input_periods = set(dep_h.get_input_periods(branch_name=branch))
+        is_dep_sparse_flag = dep in _INITIAL_DEFAULT_FLAG_MARKERS
         if _fast_cache is not None:
             fc_keys = [
                 k
                 for k in list(_fast_cache.keys())
                 if k[0] == dep
-                and k[1] not in input_periods
+                and (is_dep_sparse_flag or k[1] not in input_periods)
                 and (
                     (k[1].start <= p_obj.stop and p_obj.start <= k[1].stop)
                     or k[1].start >= p_obj.start
@@ -1218,13 +1222,26 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
         ]
         if not to_delete:
             continue
-        saved_inputs = {
-            inp_p: dep_h.get_array(inp_p, branch_name=branch).copy()
-            for inp_p in input_periods
-            if any(
+        user_input_keys = getattr(simulation, "_user_input_keys", None)
+        saved_inputs = {}
+        saved_raw_caches = {}
+        for inp_p in input_periods:
+            if not any(
                 inp_p.start <= td.stop and td.start <= inp_p.stop for td in to_delete
+            ):
+                continue
+            arr = dep_h.get_array(inp_p, branch_name=branch)
+            if arr is None:
+                continue
+            is_user_input = (
+                (dep, branch, inp_p) in user_input_keys
+                if isinstance(user_input_keys, set)
+                else True
             )
-        }
+            if is_user_input:
+                saved_inputs[inp_p] = arr.copy()
+            else:
+                saved_raw_caches[inp_p] = arr.copy()
         for kp in to_delete:
             dep_h.delete_arrays(kp, branch_name=branch)
             if _fast_cache is not None:
@@ -1232,6 +1249,9 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
         for inp_p, inp_arr in saved_inputs.items():
             if inp_p not in dep_h.get_input_periods(branch_name=branch):
                 dep_h.set_input(inp_p, inp_arr, branch_name=branch)
+        for inp_p, cache_arr in saved_raw_caches.items():
+            if inp_p not in dep_h.get_known_periods(branch_name=branch):
+                dep_h.put_in_cache(cache_arr, inp_p, branch)
 
 
 def _download_or_explain(dataset_str, download):
