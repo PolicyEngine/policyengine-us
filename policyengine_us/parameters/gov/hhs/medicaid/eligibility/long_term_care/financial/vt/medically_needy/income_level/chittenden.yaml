@@ -1,0 +1,10 @@
+description: Vermont monthly Protected Income Level (PIL) for a 1-person MABD medically needy group inside Chittenden County.
+values:
+  2026-01-01: 1_483
+metadata:
+  unit: currency-USD
+  period: month
+  label: Vermont Medicaid LTSS Protected Income Level (Chittenden County)
+  reference:
+    - title: 13-001-002 Code Vt. R. § 8.06 & 13-001-005 § 30.02(c) (HBEE)
+      href: https://www.law.cornell.edu/regulations/vermont/13-005-Code-Vt-R-13-001-005-X

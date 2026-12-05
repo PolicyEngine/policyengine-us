@@ -773,6 +773,30 @@ programs:
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.me
         verified_years: "2026"
         notes: "Institutional MaineCare screen (10-144 C.M.R. ch. 332, §§ 14-1.1, 14-4, 14-4.3, 14-5.2, 14-6, Part 16 §§ 4(B)(2), 4.47, Chart 5; HCBS waivers fail closed; no Miller Trust): hybrid 300% SSI special income limit (<= $2,982 in 2026 under 42 U.S.C. § 1396b(f)(4)(C) & § 14-1.1(I)(A) overriding 'below' in § 14-5.2.1) plus 6-month medically needy deductible over $315 Chart 5 PIL (SSI $20 + $65+1/2, no $55 state disregard), subject to the NF semi-private room private-rate ceiling (gross non-excluded income strictly < me_medicaid_ltss_private_pay_facility_rate per §§ 14-1.1(II)(A),(D) & 14-5.2), with deductible offset by Medicaid rate when gross < Medicaid rate or private rate when Medicaid rate <= gross < private rate (§ 14-5.2.2(K)); $40 PNA (§ 14-6.1(III)). $2,000 base individual asset limit (inclusive <= per federal SSI overriding 'under $2,000' in § 14-4) plus up to $8,000 savings exclusion (me_medicaid_ltss_excluded_savings per Part 16 § 4.47 applied after CSRA attribution per § 14-4.3(III)), flat federal-maximum CSRA ($162,660 in 2026 per § 14-4.3(II)) with transfer-window protection, Sept. 30, 1989 pre-MCCA legacy guard (me_medicaid_ltss_first_institutionalized_before_sept_30_1989), and month-scoped federal spousal refusal, exact federal shelter-formula MMMNA (§ 14-6.1.1), and $1,130,000 federal-maximum home-equity limit (42 U.S.C. § 1396p(f)(1)(B)-(C) & (f)(2)(B) overriding unindexed $750,000 and resident-child phrasing in Part 16 § 4(B)(2); DRA § 6014(b) pre-Jan. 1, 2006 and acute-hospital exempt)."
+      - state: NH
+        status: partial
+        name: New Hampshire Medicaid LTSS financial screen
+        full_name: New Hampshire Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.nh
+        verified_years: "2026"
+        notes: "Institutional nursing facility screen (RSA 167:4-f, RSA 167:27-a, N.H. Code Admin. R. He-W 854.02(f), 854.15, 854.16(a), 854.17, 856.06, 856.07, 858.04(b), 858.05, 876.01, 878.01; HCBS waivers fail closed; no Miller Trust): hybrid 300% SSI nursing facility cap (<= $2,982 in 2026) plus medically needy NF eligibility (net income after $65+1/2 or $85+1/2 blind earned disregard and no $13 standard disregard <= monthly Medicaid NF rate, or in-and-out spenddown to $591 Table 600.11 PIL using NF cost of care + incurred medical expenses); $93 PNA eff. Jan. 1, 2026 (RSA 167:27-a annual COLA overriding 5-year rule in He-W 854.17(b)). Effective $7,500 individual resource limit (RSA 167:4-f & He-W 856.07 $6,000 disregard overriding unamended $2,500 in He-W 856.06(d); each NF resident is an AG of 1 per He-W 876.01(b)), federal 50%-snapshot CSRA ($32,532-$162,660 in 2026) with Sept. 30, 1989 pre-MCCA guard (nh_medicaid_ltss_first_institutionalized_before_sept_30_1989) and month-scoped federal spousal refusal, exact federal MMMNA (He-W 654.21(h)-(i)), and $752,000 federal-minimum home equity limit (acute-hospital exempt)."
+      - state: VT
+        status: partial
+        name: Vermont Medicaid LTSS financial screen
+        full_name: Vermont Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.vt
+        verified_years: "2026"
+        notes: "Institutional MABD screen (13-001-002 Code Vt. R. §§ 8.05(k)(3), 8.06; 13-001-004 § 24.04; 13-001-005 §§ 29.08, 29.10(e)(2), 30.02(c); HCBS waivers fail closed; no Miller Trust): hybrid 300% SSI Institutional Income Standard (<= $2,982 in 2026) plus 1-month LTC medically needy spenddown of SSI-method countable income over Protected Income Level ($1,375 outside Chittenden County / $1,483 inside Chittenden County via vt_medicaid_ltss_in_chittenden_county in 2026) offset by monthly LTC cost of care + incurred medical expenses; $79.93 PNA. $2,000 individual resource limit, flat federal-maximum CSRA ($162,660 in 2026 per HBEE § 29.10(e)(2)(i)(B)(I)) with Sept. 30, 1989 pre-MCCA guard (vt_medicaid_ltss_first_institutionalized_before_sept_30_1989) and month-scoped federal spousal refusal, exact federal shelter-formula MMMNA (42 U.S.C. § 1396r-5(d)(4) 30% excess shelter threshold governing over HBEE § 24.04(e)(1)(i)(D) drafting omission), and $752,000 federal-minimum home equity limit (acute-hospital exempt)."
+      - state: HI
+        status: partial
+        name: Hawaii Medicaid LTSS financial screen
+        full_name: Hawaii Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.hi
+        verified_years: "2026"
+        notes: "Institutional Med-QUEST ABD screen (Haw. Code R. §§ 17-1719-11.1, 17-1719-12, 17-1724.1-63, 17-1725.1-43, 17-1725.1-50, 17-1725.1-59, 17-1730.1-11 to -13; HCBS waivers fail closed; no 300% cap; no Miller Trust): pure institutional OCN (100% current HI FPL: $1,500 Jan 2026 / $1,530 eff. Feb. 2026) plus unlimited-ceiling Medically Needy spenddown over $469 MNIL (50% of 2006 HI FPL) offset by monthly LTC cost of care + incurred medical expenses; $75 PNA (SPA HI-24-0012 overriding unamended $50 in HAR § 17-1724.1-63(b)(1)(A)). $2,000 individual / $3,000 couple SSI resource limit, flat federal-maximum CSRA ($162,660 in 2026 per HAR § 17-1725.1-50(a)) with Sept. 30, 1989 pre-MCCA guard (hi_medicaid_ltss_first_institutionalized_before_sept_30_1989) and month-scoped federal spousal refusal, flat federal-maximum MMMNA ($4,066.50 in 2026 per HAR § 17-1724.1-63(b)(2)(A)), and $1,130,000 federal-maximum home equity limit (HAR § 17-1725.1-59(a),(c),(f) CPI-U indexing overriding unindexed $750,000 text; acute-hospital exempt)."
   - id: chip
     name: CHIP
     full_name: Children's Health Insurance Program

@@ -2902,3 +2902,89 @@
       - SPECIAL_INCOME
       - INSTITUTIONAL_MEDICALLY_NEEDY
       - UNMODELED
+
+- name: Batch 15 — New Hampshire & Vermont hybrid 300% / medically needy routing, Hawaii pure medically needy routing, and HCBS fail-closed.
+  period: 2026-07
+  input:
+    people:
+      nh_300_special:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      nh_over_300_mn:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982.01
+      vt_300_special:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      vt_over_300_mn:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982.01
+      hi_pure_mn:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_500
+      nh_hcbs_unmodeled:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: HCBS
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      vt_hcbs_unmodeled:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: HCBS
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      hi_hcbs_unmodeled:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: HCBS
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m1: {members: [nh_300_special]}
+      m2: {members: [nh_over_300_mn]}
+      m3: {members: [vt_300_special]}
+      m4: {members: [vt_over_300_mn]}
+      m5: {members: [hi_pure_mn]}
+      m6: {members: [nh_hcbs_unmodeled]}
+      m7: {members: [vt_hcbs_unmodeled]}
+      m8: {members: [hi_hcbs_unmodeled]}
+    households:
+      h1: {members: [nh_300_special], state_code: {2026: NH}}
+      h2: {members: [nh_over_300_mn], state_code: {2026: NH}}
+      h3: {members: [vt_300_special], state_code: {2026: VT}}
+      h4: {members: [vt_over_300_mn], state_code: {2026: VT}}
+      h5: {members: [hi_pure_mn], state_code: {2026: HI}}
+      h6: {members: [nh_hcbs_unmodeled], state_code: {2026: NH}}
+      h7: {members: [vt_hcbs_unmodeled], state_code: {2026: VT}}
+      h8: {members: [hi_hcbs_unmodeled], state_code: {2026: HI}}
+  output:
+    medicaid_ltss_financial_pathway:
+      - SPECIAL_INCOME
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - SPECIAL_INCOME
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED

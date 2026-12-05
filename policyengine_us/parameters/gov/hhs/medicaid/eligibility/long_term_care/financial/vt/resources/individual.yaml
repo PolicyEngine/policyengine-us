@@ -1,0 +1,10 @@
+description: Vermont individual countable resource limit for institutional MABD Medicaid LTSS (SSI individual standard).
+values:
+  2026-01-01: 2_000
+metadata:
+  unit: currency-USD
+  period: month
+  label: Vermont Medicaid LTSS individual resource limit
+  reference:
+    - title: 13-001-002 Code Vt. R. § 8.05(k)(3)(iii) & 13-001-005 § 29.10(e)(2)(ii)
+      href: https://www.law.cornell.edu/regulations/vermont/13-005-Code-Vt-R-13-001-005-X

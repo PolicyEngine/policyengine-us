@@ -1,0 +1,12 @@
+description: Vermont Institutional Income Standard (IIS) as a multiple of the individual SSI Federal Benefit Rate.
+values:
+  2026-01-01: 3
+metadata:
+  unit: /1
+  period: month
+  label: Vermont Medicaid LTSS Institutional Income Standard rate
+  reference:
+    - title: 13-001-002 Code Vt. R. § 8.05(k)(3)(ii) (HBEE Part 2)
+      href: https://www.law.cornell.edu/regulations/vermont/13-002-Code-Vt-R-13-001-002-X
+    - title: 42 U.S.C. § 1396b(f)(4)(C)
+      href: https://www.law.cornell.edu/uscode/text/42/1396b

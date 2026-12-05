@@ -1,0 +1,12 @@
+description: New Hampshire nursing facility categorically needy special income limit as a multiple of the individual SSI Federal Benefit Rate.
+values:
+  2026-01-01: 3
+metadata:
+  unit: /1
+  period: month
+  label: New Hampshire Medicaid LTSS special income limit rate
+  reference:
+    - title: N.H. Code Admin. R. He-W 858.05(a)-(b)
+      href: https://www.law.cornell.edu/regulations/new-hampshire/N-H-Admin-Code-SS-He-W-858.05
+    - title: 42 U.S.C. § 1396b(f)(4)(C)
+      href: https://www.law.cornell.edu/uscode/text/42/1396b

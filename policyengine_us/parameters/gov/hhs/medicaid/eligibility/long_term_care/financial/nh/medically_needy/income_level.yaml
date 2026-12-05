@@ -1,0 +1,12 @@
+description: New Hampshire monthly Protected Income Level (PIL) for a single-person adult medically needy assistance group (Table 600.11, used for in-and-out nursing facility spenddown under He-W 876.01(c) and He-W 878.01).
+values:
+  2026-01-01: 591
+metadata:
+  unit: currency-USD
+  period: month
+  label: New Hampshire Medicaid LTSS medically needy Protected Income Level (1 person)
+  reference:
+    - title: N.H. Code Admin. R. He-W 858.04(b) Table 600.11
+      href: https://www.law.cornell.edu/regulations/new-hampshire/N-H-Admin-Code-SS-He-W-858.04
+    - title: N.H. Code Admin. R. He-W 876.01(c)
+      href: https://www.law.cornell.edu/regulations/new-hampshire/N-H-Admin-Code-SS-He-W-876.01
