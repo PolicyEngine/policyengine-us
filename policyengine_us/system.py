@@ -2082,13 +2082,25 @@ def _fill_ltci_reformed_missing_rows(simulation, super_set_input):
         for lp in sorted(
             ltci_h.get_input_periods(branch_name=bn), key=lambda p_it: p_it.start
         ):
-            if lp not in mk_in_ps:
-                continue
-            m_arr = mk_h.get_array(lp, branch_name=bn)
-            if m_arr is None:
-                continue
-            m_bool = np.asarray(m_arr, dtype=bool)
-            if not np.any(m_bool) or np.all(m_bool):
+            m_bool = np.zeros(person.count, dtype=bool)
+            has_m_info = False
+            if lp in mk_in_ps:
+                m_arr = mk_h.get_array(lp, branch_name=bn)
+                if m_arr is not None:
+                    m_bool = m_bool | np.asarray(m_arr, dtype=bool)
+                    has_m_info = True
+            if lp.unit == "month" and lp.size == 1 and ltci_v.set_input is not None:
+                for mp in mk_in_ps:
+                    if (
+                        mp.unit != "month"
+                        and mp.start <= lp.start
+                        and mp.stop >= lp.stop
+                    ):
+                        mp_arr = mk_h.get_array(mp, branch_name=bn)
+                        if mp_arr is not None:
+                            m_bool = m_bool | np.asarray(mp_arr, dtype=bool)
+                            has_m_info = True
+            if not has_m_info or not np.any(m_bool) or np.all(m_bool):
                 continue
             vfn = ltci_v.get_formula(lp)
             if vfn is None and not has_adds_subs:
@@ -2230,12 +2242,33 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                     src_np = np.asarray(src_arr, dtype=np.float64)
                     mk_in_ps = set(mk_h.get_input_periods(branch_name=bn))
                     all_in_ps = list(ltci_h.get_input_periods(branch_name=bn))
-                    other_multi_ps = [
-                        op
-                        for op in all_in_ps
-                        if op != src_p and (op.unit != "month" or op.size != 1)
-                    ]
                     src_key = _core_latest_input_key(src_p, "month")
+
+                    def _ltci_mk_mask_for(op_item):
+                        mask_o = np.zeros(src_np.shape, dtype=bool)
+                        found_o = False
+                        if op_item in mk_in_ps:
+                            om_arr = mk_h.get_array(op_item, branch_name=bn)
+                            if om_arr is not None:
+                                mask_o = mask_o | np.asarray(om_arr, dtype=bool)
+                                found_o = True
+                        if (
+                            op_item.unit == "month"
+                            and op_item.size == 1
+                            and ltci_v.set_input is not None
+                        ):
+                            for mp_item in mk_in_ps:
+                                if (
+                                    mp_item.unit != "month"
+                                    and mp_item.start <= op_item.start
+                                    and mp_item.stop >= op_item.stop
+                                ):
+                                    mp_arr = mk_h.get_array(mp_item, branch_name=bn)
+                                    if mp_arr is not None:
+                                        mask_o = mask_o | np.asarray(mp_arr, dtype=bool)
+                                        found_o = True
+                        return mask_o if found_o else None
+
                     later_ps = sorted(
                         (
                             lp
@@ -2254,45 +2287,37 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                     for lp in later_ps:
                         if not np.any(active_rows):
                             break
-                        m_arr = (
-                            mk_h.get_array(lp, branch_name=bn)
-                            if lp in mk_in_ps
-                            else None
-                        )
+                        lp_mk = _ltci_mk_mask_for(lp)
                         m_bool = (
-                            np.asarray(m_arr, dtype=bool)
-                            if m_arr is not None
+                            lp_mk
+                            if lp_mk is not None
                             else np.zeros(src_np.shape, dtype=bool)
                         )
                         synth_rows = active_rows & (~m_bool)
-                        if src_p.unit != "month" and can_upr:
-                            for em in all_in_ps:
-                                if (
-                                    em != src_p
-                                    and em.unit == "month"
-                                    and em.start < lp.start
-                                    and em in mk_in_ps
-                                ):
-                                    em_m = mk_h.get_array(em, branch_name=bn)
-                                    if em_m is not None:
-                                        synth_rows = synth_rows & (
-                                            ~np.asarray(em_m, dtype=bool)
-                                        )
-                        for op in other_multi_ps:
-                            if (
-                                op.start <= lp.start
-                                and _core_latest_input_key(op, "month") > src_key
-                            ):
-                                if op in mk_in_ps:
-                                    op_m = mk_h.get_array(op, branch_name=bn)
-                                    if op_m is not None:
-                                        synth_rows = synth_rows & (
-                                            ~np.asarray(op_m, dtype=bool)
-                                        )
-                                    else:
-                                        synth_rows = np.zeros_like(
-                                            synth_rows, dtype=bool
-                                        )
+                        src_is_upr = (
+                            can_upr and src_p.unit == "month" and src_p.start < lp.start
+                        )
+                        for op in all_in_ps:
+                            if op == src_p or op == lp:
+                                continue
+                            op_is_upr = (
+                                can_upr and op.unit == "month" and op.start < lp.start
+                            )
+                            op_key = _core_latest_input_key(op, "month")
+                            op_beats_src = (
+                                (op_is_upr and not src_is_upr)
+                                or (op_is_upr and src_is_upr and op_key > src_key)
+                                or (
+                                    (not op_is_upr)
+                                    and (not src_is_upr)
+                                    and op.start <= lp.start
+                                    and op_key > src_key
+                                )
+                            )
+                            if op_beats_src:
+                                op_mk = _ltci_mk_mask_for(op)
+                                if op_mk is not None:
+                                    synth_rows = synth_rows & (~op_mk)
                                 else:
                                     synth_rows = np.zeros_like(synth_rows, dtype=bool)
                         if np.any(synth_rows) and ltci_v.get_formula(lp) is None:
@@ -2579,7 +2604,8 @@ def _resolve_sparse_ltci_unmaterialized(simulation, period, raw):
     except Exception:
         pass
     if (
-        ltci_v.get_formula(period) is not None
+        getattr(ltci_v, "definition_period", None) != period.unit
+        or ltci_v.get_formula(period) is not None
         or bool(getattr(ltci_v, "adds", None))
         or bool(getattr(ltci_v, "subtracts", None))
     ):

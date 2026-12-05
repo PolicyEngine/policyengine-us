@@ -1145,13 +1145,38 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             if sp.start <= period.start and sp.stop >= period.stop
         ]
         if ar_ltci_m_covering:
+            from policyengine_us.system import _core_latest_input_key
+
             ar_ltci_exp_mask = np.zeros(ar_ltci_val.shape, dtype=bool)
-            for sp_m in ar_ltci_m_covering:
+            ar_ltci_resolved_val = np.array(ar_ltci_val, dtype=np.float32, copy=True)
+            if period in ar_ltci_m_ps:
+                ex_m_arr = ar_ltci_m_h.get_array(period, branch_name=branch_name)
+                if ex_m_arr is not None:
+                    ar_ltci_exp_mask = np.asarray(ex_m_arr, dtype=bool)
+            ar_ltci_cov_other = sorted(
+                (sp for sp in ar_ltci_m_covering if sp != period),
+                key=lambda sp: _core_latest_input_key(sp, "month"),
+                reverse=True,
+            )
+            for sp_m in ar_ltci_cov_other:
                 sp_m_arr = ar_ltci_m_h.get_array(sp_m, branch_name=branch_name)
-                if sp_m_arr is not None:
-                    ar_ltci_exp_mask = ar_ltci_exp_mask | np.asarray(
-                        sp_m_arr, dtype=bool
-                    )
+                if sp_m_arr is None:
+                    continue
+                sp_take = (~ar_ltci_exp_mask) & np.asarray(sp_m_arr, dtype=bool)
+                if not np.any(sp_take):
+                    continue
+                if sp_m in ar_ltci_periods and ar_ltci_holder is not None:
+                    sp_v = ar_ltci_holder.get_array(sp_m, branch_name=branch_name)
+                    if sp_v is not None:
+                        ar_ltci_resolved_val = np.where(
+                            sp_take,
+                            np.asarray(sp_v, dtype=np.float32),
+                            ar_ltci_resolved_val,
+                        )
+                        ar_ltci_exp_mask = ar_ltci_exp_mask | sp_take
+                elif sp_m.unit != "month" and period in ar_ltci_periods:
+                    ar_ltci_exp_mask = ar_ltci_exp_mask | sp_take
+            ar_ltci_val = ar_ltci_resolved_val
             if np.any(~ar_ltci_exp_mask):
                 if ar_ltci_has_calc:
                     ar_ltci_end = getattr(ar_ltci_var, "end", None)
