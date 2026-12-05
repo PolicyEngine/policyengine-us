@@ -7,12 +7,24 @@ class ma_tafdc_countable_unearned_income(Variable):
     entity = SPMUnit
     label = "Massachusetts Temporary Assistance for Families with Dependent Children (TAFDC) countable unearned income"
     definition_period = MONTH
-    reference = "https://www.masslegalservices.org/content/62-what-income-counted"
+    reference = (
+        "https://www.masslegalservices.org/content/62-what-income-counted",
+        "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-236",
+        "https://www.masslegalservices.org/content/68-how-grandparent-income-counted-towards-baby-teen-parent",
+    )
     defined_for = StateCode.MA
 
     def formula(spm_unit, period, parameters):
-        total_unearned_income = add(spm_unit, period, ["ma_tcap_gross_unearned_income"])
-        child_support_deduction = add(
-            spm_unit, period, ["ma_tafdc_child_support_deduction"]
+        person = spm_unit.members
+        # Per 106 CMR 704.236, the income of a teen parent's parents above 200%
+        # of the poverty level is deemed to the teen parent's filing unit, as
+        # unearned income, instead of their income being counted directly.
+        in_unit = ~person("ma_tafdc_excluded_from_teen_parent_unit", period.this_year)
+        total_unearned_income = spm_unit.sum(
+            person("ma_tcap_gross_unearned_income", period) * in_unit
         )
-        return max_(0, total_unearned_income - child_support_deduction)
+        child_support_deduction = spm_unit.sum(
+            person("ma_tafdc_child_support_deduction", period) * in_unit
+        )
+        deemed_income = spm_unit("ma_tafdc_teen_parent_deemed_income", period)
+        return max_(0, total_unearned_income - child_support_deduction) + deemed_income

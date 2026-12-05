@@ -1,0 +1,12 @@
+description: Massachusetts deems the income of a teen parent's parents to the teen parent's filing unit under the Transitional Aid to Families with Dependent Children program when the teen parent is younger than this age.
+values:
+  2000-01-01: 18
+metadata:
+  unit: year
+  period: year
+  label: Massachusetts TAFDC teen parent's parents income deeming age threshold
+  reference:
+    - title: 106 CMR, § 704.236 - Income from the Parent(s) of a Teen Parent Younger than 18 Years Old for TAFDC (A)(1)
+      href: https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-236
+    - title: Mass Legal Services, 2024 TAFDC Advocacy Guide 68. How is grandparent income counted towards the baby of a teen parent?
+      href: https://www.masslegalservices.org/content/68-how-grandparent-income-counted-towards-baby-teen-parent
