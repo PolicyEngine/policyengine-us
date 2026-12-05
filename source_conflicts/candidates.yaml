@@ -21180,7 +21180,7 @@ candidates:
     url: https://www.legis.iowa.gov/docs/ACO/rule/441.75.82.pdf
   readings:
     statute: Approved Iowa Medicaid State Plan Amendment IA-25-0031 section C.1.a.i.(1) (eff. Jan. 1, 2026) elects to consider spouses who are age 65+ or blind/disabled and share the same room in a Medicaid institution either as living together or as living separately for counting income and resources, whichever is more advantageous to the couple, with no six-month waiting period.
-    other: 441 IAC 75.82(2)(b) and 75.82(4)(c) state that partners in a marriage residing in the same room in a medical institution are treated as a couple for income and resources until the first day of the seventh continuous calendar month of residency, after which they may be treated individually or continue together if more advantageous.
+    other: 441 IAC 75.82(2)(b) and 75.82(4)(c) state that partners in a marriage residing in the same room in a medical institution are treated as a couple for both income and resources until the first day of the seventh continuous calendar month of residency (and must use consistent couple or individual treatment across both income and resources); beginning in month seven, they may be treated individually or continue to be considered together as a couple if one partner would be ineligible or receive reduced benefits by treating them separately or if they choose to be considered together.
   example: Institutionalized Iowa spouses sharing the same room (ia_medicaid_ltss_spouses_share_same_room=True) fail closed as UNMODELED in this individual-budget screen because the approved State Plan's more-advantageous couple-vs-individual election is unmodeled.
   pe_us:
     follows: statute

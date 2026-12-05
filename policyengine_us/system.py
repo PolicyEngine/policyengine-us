@@ -717,7 +717,9 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
         def _get_exact_stored_input(h_obj, inp_p, vis_b):
             get_stored = getattr(h_obj, "get_stored_input", None)
             if callable(get_stored):
-                return get_stored(inp_p, vis_b)
+                val = get_stored(inp_p, vis_b)
+                if val is not None:
+                    return val
             stores_ui = getattr(h_obj, "_stores_user_input", None)
             if callable(stores_ui):
                 for loc, st_obj in (
@@ -742,6 +744,32 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                         return val
             return None
 
+        def _get_all_stored_input_periods(h_obj, vis_b):
+            periods = set(h_obj.get_input_periods(branch_name=vis_b))
+            stores_ui = getattr(h_obj, "_stores_user_input", None)
+            get_stored = getattr(h_obj, "get_stored_input", None)
+            for loc, st_obj in (
+                ("memory", getattr(h_obj, "_memory_storage", None)),
+                ("disk", getattr(h_obj, "_disk_storage", None)),
+            ):
+                if st_obj is None:
+                    continue
+                known_bp = getattr(st_obj, "get_known_branch_periods", None)
+                if callable(known_bp):
+                    cand_ps = [p_s for sb, p_s in known_bp() if sb == vis_b]
+                else:
+                    cand_ps = list(st_obj.get_known_periods(vis_b))
+                for p_s in cand_ps:
+                    if p_s in periods:
+                        continue
+                    if callable(stores_ui) and stores_ui(p_s, vis_b, storage_name=loc):
+                        periods.add(p_s)
+                    elif callable(get_stored) and get_stored(p_s, vis_b) is not None:
+                        periods.add(p_s)
+                    elif st_obj.has(p_s, vis_b) and not st_obj.is_derived(p_s, vis_b):
+                        periods.add(p_s)
+            return periods
+
         if (
             exclude_var is not None
             and period_obj is not None
@@ -763,6 +791,7 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                         _fast_cache.pop(k, None)
                 for vis_branch in visible_branches:
                     vis_self_in = set(self_h.get_input_periods(branch_name=vis_branch))
+                    all_self_in = _get_all_stored_input_periods(self_h, vis_branch)
                     self_to_del = [
                         p_k
                         for p_k in list(
@@ -774,7 +803,7 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                     if not self_to_del:
                         continue
                     saved_self_in = {}
-                    for inp_p in vis_self_in:
+                    for inp_p in all_self_in:
                         if any(
                             inp_p.start <= td.stop and td.start <= inp_p.stop
                             for td in self_to_del
@@ -811,6 +840,7 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                     _fast_cache.pop(k, None)
             for vis_branch in visible_branches:
                 vis_inputs = set(holder.get_input_periods(branch_name=vis_branch))
+                all_vis_inputs = _get_all_stored_input_periods(holder, vis_branch)
                 to_delete = [
                     kp
                     for kp in list(holder.get_known_periods(branch_name=vis_branch))
@@ -820,7 +850,7 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                 if not to_delete:
                     continue
                 saved_inputs = {}
-                for inp_p in vis_inputs:
+                for inp_p in all_vis_inputs:
                     if any(
                         inp_p.start <= td.stop and td.start <= inp_p.stop
                         for td in to_delete
@@ -836,15 +866,48 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
         _IN_LTSS_INVALIDATION.reset(inv_tok)
 
 
-def _sync_ltss_marital_separation_set_input(simulation, variable_name, period, value):
+def _sync_ltss_marital_separation_set_input(
+    simulation, variable_name, period, value, raw_set_input=None
+):
+    if _IN_LTSS_INVALIDATION.get():
+        return
     if variable_name == "medicaid_ltss_is_month_of_marital_separation":
         import numpy as np
 
         arr = np.asarray(value)
         marker_val = np.ones(arr.shape, dtype=bool) if arr.ndim > 0 else True
-        super(type(simulation), simulation).set_input(
-            "medicaid_ltss_marital_separation_explicit_marker", period, marker_val
-        )
+        if (
+            "medicaid_ltss_marital_separation_explicit_marker"
+            in simulation.tax_benefit_system.variables
+        ):
+            if callable(raw_set_input):
+                raw_set_input(
+                    simulation,
+                    "medicaid_ltss_marital_separation_explicit_marker",
+                    period,
+                    marker_val,
+                )
+            else:
+                CoreSimulation.set_input(
+                    simulation,
+                    "medicaid_ltss_marital_separation_explicit_marker",
+                    period,
+                    marker_val,
+                )
+        fc = getattr(simulation, "_fast_cache", None)
+        if isinstance(fc, dict):
+            for ck in [
+                k
+                for k in list(fc.keys())
+                if isinstance(k, tuple)
+                and len(k) >= 2
+                and k[0]
+                in (
+                    "medicaid_ltss_is_month_of_marital_separation",
+                    "medicaid_ltss_marital_separation_explicit_marker",
+                )
+            ]:
+                fc.pop(ck, None)
         _invalidate_ltss_sep_dependents(simulation, period, exclude_var=variable_name)
     elif isinstance(variable_name, str) and "medicaid_ltss" in variable_name:
         _invalidate_ltss_sep_dependents(simulation, period, exclude_var=variable_name)
@@ -967,11 +1030,6 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         _backfill_state_code_from_str(self)
         _sync_input_variables(self)
         _rebuild_baseline_branch(self)
-
-    def set_input(self, variable_name, period, value):
-        result = super().set_input(variable_name, period, value)
-        _sync_ltss_marital_separation_set_input(self, variable_name, period, value)
-        return result
 
 
 def _download_or_explain(dataset_str, download):
@@ -1203,14 +1261,23 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         _sync_input_variables(self)
         _rebuild_baseline_branch(self)
 
-    def set_input(self, variable_name, period, value):
-        result = super().set_input(variable_name, period, value)
-        _sync_ltss_marital_separation_set_input(self, variable_name, period, value)
-        return result
-
 
 def _install_ltss_core_delete_hook():
     from functools import wraps
+
+    orig_set = CoreSimulation.set_input
+    if not getattr(orig_set, "_syncs_ltss_marital_sep", False):
+
+        @wraps(orig_set)
+        def _set_input_with_ltss_sync(self, variable_name, period, value):
+            result = orig_set(self, variable_name, period, value)
+            _sync_ltss_marital_separation_set_input(
+                self, variable_name, period, value, raw_set_input=orig_set
+            )
+            return result
+
+        _set_input_with_ltss_sync._syncs_ltss_marital_sep = True
+        CoreSimulation.set_input = _set_input_with_ltss_sync
 
     orig_del = CoreSimulation.delete_arrays
     if not getattr(orig_del, "_invalidates_ltss_dependents", False):
@@ -1233,12 +1300,17 @@ def _install_ltss_core_delete_hook():
             if (
                 variable_name != "medicaid_ltss_is_month_of_marital_separation"
                 or period is None
+                or str(getattr(period, "unit", "")) != "month"
                 or "medicaid_ltss_marital_separation_explicit_marker"
                 not in self.tax_benefit_system.variables
             ):
                 return result
             var_obj = self.tax_benefit_system.variables.get(variable_name)
-            if var_obj is None or getattr(var_obj, "is_neutralized", False):
+            if (
+                var_obj is None
+                or getattr(var_obj, "is_neutralized", False)
+                or getattr(var_obj, "is_deleted", False)
+            ):
                 return result
             try:
                 ab = self.tax_benefit_system.parameters(period).gov.abolitions
@@ -1248,6 +1320,17 @@ def _install_ltss_core_delete_hook():
                 pass
             base_var = system.variables.get(variable_name)
             if base_var is not None:
+                if (
+                    getattr(var_obj, "defined_for", None)
+                    != getattr(base_var, "defined_for", None)
+                    or getattr(var_obj, "adds", None) != getattr(base_var, "adds", None)
+                    or getattr(var_obj, "subtracts", None)
+                    != getattr(base_var, "subtracts", None)
+                    or getattr(var_obj, "end", None) != getattr(base_var, "end", None)
+                    or getattr(var_obj, "default_value", None)
+                    != getattr(base_var, "default_value", None)
+                ):
+                    return result
                 v_fn = var_obj.get_formula(period)
                 b_fn = base_var.get_formula(period)
                 if v_fn is not b_fn and (

@@ -6307,3 +6307,230 @@ def test_batch7_round24_regressions():
     finally:
         pe_sys._invalidate_ltss_sep_dependents = orig_inv
     assert len(calls) == 1
+
+
+def test_batch7_round25_regressions():
+    """Verify all 5 Batch 7 Round-25 P2 fixes (shadowed disk inputs, Core set_input sparse marker, defined_for reform, annual December abolition)."""
+    from policyengine_core.data_storage import OnDiskStorage
+    from policyengine_core.periods import period as pe_period
+    from policyengine_core.reforms import Reform
+    from policyengine_core.simulations import Simulation as CoreSim
+    from policyengine_core.variables import Variable
+
+    YEAR = "2026"
+    PERIOD = "2026-06"
+
+    # P2 #1: Disk user input shadowed by derived memory value survives unrelated LTSS delete_arrays on default & named branches.
+    sim_disk = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_100.0},
+                    "medicaid_ltss_long_term_care_insurance_income": {PERIOD: 240.0},
+                }
+            },
+            "marital_units": {"m1": {"members": ["a"]}},
+            "households": {"h1": {"members": ["a"], "state_code": {YEAR: "AR"}}},
+        }
+    )
+    ltci_h = sim_disk.get_holder("medicaid_ltss_long_term_care_insurance_income")
+    p_jun = pe_period(PERIOD)
+
+    # Create an in-memory-backed OnDiskStorage holding the user input $240, shadowed by a derived memory entry.
+    class _MemOnDisk(OnDiskStorage):
+        def __init__(self):
+            self._store = {}
+            self._files = {}
+            self._derived = set()
+            self._sequence_numbers = {}
+
+        def has(self, p, branch_name="default"):
+            return (branch_name, str(p)) in self._store
+
+        def is_derived(self, p, branch_name="default"):
+            return (branch_name, str(p)) in self._derived
+
+        def get(self, p, branch_name="default"):
+            return self._store.get((branch_name, str(p)))
+
+        def put(self, value, p, branch_name="default", derived=False):
+            key = (branch_name, str(p))
+            fkey = f"{branch_name}_{p}"
+            self._store[key] = np.asarray(value).copy()
+            self._files[fkey] = "mem"
+            if derived:
+                self._derived.add(key)
+            else:
+                self._derived.discard(key)
+
+        def delete(self, p=None, branch_name="default"):
+            if p is None:
+                for k in [k for k in list(self._store) if k[0] == branch_name]:
+                    self._store.pop(k, None)
+                    self._files.pop(f"{k[0]}_{k[1]}", None)
+                    self._derived.discard(k)
+            else:
+                key = (branch_name, str(p))
+                self._store.pop(key, None)
+                self._files.pop(f"{branch_name}_{p}", None)
+                self._derived.discard(key)
+
+        def get_known_periods(self, branch_name="default"):
+            return [pe_period(ps) for bn, ps in self._store if bn == branch_name]
+
+        def get_known_branch_periods(self):
+            return [(bn, pe_period(ps)) for bn, ps in self._store]
+
+    fake_disk = _MemOnDisk()
+    fake_disk.put(np.array([240.0], dtype=np.float32), p_jun, "default", derived=False)
+    ltci_h._disk_storage = fake_disk
+    ltci_h._memory_storage.put(
+        np.array([0.0], dtype=np.float32), p_jun, "default", derived=True
+    )
+    sim_disk.delete_arrays("medicaid_ltss_waiver", PERIOD)
+    assert float(
+        sim_disk.calculate("medicaid_ltss_long_term_care_insurance_income", PERIOD)[0]
+    ) == pytest.approx(240.0)
+
+    # P2 #3: CoreSimulation.set_input clears stale sparse marital-separation marker.
+    sim_set = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_is_month_of_institutional_admission": {PERIOD: True},
+                    "medicaid_ltss_is_month_of_marital_separation": {PERIOD: False},
+                },
+                "p2": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_is_month_of_institutional_admission": {PERIOD: True},
+                    "medicaid_ltss_is_month_of_marital_separation": {PERIOD: False},
+                },
+                "p3": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_is_month_of_institutional_admission": {PERIOD: True},
+                },
+                "p4": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_is_month_of_institutional_admission": {
+                        PERIOD: False
+                    },
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["p1", "p2"]},
+                "m2": {"members": ["p3", "p4"]},
+            },
+            "households": {
+                "h1": {"members": ["p1", "p2"], "state_code": {YEAR: "NV"}},
+                "h2": {"members": ["p3", "p4"], "state_code": {YEAR: "NV"}},
+            },
+        }
+    )
+    assert list(
+        sim_set.calculate(
+            "medicaid_ltss_is_month_of_marital_separation", PERIOD
+        ).astype(bool)
+    ) == [False, False, True, False]
+    CoreSim.set_input(
+        sim_set,
+        "medicaid_ltss_is_month_of_marital_separation",
+        PERIOD,
+        [True, True, False, True],
+    )
+    assert list(
+        sim_set.calculate(
+            "medicaid_ltss_is_month_of_marital_separation", PERIOD
+        ).astype(bool)
+    ) == [True, True, False, True]
+
+    # P2 #4: Metadata-only `defined_for` reform on marital separation is honored.
+    class _SepDefinedForReform(Reform):
+        def apply(self):
+            class medicaid_ltss_is_month_of_marital_separation(Variable):
+                defined_for = "is_ssi_aged_blind_disabled"
+
+            self.update_variable(medicaid_ltss_is_month_of_marital_separation)
+
+    sim_df = Simulation(
+        reform=_SepDefinedForReform,
+        situation={
+            "people": {
+                "exp_row": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_is_month_of_institutional_admission": {PERIOD: True},
+                    "medicaid_ltss_is_month_of_marital_separation": {PERIOD: False},
+                },
+                "masked_omit": {
+                    "age": {YEAR: 40},
+                    "is_ssi_aged_blind_disabled": {YEAR: False},
+                    "medicaid_ltss_is_month_of_institutional_admission": {PERIOD: True},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["exp_row"]},
+                "m2": {"members": ["masked_omit"]},
+            },
+            "households": {
+                "h1": {"members": ["exp_row"], "state_code": {YEAR: "NV"}},
+                "h2": {"members": ["masked_omit"], "state_code": {YEAR: "NV"}},
+            },
+        },
+    )
+    assert list(
+        sim_df.calculate("medicaid_ltss_is_month_of_marital_separation", PERIOD).astype(
+            bool
+        )
+    ) == [False, False]
+
+    # P2 #5: Annual calculation honors December abolition without reapplying January fallback.
+    class _DecAbolReform(Reform):
+        def apply(self):
+            self.parameters.gov.abolitions.medicaid_ltss_is_month_of_marital_separation.update(
+                start="2026-12-01", value=True
+            )
+
+    sim_ab = Simulation(
+        reform=_DecAbolReform,
+        situation={
+            "people": {
+                "exp_row": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_is_month_of_institutional_admission": {
+                        "2026-12": True
+                    },
+                    "medicaid_ltss_is_month_of_marital_separation": {"2026-12": False},
+                },
+                "omit_row": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_is_month_of_institutional_admission": {
+                        "2026-12": True
+                    },
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["exp_row"]},
+                "m2": {"members": ["omit_row"]},
+            },
+            "households": {
+                "h1": {"members": ["exp_row"], "state_code": {YEAR: "NV"}},
+                "h2": {"members": ["omit_row"], "state_code": {YEAR: "NV"}},
+            },
+        },
+    )
+    assert list(
+        sim_ab.calculate(
+            "medicaid_ltss_is_month_of_marital_separation", "2026-12"
+        ).astype(bool)
+    ) == [False, False]
+    assert list(
+        sim_ab.calculate("medicaid_ltss_is_month_of_marital_separation", YEAR).astype(
+            bool
+        )
+    ) == [False, False]
