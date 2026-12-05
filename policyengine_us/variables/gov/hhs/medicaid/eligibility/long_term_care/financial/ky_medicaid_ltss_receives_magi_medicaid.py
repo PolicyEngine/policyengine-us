@@ -23,3 +23,7 @@ class ky_medicaid_ltss_receives_magi_medicaid(Variable):
         "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVB.pdf#page=54",
         "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-G/section-435.603",
     )
+
+    def formula(person, period, parameters):
+        # A formula stops a one-month MAGI flag from carrying into later ABD months.
+        return False

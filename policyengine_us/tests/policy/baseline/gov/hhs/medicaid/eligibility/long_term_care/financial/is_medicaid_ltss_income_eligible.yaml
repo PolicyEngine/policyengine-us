@@ -5141,6 +5141,25 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 4_000
         medicaid_ltss_unearned_income_deposited_to_qit: 2_000
+      ok_mipt_post_establishment_only_payback_fails:
+        # Conflict us-ok:medicaid-ltss-mipt-payback-scope (42 U.S.C. § 1396p(d)(4)(B)(ii) vs OAC 317:35-5-41.6(a)(6)(B)(vii)):
+        # a trust whose remainder payback covers only post-establishment SoonerCare benefits fails federal
+        # total-medical-assistance payback, so callers omit the non-qualifying deposit -> $3,500 > $2,982 -> false.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+      ok_mipt_federal_total_payback_passes:
+        # Conflict us-ok:medicaid-ltss-mipt-payback-scope (42 U.S.C. § 1396p(d)(4)(B)(ii)):
+        # a federal-compliant MIPT (reimbursing total medical assistance up to the remaining trust balance)
+        # excludes the full $3,500 deposit -> $0 <= $2,982 -> true.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 3_500
       ky_qit_partial_deposit_passes:
         # 907 KAR 20:005 § 1(3)(c)1 & 907 KAR 20:030 § 3(5): $4,000 - $1,100 QIT = $2,900 <= $2,982 -> true.
         medicaid_ltss_setting: INSTITUTIONAL
@@ -5257,6 +5276,8 @@
       m2: {members: [ok_jan_mipt_below_7535_passes]}
       m3: {members: [ok_jan_mipt_at_7535_fails]}
       m4: {members: [ok_mipt_partial_deposit_invalid_fails]}
+      m4b: {members: [ok_mipt_post_establishment_only_payback_fails]}
+      m4c: {members: [ok_mipt_federal_total_payback_passes]}
       m5: {members: [ky_qit_partial_deposit_passes]}
       m6: {members: [ky_va_aa_and_temp_ssi_excluded_passes]}
       m6b: {members: [ky_va_ume_excluded_passes]}
@@ -5278,6 +5299,8 @@
             ok_jan_mipt_below_7535_passes,
             ok_jan_mipt_at_7535_fails,
             ok_mipt_partial_deposit_invalid_fails,
+            ok_mipt_post_establishment_only_payback_fails,
+            ok_mipt_federal_total_payback_passes,
           ]
         state_code: {2026: OK}
       h_ky:
@@ -5304,8 +5327,8 @@
           ]
         state_code: {2026: AR}
   output:
-    medicaid_ltss_countable_income: [2_982, 0, 7_535, 4_000, 2_900, 2_970, 2_900, 2_900, 0, 2_000, 2_982, 2_500, 2_950, 3_010, 2_900, 3_500, 2_900]
-    is_medicaid_ltss_income_eligible: [true, true, false, false, true, true, true, true, true, true, true, true, true, false, true, false, true]
+    medicaid_ltss_countable_income: [2_982, 0, 7_535, 4_000, 3_500, 0, 2_900, 2_970, 2_900, 2_900, 0, 2_000, 2_982, 2_500, 2_950, 3_010, 2_900, 3_500, 2_900]
+    is_medicaid_ltss_income_eligible: [true, true, false, false, false, true, true, true, true, true, true, true, true, true, true, false, true, false, true]
 
 - name: Case 74, Oklahoma July 1, 2026 rebased MIPT ceiling ($7,637 per OK SPA 26-0013) and strict > $2,982 floor (OAC 317:35-5-41.6(a)(6)(B)(i)).
   period: 2026-07

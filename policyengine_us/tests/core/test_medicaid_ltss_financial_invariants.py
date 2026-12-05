@@ -11015,3 +11015,166 @@ def test_batch6_ltci_axis_regressions():
         check=False,
     )
     assert proc_fresh.returncode == 0, proc_fresh.stderr
+
+    # R39 P1 #2: Cross-year divided LTCI isolation — A's 2025 $12,000 annual LTCI
+    # still carries/uprates to $1,047.04 in Aug 2026 alongside B's 2026 $24,000.
+    sim_r39_2_iso = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-08": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-08": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-08": 3_500.0
+                    },
+                    "medicaid_ltss_long_term_care_insurance_income": {"2025": 12_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "CO"}}},
+        }
+    )
+    sim_r39_2_mix = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-08": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-08": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-08": 3_500.0
+                    },
+                    "medicaid_ltss_long_term_care_insurance_income": {"2025": 12_000.0},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-08": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-08": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-08": 3_500.0
+                    },
+                    "medicaid_ltss_long_term_care_insurance_income": {"2026": 24_000.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "CO"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "CO"}},
+            },
+        }
+    )
+    iso_aug = float(
+        sim_r39_2_iso.calculate(
+            "medicaid_ltss_long_term_care_insurance_income", "2026-08"
+        )[0]
+    )
+    mix_aug = float(
+        sim_r39_2_mix.calculate(
+            "medicaid_ltss_long_term_care_insurance_income", "2026-08"
+        )[0]
+    )
+    assert mix_aug == pytest.approx(iso_aug, abs=0.01)
+    assert bool(
+        sim_r39_2_mix.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0]
+    ) is bool(sim_r39_2_iso.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0])
+
+    # R39 P1 #3: Raw annual update under set_input=None updates synthetic July row.
+    class _NoSetNoFormulaLtciR39(Reform):
+        def apply(self):
+            class medicaid_ltss_long_term_care_insurance_income(Variable):
+                value_type = float
+                entity = Person
+                label = "LTCI no set_input no formula R39"
+                definition_period = MONTH
+                set_input = None
+                default_value = 0.0
+
+            self.replace_variable(medicaid_ltss_long_term_care_insurance_income)
+
+    sim_r39_3 = Simulation(
+        reform=_NoSetNoFormulaLtciR39,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {YEAR: 12_000.0},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {PERIOD: 500.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "AR"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "AR"}},
+            },
+        },
+    )
+    assert list(
+        sim_r39_3.calculate("medicaid_ltss_long_term_care_insurance_income", PERIOD)
+    ) == pytest.approx([12_000.0, 500.0])
+    sim_r39_3.set_input(
+        "medicaid_ltss_long_term_care_insurance_income", YEAR, [15_000.0, 12_000.0]
+    )
+    assert list(
+        sim_r39_3.calculate("medicaid_ltss_long_term_care_insurance_income", PERIOD)
+    ) == pytest.approx([15_000.0, 500.0])
+
+    # R39 P2 #4: 1-point out-of-range LTCI axis (index=5, count=1) raises ValueError.
+    with pytest.raises(ValueError):
+        Simulation(
+            situation={
+                "people": {
+                    "a": {
+                        "age": {YEAR: 75},
+                        "medicaid_ltss_long_term_care_insurance_income": {
+                            PERIOD: 500.0
+                        },
+                    }
+                },
+                "marital_units": {"m": {"members": ["a"]}},
+                "households": {"h": {"members": ["a"], "state_code": {YEAR: "AR"}}},
+                "axes": [
+                    [
+                        {
+                            "name": "medicaid_ltss_long_term_care_insurance_income",
+                            "period": YEAR,
+                            "index": 5,
+                            "min": 0.0,
+                            "max": 0.0,
+                            "count": 1,
+                        }
+                    ]
+                ],
+            }
+        )
+
+    # R39 P2 #5: Wrong-length annual array [12000] on 2-person sim raises ValueError.
+    sim_r39_5 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {PERIOD: 500.0},
+                },
+                "b": {"age": {YEAR: 75}},
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "AR"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "AR"}},
+            },
+        }
+    )
+    with pytest.raises(ValueError):
+        sim_r39_5.set_input(
+            "medicaid_ltss_long_term_care_insurance_income", YEAR, [12_000.0]
+        )

@@ -484,6 +484,10 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                     "ky_medicaid_ltss_institutional_separation_explicit_marker",
                 ),
                 (
+                    "ky_medicaid_ltss_receives_magi_medicaid",
+                    "ky_medicaid_ltss_receives_magi_medicaid_explicit_marker",
+                ),
+                (
                     "medicaid_ltss_long_term_care_insurance_income",
                     "medicaid_ltss_ltci_explicit_input_marker",
                 ),
@@ -537,14 +541,25 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 )
 
             # Unconditionally canonicalize LTCI axis period strings (e.g.
-            # "year:2026:1" -> "2026") so lone noncanonical axes under
-            # set_input=None never trigger KeyError on input_buffer lookup.
+            # "year:2026:1" -> "2026") and reject out-of-range person indices
+            # (even when count=1, where NumPy would otherwise silently accept an
+            # empty slice and corrupt monthly carry/division).
+            n_people_ltci = len(people)
             if axes_list is not None:
                 for dim in axes_list:
                     if not isinstance(dim, list):
                         continue
                     for ax in dim:
                         if isinstance(ax, dict) and ax.get("name") == ltci_key:
+                            ax_i_chk = ax.get("index", 0)
+                            if (
+                                isinstance(ax_i_chk, (int, np.integer))
+                                and not isinstance(ax_i_chk, bool)
+                                and not (0 <= int(ax_i_chk) < n_people_ltci)
+                            ):
+                                raise ValueError(
+                                    f"Axis index {ax_i_chk} out of range for {n_people_ltci} people on {ltci_key}"
+                                )
                             raw_ax_p = ax.get("period")
                             if raw_ax_p is not None:
                                 try:
@@ -558,7 +573,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             ltci_month_periods = set()
             ltci_divided_periods = set()
             ltci_nondiv_multi_periods = set()
-            n_people_ltci = len(people)
 
             for pid, p_data in people.items():
                 if not isinstance(p_data, dict) or ltci_key not in p_data:
@@ -622,13 +636,25 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             # by another applicant.
             affected_divided = set()
             if ltci_divided_periods and (
-                ltci_month_periods or len(ltci_divided_periods) >= 2
+                ltci_month_periods
+                or len(ltci_divided_periods) >= 2
+                or (n_people_ltci >= 2 and ltci_nondiv_multi_periods)
             ):
                 div_months_map = {
                     mp: set(_ltci_period_months(mp)) for mp in ltci_divided_periods
                 }
                 affected_months = set(ltci_month_periods)
                 div_list = list(ltci_divided_periods)
+                # When multiple applicants supply divided LTCI inputs in
+                # different periods (e.g. A in 2025, B in 2026), Core's zero
+                # padding on B's later year overwrites A's carry/uprating
+                # unless both divided periods are isolated into monthly rows.
+                if n_people_ltci >= 2 and (
+                    len(ltci_divided_periods) >= 2 or ltci_nondiv_multi_periods
+                ):
+                    for mp_div in ltci_divided_periods:
+                        affected_divided.add(mp_div)
+                        affected_months.update(div_months_map[mp_div])
                 for idx_i, mp_i in enumerate(div_list):
                     ms_i = div_months_map[mp_i]
                     for mp_j in div_list[idx_i + 1 :]:
@@ -1936,9 +1962,7 @@ def _ltci_set_input_per_person(
         return False
 
     n_persons = simulation.populations[ltci_v.entity.key].count
-    val_arr = ltci_h._to_array(
-        np.broadcast_to(np.asarray(value), (n_persons,)).copy(), validate_nan=True
-    )
+    val_arr = ltci_h._to_array(value, validate_nan=True)
     existing_vals = {}
     existing_exp = {}
     for sm in sub_months:
@@ -2168,12 +2192,16 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                 and not getattr(ltci_v, "subtracts", None)
             )
             if ltci_h is not None and mk_h is not None and (can_upr or can_car):
-                src_p = (
-                    p_obj
-                    if (p_obj.unit == "month" and p_obj.size == 1)
-                    else p_obj.last_month
-                )
-                src_arr = ltci_h.get_array(src_p, branch_name=bn)
+                is_single_month = p_obj.unit == "month" and p_obj.size == 1
+                direct_arr = ltci_h.get_array(p_obj, branch_name=bn)
+                if direct_arr is not None:
+                    src_p = p_obj
+                    src_arr = direct_arr
+                    is_raw_multi = not is_single_month
+                else:
+                    src_p = p_obj.last_month
+                    src_arr = ltci_h.get_array(src_p, branch_name=bn)
+                    is_raw_multi = False
                 if src_arr is not None:
                     src_np = np.asarray(src_arr, dtype=np.float64)
                     mk_in_ps = set(mk_h.get_input_periods(branch_name=bn))
@@ -2183,7 +2211,11 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                             for lp in ltci_h.get_input_periods(branch_name=bn)
                             if lp.unit == "month"
                             and lp.size == 1
-                            and lp.start > src_p.start
+                            and (
+                                lp.start >= src_p.start
+                                if is_raw_multi
+                                else lp.start > src_p.start
+                            )
                         ),
                         key=lambda lp: lp.start,
                     )

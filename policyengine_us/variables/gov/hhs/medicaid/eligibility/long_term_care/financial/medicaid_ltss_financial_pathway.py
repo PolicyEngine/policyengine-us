@@ -255,21 +255,49 @@ class medicaid_ltss_financial_pathway(Variable):
                 "ky_medicaid_ltss_institutional_separation_explicit_marker",
             )
         )
-        ky_on_magi_medicaid = person("ky_medicaid_ltss_receives_magi_medicaid", period)
+        ky_on_magi_flag = np.asarray(
+            person("ky_medicaid_ltss_receives_magi_medicaid", period), dtype=bool
+        )
         sim_mc = getattr(person, "simulation", None)
         b_mc = (
             getattr(sim_mc, "branch_name", "default")
             if sim_mc is not None
             else "default"
         )
+        ky_magi_h = (
+            person.get_holder("ky_medicaid_ltss_receives_magi_medicaid")
+            if sim_mc is not None
+            else None
+        )
+        ky_magi_mk_h = (
+            person.get_holder("ky_medicaid_ltss_receives_magi_medicaid_explicit_marker")
+            if sim_mc is not None
+            else None
+        )
+        if ky_magi_mk_h is not None and period in ky_magi_mk_h.get_input_periods(
+            branch_name=b_mc
+        ):
+            ky_magi_explicit_row = np.asarray(
+                person(
+                    "ky_medicaid_ltss_receives_magi_medicaid_explicit_marker", period
+                ),
+                dtype=bool,
+            )
+        elif ky_magi_h is not None and period in ky_magi_h.get_input_periods(
+            branch_name=b_mc
+        ):
+            ky_magi_explicit_row = np.ones(person.count, dtype=bool)
+        else:
+            ky_magi_explicit_row = np.zeros(person.count, dtype=bool)
         mc_h = person.get_holder("medicaid_category") if sim_mc is not None else None
+        ky_cat_is_magi = np.zeros(person.count, dtype=bool)
         ky_explicit_abd_cat = np.zeros(person.count, dtype=bool)
         if mc_h is not None and period.this_year in mc_h.get_input_periods(
             branch_name=b_mc
         ):
             mc_val = person("medicaid_category", period.this_year)
             mc_vals = mc_val.possible_values
-            ky_on_magi_medicaid = ky_on_magi_medicaid | (
+            ky_cat_is_magi = (
                 (mc_val == mc_vals.PREGNANT)
                 | (mc_val == mc_vals.PARENT)
                 | (mc_val == mc_vals.ADULT)
@@ -284,8 +312,10 @@ class medicaid_ltss_financial_pathway(Variable):
                 | (mc_val == mc_vals.MEDICALLY_NEEDY)
                 | (mc_val == mc_vals.WORKING_DISABLED_BUY_IN)
             )
-        ky_on_magi_medicaid = ky_on_magi_medicaid | (
-            person("is_pregnant", period.this_year) & ~ky_explicit_abd_cat
+        ky_on_magi_medicaid = ky_cat_is_magi | np.where(
+            ky_magi_explicit_row,
+            ky_on_magi_flag,
+            person("is_pregnant", period.this_year) & ~ky_explicit_abd_cat,
         )
         ky_abd_medicaid_participant = (
             person("is_ssi_aged_blind_disabled", period.this_year)

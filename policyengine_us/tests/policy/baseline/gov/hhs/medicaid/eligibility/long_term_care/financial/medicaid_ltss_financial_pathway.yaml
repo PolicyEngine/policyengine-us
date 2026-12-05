@@ -2081,3 +2081,57 @@
   output:
     medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED, UNMODELED]
     is_medicaid_ltss_financial_threshold_eligible: [false, false, false]
+
+- name: Case 43, Batch 6 Round-39 Kentucky MAGI non-carryover into August ABD and explicit False MAGI overriding pregnancy inference (KY MS 3300 & MS 3540).
+  period: 2026-08
+  input:
+    people:
+      ky_aug_abd_app:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000, 2026-08: 2_000}
+      ky_aug_spouse_jul_magi_only:
+        # July-only ky_medicaid_ltss_receives_magi_medicaid=true must NOT carry into August where ABD category applies.
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_category: {2026: SENIOR_OR_DISABLED}
+        ky_medicaid_ltss_receives_magi_medicaid: {2026-07: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000, 2026-08: 2_000}
+      ky_preg_exp_false_app:
+        age: {2026: 35}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 2_000}
+      ky_preg_exp_false_spouse:
+        # Explicit ky_medicaid_ltss_receives_magi_medicaid=false overrides bare is_pregnant=true inference -> dual-ABD UNMODELED.
+        age: {2026: 32}
+        is_ssi_aged_blind_disabled: {2026: true}
+        is_pregnant: {2026: true}
+        ky_medicaid_ltss_receives_magi_medicaid: {2026-08: false}
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 2_000}
+    marital_units:
+      m1:
+        members: [ky_aug_abd_app, ky_aug_spouse_jul_magi_only]
+        ky_medicaid_ltss_spouses_share_same_room: {2026-08: true}
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: {2026-08: true}
+      m2:
+        members: [ky_preg_exp_false_app, ky_preg_exp_false_spouse]
+        ky_medicaid_ltss_spouses_share_same_room: {2026-08: true}
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: {2026-08: true}
+    households:
+      h1: {members: [ky_aug_abd_app, ky_aug_spouse_jul_magi_only], state_code: {2026: KY}}
+      h2: {members: [ky_preg_exp_false_app, ky_preg_exp_false_spouse], state_code: {2026: KY}}
+  output:
+    medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [false, false, false, false]
