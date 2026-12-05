@@ -22336,3 +22336,28 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11805
   state: ruled
   note: Federal statute 42 U.S.C. section 1382a(b)(23) governs over Louisiana Medicaid Eligibility Manual I-1534 p. 18 under the statute-first rule; PolicyEngine US excludes interest earned on countable resources (including non-excluded burial funds) in Louisiana ABD medically needy budgets.
+- id: us-md:medicaid-ltss-student-earned-income-exclusion-cap
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Maryland ABD medically needy LTSS budgets (which follow SSI income methodology under 42 U.S.C. section 1396a(a)(10)(C)(i)(III)), does the student earned-income exclusion use the federally indexed 2026 SSI limits ($2,410/month and $9,730/year under 42 U.S.C. section 1382a(b)(1) and 20 C.F.R. section 416.1112(c)(3)) or the unindexed $1,620 per calendar year cap still printed in COMAR 10.09.24.07J(10)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. sections 1396a(a)(10)(C)(i)(III), 1382a(b)(1) and 20 C.F.R. section 416.1112(c)(3) (SSA 2026 indexed SEIE limits $2,410/month, $9,730/year)
+    url: https://www.ssa.gov/oact/cola/studentEIE.html
+  - kind: regulation
+    citation: COMAR 10.09.24.07J(10)
+    url: https://regs.maryland.gov/us/md/exec/comar/10.09.24.07
+  readings:
+    statute: Under 42 U.S.C. section 1396a(a)(10)(C)(i)(III), a state's ABD medically needy income methodology may be no more restrictive than SSI under 42 U.S.C. section 1382a(b)(1) and 20 C.F.R. section 416.1112(c)(3), which index the student earned-income exclusion to $2,410/month and $9,730/year in 2026.
+    other: COMAR 10.09.24.07J(10) retains unindexed regulatory text capping the exclusion at "$1,620 a calendar year".
+  example: A regularly attending disabled 21-year-old Maryland institutional medically needy applicant earning $3,100 in July 2026 with no prior student-exclusion usage excludes $2,410 under the federal 2026 SSI cap (leaving $690 before $20/$65/half disregards and $193.50 available after $109 PNA), whereas COMAR's unindexed $1,620 cap would leave $1,480 before disregards.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11805
+  state: ruled
+  note: Federal statute 42 U.S.C. sections 1396a(a)(10)(C)(i)(III) and 1382a(b)(1) (no-more-restrictive SSI methodology) govern over unindexed COMAR 10.09.24.07J(10) $1,620/year text; PolicyEngine US applies the indexed federal SSI student earned-income exclusion ($2,410/month, $9,730/year in 2026).

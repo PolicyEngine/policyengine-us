@@ -17571,126 +17571,6 @@ def test_batch10_round24_regressions():
 
     YEAR, PERIOD = "2026", "2026-07"
 
-    # P1 #1: MD bank-interest / irregular-unearned overlap in current month & prior cap usage.
-    sim_md_ovl = Simulation(
-        situation={
-            "people": {
-                "cur_ovl_fail": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_100.0},
-                    "md_medicaid_ltss_excluded_bank_interest": {PERIOD: 100.0},
-                    "medicaid_ltss_infrequent_or_irregular_unearned_income": {
-                        PERIOD: 100.0
-                    },
-                    "medicaid_ltss_infrequent_unearned_overlapping_interest_and_dividends": {
-                        PERIOD: 100.0
-                    },
-                    "medicaid_ltss_cost_of_care": {PERIOD: 2_850.0},
-                },
-                "prior_ovl_preserves_cap_pass": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {
-                        "2026-06": "INSTITUTIONAL",
-                        PERIOD: "INSTITUTIONAL",
-                    },
-                    "medicaid_ltss_waiver": {"2026-06": "NONE", PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {
-                        "2026-06": 1,
-                        PERIOD: 1,
-                    },
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-06": 3_100.0,
-                        PERIOD: 3_100.0,
-                    },
-                    "md_medicaid_ltss_excluded_bank_interest": {
-                        "2026-06": 100.0,
-                        PERIOD: 0.0,
-                    },
-                    "medicaid_ltss_infrequent_or_irregular_unearned_income": {
-                        "2026-06": 100.0,
-                        PERIOD: 120.0,
-                    },
-                    "medicaid_ltss_infrequent_unearned_overlapping_interest_and_dividends": {
-                        "2026-06": 100.0,
-                        PERIOD: 0.0,
-                    },
-                    # June $100 bank interest overlapping $100 irregular uses $0 of $120 6-month cap,
-                    # leaving full $120 in July: 3100 - 120 - 20 - 109 = 2851 <= 2851 -> True.
-                    "medicaid_ltss_cost_of_care": {
-                        "2026-06": 2_900.0,
-                        PERIOD: 2_851.0,
-                    },
-                },
-            },
-            "marital_units": {
-                "m1": {"members": ["cur_ovl_fail"]},
-                "m2": {"members": ["prior_ovl_preserves_cap_pass"]},
-            },
-            "households": {
-                "h1": {"members": ["cur_ovl_fail"], "state_code": {YEAR: "MD"}},
-                "h2": {
-                    "members": ["prior_ovl_preserves_cap_pass"],
-                    "state_code": {YEAR: "MD"},
-                },
-            },
-        }
-    )
-    assert list(
-        sim_md_ovl.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
-    ) == [False, True]
-
-    # P1 #2: MD COMAR 10.09.24.07K ABD disregards ($20 general, $65 + IRWE + 1/2 earned, BWE).
-    sim_md_07k = Simulation(
-        situation={
-            "people": {
-                "pension_20_pass": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
-                    # 3000 - 20 general - 109 PNA = 2871 <= 2880 -> True.
-                    "medicaid_ltss_cost_of_care": {PERIOD: 2_880.0},
-                },
-                "earned_disregard_pass": {
-                    "age": {YEAR: 55},
-                    "is_blind": {YEAR: True},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 4_000.0},
-                    "medicaid_ltss_excluded_impairment_related_work_expenses": {
-                        PERIOD: 115.0
-                    },
-                    "medicaid_ltss_blind_work_expenses": {PERIOD: 200.0},
-                    # ((4000 - 115 - 20 - 65) * 0.5) - 200 = 1700 - 109 PNA = 1591 <= 1591 -> True.
-                    "medicaid_ltss_cost_of_care": {PERIOD: 1_591.0},
-                },
-            },
-            "marital_units": {
-                "m1": {"members": ["pension_20_pass"]},
-                "m2": {"members": ["earned_disregard_pass"]},
-            },
-            "households": {
-                "h1": {"members": ["pension_20_pass"], "state_code": {YEAR: "MD"}},
-                "h2": {
-                    "members": ["earned_disregard_pass"],
-                    "state_code": {YEAR: "MD"},
-                },
-            },
-        }
-    )
-    assert list(
-        sim_md_07k.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
-    ) == [True, True]
-
     # P1 #3, #4, #5: Plain rolling-year ($700), multi-year ADD ($200), multi-day ADD ($20), Enum helpers.
     class _R24YN(Enum):
         NO = "No"
@@ -17805,3 +17685,158 @@ def test_batch10_round24_regressions():
         branch_name=sim_r24.branch_name,
     )
     assert [float(x) for x in coc_r24] == pytest.approx([50.0, 1_028.0], abs=0.01)
+
+    # R25 P1 #9: Enum defined_for masking happens BEFORE encoding so unenabled None rows
+    # mask to default NO instead of raising ValueError.
+    class _R25DefForEnumReform(Reform):
+        def apply(self):
+            class r25_enabled(Variable):
+                value_type = bool
+                entity = Person
+                definition_period = MONTH
+                label = "R25 enabled"
+
+                def formula(person, period, parameters):
+                    return person("age", period.this_year) >= 80
+
+            class r25_enum_none(Variable):
+                value_type = Enum
+                possible_values = _R24YN
+                default_value = _R24YN.NO
+                entity = Person
+                definition_period = MONTH
+                defined_for = "r25_enabled"
+                label = "R25 enum returning None on disabled rows"
+
+                def formula(person, period, parameters):
+                    en = person("r25_enabled", period)
+                    return np.where(en, _R24YN.YES, None)
+
+            class medicaid_ltss_cost_of_care(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "R25 cost of care"
+
+                def formula(person, period, parameters):
+                    return (person("r25_enum_none", period) == _R24YN.YES).astype(
+                        np.float32
+                    ) * 3_000.0
+
+            for cls in (r25_enabled, r25_enum_none):
+                if cls.__name__ not in self.variables:
+                    self.add_variable(cls)
+            self.update_variable(medicaid_ltss_cost_of_care)
+
+    sim_r25_df = Simulation(
+        reform=_R25DefForEnumReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "pension_income": {YEAR: 36_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 50.0},
+                },
+                "b": {
+                    "age": {YEAR: 85},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "pension_income": {YEAR: 36_000.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "MD"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "MD"}},
+            },
+        },
+    )
+    assert list(
+        sim_r25_df.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [False, True]
+
+    # R25 P2 #1 & #2: Plain multi-year stock/flow reads ("year:2026-07:2") without ADD
+    # AND one-month enum ADD (options=[ADD]) preserve sparse carried values.
+    from policyengine_core.variables import QuantityType
+
+    class _R25MultiYearAndEnumAdd(Reform):
+        def apply(self):
+            class medicaid_ltss_mmmna(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                quantity_type = QuantityType.STOCK
+                unit = USD
+                label = "Input-only stock MMMNA R25"
+
+            class r25_enum_mo(Variable):
+                value_type = Enum
+                possible_values = _R24YN
+                default_value = _R24YN.NO
+                entity = Person
+                definition_period = MONTH
+                label = "R25 monthly enum helper"
+
+                def formula(person, period, parameters):
+                    return np.where(
+                        person("medicaid_ltss_mmmna", period) > 0,
+                        _R24YN.YES,
+                        _R24YN.NO,
+                    )
+
+            class medicaid_ltss_cost_of_care(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "R25 multi-year stock + 1-mo enum ADD"
+
+                def formula(person, period, parameters):
+                    st_2yr = person("medicaid_ltss_mmmna", "year:2026-07:2")
+                    e_add = (
+                        person("r25_enum_mo", period, options=[ADD]) == _R24YN.YES
+                    ).astype(np.float32) * 100.0
+                    return st_2yr + e_add
+
+            self.replace_variable(medicaid_ltss_mmmna)
+            if "r25_enum_mo" not in self.variables:
+                self.add_variable(r25_enum_mo)
+            self.update_variable(medicaid_ltss_cost_of_care)
+
+    sim_r25_my = Simulation(
+        reform=_R25MultiYearAndEnumAdd,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_mmmna": {"2028-06": 400.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 50.0},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_mmmna": {PERIOD: 123.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "MD"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "MD"}},
+            },
+        },
+    )
+    sim_r25_my.tax_benefit_system.auto_carry_over_input_variables = True
+    coc_r25_my = eval_reformed_sparse_var_core(
+        sim_r25_my.populations["person"],
+        periods.period(PERIOD),
+        sim_r25_my.tax_benefit_system.parameters,
+        "medicaid_ltss_cost_of_care",
+        branch_name=sim_r25_my.branch_name,
+    )
+    assert [float(x) for x in coc_r25_my] == pytest.approx([50.0, 223.0], abs=0.01)

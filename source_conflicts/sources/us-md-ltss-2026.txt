@@ -61,8 +61,9 @@ In the case of an individual receiving nursing facility services for whom a cour
 === COMAR 10.09.24.04-1C (Period Under Consideration) ===
 C. Period Under Consideration. Current eligibility shall have a period of consideration of a 6-month period beginning with the month of application for Medical Assistance, except as specified in Regulation .04H(3) of this chapter.
 
-=== COMAR 10.09.24.07F(4) & J(14)-(15) (Seasonal Projection & Infrequent/Irregular Income Exclusions) ===
+=== COMAR 10.09.24.07F(4), J(10), & J(14)-(15) (Seasonal Projection, Student Exclusion, & Infrequent/Irregular Income Exclusions) ===
 F(4) When a member of a MAGI exempt assistance unit works for less than 12 months but receives an annual salary, is self-employed, or has irregular or seasonal earning, the amount to be considered is one-half the expected annual income based on the prior year's gross income;
+J(10) The earned income of a blind or disabled child who is younger than 22 years old and regularly attending school, including a college, university, or vocational training school, not to exceed $1,620 a calendar year.
 J(14) Infrequent or Irregular Earned Income. Infrequent or irregular earned income shall be excluded if:
 (a) The total gross amount does not exceed $30 per quarter; and
 (b) It is received less frequently than twice per quarter or cannot be reasonably anticipated.

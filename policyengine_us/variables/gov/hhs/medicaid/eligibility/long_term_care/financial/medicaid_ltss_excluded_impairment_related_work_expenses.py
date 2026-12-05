@@ -65,12 +65,20 @@ class medicaid_ltss_excluded_impairment_related_work_expenses(Variable):
             before_bday_a = (cur_m < bm) | ((cur_m == bm) & (eff_bd_a > 2))
             eff_age = np.where(use_bm_on_age & before_bday_a, eff_age - 1, eff_age)
         below_aged_threshold = eff_age < aged_threshold
-        if np.any(b9_state):
+        month_age_state = (
+            b9_state
+            | (state == states.LA)
+            | (state == states.WV)
+            | (state == states.MD)
+        )
+        if np.any(month_age_state):
             sim_ir = getattr(person, "simulation", None)
             bn_ir = getattr(sim_ir, "branch_name", "default")
             m_age, m_age_sup = compute_ltss_month_age(person, period, branch_name=bn_ir)
             below_aged_threshold = where(
-                b9_state & m_age_sup, m_age < aged_threshold, below_aged_threshold
+                month_age_state & m_age_sup,
+                m_age < aged_threshold,
+                below_aged_threshold,
             )
         qualifying_prior_receipt = person(
             "medicaid_ltss_received_disability_payments_before_age_65", period

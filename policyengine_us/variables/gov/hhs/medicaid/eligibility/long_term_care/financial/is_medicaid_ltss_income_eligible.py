@@ -2757,6 +2757,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                     (st_t == st_vals.MI)
                     | (st_t == st_vals.WI)
                     | (st_t == st_vals.RI)
+                    | (st_t == st_vals.LA)
+                    | (st_t == st_vals.WV)
                     | (st_t == st_vals.MD)
                 )
                 cur_month_age = None
@@ -2947,7 +2949,10 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 ).gov.ssa.ssi.income.exclusions.infrequent_or_irregular.earned_quarterly_cap
                             )
                             prev_inf_e_raw = np.where(
-                                b9_ssi_excl_mask,
+                                b9_ssi_excl_mask
+                                | (st_t == st_vals.LA)
+                                | (st_t == st_vals.WV)
+                                | (st_t == st_vals.MD),
                                 _recover_cents(
                                     max_(
                                         person(
@@ -3065,8 +3070,57 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     np.maximum(stu_cap - c_used_excl, 0.0),
                                 )
                                 c_used_excl = c_used_excl + c_prev_ex
+                        md_stu_earned_base = mn_earned_ssi
+                        if np.any(st_t == st_vals.MD):
+                            md_seas_s = _recover_cents(
+                                person(
+                                    "md_medicaid_ltss_annual_seasonal_or_irregular_earned_income",
+                                    target_period.this_year,
+                                )
+                            )
+                            has_md_seas_s = (st_t == st_vals.MD) & (md_seas_s >= 0)
+                            md_rep_e_s = person(
+                                "medicaid_ltss_reported_gross_earned_income",
+                                target_period,
+                            )
+                            md_ov_e_s = person(
+                                "medicaid_ltss_gross_earned_income_override",
+                                target_period,
+                            )
+                            md_se_mo_s = np.maximum(
+                                _recover_cents(
+                                    person(
+                                        "self_employment_income",
+                                        target_period.this_year,
+                                    )
+                                )
+                                / MONTHS_IN_YEAR,
+                                0.0,
+                            ) + np.maximum(
+                                _recover_cents(
+                                    person(
+                                        "sstb_self_employment_income",
+                                        target_period.this_year,
+                                    )
+                                )
+                                / MONTHS_IN_YEAR,
+                                0.0,
+                            )
+                            md_se_ded_s = np.where(
+                                (st_t == st_vals.MD)
+                                & (~has_md_seas_s)
+                                & (md_rep_e_s == -1)
+                                & (md_ov_e_s < 0),
+                                0.5 * md_se_mo_s,
+                                0.0,
+                            )
+                            md_stu_earned_base = np.where(
+                                has_md_seas_s,
+                                np.maximum(md_seas_s * 0.5 / 6.0, 0.0),
+                                np.maximum(mn_earned_ssi - md_se_ded_s, 0.0),
+                            )
                         cur_stu_ex = np.minimum(
-                            np.minimum(stu_mo, mn_earned_ssi),
+                            np.minimum(stu_mo, md_stu_earned_base),
                             np.maximum(stu_cap - used_excl, 0.0),
                         )
                         mn_student_excl = np.where(is_mn_student, cur_stu_ex, 0.0)
@@ -3198,7 +3252,11 @@ class is_medicaid_ltss_income_eligible(Variable):
                     0.0,
                 )
                 mn_bwe = np.where(
-                    (st_t == st_vals.MI) | (st_t == st_vals.WI) | (st_t == st_vals.RI),
+                    (st_t == st_vals.MI)
+                    | (st_t == st_vals.WI)
+                    | (st_t == st_vals.RI)
+                    | (st_t == st_vals.LA)
+                    | (st_t == st_vals.WV),
                     shared_bwe + mi_specific_bwe,
                     0.0,
                 )
@@ -3525,12 +3583,18 @@ class is_medicaid_ltss_income_eligible(Variable):
                     wi_gross_ci = np.where(
                         st_t == st_vals.MD, _reformed_md_ci, base_gross_ci
                     )
-                    md_used_scalar_ov = md_used_scalar_ov | (st_t == st_vals.MD)
+                    md_used_scalar_ov = md_used_scalar_ov | (
+                        (st_t == st_vals.MD)
+                        & (np.round(_reformed_md_ci, 6) != np.round(base_gross_ci, 6))
+                    )
                 elif _reformed_md_ind is not None:
                     wi_gross_ci = np.where(
                         st_t == st_vals.MD, _reformed_md_ind, base_gross_ci
                     )
-                    md_used_scalar_ov = md_used_scalar_ov | (st_t == st_vals.MD)
+                    md_used_scalar_ov = md_used_scalar_ov | (
+                        (st_t == st_vals.MD)
+                        & (np.round(_reformed_md_ind, 6) != np.round(base_gross_ci, 6))
+                    )
                 else:
                     wi_gross_ci = base_gross_ci
                 md_seasonal_raw_t = _recover_cents(
@@ -5020,7 +5084,16 @@ class is_medicaid_ltss_income_eligible(Variable):
                         np.minimum(raw_ovl, int_val),
                         int_val,
                     )
-                    eff_ovl = np.minimum(raw_iu, int_ovl)
+                    other_ovl = _recover_cents(
+                        max_(
+                            person(
+                                "medicaid_ltss_infrequent_unearned_overlapping_other_exclusions",
+                                mp,
+                            ),
+                            0,
+                        )
+                    )
+                    eff_ovl = np.minimum(raw_iu, int_ovl + other_ovl)
                     return np.maximum(raw_iu - eff_ovl, 0.0)
 
                 def _md_infreq_excl_at(
@@ -5047,9 +5120,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                             continue
                         pp = target_p.offset(-back, "month")
                         pp_ov = _md_has_ci_override_at(pp)
-                        pp_mn = (
-                            person("medicaid_ltss_financial_pathway", pp)
-                            == pathways.INSTITUTIONAL_MEDICALLY_NEEDY
+                        pp_pw = person("medicaid_ltss_financial_pathway", pp)
+                        pp_mn = (pp_pw == pathways.INSTITUTIONAL_MEDICALLY_NEEDY) | (
+                            pp_pw == pathways.SPECIAL_INCOME
                         )
                         pp_int_raw = _recover_cents(
                             max_(
@@ -5086,9 +5159,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                     for pm in range(t_q_start, target_p.start.month):
                         pp = target_p.offset(pm - target_p.start.month, "month")
                         pp_ov = _md_has_ci_override_at(pp)
-                        pp_mn = (
-                            person("medicaid_ltss_financial_pathway", pp)
-                            == pathways.INSTITUTIONAL_MEDICALLY_NEEDY
+                        pp_pw = person("medicaid_ltss_financial_pathway", pp)
+                        pp_mn = (pp_pw == pathways.INSTITUTIONAL_MEDICALLY_NEEDY) | (
+                            pp_pw == pathways.SPECIAL_INCOME
                         )
                         pp_e_raw = np.where(
                             pp_mn & (~pp_ov),
@@ -5122,7 +5195,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                         )
                     )
                     is_mn_no_ov = (
-                        t_pw == pathways.INSTITUTIONAL_MEDICALLY_NEEDY
+                        (t_pw == pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
+                        | (t_pw == pathways.SPECIAL_INCOME)
                     ) & ~t_has_ov
                     u_excl = np.where(
                         is_mn_no_ov,
@@ -5186,10 +5260,60 @@ class is_medicaid_ltss_income_eligible(Variable):
                     md_used_scalar_ov,
                 ) = _abd_mn_month_balance_b9(period, return_md_components=True)
                 md_ssi_ex = parameters(period).gov.ssa.ssi.income.exclusions
-                md_int_u = np.minimum(md_interest, md_unearned_cur)
+                # COMAR 10.09.24.07K(3) & Approved SPA MD-09-03 item 10:
+                # 50% cost-to-produce deduction on gross passive rental income
+                # and gross self-employment income when annual sources are used
+                # (no itemized business expenses supplied).
+                md_rep_u_k3 = person(
+                    "medicaid_ltss_reported_gross_unearned_income", period
+                )
+                md_ov_u_k3 = person(
+                    "medicaid_ltss_gross_unearned_income_override", period
+                )
+                md_rent_ded = np.where(
+                    (md_rep_u_k3 == -1) & (md_ov_u_k3 < 0),
+                    0.5
+                    * np.maximum(
+                        _recover_cents(person("rental_income", period.this_year))
+                        / MONTHS_IN_YEAR,
+                        0.0,
+                    ),
+                    0.0,
+                )
+                md_rep_e_k3 = person(
+                    "medicaid_ltss_reported_gross_earned_income", period
+                )
+                md_ov_e_k3 = person(
+                    "medicaid_ltss_gross_earned_income_override", period
+                )
+                md_seas_k3 = _recover_cents(
+                    person(
+                        "md_medicaid_ltss_annual_seasonal_or_irregular_earned_income",
+                        period.this_year,
+                    )
+                )
+                md_se_mo_k3 = np.maximum(
+                    _recover_cents(person("self_employment_income", period.this_year))
+                    / MONTHS_IN_YEAR,
+                    0.0,
+                ) + np.maximum(
+                    _recover_cents(
+                        person("sstb_self_employment_income", period.this_year)
+                    )
+                    / MONTHS_IN_YEAR,
+                    0.0,
+                )
+                md_se_ded = np.where(
+                    (md_seas_k3 < 0) & (md_rep_e_k3 == -1) & (md_ov_e_k3 < 0),
+                    0.5 * md_se_mo_k3,
+                    0.0,
+                )
+                md_unearned_k3 = np.maximum(md_unearned_cur - md_rent_ded, 0.0)
+                md_earned_k3 = np.maximum(md_earned_cur - md_se_ded, 0.0)
+                md_int_u = np.minimum(md_interest, md_unearned_k3)
                 md_int_rem = np.maximum(md_interest - md_int_u, 0.0)
-                md_u_after_j = np.maximum(md_unearned_cur - md_int_u - md_infreq_u, 0.0)
-                md_e_after_j = np.maximum(md_earned_cur - md_int_rem - md_infreq_e, 0.0)
+                md_u_after_j = np.maximum(md_unearned_k3 - md_int_u - md_infreq_u, 0.0)
+                md_e_after_j = np.maximum(md_earned_k3 - md_int_rem - md_infreq_e, 0.0)
                 md_gen_u = np.minimum(
                     np.maximum(md_u_after_j - md_nb_bar_cur, 0.0),
                     float(md_ssi_ex.general),
@@ -5213,11 +5337,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                 md_countable_net_mn = np.where(
                     md_used_scalar_ov,
                     np.maximum(
-                        md_gross_cur
-                        - md_interest
-                        - md_infreq_u
-                        - md_infreq_e
-                        - float(md_ssi_ex.general),
+                        md_gross_cur - md_interest - md_infreq_u - md_infreq_e,
                         0.0,
                     ),
                     (md_u_after_j - md_gen_u) + md_countable_earned_mn,
@@ -5225,7 +5345,10 @@ class is_medicaid_ltss_income_eligible(Variable):
                 md_countable_for_d2 = np.where(
                     pathway == pathways.INSTITUTIONAL_MEDICALLY_NEEDY,
                     md_countable_net_mn,
-                    np.maximum(md_gross_cur - md_interest, 0.0),
+                    np.maximum(
+                        md_gross_cur - md_interest - md_infreq_u - md_infreq_e,
+                        0.0,
+                    ),
                 )
                 # COMAR 10.09.24.10D(2)(f) & D(6): deduct allowable D(2)(f) medical
                 # expenses (Medicare/health insurance premiums, deductibles,
