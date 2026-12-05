@@ -75,6 +75,8 @@ SPARSE_ALWAYS_FORMULA_VARS = (
     "medicaid_ltss_qit_adjusted_unearned_income",
     "medicaid_ltss_qit_adjusted_earned_income",
     "medicaid_ltss_qit_adjusted_needs_based_income",
+    "medicaid_ltss_interest_income",
+    "medicaid_ltss_dividend_income",
 )
 
 SPARSE_EXPLICIT_MARKER_MAP = {
@@ -95,6 +97,12 @@ SPARSE_EXPLICIT_MARKER_MAP = {
     ),
     "medicaid_ltss_qit_adjusted_needs_based_income": (
         "medicaid_ltss_qit_adjusted_needs_based_income_sparse_explicit_marker"
+    ),
+    "medicaid_ltss_interest_income": (
+        "medicaid_ltss_interest_income_sparse_explicit_marker"
+    ),
+    "medicaid_ltss_dividend_income": (
+        "medicaid_ltss_dividend_income_sparse_explicit_marker"
     ),
 }
 
@@ -1818,19 +1826,28 @@ def install_ltss_mn_input_hooks():
                             # deletes that branch override, restore the inherited
                             # parent synth bit so later source edits still propagate.
                             if sim_bn != "default":
-                                parent_sim = getattr(sim, "parent", None)
+                                parent_sim = getattr(
+                                    sim, "parent_branch", None
+                                ) or getattr(sim, "parent", None)
                                 parent_bn = (
                                     getattr(parent_sim, "branch_name", "default")
                                     if parent_sim is not None
                                     else "default"
                                 )
-                                check_ps = (
-                                    [p_obj]
-                                    if p_obj is not None
-                                    else list(
-                                        mask_h_d.get_input_periods(branch_name=sim_bn)
-                                    )
+                                all_mask_ps = list(
+                                    mask_h_d.get_input_periods(branch_name=sim_bn)
                                 )
+                                if p_obj is None:
+                                    check_ps = all_mask_ps
+                                else:
+                                    check_ps = [
+                                        mp
+                                        for mp in all_mask_ps
+                                        if p_obj.start <= mp.stop
+                                        and mp.start <= p_obj.stop
+                                    ]
+                                    if p_obj not in check_ps:
+                                        check_ps.append(p_obj)
                                 for cp in check_ps:
                                     if cp is None or not _branch_owns_stored_array(
                                         mask_h_d, cp, sim_bn

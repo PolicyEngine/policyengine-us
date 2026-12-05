@@ -63,9 +63,9 @@ VERBATIM CAPTURE: Virginia DMAS M1460.710(F) (TN DMAS-36, eff. Oct. 1, 2025, p. 
 F. SD Liability Is Greater Than Medicaid Rate: If the spenddown liability is greater than the Medicaid rate, the individual is NOT income eligible as MN. The individual must incur medical expenses, including old bills, carry-over expenses and the facility's cost of care at the private rate, which equal or exceed the spenddown liability for the month. These determinations are made monthly, retrospectively, after the month has passed and the expenses have actually been incurred.
 
 ---
-VERBATIM CAPTURE: 12VAC30-40-100 (https://law.lis.virginia.gov/admincode/title12/agency30/chapter40/section100/) & Virginia Medicaid State Plan Attachment 2.6-A, printed pages 7a, 9, and 10 (ABD income methodology; TN No. 03-14, Approved 03/25/04, Effective 12/03/03, PDF pp. 17, 19-20, https://www.dmas.virginia.gov/media/3338/26a-eligibility-conditions-and-requirements.pdf#page=17)
+VERBATIM CAPTURE: 12VAC30-40-100 (https://law.lis.virginia.gov/admincode/title12/agency30/chapter40/section100/) & Virginia Medicaid State Plan Attachment 2.6-A, printed pages 7a (TN No. 03-14, Approved 03/25/04, Effective 12/03/03), 9 (TN No. 03-14, Approved 03/25/04, Effective 03/25/04), and 10 (ABD income methodology, PDF pp. 17, 19-20, https://www.dmas.virginia.gov/media/3338/26a-eligibility-conditions-and-requirements.pdf#page=17)
 12VAC30-40-100: For aged, blind, and disabled individuals, "the methods of the SSI program, any more liberal methods described in 12VAC30-40-280, or both apply."
-Virginia State Plan Attachment 2.6-A printed pages 7a, 9, and 10 (TN No. 03-14): "[X] SSI methods and/or, any more liberal methods than SSI, or both, described in Supplement 8a to ATTACHMENT 2.6-A."
+Virginia State Plan Attachment 2.6-A printed pages 7a, 9, and 10 (TN No. 03-14): "[X] Aged, Blind, and Disabled — The agency uses the methodologies of the SSI program (42 CFR 435.601), plus any more liberal methodologies described in Supplement 8a to ATTACHMENT 2.6-A."
 
 ---
 VERBATIM CAPTURE: Virginia DMAS M0830.500 (Nov. 1995, pp. 62-63 / PDF pp. 186-187, https://www.dmas.virginia.gov/media/bzbpogf5/m08-1-1-26.pdf#page=186)

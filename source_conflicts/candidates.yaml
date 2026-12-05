@@ -21319,7 +21319,7 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Is Pennsylvania's six-month Medically Needy Only (MNO) income limit for a 1-person institutional assistance unit $2,550 ($425/month) under the CMS-approved Pennsylvania Medicaid State Plan Supplement 1 to Attachment 2.6-A (TN No. 90-01, 96% of the $2,650 two-person MNIL, retained by SPA PA-14-0012 and implemented by PA DHS), or $2,450 under un-updated 55 Pa. Code Chapter 181 Appendix F (matching older 1988 TN No. 88-05's 92% ratio)?
+  question: Is Pennsylvania's six-month Medically Needy Only (MNO) income limit for a 1-person institutional assistance unit $2,550 ($425/month) as published by PA DHS under CMS-approved State Plan Supplement 1 to Attachment 2.6-A (TN No. 90-01, which sets a 96% ratio to the $2,650 two-person MNIL — $2,544 before DHS's published $50-step / $425-monthly rounding — and was retained by SPA PA-14-0012), or $2,450 under un-updated 55 Pa. Code Chapter 181 Appendix F (matching older 1988 TN No. 88-05's 92% ratio)?
   sources:
   - kind: plan
     citation: Pennsylvania Medicaid State Plan, Supplement 1 to Attachment 2.6-A, Page 3 (TN No. 90-01, Approved Aug. 10, 1998, eff. Jan. 1, 1990; retained by SPA PA-14-0012) and 42 C.F.R. section 435.814
@@ -21331,8 +21331,8 @@ candidates:
     citation: 55 Pa. Code section 181.14 and Chapter 181 Appendix F (Six-Month Period MNIL - 1 Person)
     url: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/055_0181.pdf#page=84
   readings:
-    statute: Under 42 C.F.R. section 435.814, a state's federally approved Medicaid State Plan governs its medically needy income standards. CMS-approved Pennsylvania State Plan Supplement 1 to Attachment 2.6-A Page 3 (TN No. 90-01, eff. Jan. 1, 1990, superseding TN No. 88-08 and retained for medically needy groups in SPA PA-14-0012) sets the 1-person MNIL at 96% of the 2-person MNIL ($2,650), matching PA DHS's active $2,550 six-month ($425/month; 96.23% of $2,650) schedule.
-    other: Un-updated 55 Pa. Code Chapter 181 Appendix F still lists $2,450 for 1 person (92.45% of $2,650), corresponding to the older superseded 1988 State Plan text (TN No. 88-05, 92% ratio).
+    statute: Under 42 C.F.R. section 435.814, a state's federally approved Medicaid State Plan governs its medically needy income standards. CMS-approved Pennsylvania State Plan Supplement 1 to Attachment 2.6-A Page 3 (TN No. 90-01, eff. Jan. 1, 1990, superseding TN No. 88-08 and retained for medically needy groups in SPA PA-14-0012) raises the 1-person MNIL ratio from 92% to 96% of the 2-person MNIL ($2,650, or $2,544 unrounded), which PA DHS operationalizes in its published schedule as $2,550 per six months ($425/month).
+    other: Un-updated 55 Pa. Code Chapter 181 Appendix F still lists $2,450 for 1 person (matching the superseded 1988 State Plan TN No. 88-05 92% ratio, $2,438 unrounded).
   example: A Pennsylvania nursing-facility MNO applicant with a six-month net spenddown balance of $2,505 is eligible under the CMS-approved State Plan TN No. 90-01 / PA DHS $2,550 six-month limit ($425/month) versus ineligible under un-updated 55 Pa. Code Chapter 181 Appendix F ($2,450 six-month limit).
   pe_us:
     follows: statute
