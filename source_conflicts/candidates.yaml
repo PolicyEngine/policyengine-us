@@ -22646,3 +22646,128 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11808
   state: ruled
   note: Statutory RSMo section 208.010.2(7) "not to exceed" (<=) governs over strict less-than regulatory phrasing in 13 CSR 40-8.020.
+- id: us-nh:medicaid-ltss-resource-limit-7500-vs-2500
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is New Hampshire's single-individual nursing facility countable resource limit in 2026 — $7,500 effective limit ($1,500 base plus $6,000 disregard under RSA 167:4-f and He-W 856.07), or the unamended $2,500 printed in He-W 856.06(d) and He-W 858.05(d)?
+  sources:
+  - kind: statute
+    citation: N.H. Rev. Stat. Ann. section 167:4-f (2023, 79:575, eff. July 1, 2023)
+    url: https://gc.nh.gov/rsa/html/XII/167/167-4-f.htm
+  - kind: regulation
+    citation: N.H. Code Admin. R. He-W 856.06(d) and He-W 858.05(d)
+    url: https://www.law.cornell.edu/regulations/new-hampshire/N-H-Admin-Code-SS-He-W-858.05
+  readings:
+    statute: RSA 167:4-f establishes a $6,000 resource disregard for individuals seeking nursing facility services, yielding an effective $7,500 individual resource limit (implemented via He-W 856.07).
+    other: Unamended He-W 856.06(d) and He-W 858.05(d) still state a $2,500 resource limit for nursing facility services.
+  example: A single New Hampshire nursing facility applicant in July 2026 with $7,500 countable resources passes under RSA 167:4-f ($7,500 <= $7,500), whereas unamended He-W 858.05(d) ($2,500) would deny.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/nh/resources/individual.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11810
+  state: ruled
+  note: Statutory RSA 167:4-f ($6,000 disregard / $7,500 effective individual limit) governs over unamended $2,500 text in He-W 856.06(d) and He-W 858.05(d).
+- id: us-nh:medicaid-ltss-pna-annual-vs-five-year-update
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: How often is New Hampshire's nursing facility Personal Needs Allowance adjusted in 2026 — annually for Social Security COLA under RSA 167:27-a, II (2025, 295:1, eff. Jan. 1, 2026; $93/mo per NH DHHS SR 25-40), or every 5 years under unamended He-W 854.17(b)?
+  sources:
+  - kind: statute
+    citation: N.H. Rev. Stat. Ann. section 167:27-a, II (as amended by 2025, 295:1, eff. Jan. 1, 2026)
+    url: https://gc.nh.gov/rsa/html/XII/167/167-27-a.htm
+  - kind: regulation
+    citation: N.H. Code Admin. R. He-W 854.17(b)
+    url: https://www.law.cornell.edu/regulations/new-hampshire/N-H-Admin-Code-SS-He-W-854.17
+  readings:
+    statute: RSA 167:27-a, II mandates annual cost-of-living adjustments to the nursing facility PNA reflecting Social Security increases beginning January 1, 2026 ($93/mo per NH DHHS SR 25-40).
+    other: Unamended He-W 854.17(b) states that the personal needs allowance is updated every 5 years.
+  example: A New Hampshire nursing facility resident in 2026 retains $93/month PNA under RSA 167:27-a, II (annual COLA), rather than a frozen 5-year figure under unamended He-W 854.17(b).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/nh/medically_needy/personal_needs_allowance.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11810
+  state: ruled
+  note: Statutory RSA 167:27-a, II annual Social Security COLA update ($93 in 2026) governs over unamended 5-year schedule in He-W 854.17(b).
+- id: us-vt:medicaid-ltss-mmmna-shelter-threshold-omits-30-percent
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is Vermont's excess shelter allowance threshold for the community spouse MMMNA — exactly 30% of the basic MMMNA ($811.50 eff. July 1, 2026 / $793.125 Jan-Jun 2026) under 42 U.S.C. section 1396r-5(d)(4), or shelter expenses exceeding 100% of the basic MMMNA as literally drafted in 13-001-004 Code Vt. R. section 24.04(e)(1)(i)(D)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(4) (excess shelter allowance defined over 30% of basic MMMNA)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: regulation
+    citation: 13-001-004 Code Vt. R. section 24.04(e)(1)(i)(D) (HBEE Part 4)
+    url: https://www.law.cornell.edu/regulations/vermont/13-004-Code-Vt-R-13-001-004-X
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(4) grants an excess shelter allowance equal to shelter expenses minus 30% of the basic MMMNA ($811.50 eff. July 1, 2026; $793.125 Jan-Jun 2026).
+    other: 13-001-004 Code Vt. R. section 24.04(e)(1)(i)(D) omits the words "30 percent of", literally referencing shelter costs exceeding the basic MMMNA itself ($2,705.00).
+  example: A Vermont community spouse with $1,000 monthly shelter expenses in July 2026 receives $2,893.50 MMMNA under federal statute ($2,705.00 + $188.50), whereas literal HBEE Part 4 text yields $2,705.00.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11810
+  state: ruled
+  note: Federal statutory 42 U.S.C. section 1396r-5(d)(4) 30% excess shelter threshold governs over the drafting omission in 13-001-004 Code Vt. R. section 24.04(e)(1)(i)(D).
+- id: us-hi:medicaid-ltss-pna-75-vs-unamended-50
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is Hawaii's institutional nursing facility Personal Needs Allowance in 2026 — $75/month under CMS-approved State Plan Amendment HI-24-0012, or the unamended $50/month printed in Haw. Code R. section 17-1724.1-63(b)(1)(A)?
+  sources:
+  - kind: guidance
+    citation: CMS-approved Hawaii Medicaid State Plan Amendment HI-24-0012 ($75/month institutional PNA)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/HI-24-0012.pdf
+  - kind: regulation
+    citation: Haw. Code R. section 17-1724.1-63(b)(1)(A) (2016 compiled text)
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1724.1-INCOME-FOR-MAGI-EXCEPTED-Final-10-31-16-1.pdf
+  readings:
+    statute: CMS-approved State Plan Amendment HI-24-0012 establishes Hawaii's binding federal-state Medicaid institutional PNA at $75/month under 42 U.S.C. section 1396a(q).
+    other: Unamended 2016 Haw. Code R. section 17-1724.1-63(b)(1)(A) still prints $50/month.
+  example: A Hawaii nursing facility resident in 2026 retains $75/month PNA under SPA HI-24-0012, rather than $50/month under unamended HAR section 17-1724.1-63(b)(1)(A).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/hi/medically_needy/personal_needs_allowance.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11810
+  state: ruled
+  note: CMS-approved SPA HI-24-0012 ($75/month institutional PNA) governs over unamended $50 text in 2016 HAR section 17-1724.1-63(b)(1)(A).
+- id: us-hi:medicaid-ltss-home-equity-indexed-vs-text-750k
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is Hawaii's Medicaid LTSS home equity limit in 2026 — the annually CPI-U indexed federal maximum ($1,130,000 in 2026 under 42 U.S.C. section 1396p(f)(1)(C) and Haw. Code R. section 17-1725.1-59(c)), or the static $750,000 base figure printed in Haw. Code R. section 17-1725.1-59(a)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(1)(C) (annual CPI-U indexing of federal maximum home equity limit)
+    url: https://www.law.cornell.edu/uscode/text/42/1396p
+  - kind: regulation
+    citation: Haw. Code R. section 17-1725.1-59(a) and (c) (base $750,000 text with annual indexing clause)
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2013/10/HAR-17-1725.1-ASSETS-FOR-MAGI-EXCEPTED-Final-Standard-LB090913-2.pdf
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(1)(C) and HAR section 17-1725.1-59(c) require annual CPI-U indexing of the $750,000 federal maximum base, producing $1,130,000 in 2026.
+    other: HAR section 17-1725.1-59(a) prints only the original 2006 $750,000 base figure without updating the literal dollar amount in subsection (a).
+  example: A Hawaii institutional applicant in 2026 with $1,130,000 home equity passes under the indexed federal maximum ($1,130,000 <= $1,130,000), whereas $1,130,001 fails and a literal $750,000 reading would deny at $800,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11810
+  state: ruled
+  note: Federal statutory CPI-U indexing under 42 U.S.C. section 1396p(f)(1)(C) and HAR section 17-1725.1-59(c) ($1,130,000 in 2026) governs over the unindexed $750,000 base printed in subsection (a).

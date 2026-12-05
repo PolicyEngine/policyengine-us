@@ -1,4 +1,5 @@
-Sources: https://www.law.cornell.edu/regulations/vermont/13-002-Code-Vt-R-13-001-002-X ; https://www.law.cornell.edu/regulations/vermont/13-004-Code-Vt-R-13-001-004-X ; https://www.law.cornell.edu/regulations/vermont/13-005-Code-Vt-R-13-001-005-X
+Source: https://www.law.cornell.edu/regulations/vermont/13-002-Code-Vt-R-13-001-002-X ; https://www.law.cornell.edu/regulations/vermont/13-004-Code-Vt-R-13-001-004-X ; https://www.law.cornell.edu/regulations/vermont/13-005-Code-Vt-R-13-001-005-X
+Extraction: verbatim HTML text extracted from official Cornell LII Vermont HBEE Parts 2, 4, and 5 (13-001-002/004/005 Code Vt. R.) on 2026-12-05.
 
 === 13-001-002 Code Vt. R. § 8.05(k)(3) (HBEE Part 2: Institutional Income Standard & Resources, verbatim) ===
 "(3) Individual living in a medical institution eligible under a special income level. An aged, blind or disabled individual who is living in a medical institution and who:
@@ -23,4 +24,3 @@ Sources: https://www.law.cornell.edu/regulations/vermont/13-002-Code-Vt-R-13-001
 
 === 13-001-004 Code Vt. R. § 24.04(e)(1)(i)(D) (HBEE Part 4: MMMNA Excess Shelter Drafting Omission, verbatim) ===
 "(D) The standard community spouse income allocation equals 150 percent of the FPL for two. The actual community spouse income allocation equals the standard allocation plus any amount by which actual shelter expenses of the community spouse exceed the standard allocation, up to a maximum amount. The maximum community spouse income allocation equals a maximum provided by the federal government each year by November 1st."
-(Conflict us-vt:medicaid-ltss-mmmna-shelter-threshold-omits-30-percent: 42 U.S.C. § 1396r-5(d)(4) mandates that excess shelter expenses are those exceeding 30 percent of the basic 150% FPL standard ($793.125 Jan-Jun / $811.50 Jul-Dec 2026), governing over HBEE § 24.04(e)(1)(i)(D)'s drafting omission of "30 percent of".)
