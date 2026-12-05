@@ -1808,12 +1808,21 @@ def install_ltss_mn_input_hooks():
                 inv_tok = _IN_INVALIDATION.set(True)
                 try:
                     sim_bn = getattr(sim, "branch_name", "default")
+                    eff_bn = target_bn if target_bn is not None else sim_bn
+                    # Delete companions on the exact target branch FIRST so
+                    # any precision residuals rebuilt by carry-forward below
+                    # are never discarded immediately after being restored.
+                    for comp in companions:
+                        if comp in sim.tax_benefit_system.variables:
+                            comp_h = sim.get_holder(comp)
+                            if comp_h is not None:
+                                orig_delete_arrays(
+                                    comp_h, period, branch_name=target_bn
+                                )
+                                _evict_fast_cache(sim, comp, p_obj)
                     # Reconcile synthesized per-person carry-forward rows from
-                    # the Holder-backed bitmask (survives branches AND dump/
-                    # restore). Because orig_delete_arrays already ran,
-                    # holder.get_input_periods(sim_bn) automatically retains any
-                    # inherited parent period revealed by a child-local delete
-                    # and omits any period truly deleted on root.
+                    # the Holder-backed bitmask on eff_bn only (never touching
+                    # a child branch when deleting from branch_name="default").
                     var_bit_del = CARRY_FORWARD_VAR_BITS.get(var_name, 0)
                     if (
                         var_bit_del
@@ -1823,9 +1832,12 @@ def install_ltss_mn_input_hooks():
                         if mask_h_d is not None:
                             # If a child branch previously overrode a synthesized
                             # month (clearing var_bit_del on its branch) and now
-                            # deletes that branch override, restore the inherited
-                            # parent synth bit so later source edits still propagate.
-                            if sim_bn != "default":
+                            # deletes that exact branch override, restore the
+                            # inherited parent synth bit ONLY for periods wholly
+                            # contained in p_obj whose branch-local array was
+                            # actually removed (never on sub-month deletes like
+                            # day:2026-08-15).
+                            if eff_bn != "default" and eff_bn == sim_bn:
                                 parent_sim = getattr(
                                     sim, "parent_branch", None
                                 ) or getattr(sim, "parent", None)
@@ -1835,7 +1847,7 @@ def install_ltss_mn_input_hooks():
                                     else "default"
                                 )
                                 all_mask_ps = list(
-                                    mask_h_d.get_input_periods(branch_name=sim_bn)
+                                    mask_h_d.get_input_periods(branch_name=eff_bn)
                                 )
                                 if p_obj is None:
                                     check_ps = all_mask_ps
@@ -1843,17 +1855,24 @@ def install_ltss_mn_input_hooks():
                                     check_ps = [
                                         mp
                                         for mp in all_mask_ps
-                                        if p_obj.start <= mp.stop
-                                        and mp.start <= p_obj.stop
+                                        if p_obj.start <= mp.start
+                                        and mp.stop <= p_obj.stop
                                     ]
-                                    if p_obj not in check_ps:
+                                    if (
+                                        getattr(p_obj, "unit", None) == "month"
+                                        and p_obj not in check_ps
+                                    ):
                                         check_ps.append(p_obj)
                                 for cp in check_ps:
-                                    if cp is None or not _branch_owns_stored_array(
-                                        mask_h_d, cp, sim_bn
+                                    if (
+                                        cp is None
+                                        or not _branch_owns_stored_array(
+                                            mask_h_d, cp, eff_bn
+                                        )
+                                        or _branch_owns_stored_array(holder, cp, eff_bn)
                                     ):
                                         continue
-                                    ch_m = _get_holder_array(mask_h_d, cp, sim_bn)
+                                    ch_m = _get_holder_array(mask_h_d, cp, eff_bn)
                                     par_m = _get_holder_array(mask_h_d, cp, parent_bn)
                                     if ch_m is not None and par_m is not None:
                                         ch_i = np.asarray(ch_m, dtype=np.int64)
@@ -1868,14 +1887,14 @@ def install_ltss_mn_input_hooks():
                                                 restored_m.astype(
                                                     mask_h_d.variable.dtype
                                                 ),
-                                                sim_bn,
+                                                eff_bn,
                                             )
                             mask_ps_d = sorted(
-                                mask_h_d.get_input_periods(branch_name=sim_bn),
+                                mask_h_d.get_input_periods(branch_name=eff_bn),
                                 key=lambda rp: rp.start,
                             )
                             rem_in_ps = sorted(
-                                holder.get_input_periods(branch_name=sim_bn),
+                                holder.get_input_periods(branch_name=eff_bn),
                                 key=lambda rp: rp.start,
                             )
                             def_val = holder.variable.default_value
@@ -1892,26 +1911,30 @@ def install_ltss_mn_input_hooks():
                                     and e_target.start < p_obj.start
                                 ):
                                     continue
-                                m_arr_d = _get_holder_array(mask_h_d, e_target, sim_bn)
+                                m_arr_d = _get_holder_array(mask_h_d, e_target, eff_bn)
                                 if m_arr_d is None:
                                     continue
                                 m_int_d = np.asarray(m_arr_d, dtype=np.int64)
                                 is_synth_d = (m_int_d & var_bit_del) != 0
                                 if not np.any(is_synth_d):
                                     continue
-                                cur_t = _get_holder_array(holder, e_target, sim_bn)
+                                cur_t = _get_holder_array(holder, e_target, eff_bn)
                                 if cur_t is None:
                                     continue
                                 upd_t = np.array(cur_t, copy=True)
                                 cur_r = (
-                                    _get_holder_array(res_h, e_target, sim_bn)
+                                    _get_holder_array(res_h, e_target, eff_bn)
                                     if res_h is not None
                                     else None
                                 )
                                 upd_r = (
                                     np.array(cur_r, copy=True)
                                     if cur_r is not None
-                                    else None
+                                    else (
+                                        np.zeros(len(upd_t), dtype=res_h.variable.dtype)
+                                        if res_h is not None
+                                        else None
+                                    )
                                 )
                                 new_m_int = m_int_d.copy()
                                 mask_changed = False
@@ -1920,7 +1943,7 @@ def install_ltss_mn_input_hooks():
                                     for rp in reversed(rem_in_ps):
                                         if rp.start >= e_target.start:
                                             continue
-                                        rm_a = _get_holder_array(mask_h_d, rp, sim_bn)
+                                        rm_a = _get_holder_array(mask_h_d, rp, eff_bn)
                                         if (
                                             rm_a is not None
                                             and i_p < len(rm_a)
@@ -1931,13 +1954,13 @@ def install_ltss_mn_input_hooks():
                                         break
                                     if src_p is not None:
                                         src_arr = _get_holder_array(
-                                            holder, src_p, sim_bn
+                                            holder, src_p, eff_bn
                                         )
                                         if src_arr is not None and i_p < len(src_arr):
                                             upd_t[i_p] = src_arr[i_p]
                                             if upd_r is not None and res_h is not None:
                                                 sr_arr = _get_holder_array(
-                                                    res_h, src_p, sim_bn
+                                                    res_h, src_p, eff_bn
                                                 )
                                                 upd_r[i_p] = (
                                                     sr_arr[i_p]
@@ -1951,28 +1974,24 @@ def install_ltss_mn_input_hooks():
                                         upd_r[i_p] = 0.0
                                     new_m_int[i_p] = new_m_int[i_p] & ~var_bit_del
                                     mask_changed = True
-                                set_input(holder, e_target, upd_t, sim_bn)
-                                if upd_r is not None and res_h is not None:
-                                    set_input(res_h, e_target, upd_r, sim_bn)
+                                set_input(holder, e_target, upd_t, eff_bn)
+                                if (
+                                    upd_r is not None
+                                    and res_h is not None
+                                    and (cur_r is not None or np.any(upd_r != 0))
+                                ):
+                                    set_input(res_h, e_target, upd_r, eff_bn)
                                 if mask_changed:
                                     set_input(
                                         mask_h_d,
                                         e_target,
                                         new_m_int.astype(mask_h_d.variable.dtype),
-                                        sim_bn,
+                                        eff_bn,
                                     )
                                 if _should_invalidate_ltss(var_name, sim):
                                     _invalidate_ltss_dependents(
-                                        sim, e_target, branch_name=sim_bn
+                                        sim, e_target, branch_name=eff_bn
                                     )
-                    for comp in companions:
-                        if comp in sim.tax_benefit_system.variables:
-                            comp_h = sim.get_holder(comp)
-                            if comp_h is not None:
-                                orig_delete_arrays(
-                                    comp_h, period, branch_name=target_bn
-                                )
-                                _evict_fast_cache(sim, comp, p_obj)
                     if _should_invalidate_ltss(var_name, sim):
                         _invalidate_ltss_dependents(sim, p_obj, branch_name=sim_bn)
                 finally:

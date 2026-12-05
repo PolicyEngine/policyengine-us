@@ -21319,7 +21319,7 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Is Pennsylvania's six-month Medically Needy Only (MNO) income limit for a 1-person institutional assistance unit $2,550 ($425/month) as published by PA DHS under CMS-approved State Plan Supplement 1 to Attachment 2.6-A (TN No. 90-01, which sets a 96% ratio to the $2,650 two-person MNIL — $2,544 before DHS's published $50-step / $425-monthly rounding — and was retained by SPA PA-14-0012), or $2,450 under un-updated 55 Pa. Code Chapter 181 Appendix F (matching older 1988 TN No. 88-05's 92% ratio)?
+  question: Is Pennsylvania's six-month Medically Needy Only (MNO) income limit for a 1-person institutional assistance unit $2,550 ($425/month) as published by PA DHS under CMS-approved State Plan Supplement 1 to Attachment 2.6-A (TN No. 90-01, which sets a 96% ratio to the $2,650 two-person MNIL — $2,544 unrounded — and was retained by SPA PA-14-0012), or $2,450 under un-updated 55 Pa. Code Chapter 181 Appendix F (matching older 1988 TN No. 88-05's 92% ratio)?
   sources:
   - kind: plan
     citation: Pennsylvania Medicaid State Plan, Supplement 1 to Attachment 2.6-A, Page 3 (TN No. 90-01, Approved Aug. 10, 1998, eff. Jan. 1, 1990; retained by SPA PA-14-0012) and 42 C.F.R. section 435.814

@@ -5948,8 +5948,8 @@
 - name: Case 81, Round-6 PA full $2,550 six-month MNIL on shortened deceased budget (55 Pa. Code § 181.12(c); TN No. 90-01 / PA DHS schedule), PA ordinary Dec 2025 IRWE payment & post-65 prior-disability MA IRWE (§ 181.132), PA & VA regular-attendance SSI student exclusion (20 CFR § 416.1861), VA prospective vs retrospective spenddown (DMAS M1460.710), and WY float64 QIT subtraction ($265,125.99 - $262,144 = $2,981.99).
   input:
     people:
-      pa_shortened_2mo_full_2450_pass:
-        # 55 Pa. Code § 181.1(b) & § 181.12(c): 2-month deceased-applicant budget ($847.50/mo * 2 = $1,695 <= $2,550 full limit) -> PASS.
+      pa_shortened_2mo_full_2550_pass:
+        # 55 Pa. Code § 181.1(b) & § 181.12(c) + State Plan TN 90-01 / DHS $2,550 schedule: 2-month deceased-applicant budget ($847.50/mo * 2 = $1,695 <= $2,550 full unprorated limit) -> PASS.
         is_ssi_aged_blind_disabled: {2025: true, 2026: true}
         medicaid_ltss_setting: {2025-12: INSTITUTIONAL, 2026-01: INSTITUTIONAL}
         medicaid_ltss_waiver: {2025-12: NONE, 2026-01: NONE}
@@ -5987,7 +5987,7 @@
         medicaid_ltss_irwe_monthly_payments: {2026-07: 120, 2026-08: 120, 2026-09: 120, 2026-10: 120, 2026-11: 120, 2026-12: 120}
         medicaid_ltss_cost_of_care: {2026-07: 990}
       pa_student_excl_6mo_pass:
-        # 42 CFR § 435.831(b)(2) & 20 CFR § 416.1112(c)(3): 20yo disabled student in PA with $1,000 wages + $2,000 unearned + $1,600 care -> $380/mo * 6 = $2,280 <= $2,450 -> PASS.
+        # 42 CFR § 435.831(b)(2) & 20 CFR § 416.1112(c)(3): 20yo disabled student in PA with $1,000 wages + $2,000 unearned + $1,600 care -> $380/mo * 6 = $2,280 <= $2,550 -> PASS.
         age: {2026: 20}
         is_full_time_student: {2026: true}
         meets_ssi_disability_criteria: {2026: true}
@@ -6010,8 +6010,8 @@
         medicaid_ltss_is_ssi_regularly_attending_student: {2026-06: true}
         medicaid_ltss_reported_gross_earned_income: {2026-01: 3_000, 2026-06: 3_000}
         medicaid_ltss_cost_of_care: {2026-06: 0}
-      va_projected_plus_other_exp_fail:
-        # DMAS M1460.710(E)-(F): $10,000 unearned -> $9,980 SSI net -> $9,558.06 liability > $9,000 projected Medicaid rate -> cannot add $600 other expenses to unincurred projected rate -> FAIL.
+      va_projected_plus_other_exp_pass:
+        # 12VAC30-110-1050, 12VAC30-110-1080 & 42 CFR § 435.831: $10,000 unearned -> $9,980 SSI net - $9,000 projected non-acute care - $600 incurred Medicare coinsurance = $380 <= $421.94 Group I MNIL -> PASS.
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
         medicaid_ltss_waiver: {2026-07: NONE}
@@ -6039,24 +6039,24 @@
         medicaid_ltss_reported_gross_unearned_income: {2026-07: 265_125.99}
         medicaid_ltss_unearned_income_deposited_to_qit: {2026-07: 262_144}
     marital_units:
-      m1: {members: [pa_shortened_2mo_full_2450_pass]}
+      m1: {members: [pa_shortened_2mo_full_2550_pass]}
       m2: {members: [pa_dec2025_ordinary_irwe_payment_pass]}
       m3: {members: [pa_post65_prior_ma_irwe_pass]}
       m4: {members: [pa_student_excl_6mo_pass]}
       m5: {members: [va_student_part_time_june_entry_pass]}
-      m6: {members: [va_projected_plus_other_exp_fail]}
+      m6: {members: [va_projected_plus_other_exp_pass]}
       m7: {members: [va_retrospective_incurred_pass]}
       m8: {members: [wy_high_qit_cent_pass]}
     households:
-      h_pa1: {members: [pa_shortened_2mo_full_2450_pass, pa_dec2025_ordinary_irwe_payment_pass], state_code: {2025: PA, 2026: PA}}
+      h_pa1: {members: [pa_shortened_2mo_full_2550_pass, pa_dec2025_ordinary_irwe_payment_pass], state_code: {2025: PA, 2026: PA}}
       h_pa2: {members: [pa_post65_prior_ma_irwe_pass, pa_student_excl_6mo_pass], state_code: {2026: PA}}
-      h_va: {members: [va_student_part_time_june_entry_pass, va_projected_plus_other_exp_fail, va_retrospective_incurred_pass], state_code: {2026: VA}}
+      h_va: {members: [va_student_part_time_june_entry_pass, va_projected_plus_other_exp_pass, va_retrospective_incurred_pass], state_code: {2026: VA}}
       h_wy: {members: [wy_high_qit_cent_pass], state_code: {2026: WY}}
   output:
     is_medicaid_ltss_income_eligible:
       2026-01: [true, true, false, true, false, false, false, false]
       2026-06: [false, false, false, false, true, false, false, false]
-      2026-07: [false, false, true, false, false, false, true, true]
+      2026-07: [false, false, true, false, false, true, true, true]
 
 - name: Case 82, Round-7 PA private-pay pre-eligibility student cap protection (SSA POMS SI 00820.510), VA month-scoped explicit-False student attendance override with August fallback, SSA age-22 birthday cutoff, PA post-65 BWE (55 Pa. Code § 181.132(5) 12-month receipt & 24-month erroneous denial), and VA post-65 BWE (DMAS S0820.535 blind Medicaid pass vs SSI-only fail).
   input:
