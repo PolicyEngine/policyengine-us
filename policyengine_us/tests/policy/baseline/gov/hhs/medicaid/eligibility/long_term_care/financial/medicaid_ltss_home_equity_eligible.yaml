@@ -1748,3 +1748,39 @@
       h_mo: {members: [mo_752k_pass, mo_hosp_exempt_pass], state_code: {2026: MO}}
   output:
     medicaid_ltss_home_equity_eligible: [true, false, true, false, true, true]
+
+- name: Batch 14 — Connecticut ($1,130,000), Illinois ($752,000), and Maine ($1,130,000 overriding unindexed $750,000 in Part 16 § 4(B)(2)) home equity boundaries.
+  period: 2026-07
+  input:
+    people:
+      ct_1130k_pass:
+        medicaid_ltss_home_market_value: 1_130_000
+        medicaid_ltss_home_ownership_share: 1.0
+      ct_over_1130k_fail:
+        medicaid_ltss_home_market_value_cents: 113_000_001
+        medicaid_ltss_home_ownership_share: 1.0
+      il_752k_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      il_over_752k_fail:
+        medicaid_ltss_home_market_value_cents: 75_200_001
+        medicaid_ltss_home_ownership_share: 1.0
+      me_1130k_pass:
+        medicaid_ltss_home_market_value: 1_130_000
+        medicaid_ltss_home_ownership_share: 1.0
+      me_over_1130k_fail:
+        medicaid_ltss_home_market_value_cents: 113_000_001
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m1: {members: [ct_1130k_pass]}
+      m2: {members: [ct_over_1130k_fail]}
+      m3: {members: [il_752k_pass]}
+      m4: {members: [il_over_752k_fail]}
+      m5: {members: [me_1130k_pass]}
+      m6: {members: [me_over_1130k_fail]}
+    households:
+      h_ct: {members: [ct_1130k_pass, ct_over_1130k_fail], state_code: {2026: CT}}
+      h_il: {members: [il_752k_pass, il_over_752k_fail], state_code: {2026: IL}}
+      h_me: {members: [me_1130k_pass, me_over_1130k_fail], state_code: {2026: ME}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, false, true, false]

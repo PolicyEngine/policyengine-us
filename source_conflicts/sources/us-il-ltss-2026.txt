@@ -1,0 +1,29 @@
+Source: https://www.medicaid.gov/medicaid/spa/downloads/IL-23-0009.pdf ; https://www.medicaid.gov/sites/default/files/2024-03/IL-23-0021.pdf ; https://www.medicaid.gov/medicaid/spa/downloads/IL-23-0046.pdf ; https://www.dhs.state.il.us/page.aspx?item=16402 ; https://www.dhs.state.il.us/page.aspx?item=16343 ; https://www.dhs.state.il.us/page.aspx?item=16620 ; https://www.dhs.state.il.us/page.aspx?item=21741 ; https://www.dhs.state.il.us/page.aspx?item=177031 ; https://hfs.illinois.gov/medicalproviders/notices/notice.prn260122a.html ; https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.61 ; https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.379
+Extraction: Extracted verbatim from downloaded CMS SPA IL-23-0009 (p. 5), IL-23-0046 (p. 4), live IDHS Policy Manual pages (item=16402, item=16343, item=16620, item=21741, item=177031), and Cornell LII 89 Ill. Adm. Code §§ 120.61, 120.379.
+
+=== IDHS PM 15-04-04 Step 1 (item=16402, verbatim) ===
+"Step 1: Determine eligibility using the AABD community medical standard
+Determine financial eligibility for a resident of an NH or SLF by comparing non-exempt income, minus the $25 income exemption and any earned income exemption or employment expenses, to the AABD community standard for one person. Use a one-month eligibility period. Resources are not used in this step. If non-exempt income after exemptions is less than or equal to the AABD community standard, the person is eligible with a regular (non-spenddown) case."
+- Earned income exemption (89 Ill. Adm. Code § 120.362): first $20 plus 1/2 of next $60 for aged/disabled ($85 plus 1/2 of remainder for blind); per-payment cents truncation (§§ 120.330(c), 120.360(e)).
+- January 2026 standards (IDHS MR #26.11, item=177031; WAG 25-03-02(2)): $1,330 (1-person) / $1,803 (2-person) 100% FPL applicable to January 2026 and later budget months.
+- Resource spenddown (89 Ill. Adm. Code §§ 120.61(d), 120.382, 120.384(c); CMS SPA IL-23-0021 eff. May 12, 2023 / state adoption eff. Sept. 21, 2023): $17,500 individual and married-couple resource disregard; eligible expenses apply first to income spenddown and once to excess countable resources (both single/couple and CS cases), with used-resource persistence until redetermination/reapplication (§ 120.384(c)).
+- Home equity limit: 89 Ill. Adm. Code § 120.385 ($752,000 federal minimum in 2026).
+
+=== Approved SPA IL-23-0046 (p. 4) & 305 ILCS 5/5-35.5 vs. Opposing Stale Manual Text PM 15-08-14 (item=16620) ===
+SPA IL-23-0046 (Attachment 2.6-A Page 4a, p. 4, verbatim; implementing 305 ILCS 5/5-35.5 / P.A. 103-0102):
+"Personal Needs Allowance (PNA) of not less than $60 For Individuals and $120 For Couples For All Institutionalized Persons.
+a. Aged, blind, disabled: Individuals $60.00; Couples $120.00"
+Opposing stale IDHS PM 15-08-14 (item=16620, verbatim):
+"PM 15-08-14: Nursing Home/Supportive Living Facility Cases ... for a nursing home (NH) case, $30 NH Standard or $90 Veterans Benefit Disregard, whichever is appropriate"
+
+=== 42 C.F.R. § 435.831(g)(1) vs. Opposing Text 89 Ill. Adm. Code § 120.61(d)(3) ===
+42 C.F.R. § 435.831(g)(1) (verbatim):
+"(g) Determination of deductible incurred medical expenses: Optional deductions. In determining incurred medical expenses to be deducted from income, the agency— (1) May include medical institutional expenses (other than expenses in acute care facilities) projected to the end of the budget period at the Medicaid reimbursement rate;"
+Opposing text 89 Ill. Adm. Code § 120.61(d)(3) (verbatim):
+"3) Projected expenses for services provided by a long term care facility that have not yet been incurred, but are reasonably expected to be, may also be used to meet a spenddown obligation. The amount of the projected expenses is based on the private pay rate of the long term care facility at which the person resides or is seeking admission."
+
+=== 305 ILCS 5/5-4, Approved SPA IL-23-0009 (p. 5), IDHS Award History (item=21741) vs. Opposing Stale Text 89 Ill. Adm. Code § 120.379(d)(1) & (e)(1)(A) ===
+- Statutory CSRA history (305 ILCS 5/5-4, P.A. 102-1037, SPA IL-23-0009 p. 5, IDHS item=21741): $109,560 (2020-2022), $120,780 (2023), $129,084 (2024), $135,648 (2025), $143,172 (eff. Jan. 1, 2026), $152,016 (eff. Jan. 1, 2027). Continuing cases preserve the established intake-year award (HFS PRN260122A).
+- Opposing stale 89 Ill. Adm. Code § 120.379(d)(1) (verbatim): "maximum amount of resources allowed to be transferred to the community spouse ... $109,560."
+- MMMNA: flat federal maximum $4,066.50 in 2026 under 42 U.S.C. § 1396r-5(g) and 305 ILCS 5/5-4.
+- Opposing stale 89 Ill. Adm. Code § 120.379(e)(1)(A) (verbatim): "under section 1924(d)(3) of the Social Security Act (42 USC 1396r-5(d)(3)) or $2,739 per month."

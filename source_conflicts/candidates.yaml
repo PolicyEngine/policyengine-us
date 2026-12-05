@@ -22750,3 +22750,267 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11808
   state: ruled
   note: Statutory Minn. Stat. section 256B.0575 subd. 1 (deducting both paragraph (a)(1) PNA and paragraph (b) HMA) governs over MN DHS EPM section 2.4.2.5.1's combined single-allowance reading.
+- id: us-ct:medicaid-ltss-300-percent-cap-less-than-vs-inclusive
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a Connecticut institutional Medicaid applicant at exact 300% of the SSI FBR ($2,982.00 in 2026), does Connecticut's special income limit apply a strict less-than cutoff (< $2,982, routing equality to medically needy under DSS L01 section 2540.88 and Policy Transmittal 12-07 page 6, as permitted by the 42 U.S.C. section 1396b(f)(4)(C) FFP ceiling) or an inclusive <= $2,982 cutoff?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and section 1396b(f)(4)(C) (FFP ceiling up to 300% SSI FBR leaving the state eligibility cutoff at or below 300% to state law)
+    url: https://uscode.house.gov/us/usc/119-120/t42/s1396b/
+  - kind: manual
+    citation: CT DSS L01 section 2540.88 / Policy Transmittal 12-07 page 6 and UPM section 5520.15(B) (strict "less than" 300% SSI cutoff routing equality to medically needy)
+    url: https://portal.ct.gov/-/media/departments-and-agencies/dss/policy-transmittals/2012/12-07.pdf#page=6
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) sets an upper federal financial participation ceiling ("does not exceed 300 percent") while leaving the exact eligibility cutoff up to that ceiling to the state under 42 U.S.C. section 1396a(a)(10)(A)(ii)(V); Connecticut DSS L01 section 2540.88 and Policy Transmittal 12-07 page 6 apply strict < $2,982 and route exact $2,982.00 equality to medically needy spenddown.
+    other: Treating the federal FFP ceiling in section 1396b(f)(4)(C) as a mandatory inclusive <= $2,982 state cutoff would classify exact $2,982.00 under Special Income rather than medically needy.
+  example: A Connecticut nursing-facility applicant in July 2026 with $2,981.99 gross unearned income qualifies under Special Income (< $2,982), whereas exact $2,982.00 routes to medically needy spenddown under DSS L01 section 2540.88 (and fails when qualifying expenses are $0).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/ct/special_income_limit/rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11809
+  state: ruled
+  note: Connecticut's strict < $2,982 cutoff (DSS L01 section 2540.88 & Policy Transmittal 12-07 p. 6) is permitted under 42 U.S.C. section 1396b(f)(4)(C)'s FFP cap and routes exact $2,982.00 equality to medically needy spenddown.
+- id: us-ct:medicaid-ltss-projected-facility-rate-medicaid-vs-private
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Connecticut's 6-month prospective nursing-facility medically needy spenddown, are projected institutional facility expenses computed at the Medicaid reimbursement rate under CMS-approved SPA CT-20-0003 section B.2 and 42 C.F.R. section 435.831(g), or at the facility's private-pay rate under CT DSS UPM section 5520.35(B)?
+  sources:
+  - kind: plan
+    citation: Approved Connecticut Medicaid State Plan Amendment CT-20-0003, section B.2 (page 24, electing Medicaid reimbursement rate for projected institutional expenses)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/CT-20-0003.pdf#page=24
+  - kind: regulation
+    citation: 42 C.F.R. section 435.831(g) (projection of institutional expenses at the Medicaid reimbursement rate)
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/xhtml/CFR-2025-title42-vol4-part435.html
+  - kind: manual
+    citation: CT DSS Uniform Policy Manual section 5520.35(B) ("projected amount of the cost of LTCF expenses at the private rate")
+    url: https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/Common-Elements/Uniform-Policy-Manual/552035doc.doc
+  readings:
+    statute: CMS-approved SPA CT-20-0003 section B.2 (page 24) and 42 C.F.R. section 435.831(g) project institutional nursing-facility expenses at the Medicaid reimbursement rate (while actual incurred unpaid liabilities are credited separately once across the 6-month budget period).
+    other: CT DSS UPM section 5520.35(B) describes offsetting 6-month prospective excess income by projected LTCF expenses at the facility's private rate.
+  example: A Connecticut nursing-facility applicant in July 2026 with $11,413 monthly unearned income ($60,000 6-month excess), a $10,000 private rate, an $8,000 Medicaid rate, and $0 incurred bills has $48,000 of projected Medicaid-rate costs and fails under approved CT-20-0003 section B.2 (versus $60,000 and passing under UPM section 5520.35(B)).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11809
+  state: ruled
+  note: Approved Connecticut State Plan Amendment CT-20-0003 section B.2 and 42 C.F.R. section 435.831(g) (Medicaid reimbursement rate for projected facility expenses) govern over UPM section 5520.35(B)'s private-rate text.
+- id: us-il:medicaid-ltss-csra-unindexed-regulation
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is Illinois's flat Community Spouse Resource Allowance (CSRA) in 2026 — the indexed statutory figure of $143,172 effective January 1, 2026 under 305 ILCS 5/5-4 (Public Act 102-1037), approved SPA IL-23-0009 page 5 ($2,784 plus the annual change in the federal maximum), and IDHS PM 07-02-22, or the unindexed $109,560 figure in 89 Ill. Adm. Code section 120.379(d)(1)?
+  sources:
+  - kind: statute
+    citation: 305 ILCS 5/5-4 (Public Act 102-1037 annual CSRA increase of $2,784 plus the change in the federal maximum, yielding $143,172 eff. Jan. 1, 2026)
+    url: https://www.ilga.gov/legislation/ilcs/fulltext.asp?DocName=030500050K5-4
+  - kind: plan
+    citation: Approved Illinois Medicaid State Plan Amendment IL-23-0009, page 5 (statutory CSRA indexing formula)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/IL-23-0009.pdf#page=5
+  - kind: regulation
+    citation: 89 Ill. Adm. Code section 120.379(d)(1) (unindexed $109,560)
+    url: https://www.ilga.gov/commission/jcar/admincode/089/089001200H03790R.html
+  readings:
+    statute: 305 ILCS 5/5-4 (as amended by Public Act 102-1037) and approved SPA IL-23-0009 page 5 increase Illinois's flat CSRA annually by $2,784 plus the annual change in the federal maximum, yielding $129,084 (2024), $135,648 (2025), and $143,172 effective January 1, 2026 (published in HFS PRN260122A and IDHS PM 07-02-22).
+    other: 89 Ill. Adm. Code section 120.379(d)(1) still prints the historical unindexed $109,560 figure.
+  example: An Illinois institutionalized spouse with a community spouse and $160,672.00 combined countable resources in July 2026 passes under the indexed statutory CSRA ($143,172 + $17,500 = $160,672), whereas unindexed section 120.379(d)(1) ($109,560 + $17,500 = $127,060) would deny.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/il/csra/maximum.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11809
+  state: ruled
+  note: Indexed statutory flat CSRA under 305 ILCS 5/5-4 / P.A. 102-1037 and approved SPA IL-23-0009 p. 5 ($143,172 in 2026) governs over unindexed $109,560 in 89 Ill. Adm. Code section 120.379(d)(1).
+- id: us-il:medicaid-ltss-pna-60-vs-stale-manual-30
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is Illinois's institutional Personal Needs Allowance (PNA) in 2026 — $60/month ($120/couple) under 305 ILCS 5/5-35.5 (Public Act 103-0102) and approved SPA IL-23-0046 page 4, or the stale $30/month figure still printed on IDHS PM 15-08-14 (item=16620)?
+  sources:
+  - kind: statute
+    citation: 305 ILCS 5/5-35.5 (Public Act 103-0102, eff. Jan. 1, 2024) and Approved Illinois Medicaid State Plan Amendment IL-23-0046, page 4 ($60.00 individual / $120.00 couple institutional PNA)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/IL-23-0046.pdf#page=4
+  - kind: manual
+    citation: IDHS Policy Manual PM 15-08-14 (item=16620, stale $30 NH Standard text)
+    url: https://www.dhs.state.il.us/page.aspx?item=16620
+  readings:
+    statute: 305 ILCS 5/5-35.5 (Public Act 103-0102) and CMS-approved SPA IL-23-0046 page 4 establish Illinois's institutional PNA at $60.00/month for individuals and $120.00/month for couples.
+    other: Unamended IDHS manual page PM 15-08-14 (item=16620) still references the historical "$30 NH Standard".
+  example: An Illinois nursing-facility resident retains a $60/month PNA under 305 ILCS 5/5-35.5 and approved SPA IL-23-0046 page 4, rather than the stale $30/month figure on IDHS PM 15-08-14 (item=16620).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/il/medically_needy/personal_needs_allowance.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11809
+  state: ruled
+  note: 305 ILCS 5/5-35.5 and approved SPA IL-23-0046 page 4 ($60 individual / $120 couple PNA) govern over stale $30 text in IDHS PM 15-08-14.
+- id: us-il:medicaid-ltss-mmmna-unindexed-regulation
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is Illinois's flat Minimum Monthly Maintenance Needs Allowance (MMMNA) in 2026 — the indexed federal-maximum $4,066.50 under 42 U.S.C. section 1396r-5(g) and 305 ILCS 5/5-4 (Public Act 102-1037), or the unindexed $2,739 figure in 89 Ill. Adm. Code section 120.379(e)(1)(A)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)(C), (g) and 305 ILCS 5/5-4 (Public Act 102-1037)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: regulation
+    citation: 89 Ill. Adm. Code section 120.379(e)(1)(A) (unindexed $2,739)
+    url: https://www.ilga.gov/commission/jcar/admincode/089/089001200H03790R.html
+  readings:
+    statute: Federal annual CPI-U indexing under 42 U.S.C. section 1396r-5(g) and 305 ILCS 5/5-4 sets Illinois's flat MMMNA at the federal maximum of $4,066.50 effective January 1, 2026.
+    other: 89 Ill. Adm. Code section 120.379(e)(1)(A) still prints the historical unindexed $2,739 floor.
+  example: An Illinois community spouse in July 2026 with $0 shelter costs receives a flat $4,066.50 MMMNA under indexed federal and state statute, rather than $2,739 under unindexed section 120.379(e)(1)(A).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11809
+  state: ruled
+  note: Indexed statutory federal-maximum flat MMMNA ($4,066.50 in 2026) governs over unindexed $2,739 in 89 Ill. Adm. Code section 120.379(e)(1)(A).
+- id: us-me:medicaid-ltss-300-percent-cap-below-vs-inclusive
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a Maine institutional applicant at exact 300% of the SSI FBR ($2,982.00 in 2026), does MaineCare apply setting-specific cutoffs — inclusive <= $2,982 for acute hospitals under 10-144 C.M.R. ch. 332 section 14-1.1(I)(A) and strict < $2,982 (routing equality to the deductible) for nursing facilities under section 14-5.2.2 — or a uniform inclusive <= $2,982 ceiling?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and section 1396b(f)(4)(C) (FFP ceiling up to 300% SSI FBR allowing state setting-specific cutoffs at or below 300%)
+    url: https://uscode.house.gov/us/usc/119-120/t42/s1396b/
+  - kind: regulation
+    citation: 10-144 C.M.R. ch. 332 section 14-1.1(I)(A) (hospital "equal to or less than") and sections 14-5.2.1–14-5.2.2 (nursing facility "below" vs "equal to or over" deductible)
+    url: https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-14-1
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) sets an upper FFP ceiling while permitting state setting-specific cutoffs; MaineCare section 14-1.1(I)(A) grants acute-hospital residents inclusive <= $2,982 special income eligibility, whereas section 14-5.2.2 routes nursing-facility residents with income "equal to or over" $2,982 to the 6-month deductible.
+    other: Applying section 14-1.1(I)(A)'s inclusive <= $2,982 wording to nursing facilities would override section 14-5.2.2's explicit equality-to-deductible rule.
+  example: At exact $2,982.00 monthly gross unearned income in July 2026, a Maine acute-hospital resident routes to SPECIAL_INCOME (<= $2,982 under section 14-1.1(I)(A)), whereas a Maine nursing-facility resident routes to INSTITUTIONAL_MEDICALLY_NEEDY (section 14-5.2.2).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/me/special_income_limit/rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11809
+  state: ruled
+  note: MaineCare's setting-specific regulatory rules govern within 42 U.S.C. section 1396b(f)(4)(C)'s FFP ceiling (inclusive <= $2,982 for acute hospitals per section 14-1.1(I)(A); strict < $2,982 for nursing facilities per section 14-5.2.2).
+- id: us-me:medicaid-ltss-resource-limit-under-vs-inclusive
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is Maine's $2,000 individual / $3,000 couple institutional countable asset limit inclusive (<= $2,000 / <= $3,000 under Medicaid SSI-methodology incorporation 42 U.S.C. section 1396a(a)(10)(C)(i)(III), section 1396a(r)(2), and 42 U.S.C. section 1382(a)(3)(B)) or strict less-than (< $2,000 under 10-144 C.M.R. ch. 332 sections 14-1.1(I)(B) and 14-4)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(a)(10)(C)(i)(III) and section 1396a(r)(2) (Medicaid incorporation of SSI resource methodology) with 42 U.S.C. section 1382(a)(3)(B) ("does not exceed $2,000" / "$3,000")
+    url: https://www.law.cornell.edu/uscode/text/42/1396a
+  - kind: regulation
+    citation: 10-144 C.M.R. ch. 332 sections 14-1.1(I)(B) and 14-4 ("must be under $2,000")
+    url: https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-14-4
+  readings:
+    statute: Medicaid's incorporation of SSI resource methodology under 42 U.S.C. section 1396a(a)(10)(C)(i)(III), section 1396a(r)(2), and 42 U.S.C. section 1382(a)(3)(B) establishes inclusive <= $2,000 individual and <= $3,000 couple resource ceilings (plus up to $8,000 / $12,000 excluded savings under MaineCare Part 16 section 4.47).
+    other: MaineCare sections 14-1.1(I)(B) and 14-4 phrase the individual asset limit as "under $2,000".
+  example: A single Maine institutional applicant in July 2026 with $0 excluded savings and exact $2,000.00 countable resources passes under federal Medicaid SSI-methodology incorporation (<= $2,000), whereas $2,000.01 fails.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/me/resources/individual.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/me/resources/couple.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11809
+  state: ruled
+  note: Federal Medicaid SSI-methodology incorporation under 42 U.S.C. section 1396a(a)(10)(C)(i)(III), section 1396a(r)(2), and section 1382(a)(3)(B) (inclusive <= $2,000 individual / <= $3,000 couple) governs over "under $2,000" phrasing in 10-144 C.M.R. ch. 332 sections 14-1.1(I)(B) and 14-4.
+- id: us-me:medicaid-ltss-home-equity-unindexed-regulation
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What home equity limit and resident-child exemption govern Maine institutional LTSS in 2026 — the indexed $1,130,000 federal maximum and child-under-21 exemption under 42 U.S.C. section 1396p(f)(1)(B)-(C), (f)(2)(B), or the unindexed $750,000 figure and narrower child phrasing in 10-144 C.M.R. ch. 332 Part 16 section 4.40(B)(2)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(1)(B)-(C) and (f)(2)(B) (CPI-U indexed federal maximum $1,130,000 in 2026; exemption for child under age 21 or blind/disabled child)
+    url: https://www.law.cornell.edu/uscode/text/42/1396p
+  - kind: regulation
+    citation: 10-144 C.M.R. ch. 332 Part 16 section 4.40(B)(2) (unindexed $750,000 and resident-child exception)
+    url: https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-16-4
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(1)(C) mandates annual CPI-U indexing of Maine's elected $750,000 baseline to $1,130,000 in 2026, and section 1396p(f)(2)(B) exempts any resident child under age 21 (or blind/disabled child).
+    other: MaineCare Part 16 section 4.40(B)(2) still prints the historical unindexed $750,000 amount and omits explicit age-21 wording.
+  example: A Maine institutional applicant in July 2026 with $1,130,000.00 home equity passes under indexed federal statute (whereas $1,130,001.00 fails), and an applicant with higher home equity whose 20-year-old child resides in the home is exempt under 42 U.S.C. section 1396p(f)(2)(B).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11809
+  state: ruled
+  note: Indexed federal statutory maximum ($1,130,000 in 2026) and child-under-21 exemption under 42 U.S.C. section 1396p(f) govern over unindexed $750,000 and narrower child phrasing in MaineCare Part 16 section 4.40(B)(2).
+- id: us-il:medicaid-ltss-projected-cost-of-care-rate
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Illinois's institutional medically needy spenddown, are prospective (not-yet-incurred) long-term care facility expenses projected at the Medicaid reimbursement rate under 42 C.F.R. section 435.831(g)(1), or at the facility's private-pay rate under 89 Ill. Adm. Code section 120.61(d)(3)?
+  sources:
+  - kind: regulation
+    citation: 42 C.F.R. section 435.831(g)(1) (limiting prospective institutional spenddown projections to the Medicaid reimbursement rate)
+    url: https://www.ecfr.gov/current/title-42/section-435.831
+  - kind: regulation
+    citation: 89 Ill. Adm. Code section 120.61(d)(3) ("projected expenses is based on the private pay rate of the long term care facility")
+    url: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.61
+  readings:
+    statute: Federal Medicaid regulation 42 C.F.R. section 435.831(g)(1) authorizes projecting prospective institutional expenses only at the Medicaid reimbursement rate (actual or deemed-incurred private-pay bills must be established separately as incurred medical expenses).
+    other: 89 Ill. Adm. Code section 120.61(d)(3) states that prospective projected LTCF expenses are based on the facility's private-pay rate.
+  example: An Illinois institutional applicant in July 2026 with $9,855 monthly unearned income ($8,500 spenddown), a $9,000 private-pay rate, an $8,000 Medicaid rate, and $0 incurred bills fails under 42 C.F.R. section 435.831(g)(1) ($8,500 > $8,000 Medicaid projection), whereas projecting the $9,000 private rate under section 120.61(d)(3) would pass.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11809
+  state: ruled
+  note: Controlling federal 42 C.F.R. section 435.831(g)(1) (Medicaid reimbursement rate for prospective projections) governs over 89 Ill. Adm. Code section 120.61(d)(3)'s private-pay projection wording when private charges are not yet incurred.
+- id: us-me:medicaid-ltss-projected-cost-of-care-rate
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Maine's 6-month nursing-facility medically needy deductible, are prospective (not-yet-incurred) facility charges projected strictly at the Medicaid reimbursement rate under 42 C.F.R. section 435.831(g)(1), or at the private-pay rate when gross income equals or exceeds the Medicaid rate under 10-144 C.M.R. ch. 332 section 14-5.2.2(K)(2)?
+  sources:
+  - kind: regulation
+    citation: 42 C.F.R. section 435.831(g)(1) (limiting prospective institutional spenddown projections to the Medicaid reimbursement rate)
+    url: https://www.ecfr.gov/current/title-42/section-435.831
+  - kind: regulation
+    citation: 10-144 C.M.R. ch. 332 section 14-5.2.2(K)(2) ("subtract the private rate for the six month period")
+    url: https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-14-5
+  readings:
+    statute: Federal Medicaid regulation 42 C.F.R. section 435.831(g)(1) limits prospective institutional spenddown projections to the Medicaid reimbursement rate (while Maine's private-pay rate remains the section 14-5.2 gross-income ceiling, and actual or deemed-incurred private charges enter as incurred medical expenses).
+    other: MaineCare section 14-5.2.2(K)(2) subtracts the facility's private rate across the 6-month period whenever gross income equals or exceeds the Medicaid rate.
+  example: A Maine nursing-facility applicant in July 2026 with $3,000 monthly unearned income ($15,990 6-month deductible), a $5,000 private-pay rate, a $2,500 Medicaid rate, and $0 incurred bills fails under 42 C.F.R. section 435.831(g)(1) ($15,990 > $15,000 Medicaid projection), whereas projecting the $5,000 private rate under section 14-5.2.2(K)(2) would pass.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11809
+  state: ruled
+  note: Controlling federal 42 C.F.R. section 435.831(g)(1) (Medicaid reimbursement rate for prospective projections) governs over MaineCare section 14-5.2.2(K)(2)'s private-rate projection wording while preserving the private-pay rate as the section 14-5.2 gross-income ceiling.

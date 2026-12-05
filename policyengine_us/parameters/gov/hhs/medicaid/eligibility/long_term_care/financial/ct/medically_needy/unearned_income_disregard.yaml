@@ -1,0 +1,13 @@
+description: Connecticut AABD / MAABD standard monthly unearned income disregard (CT DSS UPM 5030.15; $562 in 2026 per CT DSS Program Standards Chart).
+values:
+  2025-01-01: 535
+  2026-01-01: 562
+metadata:
+  unit: currency-USD
+  period: month
+  label: Connecticut Medicaid LTSS standard unearned income disregard
+  reference:
+    - title: CT DSS Uniform Policy Manual § 5030.15 — Unearned Income Disregards
+      href: https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/Common-Elements/Uniform-Policy-Manual/503015doc.doc
+    - title: CT DSS Program Standards Chart (eff. 03/01/2026)
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart-effective-030126.pdf

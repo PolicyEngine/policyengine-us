@@ -1,0 +1,30 @@
+Source: https://www.medicaid.gov/medicaid/spa/downloads/CT-20-0003.pdf ; https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart-effective-010126.pdf ; https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart-effective-030126.pdf ; https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/Common-Elements/Uniform-Policy-Manual/552035doc.doc ; https://portal.ct.gov/-/media/departments-and-agencies/dss/policy-transmittals/2012/12-07.pdf ; https://www.cga.ct.gov/current/pub/chap_319v.htm
+Extraction: Extracted verbatim from downloaded CMS SPA CT-20-0003 PDF (pp. 12, 23-24), CT DSS UPM § 5520.35 (552035doc.doc), and CT DSS Program Standards Charts (eff. 01/01/2026 and 03/01/2026); Conn. Gen. Stat. §§ 17b-261x(b), 17b-272 extracted verbatim from official CT General Statutes.
+
+=== Approved CT-20-0003 (pp. 12, 23-24, verbatim) ===
+"C. Financial Responsibility of Relatives
+1. In determining financial eligibility for an individual, the state does not include income and resources from anyone other than the individual's spouse, and for individuals under age 21 or who have blindness or disability, the individual's parent.
+a. The state includes the income and resources of a spouse or parent only when they are living with the individual in the same household, except as follows:
+i. In the case of spouses who are age 65 or older or who have blindness or disability and who share the same room in a Medicaid institution, the state" elects whichever living-arrangement budget (couple or individual) is more favorable, applied coherently across income and resources.
+"A. Budget Periods
+Income in excess of the appropriate income standard is considered available for payment of medical or remedial care expenses in budget periods that do not exceed six months."
+"B. Types of Eligible Expenses
+2. The state also includes medical institutional expenses projected to the end of the budget period at the Medicaid reimbursement rate. [Yes]"
+
+=== Opposing Text — CT DSS Uniform Policy Manual § 5520.35(B) (verbatim from 552035doc.doc) ===
+"5520.35 B. Prospective Period
+When excess income would preclude eligibility in the six month prospective period, the amount is offset in the following manner:
+1. the amount of excess income is offset by the projected amount of the cost of LTCF expenses at the private rate for the facility where the applicant or recipient resides;
+2. any remaining excess income is offset by other appropriate medical expenses. (Cross reference: 5520.25 'Use of Medical Expenses')"
+
+=== Conn. Gen. Stat. § 17b-261x(b) & § 17b-272 (verbatim) ===
+"(b) The Commissioner of Social Services shall amend the Medicaid state plan in accordance with federal law to set the minimum community spouse resource allowance at fifty thousand dollars."
+"The Commissioner of Social Services shall permit patients residing in nursing homes, chronic disease hospitals and state humane institutions who are medical assistance recipients under sections 17b-260 to 17b-262, inclusive, 17b-264 to 17b-285, inclusive, and 17b-357 to 17b-361, inclusive, to have a monthly personal fund allowance of seventy-five dollars."
+
+=== CT DSS Program Standards Charts (eff. 01/01/2026 and 03/01/2026) ===
+- Unearned Income Disregard (eff. 01/01/2026): $562 (applied per member under UPM § 5030.15 / Procedure P-5030.15).
+- Earned Income Disregard (UPM §§ 5030.10, 5045.10): $65 ($85 blind) plus qualifying IRWE before halving remaining earned income.
+- HUSKY C MNIL (159% of TFA Payment Standard): Household Size 1 = $835 (eff. 01/01/2026) / $851 (eff. 03/01/2026); Household Size 2 = $1,128 (eff. 01/01/2026) / $1,153 (eff. 03/01/2026).
+- Asset Limits (UPM § 4005.10): $1,600 individual / $2,400 couple.
+- Home Equity (UPM § 4030.20(E)): Excess home equity limit for institutionalized indiv.: $1,130,000.
+- 300% SSI Cap (DSS L01 § 2540.88 / Policy Transmittal 12-07 p. 6 / UPM § 5520.15(B)): strict < $2,982 (equality routes to medically needy spenddown).

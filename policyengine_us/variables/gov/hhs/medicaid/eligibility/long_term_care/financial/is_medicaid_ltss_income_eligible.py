@@ -306,6 +306,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                 | (st_t == st_vals.MA)
                 | (st_t == st_vals.MN)
                 | (st_t == st_vals.MO)
+                | (st_t == st_vals.CT)
+                | (st_t == st_vals.IL)
+                | (st_t == st_vals.ME)
             )
             gross_e_h = (
                 person.get_holder("medicaid_ltss_gross_earned_income")
@@ -1025,6 +1028,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                 | (st_t == st_vals.MA)
                 | (st_t == st_vals.MN)
                 | (st_t == st_vals.MO)
+                | (st_t == st_vals.CT)
+                | (st_t == st_vals.IL)
+                | (st_t == st_vals.ME)
             )
             mn_state_local_nb_raw = max_(
                 person(
@@ -1078,6 +1084,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                 | (st_t == st_vals.MA)
                 | (st_t == st_vals.MN)
                 | (st_t == st_vals.MO)
+                | (st_t == st_vals.CT)
+                | (st_t == st_vals.IL)
+                | (st_t == st_vals.ME)
             )
             mn_unearned_after_sl = np.where(
                 excl_state_local_nb,
@@ -1779,6 +1788,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                 | (st_t == st_vals.MA)
                 | (st_t == st_vals.MN)
                 | (st_t == st_vals.MO)
+                | (st_t == st_vals.CT)
+                | (st_t == st_vals.IL)
+                | (st_t == st_vals.ME)
             )
             mn_exp64 = _with_residual64(exp_t, exp_res_t)
             if coc_reformed64 is not None:
@@ -1906,6 +1918,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                 | (st_t == st_vals.MA)
                 | (st_t == st_vals.MN)
                 | (st_t == st_vals.MO)
+                | (st_t == st_vals.CT)
+                | (st_t == st_vals.IL)
+                | (st_t == st_vals.ME)
             )
             _ref_ci_st = (st_t == st_vals.MD) | _b11_st_t
             if _reformed_md_ci is not None:
@@ -4276,6 +4291,235 @@ class is_medicaid_ltss_income_eligible(Variable):
             & (setting == settings.INSTITUTIONAL)
             & (np.round(mo_surplus64, 6) <= np.round(wv_proj_coc64, 6))
         )
+        # Connecticut (Approved SPA CT-20-0003 pp. 12, 23-24, 37; 42 CFR
+        # § 435.831(g); UPM §§ 5030.10, 5030.15, 5045.10, 5520.20(B); DSS L01
+        # § 2540.88): coherent individual vs same-room couple living-arrangement
+        # budget, 6-month loop across mid-period MNIL transitions, per-member
+        # $562 unearned disregard, and IRWE deducted before halving earned income.
+        ct_institutional_mn_eligible = np.zeros(person.count, dtype=bool)
+        if np.any((state == states.CT) & (setting == settings.INSTITUTIONAL)):
+            from policyengine_us.tools.ltss_mn_inputs import (
+                compute_ct_same_room_budgets64,
+            )
+
+            ct_b = compute_ct_same_room_budgets64(person, period, parameters)
+            ct_institutional_mn_eligible = (
+                (state == states.CT)
+                & (setting == settings.INSTITUTIONAL)
+                & np.where(
+                    ct_b["ct_is_couple"] & ~ct_b["ct_choose_ind"],
+                    ct_b["ct_cpl_mn_ok"],
+                    ct_b["ct_ind_mn_ok"],
+                )
+            )
+        # Illinois (89 Ill. Adm. Code §§ 120.20, 120.61(c)-(d),(f), 120.330(c),
+        # 120.360(e), 120.362; 42 CFR § 435.831(g)(1); IDHS MR #26.11):
+        # Pure 1-month institutional medically needy spenddown (no 300% cap,
+        # no Miller Trust): per-payment cents truncation across individual
+        # income sources, $25 standard AABD exemption, aged/disabled earned
+        # exemption ($20 + 1/2 of next $60, max $50; $85 + 1/2 remainder if
+        # blind), over $1,330 single / $1,803 couple 100% FPL standard, offset
+        # by projected Medicaid-rate institutional care (42 CFR § 435.831(g)(1),
+        # conflict us-il:medicaid-ltss-projected-cost-of-care-rate over
+        # § 120.61(d)(3) private-pay projection) plus incurred medical expenses.
+        il_institutional_mn_eligible = np.zeros(person.count, dtype=bool)
+        if np.any((state == states.IL) & (setting == settings.INSTITUTIONAL)):
+            from policyengine_us.tools.ltss_mn_inputs import (
+                compute_il_spenddown_excess64,
+            )
+
+            il_proj_rate64 = np.where(nc_is_hosp_cur, 0.0, cur_coc64)
+            il_excess64, il_is_couple = compute_il_spenddown_excess64(
+                person, period, parameters
+            )
+            il_offset64 = np.where(
+                il_is_couple,
+                person.marital_unit.sum(il_proj_rate64)
+                + person.marital_unit.sum(cur_mn_exp64),
+                il_proj_rate64 + cur_mn_exp64,
+            )
+            il_institutional_mn_eligible = (
+                (state == states.IL)
+                & (setting == settings.INSTITUTIONAL)
+                & (np.round(il_excess64, 6) <= np.round(il_offset64, 6))
+            )
+        # Maine (10-144 C.M.R. ch. 332, Parts 2, 7, 10, 14, 17, Chart 5;
+        # 42 CFR § 435.831(g)(1)):
+        # - Part 17 exclusions (me_medicaid_ltss_excluded_income & state/local
+        #   GA) apply BEFORE the 300% cap and BEFORE federal $20 / $65+1/2.
+        # - Nursing facilities (§§ 14-1.1(II), 14-5.2, 14-5.2.2): strict < $2,982
+        #   individual cap; strictly < private-pay rate ceiling (fails closed if
+        #   missing); 6-month deductible over Chart 5 PIL ($315 ind / $341 cpl)
+        #   projected strictly at Medicaid reimbursement rate (cur_coc64 per
+        #   42 CFR § 435.831(g)(1), conflict us-me:medicaid-ltss-projected-cost-of-care-rate)
+        #   plus incurred medical expenses.
+        # - Acute hospitals (§ 14-1.1(I)(A), Parts 7 & 10): inclusive <= $2,982
+        #   individual cap; over-cap uses single federal $20 disregard for a
+        #   couple, $55 ind / $80 couple state disregard, $315 / $341 PIL, $0
+        #   projected care, and accumulates explicit bills within the same
+        #   6-month deductible period.
+        me_institutional_mn_eligible = np.zeros(person.count, dtype=bool)
+        me_special_private_rate_ok = np.ones(person.count, dtype=bool)
+        if np.any((state == states.ME) & (setting == settings.INSTITUTIONAL)):
+            me_priv_raw = person("me_medicaid_ltss_private_pay_facility_rate", period)
+            me_priv_res = np.asarray(
+                person(
+                    "me_medicaid_ltss_private_pay_facility_rate_precision_residual",
+                    period,
+                ),
+                dtype=np.float64,
+            )
+            me_priv64 = np.where(
+                me_priv_res != 0.0,
+                np.maximum(
+                    np.asarray(me_priv_raw, dtype=np.float64) + me_priv_res, 0.0
+                ),
+                _recover_cents(max_(me_priv_raw, 0)),
+            )
+            me_extra_excl64 = _recover_cents(
+                max_(person("me_medicaid_ltss_excluded_income", period), 0)
+            )
+            me_sl_aid64 = _recover_cents(
+                max_(
+                    person("medicaid_ltss_state_local_needs_based_assistance", period),
+                    0,
+                )
+            )
+            me_total_excl64 = me_extra_excl64 + me_sl_aid64
+            me_raw_u64 = np.maximum(cur_wi_gross_ci - cur_mn_earned64, 0.0)
+            me_u_post64 = np.maximum(me_raw_u64 - me_total_excl64, 0.0)
+            me_excl_rem64 = np.maximum(me_total_excl64 - me_raw_u64, 0.0)
+            me_e_post64 = np.maximum(cur_mn_earned64 - me_excl_rem64, 0.0)
+            me_gross64 = me_u_post64 + me_e_post64
+            me_under_priv_cap = nc_is_hosp_cur | (
+                (me_priv64 > 0.0) & (np.round(me_gross64, 6) < np.round(me_priv64, 6))
+            )
+            me_special_private_rate_ok = me_under_priv_cap
+            # Federal 42 CFR § 435.831(g)(1): prospective institutional
+            # spenddown deductions use the Medicaid reimbursement rate.
+            me_rate_offset64 = np.where(nc_is_hosp_cur, 0.0, cur_coc64)
+            me_irwe64 = _recover_cents(
+                max_(
+                    person(
+                        "medicaid_ltss_excluded_impairment_related_work_expenses",
+                        period,
+                    ),
+                    0,
+                )
+            )
+            me_bwe64 = _recover_cents(
+                max_(person("medicaid_ltss_blind_work_expenses", period), 0)
+            )
+            # Individual federal SSI disregards AFTER Part 17 exclusions.
+            me_gen_u = np.minimum(me_u_post64, 20.0)
+            me_gen_rem = np.maximum(20.0 - me_gen_u, 0.0)
+            me_net_u_ind = np.maximum(me_u_post64 - me_gen_u, 0.0)
+            me_net_e_ind = np.maximum(
+                0.5 * np.maximum(me_e_post64 - me_gen_rem - 65.0 - me_irwe64, 0.0)
+                - me_bwe64,
+                0.0,
+            )
+            me_abd_ind_ci64 = me_net_u_ind + me_net_e_ind
+            # Couple federal SSI disregards (ONE $20 general disregard per couple).
+            me_cpl_u = person.marital_unit.sum(me_u_post64)
+            me_cpl_e = person.marital_unit.sum(me_e_post64)
+            me_cpl_irwe = person.marital_unit.sum(me_irwe64)
+            me_cpl_bwe = person.marital_unit.sum(me_bwe64)
+            me_cpl_gen_u = np.minimum(me_cpl_u, 20.0)
+            me_cpl_gen_rem = np.maximum(20.0 - me_cpl_gen_u, 0.0)
+            me_cpl_net_u = np.maximum(me_cpl_u - me_cpl_gen_u, 0.0)
+            me_cpl_net_e = np.maximum(
+                0.5 * np.maximum(me_cpl_e - me_cpl_gen_rem - 65.0 - me_cpl_irwe, 0.0)
+                - me_cpl_bwe,
+                0.0,
+            )
+            me_abd_cpl_ci64 = me_cpl_net_u + me_cpl_net_e
+            me_au_size = person("medicaid_ltss_assistance_unit_size", period)
+            me_is_couple = (
+                (state == states.ME)
+                & (me_au_size == 2)
+                & (person.marital_unit.nb_persons() == 2)
+                & (person.marital_unit.sum(setting == settings.INSTITUTIONAL) == 2)
+                & (~person("medicaid_ltss_has_community_spouse", period))
+            )
+            me_pil_ind = float(p.me.medically_needy.income_level)
+            me_pil_cpl = float(p.me.medically_needy.income_level_couple)
+            me_st_dis_ind = float(p.me.medically_needy.state_disregard_individual)
+            me_st_dis_cpl = float(p.me.medically_needy.state_disregard_couple)
+            me_months = float(p.me.medically_needy.deductible_months)
+            # Acute hospital 6-month deductible accumulates explicit earlier-month
+            # bills within the same continuous institutional spell (up to 5 prior
+            # months), without auto-carrying or multiplying a single month's bill.
+            me_cum_mn_exp64 = cur_mn_exp64.copy()
+            sim_me = getattr(person, "simulation", None)
+            if sim_me is not None and np.any(
+                (state == states.ME)
+                & (setting == settings.INSTITUTIONAL)
+                & nc_is_hosp_cur
+            ):
+                bn_me = getattr(sim_me, "branch_name", "default")
+                exp_h_me = person.get_holder("medicaid_ltss_medically_needy_expenses")
+                if exp_h_me is not None:
+                    exp_in_ps = set(exp_h_me.get_input_periods(branch_name=bn_me))
+                    still_cont = (
+                        (state == states.ME)
+                        & (setting == settings.INSTITUTIONAL)
+                        & nc_is_hosp_cur
+                    )
+                    for k_back in range(1, int(round(me_months))):
+                        if not np.any(still_cont):
+                            break
+                        p_prev = period.offset(-k_back, "month")
+                        prev_set = person("medicaid_ltss_setting", p_prev)
+                        still_cont = still_cont & (prev_set == settings.INSTITUTIONAL)
+                        if p_prev in exp_in_ps and np.any(still_cont):
+                            prev_arr = exp_h_me.get_array(p_prev, branch_name=bn_me)
+                            if prev_arr is not None:
+                                prev_exp64 = _recover_cents(
+                                    np.maximum(
+                                        np.asarray(prev_arr, dtype=np.float32), 0.0
+                                    )
+                                )
+                                me_cum_mn_exp64 = np.where(
+                                    still_cont,
+                                    me_cum_mn_exp64 + prev_exp64,
+                                    me_cum_mn_exp64,
+                                )
+            me_net_ind64 = np.where(
+                nc_is_hosp_cur,
+                np.maximum(me_abd_ind_ci64 - me_st_dis_ind, 0.0),
+                me_abd_ind_ci64,
+            )
+            me_ded_ind64 = me_months * np.maximum(me_net_ind64 - me_pil_ind, 0.0)
+            me_offset_ind64 = np.where(
+                nc_is_hosp_cur,
+                me_cum_mn_exp64,
+                me_months * me_rate_offset64 + cur_mn_exp64,
+            )
+            me_ind_ok = me_under_priv_cap & (
+                np.round(me_ded_ind64, 6) <= np.round(me_offset_ind64, 6)
+            )
+            me_cpl_net64 = np.where(
+                nc_is_hosp_cur,
+                np.maximum(me_abd_cpl_ci64 - me_st_dis_cpl, 0.0),
+                me_abd_cpl_ci64,
+            )
+            me_ded_cpl64 = me_months * np.maximum(me_cpl_net64 - me_pil_cpl, 0.0)
+            me_offset_cpl64 = np.where(
+                nc_is_hosp_cur,
+                person.marital_unit.sum(me_cum_mn_exp64),
+                me_months * person.marital_unit.sum(me_rate_offset64)
+                + person.marital_unit.sum(cur_mn_exp64),
+            )
+            me_cpl_priv_ok = person.marital_unit.all(me_under_priv_cap)
+            me_cpl_ok = me_cpl_priv_ok & (
+                np.round(me_ded_cpl64, 6) <= np.round(me_offset_cpl64, 6)
+            )
+            me_institutional_mn_eligible = (
+                (state == states.ME)
+                & (setting == settings.INSTITUTIONAL)
+                & np.where(me_is_couple, me_cpl_ok, me_ind_ok)
+            )
         # Maryland (COMAR 10.09.24.07G(1)/J(26), .10B, .10D(2)(f), .10D(6),
         # .10-1C(3)(b), Md. Health-General § 15-122.3, SPA MD-16-0003,
         # Transmittal No. 312, Maryland Coverage Group Guide p. 9, Maryland
@@ -4883,10 +5127,47 @@ class is_medicaid_ltss_income_eligible(Variable):
                 va_institutional_mn_eligible, dtype=bool
             )
 
+        ct_me_special_strict_ok = np.ones_like(special_income_eligible, dtype=bool)
+        if np.any(
+            ((state == states.CT) | (state == states.ME))
+            & (pathway == pathways.SPECIAL_INCOME)
+        ):
+            _sil_ctme = _recover_cents(
+                person("medicaid_ltss_special_income_limit", period)
+            )
+            _au_ctme = person("medicaid_ltss_assistance_unit_size", period)
+            _cpl_ctme = (
+                (_au_ctme == 2)
+                & (person.marital_unit.nb_persons() == 2)
+                & (person.marital_unit.sum(setting == settings.INSTITUTIONAL) == 2)
+                & (~person("medicaid_ltss_has_community_spouse", period))
+            )
+            _ci_ctme = np.where(
+                _cpl_ctme,
+                person.marital_unit.sum(cur_wi_gross_ci),
+                cur_wi_gross_ci,
+            )
+            _strict_ctme = (state == states.CT) | (
+                (state == states.ME) & (~nc_is_hosp_cur)
+            )
+            ct_me_special_strict_ok = np.where(
+                _strict_ctme,
+                np.round(_ci_ctme, 6) < np.round(_sil_ctme, 6),
+                np.round(_ci_ctme, 6) <= np.round(_sil_ctme, 6),
+            )
+
         special_income_eligible = np.where(
             state == states.MD,
             special_income_eligible & md_available_ok,
-            special_income_eligible,
+            np.where(
+                state == states.CT,
+                ct_me_special_strict_ok,
+                np.where(
+                    state == states.ME,
+                    ct_me_special_strict_ok & me_special_private_rate_ok,
+                    special_income_eligible,
+                ),
+            ),
         )
 
         # Rhode Island 210-RICR-50-00-1 § 1.9(A)(1), 210-RICR-50-00-6
@@ -4968,5 +5249,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                 | ma_institutional_mn_eligible
                 | mn_institutional_mn_eligible
                 | mo_institutional_mn_eligible
+                | ct_institutional_mn_eligible
+                | il_institutional_mn_eligible
+                | me_institutional_mn_eligible
             )
         )

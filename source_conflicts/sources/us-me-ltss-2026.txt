@@ -1,0 +1,26 @@
+Source: https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-7-2 ; https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-10-4 ; https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-14-1 ; https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-14-4 ; https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-14-5 ; https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-16-4 ; https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-17-4 ; https://www.coverme.gov/sites/default/files/inline-files/2026%20MaineCare%20Eligibility%20Guidelines%206.23..26.pdf
+Extraction: Extracted verbatim from Cornell LII (10-144 C.M.R. ch. 332 §§ 7-2, 14-1, 14-4, 14-5, 16-4, 17-4) via curl and from downloaded 2026 MaineCare Eligibility Guidelines PDF (pp. 3, 5-6) via pypdf.
+
+=== 10-144 C.M.R. ch. 332, Part 7 § 2.1.4 (State Disregard, verbatim from Cornell LII) ===
+"Section 2.1.4 : State Disregard
+The State of Maine also allows an added deduction of $55.00 for an individual and $80.00 for a couple."
+
+=== 10-144 C.M.R. ch. 332, Part 17 § 4.26 (General Assistance, verbatim from Cornell LII) ===
+"Section 4.26 : General Assistance - excluded for all categories"
+
+=== 10-144 C.M.R. ch. 332, § 14-1.1(I)(A) & § 14-5.2 (Setting-specific caps & private rate, verbatim) ===
+- Acute hospitals (§ 14-1.1(I)(A)): "Gross income of the individual must be equal to or less than the Categorically Needy Income Limit in Chart 4.1. If the individual's gross income exceeds the Categorically Needy Income Limit in Chart 4.1, eligibility is determined using Medically Needy rules. See Part 7."
+- Nursing facilities (§ 14-5.2): "Gross non-excluded income of the individual must be less than the private rate for a semi-private room in the facility where the individual resides."
+- Opposing projection text (§ 14-5.2.2(K)(2), verbatim): "K. The balance is the remaining deductible. The deductible is met as follows: 1. If the gross income is in excess of the Categorical Income limit (Chart 4.1) and less than the Medicaid rate, subtract the Medicaid Rate for the six month period. 2. If the gross income is equal to or over the Medicaid rate for the facility but less than the private rate, subtract the private rate for the six month period."
+- Governing federal projection limit (42 C.F.R. § 435.831(g)(1), verbatim): "In determining incurred medical expenses to be deducted from income, the agency— (1) May include medical institutional expenses (other than expenses in acute care facilities) projected to the end of the budget period at the Medicaid reimbursement rate;"
+
+=== 2026 MaineCare Eligibility Guidelines (p. 5, verbatim from PDF) & Asset Limit Conflict ===
+"Important Financial Figures Related to Long Term Care - Updated Annually
+$2,000/$3,000 Asset limit for an individual/couple.*
+$162,660 Asset limit for a community spouse.
+* Up to $8,000 of savings for an individual, $12,000 for a couple may be excluded. Any amount over the excluded amount is counted toward the asset limit."
+- Opposing text (10-144 C.M.R. ch. 332 §§ 14-1.1(I)(B) & 14-4): assets "must be under $2,000" (overridden by inclusive <= $2,000 / <= $3,000 under 42 U.S.C. §§ 1396a(a)(10)(C)(i)(III), 1396a(r)(2), and 1382(a)(3)(B)).
+
+=== Home Equity Conflict — 42 U.S.C. § 1396p(f)(1)(B)-(C), (f)(2)(B) vs. Opposing Text Part 16 § 4.40(B)(2) ===
+- Governing federal statute (42 U.S.C. § 1396p(f)(1)(B)-(C), (f)(2)(B)): indexes Maine's elected $750,000 home-equity ceiling by CPI-U to $1,130,000 in 2026 and exempts any resident child under age 21 or blind/disabled child.
+- Opposing text (10-144 C.M.R. ch. 332, Part 16 § 4.40(B)(2), verbatim from Cornell LII): "An individual shall not be eligible for long term care assistance if the individual's equity interest in their primary residence exceeds $750,000. This rule is also effective for re-determinations of eligibility made for those applicants whose initial application was on or after 1/1/06."

@@ -1,0 +1,10 @@
+description: MaineCare qualifying savings exclusion for a married couple (up to $12,000 excluded before applying the $3,000 couple asset limit per 2026 MaineCare Eligibility Guidelines p. 5).
+values:
+  2026-01-01: 12000
+metadata:
+  unit: currency-USD
+  period: month
+  label: Maine Medicaid LTSS couple qualifying savings exclusion
+  reference:
+    - title: 2026 MaineCare Eligibility Guidelines (p. 5)
+      href: https://www.coverme.gov/sites/default/files/inline-files/2026%20MaineCare%20Eligibility%20Guidelines%206.23..26.pdf#page=5

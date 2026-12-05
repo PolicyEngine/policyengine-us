@@ -1,0 +1,10 @@
+description: MaineCare Part 7 § 2.1.4 added state income disregard for an individual ($55/month) used in acute-hospital Parts 7 and 10 medically needy deductible calculations.
+values:
+  2026-01-01: 55
+metadata:
+  unit: currency-USD
+  period: month
+  label: Maine Medicaid LTSS Part 7 individual state disregard
+  reference:
+    - title: 10-144 C.M.R. ch. 332 Part 7 § 2.1.4 — State Disregard
+      href: https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-7-2

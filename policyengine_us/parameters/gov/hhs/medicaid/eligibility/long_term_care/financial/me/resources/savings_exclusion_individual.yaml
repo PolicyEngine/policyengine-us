@@ -1,0 +1,10 @@
+description: Maine SSI-related institutional individual savings exclusion cap applied after CSRA attribution (10-144 C.M.R. ch. 332, Part 16 § 4.47 & § 14-4.3(III)).
+values:
+  2026-01-01: 8000
+metadata:
+  unit: currency-USD
+  period: month
+  label: Maine Medicaid LTSS individual savings exclusion cap
+  reference:
+    - title: 10-144 C.M.R. ch. 332, Part 16 § 4.47 — Savings Exclusion
+      href: https://www.law.cornell.edu/regulations/maine/10-144-CMR-ch-332-SS-16-4

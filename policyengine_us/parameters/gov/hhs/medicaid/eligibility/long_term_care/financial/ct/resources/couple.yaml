@@ -1,0 +1,10 @@
+description: Connecticut HUSKY C / MAABD couple countable asset limit (CT DSS UPM 4005.10).
+values:
+  2026-01-01: 2400
+metadata:
+  unit: currency-USD
+  period: month
+  label: Connecticut Medicaid LTSS couple resource limit
+  reference:
+    - title: CT DSS Uniform Policy Manual § 4005.10 — Asset Limits for All Programs
+      href: https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/Common-Elements/Uniform-Policy-Manual/400510doc.doc
