@@ -22046,3 +22046,293 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
   note: Controlling federal spenddown regulation (42 C.F.R. § 435.831(g)(1)) and CMS-approved State Plan SPA RI-19-0002 p. 5 govern projected spenddown expense deductions (deducting medicaid_ltss_cost_of_care at the Medicaid rate), while 210-RICR-50-00-2 §§ 2.5(A) and 2.7(A)'s projected private-pay rate (ri_medicaid_ltss_private_pay_rate, defaulting to $10,190/mo for nursing facilities) continues to operate as the separate § 2.5(A) medically needy private-pay income ceiling.
+- id: us-la:medicaid-ltss-home-equity-unindexed-regulation
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is Louisiana's 2026 Medicaid LTSS home-equity limit the CPI-indexed $752,000 federal minimum under 42 U.S.C. section 1396p(f)(1)(C) (and LA Manual Chart Z-2300), or the unindexed $500,000 figure codified in La. Admin. Code tit. 50, section III-10717(A)(5)(a)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(1)(C) and CMS CIB (April 27, 2026)
+    url: https://www.law.cornell.edu/uscode/text/42/1396p#f_1
+  - kind: regulation
+    citation: La. Admin. Code tit. 50, section III-10717(A)(5)(a)
+    url: https://www.law.cornell.edu/regulations/louisiana/La-Admin-Code-tit-50-SS-III-10717
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(1)(C) mandates annual CPI-U indexing of the minimum home-equity floor to $752,000 in 2026 (reflected in LA Manual Chart Z-2300).
+    other: Codified La. Admin. Code tit. 50, section III-10717(A)(5)(a) still prints the unindexed base $500,000 figure.
+  example: A Louisiana nursing-facility applicant with $752,000 home equity in 2026 passes under 42 U.S.C. section 1396p(f)(1)(C) versus failing the unindexed $500,000 regulation text.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/home_equity/minimum_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11805
+  state: ruled
+  note: Federal statutory floor applies ($752,000 in 2026).
+- id: us-la:medicaid-ltss-home-equity-grandfathering-cutoff
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Louisiana's home-equity grandfathering exempt beneficiaries who applied before January 1, 2006 under DRA 2005 section 6014(b), or also beneficiaries who applied between January 1, 2006 and October 31, 2007 per LA Manual I-1630 (Individuals with Substantial Home Equity)?
+  sources:
+  - kind: statute
+    citation: Deficit Reduction Act of 2005, Pub. L. 109-171, section 6014(b), 120 Stat. 65
+    url: https://www.govinfo.gov/content/pkg/PLAW-109publ171/pdf/PLAW-109publ171.pdf#page=63
+  - kind: manual
+    citation: Louisiana Medicaid Eligibility Manual I-1630, Individuals with Substantial Home Equity (p. 55 in Nov. 30, 2026 reissue)
+    url: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/I-1630.pdf
+  readings:
+    statute: DRA 2005 section 6014(b) mandates that 42 U.S.C. section 1396p(f) apply to individuals determined eligible based on an application filed on or after January 1, 2006.
+    other: LA Manual I-1630 (Individuals with Substantial Home Equity) applies the substantial home-equity bar only to individuals applying for Long Term Care on or after November 1, 2007.
+  example: A Louisiana applicant who filed in June 2006 with $900,000 home equity is subject to the $752,000 bar under DRA section 6014(b) versus grandfathered under I-1630.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_grandfathered_pre_2006_home_equity.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11805
+  state: ruled
+  note: Federal statute-first rule applies. The shared medicaid_ltss_grandfathered_pre_2006_home_equity input follows DRA section 6014(b)'s January 1, 2006 cutoff.
+- id: us-wv:medicaid-ltss-csra-minimum-typo-in-step-3
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: When half of a West Virginia couple's snapshot resources falls at or below $32,532 in 2026, is the minimum CSRA $32,532 under 42 U.S.C. section 1396r-5(f)(2)(A)(i), (g) and WV IMM section 24.8.1.B Step 2, or the stale 2025 figure $31,584 printed in WV IMM section 24.8.1.B Step 3?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(f)(2)(A)(i) and (g)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#f_2
+  - kind: manual
+    citation: West Virginia Income Maintenance Manual section 24.8.1.B Step 3 (quoted in WV Board of Review Decision 26-BOR-1142, pp. 3-4)
+    url: https://oig.wv.gov/media/39504/download?inline=#page=4
+  readings:
+    statute: 42 U.S.C. section 1396r-5(f)(2)(A)(i) and (g) (matched by WV IMM section 24.8.1.B Step 2) set the 2026 federal minimum CSRA floor at $32,532.
+    other: WV IMM section 24.8.1.B Step 3 compares half of assets to $32,532 but prints the stale 2025 figure "$31,584" as the attributed community-spouse share.
+  example: A West Virginia couple with $50,000 snapshot resources receives a $32,532 CSRA under federal statute and Step 2 ($34,532 combined initial limit) versus $31,584 under literal Step 3 text.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11805
+  state: ruled
+  note: Federal statute-first rule applies ($32,532 minimum CSRA in 2026).
+- id: us-wv:medicaid-ltss-mmmna-state-plan-maximum-vs-manual-shelter-formula
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does West Virginia use the flat federal maximum MMMNA ($4,066.50 in 2026) elected in its CMS-approved State Plan Attachment 2.6-A page 5a under 42 U.S.C. section 1396r-5(d)(3)(C), or the shelter-expense formula restricted to a prior shared residence in WV IMM section 24.7.3.A.2?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)(C)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#d_3_C
+  - kind: plan
+    citation: West Virginia Approved Medicaid State Plan Attachment 2.6-A, page 5a (TN No. 90-8, approved Dec. 5, 1991)
+    url: https://bms.wv.gov/media/34766/download?inline=#page=3
+  - kind: manual
+    citation: West Virginia Income Maintenance Manual section 24.7.3.A.2 (quoted in WV Board of Review Decision 24-BOR-2929, p. 8)
+    url: https://oig.wv.gov/media/5106/download?inline=#page=9
+  readings:
+    statute: West Virginia's CMS-approved Medicaid State Plan Attachment 2.6-A, page 5a (item 7.a.2) elects "The maximum standard contained in Section 1924(d)(3)(C)" ($4,066.50 in 2026) with no shelter-expense reduction, as authorized by 42 U.S.C. section 1396r-5(d)(3)(C).
+    other: WV IMM section 24.7.3.A.2 calculates a lower shelter-formula MMMNA ($2,850.625 June / $2,893.50 July 2026 at $1,000 shelter) and restricts shelter costs to the home shared prior to institutionalization.
+  example: A West Virginia community spouse with $1,000 monthly shelter expenses in June or July 2026 receives the flat federal maximum MMMNA of $4,066.50 under Approved State Plan Attachment 2.6-A page 5a versus $2,850.625/$2,893.50 under WV IMM section 24.7.3.A.2.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11805
+  state: ruled
+  note: Approved State Plan and federal statute govern over unapproved manual narrowing (42 U.S.C. section 1396r-5(d)(3)(C); WV State Plan Attachment 2.6-A p. 5a).
+- id: us-md:medicaid-ltss-home-equity-grandfathering-cutoff
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Maryland's home-equity grandfathering exempt beneficiaries who applied before January 1, 2006 under DRA 2005 section 6014(b), or also beneficiaries who applied during 2006 under COMAR 10.09.24.10-2B (January 1, 2007)?
+  sources:
+  - kind: statute
+    citation: Deficit Reduction Act of 2005, Pub. L. 109-171, section 6014(b), 120 Stat. 65
+    url: https://www.govinfo.gov/content/pkg/PLAW-109publ171/pdf/PLAW-109publ171.pdf#page=63
+  - kind: regulation
+    citation: COMAR 10.09.24.10-2B
+    url: https://regs.maryland.gov/us/md/exec/comar/10.09.24.10-2
+  readings:
+    statute: DRA 2005 section 6014(b) mandates that 42 U.S.C. section 1396p(f) apply to applications filed on or after January 1, 2006.
+    other: COMAR 10.09.24.10-2B evaluates substantial home equity only for applications received on January 1, 2007 or after.
+  example: A Maryland beneficiary who filed in June 2006 with $900,000 home equity is subject to the $752,000 bar under DRA section 6014(b) versus grandfathered under COMAR 10.09.24.10-2B.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_grandfathered_pre_2006_home_equity.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11805
+  state: ruled
+  note: Federal statute-first rule applies. The shared medicaid_ltss_grandfathered_pre_2006_home_equity input follows DRA section 6014(b)'s January 1, 2006 cutoff.
+- id: us-md:medicaid-ltss-spousal-refusal-conditions
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Maryland's spousal refusal resource protection follow 42 U.S.C. section 1396r-5(c)(3) (assignment of support rights, inability to assign due to impairment, or undue hardship), or impose additional conditions under COMAR 10.09.24.10-1D(3)-(7) such as no payments being made for care and agreement to cooperate in a criminal nonsupport prosecution?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(3)
+    url: https://uscode.house.gov/us/usc/119-120/t42/s1396r-5/
+  - kind: regulation
+    citation: COMAR 10.09.24.10-1D(3)-(7)
+    url: https://regs.maryland.gov/us/md/exec/comar/10.09.24.10-1
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(3) provides that an institutionalized spouse shall not be ineligible by reason of resources determined under subsection (c)(2) if (A) the institutionalized spouse assigns support rights to the State, (B) lacks the ability to execute an assignment due to physical or mental impairment and the State has the right to bring a support proceeding against a community spouse without such assignment, or (C) denial of eligibility would work an undue hardship.
+    other: COMAR 10.09.24.10-1D(3)-(7) adds requirements that resources be unavailable because the community spouse willfully refuses to pay, that payments are not being made for care, and that the institutionalized spouse or representative agree to cooperate in a criminal nonsupport prosecution under Family Law Article sections 10-201 and 10-202.
+  example: A Maryland institutionalized spouse who executes an assignment of support rights under 42 U.S.C. section 1396r-5(c)(3)(A) is protected from attribution of excess community-spouse resources regardless of COMAR 10.09.24.10-1D(3)(b)-(c) extra conditions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11805
+  state: ruled
+  note: Federal statute-first rule applies (42 U.S.C. section 1396r-5(c)(3)); modeled additively alongside ordinary CSRA attribution.
+- id: us-la:medicaid-ltss-mnies-urban-msa-vs-four-parishes
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Louisiana's $100 urban Medically Needy Income Eligibility Standard (MNIES) apply to all parishes within an OMB Metropolitan Statistical Area (including Livingston Parish) under CMS-approved SPA LA-23-0002 (pp. 8-9), or only to the four named parishes (East Baton Rouge, Jefferson, Orleans, and St. Bernard) listed in Louisiana Medicaid Eligibility Manual Table Z-300?
+  sources:
+  - kind: plan
+    citation: CMS-approved Louisiana State Plan Amendment LA-23-0002, Medically Needy Income Level (pp. 8-9, approved June 27, 2023, eff. Jan. 1, 2023)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/LA-23-0002.pdf#page=8
+  - kind: guidance
+    citation: OMB Bulletin No. 23-01, List 2 Metropolitan Statistical Areas (July 21, 2023, p. 48, Baton Rouge, LA MSA including Livingston Parish)
+    url: https://www.whitehouse.gov/wp-content/uploads/2023/07/OMB-Bulletin-23-01.pdf#page=48
+  - kind: manual
+    citation: Louisiana Medicaid Eligibility Manual Table Z-300 (Medically Needy Income Eligibility Standards, Issued May 14, 2021, pp. 1-2)
+    url: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/Z-300.pdf
+  readings:
+    statute: CMS-approved SPA LA-23-0002 (pp. 8-9) defines Urban ($100.00 single MNIES) as "Within a metropolitan statistical area." and Rural ($92.00) as "Outside of a metropolitan statistical area." Under OMB Bulletin No. 23-01 (p. 48), Livingston Parish (FIPS 22063) is part of the Baton Rouge, LA MSA and qualifies as Urban ($100).
+    other: Louisiana Medicaid Eligibility Manual Table Z-300 restricts the Urban $100 MNIES column to four named parishes (East Baton Rouge, Jefferson, Orleans, and St. Bernard) and places all other parishes (including MSA parishes like Livingston Parish) in the Rural $92 column.
+  example: A Livingston Parish, LA nursing-facility applicant (county_fips "22063") with $3,100 gross unearned income and $2,985 monthly cost of care has $95 remaining after the $20 general disregard, passing under SPA LA-23-0002's $100 MSA Urban threshold versus failing under Manual Table Z-300's $92 Rural threshold.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/la_medicaid_ltss_parish_region.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11805
+  state: ruled
+  note: CMS-approved State Plan (SPA LA-23-0002 pp. 8-9) governs over unapproved manual parish narrowing. la_medicaid_ltss_parish_region derives URBAN for all 37 Louisiana parishes in OMB Bulletin No. 23-01 List 2 MSAs from household county_fips/county/county_str (defaulting fail-closed to RURAL when geography is unspecified).
+- id: us-md:medicaid-ltss-guardianship-fee-flat-vs-lesser-of-billed
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: When a Maryland nursing-facility recipient has one or two distinct court-appointed guardians submitting monthly bills, is the Personal Needs Allowance guardianship increment a flat $50 per month per billed distinct guardian ($100 for two distinct guardians) under Md. Code, Health-Gen. section 15-122.3(c) (2016 Md. Laws ch. 390, eff. Oct. 1, 2016) and COMAR 10.09.24.10D(3)-(4), or the lesser of $50 or each guardian's court-ordered fee under CMS-approved SPA MD-16-0003 (Supplement 12 to Attachment 2.6-A p. 3 / PDF p. 6)?
+  sources:
+  - kind: statute
+    citation: Md. Code, Health-Gen. section 15-122.3(c) (2016 Md. Laws ch. 390, SB 449, p. 3, eff. Oct. 1, 2016) and COMAR 10.09.24.10D(3)-(4)
+    url: https://mgaleg.maryland.gov/2016RS/chapters_noln/Ch_390_sb0449T.pdf#page=3
+  - kind: guidance
+    citation: CMS-approved Maryland State Plan Amendment MD-16-0003, Supplement 12 to Attachment 2.6-A p. 3 (PDF p. 6, eff. Oct. 1, 2016)
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MD/MD-16-0003.pdf#page=6
+  readings:
+    statute: Enacted Md. Code, Health-Gen. section 15-122.3(c) and COMAR 10.09.24.10D(3)-(4) prescribe a flat $50/month PNA increase for one guardian (or one guardian serving both person and property) and $50/month for each guardian ($100/month total) when two distinct individuals serve as guardian of the person and guardian of the property and each submits a monthly bill.
+    other: Approved SPA MD-16-0003 (p. 6) increases the PNA by "$50 per month for each such guardian, or the guardian's court-ordered fee, whichever is less."
+  example: A Maryland recipient with $3,209 monthly income, $109 July 2026 PNA, $3,020 care cost, and two distinct guardians billing $75 and $10 receives a flat $100 guardianship allowance ($3,000 available <= $3,020, passing) under Md. Code, Health-Gen. section 15-122.3(c) and COMAR 10.09.24.10D(3)(d)-(4) versus $60 ($3,040 available > $3,020, failing) under SPA MD-16-0003's lesser-of cap.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/md/medically_needy/guardianship_fee_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11805
+  state: ruled
+  note: Statute-first rule applies (Md. Code, Health-Gen. section 15-122.3(c) & COMAR 10.09.24.10D(3)-(4)); each billed distinct guardian adds the flat statutory $50/month allowance (up to $100/month for two distinct guardians).
+- id: us-md:medicaid-ltss-infrequent-irregular-income-cap-cliff-vs-partial
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: When a Maryland medically needy LTSS applicant receives infrequent or irregular unearned income exceeding $200 in a 6-month period (or earned income exceeding $30 in a calendar quarter), is the excess partially excluded up to $200 / $30 under CMS-approved SPA MD-09-03 (Supplement 8a to Attachment 2.6-A p. 6, Item 8), or is the entire receipt countable (all-or-nothing cliff) under COMAR 10.09.24.07J(14)-(15)?
+  sources:
+  - kind: plan
+    citation: CMS-approved Maryland State Plan Amendment MD-09-03, Supplement 8a to Attachment 2.6-A p. 6, Item 8 (42 U.S.C. section 1396a(r)(2))
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MD/MD-09-03-Att.pdf#page=2
+  - kind: regulation
+    citation: COMAR 10.09.24.07J(14)-(15)
+    url: https://regs.maryland.gov/us/md/exec/comar/10.09.24.07
+  readings:
+    statute: CMS-approved SPA MD-09-03 (Supplement 8a to Attachment 2.6-A p. 6, Item 8), exercising federally binding section 1902(r)(2) less-restrictive income-methodology authority, provides verbatim that "Infrequent or irregular unearned income is excluded up to $200 per 6 months, and earned income is excluded up to $30 per quarter" (a partial-cap exclusion).
+    other: 'COMAR 10.09.24.07J(14)-(15) state that infrequent or irregular earned income "shall be excluded if: (a) The total gross amount does not exceed $30 per quarter" and unearned income "shall be excluded if: (a) The total amount does not exceed $200 per 6 months" (an all-or-nothing cliff denying any exclusion once the total exceeds the threshold).'
+  example: A Maryland medically needy applicant with $3,400 regular income and $201 irregular unearned income ($3,601 gross), $109 PNA, and $3,300 care excludes $200 ($3,292 available <= $3,300, passing) under CMS-approved SPA MD-09-03's "up to $200" partial cap versus $0 ($3,492 available > $3,300, failing) under COMAR 10.09.24.07J(15)'s cliff wording.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/md/medically_needy/infrequent_irregular_unearned_six_month_cap.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/md/medically_needy/infrequent_irregular_earned_quarterly_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11805
+  state: ruled
+  note: CMS-approved State Plan (SPA MD-09-03 under 42 U.S.C. section 1396a(r)(2)) governs over narrower state regulation cliff phrasing; PolicyEngine US excludes up to $200 per 6-month application budget window (unearned) and up to $30 per calendar quarter (earned).
+- id: us-la:medicaid-ltss-infrequent-irregular-income-cap
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Louisiana ABD medically needy LTSS budgets (which follow SSI income methodology under 42 U.S.C. section 1396a(a)(10)(C)(i)(III) and SPA LA-23-0028), does infrequent or irregular income exclude the first $60 per calendar quarter of unearned income and first $30 per calendar quarter of earned income under federal statute 42 U.S.C. section 1382a(b)(3)(A)-(B) and SSA POMS SI 00810.410, or does an all-or-nothing threshold ("provided the total of such income does not exceed $30/$60 per quarter") and single-quarter frequency definition apply under Louisiana Medicaid Eligibility Manual I-1534?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1382a(b)(3)(A)-(B) and 20 C.F.R. sections 416.1112(c)(2), 416.1124(c)(6) (SSA POMS SI 00810.410; applicable via 42 U.S.C. section 1396a(a)(10)(C)(i)(III) and SPA LA-23-0028)
+    url: https://uscode.house.gov/us/usc/119-120/t42/s1382a/
+  - kind: guidance
+    citation: Louisiana Medicaid Eligibility Manual I-1534 (I-1530.pdf#page=19, SSI-Related Irregular or Infrequent Income Exclusion)
+    url: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/I-1530.pdf#page=19
+  readings:
+    statute: 42 U.S.C. section 1382a(b)(3)(A)-(B) excludes the first $60 per calendar quarter of unearned income and first $30 per calendar quarter of earned income received infrequently or irregularly (partial-cap exclusion, with SSA POMS SI 00810.410 treating receipts in consecutive months across quarter boundaries as frequent).
+    other: Louisiana Medicaid Eligibility Manual I-1534 states that irregular or infrequent income may be excluded "provided the total of such income does not exceed $30 per quarter for earned income and/or $60 per quarter for unearned income" (an all-or-nothing cliff denying the entire exclusion when total quarterly irregular income exceeds the cap) and defines infrequent as received no more than once per calendar quarter from a single source.
+  example: A Louisiana urban institutional medically needy applicant with $3,100 regular unearned income, $70 irregular unearned income ($3,170 gross), and $3,000 care cost excludes the first $60 ($3,170 - $20 - $60 - $3,000 = $90 <= $100 urban MNIES, passing) under 42 U.S.C. section 1382a(b)(3)(A), versus $0 ($150 > $100, failing) under Manual I-1534's all-or-nothing cliff wording.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11805
+  state: ruled
+  note: Federal statute 42 U.S.C. section 1382a(b)(3)(A)-(B) governs over the agency manual's narrower cliff phrasing under the statute-first rule; PolicyEngine US excludes up to the first $60/quarter (unearned) and $30/quarter (earned) in Louisiana ABD medically needy budgets.
+- id: us-la:medicaid-ltss-burial-fund-interest
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Louisiana ABD medically needy LTSS budgets (which follow SSI income methodology under 42 U.S.C. section 1396a(a)(10)(C)(i)(III) and SPA LA-23-0028 p. 40), is interest earned on non-excluded (countable) burial funds excluded from unearned income under federal statute 42 U.S.C. section 1382a(b)(23) and 20 C.F.R. section 416.1124(c)(22), or counted as unearned income under Louisiana Medicaid Eligibility Manual I-1534?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1382a(b)(23) and 20 C.F.R. section 416.1124(c)(9), (c)(22) (SSA SSI Annual Statistical Report 2025 p. 110; applicable via 42 U.S.C. section 1396a(a)(10)(C)(i)(III) and SPA LA-23-0028 p. 40)
+    url: https://uscode.house.gov/us/usc/119-120/t42/s1382a/
+  - kind: guidance
+    citation: Louisiana Medicaid Eligibility Manual I-1534 (I-1530.pdf#page=18, Interest on Burial Funds)
+    url: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/I-1530.pdf#page=18
+  readings:
+    statute: 42 U.S.C. section 1382a(b)(23) and 20 C.F.R. section 416.1124(c)(22) exclude all interest and dividends earned on countable resources (including non-excluded burial funds) from unearned income, while 20 C.F.R. section 416.1124(c)(9) separately excludes accumulating interest on excluded burial funds.
+    other: Louisiana Medicaid Eligibility Manual I-1534 (p. 18) counts interest earned on non-excluded burial funds as countable unearned income.
+  example: A Louisiana urban institutional medically needy applicant with $3,120 pension, $1 interest earned on a non-excluded (countable) burial fund ($3,121 gross), and $3,000 care cost excludes the $1 interest ($3,120 - $20 - $3,000 = $100 <= $100 urban MNIES, passing) under 42 U.S.C. section 1382a(b)(23), versus $101 > $100 (failing) under Manual I-1534 p. 18.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11805
+  state: ruled
+  note: Federal statute 42 U.S.C. section 1382a(b)(23) governs over Louisiana Medicaid Eligibility Manual I-1534 p. 18 under the statute-first rule; PolicyEngine US excludes interest earned on countable resources (including non-excluded burial funds) in Louisiana ABD medically needy budgets.

@@ -1,0 +1,14 @@
+description: Maryland deducts this monthly Personal Needs Allowance (PNA) when determining an institutionalized individual's available income for institutional medically needy eligibility.
+values:
+  2026-01-01: 106
+  2026-07-01: 109
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Maryland Medicaid LTSS monthly personal needs allowance
+  reference:
+    - title: COMAR 10.09.24.10D(2)(c) - Personal Needs Allowance annual COLA adjustment
+      href: https://dsd.maryland.gov/regulations/Pages/10.09.24.10.aspx
+    - title: Maryland Medical Assistance Program Nursing Home Transmittal No. 312 (PT05-27, eff. July 1, 2026)
+      href: https://health.maryland.gov/mmcp/provider/Documents/transmittals/PT05-27_FY27_Rates_for_NF_Services.pdf

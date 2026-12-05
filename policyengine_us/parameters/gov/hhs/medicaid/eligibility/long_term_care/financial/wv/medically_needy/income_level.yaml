@@ -1,0 +1,11 @@
+description: West Virginia sets the one-person monthly Medically Needy Income Level (MNIL) for institutional SSI-related monthly spenddown at this amount.
+values:
+  2026-01-01: 200
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: West Virginia Medicaid LTSS monthly MNIL
+  reference:
+    - title: West Virginia Income Maintenance Manual § 24.7.2.D & Chapter 4 Appendix A (p. 239)
+      href: https://bfa.wv.gov/media/40020/download?inline

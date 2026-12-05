@@ -1,0 +1,11 @@
+description: Maryland sets the medically needy individual countable resource standard (Schedule MA-2) at this amount.
+values:
+  2026-01-01: 2_500
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Maryland Medicaid LTSS medically needy individual resource limit
+  reference:
+    - title: COMAR 10.09.24.08M (Schedule MA-2) & 10.09.24.10B(3)
+      href: https://dsd.maryland.gov/regulations/Pages/10.09.24.08.aspx

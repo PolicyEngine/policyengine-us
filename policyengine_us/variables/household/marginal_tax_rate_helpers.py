@@ -117,9 +117,13 @@ def apply_perturbation(branch, period, perturbation: Perturbation) -> None:
     so it matches a fresh simulation of the same households with the raised
     inputs.
     """
-    for variable in branch.tax_benefit_system.variables:
-        if variable not in perturbation.input_variables:
-            branch.delete_arrays(variable)
+    branch._ltss_in_perturbation_sweep = True
+    try:
+        for variable in branch.tax_benefit_system.variables:
+            if variable not in perturbation.input_variables:
+                branch.delete_arrays(variable)
+    finally:
+        branch._ltss_in_perturbation_sweep = False
     # The name filter above must retain inputs for every supplied period.
     # Keep only their actual input keys, rather than other-period caches.
     drop_inherited_values(branch)

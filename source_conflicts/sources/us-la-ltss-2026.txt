@@ -1,0 +1,91 @@
+Source: https://www.law.cornell.edu/regulations/louisiana/La-Admin-Code-tit-50-SS-III-2313 ; https://www.law.cornell.edu/regulations/louisiana/La-Admin-Code-tit-50-SS-III-10717 ; https://www.medicaid.gov/medicaid/spa/downloads/LA-23-0002.pdf#page=8 ; https://www.medicaid.gov/medicaid/spa/downloads/LA-23-0028.pdf#page=40 ; https://www.govinfo.gov/content/pkg/PLAW-108publ203/pdf/PLAW-108publ203.pdf#page=46 ; https://www.whitehouse.gov/wp-content/uploads/2023/07/OMB-Bulletin-23-01.pdf#page=48 ; https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/I-1530.pdf#page=18 ; https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/I-1630.pdf ; https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/I-1660.pdf ; https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/Z-300.pdf ; https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/Z-700.pdf
+Extracted: Literal verbatim excerpts from Louisiana Administrative Code, CMS-approved SPA LA-23-0002, OMB Bulletin No. 23-01, and Louisiana Medicaid Eligibility Manual PDFs on 2026-12-04
+
+=== La. Admin. Code tit. 50, § III-2313(B)(3) ===
+3. Long Term Care (LTC) Spend-Down MNP
+a. Individuals residing in Medicaid LTC facilities, not on Medicare-coinsurance with resources within the limits, but whose income exceeds the special income limits (three times the current federal benefit rate), are eligible for LTC Spend-Down MNP.
+
+=== La. Admin. Code tit. 50, § III-10717(A)(5) ===
+5. Substantial Home Equity
+a. Substantial home equity above the state's established limit is a countable resource which causes ineligibility for long-term care services. If an individual's equity interest in their home exceeds $500,000, that individual is not eligible for Medicaid payment of nursing facility services or other long-term care services.
+b. Home equity limitations do not apply if the individual's spouse, the individual's child under the age of 21, or the individual's blind or disabled child is residing in the home.
+
+=== LA Medicaid Eligibility Manual I-1630 (Reissued Nov. 30, 2026, p. 55) — Individuals with Substantial Home Equity ===
+Individuals with Substantial Home Equity
+An individual who is applying for Long Term Care on or after November 1, 2007 may not be eligible for payment of nursing home cost (vendor payment) if the individual’s equity interest in the home property less encumbrance exceeds the allowable home equity limit (Refer to Z-2300 Home Equity Limits by Year).
+This is not a change in the general rule that excludes a home of any value for purposes of determining eligibility for Medicaid. It applies only to the payment for nursing facility services, or other long-term care services
+
+=== LA Medicaid Eligibility Manual I-1660 (Reissued March 18, 2025, pp. 1 and 5) — I-1661 and Step 5 ===
+Apply this policy to an LTC/HCBS/ACH institutionalized individual who has a community spouse and who:
+• Meets all other eligibility requirements, and
+• Entered LTC/HCBS/ACH on or after September 30, 1989.
+
+Step 5. Subtract the appropriate spousal impoverishment maximum protected resource amount from countable couple resources to determine the countable resources of the LTC/HCBS/ACH institutionalized spouse. Refer to Z-800 Spousal Impoverishment Maintenance Needs and Resource Standards.
+Compare the institutionalized spouse's countable resources to the SSI individual resource limit.
+When remaining resources are equal to or below the SSI individual resource limit, the institutionalized spouse is eligible. When remaining resources are above the SSI individual resource limit, the individual is not eligible.
+[...]
+If the institutionalized spouse is eligible based on the provisions for allocating resources to the community spouse, inform the couple that resources allocated to the community spouse must be transferred to the community spouse to remain eligible and that they will be allowed until the first renewal to effect the transfer.
+
+=== LA Medicaid Eligibility Manual Chart Z-700 (Reissued Jan. 7, 2026, p. 1) ===
+LTC/HCBS/ACH
+SIL Rate, Resource Limits & Personal Care Needs Allowance
+Z–700
+                                SIL Rate                     Resource Limit
+  Effective          Individual               Couple     Individual                Couple
+    1/1/26           $2,982.00               $5,964.00   $2,000.00                $3,000.00
+
+=== CMS-Approved SPA LA-23-0002 (Approved June 27, 2023, eff. Jan. 1, 2023, pp. 8-9) — Medically Needy Income Level ===
+2. The income level varies based on differences between shelter costs in urban and rural areas.
+The areas in which the level varies are:
+Name of area: Urban | Description: Within a metropolitan statistical area.
+Name of area: Rural | Description: Outside of a metropolitan statistical area.
+3. The level used is:
+Urban: Household size 1 — $100.00
+Rural: Household size 1 — $92.00
+
+=== OMB Bulletin No. 23-01 (July 21, 2023), List 2: Metropolitan Statistical Areas (p. 48) ===
+12940 Baton Rouge, LA Metropolitan Statistical Area
+Principal City: Baton Rouge
+Ascension Parish, Assumption Parish, East Baton Rouge Parish, East Feliciana Parish, Iberville Parish, Livingston Parish, Pointe Coupee Parish, St. Helena Parish, West Baton Rouge Parish, West Feliciana Parish
+
+=== Louisiana Medicaid Eligibility Manual Chart Z-300 (Issued May 14, 2021, Replacing April 1, 1992, pp. 1-2) ===
+Page 1 of Z-300:
+MEDICALLY NEEDY INCOME ELIGIBILITY STANDARDS (MNIES)
+Urban Areas (East Baton Rouge, Jefferson, Orleans, And St. Bernard Parishes)
+Z-300
+Family Size | Monthly MNIES | Quarterly MNIES
+1 | $100 | $300
+2 | 192 | 576
+
+Page 2 of Z-300:
+MEDICALLY NEEDY INCOME ELIGIBILITY STANDARDS (MNIES)
+Rural Areas (Parishes Not Listed on Page 1 of Z-300)
+Z-300
+Family Size | Monthly MNIES | Quarterly MNIES
+1 | $92 | $276
+2 | 167 | 501
+
+=== LA Medicaid Eligibility Manual H-851.4 (Reissued Jan. 6, 2026, p. 22) & I-1422 (Issued Sept. 11, 2026, p. 6) ===
+H-851.4 Establish Need
+A. Determine Composition of the Income Unit
+The income unit consists of:
+• The applicant/beneficiary
+
+I-1422 WHEN DEEMING IS NOT APPLICABLE
+Deeming of income or resources is not applicable:
+• To newborns that have never been discharged from the hospital and are expected to remain in the hospital for more than thirty (30) days;
+• To children that receive long-term care (LTC) or home and community-based services (HCBS) after the first calendar month of admission;
+
+=== Federal Statute 42 U.S.C. § 1382a(b)(3)(A)-(B) vs. LA Medicaid Eligibility Manual I-1534 (I-1530.pdf#page=19) ===
+42 U.S.C. § 1382a(b)(3)(A)-(B) excludes the first $60 per calendar quarter of unearned income and first $30 per calendar quarter of earned income that is received infrequently or irregularly (implemented via 20 C.F.R. §§ 416.1112(c)(2), 416.1124(c)(6), and POMS SI 00810.410, which uses a partial first-$60/$30 cap and counts adjacent-month receipts across calendar-quarter boundaries as frequent).
+LA Medicaid Eligibility Manual I-1534 (I-1530.pdf#page=19, SSI-Related Irregular or Infrequent Income Exclusion) phrases the exclusion as an all-or-nothing threshold ("provided the total of such income does not exceed $30 per quarter for earned income and/or $60 per quarter for unearned income") and defines infrequent as received no more than once per calendar quarter from a single source.
+
+=== Federal Statute 42 U.S.C. § 1382a(b)(23) & 20 C.F.R. § 416.1124(c)(9),(22) vs. LA Medicaid Eligibility Manual I-1534 (I-1530.pdf#page=18) ===
+42 U.S.C. § 1382a(b)(23) (codified U.S. Code text, added by Social Security Protection Act of 2004, Pub. L. 108-203 § 430(b), 118 Stat. 538, p. 46 — which amended Social Security Act § 1612(b)(23) referencing § 1613(a), verbatim codified text):
+"In determining the income of an individual (and his eligible spouse) there shall be excluded— ... (23) interest or dividend income from resources— (A) not excluded under section 1382b(a) of this title, or (B) excluded pursuant to Federal law other than section 1382b(a) of this title;"
+
+20 C.F.R. § 416.1124(c)(22) (implementing § 1382a(b)(23)): excludes interest or dividend income earned on countable resources; 20 C.F.R. § 416.1124(c)(9) separately excludes interest earned on excluded burial funds left to accumulate.
+
+LA Medicaid Eligibility Manual I-1534 (I-1530.pdf#page=18, Interest on Burial Funds — summary of the separate bullets under "Also, count interest:"):
+Under the heading "Also, count interest:", the manual lists separate bullets directing workers to count (i) interest paid on non-excluded burial funds and (ii) interest paid on excluded burial funds when the interest is not left to accumulate.
+This conflicts with the mandatory federal exclusion of interest earned on countable resources under 42 U.S.C. § 1382a(b)(23) (applicable to Louisiana SSI-related ABD medically needy budgets under 42 U.S.C. § 1396a(a)(10)(C)(i)(III) and Approved SPA LA-23-0028 p. 40).
