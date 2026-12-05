@@ -220,9 +220,12 @@ class is_medicaid_ltss_income_eligible(Variable):
             bd_v = person("social_security_birth_day", yr_t)
             has_bm = (bm_v > 0) | has_by_row
             eff_bm = np.where(bm_v > 0, bm_v, 7)
-            eff_bd = np.where(bm_v > 0, np.where(bd_v > 0, bd_v, 2), 1)
+            eff_bd = np.where(bm_v > 0, np.where(bd_v > 0, bd_v, 15), 1)
             cm = p_target.start.month
-            before_attained = (cm < eff_bm) | ((cm == eff_bm) & (eff_bd > 1))
+            # 20 CFR § 416.120(c)(4) / POMS GN 00302.400: an individual attains
+            # a given age on the day preceding their birthday, so a 2nd-of-month
+            # birthday attains the age on the 1st of that month (full month).
+            before_attained = (cm < eff_bm) | ((cm == eff_bm) & (eff_bd > 2))
             return np.where(has_bm & before_attained, base_age - 1, base_age)
 
         def _abd_mn_month_balance(
@@ -765,12 +768,26 @@ class is_medicaid_ltss_income_eligible(Variable):
                         branch_name=branch_name
                     )
                     if int_direct or _is_ann_var_reformed("interest_income", yr_p):
-                        return _recover_cents(max_(person("interest_income", yr_p), 0))
-                    return _recover_cents(
-                        max_(person("taxable_interest_income", yr_p), 0)
-                    ) + _recover_cents(
-                        max_(person("tax_exempt_interest_income", yr_p), 0)
-                    )
+                        tot_i = _recover_cents(max_(person("interest_income", yr_p), 0))
+                        if "taxable_interest_income" in _active_ssi_u_subtracts:
+                            tot_i = tot_i - _recover_cents(
+                                max_(person("taxable_interest_income", yr_p), 0)
+                            )
+                        if "tax_exempt_interest_income" in _active_ssi_u_subtracts:
+                            tot_i = tot_i - _recover_cents(
+                                max_(person("tax_exempt_interest_income", yr_p), 0)
+                            )
+                        return np.maximum(tot_i, 0.0)
+                    tot_i = np.zeros(person.count, dtype=np.float64)
+                    if "taxable_interest_income" not in _active_ssi_u_subtracts:
+                        tot_i = tot_i + _recover_cents(
+                            max_(person("taxable_interest_income", yr_p), 0)
+                        )
+                    if "tax_exempt_interest_income" not in _active_ssi_u_subtracts:
+                        tot_i = tot_i + _recover_cents(
+                            max_(person("tax_exempt_interest_income", yr_p), 0)
+                        )
+                    return tot_i
                 tot_i = np.zeros(person.count, dtype=np.float64)
                 if "taxable_interest_income" in _active_ssi_u_sources:
                     tot_i = tot_i + _recover_cents(
@@ -795,7 +812,29 @@ class is_medicaid_ltss_income_eligible(Variable):
                         branch_name=branch_name
                     )
                     if div_direct or _is_ann_var_reformed("dividend_income", yr_p):
-                        return _recover_cents(max_(person("dividend_income", yr_p), 0))
+                        tot_d = _recover_cents(max_(person("dividend_income", yr_p), 0))
+                        if "ordinary_dividend_income" in _active_ssi_u_subtracts:
+                            tot_d = tot_d - _recover_cents(
+                                max_(person("ordinary_dividend_income", yr_p), 0)
+                            )
+                        else:
+                            if "qualified_dividend_income" in _active_ssi_u_subtracts:
+                                tot_d = tot_d - _recover_cents(
+                                    max_(person("qualified_dividend_income", yr_p), 0)
+                                )
+                            if (
+                                "non_qualified_dividend_income"
+                                in _active_ssi_u_subtracts
+                            ):
+                                tot_d = tot_d - _recover_cents(
+                                    max_(
+                                        person("non_qualified_dividend_income", yr_p),
+                                        0,
+                                    )
+                                )
+                        return np.maximum(tot_d, 0.0)
+                    if "ordinary_dividend_income" in _active_ssi_u_subtracts:
+                        return np.zeros(person.count, dtype=np.float64)
                     ord_div_h = (
                         person.get_holder("ordinary_dividend_income")
                         if sim_chk is not None
@@ -808,28 +847,53 @@ class is_medicaid_ltss_income_eligible(Variable):
                     if ord_div_direct or _is_ann_var_reformed(
                         "ordinary_dividend_income", yr_p
                     ):
-                        return _recover_cents(
+                        tot_d = _recover_cents(
                             max_(person("ordinary_dividend_income", yr_p), 0)
                         )
-                    return _recover_cents(
-                        max_(person("qualified_dividend_income", yr_p), 0)
-                    ) + _recover_cents(
-                        max_(person("non_qualified_dividend_income", yr_p), 0)
-                    )
-                tot_d = np.zeros(person.count, dtype=np.float64)
-                if "ordinary_dividend_income" in _active_ssi_u_sources:
-                    tot_d = tot_d + _recover_cents(
-                        max_(person("ordinary_dividend_income", yr_p), 0)
-                    )
-                else:
-                    if "qualified_dividend_income" in _active_ssi_u_sources:
+                        if "qualified_dividend_income" in _active_ssi_u_subtracts:
+                            tot_d = tot_d - _recover_cents(
+                                max_(person("qualified_dividend_income", yr_p), 0)
+                            )
+                        if "non_qualified_dividend_income" in _active_ssi_u_subtracts:
+                            tot_d = tot_d - _recover_cents(
+                                max_(
+                                    person("non_qualified_dividend_income", yr_p),
+                                    0,
+                                )
+                            )
+                        return np.maximum(tot_d, 0.0)
+                    tot_d = np.zeros(person.count, dtype=np.float64)
+                    if "qualified_dividend_income" not in _active_ssi_u_subtracts:
                         tot_d = tot_d + _recover_cents(
                             max_(person("qualified_dividend_income", yr_p), 0)
                         )
-                    if "non_qualified_dividend_income" in _active_ssi_u_sources:
+                    if "non_qualified_dividend_income" not in _active_ssi_u_subtracts:
                         tot_d = tot_d + _recover_cents(
                             max_(person("non_qualified_dividend_income", yr_p), 0)
                         )
+                    return tot_d
+                tot_d = np.zeros(person.count, dtype=np.float64)
+                if "ordinary_dividend_income" in _active_ssi_u_sources:
+                    tot_d = _recover_cents(
+                        max_(person("ordinary_dividend_income", yr_p), 0)
+                    )
+                    if "qualified_dividend_income" in _active_ssi_u_subtracts:
+                        tot_d = tot_d - _recover_cents(
+                            max_(person("qualified_dividend_income", yr_p), 0)
+                        )
+                    if "non_qualified_dividend_income" in _active_ssi_u_subtracts:
+                        tot_d = tot_d - _recover_cents(
+                            max_(person("non_qualified_dividend_income", yr_p), 0)
+                        )
+                    return np.maximum(tot_d, 0.0)
+                if "qualified_dividend_income" in _active_ssi_u_sources:
+                    tot_d = tot_d + _recover_cents(
+                        max_(person("qualified_dividend_income", yr_p), 0)
+                    )
+                if "non_qualified_dividend_income" in _active_ssi_u_sources:
+                    tot_d = tot_d + _recover_cents(
+                        max_(person("non_qualified_dividend_income", yr_p), 0)
+                    )
                 return tot_d
 
             yr_t = target_period.this_year
@@ -843,6 +907,68 @@ class is_medicaid_ltss_income_eligible(Variable):
 
                     def _decl_src_val64(src_name):
                         if src_name in _tbs_v:
+                            _sv = _tbs_v[src_name]
+                            if _sv.entity.key != "person":
+                                return _recover_cents(
+                                    sim_chk.calculate(src_name, yr_t, map_to="person")
+                                )
+                            # Reconstruct un-overridden/un-reformed aggregate
+                            # interest & dividend sources from components in
+                            # float64 so gross reconstruction matches the
+                            # float64 interest/dividend exclusion bit-for-bit.
+                            if src_name == "interest_income":
+                                _ih = person.get_holder("interest_income")
+                                _id = _ih is not None and yr_t in _ih.get_input_periods(
+                                    branch_name=branch_name
+                                )
+                                if not _id and not _is_ann_var_reformed(
+                                    "interest_income", yr_t
+                                ):
+                                    return _recover_cents(
+                                        person("taxable_interest_income", yr_t)
+                                    ) + _recover_cents(
+                                        person("tax_exempt_interest_income", yr_t)
+                                    )
+                            elif src_name == "dividend_income":
+                                _dh = person.get_holder("dividend_income")
+                                _dd = _dh is not None and yr_t in _dh.get_input_periods(
+                                    branch_name=branch_name
+                                )
+                                if not _dd and not _is_ann_var_reformed(
+                                    "dividend_income", yr_t
+                                ):
+                                    _odh = person.get_holder("ordinary_dividend_income")
+                                    _odd = (
+                                        _odh is not None
+                                        and yr_t
+                                        in _odh.get_input_periods(
+                                            branch_name=branch_name
+                                        )
+                                    )
+                                    if _odd or _is_ann_var_reformed(
+                                        "ordinary_dividend_income", yr_t
+                                    ):
+                                        return _recover_cents(
+                                            person("ordinary_dividend_income", yr_t)
+                                        )
+                                    return _recover_cents(
+                                        person("qualified_dividend_income", yr_t)
+                                    ) + _recover_cents(
+                                        person("non_qualified_dividend_income", yr_t)
+                                    )
+                            elif src_name == "pension_income":
+                                _ph = person.get_holder("pension_income")
+                                _pd = _ph is not None and yr_t in _ph.get_input_periods(
+                                    branch_name=branch_name
+                                )
+                                if not _pd and not _is_ann_var_reformed(
+                                    "pension_income", yr_t
+                                ):
+                                    return _recover_cents(
+                                        person("taxable_pension_income", yr_t)
+                                    ) + _recover_cents(
+                                        person("tax_exempt_pension_income", yr_t)
+                                    )
                             return _recover_cents(person(src_name, yr_t))
                         try:
                             _pn = parameters(yr_t)
@@ -1114,6 +1240,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                         prev_qual = (
                             is_stu_bd
                             & (prev_stu_age < stu_p.age_limit)
+                            & (~((st_t == st_vals.VA) & (prev_stu_age < 19)))
                             & prev_att
                             & prev_in_elig
                         )
@@ -1140,7 +1267,17 @@ class is_medicaid_ltss_income_eligible(Variable):
                         np.minimum(stu_mo, mn_earned),
                         np.maximum(stu_cap - used_excl, 0.0),
                     )
-                    mn_student_excl = np.where(is_mn_student, cur_stu_ex, 0.0)
+                    # Approved SPA VA-24-0004 (ABD medically needy § C, p. 50):
+                    # Virginia disregards 100% of earned income (uncapped) for
+                    # regularly attending ABD medically needy students under 19.
+                    va_under19_full_stu = (
+                        (st_t == st_vals.VA) & is_mn_student & (cur_stu_age < 19)
+                    )
+                    mn_student_excl = np.where(
+                        va_under19_full_stu,
+                        mn_earned,
+                        np.where(is_mn_student, cur_stu_ex, 0.0),
+                    )
             mn_earned_after_student = np.maximum(mn_earned - mn_student_excl, 0.0)
             mn_irwe = _recover_cents(
                 max_(
@@ -1158,13 +1295,16 @@ class is_medicaid_ltss_income_eligible(Variable):
                 - mn_irwe,
                 0.0,
             ) * (1.0 - float(ssi_ex.earned_share))
-            # 20 CFR § 416.1112(c)(8), 55 Pa. Code § 181.132(5), & DMAS
-            # S0820.535: Blind Work Expenses (BWE) are deducted AFTER the 1/2
-            # earned-income reduction for blind applicants under age 65, OR at
-            # age 65+ under state-specific prior-blindness criteria:
-            # - VA (DMAS S0820.535): received Medicaid due to blindness or
-            #   former State plan aid to the blind for the month before age 65
-            #   (SSI-only payment history does NOT qualify).
+            # 42 U.S.C. § 1382a(b)(4)(A), 42 CFR § 435.831(b), 20 CFR
+            # § 416.1112(c)(8), 55 Pa. Code § 181.132(5), & DMAS S0820.535:
+            # Blind Work Expenses (BWE) are deducted AFTER the 1/2 earned-income
+            # reduction for blind applicants under age 65, OR at age 65+ when
+            # the blind applicant received blind SSI payments for the month
+            # before age 65 (medicaid_ltss_received_blind_payments_before_age_65,
+            # governing over restrictive manual/reg text in both VA & PA) OR met
+            # state-specific blind-Medicaid prior-receipt criteria:
+            # - VA (DMAS S0820.535): blind Medicaid or former State plan aid to
+            #   the blind for the month before age 65.
             # - PA (55 Pa. Code § 181.132(5)): received blind MA in >=1 of the
             #   12 consecutive months before age 65, OR was erroneously denied
             #   blind MA in >=1 of the 24 consecutive months before age 65.
@@ -1488,14 +1628,17 @@ class is_medicaid_ltss_income_eligible(Variable):
                         in_budget_mask=win_mask,
                         budget_start_period=win_start_period,
                     )
-                    # 42 CFR § 435.831(g)(1): institutional care expenses are
-                    # projected only for non-acute institutional stays, NOT
-                    # acute-care hospital inpatient months.
+                    # 42 CFR § 435.831(g)(1), (i)(2) & 55 Pa. Code § 181.14(e)(7):
+                    # institutional care expenses are projected only for non-acute
+                    # institutional stays, NOT acute-care hospital inpatient months
+                    # or months after a documented discharge to HCBS/community.
+                    m_set = person("medicaid_ltss_setting", m_period)
+                    m_discharged = m_set == m_set.possible_values.HCBS
                     m_is_acute = np.asarray(
                         person("medicaid_ltss_is_hospital_inpatient", m_period),
                         dtype=bool,
                     )
-                    m_coc_eff = np.where(m_is_acute, 0.0, m_coc)
+                    m_coc_eff = np.where(m_is_acute | m_discharged, 0.0, m_coc)
                     win_bal = win_bal + (m_ci - m_exp - m_coc_eff)
                 # 55 Pa. Code § 181.1(b) & § 181.12(c): even when a deceased
                 # applicant's retroactive MNO income period is shortened below

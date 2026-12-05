@@ -8495,6 +8495,31 @@ def test_batch8_round13_regressions():
             },
         }
     )
+    br_cf2 = sim_cf.get_branch("child_r16_keep_default")
+    br_cf2.set_input(
+        "medicaid_ltss_reported_gross_unearned_income", "2026-08", [5_000.0, 1_000.0]
+    )
+    br_cf2.set_input(
+        "medicaid_ltss_reported_gross_unearned_income", "2026-07", [4_000.02, 0.0]
+    )
+    # While default still holds 2026-08, deleting child override rebuilds August
+    # input & exact nonzero precision residual from child July $4,000.02.
+    br_cf2.get_holder("medicaid_ltss_reported_gross_unearned_income").delete_arrays(
+        "2026-08", branch_name=br_cf2.branch_name
+    )
+    aug_rebuilt = br_cf2.get_holder(
+        "medicaid_ltss_reported_gross_unearned_income"
+    ).get_array("2026-08", branch_name=br_cf2.branch_name)
+    assert aug_rebuilt is not None and float(aug_rebuilt[0]) == pytest.approx(4_000.02)
+    aug_res_rebuilt = br_cf2.get_holder(
+        "medicaid_ltss_reported_gross_unearned_income_precision_residual"
+    ).get_array("2026-08", branch_name=br_cf2.branch_name)
+    exp_res_4000_02 = float(np.float64(4_000.02) - np.float64(np.float32(4_000.02)))
+    assert aug_res_rebuilt is not None and float(aug_res_rebuilt[0]) == pytest.approx(
+        exp_res_4000_02, abs=1e-7
+    )
+    assert bool(br_cf2.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0])
+
     br_cf = sim_cf.get_branch("child_r16")
     br_cf.set_input(
         "medicaid_ltss_reported_gross_unearned_income", "2026-08", [5_000.0, 1_000.0]
@@ -8516,18 +8541,20 @@ def test_batch8_round13_regressions():
     assert float(
         br_cf.calculate("medicaid_ltss_reported_gross_unearned_income", "2026-08")[0]
     ) == pytest.approx(5_000.0)
-    # Scoped child delete of 2026-08 rebuilds August input & precision residual from child July $4,000.02.
+    # When default already deleted 2026-08 too, deleting child's 2026-08 must NOT
+    # manufacture a dense August array; normal carry-forward yields July $4,000.02.
     br_cf.get_holder("medicaid_ltss_reported_gross_unearned_income").delete_arrays(
         "2026-08", branch_name=br_cf.branch_name
     )
-    aug_rebuilt = br_cf.get_holder(
-        "medicaid_ltss_reported_gross_unearned_income"
-    ).get_array("2026-08", branch_name=br_cf.branch_name)
-    assert aug_rebuilt is not None and float(aug_rebuilt[0]) == pytest.approx(4_000.02)
-    aug_res_rebuilt = br_cf.get_holder(
-        "medicaid_ltss_reported_gross_unearned_income_precision_residual"
-    ).get_array("2026-08", branch_name=br_cf.branch_name)
-    assert aug_res_rebuilt is not None
+    assert (
+        br_cf.get_holder("medicaid_ltss_reported_gross_unearned_income").get_array(
+            "2026-08", branch_name=br_cf.branch_name
+        )
+        is None
+    )
+    assert float(
+        br_cf.calculate("medicaid_ltss_reported_gross_unearned_income", "2026-08")[0]
+    ) == pytest.approx(4_000.02)
     assert bool(br_cf.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0])
 
     # Grandchild deleting parent's August override restores parent synth marker so editing July
@@ -8717,4 +8744,203 @@ def test_batch8_round13_regressions():
     )
     assert not bool(
         sim_pa_abol_int.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )
+
+    # R18 P1 #4: Subtracting a component (tax_exempt_interest_income) of interest_income leaves only $12 excludable -> PA & VA FAIL.
+    class _SubTaxExemptIntReform(Reform):
+        def apply(self):
+            from policyengine_core.variables import Variable
+
+            class ssi_unearned_income(Variable):
+                subtracts = ["tax_exempt_interest_income"]
+
+            self.update_variable(ssi_unearned_income)
+
+    sim_r18_sub_comp = Simulation(
+        reform=_SubTaxExemptIntReform,
+        situation={
+            "people": {
+                "pa_p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "pension_income": {YEAR: 36_036.0},
+                    "taxable_interest_income": {YEAR: 12.0},
+                    "tax_exempt_interest_income": {YEAR: 360.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                },
+                "va_p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "va_medicaid_ltss_locality_group": {PERIOD: "GROUP_I"},
+                    "pension_income": {YEAR: 36_036.0},
+                    "taxable_interest_income": {YEAR: 12.0},
+                    "tax_exempt_interest_income": {YEAR: 360.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_559.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["pa_p"]}, "m2": {"members": ["va_p"]}},
+            "households": {
+                "h1": {"members": ["pa_p"], "state_code": {YEAR: "PA"}},
+                "h2": {"members": ["va_p"], "state_code": {YEAR: "VA"}},
+            },
+        },
+    )
+    assert list(
+        sim_r18_sub_comp.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(
+            bool
+        )
+    ) == [False, False]
+
+    # R18 P1 #5: Declarative adds=["pension_income", "interest_income"] with $200,000 + $0.01 interest keeps exact $2,550 PA boundary PASS.
+    class _AddsAggIntReform(Reform):
+        def apply(self):
+            from policyengine_core.variables import Variable
+
+            class ssi_unearned_income(Variable):
+                adds = ["pension_income", "interest_income"]
+
+            self.update_variable(ssi_unearned_income)
+
+    sim_r18_agg_int = Simulation(
+        reform=_AddsAggIntReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "pension_income": {YEAR: 36_000.0},
+                    "taxable_interest_income": {YEAR: 200_000.0},
+                    "tax_exempt_interest_income": {YEAR: 0.01},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert bool(
+        sim_r18_agg_int.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )
+
+    # R18 P1 #6: Cross-entity declarative adds=["pension_income", "tax_unit_rental_income"] does not raise ValueError.
+    class _CrossEntityAddsReform(Reform):
+        def apply(self):
+            from policyengine_core.variables import Variable
+
+            class ssi_unearned_income(Variable):
+                adds = ["pension_income", "tax_unit_rental_income"]
+
+            self.update_variable(ssi_unearned_income)
+
+    sim_r18_cross = Simulation(
+        reform=_CrossEntityAddsReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "pension_income": {YEAR: 36_000.0},
+                    "rental_income": {YEAR: 12.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert not bool(
+        sim_r18_cross.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )
+
+    # R18 P1 #7 & #8: Deep ancestor delete (default -> a -> b -> c) & root delete preserve carry-forward cleanly.
+    sim_r18_del = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "va_medicaid_ltss_locality_group": {
+                        "2026-07": "GROUP_I",
+                        "2026-08": "GROUP_I",
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 4_000.0
+                    },
+                    "medicaid_ltss_cost_of_care": {"2026-08": 3_558.08},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "va_medicaid_ltss_locality_group": {
+                        "2026-07": "GROUP_I",
+                        "2026-08": "GROUP_I",
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 5_000.0,
+                        "2026-08": 1_000.0,
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "VA"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "VA"}},
+            },
+        }
+    )
+    br_a = sim_r18_del.get_branch("r18_a")
+    br_b = br_a.get_branch("r18_b")
+    br_b.set_input(
+        "medicaid_ltss_reported_gross_unearned_income", "2026-08", [5_000.0, 1_000.0]
+    )
+    br_c = br_b.get_branch("r18_c")
+    br_c.get_holder("medicaid_ltss_reported_gross_unearned_income").delete_arrays(
+        "2026-08", branch_name=br_b.branch_name
+    )
+    br_c.set_input(
+        "medicaid_ltss_reported_gross_unearned_income", "2026-07", [4_500.02, 0.0]
+    )
+    assert not bool(br_c.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0])
+
+    # Root delete of August must NOT manufacture a dense [-1, -1] August input blocking carry-forward.
+    sim_r18_del.delete_arrays("medicaid_ltss_reported_gross_unearned_income", "2026-08")
+    assert list(
+        sim_r18_del.calculate("medicaid_ltss_reported_gross_unearned_income", "2026-08")
+    ) == pytest.approx([4_000.0, 5_000.0])
+    sim_r18_del.delete_arrays("medicaid_ltss_reported_gross_unearned_income")
+    sim_r18_del.set_input(
+        "medicaid_ltss_reported_gross_unearned_income", "2026-07", [4_500.02, 0.0]
+    )
+    assert not bool(
+        sim_r18_del.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0]
     )

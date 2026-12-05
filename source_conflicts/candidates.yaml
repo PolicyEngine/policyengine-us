@@ -21458,7 +21458,7 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: In Virginia's aged, blind, and disabled (ABD) institutional medically needy spenddown, are interest and dividends earned on countable resources excluded from unearned income under SSI methodology adopted by 12VAC30-40-100 and Virginia Medicaid State Plan Attachment 2.6-A (TN No. 03-14) per 42 U.S.C. section 1382a(b)(23), or counted as unearned income under Virginia DMAS Eligibility Manual M0830.500?
+  question: In Virginia's aged, blind, and disabled (ABD) institutional medically needy spenddown, are interest and dividends earned on countable resources excluded from unearned income under SSI methodology adopted by 12VAC30-40-100 and approved Virginia Medicaid State Plans VA-23-0004 and VA-24-0004 (superseding TN No. 03-14) per 42 U.S.C. section 1382a(b)(23), or counted as unearned income under Virginia DMAS Eligibility Manual M0830.500?
   sources:
   - kind: statute
     citation: Social Security Act section 1612(b)(23) (42 U.S.C. section 1382a(b)(23)) and 20 C.F.R. section 416.1124(c)(22)
@@ -21467,13 +21467,13 @@ candidates:
     citation: 12VAC30-40-100 (Methods of determining income)
     url: https://law.lis.virginia.gov/admincode/title12/agency30/chapter40/section100/
   - kind: plan
-    citation: Virginia Medicaid State Plan, Attachment 2.6-A, printed page 7a (TN No. 03-14, Approved Mar. 25, 2004, eff. Dec. 3, 2003), printed page 9 (Approval Date 03/25/04, Effective Date 12/03/04, Blind SSI/more-liberal checkbox), and printed page 10 (ABD income methodology)
-    url: https://www.dmas.virginia.gov/media/3338/26a-eligibility-conditions-and-requirements.pdf#page=17
+    citation: Virginia Medicaid State Plan SPA VA-23-0004 (superseding TN No. 03-14 in the section 209(b) methodology unit) and SPA VA-24-0004 (superseding the 2023 ABD medically needy methodology unit, p. 38)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/VA-24-0004.pdf#page=38
   - kind: manual
     citation: Virginia DMAS Medical Assistance Eligibility Manual, M0830.500 (Dividends and Interest, rev. Nov. 1995, pp. 62-63)
     url: https://www.dmas.virginia.gov/media/bzbpogf5/m08-1-1-26.pdf#page=186
   readings:
-    statute: 12VAC30-40-100 and Virginia State Plan Attachment 2.6-A printed pages 7a, 9, and 10 (TN No. 03-14) adopt federal SSI income methodologies for aged, blind, and disabled individuals, which exclude interest and dividends earned on countable resources under 42 U.S.C. section 1382a(b)(23) and 20 C.F.R. section 416.1124(c)(22) (while keeping excluded-resource interest countable via medicaid_ltss_countable_interest_and_dividend_income).
+    statute: 12VAC30-40-100 and currently operative approved Virginia State Plans VA-23-0004 (section 209(b) unit) and VA-24-0004 (ABD medically needy unit, superseding historical Attachment 2.6-A TN No. 03-14) adopt federal SSI income methodologies for aged, blind, and disabled individuals, which exclude interest and dividends earned on countable resources under 42 U.S.C. section 1382a(b)(23) and 20 C.F.R. section 416.1124(c)(22) (while keeping excluded-resource interest countable via medicaid_ltss_countable_interest_and_dividend_income).
     other: Virginia DMAS Eligibility Manual M0830.500 (last revised Nov. 1995, predating the 2004 SSI interest/dividend exclusion) states that when a financial institution credits interest or dividends to a customer account, "the interest is income."
   example: A July 2026 Virginia Group I institutional medically needy applicant with $3,005/month gross unearned income (including $5/month countable-resource savings interest) and $2,559/month projected care has $421/month balance (<= $421.94 Group I MNIL, eligible) after excluding the $5 interest and $20 general disregard under federal SSI methodology, versus $426/month (> $421.94, ineligible) under DMAS M0830.500.
   pe_us:
@@ -21486,14 +21486,20 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
-  note: Federal statute, state regulation (12VAC30-40-100), and approved State Plan Attachment 2.6-A (TN No. 03-14) govern over pre-2004 DMAS manual text M0830.500; Virginia ABD medically needy spenddown excludes interest and dividends earned on countable resources while retaining excluded-resource interest as countable.
+  note: Federal statute, state regulation (12VAC30-40-100), and currently operative approved State Plans VA-23-0004 and VA-24-0004 (superseding TN No. 03-14) govern over pre-2004 DMAS manual text M0830.500; Virginia ABD medically needy spenddown excludes interest and dividends earned on countable resources while retaining excluded-resource interest as countable.
 - id: us-va:medicaid-ltss-projection-combined-expenses-and-old-bills
   program: medicaid-ltss
   years:
     from: 2026
     type: calendar
-  question: In Virginia's institutional medically needy spenddown when projected Medicaid per diem care alone is less than spenddown liability, may qualifying prior-period unpaid medical bills and actual incurred institutional charges be combined with projected non-acute institutional Medicaid per diem expenses to meet spenddown under 12VAC30-110-1080, or does DMAS M1460.710(F) bar prospective projection and force a retrospective-only determination?
+  question: In Virginia's institutional medically needy spenddown when projected Medicaid per diem care alone is less than spenddown liability, may qualifying prior-period unpaid medical bills, actual incurred institutional charges, and other incurred medical expenses (such as Medicare coinsurance or health premiums) be combined with projected non-acute institutional Medicaid per diem expenses to meet spenddown under 12VAC30-110-1050, 12VAC30-110-1080, and 42 C.F.R. section 435.831, or does DMAS M1460.710(F) bar prospective projection and force a retrospective-only determination?
   sources:
+  - kind: statute
+    citation: 42 C.F.R. section 435.831(d)-(g) (Medically needy income eligibility — incurred and projected expenses)
+    url: https://www.ecfr.gov/current/title-42/section-435.831
+  - kind: regulation
+    citation: 12VAC30-110-1050 (Deduction of incurred medical expenses)
+    url: https://law.lis.virginia.gov/admincode/title12/agency30/chapter110/section1050/
   - kind: regulation
     citation: 12VAC30-110-1080 (Projection of institutional care expenses)
     url: https://law.lis.virginia.gov/admincode/title12/agency30/chapter110/section1080/
@@ -21501,9 +21507,9 @@ candidates:
     citation: Virginia DMAS Medical Assistance Eligibility Manual, M1460.710(F) (TN DMAS-36, eff. Oct. 1, 2025, p. 44)
     url: https://www.dmas.virginia.gov/media/ah5dmq3g/tn-dmas-36-eff-10-1-25-final.pdf#page=21
   readings:
-    statute: 12VAC30-110-1080 mandates projecting non-acute institutional care expenses and expressly states that projection "does not preclude deduction of actually incurred expenses and in some instances requires the use of a combination of actually incurred expenses and projected expenses," specifically (1) when projected institutional care expense is less than spenddown liability and (2) when there is current liability for qualifying prior-period unpaid medical bills.
+    statute: 12VAC30-110-1050, 12VAC30-110-1080, and 42 C.F.R. section 435.831 mandate projecting non-acute institutional care expenses at the Medicaid per diem rate and expressly state that projection "does not preclude deduction of actually incurred expenses and in some instances requires the use of a combination of actually incurred expenses and projected expenses" (including incurred institutional charges, qualifying prior-period unpaid medical bills, and other incurred medical expenses such as Medicare coinsurance or premiums).
     other: Virginia DMAS M1460.710(F) states that if spenddown liability is greater than the projected Medicaid rate alone, the individual is not prospectively income eligible and must meet spenddown monthly and retrospectively after the month has passed using actually incurred expenses.
-  example: A July 2026 Virginia Group I institutional medically needy applicant with $3,000/month gross income ($2,558.06 spenddown liability), $1,000 actually incurred institutional care, $1,600 remaining projected Medicaid per diem care, and $10 qualifying prior-period unpaid medical bills (combined $2,610 >= $2,558.06; or $2,500 projected care + $100 old bills = $2,600 >= $2,558.06) is income-eligible under 12VAC30-110-1080 versus ineligible prospectively under DMAS M1460.710(F).
+  example: A July 2026 Virginia Group I institutional medically needy applicant with $10,000/month gross income ($9,558.06 spenddown liability), $9,000 projected non-acute Medicaid per diem care, and $600 incurred Medicare coinsurance (combined $9,600 >= $9,558.06, leaving $380 <= $421.94 Group I MNIL; or $1,000 incurred institutional + $1,600 projected + $10 old bills against $2,558.06 liability) is income-eligible under 12VAC30-110-1050 and 12VAC30-110-1080 versus ineligible prospectively under DMAS M1460.710(F).
   pe_us:
     follows: statute
     code:
@@ -21514,3 +21520,58 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
   note: Codified Virginia regulations 12VAC30-110-1050 and 12VAC30-110-1080 and 42 C.F.R. section 435.831 govern over manual text DMAS M1460.710(F); Virginia institutional medically needy spenddown combines projected non-acute Medicaid per diem care with actual incurred institutional charges, qualifying prior-period unpaid medical bills, and other incurred medical expenses (such as Medicare coinsurance or private health insurance premiums).
+- id: us-va:medicaid-ltss-post65-blind-work-expenses-ssi-history
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a blind Virginia ABD institutional medically needy applicant age 65 or older, does prior receipt of blindness-based SSI payments for the month before age 65 qualify the applicant for post-65 Blind Work Expenses (BWE) under 42 U.S.C. section 1382a(b)(4)(A), 42 C.F.R. section 435.831(b), 12VAC30-40-100, and approved State Plans VA-23-0004 and VA-24-0004, or does Virginia DMAS Manual S0820.535 restrict post-65 BWE solely to prior blind Medicaid or former State plan aid to the blind?
+  sources:
+  - kind: statute
+    citation: Social Security Act section 1612(b)(4)(A) (42 U.S.C. section 1382a(b)(4)(A)) and 20 C.F.R. section 416.1112(c)(8)
+    url: https://www.ssa.gov/OP_Home/cfr20/416/416-1112.htm
+  - kind: plan
+    citation: Virginia Medicaid State Plan SPA VA-24-0004 (ABD medically needy SSI income methodology, p. 38) and 12VAC30-40-100
+    url: https://www.medicaid.gov/medicaid/spa/downloads/VA-24-0004.pdf#page=38
+  - kind: manual
+    citation: Virginia DMAS Medical Assistance Eligibility Manual, S0820.535 (Blind Work Expenses, p. 96)
+    url: https://www.dmas.virginia.gov/media/bzbpogf5/m08-1-1-26.pdf#page=96
+  readings:
+    statute: Under 42 U.S.C. section 1382a(b)(4)(A), 20 C.F.R. section 416.1112(c)(8), 42 C.F.R. section 435.831(b), 12VAC30-40-100, and approved Virginia State Plans VA-23-0004 and VA-24-0004, SSI methodology allows post-65 Blind Work Expenses whenever a blind individual received blindness-based SSI payments (or approved state-plan aid to the blind) for the month before attaining age 65.
+    other: Virginia DMAS Eligibility Manual S0820.535 lists prior blind Medicaid or former State plan aid to the blind without including blindness-based SSI-only payment history.
+  example: A 66-year-old blind Virginia Group I institutional medically needy applicant who received blindness-based SSI for the month before age 65 (medicaid_ltss_received_blind_payments_before_age_65=true) with $3,000 monthly wages, $400 BWE, and $800 projected care has $257.50 countable balance (<= $421.94, eligible) under federal SSI methodology, versus $657.50 (> $421.94, ineligible) under DMAS S0820.535 alone.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_received_blind_payments_before_age_65.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute (42 U.S.C. section 1382a(b)(4)(A)), 42 C.F.R. section 435.831(b), 12VAC30-40-100, and approved Virginia State Plans VA-23-0004 and VA-24-0004 govern over manual text DMAS S0820.535; Virginia honors both medicaid_ltss_received_blind_payments_before_age_65 and va_medicaid_ltss_prior_blind_medicaid_or_state_plan_month_before_age_65 for post-65 BWE.
+- id: us-pa:medicaid-ltss-post65-blind-work-expenses-ssi-history
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a blind Pennsylvania MNO institutional medically needy applicant age 65 or older, does prior receipt of blindness-based SSI payments for the month before age 65 qualify the applicant for post-65 Blind Work Expenses (BWE) under 42 U.S.C. section 1382a(b)(4)(A) and 42 C.F.R. section 435.831(b), or does 55 Pa. Code section 181.132(5) restrict post-65 BWE solely to prior blind Medical Assistance within 12 months (or erroneous denial within 24 months) before age 65?
+  sources:
+  - kind: statute
+    citation: Social Security Act section 1612(b)(4)(A) (42 U.S.C. section 1382a(b)(4)(A)) and 42 C.F.R. section 435.831(b)
+    url: https://www.ssa.gov/OP_Home/cfr20/416/416-1112.htm
+  - kind: regulation
+    citation: 55 Pa. Code section 181.132(5) (Earned income deductions — blind work expenses)
+    url: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.132.html
+  readings:
+    statute: Under 42 U.S.C. section 1382a(b)(4)(A), 20 C.F.R. section 416.1112(c)(8), and 42 C.F.R. section 435.831(b), federal SSI income methodology for ABD medically needy groups cannot be more restrictive than SSI and grants post-65 Blind Work Expenses to a blind individual who received blindness-based SSI for the month before attaining age 65.
+    other: 55 Pa. Code section 181.132(5) lists blind MA receipt within 12 months before age 65 (or erroneous denial within 24 months before age 65) without listing blindness-based SSI payment history.
+  example: A 66-year-old blind Pennsylvania MNO applicant who received blindness-based SSI for the month before age 65 (medicaid_ltss_received_blind_payments_before_age_65=true) with $3,000 monthly wages, $400 BWE, and $800 projected care has a 6-month balance of $1,545 (<= $2,550, eligible) under federal SSI methodology, versus $3,945 (> $2,550, ineligible) under 55 Pa. Code section 181.132(5) alone.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_received_blind_payments_before_age_65.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute (42 U.S.C. section 1382a(b)(4)(A)) and 42 C.F.R. section 435.831(b) govern where state regulation 55 Pa. Code section 181.132(5) would be more restrictive than SSI; Pennsylvania honors medicaid_ltss_received_blind_payments_before_age_65 alongside its supplemental blind-MA prior-receipt flags.

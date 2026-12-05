@@ -1910,13 +1910,46 @@ def install_ltss_mn_input_hooks():
                                     ):
                                         continue
                                     ch_m = _get_holder_array(mask_h_d, cp, eff_bn)
-                                    par_m = _get_holder_array(mask_h_d, cp, parent_bn)
-                                    if ch_m is not None and par_m is not None:
-                                        ch_i = np.asarray(ch_m, dtype=np.int64)
-                                        par_i = np.asarray(par_m, dtype=np.int64)
-                                        restored_m = (ch_i & ~var_bit_del) | (
-                                            par_i & var_bit_del
+                                    # Walk the true ancestor chain starting at
+                                    # parent_sim (never falling back through a
+                                    # descendant caller's branch) to find the
+                                    # nearest owning ancestor's mask at `cp`.
+                                    par_m = None
+                                    anc_sim = parent_sim
+                                    seen_anc = set()
+                                    while (
+                                        anc_sim is not None
+                                        and id(anc_sim) not in seen_anc
+                                    ):
+                                        seen_anc.add(id(anc_sim))
+                                        anc_bn = getattr(
+                                            anc_sim, "branch_name", "default"
                                         )
+                                        if _branch_owns_stored_array(
+                                            mask_h_d, cp, anc_bn
+                                        ):
+                                            par_m = _get_holder_array(
+                                                mask_h_d, cp, anc_bn
+                                            )
+                                            break
+                                        anc_sim = getattr(
+                                            anc_sim, "parent_branch", None
+                                        ) or getattr(anc_sim, "parent", None)
+                                    if par_m is None and _branch_owns_stored_array(
+                                        mask_h_d, cp, "default"
+                                    ):
+                                        par_m = _get_holder_array(
+                                            mask_h_d, cp, "default"
+                                        )
+                                    if ch_m is not None:
+                                        ch_i = np.asarray(ch_m, dtype=np.int64)
+                                        par_bits = (
+                                            np.asarray(par_m, dtype=np.int64)
+                                            & var_bit_del
+                                            if par_m is not None
+                                            else 0
+                                        )
+                                        restored_m = (ch_i & ~var_bit_del) | par_bits
                                         if not np.array_equal(ch_i, restored_m):
                                             set_input(
                                                 mask_h_d,
@@ -1957,13 +1990,29 @@ def install_ltss_mn_input_hooks():
                                     continue
                                 cur_t = _get_holder_array(holder, e_target, eff_bn)
                                 if cur_t is None:
-                                    upd_t = np.full(
-                                        len(m_int_d),
-                                        def_val,
-                                        dtype=holder.variable.dtype,
-                                    )
-                                else:
-                                    upd_t = np.array(cur_t, copy=True)
+                                    # When `e_target` was completely deleted from
+                                    # `holder` (no stored or inherited array
+                                    # remains), NEVER manufacture a dense array
+                                    # that would block normal carry-forward;
+                                    # simply clear `var_bit_del` in the mask.
+                                    cleared_m = m_int_d & ~var_bit_del
+                                    if np.any(cleared_m != 0):
+                                        set_input(
+                                            mask_h_d,
+                                            e_target,
+                                            cleared_m.astype(mask_h_d.variable.dtype),
+                                            eff_bn,
+                                        )
+                                    else:
+                                        orig_delete_arrays(
+                                            mask_h_d, e_target, branch_name=eff_bn
+                                        )
+                                    if _should_invalidate_ltss(var_name, sim):
+                                        _invalidate_ltss_dependents(
+                                            sim, e_target, branch_name=eff_bn
+                                        )
+                                    continue
+                                upd_t = np.array(cur_t, copy=True)
                                 cur_r = (
                                     _get_holder_array(res_h, e_target, eff_bn)
                                     if res_h is not None

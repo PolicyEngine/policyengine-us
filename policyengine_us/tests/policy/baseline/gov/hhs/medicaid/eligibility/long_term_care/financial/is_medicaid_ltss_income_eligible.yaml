@@ -5851,7 +5851,7 @@
   input:
     people:
       pa_cap_6mo_fail:
-        # 62 P.S. § 442.1(c) & 42 CFR § 435.831(a)(1): budget_months=9 is clamped to 6.
+        # 62 P.S. § 442.1(c) & 42 CFR § 435.831(a)(1): budget_months=9 is clamped to 6 even with shortened_budget_permitted=true.
         # Monthly balance = 3,470 - 20 - 3,000 = 450/mo -> 6 * 450 = 2,700 > 2,550 State Plan TN 90-01 / DHS limit (MUST FAIL even though Jan-Mar 2027 carry care costs against $0 income).
         is_ssi_aged_blind_disabled: {2026: true, 2027: true}
         medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
@@ -5860,6 +5860,7 @@
         medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_470, 2027-01: 0}
         medicaid_ltss_cost_of_care: {2026-07: 3_000}
         pa_medicaid_ltss_mno_budget_months: {2026-07: 9}
+        pa_medicaid_ltss_mno_shortened_budget_permitted: {2026-07: true}
       pa_jan2026_retro_pass:
         # Retroactive offset=1 in 2026-01 evaluates 2025-12 without ParameterNotFoundError.
         # Shortened 2-month window (Dec 2025 + Jan 2026) with shortened_budget_permitted=true: 3,400 - 20 - 3,000 = 380/mo -> 760 <= 2,550 (full 6-month TN 90-01 / DHS limit per 55 Pa. Code § 181.12(c)) -> pass.
@@ -5907,7 +5908,7 @@
         medicaid_ltss_cost_of_care: {2026-07: 3_000}
         pa_medicaid_ltss_mno_budget_months: {2026-07: 1}
       pa_dec2025_irwe_pass:
-        # 6-month retro window starting Dec 2025 with $120 IRWE in Dec 2025: balance $2,445 <= $2,450 (pass).
+        # 6-month retro window starting Dec 2025 with $120 IRWE in Dec 2025: balance $2,535 <= $2,550 (pass; without Dec IRWE balance is $2,595 > $2,550 -> fail).
         age: {2025: 50, 2026: 50}
         meets_ssi_disability_criteria: {2025: true, 2026: true}
         is_ssi_aged_blind_disabled: {2025: true, 2026: true}
@@ -5916,7 +5917,7 @@
         medicaid_ltss_non_delaware_assistance_unit_size: {2025-12: 1, 2026-01: 1}
         medicaid_ltss_reported_gross_earned_income: {2025-12: 3_000}
         medicaid_ltss_impairment_related_work_expenses: {2025-12: 120, 2026-01: 0}
-        medicaid_ltss_cost_of_care: {2025-12: 1_040}
+        medicaid_ltss_cost_of_care: {2025-12: 1_025}
         pa_medicaid_ltss_mno_budget_start_offset: {2026-01: 1}
         pa_medicaid_ltss_mno_budget_months: {2026-01: 6}
       va_student_excl_pass:
@@ -5960,7 +5961,7 @@
         pa_medicaid_ltss_mno_budget_months: {2026-01: 2}
         pa_medicaid_ltss_mno_shortened_budget_permitted: {2026-01: true}
       pa_dec2025_ordinary_irwe_payment_pass:
-        # Ordinary Dec 2025 IRWE payment inputs ($120 paid while working) reduce 6-month balance to $2,445 <= $2,550 -> PASS.
+        # Ordinary Dec 2025 IRWE payment inputs ($120 paid while working) reduce 6-month balance to $2,535 <= $2,550 -> PASS (vs $2,595 > $2,550 FAIL without Dec IRWE).
         age: {2025: 50, 2026: 50}
         meets_ssi_disability_criteria: {2025: true, 2026: true}
         is_ssi_aged_blind_disabled: {2025: true, 2026: true}
@@ -5970,7 +5971,7 @@
         medicaid_ltss_reported_gross_earned_income: {2025-12: 3_000}
         medicaid_ltss_irwe_working_when_paid: {2025-12: true}
         medicaid_ltss_irwe_monthly_payments: {2025-12: 120}
-        medicaid_ltss_cost_of_care: {2025-12: 1_040}
+        medicaid_ltss_cost_of_care: {2025-12: 1_025}
         pa_medicaid_ltss_mno_budget_start_offset: {2026-01: 1}
         pa_medicaid_ltss_mno_budget_months: {2026-01: 6}
       pa_post65_prior_ma_irwe_pass:
@@ -6021,9 +6022,10 @@
         medicaid_ltss_cost_of_care: {2026-07: 9_000}
         medicaid_ltss_medically_needy_expenses: {2026-07: 600}
       va_retrospective_incurred_pass:
-        # DMAS M1460.710(F)-(G): same $9,558.06 liability met retrospectively with $9,600 incurred facility + medical charges -> PASS.
+        # DMAS M1460.710(F)-(G): acute-care hospital inpatient cannot project $9,000 cost_of_care, so $9,558.06 liability is met solely retrospectively via $9,600 incurred charges -> PASS.
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true}
         medicaid_ltss_waiver: {2026-07: NONE}
         medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
         va_medicaid_ltss_locality_group: {2026-07: GROUP_I}
@@ -6228,6 +6230,58 @@
         medicaid_ltss_received_blind_payments_before_age_65: {2026-07: true}
         medicaid_ltss_blind_work_expenses: {2026-07: 400}
         medicaid_ltss_cost_of_care: {2026-07: 800}
+      va_bwe_post65_no_history_fail:
+        # Post-65 blind VA applicant with NO qualifying history flag -> BWE denied ($657.50 > $421.94 -> FAIL).
+        age: {2026: 66}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        va_medicaid_ltss_locality_group: {2026-07: GROUP_I}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 3_000}
+        medicaid_ltss_blind_work_expenses: {2026-07: 400}
+        medicaid_ltss_cost_of_care: {2026-07: 800}
+      va_bwe_july2_birthday_65_fail:
+        # 20 CFR § 416.120(c)(4): born July 2 attains age 65 on July 1 -> post-65 without history -> BWE denied ($657.50 > $421.94 -> FAIL).
+        age: {2026: 65}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 2}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        va_medicaid_ltss_locality_group: {2026-07: GROUP_I}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 3_000}
+        medicaid_ltss_blind_work_expenses: {2026-07: 400}
+        medicaid_ltss_cost_of_care: {2026-07: 800}
+      va_under19_student_5000_pass:
+        # Approved SPA VA-24-0004 ABD medically needy § C p. 50: 18yo regularly attending disabled student disregards 100% of $5,000 wages -> $0 <= $421.94 -> PASS.
+        age: {2026: 18}
+        is_full_time_student: {2026: true}
+        meets_ssi_disability_criteria: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        va_medicaid_ltss_locality_group: {2026-07: GROUP_I}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 5_000}
+      pa_discharged_hcbs_no_proj_fail:
+        # 42 CFR § 435.831(g)(1),(i)(2) & 55 Pa. Code § 181.14(e)(7): discharged to HCBS Aug-Dec does not project July $3,000 NF cost -> $14,880 > $2,550 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        pension_income: {2026: 36_000}
+        medicaid_ltss_setting:
+          2026-07: INSTITUTIONAL
+          2026-08: HCBS
+          2026-09: HCBS
+          2026-10: HCBS
+          2026-11: HCBS
+          2026-12: HCBS
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_cost_of_care: {2026-07: 3_000}
     marital_units:
       m1: {members: [pa_private_pay_jan_jun_first_july_student_pass]}
       m2: {members: [va_july_explicit_false_aug_fallback_pass]}
@@ -6238,6 +6292,10 @@
       m6b: {members: [pa_bwe_post65_ssi_pass]}
       m7: {members: [va_bwe_post65_blind_medicaid_pass]}
       m8: {members: [va_bwe_post65_ssi_pass]}
+      m9: {members: [va_bwe_post65_no_history_fail]}
+      m10: {members: [va_bwe_july2_birthday_65_fail]}
+      m11: {members: [va_under19_student_5000_pass]}
+      m12: {members: [pa_discharged_hcbs_no_proj_fail]}
     households:
       h_pa:
         members:
@@ -6246,6 +6304,7 @@
           - pa_bwe_post65_blind_ma_12m_pass
           - pa_bwe_post65_erroneous_denial_24m_pass
           - pa_bwe_post65_ssi_pass
+          - pa_discharged_hcbs_no_proj_fail
         state_code: {2026: PA}
       h_va:
         members:
@@ -6253,12 +6312,15 @@
           - va_bday_age22_aug_pass_sep_fail
           - va_bwe_post65_blind_medicaid_pass
           - va_bwe_post65_ssi_pass
+          - va_bwe_post65_no_history_fail
+          - va_bwe_july2_birthday_65_fail
+          - va_under19_student_5000_pass
         state_code: {2026: VA}
   output:
     is_medicaid_ltss_income_eligible:
-      2026-07: [true, false, false, true, true, true, true, true, true]
-      2026-08: [false, true, true, false, false, false, false, false, false]
-      2026-09: [false, false, false, false, false, false, false, false, false]
+      2026-07: [true, false, false, true, true, true, true, true, true, false, false, true, false]
+      2026-08: [false, true, true, false, false, false, false, false, false, false, false, false, false]
+      2026-09: [false, false, false, false, false, false, false, false, false, false, false, false, false]
 
 - name: Case 84, Batch 8 Round-11/14 Pennsylvania medically needy SSI-method countable-resource interest exclusion vs excluded-resource interest countability (42 U.S.C. § 1382a(b)(23), 20 CFR §§ 416.1124(c)(22), 416.1212(h), 42 CFR § 435.831(b)(2) overriding 55 Pa. Code § 181.101).
   period: 2026-07

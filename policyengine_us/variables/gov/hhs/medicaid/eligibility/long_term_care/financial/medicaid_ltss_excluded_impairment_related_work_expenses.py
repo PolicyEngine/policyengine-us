@@ -47,15 +47,15 @@ class medicaid_ltss_excluded_impairment_related_work_expenses(Variable):
             use_by = by_exp & ~age_exp & (by > 0)
             raw_by_age = np.where(use_by, period.start.year - by, eff_age)
             eff_bm = np.where(bm > 0, bm, 7)
-            eff_bd = np.where(bm > 0, np.where(bd > 0, bd, 2), 1)
-            before_bday = (cur_m < eff_bm) | ((cur_m == eff_bm) & (eff_bd > 1))
+            eff_bd = np.where(bm > 0, np.where(bd > 0, bd, 15), 1)
+            before_bday = (cur_m < eff_bm) | ((cur_m == eff_bm) & (eff_bd > 2))
             eff_age = np.where(use_by & before_bday, raw_by_age - 1, raw_by_age)
         # When explicit birth month/day is supplied alongside explicit annual age,
         # derive the same month-specific age regardless of whether age or birth_year was entered.
         if np.any(age_exp & (bm > 0)):
             use_bm_on_age = age_exp & (bm > 0)
-            eff_bd_a = np.where(bd > 0, bd, 2)
-            before_bday_a = (cur_m < bm) | ((cur_m == bm) & (eff_bd_a > 1))
+            eff_bd_a = np.where(bd > 0, bd, 15)
+            before_bday_a = (cur_m < bm) | ((cur_m == bm) & (eff_bd_a > 2))
             eff_age = np.where(use_bm_on_age & before_bday_a, eff_age - 1, eff_age)
         below_aged_threshold = eff_age < aged_threshold
         state = person.household("state_code", period)
