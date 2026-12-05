@@ -806,6 +806,13 @@ class medicaid_ltss_financial_pathway(Variable):
                 ),
                 dtype=np.float64,
             )
+            ge_res_sga = np.asarray(
+                person(
+                    "medicaid_ltss_gross_earned_income_precision_residual",
+                    period,
+                ),
+                dtype=np.float64,
+            )
 
             def _exact_sga_amount(raw32_arr, res64_arr):
                 raw64 = raw32_arr.astype(np.float64)
@@ -822,7 +829,7 @@ class medicaid_ltss_financial_pathway(Variable):
             )
             ge_ov_sga = np.where(
                 ge_ov_raw32 >= 0.0,
-                _exact_sga_amount(ge_ov_raw32, rep_e_res_sga),
+                _exact_sga_amount(ge_ov_raw32, ge_res_sga),
                 -1.0,
             )
             if ge_direct_sga:
@@ -841,7 +848,7 @@ class medicaid_ltss_financial_pathway(Variable):
                 )
                 ge_ov_sga = np.where(
                     (ge_ov_sga < 0.0) & ge_use_dir,
-                    _exact_sga_amount(ge_dir_raw32, rep_e_res_sga),
+                    _exact_sga_amount(ge_dir_raw32, ge_res_sga),
                     ge_ov_sga,
                 )
             direct_e_sga = np.where(ge_ov_sga >= 0.0, ge_ov_sga, rep_e_sga)
@@ -984,13 +991,29 @@ class medicaid_ltss_financial_pathway(Variable):
                 return np.where(res64 != 0.0, val64 + res64, _ri_recover_cents(values))
 
             ssi_ex = parameters(period).gov.ssa.ssi.income.exclusions
-            ri_rep_u_res = person(
-                "medicaid_ltss_reported_gross_unearned_income_precision_residual",
-                period,
+            ri_gu_ov_on = (
+                person("medicaid_ltss_gross_unearned_income_override", period) >= 0
+            ) | person("medicaid_ltss_gross_unearned_income_explicit_marker", period)
+            ri_ge_ov_on = (
+                person("medicaid_ltss_gross_earned_income_override", period) >= 0
+            ) | person("medicaid_ltss_gross_earned_income_explicit_marker", period)
+            ri_rep_u_res = np.where(
+                ri_gu_ov_on,
+                person(
+                    "medicaid_ltss_gross_unearned_income_precision_residual", period
+                ),
+                person(
+                    "medicaid_ltss_reported_gross_unearned_income_precision_residual",
+                    period,
+                ),
             )
-            ri_rep_e_res = person(
-                "medicaid_ltss_reported_gross_earned_income_precision_residual",
-                period,
+            ri_rep_e_res = np.where(
+                ri_ge_ov_on,
+                person("medicaid_ltss_gross_earned_income_precision_residual", period),
+                person(
+                    "medicaid_ltss_reported_gross_earned_income_precision_residual",
+                    period,
+                ),
             )
             ri_unearned_gross = np.maximum(
                 _ri_with_res64(
@@ -1550,15 +1573,32 @@ class medicaid_ltss_financial_pathway(Variable):
                 mc_months >= mc_p.min_months_receiving_social_security_disability
             )
             mc_status = person("immigration_status", ri_yr_sp)
+            mc_statuses = mc_status.possible_values
             mc_allowed = np.isin(mc_status.decode_to_str(), mc_p.immigration_statuses)
+            mc_lpr = (mc_status == mc_statuses.LEGAL_PERMANENT_RESIDENT) & (
+                person("years_since_us_entry", ri_yr_sp)
+                >= mc_p.permanent_resident_years
+            )
+            mc_part_a_q = (
+                person("medicare_quarters_of_coverage", ri_yr_sp)
+                >= parameters(
+                    ri_yr_sp
+                ).gov.hhs.medicare.part_a.premium_free_quarters_threshold
+            )
+            mc_can_enroll_age = (
+                (mc_status == mc_statuses.CITIZEN) | mc_lpr | (mc_allowed & mc_part_a_q)
+            )
             ri_mc_dis_only = mc_dis_elig & mc_allowed
+            ri_mc_monthly_elig = (
+                (ri_age_sp >= mc_min_age) & mc_can_enroll_age
+            ) | ri_mc_dis_only
             ri_mc_elig = (
                 person("is_medicare_eligible", ri_yr_sp)
                 if mc_elig_reformed
                 else where(
-                    (ri_age_sp < mc_min_age) & ~mc_row_explicit,
-                    ri_mc_dis_only,
+                    mc_row_explicit,
                     person("is_medicare_eligible", ri_yr_sp),
+                    ri_mc_monthly_elig,
                 )
             )
             ri_mc_enr = (

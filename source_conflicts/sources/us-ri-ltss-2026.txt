@@ -47,7 +47,8 @@ b. Countable. If the amount of irregular/infrequent income is above the amount a
 Approved RI State Plan SPA RI-19-0002 (Handling of Excess Income / Spenddown, p. 5, Approval Date 06/04/2019, Effective Date 1/1/2019, https://eohhs.ri.gov/sites/g/files/xkgbur226/files/2026-07/MACPro%20Income%20and%20Resource%20Standards.pdf#page=5, verbatim):
 "B. Types of Eligible Expenses
 2. The state also includes medical institutional expenses projected to the end of the budget period at the Medicaid reimbursement rate. [Yes]"
-42 C.F.R. § 435.831(g)(1) (https://www.ecfr.gov/current/title-42/section-435.831) authorizes projecting institutional expenses to the end of the budget period specifically at the Medicaid reimbursement rate.
+42 C.F.R. § 435.831(g)(1) (verbatim, https://www.ecfr.gov/current/title-42/section-435.831):
+"(g) Determination of deductible incurred medical expenses: Optional deductions. In determining incurred medical expenses to be deducted from income, the agency— (1) May include medical institutional expenses (other than expenses in acute care facilities) projected to the end of the budget period at the Medicaid reimbursement rate;"
 Contrast 210-RICR-50-00-2 § 2.5(B)(2) (verbatim, https://rules.sos.ri.gov/regulations/part/210-50-00-2):
 "2. Income and Institutional Cost Comparison – The projected cost of LTSS at the private pay rate in the applicable health institution – nursing facility (NF), intermediate care facility for intellectually/developmentally disabled individuals (ICF/I-DD), or long-term hospital (LTH) – is deducted from the excess income.
 a. If excess income is absorbed by the cost of LTSS, the person is MN eligible and the provisions related to the post-eligibility treatment of income (PETI), set forth in Part 8 of this Subchapter, are applied to determine the amount of the person's gross income that is available to be applied toward the cost of care each month."

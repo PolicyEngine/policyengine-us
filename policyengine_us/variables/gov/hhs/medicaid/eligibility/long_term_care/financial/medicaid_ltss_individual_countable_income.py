@@ -1609,10 +1609,29 @@ class medicaid_ltss_individual_countable_income(Variable):
                         next_sequence_number(),
                     )
         if np.any(state == states.ID):
+            try:
+                id_abd = person("is_ssi_aged_blind_disabled", period.this_year)
+            except AttributeError:
+                id_abd = (
+                    person("is_ssi_aged", period.this_year)
+                    | person("is_blind", period.this_year)
+                    | person("meets_ssi_disability_criteria", period.this_year)
+                )
+                _sh = getattr(person.simulation, "_store_history", None)
+                if _sh is not None:
+                    from policyengine_core.data_storage.store_history import (
+                        next_sequence_number,
+                    )
+
+                    _sh.record_store(
+                        "is_ssi_aged_blind_disabled",
+                        period.this_year,
+                        next_sequence_number(),
+                    )
             id_institutional = (
                 (setting == setting.possible_values.INSTITUTIONAL)
                 & (waiver == waiver.possible_values.NONE)
-                & person("is_ssi_aged_blind_disabled", period.this_year)
+                & id_abd
                 & ~person("medicaid_ltss_is_hospital_inpatient", period)
                 & (id_au_size == 1)
             )

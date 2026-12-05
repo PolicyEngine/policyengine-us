@@ -171,7 +171,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
 
     def preprocess_situation(self, situation, default_period=None):
         situation = infer_missing_marital_units(situation, default_period, self)
-        return preprocess_ltss_mn_situation(situation, default_period)
+        return preprocess_ltss_mn_situation(situation, default_period, self)
 
     def __init__(
         self,

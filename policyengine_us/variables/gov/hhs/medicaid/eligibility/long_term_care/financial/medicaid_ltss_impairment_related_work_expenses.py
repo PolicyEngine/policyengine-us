@@ -34,17 +34,41 @@ class medicaid_ltss_impairment_related_work_expenses(Variable):
     )
 
     def formula_2026_01_01(person, period, parameters):
+        def _recover_cents(values):
+            arr32 = np.asarray(values, dtype=np.float32)
+            arr64 = arr32.astype(np.float64)
+            rounded = np.round(arr64, 2)
+            half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
+            return np.where(
+                (half_ulp < 0.005) & (np.abs(arr64 - rounded) <= half_ulp * 1.01),
+                rounded,
+                arr64,
+            )
+
         working = person("medicaid_ltss_irwe_working_when_paid", period)
-        monthly = max_(
-            max_(person("medicaid_ltss_irwe_monthly_payments", period), 0)
-            - max_(person("medicaid_ltss_irwe_monthly_reimbursements", period), 0)
-            - max_(person("medicaid_ltss_irwe_monthly_business_expenses", period), 0),
-            0,
+        monthly = np.maximum(
+            np.maximum(
+                _recover_cents(person("medicaid_ltss_irwe_monthly_payments", period)),
+                0.0,
+            )
+            - np.maximum(
+                _recover_cents(
+                    person("medicaid_ltss_irwe_monthly_reimbursements", period)
+                ),
+                0.0,
+            )
+            - np.maximum(
+                _recover_cents(
+                    person("medicaid_ltss_irwe_monthly_business_expenses", period)
+                ),
+                0.0,
+            ),
+            0.0,
         )
-        expenses = person.empty_array()
-        if (working & (monthly > 0)).any():
+        expenses = np.zeros(person.count, dtype=np.float64)
+        if (working & (monthly > 0.0)).any():
             received_earnings = person("medicaid_ltss_gross_earned_income", period) > 0
-            expenses = where(working & received_earnings, monthly, 0)
+            expenses = np.where(working & received_earnings, monthly, 0.0)
         # 416.976(e)(2): the allocation begins in the payment month.
         allocation_parameter = parameters.gov.hhs.medicaid.eligibility.long_term_care.financial.federal.irwe.allocation_months
         # A shorter new allocation rule must not truncate older purchases.
@@ -62,32 +86,46 @@ class medicaid_ltss_impairment_related_work_expenses(Variable):
             paid_while_working = person(
                 "medicaid_ltss_irwe_working_when_paid", paid_month
             )
-            net_payment = max_(
-                max_(person("medicaid_ltss_irwe_nonrecurring_payment", paid_month), 0)
-                - max_(
-                    person("medicaid_ltss_irwe_nonrecurring_reimbursement", paid_month),
-                    0,
-                )
-                - max_(
-                    person(
-                        "medicaid_ltss_irwe_nonrecurring_business_expenses", paid_month
+            net_payment = np.maximum(
+                np.maximum(
+                    _recover_cents(
+                        person("medicaid_ltss_irwe_nonrecurring_payment", paid_month)
                     ),
-                    0,
+                    0.0,
+                )
+                - np.maximum(
+                    _recover_cents(
+                        person(
+                            "medicaid_ltss_irwe_nonrecurring_reimbursement", paid_month
+                        )
+                    ),
+                    0.0,
+                )
+                - np.maximum(
+                    _recover_cents(
+                        person(
+                            "medicaid_ltss_irwe_nonrecurring_business_expenses",
+                            paid_month,
+                        )
+                    ),
+                    0.0,
                 ),
-                0,
+                0.0,
             )
             allocated_month = allocated & (months_ago < paid_allocation_months)
             applies = paid_while_working & (allocated_month | (months_ago == 0))
             # No earnings history is needed for months with no usable payment.
-            if not (applies & (net_payment > 0)).any():
+            if not (applies & (net_payment > 0.0)).any():
                 continue
             paid_with_earnings = (
                 person("medicaid_ltss_gross_earned_income", paid_month) > 0
             )
-            deduction = where(
+            deduction = np.where(
                 allocated_month,
-                net_payment / paid_allocation_months,
-                net_payment if months_ago == 0 else 0,
+                net_payment / float(paid_allocation_months),
+                net_payment if months_ago == 0 else 0.0,
             )
-            expenses += where(paid_while_working & paid_with_earnings, deduction, 0)
-        return expenses
+            expenses = expenses + np.where(
+                paid_while_working & paid_with_earnings, deduction, 0.0
+            )
+        return expenses.astype(np.float32)
