@@ -22475,18 +22475,18 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: What is Massachusetts's flat community spouse asset allowance maximum in 2026 — CPI-U indexed $162,660 under 42 U.S.C. section 1396r-5(g) and CMS CIB (Dec. 9, 2025), or the unindexed $109,560 printed in 130 CMR 520.016(B)(2)(a)(1)?
+  question: What is Massachusetts's flat community spouse asset allowance maximum in 2026 — CPI-U indexed $162,660 under 42 U.S.C. section 1396r-5(g) and CMS CIB (Dec. 9, 2025), or the unindexed $109,560 printed in current 130 CMR 520.016(B)(2)(a)(1)?
   sources:
   - kind: statute
     citation: 42 U.S.C. section 1396r-5(g) and CMS CIB (Dec. 9, 2025)
     url: https://www.law.cornell.edu/uscode/text/42/1396r-5
   - kind: regulation
-    citation: 130 CMR 520.016(B)(2)(a)(1)
-    url: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-520-016
+    citation: 130 CMR 520.016(B)(2)(a)(1) (Rev. 07/01/21, currently published PDF)
+    url: https://www.mass.gov/doc/130-cmr-520000-masshealth-financial-eligibility-0/download
   readings:
-    statute: 42 U.S.C. section 1396r-5(g) indexes the federal maximum CSRA annually by CPI-U to $162,660 in 2026.
-    other: 130 CMR 520.016(B)(2)(a)(1) still prints the unindexed 2009 dollar figure ($109,560).
-  example: A Massachusetts married institutional applicant in July 2026 with $164,660 combined countable resources ($2,000 applicant + $162,660 community spouse) passes under federal CPI-U indexing ($162,660 CSRA), whereas $109,560 would deny.
+    statute: 42 U.S.C. section 1396r-5(g) indexes the federal maximum CSRA annually by CPI-U to $162,660 in 2026 (also reflected in MassHealth's 2026 financial guidelines).
+    other: Current published 130 CMR 520.016(B)(2)(a)(1) prints the unindexed $109,560 cap without an indexing cross-reference.
+  example: A Massachusetts married institutional applicant in July 2026 with $164,660 combined countable resources ($2,000 applicant + $162,660 community spouse) passes under federal CPI-U indexing ($162,660 CSRA), whereas literal 130 CMR 520.016(B)(2)(a)(1) ($109,560) would deny.
   pe_us:
     follows: statute
     code:
@@ -22500,18 +22500,18 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: What are Massachusetts's MMMNA basic standard, excess shelter standard, and maximum cap in 2026 — federal CPI/FPL-indexed figures under 42 U.S.C. section 1396r-5(d)(3) ($2,643.75/$793.125 Jan-Jun, $2,705.00/$811.50 Jul-Dec, $4,066.50 cap), or the stale $1,822/$547/$2,739 figures printed in 130 CMR 520.026(B)(1)-(2)?
+  question: What are Massachusetts's MMMNA basic standard, excess shelter standard, and maximum cap in 2026 — federal CPI/FPL-indexed figures under 42 U.S.C. section 1396r-5(d)(3)-(4) ($2,643.75/$793.125 Jan-Jun, $2,705.00/$811.50 Jul-Dec, $4,066.50 cap), or the unindexed $1,822/$547 figures printed in current 130 CMR 520.026(B)(1)?
   sources:
   - kind: statute
     citation: 42 U.S.C. section 1396r-5(d)(3)(A)-(C), (d)(4)(A), and (g)
     url: https://www.law.cornell.edu/uscode/text/42/1396r-5
   - kind: regulation
-    citation: 130 CMR 520.026(B)(1)-(2)
-    url: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-520-026
+    citation: 130 CMR 520.026(B)(1) (Rev. 07/01/21, currently published PDF)
+    url: https://www.mass.gov/doc/130-cmr-520000-masshealth-financial-eligibility-0/download
   readings:
-    statute: 42 U.S.C. section 1396r-5(d)(3) and (g) index basic MMMNA, shelter threshold, and max cap to $2,705.00 / $811.50 / $4,066.50 in July 2026.
-    other: 130 CMR 520.026(B)(1)-(2) still prints stale 2009 figures ($1,822 / $547 / $2,739).
-  example: A Massachusetts community spouse with $1,000 shelter costs in July 2026 receives $2,893.50 MMMNA under federal statute ($2,705.00 + $188.50), whereas stale regulation text would yield $2,275.00.
+    statute: 42 U.S.C. section 1396r-5(d)(3)-(4) and (g) index basic MMMNA, shelter threshold, and max cap to $2,705.00 / $811.50 / $4,066.50 in July 2026.
+    other: Current published 130 CMR 520.026(B)(1) prints the unindexed $1,822 standard maintenance allowance and $547 standard shelter expense.
+  example: A Massachusetts community spouse with $1,000 shelter costs in July 2026 receives $2,893.50 MMMNA under federal statute ($2,705.00 + $188.50), whereas literal 130 CMR 520.026(B)(1) would yield $2,275.00.
   pe_us:
     follows: statute
     code:
@@ -22519,24 +22519,24 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11808
   state: ruled
-  note: Current federal statutory MMMNA standards govern over unindexed 2009 text in 130 CMR 520.026(B).
+  note: Current federal statutory MMMNA standards govern over unindexed $1,822/$547 printed in 130 CMR 520.026(B)(1).
 - id: us-ma:medicaid-ltss-csra-most-recent-vs-first-snapshot
   program: medicaid-ltss
   years:
     from: 2026
     type: calendar
-  question: Does Massachusetts anchor spousal impoverishment applicability to the beginning of the first continuous period of institutionalization on or after September 30, 1989 (42 U.S.C. section 1396r-5(c)(1)(A)), or the most recent continuous period (130 CMR 520.016(B)(2)(a))?
+  question: Does Massachusetts anchor spousal impoverishment assessment to the beginning of the first continuous period of institutionalization on or after September 30, 1989 (42 U.S.C. section 1396r-5(c)(1)(A)), or the beginning of the most recent continuous period of institutionalization (130 CMR 520.016(B)(1)(a) and (B)(2)(a))?
   sources:
   - kind: statute
     citation: 42 U.S.C. section 1396r-5(c)(1)(A)
     url: https://www.law.cornell.edu/uscode/text/42/1396r-5
   - kind: regulation
-    citation: 130 CMR 520.016(B)(2)(a)
-    url: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-520-016
+    citation: 130 CMR 520.016(B)(1)(a) and (B)(2)(a)
+    url: https://www.mass.gov/doc/130-cmr-520000-masshealth-financial-eligibility-0/download
   readings:
-    statute: 42 U.S.C. section 1396r-5(c)(1)(A) defines MCCA spousal resource assessment from the beginning of the first continuous period of institutionalization beginning on or after September 30, 1989.
-    other: 130 CMR 520.016(B)(2)(a) refers to the beginning of the most recent continuous period of institutionalization.
-  example: A married Massachusetts applicant whose continuous institutionalization began before September 30, 1989 (ma_medicaid_ltss_first_institutionalized_before_sept_30_1989 = true) is evaluated under pre-MCCA individual resource rules rather than MCCA CSRA.
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A) anchors spousal impoverishment assessment strictly to the beginning of the first continuous period of institutionalization beginning on or after September 30, 1989.
+    other: 130 CMR 520.016(B)(1)(a) and (B)(2)(a) assess combined countable assets as of the beginning of the most recent continuous period of institutionalization.
+  example: For a Massachusetts couple with two separate post-1989 continuous institutional stays (first stay in 2024 with $140,000 combined countable assets, discharged, then re-admitted in 2026 with $164,660), federal statute anchors to the first continuous period (while MA's flat federal-maximum CSRA election of $162,660 applies identically across post-1989 stays under 42 U.S.C. section 1396r-5(f)(2)(A)(i)).
   pe_us:
     follows: statute
     code:
@@ -22544,74 +22544,24 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11808
   state: ruled
-  note: Federal statutory anchor (first continuous period on or after September 30, 1989) governs over 130 CMR 520.016(B)(2)(a)'s most-recent phrasing.
-- id: us-mn:medicaid-ltss-home-equity-unindexed-statute
+  note: Federal statutory anchor (first continuous period on or after September 30, 1989) governs over 130 CMR 520.016(B)(1)(a)'s most-recent phrasing.
+- id: us-mn:medicaid-ltss-mmmna-shelter-rounding
   program: medicaid-ltss
   years:
     from: 2026
     type: calendar
-  question: What is Minnesota's substantial home equity limit in 2026 — CPI-U indexed $752,000 under 42 U.S.C. section 1396p(f)(1)(C) and Minn. Stat. section 256B.056 subd. 2a's indexing clause, or the unindexed $500,000 literal base printed in subd. 2a?
+  question: Does Minnesota's community spouse excess shelter threshold use exact federal 30% arithmetic under 42 U.S.C. section 1396r-5(d)(4) ($793.125 Jan-Jun 2026, $811.50 Jul-Dec 2026), or MN DHS EPM Appendix F's whole-dollar rounded shelter standard ($794 Jan-Jun 2026, $812 Jul-Dec 2026)?
   sources:
   - kind: statute
-    citation: 42 U.S.C. section 1396p(f)(1)(C) and Minn. Stat. section 256B.056 subd. 2a
-    url: https://www.revisor.mn.gov/statutes/cite/256B.056
-  - kind: guidance
-    citation: CMS CIB (Dec. 9, 2025) 2026 SSI and Spousal Impoverishment Standards
-    url: https://www.medicaid.gov/federal-policy-guidance/downloads/cib12092025.pdf
-  readings:
-    statute: Both 42 U.S.C. section 1396p(f)(1)(C) and Minn. Stat. section 256B.056 subd. 2a mandate annual CPI-U indexing beginning in 2011, producing $752,000 in 2026.
-    other: Reading the literal $500,000 base in Minn. Stat. section 256B.056 subd. 2a without applying its CPI-U indexing clause would bar equity between $500,000.01 and $752,000.
-  example: A Minnesota institutional applicant in July 2026 with $752,000 home equity passes under the indexed statutory limit ($752,000 <= $752,000), while $752,000.01 fails.
-  pe_us:
-    follows: statute
-    code:
-    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11808
-  state: ruled
-  note: CPI-U indexed $752,000 limit under 42 U.S.C. section 1396p(f)(1)(C) and Minn. Stat. section 256B.056 subd. 2a governs over the unindexed $500,000 base.
-- id: us-mn:medicaid-ltss-csra-unindexed-statute
-  program: medicaid-ltss
-  years:
-    from: 2026
-    type: calendar
-  question: What is Minnesota's flat community spouse asset allowance in 2026 — CPI-U indexed $162,660 under 42 U.S.C. section 1396r-5(g) and Minn. Stat. section 256B.059 subd. 3's indexing clause, or the unindexed $119,220 base printed in subd. 3?
-  sources:
-  - kind: statute
-    citation: 42 U.S.C. section 1396r-5(g) and Minn. Stat. section 256B.059 subd. 3
-    url: https://www.revisor.mn.gov/statutes/cite/256B.059
-  - kind: guidance
-    citation: CMS CIB (Dec. 9, 2025) 2026 SSI and Spousal Impoverishment Standards
-    url: https://www.medicaid.gov/federal-policy-guidance/downloads/cib12092025.pdf
-  readings:
-    statute: Both 42 U.S.C. section 1396r-5(g) and Minn. Stat. section 256B.059 subd. 3 mandate annual CPI-U indexing of the flat federal maximum, producing $162,660 in 2026.
-    other: Reading the literal $119,220 base in Minn. Stat. section 256B.059 subd. 3 without CPI-U indexing would understate the CSRA by $43,440.
-  example: A Minnesota married institutional applicant in July 2026 with $165,660 combined countable resources ($3,000 individual limit + $162,660 CSRA) passes under indexed statutory law, whereas $119,220 would deny.
-  pe_us:
-    follows: statute
-    code:
-    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11808
-  state: ruled
-  note: CPI-U indexed flat federal-maximum CSRA ($162,660 in 2026) governs over the unindexed $119,220 base in Minn. Stat. section 256B.059 subd. 3.
-- id: us-mo:medicaid-ltss-mmmna-appendix-b-stale-and-rounded
-  program: medicaid-ltss
-  years:
-    from: 2026
-    type: calendar
-  question: What MMMNA standards govern Missouri institutional community spouse allotments in 2026 — exact federal 2026 figures under 42 U.S.C. section 1396r-5(d)(3)-(4) ($2,643.75/$793.125 Jan-Jun, $2,705.00/$811.50 Jul-Dec, $4,066.50 cap), or the stale and rounded 01-01-25 figures ($2,555/$767/$3,948) in MO DSS MHABD Appendix B?
-  sources:
-  - kind: statute
-    citation: 42 U.S.C. section 1396r-5(d)(3)(A)-(C), (d)(4)(A), and (g)
+    citation: 42 U.S.C. section 1396r-5(d)(3)(A) and (d)(4)
     url: https://www.law.cornell.edu/uscode/text/42/1396r-5
-  - kind: guidance
-    citation: MO DSS MHABD Manual Appendix B — Maintenance Standards for Allotments
-    url: https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/appendix-b-maintenance-standards-for-allotments/
+  - kind: manual
+    citation: MN DHS Eligibility Policy Manual Appendix F — Standards and Guidelines (Basic Shelter Allowance)
+    url: https://hcopub.dhs.state.mn.us/epm/appendix_f.htm
   readings:
-    statute: 42 U.S.C. section 1396r-5(d)(3)-(4) and CMS 2026 CIBs set exact basic MMMNA ($2,643.75 Jan-Jun / $2,705.00 Jul-Dec), excess shelter threshold ($793.125 / $811.50), and maximum cap ($4,066.50).
-    other: MO DSS MHABD Manual Appendix B stops at effective date 01-01-25 and prints whole-dollar rounded figures ($2,555 / $767 / $3,948).
-  example: A Missouri community spouse with $1,000 shelter costs in July 2026 receives $2,893.50 MMMNA under federal statute ($2,705.00 + $188.50), whereas Appendix B would yield $2,788.00.
+    statute: 42 U.S.C. section 1396r-5(d)(4) sets the excess shelter threshold at exactly 30% of the basic MMMNA ($811.50 eff. July 1, 2026; $793.125 Jan-Jun 2026).
+    other: MN DHS EPM Appendix F rounds the Basic Shelter Allowance up to whole dollars ($812 eff. July 1, 2026; $794 Jan-Jun 2026).
+  example: A Minnesota community spouse with $1,000 shelter costs in July 2026 receives $2,893.50 MMMNA under federal statute ($2,705.00 + $188.50), whereas Appendix F's rounded $812 shelter standard yields $2,893.00.
   pe_us:
     follows: statute
     code:
@@ -22619,4 +22569,80 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11808
   state: ruled
-  note: Current exact federal statutory MMMNA figures govern over stale and rounded 01-01-25 Appendix B figures.
+  note: Exact federal statutory 30% excess shelter threshold ($811.50 Jul 2026 / $793.125 prior) governs over rounded whole-dollar figures in MN DHS EPM Appendix F ($812 / $794).
+- id: us-mo:medicaid-ltss-resource-limit-cpi-u-formula
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What are Missouri's institutional ABD countable resource limits in 2026 — the RSMo section 208.010.2(7) statutory July-over-July CPI-U formula with annual nickel rounding from the FY 2021 $5,000/$10,000 base ($6,129.70/$12,259.40 Jan-Jun 2026 and $6,295.50/$12,591.00 eff. Jul. 1, 2026), or MO DSS Appendix K/J's lower published figures ($6,068.80/$12,137.60 and $6,220.50/$12,441.00)?
+  sources:
+  - kind: statute
+    citation: Mo. Rev. Stat. section 208.010.2(7) (July-over-July CPI-U indexing and nickel rounding)
+    url: https://revisor.mo.gov/main/OneSection.aspx?section=208.010
+  - kind: manual
+    citation: MO DSS MHABD Manual Appendix K (July 2026) and Appendix J (11/2026)
+    url: https://dssmanuals.mo.gov/wp-content/uploads/2018/10/appendix_k.pdf#page=4
+  readings:
+    statute: RSMo section 208.010.2(7) sets FY 2021 limits at $5,000/$10,000 and mandates annual fiscal-year indexing by the preceding July-over-July BLS CPI-U increase rounded to the nearest five cents, producing $6,129.70/$12,259.40 (FY 2026, Jan-Jun 2026) and $6,295.50/$12,591.00 (FY 2027, eff. July 1, 2026).
+    other: MO DSS Appendix K and Appendix J publish $6,068.80/$12,137.60 for Jan-Jun 2026 and $6,220.50/$12,441.00 effective July 1, 2026.
+  example: A single Missouri institutional applicant in July 2026 with $6,230 countable resources passes under the statutory RSMo section 208.010.2(7) limit ($6,230 <= $6,295.50), whereas MO DSS Appendix K/J ($6,220.50) would deny.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/mo/resources/individual.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/mo/resources/couple.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11808
+  state: ruled
+  note: Statutory RSMo section 208.010.2(7) July-over-July CPI-U indexing ($6,129.70/$12,259.40 Jan-Jun 2026; $6,295.50/$12,591.00 Jul 2026+) governs over lower MO DSS Appendix K/J figures.
+- id: us-mo:medicaid-ltss-mmmna-appendix-b-stale-and-rounded
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What MMMNA standards govern Missouri institutional community spouse allotments in 2026 — exact federal 2026 figures under 42 U.S.C. section 1396r-5(d)(3)-(4) ($2,643.75/$793.125 Jan-Jun, $2,705.00/$811.50 Jul-Dec, $4,066.50 cap), or MO DSS MHABD Appendix B (stale 01-01-25 $2,555/$767/$3,948) and current Appendix J (11/2026, rounding July shelter to $812)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)(A)-(C), (d)(4), and (g)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: manual
+    citation: MO DSS MHABD Manual Appendix B (01-01-25) and Appendix J (11/2026)
+    url: https://dssmanuals.mo.gov/wp-content/uploads/2022/07/mhabd-appendix-j.pdf#page=3
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(3)-(4) and CMS 2026 CIBs set exact basic MMMNA ($2,643.75 Jan-Jun / $2,705.00 Jul-Dec), excess shelter threshold ($793.125 / $811.50), and maximum cap ($4,066.50).
+    other: MO DSS MHABD Appendix B stops at 01-01-25 ($2,555 / $767 / $3,948) and current Appendix J (11/2026) rounds the July 2026 shelter standard up to $812.
+  example: A Missouri community spouse with $1,000 shelter costs in July 2026 receives $2,893.50 MMMNA under federal statute ($2,705.00 + $188.50), whereas Appendix J ($812 shelter) yields $2,893.00 and Appendix B yields $2,788.00.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11808
+  state: ruled
+  note: Current exact federal statutory MMMNA figures govern over stale Appendix B and rounded $812 July shelter in Appendix J.
+- id: us-mo:medicaid-ltss-resource-boundary-strict-less-than
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is Missouri's institutional ABD resource limit an inclusive not-to-exceed boundary (<= under RSMo section 208.010.2(7)) or a strict less-than boundary (< under 13 CSR 40-8.020)?
+  sources:
+  - kind: statute
+    citation: Mo. Rev. Stat. section 208.010.2(7)
+    url: https://revisor.mo.gov/main/OneSection.aspx?section=208.010
+  - kind: regulation
+    citation: 13 CSR 40-8.020 (Missouri Code of State Regulations)
+    url: https://www.sos.mo.gov/CMSImages/AdRules/csr/current/13csr/13c40-8.pdf#page=2
+  readings:
+    statute: RSMo section 208.010.2(7) expressly authorizes resources "not to exceed" the statutory limit (inclusive <=).
+    other: 13 CSR 40-8.020 uses strict below-limit phrasing.
+  example: A single Missouri institutional applicant in July 2026 with countable resources equal to the exact limit ($6,295.50) passes under RSMo section 208.010.2(7) ("not to exceed"), whereas $6,295.51 fails.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11808
+  state: ruled
+  note: Statutory RSMo section 208.010.2(7) "not to exceed" (<=) governs over strict less-than regulatory phrasing in 13 CSR 40-8.020.

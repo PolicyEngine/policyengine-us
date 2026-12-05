@@ -702,7 +702,8 @@ class medicaid_ltss_financial_pathway(Variable):
             (state == states.MI)
             | (state == states.WI)
             | (state == states.KS)
-            | (state == states.NE),
+            | (state == states.NE)
+            | (state == states.MN),
             mi_wi_cal_age,
             ltss_month_age,
         )
@@ -1044,6 +1045,9 @@ class medicaid_ltss_financial_pathway(Variable):
                 | (state == states.NC)
                 | (state == states.KS)
                 | (state == states.NE)
+                | (state == states.MA)
+                | (state == states.MN)
+                | (state == states.MO)
             ) & (person("social_security_disability", period.this_year) > 0)
             b9_computed_disabled = (
                 b9_meets_dis & ~b9_engaged_in_sga
@@ -1227,9 +1231,17 @@ class medicaid_ltss_financial_pathway(Variable):
                 & (person.marital_unit.nb_persons() == 1)
                 & b11_entry_flag
             )
+        ma_non_abd_categorical = (state == states.MA) & (
+            (ltss_month_age < 21)
+            | (person("is_pregnant", period.this_year) & (ltss_month_age < 65))
+        )
+        mo_has_cs = person("medicaid_ltss_has_community_spouse", period)
         medically_needy_modeled_setting = (
-            b9_effective_abd
-            & (assistance_unit_size == 1)
+            (b9_effective_abd | ma_non_abd_categorical)
+            & (
+                (assistance_unit_size == 1)
+                | ((state == states.MO) & (assistance_unit_size == 2) & (~mo_has_cs))
+            )
             & ~same_facility_unmodeled_couple
             & ~unmodeled_hospital_inpatient
             & ~ri_unmodeled_minor

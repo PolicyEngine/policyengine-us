@@ -14,3 +14,6 @@ class mn_medicaid_ltss_family_allowance(Variable):
     )
     reference = ("https://www.revisor.mn.gov/statutes/cite/256B.0575",)
     default_value = 0
+
+    def formula(person, period, parameters):
+        return np.zeros(person.count, dtype=np.float32)

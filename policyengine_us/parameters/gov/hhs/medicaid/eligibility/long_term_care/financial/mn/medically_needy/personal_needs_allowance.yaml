@@ -1,6 +1,6 @@
 description: Monthly clothing and personal needs allowance for Minnesota Medical Assistance institutional residents (Minn. Stat. § 256B.35 subd. 1, CPI-indexed annually; MN DHS EPM Appendix F).
 values:
-  2025-01-01: 129
+  2025-01-01: 128
   2026-01-01: 132
 metadata:
   unit: currency-USD

@@ -5237,7 +5237,7 @@
       - true
       - true
 
-- name: Batch 13 — Massachusetts ($2,000 + flat $162,660 CSRA), Minnesota ($3,000 + flat $162,660 CSRA), and Missouri ($6,068.80 Jan-Jun / $6,220.50 Jul-Dec 2026 + 50% federal-range CSRA).
+- name: Batch 13 — Massachusetts ($2,000 + flat $162,660 CSRA), Minnesota ($3,000 + flat $162,660 CSRA), and Missouri (RSMo § 208.010.2(7) statutory CPI-U $6,129.70 Jan-Jun / $6,295.50 Jul-Dec 2026 individual, $12,591.00 couple, + 50% federal-range CSRA).
   input:
     people:
       ma_flat_csra_pass:
@@ -5270,15 +5270,30 @@
         medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
         medicaid_ltss_countable_resources: {2026-07: 3_000.01}
       mo_jul_stepup:
-        # $6,220.50 fails in June ($6,068.80 limit) and passes in July ($6,220.50 limit).
+        # Conflict us-mo:medicaid-ltss-resource-limit-cpi-u-formula: $6,230 fails in June ($6,129.70 limit) and passes in July ($6,295.50 statutory limit; DSS table $6,220.50 would deny).
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
         medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
         medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
-        medicaid_ltss_countable_resources: {2026-06: 6_220.50, 2026-07: 6_220.50}
+        medicaid_ltss_countable_resources: {2026-06: 6_230, 2026-07: 6_230}
+      mo_exact_stat_limit_pass:
+        # Conflict us-mo:medicaid-ltss-resource-boundary-strict-less-than: exact $6,295.50 passes (<= per RSMo § 208.010.2(7)).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_countable_resources: {2026-07: 6_295.50}
+      mo_over_stat_limit_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_countable_resources: {2026-07: 6_295.51}
       mo_50pct_csra_pass:
-        # $200,000 snapshot -> $100,000 CSRA + $6,220.50 individual = $106,220.50 PASS.
+        # $200,000 snapshot -> $100,000 CSRA + $6,295.50 individual = $106,295.50 PASS.
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
@@ -5287,19 +5302,30 @@
         medicaid_ltss_has_community_spouse: {2026-07: true}
         medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
         medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 200_000}
-        medicaid_ltss_countable_resources: {2026-07: 6_220.50}
+        medicaid_ltss_countable_resources: {2026-07: 6_295.50}
         medicaid_ltss_community_spouse_countable_resources: {2026-07: 100_000}
+      mo_dual_inst_couple_pass:
+        # Dual-institutional couple using unit size 2 and statutory $12,591.00 couple limit.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_countable_resources: {2026-07: 12_591.00}
     marital_units:
       m1: {members: [ma_flat_csra_pass]}
       m2: {members: [mn_flat_csra_pass]}
       m3: {members: [mn_over_3k_fail]}
       m4: {members: [mo_jul_stepup]}
-      m5: {members: [mo_50pct_csra_pass]}
+      m5: {members: [mo_exact_stat_limit_pass]}
+      m6: {members: [mo_over_stat_limit_fail]}
+      m7: {members: [mo_50pct_csra_pass]}
+      m8: {members: [mo_dual_inst_couple_pass]}
     households:
       h_ma: {members: [ma_flat_csra_pass], state_code: {2026: MA}}
       h_mn: {members: [mn_flat_csra_pass, mn_over_3k_fail], state_code: {2026: MN}}
-      h_mo: {members: [mo_jul_stepup, mo_50pct_csra_pass], state_code: {2026: MO}}
+      h_mo: {members: [mo_jul_stepup, mo_exact_stat_limit_pass, mo_over_stat_limit_fail, mo_50pct_csra_pass, mo_dual_inst_couple_pass], state_code: {2026: MO}}
   output:
     medicaid_ltss_csra_resource_eligible:
-      2026-06: [false, false, false, false, false]
-      2026-07: [true, true, false, true, true]
+      2026-06: [false, false, false, false, false, false, false, false]
+      2026-07: [true, true, false, true, true, false, true, true]

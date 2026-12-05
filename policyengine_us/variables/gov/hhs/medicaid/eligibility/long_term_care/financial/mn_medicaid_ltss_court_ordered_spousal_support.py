@@ -18,3 +18,6 @@ class mn_medicaid_ltss_court_ordered_spousal_support(Variable):
         "https://www.law.cornell.edu/uscode/text/42/1396r-5",
     )
     default_value = 0
+
+    def formula(person, period, parameters):
+        return np.zeros(person.count, dtype=np.float32)

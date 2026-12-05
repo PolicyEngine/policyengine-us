@@ -16,3 +16,6 @@ class ma_medicaid_ltss_family_allowance(Variable):
         "https://www.law.cornell.edu/regulations/massachusetts/130-CMR-520-026",
     )
     default_value = 0
+
+    def formula(person, period, parameters):
+        return np.zeros(person.count, dtype=np.float32)

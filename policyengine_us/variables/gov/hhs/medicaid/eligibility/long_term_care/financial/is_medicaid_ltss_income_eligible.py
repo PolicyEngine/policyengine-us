@@ -592,9 +592,6 @@ class is_medicaid_ltss_income_eligible(Variable):
                 | (st_t == st_vals.UT)
                 | (st_t == st_vals.MT)
                 | (st_t == st_vals.ND)
-                | (st_t == st_vals.MA)
-                | (st_t == st_vals.MN)
-                | (st_t == st_vals.MO)
             )
             # SSA § 1612(b)(3), SPA LA-23-0002 p. 56, WV IMM § 24.7.2.D,
             # NC MA-2250 IX.B, KDHE § 7241, 477 NAC ch. 22 § 005, Utah
@@ -993,9 +990,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                     np.where(wi_cola_raw >= 0.0, wi_cola_raw, wi_cola_auto),
                     0.0,
                 )
+            # Minn. Stat. § 256B.056 subd. 4(f): Minnesota counts VA Aid &
+            # Attendance and unusual medical expense payments as income.
+            mn_va_aa_eff = np.where(st_t == st_vals.MN, 0.0, mn_va_aa)
             mn_unearned_base = np.maximum(
                 mn_unearned_gross
-                - mn_va_aa
+                - mn_va_aa_eff
                 - mn_fed_non_inc
                 - mn_ri_ltci
                 - mn_ri_va_reduced
@@ -1903,6 +1903,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                 | (st_t == st_vals.UT)
                 | (st_t == st_vals.MT)
                 | (st_t == st_vals.ND)
+                | (st_t == st_vals.MA)
+                | (st_t == st_vals.MN)
+                | (st_t == st_vals.MO)
             )
             _ref_ci_st = (st_t == st_vals.MD) | _b11_st_t
             if _reformed_md_ci is not None:
@@ -3317,10 +3320,10 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                 )
                 ma_csma64 = np.where(
-                    b11_has_cs & (b11_made_avail >= 0.0),
-                    np.minimum(
-                        np.maximum(b11_csma_calc64, ma_court64),
-                        b11_made_avail,
+                    b11_has_cs & ((b11_made_avail >= 0.0) | (ma_court64 > 0.0)),
+                    np.maximum(
+                        np.minimum(b11_csma_calc64, np.maximum(b11_made_avail, 0.0)),
+                        ma_court64,
                     ),
                     0.0,
                 )
@@ -3333,10 +3336,10 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                 )
                 mn_csma64 = np.where(
-                    b11_has_cs & (b11_made_avail >= 0.0),
-                    np.minimum(
-                        np.maximum(b11_csma_calc64, mn_court64),
-                        b11_made_avail,
+                    b11_has_cs & ((b11_made_avail >= 0.0) | (mn_court64 > 0.0)),
+                    np.maximum(
+                        np.minimum(b11_csma_calc64, np.maximum(b11_made_avail, 0.0)),
+                        mn_court64,
                     ),
                     0.0,
                 )
@@ -3349,10 +3352,10 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                 )
                 mo_csma64 = np.where(
-                    b11_has_cs & (b11_made_avail >= 0.0),
-                    np.minimum(
-                        np.maximum(b11_csma_calc64, mo_court64),
-                        b11_made_avail,
+                    b11_has_cs & ((b11_made_avail >= 0.0) | (mo_court64 > 0.0)),
+                    np.maximum(
+                        np.minimum(b11_csma_calc64, np.maximum(b11_made_avail, 0.0)),
+                        mo_court64,
                     ),
                     0.0,
                 )
@@ -3852,32 +3855,63 @@ class is_medicaid_ltss_income_eligible(Variable):
             0.0,
         )
         ma_ded_mos = float(p.ma.medically_needy.deductible_months)
-        ma_6mo_ded64 = ma_ded_mos * np.maximum(cur_wi_gross_ci - ma_pna64, 0.0)
-        ma_6mo_bills64 = cur_mn_exp64 + ma_ded_mos * wv_proj_coc64
+        ma_6mo_ded64 = ma_ded_mos * ma_ppa64
+        ma_ded_bills64 = _recover_cents(
+            max_(person("ma_medicaid_ltss_six_month_deductible_bills", period), 0)
+        )
         ma_institutional_mn_eligible = (
             (state == states.MA)
             & (setting == settings.INSTITUTIONAL)
             & (
                 (np.round(ma_ppa64, 6) <= np.round(wv_proj_coc64, 6))
-                | (np.round(ma_6mo_bills64, 6) >= np.round(ma_6mo_ded64, 6))
+                | (
+                    (ma_ded_bills64 > 0.0)
+                    & (np.round(ma_ded_bills64, 6) >= np.round(ma_6mo_ded64, 6))
+                )
             )
         )
-        # Minnesota (Minn. Stat. §§ 256B.0575 subd. 1, 256B.058, 256B.35,
-        # 256B.36; MN DHS EPM 2.4.2.5.1 & Appendix F): pure institutional LTC
-        # income-contribution screen with no 300% cap. Deducts CPI-indexed PNA
-        # ($132 in 2026 / $129 in 2025), disabled work allowance ($80 + work
-        # expenses capped at earned income), guardian/conservator fees up to
-        # min(5% of gross, $100), single-only <=3-month 100% FPG home
-        # maintenance allowance ($1,330 eff. Jul 2026 / $1,305 prior),
+        # Minnesota (Minn. Stat. §§ 256B.056 subd. 4(f), 256B.0575 subd. 1(a)-(b),
+        # 256B.058, 256B.35, 256B.36; MN DHS EPM 2.4.2.5.1 & Appendix F): pure
+        # institutional LTC income-contribution screen with no 300% cap. Counts
+        # VA Aid & Attendance and ordinary bank interest; deducts CPI-indexed PNA
+        # ($132 in 2026 / $128 in 2025) OR single/same-day-couple <=3-month 100%
+        # FPG home maintenance allowance ($1,330 eff. Jul 2026 / $1,305 prior,
+        # which includes PNA rather than stacking on top of it), special disabled
+        # work allowance ($80 + work expenses capped at earned income ONLY for
+        # disabled residents under an individual plan of rehabilitation per
+        # § 256B.36), guardian/conservator fees up to min(5% of gross, $100),
         # verified/made-available CSMA (with court-ordered floor), family
         # allocation, and health premiums / medical expenses; eligible iff
         # contribution <= non-acute cost of care.
         mn_pna64 = float(p.mn.medically_needy.personal_needs_allowance)
+        mn_is_disabled = np.zeros(person.count, dtype=bool)
+        if np.any(state == states.MN):
+            mn_is_disabled = (
+                np.asarray(person("is_disabled", period.this_year), dtype=bool)
+                | np.asarray(person("is_ssi_disabled", period.this_year), dtype=bool)
+                | np.asarray(
+                    person("meets_ssi_disability_criteria", period.this_year),
+                    dtype=bool,
+                )
+                | (
+                    np.asarray(
+                        person("social_security_disability", period.this_year),
+                        dtype=np.float64,
+                    )
+                    > 0.0
+                )
+            )
+        mn_has_irp = np.asarray(
+            person("mn_medicaid_ltss_has_rehabilitation_plan", period), dtype=bool
+        )
         mn_work_exp64 = _recover_cents(
             max_(person("mn_medicaid_ltss_work_related_expenses", period), 0)
         )
         mn_work_allow64 = np.where(
-            (~cur_b11_ov_active) & (cur_mn_earned64 > 0.0),
+            (~cur_b11_ov_active)
+            & mn_is_disabled
+            & mn_has_irp
+            & (cur_mn_earned64 > 0.0),
             np.minimum(
                 cur_mn_earned64,
                 float(p.mn.medically_needy.disabled_work_allowance) + mn_work_exp64,
@@ -3902,15 +3936,15 @@ class is_medicaid_ltss_income_eligible(Variable):
             float(p.mn.medically_needy.home_maintenance_allowance),
             0.0,
         )
+        mn_personal_alloc64 = np.maximum(mn_pna64, mn_hma64)
         mn_fam64 = _recover_cents(
             max_(person("mn_medicaid_ltss_family_allowance", period), 0)
         )
         mn_spenddown64 = np.maximum(
             cur_wi_gross_ci
-            - mn_pna64
+            - mn_personal_alloc64
             - mn_work_allow64
             - mn_guard64
-            - mn_hma64
             - mn_csma64
             - mn_fam64
             - cur_mn_exp64,
@@ -3921,19 +3955,30 @@ class is_medicaid_ltss_income_eligible(Variable):
             & (setting == settings.INSTITUTIONAL)
             & (np.round(mn_spenddown64, 6) <= np.round(wv_proj_coc64, 6))
         )
-        # Missouri (RSMo § 208.010; MO DSS MHABD Manual §§ 0815.030.00-.20):
-        # 209(b) pure institutional vendor-surplus screen with no 300% cap.
-        # Deducts $50 PNA, verified/made-available community spouse allotment
-        # (with court-ordered floor), dependent family allotment, and health
-        # premiums / uncovered medical expenses; eligible iff vendor surplus
-        # <= non-acute cost of care.
+        # Missouri (RSMo § 208.010; MO DSS MHABD Manual §§ 0805.015.30,
+        # 0815.030.00-.20): 209(b) pure institutional vendor-surplus screen
+        # with no 300% cap. Counts ordinary bank interest; deducts $50 PNA,
+        # verified/made-available community spouse allotment (with court-ordered
+        # floor), dependent family allotment, and health premiums / uncovered
+        # medical expenses. Under § 0815.030.15, when admitted after the 1st of
+        # the request month, surplus begins the 1st of the following month ($0
+        # surplus in admission month); eligible iff vendor surplus <= non-acute
+        # cost of care.
         mo_pna64 = float(p.mo.medically_needy.personal_needs_allowance)
         mo_fam64 = _recover_cents(
             max_(person("mo_medicaid_ltss_family_allowance", period), 0)
         )
-        mo_surplus64 = np.maximum(
-            cur_wi_gross_ci - mo_pna64 - mo_csma64 - mo_fam64 - cur_mn_exp64,
+        mo_midmonth_entry = np.asarray(
+            person("mo_medicaid_ltss_entered_facility_after_first_of_month", period),
+            dtype=bool,
+        )
+        mo_surplus64 = np.where(
+            mo_midmonth_entry,
             0.0,
+            np.maximum(
+                cur_wi_gross_ci - mo_pna64 - mo_csma64 - mo_fam64 - cur_mn_exp64,
+                0.0,
+            ),
         )
         mo_institutional_mn_eligible = (
             (state == states.MO)
