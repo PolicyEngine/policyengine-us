@@ -289,6 +289,11 @@ class medicaid_ltss_financial_pathway(Variable):
                 or bool(getattr(sep_v, "adds", None))
                 or bool(getattr(sep_v, "subtracts", None))
                 or (
+                    sep_base is not None
+                    and getattr(sep_v, "default_value", None)
+                    != getattr(sep_base, "default_value", None)
+                )
+                or (
                     sep_fn is not sep_base_fn
                     and (
                         sep_fn is None
@@ -298,19 +303,6 @@ class medicaid_ltss_financial_pathway(Variable):
                     )
                 )
             )
-            sep_defined_mask = None
-            if (
-                not sep_is_reformed
-                and sep_v is not None
-                and getattr(sep_v, "defined_for", None) is not None
-            ):
-                sep_defined_mask = np.asarray(
-                    sep_sim.calculate(
-                        sep_v.defined_for, period, map_to=sep_v.entity.key
-                    )
-                    > 0,
-                    dtype=bool,
-                )
             sep_known_ps = (
                 set(sep_h.get_known_periods(branch_name=sep_b))
                 if sep_h is not None
@@ -341,10 +333,22 @@ class medicaid_ltss_financial_pathway(Variable):
             sep_explicit_mask = np.ones_like(sep_explicit_mask, dtype=bool)
         elif not sep_keep_marker:
             sep_explicit_mask = np.zeros_like(sep_explicit_mask, dtype=bool)
-        # Apply any active `defined_for` mask ONLY to omitted-row fallback,
-        # preserving Core's direct-input precedence on explicit rows.
+        # Apply any active `defined_for` mask ONLY when omitted rows need fallback,
+        # preserving Core's direct-input precedence without evaluating `defined_for`
+        # unnecessarily when every row is already explicit.
         sep_fallback = is_admission_month
-        if sep_sim is not None and sep_defined_mask is not None:
+        if (
+            sep_sim is not None
+            and not sep_is_reformed
+            and not np.all(sep_explicit_mask)
+            and sep_v is not None
+            and getattr(sep_v, "defined_for", None) is not None
+        ):
+            sep_defined_mask = np.asarray(
+                sep_sim.calculate(sep_v.defined_for, period, map_to=sep_v.entity.key)
+                > 0,
+                dtype=bool,
+            )
             sep_fallback = where(
                 sep_defined_mask,
                 is_admission_month,

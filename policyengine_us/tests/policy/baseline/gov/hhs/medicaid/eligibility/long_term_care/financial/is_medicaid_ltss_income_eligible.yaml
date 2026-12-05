@@ -5831,6 +5831,7 @@
     marital_units:
       m1:
         members: [ia_m7_spouse_a, ia_m7_spouse_b]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
         ia_medicaid_ltss_spouses_share_same_room: false
     households:
       h1:

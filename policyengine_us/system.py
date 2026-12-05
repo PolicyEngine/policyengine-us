@@ -714,6 +714,16 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
         else:
             cutoff_start = period_obj.this_year.start
 
+        # O(1) fast path for non-LTSS households: if this simulation never had an
+        # LTSS input or computed any derived LTSS variable, skip holder scanning
+        # completely so bulk counterfactual deletion (e.g. marginal_tax_rate)
+        # incurs zero overhead even as Core instantiates empty LTSS holders.
+        if not (
+            getattr(simulation, "_ltss_ever_computed", False)
+            or getattr(simulation, "_ltss_has_any_input", False)
+        ):
+            return
+
         # Only inspect already-instantiated LTSS holders on this simulation
         # (never scan all 8,000+ tax_benefit_system.variables when no LTSS
         # holder has been touched — keeps non-LTSS counterfactuals O(1)).
@@ -760,17 +770,19 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
         def _is_shadowing_ancestor_disk_input(h_obj, inp_p, vis_b):
             mem = getattr(h_obj, "_memory_storage", None)
             disk = getattr(h_obj, "_disk_storage", None)
-            if mem is None or disk is None:
+            if mem is None and disk is None:
                 return False
-            if not (
-                mem.has(inp_p, vis_b)
-                and not mem.is_derived(inp_p, vis_b)
-                and not _is_recorded_user_input(
-                    h_obj, inp_p, vis_b, storage_name="memory"
-                )
-            ):
+            if _is_recorded_user_input(
+                h_obj, inp_p, vis_b, storage_name="memory"
+            ) or _is_recorded_user_input(h_obj, inp_p, vis_b, storage_name="disk"):
                 return False
-            if _is_recorded_user_input(h_obj, inp_p, vis_b, storage_name="disk"):
+            has_raw_here = any(
+                st is not None
+                and st.has(inp_p, vis_b)
+                and not st.is_derived(inp_p, vis_b)
+                for st in (mem, disk)
+            )
+            if not has_raw_here:
                 return False
             try:
                 start_i = visible_branches.index(vis_b) + 1
@@ -778,6 +790,7 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                 start_i = 0
             return any(
                 _is_recorded_user_input(h_obj, inp_p, anc_b, storage_name="disk")
+                or _is_recorded_user_input(h_obj, inp_p, anc_b, storage_name="memory")
                 for anc_b in visible_branches[start_i:]
             )
 
@@ -838,25 +851,19 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
             return periods
 
         def _has_shadowing_memory_cache(h_obj, inp_p, vis_b):
+            if _is_shadowing_ancestor_disk_input(h_obj, inp_p, vis_b):
+                return True
             mem = getattr(h_obj, "_memory_storage", None)
             disk = getattr(h_obj, "_disk_storage", None)
             if mem is None or disk is None:
                 return False
-            if not (
+            return (
                 mem.has(inp_p, vis_b)
                 and not mem.is_derived(inp_p, vis_b)
                 and not _is_recorded_user_input(
                     h_obj, inp_p, vis_b, storage_name="memory"
                 )
-            ):
-                return False
-            try:
-                start_i = visible_branches.index(vis_b)
-            except ValueError:
-                start_i = 0
-            return any(
-                _is_recorded_user_input(h_obj, inp_p, anc_b, storage_name="disk")
-                for anc_b in visible_branches[start_i:]
+                and _is_recorded_user_input(h_obj, inp_p, vis_b, storage_name="disk")
             )
 
         def _restore_saved_slots(h_obj, saved_slots, vis_b):
@@ -965,6 +972,8 @@ def _sync_ltss_marital_separation_set_input(
 ):
     if _IN_LTSS_INVALIDATION.get():
         return
+    if isinstance(variable_name, str) and "medicaid_ltss" in variable_name:
+        simulation._ltss_has_any_input = True
     if variable_name == "medicaid_ltss_is_month_of_marital_separation":
         import numpy as np
 
@@ -1356,6 +1365,63 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
 
 def _install_ltss_core_delete_hook():
     from functools import wraps
+    from policyengine_core.holders import Holder
+
+    orig_put_in_cache = Holder.put_in_cache
+    if not getattr(orig_put_in_cache, "_tracks_ltss_sep_computed", False):
+
+        @wraps(orig_put_in_cache)
+        def _put_in_cache_tracking_ltss_sep(
+            holder, value, period, branch_name="default", derived=False
+        ):
+            if "medicaid_ltss" in holder.variable.name:
+                sim = getattr(holder, "simulation", None)
+                if sim is not None:
+                    if derived:
+                        sim._ltss_ever_computed = True
+                    else:
+                        sim._ltss_has_any_input = True
+            return orig_put_in_cache(
+                holder, value, period, branch_name=branch_name, derived=derived
+            )
+
+        _put_in_cache_tracking_ltss_sep._tracks_ltss_sep_computed = True
+        Holder.put_in_cache = _put_in_cache_tracking_ltss_sep
+
+    orig_holder_set = Holder._set
+    if not getattr(orig_holder_set, "_tracks_ltss_sep_computed", False):
+
+        @wraps(orig_holder_set)
+        def _holder_set_tracking_ltss_sep(holder, *args, **kwargs):
+            if "medicaid_ltss" in holder.variable.name:
+                sim = getattr(holder, "simulation", None)
+                if sim is not None:
+                    derived = kwargs.get("derived", False)
+                    if not derived and len(args) >= 4:
+                        derived = bool(args[3])
+                    if derived:
+                        sim._ltss_ever_computed = True
+                    else:
+                        sim._ltss_has_any_input = True
+            return orig_holder_set(holder, *args, **kwargs)
+
+        _holder_set_tracking_ltss_sep._tracks_ltss_sep_computed = True
+        Holder._set = _holder_set_tracking_ltss_sep
+
+    orig_get_branch = CoreSimulation.get_branch
+    if not getattr(orig_get_branch, "_copies_ltss_sep_flags", False):
+
+        @wraps(orig_get_branch)
+        def _get_branch_copying_ltss_sep(self, *args, **kwargs):
+            br = orig_get_branch(self, *args, **kwargs)
+            if getattr(self, "_ltss_ever_computed", False):
+                br._ltss_ever_computed = True
+            if getattr(self, "_ltss_has_any_input", False):
+                br._ltss_has_any_input = True
+            return br
+
+        _get_branch_copying_ltss_sep._copies_ltss_sep_flags = True
+        CoreSimulation.get_branch = _get_branch_copying_ltss_sep
 
     orig_set = CoreSimulation.set_input
     if not getattr(orig_set, "_syncs_ltss_marital_sep", False):
@@ -1441,14 +1507,6 @@ def _install_ltss_core_delete_hook():
                     != getattr(b_fn, "__code__", None)
                 ):
                     return result
-            defined_for = getattr(var_obj, "defined_for", None)
-            if defined_for is not None:
-                import numpy as np
-
-                defined_for_mask = np.asarray(
-                    self.calculate(defined_for, period, map_to=var_obj.entity.key) > 0,
-                    dtype=bool,
-                )
             import numpy as np
 
             bn = getattr(self, "branch_name", "default")
@@ -1463,6 +1521,13 @@ def _install_ltss_core_delete_hook():
             )
             if np.all(exp_mask):
                 return result
+            # Only evaluate `defined_for` when omitted rows actually need fallback.
+            defined_for = getattr(var_obj, "defined_for", None)
+            if defined_for is not None:
+                defined_for_mask = np.asarray(
+                    self.calculate(defined_for, period, map_to=var_obj.entity.key) > 0,
+                    dtype=bool,
+                )
             # Mixed sparse batch: omitted rows default to institutional admission month,
             # applying any active `defined_for` mask to omitted rows while preserving
             # Core's direct-input precedence on explicit rows.

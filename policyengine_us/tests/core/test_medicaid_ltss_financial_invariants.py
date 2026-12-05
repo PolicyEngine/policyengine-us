@@ -7029,13 +7029,18 @@ def test_batch7_round27_regressions():
     assert _run_nv_def_for(True) == "UNMODELED"
 
     # P2 #4: An expired separation flag (`end="2026-06-30"`) with a June-only True input
-    # does NOT carry forward into July to force UNMODELED.
-    import datetime as _dt
-
+    # does NOT carry forward into July to force UNMODELED, and using update_variable
+    # keeps the shared baseline variable object isolated.
     class _EndSepReform(Reform):
         def apply(self):
-            v = self.variables["medicaid_ltss_is_month_of_marital_separation"]
-            v.end = _dt.date(2026, 6, 30)
+            class medicaid_ltss_is_month_of_marital_separation(
+                _us_system.variables[
+                    "medicaid_ltss_is_month_of_marital_separation"
+                ].__class__
+            ):
+                end = "2026-06-30"
+
+            self.update_variable(medicaid_ltss_is_month_of_marital_separation)
 
     sim_exp = Simulation(
         reform=_EndSepReform,
@@ -7079,4 +7084,129 @@ def test_batch7_round27_regressions():
             0
         ]
         == "SPECIAL_INCOME"
+    )
+    # Confirm baseline variable was NOT mutated by _EndSepReform (fresh unreformed NV couple in July stays UNMODELED).
+    sim_base_nv = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "medicaid_ltss_is_month_of_marital_separation": {"2026-07": True},
+                },
+                "b": {
+                    "age": {YEAR: 73},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "medicaid_ltss_is_month_of_marital_separation": {"2026-07": True},
+                },
+            },
+            "marital_units": {"m": {"members": ["a", "b"]}},
+            "households": {"h": {"members": ["a", "b"], "state_code": {YEAR: "NV"}}},
+        }
+    )
+    assert (
+        sim_base_nv.calculate(
+            "medicaid_ltss_financial_pathway", "2026-07"
+        ).decode_to_str()[0]
+        == "UNMODELED"
+    )
+
+    # P2 #1 (disk-spill tier): A raw non-user-input cache spilled to child's disk storage
+    # shadowing an inherited parent disk user input is also removed on cleanup.
+    sim_br2 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "NV"}}},
+        }
+    )
+    sim_br2.calculate("medicaid_ltss_financial_pathway", PERIOD)
+    child2 = sim_br2.get_branch("named_child_disk")
+    ch2_h = child2.get_holder(var_test)
+    orig_d2 = ch2_h._disk_storage
+    orig_m2 = ch2_h._memory_storage
+    disk_st2 = _MockStorage(
+        {
+            ("default", p_obj): np.array([2_000.0], dtype=np.float32),
+            ("named_child_disk", p_obj): np.array([9_999.0], dtype=np.float32),
+        }
+    )
+    ch2_h._disk_storage = disk_st2
+    ch2_h._memory_storage.delete(p_obj, "default")
+    ch2_h._memory_storage.delete(p_obj, "named_child_disk")
+    ch2_h._record_input_storage(p_obj, "default", "disk", is_input=True)
+    try:
+        child2.set_input(
+            "medicaid_ltss_is_month_of_marital_separation", PERIOD, [False]
+        )
+        assert not disk_st2.has(p_obj, "named_child_disk")
+        assert disk_st2.has(p_obj, "default")
+    finally:
+        ch2_h._disk_storage = orig_d2
+        ch2_h._memory_storage = orig_m2
+
+    # P2 #3 (metadata-only reforms): default_value=True reform stays consistent between
+    # direct calculation and pathway, and all-explicit batch never evaluates defined_for.
+    class _DefaultTrueSepReform(Reform):
+        def apply(self):
+            class medicaid_ltss_is_month_of_marital_separation(
+                _us_system.variables[
+                    "medicaid_ltss_is_month_of_marital_separation"
+                ].__class__
+            ):
+                default_value = True
+
+            self.update_variable(medicaid_ltss_is_month_of_marital_separation)
+
+    sim_dt = Simulation(
+        reform=_DefaultTrueSepReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_month_of_institutional_admission": {
+                        PERIOD: False
+                    },
+                    "medicaid_ltss_is_month_of_marital_separation": {PERIOD: False},
+                },
+                "b": {
+                    "age": {YEAR: 73},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_month_of_institutional_admission": {
+                        PERIOD: False
+                    },
+                },
+            },
+            "marital_units": {"m": {"members": ["a", "b"]}},
+            "households": {"h": {"members": ["a", "b"], "state_code": {YEAR: "NV"}}},
+        },
+    )
+    assert bool(
+        sim_dt.calculate("medicaid_ltss_is_month_of_marital_separation", PERIOD)[1]
+    )
+    assert (
+        sim_dt.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[0]
+        == "UNMODELED"
     )
