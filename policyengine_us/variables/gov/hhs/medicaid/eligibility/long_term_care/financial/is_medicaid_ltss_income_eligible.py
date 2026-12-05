@@ -203,9 +203,15 @@ class is_medicaid_ltss_income_eligible(Variable):
         #   ($2,550 for 6 months / $425/month in 2026 under PA State Plan TN 90-01).
         branch_name = getattr(person.simulation, "branch_name", "default")
 
-        def _ssa_month_age(p_target):
-            """Compute SSA birthday-month-aware age for p_target (under age N through
-            the month age N is attained; age N is attained the day before the Nth birthday)."""
+        def _ssa_month_age(p_target, day_before_rule=True):
+            """Compute birthday-month-aware age for p_target.
+
+            With day_before_rule=True (default), applies SSA's 20 CFR
+            § 416.120(c)(4) / POMS GN 00302.400 day-before attainment rule
+            (a 2nd-of-month birthday attains age on the 1st). With
+            day_before_rule=False (e.g. Virginia DMAS M0310.105), age is
+            attained on the birthday itself so a 2nd-of-month birthday is still
+            one year younger on the 1st of that month."""
             yr_t = p_target.this_year
             base_age = person("age", yr_t)
             by_exp_t = np.asarray(
@@ -222,10 +228,8 @@ class is_medicaid_ltss_income_eligible(Variable):
             eff_bm = np.where(bm_v > 0, bm_v, 7)
             eff_bd = np.where(bm_v > 0, np.where(bd_v > 0, bd_v, 15), 1)
             cm = p_target.start.month
-            # 20 CFR § 416.120(c)(4) / POMS GN 00302.400: an individual attains
-            # a given age on the day preceding their birthday, so a 2nd-of-month
-            # birthday attains the age on the 1st of that month (full month).
-            before_attained = (cm < eff_bm) | ((cm == eff_bm) & (eff_bd > 2))
+            day_cutoff = 2 if day_before_rule else 1
+            before_attained = (cm < eff_bm) | ((cm == eff_bm) & (eff_bd > day_cutoff))
             return np.where(has_bm & before_attained, base_age - 1, base_age)
 
         def _abd_mn_month_balance(
@@ -664,15 +668,15 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 for _ch in _adds_l
                             )
 
-                        def _collect_ce_int_div(v_name, sign_in, ent_k, _seen_ce):
+                        def _collect_ce_int_div(v_name, sign_in, ent_path, _seen_ce):
                             if v_name in _seen_ce:
                                 return
                             _seen_ce = _seen_ce | {v_name}
                             if v_name in _int_leaf_set:
-                                _cross_ent_int_terms.append((sign_in, v_name, ent_k))
+                                _cross_ent_int_terms.append((sign_in, v_name, ent_path))
                                 return
                             if v_name in _div_leaf_set:
-                                _cross_ent_div_terms.append((sign_in, v_name, ent_k))
+                                _cross_ent_div_terms.append((sign_in, v_name, ent_path))
                                 return
                             _cv = _vars_ce.get(v_name)
                             if _cv is None:
@@ -692,6 +696,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 or _cv.get_formula(target_period.this_year) is not None
                             ):
                                 return
+                            _cv_ent = _cv.entity.key
+                            _next_path = (
+                                ent_path + (_cv_ent,)
+                                if (not ent_path or ent_path[-1] != _cv_ent)
+                                else ent_path
+                            )
                             _ce_h = sim_chk.get_holder(v_name)
                             if _ce_h is not None and (
                                 target_period.this_year
@@ -699,21 +709,27 @@ class is_medicaid_ltss_income_eligible(Variable):
                             ):
                                 if _ce_is_pure_leaf_alias(v_name, _int_leaf_set):
                                     _cross_ent_int_terms.append(
-                                        (sign_in, v_name, ent_k)
+                                        (sign_in, v_name, _next_path)
                                     )
                                 elif _ce_is_pure_leaf_alias(v_name, _div_leaf_set):
                                     _cross_ent_div_terms.append(
-                                        (sign_in, v_name, ent_k)
+                                        (sign_in, v_name, _next_path)
+                                    )
+                                elif _ce_is_pure_leaf_alias(
+                                    v_name, _int_leaf_set | _div_leaf_set
+                                ):
+                                    _cross_ent_int_terms.append(
+                                        (sign_in, v_name, _next_path)
                                     )
                                 return
                             for _ca in _expand_decl_spec(
                                 getattr(_cv, "adds", None), target_period.this_year
                             ):
-                                _collect_ce_int_div(_ca, sign_in, ent_k, _seen_ce)
+                                _collect_ce_int_div(_ca, sign_in, _next_path, _seen_ce)
                             for _cs in _expand_decl_spec(
                                 getattr(_cv, "subtracts", None), target_period.this_year
                             ):
-                                _collect_ce_int_div(_cs, -sign_in, ent_k, _seen_ce)
+                                _collect_ce_int_div(_cs, -sign_in, _next_path, _seen_ce)
 
                         for _kn, _kc in list(_net_ssi_u.items()):
                             if _kc == 0 or _kn in _int_leaf_set or _kn in _div_leaf_set:
@@ -721,7 +737,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                             _kv = _vars_ce.get(_kn)
                             if _kv is not None and _kv.entity.key != "person":
                                 _collect_ce_int_div(
-                                    _kn, _kc, _kv.entity.key, frozenset()
+                                    _kn, _kc, (_kv.entity.key,), frozenset()
                                 )
 
                 ssi_u_includes_interest = bool(
@@ -909,6 +925,37 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                 return _recover_cents(max_(person(leaf_name, yr_p), 0))
 
+            def _eval_ce_chain64(leaf_name, ent_path, yr_p, eval_person_leaf):
+                _ce_v = (
+                    sim_chk.tax_benefit_system.variables.get(leaf_name)
+                    if sim_chk is not None
+                    else None
+                )
+                if not ent_path:
+                    return _recover_cents(
+                        sim_chk.calculate(leaf_name, yr_p, map_to="person")
+                    )
+                _cur_ent = _ce_v.entity.key if _ce_v is not None else "person"
+                if _cur_ent == "person":
+                    _cur_arr = eval_person_leaf(leaf_name, yr_p)
+                else:
+                    _vp = sim_chk.populations[_cur_ent]
+                    _cur_arr = _recover_cents(_vp(leaf_name, yr_p))
+                for _tgt_ent in reversed(ent_path):
+                    if _tgt_ent == _cur_ent:
+                        continue
+                    _cur_arr = np.asarray(
+                        sim_chk.map_result(_cur_arr, _cur_ent, _tgt_ent),
+                        dtype=np.float64,
+                    )
+                    _cur_ent = _tgt_ent
+                if _cur_ent != "person":
+                    _cur_arr = np.asarray(
+                        sim_chk.map_result(_cur_arr, _cur_ent, "person"),
+                        dtype=np.float64,
+                    )
+                return _cur_arr
+
             def _active_annual_int64(yr_p):
                 if not ssi_u_includes_interest:
                     return np.zeros(person.count, dtype=np.float64)
@@ -930,32 +977,10 @@ class is_medicaid_ltss_income_eligible(Variable):
                     tot_i = tot_i + float(c_ex) * _eval_int_leaf64(
                         "tax_exempt_interest_income", yr_p
                     )
-                for _ce_s, _ce_leaf, _ce_ent in _cross_ent_int_terms:
-                    _ce_v = (
-                        sim_chk.tax_benefit_system.variables.get(_ce_leaf)
-                        if sim_chk is not None
-                        else None
+                for _ce_s, _ce_leaf, _ce_path in _cross_ent_int_terms:
+                    tot_i = tot_i + float(_ce_s) * _eval_ce_chain64(
+                        _ce_leaf, _ce_path, yr_p, _eval_int_leaf64
                     )
-                    if _ce_ent is None:
-                        _mapped64 = _recover_cents(
-                            sim_chk.calculate(_ce_leaf, yr_p, map_to="person")
-                        )
-                    elif _ce_v is not None and _ce_v.entity.key != "person":
-                        _vp = sim_chk.populations[_ce_v.entity.key]
-                        _p_sh = _recover_cents(
-                            _vp.project(_vp(_ce_leaf, yr_p))
-                        ) / np.asarray(_vp.project(_vp.nb_persons()), dtype=np.float64)
-                        _grp = getattr(person, _ce_ent, None)
-                        _mapped64 = (
-                            np.asarray(_grp.sum(_p_sh), dtype=np.float64)
-                            if _grp is not None
-                            else _p_sh
-                        )
-                    else:
-                        _lv64 = _eval_int_leaf64(_ce_leaf, yr_p)
-                        _grp = getattr(person, _ce_ent, None)
-                        _mapped64 = _grp.sum(_lv64) if _grp is not None else _lv64
-                    tot_i = tot_i + float(_ce_s) * _mapped64
                 return np.maximum(tot_i, 0.0)
 
             def _active_annual_div64(yr_p):
@@ -990,32 +1015,10 @@ class is_medicaid_ltss_income_eligible(Variable):
                     tot_d = tot_d + float(c_nonq) * _eval_div_leaf64(
                         "non_qualified_dividend_income", yr_p
                     )
-                for _ce_s, _ce_leaf, _ce_ent in _cross_ent_div_terms:
-                    _ce_v = (
-                        sim_chk.tax_benefit_system.variables.get(_ce_leaf)
-                        if sim_chk is not None
-                        else None
+                for _ce_s, _ce_leaf, _ce_path in _cross_ent_div_terms:
+                    tot_d = tot_d + float(_ce_s) * _eval_ce_chain64(
+                        _ce_leaf, _ce_path, yr_p, _eval_div_leaf64
                     )
-                    if _ce_ent is None:
-                        _mapped64 = _recover_cents(
-                            sim_chk.calculate(_ce_leaf, yr_p, map_to="person")
-                        )
-                    elif _ce_v is not None and _ce_v.entity.key != "person":
-                        _vp = sim_chk.populations[_ce_v.entity.key]
-                        _p_sh = _recover_cents(
-                            _vp.project(_vp(_ce_leaf, yr_p))
-                        ) / np.asarray(_vp.project(_vp.nb_persons()), dtype=np.float64)
-                        _grp = getattr(person, _ce_ent, None)
-                        _mapped64 = (
-                            np.asarray(_grp.sum(_p_sh), dtype=np.float64)
-                            if _grp is not None
-                            else _p_sh
-                        )
-                    else:
-                        _lv64 = _eval_div_leaf64(_ce_leaf, yr_p)
-                        _grp = getattr(person, _ce_ent, None)
-                        _mapped64 = _grp.sum(_lv64) if _grp is not None else _lv64
-                    tot_d = tot_d + float(_ce_s) * _mapped64
                 return np.maximum(tot_d, 0.0)
 
             yr_t = target_period.this_year
@@ -1221,14 +1224,16 @@ class is_medicaid_ltss_income_eligible(Variable):
                 ):
                     in_elig_cur = in_elig_cur | in_budget_mask
                 cur_stu_age = _ssa_month_age(target_period)
+                cur_va_age = _ssa_month_age(target_period, day_before_rule=False)
                 # Under 20 CFR § 416.1861(a)(2) and VA DMAS M05 p. 60, ordinary
                 # school attendance for the federal SSI student earned-income
                 # exclusion starts in grade 7 (age >= 12); however, approved VA
-                # SPA VA-24-0004 § C grants the full earned-income disregard to
-                # any medically needy child under 19 who is a student regardless
-                # of grade level.
+                # SPA VA-24-0004 § C and DMAS M0310.105 (standard birthday age,
+                # not SSI's day-before rule) grant the full earned-income
+                # disregard to any medically needy child under 19 who is a
+                # student regardless of grade level.
                 ft_age_ok_cur = (cur_stu_age >= 12) | (
-                    (st_t == st_vals.VA) & (cur_stu_age < 19)
+                    (st_t == st_vals.VA) & (cur_va_age < 19)
                 )
                 ft_cur = (
                     person("is_full_time_student", tp_yr) & ft_age_ok_cur & in_elig_cur
@@ -1269,7 +1274,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                             person(_va_stu_v, tp_yr), dtype=bool
                         )
                 va_under19_state_student = (
-                    (st_t == st_vals.VA) & (cur_stu_age < 19) & in_elig_cur & va_stu_any
+                    (st_t == st_vals.VA) & (cur_va_age < 19) & in_elig_cur & va_stu_any
                 )
                 stu_att_cur = (
                     np.where(reg_exp_cur, reg_att_cur, reg_att_cur | ft_cur)
@@ -1367,6 +1372,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                         ):
                             prev_in_elig = prev_in_elig | in_budget_mask
                         prev_stu_age = _ssa_month_age(prev_p)
+                        prev_va_age = _ssa_month_age(prev_p, day_before_rule=False)
                         prev_ft = (
                             person("is_full_time_student", prev_p.this_year)
                             & (prev_stu_age >= 12)
@@ -1376,7 +1382,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                         prev_qual = (
                             is_stu_bd
                             & (prev_stu_age < stu_p.age_limit)
-                            & (~((st_t == st_vals.VA) & (prev_stu_age < 19)))
+                            & (~((st_t == st_vals.VA) & (prev_va_age < 19)))
                             & prev_att
                             & prev_in_elig
                         )
@@ -1407,7 +1413,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                     # Virginia disregards 100% of earned income (uncapped) for
                     # regularly attending ABD medically needy students under 19.
                     va_under19_full_stu = (
-                        (st_t == st_vals.VA) & is_mn_student & (cur_stu_age < 19)
+                        (st_t == st_vals.VA) & is_mn_student & (cur_va_age < 19)
                     )
                     mn_student_excl = np.where(
                         va_under19_full_stu,

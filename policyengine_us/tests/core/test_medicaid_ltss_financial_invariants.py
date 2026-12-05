@@ -9231,24 +9231,32 @@ def test_batch8_round13_regressions():
     )
     assert bool(sim_r22_add.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
 
-    # R23 P2 #1: Nested household -> tax_unit dividend alias with two tax units ($0 and $372)
-    # preserves household mapping so PA excludes the full $372 ($2,520 <= $2,550 -> True).
+    # R23 P2 #1 + R24 P2 #3: Nested household -> tax_unit dividend alias with two tax units ($0 and $372)
+    # uses replace_variable (never mutating shared baseline) so PA excludes the full $372 ($2,520 <= $2,550 -> True)
+    # and subsequent unreformed simulations stay clean.
     class _NestedHhDivReformR23(Reform):
         def apply(self):
-            from policyengine_us.entities import Household
+            from policyengine_us.entities import Household, Person
+            from policyengine_us.model_api import USD, YEAR as PE_YEAR
 
             class _hh_div_alias_r23(Variable):
                 value_type = float
                 entity = Household
-                definition_period = "year"
+                definition_period = PE_YEAR
                 label = "Household dividend alias"
                 adds = ["taxsim_dividends"]
 
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                label = "Reformed SSI unearned income"
+                unit = USD
+                definition_period = PE_YEAR
+                adds = ["pension_income", "_hh_div_alias_r23"]
+
             if "_hh_div_alias_r23" not in self.variables:
                 self.add_variable(_hh_div_alias_r23)
-            ssi_u = self.variables["ssi_unearned_income"]
-            ssi_u.formulas.clear()
-            ssi_u.adds = ["pension_income", "_hh_div_alias_r23"]
+            self.replace_variable(ssi_unearned_income)
 
     sim_r23_hh = Simulation(
         reform=_NestedHhDivReformR23,
@@ -9277,3 +9285,194 @@ def test_batch8_round13_regressions():
         },
     )
     assert bool(sim_r23_hh.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # Baseline simulation after _NestedHhDivReformR23 remains unmutated.
+    sim_r24_base_chk = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "pension_income": {YEAR: 12_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        }
+    )
+    assert float(
+        sim_r24_base_chk.calculate("ssi_unearned_income", YEAR)[0]
+    ) == pytest.approx(12_000.0)
+
+    # R24 P2 #1: 3-hop tax_unit -> household -> tax_unit dividend alias preserves
+    # intermediate household projection ($186 per tax unit -> $15.50/mo excluded).
+    class _ThreeHopTuHhTuDivReformR24(Reform):
+        def apply(self):
+            from policyengine_us.entities import Household, Person, TaxUnit
+            from policyengine_us.model_api import USD, YEAR as PE_YEAR
+
+            class _hh_mid_div_r24(Variable):
+                value_type = float
+                entity = Household
+                definition_period = PE_YEAR
+                label = "Mid household dividend alias"
+                adds = ["taxsim_dividends"]
+
+            class _tu_outer_div_r24(Variable):
+                value_type = float
+                entity = TaxUnit
+                definition_period = PE_YEAR
+                label = "Outer tax-unit dividend alias"
+                adds = ["_hh_mid_div_r24"]
+
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                label = "Reformed SSI unearned income 3-hop"
+                unit = USD
+                definition_period = PE_YEAR
+                adds = ["pension_income", "_tu_outer_div_r24"]
+
+            if "_hh_mid_div_r24" not in self.variables:
+                self.add_variable(_hh_mid_div_r24)
+            if "_tu_outer_div_r24" not in self.variables:
+                self.add_variable(_tu_outer_div_r24)
+            self.replace_variable(ssi_unearned_income)
+
+    sim_r24_3hop = Simulation(
+        reform=_ThreeHopTuHhTuDivReformR24,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "pension_income": {YEAR: 36_000.0},
+                    # Gross $3,000 + $15.50 ($186/12) - $15.50 excl - $20 - $2,555 = $425/mo ($2,550/6mo) -> True
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "pension_income": {YEAR: 36_000.0},
+                    # $2,554.99 -> $2,550.06 > $2,550 -> False
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_554.99},
+                },
+            },
+            "tax_units": {
+                "tu1": {"members": ["a"], "taxsim_dividends": {YEAR: 0.0}},
+                "tu2": {"members": ["b"], "taxsim_dividends": {YEAR: 372.0}},
+            },
+            "marital_units": {
+                "m1": {"members": ["a"]},
+                "m2": {"members": ["b"]},
+            },
+            "households": {"h": {"members": ["a", "b"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert list(
+        sim_r24_3hop.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [True, False]
+
+    # R24 P2 #2: Explicitly supplied combined interest-and-dividend household alias ($372)
+    # is recognized as excludable under 20 C.F.R. § 416.1124(c)(22) ($2,520 <= $2,550 -> True).
+    class _CombinedIntDivAliasReformR24(Reform):
+        def apply(self):
+            from policyengine_us.entities import Household, Person
+            from policyengine_us.model_api import USD, YEAR as PE_YEAR
+
+            class _hh_int_div_r24(Variable):
+                value_type = float
+                entity = Household
+                definition_period = PE_YEAR
+                label = "Combined interest and dividend alias"
+                adds = ["interest_income", "dividend_income"]
+
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                label = "Reformed SSI unearned combined alias"
+                unit = USD
+                definition_period = PE_YEAR
+                adds = ["pension_income", "_hh_int_div_r24"]
+
+            if "_hh_int_div_r24" not in self.variables:
+                self.add_variable(_hh_int_div_r24)
+            self.replace_variable(ssi_unearned_income)
+
+    sim_r24_comb = Simulation(
+        reform=_CombinedIntDivAliasReformR24,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "pension_income": {YEAR: 36_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_560.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {
+                "h": {
+                    "members": ["a"],
+                    "state_code": {YEAR: "PA"},
+                    "_hh_int_div_r24": {YEAR: 372.0},
+                }
+            },
+        },
+    )
+    assert bool(sim_r24_comb.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # R24 P1: Virginia DMAS M0310.105 calendar birthday (not SSI day-before rule):
+    # disabled student turning 19 on July 2 is still 18 on July 1 -> full VA-24-0004 § C disregard passes;
+    # turning 19 on July 1 fails.
+    sim_r24_va_bday = Simulation(
+        situation={
+            "people": {
+                "jul2_pass": {
+                    "birth_year": {YEAR: 2007},
+                    "social_security_birth_month": {YEAR: 7},
+                    "social_security_birth_day": {YEAR: 2},
+                    "meets_ssi_disability_criteria": {YEAR: True},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "is_full_time_student": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 5_000.0},
+                },
+                "jul1_fail": {
+                    "birth_year": {YEAR: 2007},
+                    "social_security_birth_month": {YEAR: 7},
+                    "social_security_birth_day": {YEAR: 1},
+                    "meets_ssi_disability_criteria": {YEAR: True},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "is_full_time_student": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 5_000.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["jul2_pass"]},
+                "m2": {"members": ["jul1_fail"]},
+            },
+            "households": {
+                "h": {"members": ["jul2_pass", "jul1_fail"], "state_code": {YEAR: "VA"}}
+            },
+        }
+    )
+    assert list(
+        sim_r24_va_bday.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(
+            bool
+        )
+    ) == [True, False]
