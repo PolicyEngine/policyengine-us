@@ -2175,6 +2175,97 @@ class is_medicaid_ltss_income_eligible(Variable):
                             and target_period.start.month >= 5
                             and np.any((st_t == st_vals.NC) & nc_is_continuing)
                         ):
+                            _sim_nc = getattr(person, "simulation", None)
+                            _bn_nc = (
+                                getattr(_sim_nc, "branch_name", "default")
+                                if _sim_nc is not None
+                                else "default"
+                            )
+                            _sit_nc = (
+                                _sim_nc.situation_input.get("people", {})
+                                if _sim_nc is not None
+                                and isinstance(
+                                    getattr(_sim_nc, "situation_input", None), dict
+                                )
+                                else {}
+                            )
+                            _pids_nc = list(getattr(person, "ids", ()))
+
+                            def _has_exact_month_input_nc(_vname, _mp):
+                                if _sim_nc is None:
+                                    return np.zeros(person.count, dtype=bool)
+                                _h_m = person.get_holder(_vname)
+                                if _h_m is None:
+                                    return np.zeros(person.count, dtype=bool)
+                                if _mp not in set(
+                                    _h_m.get_input_periods(branch_name=_bn_nc)
+                                ):
+                                    return np.zeros(person.count, dtype=bool)
+                                _arr_m = _h_m.get_array(_mp, branch_name=_bn_nc)
+                                _def_v = _h_m.variable.default_value
+                                _cur_b = _sim_nc
+                                _is_br = False
+                                while _cur_b is not None:
+                                    _cbn = getattr(_cur_b, "branch_name", "default")
+                                    if (
+                                        _cbn != "default"
+                                        and _h_m._get_array_from_storage(_mp, _cbn)
+                                        is not None
+                                    ):
+                                        _is_br = True
+                                        break
+                                    _cur_b = getattr(_cur_b, "parent_branch", None)
+                                if (
+                                    not _is_br
+                                    and _sit_nc
+                                    and len(_pids_nc) == person.count
+                                    and all(pid in _sit_nc for pid in _pids_nc)
+                                ):
+                                    _mask = np.zeros(person.count, dtype=bool)
+                                    _any_sit = False
+                                    _mp_str = str(_mp)
+                                    for _idx, _pid in enumerate(_pids_nc):
+                                        _vmap = _sit_nc.get(_pid, {}).get(_vname)
+                                        if isinstance(_vmap, dict):
+                                            for _pk in _vmap:
+                                                try:
+                                                    if (
+                                                        str(_pk) == _mp_str
+                                                        or pe_periods.period(str(_pk))
+                                                        == _mp
+                                                    ):
+                                                        _mask[_idx] = True
+                                                        _any_sit = True
+                                                        break
+                                                except Exception:
+                                                    pass
+                                    if _any_sit:
+                                        if _arr_m is not None:
+                                            _arr_np = np.asarray(_arr_m)
+                                            _om = ~_mask
+                                            if np.any(_om):
+                                                _nd = (
+                                                    np.asarray(
+                                                        _arr_np, dtype=np.float64
+                                                    )
+                                                    != float(_def_v)
+                                                    if isinstance(
+                                                        _def_v, (float, np.floating)
+                                                    )
+                                                    else (_arr_np != _def_v)
+                                                )
+                                                if np.any(_nd[_om]):
+                                                    _mask = _mask | (_om & _nd)
+                                        return _mask
+                                if _arr_m is None:
+                                    return np.zeros(person.count, dtype=bool)
+                                _arr_np = np.asarray(_arr_m)
+                                if isinstance(_def_v, (float, np.floating)):
+                                    return np.asarray(
+                                        _arr_np, dtype=np.float64
+                                    ) != float(_def_v)
+                                return _arr_np != _def_v
+
                             for _prev_m in range(4, target_period.start.month):
                                 _prev_mp = pe_periods.period(
                                     f"{target_period.start.year}-{_prev_m:02d}"
@@ -2206,7 +2297,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 _prev_set_val = person(
                                     "medicaid_ltss_setting", _prev_mp
                                 )
-                                _prev_in_inst = (
+                                _prev_in_inst = _has_exact_month_input_nc(
+                                    "medicaid_ltss_setting", _prev_mp
+                                ) & (
                                     _prev_set_val
                                     == _prev_set_val.possible_values.INSTITUTIONAL
                                 )
@@ -2224,35 +2317,25 @@ class is_medicaid_ltss_income_eligible(Variable):
                                             person(_ev_mk, _prev_mp), dtype=bool
                                         )
                                     )
-                                _prev_explicit_mo_inc = (
-                                    _prev_explicit_mo_inc
-                                    | (
-                                        np.asarray(
-                                            person(
-                                                "medicaid_ltss_reported_gross_unearned_income",
-                                                _prev_mp,
-                                            ),
-                                            dtype=np.float64,
-                                        )
-                                        > 0.0
+                                for _ev_exact in (
+                                    "medicaid_ltss_individual_countable_income",
+                                    "medicaid_ltss_individual_countable_income_override",
+                                    "medicaid_ltss_countable_income_override",
+                                    "medicaid_ltss_reported_gross_unearned_income",
+                                    "medicaid_ltss_reported_gross_earned_income",
+                                ):
+                                    _prev_explicit_mo_inc = (
+                                        _prev_explicit_mo_inc
+                                        | _has_exact_month_input_nc(_ev_exact, _prev_mp)
                                     )
-                                    | (
-                                        np.asarray(
-                                            person(
-                                                "medicaid_ltss_reported_gross_earned_income",
-                                                _prev_mp,
-                                            ),
-                                            dtype=np.float64,
-                                        )
-                                        > 0.0
-                                    )
-                                )
                                 _prev_observed = (
                                     _prev_in_inst
                                     | _prev_init_explicit
                                     | _prev_explicit_mo_inc
                                 )
-                                _prev_had_income = _prev_observed & (_prev_gross > 0.0)
+                                _prev_had_income = _prev_observed & (
+                                    (_prev_gross > 0.0) | (_prev_ci > 0.0)
+                                )
                                 _prev_elig_no_cola = _prev_had_income & (
                                     np.round(np.maximum(_prev_ci, 0.0), 6)
                                     <= np.round(_prev_nc_lim, 6)
