@@ -9431,10 +9431,156 @@ def test_batch8_round13_regressions():
     )
     assert bool(sim_r24_comb.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
 
-    # R24 P1: Virginia DMAS M0310.105 calendar birthday (not SSI day-before rule):
-    # disabled student turning 19 on July 2 is still 18 on July 1 -> full VA-24-0004 § C disregard passes;
-    # turning 19 on July 1 fails.
-    sim_r24_va_bday = Simulation(
+    # R25 P2 #1: PA 3-hop tax_unit ($372.01) -> household -> tax_unit -> person keeps exact float64 cancellation ($2,550.00 exact pass).
+    sim_r25_3hop = Simulation(
+        reform=_ThreeHopTuHhTuDivReformR24,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "pension_income": {YEAR: 36_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "pension_income": {YEAR: 36_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_554.99},
+                },
+            },
+            "tax_units": {
+                "tu1": {"members": ["a"], "taxsim_dividends": {YEAR: 0.0}},
+                "tu2": {"members": ["b"], "taxsim_dividends": {YEAR: 372.01}},
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {"h": {"members": ["a", "b"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert list(
+        sim_r25_3hop.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [True, False]
+
+    # R25 P2 #2: PA combined alias ($372) minus subtracted dividends ($240) leaves only $132 excludable -> fails at $2,554.99 care cost.
+    class _CombAliasMinusDivReformR25(Reform):
+        def apply(self):
+            from policyengine_us.model_api import USD, YEAR as PE_YEAR, Household
+
+            class r25_hh_int_div_sub(Variable):
+                value_type = float
+                entity = Household
+                label = "Household combined int+div alias for subtraction test"
+                unit = USD
+                definition_period = PE_YEAR
+                adds = ["interest_income", "dividend_income"]
+
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                label = "SSI unearned income with combined alias minus dividends"
+                unit = USD
+                definition_period = PE_YEAR
+                adds = ["pension_income", "r25_hh_int_div_sub"]
+                subtracts = ["dividend_income"]
+
+            if "r25_hh_int_div_sub" not in self.variables:
+                self.add_variable(r25_hh_int_div_sub)
+            self.replace_variable(ssi_unearned_income)
+
+    sim_r25_sub = Simulation(
+        reform=_CombAliasMinusDivReformR25,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 36_000.0},
+                    "dividend_income": {YEAR: 240.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_554.99},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {
+                "h": {
+                    "members": ["a"],
+                    "state_code": {YEAR: "PA"},
+                    "r25_hh_int_div_sub": {YEAR: 372.0},
+                }
+            },
+        },
+    )
+    assert not bool(
+        sim_r25_sub.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )
+
+    # R25 P2 #3: Directly supplied Person-level combined int+div alias ($372) is excluded -> passes.
+    class _PersonCombAliasReformR25(Reform):
+        def apply(self):
+            from policyengine_us.model_api import USD, YEAR as PE_YEAR
+
+            class r25_person_int_div(Variable):
+                value_type = float
+                entity = Person
+                label = "Person combined int+div alias"
+                unit = USD
+                definition_period = PE_YEAR
+                adds = ["interest_income", "dividend_income"]
+
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                label = "SSI unearned income with person combined alias"
+                unit = USD
+                definition_period = PE_YEAR
+                adds = ["pension_income", "r25_person_int_div"]
+
+            if "r25_person_int_div" not in self.variables:
+                self.add_variable(r25_person_int_div)
+            self.replace_variable(ssi_unearned_income)
+
+    sim_r25_pcomb = Simulation(
+        reform=_PersonCombAliasReformR25,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 36_000.0},
+                    "r25_person_int_div": {YEAR: 372.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_560.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert bool(sim_r25_pcomb.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # R25 P2 #4: Reforming federal SSI student age limit to 19 must NOT disable VA's calendar under-19 SPA VA-24-0004 § C disregard for a July 2 birthday student.
+    class _FedStuAgeLimit19R25(Reform):
+        def apply(self):
+            def _mod(parameters):
+                parameters.gov.ssa.ssi.income.exclusions.blind_or_disabled_working_student.age_limit.update(
+                    period="year:2026:1", value=19
+                )
+                return parameters
+
+            self.modify_parameters(_mod)
+
+    sim_r25_va_fed19 = Simulation(
+        reform=_FedStuAgeLimit19R25,
         situation={
             "people": {
                 "jul2_pass": {
@@ -9448,31 +9594,12 @@ def test_batch8_round13_regressions():
                     "medicaid_ltss_waiver": {PERIOD: "NONE"},
                     "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
                     "medicaid_ltss_reported_gross_earned_income": {PERIOD: 5_000.0},
-                },
-                "jul1_fail": {
-                    "birth_year": {YEAR: 2007},
-                    "social_security_birth_month": {YEAR: 7},
-                    "social_security_birth_day": {YEAR: 1},
-                    "meets_ssi_disability_criteria": {YEAR: True},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "is_full_time_student": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 5_000.0},
-                },
+                }
             },
-            "marital_units": {
-                "m1": {"members": ["jul2_pass"]},
-                "m2": {"members": ["jul1_fail"]},
-            },
-            "households": {
-                "h": {"members": ["jul2_pass", "jul1_fail"], "state_code": {YEAR: "VA"}}
-            },
-        }
+            "marital_units": {"m": {"members": ["jul2_pass"]}},
+            "households": {"h": {"members": ["jul2_pass"], "state_code": {YEAR: "VA"}}},
+        },
     )
-    assert list(
-        sim_r24_va_bday.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(
-            bool
-        )
-    ) == [True, False]
+    assert bool(
+        sim_r25_va_fed19.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )

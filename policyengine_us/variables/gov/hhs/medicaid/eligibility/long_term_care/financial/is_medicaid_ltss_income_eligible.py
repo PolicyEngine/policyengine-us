@@ -642,6 +642,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                     }
                     _cross_ent_int_terms = []
                     _cross_ent_div_terms = []
+                    _cross_ent_combined_terms = []
                     if _net_ssi_u and sim_chk is not None:
                         _vars_ce = sim_chk.tax_benefit_system.variables
 
@@ -718,7 +719,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 elif _ce_is_pure_leaf_alias(
                                     v_name, _int_leaf_set | _div_leaf_set
                                 ):
-                                    _cross_ent_int_terms.append(
+                                    _cross_ent_combined_terms.append(
                                         (sign_in, v_name, _next_path)
                                     )
                                 return
@@ -735,18 +736,23 @@ class is_medicaid_ltss_income_eligible(Variable):
                             if _kc == 0 or _kn in _int_leaf_set or _kn in _div_leaf_set:
                                 continue
                             _kv = _vars_ce.get(_kn)
-                            if _kv is not None and _kv.entity.key != "person":
+                            if _kv is not None:
                                 _collect_ce_int_div(
                                     _kn, _kc, (_kv.entity.key,), frozenset()
                                 )
 
+                ssi_u_includes_combined = any(
+                    s > 0 for s, _, _ in _cross_ent_combined_terms
+                )
                 ssi_u_includes_interest = bool(
                     (_active_ssi_u_sources & _int_leaf_set)
                     or any(s > 0 for s, _, _ in _cross_ent_int_terms)
+                    or ssi_u_includes_combined
                 )
                 ssi_u_includes_dividend = bool(
                     (_active_ssi_u_sources & _div_leaf_set)
                     or any(s > 0 for s, _, _ in _cross_ent_div_terms)
+                    or ssi_u_includes_combined
                 )
                 int_v_h = person.get_holder("medicaid_ltss_interest_income")
                 int_v_direct_in = int_v_h is not None and target_period in (
@@ -956,9 +962,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                 return _cur_arr
 
-            def _active_annual_int64(yr_p):
-                if not ssi_u_includes_interest:
-                    return np.zeros(person.count, dtype=np.float64)
+            def _active_annual_int_signed64(yr_p):
                 c_int = _net_ssi_u.get("interest_income", 0)
                 c_tax = _net_ssi_u.get("taxable_interest_income", 0)
                 c_ex = _net_ssi_u.get("tax_exempt_interest_income", 0)
@@ -981,11 +985,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                     tot_i = tot_i + float(_ce_s) * _eval_ce_chain64(
                         _ce_leaf, _ce_path, yr_p, _eval_int_leaf64
                     )
-                return np.maximum(tot_i, 0.0)
+                return tot_i
 
-            def _active_annual_div64(yr_p):
-                if not ssi_u_includes_dividend:
-                    return np.zeros(person.count, dtype=np.float64)
+            def _active_annual_div_signed64(yr_p):
                 c_div = _net_ssi_u.get("dividend_income", 0)
                 c_ord = _net_ssi_u.get("ordinary_dividend_income", 0)
                 c_qual = _net_ssi_u.get("qualified_dividend_income", 0)
@@ -1019,7 +1021,43 @@ class is_medicaid_ltss_income_eligible(Variable):
                     tot_d = tot_d + float(_ce_s) * _eval_ce_chain64(
                         _ce_leaf, _ce_path, yr_p, _eval_div_leaf64
                     )
-                return np.maximum(tot_d, 0.0)
+                return tot_d
+
+            def _active_annual_combined_signed64(yr_p):
+                if not _cross_ent_combined_terms:
+                    return np.zeros(person.count, dtype=np.float64)
+                tot_c = np.zeros(person.count, dtype=np.float64)
+                for _ce_s, _ce_leaf, _ce_path in _cross_ent_combined_terms:
+                    tot_c = tot_c + float(_ce_s) * _eval_ce_chain64(
+                        _ce_leaf, _ce_path, yr_p, _eval_int_leaf64
+                    )
+                return tot_c
+
+            def _active_annual_int64(yr_p):
+                if not ssi_u_includes_interest:
+                    return np.zeros(person.count, dtype=np.float64)
+                return np.maximum(_active_annual_int_signed64(yr_p), 0.0)
+
+            def _active_annual_div64(yr_p):
+                if not ssi_u_includes_dividend:
+                    return np.zeros(person.count, dtype=np.float64)
+                return np.maximum(_active_annual_div_signed64(yr_p), 0.0)
+
+            def _active_annual_int_div64(yr_p):
+                if (
+                    not ssi_u_includes_interest
+                    and not ssi_u_includes_dividend
+                    and not ssi_u_includes_combined
+                ):
+                    return np.zeros(person.count, dtype=np.float64)
+                if _cross_ent_combined_terms:
+                    return np.maximum(
+                        _active_annual_int_signed64(yr_p)
+                        + _active_annual_div_signed64(yr_p)
+                        + _active_annual_combined_signed64(yr_p),
+                        0.0,
+                    )
+                return _active_annual_int64(yr_p) + _active_annual_div64(yr_p)
 
             yr_t = target_period.this_year
             if np.any(pa_va_use_annual_u):
@@ -1030,21 +1068,45 @@ class is_medicaid_ltss_income_eligible(Variable):
                         else {}
                     )
 
-                    def _decl_src_val64(src_name, _seen=None):
+                    def _decl_src_val64(src_name, target_ent="person", _seen=None):
+                        _tgt_pop = (
+                            sim_chk.populations[target_ent]
+                            if sim_chk is not None
+                            else person
+                        )
                         if src_name in _tbs_v:
                             _sv = _tbs_v[src_name]
-                            if _sv.entity.key != "person":
-                                return _recover_cents(
-                                    sim_chk.calculate(src_name, yr_t, map_to="person")
-                                )
-                            # Recursively reconstruct unmodified declarative
-                            # aggregate variables (including pension_income ->
-                            # taxable_pension_income -> public/private leaves,
-                            # interest_income, and dividend_income) from leaf
-                            # inputs in float64 before summing.
+                            _sv_ent = _sv.entity.key
+                            _sv_pop = (
+                                sim_chk.populations[_sv_ent]
+                                if sim_chk is not None
+                                else person
+                            )
+                            _sv_ab = False
+                            try:
+                                _ab_p = parameters(yr_t).gov.abolitions
+                                _sv_ab = src_name in _ab_p and bool(_ab_p[src_name])
+                            except Exception:
+                                pass
+                            if (
+                                _sv_ab
+                                or getattr(_sv, "is_neutralized", False)
+                                or getattr(_sv, "is_deleted", False)
+                            ):
+                                return np.zeros(_tgt_pop.count, dtype=np.float64)
+                            # Recursively reconstruct declarative aggregate
+                            # variables (baseline or custom multi-hop aliases,
+                            # across person or group entities) in float64
+                            # before mapping to target_ent so gross income and
+                            # exclusions match to the last float64 bit.
                             _seen_s = set() if _seen is None else _seen
+                            _val_at_sv = None
                             if src_name not in _seen_s:
-                                _sh = person.get_holder(src_name)
+                                _sh = (
+                                    sim_chk.get_holder(src_name)
+                                    if sim_chk is not None
+                                    else person.get_holder(src_name)
+                                )
                                 _sd = _sh is not None and yr_t in _sh.get_input_periods(
                                     branch_name=branch_name
                                 )
@@ -1052,26 +1114,36 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 _sv_subs = getattr(_sv, "subtracts", None)
                                 if (
                                     not _sd
-                                    and not _is_ann_var_reformed(src_name, yr_t)
                                     and _sv.get_formula(yr_t) is None
                                     and getattr(_sv, "defined_for", None) is None
                                     and (_sv_adds is not None or _sv_subs is not None)
                                 ):
                                     _next_seen = _seen_s | {src_name}
-                                    _tot = np.zeros(person.count, dtype=np.float64)
+                                    _tot = np.zeros(_sv_pop.count, dtype=np.float64)
                                     for _ch in _expand_decl_spec(_sv_adds, yr_t):
-                                        _tot = _tot + _decl_src_val64(_ch, _next_seen)
+                                        _tot = _tot + _decl_src_val64(
+                                            _ch, _sv_ent, _next_seen
+                                        )
                                     for _ch in _expand_decl_spec(_sv_subs, yr_t):
-                                        _tot = _tot - _decl_src_val64(_ch, _next_seen)
-                                    return _tot
-                            return _recover_cents(person(src_name, yr_t))
+                                        _tot = _tot - _decl_src_val64(
+                                            _ch, _sv_ent, _next_seen
+                                        )
+                                    _val_at_sv = _tot
+                            if _val_at_sv is None:
+                                _val_at_sv = _recover_cents(_sv_pop(src_name, yr_t))
+                            if _sv_ent != target_ent and sim_chk is not None:
+                                return np.asarray(
+                                    sim_chk.map_result(_val_at_sv, _sv_ent, target_ent),
+                                    dtype=np.float64,
+                                )
+                            return _val_at_sv
                         try:
                             _pn = parameters(yr_t)
                             for _pt in str(src_name).split("."):
                                 _pn = getattr(_pn, _pt)
-                            return np.full(person.count, float(_pn), dtype=np.float64)
+                            return np.full(_tgt_pop.count, float(_pn), dtype=np.float64)
                         except Exception:
-                            return np.zeros(person.count, dtype=np.float64)
+                            return np.zeros(_tgt_pop.count, dtype=np.float64)
 
                     pa_ann_tot64 = np.zeros(person.count, dtype=np.float64)
                     for _src in _expanded_ssi_u_adds:
@@ -1087,10 +1159,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                     pa_ann_tot64 = _annual_unearned_total64(
                         person, yr_t, parameters, rep_u_val
                     )
-                pa_ann_int64 = _active_annual_int64(yr_t)
-                pa_ann_div64 = _active_annual_div64(yr_t)
                 ann_int_div_excludable = np.maximum(
-                    (pa_ann_int64 + pa_ann_div64)
+                    _active_annual_int_div64(yr_t)
                     - countable_excl_res_int_div * float(MONTHS_IN_YEAR),
                     0.0,
                 )
@@ -1133,7 +1203,11 @@ class is_medicaid_ltss_income_eligible(Variable):
                     max_(person("medicaid_ltss_dividend_income", target_period), 0)
                 ),
             )
-            mn_ssi_int_div_raw = mn_ssi_int_raw + mn_ssi_div_raw
+            mn_ssi_int_div_raw = np.where(
+                ssi_u_uses_annual_int_src & ssi_u_uses_annual_div_src,
+                _active_annual_int_div64(yr_t) / float(MONTHS_IN_YEAR),
+                mn_ssi_int_raw + mn_ssi_div_raw,
+            )
             mn_pa_int_div = np.where(
                 ssi_int_div_state & (~pa_va_use_annual_u),
                 np.maximum(mn_ssi_int_div_raw - countable_excl_res_int_div, 0.0),
@@ -1284,8 +1358,13 @@ class is_medicaid_ltss_income_eligible(Variable):
                     person("is_blind", tp_yr)
                     | person("meets_ssi_disability_criteria", tp_yr)
                 )
+                # Approved SPA VA-24-0004 (ABD medically needy § C, p. 50) &
+                # VA DMAS M0310.105: Virginia's state under-19 full earned-income
+                # disregard uses calendar birthday attainment and is independent
+                # of federal SSI's student age limit (stu_p.age_limit).
+                va_under19_full_stu = is_stu_bd & va_under19_state_student
                 is_stu_bd_age_cur = is_stu_bd & (cur_stu_age < stu_p.age_limit)
-                is_mn_student = is_stu_bd_age_cur & stu_att_cur
+                is_mn_student = (is_stu_bd_age_cur & stu_att_cur) | va_under19_full_stu
                 if np.any(is_mn_student):
                     stu_mo = float(stu_p.amount)
                     stu_cap = float(stu_p.cap)
@@ -1408,12 +1487,6 @@ class is_medicaid_ltss_income_eligible(Variable):
                     cur_stu_ex = np.minimum(
                         np.minimum(stu_mo, mn_earned),
                         np.maximum(stu_cap - used_excl, 0.0),
-                    )
-                    # Approved SPA VA-24-0004 (ABD medically needy § C, p. 50):
-                    # Virginia disregards 100% of earned income (uncapped) for
-                    # regularly attending ABD medically needy students under 19.
-                    va_under19_full_stu = (
-                        (st_t == st_vals.VA) & is_mn_student & (cur_va_age < 19)
                     )
                     mn_student_excl = np.where(
                         va_under19_full_stu,
