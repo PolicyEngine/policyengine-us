@@ -1,0 +1,10 @@
+description: Hawaii monthly Personal Needs Allowance (PNA) for nursing facility Medicaid residents under CMS-approved SPA HI-24-0012 ($75/month, superseding $50 in unamended HAR § 17-1724.1-63(b)(1)(A)).
+values:
+  2025-01-01: 75
+metadata:
+  unit: currency-USD
+  period: month
+  label: Hawaii Medicaid LTSS personal needs allowance
+  reference:
+    - title: Haw. Code R. § 17-1724.1-63(b)(1)(A) (superseded by SPA HI-24-0012)
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1724.1-INCOME-FOR-MAGI-EXCEPTED-Final-10-31-16-1.pdf

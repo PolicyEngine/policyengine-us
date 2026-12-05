@@ -796,6 +796,9 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.CT)
             | (state == states.IL)
             | (state == states.ME)
+            | (state == states.NH)
+            | (state == states.VT)
+            | (state == states.HI)
         )
         ssi_aged_thr_top = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
         b9_monthly_elder_ok = ltss_age_supplied & (b9_elder_age >= ssi_aged_thr_top)
@@ -1076,6 +1079,9 @@ class medicaid_ltss_financial_pathway(Variable):
                     | (state == states.CT)
                     | (state == states.IL)
                     | (state == states.ME)
+                    | (state == states.NH)
+                    | (state == states.VT)
+                    | (state == states.HI)
                 )
                 & (person("social_security_disability", period.this_year) > 0)
                 & ssdi_entitled_in_period
@@ -1302,6 +1308,9 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.CT)
                         | (state == states.IL)
                         | (state == states.ME)
+                        | (state == states.NH)
+                        | (state == states.VT)
+                        | (state == states.HI)
                     )
                     & institutional
                 )
@@ -2508,6 +2517,7 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.MN)
             | (state == states.MO)
             | (state == states.IL)
+            | (state == states.HI)
         )
         mn_special_income = (
             medically_needy_modeled_setting

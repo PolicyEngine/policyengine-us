@@ -10862,3 +10862,117 @@
       h3: {members: [me_300_exact_pass, me_mn_under_priv_pass, me_mn_at_priv_fail], state_code: {2026: ME}}
   output:
     is_medicaid_ltss_income_eligible: [true, true, false, true, false, true, true, false]
+
+- name: Batch 15 — New Hampshire 300% cap + NF Medicaid-rate / $591 PIL spenddown, Vermont 300% cap + 1-month spenddown ($1,375/$1,483 Chittenden PIL), and Hawaii OCN 100% HI FPL ($1,530) + $469 MNIL spenddown.
+  period: 2026-07
+  input:
+    people:
+      nh_300_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      nh_mn_pil_pass:
+        # $8,591 net - $591 PIL = $8,000 <= $8,000 NF rate -> PASS (He-W 876.01(c)).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 8_591
+        medicaid_ltss_cost_of_care: 8_000
+      nh_mn_pil_fail:
+        # $8,591.01 net - $591 PIL = $8,000.01 > $8,000 NF rate -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 8_591.01
+        medicaid_ltss_cost_of_care: 8_000
+      vt_non_chitt_pass:
+        # $9,395 gross - $20 SSI = $9,375 - $1,375 PIL = $8,000 <= $8,000 care -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 9_395
+        medicaid_ltss_cost_of_care: 8_000
+      vt_non_chitt_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 9_395.01
+        medicaid_ltss_cost_of_care: 8_000
+      vt_chitt_pass:
+        # $9,503 gross - $20 SSI = $9,483 - $1,483 Chittenden PIL = $8,000 <= $8,000 care -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        vt_medicaid_ltss_in_chittenden_county: true
+        medicaid_ltss_reported_gross_unearned_income: 9_503
+        medicaid_ltss_cost_of_care: 8_000
+      hi_ocn_pass:
+        # $1,550 gross - $20 SSI = $1,530 <= $1,530 100% HI FPL (eff. Feb. 2026) -> PASS even with $0 care.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_550
+      hi_ocn_fail_no_care:
+        # $1,550.01 - $20 = $1,530.01 > $1,530 OCN and > $469 MNIL with $0 care -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_550.01
+      hi_mn_spenddown_pass:
+        # $8,489 gross - $20 SSI = $8,469 - $469 MNIL = $8,000 <= $8,000 care -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 8_489
+        medicaid_ltss_cost_of_care: 8_000
+      hi_mn_spenddown_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 8_489.01
+        medicaid_ltss_cost_of_care: 8_000
+    marital_units:
+      m1: {members: [nh_300_pass]}
+      m2: {members: [nh_mn_pil_pass]}
+      m3: {members: [nh_mn_pil_fail]}
+      m4: {members: [vt_non_chitt_pass]}
+      m5: {members: [vt_non_chitt_fail]}
+      m6: {members: [vt_chitt_pass]}
+      m7: {members: [hi_ocn_pass]}
+      m8: {members: [hi_ocn_fail_no_care]}
+      m9: {members: [hi_mn_spenddown_pass]}
+      m10: {members: [hi_mn_spenddown_fail]}
+    households:
+      h1: {members: [nh_300_pass], state_code: {2026: NH}}
+      h2: {members: [nh_mn_pil_pass], state_code: {2026: NH}}
+      h3: {members: [nh_mn_pil_fail], state_code: {2026: NH}}
+      h4: {members: [vt_non_chitt_pass], state_code: {2026: VT}}
+      h5: {members: [vt_non_chitt_fail], state_code: {2026: VT}}
+      h6: {members: [vt_chitt_pass], state_code: {2026: VT}}
+      h7: {members: [hi_ocn_pass], state_code: {2026: HI}}
+      h8: {members: [hi_ocn_fail_no_care], state_code: {2026: HI}}
+      h9: {members: [hi_mn_spenddown_pass], state_code: {2026: HI}}
+      h10: {members: [hi_mn_spenddown_fail], state_code: {2026: HI}}
+  output:
+    is_medicaid_ltss_income_eligible: [true, true, false, true, false, true, true, false, true, false]

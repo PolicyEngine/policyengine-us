@@ -198,7 +198,10 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
             | (state == state.possible_values.MO)
             | (state == state.possible_values.CT)
             | (state == state.possible_values.IL)
-            | (state == state.possible_values.ME),
+            | (state == state.possible_values.ME)
+            | (state == state.possible_values.NH)
+            | (state == state.possible_values.VT)
+            | (state == state.possible_values.HI),
             income,
             np.maximum(income - deposits - additional_exclusion, 0.0),
         )

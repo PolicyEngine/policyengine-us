@@ -1,0 +1,24 @@
+Sources: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1719-AGED-BLIND-AND-DISABLED-GROUP-Final-10-31-16-1.pdf ; https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1724.1-INCOME-FOR-MAGI-EXCEPTED-Final-10-31-16-1.pdf ; https://humanservices.hawaii.gov/wp-content/uploads/2013/10/HAR-17-1725.1-ASSETS-FOR-MAGI-EXCEPTED-Final-Standard-LB090913-2.pdf ; https://humanservices.hawaii.gov/wp-content/uploads/2013/10/HAR-17-1730.1-MEDICALLY-NEEDY-SPENDDOWN-06.06.13-Final-kmney.pdf
+
+=== Haw. Code R. § 17-1719-11.1(a)(2)-(3) & § 17-1719-12(a) (ABD Income & Asset Standards, verbatim) ===
+"(2) Medically Needy (MN) for an individual financially ineligible for SSI benefits, but whose income is insufficient to meet medical expenses, and the standard of assistance shall be equal to fifty per cent of the 2006 federal poverty level for a household of applicable size.
+(3) Optional Categorically Needy (OCN) for an individual who is sixty-five years of age or older or whose eligibility is being determined on the basis of being disabled, and the standard of assistance shall be equal to one hundred per cent of the federal poverty level for a household of applicable size."
+"§17-1719-12(a): The personal reserve standards for an individual or two-member household shall be equal to the resource limits employed by the SSI program."
+
+=== Haw. Code R. § 17-1730.1-11(a)(2) & (b) (Unlimited ABD Spenddown Income Ceiling, verbatim) ===
+"§17-1730.1-11 Income requirements. (a) The maximum allowable countable income, prior to spenddown, determined under the provisions of chapter 17-1724.1 for eligibility under this chapter is: ... (2) For an aged, blind, or disabled individual, no maximum shall be considered. Unlimited for an aged, blind, or disabled individual.
+(b) The amount of the individual's monthly countable income that exceeds the medically needy income standard of a household of applicable size shall be the excess income amount."
+
+=== Haw. Code R. § 17-1724.1-63(b)(1)(A) & (b)(2)(A) (PNA & Flat Maximum MMMNA, verbatim) ===
+"(1) A personal needs allowance of: (A) $50 for an individual residing in a nursing facility or medical facility;
+(2) Amounts for the maintenance needs of the community spouse and dependent family member(s) of the individual meeting institutionalized level of care and receiving long term care services shall be deducted from the individual's income as follows: (A) The contribution from the individual to the community spouse shall not exceed the difference between the maximum monthly maintenance needs allowance and the gross monthly income of the community spouse. The maximum maintenance needs allowance for the community spouse is defined by federal statutes or regulations and is subject to increases by means of indexing or court order;"
+(Conflict us-hi:medicaid-ltss-pna-75-vs-unamended-50: CMS-approved State Plan Amendment HI-24-0012 raises Hawaii's nursing facility PNA to $75/month, governing over the unamended $50 printed in 2016 HAR § 17-1724.1-63(b)(1)(A).)
+
+=== Haw. Code R. § 17-1725.1-50(a) (Flat Maximum CSRA, verbatim) ===
+"§17-1725.1-50(a): ... shall be allowed to maintain countable assets up to the maximum allowed by federal statutes or regulations with provisions for increase, as allowed by the Secretary of Health and Human Services by means of indexing, court order, or fair hearing."
+
+=== Haw. Code R. § 17-1725.1-59(a), (c), & (f) (Federal Maximum Indexed Home Equity, verbatim) ===
+"§17-1725.1-59(a): An individual shall not be eligible for coverage of long-term care services if the individual's home equity interest exceeds $750,000.
+(c) The provisions of this subsection do not apply if the individual's spouse, a child under age twenty-one years, a blind child, or a disabled child is residing in the individual's home.
+(f) Effective 2011, the amount of the equity interest shall be subject to increase each calendar year based on the percentage increase in the consumer price index for all urban consumers, rounded to the nearest $1,000."
+(Conflict us-hi:medicaid-ltss-home-equity-indexed-vs-text-750k: 42 U.S.C. § 1396p(f)(1)(C) & HAR § 17-1725.1-59(f) index the $750,000 baseline printed in § 17-1725.1-59(a) to $1,130,000 in 2026.)

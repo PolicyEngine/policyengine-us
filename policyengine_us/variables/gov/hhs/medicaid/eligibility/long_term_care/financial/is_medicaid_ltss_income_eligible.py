@@ -1909,6 +1909,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                 | (st_t == st_vals.CT)
                 | (st_t == st_vals.IL)
                 | (st_t == st_vals.ME)
+                | (st_t == st_vals.NH)
+                | (st_t == st_vals.VT)
+                | (st_t == st_vals.HI)
             )
             _ref_ci_st = (st_t == st_vals.MD) | _b11_st_t
             if _reformed_md_ci is not None:
@@ -4128,6 +4131,79 @@ class is_medicaid_ltss_income_eligible(Variable):
                     <= np.round(me_months * (me_rate_offset64 + cur_mn_exp64), 6)
                 )
             )
+        # New Hampshire (N.H. Code Admin. R. He-W 854.02(f), 854.15, 854.16(a),
+        # 858.04(b), 858.05(a)-(c), 876.01(b)-(c), 878.01):
+        # Hybrid 300% nursing facility cap (<= $2,982; no Miller Trust) +
+        # medically needy NF eligibility when net income (gross unearned +
+        # earned after $65+1/2 or $85+1/2 blind disregard; no $13 standard
+        # disregard per He-W 854.16(a)) <= monthly Medicaid NF rate, OR
+        # in-and-out medically needy spenddown to $591 PIL (Table 600.11)
+        # using NF cost of care + incurred medical expenses (He-W 876.01(c)).
+        nh_institutional_mn_eligible = np.zeros(person.count, dtype=bool)
+        if np.any((state == states.NH) & (setting == settings.INSTITUTIONAL)):
+            nh_coc64 = np.where(nc_is_hosp_cur, 0.0, cur_coc64)
+            nh_is_blind = np.asarray(person("is_blind", period.this_year), dtype=bool)
+            nh_e_base = np.where(nh_is_blind, 85.0, 65.0)
+            nh_net_u64 = np.maximum(cur_wi_gross_ci - cur_mn_earned64, 0.0)
+            nh_net_e64 = 0.5 * np.maximum(cur_mn_earned64 - nh_e_base, 0.0)
+            nh_net64 = nh_net_u64 + nh_net_e64
+            nh_pil = float(p.nh.medically_needy.income_level)
+            nh_stage1 = (nh_coc64 > 0.0) & (
+                np.round(nh_net64, 6) <= np.round(nh_coc64, 6)
+            )
+            nh_stage2 = np.round(np.maximum(nh_net64 - nh_pil, 0.0), 6) <= np.round(
+                nh_coc64 + cur_mn_exp64, 6
+            )
+            nh_institutional_mn_eligible = (
+                (state == states.NH)
+                & (setting == settings.INSTITUTIONAL)
+                & (nh_stage1 | nh_stage2)
+            )
+        # Vermont (13-001-002 Code Vt. R. §§ 8.05(k)(3), 8.06; 13-001-005
+        # § 30.02(c)): Hybrid 300% Institutional Income Standard (<= $2,982;
+        # no Miller Trust) + 1-month LTC medically needy spenddown of
+        # SSI-method countable income over Protected Income Level ($1,375
+        # outside Chittenden County / $1,483 inside Chittenden County in 2026)
+        # offset by monthly LTC cost of care + incurred medical expenses.
+        vt_institutional_mn_eligible = np.zeros(person.count, dtype=bool)
+        if np.any((state == states.VT) & (setting == settings.INSTITUTIONAL)):
+            vt_coc64 = np.where(nc_is_hosp_cur, 0.0, cur_coc64)
+            vt_chitt = np.asarray(
+                person("vt_medicaid_ltss_in_chittenden_county", period), dtype=bool
+            )
+            vt_pil = np.where(
+                vt_chitt,
+                float(p.vt.medically_needy.income_level.chittenden),
+                float(p.vt.medically_needy.income_level.outside_chittenden),
+            )
+            vt_institutional_mn_eligible = (
+                (state == states.VT)
+                & (setting == settings.INSTITUTIONAL)
+                & (
+                    np.round(np.maximum(cur_abd_mn_ci - vt_pil, 0.0), 6)
+                    <= np.round(vt_coc64 + cur_mn_exp64, 6)
+                )
+            )
+        # Hawaii (Haw. Code R. §§ 17-1719-11.1(a)(2)-(3), 17-1730.1-11 to -13):
+        # Pure institutional OCN (100% current HI FPL: $1,500 Jan 2026 / $1,530
+        # eff. Feb. 2026) + Medically Needy spenddown (no 300% cap, no Miller
+        # Trust; unlimited ABD pre-spenddown income ceiling) over $469 MNIL
+        # (50% of 2006 HI FPL), offset by monthly LTC cost of care + incurred
+        # medical expenses.
+        hi_institutional_mn_eligible = np.zeros(person.count, dtype=bool)
+        if np.any((state == states.HI) & (setting == settings.INSTITUTIONAL)):
+            hi_coc64 = np.where(nc_is_hosp_cur, 0.0, cur_coc64)
+            hi_ocn = float(p.hi.medically_needy.ocn_income_level)
+            hi_mnil = float(p.hi.medically_needy.income_level)
+            hi_ocn_ok = np.round(cur_abd_mn_ci, 6) <= np.round(hi_ocn, 6)
+            hi_mn_ok = np.round(
+                np.maximum(cur_abd_mn_ci - hi_mnil, 0.0), 6
+            ) <= np.round(hi_coc64 + cur_mn_exp64, 6)
+            hi_institutional_mn_eligible = (
+                (state == states.HI)
+                & (setting == settings.INSTITUTIONAL)
+                & (hi_ocn_ok | hi_mn_ok)
+            )
         # Maryland (COMAR 10.09.24.07G(1)/J(26), .10B, .10D(2)(f), .10D(6),
         # .10-1C(3)(b), Md. Health-General § 15-122.3, SPA MD-16-0003,
         # Transmittal No. 312, Maryland Coverage Group Guide p. 9, Maryland
@@ -4827,5 +4903,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                 | ct_institutional_mn_eligible
                 | il_institutional_mn_eligible
                 | me_institutional_mn_eligible
+                | nh_institutional_mn_eligible
+                | vt_institutional_mn_eligible
+                | hi_institutional_mn_eligible
             )
         )

@@ -133,6 +133,9 @@ class medicaid_ltss_csra(Variable):
         connecticut = state == states.CT
         illinois = state == states.IL
         maine = state == states.ME
+        new_hampshire = state == states.NH
+        vermont = state == states.VT
+        hawaii = state == states.HI
         floor = select(
             [
                 (state == states.TX)
@@ -162,7 +165,8 @@ class medicaid_ltss_csra(Variable):
                 | utah
                 | montana
                 | north_dakota
-                | missouri,
+                | missouri
+                | new_hampshire,
                 state == states.DE,
                 washington,
                 south_carolina,
@@ -356,6 +360,15 @@ class medicaid_ltss_csra(Variable):
         me_pre_1989 = maine & person(
             "me_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
         )
+        nh_pre_1989 = new_hampshire & person(
+            "nh_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        vt_pre_1989 = vermont & person(
+            "vt_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        hi_pre_1989 = hawaii & person(
+            "hi_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
         start_year = person(
             "wa_medicaid_ltss_most_recent_institutionalization_start_year", period
         )
@@ -404,7 +417,10 @@ class medicaid_ltss_csra(Variable):
                 | mo_pre_1989
                 | ct_pre_1989
                 | il_pre_1989
-                | me_pre_1989,
+                | me_pre_1989
+                | nh_pre_1989
+                | vt_pre_1989
+                | hi_pre_1989,
                 # Candidate: us-ma:medicaid-ltss-csra-unindexed-regulation
                 # Candidate: us-mn:medicaid-ltss-csra-unindexed-statute
                 florida
@@ -414,7 +430,9 @@ class medicaid_ltss_csra(Variable):
                 | wyoming
                 | massachusetts
                 | minnesota
-                | maine,
+                | maine
+                | vermont
+                | hawaii,
                 illinois,
                 louisiana,
                 nevada,
@@ -483,6 +501,9 @@ class medicaid_ltss_csra(Variable):
             | connecticut
             | illinois
             | maine
+            | new_hampshire
+            | vermont
+            | hawaii
         )
         valid_onset = (
             (start_year >= 1)

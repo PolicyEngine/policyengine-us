@@ -504,6 +504,9 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.CT)
             | (state == states.IL)
             | (state == states.ME)
+            | (state == states.NH)
+            | (state == states.VT)
+            | (state == states.HI)
         )
         if np.any(b10_qit_state):
             sim_qit = getattr(person, "simulation", None)
@@ -839,6 +842,9 @@ class medicaid_ltss_individual_countable_income(Variable):
                 | (state == states.CT)
                 | (state == states.IL)
                 | (state == states.ME)
+                | (state == states.NH)
+                | (state == states.VT)
+                | (state == states.HI)
                 | (state == states.CO)
                 | (state == states.NV)
             )
@@ -997,6 +1003,9 @@ class medicaid_ltss_individual_countable_income(Variable):
                 | (state == states.CT)
                 | (state == states.IL)
                 | (state == states.ME)
+                | (state == states.NH)
+                | (state == states.VT)
+                | (state == states.HI)
             )
             unearned = where(
                 in_used_annual_unearned,
@@ -1277,6 +1286,9 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.CT)
             | (state == states.IL)
             | (state == states.ME)
+            | (state == states.NH)
+            | (state == states.VT)
+            | (state == states.HI)
         )
         va_aa_excluded = where(
             va_aa_state,
@@ -1369,6 +1381,9 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.CT)
             | (state == states.IL)
             | (state == states.ME)
+            | (state == states.NH)
+            | (state == states.VT)
+            | (state == states.HI)
         )
         # Rhode Island 210-RICR-50-00-6 § 6.4(F) excludes qualifying LTCI
         # distributions in state SSI-method medically needy budgeting, but

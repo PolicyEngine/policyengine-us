@@ -1,0 +1,26 @@
+Sources: https://www.law.cornell.edu/regulations/vermont/13-002-Code-Vt-R-13-001-002-X ; https://www.law.cornell.edu/regulations/vermont/13-004-Code-Vt-R-13-001-004-X ; https://www.law.cornell.edu/regulations/vermont/13-005-Code-Vt-R-13-001-005-X
+
+=== 13-001-002 Code Vt. R. § 8.05(k)(3) (HBEE Part 2: Institutional Income Standard & Resources, verbatim) ===
+"(3) Individual living in a medical institution eligible under a special income level. An aged, blind or disabled individual who is living in a medical institution and who:
+(i) Has lived in an institution for at least 30 consecutive days;
+(ii) Has MABD income for the individual's financial responsibility group (as defined in § 29.03) that does not exceed 300 percent of the maximum SSI federal payment to an individual living independently in the community (institutional income standard (IIS));
+(iii) Has MABD resources for the individual's financial responsibility group that is at or below the SSI/AABD maximum for the individual's Medicaid group (as defined in § 29.04), except that if an individual's resources are in excess of the SSI/AABD maximum and the individual has a spouse, a resource evaluation process of assessment and allocation must be performed at the beginning of the individual's first continuous period of long-term care, as set forth in § 29.10(e); and
+(iv) Meets the MABD non-financial criteria."
+
+=== 13-001-005 Code Vt. R. § 29.10(e)(2)(i) (HBEE Part 5: Flat Maximum CSRA, verbatim) ===
+"(2) Allocation of resources for individuals with community spouses
+(i) An allocation of resources is completed at the time of the IS's application for Medicaid coverage of long-term care services and supports under MABD, as follows:
+(A) The total countable resources of the couple are determined at the time of the application for Medicaid coverage of long-term care services and supports under MABD, regardless of which spouse has an ownership interest in the resource;
+(B) The greatest of the following is deducted:
+(I) CSRA maximum;
+(II) Amount set by a fair hearing, or
+(III) Amount transferred from the IS to the CS under a court order.
+(ii) The remaining resources allocated to the IS are compared to the resource maximum for one to determine whether or not the IS passes the MABD resource test."
+
+=== 13-001-005 Code Vt. R. § 30.02(c)(1) (HBEE Part 5: 1-Month LTC Spenddown, verbatim) ===
+"(c) One-month accounting period for long-term care living arrangement
+(1) A one-month accounting period is used to determine spenddown requirements for an individual in a long-term care living arrangement."
+
+=== 13-001-004 Code Vt. R. § 24.04(e)(1)(i)(D) (HBEE Part 4: MMMNA Excess Shelter Drafting Omission, verbatim) ===
+"(D) The standard community spouse income allocation equals 150 percent of the FPL for two. The actual community spouse income allocation equals the standard allocation plus any amount by which actual shelter expenses of the community spouse exceed the standard allocation, up to a maximum amount. The maximum community spouse income allocation equals a maximum provided by the federal government each year by November 1st."
+(Conflict us-vt:medicaid-ltss-mmmna-shelter-threshold-omits-30-percent: 42 U.S.C. § 1396r-5(d)(4) mandates that excess shelter expenses are those exceeding 30 percent of the basic 150% FPL standard ($793.125 Jan-Jun / $811.50 Jul-Dec 2026), governing over HBEE § 24.04(e)(1)(i)(D)'s drafting omission of "30 percent of".)
