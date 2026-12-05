@@ -35,7 +35,14 @@ class medicaid_ltss_excluded_impairment_related_work_expenses(Variable):
 
         state = person.household("state_code", period)
         states = state.possible_values
-        b9_state = (state == states.MI) | (state == states.WI) | (state == states.RI)
+        b9_state = (
+            (state == states.MI)
+            | (state == states.WI)
+            | (state == states.RI)
+            | (state == states.NC)
+            | (state == states.KS)
+            | (state == states.NE)
+        )
         disabled = person("meets_ssi_disability_criteria", period.this_year) | (
             b9_state & (person("social_security_disability", period.this_year) > 0)
         )

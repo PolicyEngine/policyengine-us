@@ -212,6 +212,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.LA)
             | (state == states.WV)
             | (state == states.MD)
+            | (state == states.NC)
+            | (state == states.KS)
+            | (state == states.NE)
         )
         individual_ssi_resource_state = texas_or_delaware | (
             transfer_window_state
@@ -220,6 +223,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & (state != states.MI)
             & (state != states.RI)
             & (state != states.MD)
+            & (state != states.NC)
+            & (state != states.KS)
+            & (state != states.NE)
         )
         # Rhode Island 210-RICR-50-00-1 § 1.9(A)(1)(a)-(b): SSI-eligible
         # beneficiaries (cash SSI recipients and confirmed § 1619(b)
@@ -281,6 +287,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 (state == states.MD)
                 & (pathway != pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
                 & (assistance_unit_size == 1),
+                (state == states.NC) & (assistance_unit_size == 1),
+                (state == states.KS) & (assistance_unit_size == 1),
+                (state == states.NE) & (assistance_unit_size == 1),
             ],
             [
                 ssi_resource_limit.individual,
@@ -294,6 +303,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 p.pa.resources.nmp_individual,
                 p.md.resources.medically_needy_individual,
                 p.md.resources.categorically_needy_individual,
+                p.nc.resources.individual,
+                p.ks.resources.individual,
+                p.ne.resources.individual,
             ],
             default=0,
         )
@@ -623,6 +635,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.RI)
             | (state == states.WV)
             | (state == states.MD)
+            | (state == states.NC)
+            | (state == states.KS)
+            | (state == states.NE)
         )
         csra_floor64 = select(
             [state == states.DE, state == states.SC, state == states.WI],
@@ -692,6 +707,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         md_pre_1989 = (state == states.MD) & person(
             "md_medicaid_ltss_first_institutionalized_before_oct_1989", period
         )
+        nc_pre_1989 = (state == states.NC) & person(
+            "nc_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        ks_pre_1989 = (state == states.KS) & person(
+            "ks_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        ne_pre_1989 = (state == states.NE) & person(
+            "ne_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
         exact_snapshot_active = (
             has_snapshot_cents
             & federal_range_snapshot_state
@@ -712,6 +736,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & ~la_pre_1989
             & ~wv_pre_1989
             & ~md_pre_1989
+            & ~nc_pre_1989
+            & ~ks_pre_1989
+            & ~ne_pre_1989
             & ~csra_row_explicit
             & (not csra_reformed)
         )
@@ -1021,6 +1048,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.LA)
             | (state == states.WV)
             | (state == states.MD)
+            | (state == states.NC)
+            | (state == states.KS)
+            | (state == states.NE)
         )
         continuing_applicant_resources = where(
             any_continuing_cents,
@@ -1055,6 +1085,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.LA)
             | (state == states.WV)
             | (state == states.MD)
+            | (state == states.NC)
+            | (state == states.KS)
+            | (state == states.NE)
         )
         raw_refusal = np.asarray(
             person("medicaid_ltss_community_spouse_refusal_exception", period),
@@ -1073,6 +1106,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.LA)
             | (state == states.WV)
             | (state == states.MD)
+            | (state == states.NC)
+            | (state == states.KS)
+            | (state == states.NE)
         )
         if np.any(no_carryforward_refusal_state & raw_refusal):
             sim_ref = getattr(person, "simulation", None)
@@ -1202,9 +1238,53 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | ri_pre_1989
             | la_pre_1989
             | wv_pre_1989
-            | md_pre_1989,
+            | md_pre_1989
+            | nc_pre_1989
+            | ks_pre_1989
+            | ne_pre_1989,
             (assistance_unit_size == 1) & no_community_spouse_eligible,
             community_spouse_eligible,
+        )
+        # 477 Neb. Admin. Code ch. 24 § 001.02B4 vs. ch. 26 § 003.03(D):
+        # For spouses living apart and both in a specified institutional living
+        # arrangement (ch. 24 § 001.02B4, default), combined countable resources
+        # must be strictly below $8,000 AND each spouse is evaluated individually
+        # against the $4,000 standard (so [$4,001, $3,998] returns [False, True],
+        # while [$4,000, $4,000] fails < $8,000 for both). When a couple
+        # transitions out of spousal impoverishment coverage under ch. 26
+        # § 003.03(D) (ne_medicaid_ltss_exiting_spousal_impoverishment), both
+        # spouses must have <= $4,000 (allowing [$4,000, $4,000], failing
+        # [$4,000, $4,001] and [$4,001, $3,998] for both).
+        ne_setting_res = person("medicaid_ltss_setting", period)
+        ne_both_inst = (
+            (state == states.NE)
+            & (person.marital_unit.nb_persons() == 2)
+            & (~has_community_spouse)
+            & (
+                person.marital_unit.sum(
+                    ne_setting_res == ne_setting_res.possible_values.INSTITUTIONAL
+                )
+                == 2
+            )
+        )
+        ne_exiting_si = person.marital_unit.any(
+            np.asarray(
+                person("ne_medicaid_ltss_exiting_spousal_impoverishment", period),
+                dtype=bool,
+            )
+        )
+        ne_combined_res64 = person.marital_unit.sum(resources64)
+        ne_combined_cap64 = 2.0 * resource_limit64
+        ne_both_inst_ok = where(
+            ne_exiting_si,
+            person.marital_unit.all(no_community_spouse_eligible),
+            no_community_spouse_eligible
+            & (np.round(ne_combined_res64, 6) < np.round(ne_combined_cap64, 6)),
+        )
+        no_community_spouse_eligible = where(
+            ne_both_inst,
+            ne_both_inst_ok,
+            no_community_spouse_eligible,
         )
         modeled_pathway = pathway != pathways.UNMODELED
         return modeled_pathway & where(

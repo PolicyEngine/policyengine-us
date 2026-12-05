@@ -1,0 +1,89 @@
+Source: https://www.law.cornell.edu/regulations/north-carolina/10A-N-C-Admin-Code-23E-0202 ; https://www.law.cornell.edu/regulations/north-carolina/10A-N-C-Admin-Code-23E-0203 ; https://www.oah.nc.gov/documents/rules/rrc/05162019-div-health-benefits-technical-changes/download#page=27 ; https://www.medicaid.gov/medicaid/spa/downloads/NC-23-0048.pdf#page=4 ; https://policies.ncdhhs.gov/wp-content/uploads/MA-2252-Non-MAGI-Income-1.pdf ; https://policies.ncdhhs.gov/wp-content/uploads/MA-2270-LTC-Need-and-Budgeting-ADA-Tested.pdf ; https://policies.ncdhhs.gov/wp-content/uploads/MA-2231-CSRP-1.pdf ; https://policies.ncdhhs.gov/wp-content/uploads/ma-2242-Home-Equity-Value-For-Evaluating-Instititional-Services.pdf ; https://policies.ncdhhs.gov/wp-content/uploads/Change-Notice-08-2026-Spousal-Impoverishment.docx.pdf ; https://policies.ncdhhs.gov/wp-content/uploads/CN-03-26-abd.pdf
+Extracted: Verbatim North Carolina 10A NCAC 23E .0202/.0203 and NC DHHS ABD Medicaid Manual MA-2252 (eff. Apr. 1, 2026), MA-2270 (rev. June 16, 2026), MA-2231, MA-2242 (rev. Dec. 8, 2025), and Change Notice 08-26 (June 16, 2026) on 2026-12-04
+
+=== 10A NCAC 23E .0202(a) & .0203(c) (SSI Title XVI § 1634 Methodology) ===
+10A N.C. Admin. Code 23E .0202(a):
+"North Carolina has contracted with the Social Security Administration under Section 1634 of the Social Security Act to provide Medicaid to all SSI recipients. Except as specified in Paragraphs (j) and (k) of this Rule, the resources that are counted for Medicaid eligibility for individuals under any aged, blind, and disabled coverage group shall be determined based on standards and methodologies in Title XVI of the Social Security Act, which is incorporated by reference including all subsequent amendments and editions."
+
+10A N.C. Admin. Code 23E .0203(c):
+"For aged, blind, and disabled cases, income counted in the determination of financial eligibility shall be based on standards and methodologies in Title XVI of the Social Security Act."
+
+=== NC DHHS MA-2252 (Non-MAGI Medicaid Income/Reserve Limits, Effective April 1, 2026) ===
+"MA-2252, NON- MAGI MEDICAID INCOME/RESERVE LIMITS
+Effective: April 1, 2026
+MAABD-N: 1 -> $1,330; 2 -> $1,804
+MAABD-M: 1 -> $242; 2 -> $317
+Reserve: MAABD: 1 -> $2,000; 2 -> $3,000"
+
+=== NC DHHS MA-2270 (Long Term Care Need and Budgeting, Revised 06/16/2026 — Change No. 08-26) ===
+Section II.A (Continuous Period of Institutionalization):
+"The a/b must have begun a continuous period of institutionalization (CPI). The definition of CPI is 30 consecutive days in a medical facility or combination of two or more medical facilities. If the individual in one of these facilities is discharged home or to an adult care home during the first 30 days, there is no CPI."
+
+Section V.A (Whose Income to Count):
+"1. Count only the a/b's income in determining financial eligibility when the a/b does not have a spouse, or the a/b is an institutionalized disabled child.
+2. Count only the a/b's income when the a/b is married but the spouse remains in a private living arrangement, or in a separate LTC facility, or they share a LTC room but only one spouse requests Medicaid to pay for cost of care.
+3. Count both spouse's income when they share a room in a facility and both request Medicaid to pay for cost of care."
+
+Section V.B (Establish Financial Eligibility — Step I):
+"2. Facility's Private Rate (DHB-5008, SUPPLEMENT B, Step I., B.)
+When the a/b's gross income is greater than the Medicaid reimbursement rate for the facility, determine if net income (after exclusions) is less than the facility's private rate. Contact the facility to establish the facility's private rate for 31 days. Compare net income to the facility's private rate to establish whether financial eligibility exists.
+a. Determine Net Countable Income From gross income subtract:
+(1) PLA exclusions, deductions, disregards, exemptions, and the MN PLA maintenance allowance.
+...
+b. Compare net countable income to private rate for 31 days.
+(1) If net countable income is less than or equal to the facility's private rate, the person is financially eligible. Proceed to Step II to determine the patient monthly liability.
+3. Needs Test Using All Other Predictable Medical Expenses (DHB-5008, SUPPLEMENT B Step I., C.)
+Use the same net countable income calculated in 2., above and:
+a. Subtract the facility's private rate for 31 days.
+b. Compare the amount left to the total amount of predictable medical expenses that will not be covered by the nursing facility.
+(1) If the predictable medical expenses are equal to or greater than the income, financial eligibility exists. Proceed to STEP II."
+
+Section V.C.3 (Personal Needs Allowance):
+"The total deduction for all four types of personal needs allowances cannot exceed the PLA medically needy full maintenance level for the budget unit. This means $242 for an individual or $317 for a couple who share the same room, and both receive Medicaid to pay for cost of care.
+a. Personal Needs Allowance (PNA)
+(1) $70 for an institutionalized individual, or
+(2) $140 for a married couple who share a room."
+
+Section V.C.9 (Step II — Calculate the PML; 10A NCAC 23E .0209-.0210; Approved SPA NC-23-0048 p. 4):
+"9. Calculate the PML
+Income remaining after making above deductions must be less than the facility's Medicaid reimbursement rate for 31 days.
+a. If the remaining income is equal to or greater than the Medicaid reimbursement rate, the a/b is ineligible for help with cost of care."
+
+MA-2270 p. 15 & Change Notice 08-26 (Rounded Spousal Allowance Table vs. 42 U.S.C. § 1396r-5(d)(3)):
+"Maximum Spousal Allowance Cap: $4,067" (rounded whole-dollar figure in MA-2270 p. 15; federal statutory maximum cap under 42 U.S.C. § 1396r-5(d)(3)(C) is $4,066.50 in 2026).
+
+=== NC DHHS MA-2231 (Community Spouse Resource Protection) vs. 42 U.S.C. § 1396r-5(c)(1)(A) ===
+MA-2231 § I.1.c:
+"c. Began his first continuous period of institutionalization (CPI) on or after October 1, 1989."
+MA-2231 § II / V:
+"The minimum CSRA is $32,532."
+"Do not change the protected amount for the CUSP (CSRA), unless minimum/maximum was used and that amount has been increased in policy since the assessment. Use the minimum/maximum in effect at the point that eligibility is established."
+Conflict (us-nc:medicaid-ltss-mcca-effective-date): 42 U.S.C. § 1396r-5(c)(1)(A) applies MCCA spousal impoverishment to continuous periods of institutionalization beginning on or after September 30, 1989, whereas NC MA-2231 § I.1.c states October 1, 1989. PolicyEngine US follows federal statute (September 30, 1989).
+
+=== NC DHHS MA-2242 (Home Equity Value, Revised 12/8/2025 — Change No. 11-25) vs. DRA 2005 § 6014(b) ===
+"For applications for institutional services taken on or after January 1, 2026, the individual's equity interest in their home cannot exceed $752,000. This also applies to future redeterminations of these applicants."
+"The home equity provision does not apply to individuals who:
+A. Applied and were determined eligible before November 1, 2007, and have no break in institutional services eligibility after November 1, 2007"
+"Do not apply this policy if the spouse of the individual, the individual's child under 21, or the individual's blind or disabled child of any age resides in the home."
+Conflict (us-nc:medicaid-ltss-home-equity-grandfathering-cutoff): DRA 2005 § 6014(b) (Pub. L. 109-171) sets the federal home-equity effective date at January 1, 2006 (grandfathering pre-January 1, 2006 applications), whereas NC MA-2242 § I.A states November 1, 2007. PolicyEngine US follows federal statute (January 1, 2006).
+
+=== NC Change Notice 08-26 (2026 Spousal Impoverishment Standards, June 16, 2026, eff. July 1, 2026) vs. 42 U.S.C. § 1396r-5(d)(3) ===
+"MA-2270.VI. B.2., The basic spousal allowance increased from $2644 to $2705."
+"MA-2270 VI. C.2., The monthly shelter standard increased from $794 to $812."
+"MA-2270 VII. A.2., The maximum monthly dependent allowance increased from $882 to $902."
+Conflict (us-nc:medicaid-ltss-mmmna-rounding): 42 U.S.C. § 1396r-5(d)(3)(A)-(B) and CMS 2026 CIBs compute exact federal standards ($2,643.75 basic / $793.13 shelter Jan-Jun 2026; $2,705.00 basic / $811.50 shelter eff. July 1, 2026; $4,066.50 max cap), whereas NC Change Notice 08-26 rounds to whole dollars ($2,644 / $794 and $2,705 / $812). PolicyEngine US follows federal statutory figures.
+
+=== NC DHB-5008B (01/25, p. 1 — Step I C Private-Rate Need Test & Step II) ===
+STEP I C. NEED TEST AT FACILITY'S PRIVATE RATE FOR 31 DAYS
+1. If the gross monthly income of the b.u. is greater than the facility's unique MRR for 31 days, compute the following:
+a. Gross Income of the b.u.
+b. Subtract exclusions, deductions, disregards and exemptions (include mandatory withholding)
+c. Subtract MN PLA maintenance allowance for number in b.u.
+d. Subtract facility's private rate for 31 days
+e. Result — 2. If there is NO EXCESS income in 1.e. above, client is in need. Go to Step II now to determine if the a/r is eligible for help with cost of care.
+
+=== NC DHHS MA-2270 V.C.3 (pp. 6-7 — Combined $242 PNA Cap & ICF-MR Work Incentive), VI.A.7/VI.B.1 (p. 13 — Verified Spouse Income & Made-Available Cap), XI.A.4.a (p. 30 — Continuing Acute Hospital Inpatient PML) ===
+V.C.3: "The total deduction for all four types of personal needs allowances cannot exceed the PLA medically needy full maintenance level for the budget unit. This means $242 for an individual or $317 for a couple who share the same room, and both receive Medicaid to pay for cost of care."
+V.C.3.d: "Personal Needs Allowance for work incentive: This is limited to ICF-MR beneficiaries who have earned income from work activities... Monthly Net Wages: $1.00 to $100.99 -> All up to $50.00; $101.00 to $200.99 -> $80.00; $201.00 to $300.99 -> $130.00; $301.00 and greater -> $212.00."
+VI.B.1: "Verify the community spouse's gross monthly income (including SSI, Special Assistance, or Work First). Do not calculate this allowance until the community spouse's income has been verified."
+XI.A.4.a: "Timely notice is required to budget LTC and assign PML to an authorized PLA beneficiary who remains in a general hospital and continues to receive acute care for more than thirty continuous days (a continuous period of institutionalization)."

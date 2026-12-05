@@ -1,0 +1,13 @@
+description: Nebraska categorically needy aged, blind, and disabled monthly income limit for a household of one (100 percent of FPL; NE DHHS 477-000-012).
+values:
+  2025-01-01: 1304.17
+  2026-01-01: 1330
+metadata:
+  unit: currency-USD
+  period: month
+  label: Nebraska Medicaid LTSS categorically needy ABD monthly income limit (1 person)
+  reference:
+    - title: NE DHHS Appendix 477-000-012 (Program Standards, rev. Oct. 29, 2026)
+      href: https://dhhs.ne.gov/Documents/477-000-012.pdf
+    - title: 477 Neb. Admin. Code ch. 25 § 002.01 (When Applicable)
+      href: https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-25-SS-002

@@ -40,10 +40,16 @@ class medicaid_ltss_cost_of_care(Variable):
         "Manual §§ 1000.2, 1000.6, 1000.8; Maryland Coverage Group Guide p. 9; "
         "COMAR 10.09.24.10D(8) L99 spend-down covers non-LTSS State Plan "
         "services only and excludes LTC facility cost of care), excluding "
-        "acute-care hospital stays under 42 CFR § 435.831(g)(1). In "
-        "explicit-month spenddown states (MI, WI, RI, LA, WV, MD), prior-month "
-        "cost-of-care inputs are not carried forward. This value is supplied "
-        "as an input rather than derived and does not represent a Medicaid "
+        "acute-care hospital stays under 42 CFR § 435.831(g)(1); North "
+        "Carolina, Kansas, and Nebraska project only non-acute NF/ICF-IID "
+        "institutional care at the Medicaid reimbursement rate (not acute-care "
+        "hospital stays per 42 CFR § 435.831(g)(1), 10A NCAC 23E .0209-.0210, "
+        "K.A.R. 129-6-54 / 129-6-111, and 477 NAC ch. 22 § 005 — supply actual "
+        "incurred acute hospital bills via medicaid_ltss_medically_needy_expenses). "
+        "In explicit-month spenddown states (MI, WI, RI, LA, WV, MD, NC, KS, NE), "
+        "prior-month cost-of-care inputs are not carried forward. This value "
+        "is supplied as an input rather than derived and does not represent a "
+        "Medicaid "
         "benefit amount or patient liability."
     )
     reference = (
@@ -55,4 +61,7 @@ class medicaid_ltss_cost_of_care(Variable):
         "https://rules.sos.ri.gov/regulations/part/210-50-00-2",
         "https://www.medicaid.gov/medicaid/spa/downloads/WV-25-0003.pdf#page=11",
         "https://regs.maryland.gov/us/md/exec/comar/10.09.24.10",
+        "https://www.law.cornell.edu/regulations/north-carolina/10A-N-C-Admin-Code-23E-0203",
+        "https://www.law.cornell.edu/regulations/kansas/K-A-R-129-6-111",
+        "https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-22-SS-005",
     )

@@ -1,0 +1,46 @@
+Source: https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-22-SS-005 ; https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-24-SS-001 ; https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-25-SS-002 ; https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-25-SS-003 ; https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-26-SS-003 ; https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-26-SS-004 ; https://dhhs.ne.gov/Documents/477-000-012.pdf ; https://dhhs.ne.gov/Documents/477-000-014.pdf ; https://dhhs.ne.gov/Documents/477-000-029.pdf ; https://dhhs.ne.gov/Documents/477-000-045.pdf
+Extracted: Verbatim 477 Neb. Admin. Code ch. 22, 24, 25 (amended eff. 1/20/2025), 26 and NE DHHS Appendix 477-000-012 (rev. Oct. 29, 2026), 477-000-014, 477-000-029 (rev. May 8, 2026), and 477-000-045 (rev. Aug. 6, 2025) on 2026-12-04
+
+=== 477 Neb. Admin. Code ch. 25 §§ 002 & 003 (Institutional Medically Needy / Share of Cost, Amended eff. 1/20/2025) ===
+"002.01 WHEN APPLICABLE. Children, parents or caretaker relatives, pregnant women, and the aged, blind, and disabled who have income above the limit for categorical eligibility may be eligible for Medicaid with a share of cost if a medical need exists or can be reasonably expected to exist. A medical need exists if medical costs for the financial unit exceed the Medically Needy Income Limit (MNIL) for the unit size."
+"002.02 BUDGET. A budget or system must be used to determine eligibility for medically needy individuals. Each month is determined separately."
+"002.03(B) MEDICALLY NEEDY AGED, BLIND, AND DISABLED. The treatment of income and resources for individuals who are aged, blind, or disabled is based on the methodology of the Supplemental Security Income (SSI) program."
+"003.03 MEDICALLY NEEDY RESIDING IN MEDICAL INSTITUTIONS. A medically needy individual who resides in a medical institution may establish a medical need using a reasonable projection of institutional expenses."
+
+=== 477 Neb. Admin. Code ch. 22 § 005 (ABD Earned & General Income Disregards) ===
+"005.01(B)(i) AGED, BLIND, AND DISABLED (ABD) CLIENTS. For categories of eligibility where age, blindness, or disability are an eligibility factor, earned income receives the following disregards:
+(1) Aged or disabled clients deduct $65 from the gross amount of earned income. The remainder is divided by two to arrive at the countable amount used to determine eligibility; or
+(2) Blind or blind-aged clients deduct $85 from the gross amount of earned income. The remainder is divided by two to arrive at the countable amount used to determine eligibility."
+"005.03(A) $20 GENERAL DISREGARD. The first $20 of income is not counted in determining eligibility. The disregard is applied first to any unearned income. Any remaining amount is applied to earned income."
+"005.03(B) MEDICAL INSURANCE PREMIUMS. The amount paid for private health insurance premiums is deducted from countable income in determining eligibility. The client or a financially responsible relative must be responsible for payment of the premium. The insurance policy must be a health insurance policy which pays for medical services or treatments, and the amount of income producing policies does not receive this income deduction. This deduction is not used for Medicare premiums. This disregard does not apply to individuals eligible as medically needy. For medically needy individuals, the amount of health insurance premiums is deducted from any share of cost due." (Also Approved SPA NE-19-0005 p. 56.)
+
+=== NE DHHS 477-000-012 (Program Standards, Rev. October 29, 2026, eff. 1/1/2026) ===
+"Medically Needy, ABD/OMB, MSP/QMB and ABD/QMB Income Limits:
+HH SIZE 1: MNIL MA = $392; ABD/OMB (100% FPL) = $1,330
+HH SIZE 2: MNIL MA = $392; ABD/OMB (100% FPL) = $1,804"
+"Resource Limits:
+AABD/MA: HH SIZE 1 = $4,000; HH SIZE 2 = $6,000"
+"Facility Standard of Need - Effective 1/1/26:
+NURSING HOME: $75 Personal Needs; Vets Personal Needs $90 (Excl.)"
+"Spousal Impoverishment (Effective 1/1/26):
+MIN Reserved Amount (IM-73): $32,532; MAX Reserved Amount (IM-73): $162,660
+Community Spouse 150% FPL: $2,644 (7/1/25-6/30/26) / $2,705 (eff. 7/1/26)
+Excess Shelter Limit: $794 (7/1/25-6/30/26) / $812 (eff. 7/1/26)
+Max Maintenance Allowance for Ineligible Spouse: $4,066 (eff. 1/1/26)"
+
+=== 477 Neb. Admin. Code ch. 26 § 003 (CSRA, $4,000 Institutional Resource Limit, Dual-Inst & Assessment-Date Conflict) ===
+"003.01(E) RESOURCES RESERVED FOR THE COMMUNITY SPOUSE... The community spouse may reserve up to half of the couple's combined resources, subject to a minimum and maximum reserved amount. The minimum and maximum amounts used on an assessment of resources are the minimum and maximum amounts in effect for the date used to assess the resources."
+"003.02(D) INTERSPOUSAL TRANSFERS... The ownership of all resources is verified again at the time of the institutionalized spouse's first Medicaid renewal."
+"003.03(A) INSTITUTIONALIZED SPOUSE. The institutionalized spouse in the spousal impoverishment Medicaid program must have four thousand ($4,000) or less in countable resources to be eligible."
+"003.03(D) COMMUNITY SPOUSE RECEIVES INSTITUTIONAL CARE. If the community spouse begins to receive institutional care, then eligibility for the spousal impoverishment Medicaid program ends. The couple would need to reduce resources such that each spouse had four thousand ($4,000) or less in countable resources before either would be eligible for other aged, blind, or disabled (ABD) Medicaid programs."
+"24-001.02B4 Living Apart and Both in a Specified Living Arrangement : If both spouses are in a specified living arrangement (see 477 NAC 26-001), eligibility is determined as follows: Consider the income of each spouse separately. Consider the resources that each spouse has in their own name. Combined resources must be below $8,000. Each spouse shall be allowed a resource standard for one. This guideline shall be followed whether one spouse or both are eligible."
+"003.04. ASSIGNING SUPPORT RIGHTS. If the couple has resources that exceed the allowable amount and refuse to spend down..."
+
+=== NE DHHS 477-000-014 (Resource Provisions — Home Equity Limit) ===
+"For those who apply January 1, 2006, or later, the home equity value provision applies to the initial determination and redeterminations for long-term care services.
+Home Equity Limits: $752,000 Effective Date January 1, 2026"
+
+=== Federal Statutory Conflicts ===
+1. us-ne:medicaid-ltss-csra-assessment-date-minmax: 42 U.S.C. § 1396r-5(c)(2)(B) and (f)(2)(A) index the CSRA minimum and maximum to the year of eligibility determination/application, whereas 477 NAC ch. 26 § 003.01(E) applies the minimum and maximum in effect on the assessment date. PolicyEngine US follows federal statute (eligibility-year min/max).
+2. us-ne:medicaid-ltss-mmmna-rounding-and-cap: 42 U.S.C. § 1396r-5(d)(3)(A)-(C) and CMS 2026 CIBs set exact federal MMMNA figures ($2,643.75 basic / $793.13 shelter Jan-Jun 2026; $811.50 shelter Jul-Dec 2026; $4,066.50 max cap), whereas NE DHHS 477-000-012 rounds to whole dollars ($2,644 / $794 / $812 / $4,066). PolicyEngine US follows federal statutory figures.
+3. us-ne:medicaid-ltss-cola-disregard-window: 42 U.S.C. § 1396d(p)(2)(D)(ii) (incorporated via 42 U.S.C. § 1396a(m)(2)(C)) excludes annual Title II Social Security COLA increases through the month following the month in which federal poverty guidelines are published (i.e., January and February when HHS publishes in January), whereas 477 Neb. Admin. Code ch. 22 § 005.02(K)(iii) ("The annual RSDI cost-of-living increase is disregarded for January and February, or until the Federal Poverty Level is updated, whichever is earlier") begins counting the COLA in the month FPL is updated (February when updated in January/February). PolicyEngine US follows federal statute (excluding the COLA through February and in March if 100% FPL has not updated above prior December).

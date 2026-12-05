@@ -275,6 +275,19 @@ class medicaid_ltss_financial_pathway(Variable):
                 & person.marital_unit.any(is_admission_month)
                 & both_institutional
             )
+            | (
+                (state == states.NC)
+                & person.marital_unit(
+                    "nc_medicaid_ltss_spouses_share_same_room", period
+                )
+            )
+            | (
+                (state == states.KS)
+                & person.marital_unit.any(
+                    person("ks_medicaid_ltss_is_month_of_institutional_entry", period)
+                )
+                & both_institutional
+            )
         )
         # Iowa Code § 633C.3(3): ICF/IID, specialized nursing-facility care,
         # PMIC, and state MHI use distinct MAIT ceilings; fail closed.
@@ -606,12 +619,18 @@ class medicaid_ltss_financial_pathway(Variable):
         )
         if _reformed_ci_pw is not None:
             b10_ci_reform_state = (
-                (state == states.LA) | (state == states.WV) | (state == states.MD)
+                (state == states.LA)
+                | (state == states.WV)
+                | (state == states.MD)
+                | (state == states.KS)
             )
             base_pw_inc = np.where(b10_ci_reform_state, _reformed_ci_pw, income)
         elif _reformed_ind_pw is not None:
             b10_ci_reform_state = (
-                (state == states.LA) | (state == states.WV) | (state == states.MD)
+                (state == states.LA)
+                | (state == states.WV)
+                | (state == states.MD)
+                | (state == states.KS)
             )
             base_pw_inc = np.where(b10_ci_reform_state, _reformed_ind_pw, income)
         else:
@@ -668,16 +687,22 @@ class medicaid_ltss_financial_pathway(Variable):
         ltss_month_age, ltss_age_supplied = compute_ltss_month_age(
             person, period, branch_name=branch_name
         )
-        # Michigan BEM 240 p. 4 (age attained within the calendar month) and
+        # Michigan BEM 240 p. 4 (age attained within the calendar month),
         # Wisconsin MEH § 2.8.1 (institutional coverage begins upon a qualifying
-        # admission after the birthday within the month) allow birthday-month
-        # elder (age 65) qualification, whereas Rhode Island applies SSA's
+        # admission after the birthday within the month), Kansas K.A.R.
+        # 129-6-85(a) (age 65 attained within the eligibility month), and
+        # Nebraska 477 NAC ch. 25 § 002.02 (eligible for one day of the month
+        # -> eligible for the entire month) allow birthday-month elder (age 65)
+        # qualification, whereas Rhode Island and North Carolina apply SSA's
         # 20 CFR § 416.120 first-of-month attainment rule.
         mi_wi_cal_age, _ = compute_ltss_month_age(
             person, period, branch_name=branch_name, calendar_month_attainment=True
         )
         b9_elder_age = where(
-            (state == states.MI) | (state == states.WI),
+            (state == states.MI)
+            | (state == states.WI)
+            | (state == states.KS)
+            | (state == states.NE),
             mi_wi_cal_age,
             ltss_month_age,
         )
@@ -754,7 +779,14 @@ class medicaid_ltss_financial_pathway(Variable):
             if abd_marker_in
             else np.full(person.count, abd_direct_input, dtype=bool)
         )
-        b9_state = (state == states.MI) | (state == states.WI) | (state == states.RI)
+        b9_state = (
+            (state == states.MI)
+            | (state == states.WI)
+            | (state == states.RI)
+            | (state == states.NC)
+            | (state == states.KS)
+            | (state == states.NE)
+        )
         ssi_aged_thr_top = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
         b9_monthly_elder_ok = ltss_age_supplied & (b9_elder_age >= ssi_aged_thr_top)
         b9_need_computed = b9_state & ~abd_row_explicit
@@ -994,12 +1026,18 @@ class medicaid_ltss_financial_pathway(Variable):
             b9_engaged_in_sga = (
                 np.round(sga_countable, 6) > np.round(sga_lim, 6)
             ) & ~b9_is_blind_yr
-            # 42 CFR § 435.541(b)(1)(i), MI BEM 260 p. 2, WI MEH § 5.4.1:
-            # active Title II OASDI disability (SSDI) establishes Medicaid
-            # disability in MI, WI, and RI without requiring a redundant raw
-            # meets_ssi_disability_criteria flag.
+            # 42 CFR § 435.541(b)(1)(i), MI BEM 260 p. 2, WI MEH § 5.4.1,
+            # NC MA-2525 p. 2, KDHE § 2662: active Title II OASDI disability
+            # (SSDI) establishes Medicaid disability in MI, WI, RI, NC, KS,
+            # and NE without requiring a redundant raw meets_ssi_disability_criteria
+            # flag.
             b9_ssdi_disabled = (
-                (state == states.RI) | (state == states.MI) | (state == states.WI)
+                (state == states.RI)
+                | (state == states.MI)
+                | (state == states.WI)
+                | (state == states.NC)
+                | (state == states.KS)
+                | (state == states.NE)
             ) & (person("social_security_disability", period.this_year) > 0)
             b9_computed_disabled = (
                 b9_meets_dis & ~b9_engaged_in_sga
@@ -1126,6 +1164,63 @@ class medicaid_ltss_financial_pathway(Variable):
             person("medicaid_ltss_is_hospital_inpatient", period)
             | person("la_medicaid_ltss_medicare_snf_full_month_coinsurance", period)
         )
+        # North Carolina (10A NCAC 23E .0202/.0203; MA-2270), Kansas (K.A.R.
+        # 129-6-106(g)), and Nebraska (477 NAC ch. 25 § 002.03(B); 20 CFR
+        # § 416.1202) apply entry/separation-month parental deeming for
+        # unmarried minors under age 18 entering from a parental home -> fail
+        # closed as UNMODELED during the admission/separation month.
+        b11_unmodeled_entry_month_minor = np.zeros_like(aged_blind_disabled, dtype=bool)
+        b11_states = (state == states.NC) | (state == states.KS) | (state == states.NE)
+        if np.any(b11_states):
+            # Use per-person compute_ltss_month_age (already computed into
+            # ltss_month_age) so an unrelated row's 2025 birth_year never
+            # overrides an NC/KS/NE applicant's explicit monthly_age=17.
+            b11_exact_18 = np.abs(ltss_month_age - 18.0) <= 1e-6
+            b11_frac_18 = (ltss_month_age > 18.0 + 1e-6) & (
+                ltss_month_age < 18.0 + (1.0 / 12.0) - 1e-6
+            )
+            b11_minor_age = (
+                (ltss_month_age < 18)
+                | (
+                    b11_exact_18
+                    & (
+                        (birth_month == 0)
+                        | (birth_month > cur_month)
+                        | ((birth_month == cur_month) & ~born_first_of_cur_month)
+                    )
+                )
+                | (
+                    b11_frac_18
+                    & (
+                        (birth_month == 0)
+                        | ((birth_month == cur_month) & ~born_first_of_cur_month)
+                    )
+                )
+            )
+            b11_entry_flag = (
+                (
+                    (state == states.NC)
+                    & person(
+                        "nc_medicaid_ltss_is_month_of_separation_from_parents", period
+                    )
+                )
+                | (
+                    (state == states.KS)
+                    & person("ks_medicaid_ltss_is_month_of_institutional_entry", period)
+                )
+                | (
+                    (state == states.NE)
+                    & person(
+                        "ne_medicaid_ltss_is_month_of_separation_from_parents", period
+                    )
+                )
+            )
+            b11_unmodeled_entry_month_minor = (
+                b11_states
+                & b11_minor_age
+                & (person.marital_unit.nb_persons() == 1)
+                & b11_entry_flag
+            )
         medically_needy_modeled_setting = (
             b9_effective_abd
             & (assistance_unit_size == 1)
@@ -1133,6 +1228,7 @@ class medicaid_ltss_financial_pathway(Variable):
             & ~unmodeled_hospital_inpatient
             & ~ri_unmodeled_minor
             & ~la_unmodeled_entry_month_minor
+            & ~b11_unmodeled_entry_month_minor
             & (
                 ((state == states.WA) & (institutional | washington_hcbs))
                 | (
@@ -1145,6 +1241,9 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.LA)
                         | (state == states.WV)
                         | (state == states.MD)
+                        | (state == states.NC)
+                        | (state == states.KS)
+                        | (state == states.NE)
                     )
                     & institutional
                 )
@@ -2335,10 +2434,17 @@ class medicaid_ltss_financial_pathway(Variable):
                 ),
                 np.round(md_res64, 6) > np.round(md_cn_lim, 6),
             )
+        # North Carolina (10A NCAC 23E .0203; MA-2252 & MA-2270) and Nebraska
+        # (477 NAC ch. 25 §§ 002-003; NE DHHS 477-000-012) have no 300% special
+        # income cap; all modeled institutional applicants route directly to
+        # INSTITUTIONAL_MEDICALLY_NEEDY (testing both categorical 100% FPL ABD
+        # and monthly medically needy spenddown inside income eligibility).
+        pure_mn_only_state = (state == states.NC) | (state == states.NE)
         mn_special_income = (
             medically_needy_modeled_setting
             & ~ri_19_64_special_barred
             & ~wi_under21_unmodeled_mn
+            & ~pure_mn_only_state
             & ~md_exceeds_cn_res
             & (
                 ri_ssi_protected
@@ -2351,7 +2457,8 @@ class medicaid_ltss_financial_pathway(Variable):
             & ~wi_under21_unmodeled_mn
             & ~la_unmodeled_mn
             & (
-                (np.round(pathway_income64, 9) > np.round(special_limit64, 9))
+                pure_mn_only_state
+                | (np.round(pathway_income64, 9) > np.round(special_limit64, 9))
                 | md_exceeds_cn_res
             )
             & ~ri_mn_below_floor

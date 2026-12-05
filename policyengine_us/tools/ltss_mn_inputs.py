@@ -35,6 +35,12 @@ PRECISION_RESIDUAL_MAP = {
     "medicaid_ltss_medically_needy_expenses": (
         "medicaid_ltss_medically_needy_expenses_precision_residual"
     ),
+    "medicaid_ltss_excluded_non_income": (
+        "medicaid_ltss_excluded_non_income_precision_residual"
+    ),
+    "medicaid_ltss_state_local_needs_based_assistance": (
+        "medicaid_ltss_state_local_needs_based_assistance_precision_residual"
+    ),
     "medicaid_ltss_countable_income": (
         "medicaid_ltss_countable_income_precision_residual"
     ),
@@ -71,6 +77,9 @@ PRECISION_RESIDUAL_MAP = {
     ),
     "md_medicaid_ltss_d2f_medical_expenses": (
         "md_medicaid_ltss_d2f_medical_expenses_precision_residual"
+    ),
+    "nc_medicaid_ltss_unmet_medical_needs": (
+        "nc_medicaid_ltss_unmet_medical_needs_precision_residual"
     ),
     "medicaid_ltss_qit_adjusted_earned_income": (
         "medicaid_ltss_qit_adjusted_earned_income_precision_residual"
@@ -144,6 +153,16 @@ GROSS_E_VAR = "medicaid_ltss_gross_earned_income"
 GROSS_E_OVERRIDE_VAR = "medicaid_ltss_gross_earned_income_override"
 GROSS_E_MARKER_VAR = "medicaid_ltss_gross_earned_income_explicit_marker"
 SS_VAR = "social_security"
+SS_COMPONENT_VARS = (
+    "social_security_retirement",
+    "social_security_disability",
+    "social_security_dependents",
+    "social_security_survivors",
+    "social_security_retirement_reported",
+    "social_security_disability_reported",
+    "social_security_dependents_reported",
+    "social_security_survivors_reported",
+)
 SS_MARKER_VAR = "medicaid_ltss_social_security_explicit_marker"
 CR_VAR = "medicaid_ltss_countable_resources"
 CR_MARKER_VAR = "medicaid_ltss_countable_resources_explicit_marker"
@@ -182,6 +201,7 @@ _YEAR_MARKER_VARS = frozenset(
         SSI_SGA_VAR,
         SSI_DIS_VAR,
         SS_VAR,
+        *SS_COMPONENT_VARS,
     }
 )
 _ALL_MARKER_MAP = {
@@ -199,6 +219,7 @@ _ALL_MARKER_MAP = {
     GROSS_U_VAR: GROSS_U_MARKER_VAR,
     GROSS_E_VAR: GROSS_E_MARKER_VAR,
     SS_VAR: SS_MARKER_VAR,
+    **{c_v: SS_MARKER_VAR for c_v in SS_COMPONENT_VARS},
     CR_VAR: CR_MARKER_VAR,
     CS_CR_VAR: CS_CR_MARKER_VAR,
     CSRA_VAR: CSRA_MARKER_VAR,
@@ -2114,6 +2135,27 @@ def install_ltss_mn_input_hooks():
                     if not m_already_same:
                         set_input(sm_holder, period, m_val, branch_name)
                         _register_sim_input_var(sim, m_var)
+                    if m_var == SS_MARKER_VAR:
+                        p_ss_rec = p_norm if p_norm is not None else period
+                        ss_set_rec = getattr(sim, "_ltss_ss_set_inputs", None)
+                        if not isinstance(ss_set_rec, set):
+                            ss_set_rec = set()
+                            sim._ltss_ss_set_inputs = ss_set_rec
+                        ss_set_rec.add((branch_name, var_name, p_ss_rec))
+                        try:
+                            prev_ss_m = sm_holder.get_array(
+                                p_ss_rec, branch_name=branch_name
+                            )
+                            if prev_ss_m is not None:
+                                merged_ss_m = np.asarray(
+                                    prev_ss_m, dtype=bool
+                                ) | np.broadcast_to(
+                                    np.asarray(m_val, dtype=bool),
+                                    np.asarray(prev_ss_m).shape,
+                                )
+                                set_input(sm_holder, period, merged_ss_m, branch_name)
+                        except Exception:
+                            pass
         if ltss_active and not is_noop_write:
             tok_inv = _IN_INVALIDATION.set(True)
             try:
@@ -2169,7 +2211,137 @@ def install_ltss_mn_input_hooks():
                     if ov_r is not None:
                         cleanup_vars.append(ov_r)
                 if mk_v is not None and mk_v not in cleanup_vars:
-                    cleanup_vars.append(mk_v)
+                    if mk_v == SS_MARKER_VAR:
+                        ss_set_rec = getattr(sim, "_ltss_ss_set_inputs", None)
+                        p_del_norm = (
+                            pe_periods.period(period) if period is not None else None
+                        )
+                        if isinstance(ss_set_rec, set):
+                            if p_del_norm is None:
+                                ss_set_rec.difference_update(
+                                    {
+                                        item
+                                        for item in ss_set_rec
+                                        if item[0] == bn and item[1] == var_name
+                                    }
+                                )
+                            else:
+                                ss_set_rec.discard((bn, var_name, p_del_norm))
+                        if SS_MARKER_VAR in sim.tax_benefit_system.variables:
+                            ss_mk_h = sim.get_holder(SS_MARKER_VAR)
+                            target_mk_ps = (
+                                [p_del_norm]
+                                if p_del_norm is not None
+                                else list(ss_mk_h.get_input_periods(branch_name=bn))
+                            )
+                            n_p = sim.populations["person"].count
+                            pids = list(getattr(sim.populations["person"], "ids", ()))
+                            sit_p = (
+                                sim.situation_input.get("people", {})
+                                if isinstance(
+                                    getattr(sim, "situation_input", None), dict
+                                )
+                                else {}
+                            )
+                            def_in_raw = getattr(sim, "default_input_period", None)
+                            def_in_p = None
+                            if def_in_raw is not None:
+                                try:
+                                    def_in_p = pe_periods.period(str(def_in_raw))
+                                except Exception:
+                                    def_in_p = None
+                            for p_mk in target_mk_ps:
+                                if p_mk is None:
+                                    continue
+                                surv = np.zeros(n_p, dtype=bool)
+                                for _ss_v in (SS_VAR, *SS_COMPONENT_VARS):
+                                    if _ss_v not in sim.tax_benefit_system.variables:
+                                        continue
+                                    _oh = sim.get_holder(_ss_v)
+                                    _has_bn = p_mk in (
+                                        set(_oh.get_input_periods(branch_name=bn))
+                                        & set(_oh.get_known_periods(branch_name=bn))
+                                    )
+                                    if not _has_bn:
+                                        continue
+                                    if (
+                                        isinstance(ss_set_rec, set)
+                                        and (
+                                            bn,
+                                            _ss_v,
+                                            p_mk,
+                                        )
+                                        in ss_set_rec
+                                    ):
+                                        surv[:] = True
+                                        continue
+                                    if len(pids) == n_p and sit_p:
+                                        row_hit = np.zeros(n_p, dtype=bool)
+                                        any_hit = False
+                                        _ss_keys = (
+                                            (_ss_v, _ss_v[:-9])
+                                            if _ss_v.endswith("_reported")
+                                            else (_ss_v,)
+                                        )
+                                        for idx_p, pid_p in enumerate(pids):
+                                            pd = sit_p.get(pid_p)
+                                            if not isinstance(pd, dict):
+                                                continue
+                                            v_raw = None
+                                            for _sk in _ss_keys:
+                                                if (
+                                                    _sk in pd
+                                                    and pd.get(_sk) is not None
+                                                ):
+                                                    v_raw = pd.get(_sk)
+                                                    break
+                                            if v_raw is None:
+                                                continue
+                                            if isinstance(v_raw, dict):
+                                                for k_p, v_p in v_raw.items():
+                                                    if v_p is None:
+                                                        continue
+                                                    try:
+                                                        pk = pe_periods.period(str(k_p))
+                                                    except Exception:
+                                                        continue
+                                                    if pk == p_mk or (
+                                                        p_mk.unit == "year"
+                                                        and pk.unit == "year"
+                                                        and pk.start.year
+                                                        == p_mk.start.year
+                                                    ):
+                                                        row_hit[idx_p] = True
+                                                        any_hit = True
+                                                        break
+                                            elif def_in_p is not None and (
+                                                def_in_p == p_mk
+                                                or (
+                                                    p_mk.unit == "year"
+                                                    and def_in_p.unit == "year"
+                                                    and def_in_p.start.year
+                                                    == p_mk.start.year
+                                                )
+                                            ):
+                                                row_hit[idx_p] = True
+                                                any_hit = True
+                                        surv = surv | (
+                                            row_hit
+                                            if any_hit
+                                            else np.ones(n_p, dtype=bool)
+                                        )
+                                    else:
+                                        surv[:] = True
+                                tok_ss = _IN_INVALIDATION.set(True)
+                                try:
+                                    if np.any(surv):
+                                        set_input(ss_mk_h, p_mk, surv, bn)
+                                    else:
+                                        delete_arrays(ss_mk_h, p_mk, *args, **kwargs)
+                                finally:
+                                    _IN_INVALIDATION.reset(tok_ss)
+                    else:
+                        cleanup_vars.append(mk_v)
                 if res_v is not None and res_v not in cleanup_vars:
                     cleanup_vars.append(res_v)
             should_inv = (
