@@ -1,12 +1,14 @@
-description: Monthly community MA-ABD Medically Needy Income Limit (81% FPG for 1 person, updated July 1) used for Minnesota non-community-spouse admission and discharge months under MN DHS EPM § 2.4.2.5 and Minn. Stat. § 256B.056 subd. 5c.
+description: Monthly community MA-ABD spenddown income standard (100% FPG for 1 person, updated July 1) used for Minnesota non-community-spouse admission and discharge months under Minn. Stat. § 256B.056 subd. 5c(a) (effective July 1, 2022; already incorporates the $20 general income disregard) and MN DHS EPM § 2.4.2.5.
 values:
-  2025-01-01: 1_017
-  2025-07-01: 1_057
-  2026-07-01: 1_078
+  2025-01-01: 1_255
+  2025-07-01: 1_305
+  2026-07-01: 1_330
 metadata:
   unit: currency-USD
   period: month
   label: Minnesota Medicaid LTSS community MA-ABD medically needy income limit
   reference:
-    - title: Minn. Stat. § 256B.056 subd. 5c & MN DHS EPM Appendix F — 81% FPG Medically Needy Income Limit
+    - title: Minn. Stat. § 256B.056 subd. 5c(a) & MN DHS EPM Appendix F — 100% FPG MA-ABD Spenddown Standard
+      href: https://www.revisor.mn.gov/statutes/cite/256B.056
+    - title: MN DHS Eligibility Policy Manual Appendix F — Standards and Guidelines
       href: https://hcopub.dhs.state.mn.us/epm/appendix_f.htm

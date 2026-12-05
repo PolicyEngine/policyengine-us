@@ -12259,109 +12259,8 @@ def test_batch13_ma_mn_mo_invariants():
         ).astype(bool)
     ) == [True, True]
 
-    # 2. MA/MN short-term HMA flags must NOT carry over from July to August.
-    sim_nc = Simulation(
-        situation={
-            "people": {
-                "ma_nc": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {
-                        "2026-07": "INSTITUTIONAL",
-                        "2026-08": "INSTITUTIONAL",
-                    },
-                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {
-                        "2026-07": 1,
-                        "2026-08": 1,
-                    },
-                    "ma_medicaid_ltss_is_short_term_return_home": {"2026-07": True},
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-07": 7_402.80,
-                        "2026-08": 7_402.80,
-                    },
-                    "medicaid_ltss_cost_of_care": {
-                        "2026-07": 6_000.0,
-                        "2026-08": 6_000.0,
-                    },
-                },
-                "mn_nc": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {
-                        "2026-07": "INSTITUTIONAL",
-                        "2026-08": "INSTITUTIONAL",
-                    },
-                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {
-                        "2026-07": 1,
-                        "2026-08": 1,
-                    },
-                    "mn_medicaid_ltss_is_short_term_return_home": {"2026-07": True},
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-07": 7_330.0,
-                        "2026-08": 7_330.0,
-                    },
-                    "medicaid_ltss_cost_of_care": {
-                        "2026-07": 6_000.0,
-                        "2026-08": 6_000.0,
-                    },
-                },
-            },
-            "marital_units": {
-                "m1": {"members": ["ma_nc"]},
-                "m2": {"members": ["mn_nc"]},
-            },
-            "households": {
-                "h1": {"members": ["ma_nc"], "state_code": {YEAR: "MA"}},
-                "h2": {"members": ["mn_nc"], "state_code": {YEAR: "MN"}},
-            },
-        }
-    )
-    assert list(
-        sim_nc.calculate("is_medicaid_ltss_income_eligible", "2026-07").astype(bool)
-    ) == [True, True]
-    assert list(
-        sim_nc.calculate("is_medicaid_ltss_income_eligible", "2026-08").astype(bool)
-    ) == [False, False]
-
-    # 3. Monthly deduction inputs (e.g. mo_medicaid_ltss_family_allowance) must NOT carry over to August.
-    sim_ded_nc = Simulation(
-        situation={
-            "people": {
-                "mo_fam": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {
-                        "2026-07": "INSTITUTIONAL",
-                        "2026-08": "INSTITUTIONAL",
-                    },
-                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {
-                        "2026-07": 1,
-                        "2026-08": 1,
-                    },
-                    "mo_medicaid_ltss_family_allowance": {"2026-07": 100.0},
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-07": 6_150.0,
-                        "2026-08": 6_150.0,
-                    },
-                    "medicaid_ltss_cost_of_care": {
-                        "2026-07": 6_000.0,
-                        "2026-08": 6_000.0,
-                    },
-                }
-            },
-            "marital_units": {"m1": {"members": ["mo_fam"]}},
-            "households": {"h1": {"members": ["mo_fam"], "state_code": {YEAR: "MO"}}},
-        }
-    )
-    assert bool(sim_ded_nc.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0])
-    assert not bool(
-        sim_ded_nc.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0]
-    )
-
-    # 4. Countable-income variable reform governs MA, MN, and MO screens (flips $6,150 fail -> $6,000 pass).
+    # 2. Countable-income variable reform governs MA, MN, and MO screens (flips $6,150 fail -> $6,000 pass).
+    # (Static July->August monthly reset coverage lives in variable-named YAML `is_medicaid_ltss_income_eligible.yaml`.)
     from policyengine_core.periods import MONTH
     from policyengine_core.variables import Variable
     from policyengine_us.model_api import USD, Person
@@ -12432,142 +12331,13 @@ def test_batch13_ma_mn_mo_invariants():
         .astype(bool)
     ) == [True, True, True]
 
-    # 5. Mixed-person ABD, SSDI, and MN birthday-month age isolation.
-    sit_mix_abd = {
-        "people": {
-            "ma_explicit_false": {
-                "age": {YEAR: 40},
-                "is_ssi_aged_blind_disabled": {YEAR: False},
-                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 6_000.0},
-                "medicaid_ltss_cost_of_care": {PERIOD: 6_000.0},
-            },
-            "mn_bday_jul20": {
-                "birth_year": {YEAR: 1961},
-                "social_security_birth_month": {YEAR: 7},
-                "social_security_birth_day": {YEAR: 20},
-                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 6_132.0},
-                "medicaid_ltss_cost_of_care": {PERIOD: 6_000.0},
-            },
-            "mo_ssdi_55": {
-                "age": {YEAR: 55},
-                "social_security_disability": {YEAR: 24_000.0},
-                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 6_050.0},
-                "medicaid_ltss_cost_of_care": {PERIOD: 6_000.0},
-            },
-        },
-        "marital_units": {
-            "m1": {"members": ["ma_explicit_false"]},
-            "m2": {"members": ["mn_bday_jul20"]},
-            "m3": {"members": ["mo_ssdi_55"]},
-        },
-        "households": {
-            "h1": {"members": ["ma_explicit_false"], "state_code": {YEAR: "MA"}},
-            "h2": {"members": ["mn_bday_jul20"], "state_code": {YEAR: "MN"}},
-            "h3": {"members": ["mo_ssdi_55"], "state_code": {YEAR: "MO"}},
-        },
-    }
-    assert list(
-        Simulation(situation=sit_mix_abd)
-        .calculate("is_medicaid_ltss_income_eligible", PERIOD)
-        .astype(bool)
-    ) == [False, True, True]
-
-    # 6. Round-4 monthly variables must NOT carry over from July to August.
-    sim_r4_nc = Simulation(
+    # 3. Runtime Simulation.set_input on sub-year SSDI must NOT displace an unrelated applicant's annual SSDI.
+    sim_ssdi_set = Simulation(
         situation={
             "people": {
-                "ma_wh": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {
-                        "2026-07": "INSTITUTIONAL",
-                        "2026-08": "INSTITUTIONAL",
-                    },
-                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {
-                        "2026-07": 1,
-                        "2026-08": 1,
-                    },
-                    "medicaid_ltss_reported_gross_earned_income": {
-                        "2026-07": 1_000.0,
-                        "2026-08": 1_000.0,
-                    },
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-07": 6_700.0,
-                        "2026-08": 6_700.0,
-                    },
-                    "ma_medicaid_ltss_qualifying_salary_withholdings": {"2026-07": 0.0},
-                    "ma_medicaid_ltss_six_month_deductible_bills": {
-                        "2026-07": 45_300.0,
-                        "2026-08": 45_300.0,
-                    },
-                    "medicaid_ltss_cost_of_care": {
-                        "2026-07": 6_000.0,
-                        "2026-08": 6_000.0,
-                    },
-                },
-                "mn_dis": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {
-                        "2026-07": "INSTITUTIONAL",
-                        "2026-08": "INSTITUTIONAL",
-                    },
-                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {
-                        "2026-07": 1,
-                        "2026-08": 1,
-                    },
-                    "mn_medicaid_ltss_is_month_of_institutional_discharge": {
-                        "2026-07": True
-                    },
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-07": 1_300.0,
-                        "2026-08": 1_300.0,
-                    },
-                    "medicaid_ltss_cost_of_care": {
-                        "2026-07": 750.0,
-                        "2026-08": 750.0,
-                    },
-                },
-                "mn_garn": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {
-                        "2026-07": "INSTITUTIONAL",
-                        "2026-08": "INSTITUTIONAL",
-                    },
-                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {
-                        "2026-07": 1,
-                        "2026-08": 1,
-                    },
-                    "mn_medicaid_ltss_garnished_support_or_maintenance": {
-                        "2026-07": 500.0
-                    },
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-07": 6_632.0,
-                        "2026-08": 6_632.0,
-                    },
-                    "medicaid_ltss_cost_of_care": {
-                        "2026-07": 6_000.0,
-                        "2026-08": 6_000.0,
-                    },
-                },
-                "mo_ssdi": {
+                "ann_ssdi": {
                     "age": {YEAR: 55},
-                    "social_security_disability": {YEAR: 6_000.0},
-                    "social_security_disability_entitlement_year": {YEAR: 2020},
-                    "medicaid_ltss_ssdi_entitlement_ended": {"2026-07": True},
+                    "social_security_disability": {YEAR: 12_000.0},
                     "medicaid_ltss_setting": {
                         "2026-07": "INSTITUTIONAL",
                         "2026-08": "INSTITUTIONAL",
@@ -12577,35 +12347,39 @@ def test_batch13_ma_mn_mo_invariants():
                         "2026-07": 1,
                         "2026-08": 1,
                     },
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-07": 6_050.0,
-                        "2026-08": 6_050.0,
+                },
+                "aug_ssdi": {
+                    "age": {YEAR: 55},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
                     },
-                    "medicaid_ltss_cost_of_care": {
-                        "2026-07": 6_000.0,
-                        "2026-08": 6_000.0,
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
                     },
                 },
             },
             "marital_units": {
-                "m1": {"members": ["ma_wh"]},
-                "m2": {"members": ["mn_dis"]},
-                "m3": {"members": ["mn_garn"]},
-                "m4": {"members": ["mo_ssdi"]},
+                "m1": {"members": ["ann_ssdi"]},
+                "m2": {"members": ["aug_ssdi"]},
             },
             "households": {
-                "h1": {"members": ["ma_wh"], "state_code": {YEAR: "MA"}},
-                "h2": {"members": ["mn_dis"], "state_code": {YEAR: "MN"}},
-                "h3": {"members": ["mn_garn"], "state_code": {YEAR: "MN"}},
-                "h4": {"members": ["mo_ssdi"], "state_code": {YEAR: "MO"}},
+                "h1": {"members": ["ann_ssdi", "aug_ssdi"], "state_code": {YEAR: "MO"}}
             },
         }
     )
+    sim_ssdi_set.set_input("social_security_disability", "2026-08", [0.0, 1_000.0])
     assert list(
-        sim_r4_nc.calculate("is_medicaid_ltss_income_eligible", "2026-07").astype(bool)
-    ) == [False, True, True, False]
+        sim_ssdi_set.calculate(
+            "medicaid_ltss_financial_pathway", "2026-07"
+        ).decode_to_str()
+    ) == ["INSTITUTIONAL_MEDICALLY_NEEDY", "UNMODELED"]
     assert list(
-        sim_r4_nc.calculate("is_medicaid_ltss_income_eligible", "2026-08").astype(bool)
-    ) == [True, False, False, True]
-    del sim_base, sim_ref, sim_nc, sim_ded_nc, sim_r4_nc
+        sim_ssdi_set.calculate(
+            "medicaid_ltss_financial_pathway", "2026-08"
+        ).decode_to_str()
+    ) == ["INSTITUTIONAL_MEDICALLY_NEEDY", "INSTITUTIONAL_MEDICALLY_NEEDY"]
+    del sim_base, sim_ref, sim_ssdi_set
     gc.collect()

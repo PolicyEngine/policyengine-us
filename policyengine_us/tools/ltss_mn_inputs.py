@@ -73,6 +73,9 @@ PRECISION_RESIDUAL_MAP = {
     ),
     "medicaid_ltss_csra": "medicaid_ltss_csra_precision_residual",
     "medicaid_ltss_csra_override": "medicaid_ltss_csra_precision_residual",
+    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": (
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization_precision_residual"
+    ),
     "medicaid_ltss_mmmna": "medicaid_ltss_mmmna_precision_residual",
     "medicaid_ltss_mmmna_override": ("medicaid_ltss_mmmna_override_precision_residual"),
     "la_medicaid_ltss_prior_csra_award": (

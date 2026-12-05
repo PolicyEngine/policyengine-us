@@ -392,9 +392,10 @@ class medicaid_ltss_csra(Variable):
                 florida | georgia | alaska | mississippi | wyoming | minnesota,
                 # Candidate: us-ma:medicaid-ltss-csra-unindexed-regulation
                 # 130 CMR 520.016(B)(2): Massachusetts CSRA is the lesser of
-                # total combined countable assets at the snapshot date and the
-                # indexed federal maximum ($162,660 in 2026), not a flat maximum
-                # above the couple's snapshot.
+                # Massachusetts (130 CMR 520.016(B)(2)(a) & 42 U.S.C.
+                # § 1396r-5(f)(2)(A)(i)): CSRA equals 100% of combined
+                # snapshot assets clamped between the federal statutory
+                # minimum ($32,532 in 2026) and federal maximum ($162,660).
                 massachusetts,
                 louisiana,
                 nevada,
@@ -405,7 +406,11 @@ class medicaid_ltss_csra(Variable):
                 p.federal.csra.maximum,
                 0,
                 p.federal.csra.maximum,
-                np.minimum(np.maximum(snapshot, 0.0), float(p.federal.csra.maximum)),
+                np.clip(
+                    np.maximum(snapshot, 0.0),
+                    float(p.federal.csra.minimum),
+                    float(p.federal.csra.maximum),
+                ),
                 where(
                     ~is_initial & (la_prior_award >= 0),
                     la_prior_award,

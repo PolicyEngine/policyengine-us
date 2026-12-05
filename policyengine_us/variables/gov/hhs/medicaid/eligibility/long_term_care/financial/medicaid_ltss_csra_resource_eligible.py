@@ -316,6 +316,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 (state == states.MO)
                 & (assistance_unit_size == 2)
                 & (person.marital_unit.nb_persons() == 2)
+                & person.marital_unit(
+                    "mo_medicaid_ltss_spouses_share_same_room", period
+                )
                 & (
                     person.marital_unit.sum(
                         person("medicaid_ltss_setting", period)
@@ -657,6 +660,31 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             period,
         )
         has_snapshot_cents = first_snapshot_cents >= 0
+        first_snapshot_f32 = np.asarray(
+            person(
+                "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
+                period,
+            ),
+            dtype=np.float32,
+        )
+        first_snapshot_res = np.asarray(
+            person(
+                "medicaid_ltss_couple_countable_resources_at_first_institutionalization_precision_residual",
+                period,
+            ),
+            dtype=np.float32,
+        )
+        has_snapshot_res = (first_snapshot_res != 0.0) & (
+            np.abs(first_snapshot_res.astype(np.float64))
+            <= 16.0 * np.spacing(np.abs(first_snapshot_f32)).astype(np.float64)
+        )
+        exact_snapshot_val64 = np.where(
+            has_snapshot_cents,
+            first_snapshot_cents.astype(np.float64) / 100.0,
+            first_snapshot_f32.astype(np.float64)
+            + first_snapshot_res.astype(np.float64),
+        )
+        has_exact_snapshot = has_snapshot_cents | has_snapshot_res
         federal_range_snapshot_state = (
             (state == states.TX)
             | (state == states.DE)
@@ -699,13 +727,20 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             ],
             default=float(p.federal.csra.minimum),
         )
-        exact_snapshot_csra64 = np.minimum(
-            np.maximum(
-                (first_snapshot_cents.astype(np.float64) / 100.0)
-                * float(p.federal.csra.snapshot_share),
-                csra_floor64,
+        exact_snapshot_csra64 = where(
+            state == states.MA,
+            np.clip(
+                exact_snapshot_val64,
+                float(p.federal.csra.minimum),
+                float(p.federal.csra.maximum),
             ),
-            float(p.federal.csra.maximum),
+            np.minimum(
+                np.maximum(
+                    exact_snapshot_val64 * float(p.federal.csra.snapshot_share),
+                    csra_floor64,
+                ),
+                float(p.federal.csra.maximum),
+            ),
         )
         nj_pre_1989 = (state == states.NJ) & person(
             "nj_medicaid_ltss_pre_october_1989_institutionalization", period
@@ -790,8 +825,8 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             "mo_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
         )
         exact_snapshot_active = (
-            has_snapshot_cents
-            & federal_range_snapshot_state
+            has_exact_snapshot
+            & (federal_range_snapshot_state | (state == states.MA))
             & ~nj_pre_1989
             & ~sd_pre_1989
             & ~ok_pre_1989

@@ -31,21 +31,56 @@ def ssdi_active_in_period(person, period):
     if sim is not None:
         ssdi_h = person.get_holder("social_security_disability")
         if ssdi_h is not None:
-            in_ps = list(ssdi_h.get_input_periods(branch_name=bn))
-            sub_yr_ps = [
-                p_in
-                for p_in in in_ps
-                if p_in.start.year <= period.start.year <= p_in.stop.year
-                and p_in.unit != YEAR
-            ]
-            if sub_yr_ps:
-                covering = np.zeros(person.count, dtype=bool)
-                for p_in in in_ps:
-                    if p_in.start <= period.start and p_in.stop >= period.stop:
+            from policyengine_us.tools.social_security_inputs import (
+                _physical_periods,
+                _physical_value,
+                _source_branches,
+            )
+
+            try:
+                src_branches = _source_branches(sim, bn)
+            except Exception:
+                src_branches = (bn,)
+            phys_ps = set(_physical_periods(ssdi_h)) | set(
+                ssdi_h.get_input_periods(branch_name=bn)
+            )
+            if phys_ps:
+                n_p = person.count
+                covering_pos = np.zeros(n_p, dtype=bool)
+                any_noncal_for_row = np.zeros(n_p, dtype=bool)
+                cal_yr = period.this_year
+                for p_in in phys_ps:
+                    val_obj = _physical_value(ssdi_h, p_in, src_branches)
+                    arr = val_obj.array if val_obj is not None else None
+                    if arr is None:
                         arr = ssdi_h.get_array(p_in, branch_name=bn)
-                        if arr is not None:
-                            covering |= np.asarray(arr, dtype=np.float64) > 0.0
-                has_active_amt = covering
+                    if arr is None:
+                        continue
+                    arr_pos = np.asarray(arr, dtype=np.float64) > 0.0
+                    if p_in.start <= period.start and p_in.stop >= period.stop:
+                        covering_pos |= arr_pos
+                    if p_in.start.year <= period.start.year <= p_in.stop.year and (
+                        p_in.unit != YEAR or p_in.start != cal_yr.start
+                    ):
+                        any_noncal_for_row |= arr_pos
+                # Per-person fallback to annual calculated SSDI only for rows
+                # that did not supply a non-calendar-year / sub-year SSDI
+                # period (e.g., formula-derived SSDI or unrelated annual rows).
+                if np.any(~covering_pos & ~any_noncal_for_row):
+                    ann_pos = (
+                        np.asarray(
+                            person("social_security_disability", cal_yr),
+                            dtype=np.float64,
+                        )
+                        > 0.0
+                    )
+                    has_active_amt = np.where(
+                        covering_pos,
+                        True,
+                        np.where(any_noncal_for_row, False, ann_pos),
+                    )
+                else:
+                    has_active_amt = covering_pos
     if has_active_amt is None:
         has_active_amt = (
             np.asarray(
@@ -463,6 +498,7 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.AR)
             | (state == states.IA)
             | (state == states.PA)
+            | (state == states.MO)
         ) & person("medicaid_ltss_is_hospital_inpatient", period)
         # IDAPA 16.03.05.762: for a non-FSI married couple (no community
         # spouse) where either spouse receives SSI/AABD cash or has an
@@ -1134,12 +1170,21 @@ class medicaid_ltss_financial_pathway(Variable):
                     b9_computed_disabled,
                 ),
             )
-            # Approved Missouri State Plan § G (SPA MO-23-0030 p. 12):
-            # blindness categorical eligibility applies only at age 18+.
+            # Approved Missouri State Plan § G (SPA MO-23-0030 p. 9/12):
+            # blindness categorical eligibility applies only at age 18+, even
+            # when an explicit federal is_ssi_aged_blind_disabled=True input is
+            # supplied for a blind-only minor without independent disability.
             b9_blind_ok = where(
                 state == states.MO,
                 b9_is_blind_yr & (ltss_month_age >= 18),
                 b9_is_blind_yr,
+            )
+            mo_under18_blind_only = (
+                (state == states.MO)
+                & b9_is_blind_yr
+                & (ltss_month_age < 18)
+                & (~b9_elder_ok)
+                & (~b9_ssi_disabled)
             )
             b9_computed_abd = (
                 b9_elder_ok | b9_blind_ok | b9_ssi_disabled | ri_ssi_elig_top
@@ -1148,7 +1193,9 @@ class medicaid_ltss_financial_pathway(Variable):
                 b9_state,
                 where(
                     abd_row_explicit,
-                    aged_blind_disabled | b9_monthly_elder_ok | ri_ssi_elig_top,
+                    (aged_blind_disabled & (~mo_under18_blind_only))
+                    | b9_monthly_elder_ok
+                    | ri_ssi_elig_top,
                     b9_computed_abd,
                 ),
                 aged_blind_disabled,
@@ -1320,8 +1367,10 @@ class medicaid_ltss_financial_pathway(Variable):
             )
             ma_unmodeled_entry_month_minor = ma_minor_lt18 & ma_sep_flag
         mo_has_cs = person("medicaid_ltss_has_community_spouse", period)
-        mo_both_institutional = (person.marital_unit.nb_persons() == 2) & (
-            person.marital_unit.sum(institutional) == 2
+        mo_both_institutional = (
+            (person.marital_unit.nb_persons() == 2)
+            & (person.marital_unit.sum(institutional) == 2)
+            & person.marital_unit("mo_medicaid_ltss_spouses_share_same_room", period)
         )
         medically_needy_modeled_setting = (
             (b9_effective_abd | ma_non_abd_categorical)

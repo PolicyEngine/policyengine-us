@@ -22646,3 +22646,55 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11808
   state: ruled
   note: Statutory RSMo section 208.010.2(7) "not to exceed" (<=) governs over strict less-than regulatory phrasing in 13 CSR 40-8.020.
+- id: us-ma:medicaid-ltss-csra-federal-minimum
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: When a Massachusetts married couple's combined countable assets at the snapshot date are below the federal statutory CSRA minimum ($32,532 in 2026 under 42 U.S.C. section 1396r-5(f)(2)(A)(i)), does the federal minimum floor ($32,532) govern over 130 CMR 520.016(B)(2)(a)'s cap at total combined snapshot assets?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(f)(2)(A)(i) and (g) (federal minimum CSRA floor, $32,532 in 2026 per CMS CIB 04/27/2026)
+    url: https://www.medicaid.gov/federal-policy-guidance/downloads/cib04272026.pdf#page=2
+  - kind: regulation
+    citation: 130 CMR 520.016(B)(2)(a) (MassHealth community spouse asset allowance capped at total combined snapshot assets)
+    url: https://www.sec.state.ma.us/reg_pub/pdf/100/130520.pdf#page=20
+  readings:
+    statute: 42 U.S.C. section 1396r-5(f)(2)(A)(i) establishes a federal statutory minimum community spouse resource allowance ($32,532 in 2026), yielding a combined resource threshold of at least $34,532 ($32,532 CSRA + $2,000 individual allowance) even when the couple's snapshot was below $32,532.
+    other: 130 CMR 520.016(B)(2)(a)(1) sets the community spouse asset allowance equal to the couple's combined total countable assets at snapshot (up to the federal maximum) without applying the federal minimum floor.
+  example: A Massachusetts couple with a $20,000 snapshot and $25,000 in current combined resources passes under the federal minimum CSRA ($32,532 CSRA + $2,000 individual = $34,532 limit), whereas capping CSRA at the $20,000 snapshot ($22,000 combined limit) would deny.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11808
+  state: ruled
+  note: Federal statutory minimum CSRA ($32,532 in 2026 under 42 U.S.C. section 1396r-5(f)(2)(A)(i)) governs over 130 CMR 520.016(B)(2)(a)'s lower snapshot cap.
+- id: us-mo:medicaid-ltss-dual-institutional-same-room-couple
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Do two institutionalized Missouri spouses pool resources under the $12,591 couple limit only when sharing the same room in the same institution (42 U.S.C. section 1382c(f)(1), 20 C.F.R. section 416.1163, CMS MACPro Non-MAGI Methodologies IG p. 5), or also when residing in separate facilities (MO DSS MHABD Manual Appendix K p. 4)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1382c(f)(1), 20 C.F.R. section 416.1163, and CMS MACPro Non-MAGI Methodologies IG p. 5 (same-room institutional couple deeming)
+    url: https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-non-magi-methodologies.pdf#page=5
+  - kind: manual
+    citation: MO DSS MHABD Manual Appendix K p. 4 (couple resource standard)
+    url: https://dssmanuals.mo.gov/wp-content/uploads/2018/10/appendix_k.pdf#page=4
+  readings:
+    statute: Under federal SSI deeming rules (42 U.S.C. section 1382c(f)(1), 20 C.F.R. section 416.1163, and CMS MACPro Non-MAGI Methodologies IG p. 5), institutionalized spouses are treated as a couple only when sharing the same room in the same medical institution; spouses in separate facilities are evaluated individually ($6,295.50 each in FY 2027).
+    other: MO DSS MHABD Manual Appendix K p. 4 uses broader couple phrasing without explicitly limiting couple resource pooling to spouses sharing the same room.
+  example: Two Missouri institutionalized spouses in separate facilities with $7,000 and $0 in individual resources are tested separately against the $6,295.50 individual limit (so the $7,000 spouse fails), whereas pooling under the $12,591 couple limit applies only when mo_medicaid_ltss_spouses_share_same_room is True.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11808
+  state: ruled
+  note: Federal SSI same-room institutional couple deeming governs over broader couple phrasing in MO DSS MHABD Manual Appendix K p. 4.
