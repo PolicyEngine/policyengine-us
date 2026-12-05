@@ -8775,3 +8775,129 @@ def test_batch6_round28_regressions():
         "medicaid_ltss_csra_resource_eligible", PERIOD
     ).astype(bool)
     assert bool(res_up[0]) and (not bool(res_up[1])) and bool(res_up[2])
+
+    # R32 P1 #1: Fully covered annual axis (12 parallel monthly axes on A + static $12k annual on B) does not raise ValueError.
+    sim_full_cov = Simulation(
+        situation={
+            "people": {
+                "a": {"age": {YEAR: 75}},
+                "b": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {YEAR: 12_000.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "AR"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "AR"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "medicaid_ltss_long_term_care_insurance_income",
+                        "count": 2,
+                        "min": 12_000.0,
+                        "max": 12_000.0,
+                        "period": YEAR,
+                        "index": 0,
+                    },
+                    *[
+                        {
+                            "name": "medicaid_ltss_long_term_care_insurance_income",
+                            "count": 2,
+                            "min": 1_000.0,
+                            "max": 1_000.0,
+                            "period": f"2026-{m:02d}",
+                            "index": 0,
+                        }
+                        for m in range(1, 13)
+                    ],
+                ]
+            ],
+        }
+    )
+    assert list(
+        sim_full_cov.calculate("medicaid_ltss_long_term_care_insurance_income", YEAR)
+    ) == pytest.approx([12_000.0, 12_000.0, 12_000.0, 12_000.0])
+
+    # R32 P1 #2: Static $12,000 annual LTCI on B + July axis [$800, $1,000] preserves $12,000 total ($1,018.18 in Aug -> AR passes $4,000 gross).
+    sim_stat_mo = Simulation(
+        situation={
+            "people": {
+                "a": {"age": {YEAR: 75}},
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-08": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-08": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-08": 4_000.0
+                    },
+                    "medicaid_ltss_long_term_care_insurance_income": {YEAR: 12_000.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "AR"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "AR"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "medicaid_ltss_long_term_care_insurance_income",
+                        "count": 2,
+                        "min": 800.0,
+                        "max": 1_000.0,
+                        "period": PERIOD,
+                        "index": 1,
+                    }
+                ]
+            ],
+        }
+    )
+    b_yr = sim_stat_mo.calculate("medicaid_ltss_long_term_care_insurance_income", YEAR)
+    assert float(b_yr[1]) == pytest.approx(12_000.0, abs=0.05)
+    b_aug = sim_stat_mo.calculate(
+        "medicaid_ltss_long_term_care_insurance_income", "2026-08"
+    )
+    assert float(b_aug[1]) == pytest.approx((12_000.0 - 800.0) / 11.0, abs=0.05)
+    assert bool(sim_stat_mo.calculate("is_medicaid_ltss_income_eligible", "2026-08")[1])
+
+    # R32 P1 #3: Scalar $800 LTCI input with default_input_period="2026-07" + annual axis [$12k, $24k] preserves July $800 (AR fails $3,900 gross).
+    sim_scalar_mo = Simulation(
+        default_input_period=PERIOD,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": "INSTITUTIONAL",
+                    "medicaid_ltss_waiver": "NONE",
+                    "medicaid_ltss_non_delaware_assistance_unit_size": 1,
+                    "medicaid_ltss_reported_gross_unearned_income": 3_900.0,
+                    "medicaid_ltss_long_term_care_insurance_income": 800.0,
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "AR"}}},
+            "axes": [
+                [
+                    {
+                        "name": "medicaid_ltss_long_term_care_insurance_income",
+                        "count": 2,
+                        "min": 12_000.0,
+                        "max": 24_000.0,
+                        "period": YEAR,
+                        "index": 0,
+                    }
+                ]
+            ],
+        },
+    )
+    assert list(
+        sim_scalar_mo.calculate("medicaid_ltss_long_term_care_insurance_income", PERIOD)
+    ) == pytest.approx([800.0, 800.0])
+    assert not any(
+        sim_scalar_mo.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    )

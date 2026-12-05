@@ -282,8 +282,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 # and year are dropped rather than expanded into 12 fixed
                 # monthly inputs that would collide with the annual axis.
                 annual_axis_targets = set()
+                monthly_axes_by_person_year = {}
                 if axes_list is not None:
-                    for dim in axes_list:
+                    for dim_i, dim in enumerate(axes_list):
                         if not isinstance(dim, list):
                             continue
                         for ax in dim:
@@ -291,12 +292,21 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                 ax_p_r = ax.get("period") or default_period
                                 try:
                                     ax_p_o = pe_periods.period(str(ax_p_r))
-                                    if ax_p_o in mixed_ltci_years:
-                                        annual_axis_targets.add(
-                                            (ax.get("index", 0), ax_p_o)
-                                        )
                                 except Exception:
-                                    pass
+                                    continue
+                                ax_i = ax.get("index", 0)
+                                if ax_p_o in mixed_ltci_years:
+                                    annual_axis_targets.add((ax_i, ax_p_o))
+                                elif ax_p_o.unit == "month" and ax_p_o.size == 1:
+                                    for yp_m in mixed_ltci_years:
+                                        if (
+                                            yp_m.start <= ax_p_o.start
+                                            and ax_p_o.stop <= yp_m.stop
+                                        ):
+                                            monthly_axes_by_person_year.setdefault(
+                                                (ax_i, yp_m), []
+                                            ).append((dim_i, ax_p_o, ax))
+                static_extra_axes = {}
                 for p_idx, (pid, p_data) in enumerate(people.items()):
                     if not isinstance(p_data, dict) or ltci_key not in p_data:
                         continue
@@ -330,20 +340,70 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         }
                         if ltci_set_input_name == "set_input_divide_by_period":
                             if (p_idx, yp) not in annual_axis_targets:
-                                rem_months = [
-                                    mp_y
-                                    for mp_y in _year_months(yp)
-                                    if mp_y not in explicit_months
-                                ]
-                                if rem_months:
-                                    rem_val = (
-                                        float(y_val)
-                                        - sum(
-                                            float(mv) for mv in explicit_months.values()
+                                m_axes_for_py = monthly_axes_by_person_year.get(
+                                    (p_idx, yp), []
+                                )
+                                dim_ids = {d_i for d_i, _, _ in m_axes_for_py}
+                                if m_axes_for_py and len(dim_ids) == 1:
+                                    dim_id = next(iter(dim_ids))
+                                    par_m_bounds = {}
+                                    ref_ax = m_axes_for_py[0][2]
+                                    for _, mp_a, ax_a in m_axes_for_py:
+                                        par_m_bounds[mp_a] = (
+                                            float(ax_a["min"]),
+                                            float(ax_a["max"]),
                                         )
-                                    ) / float(len(rem_months))
-                                    for rm in rem_months:
-                                        out_d[str(rm)] = rem_val
+                                    covered_s = set(explicit_months.keys()) | set(
+                                        par_m_bounds.keys()
+                                    )
+                                    rem_months = [
+                                        mp_y
+                                        for mp_y in _year_months(yp)
+                                        if mp_y not in covered_s
+                                    ]
+                                    if rem_months:
+                                        exp_s = sum(
+                                            float(mv)
+                                            for mk, mv in explicit_months.items()
+                                            if mk not in par_m_bounds
+                                        )
+                                        p_min_s = sum(
+                                            b[0] for b in par_m_bounds.values()
+                                        )
+                                        p_max_s = sum(
+                                            b[1] for b in par_m_bounds.values()
+                                        )
+                                        n_rem_s = float(len(rem_months))
+                                        rem_min = (
+                                            float(y_val) - exp_s - p_min_s
+                                        ) / n_rem_s
+                                        rem_max = (
+                                            float(y_val) - exp_s - p_max_s
+                                        ) / n_rem_s
+                                        for rm in rem_months:
+                                            ex_ax = dict(ref_ax)
+                                            ex_ax["period"] = str(rm)
+                                            ex_ax["min"] = rem_min
+                                            ex_ax["max"] = rem_max
+                                            static_extra_axes.setdefault(
+                                                dim_id, []
+                                            ).append(ex_ax)
+                                else:
+                                    rem_months = [
+                                        mp_y
+                                        for mp_y in _year_months(yp)
+                                        if mp_y not in explicit_months
+                                    ]
+                                    if rem_months:
+                                        rem_val = (
+                                            float(y_val)
+                                            - sum(
+                                                float(mv)
+                                                for mv in explicit_months.values()
+                                            )
+                                        ) / float(len(rem_months))
+                                        for rm in rem_months:
+                                            out_d[str(rm)] = rem_val
                             out_d.pop(y_key, None)
                             modified = True
                         elif ltci_set_input is None:
@@ -361,7 +421,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 if axes_list is not None:
                     new_axes = []
                     axes_changed = False
-                    for dim in axes_list:
+                    for dim_i, dim in enumerate(axes_list):
                         if not isinstance(dim, list):
                             new_axes.append(dim)
                             continue
@@ -408,21 +468,40 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                 person_keys_ltci
                             ):
                                 p_d = people.get(person_keys_ltci[ax_idx])
-                                if isinstance(p_d, dict) and isinstance(
-                                    p_d.get(ltci_key), dict
-                                ):
-                                    for mk, mv in p_d[ltci_key].items():
-                                        if mv is None:
-                                            continue
+                                if isinstance(p_d, dict) and ltci_key in p_d:
+                                    raw_p_ltci = p_d.get(ltci_key)
+                                    if isinstance(raw_p_ltci, dict):
+                                        for mk, mv in raw_p_ltci.items():
+                                            if mv is None:
+                                                continue
+                                            try:
+                                                mp_o = pe_periods.period(str(mk))
+                                                if (
+                                                    mp_o.unit == "month"
+                                                    and mp_o.size == 1
+                                                    and ax_p_obj.start <= mp_o.start
+                                                    and mp_o.stop <= ax_p_obj.stop
+                                                ):
+                                                    explicit_months[mp_o] = float(mv)
+                                            except Exception:
+                                                pass
+                                    elif (
+                                        raw_p_ltci is not None
+                                        and default_period is not None
+                                    ):
                                         try:
-                                            mp_o = pe_periods.period(str(mk))
+                                            dp_o = pe_periods.period(
+                                                str(default_period)
+                                            )
                                             if (
-                                                mp_o.unit == "month"
-                                                and mp_o.size == 1
-                                                and ax_p_obj.start <= mp_o.start
-                                                and mp_o.stop <= ax_p_obj.stop
+                                                dp_o.unit == "month"
+                                                and dp_o.size == 1
+                                                and ax_p_obj.start <= dp_o.start
+                                                and dp_o.stop <= ax_p_obj.stop
                                             ):
-                                                explicit_months[mp_o] = float(mv)
+                                                explicit_months[dp_o] = float(
+                                                    raw_p_ltci
+                                                )
                                         except Exception:
                                             pass
                             par_months = {
@@ -464,6 +543,12 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                         m_ax["max"] = ax_max
                                         new_dim.append(m_ax)
                                     axes_changed = True
+                                elif len(dim) > 1 or static_extra_axes.get(dim_i):
+                                    # All 12 months are already covered by
+                                    # explicit inputs / parallel monthly axes:
+                                    # drop redundant annual axis so Core does
+                                    # not reject mixed annual+monthly totals.
+                                    axes_changed = True
                                 else:
                                     new_dim.append(ax)
                             else:
@@ -486,6 +571,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                     axes_changed = True
                                 else:
                                     new_dim.append(ax)
+                        if static_extra_axes.get(dim_i):
+                            new_dim.extend(static_extra_axes[dim_i])
+                            axes_changed = True
                         new_axes.append(new_dim)
                     if axes_changed:
                         situation = dict(situation)
