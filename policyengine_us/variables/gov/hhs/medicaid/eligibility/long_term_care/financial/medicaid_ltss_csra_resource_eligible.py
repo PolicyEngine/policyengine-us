@@ -376,32 +376,68 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 ),
                 copy=True,
             )
-            if (
-                csra_holder is not None
-                and getattr(
+            up_path = getattr(var_obj, "uprating", None)
+            auto_co = bool(
+                getattr(
                     person.simulation.tax_benefit_system,
                     "auto_carry_over_input_variables",
                     False,
                 )
                 and getattr(var_obj, "calculate_output", None) is None
-            ):
+            )
+            if csra_holder is not None and (up_path is not None or auto_co):
+                def_p = getattr(var_obj, "definition_period", None)
                 csra_in_ps = list(
                     csra_holder.get_input_periods(branch_name=branch_name)
                 )
-                earlier_csra = sorted(
-                    (
-                        kp
-                        for kp in csra_in_ps
-                        if kp != period and kp.start <= period.start
-                    ),
-                    key=lambda p_k: (
-                        p_k.unit == getattr(var_obj, "definition_period", None),
-                        p_k.start,
-                        p_k.stop,
-                    ),
-                    reverse=True,
+                try:
+                    from policyengine_core.simulations.simulation import (
+                        _latest_input_key as _core_latest_key,
+                    )
+                except ImportError:
+
+                    def _core_latest_key(p_k, dp):
+                        return (p_k.unit == dp, p_k.start, p_k.stop)
+
+                # Match Core's exact two-phase fallback order:
+                # 1) Explicit variable.uprating runs first on earlier
+                #    definition_period inputs (< period.start), even when
+                #    auto_carry_over_input_variables is False and ahead of
+                #    compound periods starting at period.start;
+                # 2) auto_carry_over_input_variables fills any remaining rows.
+                uprate_ps = (
+                    sorted(
+                        (
+                            kp
+                            for kp in csra_in_ps
+                            if kp.unit == def_p and kp.start < period.start
+                        ),
+                        key=lambda p_k: _core_latest_key(p_k, def_p),
+                        reverse=True,
+                    )
+                    if up_path is not None
+                    else []
                 )
-                if earlier_csra:
+                carry_ps = (
+                    sorted(
+                        (
+                            kp
+                            for kp in csra_in_ps
+                            if kp != period
+                            and kp.start <= period.start
+                            and kp not in set(uprate_ps)
+                        ),
+                        key=lambda p_k: _core_latest_key(p_k, def_p),
+                        reverse=True,
+                    )
+                    if auto_co
+                    else []
+                )
+                ordered_phases = [
+                    *((kp, True) for kp in uprate_ps),
+                    *((kp, False) for kp in carry_ps),
+                ]
+                if ordered_phases:
                     csra_m_h = person.get_holder(
                         "medicaid_ltss_csra_explicit_input_marker"
                     )
@@ -411,7 +447,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                         else set()
                     )
                     resolved = np.array(explicit_mask_in, dtype=bool, copy=True)
-                    for kp in earlier_csra:
+                    for kp, do_uprate in ordered_phases:
                         if np.all(resolved):
                             break
                         kp_vals = csra_holder.get_array(kp, branch_name=branch_name)
@@ -427,13 +463,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                         take = (~resolved) & kp_exp
                         if np.any(take):
                             kp_use = kp_vals
-                            up_path = getattr(var_obj, "uprating", None)
-                            if (
-                                up_path is not None
-                                and kp.unit
-                                == getattr(var_obj, "definition_period", None)
-                                and kp.start < period.start
-                            ):
+                            if do_uprate and up_path is not None:
                                 try:
                                     from policyengine_core.parameters import (
                                         get_parameter as _get_param,
@@ -453,9 +483,11 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                                         and v_dst is not None
                                         and v_src != 0
                                     ):
-                                        kp_use = np.asarray(
-                                            kp_vals, dtype=np.float64
-                                        ) * (float(v_dst) / float(v_src))
+                                        # Multiply directly on Core's float32
+                                        # holder array (matching Core's exact
+                                        # `holder.get_array(...) * uprating_factor`
+                                        # semantics under NumPy NEP 50).
+                                        kp_use = kp_vals * (v_dst / v_src)
                                 except Exception:
                                     pass
                             fb_arr = np.where(take, kp_use, fb_arr)

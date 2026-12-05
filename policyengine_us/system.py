@@ -259,16 +259,45 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                         ltci_month_periods.add(p_obj)
                                 except Exception:
                                     pass
+
+            def _year_months(yp_obj):
+                fm = yp_obj.first_month
+                return [fm.offset(i, "month") for i in range(12)]
+
             mixed_ltci_years = {
                 yp
                 for yp in ltci_year_periods
-                if any(mp.start.year == yp.start.year for mp in ltci_month_periods)
+                if any(
+                    yp.start <= mp.start and mp.stop <= yp.stop
+                    for mp in ltci_month_periods
+                )
             }
             if mixed_ltci_years and (
                 ltci_set_input_name == "set_input_divide_by_period"
                 or ltci_set_input is None
             ):
-                for pid, p_data in people.items():
+                person_keys_ltci = list(people.keys())
+                # Track (person_index, year_period) pairs already swept by an
+                # annual LTCI axis so static annual inputs for that same person
+                # and year are dropped rather than expanded into 12 fixed
+                # monthly inputs that would collide with the annual axis.
+                annual_axis_targets = set()
+                if axes_list is not None:
+                    for dim in axes_list:
+                        if not isinstance(dim, list):
+                            continue
+                        for ax in dim:
+                            if isinstance(ax, dict) and ax.get("name") == ltci_key:
+                                ax_p_r = ax.get("period") or default_period
+                                try:
+                                    ax_p_o = pe_periods.period(str(ax_p_r))
+                                    if ax_p_o in mixed_ltci_years:
+                                        annual_axis_targets.add(
+                                            (ax.get("index", 0), ax_p_o)
+                                        )
+                                except Exception:
+                                    pass
+                for p_idx, (pid, p_data) in enumerate(people.items()):
                     if not isinstance(p_data, dict) or ltci_key not in p_data:
                         continue
                     raw_v = p_data[ltci_key]
@@ -291,45 +320,72 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         if yp not in parsed_entries:
                             continue
                         y_key, y_val = parsed_entries[yp]
-                        yr = yp.start.year
                         explicit_months = {
                             p_k: v_k
                             for p_k, (_, v_k) in parsed_entries.items()
                             if p_k.unit == "month"
                             and p_k.size == 1
-                            and p_k.start.year == yr
+                            and yp.start <= p_k.start
+                            and p_k.stop <= yp.stop
                         }
                         if ltci_set_input_name == "set_input_divide_by_period":
-                            rem_months = [
-                                pe_periods.period(f"{yr}-{m:02d}")
-                                for m in range(1, 13)
-                                if pe_periods.period(f"{yr}-{m:02d}")
-                                not in explicit_months
-                            ]
-                            if rem_months:
-                                rem_val = (
-                                    float(y_val)
-                                    - sum(float(mv) for mv in explicit_months.values())
-                                ) / float(len(rem_months))
-                                for rm in rem_months:
-                                    out_d[str(rm)] = rem_val
+                            if (p_idx, yp) not in annual_axis_targets:
+                                rem_months = [
+                                    mp_y
+                                    for mp_y in _year_months(yp)
+                                    if mp_y not in explicit_months
+                                ]
+                                if rem_months:
+                                    rem_val = (
+                                        float(y_val)
+                                        - sum(
+                                            float(mv) for mv in explicit_months.values()
+                                        )
+                                    ) / float(len(rem_months))
+                                    for rm in rem_months:
+                                        out_d[str(rm)] = rem_val
                             out_d.pop(y_key, None)
                             modified = True
                         elif ltci_set_input is None:
-                            for mp in ltci_month_periods:
-                                if mp.start.year == yr and mp not in explicit_months:
-                                    out_d[str(mp)] = y_val
-                                    modified = True
+                            if (p_idx, yp) not in annual_axis_targets:
+                                for mp in ltci_month_periods:
+                                    if (
+                                        yp.start <= mp.start
+                                        and mp.stop <= yp.stop
+                                        and mp not in explicit_months
+                                    ):
+                                        out_d[str(mp)] = y_val
+                                        modified = True
                     if modified:
                         p_data[ltci_key] = out_d
                 if axes_list is not None:
-                    person_keys_ltci = list(people.keys())
                     new_axes = []
                     axes_changed = False
                     for dim in axes_list:
                         if not isinstance(dim, list):
                             new_axes.append(dim)
                             continue
+                        # Collect parallel monthly LTCI axes in this dimension
+                        # so expanding an annual LTCI axis for the same person
+                        # preserves explicit monthly axes and distributes only
+                        # the remaining balance across uncovered months.
+                        dim_monthly_axes = {}
+                        for m_ax in dim:
+                            if not (
+                                isinstance(m_ax, dict) and m_ax.get("name") == ltci_key
+                            ):
+                                continue
+                            m_p_raw = m_ax.get("period") or default_period
+                            try:
+                                m_p_obj = pe_periods.period(str(m_p_raw))
+                            except Exception:
+                                continue
+                            if m_p_obj.unit == "month" and m_p_obj.size == 1:
+                                m_idx = m_ax.get("index", 0)
+                                dim_monthly_axes.setdefault(m_idx, {})[m_p_obj] = (
+                                    float(m_ax["min"]),
+                                    float(m_ax["max"]),
+                                )
                         new_dim = []
                         for ax in dim:
                             if not (
@@ -346,7 +402,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                             if ax_p_obj not in mixed_ltci_years:
                                 new_dim.append(ax)
                                 continue
-                            yr = ax_p_obj.start.year
                             ax_idx = ax.get("index", 0)
                             explicit_months = {}
                             if isinstance(ax_idx, int) and 0 <= ax_idx < len(
@@ -364,23 +419,44 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                             if (
                                                 mp_o.unit == "month"
                                                 and mp_o.size == 1
-                                                and mp_o.start.year == yr
+                                                and ax_p_obj.start <= mp_o.start
+                                                and mp_o.stop <= ax_p_obj.stop
                                             ):
                                                 explicit_months[mp_o] = float(mv)
                                         except Exception:
                                             pass
+                            par_months = {
+                                mp_k: bounds
+                                for mp_k, bounds in dim_monthly_axes.get(
+                                    ax_idx, {}
+                                ).items()
+                                if ax_p_obj.start <= mp_k.start
+                                and mp_k.stop <= ax_p_obj.stop
+                            }
                             if ltci_set_input_name == "set_input_divide_by_period":
+                                covered = set(explicit_months.keys()) | set(
+                                    par_months.keys()
+                                )
                                 rem_months = [
-                                    pe_periods.period(f"{yr}-{m:02d}")
-                                    for m in range(1, 13)
-                                    if pe_periods.period(f"{yr}-{m:02d}")
-                                    not in explicit_months
+                                    mp_y
+                                    for mp_y in _year_months(ax_p_obj)
+                                    if mp_y not in covered
                                 ]
                                 if rem_months:
-                                    exp_sum = sum(explicit_months.values())
+                                    exp_sum = sum(
+                                        v
+                                        for k, v in explicit_months.items()
+                                        if k not in par_months
+                                    )
+                                    par_min_sum = sum(b[0] for b in par_months.values())
+                                    par_max_sum = sum(b[1] for b in par_months.values())
                                     n_rem = float(len(rem_months))
-                                    ax_min = (float(ax["min"]) - exp_sum) / n_rem
-                                    ax_max = (float(ax["max"]) - exp_sum) / n_rem
+                                    ax_min = (
+                                        float(ax["min"]) - exp_sum - par_min_sum
+                                    ) / n_rem
+                                    ax_max = (
+                                        float(ax["max"]) - exp_sum - par_max_sum
+                                    ) / n_rem
                                     for rm in rem_months:
                                         m_ax = dict(ax)
                                         m_ax["period"] = str(rm)
@@ -391,19 +467,25 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                 else:
                                     new_dim.append(ax)
                             else:
-                                for mp in sorted(
+                                cand_mps = sorted(
                                     (
                                         mp
                                         for mp in ltci_month_periods
-                                        if mp.start.year == yr
+                                        if ax_p_obj.start <= mp.start
+                                        and mp.stop <= ax_p_obj.stop
                                         and mp not in explicit_months
+                                        and mp not in par_months
                                     ),
                                     key=lambda p_k: p_k.start,
-                                ):
-                                    m_ax = dict(ax)
-                                    m_ax["period"] = str(mp)
-                                    new_dim.append(m_ax)
-                                axes_changed = True
+                                )
+                                if cand_mps:
+                                    for mp in cand_mps:
+                                        m_ax = dict(ax)
+                                        m_ax["period"] = str(mp)
+                                        new_dim.append(m_ax)
+                                    axes_changed = True
+                                else:
+                                    new_dim.append(ax)
                         new_axes.append(new_dim)
                     if axes_changed:
                         situation = dict(situation)
@@ -1256,64 +1338,14 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
         simulation._drop_values_that_may_depend_on(variable_name, p_obj)
     branch = simulation.branch_name
     _fast_cache = getattr(simulation, "_fast_cache", None)
-    # Also clear carried-over non-input arrays for later months on variable_name
-    # itself (e.g., setting July home_market_value after August was cached from June).
-    self_h = simulation.get_holder(variable_name)
-    if self_h is not None:
-        self_inputs = set(self_h.get_input_periods(branch_name=branch))
-        is_sparse_flag = variable_name in _INITIAL_DEFAULT_FLAG_MARKERS
-        if _fast_cache is not None:
-            for k in [
-                ck
-                for ck in list(_fast_cache.keys())
-                if ck[0] == variable_name
-                and (is_sparse_flag or ck[1] not in self_inputs)
-                and ck[1].start > p_obj.start
-            ]:
-                _fast_cache.pop(k, None)
-        for kp in [
-            p_k
-            for p_k in list(self_h.get_known_periods(branch_name=branch))
-            if p_k not in self_inputs and p_k.start > p_obj.start
-        ]:
-            self_h.delete_arrays(kp, branch_name=branch)
-    for dep in deps:
-        if dep == variable_name or dep not in simulation.tax_benefit_system.variables:
-            continue
-        dep_h = simulation.get_holder(dep)
-        if dep_h is None:
-            continue
-        input_periods = set(dep_h.get_input_periods(branch_name=branch))
-        is_dep_sparse_flag = dep in _INITIAL_DEFAULT_FLAG_MARKERS
-        if _fast_cache is not None:
-            fc_keys = [
-                k
-                for k in list(_fast_cache.keys())
-                if k[0] == dep
-                and (is_dep_sparse_flag or k[1] not in input_periods)
-                and (
-                    (k[1].start <= p_obj.stop and p_obj.start <= k[1].stop)
-                    or k[1].start >= p_obj.start
-                )
-            ]
-            for k in fc_keys:
-                _fast_cache.pop(k, None)
-        to_delete = [
-            kp
-            for kp in list(dep_h.get_known_periods())
-            if kp not in input_periods
-            and (
-                (kp.start <= p_obj.stop and p_obj.start <= kp.stop)
-                or kp.start >= p_obj.start
-            )
-        ]
-        if not to_delete:
-            continue
-        user_input_keys = getattr(simulation, "_user_input_keys", None)
-        stores_ui = getattr(dep_h, "_stores_user_input", None)
-        get_stored = getattr(dep_h, "get_stored_input", None)
-        mem_st = getattr(dep_h, "_memory_storage", None)
-        disk_st = getattr(dep_h, "_disk_storage", None)
+    user_input_keys = getattr(simulation, "_user_input_keys", None)
+
+    def _delete_periods_preserving_inputs(holder_obj, var_key, to_del, inputs_set):
+        if not to_del:
+            return
+        stores_ui = getattr(holder_obj, "_stores_user_input", None)
+        mem_st = getattr(holder_obj, "_memory_storage", None)
+        disk_st = getattr(holder_obj, "_disk_storage", None)
 
         def _branch_owns_period(inp_p):
             return (mem_st is not None and mem_st.has(inp_p, branch)) or (
@@ -1357,15 +1389,15 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
 
         saved_inputs = {}
         saved_raw_caches = {}
-        for inp_p in input_periods:
+        for inp_p in inputs_set:
             if not _branch_owns_period(inp_p):
                 continue
             if not any(
-                inp_p.start <= td.stop and td.start <= inp_p.stop for td in to_delete
+                inp_p.start <= td.stop and td.start <= inp_p.stop for td in to_del
             ):
                 continue
             is_user_input = (
-                (dep, branch, inp_p) in user_input_keys
+                (var_key, branch, inp_p) in user_input_keys
                 if isinstance(user_input_keys, set)
                 else True
             )
@@ -1374,9 +1406,6 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
                 if arr is not None:
                     saved_inputs[inp_p] = arr.copy()
                 else:
-                    # Stale _user_input_keys entry with no surviving genuine user
-                    # input (e.g., overwritten in the same tier by a raw cache):
-                    # preserve as a raw cache only, never promote via set_input.
                     raw_arr = _read_exact_branch_raw(inp_p)
                     if raw_arr is not None:
                         saved_raw_caches[inp_p] = raw_arr.copy()
@@ -1384,16 +1413,72 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
                 arr = _read_exact_branch_raw(inp_p)
                 if arr is not None:
                     saved_raw_caches[inp_p] = arr.copy()
-        for kp in to_delete:
-            dep_h.delete_arrays(kp, branch_name=branch)
+        for kp in to_del:
+            holder_obj.delete_arrays(kp, branch_name=branch)
             if _fast_cache is not None:
-                _fast_cache.pop((dep, kp), None)
+                _fast_cache.pop((var_key, kp), None)
         for inp_p, inp_arr in saved_inputs.items():
             if not _branch_owns_period(inp_p):
-                dep_h.set_input(inp_p, inp_arr, branch_name=branch)
+                holder_obj.set_input(inp_p, inp_arr, branch_name=branch)
         for inp_p, cache_arr in saved_raw_caches.items():
             if not _branch_owns_period(inp_p):
-                dep_h.put_in_cache(cache_arr, inp_p, branch)
+                holder_obj.put_in_cache(cache_arr, inp_p, branch)
+
+    # Also clear carried-over non-input arrays for later months on variable_name
+    # itself (e.g., setting July home_market_value after August was cached from June),
+    # while preserving explicit future monthly inputs enclosed by cached annual sums.
+    self_h = simulation.get_holder(variable_name)
+    if self_h is not None:
+        self_inputs = set(self_h.get_input_periods(branch_name=branch))
+        is_sparse_flag = variable_name in _INITIAL_DEFAULT_FLAG_MARKERS
+        if _fast_cache is not None:
+            for k in [
+                ck
+                for ck in list(_fast_cache.keys())
+                if ck[0] == variable_name
+                and (is_sparse_flag or ck[1] not in self_inputs)
+                and ck[1].start > p_obj.start
+            ]:
+                _fast_cache.pop(k, None)
+        self_to_delete = [
+            p_k
+            for p_k in list(self_h.get_known_periods(branch_name=branch))
+            if p_k not in self_inputs and p_k.start > p_obj.start
+        ]
+        _delete_periods_preserving_inputs(
+            self_h, variable_name, self_to_delete, self_inputs
+        )
+    for dep in deps:
+        if dep == variable_name or dep not in simulation.tax_benefit_system.variables:
+            continue
+        dep_h = simulation.get_holder(dep)
+        if dep_h is None:
+            continue
+        input_periods = set(dep_h.get_input_periods(branch_name=branch))
+        is_dep_sparse_flag = dep in _INITIAL_DEFAULT_FLAG_MARKERS
+        if _fast_cache is not None:
+            fc_keys = [
+                k
+                for k in list(_fast_cache.keys())
+                if k[0] == dep
+                and (is_dep_sparse_flag or k[1] not in input_periods)
+                and (
+                    (k[1].start <= p_obj.stop and p_obj.start <= k[1].stop)
+                    or k[1].start >= p_obj.start
+                )
+            ]
+            for k in fc_keys:
+                _fast_cache.pop(k, None)
+        to_delete = [
+            kp
+            for kp in list(dep_h.get_known_periods())
+            if kp not in input_periods
+            and (
+                (kp.start <= p_obj.stop and p_obj.start <= kp.stop)
+                or kp.start >= p_obj.start
+            )
+        ]
+        _delete_periods_preserving_inputs(dep_h, dep, to_delete, input_periods)
 
 
 def _download_or_explain(dataset_str, download):

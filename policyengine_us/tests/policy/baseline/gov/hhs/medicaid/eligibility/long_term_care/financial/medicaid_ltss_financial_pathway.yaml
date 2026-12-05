@@ -1432,6 +1432,17 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 2_500
         medicaid_ltss_individual_countable_resources: 1_000
+      ar_cs_likely_to_remain_day20_non_30day:
+        # Conflict us-ar:medicaid-ltss-short-stay-death-actual-days (AR MS F-152 p. 235
+        # community-spouse "likely to remain" early-certification exception): federal
+        # statute requires actual 30-consecutive-day institutionalization (UNKNOWN -> UNMODELED).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: UNKNOWN
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_individual_countable_resources: 1_000
       ky_day15_death_non_30day:
         # Conflict us-ky:medicaid-ltss-30-day-early-death:
         # 42 USC 1396a(a)(10)(A)(ii)(V) & 42 CFR 435.622(c) require actual 30-day stay (UNKNOWN -> UNMODELED).
@@ -1447,10 +1458,11 @@
         medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
       m_ok: {members: [ok_day20_death_non_30day]}
       m_ar_short: {members: [ar_day18_death_non_30day]}
+      m_ar_cs_short: {members: [ar_cs_likely_to_remain_day20_non_30day]}
       m_ky_short: {members: [ky_day15_death_non_30day]}
     households:
       h_ar:
-        members: [ar_entry_one_requester, ar_entry_non_requesting_spouse, ar_day18_death_non_30day]
+        members: [ar_entry_one_requester, ar_entry_non_requesting_spouse, ar_day18_death_non_30day, ar_cs_likely_to_remain_day20_non_30day]
         state_code: {2026: AR}
       h_ok:
         members: [ok_day20_death_non_30day]
@@ -1459,8 +1471,8 @@
         members: [ky_day15_death_non_30day]
         state_code: {2026: KY}
   output:
-    medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED]
-    is_medicaid_ltss_financial_threshold_eligible: [false, false, false, false, false]
+    medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [false, false, false, false, false, false]
 
 - name: Case 34, Round-4/6 Arkansas entry-month couple guard excludes an acute-hospital spouse even when same-facility flag is set (MS E-502 applies only when both spouses enter a nursing facility).
   period: 2026-07
@@ -1872,7 +1884,7 @@
     is_medicaid_ltss_financial_threshold_eligible:
       2026-07: [true, true, true, true, true, false, false]
 
-- name: Case 41, Batch 6 Round-29 Kentucky post-separation same-facility spouses (MS 3540 p. 273 & 907 KAR 20:040 — separate rooms use individual SPECIAL_INCOME budgeting; shared room fails closed as UNMODELED).
+- name: Case 42, Batch 6 Round-29 Kentucky post-separation same-facility spouses (MS 3540 p. 273 & 907 KAR 20:040 — separate rooms use individual SPECIAL_INCOME budgeting; shared room fails closed as UNMODELED).
   period: 2026-07
   input:
     people:
