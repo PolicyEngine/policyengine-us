@@ -16345,3 +16345,109 @@ def test_batch4_round63_regressions():
     assert calls_r67_3[0] == 1
     del ch_r67_3, sim_r67_3
     gc.collect()
+
+    # Round-68 P2 #1: selective branch invalidation (_drop_computed(since=...))
+    # must preserve _ltss_bound_exact64 for finite computed snapshots whose Core
+    # array survived Core's cutoff so a $200,000.006 snapshot stays [True, True]
+    # without rerunning the formula or losing sub-cent float64 precision.
+    calls_r68_1 = [0]
+
+    class _PreciseSnapSelectiveDropR68(Reform):
+        def apply(self):
+            class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                Variable
+            ):
+                def formula(person, period, parameters):
+                    calls_r68_1[0] += 1
+                    if calls_r68_1[0] == 1:
+                        return np.full(person.count, 200_000.006, dtype=np.float64)
+                    return np.full(person.count, 160_000.0, dtype=np.float64)
+
+            self.update_variable(
+                medicaid_ltss_couple_countable_resources_at_first_institutionalization
+            )
+
+    r68_prec_sit = {
+        "people": {
+            "p1": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                "medicaid_ltss_countable_resources": {PERIOD: 102_000.003},
+            },
+            "p2": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                "medicaid_ltss_countable_resources": {PERIOD: 90_000.0},
+            },
+        },
+        "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+        "households": {
+            "h1": {"members": ["p1"], "state_code": {YEAR: "AZ"}},
+            "h2": {"members": ["p2"], "state_code": {YEAR: "AZ"}},
+        },
+    }
+    sim_r68_1 = Simulation(reform=_PreciseSnapSelectiveDropR68, situation=r68_prec_sit)
+    sim_r68_1.calculate(
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
+        PERIOD,
+    )
+    assert calls_r68_1[0] == 1
+    # Warm an unrelated downstream variable AFTER the snapshot so Core's
+    # selective _drop_computed(since=...) on the child branch retains the older
+    # snapshot Core array while dropping later computed entries.
+    sim_r68_1.calculate("adjusted_gross_income", YEAR)
+    ch_r68_1 = sim_r68_1.get_branch("ch_r68_1")
+    ch_r68_1.set_input("employment_income", YEAR, [100.0, 0.0])
+    assert list(ch_r68_1.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)) == [
+        True,
+        True,
+    ]
+    assert calls_r68_1[0] == 1
+    del ch_r68_1, sim_r68_1
+    gc.collect()
+
+    # Round-68 P2 #2: explicit deletion of a snapshot period must evict
+    # _ltss_probe_cache (and _ltss_bound_exact64) so clearing July's snapshot
+    # and derived CSRA forces the formula to rerun instead of returning stale
+    # [$100,000, $32,532].
+    calls_r68_2 = [0]
+
+    class _ExplicitDeleteProbeR68(Reform):
+        def apply(self):
+            class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                Variable
+            ):
+                def formula(person, period, parameters):
+                    calls_r68_2[0] += 1
+                    if calls_r68_2[0] == 1:
+                        return None
+                    return np.full(person.count, 160_000.0, dtype=np.float64)
+
+            self.update_variable(
+                medicaid_ltss_couple_countable_resources_at_first_institutionalization
+            )
+
+    sim_r68_2 = Simulation(reform=_ExplicitDeleteProbeR68, situation=sparse_r67_sit)
+    assert list(sim_r68_2.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [100_000.0, 90_000.0], abs=0.01
+    )
+    assert calls_r68_2[0] == 1
+    sim_r68_2.delete_arrays(
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
+        PERIOD,
+    )
+    sim_r68_2.delete_arrays("medicaid_ltss_csra", PERIOD)
+    assert list(sim_r68_2.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [80_000.0, 80_000.0], abs=0.01
+    )
+    assert calls_r68_2[0] == 2
+    del sim_r68_2
+    gc.collect()
