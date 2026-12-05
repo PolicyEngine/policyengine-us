@@ -708,25 +708,26 @@ def install_ltss_input_sync():
         )
         known = set(holder.get_known_periods(branch_name=bn))
         in_periods = set(holder.get_input_periods(branch_name=bn))
-        cur_hist_id = (
-            id(getattr(sim, "_store_history", None))
-            if sim is not None and getattr(sim, "_store_history", None) is not None
-            else None
-        )
+        allowed_hist_ids = set()
+        _cur_s = sim
+        while _cur_s is not None:
+            _sh_cur = getattr(_cur_s, "_store_history", None)
+            if _sh_cur is not None:
+                allowed_hist_ids.add(id(_sh_cur))
+            _cur_s = getattr(_cur_s, "parent_branch", None)
         for kp in list(b_map.keys()):
             vp = b_map[kp]
             if kp in in_periods:
                 # Core's selective _drop_computed(since=...) never drops an
                 # input period from a holder, so a sparse snapshot's omitted
                 # rows can become stale even when cur_arr is unchanged. Drop
-                # unless we have proof from the SAME StoreHistory that the
-                # probe finished strictly before `since`.
+                # unless we have proof from the same (or ancestor) StoreHistory
+                # that the probe finished strictly before `since`.
                 b_info = seq_map.get(kp) if isinstance(seq_map, dict) else None
                 if not (
                     isinstance(b_info, tuple)
                     and len(b_info) == 2
-                    and cur_hist_id is not None
-                    and b_info[0] == cur_hist_id
+                    and b_info[0] in allowed_hist_ids
                     and isinstance(b_info[1], int)
                     and isinstance(since, int)
                     and since > b_info[1]
@@ -926,7 +927,13 @@ def install_ltss_input_sync():
         def drop_holder_with_ltss_bound(self, *args, **kwargs):
             since = args[0] if args else kwargs.get("since")
             res = orig_holder_drop(self, *args, **kwargs)
-            _prune_ltss_bound_after_drop(self, since)
+            _sim = getattr(self, "simulation", None)
+            _prune_ltss_bound_after_drop(
+                self,
+                since,
+                branch_name=getattr(_sim, "branch_name", "default"),
+                sim=_sim,
+            )
             return res
 
         drop_holder_with_ltss_bound._clears_ltss_bound_exact64 = True

@@ -16451,3 +16451,38 @@ def test_batch4_round63_regressions():
     assert calls_r68_2[0] == 2
     del sim_r68_2
     gc.collect()
+
+    # Round-69 P2: warming a sparse July snapshot on a child branch, editing an
+    # unrelated input (adjusted_gross_income) read AFTER the probe, and clearing
+    # the derived CSRA cache must preserve [$100,000, $90,000] in a single probe call.
+    calls_r69 = [0]
+
+    class _SparseChildUnrelatedEditR69(Reform):
+        def apply(self):
+            class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                Variable
+            ):
+                def formula(person, period, parameters):
+                    calls_r69[0] += 1
+                    val = 200_000.0 if calls_r69[0] == 1 else 160_000.0
+                    return np.full(person.count, val, dtype=np.float64)
+
+            self.update_variable(
+                medicaid_ltss_couple_countable_resources_at_first_institutionalization
+            )
+
+    sim_r69 = Simulation(reform=_SparseChildUnrelatedEditR69, situation=sparse_r67_sit)
+    ch_r69 = sim_r69.get_branch("ch_r69")
+    assert list(ch_r69.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [100_000.0, 90_000.0], abs=0.01
+    )
+    assert calls_r69[0] == 1
+    ch_r69.calculate("adjusted_gross_income", YEAR)
+    ch_r69.set_input("adjusted_gross_income", YEAR, [12_345.0])
+    ch_r69.delete_arrays("medicaid_ltss_csra", PERIOD)
+    assert list(ch_r69.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [100_000.0, 90_000.0], abs=0.01
+    )
+    assert calls_r69[0] == 1
+    del ch_r69, sim_r69
+    gc.collect()
