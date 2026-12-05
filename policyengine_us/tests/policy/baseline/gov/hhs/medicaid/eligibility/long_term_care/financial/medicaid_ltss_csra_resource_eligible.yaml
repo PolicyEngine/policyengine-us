@@ -5513,3 +5513,64 @@
       h: {members: [mo_sr_fail_6295_51, mo_sr_pass_6295_50], state_code: {2026: MO}}
   output:
     medicaid_ltss_csra_resource_eligible: [false, true]
+
+- name: Batch 13 Round 7 — MO pooled same-room couple with omitted individual inventories fails both spouses, and MO same-room spouse paired with categorically ineligible non-ABD spouse is tested individually against $6,295.50.
+  period: 2026-07
+  input:
+    people:
+      mo_pool_no_ind_a:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_countable_resources: 12_591.02
+      mo_pool_no_ind_b:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_countable_resources: 12_591.02
+      mo_mixed_abd_7000_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 7_000
+      mo_mixed_nonabd_0_fail:
+        age: {2026: 45}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 0
+      mo_mixed_abd_5000_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 5_000
+      mo_mixed_nonabd_0_b:
+        age: {2026: 45}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 0
+    marital_units:
+      m1:
+        members: [mo_pool_no_ind_a, mo_pool_no_ind_b]
+        mo_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+      m2:
+        members: [mo_mixed_abd_7000_fail, mo_mixed_nonabd_0_fail]
+        mo_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+      m3:
+        members: [mo_mixed_abd_5000_pass, mo_mixed_nonabd_0_b]
+        mo_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+    households:
+      h: {members: [mo_pool_no_ind_a, mo_pool_no_ind_b, mo_mixed_abd_7000_fail, mo_mixed_nonabd_0_fail, mo_mixed_abd_5000_pass, mo_mixed_nonabd_0_b], state_code: {2026: MO}}
+  output:
+    medicaid_ltss_csra_resource_eligible: [false, false, false, false, true, false]

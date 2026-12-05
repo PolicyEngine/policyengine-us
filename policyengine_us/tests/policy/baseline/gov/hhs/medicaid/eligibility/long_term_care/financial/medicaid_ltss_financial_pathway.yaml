@@ -3076,3 +3076,34 @@
       - UNMODELED
       - INSTITUTIONAL_MEDICALLY_NEEDY
       - INSTITUTIONAL_MEDICALLY_NEEDY
+
+- name: Batch 13 Round 7 — MN acute-care hospital stay fails closed as UNMODELED and MO age-17 explicit non-disabled guard fails closed even without is_blind.
+  period: 2026-07
+  input:
+    people:
+      mn_acute_hosp_unmodeled:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+      mo_age17_nondis_noblind_unmodeled:
+        # 17yo with aggregate ABD=True, explicit is_ssi_disabled=False & meets_ssi_disability_criteria=False, no is_blind -> UNMODELED.
+        age: {2026: 17}
+        is_ssi_aged_blind_disabled: {2026: true}
+        is_ssi_disabled: {2026: false}
+        meets_ssi_disability_criteria: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m1: {members: [mn_acute_hosp_unmodeled]}
+      m2: {members: [mo_age17_nondis_noblind_unmodeled]}
+    households:
+      h_mn: {members: [mn_acute_hosp_unmodeled], state_code: {2026: MN}}
+      h_mo: {members: [mo_age17_nondis_noblind_unmodeled], state_code: {2026: MO}}
+  output:
+    medicaid_ltss_financial_pathway:
+      - UNMODELED
+      - UNMODELED

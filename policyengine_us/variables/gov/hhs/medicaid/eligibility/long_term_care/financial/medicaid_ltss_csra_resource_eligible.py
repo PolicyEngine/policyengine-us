@@ -321,13 +321,17 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 )
                 & (
                     person.marital_unit.sum(
-                        person("medicaid_ltss_setting", period)
-                        == person(
-                            "medicaid_ltss_setting", period
-                        ).possible_values.INSTITUTIONAL
+                        (
+                            person("medicaid_ltss_setting", period)
+                            == person(
+                                "medicaid_ltss_setting", period
+                            ).possible_values.INSTITUTIONAL
+                        )
+                        & (pathway != pathways.UNMODELED)
                     )
                     == 2
                 ),
+                (state == states.MO) & (assistance_unit_size == 2),
             ],
             [
                 ssi_resource_limit.individual,
@@ -356,6 +360,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 p.mn.resources.couple,
                 p.mo.resources.individual,
                 p.mo.resources.couple,
+                p.mo.resources.individual,
             ],
             default=0,
         )
@@ -1430,30 +1435,54 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         )
         # 42 C.F.R. § 435.602(a)(2)(iv) & CMS MACPro Non-MAGI Implementation
         # Guide p. 5: where Missouri uses the federal same-room couple option
-        # (mo_medicaid_ltss_spouses_share_same_room), preserve the more
-        # advantageous individual resource budget ($6,295.50) alongside the
-        # pooled couple budget ($12,591) so a spouse meeting the individual
-        # limit is never denied because the couple's combined total exceeds
-        # $12,591.
+        # (mo_medicaid_ltss_spouses_share_same_room) for two categorically
+        # eligible ABD institutional spouses, preserve the more advantageous
+        # individual resource budget ($6,295.50) alongside the pooled couple
+        # budget ($12,591) ONLY when individual balances are verified/consistent
+        # with the pooled couple total (never treating omitted individual
+        # inventories as $0). Where only one spouse is categorically eligible,
+        # evaluate that eligible spouse individually against $6,295.50.
+        mo_both_elig_inst = (
+            person.marital_unit.sum(
+                (ne_setting_res == ne_setting_res.possible_values.INSTITUTIONAL)
+                & (pathway != pathways.UNMODELED)
+            )
+            == 2
+        )
         mo_same_room_cpl_mask = (
             (state == states.MO)
             & (assistance_unit_size == 2)
             & (person.marital_unit.nb_persons() == 2)
             & (~has_community_spouse)
             & person.marital_unit("mo_medicaid_ltss_spouses_share_same_room", period)
-            & (
-                person.marital_unit.sum(
-                    ne_setting_res == ne_setting_res.possible_values.INSTITUTIONAL
-                )
-                == 2
-            )
+            & mo_both_elig_inst
         )
-        mo_ind_res_ok = np.round(ind_res64, 6) <= np.round(
-            float(p.mo.resources.individual), 6
+        mo_ind_res_verified = np.round(couple_ind_sum64, 6) >= np.round(resources64, 6)
+        mo_ind_res_ok = mo_ind_res_verified & (
+            np.round(ind_res64, 6) <= np.round(float(p.mo.resources.individual), 6)
         )
         no_community_spouse_eligible = where(
             mo_same_room_cpl_mask,
             no_community_spouse_eligible | mo_ind_res_ok,
+            no_community_spouse_eligible,
+        )
+        # Single eligible ABD spouse paired with a categorically ineligible
+        # same-room spouse (assistance_unit_size == 2): evaluate the eligible
+        # spouse individually using verified individual balance when present
+        # (falling back to resources64 when omitted).
+        mo_single_elig_in_cpl = (
+            (state == states.MO)
+            & (assistance_unit_size == 2)
+            & (person.marital_unit.nb_persons() == 2)
+            & (~has_community_spouse)
+            & (~mo_both_elig_inst)
+            & (pathway != pathways.UNMODELED)
+        )
+        mo_single_tested_res64 = where(mo_ind_res_verified, ind_res64, resources64)
+        no_community_spouse_eligible = where(
+            mo_single_elig_in_cpl,
+            np.round(mo_single_tested_res64, 6)
+            <= np.round(float(p.mo.resources.individual), 6),
             no_community_spouse_eligible,
         )
         modeled_pathway = pathway != pathways.UNMODELED

@@ -22677,18 +22677,18 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Do two institutionalized Missouri spouses pool resources under the $12,591 couple limit only when sharing the same room in the same institution (42 U.S.C. section 1382c(f)(1), 20 C.F.R. section 416.1163, CMS MACPro Non-MAGI Methodologies IG p. 5), or also when residing in separate facilities (MO DSS MHABD Manual Appendix K p. 4)?
+  question: Do two institutionalized Missouri ABD spouses pool resources under the $12,591 couple limit only when both are categorically eligible and sharing the same room in the same institution (with the more advantageous individual budget preserved under 42 C.F.R. section 435.602(a)(2)(iv) and CMS MACPro Non-MAGI Methodologies IG p. 5), or also when residing in separate facilities (MO DSS MHABD Manual Appendix K p. 4)?
   sources:
   - kind: statute
-    citation: 42 U.S.C. section 1382c(f)(1), 20 C.F.R. section 416.1163, and CMS MACPro Non-MAGI Methodologies IG p. 5 (same-room institutional couple deeming)
-    url: https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-non-magi-methodologies.pdf#page=5
+    citation: 42 C.F.R. section 435.602(a)(2)(iv), 42 U.S.C. section 1382c(f)(1), and CMS MACPro Non-MAGI Methodologies IG p. 5 (same-room institutional couple election and more-advantageous-budget rule)
+    url: https://www.ecfr.gov/current/title-42/section-435.602
   - kind: manual
-    citation: MO DSS MHABD Manual Appendix K p. 4 (couple resource standard)
+    citation: MO DSS MHABD Manual Appendix K p. 4 (Vendor Care couple resource standard)
     url: https://dssmanuals.mo.gov/wp-content/uploads/2018/10/appendix_k.pdf#page=4
   readings:
-    statute: Under federal SSI deeming rules (42 U.S.C. section 1382c(f)(1), 20 C.F.R. section 416.1163, and CMS MACPro Non-MAGI Methodologies IG p. 5), institutionalized spouses are treated as a couple only when sharing the same room in the same medical institution; spouses in separate facilities are evaluated individually ($6,295.50 each in FY 2027).
-    other: MO DSS MHABD Manual Appendix K p. 4 uses broader couple phrasing without explicitly limiting couple resource pooling to spouses sharing the same room.
-  example: Two Missouri institutionalized spouses in separate facilities with $7,000 and $0 in individual resources are tested separately against the $6,295.50 individual limit (so the $7,000 spouse fails), whereas pooling under the $12,591 couple limit applies only when mo_medicaid_ltss_spouses_share_same_room is True.
+    statute: Under 42 C.F.R. section 435.602(a)(2)(iv) and CMS MACPro Non-MAGI Methodologies IG p. 5, two categorically eligible institutionalized ABD spouses may elect couple pooling only when sharing the same room in the same institution (preserving the more advantageous $6,295.50 individual budget when individual inventories are verified); spouses in separate facilities or paired with a categorically ineligible spouse are evaluated individually ($6,295.50 in FY 2027).
+    other: MO DSS MHABD Manual Appendix K p. 4 lists "$12,441.00, if both are institutionalized or Division of Assets" without explicitly limiting couple resource pooling to spouses sharing the same room or preserving the individual-budget fallback.
+  example: Two Missouri institutionalized ABD spouses in separate facilities with $7,000 and $0 in individual resources are tested separately against the $6,295.50 individual limit (so the $7,000 spouse fails), whereas pooling under the $12,591 couple limit applies only when both spouses are categorically eligible ABD institutional applicants and mo_medicaid_ltss_spouses_share_same_room is True.
   pe_us:
     follows: statute
     code:
@@ -22697,7 +22697,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11808
   state: ruled
-  note: Federal SSI same-room institutional couple deeming governs over broader couple phrasing in MO DSS MHABD Manual Appendix K p. 4.
+  note: Federal Medicaid same-room institutional couple election and more-advantageous-budget rule (42 C.F.R. section 435.602(a)(2)(iv)) govern over broader couple phrasing in MO DSS MHABD Manual Appendix K p. 4.
 - id: us-mn:medicaid-ltss-garnished-child-support-overlap-cap
   program: medicaid-ltss
   years:

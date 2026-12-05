@@ -49,7 +49,8 @@ January 1, 2026 to December 31, 2026 | $752,000
 January 1, 2025 to December 31, 2025 | $730,000
 
 === Minn. Stat. § 256B.35 subd. 1(c)-(d) (Garnished Child Support & Spousal Maintenance, verbatim) ===
-"(c) A recipient's income may be used to pay court-ordered child support that is garnished from the recipient's income up to $250 per month, to the extent that the deduction is not included in the allowance under section 256B.0575, subdivision 1, paragraph (a), clause (5). (d) A recipient's income may be used to pay court-ordered spousal maintenance that is garnished from the recipient's income, together with any associated garnishment fees."
+"(c) The personal needs allowance shall be increased to include income garnished for child support under a court order, up to a maximum of $250 per month but only to the extent that the amount garnished is not deducted as a monthly allowance for children under section 256B.0575, paragraph (a), clause (5).
+(d) Solely for the purpose of section 256B.0575, subdivision 1, paragraph (a), clause (1), the personal needs allowance shall be increased to include income garnished for spousal maintenance under a judgment and decree for dissolution of marriage, and any administrative fees garnished for collection efforts."
 
 === MN DHS EPM § 2.4.2.5.1 (Court-Ordered Child Support & Home Maintenance Allowance, verbatim from https://hcopub.dhs.state.mn.us/epm/2_4_2_5_1.htm) ===
 "Court-Ordered Child Support

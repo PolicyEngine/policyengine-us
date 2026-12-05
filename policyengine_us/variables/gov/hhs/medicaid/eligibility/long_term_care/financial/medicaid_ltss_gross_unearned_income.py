@@ -90,54 +90,18 @@ class medicaid_ltss_gross_unearned_income(Variable):
             )
 
         def _exact_annual_64(var_name):
-            val = _recover_cents(person(var_name, year))
             if (
                 var_name == "social_security_disability"
                 and getattr(person, "simulation", None) is not None
             ):
-                ssdi_h = person.get_holder("social_security_disability")
-                if ssdi_h is not None:
-                    from policyengine_us.tools.social_security_inputs import (
-                        _physical_periods,
-                        _physical_value,
-                        _source_branches,
-                    )
+                from policyengine_us.tools.ltss_mn_inputs import (
+                    resolve_ssdi_monthly_amount64,
+                )
 
-                    try:
-                        src_branches = _source_branches(person.simulation, branch_name)
-                    except Exception:
-                        src_branches = (branch_name,)
-                    phys_ps = set(_physical_periods(ssdi_h)) | set(
-                        ssdi_h.get_input_periods(branch_name=branch_name)
-                    )
-                    noncal_cov = np.zeros(person.count, dtype=bool)
-                    noncal_mo = np.zeros(person.count, dtype=np.float64)
-                    for p_in in phys_ps:
-                        if p_in.unit == YEAR and p_in.start == year.start:
-                            continue
-                        if not (
-                            p_in.start <= period.start and p_in.stop >= period.stop
-                        ):
-                            continue
-                        val_obj = _physical_value(ssdi_h, p_in, src_branches)
-                        arr = val_obj.array if val_obj is not None else None
-                        if arr is None:
-                            arr = ssdi_h.get_array(p_in, branch_name=branch_name)
-                        if arr is None:
-                            continue
-                        arr64 = _recover_cents(arr)
-                        pos_m = arr64 > 0.0
-                        if np.any(pos_m):
-                            noncal_mo = np.where(pos_m, arr64, noncal_mo)
-                            noncal_cov |= pos_m
-                    if np.any(noncal_cov):
-                        # Core stores monthly SSDI inputs (e.g., {"2026-07": 1000})
-                        # as a non-calendar-year period (year:2026-07) with the
-                        # monthly dollar amount; scale by 12 so dividing by
-                        # MONTHS_IN_YEAR recovers the exact monthly benefit.
-                        val = np.where(
-                            noncal_cov, noncal_mo * float(MONTHS_IN_YEAR), val
-                        )
+                return resolve_ssdi_monthly_amount64(
+                    person, period, branch_name=branch_name
+                ) * float(MONTHS_IN_YEAR)
+            val = _recover_cents(person(var_name, year))
             if not _is_unmodified_leaf_base(var_name):
                 return val
             adds_list = getattr(tbs_vars.get(var_name), "adds", None)

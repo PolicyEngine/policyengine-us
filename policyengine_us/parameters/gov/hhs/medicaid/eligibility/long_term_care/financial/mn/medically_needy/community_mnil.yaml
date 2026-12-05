@@ -1,4 +1,4 @@
-description: Monthly community MA-ABD spenddown income standard (100% FPG for 1 person, updated July 1) used for Minnesota non-community-spouse admission and discharge months under Minn. Stat. § 256B.056 subd. 5c(a) (effective July 1, 2022; already incorporates the $20 general income disregard) and MN DHS EPM § 2.4.2.5.
+description: Monthly community MA-ABD income and spenddown standard (100% FPG for 1 person, updated July 1) used for Minnesota non-community-spouse admission and discharge months under Minn. Stat. § 256B.056 subd. 5c(b)(2) (via subd. 4(a)) and subd. 1b (incorporating the $20 general income disregard, so no separate $20 deduction applies) and MN DHS EPM § 2.4.2.5.
 values:
   2025-01-01: 1_255
   2025-07-01: 1_305
@@ -8,7 +8,7 @@ metadata:
   period: month
   label: Minnesota Medicaid LTSS community MA-ABD medically needy income limit
   reference:
-    - title: Minn. Stat. § 256B.056 subd. 5c(a) & MN DHS EPM Appendix F — 100% FPG MA-ABD Spenddown Standard
+    - title: Minn. Stat. § 256B.056 subd. 1b, 4(a), 5c(b)(2) — 100% FPG MA-ABD Income and Spenddown Standard
       href: https://www.revisor.mn.gov/statutes/cite/256B.056
     - title: MN DHS Eligibility Policy Manual Appendix F — Standards and Guidelines
       href: https://hcopub.dhs.state.mn.us/epm/appendix_f.htm

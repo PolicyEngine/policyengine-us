@@ -46,3 +46,10 @@ EFFECTIVE DATE | MINIMUM MAINTENANCE | SHELTER STANDARD | UTILITY STANDARD | TEL
 01-01-25 | $2555.00 | $767.00 | $495.00 | $79.00 | $3948.00
 10-01-24 | $2555.00 | $767.00 | $495.00 | $79.00 | $3854.00
 07-01-24 | $2555.00 | $767.00 | $475.00 | $76.00 | $3854.00
+
+=== MO DSS MHABD Appendix K (07/2026, p. 4 of 6, Vendor Care row, verbatim) ===
+Program: Vendor Care in a: Nursing facility; Institution for the intellectually disabled; State mental hospital (if age 65 or older); Psychiatric hospital (if under age 22)
+Resource limits: "Individual: $6,220.50" ; "Couple: $12,441.00, if both are institutionalized or Division of Assets (see bottom of chart for Division of Assets information)"
+
+=== MO DSS MHABD Manual § 0815.030.20 (Changes in Surplus Amount — Continuous Eligibility for Children, verbatim) ===
+"Continuous Eligibility for Children (CEC) must be applied to eligible participants under the age of 19. A child's surplus amount cannot be increased during their Continuous Eligibility period."

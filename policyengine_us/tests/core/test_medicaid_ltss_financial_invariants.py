@@ -12381,5 +12381,58 @@ def test_batch13_ma_mn_mo_invariants():
             "medicaid_ltss_financial_pathway", "2026-08"
         ).decode_to_str()
     ) == ["INSTITUTIONAL_MEDICALLY_NEEDY", "INSTITUTIONAL_MEDICALLY_NEEDY"]
-    del sim_base, sim_ref, sim_ssdi_set
+    assert list(
+        sim_ssdi_set.calculate("medicaid_ltss_gross_unearned_income", "2026-07")
+    ) == pytest.approx([1_000.0, 0.0], abs=0.01)
+    assert list(
+        sim_ssdi_set.calculate("medicaid_ltss_gross_unearned_income", "2026-08")
+    ) == pytest.approx([1_000.0, 1_000.0], abs=0.01)
+    # Round-7 runtime check: August-only set_input does NOT leak into September,
+    # and explicit single-person July $0 override zeroes July without zeroing August.
+    assert list(
+        sim_ssdi_set.calculate("medicaid_ltss_gross_unearned_income", "2026-09")
+    ) == pytest.approx([1_000.0, 0.0], abs=0.01)
+    sim_ssdi_zero = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "social_security_disability": {YEAR: 12_000.0},
+                    "pension_income": {YEAR: 72_000.0},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "medicaid_ltss_cost_of_care": {
+                        "2026-07": 6_000.0,
+                        "2026-08": 6_000.0,
+                    },
+                }
+            },
+            "marital_units": {"m1": {"members": ["p1"]}},
+            "households": {"h1": {"members": ["p1"], "state_code": {YEAR: "MO"}}},
+        }
+    )
+    sim_ssdi_zero.set_input("social_security_disability", "2026-07", [0.0])
+    assert float(
+        sim_ssdi_zero.calculate("medicaid_ltss_gross_unearned_income", "2026-07")[0]
+    ) == pytest.approx(6_000.0, abs=0.01)
+    assert float(
+        sim_ssdi_zero.calculate("medicaid_ltss_gross_unearned_income", "2026-08")[0]
+    ) == pytest.approx(7_000.0, abs=0.01)
+    assert (
+        bool(sim_ssdi_zero.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0])
+        is True
+    )
+    assert (
+        bool(sim_ssdi_zero.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0])
+        is False
+    )
+    del sim_base, sim_ref, sim_ssdi_set, sim_ssdi_zero
     gc.collect()
