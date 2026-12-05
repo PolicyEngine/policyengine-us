@@ -6895,7 +6895,8 @@
         pension_income: {2026: 48_000}
         medicaid_ltss_unearned_income_deposited_to_qit: {2026-07: 1_500}
       wy_acute_span_direct_fail:
-        # June-July acute hospital span bars QIT on direct monthly unearned ($4,000 > $2,982) -> FAIL.
+        # June-July acute hospital span bars QIT on direct monthly unearned ($4,000 > $2,982)
+        # AND bars needs-based QIT reduction ($1,000 remains $1,000) -> FAIL.
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
@@ -6904,6 +6905,20 @@
         medicaid_ltss_is_hospital_inpatient: {"month:2026-06:2": true}
         medicaid_ltss_reported_gross_unearned_income: {2026-07: 4_000}
         medicaid_ltss_unearned_income_deposited_to_qit: {2026-07: 1_500}
+        medicaid_ltss_needs_based_income: {2026-07: 1_000}
+        medicaid_ltss_needs_based_income_deposited_to_qit: {2026-07: 1_000}
+      wy_nf_direct_needs_based_pass:
+        # Matching nursing-facility control (non-hospital): QIT reduces unearned ($2,500 <= $2,982)
+        # AND reduces needs-based income ($1,000 - $1,000 = $0) -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 4_000}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-07: 1_500}
+        medicaid_ltss_needs_based_income: {2026-07: 1_000}
+        medicaid_ltss_needs_based_income_deposited_to_qit: {2026-07: 1_000}
       va_acute_span_noproj_fail:
         # June-July acute hospital span blocks VA prospective care projection -> FAIL.
         age: {2026: 75}
@@ -6958,14 +6973,16 @@
       m2: {members: [wy_acute_span_earned_fail]}
       m3: {members: [wy_acute_span_unearned_fail]}
       m4: {members: [wy_acute_span_direct_fail]}
+      m4b: {members: [wy_nf_direct_needs_based_pass]}
       m5: {members: [va_acute_span_noproj_fail]}
       m6: {members: [pa_prewin_span_pass]}
       m7: {members: [pa_prewin_peer]}
       m8: {members: [pa_inwin_readm_pass]}
       m9: {members: [pa_inwin_peer]}
     households:
-      h_wy: {members: [wy_earned_qit_prec_pass, wy_acute_span_earned_fail, wy_acute_span_unearned_fail, wy_acute_span_direct_fail], state_code: {2026: WY}}
+      h_wy: {members: [wy_earned_qit_prec_pass, wy_acute_span_earned_fail, wy_acute_span_unearned_fail, wy_acute_span_direct_fail, wy_nf_direct_needs_based_pass], state_code: {2026: WY}}
       h_va: {members: [va_acute_span_noproj_fail], state_code: {2026: VA}}
       h_pa: {members: [pa_prewin_span_pass, pa_prewin_peer, pa_inwin_readm_pass, pa_inwin_peer], state_code: {2026: PA}}
   output:
-    is_medicaid_ltss_income_eligible: [true, false, false, false, false, true, true, true, true]
+    is_medicaid_ltss_income_eligible: [true, false, false, false, true, false, true, true, true, true]
+    medicaid_ltss_qit_adjusted_needs_based_income: [0, 0, 0, 1000, 0, 0, 0, 0, 0, 0]

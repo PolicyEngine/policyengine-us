@@ -1311,6 +1311,8 @@ def install_ltss_mn_input_hooks():
                 )
                 if isinstance(raw_ent_in, dict):
                     sim._ltss_builder_input = raw_ent_in
+                if getattr(self, "default_period", None) is not None:
+                    sim._ltss_builder_default_period = self.default_period
                 if meta.get("base_person_count") is not None:
                     sim._ltss_base_person_count = int(meta["base_person_count"])
                 if meta.get("synth_carry"):
@@ -2071,6 +2073,23 @@ def install_ltss_mn_input_hooks():
                                         getattr(eff_sim_h, "branches", None) or {}
                                     ).values()
                                 )
+                                # Core omits branches forked from a read-only
+                                # simulation from eff_sim_h.branches; walk the
+                                # calling holder's simulation chain back to
+                                # eff_sim_h so unregistered grandchildren also
+                                # reconcile their HOSP_EXPLICIT_BIT cleanly.
+                                chain_to_eff = []
+                                cur_c = sim
+                                seen_c = set()
+                                while cur_c is not None and id(cur_c) not in seen_c:
+                                    seen_c.add(id(cur_c))
+                                    if cur_c is eff_sim_h:
+                                        desc_q.extend(chain_to_eff)
+                                        break
+                                    chain_to_eff.append(cur_c)
+                                    cur_c = getattr(
+                                        cur_c, "parent_branch", None
+                                    ) or getattr(cur_c, "parent_simulation", None)
                                 seen_desc = {id(eff_sim_h)}
                                 while desc_q:
                                     d_sim = desc_q.pop(0)

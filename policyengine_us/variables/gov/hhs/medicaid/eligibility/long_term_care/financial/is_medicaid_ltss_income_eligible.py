@@ -697,32 +697,46 @@ class is_medicaid_ltss_income_eligible(Variable):
                             ent_path,
                             _seen_ce,
                             _excl_mos=frozenset(),
+                            from_monthly_parent=False,
                         ):
                             if v_name in _seen_ce:
                                 return
                             _seen_ce = _seen_ce | {v_name}
                             if v_name in _int_leaf_set:
                                 _cross_ent_int_terms.append(
-                                    (sign_in, v_name, ent_path, _excl_mos)
+                                    (
+                                        sign_in,
+                                        v_name,
+                                        ent_path,
+                                        _excl_mos,
+                                        from_monthly_parent,
+                                    )
                                 )
                                 return
                             if v_name in _div_leaf_set:
                                 _cross_ent_div_terms.append(
-                                    (sign_in, v_name, ent_path, _excl_mos)
+                                    (
+                                        sign_in,
+                                        v_name,
+                                        ent_path,
+                                        _excl_mos,
+                                        from_monthly_parent,
+                                    )
                                 )
                                 return
                             _cv = _vars_ce.get(v_name)
                             if _cv is None:
                                 return
-                            try:
-                                _ab_ce = parameters(
-                                    target_period.this_year
-                                ).gov.abolitions
-                                if v_name in _ab_ce and bool(_ab_ce[v_name]):
-                                    return
-                            except Exception:
-                                pass
                             _cv_is_mo = getattr(_cv, "definition_period", None) == MONTH
+                            if not _cv_is_mo:
+                                try:
+                                    _ab_ce = parameters(
+                                        target_period.this_year
+                                    ).gov.abolitions
+                                    if v_name in _ab_ce and bool(_ab_ce[v_name]):
+                                        return
+                                except Exception:
+                                    pass
                             if (
                                 getattr(_cv, "is_neutralized", False)
                                 or getattr(_cv, "is_deleted", False)
@@ -759,19 +773,37 @@ class is_medicaid_ltss_income_eligible(Variable):
                             if _ce_has_yr_in:
                                 if _ce_is_pure_leaf_alias(v_name, _int_leaf_set):
                                     _cross_ent_int_terms.append(
-                                        (sign_in, v_name, _next_path, _excl_mos)
+                                        (
+                                            sign_in,
+                                            v_name,
+                                            _next_path,
+                                            _excl_mos,
+                                            from_monthly_parent,
+                                        )
                                     )
                                     return
                                 elif _ce_is_pure_leaf_alias(v_name, _div_leaf_set):
                                     _cross_ent_div_terms.append(
-                                        (sign_in, v_name, _next_path, _excl_mos)
+                                        (
+                                            sign_in,
+                                            v_name,
+                                            _next_path,
+                                            _excl_mos,
+                                            from_monthly_parent,
+                                        )
                                     )
                                     return
                                 elif _ce_is_pure_leaf_alias(
                                     v_name, _int_leaf_set | _div_leaf_set
                                 ):
                                     _cross_ent_combined_terms.append(
-                                        (sign_in, v_name, _next_path, _excl_mos)
+                                        (
+                                            sign_in,
+                                            v_name,
+                                            _next_path,
+                                            _excl_mos,
+                                            from_monthly_parent,
+                                        )
                                     )
                                     return
                                 _ov_mos = _excl_mos | frozenset(
@@ -793,7 +825,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 )
                                 _iter_mos = (
                                     [_ce_yr_months[-1]]
-                                    if _cv_is_stock
+                                    if (_cv_is_stock and not from_monthly_parent)
                                     else _ce_yr_months
                                 )
                                 for _m_it in _iter_mos:
@@ -856,6 +888,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                                         _next_path,
                                         _seen_ce,
                                         _ca_excl,
+                                        from_monthly_parent=_ca_is_mo,
                                     )
                                 for (_cs, _), _act_mos in _mo_sub_map.items():
                                     _cs_v = _vars_ce.get(_cs)
@@ -887,6 +920,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                                         _next_path,
                                         _seen_ce,
                                         _cs_excl,
+                                        from_monthly_parent=_cs_is_mo,
                                     )
                             else:
                                 for _ca in _expand_decl_spec(
@@ -913,16 +947,16 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 )
 
                 ssi_u_includes_combined = any(
-                    s > 0 for s, _, _, _ in _cross_ent_combined_terms
+                    s > 0 for s, _, _, _, _ in _cross_ent_combined_terms
                 )
                 ssi_u_includes_interest = bool(
                     (_active_ssi_u_sources & _int_leaf_set)
-                    or any(s > 0 for s, _, _, _ in _cross_ent_int_terms)
+                    or any(s > 0 for s, _, _, _, _ in _cross_ent_int_terms)
                     or ssi_u_includes_combined
                 )
                 ssi_u_includes_dividend = bool(
                     (_active_ssi_u_sources & _div_leaf_set)
-                    or any(s > 0 for s, _, _, _ in _cross_ent_div_terms)
+                    or any(s > 0 for s, _, _, _, _ in _cross_ent_div_terms)
                     or ssi_u_includes_combined
                 )
                 int_v_h = person.get_holder("medicaid_ltss_interest_income")
@@ -1283,7 +1317,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                 return _mtot
 
             def _eval_ce_chain64(
-                leaf_name, ent_path, yr_p, eval_person_leaf, excl_mos=frozenset()
+                leaf_name,
+                ent_path,
+                yr_p,
+                eval_person_leaf,
+                excl_mos=frozenset(),
+                sum_monthly_stock=False,
             ):
                 _ce_v = (
                     sim_chk.tax_benefit_system.variables.get(leaf_name)
@@ -1302,7 +1341,10 @@ class is_medicaid_ltss_income_eligible(Variable):
                         if _cur_ent == "person"
                         else sim_chk.populations[_cur_ent]
                     )
-                    if getattr(_ce_v, "quantity_type", None) == QuantityType.STOCK:
+                    if (
+                        getattr(_ce_v, "quantity_type", None) == QuantityType.STOCK
+                        and not sum_monthly_stock
+                    ):
                         _mp_last = yr_p.get_subperiods(MONTH)[-1]
                         if _mp_last in excl_mos:
                             _cur_arr = np.zeros(_vp_m.count, dtype=np.float64)
@@ -1365,9 +1407,20 @@ class is_medicaid_ltss_income_eligible(Variable):
                     tot_i = tot_i + float(c_ex) * _eval_int_leaf64(
                         "tax_exempt_interest_income", yr_p
                     )
-                for _ce_s, _ce_leaf, _ce_path, _ce_excl in _cross_ent_int_terms:
+                for (
+                    _ce_s,
+                    _ce_leaf,
+                    _ce_path,
+                    _ce_excl,
+                    _ce_sum_st,
+                ) in _cross_ent_int_terms:
                     tot_i = tot_i + float(_ce_s) * _eval_ce_chain64(
-                        _ce_leaf, _ce_path, yr_p, _eval_int_leaf64, _ce_excl
+                        _ce_leaf,
+                        _ce_path,
+                        yr_p,
+                        _eval_int_leaf64,
+                        _ce_excl,
+                        sum_monthly_stock=_ce_sum_st,
                     )
                 return tot_i
 
@@ -1401,9 +1454,20 @@ class is_medicaid_ltss_income_eligible(Variable):
                     tot_d = tot_d + float(c_nonq) * _eval_div_leaf64(
                         "non_qualified_dividend_income", yr_p
                     )
-                for _ce_s, _ce_leaf, _ce_path, _ce_excl in _cross_ent_div_terms:
+                for (
+                    _ce_s,
+                    _ce_leaf,
+                    _ce_path,
+                    _ce_excl,
+                    _ce_sum_st,
+                ) in _cross_ent_div_terms:
                     tot_d = tot_d + float(_ce_s) * _eval_ce_chain64(
-                        _ce_leaf, _ce_path, yr_p, _eval_div_leaf64, _ce_excl
+                        _ce_leaf,
+                        _ce_path,
+                        yr_p,
+                        _eval_div_leaf64,
+                        _ce_excl,
+                        sum_monthly_stock=_ce_sum_st,
                     )
                 return tot_d
 
@@ -1411,9 +1475,20 @@ class is_medicaid_ltss_income_eligible(Variable):
                 if not _cross_ent_combined_terms:
                     return np.zeros(person.count, dtype=np.float64)
                 tot_c = np.zeros(person.count, dtype=np.float64)
-                for _ce_s, _ce_leaf, _ce_path, _ce_excl in _cross_ent_combined_terms:
+                for (
+                    _ce_s,
+                    _ce_leaf,
+                    _ce_path,
+                    _ce_excl,
+                    _ce_sum_st,
+                ) in _cross_ent_combined_terms:
                     tot_c = tot_c + float(_ce_s) * _eval_ce_chain64(
-                        _ce_leaf, _ce_path, yr_p, _eval_int_leaf64, _ce_excl
+                        _ce_leaf,
+                        _ce_path,
+                        yr_p,
+                        _eval_int_leaf64,
+                        _ce_excl,
+                        sum_monthly_stock=_ce_sum_st,
                     )
                 return tot_c
 
@@ -2507,7 +2582,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                     sit_p = sit_in.get("people", {}) if isinstance(sit_in, dict) else {}
                     pids = list(getattr(person, "ids", ()))
                     if len(pids) != n_p or not sit_p:
-                        arr_fb = h_obj.get_array(pp, branch_name=branch_name)
+                        arr_fb = holder.get_array(pp, branch_name=branch_name)
                         if (
                             arr_fb is not None
                             and hasattr(arr_fb, "possible_values")
@@ -2520,8 +2595,10 @@ class is_medicaid_ltss_income_eligible(Variable):
                         return np.ones(n_p, dtype=bool)
                     from policyengine_core import periods as _pa_pe_periods
 
-                    raw_def = getattr(pa_sim, "default_input_period", None) or getattr(
-                        pa_sim, "default_calculation_period", None
+                    raw_def = (
+                        getattr(pa_sim, "default_input_period", None)
+                        or getattr(pa_sim, "_ltss_builder_default_period", None)
+                        or getattr(pa_sim, "default_calculation_period", None)
                     )
                     def_p = None
                     if raw_def is not None:

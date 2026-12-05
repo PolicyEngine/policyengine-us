@@ -11972,14 +11972,27 @@ def test_batch8_round33_regressions():
                 default_value = 10.0
                 label = "Neutralized monthly source with $10 default R35"
 
+            class r35_neut_passthrough_mo(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "Monthly passthrough for neutralized default R36"
+                adds = ["r35_neut_default_mo"]
+
             class ssi_unearned_income(Variable):
-                adds = ["alimony_income", "r35_outer_jul_ab_mo", "r35_neut_default_mo"]
+                adds = [
+                    "alimony_income",
+                    "r35_outer_jul_ab_mo",
+                    "r35_neut_passthrough_mo",
+                ]
 
             for cls in (
                 r35_inner_mo_div,
                 r35_mid_ann_flow,
                 r35_outer_jul_ab_mo,
                 r35_neut_default_mo,
+                r35_neut_passthrough_mo,
             ):
                 if cls.__name__ not in self.variables:
                     self.add_variable(cls)
@@ -12281,4 +12294,269 @@ def test_batch8_round33_regressions():
         == "GROUP_I"
     )
     del sim_9
+    gc.collect()
+
+    # R36 P1 #1: PA spenddown on standard singular person/household input (no NameError on h_obj).
+    sim_r36_sing = Simulation(
+        situation={
+            "person": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
+                "medicaid_ltss_cost_of_care": {PERIOD: 2_600.0},
+            },
+            "household": {"state_code": {YEAR: "PA"}},
+        },
+    )
+    assert bool(sim_r36_sing.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_r36_sing
+    gc.collect()
+
+    # R36 P2 #1: January-only abolition on inner monthly dividend flow still excludes Feb-Dec ($1,320).
+    class _R36JanAbolishDiv(Reform):
+        def apply(self):
+            class r36_inner_jan_ab_mo(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "Inner monthly flow abolished only in Jan"
+                adds = ["dividend_income"]
+
+            class r36_outer_active_mo(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "Outer active monthly flow"
+                adds = ["r36_inner_jan_ab_mo"]
+
+            class ssi_unearned_income(Variable):
+                adds = ["alimony_income", "r36_outer_active_mo"]
+
+            for cls in (r36_inner_jan_ab_mo, r36_outer_active_mo):
+                if cls.__name__ not in self.variables:
+                    self.add_variable(cls)
+            self.update_variable(ssi_unearned_income)
+            from policyengine_core.parameters import Parameter
+
+            if "r36_inner_jan_ab_mo" not in self.parameters.gov.abolitions.children:
+                self.parameters.gov.abolitions.add_child(
+                    "r36_inner_jan_ab_mo",
+                    Parameter(
+                        "gov.abolitions.r36_inner_jan_ab_mo",
+                        data={
+                            "values": {
+                                "0000-01-01": False,
+                                "2026-01-01": True,
+                                "2026-02-01": False,
+                            }
+                        },
+                    ),
+                )
+
+    sim_r36_p2_1 = Simulation(
+        reform=_R36JanAbolishDiv,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "alimony_income": {YEAR: 36_000.0},
+                    "dividend_income": {YEAR: 1_440.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert bool(sim_r36_p2_1.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_r36_p2_1
+    gc.collect()
+
+    # R36 P2 #2: Monthly flow consuming monthly stock alias excludes all 11 non-abolished months ($1,100).
+    class _R36MonthlyFlowOverStock(Reform):
+        def apply(self):
+            from policyengine_core.variables import QuantityType
+
+            class r36_inner_mo_stock(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                quantity_type = QuantityType.STOCK
+                unit = USD
+                label = "Inner monthly stock dividend alias"
+                adds = ["dividend_income"]
+
+            class r36_outer_jul_ab_flow(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "Outer monthly flow abolished in July"
+                adds = ["r36_inner_mo_stock"]
+
+            class ssi_unearned_income(Variable):
+                adds = ["alimony_income", "r36_outer_jul_ab_flow"]
+
+            for cls in (r36_inner_mo_stock, r36_outer_jul_ab_flow):
+                if cls.__name__ not in self.variables:
+                    self.add_variable(cls)
+            self.update_variable(ssi_unearned_income)
+            from policyengine_core.parameters import Parameter
+
+            if "r36_outer_jul_ab_flow" not in self.parameters.gov.abolitions.children:
+                self.parameters.gov.abolitions.add_child(
+                    "r36_outer_jul_ab_flow",
+                    Parameter(
+                        "gov.abolitions.r36_outer_jul_ab_flow",
+                        data={
+                            "values": {
+                                "0000-01-01": False,
+                                "2026-07-01": True,
+                                "2026-08-01": False,
+                            }
+                        },
+                    ),
+                )
+
+    sim_r36_p2_2 = Simulation(
+        reform=_R36MonthlyFlowOverStock,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "alimony_income": {YEAR: 36_000.0},
+                    "r36_inner_mo_stock": {
+                        f"2026-{m:02d}": (2_500.0 if m == 7 else 100.0)
+                        for m in range(1, 13)
+                    },
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert bool(sim_r36_p2_2.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_r36_p2_2
+    gc.collect()
+
+    # R36 P2 #4: Deleting parent hospital override through grandchild of read-only branch
+    # reconciles HOSP_EXPLICIT_BIT on grandchild -> ["UNMODELED", "SPECIAL_INCOME"].
+    sim_r36_ro = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_hospital_inpatient": {"month:2026-06:2": True},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-06": 2_000.0
+                    },
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_hospital_inpatient": {
+                        "month:2026-06:2": True,
+                        PERIOD: False,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "PA"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "PA"}},
+            },
+        },
+    )
+    p_ro = sim_r36_ro.get_branch("parent")
+    p_ro.set_input("medicaid_ltss_is_hospital_inpatient", PERIOD, [False, False])
+    p_ro.make_read_only()
+    gc_ro = p_ro.get_branch("grandchild")
+    gc_ro.set_input(
+        "medicaid_ltss_reported_gross_unearned_income", PERIOD, [2_000.0, 2_000.0]
+    )
+    gc_ro.get_holder("medicaid_ltss_is_hospital_inpatient").delete_arrays(
+        PERIOD, branch_name="parent"
+    )
+    assert list(
+        gc_ro.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+    ) == ["UNMODELED", "SPECIAL_INCOME"]
+    del gc_ro, p_ro, sim_r36_ro
+    gc.collect()
+
+    # R36 P2 #5: Direct SimulationBuilder.build_from_dict preserves default_period for scalar settings.
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_us.system import system as _pe_us_sys
+
+    sb_r36 = SimulationBuilder()
+    sb_r36.set_default_period("2026-06")
+    sim_r36_sb = sb_r36.build_from_dict(
+        _pe_us_sys,
+        {
+            "people": {
+                "pa_inwin_readm_pass": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-05": "HCBS",
+                        "month:2026-06:2": "INSTITUTIONAL",
+                        PERIOD: "INSTITUTIONAL",
+                    },
+                    "pa_medicaid_ltss_mno_budget_start_offset": {PERIOD: 1},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-06": 3_000.0,
+                        PERIOD: 3_000.0,
+                    },
+                    "medicaid_ltss_cost_of_care": {
+                        "2026-06": 2_600.0,
+                        PERIOD: 2_600.0,
+                    },
+                },
+                "pa_inwin_peer": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": "HCBS",
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_600.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["pa_inwin_readm_pass"]},
+                "m2": {"members": ["pa_inwin_peer"]},
+            },
+            "households": {
+                "h1": {
+                    "members": ["pa_inwin_readm_pass", "pa_inwin_peer"],
+                    "state_code": {YEAR: "PA"},
+                }
+            },
+        },
+    )
+    assert bool(sim_r36_sb.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_r36_sb
     gc.collect()
