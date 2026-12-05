@@ -27,12 +27,12 @@ class medicaid_ltss_gross_earned_income(Variable):
             arr32 = np.asarray(values, dtype=np.float32)
             arr64 = arr32.astype(np.float64)
             rounded = np.round(arr64, 2)
-            half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
-            return np.where(
-                (half_ulp < 0.005) & (np.abs(arr64 - rounded) <= half_ulp * 1.01),
-                rounded,
-                arr64,
+            unique_cent = (
+                (rounded.astype(np.float32) == arr32)
+                & (np.round(rounded - 0.01, 2).astype(np.float32) != arr32)
+                & (np.round(rounded + 0.01, 2).astype(np.float32) != arr32)
             )
+            return np.where(unique_cent, rounded, arr64)
 
         reported = _recover_cents(
             person("medicaid_ltss_reported_gross_earned_income", period)

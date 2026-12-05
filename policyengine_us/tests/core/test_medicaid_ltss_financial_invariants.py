@@ -15696,3 +15696,246 @@ def test_batch4_round63_regressions():
     assert (
         bool(sim_nm_s.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]) is True
     )
+    del sim_nm_s
+    gc.collect()
+
+    # R64 P2 #1: opt_out_cache=True + blacklisted snapshot executes formula once across
+    # direct CSRA and resource-eligibility calculations ($200,000.006 -> [True, True]).
+    calls_bl64 = [0]
+
+    class _StatefulSnapR64OptOut(Reform):
+        def apply(self):
+            class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                Variable
+            ):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                default_value = 0
+
+                def formula(person, period, parameters):
+                    calls_bl64[0] += 1
+                    val = 200_000.006 if calls_bl64[0] == 1 else 199_999.994
+                    return np.full(person.count, val, dtype=np.float64)
+
+            self.update_variable(
+                medicaid_ltss_couple_countable_resources_at_first_institutionalization
+            )
+            self.cache_blacklist = {
+                "medicaid_ltss_couple_countable_resources_at_first_institutionalization"
+            }
+
+    sim_bl64 = Simulation(
+        reform=_StatefulSnapR64OptOut,
+        situation={
+            "people": {
+                "az_p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_countable_resources": {PERIOD: 102_000.0},
+                },
+                "tx_p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_countable_resources": {PERIOD: 102_000.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["az_p"]},
+                "m2": {"members": ["tx_p"]},
+            },
+            "households": {
+                "h1": {"members": ["az_p"], "state_code": {YEAR: "AZ"}},
+                "h2": {"members": ["tx_p"], "state_code": {YEAR: "TX"}},
+            },
+        },
+    )
+    sim_bl64.opt_out_cache = True
+    assert list(
+        sim_bl64.calculate("medicaid_ltss_csra_resource_eligible", PERIOD).astype(bool)
+    ) == [True, True]
+    assert calls_bl64[0] == 1
+    del sim_bl64
+    gc.collect()
+
+    # R64 P2 #2: Grandchild inherits child's recomputed exact64 ($199,999.994 -> False)
+    # rather than root's same-float32 $200,000.006 (-> True), and clone_system=True
+    # child reuses parent's cached snapshot without re-running formula.
+    calls_gc = [0]
+
+    class _StatefulSnapGrandchildR64(Reform):
+        def apply(self):
+            class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                Variable
+            ):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                default_value = 0
+
+                def formula(person, period, parameters):
+                    calls_gc[0] += 1
+                    val = 200_000.006 if calls_gc[0] == 1 else 199_999.994
+                    return np.full(person.count, val, dtype=np.float64)
+
+            self.update_variable(
+                medicaid_ltss_couple_countable_resources_at_first_institutionalization
+            )
+
+    sim_gc_root = Simulation(
+        reform=_StatefulSnapGrandchildR64,
+        situation={
+            "people": {
+                "az_p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_countable_resources": {PERIOD: 102_000.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["az_p"]}},
+            "households": {"h1": {"members": ["az_p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert (
+        bool(sim_gc_root.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+        is True
+    )
+    assert calls_gc[0] == 1
+    ch_cloned = sim_gc_root.get_branch("ch_cloned_r64", clone_system=True)
+    assert (
+        bool(ch_cloned.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+        is True
+    )
+    assert calls_gc[0] == 1
+    ch_recomp = sim_gc_root.get_branch("ch_recomp_r64")
+    ch_recomp.drop_computed_arrays()
+    assert (
+        bool(ch_recomp.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+        is False
+    )
+    assert calls_gc[0] == 2
+    gch = ch_recomp.get_branch("gch_r64")
+    assert (
+        bool(gch.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]) is False
+    )
+    assert calls_gc[0] == 2
+    del gch, ch_recomp, ch_cloned, sim_gc_root
+    gc.collect()
+
+    # R64 P2 #3: Cached None fallback on root preserves sparse June/July snapshots on child.
+    class _NoneSnapR64(Reform):
+        def apply(self):
+            class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                Variable
+            ):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                default_value = 0
+
+                def formula(person, period, parameters):
+                    return None
+
+            self.update_variable(
+                medicaid_ltss_couple_countable_resources_at_first_institutionalization
+            )
+
+    sim_none = Simulation(
+        reform=_NoneSnapR64,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2026-06": 200_000.0
+                    },
+                },
+                "p2": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2026-07": 180_000.0
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+            "households": {
+                "h1": {"members": ["p1"], "state_code": {YEAR: "AZ"}},
+                "h2": {"members": ["p2"], "state_code": {YEAR: "AZ"}},
+            },
+        },
+    )
+    assert list(sim_none.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [100_000.0, 90_000.0], abs=0.01
+    )
+    ch_none = sim_none.get_branch("ch_none_r64")
+    assert list(ch_none.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [100_000.0, 90_000.0], abs=0.01
+    )
+    del ch_none, sim_none
+    gc.collect()
+
+    # R64 P2 #4: Child branch retains root's warmed exact64 behind delegating gross-earned reform.
+    sim_fork = Simulation(reform=_DelegateGrossEarnedR63, situation=cap_sit)
+    _ = sim_fork.calculate("medicaid_ltss_gross_earned_income", PERIOD)
+    ch_fork = sim_fork.get_branch("ch_fork_r64")
+    assert list(
+        ch_fork.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [False, False, False]
+    del ch_fork, sim_fork
+    gc.collect()
+
+    # R64 P2 #5: Unchanged delegating gross-earned reform recovers exact cents above $131,072
+    # ($131,072.03 wages - $95,288.03 Schedule C loss = exactly $2,982/mo -> True).
+    cap_hi_sit = {
+        "people": {
+            k: {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "employment_income": {YEAR: 131_072.03},
+                "self_employment_income": {YEAR: -95_288.03},
+            }
+            for k in ("az", "tn", "nm")
+        },
+        "marital_units": {
+            "m1": {"members": ["az"]},
+            "m2": {"members": ["tn"]},
+            "m3": {"members": ["nm"]},
+        },
+        "households": {
+            "h1": {"members": ["az"], "state_code": {YEAR: "AZ"}},
+            "h2": {"members": ["tn"], "state_code": {YEAR: "TN"}},
+            "h3": {"members": ["nm"], "state_code": {YEAR: "NM"}},
+        },
+    }
+    for ref_opt in (None, _DelegateGrossEarnedR63):
+        sim_hi = Simulation(reform=ref_opt, situation=cap_hi_sit)
+        assert list(
+            sim_hi.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+        ) == [True, True, True]
+        del sim_hi
+    gc.collect()

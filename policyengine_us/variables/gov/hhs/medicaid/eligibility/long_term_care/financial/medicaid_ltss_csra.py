@@ -1166,20 +1166,37 @@ def _resolve_snapshot_exact64(
             if cached_was_none:
                 still_valid = cached_params_at is cur_params_at
             else:
-                still_valid = cached_params_at is cur_params_at and (
-                    target_period in snap_h.get_input_periods(branch_name=branch_name)
-                    if cached_wrote_in
-                    else target_period
-                    in snap_h.get_known_periods(branch_name=branch_name)
-                )
-                if still_valid and not cached_wrote_in and cached_cache32 is not None:
-                    cur_h_arr = snap_h.get_array(target_period, branch_name=branch_name)
-                    if cur_h_arr is None or not np.array_equal(
-                        np.asarray(cur_h_arr, dtype=np.float32),
-                        cached_cache32,
-                        equal_nan=True,
-                    ):
-                        still_valid = False
+                if cached_wrote_in:
+                    still_valid = (
+                        cached_params_at is cur_params_at
+                        and target_period
+                        in snap_h.get_input_periods(branch_name=branch_name)
+                    )
+                elif cached_cache32 is None:
+                    # Blacklisted / opt_out_cache=True finite probe: Core stored no
+                    # holder array; reuse the exact probe result for this same
+                    # (sim, branch, period, inputs_seq, drop_gen, snap_v, snap_fn).
+                    still_valid = (
+                        cached_params_at is cur_params_at
+                        and target_period
+                        not in snap_h.get_known_periods(branch_name=branch_name)
+                    )
+                else:
+                    still_valid = (
+                        cached_params_at is cur_params_at
+                        and target_period
+                        in snap_h.get_known_periods(branch_name=branch_name)
+                    )
+                    if still_valid:
+                        cur_h_arr = snap_h.get_array(
+                            target_period, branch_name=branch_name
+                        )
+                        if cur_h_arr is None or not np.array_equal(
+                            np.asarray(cur_h_arr, dtype=np.float32),
+                            cached_cache32,
+                            equal_nan=True,
+                        ):
+                            still_valid = False
             if not still_valid:
                 cached_entry = None
         if cached_entry is None and snap_h is not None:
@@ -1193,46 +1210,84 @@ def _resolve_snapshot_exact64(
                     inherited_f32 = np.broadcast_to(
                         np.asarray(inherited_arr, dtype=np.float32), shape
                     )
-                    matched_exact64 = None
+                    # Walk the ancestor chain from nearest parent upward so a
+                    # grandchild always inherits its child's recomputed exact64
+                    # value (never a stale root value with the same float32),
+                    # clone_system=True children reuse their parent's exact64
+                    # without rerunning stateful formulas, and cached None
+                    # fallbacks are preserved as probe_returned_none=True.
+                    matched_anc_entry = None
                     if isinstance(probe_cache, dict):
-                        for pk, pv in probe_cache.items():
-                            if (
-                                len(pk) == 7
-                                and pk[2] == target_period
-                                and pk[5] == id(snap_v)
-                                and pk[6] == id(snap_fn)
-                                and not pv[0]
-                                and pv[4] is cur_params_at
-                                and pv[3] is not None
-                                and np.array_equal(
-                                    inherited_f32,
-                                    np.broadcast_to(
-                                        np.asarray(pv[3], dtype=np.float32), shape
-                                    ),
-                                    equal_nan=True,
-                                )
-                            ):
-                                matched_exact64 = pv[1].copy()
+                        anc_sim = getattr(sim, "parent_branch", None)
+                        while anc_sim is not None:
+                            anc_bn = getattr(anc_sim, "branch_name", "default")
+                            anc_prefix = (
+                                id(anc_sim),
+                                anc_bn,
+                                target_period,
+                                getattr(anc_sim, "_inputs_set", 0),
+                                getattr(anc_sim, "_ltss_drop_gen", 0),
+                            )
+                            cand = probe_cache.get(
+                                anc_prefix + (id(snap_v), id(snap_fn))
+                            )
+                            if cand is None:
+                                # clone_system=True clones snap_v while preserving snap_fn
+                                for pk, pv in probe_cache.items():
+                                    if (
+                                        len(pk) == 7
+                                        and pk[:5] == anc_prefix
+                                        and pk[6] == id(snap_fn)
+                                    ):
+                                        cand = pv
+                                        break
+                            if cand is not None:
+                                matched_anc_entry = cand
                                 break
-                    if matched_exact64 is None:
-                        matched_exact64 = _apply_precision_residual64(
-                            person,
-                            target_period,
-                            inherited_arr,
-                            snap_var_name,
-                            parameters=parameters,
+                            anc_sim = getattr(anc_sim, "parent_branch", None)
+                    if matched_anc_entry is not None and matched_anc_entry[0]:
+                        cached_entry = (
+                            True,
+                            None,
+                            False,
+                            inherited_f32.copy(),
+                            cur_params_at,
                         )
-                    probe_exact64 = np.broadcast_to(
-                        np.asarray(matched_exact64, dtype=np.float64), shape
-                    ).copy()
-                    snap_has_calc = True
-                    cached_entry = (
-                        False,
-                        probe_exact64.copy(),
-                        False,
-                        inherited_f32.copy(),
-                        cur_params_at,
-                    )
+                    else:
+                        matched_exact64 = None
+                        if (
+                            matched_anc_entry is not None
+                            and not matched_anc_entry[0]
+                            and matched_anc_entry[3] is not None
+                            and np.array_equal(
+                                inherited_f32,
+                                np.broadcast_to(
+                                    np.asarray(matched_anc_entry[3], dtype=np.float32),
+                                    shape,
+                                ),
+                                equal_nan=True,
+                            )
+                        ):
+                            matched_exact64 = matched_anc_entry[1].copy()
+                        if matched_exact64 is None:
+                            matched_exact64 = _apply_precision_residual64(
+                                person,
+                                target_period,
+                                inherited_arr,
+                                snap_var_name,
+                                parameters=parameters,
+                            )
+                        probe_exact64 = np.broadcast_to(
+                            np.asarray(matched_exact64, dtype=np.float64), shape
+                        ).copy()
+                        snap_has_calc = True
+                        cached_entry = (
+                            False,
+                            probe_exact64.copy(),
+                            False,
+                            inherited_f32.copy(),
+                            cur_params_at,
+                        )
         if cached_entry is not None:
             cached_was_none, cached_exact64, _, _, _ = cached_entry
             if cached_was_none:
@@ -1384,7 +1439,7 @@ def _resolve_snapshot_exact64(
                     stored_cache32 = (
                         np.array(actual_h_arr, dtype=np.float32, copy=True)
                         if actual_h_arr is not None
-                        else cache_arr32.copy()
+                        else None
                     )
                     snap_h._ltss_probe_cache[
                         (

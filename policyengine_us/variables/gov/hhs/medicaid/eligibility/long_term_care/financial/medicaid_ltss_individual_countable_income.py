@@ -927,20 +927,27 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         _ge_h = person.get_holder("medicaid_ltss_gross_earned_income")
         _ge_c = getattr(_ge_h, "_ltss_exact64_cache", None)
         if isinstance(_ge_c, dict):
-            _ge_hit = _ge_c.get(
-                (
-                    id(_sim_ge),
-                    branch_name,
-                    period,
-                    getattr(_sim_ge, "_inputs_set", 0),
-                    getattr(_sim_ge, "_ltss_drop_gen", 0),
+            _ge_hit = None
+            _cur_ge = _sim_ge
+            while _cur_ge is not None:
+                _cand_ge = _ge_c.get(
+                    (
+                        id(_cur_ge),
+                        getattr(_cur_ge, "branch_name", "default"),
+                        period,
+                        getattr(_cur_ge, "_inputs_set", 0),
+                        getattr(_cur_ge, "_ltss_drop_gen", 0),
+                    )
                 )
-            )
-            if _ge_hit is not None and np.array_equal(
-                np.asarray(gross_earned_raw, dtype=np.float32),
-                _ge_hit[0],
-                equal_nan=True,
-            ):
+                if _cand_ge is not None and np.array_equal(
+                    np.asarray(gross_earned_raw, dtype=np.float32),
+                    _cand_ge[0],
+                    equal_nan=True,
+                ):
+                    _ge_hit = _cand_ge
+                    break
+                _cur_ge = getattr(_cur_ge, "parent_branch", None)
+            if _ge_hit is not None:
                 gross_earned_f64 = np.maximum(_ge_hit[1], 0.0)
                 if not _has_direct_input(
                     "medicaid_ltss_qit_adjusted_earned_income", period
