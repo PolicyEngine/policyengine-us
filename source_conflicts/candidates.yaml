@@ -22235,3 +22235,28 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11806
   state: ruled
   note: Federal statutory COLA exclusion window (42 U.S.C. section 1396d(p)(2)(D)(ii)) governs over Nebraska's narrower regulatory cutoff.
+- id: us-ks:medicaid-ltss-client-obligation-vs-keesm-approval
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a Kansas institutional LTSS applicant whose gross income is at or below 300% of the SSI FBR ($2,982 in 2026), must allowable medical expenses (including facility care) at least equal the monthly client obligation (K.A.R. 129-6-54(d)(3)), or is the applicant approved on the 300% tier regardless of whether care costs meet the client obligation (Medical KEESM section 8172.2)?
+  sources:
+  - kind: regulation
+    citation: K.A.R. 129-6-54(d)(1), (d)(2)(A), and (d)(3)
+    url: https://www.law.cornell.edu/regulations/kansas/K-A-R-129-6-54
+  - kind: manual
+    citation: KDHE Medical KEESM section 8172.2
+    url: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/8000/8100/8170-Financial-Eligibility.htm
+  readings:
+    statute: Binding Kansas Administrative Regulation K.A.R. 129-6-54(d)(2)(A) and (d)(3) require each institutional applicant or recipient—including those at or below the 300% SSI cap under (d)(1)—to incur allowable medical expenses at least equal to the client obligation before becoming eligible for assistance.
+    other: Agency guidance in KDHE Medical KEESM section 8172.2 instructs caseworkers to approve institutional applicants at or below the 300% cap without testing whether allowable medical expenses meet the client obligation.
+  example: A Kansas institutional applicant in July 2026 with $2,982 gross unearned income, $62 PNA ($2,920 client obligation), and $2,900 allowable facility care is ineligible under K.A.R. 129-6-54(d)(3) ($2,900 < $2,920), and becomes eligible at $2,920 care, whereas KEESM section 8172.2 would approve at $2,900 care.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11806
+  state: ruled
+  note: Binding Kansas Administrative Regulation K.A.R. 129-6-54(d)(3) governs over agency manual guidance in Medical KEESM section 8172.2.

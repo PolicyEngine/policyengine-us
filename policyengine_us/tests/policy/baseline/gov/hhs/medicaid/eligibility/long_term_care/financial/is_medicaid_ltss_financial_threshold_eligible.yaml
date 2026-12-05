@@ -1293,6 +1293,7 @@
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 2_982
+        medicaid_ltss_cost_of_care: 6_000
         medicaid_ltss_countable_resources: 2_000
         medicaid_ltss_home_market_value: 500_000
         medicaid_ltss_home_ownership_share: 1.0

@@ -640,9 +640,22 @@ class is_medicaid_ltss_income_eligible(Variable):
                         np.minimum(_ne_c_int_lo, 10.0) + np.minimum(_ne_c_div_hi, 10.0),
                         np.minimum(_ne_c_int_hi, 10.0) + np.minimum(_ne_c_div_lo, 10.0),
                     )
+                    _ne_per_src_in = _recover_cents(
+                        max_(
+                            person(
+                                "ne_medicaid_ltss_interest_dividend_per_source_disregard",
+                                mp,
+                            ),
+                            0,
+                        )
+                    )
+                    _ne_disregard_eff = np.maximum(
+                        _ne_disregard_guaranteed,
+                        np.minimum(_ne_per_src_in, rem_c_total),
+                    )
                     ne_extra = np.where(
                         st_t == st_vals.NE,
-                        _ne_disregard_guaranteed,
+                        _ne_disregard_eff,
                         0.0,
                     )
                     return base_excl + ks_extra + ne_extra
@@ -2215,6 +2228,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                                         _is_br = True
                                         break
                                     _cur_b = getattr(_cur_b, "parent_branch", None)
+                                _neg_sentinel = isinstance(
+                                    _def_v, (int, float, np.integer, np.floating)
+                                ) and (float(_def_v) < 0.0)
                                 if (
                                     not _is_br
                                     and _sit_nc
@@ -2227,15 +2243,21 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     for _idx, _pid in enumerate(_pids_nc):
                                         _vmap = _sit_nc.get(_pid, {}).get(_vname)
                                         if isinstance(_vmap, dict):
-                                            for _pk in _vmap:
+                                            for _pk, _pv in _vmap.items():
                                                 try:
                                                     if (
                                                         str(_pk) == _mp_str
                                                         or pe_periods.period(str(_pk))
                                                         == _mp
                                                     ):
-                                                        _mask[_idx] = True
                                                         _any_sit = True
+                                                        if _pv is None:
+                                                            break
+                                                        if _neg_sentinel and (
+                                                            float(_pv) < 0.0
+                                                        ):
+                                                            break
+                                                        _mask[_idx] = True
                                                         break
                                                 except Exception:
                                                     pass
@@ -2244,22 +2266,29 @@ class is_medicaid_ltss_income_eligible(Variable):
                                             _arr_np = np.asarray(_arr_m)
                                             _om = ~_mask
                                             if np.any(_om):
-                                                _nd = (
-                                                    np.asarray(
+                                                if _neg_sentinel:
+                                                    _nd = (
+                                                        np.asarray(
+                                                            _arr_np, dtype=np.float64
+                                                        )
+                                                        >= 0.0
+                                                    )
+                                                elif isinstance(
+                                                    _def_v, (float, np.floating)
+                                                ):
+                                                    _nd = np.asarray(
                                                         _arr_np, dtype=np.float64
-                                                    )
-                                                    != float(_def_v)
-                                                    if isinstance(
-                                                        _def_v, (float, np.floating)
-                                                    )
-                                                    else (_arr_np != _def_v)
-                                                )
+                                                    ) != float(_def_v)
+                                                else:
+                                                    _nd = _arr_np != _def_v
                                                 if np.any(_nd[_om]):
                                                     _mask = _mask | (_om & _nd)
                                         return _mask
                                 if _arr_m is None:
                                     return np.zeros(person.count, dtype=bool)
                                 _arr_np = np.asarray(_arr_m)
+                                if _neg_sentinel:
+                                    return np.asarray(_arr_np, dtype=np.float64) >= 0.0
                                 if isinstance(_def_v, (float, np.floating)):
                                     return np.asarray(
                                         _arr_np, dtype=np.float64
@@ -2309,7 +2338,6 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 for _ev_mk in (
                                     "medicaid_ltss_gross_unearned_income_explicit_marker",
                                     "medicaid_ltss_gross_earned_income_explicit_marker",
-                                    "medicaid_ltss_countable_income_explicit_marker",
                                 ):
                                     _prev_explicit_mo_inc = (
                                         _prev_explicit_mo_inc
@@ -2317,6 +2345,43 @@ class is_medicaid_ltss_income_eligible(Variable):
                                             person(_ev_mk, _prev_mp), dtype=bool
                                         )
                                     )
+                                _prev_ci_ov_val = np.asarray(
+                                    person(
+                                        "medicaid_ltss_countable_income_override",
+                                        _prev_mp,
+                                    ),
+                                    dtype=np.float64,
+                                )
+                                _prev_ici_ov_val = np.asarray(
+                                    person(
+                                        "medicaid_ltss_individual_countable_income_override",
+                                        _prev_mp,
+                                    ),
+                                    dtype=np.float64,
+                                )
+                                _prev_explicit_mo_inc = (
+                                    _prev_explicit_mo_inc
+                                    | (
+                                        np.asarray(
+                                            person(
+                                                "medicaid_ltss_countable_income_explicit_marker",
+                                                _prev_mp,
+                                            ),
+                                            dtype=bool,
+                                        )
+                                        & (_prev_ci_ov_val >= 0.0)
+                                    )
+                                    | (
+                                        np.asarray(
+                                            person(
+                                                "medicaid_ltss_individual_countable_income_explicit_marker",
+                                                _prev_mp,
+                                            ),
+                                            dtype=bool,
+                                        )
+                                        & (_prev_ici_ov_val >= 0.0)
+                                    )
+                                )
                                 for _ev_exact in (
                                     "medicaid_ltss_individual_countable_income",
                                     "medicaid_ltss_individual_countable_income_override",
@@ -2333,10 +2398,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     | _prev_init_explicit
                                     | _prev_explicit_mo_inc
                                 )
-                                _prev_had_income = _prev_observed & (
-                                    (_prev_gross > 0.0) | (_prev_ci > 0.0)
-                                )
-                                _prev_elig_no_cola = _prev_had_income & (
+                                _prev_elig_no_cola = _prev_observed & (
                                     np.round(np.maximum(_prev_ci, 0.0), 6)
                                     <= np.round(_prev_nc_lim, 6)
                                 )
@@ -4298,7 +4360,11 @@ class is_medicaid_ltss_income_eligible(Variable):
         special_income_eligible = np.where(
             state == states.MD,
             special_income_eligible & md_available_ok,
-            special_income_eligible,
+            np.where(
+                state == states.KS,
+                special_income_eligible & ks_stage2_ok,
+                special_income_eligible,
+            ),
         )
 
         # Rhode Island 210-RICR-50-00-1 § 1.9(A)(1), 210-RICR-50-00-6

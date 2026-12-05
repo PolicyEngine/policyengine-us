@@ -11951,6 +11951,7 @@ def test_batch11_nc_ks_ne_invariants():
                     "medicaid_ltss_reported_gross_unearned_income": {
                         "2026-07": 3_082.0
                     },
+                    "medicaid_ltss_cost_of_care": {"2026-07": 6_000.0},
                 }
             },
             "marital_units": {"m1": {"members": ["a"]}},
