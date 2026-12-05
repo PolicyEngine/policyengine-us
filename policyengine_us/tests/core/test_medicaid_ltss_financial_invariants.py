@@ -6302,11 +6302,14 @@ def test_batch8_round8_regressions():
         is False
     )
 
-    # 2 (P1 #2): VA 10-year-old elementary student does NOT get grade 7-12 student exclusion via fallback.
-    va_elem = Simulation(
+    # 2 (P1 #2 / R19 P1 #1): PA 10-year-old elementary student does NOT get grade 7-12
+    # federal SSI student exclusion via fallback, whereas VA approved SPA VA-24-0004 § C
+    # grants the 100% earned-income disregard to any medically needy child < 19 who is
+    # a student (and denies it when is_full_time_student is False).
+    va_pa_elem = Simulation(
         situation={
             "people": {
-                "a": {
+                "pa_elem": {
                     "age": {YEAR: 10},
                     "meets_ssi_disability_criteria": {YEAR: True},
                     "is_ssi_aged_blind_disabled": {YEAR: True},
@@ -6315,15 +6318,49 @@ def test_batch8_round8_regressions():
                     "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
                     "medicaid_ltss_reported_gross_earned_income": {PERIOD: 3_000.0},
                     "medicaid_ltss_cost_of_care": {PERIOD: 500.0},
-                }
+                },
+                "va_nonstudent": {
+                    "age": {YEAR: 10},
+                    "is_full_time_student": {YEAR: False},
+                    "meets_ssi_disability_criteria": {YEAR: True},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "va_medicaid_ltss_locality_group": {PERIOD: "GROUP_I"},
+                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 3_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 500.0},
+                },
+                "va_student": {
+                    "age": {YEAR: 10},
+                    "is_full_time_student": {YEAR: True},
+                    "meets_ssi_disability_criteria": {YEAR: True},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "va_medicaid_ltss_locality_group": {PERIOD: "GROUP_I"},
+                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 3_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 500.0},
+                },
             },
-            "marital_units": {"m": {"members": ["a"]}},
-            "households": {"h": {"members": ["a"], "state_code": {YEAR: "VA"}}},
+            "marital_units": {
+                "m1": {"members": ["pa_elem"]},
+                "m2": {"members": ["va_nonstudent"]},
+                "m3": {"members": ["va_student"]},
+            },
+            "households": {
+                "h1": {"members": ["pa_elem"], "state_code": {YEAR: "PA"}},
+                "h2": {
+                    "members": ["va_nonstudent", "va_student"],
+                    "state_code": {YEAR: "VA"},
+                },
+            },
         }
     )
-    assert (
-        bool(va_elem.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]) is False
-    )
+    assert list(
+        va_pa_elem.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [False, False, True]
 
     # 3 (P1 #3): VA under-18 applicant with community spouse is exempt from resource test.
     va_u18_cs = Simulation(
@@ -8514,9 +8551,12 @@ def test_batch8_round13_regressions():
     aug_res_rebuilt = br_cf2.get_holder(
         "medicaid_ltss_reported_gross_unearned_income_precision_residual"
     ).get_array("2026-08", branch_name=br_cf2.branch_name)
-    exp_res_4000_02 = float(np.float64(4_000.02) - np.float64(np.float32(4_000.02)))
-    assert aug_res_rebuilt is not None and float(aug_res_rebuilt[0]) == pytest.approx(
-        exp_res_4000_02, abs=1e-7
+    exp_res_4000_02 = np.float32(
+        np.float64(4_000.02) - np.float64(np.float32(4_000.02))
+    )
+    assert (
+        aug_res_rebuilt is not None
+        and np.float32(aug_res_rebuilt[0]) == exp_res_4000_02
     )
     assert bool(br_cf2.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0])
 
@@ -8943,4 +8983,77 @@ def test_batch8_round13_regressions():
     )
     assert not bool(
         sim_r18_del.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0]
+    )
+
+    # R19 P1 #4: Signed component netting cancels matching add/subtract so interest_income
+    # retains full $372 excludable interest ($2,550 <= $2,550 -> PASS).
+    class _NetCancelTaxExemptIntReform(Reform):
+        def apply(self):
+            from policyengine_core.variables import Variable
+
+            class ssi_unearned_income(Variable):
+                adds = [
+                    "pension_income",
+                    "interest_income",
+                    "tax_exempt_interest_income",
+                ]
+                subtracts = ["tax_exempt_interest_income"]
+
+            self.update_variable(ssi_unearned_income)
+
+    sim_r19_net = Simulation(
+        reform=_NetCancelTaxExemptIntReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "pension_income": {YEAR: 36_000.0},
+                    "taxable_interest_income": {YEAR: 12.0},
+                    "tax_exempt_interest_income": {YEAR: 360.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert bool(sim_r19_net.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # R19 P1 #5: Recursive float64 reconstruction of unmodified pension_income ->
+    # taxable_pension_income -> public + private leaves preserves $0.01 above $300,000
+    # ($2,550.005 > $2,550 -> FAIL).
+    class _AddsPensionOnlyReform(Reform):
+        def apply(self):
+            from policyengine_core.variables import Variable
+
+            class ssi_unearned_income(Variable):
+                adds = ["pension_income"]
+
+            self.update_variable(ssi_unearned_income)
+
+    sim_r19_pen = Simulation(
+        reform=_AddsPensionOnlyReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_public_pension_income": {YEAR: 300_000.0},
+                    "taxable_private_pension_income": {YEAR: 0.01},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 24_555.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert not bool(
+        sim_r19_pen.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )

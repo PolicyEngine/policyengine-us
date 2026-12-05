@@ -63,13 +63,23 @@ VERBATIM CAPTURE: Virginia DMAS M1460.710(F) (TN DMAS-36, eff. Oct. 1, 2025, p. 
 F. SD Liability Is Greater Than Medicaid Rate: If the spenddown liability is greater than the Medicaid rate, the individual is NOT income eligible as MN. The individual must incur medical expenses, including old bills, carry-over expenses and the facility's cost of care at the private rate, which equal or exceed the spenddown liability for the month. These determinations are made monthly, retrospectively, after the month has passed and the expenses have actually been incurred.
 
 ---
-VERBATIM CAPTURE: 12VAC30-40-100 (https://law.lis.virginia.gov/admincode/title12/agency30/chapter40/section100/), Approved VA State Plan SPA VA-23-0004 (section 209(b) unit, https://www.dmas.virginia.gov/media/s0jokk1n/cms-electronic-state-plan-sections-eligibility-and-enrollment.pdf#page=20), & Approved VA State Plan SPA VA-24-0004 (ABD medically needy unit, https://www.medicaid.gov/medicaid/spa/downloads/VA-24-0004.pdf#page=38 & § C p. 50; superseding historical Attachment 2.6-A TN No. 03-14)
+VERBATIM CAPTURE: 12VAC30-40-100 (https://law.lis.virginia.gov/admincode/title12/agency30/chapter40/section100/), Approved VA State Plan SPA VA-23-0004 (section 209(b) methodology unit, https://www.medicaid.gov/medicaid/spa/downloads/VA-23-0004.pdf#page=9), & Approved VA State Plan SPA VA-24-0004 (ABD medically needy methodology unit: CMS copy https://www.medicaid.gov/medicaid/spa/downloads/VA-24-0004.pdf#page=38; DMAS copy https://www.dmas.virginia.gov/media/fhdfntyb/spa-24-004_cms-approval-letter_02.pdf#page=50)
 12VAC30-40-100: For aged, blind, and disabled individuals, "the methods of the SSI program, any more liberal methods described in 12VAC30-40-280, or both apply."
-VA-23-0004 supersedes historical Attachment 2.6-A TN No. 03-14 in the section 209(b) methodology unit, and VA-24-0004 supersedes the 2023 ABD medically needy unit while preserving federal SSI income methodologies (including 42 U.S.C. § 1382a(b)(23) interest/dividend exclusion, 42 U.S.C. § 1382a(b)(4)(A) post-65 SSI blind work expenses, and VA-24-0004 § C p. 50 full earned-income disregard for regularly attending ABD medically needy students under age 19).
-Historical Attachment 2.6-A printed page 9 (TN No. 03-14, Approval Date 03/25/04, Effective Date 12/03/04), Section F ("Blind individuals. In determining countable income for blind individuals, the following methods are used:"):
-"[X] The methods of the SSI program and/or , any more liberal methods, or both, described in Supplement 8a to ATTACHMENT 2.6-A."
-(Separate parallel clauses for Aged individuals on printed p. 7a and Disabled individuals on printed p. 10 selected the same SSI methods and/or Supplement 8a more liberal methodologies box.)
-See also 12VAC30-110-1050 (https://law.lis.virginia.gov/admincode/title12/agency30/chapter110/section1050/) governing deduction of incurred medical expenses (including Medicare coinsurance and health insurance premiums) alongside 12VAC30-110-1080 projected non-acute institutional care, and Virginia DMAS S0820.535 (https://www.dmas.virginia.gov/media/bzbpogf5/m08-1-1-26.pdf#page=96) omitting SSI-only blind payment history for post-65 BWE.
+VA-23-0004 (PDF p. 9) supersedes historical Attachment 2.6-A TN No. 03-14 in the section 209(b) methodology unit, and VA-24-0004 (CMS copy PDF p. 38 / DMAS copy PDF p. 50) supersedes the 2023 ABD medically needy unit while preserving federal SSI income methodologies (including 42 U.S.C. § 1382a(b)(23) interest/dividend exclusion, 42 U.S.C. § 1382a(b)(4)(A) post-65 SSI blind work expenses, and VA-24-0004 § C full earned-income disregard for medically needy children under age 19 who are students).
+See also 12VAC30-110-1050 (https://law.lis.virginia.gov/admincode/title12/agency30/chapter110/section1050/) governing deduction of incurred medical expenses (including Medicare coinsurance and health insurance premiums) alongside 12VAC30-110-1080 projected non-acute institutional care.
+
+---
+VERBATIM CAPTURE: Virginia DMAS Medical Assistance Eligibility Manual, M0820 S0820.535 (Blind Work Expenses, rev. Nov. 1995, Page 34 / PDF p. 96, https://www.dmas.virginia.gov/media/bzbpogf5/m08-1-1-26.pdf#page=96)
+S0820.535 BLIND WORK EXPENSES (BWE)
+A. Definition
+BWE represent any earned income of a blind person which is used to meet any expenses reasonably attributable to earning the income.
+B. Policy
+1. Eligibility Requirements
+BWE are deducted from earned income if the blind person:
+- is under age 65; or
+- is age 65 or older; and
+- received Medicaid due to blindness (or received payments under a former State plan for aid to the blind) for the month before attaining age 65.
+(Omits federal blindness-based SSI-only payment history for the month before attaining age 65 under 42 U.S.C. § 1382a(b)(4)(A), 20 CFR § 416.1112(c)(8), and 42 CFR § 435.831(b).)
 
 ---
 VERBATIM CAPTURE: Virginia DMAS M0830.500 (Nov. 1995, pp. 62-63 / PDF pp. 186-187, https://www.dmas.virginia.gov/media/bzbpogf5/m08-1-1-26.pdf#page=186)

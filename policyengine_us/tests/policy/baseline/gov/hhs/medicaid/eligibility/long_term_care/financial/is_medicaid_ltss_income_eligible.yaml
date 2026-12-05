@@ -5559,7 +5559,7 @@
           2026-11: 2_500
           2026-12: 2_500
       pa_state_nb_pass:
-        # 42 CFR 435.831(b)(2) & 20 CFR 416.1124(c)(2): $3,000 earned + $100 wholly state-funded needs-based aid (also flagged in needs_based_income) + $1,070 monthly expenses -> $100 excluded, ($3,000 - $20 - $65)/2 = $1,457.50 - $1,070 = $387.50/mo -> $2,325 <= $2,450 -> passes.
+        # 42 CFR 435.831(b)(2) & 20 CFR 416.1124(c)(2): $3,000 earned + $100 wholly state-funded needs-based aid (also flagged in needs_based_income) + $1,070 monthly expenses -> $100 excluded, ($3,000 - $20 - $65)/2 = $1,457.50 - $1,070 = $387.50/mo -> $2,325 <= $2,550 -> passes.
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
@@ -5774,7 +5774,7 @@
   input:
     people:
       pa_fixed_window:
-        # July-Dec balance: $2,105 ($350.83/mo) <= $2,450; Jan 2027 would add $1,000 if rolling.
+        # July-Dec balance: $2,105 ($350.83/mo) <= $2,550; Jan 2027 would add $1,000 if rolling.
         # On 2026-08 with start_offset=1, window stays 2026-07..2026-12 -> passes in BOTH July and August!
         is_ssi_aged_blind_disabled: {2026: true, 2027: true}
         medicaid_ltss_setting:
@@ -5801,7 +5801,7 @@
           2026-07: 0
           2026-08: 1
       pa_isolated_jul_only_exp_fail:
-        # July $3,000 reported income + July-only $600 expense -> $17,280 > $2,450 -> MUST FAIL even though another person supplies 2026-08 reported income.
+        # July $3,000 reported income + July-only $600 expense -> $17,280 > $2,550 -> MUST FAIL even though another person supplies 2026-08 reported income.
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
         medicaid_ltss_waiver: {2026-07: NONE}
@@ -5899,7 +5899,7 @@
   input:
     people:
       pa_living_1mo_fail:
-        # 62 P.S. § 442.1(c) & 55 Pa. Code § 181.1(b): living applicant cannot shorten to 1 month -> 380 + 5*450 = 2,630 > 2,450 (fail).
+        # 62 P.S. § 442.1(c) & 55 Pa. Code § 181.1(b): living applicant cannot shorten to 1 month -> 380 + 5*450 = 2,630 > 2,550 (fail).
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
         medicaid_ltss_waiver: {2026-07: NONE}
@@ -6071,7 +6071,7 @@
       2026-06: [false, false, false, false, true, false, false, false, false]
       2026-07: [false, false, true, false, false, true, true, true, true]
 
-- name: Case 82, Round-7/18 PA private-pay pre-eligibility student cap protection (SSA POMS SI 00820.510), VA month-scoped explicit-False student attendance override with August fallback, SSA age-22 birthday cutoff, PA post-65 BWE (42 U.S.C. § 1382a(b)(4)(A), 55 Pa. Code § 181.132(5) prior blind SSI, 12-month receipt & 24-month erroneous denial), and VA post-65 BWE (42 U.S.C. § 1382a(b)(4)(A), VA State Plan Attachment 2.6-A printed p. 9 prior blind Medicaid & prior blind SSI pass).
+- name: Case 82, Round-7/18/20 PA private-pay pre-eligibility student cap protection (SSA POMS SI 00820.510), VA month-scoped explicit-False student attendance override with August fallback, SSA age-22 birthday cutoff, PA post-65 BWE (42 U.S.C. § 1382a(b)(4)(A), 55 Pa. Code § 181.132(5) prior blind SSI, 12-month receipt & 24-month erroneous denial), VA post-65 BWE (42 U.S.C. § 1382a(b)(4)(A), 12VAC30-40-100, approved SPAs VA-23-0004 p. 9 & VA-24-0004 CMS p. 38 / DMAS p. 50 prior blind Medicaid & prior blind SSI pass), VA under-19 student disregard (ages 18 and 11), and PA discharge to HCBS or NONE.
   input:
     people:
       pa_private_pay_jan_jun_first_july_student_pass:
@@ -6257,8 +6257,19 @@
         medicaid_ltss_blind_work_expenses: {2026-07: 400}
         medicaid_ltss_cost_of_care: {2026-07: 800}
       va_under19_student_5000_pass:
-        # Approved SPA VA-24-0004 ABD medically needy § C p. 50: 18yo regularly attending disabled student disregards 100% of $5,000 wages -> $0 <= $421.94 -> PASS.
+        # Approved SPA VA-24-0004 ABD medically needy § C (CMS p. 38 / DMAS p. 50): 18yo disabled student disregards 100% of $5,000 wages -> $0 <= $421.94 -> PASS.
         age: {2026: 18}
+        is_full_time_student: {2026: true}
+        meets_ssi_disability_criteria: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        va_medicaid_ltss_locality_group: {2026-07: GROUP_I}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 5_000}
+      va_under19_age11_student_5000_pass:
+        # Approved SPA VA-24-0004 ABD medically needy § C (CMS p. 38 / DMAS p. 50): 11yo medically needy disabled student disregards 100% of $5,000 wages without federal grade-7/age-12 restriction -> $0 <= $421.94 -> PASS.
+        age: {2026: 11}
         is_full_time_student: {2026: true}
         meets_ssi_disability_criteria: {2026: true}
         is_ssi_aged_blind_disabled: {2026: true}
@@ -6282,6 +6293,21 @@
         medicaid_ltss_waiver: {2026-07: NONE}
         medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
         medicaid_ltss_cost_of_care: {2026-07: 3_000}
+      pa_discharged_none_no_proj_fail:
+        # 42 CFR § 435.831(g)(1),(i)(2) & 55 Pa. Code § 181.14(e)(7): discharged to non-LTSS community (NONE) Aug-Dec does not project July $3,000 NF cost -> $14,880 > $2,550 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        pension_income: {2026: 36_000}
+        medicaid_ltss_setting:
+          2026-07: INSTITUTIONAL
+          2026-08: NONE
+          2026-09: NONE
+          2026-10: NONE
+          2026-11: NONE
+          2026-12: NONE
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_cost_of_care: {2026-07: 3_000}
     marital_units:
       m1: {members: [pa_private_pay_jan_jun_first_july_student_pass]}
       m2: {members: [va_july_explicit_false_aug_fallback_pass]}
@@ -6295,7 +6321,9 @@
       m9: {members: [va_bwe_post65_no_history_fail]}
       m10: {members: [va_bwe_july2_birthday_65_fail]}
       m11: {members: [va_under19_student_5000_pass]}
+      m11b: {members: [va_under19_age11_student_5000_pass]}
       m12: {members: [pa_discharged_hcbs_no_proj_fail]}
+      m13: {members: [pa_discharged_none_no_proj_fail]}
     households:
       h_pa:
         members:
@@ -6305,6 +6333,7 @@
           - pa_bwe_post65_erroneous_denial_24m_pass
           - pa_bwe_post65_ssi_pass
           - pa_discharged_hcbs_no_proj_fail
+          - pa_discharged_none_no_proj_fail
         state_code: {2026: PA}
       h_va:
         members:
@@ -6315,12 +6344,13 @@
           - va_bwe_post65_no_history_fail
           - va_bwe_july2_birthday_65_fail
           - va_under19_student_5000_pass
+          - va_under19_age11_student_5000_pass
         state_code: {2026: VA}
   output:
     is_medicaid_ltss_income_eligible:
-      2026-07: [true, false, false, true, true, true, true, true, true, false, false, true, false]
-      2026-08: [false, true, true, false, false, false, false, false, false, false, false, false, false]
-      2026-09: [false, false, false, false, false, false, false, false, false, false, false, false, false]
+      2026-07: [true, false, false, true, true, true, true, true, true, false, false, true, true, false, false]
+      2026-08: [false, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2026-09: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
 
 - name: Case 84, Batch 8 Round-11/14 Pennsylvania medically needy SSI-method countable-resource interest exclusion vs excluded-resource interest countability (42 U.S.C. § 1382a(b)(23), 20 CFR §§ 416.1124(c)(22), 416.1212(h), 42 CFR § 435.831(b)(2) overriding 55 Pa. Code § 181.101).
   period: 2026-07

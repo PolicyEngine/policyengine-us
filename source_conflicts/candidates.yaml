@@ -21467,7 +21467,10 @@ candidates:
     citation: 12VAC30-40-100 (Methods of determining income)
     url: https://law.lis.virginia.gov/admincode/title12/agency30/chapter40/section100/
   - kind: plan
-    citation: Virginia Medicaid State Plan SPA VA-23-0004 (superseding TN No. 03-14 in the section 209(b) methodology unit) and SPA VA-24-0004 (superseding the 2023 ABD medically needy methodology unit, p. 38)
+    citation: Virginia Medicaid State Plan SPA VA-23-0004 (section 209(b) methodology unit, PDF p. 9, superseding historical Attachment 2.6-A TN No. 03-14)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/VA-23-0004.pdf#page=9
+  - kind: plan
+    citation: Virginia Medicaid State Plan SPA VA-24-0004 (ABD medically needy methodology unit, CMS copy PDF p. 38; DMAS approval-letter copy PDF p. 50)
     url: https://www.medicaid.gov/medicaid/spa/downloads/VA-24-0004.pdf#page=38
   - kind: manual
     citation: Virginia DMAS Medical Assistance Eligibility Manual, M0830.500 (Dividends and Interest, rev. Nov. 1995, pp. 62-63)
@@ -21531,7 +21534,10 @@ candidates:
     citation: Social Security Act section 1612(b)(4)(A) (42 U.S.C. section 1382a(b)(4)(A)) and 20 C.F.R. section 416.1112(c)(8)
     url: https://www.ssa.gov/OP_Home/cfr20/416/416-1112.htm
   - kind: plan
-    citation: Virginia Medicaid State Plan SPA VA-24-0004 (ABD medically needy SSI income methodology, p. 38) and 12VAC30-40-100
+    citation: Virginia Medicaid State Plan SPA VA-23-0004 (section 209(b) methodology unit, PDF p. 9)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/VA-23-0004.pdf#page=9
+  - kind: plan
+    citation: Virginia Medicaid State Plan SPA VA-24-0004 (ABD medically needy SSI income methodology, CMS copy PDF p. 38; DMAS copy PDF p. 50) and 12VAC30-40-100
     url: https://www.medicaid.gov/medicaid/spa/downloads/VA-24-0004.pdf#page=38
   - kind: manual
     citation: Virginia DMAS Medical Assistance Eligibility Manual, S0820.535 (Blind Work Expenses, p. 96)
