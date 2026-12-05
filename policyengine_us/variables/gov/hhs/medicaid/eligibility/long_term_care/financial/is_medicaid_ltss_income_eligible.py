@@ -2335,57 +2335,61 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 _prev_explicit_mo_inc = np.zeros(
                                     person.count, dtype=bool
                                 )
-                                for _ev_mk in (
-                                    "medicaid_ltss_gross_unearned_income_explicit_marker",
-                                    "medicaid_ltss_gross_earned_income_explicit_marker",
+                                for _ev_direct, _ev_ov, _ev_mk in (
+                                    (
+                                        "medicaid_ltss_gross_unearned_income",
+                                        "medicaid_ltss_gross_unearned_income_override",
+                                        "medicaid_ltss_gross_unearned_income_explicit_marker",
+                                    ),
+                                    (
+                                        "medicaid_ltss_gross_earned_income",
+                                        "medicaid_ltss_gross_earned_income_override",
+                                        "medicaid_ltss_gross_earned_income_explicit_marker",
+                                    ),
+                                    (
+                                        "medicaid_ltss_countable_income",
+                                        "medicaid_ltss_countable_income_override",
+                                        "medicaid_ltss_countable_income_explicit_marker",
+                                    ),
+                                    (
+                                        "medicaid_ltss_individual_countable_income",
+                                        "medicaid_ltss_individual_countable_income_override",
+                                        "medicaid_ltss_individual_countable_income_explicit_marker",
+                                    ),
                                 ):
                                     _prev_explicit_mo_inc = (
                                         _prev_explicit_mo_inc
-                                        | np.asarray(
-                                            person(_ev_mk, _prev_mp), dtype=bool
-                                        )
+                                        | _has_exact_month_input_nc(_ev_ov, _prev_mp)
                                     )
-                                _prev_ci_ov_val = np.asarray(
-                                    person(
-                                        "medicaid_ltss_countable_income_override",
-                                        _prev_mp,
-                                    ),
-                                    dtype=np.float64,
-                                )
-                                _prev_ici_ov_val = np.asarray(
-                                    person(
-                                        "medicaid_ltss_individual_countable_income_override",
-                                        _prev_mp,
-                                    ),
-                                    dtype=np.float64,
-                                )
-                                _prev_explicit_mo_inc = (
-                                    _prev_explicit_mo_inc
-                                    | (
-                                        np.asarray(
-                                            person(
-                                                "medicaid_ltss_countable_income_explicit_marker",
-                                                _prev_mp,
-                                            ),
-                                            dtype=bool,
-                                        )
-                                        & (_prev_ci_ov_val >= 0.0)
-                                    )
-                                    | (
-                                        np.asarray(
-                                            person(
-                                                "medicaid_ltss_individual_countable_income_explicit_marker",
-                                                _prev_mp,
-                                            ),
-                                            dtype=bool,
-                                        )
-                                        & (_prev_ici_ov_val >= 0.0)
-                                    )
-                                )
+                                    _sim_nc_ev = getattr(person, "simulation", None)
+                                    if _sim_nc_ev is not None:
+                                        _dh_ev = person.get_holder(_ev_direct)
+                                        if _dh_ev is not None and _prev_mp in set(
+                                            _dh_ev.get_input_periods(
+                                                branch_name=branch_name
+                                            )
+                                        ):
+                                            _darr_ev = _dh_ev.get_array(
+                                                _prev_mp, branch_name=branch_name
+                                            )
+                                            if _darr_ev is not None:
+                                                _prev_explicit_mo_inc = (
+                                                    _prev_explicit_mo_inc
+                                                    | (
+                                                        np.asarray(
+                                                            person(_ev_mk, _prev_mp),
+                                                            dtype=bool,
+                                                        )
+                                                        & (
+                                                            np.asarray(
+                                                                _darr_ev,
+                                                                dtype=np.float64,
+                                                            )
+                                                            >= 0.0
+                                                        )
+                                                    )
+                                                )
                                 for _ev_exact in (
-                                    "medicaid_ltss_individual_countable_income",
-                                    "medicaid_ltss_individual_countable_income_override",
-                                    "medicaid_ltss_countable_income_override",
                                     "medicaid_ltss_reported_gross_unearned_income",
                                     "medicaid_ltss_reported_gross_earned_income",
                                 ):
@@ -2393,10 +2397,13 @@ class is_medicaid_ltss_income_eligible(Variable):
                                         _prev_explicit_mo_inc
                                         | _has_exact_month_input_nc(_ev_exact, _prev_mp)
                                     )
-                                _prev_observed = (
-                                    _prev_in_inst
-                                    | _prev_init_explicit
-                                    | _prev_explicit_mo_inc
+                                # Require April income evidence before treating a
+                                # computed $0 April balance as confirmed $0 income:
+                                # April status alone (setting or is_initial=False)
+                                # without April income inputs must NOT expire May COLA.
+                                _prev_observed = _prev_explicit_mo_inc | (
+                                    (_prev_in_inst | _prev_init_explicit)
+                                    & (np.round(_prev_ci, 6) > 0.0)
                                 )
                                 _prev_elig_no_cola = _prev_observed & (
                                     np.round(np.maximum(_prev_ci, 0.0), 6)

@@ -10660,3 +10660,63 @@
     is_medicaid_ltss_income_eligible:
       2026-05: [true, true, false, false, false, false, false]
       2026-07: [false, false, false, false, true, false, true]
+
+- name: Case 103, Batch 11 Round-10 NC April continuing-COLA regressions (April setting alone, April is_initial=false alone, and April gross_unearned_income=-1 sentinel preserve May COLA; explicit April gross_unearned_income_override=0 expires May COLA).
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      nc_apr_setting_only_may_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-04: INSTITUTIONAL, 2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-05: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 1_361}
+        nc_medicaid_ltss_social_security_cola_disregard: {2026-05: 36}
+      nc_apr_init_false_only_may_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-04: false, 2026-05: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 1_361}
+        nc_medicaid_ltss_social_security_cola_disregard: {2026-05: 36}
+      nc_apr_gross_u_neg1_may_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-05: false}
+        medicaid_ltss_gross_unearned_income: {2026-04: -1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 1_361}
+        nc_medicaid_ltss_social_security_cola_disregard: {2026-05: 36}
+      nc_apr_gross_u_ov_zero_may_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-05: false}
+        medicaid_ltss_gross_unearned_income_override: {2026-04: 0}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 1_361}
+        nc_medicaid_ltss_social_security_cola_disregard: {2026-05: 36}
+    marital_units:
+      m1: {members: [nc_apr_setting_only_may_pass]}
+      m2: {members: [nc_apr_init_false_only_may_pass]}
+      m3: {members: [nc_apr_gross_u_neg1_may_pass]}
+      m4: {members: [nc_apr_gross_u_ov_zero_may_fail]}
+    households:
+      h1: {members: [nc_apr_setting_only_may_pass], state_code: {2026: NC}}
+      h2: {members: [nc_apr_init_false_only_may_pass], state_code: {2026: NC}}
+      h3: {members: [nc_apr_gross_u_neg1_may_pass], state_code: {2026: NC}}
+      h4: {members: [nc_apr_gross_u_ov_zero_may_fail], state_code: {2026: NC}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      - true
+      - true
+      - true
+      - false
