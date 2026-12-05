@@ -1510,6 +1510,138 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                     m_au_wi = person("medicaid_ltss_assistance_unit_size", m_period)
                     m_has_cs_wi = person("medicaid_ltss_has_community_spouse", m_period)
+                    # WI MEH §§ 15.1.1 & 24.5: in a 2-person community EBD
+                    # month (e.g. an elected pre-institutionalization month with
+                    # assistance_unit_size == 2 and no community spouse),
+                    # combine both spouses' countable income under SSI couple
+                    # budgeting (one $20 general disregard and one $65 + 1/2
+                    # earned disregard) unless medicaid_ltss_countable_income
+                    # was explicitly overridden.
+                    m_wi_2p_comm = (
+                        in_grp
+                        & (m_au_wi == 2)
+                        & (~m_has_cs_wi)
+                        & (person.marital_unit.nb_persons() >= 2)
+                    )
+                    if np.any(m_wi_2p_comm):
+                        m_ov_2p = np.asarray(
+                            person("medicaid_ltss_countable_income_override", m_period),
+                            dtype=np.float64,
+                        )
+                        m_has_ov_2p = m_ov_2p >= 0.0
+                        m_ci_mk_2p = np.asarray(
+                            person(
+                                "medicaid_ltss_countable_income_explicit_marker",
+                                m_period,
+                            ),
+                            dtype=bool,
+                        )
+                        m_use_couple_2p = m_wi_2p_comm & (~m_has_ov_2p) & (~m_ci_mk_2p)
+                        if np.any(m_use_couple_2p):
+                            m_ssi_ex_2p = parameters(
+                                m_period
+                            ).gov.ssa.ssi.income.exclusions
+                            m_gu_2p = _recover_cents(
+                                max_(
+                                    person(
+                                        "medicaid_ltss_gross_unearned_income", m_period
+                                    ),
+                                    0,
+                                )
+                            )
+                            m_ge_2p = _recover_cents(
+                                max_(
+                                    person(
+                                        "medicaid_ltss_gross_earned_income", m_period
+                                    ),
+                                    0,
+                                )
+                            )
+                            m_va_2p = _recover_cents(
+                                max_(
+                                    person(
+                                        "medicaid_ltss_va_aid_and_attendance_income",
+                                        m_period,
+                                    ),
+                                    0,
+                                )
+                            )
+                            m_fn_2p = _recover_cents(
+                                max_(
+                                    person(
+                                        "medicaid_ltss_excluded_non_income", m_period
+                                    ),
+                                    0,
+                                )
+                            )
+                            m_nb_2p = _recover_cents(
+                                max_(
+                                    person(
+                                        "medicaid_ltss_state_local_needs_based_assistance",
+                                        m_period,
+                                    ),
+                                    0,
+                                )
+                            )
+                            m_un_net_2p = np.maximum(
+                                m_gu_2p - m_va_2p - m_fn_2p - m_nb_2p, 0.0
+                            )
+                            m_comb_un_2p = np.asarray(
+                                person.marital_unit.sum(m_un_net_2p), dtype=np.float64
+                            )
+                            m_comb_ea_2p = np.asarray(
+                                person.marital_unit.sum(m_ge_2p), dtype=np.float64
+                            )
+                            m_comb_nb_elig_2p = np.asarray(
+                                person.marital_unit.sum(
+                                    _recover_cents(
+                                        max_(
+                                            person(
+                                                "medicaid_ltss_needs_based_income",
+                                                m_period,
+                                            ),
+                                            0,
+                                        )
+                                    )
+                                ),
+                                dtype=np.float64,
+                            )
+                            m_gen_elig_u_2p = np.maximum(
+                                m_comb_un_2p - m_comb_nb_elig_2p, 0.0
+                            )
+                            m_gen_u_2p = np.minimum(
+                                m_gen_elig_u_2p, float(m_ssi_ex_2p.general)
+                            )
+                            m_rem_gen_2p = np.maximum(
+                                float(m_ssi_ex_2p.general) - m_gen_u_2p, 0.0
+                            )
+                            m_comb_irwe_2p = np.asarray(
+                                person.marital_unit.sum(
+                                    _recover_cents(
+                                        max_(
+                                            person(
+                                                "medicaid_ltss_excluded_impairment_related_work_expenses",
+                                                m_period,
+                                            ),
+                                            0,
+                                        )
+                                    )
+                                ),
+                                dtype=np.float64,
+                            )
+                            m_comb_ce_2p = np.maximum(
+                                m_comb_ea_2p
+                                - m_rem_gen_2p
+                                - float(m_ssi_ex_2p.earned)
+                                - m_comb_irwe_2p,
+                                0.0,
+                            ) * (1.0 - float(m_ssi_ex_2p.earned_share))
+                            m_couple_ci_2p = np.maximum(
+                                m_comb_un_2p - m_gen_u_2p + m_comb_ce_2p, 0.0
+                            )
+                            m_abd_ci = np.where(
+                                m_use_couple_2p, m_couple_ci_2p, m_abd_ci
+                            )
                     m_wi_mn_p = parameters(
                         m_period
                     ).gov.hhs.medicaid.eligibility.long_term_care.financial.wi.medically_needy
@@ -1623,29 +1755,36 @@ class is_medicaid_ltss_income_eligible(Variable):
                             )
                             ci_at_k = m_ci_list[k_idx]
                             # When an explicit revised notice amount `n_amt_k`
-                            # exists (e.g. an October recalculation notice that
-                            # already incorporates an October income decrease),
-                            # check whether `m_notified_ci_list` sums to `n_amt_k`.
-                            # If it belongs to an earlier notice (mismatch > $1),
-                            # use `ci_at_k` as the baseline for months `j > k_idx`
-                            # so decreases already reflected in the revised notice
-                            # are never subtracted a second time (WI MEH § 24.6.1).
+                            # exists (e.g. an October recalculation notice),
+                            # verify whether either `m_notified_ci_list` or the
+                            # flat-from-`k_idx` schedule reconciles to `n_amt_k`
+                            # within half a cent (0.005). If neither matches
+                            # (e.g. a non-flat revised notice already embedding
+                            # lower future months), never invent a synthetic
+                            # post-notice drop from `ci_at_k` (WI MEH § 24.6.1).
                             sched_sum_k = np.zeros_like(cur_abd_mn_ci, dtype=np.float64)
+                            flat_sum_k = np.zeros_like(cur_abd_mn_ci, dtype=np.float64)
                             has_any_n_ci_k = np.zeros_like(cur_abd_mn_ci, dtype=bool)
                             for j in range(wi_budget_months):
                                 n_ci_j = m_notified_ci_list[j]
                                 has_any_n_ci_k = has_any_n_ci_k | (n_ci_j >= 0.0)
-                                sched_ci_j = np.where(
-                                    n_ci_j >= 0.0,
-                                    n_ci_j,
-                                    m_ci_list[j] if j <= k_idx else ci_at_k,
-                                )
+                                flat_ci_j = m_ci_list[j] if j <= k_idx else ci_at_k
+                                sched_ci_j = np.where(n_ci_j >= 0.0, n_ci_j, flat_ci_j)
                                 sched_sum_k = sched_sum_k + np.maximum(
                                     sched_ci_j - m_mnil_list[j], 0.0
                                 )
+                                flat_sum_k = flat_sum_k + np.maximum(
+                                    flat_ci_j - m_mnil_list[j], 0.0
+                                )
                             use_sched_for_k = (~has_explicit_amt) | (
-                                has_any_n_ci_k & (np.abs(sched_sum_k - n_amt_k) <= 1.0)
+                                has_any_n_ci_k
+                                & (np.abs(sched_sum_k - n_amt_k) <= 0.005)
                             )
+                            use_flat_for_k = (~has_explicit_amt) | (
+                                (~use_sched_for_k)
+                                & (np.abs(flat_sum_k - n_amt_k) <= 0.005)
+                            )
+                            apply_drop_k = use_sched_for_k | use_flat_for_k
                             for j in range(wi_budget_months):
                                 n_ci_j = m_notified_ci_list[j]
                                 base_ci_j = np.where(
@@ -1669,7 +1808,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                                         m_ci_list[j] - m_mnil_list[j], 0.0
                                     )
                                     drop_j = np.maximum(base_ex_j - act_ex_j, 0.0)
-                                    drop_after_k = drop_after_k + drop_j
+                                    drop_after_k = drop_after_k + np.where(
+                                        apply_drop_k, drop_j, 0.0
+                                    )
                             adj_n_amt_k = np.maximum(n_amt_k - drop_after_k, 0.0)
                             eff_cap_k = np.where(
                                 has_explicit_amt, adj_n_amt_k, cap_ded_k
@@ -1726,7 +1867,19 @@ class is_medicaid_ltss_income_eligible(Variable):
         ri_proj_coc64 = np.where(
             person("medicaid_ltss_is_hospital_inpatient", period), 0.0, cur_coc64
         )
-        ri_pna = float(p.ri.medically_needy.personal_needs_allowance)
+        ri_pna_std = float(p.ri.medically_needy.personal_needs_allowance)
+        # 210-RICR-50-00-8 § 8.6(A)(1)(b) & § 8.6(D): an already-reduced $90 VA
+        # improved nursing-facility pension (38 U.S.C. § 5503(d), reported in
+        # medicaid_ltss_excluded_non_income) replaces the standard $75 personal
+        # needs allowance rather than stacking on top of it.
+        ri_fed_non_inc = _recover_cents(
+            max_(person("medicaid_ltss_excluded_non_income", period), 0)
+        )
+        ri_pna = np.where(
+            (ri_fed_non_inc > 0.0) & (ri_fed_non_inc <= 90.0),
+            np.maximum(ri_pna_std - ri_fed_non_inc, 0.0),
+            ri_pna_std,
+        )
         ri_balance = np.maximum(
             cur_abd_mn_ci - ri_pna - cur_mn_exp64 - ri_proj_coc64, 0.0
         )

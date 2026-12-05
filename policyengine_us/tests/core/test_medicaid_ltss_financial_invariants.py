@@ -6700,3 +6700,319 @@ def test_batch9_round10_regressions():
     assert not bool(
         sim_r13_sga.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+
+    # R14 P1 #1: WI revised October notice with $0.90 drop ($22,019.10) does NOT
+    # accept stale $5,000 schedule under 0.5-cent tolerance, and non-flat revised
+    # October notice ($20,920 for $4,900 Oct + $4,500 Nov-Dec) does NOT subtract
+    # another $800 via flat fallback.
+    sim_wi_rev = Simulation(
+        situation={
+            "people": {
+                "tiny_drop": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        f"2026-{m:02d}": "INSTITUTIONAL" for m in range(7, 13)
+                    },
+                    "medicaid_ltss_waiver": {
+                        f"2026-{m:02d}": "NONE" for m in range(7, 13)
+                    },
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        f"2026-{m:02d}": 1 for m in range(7, 13)
+                    },
+                    "wi_medicaid_ltss_deductible_budget_start_offset": {
+                        "2026-07": 0,
+                        "2026-10": 3,
+                        "2026-11": 4,
+                    },
+                    "wi_medicaid_ltss_notified_deductible_amount": {
+                        "2026-07": 22_020.0,
+                        "2026-10": 22_019.10,
+                    },
+                    "wi_medicaid_ltss_notified_monthly_countable_income": {
+                        f"2026-{m:02d}": 5_000.0 for m in range(7, 13)
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 5_020.0,
+                        "2026-08": 5_020.0,
+                        "2026-09": 5_020.0,
+                        "2026-10": 5_019.70,
+                        "2026-11": 5_019.70,
+                        "2026-12": 5_019.70,
+                    },
+                    "medicaid_ltss_medically_needy_expenses": {"2026-11": 22_019.0},
+                },
+                "nonflat_rev": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        f"2026-{m:02d}": "INSTITUTIONAL" for m in range(7, 13)
+                    },
+                    "medicaid_ltss_waiver": {
+                        f"2026-{m:02d}": "NONE" for m in range(7, 13)
+                    },
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        f"2026-{m:02d}": 1 for m in range(7, 13)
+                    },
+                    "wi_medicaid_ltss_deductible_budget_start_offset": {
+                        "2026-07": 0,
+                        "2026-10": 3,
+                        "2026-11": 4,
+                    },
+                    "wi_medicaid_ltss_notified_deductible_amount": {
+                        "2026-07": 22_020.0,
+                        "2026-10": 20_920.0,
+                    },
+                    "wi_medicaid_ltss_notified_monthly_countable_income": {
+                        f"2026-{m:02d}": 5_000.0 for m in range(7, 13)
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 5_020.0,
+                        "2026-08": 5_020.0,
+                        "2026-09": 5_020.0,
+                        "2026-10": 4_920.0,
+                        "2026-11": 4_520.0,
+                        "2026-12": 4_520.0,
+                    },
+                    "medicaid_ltss_medically_needy_expenses": {"2026-11": 20_500.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["tiny_drop"]},
+                "m2": {"members": ["nonflat_rev"]},
+            },
+            "households": {
+                "h1": {"members": ["tiny_drop"], "state_code": {YEAR: "WI"}},
+                "h2": {"members": ["nonflat_rev"], "state_code": {YEAR: "WI"}},
+            },
+        }
+    )
+    assert list(
+        sim_wi_rev.calculate("is_medicaid_ltss_income_eligible", "2026-11").astype(bool)
+    ) == [False, False]
+
+    # R14 P1 #5: Midyear Medicare quarters threshold reform (40 -> 41 on July 1)
+    # disables derived medicare_enrolled in July for a 40-quarter 2-year LPR.
+    sim_ri_midmc = Simulation(
+        reform=Reform.from_dict(
+            {
+                "gov.hhs.medicare.part_a.premium_free_quarters_threshold": {
+                    "2026-07-01.2026-12-31": 41
+                }
+            },
+            country_id="us",
+        ),
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 65},
+                    "social_security_birth_month": {YEAR: 7},
+                    "social_security_birth_day": {YEAR: 15},
+                    "is_blind": {YEAR: True},
+                    "immigration_status": {YEAR: "LEGAL_PERMANENT_RESIDENT"},
+                    "years_since_us_entry": {YEAR: 2},
+                    "medicare_quarters_of_coverage": {YEAR: 40},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "RI"}}},
+        },
+    )
+    assert (
+        sim_ri_midmc.calculate(
+            "medicaid_ltss_financial_pathway", PERIOD
+        ).decode_to_str()[0]
+        == "UNMODELED"
+    )
+    assert not bool(
+        sim_ri_midmc.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )
+
+    # R14 P1 #8: Exact float64 derived IRWE ($133,162.13 wages - $131,472.13 IRWE = $1,690.00)
+    # ties SGA exactly without float32 rounding to $1,690.005 -> SPECIAL_INCOME & PASS.
+    sim_irwe_hi = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 50},
+                    "meets_ssi_disability_criteria": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 133_162.13},
+                    "medicaid_ltss_irwe_working_when_paid": {PERIOD: True},
+                    "medicaid_ltss_irwe_nonrecurring_payment": {PERIOD: 131_472.13},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 100_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "MI"}}},
+        }
+    )
+    assert (
+        sim_irwe_hi.calculate(
+            "medicaid_ltss_financial_pathway", PERIOD
+        ).decode_to_str()[0]
+        == "INSTITUTIONAL_MEDICALLY_NEEDY"
+    )
+    assert bool(sim_irwe_hi.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # R14 P1 #10: Pre-2026 explicit medicaid_ltss_csra ($50,000 in Dec 2025) is
+    # preserved directly instead of redirected to override where no pre-2026 formula runs.
+    sim_pre26_csra = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {"2025": 74, YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {"2025": True, YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2025-12": "INSTITUTIONAL",
+                        "2026-01": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2025-12": "NONE", "2026-01": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2025-12": 1,
+                        "2026-01": 1,
+                    },
+                    "medicaid_ltss_has_community_spouse": {
+                        "2025-12": True,
+                        "2026-01": True,
+                    },
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        "2025-12": True,
+                        "2026-01": False,
+                    },
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2025-12": 60_000.0
+                    },
+                    "medicaid_ltss_csra": {"2025-12": 50_000.0},
+                    "medicaid_ltss_individual_countable_resources": {
+                        "2025-12": 2_000.0,
+                        "2026-01": 2_000.0,
+                    },
+                    "medicaid_ltss_community_spouse_countable_resources": {
+                        "2025-12": 50_000.0,
+                        "2026-01": 50_000.0,
+                    },
+                    "wi_medicaid_ltss_deductible_budget_start_offset": {"2026-01": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2025-12": 4_000.0,
+                        "2026-01": 4_000.0,
+                    },
+                    "medicaid_ltss_medically_needy_expenses": {"2026-01": 30_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {
+                "h": {"members": ["a"], "state_code": {"2025": "WI", YEAR: "WI"}}
+            },
+        }
+    )
+    assert float(
+        sim_pre26_csra.calculate("medicaid_ltss_csra", "2025-12")[0]
+    ) == pytest.approx(50_000.0)
+    assert bool(
+        sim_pre26_csra.calculate("is_medicaid_ltss_income_eligible", "2026-01")[0]
+    )
+
+    # R14 P1 #11: Direct medicaid_ltss_countable_income=$4,000 with $5,000 gross
+    # earned under a $6,000 countable-income reform routes RI to MEDICALLY_NEEDY & PASSES.
+    class _Ci6000Reform(Reform):
+        def apply(self):
+            class medicaid_ltss_countable_income(Variable):
+                def formula(person, period, parameters):
+                    return np.full(person.count, 6_000.0, dtype=np.float32)
+
+            self.update_variable(medicaid_ltss_countable_income)
+
+    sim_ri_ci_ref = Simulation(
+        reform=_Ci6000Reform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 5_000.0},
+                    "medicaid_ltss_countable_income": {PERIOD: 4_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_705.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "RI"}}},
+        },
+    )
+    assert (
+        sim_ri_ci_ref.calculate(
+            "medicaid_ltss_financial_pathway", PERIOD
+        ).decode_to_str()[0]
+        == "INSTITUTIONAL_MEDICALLY_NEEDY"
+    )
+    assert bool(sim_ri_ci_ref.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # R14 P1 #14: Mixed direct ($1,500) + unsupplied row under $2,500 gross earned
+    # income reform evaluates reformed $2,500 for unsupplied row B -> [SPECIAL_INCOME, UNMODELED].
+    sim_sga_mix = Simulation(
+        reform=_Ge2500Reform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 50},
+                    "meets_ssi_disability_criteria": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_gross_earned_income": {PERIOD: 1_500.0},
+                },
+                "b": {
+                    "age": {YEAR: 50},
+                    "meets_ssi_disability_criteria": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "MI"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "MI"}},
+            },
+        },
+    )
+    assert list(
+        sim_sga_mix.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+    ) == ["SPECIAL_INCOME", "UNMODELED"]
+
+    # R14 P2 #3: Same-value scalar write (400.0) on child branch preserves cached dependent.
+    sim_sc_br = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 50},
+                    "meets_ssi_disability_criteria": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 2_000.0},
+                    "medicaid_ltss_irwe_working_when_paid": {PERIOD: True},
+                    "medicaid_ltss_irwe_monthly_payments": {PERIOD: 400.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "MI"}}},
+        }
+    )
+    br_sc = sim_sc_br.get_branch("r14_scalar_noop")
+    br_sc.calculate("medicaid_ltss_impairment_related_work_expenses", PERIOD)
+    irwe_dep_h = br_sc.get_holder("medicaid_ltss_impairment_related_work_expenses")
+    assert irwe_dep_h.get_array(PERIOD, branch_name="r14_scalar_noop") is not None
+    br_sc.get_holder("medicaid_ltss_irwe_monthly_payments").set_input(
+        PERIOD, 400.0, branch_name="r14_scalar_noop"
+    )
+    assert irwe_dep_h.get_array(PERIOD, branch_name="r14_scalar_noop") is not None

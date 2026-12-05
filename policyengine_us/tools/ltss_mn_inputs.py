@@ -451,6 +451,21 @@ def preprocess_ltss_mn_situation(
         p_use = p_raw if p_raw is not None else default_period
         return _is_reformed_in_tbs(tax_benefit_system, var_name, period_obj=p_use)
 
+    def _can_redirect_at(var_name, p_raw):
+        if _is_reformed_at(var_name, p_raw):
+            return False
+        if var_name == CSRA_VAR:
+            p_use = p_raw if p_raw is not None else default_period
+            if p_use is not None:
+                try:
+                    p_obj = pe_periods.period(p_use)
+                    if str(p_obj.start) < "2026-01-01":
+                        return False
+                except Exception:
+                    if str(p_use)[:4].isdigit() and int(str(p_use)[:4]) < 2026:
+                        return False
+        return True
+
     axes = situation.get("axes")
     people_keys = list(people.keys())
     has_redirect_axis = False
@@ -466,7 +481,7 @@ def preprocess_ltss_mn_situation(
                 if isinstance(ax, dict):
                     ax_name = ax.get("name")
                     ax_p = ax.get("period", default_period)
-                    if ax_name in _REDIRECT_MAP and not _is_reformed_at(ax_name, ax_p):
+                    if ax_name in _REDIRECT_MAP and _can_redirect_at(ax_name, ax_p):
                         has_redirect_axis = True
                     if ax_name in _ALL_MARKER_MAP and ax_p is not None:
                         ax_idx = ax.get("index", 0)
@@ -511,7 +526,7 @@ def preprocess_ltss_mn_situation(
                     if not isinstance(ax, dict):
                         continue
                     ax_n = ax.get("name")
-                    if ax_n in _REDIRECT_MAP and not _is_reformed_at(
+                    if ax_n in _REDIRECT_MAP and _can_redirect_at(
                         ax_n, ax.get("period", default_period)
                     ):
                         ax["name"] = _REDIRECT_MAP[ax_n]
@@ -594,7 +609,7 @@ def preprocess_ltss_mn_situation(
                 )
                 moved_any = False
                 for p_k, v_k in raw_val.items():
-                    if not _is_reformed_at(src_var, p_k):
+                    if _can_redirect_at(src_var, p_k):
                         if p_k not in move_ov:
                             move_ov[p_k] = v_k
                         moved_any = True
@@ -606,7 +621,7 @@ def preprocess_ltss_mn_situation(
                     else:
                         p_data.pop(src_var, None)
                     p_data[ov_var] = move_ov
-            elif not _is_reformed_at(src_var, default_period):
+            elif _can_redirect_at(src_var, default_period):
                 p_data.pop(src_var, None)
                 if ov_var not in p_data:
                     p_data[ov_var] = raw_val
@@ -874,6 +889,7 @@ def install_ltss_mn_input_hooks():
         is_noop_write = False
         p_norm = None
         norm_scalar_arr = None
+        prev_arr = None
         if ltss_active or (
             sim is not None
             and not in_builder
@@ -926,6 +942,19 @@ def install_ltss_mn_input_hooks():
                 diff = arr64 - arr32_64
                 diff = np.where(np.isfinite(diff), diff, 0.0)
                 residual = diff.astype(np.float32)
+                if residual.ndim == 0:
+                    if norm_scalar_arr is not None:
+                        residual = np.full(
+                            norm_scalar_arr.shape,
+                            float(residual.item()),
+                            dtype=np.float32,
+                        )
+                    elif prev_arr is not None:
+                        residual = np.full(
+                            np.asarray(prev_arr).shape,
+                            float(residual.item()),
+                            dtype=np.float32,
+                        )
             except (TypeError, ValueError, OverflowError, SyntaxError):
                 residual = None
             if is_noop_write and residual is not None and sim is not None:
@@ -957,6 +986,11 @@ def install_ltss_mn_input_hooks():
             var_name in (COUNTABLE_INCOME_VAR, GROSS_U_VAR, GROSS_E_VAR, CSRA_VAR)
             and not in_builder
             and not holder.variable.is_neutralized
+            and not (
+                var_name == CSRA_VAR
+                and p_norm is not None
+                and str(p_norm.start) < "2026-01-01"
+            )
         ):
             ov_name = {
                 COUNTABLE_INCOME_VAR: COUNTABLE_INCOME_OVERRIDE_VAR,

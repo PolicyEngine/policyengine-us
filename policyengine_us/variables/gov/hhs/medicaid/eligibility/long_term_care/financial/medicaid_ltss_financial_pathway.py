@@ -859,16 +859,73 @@ class medicaid_ltss_financial_pathway(Variable):
                 period_obj=period,
             )
             if ge_reformed_sga:
-                sga_mo_gross = np.maximum(
-                    _exact_sga_amount(
-                        np.asarray(
-                            person("medicaid_ltss_gross_earned_income", period),
-                            dtype=np.float32,
-                        ),
-                        ge_res_sga,
-                    ),
-                    0.0,
+                ge_ref_raw = np.asarray(
+                    person("medicaid_ltss_gross_earned_income", period),
+                    dtype=np.float32,
                 )
+                ge_ref64 = _exact_sga_amount(ge_ref_raw, ge_res_sga)
+                if ge_direct_sga and not np.all(ge_mk_sga):
+                    ge_v_obj = ri_sim_top.tax_benefit_system.variables.get(
+                        "medicaid_ltss_gross_earned_income"
+                    )
+                    ge_calc64 = np.zeros(person.count, dtype=np.float64)
+                    if ge_v_obj is not None and not (
+                        getattr(ge_v_obj, "is_neutralized", False)
+                        or getattr(ge_v_obj, "is_deleted", False)
+                    ):
+                        ge_fn = ge_v_obj.get_formula(period)
+                        if ge_fn is not None:
+                            import inspect
+
+                            _n_ge = len(inspect.signature(ge_fn).parameters)
+                            ge_fn_res = (
+                                ge_fn(person, period)
+                                if _n_ge == 2
+                                else ge_fn(person, period, parameters)
+                            )
+                            if ge_fn_res is not None:
+                                ge_calc64 = np.broadcast_to(
+                                    np.asarray(ge_fn_res, dtype=np.float32),
+                                    (person.count,),
+                                ).astype(np.float64)
+                        elif (
+                            getattr(ge_v_obj, "adds", None) is not None
+                            or getattr(ge_v_obj, "subtracts", None) is not None
+                        ):
+                            _ge_tot = np.zeros(person.count, dtype=np.float32)
+                            for _ge_a in (
+                                [ge_v_obj.adds]
+                                if isinstance(ge_v_obj.adds, str)
+                                else list(ge_v_obj.adds or ())
+                            ):
+                                if _ge_a in ri_sim_top.tax_benefit_system.variables:
+                                    _ge_tot = _ge_tot + np.asarray(
+                                        ri_sim_top.calculate(
+                                            _ge_a, period, map_to="person"
+                                        ),
+                                        dtype=np.float32,
+                                    )
+                            for _ge_s in (
+                                [ge_v_obj.subtracts]
+                                if isinstance(ge_v_obj.subtracts, str)
+                                else list(ge_v_obj.subtracts or ())
+                            ):
+                                if _ge_s in ri_sim_top.tax_benefit_system.variables:
+                                    _ge_tot = _ge_tot - np.asarray(
+                                        ri_sim_top.calculate(
+                                            _ge_s, period, map_to="person"
+                                        ),
+                                        dtype=np.float32,
+                                    )
+                            ge_calc64 = _ge_tot.astype(np.float64)
+                        else:
+                            ge_calc64 = np.full(
+                                person.count,
+                                float(getattr(ge_v_obj, "default_value", 0.0)),
+                                dtype=np.float64,
+                            )
+                    ge_ref64 = np.where(ge_mk_sga, ge_ref64, ge_calc64)
+                sga_mo_gross = np.maximum(ge_ref64, 0.0)
             else:
                 direct_e_sga = np.where(ge_ov_sga >= 0.0, ge_ov_sga, rep_e_sga)
                 if np.any(direct_e_sga < 0.0):
@@ -896,12 +953,36 @@ class medicaid_ltss_financial_pathway(Variable):
                 sga_mo_gross = np.where(
                     direct_e_sga >= 0.0, direct_e_sga, ann_ssi_e / MONTHS_IN_YEAR
                 )
-            sga_irwe = np.maximum(
-                _sga_recover_cents(
-                    person("medicaid_ltss_impairment_related_work_expenses", period)
-                ),
-                0.0,
+            irwe_h_sga = (
+                person.get_holder("medicaid_ltss_impairment_related_work_expenses")
+                if ri_sim_top is not None
+                else None
             )
+            irwe_direct_sga = irwe_h_sga is not None and period in (
+                set(irwe_h_sga.get_input_periods(branch_name=ri_bn_top))
+                & set(irwe_h_sga.get_known_periods(branch_name=ri_bn_top))
+            )
+            irwe_reformed_sga = ri_sim_top is not None and _is_reformed_in_tbs(
+                ri_sim_top.tax_benefit_system,
+                "medicaid_ltss_impairment_related_work_expenses",
+                period_obj=period,
+            )
+            if not irwe_direct_sga and not irwe_reformed_sga:
+                from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_impairment_related_work_expenses import (
+                    compute_medicaid_ltss_irwe_exact64,
+                )
+
+                sga_irwe = np.maximum(
+                    compute_medicaid_ltss_irwe_exact64(person, period, parameters),
+                    0.0,
+                )
+            else:
+                sga_irwe = np.maximum(
+                    _sga_recover_cents(
+                        person("medicaid_ltss_impairment_related_work_expenses", period)
+                    ),
+                    0.0,
+                )
             sga_countable = np.maximum(sga_mo_gross - sga_irwe, 0.0)
             sga_lim = float(parameters(period).gov.ssa.sga.non_blind)
             b9_engaged_in_sga = (
@@ -1447,11 +1528,37 @@ class medicaid_ltss_financial_pathway(Variable):
                     ri_ssi_ci,
                 )
             elif ri_direct_holder_override:
-                ri_ssi_ci = np.where(
-                    ri_no_gross & (pathway_income64 > 0.0),
-                    np.maximum(pathway_income64 - ri_gen_excl, 0.0),
-                    ri_ssi_ci,
+                ri_ci_mk_h = (
+                    person.get_holder("medicaid_ltss_countable_income_explicit_marker")
+                    if ri_sim is not None
+                    and "medicaid_ltss_countable_income_explicit_marker"
+                    in ri_sim.tax_benefit_system.variables
+                    else None
                 )
+                ri_ci_mk_in = ri_ci_mk_h is not None and period in set(
+                    ri_ci_mk_h.get_input_periods(branch_name=ri_bn)
+                )
+                if ri_ci_mk_in:
+                    ri_dir_row = np.asarray(
+                        person(
+                            "medicaid_ltss_countable_income_explicit_marker", period
+                        ),
+                        dtype=bool,
+                    )
+                    ri_dir_val64 = _ri_with_res64(
+                        person("medicaid_ltss_countable_income", period), ri_ov_res_t
+                    )
+                    ri_ssi_ci = np.where(
+                        ri_dir_row,
+                        np.maximum(ri_dir_val64 - ri_gen_excl, 0.0),
+                        ri_ssi_ci,
+                    )
+                else:
+                    ri_ssi_ci = np.where(
+                        ri_no_gross & (pathway_income64 > 0.0),
+                        np.maximum(pathway_income64 - ri_gen_excl, 0.0),
+                        ri_ssi_ci,
+                    )
             else:
                 ri_ssi_ci = np.where(
                     ri_no_gross,
@@ -1586,45 +1693,81 @@ class medicaid_ltss_financial_pathway(Variable):
             mc_enr_reformed = _is_mc_var_reformed("medicare_enrolled")
             mc_p = parameters(period).gov.hhs.medicare.eligibility
             mc_min_age = float(mc_p.min_age)
-            # 42 CFR § 406.10(a)(1): Medicare Part A entitlement begins on the
-            # first day of the month in which an individual attains age 65 (not
-            # SSI's first-of-month attainment rule), so a mid-month 65th
-            # birthday qualifies in that calendar month.
+            # 42 CFR § 406.10(a)(1) & (b)(1): Medicare Part A entitlement begins
+            # on the first day of the month in which an individual attains age
+            # 65, EXCEPT when the 65th birthday falls on the 1st day of a month,
+            # in which case entitlement begins on the 1st day of the preceding
+            # month (including Dec. 1 of the prior year for a Jan. 1 birthday).
             ri_mc_age_sp = np.asarray(ri_age_sp, dtype=np.float64)
             if ri_sim_top is not None:
                 _mc_tbs_v = ri_sim_top.tax_benefit_system.variables
+                _mc_bm = (
+                    np.asarray(
+                        person("social_security_birth_month", ri_yr_sp),
+                        dtype=np.int64,
+                    )
+                    if "social_security_birth_month" in _mc_tbs_v
+                    else np.zeros(person.count, dtype=np.int64)
+                )
+                if "birth_month" in _mc_tbs_v:
+                    _mc_bm_raw = np.asarray(
+                        person("birth_month", ri_yr_sp), dtype=np.int64
+                    )
+                    _mc_bm = np.where(_mc_bm_raw > 0, _mc_bm_raw, _mc_bm)
+                _mc_bd = (
+                    np.asarray(
+                        person("social_security_birth_day", ri_yr_sp),
+                        dtype=np.int64,
+                    )
+                    if "social_security_birth_day" in _mc_tbs_v
+                    else np.zeros(person.count, dtype=np.int64)
+                )
+                if "birth_day" in _mc_tbs_v:
+                    _mc_bd_raw = np.asarray(
+                        person("birth_day", ri_yr_sp), dtype=np.int64
+                    )
+                    _mc_bd = np.where(_mc_bd_raw > 0, _mc_bd_raw, _mc_bd)
                 _mc_by_h = (
                     person.get_holder("birth_year")
                     if "birth_year" in _mc_tbs_v
                     else None
                 )
-                if _mc_by_h is not None and ri_yr_sp in set(
-                    _mc_by_h.get_input_periods(branch_name=ri_bn_top)
-                ):
-                    _mc_by = np.asarray(person("birth_year", ri_yr_sp), dtype=np.int64)
-                    _mc_bm = (
-                        np.asarray(
-                            person("social_security_birth_month", ri_yr_sp),
-                            dtype=np.int64,
-                        )
-                        if "social_security_birth_month" in _mc_tbs_v
-                        else np.zeros(person.count, dtype=np.int64)
-                    )
-                    if "birth_month" in _mc_tbs_v:
-                        _mc_bm_raw = np.asarray(
-                            person("birth_month", ri_yr_sp), dtype=np.int64
-                        )
-                        _mc_bm = np.where(_mc_bm_raw > 0, _mc_bm_raw, _mc_bm)
-                    _mc_by_age = (
-                        period.start.year
-                        - _mc_by
-                        - np.where((_mc_bm > 0) & (_mc_bm > period.start.month), 1, 0)
-                    )
-                    ri_mc_age_sp = np.where(
-                        _mc_by > 0,
-                        np.maximum(ri_mc_age_sp, _mc_by_age.astype(np.float64)),
-                        ri_mc_age_sp,
-                    )
+                _mc_by = (
+                    np.asarray(person("birth_year", ri_yr_sp), dtype=np.int64)
+                    if _mc_by_h is not None
+                    and ri_yr_sp
+                    in set(_mc_by_h.get_input_periods(branch_name=ri_bn_top))
+                    else np.zeros(person.count, dtype=np.int64)
+                )
+                _mc_ann_age = np.asarray(person("age", ri_yr_sp), dtype=np.int64)
+                _mc_eff_by = np.where(
+                    _mc_by > 0,
+                    _mc_by,
+                    np.where(_mc_ann_age > 0, period.start.year - _mc_ann_age, 0),
+                )
+                _mc_jan1 = (_mc_bm == 1) & (_mc_bd == 1)
+                _mc_eff_m = np.where(_mc_bd == 1, _mc_bm - 1, _mc_bm)
+                _mc_by_age = np.where(
+                    _mc_jan1,
+                    np.where(
+                        period.start.month == 12,
+                        (period.start.year + 1) - _mc_eff_by,
+                        period.start.year - _mc_eff_by,
+                    ),
+                    period.start.year
+                    - _mc_eff_by
+                    - np.where((_mc_bm > 0) & (_mc_eff_m > period.start.month), 1, 0),
+                )
+                _mc_ma_exp = np.asarray(
+                    person("medicaid_ltss_monthly_age_explicit_marker", period),
+                    dtype=bool,
+                )
+                _mc_has_bd_info = (_mc_eff_by > 0) & (_mc_bm > 0) & (~_mc_ma_exp)
+                ri_mc_age_sp = np.where(
+                    _mc_has_bd_info,
+                    _mc_by_age.astype(np.float64),
+                    ri_mc_age_sp,
+                )
             mc_gets_ssdi = person("social_security_disability", ri_yr_sp) > 0
             mc_months = person("months_receiving_social_security_disability", ri_yr_sp)
             mc_dis_elig = mc_gets_ssdi & (
@@ -1663,11 +1806,9 @@ class medicaid_ltss_financial_pathway(Variable):
                 person("medicare_enrolled", ri_yr_sp)
                 if mc_enr_reformed
                 else where(
-                    (ri_mc_age_sp < mc_min_age)
-                    & ~mc_enr_row_explicit
-                    & (ltss_age_supplied | mc_enr_direct_in),
-                    False,
+                    mc_enr_row_explicit,
                     person("medicare_enrolled", ri_yr_sp),
+                    person("medicare_enrolled", ri_yr_sp) & ri_mc_elig,
                 )
             )
             ri_medicare_ok = (
