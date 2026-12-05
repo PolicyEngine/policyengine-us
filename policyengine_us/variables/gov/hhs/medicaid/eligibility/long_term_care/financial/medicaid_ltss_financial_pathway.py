@@ -267,8 +267,26 @@ class medicaid_ltss_financial_pathway(Variable):
             )
             sep_fn = sep_v.get_formula(period) if sep_v is not None else None
             sep_base_fn = sep_base.get_formula(period) if sep_base is not None else None
+            sep_abolished = False
+            try:
+                ab_node = sep_sim.tax_benefit_system.parameters(period).gov.abolitions
+                if "medicaid_ltss_is_month_of_marital_separation" in ab_node and bool(
+                    ab_node["medicaid_ltss_is_month_of_marital_separation"]
+                ):
+                    sep_abolished = True
+            except Exception:
+                pass
+            sep_expired = (
+                sep_v is not None
+                and getattr(sep_v, "end", None) is not None
+                and period.start.date > sep_v.end
+            )
             sep_is_reformed = sep_v is not None and (
-                bool(getattr(sep_v, "adds", None))
+                sep_abolished
+                or sep_expired
+                or getattr(sep_v, "is_neutralized", False)
+                or getattr(sep_v, "is_deleted", False)
+                or bool(getattr(sep_v, "adds", None))
                 or bool(getattr(sep_v, "subtracts", None))
                 or (
                     sep_fn is not sep_base_fn
@@ -280,6 +298,19 @@ class medicaid_ltss_financial_pathway(Variable):
                     )
                 )
             )
+            sep_defined_mask = None
+            if (
+                not sep_is_reformed
+                and sep_v is not None
+                and getattr(sep_v, "defined_for", None) is not None
+            ):
+                sep_defined_mask = np.asarray(
+                    sep_sim.calculate(
+                        sep_v.defined_for, period, map_to=sep_v.entity.key
+                    )
+                    > 0,
+                    dtype=bool,
+                )
             sep_known_ps = (
                 set(sep_h.get_known_periods(branch_name=sep_b))
                 if sep_h is not None
@@ -305,6 +336,9 @@ class medicaid_ltss_financial_pathway(Variable):
         elif not sep_keep_marker:
             sep_explicit_mask = np.zeros_like(sep_explicit_mask, dtype=bool)
         resolved_sep = where(sep_explicit_mask, raw_sep_flag, is_admission_month)
+        if sep_sim is not None and sep_defined_mask is not None:
+            resolved_sep = where(sep_defined_mask, resolved_sep, raw_sep_flag)
+            sep_explicit_mask = sep_explicit_mask | (~sep_defined_mask)
         couple_in_separation_month = person.marital_unit.any(
             sep_explicit_mask & raw_sep_flag
         ) | person.marital_unit.all(resolved_sep)

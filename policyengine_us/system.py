@@ -714,22 +714,45 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
         else:
             cutoff_start = period_obj.this_year.start
 
-        def _get_exact_stored_input(h_obj, inp_p, vis_b):
-            get_stored = getattr(h_obj, "get_stored_input", None)
-            if callable(get_stored):
-                val = get_stored(inp_p, vis_b)
-                if val is not None:
-                    return val
+        def _is_recorded_user_input(h_obj, inp_p, vis_b, storage_name=None):
+            var_name = h_obj.variable.name
+            sp_fn = getattr(h_obj, "_storage_period", None)
+            st_p = sp_fn(inp_p) if callable(sp_fn) else inp_p
+            in_replay = False
+            cur_s = simulation
+            while cur_s is not None:
+                uik = getattr(cur_s, "_user_input_keys", None)
+                if uik is not None and (
+                    (var_name, vis_b, st_p) in uik or (var_name, vis_b, inp_p) in uik
+                ):
+                    in_replay = True
+                    break
+                cur_s = getattr(cur_s, "parent_branch", None)
+            if not in_replay:
+                return False
             stores_ui = getattr(h_obj, "_stores_user_input", None)
             if callable(stores_ui):
+                return bool(stores_ui(inp_p, vis_b, storage_name=storage_name))
+            return True
+
+        def _get_saved_slot(h_obj, inp_p, vis_b):
+            """Return (arr, is_user_input) preferring genuine user inputs over raw caches."""
+            get_stored = getattr(h_obj, "get_stored_input", None)
+            if _is_recorded_user_input(h_obj, inp_p, vis_b):
+                if callable(get_stored):
+                    val = get_stored(inp_p, vis_b)
+                    if val is not None:
+                        return val, True
                 for loc, st_obj in (
                     ("memory", getattr(h_obj, "_memory_storage", None)),
                     ("disk", getattr(h_obj, "_disk_storage", None)),
                 ):
-                    if st_obj is not None and stores_ui(inp_p, vis_b, storage_name=loc):
+                    if st_obj is not None and _is_recorded_user_input(
+                        h_obj, inp_p, vis_b, storage_name=loc
+                    ):
                         val = st_obj.get(inp_p, vis_b)
                         if val is not None:
-                            return val
+                            return val, True
             for st_obj in (
                 getattr(h_obj, "_memory_storage", None),
                 getattr(h_obj, "_disk_storage", None),
@@ -741,13 +764,11 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                 ):
                     val = st_obj.get(inp_p, vis_b)
                     if val is not None:
-                        return val
-            return None
+                        return val, False
+            return None, False
 
         def _get_all_stored_input_periods(h_obj, vis_b):
             periods = set(h_obj.get_input_periods(branch_name=vis_b))
-            stores_ui = getattr(h_obj, "_stores_user_input", None)
-            get_stored = getattr(h_obj, "get_stored_input", None)
             for loc, st_obj in (
                 ("memory", getattr(h_obj, "_memory_storage", None)),
                 ("disk", getattr(h_obj, "_disk_storage", None)),
@@ -762,13 +783,32 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                 for p_s in cand_ps:
                     if p_s in periods:
                         continue
-                    if callable(stores_ui) and stores_ui(p_s, vis_b, storage_name=loc):
-                        periods.add(p_s)
-                    elif callable(get_stored) and get_stored(p_s, vis_b) is not None:
+                    if _is_recorded_user_input(h_obj, p_s, vis_b, storage_name=loc):
                         periods.add(p_s)
                     elif st_obj.has(p_s, vis_b) and not st_obj.is_derived(p_s, vis_b):
                         periods.add(p_s)
             return periods
+
+        def _has_shadowing_memory_cache(h_obj, inp_p, vis_b):
+            mem = getattr(h_obj, "_memory_storage", None)
+            disk = getattr(h_obj, "_disk_storage", None)
+            if mem is None or disk is None:
+                return False
+            return (
+                mem.has(inp_p, vis_b)
+                and not mem.is_derived(inp_p, vis_b)
+                and not _is_recorded_user_input(
+                    h_obj, inp_p, vis_b, storage_name="memory"
+                )
+                and _is_recorded_user_input(h_obj, inp_p, vis_b, storage_name="disk")
+            )
+
+        def _restore_saved_slots(h_obj, saved_slots, vis_b):
+            for inp_p, (arr_c, is_ui) in saved_slots.items():
+                if is_ui:
+                    h_obj.set_input(inp_p, arr_c, branch_name=vis_b)
+                else:
+                    h_obj.put_in_cache(arr_c, inp_p, branch_name=vis_b, derived=False)
 
         if (
             exclude_var is not None
@@ -797,7 +837,10 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                         for p_k in list(
                             self_h.get_known_periods(branch_name=vis_branch)
                         )
-                        if p_k not in vis_self_in
+                        if (
+                            p_k not in vis_self_in
+                            or _has_shadowing_memory_cache(self_h, p_k, vis_branch)
+                        )
                         and (cutoff_start is None or p_k.stop >= cutoff_start)
                     ]
                     if not self_to_del:
@@ -808,13 +851,12 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                             inp_p.start <= td.stop and td.start <= inp_p.stop
                             for td in self_to_del
                         ):
-                            arr_c = _get_exact_stored_input(self_h, inp_p, vis_branch)
+                            arr_c, is_ui = _get_saved_slot(self_h, inp_p, vis_branch)
                             if arr_c is not None:
-                                saved_self_in[inp_p] = arr_c.copy()
+                                saved_self_in[inp_p] = (arr_c.copy(), is_ui)
                     for kp in self_to_del:
                         self_h.delete_arrays(kp, branch_name=vis_branch)
-                    for inp_p, arr_c in saved_self_in.items():
-                        self_h.set_input(inp_p, arr_c, branch_name=vis_branch)
+                    _restore_saved_slots(self_h, saved_self_in, vis_branch)
         dep_vars = [
             v_name
             for v_name in simulation.tax_benefit_system.variables
@@ -844,7 +886,10 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                 to_delete = [
                     kp
                     for kp in list(holder.get_known_periods(branch_name=vis_branch))
-                    if kp not in vis_inputs
+                    if (
+                        kp not in vis_inputs
+                        or _has_shadowing_memory_cache(holder, kp, vis_branch)
+                    )
                     and (cutoff_start is None or kp.stop >= cutoff_start)
                 ]
                 if not to_delete:
@@ -855,13 +900,12 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                         inp_p.start <= td.stop and td.start <= inp_p.stop
                         for td in to_delete
                     ):
-                        arr = _get_exact_stored_input(holder, inp_p, vis_branch)
+                        arr, is_ui = _get_saved_slot(holder, inp_p, vis_branch)
                         if arr is not None:
-                            saved_inputs[inp_p] = arr.copy()
+                            saved_inputs[inp_p] = (arr.copy(), is_ui)
                 for td in to_delete:
                     holder.delete_arrays(td, branch_name=vis_branch)
-                for inp_p, arr_copy in saved_inputs.items():
-                    holder.set_input(inp_p, arr_copy, branch_name=vis_branch)
+                _restore_saved_slots(holder, saved_inputs, vis_branch)
     finally:
         _IN_LTSS_INVALIDATION.reset(inv_tok)
 
@@ -876,24 +920,16 @@ def _sync_ltss_marital_separation_set_input(
 
         arr = np.asarray(value)
         marker_val = np.ones(arr.shape, dtype=bool) if arr.ndim > 0 else True
-        if (
-            "medicaid_ltss_marital_separation_explicit_marker"
-            in simulation.tax_benefit_system.variables
-        ):
-            if callable(raw_set_input):
-                raw_set_input(
-                    simulation,
-                    "medicaid_ltss_marital_separation_explicit_marker",
-                    period,
-                    marker_val,
-                )
-            else:
-                CoreSimulation.set_input(
-                    simulation,
-                    "medicaid_ltss_marital_separation_explicit_marker",
-                    period,
-                    marker_val,
-                )
+        marker_var = "medicaid_ltss_marital_separation_explicit_marker"
+        if marker_var in simulation.tax_benefit_system.variables:
+            mk_tok = _IN_LTSS_INVALIDATION.set(True)
+            try:
+                simulation.set_input(marker_var, period, marker_val)
+            finally:
+                _IN_LTSS_INVALIDATION.reset(mk_tok)
+            input_variables = getattr(simulation, "input_variables", None)
+            if input_variables is not None and marker_var not in input_variables:
+                simulation.input_variables = [*input_variables, marker_var]
         fc = getattr(simulation, "_fast_cache", None)
         if isinstance(fc, dict):
             for ck in [
@@ -1319,14 +1355,15 @@ def _install_ltss_core_delete_hook():
             except Exception:
                 pass
             base_var = system.variables.get(variable_name)
+            defined_for_mask = None
             if base_var is not None:
+                var_end = getattr(var_obj, "end", None)
+                if var_end is not None and period.start.date > var_end:
+                    return result
                 if (
-                    getattr(var_obj, "defined_for", None)
-                    != getattr(base_var, "defined_for", None)
-                    or getattr(var_obj, "adds", None) != getattr(base_var, "adds", None)
+                    getattr(var_obj, "adds", None) != getattr(base_var, "adds", None)
                     or getattr(var_obj, "subtracts", None)
                     != getattr(base_var, "subtracts", None)
-                    or getattr(var_obj, "end", None) != getattr(base_var, "end", None)
                     or getattr(var_obj, "default_value", None)
                     != getattr(base_var, "default_value", None)
                 ):
@@ -1340,6 +1377,14 @@ def _install_ltss_core_delete_hook():
                     != getattr(b_fn, "__code__", None)
                 ):
                     return result
+            defined_for = getattr(var_obj, "defined_for", None)
+            if defined_for is not None:
+                import numpy as np
+
+                defined_for_mask = np.asarray(
+                    self.calculate(defined_for, period, map_to=var_obj.entity.key) > 0,
+                    dtype=bool,
+                )
             import numpy as np
 
             bn = getattr(self, "branch_name", "default")
@@ -1354,7 +1399,8 @@ def _install_ltss_core_delete_hook():
             )
             if np.all(exp_mask):
                 return result
-            # Mixed sparse batch: omitted rows default to institutional admission month.
+            # Mixed sparse batch: omitted rows default to institutional admission month,
+            # while honoring any active `defined_for` mask on `var_obj`.
             fallback = np.asarray(
                 self.calculate(
                     "medicaid_ltss_is_month_of_institutional_admission", period
@@ -1362,6 +1408,12 @@ def _install_ltss_core_delete_hook():
                 dtype=bool,
             )
             resolved = np.where(exp_mask, np.asarray(result, dtype=bool), fallback)
+            if defined_for_mask is not None:
+                resolved = np.where(
+                    defined_for_mask,
+                    resolved,
+                    bool(getattr(var_obj, "default_value", False)),
+                )
             resolved.setflags(write=False)
             fc = getattr(self, "_fast_cache", None)
             if isinstance(fc, dict) and (variable_name, period) in fc:
