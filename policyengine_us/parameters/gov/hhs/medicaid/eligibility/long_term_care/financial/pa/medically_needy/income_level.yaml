@@ -1,13 +1,15 @@
-description: Pennsylvania Medicaid Medically Needy Only (MNO-SSI Related) monthly income limit for a 1-person institutional long-term care assistance unit, equal to one-sixth of the codified $2,450 six-month limit in 55 Pa. Code § 181.14 and Chapter 181 Appendix F (governing over uncodified $2,550 PA DHS guidance per statute/regulation-first rule; see us-pa:medicaid-ltss-mno-six-month-income-limit).
+description: Pennsylvania Medicaid Medically Needy Only (MNO-SSI Related) monthly income limit for a 1-person institutional long-term care assistance unit ($425/month = one-sixth of the $2,550 six-month MNIL), following Pennsylvania's CMS-approved Medicaid State Plan Supplement 1 to Attachment 2.6-A Page 3 (TN No. 90-01, approved Aug. 10, 1998, eff. Jan. 1, 1990, setting the 1-person MNIL at 96% of the $2,650 2-person MNIL = $2,550, retained for medically needy by PA-14-0012-MM1 and published in PA DHS LTC Handbook Ch. 468 Appendix A) under 42 C.F.R. § 435.814 over un-updated 1988 55 Pa. Code Chapter 181 Appendix F ($2,450, which reflected superseded TN 88-05's 92% ratio; see us-pa:medicaid-ltss-mno-six-month-income-limit).
 values:
-  2025-01-01: 408.3333333333333
-  2026-01-01: 408.3333333333333
+  2025-01-01: 425
+  2026-01-01: 425
 metadata:
   unit: currency-USD
   period: month
   label: Pennsylvania Medicaid LTSS medically needy monthly income limit (1 person)
   reference:
-    - title: 55 Pa. Code § 181.14 & Chapter 181 Appendix F (Six-Month Period MNIL - 1 Person = $2,450)
-      href: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/055_0181.pdf#page=84
-    - title: 55 Pa. Code § 181.11(c) (MNO-MA continuing eligibility)
-      href: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.11.html
+    - title: Pennsylvania Medicaid State Plan, Supplement 1 to Attachment 2.6-A, Page 3 (TN No. 90-01, approved Aug. 10, 1998, 96% 1-person-to-2-person MNIL ratio)
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/2023-medicaid-state-plan/0011-attachment-2-6.pdf#page=56
+    - title: 42 C.F.R. § 435.814 (Medically needy income standard — State plan requirements)
+      href: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/xhtml/CFR-2025-title42-vol4-part435-subpartI.html
+    - title: Pennsylvania DHS Medicaid Income Limits (1-person MNO 6-month limit $2,550 / $425 per month; 2-person $2,650)
+      href: https://www.pa.gov/agencies/dhs/resources/aging-physical-disabilities/medicaid-older-people-and-people-with-disabilities

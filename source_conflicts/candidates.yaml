@@ -21319,18 +21319,21 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Is Pennsylvania's six-month Medically Needy Only (MNO) income limit for a 1-person institutional assistance unit $2,450 under codified 55 Pa. Code section 181.14 and Chapter 181 Appendix F, or $2,550 ($425/month) under PA DHS LTC Handbook Chapter 468 Appendix A and DHS website guidance?
+  question: Is Pennsylvania's six-month Medically Needy Only (MNO) income limit for a 1-person institutional assistance unit $2,550 ($425/month) under the CMS-approved Pennsylvania Medicaid State Plan Supplement 1 to Attachment 2.6-A (TN No. 90-01, 96% of the $2,650 two-person MNIL, retained by SPA PA-14-0012 and implemented by PA DHS), or $2,450 under un-updated 55 Pa. Code Chapter 181 Appendix F (matching older 1988 TN No. 88-05's 92% ratio)?
   sources:
+  - kind: plan
+    citation: Pennsylvania Medicaid State Plan, Supplement 1 to Attachment 2.6-A, Page 3 (TN No. 90-01, Approved Aug. 10, 1998, eff. Jan. 1, 1990; retained by SPA PA-14-0012) and 42 C.F.R. section 435.814
+    url: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/2023-medicaid-state-plan/0011-attachment-2-6.pdf#page=56
+  - kind: guidance
+    citation: Pennsylvania DHS Medicaid for Older People and People with Disabilities income schedule and LTC Handbook Chapter 468 Appendix A
+    url: https://www.pa.gov/agencies/dhs/resources/aging-physical-disabilities/medicaid-older-people-and-people-with-disabilities
   - kind: regulation
     citation: 55 Pa. Code section 181.14 and Chapter 181 Appendix F (Six-Month Period MNIL - 1 Person)
     url: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/055_0181.pdf#page=84
-  - kind: guidance
-    citation: Pennsylvania DHS Medicaid Payment for Long-Term Care guidance and LTC Handbook Chapter 468 Appendix A
-    url: https://www.pa.gov/agencies/dhs/resources/aging-physical-disabilities/medicaid-payment-long-term-care
   readings:
-    statute: Codified 55 Pa. Code section 181.14 incorporates Chapter 181 Appendix F, which sets the six-month Medically Needy Income Limit (MNIL) for 1 person at $2,450.
-    other: PA DHS LTC Handbook Chapter 468 Appendix A and PA DHS website guidance publish a six-month 1-person MNO income limit of $2,550 ($425/month).
-  example: A Pennsylvania nursing-facility MNO applicant with a six-month net spenddown balance of $2,505 is ineligible under codified 55 Pa. Code Chapter 181 Appendix F ($2,450 six-month limit) versus eligible under PA DHS guidance ($2,550 six-month limit).
+    statute: Under 42 C.F.R. section 435.814, a state's federally approved Medicaid State Plan governs its medically needy income standards. CMS-approved Pennsylvania State Plan Supplement 1 to Attachment 2.6-A Page 3 (TN No. 90-01, eff. Jan. 1, 1990, superseding TN No. 88-08 and retained for medically needy groups in SPA PA-14-0012) sets the 1-person MNIL at 96% of the 2-person MNIL ($2,650), matching PA DHS's active $2,550 six-month ($425/month; 96.23% of $2,650) schedule.
+    other: Un-updated 55 Pa. Code Chapter 181 Appendix F still lists $2,450 for 1 person (92.45% of $2,650), corresponding to the older superseded 1988 State Plan text (TN No. 88-05, 92% ratio).
+  example: A Pennsylvania nursing-facility MNO applicant with a six-month net spenddown balance of $2,505 is eligible under the CMS-approved State Plan TN No. 90-01 / PA DHS $2,550 six-month limit ($425/month) versus ineligible under un-updated 55 Pa. Code Chapter 181 Appendix F ($2,450 six-month limit).
   pe_us:
     follows: statute
     code:
@@ -21339,7 +21342,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
-  note: Codified regulation-first rule applies. The parameter follows 55 Pa. Code Chapter 181 Appendix F ($2,450 six-month limit = $408.3333333333333/month) over uncodified PA DHS handbook/website guidance ($2,550).
+  note: Approved State Plan (42 C.F.R. section 435.814; PA State Plan Supplement 1 to Attachment 2.6-A Page 3, TN No. 90-01) governs over un-updated 1988 state regulation Appendix F. The parameter uses $425/month ($2,550 six-month MNIL).
 - id: us-pa:medicaid-ltss-projected-cost-of-care-rate
   program: medicaid-ltss
   years:
@@ -21356,7 +21359,7 @@ candidates:
   readings:
     statute: 42 C.F.R. section 435.831(g)(1) authorizes projecting institutional expenses at the Medicaid reimbursement rate for the facility level of care.
     other: 55 Pa. Code section 181.14(e)(7) projects skilled nursing or intermediate care costs for up to 6 months "at the private rate for the appropriate level of care anticipated to be received".
-  example: For a Pennsylvania nursing-facility applicant with $5,000 monthly countable income where the facility's Medicaid reimbursement rate is $4,400/month and private rate is $9,000/month, projecting at the Medicaid rate leaves a $600/month ($3,600 six-month) balance above the $2,450 MNIL versus $0 balance at the private rate.
+  example: For a Pennsylvania nursing-facility applicant with $5,000 monthly countable income where the facility's Medicaid reimbursement rate is $4,400/month and private rate is $9,000/month, projecting at the Medicaid rate leaves a $600/month ($3,600 six-month) balance above the $2,550 MNIL versus $0 balance at the private rate.
   pe_us:
     follows: statute
     code:
@@ -21381,7 +21384,7 @@ candidates:
   readings:
     statute: Under federal SSI methodology (42 U.S.C. section 1382a(b)(6) and 20 C.F.R. section 416.1124(c)(2)), assistance based on need furnished by a State or political subdivision is excluded in full from countable unearned income (and states may not use a more restrictive methodology for medically needy groups under 42 U.S.C. section 1396a(a)(10)(C)(i)(III)).
     other: 55 Pa. Code section 181.131(b)(2) treats income based on need funded wholly by the State as countable unearned income subject to the $20 monthly general disregard rather than excluded in full.
-  example: A Pennsylvania MNO applicant with $3,500 gross unearned income including $500 of wholly state-funded needs-based assistance and $2,600 monthly cost of care has $380/month ($2,280 six-month <= $2,450) countable balance under 20 C.F.R. section 416.1124(c)(2) versus $880/month ($5,280 > $2,450) under 55 Pa. Code section 181.131(b)(2).
+  example: A Pennsylvania MNO applicant with $3,500 gross unearned income including $500 of wholly state-funded needs-based assistance and $2,600 monthly cost of care has $380/month ($2,280 six-month <= $2,550) countable balance under 20 C.F.R. section 416.1124(c)(2) versus $880/month ($5,280 > $2,550) under 55 Pa. Code section 181.131(b)(2).
   pe_us:
     follows: statute
     code:
@@ -21436,16 +21439,78 @@ candidates:
     citation: 55 Pa. Code section 181.101 (Benefits, dividends and interest)
     url: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter181/s181.101.html&d=reduce
   readings:
-    statute: Under 42 U.S.C. section 1382a(b)(23) (Social Security Act section 1612(b)(23)), 20 C.F.R. section 416.1124(c)(22), and 42 C.F.R. section 435.831(b)(2), interest and dividends earned on countable resources are excluded from unearned income under the federal SSI income methodology governing ABD medically needy spenddown.
+    statute: Under 42 U.S.C. section 1382a(b)(23) (Social Security Act section 1612(b)(23)), 20 C.F.R. section 416.1124(c)(22), and 42 C.F.R. section 435.831(b)(2), interest and dividends earned on countable resources are excluded from unearned income under the federal SSI income methodology governing ABD medically needy spenddown (while interest on excluded resources such as a home-sale installment note remains countable via medicaid_ltss_countable_interest_and_dividend_income).
     other: 55 Pa. Code section 181.101 states that "dividends, interest and royalties are counted as unearned income" for the aged, blind, and disabled categories.
-  example: A Pennsylvania institutional medically needy applicant with $3,003/month gross unearned income (above the $2,982 special income cap, including $3/month countable-resource savings interest) and $2,572/month nursing-facility care has $408/month ($2,448 over 6 months <= $2,450 Appendix F MNIL, eligible) after excluding $3/month interest and the $20 SSI general disregard under federal SSI methodology, versus $411/month ($2,466 over 6 months > $2,450 MNIL, ineligible) under 55 Pa. Code section 181.101.
+  example: A Pennsylvania institutional medically needy applicant with $3,003/month gross unearned income (above the $2,982 special income cap, including $3/month countable-resource savings interest) and $2,556/month nursing-facility care has $424/month ($2,544 over 6 months <= $2,550 State Plan TN 90-01 MNIL, eligible) after excluding $3/month interest and the $20 SSI general disregard under federal SSI methodology, versus $427/month ($2,562 over 6 months > $2,550 MNIL, ineligible) under 55 Pa. Code section 181.101.
   pe_us:
     follows: statute
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_interest_income.py
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_dividend_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_countable_interest_and_dividend_income.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
-  note: Federal statute-first rule applies. Pennsylvania's ABD medically needy spenddown excludes countable-resource interest and dividends per 42 U.S.C. section 1382a(b)(23), 20 C.F.R. section 416.1124(c)(22), and 42 C.F.R. section 435.831(b)(2) over 55 Pa. Code section 181.101.
+  note: Federal statute-first rule applies. Pennsylvania's ABD medically needy spenddown excludes countable-resource interest and dividends per 42 U.S.C. section 1382a(b)(23), 20 C.F.R. section 416.1124(c)(22), and 42 C.F.R. section 435.831(b)(2) over 55 Pa. Code section 181.101, while keeping excluded-resource interest countable via medicaid_ltss_countable_interest_and_dividend_income.
+- id: us-va:medicaid-ltss-interest-and-dividend-income-exclusion
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Virginia's aged, blind, and disabled (ABD) institutional medically needy spenddown, are interest and dividends earned on countable resources excluded from unearned income under SSI methodology adopted by 12VAC30-40-100 and Virginia Medicaid State Plan Attachment 2.6-A (TN No. 03-14) per 42 U.S.C. section 1382a(b)(23), or counted as unearned income under Virginia DMAS Eligibility Manual M0830.500?
+  sources:
+  - kind: statute
+    citation: Social Security Act section 1612(b)(23) (42 U.S.C. section 1382a(b)(23)) and 20 C.F.R. section 416.1124(c)(22)
+    url: https://www.ssa.gov/OP_Home/ssact/title16b/1612.htm
+  - kind: regulation
+    citation: 12VAC30-40-100 (Methods of determining income)
+    url: https://law.lis.virginia.gov/admincode/title12/agency30/chapter40/section100/
+  - kind: plan
+    citation: Virginia Medicaid State Plan, Attachment 2.6-A, Page 8 (TN No. 03-14, Approved Mar. 25, 2004, eff. Dec. 3, 2003)
+    url: https://www.dmas.virginia.gov/media/3338/26a-eligibility-conditions-and-requirements.pdf#page=18
+  - kind: manual
+    citation: Virginia DMAS Medical Assistance Eligibility Manual, M0830.500 (Dividends and Interest, rev. Nov. 1995, pp. 62-63)
+    url: https://www.dmas.virginia.gov/media/bzbpogf5/m08-1-1-26.pdf#page=186
+  readings:
+    statute: 12VAC30-40-100 and Virginia State Plan Attachment 2.6-A Page 8 (TN No. 03-14) adopt federal SSI income methodologies for aged, blind, and disabled individuals, which exclude interest and dividends earned on countable resources under 42 U.S.C. section 1382a(b)(23) and 20 C.F.R. section 416.1124(c)(22) (while keeping excluded-resource interest countable via medicaid_ltss_countable_interest_and_dividend_income).
+    other: Virginia DMAS Eligibility Manual M0830.500 (last revised Nov. 1995, predating the 2004 SSI interest/dividend exclusion) states that when a financial institution credits interest or dividends to a customer account, "the interest is income."
+  example: A July 2026 Virginia Group I institutional medically needy applicant with $3,005/month gross unearned income (including $5/month countable-resource savings interest) and $2,559/month projected care has $421/month balance (<= $421.94 Group I MNIL, eligible) after excluding the $5 interest and $20 general disregard under federal SSI methodology, versus $426/month (> $421.94, ineligible) under DMAS M0830.500.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_interest_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_dividend_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_countable_interest_and_dividend_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute, state regulation (12VAC30-40-100), and approved State Plan Attachment 2.6-A (TN No. 03-14) govern over pre-2004 DMAS manual text M0830.500; Virginia ABD medically needy spenddown excludes interest and dividends earned on countable resources while retaining excluded-resource interest as countable.
+- id: us-va:medicaid-ltss-projection-combined-expenses-and-old-bills
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Virginia's institutional medically needy spenddown when projected Medicaid per diem care alone is less than spenddown liability, may qualifying prior-period unpaid medical bills and actual incurred institutional charges be combined with projected non-acute institutional Medicaid per diem expenses to meet spenddown under 12VAC30-110-1080, or does DMAS M1460.710(F) bar prospective projection and force a retrospective-only determination?
+  sources:
+  - kind: regulation
+    citation: 12VAC30-110-1080 (Projection of institutional care expenses)
+    url: https://law.lis.virginia.gov/admincode/title12/agency30/chapter110/section1080/
+  - kind: manual
+    citation: Virginia DMAS Medical Assistance Eligibility Manual, M1460.710(F) (TN DMAS-36, eff. Oct. 1, 2025, p. 44)
+    url: https://www.dmas.virginia.gov/media/ah5dmq3g/tn-dmas-36-eff-10-1-25-final.pdf#page=21
+  readings:
+    statute: 12VAC30-110-1080 mandates projecting non-acute institutional care expenses and expressly states that projection "does not preclude deduction of actually incurred expenses and in some instances requires the use of a combination of actually incurred expenses and projected expenses," specifically (1) when projected institutional care expense is less than spenddown liability and (2) when there is current liability for qualifying prior-period unpaid medical bills.
+    other: Virginia DMAS M1460.710(F) states that if spenddown liability is greater than the projected Medicaid rate alone, the individual is not prospectively income eligible and must meet spenddown monthly and retrospectively after the month has passed using actually incurred expenses.
+  example: A July 2026 Virginia Group I institutional medically needy applicant with $3,000/month gross income ($2,558.06 spenddown liability), $1,000 actually incurred institutional care, $1,600 remaining projected Medicaid per diem care, and $10 qualifying prior-period unpaid medical bills (combined $2,610 >= $2,558.06; or $2,500 projected care + $100 old bills = $2,600 >= $2,558.06) is income-eligible under 12VAC30-110-1080 versus ineligible prospectively under DMAS M1460.710(F).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/va_medicaid_ltss_incurred_institutional_expenses.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/va_medicaid_ltss_prior_period_unpaid_medical_bills.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Codified Virginia regulation 12VAC30-110-1080 governs over manual text DMAS M1460.710(F); Virginia institutional medically needy spenddown combines actual incurred institutional charges, projected non-acute Medicaid per diem care, and qualifying prior-period unpaid medical bills (while keeping non-institutional medical expenses on the separate retrospective path).

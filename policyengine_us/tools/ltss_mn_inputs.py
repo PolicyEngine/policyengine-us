@@ -106,12 +106,20 @@ CARRY_FORWARD_MONTHLY_VARS = (
     "medicaid_ltss_home_encumbrances",
     "medicaid_ltss_home_ownership_share",
 )
+MN_EXPENSES_VAR = "medicaid_ltss_medically_needy_expenses"
+CARRY_SYNTH_BITMASK_VAR = "medicaid_ltss_carry_forward_synth_bitmask"
+CARRY_FORWARD_VAR_BITS = {
+    v_name: (1 << idx)
+    for idx, v_name in enumerate(CARRY_FORWARD_MONTHLY_VARS + (MN_EXPENSES_VAR,))
+}
 
 INVALIDATION_TRIGGER_VARS = (
     set(PRECISION_RESIDUAL_MAP)
     | set(CARRY_FORWARD_MONTHLY_VARS)
     | {
         "medicaid_ltss_countable_income",
+        "medicaid_ltss_countable_interest_and_dividend_income",
+        "va_medicaid_ltss_incurred_institutional_expenses",
         "medicaid_ltss_medically_needy_expenses",
         "medicaid_ltss_va_aid_and_attendance_income",
         "medicaid_ltss_excluded_non_income",
@@ -784,6 +792,35 @@ def preprocess_ltss_mn_situation(
                 if changed:
                     p_data[var_key] = out_d
 
+    # Record synthesized carry-forward positions into a Holder-backed int
+    # bitmask so branch deletions and dump/restore preserve carry provenance.
+    if synth_carry:
+        synth_bits_by_pid_p = {}
+        all_synth_target_ps = set()
+        for v_k, p_idx_s, tgt_p, _ in synth_carry:
+            bit_v = CARRY_FORWARD_VAR_BITS.get(v_k, 0)
+            if bit_v == 0:
+                continue
+            pid_s = person_keys[p_idx_s]
+            p_str_s = str(tgt_p)
+            all_synth_target_ps.add(p_str_s)
+            synth_bits_by_pid_p.setdefault(pid_s, {})[p_str_s] = (
+                synth_bits_by_pid_p.get(pid_s, {}).get(p_str_s, 0) | bit_v
+            )
+        for pid_s, p_data_s in out_people.items():
+            if not isinstance(p_data_s, dict):
+                continue
+            p_bits = synth_bits_by_pid_p.get(pid_s, {})
+            if p_bits:
+                bm_d = (
+                    dict(p_data_s[CARRY_SYNTH_BITMASK_VAR])
+                    if isinstance(p_data_s.get(CARRY_SYNTH_BITMASK_VAR), dict)
+                    else {}
+                )
+                for ps_k in all_synth_target_ps:
+                    bm_d[ps_k] = int(bm_d.get(ps_k, 0)) | int(p_bits.get(ps_k, 0))
+                p_data_s[CARRY_SYNTH_BITMASK_VAR] = bm_d
+
     meta = _CURRENT_BUILD_META.get()
     if meta is not None:
         meta["base_person_count"] = len(person_keys)
@@ -1109,8 +1146,18 @@ def _invalidate_ltss_dependents(sim, period_obj, branch_name="default"):
                                 pass
             disk = getattr(dep_h_obj, "_disk_storage", None)
             if disk is not None and hasattr(disk, "has"):
-                try:
-                    if disk.has(p_del_obj, vb_name):
+                if disk.has(p_del_obj, vb_name):
+                    # Pop ONLY the exact containing period from OnDiskStorage._files
+                    # without calling disk.delete() (which sweeps contained monthly
+                    # inputs and would risk data loss on ENOSPC during rewrite).
+                    disk_files = getattr(disk, "_files", None)
+                    exact_disk_key = f"{vb_name}_{p_del_obj}"
+                    if isinstance(disk_files, dict) and exact_disk_key in disk_files:
+                        disk_files.pop(exact_disk_key, None)
+                        fn_forget = getattr(disk, "_forget_dropped_keys", None)
+                        if callable(fn_forget):
+                            fn_forget()
+                    else:
                         saved = {}
                         for inp_p in dep_inputs_set:
                             if (
@@ -1124,8 +1171,6 @@ def _invalidate_ltss_dependents(sim, period_obj, branch_name="default"):
                         disk.delete(p_del_obj, vb_name)
                         for inp_p, arr_d in saved.items():
                             disk.put(arr_d, inp_p, vb_name, derived=False)
-                except Exception:
-                    pass
 
         for dep, dep_h in dep_holders:
             for vb in vis_branches:
@@ -1395,79 +1440,113 @@ def install_ltss_mn_input_hooks():
             except Exception:
                 period_obj = period
 
-            # Propagate post-build updates from a source month (or newly
-            # corrected intermediate month!) to any synthetically copied
-            # carry-forward months across ALL replicated axis cells and on
-            # Store per-branch carry-forward metadata directly on each branch
-            # instance (no id(branch) registry) so temporary branches never
-            # collide after GC and clones inherit current edits cleanly.
-            synth_list = getattr(sim, "_ltss_synth_local", None)
-            if synth_list is None:
-                cur_anc = getattr(sim, "parent_branch", None)
-                seen_anc = {id(sim)}
-                while cur_anc is not None and id(cur_anc) not in seen_anc:
-                    seen_anc.add(id(cur_anc))
-                    anc_s = getattr(cur_anc, "_ltss_synth_local", None)
-                    if anc_s is not None:
-                        synth_list = list(anc_s)
-                        sim._ltss_synth_local = synth_list
-                        break
-                    cur_anc = getattr(cur_anc, "parent_branch", None)
-            if synth_list:
-                root_sim = _resolve_root_sim(sim)
-                remaining = []
-                to_propagate = []
-                for entry in synth_list:
-                    e_var, e_idx, e_target, e_source = entry
-                    if e_var == var_name and e_target == period_obj:
-                        # Explicit post-build write detaches this month.
-                        continue
-                    if (
-                        e_var == var_name
-                        and getattr(e_source, "start", None) is not None
-                        and getattr(period_obj, "start", None) is not None
-                        and getattr(e_target, "start", None) is not None
-                        and e_source.start < period_obj.start < e_target.start
-                    ):
-                        remaining.append((e_var, e_idx, e_target, period_obj))
-                        to_propagate.append((e_idx, e_target))
-                        continue
-                    remaining.append(entry)
-                    if e_var == var_name and e_source == period_obj:
-                        to_propagate.append((e_idx, e_target))
-                sim._ltss_synth_local = remaining
-                if to_propagate:
-                    new_arr = np.asarray(
-                        _get_holder_array(holder, period_obj, branch_name)
+            # Propagate post-build updates from a source month to any Holder-
+            # marked synthetically carried months (survives branches & dump/restore).
+            var_bit = CARRY_FORWARD_VAR_BITS.get(var_name, 0)
+            if (
+                var_bit
+                and CARRY_SYNTH_BITMASK_VAR in sim.tax_benefit_system.variables
+                and getattr(period_obj, "start", None) is not None
+            ):
+                mask_h = sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
+                if mask_h is not None:
+                    mask_ps = sorted(
+                        mask_h.get_input_periods(branch_name=branch_name),
+                        key=lambda rp: rp.start,
                     )
-                    base_n = getattr(root_sim, "_ltss_base_person_count", None) or len(
-                        new_arr
-                    )
-                    new_res = residual
-                    by_target = {}
-                    for e_idx, e_target in to_propagate:
-                        by_target.setdefault(e_target, []).append(e_idx)
-                    for e_target, idxs in by_target.items():
-                        cur_t = _get_holder_array(holder, e_target, branch_name)
-                        if cur_t is not None:
-                            upd_t = np.array(cur_t, copy=True)
-                            for e_idx in idxs:
-                                if e_idx < base_n and e_idx < len(upd_t):
-                                    upd_t[e_idx::base_n] = new_arr[e_idx::base_n]
-                            set_input(holder, e_target, upd_t, branch_name)
-                        if (
-                            new_res is not None
-                            and res_name in sim.tax_benefit_system.variables
-                        ):
-                            res_h = sim.get_holder(res_name)
-                            cur_r = _get_holder_array(res_h, e_target, branch_name)
-                            if cur_r is not None:
-                                upd_r = np.array(cur_r, copy=True)
-                                for e_idx in idxs:
-                                    if e_idx < base_n and e_idx < len(upd_r):
-                                        upd_r[e_idx::base_n] = new_res[e_idx::base_n]
-                                set_input(res_h, e_target, upd_r, branch_name)
-                        _invalidate_ltss_dependents(sim, e_target, branch_name)
+                    if period_obj in mask_ps:
+                        cur_m_self = _get_holder_array(mask_h, period_obj, branch_name)
+                        if cur_m_self is not None:
+                            m_self_arr = np.asarray(cur_m_self, dtype=np.int64)
+                            if np.any((m_self_arr & var_bit) != 0):
+                                set_input(
+                                    mask_h,
+                                    period_obj,
+                                    (m_self_arr & ~var_bit).astype(
+                                        mask_h.variable.dtype
+                                    ),
+                                    branch_name,
+                                )
+                    later_mask_ps = [
+                        mp for mp in mask_ps if mp.start > period_obj.start
+                    ]
+                    if later_mask_ps:
+                        inv_t = _IN_INVALIDATION.set(True)
+                        try:
+                            all_in_ps = sorted(
+                                holder.get_input_periods(branch_name=branch_name),
+                                key=lambda rp: rp.start,
+                            )
+                            res_h_s = (
+                                sim.get_holder(res_name)
+                                if res_name is not None
+                                and res_name in sim.tax_benefit_system.variables
+                                else None
+                            )
+                            for tgt_p in later_mask_ps:
+                                m_arr_t = _get_holder_array(mask_h, tgt_p, branch_name)
+                                if m_arr_t is None:
+                                    continue
+                                is_synth_t = (
+                                    np.asarray(m_arr_t, dtype=np.int64) & var_bit
+                                ) != 0
+                                if not np.any(is_synth_t):
+                                    continue
+                                cur_t = _get_holder_array(holder, tgt_p, branch_name)
+                                if cur_t is None:
+                                    continue
+                                upd_t = np.array(cur_t, copy=True)
+                                cur_r = (
+                                    _get_holder_array(res_h_s, tgt_p, branch_name)
+                                    if res_h_s is not None
+                                    else None
+                                )
+                                upd_r = (
+                                    np.array(cur_r, copy=True)
+                                    if cur_r is not None
+                                    else None
+                                )
+                                changed_t = False
+                                for i_p in np.flatnonzero(is_synth_t):
+                                    src_p = None
+                                    for rp in reversed(all_in_ps):
+                                        if rp.start >= tgt_p.start:
+                                            continue
+                                        rm_a = _get_holder_array(
+                                            mask_h, rp, branch_name
+                                        )
+                                        if (
+                                            rm_a is not None
+                                            and i_p < len(rm_a)
+                                            and (int(rm_a[i_p]) & var_bit) != 0
+                                        ):
+                                            continue
+                                        src_p = rp
+                                        break
+                                    if src_p == period_obj:
+                                        src_arr = _get_holder_array(
+                                            holder, src_p, branch_name
+                                        )
+                                        if src_arr is not None and i_p < len(src_arr):
+                                            upd_t[i_p] = src_arr[i_p]
+                                            changed_t = True
+                                            if (
+                                                upd_r is not None
+                                                and res_h_s is not None
+                                            ):
+                                                upd_r[i_p] = (
+                                                    residual[i_p]
+                                                    if residual is not None
+                                                    and i_p < len(residual)
+                                                    else 0.0
+                                                )
+                                if changed_t:
+                                    set_input(holder, tgt_p, upd_t, branch_name)
+                                    if upd_r is not None and res_h_s is not None:
+                                        set_input(res_h_s, tgt_p, upd_r, branch_name)
+                                    _invalidate_ltss_dependents(sim, tgt_p, branch_name)
+                        finally:
+                            _IN_INVALIDATION.reset(inv_t)
 
             # Dense post-build set_input overwrites all rows, marking all rows explicit.
             sparse_mk_var = SPARSE_EXPLICIT_MARKER_MAP.get(var_name)
@@ -1717,55 +1796,52 @@ def install_ltss_mn_input_hooks():
                 inv_tok = _IN_INVALIDATION.set(True)
                 try:
                     sim_bn = getattr(sim, "branch_name", "default")
-                    # Undo synthesized per-person carry-forward rows whose source
-                    # month was just deleted so stale carried income never survives.
-                    synth_local = getattr(sim, "_ltss_synth_local", None)
-                    if synth_local:
-                        rem_synth = []
-                        affected = []
-                        for entry in synth_local:
-                            e_var, e_idx, e_target, e_source = entry
-                            if e_var == var_name and _period_matches_delete(
-                                e_source, p_obj
-                            ):
-                                affected.append((e_idx, e_target))
-                            else:
-                                rem_synth.append(entry)
-                        if affected:
-                            sim._ltss_synth_local = rem_synth
-                            root_s = _root_sim(sim)
-                            base_n = getattr(root_s, "_ltss_base_person_count", None)
-                            def_val = holder.variable.default_value
-                            rem_in_ps = sorted(
-                                [
-                                    rp
-                                    for rp in holder.get_input_periods(
-                                        branch_name=sim_bn
-                                    )
-                                    if not _period_matches_delete(rp, p_obj)
-                                ],
+                    # Reconcile synthesized per-person carry-forward rows from
+                    # the Holder-backed bitmask (survives branches AND dump/
+                    # restore). Because orig_delete_arrays already ran,
+                    # holder.get_input_periods(sim_bn) automatically retains any
+                    # inherited parent period revealed by a child-local delete
+                    # and omits any period truly deleted on root.
+                    var_bit_del = CARRY_FORWARD_VAR_BITS.get(var_name, 0)
+                    if (
+                        var_bit_del
+                        and CARRY_SYNTH_BITMASK_VAR in sim.tax_benefit_system.variables
+                    ):
+                        mask_h_d = sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
+                        if mask_h_d is not None:
+                            mask_ps_d = sorted(
+                                mask_h_d.get_input_periods(branch_name=sim_bn),
                                 key=lambda rp: rp.start,
                             )
-                            synth_target_keys = {
-                                (e_idx2, e_t2)
-                                for e_v2, e_idx2, e_t2, _ in rem_synth
-                                if e_v2 == var_name
-                            }
-                            by_tgt = {}
-                            for e_idx, e_target in affected:
-                                by_tgt.setdefault(e_target, []).append(e_idx)
-                            for e_target, idxs in by_tgt.items():
+                            rem_in_ps = sorted(
+                                holder.get_input_periods(branch_name=sim_bn),
+                                key=lambda rp: rp.start,
+                            )
+                            def_val = holder.variable.default_value
+                            res_h = (
+                                sim.get_holder(res_name)
+                                if res_name is not None
+                                and res_name in sim.tax_benefit_system.variables
+                                else None
+                            )
+                            for e_target in mask_ps_d:
+                                if (
+                                    p_obj is not None
+                                    and getattr(p_obj, "start", None) is not None
+                                    and e_target.start <= p_obj.start
+                                ):
+                                    continue
+                                m_arr_d = _get_holder_array(mask_h_d, e_target, sim_bn)
+                                if m_arr_d is None:
+                                    continue
+                                m_int_d = np.asarray(m_arr_d, dtype=np.int64)
+                                is_synth_d = (m_int_d & var_bit_del) != 0
+                                if not np.any(is_synth_d):
+                                    continue
                                 cur_t = _get_holder_array(holder, e_target, sim_bn)
                                 if cur_t is None:
                                     continue
                                 upd_t = np.array(cur_t, copy=True)
-                                b_n = base_n or len(upd_t)
-                                res_h = (
-                                    sim.get_holder(res_name)
-                                    if res_name is not None
-                                    and res_name in sim.tax_benefit_system.variables
-                                    else None
-                                )
                                 cur_r = (
                                     _get_holder_array(res_h, e_target, sim_bn)
                                     if res_h is not None
@@ -1776,41 +1852,54 @@ def install_ltss_mn_input_hooks():
                                     if cur_r is not None
                                     else None
                                 )
-                                for e_idx in idxs:
-                                    if e_idx >= b_n or e_idx >= len(upd_t):
-                                        continue
-                                    earlier_ps = [
-                                        rp
-                                        for rp in rem_in_ps
-                                        if rp.start < e_target.start
-                                        and (e_idx, rp) not in synth_target_keys
-                                    ]
-                                    if earlier_ps:
-                                        src_p = earlier_ps[-1]
+                                new_m_int = m_int_d.copy()
+                                mask_changed = False
+                                for i_p in np.flatnonzero(is_synth_d):
+                                    src_p = None
+                                    for rp in reversed(rem_in_ps):
+                                        if rp.start >= e_target.start:
+                                            continue
+                                        rm_a = _get_holder_array(mask_h_d, rp, sim_bn)
+                                        if (
+                                            rm_a is not None
+                                            and i_p < len(rm_a)
+                                            and (int(rm_a[i_p]) & var_bit_del) != 0
+                                        ):
+                                            continue
+                                        src_p = rp
+                                        break
+                                    if src_p is not None:
                                         src_arr = _get_holder_array(
                                             holder, src_p, sim_bn
                                         )
-                                        if src_arr is not None:
-                                            upd_t[e_idx::b_n] = src_arr[e_idx::b_n]
-                                            sim._ltss_synth_local.append(
-                                                (var_name, e_idx, e_target, src_p)
-                                            )
+                                        if src_arr is not None and i_p < len(src_arr):
+                                            upd_t[i_p] = src_arr[i_p]
                                             if upd_r is not None and res_h is not None:
                                                 sr_arr = _get_holder_array(
                                                     res_h, src_p, sim_bn
                                                 )
-                                                upd_r[e_idx::b_n] = (
-                                                    sr_arr[e_idx::b_n]
+                                                upd_r[i_p] = (
+                                                    sr_arr[i_p]
                                                     if sr_arr is not None
+                                                    and i_p < len(sr_arr)
                                                     else 0.0
                                                 )
                                             continue
-                                    upd_t[e_idx::b_n] = def_val
+                                    upd_t[i_p] = def_val
                                     if upd_r is not None:
-                                        upd_r[e_idx::b_n] = 0.0
+                                        upd_r[i_p] = 0.0
+                                    new_m_int[i_p] = new_m_int[i_p] & ~var_bit_del
+                                    mask_changed = True
                                 set_input(holder, e_target, upd_t, sim_bn)
                                 if upd_r is not None and res_h is not None:
                                     set_input(res_h, e_target, upd_r, sim_bn)
+                                if mask_changed:
+                                    set_input(
+                                        mask_h_d,
+                                        e_target,
+                                        new_m_int.astype(mask_h_d.variable.dtype),
+                                        sim_bn,
+                                    )
                                 if _should_invalidate_ltss(var_name, sim):
                                     _invalidate_ltss_dependents(
                                         sim, e_target, branch_name=sim_bn

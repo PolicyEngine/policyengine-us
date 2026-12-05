@@ -470,13 +470,37 @@ class is_medicaid_ltss_income_eligible(Variable):
             # Social Security Act § 1612(b)(23) (42 U.S.C. § 1382a(b)(23)),
             # 20 CFR § 416.1124(c)(22), & 42 CFR § 435.831(b)(2): federal SSI
             # methodology excludes interest and dividends earned on countable
-            # resources from unearned income in Pennsylvania's ABD medically
-            # needy spenddown (governing over 55 Pa. Code § 181.101; see
-            # us-pa:medicaid-ltss-interest-income-exclusion).
-            pa_use_annual_u = (
-                (st_t == st_vals.PA)
+            # resources from unearned income in BOTH Pennsylvania (governing
+            # over 55 Pa. Code § 181.101; see us-pa:medicaid-ltss-interest-income-exclusion)
+            # and Virginia (12VAC30-40-100 & VA State Plan Att. 2.6-A p. 18,
+            # governing over DMAS M0830.500; see us-va:medicaid-ltss-interest-and-dividend-income-exclusion)
+            # ABD medically needy spenddown budgets. Countable interest on
+            # § 1382b(a)-excluded resources (e.g. installment note on excluded
+            # home per 20 CFR § 416.1212(h)) is retained via
+            # medicaid_ltss_countable_interest_and_dividend_income.
+            ssi_int_div_state = (st_t == st_vals.PA) | (st_t == st_vals.VA)
+            ssi_u_direct_in = False
+            if getattr(person, "simulation", None) is not None:
+                ssi_u_h = person.get_holder("ssi_unearned_income")
+                if ssi_u_h is not None and target_period.this_year in (
+                    ssi_u_h.get_input_periods(branch_name=branch_name)
+                ):
+                    ssi_u_direct_in = True
+            rep_int_t = np.asarray(
+                person("medicaid_ltss_reported_interest_income", target_period),
+                dtype=np.float32,
+            )
+            rep_div_t = np.asarray(
+                person("medicaid_ltss_reported_dividend_income", target_period),
+                dtype=np.float32,
+            )
+            pa_va_use_annual_u = (
+                ssi_int_div_state
                 & (~has_direct_u)
+                & (not ssi_u_direct_in)
                 & (np.asarray(rep_u_val, dtype=np.float32) == -1)
+                & (rep_int_t == -1)
+                & (rep_div_t == -1)
                 & qit_u_unmod
                 & (
                     np.asarray(qit_u, dtype=np.float32)
@@ -486,7 +510,16 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                 )
             )
-            if np.any(pa_use_annual_u):
+            countable_excl_res_int_div = _recover_cents(
+                max_(
+                    person(
+                        "medicaid_ltss_countable_interest_and_dividend_income",
+                        target_period,
+                    ),
+                    0,
+                )
+            )
+            if np.any(pa_va_use_annual_u):
                 from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_gross_unearned_income import (
                     _annual_unearned_total64,
                 )
@@ -495,50 +528,70 @@ class is_medicaid_ltss_income_eligible(Variable):
                 pa_ann_tot64 = _annual_unearned_total64(
                     person, yr_t, parameters, rep_u_val
                 )
-                rep_int_t = np.asarray(
-                    person("medicaid_ltss_reported_interest_income", target_period),
-                    dtype=np.float32,
+                # Reconstruct annual interest and dividends in float64 from leaf
+                # components when not directly supplied, matching _annual_unearned_total64
+                # so split taxable + tax-exempt interest ($0.01 + $32.01 = $32.02)
+                # never suffers float32 drift at exact boundaries.
+                sim_int = getattr(person, "simulation", None)
+                int_h = (
+                    person.get_holder("interest_income")
+                    if sim_int is not None
+                    else None
                 )
-                rep_div_t = np.asarray(
-                    person("medicaid_ltss_reported_dividend_income", target_period),
-                    dtype=np.float32,
+                int_direct = int_h is not None and yr_t in int_h.get_input_periods(
+                    branch_name=branch_name
                 )
-                pa_ann_int64 = np.where(
-                    rep_int_t == -1,
-                    _recover_cents(max_(person("interest_income", yr_t), 0)),
+                if int_direct:
+                    pa_ann_int64 = _recover_cents(
+                        max_(person("interest_income", yr_t), 0)
+                    )
+                else:
+                    pa_ann_int64 = _recover_cents(
+                        max_(person("taxable_interest_income", yr_t), 0)
+                    ) + _recover_cents(
+                        max_(person("tax_exempt_interest_income", yr_t), 0)
+                    )
+                div_h = (
+                    person.get_holder("dividend_income")
+                    if sim_int is not None
+                    else None
+                )
+                div_direct = div_h is not None and yr_t in div_h.get_input_periods(
+                    branch_name=branch_name
+                )
+                if div_direct:
+                    pa_ann_div64 = _recover_cents(
+                        max_(person("dividend_income", yr_t), 0)
+                    )
+                else:
+                    pa_ann_div64 = _recover_cents(
+                        max_(person("qualified_dividend_income", yr_t), 0)
+                    ) + _recover_cents(
+                        max_(person("non_qualified_dividend_income", yr_t), 0)
+                    )
+                ann_int_div_excludable = np.maximum(
+                    (pa_ann_int64 + pa_ann_div64)
+                    - countable_excl_res_int_div * float(MONTHS_IN_YEAR),
                     0.0,
-                )
-                pa_ann_div64 = np.where(
-                    rep_div_t == -1,
-                    _recover_cents(max_(person("dividend_income", yr_t), 0)),
-                    0.0,
-                )
-                pa_rep_int64 = np.where(
-                    rep_int_t >= 0, _recover_cents(np.maximum(rep_int_t, 0.0)), 0.0
-                )
-                pa_rep_div64 = np.where(
-                    rep_div_t >= 0, _recover_cents(np.maximum(rep_div_t, 0.0)), 0.0
                 )
                 pa_exact_unearned_after_int_div = np.maximum(
-                    (pa_ann_tot64 - pa_ann_int64 - pa_ann_div64) / float(MONTHS_IN_YEAR)
-                    - pa_rep_int64
-                    - pa_rep_div64,
+                    (pa_ann_tot64 - ann_int_div_excludable) / float(MONTHS_IN_YEAR),
                     0.0,
                 )
             else:
                 pa_exact_unearned_after_int_div = mn_unearned_gross
+            mn_ssi_int_div_raw = _recover_cents(
+                max_(person("medicaid_ltss_interest_income", target_period), 0)
+            ) + _recover_cents(
+                max_(person("medicaid_ltss_dividend_income", target_period), 0)
+            )
             mn_pa_int_div = np.where(
-                (st_t == st_vals.PA) & (~pa_use_annual_u),
-                _recover_cents(
-                    max_(person("medicaid_ltss_interest_income", target_period), 0)
-                )
-                + _recover_cents(
-                    max_(person("medicaid_ltss_dividend_income", target_period), 0)
-                ),
+                ssi_int_div_state & (~pa_va_use_annual_u),
+                np.maximum(mn_ssi_int_div_raw - countable_excl_res_int_div, 0.0),
                 0.0,
             )
             mn_unearned_after_pa_int_div = np.where(
-                pa_use_annual_u,
+                pa_va_use_annual_u,
                 pa_exact_unearned_after_int_div,
                 np.maximum(mn_unearned_gross - mn_pa_int_div, 0.0),
             )
@@ -1001,11 +1054,36 @@ class is_medicaid_ltss_income_eligible(Variable):
         cur_va_old_bills64 = np.where(
             va_ob_explicit, _with_residual64(va_ob_raw, va_ob_res), 0.0
         )
+        # 12VAC30-110-1080 (governing over DMAS M1460.710(F); see conflict
+        # us-va:medicaid-ltss-projection-combined-expenses-and-old-bills):
+        # Virginia combines actually incurred institutional care expenses
+        # (va_medicaid_ltss_incurred_institutional_expenses), remaining
+        # projected Medicaid per diem care (va_proj_coc64), and qualifying
+        # prior-period unpaid medical bills (cur_va_old_bills64) against
+        # spenddown liability, while keeping non-institutional medical expenses
+        # (cur_mn_exp64) on the retrospective incurred-expense path.
+        cur_va_incurred_inst64 = _recover_cents(
+            max_(person("va_medicaid_ltss_incurred_institutional_expenses", period), 0)
+        )
         va_prospective_pass = np.round(
-            np.maximum(cur_abd_mn_ci - va_proj_coc64 - cur_va_old_bills64, 0.0), 6
+            np.maximum(
+                cur_abd_mn_ci
+                - cur_va_incurred_inst64
+                - va_proj_coc64
+                - cur_va_old_bills64,
+                0.0,
+            ),
+            6,
         ) <= np.round(va_mn_limit, 6)
         va_retrospective_pass = np.round(
-            np.maximum(cur_abd_mn_ci - cur_mn_exp64 - cur_va_old_bills64, 0.0), 6
+            np.maximum(
+                cur_abd_mn_ci
+                - cur_va_incurred_inst64
+                - cur_mn_exp64
+                - cur_va_old_bills64,
+                0.0,
+            ),
+            6,
         ) <= np.round(va_mn_limit, 6)
         va_institutional_mn_eligible = (
             (state == states.VA)
@@ -1062,11 +1140,19 @@ class is_medicaid_ltss_income_eligible(Variable):
                         in_budget_mask=win_mask,
                         budget_start_period=win_start_period,
                     )
-                    win_bal = win_bal + (m_ci - m_exp - m_coc)
+                    # 42 CFR § 435.831(g)(1): institutional care expenses are
+                    # projected only for non-acute institutional stays, NOT
+                    # acute-care hospital inpatient months.
+                    m_is_acute = np.asarray(
+                        person("medicaid_ltss_is_hospital_inpatient", m_period),
+                        dtype=bool,
+                    )
+                    m_coc_eff = np.where(m_is_acute, 0.0, m_coc)
+                    win_bal = win_bal + (m_ci - m_exp - m_coc_eff)
                 # 55 Pa. Code § 181.1(b) & § 181.12(c): even when a deceased
                 # applicant's retroactive MNO income period is shortened below
-                # 6 months, the full 6-month Appendix F MNIL ($2,450) still
-                # applies without proration.
+                # 6 months, the full 6-month MNIL ($2,550 per CMS-approved State
+                # Plan TN No. 90-01) still applies without proration.
                 win_lim = 0.0
                 for k in range(6):
                     rel = k - start_off

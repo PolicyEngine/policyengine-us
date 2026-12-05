@@ -495,10 +495,35 @@ class medicaid_ltss_financial_pathway(Variable):
         # Wyoming considers available parental income through the calendar month
         # of institutional separation for unmarried minors under age 18—including
         # the calendar month the applicant turns 18 (subject to 20 CFR
-        # 416.120(c)(4) 1st-of-month attainment; unmodeled -> UNMODELED).
+        # 416.120(c)(4) 1st-of-month attainment; unmodeled -> UNMODELED). Check
+        # birth_year alongside monthly_age so callers supplying birth_year
+        # without explicit age still fail closed.
+        wy_minor_age = nv_sc_minor_deemable_age
+        if np.any(state == states.WY):
+            wy_by_exp = np.asarray(
+                person("medicaid_ltss_birth_year_explicit_marker", period.this_year),
+                dtype=bool,
+            )
+            if np.any(wy_by_exp):
+                wy_by = person("birth_year", period.this_year)
+                wy_has_by = wy_by_exp & (wy_by > 0)
+                wy_yr_age = period.start.year - wy_by
+                wy_bm = person("social_security_birth_month", period.this_year)
+                wy_bd = person("social_security_birth_day", period.this_year)
+                wy_cur_m = period.start.month
+                wy_first_of_m = (wy_bm == wy_cur_m) & (wy_bd == 1)
+                wy_by_minor = (wy_yr_age < 18) | (
+                    (wy_yr_age == 18)
+                    & (
+                        (wy_bm == 0)
+                        | (wy_bm > wy_cur_m)
+                        | ((wy_bm == wy_cur_m) & ~wy_first_of_m)
+                    )
+                )
+                wy_minor_age = np.where(wy_has_by, wy_by_minor, wy_minor_age)
         wy_unmodeled_entry_month_minor = (
             (state == states.WY)
-            & nv_sc_minor_deemable_age
+            & wy_minor_age
             & (person.marital_unit.nb_persons() == 1)
             & person("medicaid_ltss_is_initial_eligibility_determination", period)
             & person("wy_medicaid_ltss_is_month_of_separation_from_parents", period)
@@ -652,10 +677,7 @@ class medicaid_ltss_financial_pathway(Variable):
                 (state == states.VA)
                 & va_valid_age
                 & (va_eff_age < 21)
-                & (
-                    (va_eff_age < 18)
-                    | ((person.marital_unit.nb_persons() == 1) & va_18_to_20_category)
-                )
+                & ((va_eff_age < 18) | va_18_to_20_category)
             )
         medically_needy_modeled_setting = (
             (aged_blind_disabled | va_fc_under_21)

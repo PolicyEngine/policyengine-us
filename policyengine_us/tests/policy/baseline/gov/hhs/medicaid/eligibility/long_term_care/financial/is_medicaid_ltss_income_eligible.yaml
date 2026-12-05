@@ -5301,7 +5301,7 @@
     medicaid_ltss_countable_income: [12_010, 12_790, 12_010, 2_010, 2_970, 12_010, 3_500, 0, 2_950, 0, 3_250, 2_500, 2_500]
     is_medicaid_ltss_income_eligible: [false, false, false, true, true, false, false, false, true, false, false, true, true]
 
-- name: Case 74, Wyoming strict < 300% cap (approved WY State Plan Sup. 1 p. 6a) + NF Miller Trust + acute-hospital QIT bar + VA A&A, Virginia Jan-Jun 2026 Group I/II/III ABD Medically Needy spenddown ($410.05/$473.14/$615.08), and Pennsylvania NMP/MNO ($2,450 six-month Appendix F limit) spenddown with SSI earned disregards and no QIT.
+- name: Case 74, Wyoming strict < 300% cap (approved WY State Plan Sup. 1 p. 6a) + NF Miller Trust + acute-hospital QIT bar + VA A&A, Virginia Jan-Jun 2026 Group I/II/III ABD Medically Needy spenddown ($410.05/$473.14/$615.08), and Pennsylvania NMP/MNO ($2,550 six-month State Plan TN 90-01 limit) spenddown with SSI earned disregards and no QIT.
   period: 2026-06
   input:
     people:
@@ -5373,29 +5373,29 @@
         medicaid_ltss_reported_gross_unearned_income: 4_000
         medicaid_ltss_cost_of_care: 3_364.92
       pa_mn_unearned_pass:
-        # $4,000 - $20 - $3,571.67 = $408.33/mo * 6 = $2,449.98 <= $2,450 (55 Pa. Code Ch. 181 Appendix F).
+        # $4,000 - $20 - $3,555.00 = $425.00/mo * 6 = $2,550.00 <= $2,550 (CMS-approved PA State Plan TN No. 90-01).
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 4_000
-        medicaid_ltss_cost_of_care: 3_571.67
+        medicaid_ltss_cost_of_care: 3_555.00
       pa_mn_unearned_fail:
-        # $4,000 - $20 - $3,571.66 = $408.34/mo * 6 = $2,450.04 > $2,450.
+        # $4,000 - $20 - $3,554.99 = $425.01/mo * 6 = $2,550.06 > $2,550.
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 4_000
-        medicaid_ltss_cost_of_care: 3_571.66
+        medicaid_ltss_cost_of_care: 3_554.99
       pa_mn_earned_disregards_pass:
-        # Gross $3,085 > $2,982 -> MNO; unused $20 general + $65 + 1/2 earned => $1,500 countable; $1,500 - $1,091.67 = $408.33/mo ($2,449.98 <= $2,450).
+        # Gross $3,085 > $2,982 -> MNO; unused $20 general + $65 + 1/2 earned => $1,500 countable; $1,500 - $1,075.00 = $425.00/mo ($2,550.00 <= $2,550).
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_earned_income: 3_085
-        medicaid_ltss_cost_of_care: 1_091.67
+        medicaid_ltss_cost_of_care: 1_075.00
       pa_qit_ignored_in_nmp:
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
@@ -5540,12 +5540,12 @@
   output:
     is_medicaid_ltss_income_eligible: [true, false, true, true, true]
 
-- name: Case 76, Round-2/3 PA six-month MNO spenddown ($2,450 Appendix F limit & conflict boundary), PA federal SSI state-local needs-based exclusion, prohibited QIT needs-based guard, WY Hospice QIT bar (monthly + annual earned/unearned) & VA service-connected disability counting, VA float64 precision above $131k, and VA direct countable_income override isolated from WY.
+- name: Case 76, Round-2/3 PA six-month MNO spenddown ($2,550 State Plan TN 90-01 limit & conflict boundary), PA federal SSI state-local needs-based exclusion, prohibited QIT needs-based guard, WY Hospice QIT bar (monthly + annual earned/unearned) & VA service-connected disability counting, VA float64 precision above $131k, and VA direct countable_income override isolated from WY.
   period: 2026-07
   input:
     people:
       pa_6mo_fail:
-        # July $380 + Aug-Dec 5*$480 = $2,780 > $2,450 six-month MNO limit.
+        # July $380 + Aug-Dec 5*$480 = $2,780 > $2,550 six-month MNO limit.
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
@@ -5575,8 +5575,8 @@
           2026-10: 1_070
           2026-11: 1_070
           2026-12: 1_070
-      pa_between_2450_2550_fail:
-        # Distinguishing test for us-pa:medicaid-ltss-mno-six-month-income-limit: $417.50/mo * 6 = $2,505 fails codified $2,450 Appendix F limit (would pass uncodified $2,550 guidance).
+      pa_between_2450_2550_pass:
+        # Distinguishing test for us-pa:medicaid-ltss-mno-six-month-income-limit: $417.50/mo * 6 = $2,505 passes CMS-approved State Plan TN 90-01 $2,550 limit (would fail un-updated $2,450 Appendix F).
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
@@ -5591,7 +5591,7 @@
           2026-11: 1_050
           2026-12: 1_050
       pa_prohibited_qit_nb_fail:
-        # Prohibited $10 QIT deposit must not expand $20 disregard ($430/mo * 6 = $2,580 > $2,450).
+        # Prohibited $10 QIT deposit must not expand $20 disregard ($430/mo * 6 = $2,580 > $2,550).
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
@@ -5668,7 +5668,7 @@
     marital_units:
       m1: {members: [pa_6mo_fail]}
       m2: {members: [pa_state_nb_pass]}
-      m3: {members: [pa_between_2450_2550_fail]}
+      m3: {members: [pa_between_2450_2550_pass]}
       m4: {members: [pa_prohibited_qit_nb_fail]}
       m5: {members: [wy_hospice_qit_barred]}
       m6: {members: [wy_hospice_annual_u_qit_barred]}
@@ -5684,7 +5684,7 @@
           [
             pa_6mo_fail,
             pa_state_nb_pass,
-            pa_between_2450_2550_fail,
+            pa_between_2450_2550_pass,
             pa_prohibited_qit_nb_fail,
           ]
         state_code: {2026: PA}
@@ -5718,7 +5718,7 @@
         4_000,
       ]
     is_medicaid_ltss_income_eligible:
-      [false, true, false, false, false, false, false, false, true, false, true, false]
+      [false, true, true, false, false, false, false, false, true, false, true, false]
 
 - name: Case 77, Round-2 VA June state/local needs-based exclusion, prohibited QIT needs-based guard, and June-only medical expense non-carry-forward into July.
   input:
@@ -6224,14 +6224,14 @@
       2026-08: [false, true, true, false, false, false, false, false]
       2026-09: [false, false, false, false, false, false, false, false]
 
-- name: Case 84, Batch 8 Round-11 Pennsylvania medically needy SSI-method savings interest exclusion (42 U.S.C. § 1382a(b)(23), 20 CFR § 416.1124(c)(22), 42 CFR § 435.831(b)(2) overriding 55 Pa. Code § 181.101).
+- name: Case 84, Batch 8 Round-11/14 Pennsylvania medically needy SSI-method countable-resource interest exclusion vs excluded-resource interest countability (42 U.S.C. § 1382a(b)(23), 20 CFR §§ 416.1124(c)(22), 416.1212(h), 42 CFR § 435.831(b)(2) overriding 55 Pa. Code § 181.101).
   period: 2026-07
   input:
     people:
       pa_savings_interest_excl_pass:
-        # $3,003/mo gross ($3,000 pension + $3/mo savings interest) with $2,572/mo care:
-        # ($3,003 - $3 interest - $20 general - $2,572 care) * 6 = $408 * 6 = $2,448 <= $2,450 6-month MNIL -> PASS
-        # (without $3/mo interest exclusion: $411 * 6 = $2,466 > $2,450 -> FAIL).
+        # $3,003/mo gross ($3,000 pension + $3/mo countable-resource savings interest) with $2,556/mo care:
+        # ($3,003 - $3 interest - $20 general - $2,556 care) * 6 = $424 * 6 = $2,544 <= $2,550 State Plan TN 90-01 MNIL -> PASS
+        # (without $3/mo interest exclusion: $427 * 6 = $2,562 > $2,550 -> FAIL).
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
@@ -6239,34 +6239,52 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 3_003
         medicaid_ltss_reported_interest_income: 3
-        medicaid_ltss_cost_of_care: 2_572
+        medicaid_ltss_cost_of_care: 2_556
       pa_no_interest_excl_fail:
-        # Control: $3,003/mo pension with $0 interest and $2,572/mo care -> $411 * 6 = $2,466 > $2,450 -> FAIL.
+        # Control: $3,003/mo pension with $0 interest and $2,556/mo care -> $427 * 6 = $2,562 > $2,550 -> FAIL.
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 3_003
-        medicaid_ltss_cost_of_care: 2_572
+        medicaid_ltss_cost_of_care: 2_556
+      pa_excluded_resource_interest_fail:
+        # 42 U.S.C. § 1382a(b)(23) & 20 CFR § 416.1212(h): $3/mo interest from an excluded-home installment note stays countable -> $427 * 6 = $2,562 > $2,550 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_003
+        medicaid_ltss_reported_interest_income: 3
+        medicaid_ltss_countable_interest_and_dividend_income: 3
+        medicaid_ltss_cost_of_care: 2_556
     marital_units:
       m1: {members: [pa_savings_interest_excl_pass]}
       m2: {members: [pa_no_interest_excl_fail]}
+      m3: {members: [pa_excluded_resource_interest_fail]}
     households:
       h_pa:
-        members: [pa_savings_interest_excl_pass, pa_no_interest_excl_fail]
+        members:
+          [
+            pa_savings_interest_excl_pass,
+            pa_no_interest_excl_fail,
+            pa_excluded_resource_interest_fail,
+          ]
         state_code: {2026: PA}
   output:
     medicaid_ltss_financial_pathway:
       - INSTITUTIONAL_MEDICALLY_NEEDY
       - INSTITUTIONAL_MEDICALLY_NEEDY
-    is_medicaid_ltss_income_eligible: [true, false]
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+    is_medicaid_ltss_income_eligible: [true, false, false]
 
-- name: Case 85, Round-12 PA direct gross override ignoring annual interest, PA exact $2,450 annual-interest boundary, VA 12VAC30-110-1080 projected care + prior-period unpaid bills, VA acute-hospital transfer non-projection, and VA IRWE age-vs-birth_year birthday parity.
+- name: Case 85, Round-12/14 PA direct gross override ignoring annual interest, PA exact $2,550 split annual-interest boundary, VA 12VAC30-110-1080 projected care + prior-period unpaid bills, VA acute-hospital transfer non-projection, and VA IRWE age-vs-birth_year birthday parity across July/August/September.
   input:
     people:
       pa_direct_gross_no_annual_int_fail:
-        # Direct $3,003 monthly gross override + $36 annual interest (not in monthly gross) + $2,572 care -> $411 * 6 = $2,466 > $2,450 -> FAIL.
+        # Direct $3,003 monthly gross override + $36 annual interest (not in monthly gross) + $2,556 care -> $427 * 6 = $2,562 > $2,550 -> FAIL.
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
@@ -6281,18 +6299,18 @@
           2026-12: 3_003
           2027-01: 3_003
         interest_income: {2026: 36, 2027: 36}
-        medicaid_ltss_cost_of_care: {2026-07: 2_572}
-      pa_annual_exact_2450_pass:
-        # $36,000 annual pension + $20 annual countable-resource interest + $2,571/mo care + $4 incurred expenses -> ($3,000 - $20 - $2,571)*6 - $4 = exact $2,450 <= $2,450 -> PASS.
+        medicaid_ltss_cost_of_care: {2026-07: 2_556}
+      pa_annual_exact_2550_split_int_pass:
+        # $36,000 annual pension + split annual interest ($0.01 tax-exempt + $32.01 taxable = $32.02 float64 exact) + $2,555/mo care -> ($3,000 - $20 - $2,555)*6 = exact $2,550 <= $2,550 -> PASS.
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
         medicaid_ltss_waiver: {2026-07: NONE}
         medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
         taxable_pension_income: {2026: 36_000}
-        interest_income: {2026: 20}
-        medicaid_ltss_cost_of_care: {2026-07: 2_571}
-        medicaid_ltss_medically_needy_expenses: {2026-07: 4}
+        tax_exempt_interest_income: {2026: 0.01}
+        taxable_interest_income: {2026: 32.01}
+        medicaid_ltss_cost_of_care: {2026-07: 2_555}
       va_proj_plus_old_bills_pass:
         # 12VAC30-110-1080(1)-(2): $3,000 unearned ($2,980 countable) - $2,500 projected care - $100 qualifying prior-period unpaid bills = $380 <= $421.94 -> PASS (and no carry-forward to Aug -> FAIL).
         age: {2026: 75}
@@ -6316,28 +6334,43 @@
         medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000}
         medicaid_ltss_cost_of_care: {2026-07: 2_600}
       va_irwe_explicit_age_65_aug_bday_pass:
-        # 20 CFR 416.1112(c)(6): explicit age=65 with Aug 15 birthday is still 64 in July & Aug 1 -> $120 IRWE deducted: ($3,000 - $20 - $65 - $120)/2 = $1,397.50 - $1,000 care = $397.50 <= $421.94 -> PASS.
+        # 20 CFR 416.1112(c)(6): explicit age=65 with Aug 15 birthday is still 64 on July 1 & Aug 1 -> $120 IRWE in July & Aug passes ($397.50 <= $421.94); age 65 on Sept 1 loses IRWE ($457.50 > $421.94 FAIL).
         age: {2026: 65}
         social_security_birth_month: {2026: 8}
         social_security_birth_day: {2026: 15}
         is_ssi_aged_blind_disabled: {2026: true}
         meets_ssi_disability_criteria: {2026: true}
-        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
-        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
-        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
-        va_medicaid_ltss_locality_group: {2026-07: GROUP_I, 2026-08: GROUP_I}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1, 2026-09: 1}
+        va_medicaid_ltss_locality_group: {2026-07: GROUP_I, 2026-08: GROUP_I, 2026-09: GROUP_I}
         medicaid_ltss_reported_gross_earned_income: {2026-07: 3_000}
-        medicaid_ltss_impairment_related_work_expenses: {2026-07: 120}
+        medicaid_ltss_impairment_related_work_expenses: {2026-07: 120, 2026-08: 120, 2026-09: 120}
+        medicaid_ltss_cost_of_care: {2026-07: 1_000}
+      va_irwe_birth_year_1961_aug_bday_pass:
+        # Identical birthday parity with birth_year=1961 instead of age=65: PASS in July & Aug, FAIL in Sept.
+        birth_year: {2026: 1961}
+        social_security_birth_month: {2026: 8}
+        social_security_birth_day: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        meets_ssi_disability_criteria: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1, 2026-09: 1}
+        va_medicaid_ltss_locality_group: {2026-07: GROUP_I, 2026-08: GROUP_I, 2026-09: GROUP_I}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 3_000}
+        medicaid_ltss_impairment_related_work_expenses: {2026-07: 120, 2026-08: 120, 2026-09: 120}
         medicaid_ltss_cost_of_care: {2026-07: 1_000}
     marital_units:
       m1: {members: [pa_direct_gross_no_annual_int_fail]}
-      m2: {members: [pa_annual_exact_2450_pass]}
+      m2: {members: [pa_annual_exact_2550_split_int_pass]}
       m3: {members: [va_proj_plus_old_bills_pass]}
       m4: {members: [va_nf_to_acute_hosp_transfer]}
       m5: {members: [va_irwe_explicit_age_65_aug_bday_pass]}
+      m6: {members: [va_irwe_birth_year_1961_aug_bday_pass]}
     households:
       h_pa:
-        members: [pa_direct_gross_no_annual_int_fail, pa_annual_exact_2450_pass]
+        members: [pa_direct_gross_no_annual_int_fail, pa_annual_exact_2550_split_int_pass]
         state_code: {2026: PA}
       h_va:
         members:
@@ -6345,9 +6378,140 @@
             va_proj_plus_old_bills_pass,
             va_nf_to_acute_hosp_transfer,
             va_irwe_explicit_age_65_aug_bday_pass,
+            va_irwe_birth_year_1961_aug_bday_pass,
           ]
         state_code: {2026: VA}
   output:
     is_medicaid_ltss_income_eligible:
-      2026-07: [false, true, true, true, true]
-      2026-08: [false, false, false, false, false]
+      2026-07: [false, true, true, true, true, true]
+      2026-08: [false, false, false, false, true, true]
+      2026-09: [false, false, false, false, false, false]
+
+- name: Case 86, Batch 8 Round-14 PA acute-hospital non-projection, VA combined incurred+projected+old bills (12VAC30-110-1080), VA married 18-20 ICF/IID with CS (DMAS M0330.501), VA SSI countable-resource savings interest exclusion vs excluded-resource interest, WY birth_year entry-month parental deeming, and WY sparse direct gross isolation.
+  period: 2026-07
+  input:
+    people:
+      pa_aug_acute_hosp_non_proj_fail:
+        # 42 CFR § 435.831(g)(1): $3,000/mo pension, $2,600/mo NF care, August acute-hospital stay without incurred bill -> July $380 + Aug $2,980 + Sep-Dec 4*$380 = $4,880 > $2,550 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: {2026-07: false, 2026-08: true, 2026-09: false}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_cost_of_care: 2_600
+      va_incurred_plus_proj_plus_old_bills_pass:
+        # 12VAC30-110-1080: $3,000 gross -> $2,558.06 liability; $1,000 incurred NF + $1,600 projected Medicaid per diem + $10 old bills = $2,610 >= $2,558.06 -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        va_medicaid_ltss_locality_group: GROUP_I
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        va_medicaid_ltss_incurred_institutional_expenses: 1_000
+        medicaid_ltss_cost_of_care: 1_600
+        va_medicaid_ltss_prior_period_unpaid_medical_bills: 10
+      va_married_20yo_icf_iid_cs_pass:
+        # DMAS M0330.501 pp. 16-17: married non-ABD 20yo ICF/IID resident with community spouse -> SPECIAL_INCOME using ABD M1480 ($2,000 + CSRA) resources -> PASS.
+        age: {2026: 20}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        va_medicaid_ltss_is_icf_iid: true
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: 50_000
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 100_000
+      va_savings_interest_excl_pass:
+        # 42 U.S.C. § 1382a(b)(23), 12VAC30-40-100, VA State Plan Att. 2.6-A TN 03-14 over DMAS M0830.500: $3,005 ($5 savings interest) - $5 - $20 - $2,559 care = $421 <= $421.94 -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        va_medicaid_ltss_locality_group: GROUP_I
+        medicaid_ltss_reported_gross_unearned_income: 3_005
+        medicaid_ltss_reported_interest_income: 5
+        medicaid_ltss_cost_of_care: 2_559
+      va_excluded_resource_interest_fail:
+        # Control: $5 interest on excluded resource stays countable -> $3,005 - $20 - $2,559 = $426 > $421.94 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        va_medicaid_ltss_locality_group: GROUP_I
+        medicaid_ltss_reported_gross_unearned_income: 3_005
+        medicaid_ltss_reported_interest_income: 5
+        medicaid_ltss_countable_interest_and_dividend_income: 5
+        medicaid_ltss_cost_of_care: 2_559
+      wy_minor_birth_year_2009_unmodeled:
+        # WY POL M901 #14: birth_year=2009 (Aug 15, 2009 -> age 16 in July 2026) unmarried disabled first-month institutional resident -> UNMODELED.
+        birth_year: {2026: 2009}
+        social_security_birth_month: {2026: 8}
+        social_security_birth_day: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        wy_medicaid_ltss_is_month_of_separation_from_parents: true
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      wy_sparse_reported_a_fail:
+        # Sparse direct medicaid_ltss_gross_unearned_income override on wy_sparse_direct_b_pass must NOT zero wy_sparse_reported_a_fail.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_200
+      wy_sparse_direct_b_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_gross_unearned_income: 2_500
+    marital_units:
+      m1: {members: [pa_aug_acute_hosp_non_proj_fail]}
+      m2: {members: [va_incurred_plus_proj_plus_old_bills_pass]}
+      m3: {members: [va_married_20yo_icf_iid_cs_pass]}
+      m4: {members: [va_savings_interest_excl_pass]}
+      m5: {members: [va_excluded_resource_interest_fail]}
+      m6: {members: [wy_minor_birth_year_2009_unmodeled]}
+      m7: {members: [wy_sparse_reported_a_fail]}
+      m8: {members: [wy_sparse_direct_b_pass]}
+    households:
+      h_pa: {members: [pa_aug_acute_hosp_non_proj_fail], state_code: {2026: PA}}
+      h_va:
+        members:
+          [
+            va_incurred_plus_proj_plus_old_bills_pass,
+            va_married_20yo_icf_iid_cs_pass,
+            va_savings_interest_excl_pass,
+            va_excluded_resource_interest_fail,
+          ]
+        state_code: {2026: VA}
+      h_wy:
+        members:
+          [
+            wy_minor_birth_year_2009_unmodeled,
+            wy_sparse_reported_a_fail,
+            wy_sparse_direct_b_pass,
+          ]
+        state_code: {2026: WY}
+  output:
+    medicaid_ltss_financial_pathway:
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - SPECIAL_INCOME
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - UNMODELED
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+    is_medicaid_ltss_income_eligible: [false, true, true, true, false, false, false, true]
+    medicaid_ltss_csra_resource_eligible: [true, true, true, true, true, false, true, true]

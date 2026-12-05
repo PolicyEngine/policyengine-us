@@ -50,3 +50,33 @@ B. Undue hardship can also be claimed if each of the following criteria are met:
 1. The applicant establishes by affidavit specific facts sufficient to demonstrate:
 a. That he has taken all steps reasonable under the circumstances to locate the spouse, to obtain relevant information about the resources of the spouse, and to obtain financial support from the spouse; and
 b. That he has been unsuccessful in doing so. Absent extraordinary circumstances, determined by DMAS, the requirements of subdivision 1 a of this subsection cannot be met unless the applicant and spouse have lived separate and apart without cohabitation and without interruption for at least 36 months.
+
+---
+VERBATIM CAPTURE: 12VAC30-110-1080 (https://law.lis.virginia.gov/admincode/title12/agency30/chapter110/section1080/)
+12VAC30-110-1080. Projection of institutional care expenses.
+Institutional care expenses, except for expenses for services rendered in an acute care facility, shall be projected. The amount of the projected expenses shall be based on the Medicaid per diem rate or a combination of actual incurred institutional expenses and projected expenses at the Medicaid per diem rate. Projection of institutional care expenses does not preclude deduction of actually incurred expenses and in some instances requires the use of a combination of actually incurred expenses and projected expenses. Those circumstances are:
+1. When the projected institutional care expense is less than the individual's spenddown liability for the budget period; and
+2. When there is current liability for bills from a period prior to the current retroactive and prospective budget periods. A bill written off as a bad debt is not a current liability.
+
+---
+VERBATIM CAPTURE: Virginia DMAS M1460.710(F) (TN DMAS-36, eff. Oct. 1, 2025, p. 44 / PDF p. 21, https://www.dmas.virginia.gov/media/ah5dmq3g/tn-dmas-36-eff-10-1-25-final.pdf#page=21)
+F. SD Liability Is Greater Than Medicaid Rate: If the spenddown liability is greater than the Medicaid rate, the individual is NOT income eligible as MN. The individual must incur medical expenses, including old bills, carry-over expenses and the facility's cost of care at the private rate, which equal or exceed the spenddown liability for the month. These determinations are made monthly, retrospectively, after the month has passed and the expenses have actually been incurred.
+
+---
+VERBATIM CAPTURE: 12VAC30-40-100 (https://law.lis.virginia.gov/admincode/title12/agency30/chapter40/section100/) & Virginia Medicaid State Plan Attachment 2.6-A, Page 8 (TN No. 03-14, Approved 03/25/04, Effective 12/03/03, PDF p. 18, https://www.dmas.virginia.gov/media/3338/26a-eligibility-conditions-and-requirements.pdf#page=18)
+12VAC30-40-100: For aged, blind, and disabled individuals, "the methods of the SSI program, any more liberal methods described in 12VAC30-40-280, or both apply."
+Virginia State Plan Attachment 2.6-A Page 8 (TN No. 03-14): "[X] SSI methods and/or, any more liberal methods than SSI, or both, described in Supplement 8a to ATTACHMENT 2.6-A."
+
+---
+VERBATIM CAPTURE: Virginia DMAS M0830.500 (Nov. 1995, pp. 62-63 / PDF pp. 186-187, https://www.dmas.virginia.gov/media/bzbpogf5/m08-1-1-26.pdf#page=186)
+M0830.500 DIVIDENDS AND INTEREST
+A. Definition: Dividends and interest are returns on capital investments such as stocks, bonds, or savings accounts.
+C. Policy - Income Treatment: When the source of dividends or interest is a financial institution and it credits income to a customer account, then the interest is income.
+Contrast Social Security Act § 1612(b)(23) (42 U.S.C. § 1382a(b)(23)) and 20 CFR § 416.1124(c)(22), which exclude interest and dividends earned on countable resources under SSI income methodology.
+
+---
+VERBATIM CAPTURE: Virginia DMAS M0330.501 (Jan. 2019, p. 16 / PDF p. 134, https://www.dmas.virginia.gov/media/gtlln5sz/m03-1-1-25.pdf#page=134)
+M0330.501 F&C IN MEDICAL INSTITUTION, INCOME <= 300% SSI
+B. Nonfinancial Eligibility: The individual must be a child under age 18, under age 21 who meets the adoption assistance or foster care definition or under age 21 in an ICF or ICF-ID...
+C. Financial Eligibility: When determining resources, use F&C resource policy in chapter M06 for unmarried F&C individuals; use ABD resource policy for married F&C individuals.
+1. Resources — a. Resource Eligibility – Married Individual Age 18 and Older: When determining resources for a married F&C institutionalized individual with a community spouse, use the resource policy in subchapter M1480. When determining resources for a married F&C institutionalized individual who has no community spouse, use the resource policy in subchapter M1460.

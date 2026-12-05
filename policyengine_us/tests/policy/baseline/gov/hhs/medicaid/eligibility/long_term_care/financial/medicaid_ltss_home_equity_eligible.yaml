@@ -1465,3 +1465,24 @@
         state_code: {2026: VA}
   output:
     medicaid_ltss_home_equity_eligible: [false, true, false]
+
+- name: Case 41, Batch 8 VA unrelated household August assessment must not reset applicant A's July tax-assessed home value in August.
+  period: 2026-08
+  input:
+    people:
+      va_a:
+        medicaid_ltss_home_market_value: {2026-07: 700_000}
+        va_medicaid_ltss_home_tax_assessed_value: {2026-07: 752_000.01}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+      va_b:
+        medicaid_ltss_home_market_value: {2026-08: 700_000}
+        va_medicaid_ltss_home_tax_assessed_value: {2026-08: 700_000}
+        medicaid_ltss_home_ownership_share: {2026-08: 1.0}
+    marital_units:
+      m1: {members: [va_a]}
+      m2: {members: [va_b]}
+    households:
+      h1: {members: [va_a], state_code: {2026: VA}}
+      h2: {members: [va_b], state_code: {2026: VA}}
+  output:
+    medicaid_ltss_home_equity_eligible: [false, true]
