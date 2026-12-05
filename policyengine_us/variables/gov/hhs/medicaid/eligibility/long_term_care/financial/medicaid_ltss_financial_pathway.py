@@ -590,13 +590,70 @@ class medicaid_ltss_financial_pathway(Variable):
         ltss_month_age, ltss_age_supplied = compute_ltss_month_age(
             person, period, branch_name=branch_name
         )
-        # Rhode Island 210-RICR-50-00-6 § 6.4(C)(2)(c): elders age 65+ in the
-        # application month qualify for the EAD Special Income / MN pathway
-        # even when annual age is still 64 (is_ssi_aged_blind_disabled is False).
-        ri_monthly_elder = (state == states.RI) & (ltss_month_age >= 65)
+        # Rhode Island 210-RICR-50-00-1 § 1.9(A)(1), 210-RICR-50-00-6
+        # § 6.4(C)(2)(a), & 42 CFR § 435.120: SSI recipients and confirmed
+        # § 1619(b) beneficiaries are categorically SSI-eligible without
+        # requiring a separate annual is_ssi_aged_blind_disabled input
+        # (unless ri_medicaid_ltss_ssi_requires_reevaluation is True).
+        ri_sim_top = getattr(person, "simulation", None)
+        ri_bn_top = getattr(ri_sim_top, "branch_name", "default")
+        ri_ssi_h_top = (
+            person.get_holder("ssi")
+            if ri_sim_top is not None
+            and "ssi" in ri_sim_top.tax_benefit_system.variables
+            else None
+        )
+        ri_ssi_in_ps_top = (
+            set(ri_ssi_h_top.get_input_periods(branch_name=ri_bn_top))
+            & set(ri_ssi_h_top.get_known_periods(branch_name=ri_bn_top))
+            if ri_ssi_h_top is not None
+            else set()
+        )
+        ri_ssi_cash_top = np.zeros(person.count, dtype=bool)
+        if period in ri_ssi_in_ps_top:
+            ri_ssi_cash_top = ri_ssi_cash_top | (person("ssi", period) > 0)
+        if period.this_year in ri_ssi_in_ps_top:
+            ri_ssi_cash_top = ri_ssi_cash_top | (person("ssi", period.this_year) > 0)
+        ri_ssi_reeval = np.asarray(
+            person("ri_medicaid_ltss_ssi_requires_reevaluation", period), dtype=bool
+        )
+        ri_ssi_elig_top = (
+            (state == states.RI)
+            & ~ri_ssi_reeval
+            & (
+                (person("medicaid_ltss_ssi_income", period) > 0)
+                | person("medicaid_ltss_has_section_1619b_ssi_status", period)
+                | ri_ssi_cash_top
+            )
+        )
+        # For MI (BEM 164), WI (MEH 27.5), and RI (210-RICR-50-00-6 § 6.4(C)),
+        # eligibility-month age drives elder (>= 65) ABD status in BOTH
+        # directions: turning 65 in the eligibility month satisfies ABD even if
+        # annual age is 64, while an applicant who is still 64 in the
+        # eligibility month (despite annual age 65) is NOT aged ABD unless
+        # blind, disabled, or explicitly flagged is_ssi_aged_blind_disabled.
+        abd_h_top = (
+            person.get_holder("is_ssi_aged_blind_disabled")
+            if ri_sim_top is not None
+            and "is_ssi_aged_blind_disabled" in ri_sim_top.tax_benefit_system.variables
+            else None
+        )
+        abd_direct_input = abd_h_top is not None and (
+            period.this_year in set(abd_h_top.get_input_periods(branch_name=ri_bn_top))
+        )
+        b9_state = (state == states.MI) | (state == states.WI) | (state == states.RI)
+        b9_monthly_elder = b9_state & (ltss_month_age >= 65)
+        b9_effective_abd = where(
+            b9_state & ltss_age_supplied & (not abd_direct_input),
+            (ltss_month_age >= 65)
+            | person("is_blind", period.this_year)
+            | person("meets_ssi_disability_criteria", period.this_year)
+            | ri_ssi_elig_top,
+            aged_blind_disabled | b9_monthly_elder | ri_ssi_elig_top,
+        )
         ri_unmodeled_minor = (state == states.RI) & (ltss_month_age < 19)
         medically_needy_modeled_setting = (
-            (aged_blind_disabled | ri_monthly_elder)
+            b9_effective_abd
             & (assistance_unit_size == 1)
             & ~same_facility_unmodeled_couple
             & ~unmodeled_hospital_inpatient
@@ -688,14 +745,19 @@ class medicaid_ltss_financial_pathway(Variable):
                 )
             )
 
-            # 20 CFR § 416.1124(c)(6) & (22) and SSA POMS SI 00810.410
-            # (incorporated via 210-RICR-50-00-2 § 2.5(B)(1) & 210-RICR-40-00-3):
-            # exclude interest/dividends on countable resources consistently
-            # across monthly and annual input representations
-            # (medicaid_ltss_interest_income / medicaid_ltss_dividend_income)
-            # and exclude non-overlapping infrequent/irregular unearned income
-            # up to $60/quarter (and earned up to $30/quarter under
-            # 20 CFR § 416.1112(c)(2)).
+            # 20 CFR § 416.1124(c)(6) & (22), § 416.1112(c)(2), and SSA POMS
+            # SI 00810.410 H.1 (incorporated via 210-RICR-50-00-2 § 2.5(B)(1)
+            # & 210-RICR-40-00-3): exclude interest/dividends consistently
+            # across monthly and annual representations, and exclude
+            # non-overlapping infrequent/irregular unearned income up to the
+            # quarterly SSI cap (never double-excluding income already excluded
+            # under interest/dividends, VA A&A, federal non-income, qualifying
+            # LTCI, or wholly state/local needs-based assistance).
+            ri_infreq_u_cap = float(
+                ssi_ex.infrequent_or_irregular.unearned_quarterly_cap
+            )
+            ri_infreq_e_cap = float(ssi_ex.infrequent_or_irregular.earned_quarterly_cap)
+
             def _ri_int_div_at(mp):
                 return _ri_recover_cents(
                     max_(person("medicaid_ltss_interest_income", mp), 0)
@@ -703,7 +765,36 @@ class medicaid_ltss_financial_pathway(Variable):
                     max_(person("medicaid_ltss_dividend_income", mp), 0)
                 )
 
-            def _ri_net_infreq_u_at(mp, int_div_val):
+            def _ri_other_unearned_excl_at(mp):
+                return (
+                    _ri_int_div_at(mp)
+                    + _ri_recover_cents(
+                        max_(
+                            person("medicaid_ltss_va_aid_and_attendance_income", mp), 0
+                        )
+                    )
+                    + _ri_recover_cents(
+                        max_(person("medicaid_ltss_excluded_non_income", mp), 0)
+                    )
+                    + _ri_recover_cents(
+                        max_(
+                            person(
+                                "medicaid_ltss_state_local_needs_based_assistance", mp
+                            ),
+                            0,
+                        )
+                    )
+                    + _ri_recover_cents(
+                        max_(
+                            person(
+                                "ri_medicaid_ltss_qualifying_ltci_distributions", mp
+                            ),
+                            0,
+                        )
+                    )
+                )
+
+            def _ri_net_infreq_u_at(mp, other_excl_val):
                 raw_iu = _ri_recover_cents(
                     max_(
                         person(
@@ -721,17 +812,20 @@ class medicaid_ltss_financial_pathway(Variable):
                 eff_ovl = np.where(
                     raw_ovl >= 0.0,
                     np.minimum(raw_ovl, raw_iu),
-                    np.minimum(raw_iu, int_div_val),
+                    np.minimum(raw_iu, other_excl_val),
                 )
                 return np.maximum(raw_iu - eff_ovl, 0.0)
 
             ri_int_div = _ri_int_div_at(period)
+            ri_other_excl_cur = (
+                ri_int_div + ri_va_aa + ri_fed_non_inc + ri_nb_aid + ri_ltci
+            )
             q_start_m = ((period.start.month - 1) // 3) * 3 + 1
             ri_infreq_u_used = np.zeros_like(ri_unearned_gross, dtype=np.float64)
             ri_infreq_e_used = np.zeros_like(ri_earned, dtype=np.float64)
             for qm in range(q_start_m, period.start.month):
                 qp = period.offset(qm - period.start.month, "month")
-                q_u = _ri_net_infreq_u_at(qp, _ri_int_div_at(qp))
+                q_u = _ri_net_infreq_u_at(qp, _ri_other_unearned_excl_at(qp))
                 q_e = _ri_recover_cents(
                     max_(
                         person(
@@ -740,11 +834,11 @@ class medicaid_ltss_financial_pathway(Variable):
                         0,
                     )
                 )
-                ri_infreq_u_used = np.minimum(ri_infreq_u_used + q_u, 60.0)
-                ri_infreq_e_used = np.minimum(ri_infreq_e_used + q_e, 30.0)
+                ri_infreq_u_used = np.minimum(ri_infreq_u_used + q_u, ri_infreq_u_cap)
+                ri_infreq_e_used = np.minimum(ri_infreq_e_used + q_e, ri_infreq_e_cap)
             ri_infreq_u = np.minimum(
-                _ri_net_infreq_u_at(period, ri_int_div),
-                np.maximum(60.0 - ri_infreq_u_used, 0.0),
+                _ri_net_infreq_u_at(period, ri_other_excl_cur),
+                np.maximum(ri_infreq_u_cap - ri_infreq_u_used, 0.0),
             )
             ri_infreq_e = np.minimum(
                 _ri_recover_cents(
@@ -756,7 +850,7 @@ class medicaid_ltss_financial_pathway(Variable):
                         0,
                     )
                 ),
-                np.maximum(30.0 - ri_infreq_e_used, 0.0),
+                np.maximum(ri_infreq_e_cap - ri_infreq_e_used, 0.0),
             )
             ri_unearned_base = np.maximum(
                 ri_unearned_gross
@@ -827,12 +921,21 @@ class medicaid_ltss_financial_pathway(Variable):
                     if (prev_m - 1) % 3 == 0:
                         prev_q_e_used = np.zeros_like(ri_earned, dtype=np.float64)
                     prev_p = period.offset(prev_m - cur_m, "month")
-                    prev_in_scope = np.asarray(
-                        person(
-                            "medicaid_ltss_prior_month_student_exclusion_eligible",
-                            prev_p,
-                        ),
-                        dtype=bool,
+                    prev_in_scope = (
+                        np.asarray(
+                            person(
+                                "medicaid_ltss_prior_month_student_exclusion_eligible",
+                                prev_p,
+                            ),
+                            dtype=bool,
+                        )
+                        | (person("medicaid_ltss_ssi_income", prev_p) > 0)
+                        | np.asarray(
+                            person(
+                                "medicaid_ltss_has_section_1619b_ssi_status", prev_p
+                            ),
+                            dtype=bool,
+                        )
                     )
                     if prev_p in ri_ssi_in_ps:
                         prev_in_scope = prev_in_scope | (person("ssi", prev_p) > 0)
@@ -881,10 +984,18 @@ class medicaid_ltss_financial_pathway(Variable):
                             0,
                         )
                     )
-                    prev_inf_e = np.minimum(
-                        prev_inf_e_raw, np.maximum(30.0 - prev_q_e_used, 0.0)
+                    prev_inf_e_cap = float(
+                        parameters(
+                            prev_p
+                        ).gov.ssa.ssi.income.exclusions.infrequent_or_irregular.earned_quarterly_cap
                     )
-                    prev_q_e_used = np.minimum(prev_q_e_used + prev_inf_e_raw, 30.0)
+                    prev_inf_e = np.minimum(
+                        prev_inf_e_raw,
+                        np.maximum(prev_inf_e_cap - prev_q_e_used, 0.0),
+                    )
+                    prev_q_e_used = np.minimum(
+                        prev_q_e_used + prev_inf_e_raw, prev_inf_e_cap
+                    )
                     prev_e_gross = _ri_recover_cents(
                         max_(
                             person("medicaid_ltss_qit_adjusted_earned_income", prev_p),
@@ -1005,62 +1116,53 @@ class medicaid_ltss_financial_pathway(Variable):
         ri_19_64_special_barred = np.zeros_like(
             medically_needy_modeled_setting, dtype=bool
         )
-        ri_ssi_protected = np.zeros_like(medically_needy_modeled_setting, dtype=bool)
+        ri_ssi_protected = (
+            medically_needy_modeled_setting & (state == states.RI) & ri_ssi_elig_top
+        )
         if np.any(medically_needy_modeled_setting & (state == states.RI)):
             ri_yr_sp = period.this_year
             ri_age_sp = ltss_month_age
-            ri_sim_sp = getattr(person, "simulation", None)
-            ri_bn_sp = getattr(ri_sim_sp, "branch_name", "default")
-            ri_ssi_h = (
-                person.get_holder("ssi")
-                if ri_sim_sp is not None
-                and "ssi" in ri_sim_sp.tax_benefit_system.variables
+            mc_h = (
+                person.get_holder("is_medicare_eligible")
+                if ri_sim_top is not None
+                and "is_medicare_eligible" in ri_sim_top.tax_benefit_system.variables
                 else None
             )
-            ri_ssi_in_ps = (
-                set(ri_ssi_h.get_input_periods(branch_name=ri_bn_sp))
-                & set(ri_ssi_h.get_known_periods(branch_name=ri_bn_sp))
-                if ri_ssi_h is not None
-                else set()
+            mc_direct_in = mc_h is not None and (
+                ri_yr_sp in set(mc_h.get_input_periods(branch_name=ri_bn_top))
             )
-            ri_ssi_cash_pos = np.zeros(person.count, dtype=bool)
-            if period in ri_ssi_in_ps:
-                ri_ssi_cash_pos = ri_ssi_cash_pos | (person("ssi", period) > 0)
-            if ri_yr_sp in ri_ssi_in_ps:
-                ri_ssi_cash_pos = ri_ssi_cash_pos | (person("ssi", ri_yr_sp) > 0)
-            ri_ssi_elig = (
-                (person("medicaid_ltss_ssi_income", period) > 0)
-                | person("medicaid_ltss_has_section_1619b_ssi_status", period)
-                | ri_ssi_cash_pos
-            )
-            ri_ssi_protected = (
-                medically_needy_modeled_setting & (state == states.RI) & ri_ssi_elig
+            # If eligibility-month age is < 65 while annual age is 65, do not
+            # let annual age 65 activate is_medicare_eligible for a 64-year-old.
+            ri_mc_elig = where(
+                ltss_age_supplied & (ri_age_sp < 65) & (not mc_direct_in),
+                False,
+                person("is_medicare_eligible", ri_yr_sp),
             )
             ri_medicare_ok = (
                 person(
                     "ri_medicaid_ltss_has_medicare_eligibility_or_enrollment", period
                 )
-                | person("is_medicare_eligible", ri_yr_sp)
+                | ri_mc_elig
                 | person("medicare_enrolled", ri_yr_sp)
             )
             ri_19_64_special_barred = (
                 (state == states.RI)
                 & (ri_age_sp >= 19)
                 & (ri_age_sp < 65)
-                & ~ri_ssi_elig
+                & ~ri_ssi_elig_top
                 & ~ri_medicare_ok
             )
-        # Wisconsin Approved State Plan SPA WI-25-0005 pp. 65 & 94 (superseding
-        # 2013 Supplement 8b § E for ABD medically needy via SPA WI-20-0013 p. 4)
-        # enforces the $2,000 SSI resource standard on SPECIAL_INCOME and ABD
-        # medically needy (including 18-year-olds), while Approved SPA WI-20-0016
-        # (Medically Needy Children under Age 18, MACPro p. 83) disregards all
-        # resources for medically needy children strictly under age 18. When an
-        # under-18 WI child with income <= $2,982 exceeds the $2,000 Special
-        # Income resource cap (honoring exact-cent precedence), route to
-        # INSTITUTIONAL_MEDICALLY_NEEDY so they receive the under-18 child
-        # resource disregard and are tested against the 6-month deductible.
-        wi_under18_mn_fallback = np.zeros_like(
+        # Wisconsin Approved State Plan SPA WI-20-0016 (pp. 18 & 83: Medically
+        # Needy Children under Age 18 using 150% FPL MAGI methodology with no
+        # resource test) and WI-26-0010-A p. 9 / Attachment 2.2-A p. 54
+        # (optional under-21 institutional medically needy group) are outside
+        # this SSI-related ABD institutional LTSS screen. Under-21 Wisconsin
+        # ABD applicants who meet SPECIAL_INCOME (income <= $2,982 and
+        # resources <= $2,000) remain on SPECIAL_INCOME, while under-21
+        # applicants exceeding $2,982 income or $2,000 resources fail closed
+        # as UNMODELED rather than being evaluated under the adult ABD
+        # deductible or $2,000 ABD resource limit alone.
+        wi_under21_unmodeled_mn = np.zeros_like(
             medically_needy_modeled_setting, dtype=bool
         )
         if np.any(medically_needy_modeled_setting & (state == states.WI)):
@@ -1077,19 +1179,20 @@ class medicaid_ltss_financial_pathway(Variable):
                 ),
             )
             wi_has_cs = person("medicaid_ltss_has_community_spouse", period)
-            wi_under18_mn_fallback = (
+            wi_under21 = (
                 (state == states.WI)
                 & medically_needy_modeled_setting
                 & ltss_age_supplied
-                & (ltss_month_age < 18)
-                & ~wi_has_cs
-                & (np.round(pathway_income64, 9) <= np.round(special_limit64, 9))
-                & (np.round(wi_own_res, 6) > np.round(wi_res_lim, 6))
+                & (ltss_month_age < 21)
+            )
+            wi_under21_unmodeled_mn = wi_under21 & (
+                (np.round(pathway_income64, 9) > np.round(special_limit64, 9))
+                | (~wi_has_cs & (np.round(wi_own_res, 6) > np.round(wi_res_lim, 6)))
             )
         mn_special_income = (
             medically_needy_modeled_setting
             & ~ri_19_64_special_barred
-            & ~wi_under18_mn_fallback
+            & ~wi_under21_unmodeled_mn
             & (
                 ri_ssi_protected
                 | (np.round(pathway_income64, 9) <= np.round(special_limit64, 9))
@@ -1098,13 +1201,9 @@ class medicaid_ltss_financial_pathway(Variable):
         mn_medically_needy = (
             medically_needy_modeled_setting
             & ~ri_ssi_protected
-            & (
-                (
-                    (np.round(pathway_income64, 9) > np.round(special_limit64, 9))
-                    & ~ri_mn_below_floor
-                )
-                | wi_under18_mn_fallback
-            )
+            & ~wi_under21_unmodeled_mn
+            & (np.round(pathway_income64, 9) > np.round(special_limit64, 9))
+            & ~ri_mn_below_floor
         )
 
         return select(

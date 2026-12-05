@@ -5693,35 +5693,14 @@ def test_batch9_round6_regressions():
         sim_age_iso.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
 
-    # P1 #5: Nondisabled RI applicant with annual age=64, July monthly_age=65 (is_ssi_aged_blind_disabled=False) -> SPECIAL_INCOME.
-    sim_ri_65 = Simulation(
-        situation={
-            "people": {
-                "a": {
-                    "age": {YEAR: 64},
-                    "monthly_age": {PERIOD: 65},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_500.0},
-                }
-            },
-            "marital_units": {"m1": {"members": ["a"]}},
-            "households": {"h1": {"members": ["a"], "state_code": {YEAR: "RI"}}},
-        }
-    )
-    assert (
-        sim_ri_65.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[
-            0
-        ]
-        == "SPECIAL_INCOME"
-    )
-    assert bool(
-        sim_ri_65.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
-    )
 
-    # P1 #6a: Future December ordinary medical bill CANNOT certify July WI deductible (42 CFR § 435.831, MEH § 24.7).
-    sim_wi_fut = Simulation(
+def test_batch9_round7_regressions():
+    """Verify Batch 9 Round-7 integration fixes (SSI mutation/deletion, axis person isolation, cross-year DOB carry-forward)."""
+    YEAR = "2026"
+    PERIOD = "2026-07"
+
+    # P1 #1: Mutating and deleting annual `ssi_unearned_income` refreshes cached WI gross income & eligibility.
+    sim_ssi_mut = Simulation(
         situation={
             "people": {
                 "a": {
@@ -5730,249 +5709,127 @@ def test_batch9_round6_regressions():
                     "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
                     "medicaid_ltss_waiver": {PERIOD: "NONE"},
                     "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-07": 4_020.0,
-                        "2026-08": 0.0,
-                        "2026-09": 0.0,
-                        "2026-10": 0.0,
-                        "2026-11": 0.0,
-                        "2026-12": 0.0,
-                    },
-                    "medicaid_ltss_medically_needy_expenses": {"2026-12": 2_670.0},
+                    "ssi_unearned_income": {YEAR: 24_000.0},
                 }
             },
             "marital_units": {"m1": {"members": ["a"]}},
             "households": {"h1": {"members": ["a"], "state_code": {YEAR: "WI"}}},
         }
     )
-    assert not bool(sim_wi_fut.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
-
-    # P1 #6b: Elected WI start month (April, offset=3) with excess assets ($5,000) is rejected (MEH § 24.3).
-    sim_wi_start_asset = Simulation(
-        situation={
-            "people": {
-                "a": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "wi_medicaid_ltss_deductible_budget_start_offset": {PERIOD: 3},
-                    "medicaid_ltss_individual_countable_resources": {
-                        "2026-04": 5_000.0,
-                        PERIOD: 1_000.0,
-                    },
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-04": 4_020.0,
-                        "2026-05": 4_020.0,
-                        "2026-06": 4_020.0,
-                        "2026-07": 4_020.0,
-                        "2026-08": 4_020.0,
-                        "2026-09": 4_020.0,
-                    },
-                    "medicaid_ltss_medically_needy_expenses": {"2026-04": 16_020.0},
-                }
-            },
-            "marital_units": {"m1": {"members": ["a"]}},
-            "households": {"h1": {"members": ["a"], "state_code": {YEAR: "WI"}}},
-        }
-    )
+    assert float(
+        sim_ssi_mut.calculate("medicaid_ltss_gross_unearned_income", PERIOD)[0]
+    ) == pytest.approx(2_000.0)
+    assert bool(sim_ssi_mut.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    sim_ssi_mut.set_input("ssi_unearned_income", YEAR, [48_000.0])
+    assert float(
+        sim_ssi_mut.calculate("medicaid_ltss_gross_unearned_income", PERIOD)[0]
+    ) == pytest.approx(4_000.0)
     assert not bool(
-        sim_wi_start_asset.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+        sim_ssi_mut.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    sim_ssi_mut.get_holder("ssi_unearned_income").delete_arrays(YEAR)
+    assert float(
+        sim_ssi_mut.calculate("medicaid_ltss_gross_unearned_income", PERIOD)[0]
+    ) == pytest.approx(0.0)
+    assert bool(sim_ssi_mut.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
 
-    # P1 #7 & P1 #8: WI exact-cent fallback for 17yo routes to INSTITUTIONAL_MEDICALLY_NEEDY;
-    # 18yo with $2,001 own resources fails $2,000 resource limit (SPA WI-20-0016 < 18 vs WI-25-0005 p. 94).
-    sim_wi_age = Simulation(
+    # P1 #2: Simulation axes mark ONLY the targeted person, never unrelated people.
+    sim_ax_stu = Simulation(
         situation={
             "people": {
-                "child_17_cents": {
-                    "age": {YEAR: 17},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "meets_ssi_disability_criteria": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_000.0},
-                    "medicaid_ltss_countable_resources_cents": {PERIOD: 200_001},
-                },
-                "adult_18_fail": {
-                    "age": {YEAR: 18},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "meets_ssi_disability_criteria": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_000.0},
-                    "medicaid_ltss_individual_countable_resources": {PERIOD: 2_001.0},
-                },
-            },
-            "marital_units": {
-                "m1": {"members": ["child_17_cents"]},
-                "m2": {"members": ["adult_18_fail"]},
-            },
-            "households": {
-                "h1": {
-                    "members": ["child_17_cents", "adult_18_fail"],
-                    "state_code": {YEAR: "WI"},
-                }
-            },
-        }
-    )
-    assert list(
-        sim_wi_age.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
-    ) == ["INSTITUTIONAL_MEDICALLY_NEEDY", "SPECIAL_INCOME"]
-    assert list(
-        sim_wi_age.calculate("medicaid_ltss_csra_resource_eligible", PERIOD).astype(
-            bool
-        )
-    ) == [True, False]
-
-    # P1 #9: RI confirmed § 1619(b) beneficiary ($3,500 wages) and explicit monthly cash `ssi` recipient -> SPECIAL_INCOME & PASS.
-    sim_ri_ssi = Simulation(
-        situation={
-            "people": {
-                "sec1619b": {
-                    "age": {YEAR: 45},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_has_section_1619b_ssi_status": {PERIOD: True},
-                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 3_500.0},
-                    "medicaid_ltss_individual_countable_resources": {PERIOD: 1_000.0},
-                },
-                "monthly_ssi_cash": {
-                    "age": {YEAR: 45},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "ssi": {PERIOD: 300.0},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_500.0},
-                    "medicaid_ltss_individual_countable_resources": {PERIOD: 1_000.0},
-                },
-            },
-            "marital_units": {
-                "m1": {"members": ["sec1619b"]},
-                "m2": {"members": ["monthly_ssi_cash"]},
-            },
-            "households": {
-                "h1": {
-                    "members": ["sec1619b", "monthly_ssi_cash"],
-                    "state_code": {YEAR: "RI"},
-                }
-            },
-        }
-    )
-    assert list(
-        sim_ri_ssi.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
-    ) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
-    assert list(
-        sim_ri_ssi.calculate(
-            "is_medicaid_ltss_financial_threshold_eligible", PERIOD
-        ).astype(bool)
-    ) == [True, True]
-
-    # P1 #10: RI interest exclusion is identical for monthly vs annual inputs, and never double-deducts overlapping irregular income.
-    sim_ri_int = Simulation(
-        situation={
-            "people": {
-                "monthly_int": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_010.0},
-                    "medicaid_ltss_reported_interest_income": {PERIOD: 20.0},
-                    "medicaid_ltss_cost_of_care": {PERIOD: 5_000.0},
-                },
-                "annual_int": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "pension_income": {YEAR: 35_880.0},
-                    "taxable_interest_income": {YEAR: 240.0},
-                    "medicaid_ltss_cost_of_care": {PERIOD: 5_000.0},
-                },
-                "overlap_guard": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_030.0},
-                    "medicaid_ltss_reported_interest_income": {PERIOD: 20.0},
-                    "medicaid_ltss_infrequent_or_irregular_unearned_income": {
-                        PERIOD: 20.0
-                    },
-                    "medicaid_ltss_cost_of_care": {PERIOD: 5_000.0},
-                },
-            },
-            "marital_units": {
-                "m1": {"members": ["monthly_int"]},
-                "m2": {"members": ["annual_int"]},
-                "m3": {"members": ["overlap_guard"]},
-            },
-            "households": {
-                "h1": {
-                    "members": ["monthly_int", "annual_int", "overlap_guard"],
-                    "state_code": {YEAR: "RI"},
-                }
-            },
-        }
-    )
-    # monthly_int & annual_int both have $2,970 SSI-method (<= $2,982 -> UNMODELED);
-    # overlap_guard deducts $20 once ($3,030 - $20 - $20 = $2,990 > $2,982 -> INSTITUTIONAL_MEDICALLY_NEEDY).
-    assert list(
-        sim_ri_int.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
-    ) == ["UNMODELED", "UNMODELED", "INSTITUTIONAL_MEDICALLY_NEEDY"]
-
-    # P1 #11: RI deducts $30/qtr irregular earnings BEFORE computing prior-month student-cap consumption.
-    sim_ri_stu_irreg = Simulation(
-        situation={
-            "people": {
-                "a": {
+                "first_ft_student": {
                     "age": {YEAR: 20},
                     "is_ssi_aged_blind_disabled": {YEAR: True},
                     "meets_ssi_disability_criteria": {YEAR: True},
                     "is_full_time_student": {YEAR: True},
-                    "medicaid_ltss_setting": {"2026-05": "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {"2026-05": "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-05": 1},
-                    "medicaid_ltss_prior_month_student_exclusion_eligible": {
-                        "2026-01": True,
-                        "2026-02": True,
-                        "2026-03": True,
-                        "2026-04": True,
-                    },
-                    "medicaid_ltss_reported_gross_earned_income": {
-                        "2026-01": 2_350.0,
-                        "2026-02": 2_350.0,
-                        "2026-03": 2_350.0,
-                        "2026-04": 2_350.0,
-                        "2026-05": 440.0,
-                    },
-                    "medicaid_ltss_infrequent_or_irregular_earned_income": {
-                        "2026-04": 30.0
-                    },
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-05": 2_985.0
-                    },
-                    "medicaid_ltss_cost_of_care": {"2026-05": 5_000.0},
-                }
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 3_200.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 20.0},
+                },
+                "swept_student": {
+                    "age": {YEAR: 20},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "meets_ssi_disability_criteria": {YEAR: True},
+                    "is_full_time_student": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 3_200.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 20.0},
+                },
             },
-            "marital_units": {"m1": {"members": ["a"]}},
-            "households": {"h1": {"members": ["a"], "state_code": {YEAR: "RI"}}},
+            "marital_units": {
+                "m1": {"members": ["first_ft_student"]},
+                "m2": {"members": ["swept_student"]},
+            },
+            "households": {
+                "h1": {"members": ["first_ft_student"], "state_code": {YEAR: "MI"}},
+                "h2": {"members": ["swept_student"], "state_code": {YEAR: "MI"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "medicaid_ltss_is_ssi_regularly_attending_student",
+                        "period": PERIOD,
+                        "index": 1,
+                        "min": 0,
+                        "max": 1,
+                        "count": 2,
+                    }
+                ]
+            ],
         }
     )
-    # Apr uses $2,320 (not $2,350) -> $360 cap left in May -> $2,972.50 SSI-method <= $2,982 -> UNMODELED.
-    assert (
-        sim_ri_stu_irreg.calculate(
-            "medicaid_ltss_financial_pathway", "2026-05"
-        ).decode_to_str()[0]
-        == "UNMODELED"
+    # first_ft_student stays True across both axis cells; swept_student flips [False, True].
+    res_ax_stu = list(
+        sim_ax_stu.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
     )
+    assert res_ax_stu == [True, False, True, True]
+
+    # P1 #3: Cross-year 2025 DOB carry-forward for Person A is preserved even when Person B has a 2026 DOB.
+    sim_dob_cf = Simulation(
+        situation={
+            "people": {
+                "ri_2025_dob": {
+                    "birth_year": {"2025": 1961},
+                    "social_security_birth_month": {"2025": 6},
+                    "social_security_birth_day": {"2025": 15},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                },
+                "other_2026_dob": {
+                    "birth_year": {YEAR: 1990},
+                    "social_security_birth_month": {YEAR: 3},
+                    "social_security_birth_day": {YEAR: 10},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "ri_medicaid_ltss_has_medicare_eligibility_or_enrollment": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["ri_2025_dob"]},
+                "m2": {"members": ["other_2026_dob"]},
+            },
+            "households": {
+                "h1": {"members": ["ri_2025_dob"], "state_code": {YEAR: "RI"}},
+                "h2": {"members": ["other_2026_dob"], "state_code": {YEAR: "RI"}},
+            },
+        }
+    )
+    assert list(
+        sim_dob_cf.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+    ) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
+    assert list(
+        sim_dob_cf.calculate(
+            "is_medicaid_ltss_financial_threshold_eligible", PERIOD
+        ).astype(bool)
+    ) == [True, True]

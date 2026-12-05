@@ -59,6 +59,10 @@ AGE_MARKER_VAR = "medicaid_ltss_age_explicit_marker"
 _LTSS_UPSTREAM_TRIGGERS = frozenset(
     (
         "ssi",
+        "ssi_earned_income",
+        "ssi_unearned_income",
+        "ssi_countable_earned_income",
+        "ssi_countable_unearned_income",
         "interest_income",
         "taxable_interest_income",
         "tax_exempt_interest_income",
@@ -70,6 +74,8 @@ _LTSS_UPSTREAM_TRIGGERS = frozenset(
         "social_security",
         "employment_income",
         "self_employment_income",
+        "state_code",
+        "state_fips",
         "age",
         "monthly_age",
         "birth_year",
@@ -139,95 +145,92 @@ def compute_ltss_month_age(person, p_target, branch_name="default"):
         else None
     )
 
-    def _latest_prior_input(holder_obj, target_yr):
+    def _prior_input_periods(holder_obj, target_yr):
         if holder_obj is None:
-            return None
+            return []
         in_ps = [
             ip
             for ip in holder_obj.get_input_periods(branch_name=branch_name)
             if ip.start <= target_yr.start
         ]
-        if not in_ps:
-            return None
-        if target_yr in in_ps:
-            return target_yr
-        return max(in_ps, key=lambda ip: (ip.start, ip.stop))
+        return sorted(in_ps, key=lambda ip: (ip.start, ip.stop))
 
-    age_src_p = _latest_prior_input(age_h, yr_t)
-    by_src_p = _latest_prior_input(by_h, yr_t)
-    bm_src_p = _latest_prior_input(bm_h, yr_t)
-    bd_src_p = _latest_prior_input(bd_h, yr_t)
+    n_p = person.count
+    age_in_ps = _prior_input_periods(age_h, yr_t)
+    by_in_ps = _prior_input_periods(by_h, yr_t)
+    bm_in_ps = _prior_input_periods(bm_h, yr_t)
+    bd_in_ps = _prior_input_periods(bd_h, yr_t)
     ma_in = ma_h is not None and (
         p_target in set(ma_h.get_input_periods(branch_name=branch_name))
     )
 
-    if age_src_p is not None and age_src_p != yr_t:
-        raw_age = age_h.get_array(age_src_p, branch_name=branch_name)
-        if raw_age is not None:
-            age_arr = np.asarray(raw_age, dtype=np.float64) + float(
-                yr_t.start.year - age_src_p.start.year
-            )
-        else:
-            age_arr = np.asarray(person("age", yr_t), dtype=np.float64)
-    else:
-        age_arr = np.asarray(person("age", yr_t), dtype=np.float64)
-
-    age_in = age_src_p is not None
-    if age_in:
-        if age_m_h is not None and age_src_p in set(
-            age_m_h.get_input_periods(branch_name=branch_name)
-        ):
-            m_arr = age_m_h.get_array(age_src_p, branch_name=branch_name)
-            row_has_age = (
+    age_arr = np.asarray(person("age", yr_t), dtype=np.float64).copy()
+    row_has_age = np.zeros(n_p, dtype=bool)
+    age_m_in_ps = (
+        set(age_m_h.get_input_periods(branch_name=branch_name))
+        if age_m_h is not None
+        else set()
+    )
+    for ip in age_in_ps:
+        raw_age = age_h.get_array(ip, branch_name=branch_name)
+        if raw_age is None:
+            continue
+        raw_age64 = np.asarray(raw_age, dtype=np.float64)
+        if ip in age_m_in_ps:
+            m_arr = age_m_h.get_array(ip, branch_name=branch_name)
+            row_marked = (
                 np.asarray(m_arr, dtype=bool)
                 if m_arr is not None
-                else np.ones(person.count, dtype=bool)
+                else np.ones(n_p, dtype=bool)
             )
         else:
-            row_has_age = np.ones(person.count, dtype=bool)
-    else:
-        row_has_age = np.zeros(person.count, dtype=bool)
+            row_marked = np.ones(n_p, dtype=bool)
+        yr_delta = float(yr_t.start.year - ip.start.year)
+        age_arr = np.where(row_marked, raw_age64 + yr_delta, age_arr)
+        row_has_age = row_has_age | row_marked
 
-    if by_src_p is not None:
+    by_arr = np.zeros(n_p, dtype=np.float64)
+    row_has_by = np.zeros(n_p, dtype=bool)
+    for ip in by_in_ps:
         raw_by = (
             person("birth_year", yr_t)
-            if by_src_p == yr_t
-            else by_h.get_array(by_src_p, branch_name=branch_name)
+            if ip == yr_t
+            else by_h.get_array(ip, branch_name=branch_name)
         )
-        by_arr = (
-            np.asarray(raw_by, dtype=np.float64)
-            if raw_by is not None
-            else np.zeros_like(age_arr)
-        )
-        row_has_by = by_arr > 0
-    else:
-        by_arr = np.zeros_like(age_arr)
-        row_has_by = np.zeros(person.count, dtype=bool)
+        if raw_by is None:
+            continue
+        raw_by64 = np.asarray(raw_by, dtype=np.float64)
+        has_ip = raw_by64 > 0
+        by_arr = np.where(has_ip, raw_by64, by_arr)
+        row_has_by = row_has_by | has_ip
 
-    if bm_src_p is not None and bm_src_p != yr_t:
-        raw_bm = bm_h.get_array(bm_src_p, branch_name=branch_name)
-        bm_arr = (
-            np.asarray(raw_bm, dtype=np.int64)
-            if raw_bm is not None
-            else np.asarray(person("social_security_birth_month", yr_t), dtype=np.int64)
-        )
-    else:
-        bm_arr = np.asarray(person("social_security_birth_month", yr_t), dtype=np.int64)
+    bm_arr = np.asarray(
+        person("social_security_birth_month", yr_t), dtype=np.int64
+    ).copy()
+    for ip in bm_in_ps:
+        raw_bm = bm_h.get_array(ip, branch_name=branch_name)
+        if raw_bm is None:
+            continue
+        raw_bm_i = np.asarray(raw_bm, dtype=np.int64)
+        bm_arr = np.where(raw_bm_i > 0, raw_bm_i, bm_arr)
 
-    if bd_src_p is not None and bd_src_p != yr_t:
-        raw_bd = bd_h.get_array(bd_src_p, branch_name=branch_name)
-        bd_arr = (
-            np.asarray(raw_bd, dtype=np.int64)
-            if raw_bd is not None
-            else np.asarray(person("social_security_birth_day", yr_t), dtype=np.int64)
-        )
-    else:
-        bd_arr = np.asarray(person("social_security_birth_day", yr_t), dtype=np.int64)
+    bd_arr = np.asarray(
+        person("social_security_birth_day", yr_t), dtype=np.int64
+    ).copy()
+    for ip in bd_in_ps:
+        raw_bd = bd_h.get_array(ip, branch_name=branch_name)
+        if raw_bd is None:
+            continue
+        raw_bd_i = np.asarray(raw_bd, dtype=np.int64)
+        bd_arr = np.where(raw_bd_i > 0, raw_bd_i, bd_arr)
 
+    # SSA POMS GN 00302.400 / 20 CFR § 416.120(c)(4): a person attains an age
+    # the day before their birthday, so someone born on the 2nd of a month
+    # attains age 65 on the 1st of that month and is aged for the full month.
     has_bm = bm_arr > 0
-    eff_bd = np.where(bd_arr > 0, bd_arr, 2)
+    eff_bd = np.where(bd_arr > 0, bd_arr, 3)
     cm = p_target.start.month
-    before_bday = (cm < bm_arr) | ((cm == bm_arr) & (eff_bd > 1))
+    before_bday = (cm < bm_arr) | ((cm == bm_arr) & (eff_bd > 2))
 
     by_age = p_target.start.year - by_arr
     age_consistent_with_by = row_has_age & (
@@ -286,11 +289,18 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
     if not isinstance(people, dict):
         return situation
     axes = situation.get("axes")
+    people_keys = list(people.keys())
     ci_in_axes = False
-    coc_axis_periods = set()
-    student_axis_periods = set()
-    ma_axis_periods = set()
-    age_axis_periods = set()
+    axis_periods_by_person = {
+        pk: {
+            COST_OF_CARE_VAR: set(),
+            STUDENT_REG_VAR: set(),
+            MONTHLY_AGE_VAR: set(),
+            AGE_VAR: set(),
+        }
+        for pk in people_keys
+    }
+    has_any_axis_marker = False
     if isinstance(axes, (list, tuple)):
         for dim in axes:
             if not isinstance(dim, (list, tuple)):
@@ -301,17 +311,25 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
                     ax_p = ax.get("period", default_period)
                     if ax_name == COUNTABLE_INCOME_VAR:
                         ci_in_axes = True
-                    elif ax_name == COST_OF_CARE_VAR and ax_p is not None:
-                        coc_axis_periods.add(str(ax_p))
-                    elif ax_name == STUDENT_REG_VAR and ax_p is not None:
-                        student_axis_periods.add(str(ax_p))
-                    elif ax_name == MONTHLY_AGE_VAR and ax_p is not None:
-                        ma_axis_periods.add(str(ax_p))
-                    elif ax_name == AGE_VAR and ax_p is not None:
-                        age_axis_periods.add(str(ax_p))
-    needs_copy = bool(
-        coc_axis_periods or student_axis_periods or ma_axis_periods or age_axis_periods
-    )
+                    elif (
+                        ax_name
+                        in (COST_OF_CARE_VAR, STUDENT_REG_VAR, MONTHLY_AGE_VAR, AGE_VAR)
+                        and ax_p is not None
+                    ):
+                        ax_idx = ax.get("index", 0)
+                        target_keys = []
+                        if isinstance(ax_idx, int) and 0 <= ax_idx < len(people_keys):
+                            target_keys = [people_keys[ax_idx]]
+                        elif (
+                            isinstance(ax_idx, str) and ax_idx in axis_periods_by_person
+                        ):
+                            target_keys = [ax_idx]
+                        elif ax_idx is None and people_keys:
+                            target_keys = [people_keys[0]]
+                        for tk in target_keys:
+                            axis_periods_by_person[tk][ax_name].add(str(ax_p))
+                            has_any_axis_marker = True
+    needs_copy = bool(has_any_axis_marker)
     for p_data in people.values():
         if not isinstance(p_data, dict):
             continue
@@ -370,17 +388,29 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
             else:
                 p_data[marker_key] = True
 
-    for p_data in out["people"].values():
+    for p_key, p_data in out["people"].items():
         if not isinstance(p_data, dict):
             continue
+        p_ax = axis_periods_by_person.get(p_key, {})
         _mark_periods(
-            p_data, COST_OF_CARE_VAR, COST_OF_CARE_MARKER_VAR, coc_axis_periods
+            p_data,
+            COST_OF_CARE_VAR,
+            COST_OF_CARE_MARKER_VAR,
+            p_ax.get(COST_OF_CARE_VAR, set()),
         )
         _mark_periods(
-            p_data, STUDENT_REG_VAR, STUDENT_REG_MARKER_VAR, student_axis_periods
+            p_data,
+            STUDENT_REG_VAR,
+            STUDENT_REG_MARKER_VAR,
+            p_ax.get(STUDENT_REG_VAR, set()),
         )
-        _mark_periods(p_data, MONTHLY_AGE_VAR, MONTHLY_AGE_MARKER_VAR, ma_axis_periods)
-        _mark_periods(p_data, AGE_VAR, AGE_MARKER_VAR, age_axis_periods)
+        _mark_periods(
+            p_data,
+            MONTHLY_AGE_VAR,
+            MONTHLY_AGE_MARKER_VAR,
+            p_ax.get(MONTHLY_AGE_VAR, set()),
+        )
+        _mark_periods(p_data, AGE_VAR, AGE_MARKER_VAR, p_ax.get(AGE_VAR, set()))
         if not ci_in_axes and COUNTABLE_INCOME_VAR in p_data:
             raw_val = p_data.pop(COUNTABLE_INCOME_VAR)
             if COUNTABLE_INCOME_OVERRIDE_VAR not in p_data:
@@ -428,6 +458,19 @@ def install_ltss_mn_input_hooks():
     if getattr(set_input, "_captures_ltss_mn_precision", False):
         return
 
+    def _has_cached_ltss(sim):
+        for pop in getattr(sim, "populations", {}).values():
+            holders = getattr(pop, "_holders", None)
+            if not isinstance(holders, dict):
+                continue
+            for v_name, h_obj in holders.items():
+                if (
+                    "medicaid_ltss" in v_name
+                    and getattr(h_obj, "_memory_storage", None) is not None
+                ):
+                    return True
+        return False
+
     def _invalidate_ltss_downstream(
         sim,
         raw_delete_arrays,
@@ -444,30 +487,34 @@ def install_ltss_mn_input_hooks():
                 p_obj = period
         get_vis = getattr(sim, "_get_visible_branch_names", None)
         vis_branches = list(get_vis()) if callable(get_vis) else [branch_name]
-        tbs_vars = sim.tax_benefit_system.variables
-        dep_vars = [
-            v_name
-            for v_name in tbs_vars
-            if "medicaid_ltss" in v_name
-            and v_name != exclude_var
-            and not v_name.endswith("_explicit_marker")
-            and not v_name.endswith("_explicit_input_marker")
-        ]
-        for extra_v in (
-            "ssi_earned_income",
-            "ssi_unearned_income",
-            "interest_income",
-            "dividend_income",
-            "ordinary_dividend_income",
-            "monthly_age",
-            "is_ssi_aged_blind_disabled",
-        ):
-            if extra_v in tbs_vars and extra_v != exclude_var:
-                dep_vars.append(extra_v)
-        for dep in dep_vars:
-            dep_h = sim.get_holder(dep)
-            if dep_h is None:
+        dep_holders = []
+        for pop in getattr(sim, "populations", {}).values():
+            holders = getattr(pop, "_holders", None)
+            if not isinstance(holders, dict):
                 continue
+            for v_name, dep_h in list(holders.items()):
+                if (
+                    v_name == exclude_var
+                    or v_name.endswith("_explicit_marker")
+                    or v_name.endswith("_explicit_input_marker")
+                ):
+                    continue
+                if "medicaid_ltss" in v_name or v_name in (
+                    "ssi",
+                    "ssi_earned_income",
+                    "ssi_unearned_income",
+                    "ssi_countable_earned_income",
+                    "ssi_countable_unearned_income",
+                    "interest_income",
+                    "dividend_income",
+                    "ordinary_dividend_income",
+                    "monthly_age",
+                    "age",
+                    "is_ssi_aged_blind_disabled",
+                    "is_medicare_eligible",
+                ):
+                    dep_holders.append(dep_h)
+        for dep_h in dep_holders:
             for vb in vis_branches:
                 vis_inputs = set(dep_h.get_input_periods(branch_name=vb))
                 to_delete = [
@@ -587,6 +634,7 @@ def install_ltss_mn_input_hooks():
                 "medicaid_ltss" in var_name
                 or res_name is not None
                 or var_name in _LTSS_UPSTREAM_TRIGGERS
+                or _has_cached_ltss(sim)
             )
             and not var_name.endswith("_precision_residual")
             and not var_name.endswith("_explicit_marker")
@@ -644,7 +692,11 @@ def install_ltss_mn_input_hooks():
                     if ch is not None:
                         delete_arrays(ch, period, *args, **kwargs)
             should_inv = bool(cleanup_vars) or (
-                ("medicaid_ltss" in var_name or var_name in _LTSS_UPSTREAM_TRIGGERS)
+                (
+                    "medicaid_ltss" in var_name
+                    or var_name in _LTSS_UPSTREAM_TRIGGERS
+                    or _has_cached_ltss(sim)
+                )
                 and not var_name.endswith("_precision_residual")
                 and not var_name.endswith("_explicit_marker")
                 and not var_name.endswith("_explicit_input_marker")

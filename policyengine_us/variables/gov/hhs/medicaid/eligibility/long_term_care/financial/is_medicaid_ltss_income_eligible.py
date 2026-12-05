@@ -249,7 +249,44 @@ class is_medicaid_ltss_income_eligible(Variable):
                         max_(person("medicaid_ltss_dividend_income", mp), 0)
                     )
 
-                def _mn_ri_net_infreq_u_at(mp, int_div_val):
+                def _mn_ri_other_u_excl_at(mp):
+                    # SSA POMS SI 00810.410 H.1: exclude unearned income
+                    # already excluded under another exclusion before applying
+                    # the $60/quarter infrequent/irregular exclusion.
+                    return (
+                        _mn_ri_int_div_at(mp)
+                        + _recover_cents(
+                            max_(
+                                person(
+                                    "medicaid_ltss_va_aid_and_attendance_income", mp
+                                ),
+                                0,
+                            )
+                        )
+                        + _recover_cents(
+                            max_(person("medicaid_ltss_excluded_non_income", mp), 0)
+                        )
+                        + _recover_cents(
+                            max_(
+                                person(
+                                    "ri_medicaid_ltss_qualifying_ltci_distributions",
+                                    mp,
+                                ),
+                                0,
+                            )
+                        )
+                        + _recover_cents(
+                            max_(
+                                person(
+                                    "medicaid_ltss_state_local_needs_based_assistance",
+                                    mp,
+                                ),
+                                0,
+                            )
+                        )
+                    )
+
+                def _mn_ri_net_infreq_u_at(mp, other_excl_val):
                     raw_iu = _recover_cents(
                         max_(
                             person(
@@ -268,20 +305,33 @@ class is_medicaid_ltss_income_eligible(Variable):
                     eff_ovl = np.where(
                         raw_ovl >= 0.0,
                         np.minimum(raw_ovl, raw_iu),
-                        np.minimum(raw_iu, int_div_val),
+                        np.minimum(raw_iu, other_excl_val),
                     )
                     return np.maximum(raw_iu - eff_ovl, 0.0)
 
                 ri_cur_int_div = _mn_ri_int_div_at(target_period)
+                ri_cur_other_u_excl = _mn_ri_other_u_excl_at(target_period)
                 mn_ri_int_div = np.where(st_t == st_vals.RI, ri_cur_int_div, 0.0)
+                infreq_u_cap = float(
+                    ssi_ex.infrequent_or_irregular.unearned_quarterly_cap
+                )
+                infreq_e_cap = float(
+                    ssi_ex.infrequent_or_irregular.earned_quarterly_cap
+                )
                 q_start_m = ((target_period.start.month - 1) // 3) * 3 + 1
                 q_u_used = np.zeros_like(mn_unearned_gross, dtype=np.float64)
                 q_e_used = np.zeros_like(mn_earned, dtype=np.float64)
                 for qm in range(q_start_m, target_period.start.month):
                     qp = target_period.offset(qm - target_period.start.month, "month")
+                    qp_ex = parameters(qp).gov.ssa.ssi.income.exclusions
+                    qp_u_cap = float(
+                        qp_ex.infrequent_or_irregular.unearned_quarterly_cap
+                    )
+                    qp_e_cap = float(qp_ex.infrequent_or_irregular.earned_quarterly_cap)
                     q_u_used = np.minimum(
-                        q_u_used + _mn_ri_net_infreq_u_at(qp, _mn_ri_int_div_at(qp)),
-                        60.0,
+                        q_u_used
+                        + _mn_ri_net_infreq_u_at(qp, _mn_ri_other_u_excl_at(qp)),
+                        qp_u_cap,
                     )
                     q_e_used = np.minimum(
                         q_e_used
@@ -294,13 +344,13 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 0,
                             )
                         ),
-                        30.0,
+                        qp_e_cap,
                     )
                 mn_ri_infreq_u = np.where(
                     st_t == st_vals.RI,
                     np.minimum(
-                        _mn_ri_net_infreq_u_at(target_period, ri_cur_int_div),
-                        np.maximum(60.0 - q_u_used, 0.0),
+                        _mn_ri_net_infreq_u_at(target_period, ri_cur_other_u_excl),
+                        np.maximum(infreq_u_cap - q_u_used, 0.0),
                     ),
                     0.0,
                 )
@@ -316,7 +366,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 0,
                             )
                         ),
-                        np.maximum(30.0 - q_e_used, 0.0),
+                        np.maximum(infreq_e_cap - q_e_used, 0.0),
                     ),
                     0.0,
                 )
@@ -462,12 +512,22 @@ class is_medicaid_ltss_income_eligible(Variable):
                         # $9,730 student cap. Count only prior months inside
                         # the active multi-month budget period, explicitly
                         # flagged prior-month eligibility, or explicit SSI.
-                        prev_in_scope = np.asarray(
-                            person(
-                                "medicaid_ltss_prior_month_student_exclusion_eligible",
-                                prev_p,
-                            ),
-                            dtype=bool,
+                        prev_in_scope = (
+                            np.asarray(
+                                person(
+                                    "medicaid_ltss_prior_month_student_exclusion_eligible",
+                                    prev_p,
+                                ),
+                                dtype=bool,
+                            )
+                            | (person("medicaid_ltss_ssi_income", prev_p) > 0)
+                            | np.asarray(
+                                person(
+                                    "medicaid_ltss_has_section_1619b_ssi_status",
+                                    prev_p,
+                                ),
+                                dtype=bool,
+                            )
                         )
                         if prev_p in ssi_in_ps:
                             prev_in_scope = prev_in_scope | (person("ssi", prev_p) > 0)
@@ -516,6 +576,11 @@ class is_medicaid_ltss_income_eligible(Variable):
                         # infrequent/irregular earned income (up to $30/quarter)
                         # in Rhode Island BEFORE computing prior-month student
                         # exclusion cap consumption.
+                        prev_inf_e_cap = float(
+                            parameters(
+                                prev_p
+                            ).gov.ssa.ssi.income.exclusions.infrequent_or_irregular.earned_quarterly_cap
+                        )
                         prev_inf_e_raw = np.where(
                             st_t == st_vals.RI,
                             _recover_cents(
@@ -530,9 +595,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                             0.0,
                         )
                         prev_inf_e = np.minimum(
-                            prev_inf_e_raw, np.maximum(30.0 - prev_q_e_used, 0.0)
+                            prev_inf_e_raw,
+                            np.maximum(prev_inf_e_cap - prev_q_e_used, 0.0),
                         )
-                        prev_q_e_used = np.minimum(prev_q_e_used + prev_inf_e_raw, 30.0)
+                        prev_q_e_used = np.minimum(
+                            prev_q_e_used + prev_inf_e_raw, prev_inf_e_cap
+                        )
                         prev_e_gross = _recover_cents(
                             max_(
                                 person(
@@ -905,6 +973,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                 b_start = period.offset(-s_off_i, "month")
                 start_assets_ok = np.ones_like(wi_mn_active, dtype=bool)
                 if s_off_i > 0:
+                    bs_p_fin = parameters(
+                        b_start
+                    ).gov.hhs.medicaid.eligibility.long_term_care.financial
                     bs_res_lim = float(
                         parameters(
                             b_start
@@ -921,46 +992,131 @@ class is_medicaid_ltss_income_eligible(Variable):
                         ),
                     )
                     bs_has_cs = person("medicaid_ltss_has_community_spouse", b_start)
-                    bs_age, bs_age_sup = compute_ltss_month_age(
-                        person, b_start, branch_name=branch_name
+                    bs_sp_cents = person(
+                        "medicaid_ltss_community_spouse_countable_resources_cents",
+                        b_start,
                     )
-                    bs_child_exempt = bs_age_sup & (bs_age < 18) & ~bs_has_cs
-                    bs_sp_res = _recover_cents(
-                        person(
-                            "medicaid_ltss_community_spouse_countable_resources",
-                            b_start,
-                        )
+                    bs_sp_res = np.where(
+                        bs_sp_cents >= 0,
+                        np.asarray(bs_sp_cents, dtype=np.float64) / 100.0,
+                        _recover_cents(
+                            person(
+                                "medicaid_ltss_community_spouse_countable_resources",
+                                b_start,
+                            )
+                        ),
                     )
                     bs_csra = _recover_cents(person("medicaid_ltss_csra", b_start))
+                    bs_sim = getattr(person, "simulation", None)
+                    bs_csra_h = (
+                        person.get_holder("medicaid_ltss_csra")
+                        if bs_sim is not None
+                        else None
+                    )
+                    bs_csra_direct = bs_csra_h is not None and (
+                        b_start in bs_csra_h.get_input_periods(branch_name=branch_name)
+                    )
+                    if not bs_csra_direct:
+                        bs_snap_cents = person(
+                            "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents",
+                            b_start,
+                        )
+                        bs_snap_exact = np.minimum(
+                            np.maximum(
+                                (np.asarray(bs_snap_cents, dtype=np.float64) / 100.0)
+                                * float(bs_p_fin.federal.csra.snapshot_share),
+                                float(bs_p_fin.federal.csra.minimum),
+                            ),
+                            float(bs_p_fin.federal.csra.maximum),
+                        )
+                        bs_csra = np.where(bs_snap_cents >= 0, bs_snap_exact, bs_csra)
                     bs_init = person(
                         "medicaid_ltss_is_initial_eligibility_determination", b_start
                     )
-                    bs_await = np.minimum(
-                        np.maximum(
-                            _recover_cents(
-                                person(
-                                    "medicaid_ltss_csra_resources_awaiting_transfer",
-                                    b_start,
-                                )
-                            ),
-                            0.0,
+                    bs_await_cents = person(
+                        "medicaid_ltss_csra_resources_awaiting_transfer_cents", b_start
+                    )
+                    bs_await_raw = np.where(
+                        bs_await_cents >= 0,
+                        np.asarray(bs_await_cents, dtype=np.float64) / 100.0,
+                        _recover_cents(
+                            person(
+                                "medicaid_ltss_csra_resources_awaiting_transfer",
+                                b_start,
+                            )
                         ),
-                        bs_csra,
+                    )
+                    bs_await = np.minimum(np.maximum(bs_await_raw, 0.0), bs_csra)
+                    bs_refusal = np.asarray(
+                        person(
+                            "medicaid_ltss_community_spouse_refusal_exception", b_start
+                        ),
+                        dtype=bool,
+                    )
+                    if np.any(bs_refusal) and bs_sim is not None:
+                        bs_ref_v = bs_sim.tax_benefit_system.variables.get(
+                            "medicaid_ltss_community_spouse_refusal_exception"
+                        )
+                        bs_ref_has_f = bs_ref_v is not None and (
+                            bs_ref_v.get_formula(b_start) is not None
+                            or getattr(bs_ref_v, "adds", None) is not None
+                            or getattr(bs_ref_v, "subtracts", None) is not None
+                        )
+                        bs_ref_h = person.get_holder(
+                            "medicaid_ltss_community_spouse_refusal_exception"
+                        )
+                        bs_ref_in = bs_ref_h is not None and (
+                            b_start
+                            in set(bs_ref_h.get_input_periods(branch_name=branch_name))
+                        )
+                        if not bs_ref_has_f and not bs_ref_in:
+                            bs_refusal = np.zeros_like(bs_refusal, dtype=bool)
+                    bs_own_ok = np.round(bs_own_res, 6) <= np.round(bs_res_lim, 6)
+                    bs_init_ok = (
+                        np.round(bs_own_res + bs_sp_res, 6)
+                        <= np.round(bs_csra + bs_res_lim, 6)
+                    ) | (bs_refusal & bs_own_ok)
+                    bs_cont_ok = np.round(
+                        np.maximum(bs_own_res - bs_await, 0.0), 6
+                    ) <= np.round(bs_res_lim, 6)
+                    bs_pre_1989 = (
+                        person(
+                            "wa_medicaid_ltss_most_recent_institutionalization_start_year",
+                            b_start,
+                        )
+                        >= 1
+                    ) & (
+                        (
+                            person(
+                                "wa_medicaid_ltss_most_recent_institutionalization_start_year",
+                                b_start,
+                            )
+                            * 100
+                            + person(
+                                "wa_medicaid_ltss_most_recent_institutionalization_start_month",
+                                b_start,
+                            )
+                        )
+                        < int(bs_p_fin.wa.csra.maximum_regime_start)
                     )
                     bs_cs_ok = np.where(
-                        bs_init,
-                        np.round(bs_own_res + bs_sp_res, 6)
-                        <= np.round(bs_csra + bs_res_lim, 6),
-                        np.round(np.maximum(bs_own_res - bs_await, 0.0), 6)
-                        <= np.round(bs_res_lim, 6),
+                        bs_pre_1989,
+                        bs_own_ok,
+                        np.where(bs_init, bs_init_ok, bs_cont_ok),
                     )
-                    start_assets_ok = bs_child_exempt | np.where(
-                        bs_has_cs,
-                        bs_cs_ok,
-                        np.round(bs_own_res, 6) <= np.round(bs_res_lim, 6),
-                    )
-                wi_deductible = np.zeros_like(cur_abd_mn_ci, dtype=np.float64)
-                wi_deductible_exp = np.zeros_like(cur_abd_mn_ci, dtype=np.float64)
+                    start_assets_ok = np.where(bs_has_cs, bs_cs_ok, bs_own_ok)
+                # Approved WI State Plan WI-25-0005 p. 90: income increases
+                # occurring after a spenddown deductible is initially certified
+                # are disregarded for the remainder of the 6-month budget
+                # period. Evaluate each month's income, MNIL, incurred medical
+                # expenses, and qualifying institutional projected care across
+                # the 6-month budget, then check certification at any prior
+                # month c < s_off_i (disregarding post-c income increases) or
+                # at the current month c == s_off_i.
+                m_ci_list = []
+                m_mnil_list = []
+                m_incurred_list = []
+                m_proj_list = []
                 for rel in range(-s_off_i, wi_budget_months - s_off_i):
                     m_period = period.offset(rel, "month")
                     _, m_abd_ci, m_coc64, m_exp64, _, _, _ = _abd_mn_month_balance(
@@ -973,20 +1129,45 @@ class is_medicaid_ltss_income_eligible(Variable):
                             m_period
                         ).gov.hhs.medicaid.eligibility.long_term_care.financial.wi.medically_needy.income_level
                     )
-                    wi_deductible = wi_deductible + np.maximum(m_abd_ci - m_mnil, 0.0)
-                    if rel <= 0:
-                        wi_deductible_exp = wi_deductible_exp + m_coc64 + m_exp64
-                    else:
-                        m_is_hosp = np.asarray(
-                            person("medicaid_ltss_is_hospital_inpatient", m_period),
-                            dtype=bool,
-                        )
-                        wi_deductible_exp = wi_deductible_exp + np.where(
-                            m_is_hosp, 0.0, m_coc64
-                        )
-                grp_ok = start_assets_ok & (
-                    np.round(wi_deductible_exp, 6) >= np.round(wi_deductible, 6)
-                )
+                    m_is_hosp = np.asarray(
+                        person("medicaid_ltss_is_hospital_inpatient", m_period),
+                        dtype=bool,
+                    )
+                    m_setting = person("medicaid_ltss_setting", m_period)
+                    # WI-19-0011 p. 30 & 42 CFR § 435.831(g)(1): projected care
+                    # counts only for institutional NF/ICF-IID months (never
+                    # acute hospital stays or explicitly non-institutional
+                    # HCBS/NONE months).
+                    m_proj = np.where(
+                        (m_setting == settings.INSTITUTIONAL) & ~m_is_hosp,
+                        m_coc64,
+                        0.0,
+                    )
+                    m_ci_list.append(m_abd_ci)
+                    m_mnil_list.append(m_mnil)
+                    m_incurred_list.append(m_coc64 + m_exp64)
+                    m_proj_list.append(m_proj)
+                ded_certified = np.zeros_like(wi_mn_active, dtype=bool)
+                for cert_idx in range(s_off_i + 1):
+                    cert_ded = np.zeros_like(cur_abd_mn_ci, dtype=np.float64)
+                    cert_exp = np.zeros_like(cur_abd_mn_ci, dtype=np.float64)
+                    ci_at_cert = m_ci_list[cert_idx]
+                    for j in range(wi_budget_months):
+                        if j <= cert_idx:
+                            eff_ci_j = m_ci_list[j]
+                            cert_exp = cert_exp + m_incurred_list[j]
+                        else:
+                            eff_ci_j = (
+                                np.minimum(m_ci_list[j], ci_at_cert)
+                                if cert_idx < s_off_i
+                                else m_ci_list[j]
+                            )
+                            cert_exp = cert_exp + m_proj_list[j]
+                        cert_ded = cert_ded + np.maximum(eff_ci_j - m_mnil_list[j], 0.0)
+                    ded_certified = ded_certified | (
+                        np.round(cert_exp, 6) >= np.round(cert_ded, 6)
+                    )
+                grp_ok = start_assets_ok & ded_certified
                 wi_ssi_method_ok = np.where(in_grp, grp_ok, wi_ssi_method_ok)
             wi_both_inst = (
                 (person.marital_unit.nb_persons() == 2)
@@ -1062,6 +1243,7 @@ class is_medicaid_ltss_income_eligible(Variable):
             ri_ssi_income_exempt = (
                 (state == states.RI)
                 & (pathway == pathways.SPECIAL_INCOME)
+                & ~person("ri_medicaid_ltss_ssi_requires_reevaluation", period)
                 & (
                     (person("medicaid_ltss_ssi_income", period) > 0)
                     | person("medicaid_ltss_has_section_1619b_ssi_status", period)

@@ -183,6 +183,42 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & (state != states.MI)
             & (state != states.RI)
         )
+        # Rhode Island 210-RICR-50-00-1 § 1.9(A)(1)(a)-(b): SSI-eligible
+        # beneficiaries (cash SSI recipients and confirmed § 1619(b)
+        # beneficiaries) without a group-size or LTSS-related re-evaluation
+        # trigger remain under the $2,000 SSI resource standard rather than
+        # the $4,000 general LTSS resource limit.
+        ri_ssi_group_limit = np.zeros_like(state == states.RI, dtype=bool)
+        if np.any(state == states.RI):
+            ri_sim_r = getattr(person, "simulation", None)
+            ri_bn_r = getattr(ri_sim_r, "branch_name", "default")
+            ri_ssi_h_r = (
+                person.get_holder("ssi")
+                if ri_sim_r is not None
+                and "ssi" in ri_sim_r.tax_benefit_system.variables
+                else None
+            )
+            ri_ssi_in_ps_r = (
+                set(ri_ssi_h_r.get_input_periods(branch_name=ri_bn_r))
+                & set(ri_ssi_h_r.get_known_periods(branch_name=ri_bn_r))
+                if ri_ssi_h_r is not None
+                else set()
+            )
+            ri_ssi_cash_r = np.zeros(person.count, dtype=bool)
+            if period in ri_ssi_in_ps_r:
+                ri_ssi_cash_r = ri_ssi_cash_r | (person("ssi", period) > 0)
+            if period.this_year in ri_ssi_in_ps_r:
+                ri_ssi_cash_r = ri_ssi_cash_r | (person("ssi", period.this_year) > 0)
+            ri_ssi_elig_r = (
+                (person("medicaid_ltss_ssi_income", period) > 0)
+                | person("medicaid_ltss_has_section_1619b_ssi_status", period)
+                | ri_ssi_cash_r
+            )
+            ri_ssi_group_limit = (
+                (state == states.RI)
+                & ri_ssi_elig_r
+                & ~person("ri_medicaid_ltss_ssi_requires_reevaluation", period)
+            )
         resource_limit = select(
             [
                 individual_ssi_resource_state & (assistance_unit_size == 1),
@@ -190,6 +226,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 (state == states.WA) & (assistance_unit_size == 1),
                 (state == states.MS) & (assistance_unit_size == 1),
                 (state == states.MI) & (assistance_unit_size == 1),
+                ri_ssi_group_limit & (assistance_unit_size == 1),
                 (state == states.RI) & (assistance_unit_size == 1),
                 (state == states.PA)
                 & (pathway == pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
@@ -204,6 +241,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 p.wa.resources.individual,
                 p.ms.resources.individual,
                 p.mi.resources.individual,
+                ssi_resource_limit.individual,
                 p.ri.resources.individual,
                 p.pa.resources.mno_individual,
                 p.pa.resources.nmp_individual,
@@ -797,36 +835,8 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             community_spouse_eligible,
         )
         modeled_pathway = pathway != pathways.UNMODELED
-        # Approved WI State Plan SPA WI-20-0016 (Medically Needy Children under
-        # Age 18, MACPro p. 83, superseding TN 13-033 / 20-0013; while ABD
-        # medically needy under WI-25-0005 p. 94 keeps the $2,000 resource
-        # standard for 18-year-olds): all resources are disregarded for
-        # medically needy children strictly under age 18. Only trigger when age
-        # or birth_date is supplied (avoiding treating omitted-age fixtures as
-        # newborns).
-        wi_mn_child_exempt = np.zeros_like(modeled_pathway, dtype=bool)
-        if np.any(
-            (state == states.WI) & (pathway == pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
-        ):
-            from policyengine_us.tools.ltss_mn_inputs import compute_ltss_month_age
-
-            wi_sim = getattr(person, "simulation", None)
-            wi_bn = getattr(wi_sim, "branch_name", "default")
-            wi_age, wi_age_supplied = compute_ltss_month_age(
-                person, period, branch_name=wi_bn
-            )
-            wi_mn_child_exempt = (
-                (state == states.WI)
-                & (pathway == pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
-                & wi_age_supplied
-                & (wi_age < 18)
-            )
-
-        return modeled_pathway & (
-            wi_mn_child_exempt
-            | where(
-                has_community_spouse,
-                community_spouse_eligible,
-                no_community_spouse_eligible,
-            )
+        return modeled_pathway & where(
+            has_community_spouse,
+            community_spouse_eligible,
+            no_community_spouse_eligible,
         )
