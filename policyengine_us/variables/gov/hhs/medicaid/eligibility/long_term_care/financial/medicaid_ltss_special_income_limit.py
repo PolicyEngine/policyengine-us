@@ -25,8 +25,10 @@ class medicaid_ltss_special_income_limit(Variable):
         "Comp. R. & Regs. 1200-13-20-.08(5)(c) and (e)), New Mexico "
         "(N.M. Admin. Code § 8.281.500.17; Approved State Plan p. 152), "
         "South Dakota (S.D. Admin. R. 67:46:04:14), Alaska (Alaska Stat. "
-        "§ 47.07.020(b)(6); 7 AAC 100.502(a)(4)), and Mississippi (23 "
-        "Miss. Admin. Code Pt. 105, R. 7.4) "
+        "§ 47.07.020(b)(6); 7 AAC 100.502(a)(4)), Mississippi (23 "
+        "Miss. Admin. Code Pt. 105, R. 7.4), Oklahoma (Okla. Admin. Code "
+        "§ 317:35-19-20), Kentucky (907 KAR 20:005 § 1(3)), and Arkansas "
+        "(Arkansas Medicaid State Plan § D; MS E-502) "
         "apply 300% of the individual rate; couples in those states and "
         "all other states are unmodeled and receive zero."
     )
@@ -50,6 +52,9 @@ class medicaid_ltss_special_income_limit(Variable):
         "https://sdlegislature.gov/Rules/Administrative/67:46:04:14",
         "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=47.07.020&secEnd=47.07.020",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=26",
+        "https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-for-care-in-nursing-facility.html",
+        "https://www.law.cornell.edu/regulations/kentucky/907-KAR-20-005",
+        "https://humanservices.arkansas.gov/rules/medical-services-policy-manual/",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -82,6 +87,9 @@ class medicaid_ltss_special_income_limit(Variable):
                 (state == states.SD) & (assistance_unit_size == 1),
                 (state == states.AK) & (assistance_unit_size == 1),
                 (state == states.MS) & (assistance_unit_size == 1),
+                (state == states.OK) & (assistance_unit_size == 1),
+                (state == states.KY) & (assistance_unit_size == 1),
+                (state == states.AR) & (assistance_unit_size == 1),
             ],
             [
                 texas_individual_limit,
@@ -104,6 +112,9 @@ class medicaid_ltss_special_income_limit(Variable):
                 p.sd.special_income_limit.rate * fbr.individual,
                 p.ak.special_income_limit.rate * fbr.individual,
                 p.ms.special_income_limit.rate * fbr.individual,
+                p.ok.special_income_limit.rate * fbr.individual,
+                p.ky.special_income_limit.rate * fbr.individual,
+                p.ar.special_income_limit.rate * fbr.individual,
             ],
             default=0,
         )

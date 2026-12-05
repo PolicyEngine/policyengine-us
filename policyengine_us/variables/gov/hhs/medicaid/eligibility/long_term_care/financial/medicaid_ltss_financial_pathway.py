@@ -106,7 +106,28 @@ class medicaid_ltss_financial_pathway(Variable):
         "Mississippi aged, blind, or disabled institutional residents "
         "(23 Miss. Admin. Code Pt. 105, R. 6.3(A)-(B) and R. 7.4: nursing "
         "facility, ICF/IID, or long-term hospitalization >= 30 consecutive "
-        "days) route to SPECIAL_INCOME for individual budgets. For New "
+        "days), Oklahoma aged, blind, or disabled NF/ICF-IID residents "
+        "(OAC 317:35-19-21 and 317:35-9-65; acute hospital stays and "
+        "separation-month minors < 18 [initial or continuing] under OAC "
+        "317:35-9-65 / 317:35-7-36 fail closed), Kentucky aged, blind, or "
+        "disabled NF and acute-care "
+        "hospital >= 30-day residents (907 KAR 20:005 § 1(3)(c)1; ICF/IID via "
+        "ky_medicaid_ltss_is_icf_iid—where § 1(3)(c)3 compares income against "
+        "cost of care when gross income exceeds 300% of SSI, so all flagged "
+        "ICF/IID applicants conservatively fail closed—separation-month "
+        "married non-community-spouse applicants, post-separation "
+        "same-facility ABD couples jointly applying for or receiving "
+        "institutional Medicaid and sharing a room via "
+        "ky_medicaid_ltss_spouses_share_same_room and "
+        "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility "
+        "per MS 3540 p. 273 [continuing same-facility spouses in separate "
+        "rooms, single-applicant shared-room stays, and ABD+MAGI mixed couples "
+        "use individual SPECIAL_INCOME budgeting], and "
+        "separation-month minors < 18 fail closed), and Arkansas aged, blind, "
+        "or disabled NF/ICF-IID residents (AR MS H-111 / E-502; acute "
+        "hospital stays and entry-month dual-institutional couples flagged "
+        "via ar_medicaid_ltss_is_month_of_institutional_entry fail closed) "
+        "route to SPECIAL_INCOME for individual budgets. For New "
         "Jersey and Colorado, "
         "setting models nursing-facility residents only: acute general and "
         "Class A special hospitals excluded from New Jersey's cap under "
@@ -163,6 +184,12 @@ class medicaid_ltss_financial_pathway(Variable):
         "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=47.07.020&secEnd=47.07.020",
         "https://www.law.cornell.edu/regulations/alaska/7-AAC-100.502",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=26",
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=3",
+        "https://apps.legislature.ky.gov/law/kar/titles/907/020/005/",
+        "https://apps.legislature.ky.gov/law/kar/titles/907/020/040/",
+        "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=273",
+        "https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=168",
+        "https://humanservices.arkansas.gov/rules/medical-services-policy-manual/",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -191,13 +218,124 @@ class medicaid_ltss_financial_pathway(Variable):
             & ((state == states.TX) | (state == states.DE))
             & ((assistance_unit_size == 1) | (assistance_unit_size == 2))
         )
-        same_facility_unmodeled_couple = (
-            ((state == states.NJ) | (state == states.GA))
+
+        def _resolve_initial_default_flag(flag_name, marker_name):
+            # CoreSimulation._calculate (hooked in policyengine_us.system)
+            # resolves sparse initial-default timing flags dynamically using
+            # Core's exact formula/adds/subtracts/defined_for semantics.
+            return person(flag_name, period)
+
+        def _is_explicit_flag_true(flag_name, marker_name):
+            raw_flag = np.asarray(person(flag_name, period), dtype=bool)
+            sim_obj = getattr(person, "simulation", None)
+            if sim_obj is None:
+                return np.zeros_like(raw_flag, dtype=bool)
+            b_name = getattr(sim_obj, "branch_name", "default")
+            flag_h = person.get_holder(flag_name)
+            marker_h = person.get_holder(marker_name)
+            if flag_h is None or period not in flag_h.get_input_periods(
+                branch_name=b_name
+            ):
+                return np.zeros_like(raw_flag, dtype=bool)
+            if marker_h is not None and period in marker_h.get_input_periods(
+                branch_name=b_name
+            ):
+                return raw_flag & np.asarray(person(marker_name, period), dtype=bool)
+            return raw_flag
+
+        ky_couple_separation_month = _resolve_initial_default_flag(
+            "ky_medicaid_ltss_is_month_of_institutional_separation",
+            "ky_medicaid_ltss_institutional_separation_explicit_marker",
+        )
+        ky_explicit_sep_unmodeled = (
+            (state == states.KY)
+            & ~person("medicaid_ltss_has_community_spouse", period)
+            & _is_explicit_flag_true(
+                "ky_medicaid_ltss_is_month_of_institutional_separation",
+                "ky_medicaid_ltss_institutional_separation_explicit_marker",
+            )
+        )
+        ky_on_magi_flag = np.asarray(
+            person("ky_medicaid_ltss_receives_magi_medicaid", period), dtype=bool
+        )
+        sim_mc = getattr(person, "simulation", None)
+        b_mc = (
+            getattr(sim_mc, "branch_name", "default")
+            if sim_mc is not None
+            else "default"
+        )
+        ky_magi_h = (
+            person.get_holder("ky_medicaid_ltss_receives_magi_medicaid")
+            if sim_mc is not None
+            else None
+        )
+        ky_magi_mk_h = (
+            person.get_holder("ky_medicaid_ltss_receives_magi_medicaid_explicit_marker")
+            if sim_mc is not None
+            else None
+        )
+        if ky_magi_mk_h is not None and period in ky_magi_mk_h.get_input_periods(
+            branch_name=b_mc
+        ):
+            ky_magi_explicit_row = np.asarray(
+                person(
+                    "ky_medicaid_ltss_receives_magi_medicaid_explicit_marker", period
+                ),
+                dtype=bool,
+            )
+        elif ky_magi_h is not None and period in ky_magi_h.get_input_periods(
+            branch_name=b_mc
+        ):
+            ky_magi_explicit_row = np.ones(person.count, dtype=bool)
+        else:
+            ky_magi_explicit_row = np.zeros(person.count, dtype=bool)
+        mc_h = person.get_holder("medicaid_category") if sim_mc is not None else None
+        ky_cat_is_magi = np.zeros(person.count, dtype=bool)
+        ky_explicit_abd_cat = np.zeros(person.count, dtype=bool)
+        if mc_h is not None and period.this_year in mc_h.get_input_periods(
+            branch_name=b_mc
+        ):
+            mc_val = person("medicaid_category", period.this_year)
+            mc_vals = mc_val.possible_values
+            ky_cat_is_magi = (
+                (mc_val == mc_vals.PREGNANT)
+                | (mc_val == mc_vals.PARENT)
+                | (mc_val == mc_vals.ADULT)
+                | (mc_val == mc_vals.INFANT)
+                | (mc_val == mc_vals.YOUNG_CHILD)
+                | (mc_val == mc_vals.OLDER_CHILD)
+                | (mc_val == mc_vals.YOUNG_ADULT)
+            )
+            ky_explicit_abd_cat = (
+                (mc_val == mc_vals.SSI_RECIPIENT)
+                | (mc_val == mc_vals.SENIOR_OR_DISABLED)
+                | (mc_val == mc_vals.MEDICALLY_NEEDY)
+                | (mc_val == mc_vals.WORKING_DISABLED_BUY_IN)
+            )
+        ky_preg_magi = (
+            person("is_pregnant_for_medicaid", period.this_year)
+            if np.any(state == states.KY)
+            else np.zeros(len(state), dtype=bool)
+        )
+        ky_on_magi_medicaid = ky_cat_is_magi | np.where(
+            ky_magi_explicit_row,
+            ky_on_magi_flag,
+            ky_preg_magi & ~ky_explicit_abd_cat,
+        )
+        ky_abd_medicaid_participant = (
+            person("is_ssi_aged_blind_disabled", period.this_year)
+            & ~ky_on_magi_medicaid
+        )
+        same_facility_unmodeled_couple = ky_explicit_sep_unmodeled | (
+            ((state == states.NJ) | (state == states.GA) | (state == states.KY))
             & (person.marital_unit.nb_persons() == 2)
             & (
-                person.marital_unit(
-                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
-                    period,
+                (
+                    ((state == states.NJ) | (state == states.GA))
+                    & person.marital_unit(
+                        "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
+                        period,
+                    )
                 )
                 | (
                     (state == states.GA)
@@ -206,7 +344,102 @@ class medicaid_ltss_financial_pathway(Variable):
                         period,
                     )
                 )
+                | (
+                    (state == states.KY)
+                    & ~person("medicaid_ltss_has_community_spouse", period)
+                    & (
+                        ky_couple_separation_month
+                        | (
+                            person.marital_unit(
+                                "ky_medicaid_ltss_spouses_share_same_room", period
+                            )
+                            & person.marital_unit(
+                                "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
+                                period,
+                            )
+                            & (
+                                person.marital_unit.sum(ky_abd_medicaid_participant)
+                                >= 2
+                            )
+                        )
+                    )
+                )
             )
+        )
+        # AR DHS MS E-502 & MS H-490: when both spouses enter or reenter a
+        # nursing facility in the same month (excluding acute-care hospital
+        # inpatients and staggered admissions where one spouse was already a
+        # continuing NF resident), the $3,000 couple resource standard applies
+        # for the month of entry (unmodeled couple budget)—including when the
+        # other spouse pays privately or leaves before 30 days—while post-entry
+        # months (including delayed first applications and staggered entries)
+        # evaluate each spouse individually against $2,000.
+        ar_nf_resident = institutional & ~person(
+            "medicaid_ltss_is_hospital_inpatient", period
+        )
+        ar_entry_month = _resolve_initial_default_flag(
+            "ar_medicaid_ltss_is_month_of_institutional_entry",
+            "ar_medicaid_ltss_entry_month_explicit_marker",
+        )
+        ar_same_fac = person.marital_unit(
+            "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
+            period,
+        )
+        ar_both_nf = person.marital_unit.sum(ar_nf_resident) == 2
+        ar_both_entering = person.marital_unit.sum(ar_nf_resident & ar_entry_month) == 2
+        ar_any_continuing_nf = person.marital_unit.any(~ar_entry_month)
+        ar_entry_month_unmodeled_couple = (
+            (state == states.AR)
+            & (person.marital_unit.nb_persons() == 2)
+            & ~person.marital_unit.any(
+                person("medicaid_ltss_is_hospital_inpatient", period)
+            )
+            & (
+                ar_both_entering
+                | (
+                    ~ar_both_nf
+                    & ~ar_any_continuing_nf
+                    & (
+                        ar_same_fac
+                        | ~person("medicaid_ltss_has_community_spouse", period)
+                    )
+                    & ar_entry_month
+                )
+            )
+        )
+        # OAC 317:35-9-65 and 317:35-7-36: Oklahoma deems parental income and
+        # resources through the month of separation for unmarried minors under
+        # age 18 entering NF/ICF-IID from the parental home outside TEFRA.
+        ok_minor_sep_month = _resolve_initial_default_flag(
+            "ok_medicaid_ltss_is_month_of_separation_from_parents",
+            "ok_medicaid_ltss_minor_separation_explicit_marker",
+        )
+        ok_unmodeled_entry_month_minor = (
+            (state == states.OK)
+            & (person("monthly_age", period) < 18)
+            & (person.marital_unit.nb_persons() == 1)
+            & ok_minor_sep_month
+        )
+        # 907 KAR 20:040 § 1 and Kentucky DCBS MS 1820: parental income and
+        # resources are deemed in the separation month (and applicable
+        # retroactive months) for unmarried minors under age 18.
+        ky_minor_sep_month = _resolve_initial_default_flag(
+            "ky_medicaid_ltss_is_month_of_separation_from_parents",
+            "ky_medicaid_ltss_minor_separation_explicit_marker",
+        )
+        ky_unmodeled_entry_month_minor = (
+            (state == states.KY)
+            & (person("monthly_age", period) < 18)
+            & (person.marital_unit.nb_persons() == 1)
+            & ky_minor_sep_month
+        )
+        # 907 KAR 20:005 § 1(3)(c)3: when gross income exceeds 300% of SSI,
+        # Kentucky ICF/IID eligibility compares income against the cost of
+        # care; the screen conservatively fails closed to UNMODELED for all
+        # flagged ICF/IID applicants rather than partially modeling sub-300%
+        # ICF/IID cases.
+        ky_unmodeled_icf_iid = (state == states.KY) & person(
+            "ky_medicaid_ltss_is_icf_iid", period
         )
         sd_same_month_unmodeled_couple = (
             (state == states.SD)
@@ -241,6 +474,8 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.GA)
             | (state == states.ID)
             | (state == states.AZ)
+            | (state == states.OK)
+            | (state == states.AR)
         ) & person("medicaid_ltss_is_hospital_inpatient", period)
         # IDAPA 16.03.05.762: for a non-FSI married couple (no community
         # spouse) where either spouse receives SSI/AABD cash or has an
@@ -370,12 +605,19 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.SD)
                         | (state == states.AK)
                         | (state == states.MS)
+                        | (state == states.OK)
+                        | (state == states.KY)
+                        | (state == states.AR)
                     )
                 )
                 | (state == states.OH)
                 | (state == states.AZ)
             )
             & ~same_facility_unmodeled_couple
+            & ~ar_entry_month_unmodeled_couple
+            & ~ok_unmodeled_entry_month_minor
+            & ~ky_unmodeled_entry_month_minor
+            & ~ky_unmodeled_icf_iid
             & ~sd_same_month_unmodeled_couple
             & ~sd_unmodeled_entry_month_minor
             & ~unmodeled_hospital_inpatient

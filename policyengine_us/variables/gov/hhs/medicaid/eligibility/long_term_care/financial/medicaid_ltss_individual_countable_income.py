@@ -647,6 +647,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         e_no_qit = (
             person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
             | person("or_medicaid_ltss_income_trust_invalid", period)
+            | person("ok_medicaid_ltss_income_trust_invalid", period)
             | hospital_no_qit
             | (state == states.WA)
             | (state == states.CO)
@@ -772,6 +773,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
             | person("co_medicaid_ltss_income_trust_invalid", period)
             | person("or_medicaid_ltss_income_trust_invalid", period)
+            | person("ok_medicaid_ltss_income_trust_invalid", period)
             | (
                 (
                     (state == states.TN)
@@ -1032,6 +1034,9 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         | (state == states.SD)
         | (state == states.AK)
         | (state == states.MS)
+        | (state == states.OK)
+        | (state == states.KY)
+        | (state == states.AR)
     )
     va_aa_excluded = where(
         va_aa_state,
@@ -1042,9 +1047,252 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         0.0,
     )
     in_ssi_raw = _recover_cents(max_(person("medicaid_ltss_ssi_income", period), 0))
+    ky_temp_ssi_raw = _recover_cents(
+        max_(person("ky_medicaid_ltss_temporary_ssi_and_supplements", period), 0)
+    )
+    ky_no_cs = (state == states.KY) & (
+        ~person("medicaid_ltss_has_community_spouse", period)
+    )
     in_ssi_excluded = where(
         state == states.IN,
         np.minimum(in_ssi_raw, np.maximum(unearned - va_aa_excluded, 0.0)),
+        where(
+            ky_no_cs,
+            np.minimum(ky_temp_ssi_raw, np.maximum(unearned - va_aa_excluded, 0.0)),
+            0.0,
+        ),
+    )
+    # Arkansas MS H-112 (eff. 08/29/22) & 20 CFR 416.1103(a)(5)(i)-(ii):
+    # qualifying LTCI medical reimbursements/restricted payments are
+    # month-scoped for Arkansas (preserving Colorado carry-forward on the
+    # shared input); MS H-401 disregards temporary first-3-month
+    # institutional SSI continuation payments.
+    ar_ltci_holder = (
+        person.get_holder("medicaid_ltss_long_term_care_insurance_income")
+        if getattr(person, "simulation", None) is not None
+        else None
+    )
+    ar_ltci_periods = (
+        ar_ltci_holder.get_input_periods(branch_name=branch_name)
+        if ar_ltci_holder is not None
+        else ()
+    )
+    ar_ltci_var = (
+        person.simulation.tax_benefit_system.variables.get(
+            "medicaid_ltss_long_term_care_insurance_income"
+        )
+        if getattr(person, "simulation", None) is not None
+        else None
+    )
+    ar_ltci_abolished = False
+    if ar_ltci_var is not None:
+        if getattr(ar_ltci_var, "is_neutralized", False) or getattr(
+            ar_ltci_var, "is_deleted", False
+        ):
+            ar_ltci_abolished = True
+        else:
+            ar_ltci_end = getattr(ar_ltci_var, "end", None)
+            if ar_ltci_end is not None and str(ar_ltci_end) < str(period.start):
+                ar_ltci_abolished = True
+    if not ar_ltci_abolished:
+        try:
+            _ab_ltci = parameters(period).gov.abolitions
+            if "medicaid_ltss_long_term_care_insurance_income" in _ab_ltci and bool(
+                _ab_ltci["medicaid_ltss_long_term_care_insurance_income"]
+            ):
+                ar_ltci_abolished = True
+        except Exception:
+            pass
+    ar_ltci_has_calc = (
+        ar_ltci_var is not None
+        and not ar_ltci_abolished
+        and (
+            ar_ltci_var.get_formula(period) is not None
+            or bool(getattr(ar_ltci_var, "adds", None))
+            or bool(getattr(ar_ltci_var, "subtracts", None))
+        )
+    )
+    ar_ltci_covering_ps = [
+        sp
+        for sp in ar_ltci_periods
+        if sp != period
+        and sp != period.this_year
+        and sp.start <= period.start
+        and sp.stop >= period.stop
+    ]
+    ar_ltci_has_direct = (
+        period in ar_ltci_periods
+        or period.this_year in ar_ltci_periods
+        or bool(ar_ltci_covering_ps)
+    )
+    ar_ltci_has_period = ar_ltci_has_calc or ar_ltci_has_direct
+    ar_ltci_val = person("medicaid_ltss_long_term_care_insurance_income", period)
+    ar_ltci_abolished = False
+    if ar_ltci_var is not None:
+        if getattr(ar_ltci_var, "is_neutralized", False):
+            ar_ltci_abolished = True
+        else:
+            ar_ltci_end_chk = getattr(ar_ltci_var, "end", None)
+            if ar_ltci_end_chk is not None and str(ar_ltci_end_chk) < str(period.start):
+                ar_ltci_abolished = True
+        if not ar_ltci_abolished:
+            try:
+                ar_ltci_abolished = bool(
+                    parameters(period).gov.abolitions[
+                        "medicaid_ltss_long_term_care_insurance_income"
+                    ]
+                )
+            except Exception:
+                pass
+    if ar_ltci_abolished:
+        ar_ltci_has_period = False
+        ar_ltci_val = np.zeros_like(ar_ltci_val, dtype=np.float32)
+    elif ar_ltci_has_direct:
+        ar_ltci_sim = person.simulation
+        ar_ltci_m_h = (
+            person.get_holder("medicaid_ltss_ltci_explicit_input_marker")
+            if ar_ltci_sim is not None
+            else None
+        )
+        ar_ltci_m_ps = (
+            set(ar_ltci_m_h.get_input_periods(branch_name=branch_name))
+            if ar_ltci_m_h is not None
+            else set()
+        )
+        ar_ltci_m_covering = [
+            sp
+            for sp in ar_ltci_m_ps
+            if sp.start <= period.start and sp.stop >= period.stop
+        ]
+        ar_ltci_unit_matches = (
+            ar_ltci_var is None
+            or getattr(ar_ltci_var, "definition_period", None) == period.unit
+        )
+        if ar_ltci_m_covering and ar_ltci_unit_matches:
+            from policyengine_us.system import _core_latest_input_key
+
+            ar_ltci_exp_mask = np.zeros(ar_ltci_val.shape, dtype=bool)
+            ar_ltci_resolved_val = np.array(ar_ltci_val, dtype=np.float32, copy=True)
+            if period in ar_ltci_m_ps:
+                ex_m_arr = ar_ltci_m_h.get_array(period, branch_name=branch_name)
+                if ex_m_arr is not None:
+                    ar_ltci_exp_mask = np.asarray(ex_m_arr, dtype=bool)
+            ar_ltci_cov_other = sorted(
+                (sp for sp in ar_ltci_m_covering if sp != period),
+                key=lambda sp: _core_latest_input_key(sp, "month"),
+                reverse=True,
+            )
+            ar_ltci_df_mask = None
+            ar_ltci_df_spec = (
+                getattr(ar_ltci_var, "defined_for", None)
+                if ar_ltci_var is not None
+                else None
+            )
+            if ar_ltci_df_spec is not None and ar_ltci_sim is not None:
+                try:
+                    ar_df_name = (
+                        ar_ltci_df_spec
+                        if isinstance(ar_ltci_df_spec, str)
+                        else getattr(ar_ltci_df_spec, "name", None)
+                    )
+                    if ar_df_name is not None:
+                        ar_df_raw = ar_ltci_sim.calculate(
+                            ar_df_name, period, map_to=ar_ltci_var.entity.key
+                        )
+                        ar_df_arr = np.asarray(ar_df_raw)
+                        ar_ltci_df_mask = (
+                            ar_df_arr > 0
+                            if ar_df_arr.dtype.kind in "iuf"
+                            else ar_df_arr.astype(bool)
+                        )
+                except Exception:
+                    ar_ltci_df_mask = None
+            for sp_m in ar_ltci_cov_other:
+                sp_m_arr = ar_ltci_m_h.get_array(sp_m, branch_name=branch_name)
+                if sp_m_arr is None:
+                    continue
+                sp_take = (~ar_ltci_exp_mask) & np.asarray(sp_m_arr, dtype=bool)
+                if ar_ltci_df_mask is not None:
+                    sp_take = sp_take & ar_ltci_df_mask
+                if not np.any(sp_take):
+                    continue
+                if sp_m in ar_ltci_periods and ar_ltci_holder is not None:
+                    sp_v = ar_ltci_holder.get_array(sp_m, branch_name=branch_name)
+                    if sp_v is not None:
+                        ar_ltci_resolved_val = np.where(
+                            sp_take,
+                            np.asarray(sp_v, dtype=np.float32),
+                            ar_ltci_resolved_val,
+                        )
+                        ar_ltci_exp_mask = ar_ltci_exp_mask | sp_take
+                elif sp_m.unit != "month" and period in ar_ltci_periods:
+                    ar_ltci_exp_mask = ar_ltci_exp_mask | sp_take
+            ar_ltci_val = ar_ltci_resolved_val
+            if np.any(~ar_ltci_exp_mask):
+                if ar_ltci_has_calc:
+                    ar_ltci_end = getattr(ar_ltci_var, "end", None)
+                    ar_ltci_default = float(getattr(ar_ltci_var, "default_value", 0.0))
+                    if ar_ltci_end is not None and str(ar_ltci_end) < str(period.start):
+                        ar_ltci_fb = np.full(
+                            ar_ltci_val.shape, ar_ltci_default, dtype=np.float32
+                        )
+                    else:
+                        ar_ltci_df = getattr(ar_ltci_var, "defined_for", None)
+                        ar_ltci_df_mask = None
+                        ar_ltci_skip = False
+                        if ar_ltci_df is not None:
+                            ar_ltci_df_mask = (
+                                ar_ltci_sim.calculate(
+                                    ar_ltci_df, period, map_to="person"
+                                )
+                                > 0
+                            )
+                            ar_ltci_skip = bool(np.all(~ar_ltci_df_mask))
+                        if ar_ltci_skip:
+                            ar_ltci_fb = np.full(
+                                ar_ltci_val.shape, ar_ltci_default, dtype=np.float32
+                            )
+                        else:
+                            from policyengine_core.simulations.simulation import (
+                                _formula_simulation,
+                            )
+
+                            _ltci_tok = _formula_simulation.set(ar_ltci_sim)
+                            try:
+                                _ltci_raw_fb = ar_ltci_sim._run_formula(
+                                    ar_ltci_var, person, period
+                                )
+                            finally:
+                                _formula_simulation.reset(_ltci_tok)
+                            if _ltci_raw_fb is None:
+                                _ltci_raw_fb = np.full(
+                                    ar_ltci_val.shape, ar_ltci_default, dtype=np.float32
+                                )
+                            if ar_ltci_df_mask is not None:
+                                _ltci_raw_fb = np.where(
+                                    ar_ltci_df_mask, _ltci_raw_fb, ar_ltci_default
+                                )
+                            ar_ltci_fb = np.asarray(
+                                ar_ltci_sim._cast_formula_result(
+                                    _ltci_raw_fb, ar_ltci_var
+                                ),
+                                dtype=np.float32,
+                            )
+                    ar_ltci_val = where(ar_ltci_exp_mask, ar_ltci_val, ar_ltci_fb)
+                else:
+                    ar_ltci_val = where(ar_ltci_exp_mask, ar_ltci_val, np.float32(0.0))
+    ar_ltci_raw = _recover_cents(
+        max_(ar_ltci_val if ar_ltci_has_period else np.zeros_like(ar_ltci_val), 0)
+    )
+    ar_other_excluded_raw = _recover_cents(
+        max_(person("ar_medicaid_ltss_excluded_income", period), 0)
+    )
+    ar_ltci_excluded = where(
+        state == states.AR,
+        np.minimum(
+            ar_ltci_raw + ar_other_excluded_raw,
+            np.maximum(unearned - va_aa_excluded - in_ssi_excluded, 0.0),
+        ),
         0.0,
     )
     federal_non_income_raw = _recover_cents(
@@ -1060,12 +1308,18 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         | (state == states.SD)
         | (state == states.AK)
         | (state == states.MS)
+        | (state == states.OK)
+        | (state == states.KY)
+        | (state == states.AR)
     )
     federal_non_income_excluded = where(
         federal_non_income_state,
         np.minimum(
             federal_non_income_raw,
-            np.maximum(unearned - va_aa_excluded - in_ssi_excluded, 0.0),
+            np.maximum(
+                unearned - va_aa_excluded - in_ssi_excluded - ar_ltci_excluded,
+                0.0,
+            ),
         ),
         0.0,
     )
@@ -1239,6 +1493,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             - oregon_excluded
             - va_aa_excluded
             - in_ssi_excluded
+            - ar_ltci_excluded
             - federal_non_income_excluded
             - in_ltci_excluded
             - az_interest_div_excluded
