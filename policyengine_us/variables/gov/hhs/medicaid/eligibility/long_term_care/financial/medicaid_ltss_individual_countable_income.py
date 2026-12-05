@@ -918,9 +918,64 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         _recover_cents_az(unearned_raw_val),
         _recover_cents(unearned_raw_val),
     )
-    gross_earned_f64 = _recover_cents(
-        max_(person("medicaid_ltss_gross_earned_income", period), 0)
-    )
+    gross_earned_raw = person("medicaid_ltss_gross_earned_income", period)
+    gross_earned_f64 = _recover_cents(max_(gross_earned_raw, 0))
+    _sim_ge = getattr(person, "simulation", None)
+    if _sim_ge is not None and not _has_direct_input(
+        "medicaid_ltss_gross_earned_income", period
+    ):
+        _ge_h = person.get_holder("medicaid_ltss_gross_earned_income")
+        _ge_c = getattr(_ge_h, "_ltss_exact64_cache", None)
+        if isinstance(_ge_c, dict):
+            _ge_hit = _ge_c.get(
+                (
+                    id(_sim_ge),
+                    branch_name,
+                    period,
+                    getattr(_sim_ge, "_inputs_set", 0),
+                    getattr(_sim_ge, "_ltss_drop_gen", 0),
+                )
+            )
+            if _ge_hit is not None and np.array_equal(
+                np.asarray(gross_earned_raw, dtype=np.float32),
+                _ge_hit[0],
+                equal_nan=True,
+            ):
+                gross_earned_f64 = np.maximum(_ge_hit[1], 0.0)
+                if not _has_direct_input(
+                    "medicaid_ltss_qit_adjusted_earned_income", period
+                ) and _is_unmodified_baseline(
+                    "medicaid_ltss_qit_adjusted_earned_income", period
+                ):
+                    _qit_e_dep = _recover_cents(
+                        max_(
+                            person(
+                                "medicaid_ltss_earned_income_deposited_to_qit",
+                                period,
+                            ),
+                            0,
+                        )
+                    )
+                    _qit_e_ex = _recover_cents(
+                        max_(
+                            person(
+                                "medicaid_ltss_exempt_earned_income_deposited_to_qit",
+                                period,
+                            ),
+                            0,
+                        )
+                    )
+                    _qit_e_net = np.minimum(
+                        np.maximum(_qit_e_dep - _qit_e_ex, 0.0),
+                        gross_earned_f64,
+                    )
+                    _exact_e_qit = np.maximum(gross_earned_f64 - _qit_e_net, 0.0)
+                    earned = where(
+                        np.asarray(earned_raw_val, dtype=np.float32)
+                        == _exact_e_qit.astype(np.float32),
+                        _exact_e_qit,
+                        earned,
+                    )
     gross_unearned_f64 = _recover_cents(
         max_(person("medicaid_ltss_gross_unearned_income", period), 0)
     )
@@ -1212,13 +1267,13 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                     _exact_annual_64("employment_income", recover_fn=_recover_cents_az),
                     0.0,
                 )
-                pretax_tn_nm = np.maximum(
-                    _exact_annual_64(
-                        "pre_tax_health_insurance_premiums",
-                        recover_fn=_recover_cents_az,
-                    ),
-                    0.0,
-                )
+                pretax_tn_nm_sum = np.zeros_like(earned, dtype=np.float64)
+                for pt_src in fica_pretax_sources:
+                    if pt_src in tbs_vars:
+                        pretax_tn_nm_sum = pretax_tn_nm_sum + _exact_annual_64(
+                            pt_src, recover_fn=_recover_cents_az
+                        )
+                pretax_tn_nm = np.maximum(pretax_tn_nm_sum, 0.0)
                 tn_nm_earned_sum = tn_nm_earned_sum - np.minimum(
                     wages_tn_nm, pretax_tn_nm
                 )
@@ -1567,13 +1622,15 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                     _exact_annual_64("employment_income", recover_fn=_recover_cents_az),
                     0.0,
                 )
-                az_pretax = np.maximum(
-                    _exact_annual_64(
-                        "pre_tax_health_insurance_premiums",
-                        recover_fn=_recover_cents_az,
-                    ),
-                    0.0,
-                )
+                az_pretax_sum = np.zeros_like(earned, dtype=np.float64)
+                for pt_src in parameters(
+                    year
+                ).gov.irs.gross_income.fica_pre_tax_contributions:
+                    if pt_src in tbs_vars:
+                        az_pretax_sum = az_pretax_sum + _exact_annual_64(
+                            pt_src, recover_fn=_recover_cents_az
+                        )
+                az_pretax = np.maximum(az_pretax_sum, 0.0)
                 az_earned_sum = az_earned_sum - np.minimum(az_wages, az_pretax)
         if az_all_earned_vars or az_ssi_e_any_overridden:
             try:
@@ -2606,8 +2663,11 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         ),
         non_de_budget,
     )
+    nm_married_individual = married_individual | person(
+        "nm_medicaid_ltss_is_married", period
+    )
     non_de_budget = where(
-        (state == states.NM) & married_individual & has_cs_income,
+        (state == states.NM) & nm_married_individual & has_cs_income,
         np.minimum(non_de_budget, cp_post_qit),
         non_de_budget,
     )

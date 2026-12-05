@@ -5279,3 +5279,66 @@
     medicaid_ltss_gross_earned_income: [0, 0, 0, 3_500, 2_770.50, 2_770.50, 2_770.50]
     medicaid_ltss_individual_countable_income: [3_000, 2_900, 0, 3_500, 2_770.50, 2_770.50, 2_770.50]
     is_medicaid_ltss_income_eligible: [false, true, true, false, true, true, true]
+
+- name: Batch 4 Round-63 policy vectors (AZ/TN/NM dependent-care exclusion, under-$400 NESE 0.9235 factor, NM singleton marriage CP split)
+  period: 2026-07
+  absolute_error_margin: 0.02
+  input:
+    people:
+      az_dep_care_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 36_000}
+        dependent_care_employer_benefits: {2026: 1_200}
+      tn_dep_care_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 36_000}
+        dependent_care_employer_benefits: {2026: 1_200}
+      nm_dep_care_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 36_000}
+        dependent_care_employer_benefits: {2026: 1_200}
+      tn_nese_under400_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 35_400}
+        self_employment_income: {2026: 399}
+      nm_singleton_married_cp_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        nm_medicaid_ltss_is_married: true
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_community_spouse_countable_income: 1_000
+    marital_units:
+      m1: {members: [az_dep_care_pass]}
+      m2: {members: [tn_dep_care_pass]}
+      m3: {members: [nm_dep_care_pass]}
+      m4: {members: [tn_nese_under400_pass]}
+      m5: {members: [nm_singleton_married_cp_pass]}
+    households:
+      h1: {members: [az_dep_care_pass], state_code: {2026: AZ}}
+      h2: {members: [tn_dep_care_pass], state_code: {2026: TN}}
+      h3: {members: [nm_dep_care_pass], state_code: {2026: NM}}
+      h4: {members: [tn_nese_under400_pass], state_code: {2026: TN}}
+      h5: {members: [nm_singleton_married_cp_pass], state_code: {2026: NM}}
+  output:
+    medicaid_ltss_gross_earned_income: [2_900, 2_900, 2_900, 2_980.71, 0]
+    medicaid_ltss_individual_countable_income: [2_900, 2_900, 2_900, 2_980.71, 2_500]
+    is_medicaid_ltss_income_eligible: [true, true, true, true, true]

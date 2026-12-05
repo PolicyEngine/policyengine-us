@@ -1182,6 +1182,57 @@ def _resolve_snapshot_exact64(
                         still_valid = False
             if not still_valid:
                 cached_entry = None
+        if cached_entry is None and snap_h is not None:
+            if target_period in snap_h.get_known_periods(
+                branch_name=branch_name
+            ) and target_period not in snap_h.get_input_periods(
+                branch_name=branch_name
+            ):
+                inherited_arr = snap_h.get_array(target_period, branch_name=branch_name)
+                if inherited_arr is not None:
+                    inherited_f32 = np.broadcast_to(
+                        np.asarray(inherited_arr, dtype=np.float32), shape
+                    )
+                    matched_exact64 = None
+                    if isinstance(probe_cache, dict):
+                        for pk, pv in probe_cache.items():
+                            if (
+                                len(pk) == 7
+                                and pk[2] == target_period
+                                and pk[5] == id(snap_v)
+                                and pk[6] == id(snap_fn)
+                                and not pv[0]
+                                and pv[4] is cur_params_at
+                                and pv[3] is not None
+                                and np.array_equal(
+                                    inherited_f32,
+                                    np.broadcast_to(
+                                        np.asarray(pv[3], dtype=np.float32), shape
+                                    ),
+                                    equal_nan=True,
+                                )
+                            ):
+                                matched_exact64 = pv[1].copy()
+                                break
+                    if matched_exact64 is None:
+                        matched_exact64 = _apply_precision_residual64(
+                            person,
+                            target_period,
+                            inherited_arr,
+                            snap_var_name,
+                            parameters=parameters,
+                        )
+                    probe_exact64 = np.broadcast_to(
+                        np.asarray(matched_exact64, dtype=np.float64), shape
+                    ).copy()
+                    snap_has_calc = True
+                    cached_entry = (
+                        False,
+                        probe_exact64.copy(),
+                        False,
+                        inherited_f32.copy(),
+                        cur_params_at,
+                    )
         if cached_entry is not None:
             cached_was_none, cached_exact64, _, _, _ = cached_entry
             if cached_was_none:
@@ -1974,7 +2025,7 @@ class medicaid_ltss_csra(Variable):
                                 id(_sf_fs),
                             )
                         )
-                        if _ce_fs is not None and _ce_fs[0]:
+                        if _ce_fs is not None:
                             from policyengine_core.simulations.simulation import (
                                 _untraced as _untraced_fs,
                             )
@@ -1982,7 +2033,18 @@ class medicaid_ltss_csra(Variable):
                             if _ce_fs[4] is _untraced_fs(
                                 _sim_fs.tax_benefit_system.parameters
                             )(period):
-                                if _ce_fs[3] is not None:
+                                if not _ce_fs[0]:
+                                    if _ce_fs[3] is not None:
+                                        _reused_uncached_snap = np.broadcast_to(
+                                            np.asarray(_ce_fs[3], dtype=np.float32),
+                                            (person.count,),
+                                        ).copy()
+                                    elif _ce_fs[1] is not None:
+                                        _reused_uncached_snap = np.broadcast_to(
+                                            np.asarray(_ce_fs[1], dtype=np.float32),
+                                            (person.count,),
+                                        ).copy()
+                                elif _ce_fs[3] is not None:
                                     _reused_uncached_snap = _ce_fs[3]
                                 else:
                                     _fs_in_ps = [
