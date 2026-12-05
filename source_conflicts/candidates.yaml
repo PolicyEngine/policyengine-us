@@ -22698,3 +22698,55 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11808
   state: ruled
   note: Federal SSI same-room institutional couple deeming governs over broader couple phrasing in MO DSS MHABD Manual Appendix K p. 4.
+- id: us-mn:medicaid-ltss-garnished-child-support-overlap-cap
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: When court-ordered garnished child support overlaps with a minor-child family allowance under Minn. Stat. section 256B.0575 subd. 1(a)(5), does Minn. Stat. section 256B.35 subd. 1(c) cap the non-overlapping remainder at $250/month or does MN DHS EPM section 2.4.2.5.1 reduce the $250 cap itself by the family allocation?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. section 256B.35 subd. 1(c) (court-ordered garnished child support up to $250/month to the extent not included in section 256B.0575 subd. 1(a)(5))
+    url: https://www.revisor.mn.gov/statutes/cite/256B.35
+  - kind: manual
+    citation: MN DHS Eligibility Policy Manual section 2.4.2.5.1 (Court-Ordered Child Support)
+    url: https://hcopub.dhs.state.mn.us/epm/2_4_2_5_1.htm
+  readings:
+    statute: Minn. Stat. section 256B.35 subd. 1(c) allows garnished child support up to $250/month to the extent that the deduction is not included in the family allowance under section 256B.0575 subd. 1(a)(5), yielding min(max(garnished - family_overlap, 0), $250).
+    other: MN DHS EPM section 2.4.2.5.1 allows only the difference between the calculated family allocation and $250 (max($250 - family_allocation, 0)).
+  example: A July 2026 Minnesota LTC resident with $6,432 gross income, $6,000 care cost, $132 PNA, $500 garnished child support, and $100 actually deducted as a family allocation for the same child gets $250 under Minn. Stat. section 256B.35 subd. 1(c) ($6,432 - $132 - $100 - $250 = $5,950 <= $6,000 PASS), whereas EPM section 2.4.2.5.1 allows only $150 ($6,050 > $6,000 FAIL).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/mn_medicaid_ltss_garnished_child_support.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11808
+  state: ruled
+  note: Statutory Minn. Stat. section 256B.35 subd. 1(c) (subtracting the overlapping family allowance from garnished support before applying the $250 cap) governs over MN DHS EPM section 2.4.2.5.1.
+- id: us-mn:medicaid-ltss-home-maintenance-allowance-stacking
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a Minnesota institutional resident qualifying for the 3-month 100% FPG home maintenance allocation under Minn. Stat. section 256B.0575 subd. 1(b), does the statute deduct both the paragraph (a)(1) personal needs allowance ($132) and the paragraph (b) home maintenance allocation ($1,330 in July 2026), or does MN DHS EPM section 2.4.2.5.1 combine them into a single $1,330 allowance?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. section 256B.0575 subd. 1(a)(1) and (b) (separate institutional deductions in paragraphs (a) and (b))
+    url: https://www.revisor.mn.gov/statutes/cite/256B.0575
+  - kind: manual
+    citation: MN DHS Eligibility Policy Manual section 2.4.2.5.1 and Appendix F (combined Home Maintenance Allowance replacing PNA)
+    url: https://hcopub.dhs.state.mn.us/epm/2_4_2_5_1.htm
+  readings:
+    statute: Minn. Stat. section 256B.0575 subd. 1 states that income exceeding the deductions in paragraphs (a) and (b) is applied to the cost of institutional care, deducting both the paragraph (a)(1) personal needs allowance ($132 in 2026) and the paragraph (b) 100% FPG home maintenance allocation ($1,330 eff. July 1, 2026) for $1,462 total.
+    other: MN DHS EPM section 2.4.2.5.1 treats the Appendix F Home Maintenance Allowance ($1,330) as combining the home maintenance amount with the PNA so the resident receives $1,330 total rather than $132 + $1,330.
+  example: A qualifying July 2026 Minnesota short-term institutional resident with $7,400 gross income and $6,000 care cost has $5,938 spenddown under Minn. Stat. section 256B.0575 subd. 1 ($7,400 - $132 PNA - $1,330 HMA <= $6,000 PASS), whereas EPM section 2.4.2.5.1 yields $6,070 ($7,400 - $1,330 > $6,000 FAIL).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/mn_medicaid_ltss_is_short_term_return_home.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11808
+  state: ruled
+  note: Statutory Minn. Stat. section 256B.0575 subd. 1 (deducting both paragraph (a)(1) PNA and paragraph (b) HMA) governs over MN DHS EPM section 2.4.2.5.1's combined single-allowance reading.

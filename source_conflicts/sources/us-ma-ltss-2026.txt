@@ -32,7 +32,7 @@ Extraction: Verbatim text extracted via pypdf/pdftotext from official Massachuse
 (1) Assessment.
 (a) Requirement. The MassHealth agency completes an assessment of the total value of a couple's combined countable assets and computes the community spouse's asset allowance as of the date of the beginning of the most recent continuous period of institutionalization of one spouse."
 
-=== 130 CMR 520.016(B)(2): Determination of Eligibility for the Institutionalized Spouse (verbatim; 520.016(B)(1)(b)-(d) assessment request and appeal provisions omitted) ===
+=== 130 CMR 520.016(B)(2): Determination of Eligibility for the Institutionalized Spouse (verbatim; 520.016(B)(1)(b)-(c) assessment request and appeal provisions omitted) ===
 "(2) Determination of Eligibility for the Institutionalized Spouse. At the time that the institutionalized spouse applies for MassHealth Standard, the MassHealth agency must determine the couple's current total countable assets, regardless of the form of ownership between the couple, and the amount of assets allowed for the community spouse as follows. The community spouse's asset allowance is not considered available to the institutionalized spouse when determining the institutionalized spouse's eligibility for MassHealth Standard.
 (a) Deduct the community spouse's asset allowance, based on countable assets as of the date of the beginning of the most recent continuous period of institutionalization of the institutionalized spouse, from the remaining assets. The community spouse's asset allowance is the greatest of the following amounts:
 1. the combined total countable assets of the institutionalized spouse and the community spouse, not to exceed $109,560;

@@ -7,10 +7,15 @@ class mn_medicaid_ltss_is_short_term_return_home(Variable):
     definition_period = MONTH
     label = "Minnesota Medicaid LTSS certified short-term return home (<= 3 months)"
     documentation = (
-        "Whether a single Minnesota institutional resident with no community "
-        "spouse is certified likely to return home within three months, "
-        "qualifying for the 100% FPG home maintenance allowance under Minn. "
-        "Stat. § 256B.0575 subd. 1(a)(4) and MN DHS EPM 2.4.2.5.1."
+        "Whether a Minnesota institutional resident meets all statutory "
+        "requirements for the 3-month 100% FPG home maintenance allocation "
+        "under Minn. Stat. § 256B.0575, subd. 1(b)(1)-(3): (1) physician, "
+        "APRN, or PA certification that the stay is expected to be three "
+        "calendar months or less; (2) actual expenses of maintaining a "
+        "residence in the community; and (3) either not living together with "
+        "a spouse or paragraph (a) family member at admission, or entering an "
+        "LTCF on the same date as the resident's spouse (allocated to the "
+        "single most advantageous spouse)."
     )
     reference = ("https://www.revisor.mn.gov/statutes/cite/256B.0575",)
     default_value = False

@@ -2994,3 +2994,85 @@
       - UNMODELED
       - UNMODELED
       - UNMODELED
+
+- name: Batch 13 Round 6 — MO singleton blind-only 17-year-old with explicit federal ABD flag fails closed as UNMODELED (MO-23-0030 § G).
+  period: 2026-07
+  input:
+    people:
+      mo_blind_17_singleton:
+        age: {2026: 17}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m1: {members: [mo_blind_17_singleton]}
+    households:
+      h: {members: [mo_blind_17_singleton], state_code: {2026: MO}}
+  output:
+    medicaid_ltss_financial_pathway:
+      - UNMODELED
+
+- name: Batch 13 Round 6 — MO short-stay disabled minor parental-deeming guard (MO DSS § 0815.065.00), MN SMRT disability pathway activation, and mixed MA/MN/MO ABD & birthday-month isolation.
+  period: 2026-07
+  input:
+    people:
+      mo_short_stay_minor_unmodeled:
+        age: {2026: 16}
+        meets_ssi_disability_criteria: {2026: true}
+        mo_medicaid_ltss_minor_treated_as_living_with_parents: true
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      mo_long_stay_minor_modeled:
+        age: {2026: 16}
+        meets_ssi_disability_criteria: {2026: true}
+        mo_medicaid_ltss_minor_treated_as_living_with_parents: false
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      mn_smrt_55_modeled:
+        age: {2026: 55}
+        mn_medicaid_ltss_has_ssa_or_smrt_disability_certification: true
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ma_explicit_abd_false_unmodeled:
+        age: {2026: 40}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      mn_bday_jul20_65_modeled:
+        birth_year: {2026: 1961}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 20}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      mo_annual_ssdi_55_modeled:
+        age: {2026: 55}
+        social_security_disability: {2026: 24_000}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m1: {members: [mo_short_stay_minor_unmodeled]}
+      m2: {members: [mo_long_stay_minor_modeled]}
+      m3: {members: [mn_smrt_55_modeled]}
+      m4: {members: [ma_explicit_abd_false_unmodeled]}
+      m5: {members: [mn_bday_jul20_65_modeled]}
+      m6: {members: [mo_annual_ssdi_55_modeled]}
+    households:
+      h_mo: {members: [mo_short_stay_minor_unmodeled, mo_long_stay_minor_modeled, mo_annual_ssdi_55_modeled], state_code: {2026: MO}}
+      h_mn: {members: [mn_smrt_55_modeled, mn_bday_jul20_65_modeled], state_code: {2026: MN}}
+      h_ma: {members: [ma_explicit_abd_false_unmodeled], state_code: {2026: MA}}
+  output:
+    medicaid_ltss_financial_pathway:
+      - UNMODELED
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - UNMODELED
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY

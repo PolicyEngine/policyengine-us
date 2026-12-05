@@ -3852,7 +3852,23 @@ class is_medicaid_ltss_income_eligible(Variable):
         )
         p_fica_ma = parameters(period).gov.irs.payroll
         ma_ss_cap_ann = float(p_fica_ma.social_security.cap)
-        ma_default_fica64 = np.minimum(cur_mn_earned64, ma_ss_cap_ann) * float(
+        ma_ytd_prior_earned64 = np.zeros(person.count, dtype=np.float64)
+        if period.start.month > 1 and np.any(
+            (state == states.MA)
+            & (~cur_b11_ov_active)
+            & (ma_wh_in64 < 0.0)
+            & (cur_mn_earned64 > 0.0)
+        ):
+            for _pm_ma in range(1, period.start.month):
+                _prev_p_ma = period.offset(_pm_ma - period.start.month, "month")
+                _prev_e_ma, _ = compute_medicaid_ltss_gross_earned_effective64(
+                    person, _prev_p_ma, parameters, branch_name=branch_name
+                )
+                ma_ytd_prior_earned64 = ma_ytd_prior_earned64 + np.maximum(
+                    _prev_e_ma, 0.0
+                )
+        ma_ss_cap_rem = np.maximum(ma_ss_cap_ann - ma_ytd_prior_earned64, 0.0)
+        ma_default_fica64 = np.minimum(cur_mn_earned64, ma_ss_cap_rem) * float(
             p_fica_ma.social_security.rate.employee
         ) + cur_mn_earned64 * float(p_fica_ma.medicare.rate.employee)
         ma_withhold64 = np.where(
@@ -4124,14 +4140,19 @@ class is_medicaid_ltss_income_eligible(Variable):
                 for j in members_mn:
                     mn_short_term_eff[j] = j == best_idx
         mn_hma64 = np.where(mn_short_term_eff, mn_hma_amt, 0.0)
-        mn_personal_alloc64 = np.maximum(mn_pna64, mn_hma64)
+        # Minn. Stat. § 256B.0575, subd. 1(a)(1) & (b): deduct BOTH the
+        # personal needs allowance under § 256B.35 and the paragraph (b)
+        # home maintenance allocation (statute-first over MN EPM § 2.4.2.5.1's
+        # combined HMA replacing PNA; see
+        # us-mn:medicaid-ltss-home-maintenance-allowance-stacking).
+        mn_personal_alloc64 = mn_pna64 + mn_hma64
         mn_spenddown64 = np.maximum(
             cur_wi_gross_ci - mn_personal_alloc64 - mn_non_pers_ded64,
             0.0,
         )
-        # Minn. Stat. § 256B.056, subd. 5c(a) (eff. July 1, 2022) & MN EPM
-        # § 2.3.3.3.2.2: community MA-ABD income and spenddown standard is
-        # 100% FPG (already incorporating the $20 general disregard, so no
+        # Minn. Stat. § 256B.056, subd. 5c(b)(2) (via subd. 4(a)), subd. 1b, &
+        # MN EPM § 2.3.3.3.2.2: community MA-ABD income and spenddown standard
+        # is 100% FPG (already incorporating the $20 general disregard, so no
         # separate $20 disregard is taken). From January 1 through June 30,
         # the current-year RSDI COLA increase is disregarded in community
         # MA-ABD income calculations (never July-Dec or in LTC calculations).
@@ -4148,16 +4169,41 @@ class is_medicaid_ltss_income_eligible(Variable):
             else np.zeros(person.count, dtype=np.float64)
         )
         # Compute MN community countable income without the extra $20 general
-        # disregard (retaining SSI earned disregards: $65 + IRWE + 1/2 + BWE).
+        # disregard, enforcing SSI claimant qualification on IRWE and BWE
+        # (20 CFR § 416.1112(c)(6),(8); MN EPM § 2.3.3.3.2.2).
         mn_comm_unearned64 = np.maximum(
             cur_wi_gross_ci - cur_mn_earned64 - mn_ssi_excl64 - mn_rsdi_cola64,
             0.0,
         )
         mn_comm_irwe64 = _recover_cents(
-            max_(person("medicaid_ltss_impairment_related_work_expenses", period), 0)
+            max_(
+                person(
+                    "medicaid_ltss_excluded_impairment_related_work_expenses", period
+                ),
+                0,
+            )
         )
-        mn_comm_bwe64 = _recover_cents(
-            max_(person("medicaid_ltss_blind_work_expenses", period), 0)
+        mn_comm_month_age, _ = compute_ltss_month_age(
+            person, period, branch_name=branch_name
+        )
+        mn_comm_aged_thr = float(
+            parameters(period).gov.ssa.ssi.eligibility.aged_threshold
+        )
+        mn_comm_bwe_elig = np.asarray(
+            person("is_blind", period.this_year), dtype=bool
+        ) & (
+            (mn_comm_month_age < mn_comm_aged_thr)
+            | np.asarray(
+                person("medicaid_ltss_received_blind_payments_before_age_65", period),
+                dtype=bool,
+            )
+        )
+        mn_comm_bwe64 = np.where(
+            mn_comm_bwe_elig,
+            _recover_cents(
+                max_(person("medicaid_ltss_blind_work_expenses", period), 0)
+            ),
+            0.0,
         )
         mn_comm_earned_net64 = np.maximum(
             0.5 * np.maximum(cur_mn_earned64 - 65.0 - mn_comm_irwe64, 0.0)

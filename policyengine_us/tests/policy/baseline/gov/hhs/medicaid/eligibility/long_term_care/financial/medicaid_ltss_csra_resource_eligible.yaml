@@ -5322,7 +5322,9 @@
         medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 2, 2026-07: 2}
         medicaid_ltss_individual_countable_resources: {2026-06: 6_129.70, 2026-07: 6_295.50}
       mo_dual_inst_over_a:
-        # One cent above MO statutory couple limits: Jan-Jun $12,259.41 FAIL, Jul $12,591.01 FAIL.
+        # One cent above MO statutory couple limits: Jan-Jun $12,259.41, Jul $12,591.01;
+        # spouse A exceeds both couple and individual limits (FAIL), while spouse B at exact
+        # individual limit ($6,129.70 / $6,295.50) remains eligible individually per 42 C.F.R. § 435.602(a)(2)(iv).
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
@@ -5356,8 +5358,8 @@
       h_mo: {members: [mo_jul_stepup, mo_exact_stat_limit_pass, mo_over_stat_limit_fail, mo_50pct_csra_pass, mo_dual_inst_spouse_a, mo_dual_inst_spouse_b, mo_dual_inst_over_a, mo_dual_inst_over_b], state_code: {2026: MO}}
   output:
     medicaid_ltss_csra_resource_eligible:
-      2026-06: [false, false, false, false, false, false, false, true, true, false, false]
-      2026-07: [true, true, false, true, true, false, true, true, true, false, false]
+      2026-06: [false, false, false, false, false, false, false, true, true, false, true]
+      2026-07: [true, true, false, true, true, false, true, true, true, false, true]
 
 - name: "Batch 13 Round 4 — Massachusetts snapshot-capped CSRA (130 CMR 520.016(B)(2)) and Missouri singleton assistance-unit size 2 rejection."
   period: 2026-07
@@ -5484,3 +5486,30 @@
       h_mo: {members: [mo_sep_fac_a_fail, mo_sep_fac_b_fail, mo_sep_fac_ind_a_fail, mo_sep_fac_ind_b_pass], state_code: {2026: MO}}
   output:
     medicaid_ltss_csra_resource_eligible: [true, true, false, false, false, false, true]
+
+- name: Batch 13 Round 6 — Missouri same-room institutional spouses retain more advantageous individual $6,295.50 budget when combined $12,591.01 exceeds pooled $12,591 limit (42 C.F.R. § 435.602(a)(2)(iv)).
+  period: 2026-07
+  input:
+    people:
+      mo_sr_fail_6295_51:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 6_295.51
+      mo_sr_pass_6295_50:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 6_295.50
+    marital_units:
+      m1:
+        members: [mo_sr_fail_6295_51, mo_sr_pass_6295_50]
+        mo_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+    households:
+      h: {members: [mo_sr_fail_6295_51, mo_sr_pass_6295_50], state_code: {2026: MO}}
+  output:
+    medicaid_ltss_csra_resource_eligible: [false, true]

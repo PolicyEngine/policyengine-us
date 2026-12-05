@@ -890,7 +890,13 @@ class medicaid_ltss_financial_pathway(Variable):
         )
         ssi_aged_thr_top = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
         b9_monthly_elder_ok = ltss_age_supplied & (b9_elder_age >= ssi_aged_thr_top)
-        b9_need_computed = b9_state & ~abd_row_explicit
+        b9_need_computed = (b9_state & ~abd_row_explicit) | (
+            (state == states.MO) & (ltss_month_age < 18)
+        )
+        mn_smrt_certified = (state == states.MN) & np.asarray(
+            person("mn_medicaid_ltss_has_ssa_or_smrt_disability_certification", period),
+            dtype=bool,
+        )
         if np.any(b9_need_computed):
             b9_elder_ok = where(
                 ltss_age_supplied,
@@ -1187,7 +1193,11 @@ class medicaid_ltss_financial_pathway(Variable):
                 & (~b9_ssi_disabled)
             )
             b9_computed_abd = (
-                b9_elder_ok | b9_blind_ok | b9_ssi_disabled | ri_ssi_elig_top
+                b9_elder_ok
+                | b9_blind_ok
+                | b9_ssi_disabled
+                | ri_ssi_elig_top
+                | mn_smrt_certified
             )
             b9_effective_abd = where(
                 b9_state,
@@ -1195,7 +1205,8 @@ class medicaid_ltss_financial_pathway(Variable):
                     abd_row_explicit,
                     (aged_blind_disabled & (~mo_under18_blind_only))
                     | b9_monthly_elder_ok
-                    | ri_ssi_elig_top,
+                    | ri_ssi_elig_top
+                    | mn_smrt_certified,
                     b9_computed_abd,
                 ),
                 aged_blind_disabled,
@@ -1203,7 +1214,10 @@ class medicaid_ltss_financial_pathway(Variable):
         else:
             b9_effective_abd = where(
                 b9_state,
-                aged_blind_disabled | b9_monthly_elder_ok | ri_ssi_elig_top,
+                aged_blind_disabled
+                | b9_monthly_elder_ok
+                | ri_ssi_elig_top
+                | mn_smrt_certified,
                 aged_blind_disabled,
             )
         ri_unmodeled_minor = (state == states.RI) & (ltss_month_age < 19)
@@ -1366,6 +1380,19 @@ class medicaid_ltss_financial_pathway(Variable):
                 dtype=bool,
             )
             ma_unmodeled_entry_month_minor = ma_minor_lt18 & ma_sep_flag
+        # MO DSS MHABD Manual § 0815.065.00: disabled minors under age 18
+        # expected to stay <= 30 days in an NF or ICF/IID are treated as living
+        # with their parents and subject to parental income and resource
+        # deeming (§ 0805.020.15); fail closed as UNMODELED.
+        mo_unmodeled_parental_deeming_minor = (
+            (state == states.MO)
+            & (ltss_month_age < 18)
+            & (person.marital_unit.nb_persons() == 1)
+            & np.asarray(
+                person("mo_medicaid_ltss_minor_treated_as_living_with_parents", period),
+                dtype=bool,
+            )
+        )
         mo_has_cs = person("medicaid_ltss_has_community_spouse", period)
         mo_both_institutional = (
             (person.marital_unit.nb_persons() == 2)
@@ -1389,6 +1416,7 @@ class medicaid_ltss_financial_pathway(Variable):
             & ~la_unmodeled_entry_month_minor
             & ~b11_unmodeled_entry_month_minor
             & ~ma_unmodeled_entry_month_minor
+            & ~mo_unmodeled_parental_deeming_minor
             & (
                 ((state == states.WA) & (institutional | washington_hcbs))
                 | (

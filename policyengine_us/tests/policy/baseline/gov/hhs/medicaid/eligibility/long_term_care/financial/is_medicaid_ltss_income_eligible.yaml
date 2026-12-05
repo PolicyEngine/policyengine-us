@@ -10651,7 +10651,7 @@
   output:
     is_medicaid_ltss_income_eligible: [true, false, true, true, false, true, false]
 
-- name: Batch 13 Round-2 regressions (MA 6-mo deductible bills, MA under-21 & pregnant categorical gates, MA/MN/MO SSDI disability, MN birthday-month 65, MN HMA inclusive of PNA, MN work allow IRP/disability gate, MN VA A&A countable, MO ordinary bank interest countable, MO mid-month admission $0 surplus, and MA/MN/MO standalone court-support floor).
+- name: Batch 13 Round-2 regressions (MA 6-mo deductible bills, MA under-21 & pregnant categorical gates, MA/MN/MO SSDI disability, MN birthday-month 65, MN statutory PNA+HMA stacking, MN work allow IRP/disability gate, MN VA A&A countable, MO ordinary bank interest countable, MO mid-month admission $0 surplus, and MA/MN/MO standalone court-support floor).
   period: 2026-07
   input:
     people:
@@ -10697,8 +10697,10 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 6_132
         medicaid_ltss_cost_of_care: 6_000
-      mn_hma_includes_pna_fail:
-        # $4,400 - $1,330 HMA (includes $132 PNA) = $3,070 > $3,000 care FAIL.
+      mn_hma_stacks_pna_pass:
+        # Conflict us-mn:medicaid-ltss-home-maintenance-allowance-stacking:
+        # Minn. Stat. § 256B.0575 subd. 1(a)(1) & (b) deducts $132 PNA + $1,330 HMA = $1,462
+        # ($4,400 - $1,462 = $2,938 <= $3,000 care PASS; EPM $1,330 combined cap would deny).
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
@@ -10753,7 +10755,7 @@
       m3: {members: [ma_pregnant_pass]}
       m4: {members: [mn_ssdi_55_pass]}
       m5: {members: [mn_jul20_bday65_pass]}
-      m6: {members: [mn_hma_includes_pna_fail]}
+      m6: {members: [mn_hma_stacks_pna_pass]}
       m7: {members: [mn_75yo_no_irp_work_fail]}
       m8: {members: [mn_va_aa_counted_fail]}
       m9: {members: [mo_interest_counted_fail]}
@@ -10764,13 +10766,13 @@
       h3: {members: [ma_pregnant_pass], state_code: {2026: MA}}
       h4: {members: [mn_ssdi_55_pass], state_code: {2026: MN}}
       h5: {members: [mn_jul20_bday65_pass], state_code: {2026: MN}}
-      h6: {members: [mn_hma_includes_pna_fail], state_code: {2026: MN}}
+      h6: {members: [mn_hma_stacks_pna_pass], state_code: {2026: MN}}
       h7: {members: [mn_75yo_no_irp_work_fail], state_code: {2026: MN}}
       h8: {members: [mn_va_aa_counted_fail], state_code: {2026: MN}}
       h9: {members: [mo_interest_counted_fail], state_code: {2026: MO}}
       h10: {members: [mo_midmonth_entry_pass], state_code: {2026: MO}}
   output:
-    is_medicaid_ltss_income_eligible: [true, true, true, true, true, false, false, false, false, true]
+    is_medicaid_ltss_income_eligible: [true, true, true, true, true, true, false, false, false, true]
 
 - name: Batch 13 Round 3 — MA deductible base (130 CMR 520.030), exact large-dollar deductible bills (520.032(A)), $11 earned deduction (520.014(A)(1)), MN certified disability gate (EPM 2.4.2.5.1), and MN single-spouse HMA cap (Minn. Stat. 256B.0575 subd. 1(b)(3)(ii)).
   period: 2026-07
@@ -11262,3 +11264,146 @@
       2026-03: [false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false]
       2026-07: [true, true, false, false, false, true, false, true, true, false, false, true, true, true, false, true, true, false]
       2026-08: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, true]
+
+- name: Batch 13 Round 6 — MO monthly SSDI in income budget, MA YTD OASDI cap in Feb, MN transition-month unqualified IRWE/BWE guard, MN child-support overlap & HMA stacking conflicts, MN SMRT-only 55yo work allowance, and MN HMA allocator gating against high-income unmodeled/non-institutional/transition spouses.
+  input:
+    people:
+      mo_jul_ssdi_inc_fail:
+        # Monthly July $1,000 SSDI + $6,000/mo pension = $7,000 gross -> $6,950 after $50 PNA > $6,000 care -> FAIL.
+        age: {2026: 55}
+        social_security_disability: {2026-07: 1_000}
+        pension_income: {2026: 72_000}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_cost_of_care: {2026-07: 6_000}
+      ma_feb_ytd_oasdi_fail:
+        # Jan $184,500 exhausts annual OASDI cap; Feb $10,000 wages has only $145 Medicare withholding -> PPA $9,771.20 > $9,500 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-02: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-01: 184_500, 2026-02: 10_000}
+        medicaid_ltss_cost_of_care: {2026-01: 180_000, 2026-02: 9_500}
+      mn_trans_aged_raw_irwe_fail:
+        # Aged-only 75yo in transition month with $1,200 unearned, $365 wages, $40 raw IRWE (unqualified) -> $1,350 > $1,330 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_month_of_institutional_admission: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_200}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 365}
+        medicaid_ltss_impairment_related_work_expenses: {2026-07: 40}
+        medicaid_ltss_cost_of_care: {2026-07: 0}
+      mn_garn_conflict_pass:
+        # Conflict us-mn:medicaid-ltss-garnished-child-support-overlap-cap: $6,432 gross, $132 PNA, $100 family allowance + $100 overlap on $500 garnished -> statute allows $250 -> $5,950 <= $6,000 PASS (EPM $6,050 FAIL).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 6_432}
+        mn_medicaid_ltss_family_allowance: {2026-07: 100}
+        mn_medicaid_ltss_garnished_child_support: {2026-07: 500}
+        mn_medicaid_ltss_garnished_child_support_family_allowance_overlap: {2026-07: 100}
+        medicaid_ltss_cost_of_care: {2026-07: 6_000}
+      mn_smrt_55_work_pass:
+        # 55yo with verified SMRT certification (no explicit ABD), rehab plan, $6,000 unearned + $212 wages -> $6,212 - $132 - $80 = $6,000 <= $6,000 PASS.
+        age: {2026: 55}
+        mn_medicaid_ltss_has_ssa_or_smrt_disability_certification: {2026-07: true}
+        mn_medicaid_ltss_has_rehabilitation_plan: {2026-07: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 6_000}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 212}
+        medicaid_ltss_cost_of_care: {2026-07: 6_000}
+      mn_hma_stack_conflict_pass:
+        # Conflict us-mn:medicaid-ltss-home-maintenance-allowance-stacking: $7,400 gross - $132 PNA - $1,330 HMA = $5,938 <= $6,000 PASS (EPM $6,070 FAIL).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        mn_medicaid_ltss_is_short_term_return_home: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7_400}
+        medicaid_ltss_cost_of_care: {2026-07: 6_000}
+      mn_hma_hi_unmod_sp:
+        # High-income unmodeled spouse ($7,300 / $6,000 care) would take HMA if unfiltered, depriving aged spouse ($7,400 / $6,000).
+        age: {2026: 40}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        mn_medicaid_ltss_is_short_term_return_home: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7_300}
+        medicaid_ltss_cost_of_care: {2026-07: 6_000}
+      mn_hma_aged_from_unmod_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        mn_medicaid_ltss_is_short_term_return_home: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7_400}
+        medicaid_ltss_cost_of_care: {2026-07: 6_000}
+      mn_hma_noninst_sp:
+        # Non-institutional (HCBS) high-income spouse must NOT take HMA from aged ongoing-LTC spouse.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: HCBS}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        mn_medicaid_ltss_is_short_term_return_home: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7_300}
+        medicaid_ltss_cost_of_care: {2026-07: 6_000}
+      mn_hma_aged_from_noninst_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        mn_medicaid_ltss_is_short_term_return_home: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7_400}
+        medicaid_ltss_cost_of_care: {2026-07: 6_000}
+      mn_hma_trans_sp:
+        # Admission-month transition spouse uses community spenddown, so must NOT take LTC HMA from ongoing-LTC spouse.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_month_of_institutional_admission: {2026-07: true}
+        mn_medicaid_ltss_is_short_term_return_home: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7_300}
+        medicaid_ltss_cost_of_care: {2026-07: 6_000}
+      mn_hma_aged_from_trans_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        mn_medicaid_ltss_is_short_term_return_home: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7_400}
+        medicaid_ltss_cost_of_care: {2026-07: 6_000}
+    marital_units:
+      m1: {members: [mo_jul_ssdi_inc_fail]}
+      m2: {members: [ma_feb_ytd_oasdi_fail]}
+      m3: {members: [mn_trans_aged_raw_irwe_fail]}
+      m4: {members: [mn_garn_conflict_pass]}
+      m5: {members: [mn_smrt_55_work_pass]}
+      m6: {members: [mn_hma_stack_conflict_pass]}
+      m7: {members: [mn_hma_hi_unmod_sp, mn_hma_aged_from_unmod_pass]}
+      m8: {members: [mn_hma_noninst_sp, mn_hma_aged_from_noninst_pass]}
+      m9: {members: [mn_hma_trans_sp, mn_hma_aged_from_trans_pass]}
+    households:
+      h_mo: {members: [mo_jul_ssdi_inc_fail], state_code: {2026: MO}}
+      h_ma: {members: [ma_feb_ytd_oasdi_fail], state_code: {2026: MA}}
+      h_mn: {members: [mn_trans_aged_raw_irwe_fail, mn_garn_conflict_pass, mn_smrt_55_work_pass, mn_hma_stack_conflict_pass, mn_hma_hi_unmod_sp, mn_hma_aged_from_unmod_pass, mn_hma_noninst_sp, mn_hma_aged_from_noninst_pass, mn_hma_trans_sp, mn_hma_aged_from_trans_pass], state_code: {2026: MN}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-02: [false, false, false, false, false, false, false, false, false, false, false, false]
+      2026-07: [false, false, false, true, true, true, false, true, false, true, true, true]
