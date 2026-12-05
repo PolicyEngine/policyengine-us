@@ -1200,6 +1200,65 @@ def _resolve_snapshot_exact64(
             if not still_valid:
                 cached_entry = None
         if cached_entry is None and snap_h is not None:
+            # Check holder-bound exact64 entry FIRST (copied on Holder.clone()
+            # for both get_branch() forks and Simulation.clone(), completely
+            # immune to later parent drops/recomputations, and handling sparse
+            # target-month inputs for cached None-fallbacks).
+            bound_map = getattr(snap_h, "_ltss_bound_exact64", None)
+            if isinstance(bound_map, dict) and target_period in bound_map:
+                b_entry = bound_map[target_period]
+                if isinstance(b_entry, tuple) and len(b_entry) == 4:
+                    b_was_none, b_exact64, b_f32, b_fn_id = b_entry
+                    if b_fn_id == id(snap_fn):
+                        cur_b_arr = snap_h.get_array(
+                            target_period, branch_name=branch_name
+                        )
+                        if b_was_none:
+                            b_match = (b_f32 is None and cur_b_arr is None) or (
+                                b_f32 is not None
+                                and cur_b_arr is not None
+                                and np.array_equal(
+                                    np.broadcast_to(
+                                        np.asarray(cur_b_arr, dtype=np.float32), shape
+                                    ),
+                                    np.broadcast_to(
+                                        np.asarray(b_f32, dtype=np.float32), shape
+                                    ),
+                                    equal_nan=True,
+                                )
+                            )
+                            if b_match:
+                                cached_entry = (
+                                    True,
+                                    None,
+                                    False,
+                                    None if b_f32 is None else b_f32.copy(),
+                                    cur_params_at,
+                                )
+                        elif (
+                            b_exact64 is not None
+                            and b_f32 is not None
+                            and cur_b_arr is not None
+                            and target_period
+                            not in snap_h.get_input_periods(branch_name=branch_name)
+                            and np.array_equal(
+                                np.broadcast_to(
+                                    np.asarray(cur_b_arr, dtype=np.float32), shape
+                                ),
+                                np.broadcast_to(
+                                    np.asarray(b_f32, dtype=np.float32), shape
+                                ),
+                                equal_nan=True,
+                            )
+                        ):
+                            cached_entry = (
+                                False,
+                                b_exact64.copy(),
+                                False,
+                                b_f32.copy(),
+                                cur_params_at,
+                            )
+        if cached_entry is None and snap_h is not None:
             if target_period in snap_h.get_known_periods(
                 branch_name=branch_name
             ) and target_period not in snap_h.get_input_periods(
@@ -1458,6 +1517,17 @@ def _resolve_snapshot_exact64(
                         stored_cache32,
                         post_params_at,
                     )
+                    if stored_cache32 is not None and not wrote_same_period_input:
+                        b_map_s = getattr(snap_h, "_ltss_bound_exact64", None)
+                        if not isinstance(b_map_s, dict):
+                            b_map_s = {}
+                            snap_h._ltss_bound_exact64 = b_map_s
+                        b_map_s[target_period] = (
+                            False,
+                            probe_exact64.copy(),
+                            stored_cache32.copy(),
+                            id(snap_fn),
+                        )
                 probe_cached_val = probe_arr32
             elif snap_h is not None:
                 probe_returned_none = True
@@ -1636,6 +1706,16 @@ def _resolve_snapshot_exact64(
                     wrote_same_in_none,
                     stored_fb32,
                     post_params_at,
+                )
+                b_map_n = getattr(snap_h, "_ltss_bound_exact64", None)
+                if not isinstance(b_map_n, dict):
+                    b_map_n = {}
+                    snap_h._ltss_bound_exact64 = b_map_n
+                b_map_n[target_period] = (
+                    True,
+                    None,
+                    None if stored_fb32 is None else stored_fb32.copy(),
+                    id(snap_fn),
                 )
     if snap_has_calc:
         if np.any(need_calc_mask):
