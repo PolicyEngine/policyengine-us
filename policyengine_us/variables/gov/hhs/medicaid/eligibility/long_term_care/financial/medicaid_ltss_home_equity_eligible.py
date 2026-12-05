@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
 
 
 class medicaid_ltss_home_equity_eligible(Variable):
@@ -417,7 +418,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 (state == states.SC)
                 & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
             )
-        ) & person("medicaid_ltss_is_hospital_inpatient", period)
+        ) & ltss_is_hospital_inpatient_at(person, period, parameters)
         # DRA § 6014(b) (P.L. 109-171): federal home-equity grandfathering for
         # applicants who filed before January 1, 2006 with uninterrupted
         # eligibility.

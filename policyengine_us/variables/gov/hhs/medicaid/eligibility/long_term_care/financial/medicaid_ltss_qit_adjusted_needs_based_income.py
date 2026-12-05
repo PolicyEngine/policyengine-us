@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
 
 
 class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
@@ -74,7 +75,7 @@ class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
                 (state == states.SC)
                 & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
             )
-        ) & person("medicaid_ltss_is_hospital_inpatient", period)
+        ) & ltss_is_hospital_inpatient_at(person, period, parameters)
         wy_hospice_no_qit = (state == states.WY) & person(
             "wy_medicaid_ltss_is_hospice", period
         )

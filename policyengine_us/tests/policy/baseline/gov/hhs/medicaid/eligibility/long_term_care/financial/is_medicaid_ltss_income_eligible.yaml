@@ -6846,3 +6846,113 @@
       h: {members: [va_stu_jul2_pass, va_stu_jul1_fail], state_code: {2026: VA}}
   output:
     is_medicaid_ltss_income_eligible: [true, false]
+
+- name: Case 87, Batch 8 Round-33/34 WY annual earned QIT float64 precision, WY/VA multi-month acute-hospital span QIT & care-projection bars, and PA pre-window & in-window nonacute readmission setting overlays.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      wy_earned_qit_prec_pass:
+        # $3,600,000/12 - $297,018.01 = $2,981.99 < $2,982 -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        employment_income: {2026: 3_600_000}
+        medicaid_ltss_earned_income_deposited_to_qit: {2026-07: 297_018.01}
+      wy_acute_span_earned_fail:
+        # June-July acute hospital span bars QIT on annual wages ($48,000/12 = $4,000 > $2,982) -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {"month:2026-06:2": true}
+        employment_income: {2026: 48_000}
+        medicaid_ltss_earned_income_deposited_to_qit: {2026-07: 1_500}
+      wy_acute_span_unearned_fail:
+        # June-July acute hospital span bars QIT on annual pension ($48,000/12 = $4,000 > $2,982) -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {"month:2026-06:2": true}
+        pension_income: {2026: 48_000}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-07: 1_500}
+      wy_acute_span_direct_fail:
+        # June-July acute hospital span bars QIT on direct monthly unearned ($4,000 > $2,982) -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {"month:2026-06:2": true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 4_000}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-07: 1_500}
+      va_acute_span_noproj_fail:
+        # June-July acute hospital span blocks VA prospective care projection -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {"month:2026-06:2": true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000}
+        medicaid_ltss_cost_of_care: {2026-07: 3_000}
+      pa_prewin_span_pass:
+        # Window starts 2026-06 (offset -1); 2026-02 HCBS, month:2026-03:3 INSTITUTIONAL (Mar acute, Apr-May non-acute)
+        # must survive peer B's month:2026-04:2 span so June projects $2,600 care -> 6*($2,980-$2,600)=$2,280 <= $2,550 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {"2026-02": HCBS, "month:2026-03:3": INSTITUTIONAL, "2026-07": INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {"2026-03": true}
+        pa_medicaid_ltss_mno_budget_start_offset: {2026-07: -1}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_000, 2026-07: 3_000}
+        medicaid_ltss_cost_of_care: {2026-06: 2_600, 2026-07: 2_600}
+      pa_prewin_peer:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {"month:2026-04:2": INSTITUTIONAL, "2026-07": INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000}
+        medicaid_ltss_cost_of_care: {2026-07: 2_600}
+      pa_inwin_readm_pass:
+        # Window starts 2026-06 (offset -1); 2026-05 HCBS, month:2026-06:2 INSTITUTIONAL readmission
+        # must survive peer D's exact 2026-06 setting -> June projects $2,600 -> PASS ($2,280 <= $2,550).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {"2026-05": HCBS, "month:2026-06:2": INSTITUTIONAL, "2026-07": INSTITUTIONAL}
+        pa_medicaid_ltss_mno_budget_start_offset: {2026-07: -1}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_000, 2026-07: 3_000}
+        medicaid_ltss_cost_of_care: {2026-06: 2_600, 2026-07: 2_600}
+      pa_inwin_peer:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {"2026-06": HCBS, "2026-07": INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000}
+        medicaid_ltss_cost_of_care: {2026-07: 2_600}
+    marital_units:
+      m1: {members: [wy_earned_qit_prec_pass]}
+      m2: {members: [wy_acute_span_earned_fail]}
+      m3: {members: [wy_acute_span_unearned_fail]}
+      m4: {members: [wy_acute_span_direct_fail]}
+      m5: {members: [va_acute_span_noproj_fail]}
+      m6: {members: [pa_prewin_span_pass]}
+      m7: {members: [pa_prewin_peer]}
+      m8: {members: [pa_inwin_readm_pass]}
+      m9: {members: [pa_inwin_peer]}
+    households:
+      h_wy: {members: [wy_earned_qit_prec_pass, wy_acute_span_earned_fail, wy_acute_span_unearned_fail, wy_acute_span_direct_fail], state_code: {2026: WY}}
+      h_va: {members: [va_acute_span_noproj_fail], state_code: {2026: VA}}
+      h_pa: {members: [pa_prewin_span_pass, pa_prewin_peer, pa_inwin_readm_pass, pa_inwin_peer], state_code: {2026: PA}}
+  output:
+    is_medicaid_ltss_income_eligible: [true, false, false, false, false, true, true, true, true]

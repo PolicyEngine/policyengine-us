@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
 
 
 class medicaid_ltss_individual_countable_income(Variable):
@@ -633,7 +634,7 @@ class medicaid_ltss_individual_countable_income(Variable):
                         "sc_medicaid_ltss_is_acute_care_only_hospital_stay", period
                     )
                 )
-            ) & person("medicaid_ltss_is_hospital_inpatient", period)
+            ) & ltss_is_hospital_inpatient_at(person, period, parameters)
             wy_hospice_no_qit_e = (state == states.WY) & person(
                 "wy_medicaid_ltss_is_hospice", period
             )
@@ -794,7 +795,7 @@ class medicaid_ltss_individual_countable_income(Variable):
                         "sc_medicaid_ltss_is_acute_care_only_hospital_stay", period
                     )
                 )
-            ) & person("medicaid_ltss_is_hospital_inpatient", period)
+            ) & ltss_is_hospital_inpatient_at(person, period, parameters)
             nv_mixed_earned_qit_invalid = (state == states.NV) & (
                 person("medicaid_ltss_earned_income_deposited_to_qit", period) > 0
             )
@@ -1383,7 +1384,7 @@ class medicaid_ltss_individual_countable_income(Variable):
         )
         sc_hosp_no_qit = (
             (state == states.SC)
-            & person("medicaid_ltss_is_hospital_inpatient", period)
+            & ltss_is_hospital_inpatient_at(person, period, parameters)
             & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
         )
         effective_gross = where(
@@ -1624,7 +1625,7 @@ class medicaid_ltss_individual_countable_income(Variable):
             (setting == setting.possible_values.INSTITUTIONAL)
             & (waiver == waiver.possible_values.NONE)
             & person("is_ssi_aged_blind_disabled", period.this_year)
-            & ~person("medicaid_ltss_is_hospital_inpatient", period)
+            & ~ltss_is_hospital_inpatient_at(person, period, parameters)
             & (id_au_size == 1)
         )
         # IDAPA 16.03.05.762: for a non-FSI married couple (no community

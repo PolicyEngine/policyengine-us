@@ -11831,7 +11831,7 @@ def test_batch8_round33_regressions():
     del sim_1
     gc.collect()
 
-    # P2 #2: Ended declarative monthly alias with no formula still contributes to gross AND exclusion.
+    # P2 #2a: Ended declarative monthly alias with no formula keeps float64 gross/exclusion parity at exact $2,550.
     class _R33EndedDeclAlias(Reform):
         def apply(self):
             class r33_ended_mo_alias(Variable):
@@ -11861,7 +11861,7 @@ def test_batch8_round33_regressions():
                     "medicaid_ltss_waiver": {PERIOD: "NONE"},
                     "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
                     "alimony_income": {YEAR: 36_000.0},
-                    "ordinary_dividend_income": {YEAR: 600.0},
+                    "ordinary_dividend_income": {YEAR: 1_200_000.36},
                     "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
                 }
             },
@@ -11873,8 +11873,34 @@ def test_batch8_round33_regressions():
     del sim_2
     gc.collect()
 
-    # P2 #3: WY annual earned income preserves QIT deposit precision residual ($3.6M/12 - $297,018.01 = $2,981.99 < $2,982).
-    sim_3 = Simulation(
+    # P2 #2b: July-only abolition of monthly alias skips July in both gross AND exclusion collector.
+    class _R34JulyAbolishedAlias(Reform):
+        def apply(self):
+            class r34_jul_ab_alias(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "July-abolished monthly alias R34"
+                adds = ["ordinary_dividend_income"]
+
+            class ssi_unearned_income(Variable):
+                adds = ["alimony_income", "r34_jul_ab_alias"]
+
+            if "r34_jul_ab_alias" not in self.variables:
+                self.add_variable(r34_jul_ab_alias)
+            self.update_variable(ssi_unearned_income)
+            from policyengine_core.parameters import Parameter
+
+            if "r34_jul_ab_alias" not in self.parameters.gov.abolitions.children:
+                ab_p = Parameter(
+                    "gov.abolitions.r34_jul_ab_alias",
+                    data={"values": {"2026-07-01": True, "2026-08-01": False}},
+                )
+                self.parameters.gov.abolitions.add_child("r34_jul_ab_alias", ab_p)
+
+    sim_2b = Simulation(
+        reform=_R34JulyAbolishedAlias,
         situation={
             "people": {
                 "p": {
@@ -11883,63 +11909,22 @@ def test_batch8_round33_regressions():
                     "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
                     "medicaid_ltss_waiver": {PERIOD: "NONE"},
                     "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "employment_income": {YEAR: 3_600_000.0},
-                    "medicaid_ltss_earned_income_deposited_to_qit": {
-                        PERIOD: 297_018.01
-                    },
+                    # Alimony $3,000/mo + 11/12 of $1,440 dividend ($110/mo) excluded -> $3,000 - $20 - $2,545 = $435/mo ($2,610 > $2,550 FAIL).
+                    # If collector erroneously excluded all 12/12 ($120/mo), balance would drop by $10/mo ($60 total) to $2,550 PASS.
+                    "alimony_income": {YEAR: 36_000.0},
+                    "ordinary_dividend_income": {YEAR: 1_440.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_545.0},
                 }
             },
             "marital_units": {"m": {"members": ["p"]}},
-            "households": {"h": {"members": ["p"], "state_code": {YEAR: "WY"}}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
         },
     )
-    assert bool(sim_3.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
-    del sim_3
+    assert not bool(sim_2b.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_2b
     gc.collect()
 
-    # P2 #4: PA pre-window replay preserves A's March-May institutional span when B has April-May span.
-    sim_4 = Simulation(
-        situation={
-            "people": {
-                "a": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {
-                        "2026-02": "HCBS",
-                        "month:2026-03:3": "INSTITUTIONAL",
-                        "2026-07": "INSTITUTIONAL",
-                    },
-                    "medicaid_ltss_is_hospital_inpatient": {"2026-03": True},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
-                    "medicaid_ltss_cost_of_care": {PERIOD: 2_600.0},
-                },
-                "b": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {
-                        "month:2026-04:2": "INSTITUTIONAL",
-                        "2026-07": "INSTITUTIONAL",
-                    },
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
-                    "medicaid_ltss_cost_of_care": {PERIOD: 2_600.0},
-                },
-            },
-            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
-            "households": {
-                "h1": {"members": ["a"], "state_code": {YEAR: "PA"}},
-                "h2": {"members": ["b"], "state_code": {YEAR: "PA"}},
-            },
-        },
-    )
-    assert bool(sim_4.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
-    del sim_4
-    gc.collect()
-
-    # P2 #5: Explicit July hospital axis overrides A's June-July True span on the 0 cell.
+    # P2 #5: Tuple-valued explicit July hospital axis overrides A's June-July True span on the 0 cell.
     sim_5 = Simulation(
         situation={
             "people": {
@@ -11967,8 +11952,8 @@ def test_batch8_round33_regressions():
                 "h1": {"members": ["a"], "state_code": {YEAR: "PA"}},
                 "h2": {"members": ["b"], "state_code": {YEAR: "PA"}},
             },
-            "axes": [
-                [
+            "axes": (
+                (
                     {
                         "name": "medicaid_ltss_is_hospital_inpatient",
                         "period": PERIOD,
@@ -11976,9 +11961,9 @@ def test_batch8_round33_regressions():
                         "min": 0,
                         "max": 1,
                         "index": 0,
-                    }
-                ]
-            ],
+                    },
+                ),
+            ),
         },
     )
     pw_5 = sim_5.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
@@ -11987,7 +11972,13 @@ def test_batch8_round33_regressions():
     del sim_5
     gc.collect()
 
-    # P2 #6: Fork isolation + dump/restore preserve hospital span provenance.
+    # P2 #6: Fork isolation, child Holder.delete_arrays provenance restoration, and real dump/restore.
+    import tempfile
+    from policyengine_core.tools.simulation_dumper import (
+        dump_simulation,
+        restore_simulation,
+    )
+
     sim_6 = Simulation(
         situation={
             "people": {
@@ -12018,6 +12009,7 @@ def test_batch8_round33_regressions():
         },
     )
     br_6 = sim_6.get_branch("child")
+    br_6_del = sim_6.get_branch("child_del")
     sim_6.set_input("medicaid_ltss_is_hospital_inpatient", PERIOD, [False, False])
     assert list(
         sim_6.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
@@ -12025,7 +12017,26 @@ def test_batch8_round33_regressions():
     assert list(
         br_6.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
     ) == ["UNMODELED", "SPECIAL_INCOME"]
-    del br_6, sim_6
+    # Override child_del then delete via public Holder.delete_arrays: must restore inherited [True, False].
+    br_6_del.set_input("medicaid_ltss_is_hospital_inpatient", PERIOD, [False, False])
+    assert list(
+        br_6_del.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+    ) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
+    br_6_del.get_holder("medicaid_ltss_is_hospital_inpatient").delete_arrays(
+        PERIOD, branch_name="child_del"
+    )
+    assert list(
+        br_6_del.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+    ) == ["UNMODELED", "SPECIAL_INCOME"]
+    with tempfile.TemporaryDirectory() as td_6:
+        br_6_del.drop_computed_arrays()
+        dump_simulation(br_6_del, td_6)
+        rest_6 = restore_simulation(td_6, br_6_del.tax_benefit_system)
+        assert list(
+            rest_6.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+        ) == ["UNMODELED", "SPECIAL_INCOME"]
+        del rest_6
+    del br_6_del, br_6, sim_6
     gc.collect()
 
     # P2 #7: Expired hospital flag (end="2026-06-30") returns False even with True June-July span.
@@ -12061,47 +12072,6 @@ def test_batch8_round33_regressions():
     )
     assert bool(sim_7.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
     del sim_7
-    gc.collect()
-
-    # P2 #8: Multi-month acute hospital span blocks VA care projection and WY QIT deduction.
-    sim_8 = Simulation(
-        situation={
-            "people": {
-                "va_p": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_is_hospital_inpatient": {"month:2026-06:2": True},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
-                    "medicaid_ltss_cost_of_care": {PERIOD: 3_000.0},
-                },
-                "wy_p": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_is_hospital_inpatient": {"month:2026-06:2": True},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 4_000.0},
-                    "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 1_500.0},
-                },
-            },
-            "marital_units": {
-                "m1": {"members": ["va_p"]},
-                "m2": {"members": ["wy_p"]},
-            },
-            "households": {
-                "h1": {"members": ["va_p"], "state_code": {YEAR: "VA"}},
-                "h2": {"members": ["wy_p"], "state_code": {YEAR: "WY"}},
-            },
-        },
-    )
-    assert list(
-        sim_8.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
-    ) == [False, False]
-    del sim_8
     gc.collect()
 
     # P2 #9: Deleting VA locality carry source resets carried row to default GROUP_I without TypeError.

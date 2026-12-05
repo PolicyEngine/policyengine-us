@@ -1486,3 +1486,30 @@
       h2: {members: [va_b], state_code: {2026: VA}}
   output:
     medicaid_ltss_home_equity_eligible: [false, true]
+
+- name: Case 29, Batch 8 Round-34 WY and VA multi-month acute-hospital span home-equity exemption (42 U.S.C. § 1396p(f)).
+  period: 2026-07
+  input:
+    people:
+      wy_acute_span_exempt_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_is_hospital_inpatient: {"month:2026-06:2": true}
+        medicaid_ltss_home_market_value: {2026-07: 1_100_000}
+      va_acute_span_exempt_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_is_hospital_inpatient: {"month:2026-06:2": true}
+        medicaid_ltss_home_market_value: {2026-07: 800_000}
+    marital_units:
+      m1: {members: [wy_acute_span_exempt_pass]}
+      m2: {members: [va_acute_span_exempt_pass]}
+    households:
+      h_wy: {members: [wy_acute_span_exempt_pass], state_code: {2026: WY}}
+      h_va: {members: [va_acute_span_exempt_pass], state_code: {2026: VA}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, true]

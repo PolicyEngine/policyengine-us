@@ -1,5 +1,6 @@
 from policyengine_core.variables import QuantityType
 from policyengine_us.model_api import *
+from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
 
 
 class is_medicaid_ltss_income_eligible(Variable):
@@ -158,7 +159,7 @@ class is_medicaid_ltss_income_eligible(Variable):
         limit_cents = _recover_cents(special_income_limit)
         ms_valid_non_hospital_income_trust = (
             (state == states.MS)
-            & ~person("medicaid_ltss_is_hospital_inpatient", period)
+            & ~ltss_is_hospital_inpatient_at(person, period, parameters)
             & person("ms_medicaid_ltss_has_valid_income_trust", period)
         )
         special_income_eligible = (
@@ -722,7 +723,6 @@ class is_medicaid_ltss_income_eligible(Variable):
                             except Exception:
                                 pass
                             _cv_is_mo = getattr(_cv, "definition_period", None) == MONTH
-                            _cv_end = getattr(_cv, "end", None)
                             if (
                                 getattr(_cv, "is_neutralized", False)
                                 or getattr(_cv, "is_deleted", False)
@@ -732,11 +732,6 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     and (
                                         _cv.get_formula(target_period.this_year)
                                         is not None
-                                        or (
-                                            _cv_end is not None
-                                            and str(_cv_end)
-                                            < str(target_period.this_year.start)
-                                        )
                                     )
                                 )
                             ):
@@ -804,7 +799,15 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 for _m_it in _iter_mos:
                                     if _m_it in _excl_mos:
                                         continue
-                                    if _cv.get_formula(_m_it) is not None:
+                                    _m_ab_ce = False
+                                    try:
+                                        _ab_mce = parameters(_m_it).gov.abolitions
+                                        _m_ab_ce = v_name in _ab_mce and bool(
+                                            _ab_mce[v_name]
+                                        )
+                                    except Exception:
+                                        pass
+                                    if _m_ab_ce or _cv.get_formula(_m_it) is not None:
                                         continue
                                     _add_occ = Counter()
                                     for _ca in _expand_decl_spec(
@@ -1199,14 +1202,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                     _mv_ab = v_nm in _ab_m and bool(_ab_m[v_nm])
                 except Exception:
                     pass
-                _mv_end = getattr(_mv_obj, "end", None)
                 if (
                     _mv_ab
                     or getattr(_mv_obj, "is_neutralized", False)
                     or getattr(_mv_obj, "is_deleted", False)
-                    or (_mv_end is not None and str(_mv_end) < str(mp.start))
                 ):
-                    return _recover_cents(_mv_pop(v_nm, mp))
+                    return np.zeros(_mv_pop.count, dtype=np.float64)
                 _mv_h = (
                     sim_chk.get_holder(v_nm)
                     if sim_chk is not None
@@ -1495,7 +1496,6 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     _next_seen = _seen_s | {src_name}
                                     _tot = np.zeros(_sv_pop.count, dtype=np.float64)
                                     _ch_yr_cache = {}
-                                    _sv_end = getattr(_sv, "end", None)
                                     _sv_months = (
                                         [yr_t.get_subperiods(MONTH)[-1]]
                                         if getattr(_sv, "quantity_type", None)
@@ -1511,16 +1511,10 @@ class is_medicaid_ltss_income_eligible(Variable):
                                             )
                                         except Exception:
                                             pass
-                                        if (
-                                            _m_ab
-                                            or (_sv.get_formula(_m_it) is not None)
-                                            or (
-                                                _sv_end is not None
-                                                and str(_sv_end) < str(_m_it.start)
-                                            )
-                                            or any(
-                                                _ip.contains(_m_it) for _ip in _sh_in
-                                            )
+                                        if _m_ab:
+                                            continue
+                                        if (_sv.get_formula(_m_it) is not None) or any(
+                                            _ip.contains(_m_it) for _ip in _sh_in
                                         ):
                                             _tot = _tot + _recover_cents(
                                                 _sv_pop(src_name, _m_it)
@@ -2275,8 +2269,6 @@ class is_medicaid_ltss_income_eligible(Variable):
         #   (va_medicaid_ltss_prior_period_unpaid_medical_bills, month-scoped).
         # - Retrospective spenddown uses actual incurred expenses (plus any
         #   qualifying prior-period unpaid bills) without unincurred projections.
-        from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
-
         va_is_acute_hosp = ltss_is_hospital_inpatient_at(person, period, parameters)
         va_proj_coc64 = np.where(va_is_acute_hosp, 0.0, cur_coc64)
         va_ob_raw = person("va_medicaid_ltss_prior_period_unpaid_medical_bills", period)
@@ -2637,7 +2629,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                     # months — including Core carry-over from a prior acute-only
                     # hospital month — until an explicit non-acute INSTITUTIONAL
                     # readmission).
-                    m_set = person("medicaid_ltss_setting", m_period)
+                    m_set = _pa_setting_at(m_period)
                     m_is_acute = _pa_is_acute_at(m_period)
                     m_set_reformed_in_m = pa_set_has_decl or (
                         pa_set_var is not None

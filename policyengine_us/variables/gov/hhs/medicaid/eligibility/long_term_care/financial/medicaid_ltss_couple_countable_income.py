@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
 
 
 class medicaid_ltss_couple_countable_income(Variable):
@@ -279,7 +280,7 @@ class medicaid_ltss_couple_countable_income(Variable):
                 | person("or_medicaid_ltss_income_trust_invalid", period)
                 | (
                     ((state == states.TN) | (state == states.MS))
-                    & person("medicaid_ltss_is_hospital_inpatient", period)
+                    & ltss_is_hospital_inpatient_at(person, period, parameters)
                 )
                 | (state == states.WA)
                 | (state == states.CO)
@@ -367,7 +368,7 @@ class medicaid_ltss_couple_countable_income(Variable):
                 | person("or_medicaid_ltss_income_trust_invalid", period)
                 | (
                     ((state == states.TN) | (state == states.MS))
-                    & person("medicaid_ltss_is_hospital_inpatient", period)
+                    & ltss_is_hospital_inpatient_at(person, period, parameters)
                 )
                 | (state == states.WA)
             )

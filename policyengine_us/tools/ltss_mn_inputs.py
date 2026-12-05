@@ -847,9 +847,9 @@ def preprocess_ltss_mn_situation(
                 synth_bits_by_pid_p.setdefault(pid_h, {})[ps_h] = (
                     synth_bits_by_pid_p.get(pid_h, {}).get(ps_h, 0) | HOSP_EXPLICIT_BIT
                 )
-    if isinstance(axes, list):
+    if isinstance(axes, (list, tuple)):
         for ax_group_h in axes:
-            if not isinstance(ax_group_h, list):
+            if not isinstance(ax_group_h, (list, tuple)):
                 continue
             for ax_h in ax_group_h:
                 if (
@@ -1909,6 +1909,123 @@ def install_ltss_mn_input_hooks():
                                     comp_h, period, branch_name=target_bn
                                 )
                                 _evict_fast_cache(sim, comp, p_obj)
+                    # Reconcile HOSP_EXPLICIT_BIT in CARRY_SYNTH_BITMASK_VAR when
+                    # deleting a branch or default override on
+                    # medicaid_ltss_is_hospital_inpatient so inherited multi-month
+                    # hospital spans are never masked by stale child provenance.
+                    if (
+                        var_name == "medicaid_ltss_is_hospital_inpatient"
+                        and CARRY_SYNTH_BITMASK_VAR in sim.tax_benefit_system.variables
+                    ):
+                        mask_h_hosp = sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
+                        if mask_h_hosp is not None:
+                            all_hm_ps = list(
+                                mask_h_hosp.get_input_periods(branch_name=eff_bn)
+                            )
+                            if p_obj is None:
+                                check_hm_ps = all_hm_ps
+                            else:
+                                check_hm_ps = [
+                                    mp
+                                    for mp in all_hm_ps
+                                    if p_obj.start <= mp.start and mp.stop <= p_obj.stop
+                                ]
+                                if (
+                                    getattr(p_obj, "unit", None) == "month"
+                                    and p_obj not in check_hm_ps
+                                ):
+                                    check_hm_ps.append(p_obj)
+                            parent_sim_h = None
+                            if eff_bn != "default":
+                                cur_rh = sim
+                                while True:
+                                    p_rh = getattr(
+                                        cur_rh, "parent_branch", None
+                                    ) or getattr(cur_rh, "parent", None)
+                                    if p_rh is None:
+                                        break
+                                    cur_rh = p_rh
+                                eff_sim_h = sim if eff_bn == sim_bn else None
+                                if eff_sim_h is None:
+                                    st_h = [cur_rh]
+                                    seen_h = set()
+                                    while st_h:
+                                        nd_h = st_h.pop()
+                                        if id(nd_h) in seen_h:
+                                            continue
+                                        seen_h.add(id(nd_h))
+                                        if (
+                                            getattr(nd_h, "branch_name", "default")
+                                            == eff_bn
+                                        ):
+                                            eff_sim_h = nd_h
+                                            break
+                                        brs_h = getattr(nd_h, "branches", None)
+                                        if isinstance(brs_h, dict):
+                                            st_h.extend(brs_h.values())
+                                parent_sim_h = (
+                                    getattr(eff_sim_h, "parent_branch", None)
+                                    or getattr(eff_sim_h, "parent", None)
+                                    if eff_sim_h is not None
+                                    else None
+                                )
+                            for cp_h in check_hm_ps:
+                                if (
+                                    cp_h is None
+                                    or not _branch_owns_stored_array(
+                                        mask_h_hosp, cp_h, eff_bn
+                                    )
+                                    or _branch_owns_stored_array(holder, cp_h, eff_bn)
+                                ):
+                                    continue
+                                ch_hm = _get_holder_array(mask_h_hosp, cp_h, eff_bn)
+                                if ch_hm is None:
+                                    continue
+                                ch_hi = np.asarray(ch_hm, dtype=np.int64)
+                                par_hm = None
+                                if eff_bn != "default":
+                                    anc_h = parent_sim_h
+                                    seen_ah = set()
+                                    while (
+                                        anc_h is not None and id(anc_h) not in seen_ah
+                                    ):
+                                        seen_ah.add(id(anc_h))
+                                        anc_bn_h = getattr(
+                                            anc_h, "branch_name", "default"
+                                        )
+                                        if _branch_owns_stored_array(
+                                            mask_h_hosp, cp_h, anc_bn_h
+                                        ):
+                                            par_hm = _get_holder_array(
+                                                mask_h_hosp, cp_h, anc_bn_h
+                                            )
+                                            break
+                                        anc_h = getattr(
+                                            anc_h, "parent_branch", None
+                                        ) or getattr(anc_h, "parent", None)
+                                    if par_hm is None and _branch_owns_stored_array(
+                                        mask_h_hosp, cp_h, "default"
+                                    ):
+                                        par_hm = _get_holder_array(
+                                            mask_h_hosp, cp_h, "default"
+                                        )
+                                par_hbits = (
+                                    np.asarray(par_hm, dtype=np.int64)
+                                    & HOSP_EXPLICIT_BIT
+                                    if par_hm is not None
+                                    else 0
+                                )
+                                rest_hm = (ch_hi & ~HOSP_EXPLICIT_BIT) | par_hbits
+                                if not np.array_equal(ch_hi, rest_hm):
+                                    set_input(
+                                        mask_h_hosp,
+                                        cp_h,
+                                        rest_hm.astype(mask_h_hosp.variable.dtype),
+                                        eff_bn,
+                                    )
+                                    _evict_fast_cache(
+                                        sim, CARRY_SYNTH_BITMASK_VAR, cp_h
+                                    )
                     # Reconcile synthesized per-person carry-forward rows from
                     # the Holder-backed bitmask on eff_bn only (never touching
                     # a child branch when deleting from branch_name="default").
@@ -2457,9 +2574,9 @@ def ltss_is_hospital_inpatient_at(person, period, parameters):
                             rmask[idx] = True
                             any_found = True
                 axes_in = sit.get("axes") if isinstance(sit, dict) else None
-                if isinstance(axes_in, list) and nb > 0:
+                if isinstance(axes_in, (list, tuple)) and nb > 0:
                     for ax_g in axes_in:
-                        if not isinstance(ax_g, list):
+                        if not isinstance(ax_g, (list, tuple)):
                             continue
                         for ax in ax_g:
                             if (
