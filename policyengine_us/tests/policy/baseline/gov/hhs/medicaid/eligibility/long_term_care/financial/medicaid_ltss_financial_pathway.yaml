@@ -1327,3 +1327,219 @@
   output:
     medicaid_ltss_financial_pathway: [SPECIAL_INCOME]
     is_medicaid_ltss_income_eligible: [true]
+
+- name: Case 26, Arizona, Tennessee, and New Mexico institutional pathways and unmodeled fail-closed boundaries.
+  period: 2026-01
+  input:
+    people:
+      az_nf_abd:
+        # A.R.S. § 36-2934(A)(4); A.A.C. R9-28-406, R9-28-408(D)
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      az_acute_hospital_unmodeled:
+        # A.A.C. R9-28-406 & AHCCCS EPM MA521.C: acute-only hospital stays use
+        # the pre-admission setting and fail closed when flagged as hospital inpatient.
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      az_non_abd_under_65:
+        # CMS § 1115 expenditure authorities 7(b) and 10: qualifying non-ABD
+        # under-65 PAS-eligible ALTCS residents enter SPECIAL_INCOME.
+        medicaid_ltss_setting: INSTITUTIONAL
+        age: {2026: 45}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      az_hcbs_unmodeled:
+        medicaid_ltss_setting: HCBS
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      tn_nf_abd:
+        # Tenn. Comp. R. & Regs. 1200-13-20-.08(5)(c), (e)
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      tn_non_abd_unmodeled:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      nm_nf_abd:
+        # N.M. Admin. Code § 8.281.500.17; Approved State Plan p. 152
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      nm_unit2_unmodeled:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+    households:
+      h_az:
+        members: [az_nf_abd, az_acute_hospital_unmodeled, az_non_abd_under_65, az_hcbs_unmodeled]
+        state_code: {2026: AZ}
+      h_tn:
+        members: [tn_nf_abd, tn_non_abd_unmodeled]
+        state_code: {2026: TN}
+      h_nm:
+        members: [nm_nf_abd, nm_unit2_unmodeled]
+        state_code: {2026: NM}
+  output:
+    medicaid_ltss_financial_pathway:
+      - SPECIAL_INCOME
+      - UNMODELED
+      - SPECIAL_INCOME
+      - UNMODELED
+      - SPECIAL_INCOME
+      - UNMODELED
+      - SPECIAL_INCOME
+      - UNMODELED
+    medicaid_ltss_special_income_limit: [2_982, 2_982, 2_982, 2_982, 2_982, 2_982, 2_982, 0]
+
+- name: Case 27, Round-17/19 Arizona pre-hospital NF living arrangement (continuing and pending-initial ALTCS transfers retain SPECIAL_INCOME per AHCCCS MA521.C while acute-only hospital admission stays UNMODELED).
+  period: 2026-08
+  input:
+    people:
+      az_continuing_nf_temp_hospital:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false, 2026-08: false}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: false, 2026-08: true}
+        medicaid_ltss_is_temporary_hospitalization_from_nursing_facility: {2026-08: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000, 2026-08: 2_000}
+      az_pending_initial_nf_temp_hospital:
+        # AHCCCS MA521.C: transfer from qualifying NF while initial ALTCS determination is pending retains NF setting.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_nursing_facility: true
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+      az_initial_acute_hospital:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+    marital_units:
+      m1: {members: [az_continuing_nf_temp_hospital]}
+      m2: {members: [az_pending_initial_nf_temp_hospital]}
+      m3: {members: [az_initial_acute_hospital]}
+    households:
+      h_az:
+        members: [az_continuing_nf_temp_hospital, az_pending_initial_nf_temp_hospital, az_initial_acute_hospital]
+        state_code: {2026: AZ}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [true, true, false]
+
+
+- name: Case 28, Round-20 AZ temporary hospitalization from ICF/IID retains SPECIAL_INCOME under AHCCCS MA521.C.
+  period: 2026-07
+  input:
+    people:
+      az_icf_iid_temp_hosp_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_icf_iid: true
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+    marital_units:
+      m1: {members: [az_icf_iid_temp_hosp_passes]}
+    households:
+      h_az: {members: [az_icf_iid_temp_hosp_passes], state_code: {2026: AZ}}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME]
+    is_medicaid_ltss_financial_threshold_eligible: [true]
+
+- name: Case 29, Round-25 AZ temporary hospitalization from qualifying hospice or age-eligible IMD (under 21 or 65+) retains SPECIAL_INCOME under AHCCCS MA521.C while age-ineligible IMD (21-64) stays UNMODELED.
+  period: 2026-07
+  input:
+    people:
+      az_hospice_temp_hosp_passes:
+        age: {2026: 45}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_hospice: true
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+      az_imd_senior_temp_hosp_passes:
+        age: {2026: 70}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_imd: true
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+      az_imd_youth_temp_hosp_passes:
+        age: {2026: 17}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_imd: true
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+      az_imd_adult_21_64_unmodeled:
+        age: {2026: 45}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_imd: true
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+    marital_units:
+      m1: {members: [az_hospice_temp_hosp_passes]}
+      m2: {members: [az_imd_senior_temp_hosp_passes]}
+      m3: {members: [az_imd_youth_temp_hosp_passes]}
+      m4: {members: [az_imd_adult_21_64_unmodeled]}
+    households:
+      h_az:
+        members: [az_hospice_temp_hosp_passes, az_imd_senior_temp_hosp_passes, az_imd_youth_temp_hosp_passes, az_imd_adult_21_64_unmodeled]
+        state_code: {2026: AZ}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [true, true, true, false]
+
+- name: Case 31, Round-26/27 AZ hospital LTC-bed transfer retains SPECIAL_INCOME in January and resets to UNMODELED on separate February acute admission (AHCCCS MA521.C).
+  input:
+    people:
+      az_hosp_ltc_reset:
+        age: {2026: 72}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-02: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-01: true, 2026-02: true}
+        medicaid_ltss_is_temporary_hospitalization_from_hospital_ltc_bed: {2026-01: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 2_000, 2026-02: 2_000}
+    marital_units:
+      m1: {members: [az_hosp_ltc_reset]}
+    households:
+      h_az: {members: [az_hosp_ltc_reset], state_code: {2026: AZ}}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-01: [SPECIAL_INCOME]
+      2026-02: [UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-01: [true]
+      2026-02: [false]
