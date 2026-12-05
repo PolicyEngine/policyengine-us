@@ -303,9 +303,7 @@ class medicaid_ltss_financial_pathway(Variable):
         )
         ar_both_nf = person.marital_unit.sum(ar_nf_resident) == 2
         ar_both_entering = person.marital_unit.sum(ar_nf_resident & ar_entry_month) == 2
-        ar_any_continuing_nf = person.marital_unit.any(
-            (ar_nf_resident | ar_same_fac) & ~ar_entry_month
-        )
+        ar_any_continuing_nf = person.marital_unit.any(~ar_entry_month)
         ar_entry_month_unmodeled_couple = (
             (state == states.AR)
             & (person.marital_unit.nb_persons() == 2)

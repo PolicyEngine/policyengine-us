@@ -9436,3 +9436,392 @@ def test_batch6_ltci_axis_regressions():
     assert list(
         sim_r34_5.calculate("medicaid_ltss_long_term_care_insurance_income", "2026-06")
     ) == pytest.approx([0.0, 0.0], abs=1e-6)
+
+    # R35 P1 #1: Rejected US multidim LTCI build must NOT break a subsequent plain Core age sweep.
+    from policyengine_core.entities import Entity as _CoreEntity
+    from policyengine_core.periods import YEAR as _CORE_YEAR
+    from policyengine_core.simulations import Simulation as _CoreSimulation
+    from policyengine_core.taxbenefitsystems import TaxBenefitSystem as _CoreTBS
+    from policyengine_core.variables import Variable as _CoreVariable
+
+    _CorePerson = _CoreEntity("person", "people", "Person", "")
+
+    class age(_CoreVariable):
+        value_type = int
+        entity = _CorePerson
+        definition_period = _CORE_YEAR
+        label = "Age"
+
+    class _PlainCoreTBS(_CoreTBS):
+        def __init__(self):
+            super().__init__([_CorePerson])
+            self.add_variable(age)
+
+    with pytest.raises(Exception):
+        Simulation(
+            situation={
+                "people": {
+                    "a": {
+                        "age": {YEAR: 75},
+                        "medicaid_ltss_long_term_care_insurance_income": {
+                            YEAR: 12_000.0
+                        },
+                    }
+                },
+                "households": {
+                    "h": {"members": ["missing_person"], "state_code": {YEAR: "AR"}}
+                },
+                "axes": [
+                    [
+                        {
+                            "name": "medicaid_ltss_long_term_care_insurance_income",
+                            "count": 2,
+                            "min": 800.0,
+                            "max": 1_000.0,
+                            "period": "2026-07",
+                            "index": 0,
+                        }
+                    ],
+                    [
+                        {
+                            "name": "medicaid_ltss_long_term_care_insurance_income",
+                            "count": 2,
+                            "min": 1_000.0,
+                            "max": 1_200.0,
+                            "period": "2026-08",
+                            "index": 0,
+                        }
+                    ],
+                ],
+            }
+        )
+    plain_sim = _CoreSimulation(
+        tax_benefit_system=_PlainCoreTBS(),
+        situation={
+            "people": {"a": {}},
+            "axes": [
+                [{"name": "age", "count": 2, "min": 65, "max": 75, "period": YEAR}]
+            ],
+        },
+    )
+    assert list(plain_sim.calculate("age", YEAR)) == [65, 75]
+
+    # R35 P1 #2a: Overlapping multi-year totals (year:2026:3=$36,000 + year:2027:2=$18,000)
+    # with unrelated B July sweep yield $1,500/mo in 2026 and $750/mo in 2027-28.
+    sim_r35_2a = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {
+                        "year:2026:3": 36_000.0,
+                        "year:2027:2": 18_000.0,
+                    },
+                },
+                "b": {"age": {YEAR: 75}},
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "AR"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "AR"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "medicaid_ltss_long_term_care_insurance_income",
+                        "count": 2,
+                        "min": 800.0,
+                        "max": 1_000.0,
+                        "period": "2026-07",
+                        "index": 1,
+                    }
+                ]
+            ],
+        }
+    )
+    assert list(
+        sim_r35_2a.calculate(
+            "medicaid_ltss_long_term_care_insurance_income", "2026-07"
+        )[0::2]
+    ) == pytest.approx([1_500.0, 1_500.0], abs=0.05)
+    assert list(
+        sim_r35_2a.calculate(
+            "medicaid_ltss_long_term_care_insurance_income", "2027-01"
+        )[0::2]
+    ) == pytest.approx([750.0, 750.0], abs=0.05)
+
+    # R35 P1 #2b: Partial calendar-year overlap (year:2026-07:2=$24,000 + 2026=$18,000)
+    # with unrelated B July sweep gives $1,500 in July 2026 and $833.33 in Jan 2027.
+    sim_r35_2b = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 4_200.0},
+                    "medicaid_ltss_long_term_care_insurance_income": {
+                        "year:2026-07:2": 24_000.0,
+                        "2026": 18_000.0,
+                    },
+                },
+                "b": {"age": {YEAR: 75}},
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "AR"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "AR"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "medicaid_ltss_long_term_care_insurance_income",
+                        "count": 2,
+                        "min": 800.0,
+                        "max": 1_000.0,
+                        "period": "2026-07",
+                        "index": 1,
+                    }
+                ]
+            ],
+        }
+    )
+    assert list(
+        sim_r35_2b.calculate(
+            "medicaid_ltss_long_term_care_insurance_income", "2026-07"
+        )[0::2]
+    ) == pytest.approx([1_500.0, 1_500.0], abs=0.05)
+    assert list(
+        sim_r35_2b.calculate(
+            "medicaid_ltss_long_term_care_insurance_income", "2027-01"
+        )[0::2]
+    ) == pytest.approx([833.3333, 833.3333], abs=0.05)
+    assert list(
+        sim_r35_2b.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0::2].astype(
+            bool
+        )
+    ) == [True, True]
+
+    # R35 P1 #3a & #3b: Multi-year remainder reflects A's own July sweep ($1,008.70 / $991.30
+    # in BOTH June 2026 & June 2027) AND A's annual 2026 sweep ($1,000 / $500 in Jan 2027).
+    sim_r35_3a = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {
+                        "year:2026:2": 24_000.0
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "AR"}}},
+            "axes": [
+                [
+                    {
+                        "name": "medicaid_ltss_long_term_care_insurance_income",
+                        "count": 2,
+                        "min": 800.0,
+                        "max": 1_200.0,
+                        "period": "2026-07",
+                        "index": 0,
+                    }
+                ]
+            ],
+        }
+    )
+    assert list(
+        sim_r35_3a.calculate("medicaid_ltss_long_term_care_insurance_income", "2026-06")
+    ) == pytest.approx([23_200.0 / 23.0, 22_800.0 / 23.0], abs=0.05)
+    assert list(
+        sim_r35_3a.calculate("medicaid_ltss_long_term_care_insurance_income", "2027-06")
+    ) == pytest.approx([23_200.0 / 23.0, 22_800.0 / 23.0], abs=0.05)
+
+    sim_r35_3b = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {
+                        "year:2026:2": 24_000.0,
+                        "2026": 18_000.0,
+                    },
+                },
+                "b": {"age": {YEAR: 75}},
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "AR"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "AR"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "medicaid_ltss_long_term_care_insurance_income",
+                        "count": 2,
+                        "min": 12_000.0,
+                        "max": 18_000.0,
+                        "period": "2026",
+                        "index": 0,
+                    }
+                ],
+                [
+                    {
+                        "name": "medicaid_ltss_long_term_care_insurance_income",
+                        "count": 2,
+                        "min": 800.0,
+                        "max": 1_000.0,
+                        "period": "2026-07",
+                        "index": 1,
+                    }
+                ],
+            ],
+        }
+    )
+    assert sorted(
+        list(
+            sim_r35_3b.calculate(
+                "medicaid_ltss_long_term_care_insurance_income", "2027-01"
+            )[0::2]
+        )
+    ) == pytest.approx([500.0, 500.0, 1_000.0, 1_000.0], abs=0.05)
+
+    # R35 P1 #4: A's two-year LTCI sweep ($24,000-$26,400) with B's July sweep yields
+    # $1,000/$1,100 for A in July (passing at $3,980 gross) and $0 (never negative) for B in June.
+    sim_r35_4 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_980.0},
+                },
+                "b": {"age": {YEAR: 75}},
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "AR"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "AR"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "medicaid_ltss_long_term_care_insurance_income",
+                        "count": 2,
+                        "min": 24_000.0,
+                        "max": 26_400.0,
+                        "period": "year:2026:2",
+                        "index": 0,
+                    }
+                ],
+                [
+                    {
+                        "name": "medicaid_ltss_long_term_care_insurance_income",
+                        "count": 2,
+                        "min": 800.0,
+                        "max": 1_000.0,
+                        "period": "2026-07",
+                        "index": 1,
+                    }
+                ],
+            ],
+        }
+    )
+    assert sorted(
+        list(
+            sim_r35_4.calculate(
+                "medicaid_ltss_long_term_care_insurance_income", "2026-07"
+            )[0::2]
+        )
+    ) == pytest.approx([1_000.0, 1_000.0, 1_100.0, 1_100.0], abs=0.05)
+    assert list(
+        sim_r35_4.calculate("medicaid_ltss_long_term_care_insurance_income", "2026-06")[
+            1::2
+        ]
+    ) == pytest.approx([0.0, 0.0, 0.0, 0.0], abs=1e-6)
+    assert list(
+        sim_r35_4.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0::2].astype(
+            bool
+        )
+    ) == [True, True, True, True]
+
+    # R35 P1 #5: Fiscal-year LTCI (year:2026-07=$12,000) keeps July explicit marker True
+    # even when B supplies a June LTCI receipt outside A's period.
+    sim_r35_5 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_980.0},
+                    "medicaid_ltss_long_term_care_insurance_income": {
+                        "year:2026-07": 12_000.0
+                    },
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {"2026-06": 500.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "AR"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "AR"}},
+            },
+        }
+    )
+    assert bool(
+        sim_r35_5.calculate("medicaid_ltss_ltci_explicit_input_marker", PERIOD)[0]
+    )
+    assert bool(sim_r35_5.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # R35 P1 #6: AR staggered admission at different facilities (B continuing privately with
+    # UNKNOWN setting & entry_month=False) evaluates A individually (SPECIAL_INCOME / True).
+    sim_r35_6 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: False},
+                    "ar_medicaid_ltss_is_month_of_institutional_entry": {PERIOD: True},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_500.0},
+                    "medicaid_ltss_individual_countable_resources": {PERIOD: 1_700.0},
+                },
+                "b": {
+                    "age": {YEAR: 74},
+                    "medicaid_ltss_setting": {PERIOD: "UNKNOWN"},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: False},
+                    "ar_medicaid_ltss_is_month_of_institutional_entry": {PERIOD: False},
+                },
+            },
+            "marital_units": {
+                "m": {
+                    "members": ["a", "b"],
+                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility": {
+                        PERIOD: False
+                    },
+                }
+            },
+            "households": {"h": {"members": ["a", "b"], "state_code": {YEAR: "AR"}}},
+        }
+    )
+    assert (
+        sim_r35_6.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[
+            0
+        ]
+        == "SPECIAL_INCOME"
+    )
+    assert bool(sim_r35_6.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    assert bool(sim_r35_6.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
