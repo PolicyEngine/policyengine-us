@@ -49,7 +49,20 @@ def _periods_overlap(first, second):
     return any(a.contains(b) or b.contains(a) for a in first for b in second)
 
 
-def _is_minor(person, default_period):
+def _to_age_number(value):
+    if isinstance(value, (bool, np.bool_)):
+        return None
+    if isinstance(value, numbers.Number):
+        return float(value)
+    if isinstance(value, str):
+        try:
+            return float(value.strip())
+        except ValueError:
+            return None
+    return None
+
+
+def _is_minor(person, default_period, axis_monthly=None):
     # The role formulas take adults from is_child, which a caller can supply.
     supplied = person.get("is_child")
     if supplied is not None:
@@ -61,12 +74,15 @@ def _is_minor(person, default_period):
         values = raw_age if isinstance(raw_age, dict) else {default_period: raw_age}
         non_null = [v for v in values.values() if v is not None]
         if non_null:
-            return any(
-                isinstance(value, numbers.Number)
-                and not isinstance(value, bool)
-                and value < _ADULT_AGE
-                for value in non_null
-            )
+            nums = [_to_age_number(v) for v in non_null]
+            return any(n is not None and n < _ADULT_AGE for n in nums)
+    overridden_periods = set()
+    if axis_monthly:
+        for ax_p, ax_val in axis_monthly:
+            if ax_val < _ADULT_AGE:
+                return True
+            if ax_p is not None:
+                overridden_periods.add(ax_p)
     raw_monthly = person.get("monthly_age")
     if raw_monthly is not None:
         m_values = (
@@ -74,12 +90,20 @@ def _is_minor(person, default_period):
             if isinstance(raw_monthly, dict)
             else {default_period: raw_monthly}
         )
-        return any(
-            isinstance(value, numbers.Number)
-            and not isinstance(value, bool)
-            and value < _ADULT_AGE
-            for value in m_values.values()
-        )
+        for p_key, value in m_values.items():
+            if value is None:
+                continue
+            p_norm = None
+            if p_key is not None:
+                try:
+                    p_norm = str(periods.period(p_key))
+                except ValueError:
+                    p_norm = str(p_key)
+            if p_norm is not None and p_norm in overridden_periods:
+                continue
+            num = _to_age_number(value)
+            if num is not None and num < _ADULT_AGE:
+                return True
     return False
 
 
@@ -103,7 +127,9 @@ def _membership(situation, plural, people):
     return result
 
 
-def _married_family_pair(members, people, situation, families, default_period):
+def _married_family_pair(
+    members, people, situation, families, default_period, axis_monthly_ages=None
+):
     """The two adults of a married family in this tax unit and household.
 
     A family's explicit ``is_married`` input says its adults are married.
@@ -123,7 +149,11 @@ def _married_family_pair(members, people, situation, families, default_period):
             continue
         person = people[name]
         if (
-            _is_minor(person, default_period)
+            _is_minor(
+                person,
+                default_period,
+                axis_monthly=(axis_monthly_ages or {}).get(name),
+            )
             or _true_input_periods(person, "is_tax_unit_dependent", default_period)
             or _true_input_periods(person, "is_separated", default_period)
         ):
@@ -229,28 +259,46 @@ def _infer_units(situation, people, default_period, system):
     people_keys = list(people.keys())
     axis_monthly_ages = {}
     axes = situation.get("axes")
-    if isinstance(axes, list):
+    if isinstance(axes, (list, tuple)):
         for dim in axes:
-            if not isinstance(dim, list):
+            if not isinstance(dim, (list, tuple)):
                 continue
             for ax in dim:
                 if not isinstance(ax, dict) or ax.get("name") != "monthly_age":
                     continue
                 ax_idx = ax.get("index", 0)
+                p_name = None
                 if (
                     isinstance(ax_idx, numbers.Integral)
                     and not isinstance(ax_idx, bool)
                     and 0 <= int(ax_idx) < len(people_keys)
                 ):
-                    ax_min = ax.get("min")
-                    if isinstance(ax_min, numbers.Number) and not isinstance(
-                        ax_min, bool
-                    ):
-                        p_name = people_keys[int(ax_idx)]
-                        prev_min = axis_monthly_ages.get(p_name)
-                        axis_monthly_ages[p_name] = (
-                            ax_min if prev_min is None else min(prev_min, ax_min)
-                        )
+                    p_name = people_keys[int(ax_idx)]
+                elif isinstance(ax_idx, str) and ax_idx in people:
+                    p_name = ax_idx
+                elif ax_idx is None and people_keys:
+                    p_name = people_keys[0]
+                if p_name is None:
+                    continue
+                endpoints = [
+                    n
+                    for n in (
+                        _to_age_number(ax.get("min")),
+                        _to_age_number(ax.get("max")),
+                    )
+                    if n is not None
+                ]
+                if endpoints:
+                    ax_p_raw = ax.get("period", default_period)
+                    ax_p_norm = None
+                    if ax_p_raw is not None:
+                        try:
+                            ax_p_norm = str(periods.period(ax_p_raw))
+                        except ValueError:
+                            ax_p_norm = str(ax_p_raw)
+                    axis_monthly_ages.setdefault(p_name, []).append(
+                        (ax_p_norm, min(endpoints))
+                    )
     filled_years = _situation_input_years(people, default_period)
     units = {name: {"members": [name]} for name in people}
     for (tax_unit, _), members in groups.items():
@@ -272,7 +320,13 @@ def _infer_units(situation, people, default_period, system):
         if pair is not None:
             _join(units, pair)
     for pair in _separate_filer_pairs(
-        situation, people, tax_units, households, families, default_period
+        situation,
+        people,
+        tax_units,
+        households,
+        families,
+        default_period,
+        axis_monthly_ages=axis_monthly_ages,
     ):
         if all(units.get(name, {}).get("members") == [name] for name in pair):
             _join(units, pair)
@@ -302,7 +356,13 @@ def _filing_status(situation, tax_unit):
 
 
 def _separate_filer_pairs(
-    situation, people, tax_units, households, families, default_period
+    situation,
+    people,
+    tax_units,
+    households,
+    families,
+    default_period,
+    axis_monthly_ages=None,
 ):
     """The two separate filers of each household that has exactly two.
 
@@ -322,7 +382,11 @@ def _separate_filer_pairs(
         adults = [
             name
             for name in members
-            if not _is_minor(people[name], default_period)
+            if not _is_minor(
+                people[name],
+                default_period,
+                axis_monthly=(axis_monthly_ages or {}).get(name),
+            )
             and not _true_input_periods(
                 people[name], "is_tax_unit_dependent", default_period
             )
@@ -367,7 +431,14 @@ def _group_pair(
     pair = _supplied_role_pair(members, people)
     if pair is not None:
         return None if pair is _NO_PAIR else pair
-    pair = _married_family_pair(members, people, situation, families, default_period)
+    pair = _married_family_pair(
+        members,
+        people,
+        situation,
+        families,
+        default_period,
+        axis_monthly_ages=axis_monthly_ages,
+    )
     if pair is not None or system is None:
         return pair
     # The role formulas rank the whole tax unit, which can span households.
@@ -511,7 +582,7 @@ def _dated_values(person, variable, default_period):
     return undated + sorted(dated, key=lambda item: item[0])
 
 
-def _fallback_years(members, people, default_period):
+def _fallback_years(members, people, default_period, axis_monthly_ages=None):
     """The years the inputs name, or the default period's year if none do.
 
     An undated input lands in the default period, so it names that year. The
@@ -520,10 +591,16 @@ def _fallback_years(members, people, default_period):
     """
     years = set()
     for name in members:
-        for variable in _FALLBACK_INPUTS:
+        for variable in _FALLBACK_INPUTS + ("monthly_age",):
             for start, _ in _dated_values(people[name], variable, default_period):
                 if start is not None:
                     years.add(start.year)
+        for ax_p, _ in (axis_monthly_ages or {}).get(name, ()):
+            if ax_p is not None:
+                try:
+                    years.add(periods.period(ax_p).start.year)
+                except ValueError:
+                    pass
     if not years and default_period is not None:
         try:
             years.add(periods.period(default_period).start.year)
@@ -583,7 +660,9 @@ def _tax_fallback_pair(
     A pairing that changes between years can't be one static membership, so
     the unit pairs no one unless every year's inputs give the same couple.
     """
-    years = _fallback_years(members, people, default_period)
+    years = _fallback_years(
+        members, people, default_period, axis_monthly_ages=axis_monthly_ages
+    )
     if not years:
         # No year to read the dependent age limits for.
         return None
@@ -641,24 +720,51 @@ def _fallback_pair_in_year(
         own_age = _dated_values(people[name], "age", default_period)
         has_own_age = any(start is None or start.year == year for start, _ in own_age)
         if not has_own_age:
-            own_monthly = [
-                val
-                for start, val in _dated_values(
-                    people[name], "monthly_age", default_period
-                )
-                if start is None or start.year == year
-            ]
-            if own_monthly and all(
-                isinstance(v, numbers.Number) and not isinstance(v, bool)
-                for v in own_monthly
-            ):
-                ages[name] = min(own_monthly)
+            ax_entries = (axis_monthly_ages or {}).get(name, ())
+            ax_vals_in_year = []
+            ax_overridden_periods = set()
+            for ax_p, ax_val in ax_entries:
+                if ax_p is None:
+                    ax_vals_in_year.append(ax_val)
+                else:
+                    try:
+                        ax_year = periods.period(ax_p).start.year
+                    except ValueError:
+                        ax_year = None
+                    if ax_year is None or ax_year == year:
+                        ax_vals_in_year.append(ax_val)
+                        ax_overridden_periods.add(ax_p)
+            direct_vals_in_year = []
+            raw_m = people[name].get("monthly_age")
+            if raw_m is not None:
+                m_dict = raw_m if isinstance(raw_m, dict) else {default_period: raw_m}
+                for p_key, val in m_dict.items():
+                    if val is None:
+                        continue
+                    p_year = None
+                    p_norm = None
+                    if p_key is not None:
+                        try:
+                            p_obj = periods.period(p_key)
+                            p_year = p_obj.start.year
+                            p_norm = str(p_obj)
+                        except ValueError as error:
+                            raise _LeaveToCore from error
+                    if p_year is not None and p_year != year:
+                        continue
+                    if p_norm is not None and p_norm in ax_overridden_periods:
+                        continue
+                    num = _to_age_number(val)
+                    if num is not None:
+                        direct_vals_in_year.append(num)
+            monthly_candidates = direct_vals_in_year + ax_vals_in_year
+            if monthly_candidates:
+                ages[name] = min(monthly_candidates)
                 continue
-            if axis_monthly_ages and name in axis_monthly_ages:
-                ages[name] = axis_monthly_ages[name]
-                continue
-        age = value(name, "age", system.get_variable("age").default_value)
-        if not isinstance(age, numbers.Number) or isinstance(age, bool):
+        age = _to_age_number(
+            value(name, "age", system.get_variable("age").default_value)
+        )
+        if age is None:
             raise _LeaveToCore
         ages[name] = age
 

@@ -7361,3 +7361,141 @@ def test_batch7_round27_regressions():
     assert not bool(
         sim_np_idx.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
     )
+
+    # R33 P2 #1 & #2: All five monthly_age / axis marital-unit inference edge cases
+    # (married-family branch with axis, axis overwriting direct monthly_age in same
+    # period, descending axis min=18 max=0, cross-year parent 2025 age + 2026-07
+    # infant monthly_age, and numeric string monthly_age="0") keep NV & SC infants
+    # UNMODELED / False rather than inferring an adult spouse.
+    for st in ("NV", "SC"):
+        # (a) Married-family branch with monthly_age axis
+        sim_fam_ax = Simulation(
+            situation={
+                "people": {
+                    "parent": {"age": {YEAR: 45}},
+                    "infant": {
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                        "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                        "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                        "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                        "medicaid_ltss_is_month_of_institutional_admission": {
+                            PERIOD: True
+                        },
+                    },
+                },
+                "families": {
+                    "f": {"members": ["parent", "infant"], "is_married": {YEAR: True}}
+                },
+                "tax_units": {"tu": {"members": ["parent", "infant"]}},
+                "households": {
+                    "hh": {"members": ["parent", "infant"], "state_code": {YEAR: st}}
+                },
+                "axes": [
+                    [
+                        {
+                            "name": "monthly_age",
+                            "index": 1,
+                            "min": 0,
+                            "max": 18,
+                            "count": 2,
+                            "period": PERIOD,
+                        }
+                    ]
+                ],
+            }
+        )
+        assert (
+            sim_fam_ax.calculate(
+                "medicaid_ltss_financial_pathway", PERIOD
+            ).decode_to_str()[1]
+            == "UNMODELED"
+        )
+        assert not bool(
+            sim_fam_ax.calculate(
+                "is_medicaid_ltss_financial_threshold_eligible", PERIOD
+            )[1]
+        )
+
+        # (b) Axis overwriting direct monthly_age=40 in same period + descending axis (18 -> 0)
+        sim_desc_ov = Simulation(
+            situation={
+                "people": {
+                    "parent": {"age": {YEAR: 45}},
+                    "infant": {
+                        "monthly_age": {PERIOD: 40},
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                        "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                        "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                        "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                        "medicaid_ltss_is_month_of_institutional_admission": {
+                            PERIOD: True
+                        },
+                    },
+                },
+                "tax_units": {"tu": {"members": ["parent", "infant"]}},
+                "households": {
+                    "hh": {"members": ["parent", "infant"], "state_code": {YEAR: st}}
+                },
+                "axes": [
+                    [
+                        {
+                            "name": "monthly_age",
+                            "index": 1,
+                            "min": 18,
+                            "max": 0,
+                            "count": 2,
+                            "period": PERIOD,
+                        }
+                    ]
+                ],
+            }
+        )
+        # Cell 1 (person index 3) has monthly_age=0 (descending end).
+        assert (
+            sim_desc_ov.calculate(
+                "medicaid_ltss_financial_pathway", PERIOD
+            ).decode_to_str()[3]
+            == "UNMODELED"
+        )
+        assert not bool(
+            sim_desc_ov.calculate(
+                "is_medicaid_ltss_financial_threshold_eligible", PERIOD
+            )[3]
+        )
+
+        # (c) Cross-year parent age: {2025: 45} + infant monthly_age: {2026-07: "0"}
+        sim_xy_str = Simulation(
+            situation={
+                "people": {
+                    "parent": {"age": {"2025": 45}},
+                    "infant": {
+                        "monthly_age": {PERIOD: "0"},
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                        "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                        "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                        "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                        "medicaid_ltss_is_month_of_institutional_admission": {
+                            PERIOD: True
+                        },
+                    },
+                },
+                "tax_units": {"tu": {"members": ["parent", "infant"]}},
+                "households": {
+                    "hh": {
+                        "members": ["parent", "infant"],
+                        "state_code": {"2025": st, YEAR: st},
+                    }
+                },
+            }
+        )
+        assert (
+            sim_xy_str.calculate(
+                "medicaid_ltss_financial_pathway", PERIOD
+            ).decode_to_str()[1]
+            == "UNMODELED"
+        )
+        assert not bool(
+            sim_xy_str.calculate(
+                "is_medicaid_ltss_financial_threshold_eligible", PERIOD
+            )[1]
+        )
