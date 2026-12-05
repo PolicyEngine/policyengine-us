@@ -552,10 +552,12 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                     for ax in dim:
                         if isinstance(ax, dict) and ax.get("name") == ltci_key:
                             ax_i_chk = ax.get("index", 0)
-                            if (
-                                isinstance(ax_i_chk, (int, np.integer))
-                                and not isinstance(ax_i_chk, bool)
-                                and not (0 <= int(ax_i_chk) < n_people_ltci)
+                            if isinstance(ax_i_chk, bool):
+                                raise ValueError(
+                                    f"Axis index {ax_i_chk!r} must be an integer, not bool, on {ltci_key}"
+                                )
+                            if isinstance(ax_i_chk, (int, np.integer)) and not (
+                                0 <= int(ax_i_chk) < n_people_ltci
                             ):
                                 raise ValueError(
                                     f"Axis index {ax_i_chk} out of range for {n_people_ltci} people on {ltci_key}"
@@ -1124,6 +1126,10 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 # Simulation._calculate precedence, uprating factor, carry flag,
                 # and active-formula precedence.
                 all_target_1mo = set(ltci_month_periods) | set(rewritten_months)
+                if n_people_ltci >= 2 and ltci_nondiv_multi_periods:
+                    for pm_nd in ltci_nondiv_multi_periods:
+                        if pm_nd.unit == "month" and pm_nd.size > 1:
+                            all_target_1mo.update(_ltci_period_months(pm_nd))
                 if all_target_1mo and (ltci_can_uprate or ltci_can_carry):
                     synth_targets = sorted(
                         (tm for tm in all_target_1mo if ltci_v.get_formula(tm) is None),
@@ -1148,7 +1154,20 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                             win_p = None
                             win_src = None
                             factor = 1.0
-                            if ltci_can_uprate:
+                            containing_cands = [
+                                (cp, csrc)
+                                for cp, csrc in cands_items
+                                if cp.start <= tm.start and cp.stop >= tm.stop
+                            ]
+                            if containing_cands:
+                                win_p, win_src = max(
+                                    containing_cands,
+                                    key=lambda it: _core_latest_input_key(
+                                        it[0], "month"
+                                    ),
+                                )
+                                factor = 1.0
+                            if win_p is None and ltci_can_uprate:
                                 earlier_same_unit = [
                                     (cp, csrc)
                                     for cp, csrc in cands_items
@@ -1897,6 +1916,7 @@ _LTSS_EXPLICIT_MARKERS = {
     "ok_medicaid_ltss_is_month_of_separation_from_parents": "ok_medicaid_ltss_minor_separation_explicit_marker",
     "ky_medicaid_ltss_is_month_of_separation_from_parents": "ky_medicaid_ltss_minor_separation_explicit_marker",
     "ky_medicaid_ltss_is_month_of_institutional_separation": "ky_medicaid_ltss_institutional_separation_explicit_marker",
+    "ky_medicaid_ltss_receives_magi_medicaid": "ky_medicaid_ltss_receives_magi_medicaid_explicit_marker",
     "medicaid_ltss_long_term_care_insurance_income": "medicaid_ltss_ltci_explicit_input_marker",
     "medicaid_ltss_is_initial_eligibility_determination": "medicaid_ltss_initial_determination_explicit_marker",
 }
@@ -2205,10 +2225,17 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                 if src_arr is not None:
                     src_np = np.asarray(src_arr, dtype=np.float64)
                     mk_in_ps = set(mk_h.get_input_periods(branch_name=bn))
+                    all_in_ps = list(ltci_h.get_input_periods(branch_name=bn))
+                    other_multi_ps = [
+                        op
+                        for op in all_in_ps
+                        if op != src_p and (op.unit != "month" or op.size != 1)
+                    ]
+                    src_key = _core_latest_input_key(src_p, "month")
                     later_ps = sorted(
                         (
                             lp
-                            for lp in ltci_h.get_input_periods(branch_name=bn)
+                            for lp in all_in_ps
                             if lp.unit == "month"
                             and lp.size == 1
                             and (
@@ -2230,9 +2257,28 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                             break
                         m_bool = np.asarray(m_arr, dtype=bool)
                         synth_rows = active_rows & (~m_bool)
+                        for op in other_multi_ps:
+                            if (
+                                op.start <= lp.start
+                                and _core_latest_input_key(op, "month") > src_key
+                            ):
+                                if op in mk_in_ps:
+                                    op_m = mk_h.get_array(op, branch_name=bn)
+                                    if op_m is not None:
+                                        synth_rows = synth_rows & (
+                                            ~np.asarray(op_m, dtype=bool)
+                                        )
+                                    else:
+                                        synth_rows = np.zeros_like(
+                                            synth_rows, dtype=bool
+                                        )
+                                else:
+                                    synth_rows = np.zeros_like(synth_rows, dtype=bool)
                         if np.any(synth_rows) and ltci_v.get_formula(lp) is None:
                             lp_arr = ltci_h.get_array(lp, branch_name=bn)
                             if lp_arr is not None:
+                                # Core only uprates same-unit (month->month) carry;
+                                # cross-unit raw annual/multi-unit carry uses factor 1.0.
                                 fac = (
                                     _core_uprating_factor(
                                         simulation.tax_benefit_system.parameters,
@@ -2240,7 +2286,14 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                                         src_p.start,
                                         lp.start,
                                     )
-                                    if can_upr
+                                    if (
+                                        can_upr
+                                        and src_p.unit == "month"
+                                        and not (
+                                            src_p.start <= lp.start
+                                            and src_p.stop >= lp.stop
+                                        )
+                                    )
                                     else 1.0
                                 )
                                 upd_arr = np.array(lp_arr, copy=True)

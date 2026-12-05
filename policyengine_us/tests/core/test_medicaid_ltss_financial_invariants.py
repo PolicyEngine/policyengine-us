@@ -11178,3 +11178,214 @@ def test_batch6_ltci_axis_regressions():
         sim_r39_5.set_input(
             "medicaid_ltss_long_term_care_insurance_income", YEAR, [12_000.0]
         )
+
+    # R40 P1 #1: set_input("ky_medicaid_ltss_receives_magi_medicaid", ..., [False, False])
+    # updates the explicit marker so both spouses route to UNMODELED.
+    sim_r40_1 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 35},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "ky_medicaid_ltss_is_month_of_institutional_separation": {
+                        PERIOD: False
+                    },
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                },
+                "b": {
+                    "age": {YEAR: 32},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "is_pregnant": {YEAR: True},
+                    "ky_medicaid_ltss_is_month_of_institutional_separation": {
+                        PERIOD: False
+                    },
+                    "ky_medicaid_ltss_receives_magi_medicaid": {PERIOD: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                },
+            },
+            "marital_units": {
+                "m": {
+                    "members": ["a", "b"],
+                    "ky_medicaid_ltss_spouses_share_same_room": {PERIOD: True},
+                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility": {
+                        PERIOD: True
+                    },
+                }
+            },
+            "households": {"h": {"members": ["a", "b"], "state_code": {YEAR: "KY"}}},
+        }
+    )
+    assert list(
+        sim_r40_1.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+    ) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
+    sim_r40_1.set_input(
+        "ky_medicaid_ltss_receives_magi_medicaid", PERIOD, [False, False]
+    )
+    assert list(
+        sim_r40_1.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+    ) == ["UNMODELED", "UNMODELED"]
+
+    # R40 P1 #2: Raw two-month LTCI input (month:2026-06:2) for B does not erase
+    # A's 2025 -> 2026-07 uprated carry ($1,047.04) in CO.
+    class _UprateLtciR40(Reform):
+        def apply(self):
+            class medicaid_ltss_long_term_care_insurance_income(Variable):
+                uprating = "gov.ssa.uprating"
+
+            self.update_variable(medicaid_ltss_long_term_care_insurance_income)
+
+    sim_r40_2 = Simulation(
+        reform=_UprateLtciR40,
+        situation={
+            "people": {
+                "a": {
+                    "age": {"2025": 74, YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {"2025": True, YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                    "medicaid_ltss_long_term_care_insurance_income": {"2025": 12_000.0},
+                },
+                "b": {
+                    "age": {"2025": 74, YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {"2025": True, YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_long_term_care_insurance_income": {
+                        "month:2026-06:2": 500.0
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {"2025": "CO", YEAR: "CO"}},
+                "h2": {"members": ["b"], "state_code": {"2025": "CO", YEAR: "CO"}},
+            },
+        },
+    )
+    sim_r40_2_solo = Simulation(
+        reform=_UprateLtciR40,
+        situation={
+            "people": {
+                "a": {
+                    "age": {"2025": 74, YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {"2025": True, YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                    "medicaid_ltss_long_term_care_insurance_income": {"2025": 12_000.0},
+                }
+            },
+            "marital_units": {"m1": {"members": ["a"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {"2025": "CO", YEAR: "CO"}}
+            },
+        },
+    )
+    solo_a = float(
+        sim_r40_2_solo.calculate(
+            "medicaid_ltss_long_term_care_insurance_income", PERIOD
+        )[0]
+    )
+    ltci_r40_2 = sim_r40_2.calculate(
+        "medicaid_ltss_long_term_care_insurance_income", PERIOD
+    )
+    assert solo_a > 1_020.0
+    assert float(ltci_r40_2[0]) == pytest.approx(solo_a, abs=0.05)
+    assert float(ltci_r40_2[1]) == pytest.approx(500.0, abs=0.01)
+
+    # R40 P1 #3: Raw annual set_input=None update to 2025 neither overwrites newer
+    # 2026 annual $24,000 nor uprates cross-unit annual->month carry ($15,000 exact).
+    class _RawAnnualUprateR40(Reform):
+        def apply(self):
+            v = self.variables["medicaid_ltss_long_term_care_insurance_income"]
+            v.set_input = None
+            v.uprating = "gov.ssa.uprating"
+
+    sim_r40_3a = Simulation(
+        reform=_RawAnnualUprateR40,
+        situation={
+            "people": {
+                "a": {
+                    "age": {"2025": 74, YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {
+                        "2025": 12_000.0,
+                        "2026": 24_000.0,
+                    },
+                },
+                "b": {
+                    "age": {"2025": 74, YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {PERIOD: 500.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {"2025": "AR", YEAR: "AR"}},
+                "h2": {"members": ["b"], "state_code": {"2025": "AR", YEAR: "AR"}},
+            },
+        },
+    )
+    sim_r40_3a.set_input(
+        "medicaid_ltss_long_term_care_insurance_income", "2025", [15_000.0, 0.0]
+    )
+    assert float(
+        sim_r40_3a.calculate("medicaid_ltss_long_term_care_insurance_income", PERIOD)[0]
+    ) == pytest.approx(24_000.0, abs=0.01)
+
+    sim_r40_3b = Simulation(
+        reform=_RawAnnualUprateR40,
+        situation={
+            "people": {
+                "a": {
+                    "age": {"2025": 74, YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {"2025": 12_000.0},
+                },
+                "b": {
+                    "age": {"2025": 74, YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {PERIOD: 500.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {"2025": "AR", YEAR: "AR"}},
+                "h2": {"members": ["b"], "state_code": {"2025": "AR", YEAR: "AR"}},
+            },
+        },
+    )
+    sim_r40_3b.set_input(
+        "medicaid_ltss_long_term_care_insurance_income", "2025", [15_000.0, 0.0]
+    )
+    assert float(
+        sim_r40_3b.calculate("medicaid_ltss_long_term_care_insurance_income", PERIOD)[0]
+    ) == pytest.approx(15_000.0, abs=0.01)
+
+    # R40 P2 #4: Boolean LTCI axis index (True) raises ValueError.
+    with pytest.raises(ValueError):
+        Simulation(
+            situation={
+                "people": {"a": {"age": {YEAR: 75}}},
+                "marital_units": {"m": {"members": ["a"]}},
+                "households": {"h": {"members": ["a"], "state_code": {YEAR: "AR"}}},
+                "axes": [
+                    [
+                        {
+                            "name": "medicaid_ltss_long_term_care_insurance_income",
+                            "period": YEAR,
+                            "index": True,
+                            "min": 0.0,
+                            "max": 0.0,
+                            "count": 1,
+                        }
+                    ]
+                ],
+            }
+        )
