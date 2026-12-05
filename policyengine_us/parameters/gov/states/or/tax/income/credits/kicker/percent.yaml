@@ -1,7 +1,10 @@
 description: Oregon returns this portion of the filer's prior-year tax liability before credits via its kicker credit.
 values:
-  # Even year, no kicker; the zero also stops the first rate from applying
-  # backward to earlier years, which are not modeled.
+  2015-01-01: 0.056
+  # Even year, no kicker.
+  2016-01-01: 0
+  2017-01-01: 0.056
+  # Even year, no kicker.
   2018-01-01: 0
   2019-01-01: 0.17171
   2020-01-01: 0
@@ -23,6 +26,10 @@ metadata:
     # Only offered on odd years
     - title: Constitution of Oregon 2021 Edition Article IX Section 14 (4)
       href: https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx
+    - title: 2015 Oregon Publication OR-40-FY, Line 35 Oregon surplus credit (kicker)
+      href: https://taxsim.nber.org/historical_state_tax_forms/OR/2015/101-043-111815-final-a%20-%20FY%20Booklet.pdf#page=20
+    - title: 2017 Oregon Publication OR-40-FY, Line 36 Oregon surplus credit (kicker)
+      href: https://taxsim.nber.org/historical_state_tax_forms/OR/2017/publication-or-40-fy_101-043_2017.pdf#page=18
     - title: 2019 Oregon Publication OR-40-FY, Line 34 Kicker (Oregon surplus) credit
       href: https://www.oregon.gov/dor/forms/FormsPubs/publication-or-40-fy_101-043_2019.pdf#page=17
     - title: 2021 Oregon Income Tax Form OR-40 Instructions
