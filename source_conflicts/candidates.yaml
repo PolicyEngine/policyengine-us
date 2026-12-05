@@ -21220,3 +21220,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
   note: Federal 42 C.F.R. section 435.602(a)(2)(iii)-(iv) and approved Iowa State Plan Amendment IA-25-0031 section C.1.a limit institutional couple-budgeting elections to spouses sharing the same room; separate-room spouses follow individual SPECIAL_INCOME budgeting in month seven and beyond over 441 IAC 75.82(2)(c) and 75.82(4)(d).
+- id: us-nv:medicaid-ltss-state-veterans-home-va-pension-exclusion
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For an unmarried, childless Nevada State Veterans Home resident receiving a VA pension, does federal statute (42 U.S.C. sections 1396a(r)(1)(B)(i) and 1396b(f)(4)(C)) restrict the exclusion to continuing eligibility and only to pension amounts in excess of $90 per month (counted solely toward State Veterans Home nursing care), or does Nevada Medicaid Eligibility Manual E-300 (PDF p. 44) exclude the entire VA pension from financial eligibility without an initial-versus-continuing distinction or $90 floor?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. sections 1396a(r)(1)(B)(i) and 1396b(f)(4)(C)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm
+  - kind: manual
+    citation: Nevada Medicaid Assistance Manual E-300 (Types of Earned and Unearned Income, PDF p. 44)
+    url: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/E-300_Types_of_Earned_and_Unearned_Mar_17.pdf#page=44
+  readings:
+    statute: Under 42 U.S.C. section 1396a(r)(1)(B)(i), only after the unmarried, childless veteran (or surviving spouse) has been determined eligible for Medicaid does any State Veterans Home VA pension payment (including Aid & Attendance or UME) in excess of $90 per month become counted solely toward the State Veterans Home's cost of care (excluded from continuing financial eligibility, while the first $90 per month remains countable under section 1396b(f)(4)(C)).
+    other: NV MAM E-300 (PDF p. 44) states without an initial-versus-continuing distinction or $90 floor that "Veterans residing in a State Veteran's Home do not have their pension reduced to $90. However, their Veteran's benefits are excluded from financial eligibility."
+  example: A continuing unmarried Nevada State Veterans Home resident with $2,893 Social Security and a $500 qualifying VA pension ($3,393 gross) excludes $410 ($500 minus $90) under 42 U.S.C. section 1396a(r)(1)(B)(i), leaving $2,983 countable and failing the $2,982 cap (versus $2,893 and passing under NV MAM E-300's full exclusion; at $2,700 Social Security plus $500 VA pension, $2,790 countable passes under both).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/nv_medicaid_ltss_state_veterans_home_va_pension.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/federal/state_veterans_home_va_pension_floor.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11767
+  state: ruled
+  note: Federal statute-first rule applies. PolicyEngine US applies 42 U.S.C. section 1396a(r)(1)(B)(i) strictly during continuing eligibility (~is_initial) for unmarried residents and excludes only the VA pension excess above $90/month (net of overlapping VA A&A/UME), counting the first $90/month against the 300% cap under 42 U.S.C. section 1396b(f)(4)(C) over NV MAM E-300's unqualified full exclusion.

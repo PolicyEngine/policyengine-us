@@ -7160,8 +7160,8 @@ def test_batch7_round27_regressions():
         ch2_h._disk_storage = orig_d2
         ch2_h._memory_storage = orig_m2
 
-    # P2 #3 (metadata-only reforms): default_value=True reform stays consistent between
-    # direct calculation and pathway, and all-explicit batch never evaluates defined_for.
+    # R29 P2 #1: default_value=True-only reform (baseline formula still active) keeps
+    # Nevada couple results independent of unrelated households supplying explicit False.
     class _DefaultTrueSepReform(Reform):
         def apply(self):
             class medicaid_ltss_is_month_of_marital_separation(
@@ -7173,8 +7173,52 @@ def test_batch7_round27_regressions():
 
             self.update_variable(medicaid_ltss_is_month_of_marital_separation)
 
-    sim_dt = Simulation(
-        reform=_DefaultTrueSepReform,
+    def _run_nv_default_true(include_unrelated):
+        people = {
+            "a": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_is_month_of_institutional_admission": {PERIOD: False},
+            },
+            "b": {
+                "age": {YEAR: 73},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_is_month_of_institutional_admission": {PERIOD: False},
+            },
+        }
+        mus = {"m": {"members": ["a", "b"]}}
+        hhs = {"h": {"members": ["a", "b"], "state_code": {YEAR: "NV"}}}
+        if include_unrelated:
+            people["u"] = {
+                "age": {YEAR: 70},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_is_month_of_marital_separation": {PERIOD: False},
+            }
+            mus["mu"] = {"members": ["u"]}
+            hhs["hu"] = {"members": ["u"], "state_code": {YEAR: "NV"}}
+        s = Simulation(
+            reform=_DefaultTrueSepReform,
+            situation={"people": people, "marital_units": mus, "households": hhs},
+        )
+        return list(
+            s.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[:2]
+        )
+
+    assert _run_nv_default_true(False) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
+    assert _run_nv_default_true(True) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
+
+    # R29 P2 #2: Restored simulation missing _ltss_ever_computed/_ltss_has_any_input flags
+    # still invalidates cached LTSS outputs when a July source input is deleted.
+    sim_rest = Simulation(
         situation={
             "people": {
                 "a": {
@@ -7183,30 +7227,53 @@ def test_batch7_round27_regressions():
                     "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
                     "medicaid_ltss_waiver": {PERIOD: "NONE"},
                     "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_is_month_of_institutional_admission": {
-                        PERIOD: False
-                    },
-                    "medicaid_ltss_is_month_of_marital_separation": {PERIOD: False},
-                },
-                "b": {
-                    "age": {YEAR: 73},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_is_month_of_institutional_admission": {
-                        PERIOD: False
-                    },
-                },
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 70.0},
+                }
             },
-            "marital_units": {"m": {"members": ["a", "b"]}},
-            "households": {"h": {"members": ["a", "b"], "state_code": {YEAR: "NV"}}},
-        },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "NV"}}},
+        }
     )
-    assert bool(
-        sim_dt.calculate("medicaid_ltss_is_month_of_marital_separation", PERIOD)[1]
-    )
-    assert (
-        sim_dt.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[0]
-        == "UNMODELED"
-    )
+    assert float(
+        sim_rest.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(70.0)
+    del sim_rest._ltss_ever_computed
+    del sim_rest._ltss_has_any_input
+    sim_rest.delete_arrays("medicaid_ltss_reported_gross_unearned_income", PERIOD)
+    assert float(
+        sim_rest.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(0.0)
+
+    # R29 P2 #3: NV/SC July 2026 applicant with monthly_age=18.58 and Dec 1 birthday
+    # attained 18 in Nov 2025 -> clears parental deeming gate in both states.
+    for st_18 in ("NV", "SC"):
+        sim_18 = Simulation(
+            situation={
+                "people": {
+                    "a": {
+                        "age": {YEAR: 18},
+                        "monthly_age": {PERIOD: 18.58},
+                        "social_security_birth_month": {YEAR: 12},
+                        "social_security_birth_day": {YEAR: 1},
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                        "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                        "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                        "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                        "medicaid_ltss_is_month_of_institutional_admission": {
+                            PERIOD: True
+                        },
+                        "medicaid_ltss_reported_gross_unearned_income": {
+                            PERIOD: 1_000.0
+                        },
+                    }
+                },
+                "marital_units": {"m": {"members": ["a"]}},
+                "households": {"h": {"members": ["a"], "state_code": {YEAR: st_18}}},
+            }
+        )
+        assert (
+            sim_18.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[
+                0
+            ]
+            == "SPECIAL_INCOME"
+        )

@@ -5579,7 +5579,7 @@
         medicaid_ltss_unearned_income_deposited_to_qit: 600
         medicaid_ltss_community_spouse_countable_income: 0
       nv_svh_va_pension_pass:
-        # NV MAM E-300 PDF p. 44: continuing unmarried resident with $2,700 SS + $500 qualifying State Veterans Home VA pension -> $2,700 <= $2,982 (PASS).
+        # 42 U.S.C. § 1396a(r)(1)(B)(i) (us-nv:medicaid-ltss-state-veterans-home-va-pension-exclusion): continuing unmarried resident with $2,700 SS + $500 qualifying State Veterans Home VA pension excludes $410 ($500 - $90) -> $2,790 <= $2,982 (PASS).
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
@@ -5588,8 +5588,18 @@
         medicaid_ltss_is_initial_eligibility_determination: false
         medicaid_ltss_reported_gross_unearned_income: 3_200
         nv_medicaid_ltss_state_veterans_home_va_pension: 500
+      nv_svh_va_pension_90_floor_fail:
+        # 42 U.S.C. § 1396a(r)(1)(B)(i) vs NV MAM E-300 p. 44: $2,893 SS + $500 SVH VA pension -> excludes $410 ($500 - $90), leaving $2,983 > $2,982 (FAIL; NV MAM E-300 would exclude $500 -> $2,893 PASS).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 3_393
+        nv_medicaid_ltss_state_veterans_home_va_pension: 500
       nv_svh_va_pension_with_aa_no_double_deduct_fail:
-        # Round-14 P1 #3: $3,050 SS + $500 qualifying SVH VA pension including $100 VA Aid & Attendance -> exclude $500 total ($100 A&A + $400 non-A&A pension), leaving $3,050 > $2,982 (FAIL).
+        # Round-14 P1 #3 & 42 U.S.C. § 1396a(r)(1)(B)(i): $3,050 SS + $500 qualifying SVH VA pension including $100 VA Aid & Attendance -> exclude $410 total ($100 A&A + $310 SVH excess over $90), leaving $3,140 > $2,982 (FAIL).
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
@@ -5600,7 +5610,7 @@
         medicaid_ltss_va_aid_and_attendance_income: 100
         nv_medicaid_ltss_state_veterans_home_va_pension: 500
       nv_svh_va_pension_with_ume_no_double_deduct_fail:
-        # Round-15 P1 #5: $3,050 SS + $500 SVH VA pension with $100 overlapping UME in medicaid_ltss_excluded_non_income -> exclude $500 total, leaving $3,050 > $2,982 (FAIL).
+        # Round-15 P1 #5 & 42 U.S.C. § 1396a(r)(1)(B)(i): $3,050 SS + $500 SVH VA pension with $100 overlapping UME in medicaid_ltss_excluded_non_income -> exclude $410 total, leaving $3,140 > $2,982 (FAIL).
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
@@ -5611,14 +5621,14 @@
         medicaid_ltss_excluded_non_income: 100
         nv_medicaid_ltss_state_veterans_home_va_pension: 500
       nv_svh_va_pension_separate_survivor_aa_pass:
-        # Round-15 P1 #5 (38 U.S.C. § 5304): $2,900 SS + $500 own SVH VA pension + $150 separate non-overlapping survivor A&A (overlap=0) -> exclude $650 total, leaving $2,900 <= $2,982 (PASS).
+        # Round-15 P1 #5 (38 U.S.C. § 5304 & 42 U.S.C. § 1396a(r)(1)(B)(i)): $2,800 SS + $500 own SVH VA pension + $150 separate non-overlapping survivor A&A (overlap=0) -> exclude $560 total ($150 A&A + $410 SVH excess), leaving $2,890 <= $2,982 (PASS).
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_is_initial_eligibility_determination: false
-        medicaid_ltss_reported_gross_unearned_income: 3_550
+        medicaid_ltss_reported_gross_unearned_income: 3_450
         medicaid_ltss_va_aid_and_attendance_income: 150
         nv_medicaid_ltss_state_veterans_home_va_pension: 500
         nv_medicaid_ltss_state_veterans_home_va_pension_overlapping_exclusions: 0
@@ -5723,6 +5733,7 @@
     marital_units:
       m1: {members: [nv_omitted_split_fail]}
       m2: {members: [nv_svh_va_pension_pass]}
+      m2b: {members: [nv_svh_va_pension_90_floor_fail]}
       m3: {members: [nv_svh_va_pension_with_aa_no_double_deduct_fail]}
       m4: {members: [nv_svh_va_pension_with_ume_no_double_deduct_fail]}
       m5: {members: [nv_svh_va_pension_separate_survivor_aa_pass]}
@@ -5742,6 +5753,7 @@
           [
             nv_omitted_split_fail,
             nv_svh_va_pension_pass,
+            nv_svh_va_pension_90_floor_fail,
             nv_svh_va_pension_with_aa_no_double_deduct_fail,
             nv_svh_va_pension_with_ume_no_double_deduct_fail,
             nv_svh_va_pension_separate_survivor_aa_pass,
@@ -5766,10 +5778,11 @@
     medicaid_ltss_individual_countable_income:
       [
         3_200,
-        2_700,
-        3_050,
-        3_050,
-        2_900,
+        2_790,
+        2_983,
+        3_140,
+        3_140,
+        2_890,
         2_900,
         2_600,
         2_900,
@@ -5785,6 +5798,7 @@
       [
         false,
         true,
+        false,
         false,
         false,
         true,
@@ -5832,6 +5846,7 @@
       m1:
         members: [ia_m7_spouse_a, ia_m7_spouse_b]
         medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+        medicaid_ltss_spouses_months_in_same_institutional_facility: 6
         ia_medicaid_ltss_spouses_share_same_room: false
     households:
       h1:

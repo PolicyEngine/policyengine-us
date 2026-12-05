@@ -289,11 +289,6 @@ class medicaid_ltss_financial_pathway(Variable):
                 or bool(getattr(sep_v, "adds", None))
                 or bool(getattr(sep_v, "subtracts", None))
                 or (
-                    sep_base is not None
-                    and getattr(sep_v, "default_value", None)
-                    != getattr(sep_base, "default_value", None)
-                )
-                or (
                     sep_fn is not sep_base_fn
                     and (
                         sep_fn is None
@@ -418,14 +413,17 @@ class medicaid_ltss_financial_pathway(Variable):
         birth_month = person("social_security_birth_month", period.this_year)
         birth_day = person("social_security_birth_day", period.this_year)
         cur_month = period.start.month
-        in_year_of_18 = (monthly_age >= 18) & (monthly_age < 19)
+        # When monthly_age >= 18 + 1/12 (e.g. 18.58 in July for a Dec 1, 2007
+        # birth), the applicant attained 18 in an earlier calendar month and
+        # parental deeming has already ceased regardless of birth_month > cur_month.
+        in_month_or_int_18 = (monthly_age >= 18) & (monthly_age < 18 + (1 / 12) - 1e-6)
         # Under 20 CFR 416.120(c)(4) and SSA POMS SI 01310.115, an individual
         # born on the 1st of a month attains age 18 on the last day of the
         # preceding month, so parental deeming has already ended by the birth
         # month.
         born_first_of_cur_month = (birth_month == cur_month) & (birth_day == 1)
         nv_sc_minor_deemable_age = (monthly_age < 18) | (
-            in_year_of_18
+            in_month_or_int_18
             & (
                 (birth_month == 0)
                 | (birth_month > cur_month)

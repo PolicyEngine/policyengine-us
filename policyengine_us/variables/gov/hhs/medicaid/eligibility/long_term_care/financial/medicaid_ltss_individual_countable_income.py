@@ -1592,10 +1592,23 @@ class medicaid_ltss_individual_countable_income(Variable):
             & ~person("medicaid_ltss_has_community_spouse", period)
             & ~person("medicaid_ltss_is_initial_eligibility_determination", period)
         )
+        # 42 U.S.C. § 1396a(r)(1)(B)(i) (statute-first over NV MAM E-300 p. 44's
+        # blanket financial-eligibility exclusion without initial/continuing or
+        # $90-floor limits; see us-nv:medicaid-ltss-state-veterans-home-va-pension-exclusion):
+        # after initial Medicaid eligibility, only the portion of a single,
+        # childless State Veterans Home resident's VA pension IN EXCESS OF $90/mo
+        # (including any A&A/UME portion) is restricted to post-eligibility care
+        # costs and excluded from continuing financial eligibility.
+        svh_va_floor = float(
+            parameters(
+                period
+            ).gov.hhs.medicaid.eligibility.long_term_care.financial.federal.state_veterans_home_va_pension_floor
+        )
+        nv_svh_excess_over_floor = np.maximum(nv_svh_va_pension_raw - svh_va_floor, 0.0)
         nv_svh_va_pension_excluded = where(
             nv_svh_eligible,
             np.minimum(
-                np.maximum(nv_svh_va_pension_raw - nv_svh_overlap, 0.0),
+                np.maximum(nv_svh_excess_over_floor - nv_svh_overlap, 0.0),
                 np.maximum(
                     unearned
                     - va_aa_excluded

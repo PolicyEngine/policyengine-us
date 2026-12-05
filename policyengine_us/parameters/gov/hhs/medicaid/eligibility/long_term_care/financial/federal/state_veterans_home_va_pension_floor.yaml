@@ -1,0 +1,10 @@
+description: Monthly Veterans Affairs pension floor below which 42 U.S.C. § 1396a(r)(1)(B)(i) does not exclude continuing State Veterans Home VA pension payments from financial eligibility (only amounts in excess of $90 per month are restricted to post-eligibility cost-of-care application).
+values:
+  1990-11-05: 90
+metadata:
+  unit: currency-USD
+  period: month
+  label: Federal State Veterans Home VA pension exclusion floor
+  reference:
+    - title: 42 U.S.C. § 1396a(r)(1)(B)(i) (State veterans home VA pension in excess of $90 per month)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm

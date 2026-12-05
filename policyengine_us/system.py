@@ -714,13 +714,14 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
         else:
             cutoff_start = period_obj.this_year.start
 
-        # O(1) fast path for non-LTSS households: if this simulation never had an
-        # LTSS input or computed any derived LTSS variable, skip holder scanning
-        # completely so bulk counterfactual deletion (e.g. marginal_tax_rate)
-        # incurs zero overhead even as Core instantiates empty LTSS holders.
-        if not (
-            getattr(simulation, "_ltss_ever_computed", False)
-            or getattr(simulation, "_ltss_has_any_input", False)
+        # O(1) fast path for non-LTSS households: if this simulation explicitly
+        # recorded false for both LTSS flags (fresh simulations initialize both
+        # to False; legacy pickled simulations without these attributes fall
+        # through to scan existing holders), skip holder scanning completely.
+        if (
+            hasattr(simulation, "_ltss_ever_computed")
+            and hasattr(simulation, "_ltss_has_any_input")
+            and not (simulation._ltss_ever_computed or simulation._ltss_has_any_input)
         ):
             return
 
@@ -1107,6 +1108,8 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
     default_input_period = CURRENT_YEAR
 
     def __init__(self, *args, **kwargs):
+        self._ltss_ever_computed = False
+        self._ltss_has_any_input = False
         start_instant: Annotated[str, "ISO date format YYYY-MM-DD"] = kwargs.pop(
             "start_instant", DEFAULT_START_DATE
         )
@@ -1283,6 +1286,8 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
     default_input_period = _DEFAULT_TIME_PERIOD
 
     def __init__(self, *args, **kwargs):
+        self._ltss_ever_computed = False
+        self._ltss_has_any_input = False
         start_instant: Annotated[str, "ISO date format YYYY-MM-DD"] = kwargs.pop(
             "start_instant", DEFAULT_START_DATE
         )
@@ -1414,10 +1419,10 @@ def _install_ltss_core_delete_hook():
         @wraps(orig_get_branch)
         def _get_branch_copying_ltss_sep(self, *args, **kwargs):
             br = orig_get_branch(self, *args, **kwargs)
-            if getattr(self, "_ltss_ever_computed", False):
-                br._ltss_ever_computed = True
-            if getattr(self, "_ltss_has_any_input", False):
-                br._ltss_has_any_input = True
+            if hasattr(self, "_ltss_ever_computed"):
+                br._ltss_ever_computed = bool(self._ltss_ever_computed)
+            if hasattr(self, "_ltss_has_any_input"):
+                br._ltss_has_any_input = bool(self._ltss_has_any_input)
             return br
 
         _get_branch_copying_ltss_sep._copies_ltss_sep_flags = True
@@ -1490,12 +1495,10 @@ def _install_ltss_core_delete_hook():
                     if isinstance(fc, dict) and (variable_name, period) in fc:
                         fc[(variable_name, period)] = exp_res
                     return exp_res
-                if (
-                    getattr(var_obj, "adds", None) != getattr(base_var, "adds", None)
-                    or getattr(var_obj, "subtracts", None)
-                    != getattr(base_var, "subtracts", None)
-                    or getattr(var_obj, "default_value", None)
-                    != getattr(base_var, "default_value", None)
+                if getattr(var_obj, "adds", None) != getattr(
+                    base_var, "adds", None
+                ) or getattr(var_obj, "subtracts", None) != getattr(
+                    base_var, "subtracts", None
                 ):
                     return result
                 v_fn = var_obj.get_formula(period)
