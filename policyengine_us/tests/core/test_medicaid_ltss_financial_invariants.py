@@ -11861,7 +11861,7 @@ def test_batch8_round33_regressions():
                     "medicaid_ltss_waiver": {PERIOD: "NONE"},
                     "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
                     "alimony_income": {YEAR: 36_000.0},
-                    "ordinary_dividend_income": {YEAR: 1_200_000.36},
+                    "ordinary_dividend_income": {YEAR: 1_200_000.63},
                     "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
                 }
             },
@@ -11873,7 +11873,7 @@ def test_batch8_round33_regressions():
     del sim_2
     gc.collect()
 
-    # P2 #2b: July-only abolition of monthly alias skips July in both gross AND exclusion collector.
+    # P2 #2b: Genuine July-only abolition (with 0000-01-01: False) skips July in both gross AND exclusion collector.
     class _R34JulyAbolishedAlias(Reform):
         def apply(self):
             class r34_jul_ab_alias(Variable):
@@ -11895,7 +11895,13 @@ def test_batch8_round33_regressions():
             if "r34_jul_ab_alias" not in self.parameters.gov.abolitions.children:
                 ab_p = Parameter(
                     "gov.abolitions.r34_jul_ab_alias",
-                    data={"values": {"2026-07-01": True, "2026-08-01": False}},
+                    data={
+                        "values": {
+                            "0000-01-01": False,
+                            "2026-07-01": True,
+                            "2026-08-01": False,
+                        }
+                    },
                 )
                 self.parameters.gov.abolitions.add_child("r34_jul_ab_alias", ab_p)
 
@@ -11909,8 +11915,9 @@ def test_batch8_round33_regressions():
                     "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
                     "medicaid_ltss_waiver": {PERIOD: "NONE"},
                     "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    # Alimony $3,000/mo + 11/12 of $1,440 dividend ($110/mo) excluded -> $3,000 - $20 - $2,545 = $435/mo ($2,610 > $2,550 FAIL).
-                    # If collector erroneously excluded all 12/12 ($120/mo), balance would drop by $10/mo ($60 total) to $2,550 PASS.
+                    # Genuine July-only abolition: gross = $36,000 + 11/12 * $1,440 = $37,320 ($3,110/mo),
+                    # excluded = 11/12 * $1,440 = $1,320 ($110/mo) -> net $3,000/mo - $20 - $2,545 = $435/mo ($2,610 > $2,550 FAIL).
+                    # If collector erroneously excluded all 12/12 ($120/mo), balance would drop by $60 to $2,550 PASS.
                     "alimony_income": {YEAR: 36_000.0},
                     "ordinary_dividend_income": {YEAR: 1_440.0},
                     "medicaid_ltss_cost_of_care": {PERIOD: 2_545.0},
@@ -11920,8 +11927,127 @@ def test_batch8_round33_regressions():
             "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
         },
     )
+    assert float(sim_2b.calculate("ssi_unearned_income", YEAR)[0]) == pytest.approx(
+        37_320.0, abs=0.01
+    )
     assert not bool(sim_2b.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
     del sim_2b
+    gc.collect()
+
+    # P2 #2c (R35 P2 #1 & #2): Nested July-abolished monthly alias wrapping annual flow summing monthly dividend alias
+    # excludes full 11/12 of $3,600 ($3,300 -> $2,550 PASS), AND neutralized nested monthly source keeps nonzero default ($10/mo -> $2,610 FAIL).
+    class _R35NestedAliasAndDefault(Reform):
+        def apply(self):
+            from policyengine_core.periods import YEAR as YEAR_UNIT
+
+            class r35_inner_mo_div(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "Inner monthly dividend alias R35"
+                adds = ["ordinary_dividend_income"]
+
+            class r35_mid_ann_flow(Variable):
+                value_type = float
+                entity = Person
+                definition_period = YEAR_UNIT
+                unit = USD
+                label = "Middle annual flow summing inner monthly dividend R35"
+                adds = ["r35_inner_mo_div"]
+
+            class r35_outer_jul_ab_mo(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "Outer July-abolished monthly alias wrapping annual flow R35"
+                adds = ["r35_mid_ann_flow"]
+
+            class r35_neut_default_mo(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                default_value = 10.0
+                label = "Neutralized monthly source with $10 default R35"
+
+            class ssi_unearned_income(Variable):
+                adds = ["alimony_income", "r35_outer_jul_ab_mo", "r35_neut_default_mo"]
+
+            for cls in (
+                r35_inner_mo_div,
+                r35_mid_ann_flow,
+                r35_outer_jul_ab_mo,
+                r35_neut_default_mo,
+            ):
+                if cls.__name__ not in self.variables:
+                    self.add_variable(cls)
+            self.update_variable(ssi_unearned_income)
+            self.neutralize_variable("r35_neut_default_mo")
+            from policyengine_core.parameters import Parameter
+
+            if "r35_outer_jul_ab_mo" not in self.parameters.gov.abolitions.children:
+                ab_p = Parameter(
+                    "gov.abolitions.r35_outer_jul_ab_mo",
+                    data={
+                        "values": {
+                            "0000-01-01": False,
+                            "2026-07-01": True,
+                            "2026-08-01": False,
+                        }
+                    },
+                )
+                self.parameters.gov.abolitions.add_child("r35_outer_jul_ab_mo", ab_p)
+
+    sim_2c = Simulation(
+        reform=_R35NestedAliasAndDefault,
+        situation={
+            "people": {
+                "p_pass": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    # Alimony $36,000 + $120 neutralized default ($10/mo) + 11/12 * $3,600 ($3,300) = $39,420 gross;
+                    # $3,300 excluded -> net $36,120/12 = $3,010/mo; $3,010 - $20 - $2,565 = $425/mo ($2,550 <= $2,550 PASS).
+                    "alimony_income": {YEAR: 36_000.0},
+                    "r35_inner_mo_div": {
+                        f"2026-{m:02d}": (2_500.0 if m == 7 else 100.0)
+                        for m in range(1, 13)
+                    },
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_565.0},
+                },
+                "p_def_fail": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    # Same with $2,555 care: $3,010 - $20 - $2,555 = $435/mo ($2,610 > $2,550 FAIL; dropping $10 default would wrongly pass at $2,550).
+                    "alimony_income": {YEAR: 36_000.0},
+                    "r35_inner_mo_div": {
+                        f"2026-{m:02d}": (2_500.0 if m == 7 else 100.0)
+                        for m in range(1, 13)
+                    },
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["p_pass"]},
+                "m2": {"members": ["p_def_fail"]},
+            },
+            "households": {
+                "h1": {"members": ["p_pass"], "state_code": {YEAR: "PA"}},
+                "h2": {"members": ["p_def_fail"], "state_code": {YEAR: "PA"}},
+            },
+        },
+    )
+    assert list(
+        sim_2c.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [True, False]
+    del sim_2c
     gc.collect()
 
     # P2 #5: Tuple-valued explicit July hospital axis overrides A's June-July True span on the 0 cell.
@@ -11997,7 +12123,10 @@ def test_batch8_round33_regressions():
                     "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
                     "medicaid_ltss_waiver": {PERIOD: "NONE"},
                     "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_is_hospital_inpatient": {PERIOD: False},
+                    "medicaid_ltss_is_hospital_inpatient": {
+                        "month:2026-06:2": True,
+                        PERIOD: False,
+                    },
                     "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
                 },
             },
@@ -12017,8 +12146,27 @@ def test_batch8_round33_regressions():
     assert list(
         br_6.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
     ) == ["UNMODELED", "SPECIAL_INCOME"]
-    # Override child_del then delete via public Holder.delete_arrays: must restore inherited [True, False].
+    # Nested parent + grandchild override then delete grandchild, then delete parent on grandchild holder:
+    # must restore root [True (span), False (explicit override of span)] -> ["UNMODELED", "SPECIAL_INCOME"].
     br_6_del.set_input("medicaid_ltss_is_hospital_inpatient", PERIOD, [False, False])
+    br_6_grand = br_6_del.get_branch("grandchild_del")
+    br_6_grand.set_input("medicaid_ltss_is_hospital_inpatient", PERIOD, [False, False])
+    assert list(
+        br_6_grand.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+    ) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
+    br_6_grand.get_holder("medicaid_ltss_is_hospital_inpatient").delete_arrays(
+        PERIOD, branch_name="grandchild_del"
+    )
+    assert list(
+        br_6_grand.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+    ) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
+    br_6_grand.get_holder("medicaid_ltss_is_hospital_inpatient").delete_arrays(
+        PERIOD, branch_name="child_del"
+    )
+    assert list(
+        br_6_grand.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+    ) == ["UNMODELED", "SPECIAL_INCOME"]
+    # br_6_del has its own cloned holder and stays isolated until deleted on br_6_del itself.
     assert list(
         br_6_del.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
     ) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
@@ -12036,7 +12184,7 @@ def test_batch8_round33_regressions():
             rest_6.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
         ) == ["UNMODELED", "SPECIAL_INCOME"]
         del rest_6
-    del br_6_del, br_6, sim_6
+    del br_6_grand, br_6_del, br_6, sim_6
     gc.collect()
 
     # P2 #7: Expired hospital flag (end="2026-06-30") returns False even with True June-July span.

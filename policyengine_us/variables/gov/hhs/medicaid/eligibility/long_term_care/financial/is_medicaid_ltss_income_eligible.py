@@ -824,23 +824,32 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 _all_yr_mos = frozenset(_ce_yr_months)
                                 for (_ca, _), _act_mos in _mo_add_map.items():
                                     _ca_v = _vars_ce.get(_ca)
-                                    _ca_is_ann_stock = (
+                                    _ca_is_mo = (
                                         _ca_v is not None
                                         and getattr(_ca_v, "definition_period", None)
-                                        != MONTH
+                                        == MONTH
+                                    )
+                                    _ca_is_ann_stock = (
+                                        _ca_v is not None
+                                        and not _ca_is_mo
                                         and getattr(_ca_v, "quantity_type", None)
                                         == QuantityType.STOCK
                                     )
-                                    _ca_mult = (
-                                        float(len(_act_mos))
-                                        if _ca_is_ann_stock
-                                        else 1.0
-                                    )
-                                    _ca_excl = (
-                                        frozenset()
-                                        if _ca_is_ann_stock
-                                        else (_all_yr_mos - _act_mos)
-                                    )
+                                    if _ca_is_mo:
+                                        _ca_mult = 1.0
+                                        _ca_excl = _all_yr_mos - _act_mos
+                                    elif _ca_is_ann_stock:
+                                        _ca_mult = float(len(_act_mos))
+                                        _ca_excl = frozenset()
+                                    else:
+                                        # Annual flow added into a monthly variable is divided
+                                        # by 12 per active month; evaluate the full annual child
+                                        # and scale by len(_act_mos) / 12 instead of propagating
+                                        # outer excluded months into nested monthly children.
+                                        _ca_mult = float(len(_act_mos)) / float(
+                                            MONTHS_IN_YEAR
+                                        )
+                                        _ca_excl = frozenset()
                                     _collect_ce_int_div(
                                         _ca,
                                         sign_in * _ca_mult,
@@ -850,23 +859,28 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     )
                                 for (_cs, _), _act_mos in _mo_sub_map.items():
                                     _cs_v = _vars_ce.get(_cs)
-                                    _cs_is_ann_stock = (
+                                    _cs_is_mo = (
                                         _cs_v is not None
                                         and getattr(_cs_v, "definition_period", None)
-                                        != MONTH
+                                        == MONTH
+                                    )
+                                    _cs_is_ann_stock = (
+                                        _cs_v is not None
+                                        and not _cs_is_mo
                                         and getattr(_cs_v, "quantity_type", None)
                                         == QuantityType.STOCK
                                     )
-                                    _cs_mult = (
-                                        float(len(_act_mos))
-                                        if _cs_is_ann_stock
-                                        else 1.0
-                                    )
-                                    _cs_excl = (
-                                        frozenset()
-                                        if _cs_is_ann_stock
-                                        else (_all_yr_mos - _act_mos)
-                                    )
+                                    if _cs_is_mo:
+                                        _cs_mult = 1.0
+                                        _cs_excl = _all_yr_mos - _act_mos
+                                    elif _cs_is_ann_stock:
+                                        _cs_mult = float(len(_act_mos))
+                                        _cs_excl = frozenset()
+                                    else:
+                                        _cs_mult = float(len(_act_mos)) / float(
+                                            MONTHS_IN_YEAR
+                                        )
+                                        _cs_excl = frozenset()
                                     _collect_ce_int_div(
                                         _cs,
                                         -sign_in * _cs_mult,
@@ -1207,7 +1221,11 @@ class is_medicaid_ltss_income_eligible(Variable):
                     or getattr(_mv_obj, "is_neutralized", False)
                     or getattr(_mv_obj, "is_deleted", False)
                 ):
-                    return np.zeros(_mv_pop.count, dtype=np.float64)
+                    return np.full(
+                        _mv_pop.count,
+                        float(getattr(_mv_obj, "default_value", 0.0) or 0.0),
+                        dtype=np.float64,
+                    )
                 _mv_h = (
                     sim_chk.get_holder(v_nm)
                     if sim_chk is not None
@@ -1457,7 +1475,15 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 or getattr(_sv, "is_neutralized", False)
                                 or getattr(_sv, "is_deleted", False)
                             ):
-                                return np.zeros(_tgt_pop.count, dtype=np.float64)
+                                _def_val_sv = _recover_cents(_sv_pop(src_name, yr_t))
+                                if _sv_ent != target_ent and sim_chk is not None:
+                                    return np.asarray(
+                                        sim_chk.map_result(
+                                            _def_val_sv, _sv_ent, target_ent
+                                        ),
+                                        dtype=np.float64,
+                                    )
+                                return _def_val_sv
                             # Recursively reconstruct declarative aggregate
                             # variables (baseline or custom multi-hop aliases,
                             # across person or group entities) in float64
@@ -1512,6 +1538,10 @@ class is_medicaid_ltss_income_eligible(Variable):
                                         except Exception:
                                             pass
                                         if _m_ab:
+                                            _tot = _tot + float(
+                                                getattr(_sv, "default_value", 0.0)
+                                                or 0.0
+                                            )
                                             continue
                                         if (_sv.get_formula(_m_it) is not None) or any(
                                             _ip.contains(_m_it) for _ip in _sh_in
@@ -1912,7 +1942,10 @@ class is_medicaid_ltss_income_eligible(Variable):
                             person(_va_stu_v, tp_yr), dtype=bool
                         )
                 va_under19_state_student = (
-                    (st_t == st_vals.VA) & (cur_va_age < 19) & in_elig_cur & va_stu_any
+                    (st_t == st_vals.VA)
+                    & (cur_va_age < 19)
+                    & in_elig_cur
+                    & (va_stu_any | reg_att_cur)
                 )
                 stu_att_cur = (
                     np.where(reg_exp_cur, reg_att_cur, reg_att_cur | ft_cur)
@@ -2468,17 +2501,28 @@ class is_medicaid_ltss_income_eligible(Variable):
                     rec_set = getattr(holder, "_ltss_set_inputs", None)
                     if rec_set and any((ab, pp) in rec_set for ab in anc_b):
                         return np.ones(n_p, dtype=bool)
-                    sit_p = (
-                        pa_sim.situation_input.get("people", {})
-                        if isinstance(getattr(pa_sim, "situation_input", None), dict)
-                        else {}
-                    )
+                    sit_in = getattr(pa_sim, "situation_input", None)
+                    if not isinstance(sit_in, dict):
+                        sit_in = getattr(pa_sim, "_ltss_builder_input", None)
+                    sit_p = sit_in.get("people", {}) if isinstance(sit_in, dict) else {}
                     pids = list(getattr(person, "ids", ()))
                     if len(pids) != n_p or not sit_p:
+                        arr_fb = h_obj.get_array(pp, branch_name=branch_name)
+                        if (
+                            arr_fb is not None
+                            and hasattr(arr_fb, "possible_values")
+                            and hasattr(arr_fb.possible_values, "UNKNOWN")
+                        ):
+                            return (
+                                np.asarray(arr_fb)
+                                != arr_fb.possible_values.UNKNOWN.index
+                            )
                         return np.ones(n_p, dtype=bool)
                     from policyengine_core import periods as _pa_pe_periods
 
-                    raw_def = getattr(pa_sim, "default_input_period", None)
+                    raw_def = getattr(pa_sim, "default_input_period", None) or getattr(
+                        pa_sim, "default_calculation_period", None
+                    )
                     def_p = None
                     if raw_def is not None:
                         try:
@@ -2520,8 +2564,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                         elif def_p is not None and def_p == pp:
                             rmask[idx] = True
                             any_found = True
-                    if is_ax:
-                        axes = pa_sim.situation_input.get("axes")
+                    if is_ax and isinstance(sit_in, dict):
+                        axes = sit_in.get("axes")
                         if isinstance(axes, (list, tuple)):
                             for grp in axes:
                                 if not isinstance(grp, (list, tuple)):

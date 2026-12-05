@@ -6765,6 +6765,18 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         va_medicaid_ltss_locality_group: GROUP_I
         medicaid_ltss_reported_gross_earned_income: 5_000
+      va_u19_reg_att_only_pass:
+        # VA-24-0004 § C: disabled 18yo with ONLY medicaid_ltss_is_ssi_regularly_attending_student=true (is_full_time_student=false, no K-12/college flags) -> $0 countable earnings -> PASS.
+        age: {2026: 18}
+        is_full_time_student: {2026: false}
+        medicaid_ltss_is_ssi_regularly_attending_student: true
+        meets_ssi_disability_criteria: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        va_medicaid_ltss_locality_group: GROUP_I
+        medicaid_ltss_reported_gross_earned_income: 5_000
       pa_disc_none_fail:
         # 55 Pa. Code § 181.14(e)(7), 42 CFR § 435.831(i)(2): Aug NONE discharge prevents projecting Sep-Dec even with peer Sep setting -> FAIL.
         age: {2026: 75}
@@ -6802,15 +6814,16 @@
       m2b: {members: [va_u19_secondary_school_pass]}
       m2c: {members: [va_u19_tech_inst_pass]}
       m2d: {members: [va_u19_k12_explicit_pass]}
+      m2e: {members: [va_u19_reg_att_only_pass]}
       m3: {members: [pa_disc_none_fail]}
       m4: {members: [pa_disc_hcbs_fail]}
       m5: {members: [pa_disc_acute_sep_fail]}
       m6: {members: [pa_peer_sep_setting]}
     households:
-      h_va: {members: [va_u19_6th_grade_pass, va_u19_pt_college_pass, va_u19_secondary_school_pass, va_u19_tech_inst_pass, va_u19_k12_explicit_pass], state_code: {2026: VA}}
+      h_va: {members: [va_u19_6th_grade_pass, va_u19_pt_college_pass, va_u19_secondary_school_pass, va_u19_tech_inst_pass, va_u19_k12_explicit_pass, va_u19_reg_att_only_pass], state_code: {2026: VA}}
       h_pa: {members: [pa_disc_none_fail, pa_disc_hcbs_fail, pa_disc_acute_sep_fail, pa_peer_sep_setting], state_code: {2026: PA}}
   output:
-    is_medicaid_ltss_income_eligible: [true, true, true, true, true, false, false, false, false]
+    is_medicaid_ltss_income_eligible: [true, true, true, true, true, true, false, false, false, false]
 
 - name: Case 84, VA DMAS M0310.105 calendar birthday attainment for ABD under-19 student earned-income disregard (July 2 birthday is 18 on July 1 and passes; July 1 birthday is 19 and fails).
   period: 2026-07
@@ -6902,13 +6915,13 @@
         medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000}
         medicaid_ltss_cost_of_care: {2026-07: 3_000}
       pa_prewin_span_pass:
-        # Window starts 2026-06 (offset -1); 2026-02 HCBS, month:2026-03:3 INSTITUTIONAL (Mar acute, Apr-May non-acute)
+        # Window starts 2026-06 (offset +1); 2026-02 HCBS, month:2026-03:3 INSTITUTIONAL (Mar acute, Apr-May non-acute)
         # must survive peer B's month:2026-04:2 span so June projects $2,600 care -> 6*($2,980-$2,600)=$2,280 <= $2,550 PASS.
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: {"2026-02": HCBS, "month:2026-03:3": INSTITUTIONAL, "2026-07": INSTITUTIONAL}
         medicaid_ltss_is_hospital_inpatient: {"2026-03": true}
-        pa_medicaid_ltss_mno_budget_start_offset: {2026-07: -1}
+        pa_medicaid_ltss_mno_budget_start_offset: {2026-07: 1}
         medicaid_ltss_waiver: {2026-07: NONE}
         medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
         medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_000, 2026-07: 3_000}
@@ -6922,12 +6935,12 @@
         medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000}
         medicaid_ltss_cost_of_care: {2026-07: 2_600}
       pa_inwin_readm_pass:
-        # Window starts 2026-06 (offset -1); 2026-05 HCBS, month:2026-06:2 INSTITUTIONAL readmission
+        # Window starts 2026-06 (offset +1); 2026-05 HCBS, month:2026-06:2 INSTITUTIONAL readmission
         # must survive peer D's exact 2026-06 setting -> June projects $2,600 -> PASS ($2,280 <= $2,550).
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: {"2026-05": HCBS, "month:2026-06:2": INSTITUTIONAL, "2026-07": INSTITUTIONAL}
-        pa_medicaid_ltss_mno_budget_start_offset: {2026-07: -1}
+        pa_medicaid_ltss_mno_budget_start_offset: {2026-07: 1}
         medicaid_ltss_waiver: {2026-07: NONE}
         medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
         medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_000, 2026-07: 3_000}

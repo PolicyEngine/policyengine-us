@@ -1304,6 +1304,13 @@ def install_ltss_mn_input_hooks():
             meta_tok = _CURRENT_BUILD_META.set(meta)
             try:
                 sim = build_from_entities(self, *args, **kwargs)
+                raw_ent_in = (
+                    args[1]
+                    if len(args) >= 2 and isinstance(args[1], dict)
+                    else kwargs.get("input_dict")
+                )
+                if isinstance(raw_ent_in, dict):
+                    sim._ltss_builder_input = raw_ent_in
                 if meta.get("base_person_count") is not None:
                     sim._ltss_base_person_count = int(meta["base_person_count"])
                 if meta.get("synth_carry"):
@@ -1935,97 +1942,146 @@ def install_ltss_mn_input_hooks():
                                     and p_obj not in check_hm_ps
                                 ):
                                     check_hm_ps.append(p_obj)
-                            parent_sim_h = None
-                            if eff_bn != "default":
-                                cur_rh = sim
-                                while True:
-                                    p_rh = getattr(
-                                        cur_rh, "parent_branch", None
-                                    ) or getattr(cur_rh, "parent", None)
-                                    if p_rh is None:
-                                        break
-                                    cur_rh = p_rh
-                                eff_sim_h = sim if eff_bn == sim_bn else None
-                                if eff_sim_h is None:
-                                    st_h = [cur_rh]
-                                    seen_h = set()
-                                    while st_h:
-                                        nd_h = st_h.pop()
-                                        if id(nd_h) in seen_h:
-                                            continue
-                                        seen_h.add(id(nd_h))
-                                        if (
-                                            getattr(nd_h, "branch_name", "default")
-                                            == eff_bn
-                                        ):
-                                            eff_sim_h = nd_h
-                                            break
-                                        brs_h = getattr(nd_h, "branches", None)
-                                        if isinstance(brs_h, dict):
-                                            st_h.extend(brs_h.values())
-                                parent_sim_h = (
-                                    getattr(eff_sim_h, "parent_branch", None)
-                                    or getattr(eff_sim_h, "parent", None)
-                                    if eff_sim_h is not None
-                                    else None
-                                )
-                            for cp_h in check_hm_ps:
-                                if (
-                                    cp_h is None
-                                    or not _branch_owns_stored_array(
-                                        mask_h_hosp, cp_h, eff_bn
-                                    )
-                                    or _branch_owns_stored_array(holder, cp_h, eff_bn)
-                                ):
-                                    continue
-                                ch_hm = _get_holder_array(mask_h_hosp, cp_h, eff_bn)
-                                if ch_hm is None:
-                                    continue
-                                ch_hi = np.asarray(ch_hm, dtype=np.int64)
-                                par_hm = None
-                                if eff_bn != "default":
-                                    anc_h = parent_sim_h
-                                    seen_ah = set()
-                                    while (
-                                        anc_h is not None and id(anc_h) not in seen_ah
+                            eff_sim_h = sim if eff_bn == sim_bn else None
+                            cur_rh = sim
+                            while True:
+                                p_rh = getattr(
+                                    cur_rh, "parent_branch", None
+                                ) or getattr(cur_rh, "parent", None)
+                                if p_rh is None:
+                                    break
+                                cur_rh = p_rh
+                            if eff_sim_h is None:
+                                st_h = [cur_rh]
+                                seen_h = set()
+                                while st_h:
+                                    nd_h = st_h.pop()
+                                    if id(nd_h) in seen_h:
+                                        continue
+                                    seen_h.add(id(nd_h))
+                                    if (
+                                        getattr(nd_h, "branch_name", "default")
+                                        == eff_bn
                                     ):
-                                        seen_ah.add(id(anc_h))
-                                        anc_bn_h = getattr(
-                                            anc_h, "branch_name", "default"
+                                        eff_sim_h = nd_h
+                                        break
+                                    brs_h = getattr(nd_h, "branches", None)
+                                    if isinstance(brs_h, dict):
+                                        st_h.extend(brs_h.values())
+
+                            def _reconcile_hosp_branch(br_sim_r, br_nm_r):
+                                if br_nm_r == "default":
+                                    par_sim_r = None
+                                else:
+                                    par_sim_r = (
+                                        getattr(br_sim_r, "parent_branch", None)
+                                        or getattr(br_sim_r, "parent", None)
+                                        if br_sim_r is not None
+                                        else None
+                                    )
+                                for cp_h in check_hm_ps:
+                                    if (
+                                        cp_h is None
+                                        or not _branch_owns_stored_array(
+                                            mask_h_hosp, cp_h, br_nm_r
                                         )
-                                        if _branch_owns_stored_array(
-                                            mask_h_hosp, cp_h, anc_bn_h
+                                        or _branch_owns_stored_array(
+                                            holder, cp_h, br_nm_r
+                                        )
+                                    ):
+                                        continue
+                                    ch_hm = _get_holder_array(
+                                        mask_h_hosp, cp_h, br_nm_r
+                                    )
+                                    if ch_hm is None:
+                                        continue
+                                    ch_hi = np.asarray(ch_hm, dtype=np.int64)
+                                    par_hm = None
+                                    if br_nm_r != "default":
+                                        anc_h = par_sim_r
+                                        seen_ah = set()
+                                        while (
+                                            anc_h is not None
+                                            and id(anc_h) not in seen_ah
+                                        ):
+                                            seen_ah.add(id(anc_h))
+                                            anc_bn_h = getattr(
+                                                anc_h, "branch_name", "default"
+                                            )
+                                            if _branch_owns_stored_array(
+                                                mask_h_hosp, cp_h, anc_bn_h
+                                            ):
+                                                par_hm = _get_holder_array(
+                                                    mask_h_hosp, cp_h, anc_bn_h
+                                                )
+                                                break
+                                            anc_h = getattr(
+                                                anc_h, "parent_branch", None
+                                            ) or getattr(anc_h, "parent", None)
+                                        if par_hm is None and _branch_owns_stored_array(
+                                            mask_h_hosp, cp_h, "default"
                                         ):
                                             par_hm = _get_holder_array(
-                                                mask_h_hosp, cp_h, anc_bn_h
+                                                mask_h_hosp, cp_h, "default"
                                             )
-                                            break
-                                        anc_h = getattr(
-                                            anc_h, "parent_branch", None
-                                        ) or getattr(anc_h, "parent", None)
-                                    if par_hm is None and _branch_owns_stored_array(
-                                        mask_h_hosp, cp_h, "default"
-                                    ):
-                                        par_hm = _get_holder_array(
-                                            mask_h_hosp, cp_h, "default"
+                                    par_hbits = (
+                                        np.asarray(par_hm, dtype=np.int64)
+                                        & HOSP_EXPLICIT_BIT
+                                        if par_hm is not None
+                                        else 0
+                                    )
+                                    rest_hm = (ch_hi & ~HOSP_EXPLICIT_BIT) | par_hbits
+                                    is_redundant_child = br_nm_r != "default" and (
+                                        (
+                                            par_hm is not None
+                                            and np.array_equal(
+                                                rest_hm,
+                                                np.asarray(par_hm, dtype=np.int64),
+                                            )
                                         )
-                                par_hbits = (
-                                    np.asarray(par_hm, dtype=np.int64)
-                                    & HOSP_EXPLICIT_BIT
-                                    if par_hm is not None
-                                    else 0
+                                        or (par_hm is None and np.all(rest_hm == 0))
+                                    )
+                                    if is_redundant_child:
+                                        orig_delete_arrays(
+                                            mask_h_hosp, cp_h, branch_name=br_nm_r
+                                        )
+                                        if br_sim_r is not None:
+                                            _evict_fast_cache(
+                                                br_sim_r, CARRY_SYNTH_BITMASK_VAR, cp_h
+                                            )
+                                    elif not np.array_equal(ch_hi, rest_hm):
+                                        set_input(
+                                            mask_h_hosp,
+                                            cp_h,
+                                            rest_hm.astype(mask_h_hosp.variable.dtype),
+                                            br_nm_r,
+                                        )
+                                        if br_sim_r is not None:
+                                            _evict_fast_cache(
+                                                br_sim_r, CARRY_SYNTH_BITMASK_VAR, cp_h
+                                            )
+
+                            _reconcile_hosp_branch(eff_sim_h, eff_bn)
+                            # Propagate reconciliation to descendant branches that do
+                            # not own a local hospital override at cp_h so nested
+                            # parent deletions never leave stale child HOSP_EXPLICIT_BIT.
+                            if eff_sim_h is not None:
+                                desc_q = list(
+                                    (
+                                        getattr(eff_sim_h, "branches", None) or {}
+                                    ).values()
                                 )
-                                rest_hm = (ch_hi & ~HOSP_EXPLICIT_BIT) | par_hbits
-                                if not np.array_equal(ch_hi, rest_hm):
-                                    set_input(
-                                        mask_h_hosp,
-                                        cp_h,
-                                        rest_hm.astype(mask_h_hosp.variable.dtype),
-                                        eff_bn,
-                                    )
-                                    _evict_fast_cache(
-                                        sim, CARRY_SYNTH_BITMASK_VAR, cp_h
-                                    )
+                                seen_desc = {id(eff_sim_h)}
+                                while desc_q:
+                                    d_sim = desc_q.pop(0)
+                                    if id(d_sim) in seen_desc:
+                                        continue
+                                    seen_desc.add(id(d_sim))
+                                    d_bn = getattr(d_sim, "branch_name", "default")
+                                    _reconcile_hosp_branch(d_sim, d_bn)
+                                    d_brs = getattr(d_sim, "branches", None)
+                                    if isinstance(d_brs, dict):
+                                        desc_q.extend(d_brs.values())
                     # Reconcile synthesized per-person carry-forward rows from
                     # the Holder-backed bitmask on eff_bn only (never touching
                     # a child branch when deleting from branch_name="default").
