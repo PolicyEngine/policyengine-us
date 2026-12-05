@@ -11179,8 +11179,10 @@ def test_batch6_ltci_axis_regressions():
             "medicaid_ltss_long_term_care_insurance_income", YEAR, [12_000.0]
         )
 
-    # R40 P1 #1: set_input("ky_medicaid_ltss_receives_magi_medicaid", ..., [False, False])
-    # updates the explicit marker so both spouses route to UNMODELED.
+    # R40 P1 #1 + R41 P2 #3: Starting with pregnant spouse's MAGI flag OMITTED
+    # (low-income -> inferred MAGI via is_pregnant_for_medicaid -> SPECIAL_INCOME),
+    # calling set_input("ky_medicaid_ltss_receives_magi_medicaid", ..., [False, False])
+    # sets the explicit marker to [True, True] and routes both spouses to UNMODELED.
     sim_r40_1 = Simulation(
         situation={
             "people": {
@@ -11202,7 +11204,6 @@ def test_batch6_ltci_axis_regressions():
                     "ky_medicaid_ltss_is_month_of_institutional_separation": {
                         PERIOD: False
                     },
-                    "ky_medicaid_ltss_receives_magi_medicaid": {PERIOD: True},
                     "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
                     "medicaid_ltss_waiver": {PERIOD: "NONE"},
                     "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
@@ -11389,3 +11390,135 @@ def test_batch6_ltci_axis_regressions():
                 ],
             }
         )
+
+    # R41 P1 #1 & #2: Unrelated non-divisible two-month inputs (A Mar-Apr $1,000 + B Jun-Jul $500)
+    # preserve A's uprated carry in July (~$1,047.04) and raw set_input on B's Jun-Jul ($700)
+    # updates July to $700.
+    sim_r41_12 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_900.0},
+                    "medicaid_ltss_long_term_care_insurance_income": {
+                        "month:2026-03:2": 1_000.0
+                    },
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_600.0},
+                    "medicaid_ltss_long_term_care_insurance_income": {
+                        "month:2026-06:2": 500.0
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "CO"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "CO"}},
+            },
+        }
+    )
+    ltci_r41_init = sim_r41_12.calculate(
+        "medicaid_ltss_long_term_care_insurance_income", PERIOD
+    )
+    assert float(ltci_r41_init[0]) == pytest.approx(1_000.0, abs=0.01)
+    assert float(ltci_r41_init[1]) == pytest.approx(500.0, abs=0.01)
+    assert bool(sim_r41_12.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    assert not bool(sim_r41_12.calculate("is_medicaid_ltss_income_eligible", PERIOD)[1])
+    sim_r41_12.set_input(
+        "medicaid_ltss_long_term_care_insurance_income", "month:2026-06:2", [0.0, 700.0]
+    )
+    assert float(
+        sim_r41_12.calculate("medicaid_ltss_long_term_care_insurance_income", PERIOD)[1]
+    ) == pytest.approx(700.0, abs=0.01)
+    assert bool(sim_r41_12.calculate("is_medicaid_ltss_income_eligible", PERIOD)[1])
+
+    # R41 P1 #3: Same-unit monthly uprating (Dec 2025 -> Jul 2026) takes precedence over
+    # cross-unit raw annual (2026) even when another applicant adds a July input.
+    sim_r41_3 = Simulation(
+        reform=_RawAnnualUprateR40,
+        situation={
+            "people": {
+                "a": {
+                    "age": {"2025": 74, YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {"2025": True, YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 4_500.0},
+                    "medicaid_ltss_long_term_care_insurance_income": {
+                        "2025-12": 1_000.0,
+                        "2026": 24_000.0,
+                    },
+                },
+                "b": {
+                    "age": {"2025": 74, YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {PERIOD: 500.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {"2025": "CO", YEAR: "CO"}},
+                "h2": {"members": ["b"], "state_code": {"2025": "CO", YEAR: "CO"}},
+            },
+        },
+    )
+    assert float(
+        sim_r41_3.calculate("medicaid_ltss_long_term_care_insurance_income", PERIOD)[0]
+    ) == pytest.approx(1_027.65, abs=0.5)
+    assert not bool(sim_r41_3.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # R41 P1 #4: High-income ($100,000) pregnant shared-room KY spouse with omitted MAGI
+    # flag is NOT MAGI Medicaid eligible, so both disabled spouses route to UNMODELED.
+    sim_r41_4 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 35},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "employment_income": {YEAR: 100_000.0},
+                    "ky_medicaid_ltss_is_month_of_institutional_separation": {
+                        PERIOD: False
+                    },
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                },
+                "b": {
+                    "age": {YEAR: 32},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "is_pregnant": {YEAR: True},
+                    "ky_medicaid_ltss_is_month_of_institutional_separation": {
+                        PERIOD: False
+                    },
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                },
+            },
+            "marital_units": {
+                "m": {
+                    "members": ["a", "b"],
+                    "ky_medicaid_ltss_spouses_share_same_room": {PERIOD: True},
+                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility": {
+                        PERIOD: True
+                    },
+                }
+            },
+            "households": {"h": {"members": ["a", "b"], "state_code": {YEAR: "KY"}}},
+        }
+    )
+    assert list(
+        sim_r41_4.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+    ) == ["UNMODELED", "UNMODELED"]

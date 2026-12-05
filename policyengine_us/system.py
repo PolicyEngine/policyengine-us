@@ -688,6 +688,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                     bool(ltci_month_periods)
                     and (bool(ltci_divided_periods) or bool(ltci_nondiv_multi_periods))
                 )
+                or (bool(ltci_nondiv_multi_periods) and len(people) > 1)
             )
             if need_ltci_isolation:
                 from policyengine_core import tools as _pe_tools
@@ -1154,14 +1155,16 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                             win_p = None
                             win_src = None
                             factor = 1.0
-                            containing_cands = [
+                            same_unit_containing = [
                                 (cp, csrc)
                                 for cp, csrc in cands_items
-                                if cp.start <= tm.start and cp.stop >= tm.stop
+                                if cp.unit == "month"
+                                and cp.start <= tm.start
+                                and cp.stop >= tm.stop
                             ]
-                            if containing_cands:
+                            if same_unit_containing:
                                 win_p, win_src = max(
-                                    containing_cands,
+                                    same_unit_containing,
                                     key=lambda it: _core_latest_input_key(
                                         it[0], "month"
                                     ),
@@ -2250,13 +2253,30 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                     for lp in later_ps:
                         if not np.any(active_rows):
                             break
-                        if lp not in mk_in_ps:
-                            break
-                        m_arr = mk_h.get_array(lp, branch_name=bn)
-                        if m_arr is None:
-                            break
-                        m_bool = np.asarray(m_arr, dtype=bool)
+                        m_arr = (
+                            mk_h.get_array(lp, branch_name=bn)
+                            if lp in mk_in_ps
+                            else None
+                        )
+                        m_bool = (
+                            np.asarray(m_arr, dtype=bool)
+                            if m_arr is not None
+                            else np.zeros(src_np.shape, dtype=bool)
+                        )
                         synth_rows = active_rows & (~m_bool)
+                        if src_p.unit != "month" and can_upr:
+                            for em in all_in_ps:
+                                if (
+                                    em != src_p
+                                    and em.unit == "month"
+                                    and em.start < lp.start
+                                    and em in mk_in_ps
+                                ):
+                                    em_m = mk_h.get_array(em, branch_name=bn)
+                                    if em_m is not None:
+                                        synth_rows = synth_rows & (
+                                            ~np.asarray(em_m, dtype=bool)
+                                        )
                         for op in other_multi_ps:
                             if (
                                 op.start <= lp.start

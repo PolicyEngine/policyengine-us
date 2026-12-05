@@ -312,10 +312,15 @@ class medicaid_ltss_financial_pathway(Variable):
                 | (mc_val == mc_vals.MEDICALLY_NEEDY)
                 | (mc_val == mc_vals.WORKING_DISABLED_BUY_IN)
             )
+        ky_preg_magi = (
+            person("is_pregnant_for_medicaid", period.this_year)
+            if np.any(state == states.KY)
+            else np.zeros(len(state), dtype=bool)
+        )
         ky_on_magi_medicaid = ky_cat_is_magi | np.where(
             ky_magi_explicit_row,
             ky_on_magi_flag,
-            person("is_pregnant", period.this_year) & ~ky_explicit_abd_cat,
+            ky_preg_magi & ~ky_explicit_abd_cat,
         )
         ky_abd_medicaid_participant = (
             person("is_ssi_aged_blind_disabled", period.this_year)
