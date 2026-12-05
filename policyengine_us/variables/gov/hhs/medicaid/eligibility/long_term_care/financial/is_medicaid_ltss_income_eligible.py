@@ -1050,14 +1050,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                     and not ssi_u_includes_combined
                 ):
                     return np.zeros(person.count, dtype=np.float64)
-                if _cross_ent_combined_terms:
-                    return np.maximum(
-                        _active_annual_int_signed64(yr_p)
-                        + _active_annual_div_signed64(yr_p)
-                        + _active_annual_combined_signed64(yr_p),
-                        0.0,
-                    )
-                return _active_annual_int64(yr_p) + _active_annual_div64(yr_p)
+                return np.maximum(
+                    _active_annual_int_signed64(yr_p)
+                    + _active_annual_div_signed64(yr_p)
+                    + _active_annual_combined_signed64(yr_p),
+                    0.0,
+                )
 
             yr_t = target_period.this_year
             if np.any(pa_va_use_annual_u):
@@ -1107,8 +1105,17 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     if sim_chk is not None
                                     else person.get_holder(src_name)
                                 )
-                                _sd = _sh is not None and yr_t in _sh.get_input_periods(
-                                    branch_name=branch_name
+                                _sh_in = (
+                                    set(_sh.get_input_periods(branch_name=branch_name))
+                                    & set(
+                                        _sh.get_known_periods(branch_name=branch_name)
+                                    )
+                                    if _sh is not None
+                                    else set()
+                                )
+                                _sd = any(
+                                    yr_t.contains(_ip) or _ip.contains(yr_t)
+                                    for _ip in _sh_in
                                 )
                                 _sv_adds = getattr(_sv, "adds", None)
                                 _sv_subs = getattr(_sv, "subtracts", None)
@@ -1203,10 +1210,28 @@ class is_medicaid_ltss_income_eligible(Variable):
                     max_(person("medicaid_ltss_dividend_income", target_period), 0)
                 ),
             )
+            mn_ssi_int_div_mixed = np.maximum(
+                np.where(
+                    ssi_u_uses_annual_int_src,
+                    _active_annual_int_signed64(yr_t) / float(MONTHS_IN_YEAR),
+                    mn_ssi_int_raw,
+                )
+                + np.where(
+                    ssi_u_uses_annual_div_src,
+                    _active_annual_div_signed64(yr_t) / float(MONTHS_IN_YEAR),
+                    mn_ssi_div_raw,
+                )
+                + np.where(
+                    ssi_u_uses_annual_int_src | ssi_u_uses_annual_div_src,
+                    _active_annual_combined_signed64(yr_t) / float(MONTHS_IN_YEAR),
+                    0.0,
+                ),
+                0.0,
+            )
             mn_ssi_int_div_raw = np.where(
                 ssi_u_uses_annual_int_src & ssi_u_uses_annual_div_src,
                 _active_annual_int_div64(yr_t) / float(MONTHS_IN_YEAR),
-                mn_ssi_int_raw + mn_ssi_div_raw,
+                mn_ssi_int_div_mixed,
             )
             mn_pa_int_div = np.where(
                 ssi_int_div_state & (~pa_va_use_annual_u),

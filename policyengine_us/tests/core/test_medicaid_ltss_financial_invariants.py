@@ -9603,3 +9603,149 @@ def test_batch8_round13_regressions():
     assert bool(
         sim_r25_va_fed19.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+
+    # R26 P2 #1: Annual reconstruction in _decl_src_val64 honors explicit monthly
+    # inputs on a declarative household alias ($372 entered for July -> $36,372
+    # annual SSI unearned income -> at $2,560 care, 6-mo balance is $2,706 > $2,550 -> False).
+    class _HhMonthlyAlimonyAliasR26(Reform):
+        def apply(self):
+            from policyengine_us.model_api import (
+                Household,
+                MONTH,
+                Person,
+                USD,
+                Variable,
+                YEAR as PE_YEAR,
+            )
+
+            class r26_hh_alimony(Variable):
+                value_type = float
+                entity = Household
+                label = "HH alimony alias"
+                unit = USD
+                definition_period = MONTH
+                adds = ["alimony_income"]
+
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                label = "SSI unearned with HH monthly alimony alias"
+                unit = USD
+                definition_period = PE_YEAR
+                adds = ["pension_income", "r26_hh_alimony"]
+
+            if "r26_hh_alimony" not in self.variables:
+                self.add_variable(r26_hh_alimony)
+            self.replace_variable(ssi_unearned_income)
+
+    sim_r26_mo_hh = Simulation(
+        reform=_HhMonthlyAlimonyAliasR26,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 36_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_560.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {
+                "h": {
+                    "members": ["a"],
+                    "state_code": {YEAR: "PA"},
+                    "r26_hh_alimony": {PERIOD: 372.0},
+                }
+            },
+        },
+    )
+    assert not bool(
+        sim_r26_mo_hh.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )
+
+    # R26 P2 #2: Computed Person alias adding $372 interest and subtracting $240
+    # dividends contributes $132 net to gross; exclusion must be $132 (not $372),
+    # so at $2,554.99 care 6-mo balance is $2,550.06 > $2,550 -> False.
+    class _PersonIntMinusDivComputedR26(Reform):
+        def apply(self):
+            from policyengine_us.model_api import (
+                Person,
+                USD,
+                Variable,
+                YEAR as PE_YEAR,
+            )
+
+            class r26_int_minus_div(Variable):
+                value_type = float
+                entity = Person
+                label = "Person interest minus dividend alias"
+                unit = USD
+                definition_period = PE_YEAR
+                adds = ["interest_income"]
+                subtracts = ["dividend_income"]
+
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                label = "SSI unearned with int minus div alias"
+                unit = USD
+                definition_period = PE_YEAR
+                adds = ["pension_income", "r26_int_minus_div"]
+
+            if "r26_int_minus_div" not in self.variables:
+                self.add_variable(r26_int_minus_div)
+            self.replace_variable(ssi_unearned_income)
+
+    sim_r26_comp_sub = Simulation(
+        reform=_PersonIntMinusDivComputedR26,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 36_000.0},
+                    "taxable_interest_income": {YEAR: 372.0},
+                    "qualified_dividend_income": {YEAR: 240.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_554.99},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert not bool(
+        sim_r26_comp_sub.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )
+
+    # R26 P2 #3: Directly supplied $372 annual combined alias with $0 monthly
+    # dividend report still excludes the $31/mo interest from the combined alias
+    # -> at $2,560 care, 6-mo balance is $2,520 <= $2,550 -> True.
+    sim_r26_zero_div = Simulation(
+        reform=_PersonCombAliasReformR25,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 36_000.0},
+                    "r25_person_int_div": {YEAR: 372.0},
+                    "medicaid_ltss_reported_dividend_income": {PERIOD: 0.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_560.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert bool(
+        sim_r26_zero_div.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )
