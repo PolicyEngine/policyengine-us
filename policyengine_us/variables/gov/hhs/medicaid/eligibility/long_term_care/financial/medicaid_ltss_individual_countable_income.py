@@ -1247,7 +1247,9 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                                 )
                                 > 0
                             )
-                            ar_ltci_skip = bool(np.all(~ar_ltci_df_mask))
+                            ar_ltci_skip = not np.any(
+                                ar_ltci_df_mask & (~ar_ltci_exp_mask)
+                            )
                         if ar_ltci_skip:
                             ar_ltci_fb = np.full(
                                 ar_ltci_val.shape, ar_ltci_default, dtype=np.float32

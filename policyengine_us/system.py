@@ -1932,11 +1932,38 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         self._ltss_init_done = True
 
     def set_input(self, variable_name, period, value):
+        if _is_ignored_ltss_set_input(self, variable_name, period):
+            super().set_input(variable_name, period, value)
+            return
         if not _ltci_set_input_per_person(
             self, super().set_input, variable_name, period, value
         ):
             super().set_input(variable_name, period, value)
         _after_ltss_set_input(self, super().set_input, variable_name, period)
+
+
+def _is_ignored_ltss_set_input(simulation, variable_name, period):
+    """Return True when Core's Holder.set_input ignores the write (neutralized,
+    deleted, or expired before period.start) so US wrappers leave markers,
+    _inputs_set, and macro_cache_read untouched."""
+    tbs = getattr(simulation, "tax_benefit_system", None)
+    if tbs is None:
+        return False
+    v_obj = tbs.variables.get(variable_name)
+    if v_obj is None:
+        return False
+    if getattr(v_obj, "is_neutralized", False) or getattr(v_obj, "is_deleted", False):
+        return True
+    v_end = getattr(v_obj, "end", None)
+    if v_end is not None:
+        try:
+            from policyengine_core import periods as pe_periods
+
+            if str(v_end) < str(pe_periods.period(period).start):
+                return True
+        except Exception:
+            pass
+    return False
 
 
 _LTSS_EXPLICIT_MARKERS = {
@@ -2272,44 +2299,22 @@ def _fill_ltci_reformed_missing_rows(simulation, super_set_input):
                 df_mask = df_np.astype(bool) if df_np.dtype == bool else (df_np > 0)
             if df_mask is not None and not np.any(df_mask & (~m_bool)):
                 fn_vals = np.full(person.count, default_val, dtype=np.float32)
-            elif vfn is not None:
-                n_params = len(inspect.signature(vfn).parameters)
-                raw_v = (
-                    vfn(person, lp) if n_params == 2 else vfn(person, lp, parameters)
-                )
-                fn_vals = np.broadcast_to(
-                    np.asarray(raw_v, dtype=np.float32), (person.count,)
-                ).copy()
             else:
-                fn_vals = np.zeros(person.count, dtype=np.float32)
+                from policyengine_core.simulations.simulation import (
+                    _formula_simulation,
+                )
 
-                def _expand_t(spec):
-                    if not spec:
-                        return []
-                    if isinstance(spec, str):
-                        return list(_resolve_param_node(parameters, spec)(lp.start))
-                    return list(spec)
-
-                for t_add in _expand_t(getattr(ltci_v, "adds", None)):
-                    if t_add in tbs.variables:
-                        fn_vals = fn_vals + np.asarray(
-                            simulation.calculate(t_add, lp, map_to=ltci_v.entity.key),
-                            dtype=np.float32,
-                        )
-                    else:
-                        fn_vals = fn_vals + np.float32(
-                            _resolve_param_node(parameters, t_add)(lp.start)
-                        )
-                for t_sub in _expand_t(getattr(ltci_v, "subtracts", None)):
-                    if t_sub in tbs.variables:
-                        fn_vals = fn_vals - np.asarray(
-                            simulation.calculate(t_sub, lp, map_to=ltci_v.entity.key),
-                            dtype=np.float32,
-                        )
-                    else:
-                        fn_vals = fn_vals - np.float32(
-                            _resolve_param_node(parameters, t_sub)(lp.start)
-                        )
+                tok_ltci = _formula_simulation.set(simulation)
+                try:
+                    raw_v = simulation._run_formula(ltci_v, person, lp)
+                finally:
+                    _formula_simulation.reset(tok_ltci)
+                if raw_v is None:
+                    fn_vals = np.full(person.count, default_val, dtype=np.float32)
+                else:
+                    fn_vals = np.broadcast_to(
+                        np.asarray(raw_v, dtype=np.float32), (person.count,)
+                    ).copy()
             if df_mask is not None:
                 fn_vals = np.where(df_mask, fn_vals, np.float32(default_val))
             was_own_branch_in = False
@@ -2931,15 +2936,54 @@ def _install_sparse_initial_flag_hook():
             if (
                 csra_active
                 and csra_h is not None
-                and period in set(csra_h.get_input_periods(branch_name=bn))
                 and "medicaid_ltss_csra_cents" in self.tax_benefit_system.variables
                 and "medicaid_ltss_csra_explicit_input_marker"
                 in self.tax_benefit_system.variables
             ):
+                csra_in_ps = set(csra_h.get_input_periods(branch_name=bn))
                 mk_csra_h = self.get_holder("medicaid_ltss_csra_explicit_input_marker")
-                if mk_csra_h is not None and period in set(
-                    mk_csra_h.get_input_periods(branch_name=bn)
-                ):
+                mk_csra_in_ps = (
+                    set(mk_csra_h.get_input_periods(branch_name=bn))
+                    if mk_csra_h is not None
+                    else set()
+                )
+
+                def _reconstruct_csra_carry(up_to_p, shape_c, default_c):
+                    out_c = np.full(shape_c, default_c, dtype=np.float64)
+                    found_c = np.zeros(shape_c, dtype=bool)
+                    if not getattr(
+                        self.tax_benefit_system,
+                        "auto_carry_over_input_variables",
+                        True,
+                    ):
+                        return out_c
+                    cand_ps = sorted(
+                        (
+                            cp
+                            for cp in (csra_in_ps & mk_csra_in_ps)
+                            if cp.unit == "month" and cp.start <= up_to_p.start
+                        ),
+                        key=lambda cp: cp.start,
+                        reverse=True,
+                    )
+                    for cp in cand_ps:
+                        if np.all(found_c):
+                            break
+                        c_mk = mk_csra_h.get_array(cp, branch_name=bn)
+                        c_arr = csra_h.get_array(cp, branch_name=bn)
+                        if c_mk is None or c_arr is None:
+                            continue
+                        take_c = (~found_c) & np.asarray(c_mk, dtype=bool)
+                        if np.any(take_c):
+                            out_c = np.where(
+                                take_c,
+                                np.asarray(c_arr, dtype=np.float64),
+                                out_c,
+                            )
+                            found_c = found_c | take_c
+                    return out_c
+
+                if period in csra_in_ps and period in mk_csra_in_ps:
                     explicit_dollar_mask = np.asarray(
                         self.calculate(
                             "medicaid_ltss_csra_explicit_input_marker", period
@@ -2986,13 +3030,9 @@ def _install_sparse_initial_flag_hook():
                                     result.shape,
                                 )
                             else:
-                                csra_cents = np.asarray(
-                                    self.calculate("medicaid_ltss_csra_cents", period),
-                                    dtype=np.float64,
-                                )
-                                f_arr = np.where(
-                                    csra_cents >= 0,
-                                    csra_cents / 100.0,
+                                f_arr = _reconstruct_csra_carry(
+                                    period,
+                                    result.shape,
                                     float(csra_v.default_value),
                                 )
                         if df_mask is not None:
@@ -3010,6 +3050,41 @@ def _install_sparse_initial_flag_hook():
                         if isinstance(fc, dict):
                             fc[(variable_name, period)] = resolved
                         return resolved
+                elif (
+                    period not in csra_in_ps
+                    and csra_in_ps
+                    and mk_csra_in_ps
+                    and csra_v.get_formula(period) is None
+                    and not getattr(csra_v, "adds", None)
+                    and not getattr(csra_v, "subtracts", None)
+                    and getattr(csra_v, "calculate_output", None) is None
+                ):
+                    earlier_in = [
+                        cp
+                        for cp in csra_in_ps
+                        if cp.unit == "month" and cp.start < period.start
+                    ]
+                    if earlier_in:
+                        latest_p = max(earlier_in, key=lambda cp: cp.start)
+                        lat_mk = (
+                            mk_csra_h.get_array(latest_p, branch_name=bn)
+                            if latest_p in mk_csra_in_ps
+                            else None
+                        )
+                        if lat_mk is not None and not np.all(
+                            np.asarray(lat_mk, dtype=bool)
+                        ):
+                            resolved = _reconstruct_csra_carry(
+                                period,
+                                result.shape,
+                                float(csra_v.default_value),
+                            ).astype(result.dtype)
+                            resolved = np.array(resolved, copy=True)
+                            resolved.setflags(write=False)
+                            fc = getattr(self, "_fast_cache", None)
+                            if isinstance(fc, dict):
+                                fc[(variable_name, period)] = resolved
+                            return resolved
         if (
             period is not None
             and variable_name == "medicaid_ltss_long_term_care_insurance_income"
@@ -3452,6 +3527,9 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         self._ltss_init_done = True
 
     def set_input(self, variable_name, period, value):
+        if _is_ignored_ltss_set_input(self, variable_name, period):
+            super().set_input(variable_name, period, value)
+            return
         if not _ltci_set_input_per_person(
             self, super().set_input, variable_name, period, value
         ):

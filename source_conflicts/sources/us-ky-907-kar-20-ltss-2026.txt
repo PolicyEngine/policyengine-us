@@ -37,3 +37,12 @@ MS 2470(4)-(5) (pp. 196-197): "NN. [All Dividend income of individuals, communit
 MS 3550(A)(1) (p. 276): "1. Determine the gross income of the institutionalized spouse and deduct the Medicaid scale for 1."
 
 MS 3560 (p. 279): "[Blind or disabled children (under age 18 or age 18 through 20 if in school) living in a Long Term Care (LTC) facility are considered as living separately from their parents beginning the month after the month of admission to the facility.]"
+
+=== CMS-Approved Kentucky State Plan Amendment KY-25-0001 (pp. 68-69, eff. 7/1/2025, approved 7/3/2025, https://www.medicaid.gov/medicaid/spa/downloads/KY-25-0001.pdf#page=69, verbatim) ===
+"Individuals in Institutions Eligible under a Special Income Level
+A. Characteristics
+Individuals qualifying under this eligibility group must meet the following criteria:
+1. Have been in a medical institution for at least 30 consecutive days.
+2. Have income at or below a standard described in section D.
+B. Individuals Covered
+1. The state covers all individuals who meet the characteristics described in section A. [X] Yes"

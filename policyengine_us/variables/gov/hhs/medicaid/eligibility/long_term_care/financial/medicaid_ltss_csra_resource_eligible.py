@@ -515,8 +515,8 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 fallback_csra64 = np.zeros_like(base_csra64, dtype=np.float64)
             elif var_end is not None and str(var_end) < str(period.start):
                 fallback_csra64 = default_cast64
-            elif getattr(var_obj, "defined_for", None) is not None and np.all(
-                ~csra_df_mask
+            elif getattr(var_obj, "defined_for", None) is not None and not np.any(
+                csra_df_mask & (~direct_csra_override_mask)
             ):
                 fallback_csra64 = default_cast64
             elif var_obj is not None:

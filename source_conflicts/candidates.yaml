@@ -21280,3 +21280,28 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11766
   state: ruled
   note: Federal statute (42 U.S.C. section 1396p(d)(4)(B)(ii)) governs; trust legality is caller-validated, and ok_medicaid_ltss_income_trust_invalid plus the shared QIT deposit variables document that Oklahoma callers must report MIPT deposits only for trusts containing a federal total-assistance payback clause (up to the remaining balance in the trust).
+- id: us-ky:medicaid-ltss-special-income-non-abd-coverage
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Kentucky's 300% special-income institutional Medicaid group cover all qualifying individuals in a medical institution for at least 30 consecutive days (including non-ABD applicants under age 21) per CMS-approved State Plan Amendment KY-25-0001 p. 69 and 42 C.F.R. section 435.236, or only aged, blind, or disabled applicants who would otherwise be SSI-eligible under narrower language in 907 KAR 20:005 section 1(3)(c)1?
+  sources:
+  - kind: statute
+    citation: 42 C.F.R. section 435.236 and CMS-approved Kentucky State Plan Amendment KY-25-0001 pp. 68-69 (eff. July 1, 2025; approved July 3, 2025)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/KY-25-0001.pdf#page=69
+  - kind: regulation
+    citation: 907 KAR 20:005 section 1(3)(c)1
+    url: https://apps.legislature.ky.gov/law/kar/titles/907/020/005/
+  readings:
+    statute: CMS-approved SPA KY-25-0001 section B.1 (p. 69) elects "Yes" to cover all individuals who have been in a medical institution for at least 30 consecutive days with income at or below the 300% special income level under 42 C.F.R. section 435.236, including non-ABD individuals under age 21 (confirmed by CMS MACPro Implementation Guide p. 6).
+    other: 907 KAR 20:005 section 1(3)(c)1 frames the special income level around individuals who, if not institutionalized, would not be eligible for SSI or optional state supplement benefits due to income, suggesting an ABD-only restriction.
+  example: A 19-year-old Kentucky applicant without an ABD designation who has a qualifying 30-day medical-institution stay, $2,500 monthly income, and $0 countable resources routes to SPECIAL_INCOME and passes under CMS-approved SPA KY-25-0001 p. 69, whereas an ABD-only gate would return UNMODELED and deny eligibility.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: CMS-approved State Plan Amendment KY-25-0001 section B.1 (42 C.F.R. section 435.236) governs over narrower SSI/ABD-only framing in 907 KAR 20:005 section 1(3)(c)1.

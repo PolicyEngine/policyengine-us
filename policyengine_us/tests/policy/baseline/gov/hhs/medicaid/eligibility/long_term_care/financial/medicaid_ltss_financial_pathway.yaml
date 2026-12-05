@@ -2139,3 +2139,24 @@
   output:
     medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED, UNMODELED, UNMODELED]
     is_medicaid_ltss_financial_threshold_eligible: [false, false, false, false]
+
+- name: Case 45, Batch 6 Round-52 Kentucky non-ABD special-income coverage under CMS-approved SPA KY-25-0001 p. 69 & 42 CFR 435.236 (19yo non-ABD applicant with qualifying 30-day medical-institution stay, $2,500 income, and $0 resources routes to SPECIAL_INCOME and passes).
+  period: 2026-07
+  input:
+    people:
+      ky_19yo_nonabd_hosp_pass:
+        age: {2026: 19}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_countable_resources: 0
+    marital_units:
+      m1: {members: [ky_19yo_nonabd_hosp_pass]}
+    households:
+      h1: {members: [ky_19yo_nonabd_hosp_pass], state_code: {2026: KY}}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME]
+    is_medicaid_ltss_financial_threshold_eligible: [true]

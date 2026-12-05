@@ -7976,7 +7976,7 @@ def test_batch6_round26_regressions():
     assert ok_elig_sil_first is True
 
     # P1 #3: Upstream edits (age 64->65 via is_ssi_aged, unemployment_compensation ->
-    # total_unemployment_compensation, and state_fips CA->KY via state_code) invalidate cached LTSS eligibility.
+    # total_unemployment_compensation, and state_fips CA->OK via state_code) invalidate cached LTSS eligibility.
     sim_ky_up = Simulation(
         situation={
             "people": {
@@ -7994,9 +7994,9 @@ def test_batch6_round26_regressions():
     assert not bool(
         sim_ky_up.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
     )
-    # CA (6) -> KY (21): still age 64 (not ABD) -> False
-    sim_ky_up.set_input("state_fips", YEAR, [21])
-    assert sim_ky_up.calculate("state_code", YEAR).decode_to_str()[0] == "KY"
+    # CA (6) -> OK (40): still age 64 (not ABD) -> False
+    sim_ky_up.set_input("state_fips", YEAR, [40])
+    assert sim_ky_up.calculate("state_code", YEAR).decode_to_str()[0] == "OK"
     assert not bool(
         sim_ky_up.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
     )
@@ -13011,6 +13011,11 @@ def test_batch6_round47_regressions():
     assert list(sim_r50_df.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
         [0.0, 50_000.0], abs=0.01
     )
+    # Round-52 P2 #1a: CSRA resource eligibility must not invoke formula when
+    # all non-overridden rows are excluded by defined_for.
+    assert list(
+        sim_r50_df.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)
+    ) == [True, True]
     sim_r50_var = Simulation(reform=_CsraR50Variadic, situation=_r50_mixed_sit)
     assert list(sim_r50_var.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
         [123.0, 50_000.0], abs=0.01
@@ -13020,4 +13025,249 @@ def test_batch6_round47_regressions():
         [43_210.0, 50_000.0], abs=0.01
     )
     del sim_r50_df, sim_r50_var, sim_r50_adds
+    gc.collect()
+
+    # Round-52 P2 #1b: AR countable income must not invoke LTCI formula when
+    # all non-overridden rows are excluded by defined_for.
+    class _LtciR52DefinedForSkip(Reform):
+        def apply(self):
+            class is_over_80_ltci_r52(Variable):
+                value_type = bool
+                entity = Person
+                definition_period = MONTH
+                label = "Over 80 LTCI R52 helper"
+                default_value = False
+
+                def formula(person, period, parameters):
+                    return person("age", period.this_year) > 80
+
+            class medicaid_ltss_long_term_care_insurance_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = "currency-USD"
+                label = "Medicaid LTSS LTCI income (R52 defined_for test)"
+                defined_for = "is_over_80_ltci_r52"
+                default_value = 0
+
+                def formula(person, period, parameters):
+                    raise RuntimeError("LTCI formula must not run when excluded")
+
+            if "is_over_80_ltci_r52" not in self.variables:
+                self.add_variable(is_over_80_ltci_r52)
+            self.replace_variable(medicaid_ltss_long_term_care_insurance_income)
+
+    sim_r52_ar_df = Simulation(
+        reform=_LtciR52DefinedForSkip,
+        situation={
+            "people": {
+                "ar_excl": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                },
+                "ar_ov": {
+                    "age": {YEAR: 85},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_long_term_care_insurance_income": {PERIOD: 400.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["ar_excl"]},
+                "m2": {"members": ["ar_ov"]},
+            },
+            "households": {
+                "h1": {"members": ["ar_excl"], "state_code": {YEAR: "AR"}},
+                "h2": {"members": ["ar_ov"], "state_code": {YEAR: "AR"}},
+            },
+        },
+    )
+    assert list(
+        sim_r52_ar_df.calculate("medicaid_ltss_long_term_care_insurance_income", PERIOD)
+    ) == pytest.approx([0.0, 400.0], abs=0.01)
+    assert list(
+        sim_r52_ar_df.calculate("medicaid_ltss_individual_countable_income", PERIOD)
+    ) == pytest.approx([2_000.0, 0.0], abs=0.01)
+    del sim_r52_ar_df
+    gc.collect()
+
+    # Round-52 P2 #2: Formula-free CSRA reporting preserves Jan $200 carry-forward
+    # in Feb and Mar when another applicant supplies a Feb $50,000 override, and
+    # does not reintroduce medicaid_ltss_csra_cents.
+    class _CsraR52FormulaFree(Reform):
+        def apply(self):
+            class medicaid_ltss_csra(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = "currency-USD"
+                label = "Medicaid LTSS CSRA (R52 formula-free test)"
+                default_value = 0
+
+            self.replace_variable(medicaid_ltss_csra)
+
+    sim_r52_ff = Simulation(
+        reform=_CsraR52FormulaFree,
+        situation={
+            "people": {
+                "jan_200": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-01": "INSTITUTIONAL",
+                        "2026-02": "INSTITUTIONAL",
+                        "2026-03": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {
+                        "2026-01": "NONE",
+                        "2026-02": "NONE",
+                        "2026-03": "NONE",
+                    },
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-01": 1,
+                        "2026-02": 1,
+                        "2026-03": 1,
+                    },
+                    "medicaid_ltss_has_community_spouse": {
+                        "2026-01": True,
+                        "2026-02": True,
+                        "2026-03": True,
+                    },
+                    "medicaid_ltss_csra": {"2026-01": 200.0},
+                    "medicaid_ltss_csra_cents": {"2026-02": 99_999},
+                },
+                "feb_50k": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-02": "INSTITUTIONAL",
+                        "2026-03": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-02": "NONE", "2026-03": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-02": 1,
+                        "2026-03": 1,
+                    },
+                    "medicaid_ltss_has_community_spouse": {
+                        "2026-02": True,
+                        "2026-03": True,
+                    },
+                    "medicaid_ltss_csra": {"2026-02": 50_000.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["jan_200"]},
+                "m2": {"members": ["feb_50k"]},
+            },
+            "households": {
+                "h1": {"members": ["jan_200"], "state_code": {YEAR: "OK"}},
+                "h2": {"members": ["feb_50k"], "state_code": {YEAR: "OK"}},
+            },
+        },
+    )
+    assert list(sim_r52_ff.calculate("medicaid_ltss_csra", "2026-02")) == pytest.approx(
+        [200.0, 50_000.0], abs=0.01
+    )
+    assert list(sim_r52_ff.calculate("medicaid_ltss_csra", "2026-03")) == pytest.approx(
+        [200.0, 50_000.0], abs=0.01
+    )
+    del sim_r52_ff
+    gc.collect()
+
+    # Round-52 P2 #3: Sparse LTCI filling delegates variadic formula(person, period, *args)
+    # to Core _run_formula (passing 2 args, not parameters).
+    class _LtciR52Variadic(Reform):
+        def apply(self):
+            class medicaid_ltss_long_term_care_insurance_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = "currency-USD"
+                label = "Medicaid LTSS LTCI income (R52 variadic test)"
+                default_value = 0
+
+                def formula(person, period, *args):
+                    return np.full(
+                        person.count,
+                        750.0 if len(args) == 0 else 0.0,
+                        dtype=np.float32,
+                    )
+
+            self.replace_variable(medicaid_ltss_long_term_care_insurance_income)
+
+    sim_r52_var = Simulation(
+        reform=_LtciR52Variadic,
+        situation={
+            "people": {
+                "co_omitted": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                },
+                "co_explicit": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_long_term_care_insurance_income": {PERIOD: 700.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["co_omitted"]},
+                "m2": {"members": ["co_explicit"]},
+            },
+            "households": {
+                "h1": {"members": ["co_omitted"], "state_code": {YEAR: "CO"}},
+                "h2": {"members": ["co_explicit"], "state_code": {YEAR: "CO"}},
+            },
+        },
+    )
+    assert list(
+        sim_r52_var.calculate("medicaid_ltss_long_term_care_insurance_income", PERIOD)
+    ) == pytest.approx([750.0, 700.0], abs=0.01)
+    del sim_r52_var
+    gc.collect()
+
+    # Round-52 P2 #4: Ignored annual LTCI write on neutralized or expired variable
+    # leaves explicit marker, _inputs_set, and macro_cache_read untouched on child branch.
+    class _LtciR52Neutralized(Reform):
+        def apply(self):
+            self.neutralize_variable("medicaid_ltss_long_term_care_insurance_income")
+
+    sim_r52_neut = Simulation(
+        reform=_LtciR52Neutralized,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "OK"}}},
+        },
+    )
+    ch_r52_neut = sim_r52_neut.get_branch("ch_r52_neut")
+    in_set_before = getattr(ch_r52_neut, "_inputs_set", 0)
+    mc_before = getattr(ch_r52_neut, "macro_cache_read", True)
+    ch_r52_neut.set_input(
+        "medicaid_ltss_long_term_care_insurance_income", YEAR, [1_200.0]
+    )
+    assert getattr(ch_r52_neut, "_inputs_set", 0) == in_set_before
+    assert getattr(ch_r52_neut, "macro_cache_read", True) == mc_before
+    mk_h_neut = ch_r52_neut.get_holder("medicaid_ltss_ltci_explicit_input_marker")
+    assert len(mk_h_neut.get_input_periods(branch_name="ch_r52_neut")) == 0
+    del ch_r52_neut, sim_r52_neut
     gc.collect()

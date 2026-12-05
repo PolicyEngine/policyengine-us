@@ -606,12 +606,12 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.AK)
                         | (state == states.MS)
                         | (state == states.OK)
-                        | (state == states.KY)
                         | (state == states.AR)
                     )
                 )
                 | (state == states.OH)
                 | (state == states.AZ)
+                | (state == states.KY)
             )
             & ~same_facility_unmodeled_couple
             & ~ar_entry_month_unmodeled_couple
