@@ -13,10 +13,13 @@ class wi_medicaid_ltss_deductible_already_notified(Variable):
         "amount were already determined and notified to the member before "
         "later-month income increases occurred. Under Approved Wisconsin "
         "State Plan SPA WI-25-0005 p. 90 and MEH § 24.6.1, all income changes "
-        "known at initial deductible creation belong in the initial budget, "
-        "whereas post-determination income increases cannot raise an already "
-        "determined deductible during the same 6-month period. Defaults to "
-        "False."
+        "known at initial deductible creation belong in the initial budget "
+        "(supply wi_medicaid_ltss_notified_deductible_amount when the earlier "
+        "notice already incorporated known future income increases), whereas "
+        "post-determination income increases cannot raise an already "
+        "determined deductible during the same 6-month period — even while "
+        "the deductible remains unmet and is satisfied by later-month "
+        "incurred expenses. Defaults to False."
     )
     reference = (
         "https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=90",

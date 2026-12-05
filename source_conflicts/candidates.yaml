@@ -21709,3 +21709,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
   note: Federal statute-first rule applies. PolicyEngine US excludes the first $30/quarter of infrequent/irregular earned income and the first $60/quarter of non-overlapping infrequent/irregular unearned income per 42 U.S.C. section 1382a(b)(3) over 210-RICR-40-00-3 section 3.4.2(A)(1)(b)'s all-or-nothing cliff.
+- id: us-ri:medicaid-ltss-spenddown-medicaid-vs-private-pay-rate
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Rhode Island's institutional medically needy spenddown calculation, are projected institutional care expenses deducted at the Medicaid reimbursement rate under 42 C.F.R. section 435.831(g)(1) and Approved State Plan SPA RI-19-0002 p. 5, or at the private-pay rate under 210-RICR-50-00-2 section 2.5(B)(2)?
+  sources:
+  - kind: statute
+    citation: 42 C.F.R. section 435.831(g)(1) and Approved Rhode Island Medicaid State Plan SPA RI-19-0002, Handling of Excess Income (Spenddown), p. 5
+    url: https://eohhs.ri.gov/sites/g/files/xkgbur226/files/2026-07/MACPro%20Income%20and%20Resource%20Standards.pdf#page=5
+  - kind: regulation
+    citation: 210-RICR-50-00-2 section 2.5(B)(2)
+    url: https://rules.sos.ri.gov/regulations/part/210-50-00-2
+  readings:
+    statute: Under 42 C.F.R. section 435.831(g)(1) and Approved Rhode Island State Plan SPA RI-19-0002 p. 5 (Section B.2), projected medical institutional expenses deducted to absorb excess income during a medically needy spenddown budget period are projected at the Medicaid reimbursement rate.
+    other: 210-RICR-50-00-2 section 2.5(B)(2) directs deducting the projected cost of LTSS at the private pay rate from excess income and granting medically needy eligibility whenever the private-pay cost absorbs the excess.
+  example: A 75-year-old Rhode Island nursing-facility applicant with $9,920 gross unearned income ($9,900 SSI-countable after $20 disregard), a $10,190 private-pay ceiling, and a $7,500 Medicaid reimbursement rate passes the section 2.5(A) $10,190 private-pay ceiling but leaves $2,400 ($9,900 - $7,500) above the $1,200 MNIL under the approved Medicaid-rate projection (failing spenddown unless $1,200+ in additional incurred medical expenses exist, whereas deducting the $10,190 private-pay rate would pass with $0 remaining excess).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/ri_medicaid_ltss_private_pay_rate.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/ri/medically_needy/private_pay_nursing_facility_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Controlling federal spenddown regulation (42 C.F.R. § 435.831(g)(1)) and CMS-approved State Plan SPA RI-19-0002 p. 5 govern projected spenddown expense deductions (deducting medicaid_ltss_cost_of_care at the Medicaid rate), while 210-RICR-50-00-2 §§ 2.5(A) and 2.7(A)'s projected private-pay rate (ri_medicaid_ltss_private_pay_rate, defaulting to $10,190/mo for nursing facilities) continues to operate as the separate § 2.5(A) medically needy private-pay income ceiling.

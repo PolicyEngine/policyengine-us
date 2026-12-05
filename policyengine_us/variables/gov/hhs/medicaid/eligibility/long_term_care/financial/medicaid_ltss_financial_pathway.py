@@ -580,7 +580,10 @@ class medicaid_ltss_financial_pathway(Variable):
         special_limit64 = np.asarray(special_income_limit, dtype=np.float32).astype(
             np.float64
         )
-        from policyengine_us.tools.ltss_mn_inputs import compute_ltss_month_age
+        from policyengine_us.tools.ltss_mn_inputs import (
+            compute_ltss_month_age,
+            receives_ssi_for_period,
+        )
 
         # Rhode Island 210-RICR-50-00-6 § 6.4(C)(2)-(3) restricts the EAD /
         # LTSS medically needy adult pathways to adults age 19+ (children under
@@ -637,7 +640,7 @@ class medicaid_ltss_financial_pathway(Variable):
                 ~ri_ssi_reeval
                 & (
                     (person("medicaid_ltss_ssi_income", period) > 0)
-                    | person("receives_ssi", period)
+                    | receives_ssi_for_period(person, period, branch_name=ri_bn_top)
                     | ri_ssi_cash_top
                 )
             )
@@ -677,25 +680,108 @@ class medicaid_ltss_financial_pathway(Variable):
             else np.full(person.count, abd_direct_input, dtype=bool)
         )
         b9_state = (state == states.MI) | (state == states.WI) | (state == states.RI)
+        ssi_aged_thr_top = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
+        b9_monthly_elder_ok = ltss_age_supplied & (b9_elder_age >= ssi_aged_thr_top)
         b9_need_computed = b9_state & ~abd_row_explicit
         if np.any(b9_need_computed):
-            ssi_aged_thr_top = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
             b9_elder_ok = where(
                 ltss_age_supplied,
                 b9_elder_age >= ssi_aged_thr_top,
                 person("is_ssi_aged", period.this_year),
             )
+            # 20 CFR §§ 416.974 & 416.976: evaluate non-blind SGA using monthly
+            # LTSS earned income (when supplied) or annual SSI earned income
+            # (with payroll health premiums restored), minus qualifying monthly
+            # IRWE, unless is_ssi_disabled or ssi_engaged_in_sga is explicitly
+            # supplied for the year.
+            b9_is_blind_yr = np.asarray(
+                person("is_blind", period.this_year), dtype=bool
+            )
+            b9_meets_dis = np.asarray(
+                person("meets_ssi_disability_criteria", period.this_year), dtype=bool
+            )
+            ssi_dis_h = (
+                person.get_holder("is_ssi_disabled")
+                if ri_sim_top is not None
+                and "is_ssi_disabled" in ri_sim_top.tax_benefit_system.variables
+                else None
+            )
+            ssi_dis_direct = ssi_dis_h is not None and (
+                period.this_year
+                in set(ssi_dis_h.get_input_periods(branch_name=ri_bn_top))
+            )
+            sga_h = (
+                person.get_holder("ssi_engaged_in_sga")
+                if ri_sim_top is not None
+                and "ssi_engaged_in_sga" in ri_sim_top.tax_benefit_system.variables
+                else None
+            )
+            sga_direct = sga_h is not None and (
+                period.this_year in set(sga_h.get_input_periods(branch_name=ri_bn_top))
+            )
+            if ssi_dis_direct:
+                b9_ssi_disabled = np.asarray(
+                    person("is_ssi_disabled", period.this_year), dtype=bool
+                )
+            elif sga_direct:
+                b9_ssi_disabled = b9_meets_dis & ~np.asarray(
+                    person("ssi_engaged_in_sga", period.this_year), dtype=bool
+                )
+            else:
+                rep_e_sga = np.asarray(
+                    person("medicaid_ltss_reported_gross_earned_income", period),
+                    dtype=np.float64,
+                )
+                ann_ssi_e = np.asarray(
+                    person("ssi_earned_income", period.this_year), dtype=np.float64
+                )
+                sga_sources = parameters(
+                    period.this_year
+                ).gov.ssa.ssi.income.sources.earned
+                if "employment_income" in sga_sources:
+                    sga_wages = np.maximum(
+                        np.asarray(
+                            person("employment_income", period.this_year),
+                            dtype=np.float64,
+                        ),
+                        0.0,
+                    )
+                    sga_pretax = np.maximum(
+                        np.asarray(
+                            person(
+                                "pre_tax_health_insurance_premiums", period.this_year
+                            ),
+                            dtype=np.float64,
+                        ),
+                        0.0,
+                    )
+                    ann_ssi_e = ann_ssi_e + np.minimum(sga_wages, sga_pretax)
+                sga_mo_gross = np.where(
+                    rep_e_sga >= 0.0, rep_e_sga, ann_ssi_e / MONTHS_IN_YEAR
+                )
+                sga_irwe = np.maximum(
+                    np.asarray(
+                        person(
+                            "medicaid_ltss_impairment_related_work_expenses", period
+                        ),
+                        dtype=np.float64,
+                    ),
+                    0.0,
+                )
+                sga_countable = np.maximum(sga_mo_gross - sga_irwe, 0.0)
+                sga_lim = float(parameters(period).gov.ssa.sga.non_blind)
+                b9_engaged_in_sga = (
+                    np.round(sga_countable, 6) > np.round(sga_lim, 6)
+                ) & ~b9_is_blind_yr
+                b9_ssi_disabled = b9_meets_dis & ~b9_engaged_in_sga
             b9_computed_abd = (
-                b9_elder_ok
-                | person("is_blind", period.this_year)
-                | person("is_ssi_disabled", period.this_year)
-                | ri_ssi_elig_top
+                b9_elder_ok | b9_is_blind_yr | b9_ssi_disabled | ri_ssi_elig_top
             )
             b9_effective_abd = where(
                 b9_state,
                 where(
                     abd_row_explicit,
-                    aged_blind_disabled | ri_ssi_elig_top,
+                    aged_blind_disabled | b9_monthly_elder_ok | ri_ssi_elig_top,
                     b9_computed_abd,
                 ),
                 aged_blind_disabled,
@@ -703,7 +789,7 @@ class medicaid_ltss_financial_pathway(Variable):
         else:
             b9_effective_abd = where(
                 b9_state,
-                aged_blind_disabled | ri_ssi_elig_top,
+                aged_blind_disabled | b9_monthly_elder_ok | ri_ssi_elig_top,
                 aged_blind_disabled,
             )
         ri_unmodeled_minor = (state == states.RI) & (ltss_month_age < 19)
@@ -814,11 +900,20 @@ class medicaid_ltss_financial_pathway(Variable):
             ri_infreq_e_cap = float(ssi_ex.infrequent_or_irregular.earned_quarterly_cap)
 
             def _ri_int_div_at(mp):
-                return _ri_recover_cents(
+                raw_id = _ri_recover_cents(
                     max_(person("medicaid_ltss_interest_income", mp), 0)
                 ) + _ri_recover_cents(
                     max_(person("medicaid_ltss_dividend_income", mp), 0)
                 )
+                countable_id = _ri_recover_cents(
+                    max_(
+                        person(
+                            "medicaid_ltss_countable_interest_and_dividend_income", mp
+                        ),
+                        0,
+                    )
+                )
+                return np.maximum(raw_id - countable_id, 0.0)
 
             def _ri_non_int_other_unearned_excl_at(mp):
                 return (
@@ -868,7 +963,18 @@ class medicaid_ltss_financial_pathway(Variable):
                     np.minimum(raw_ovl, int_div_val),
                     int_div_val,
                 )
-                eff_ovl = np.minimum(raw_iu, int_ovl + non_int_other_excl_val)
+                raw_other_ovl = _ri_recover_cents(
+                    person(
+                        "medicaid_ltss_infrequent_unearned_overlapping_other_exclusions",
+                        mp,
+                    )
+                )
+                other_ovl = np.where(
+                    raw_other_ovl >= 0.0,
+                    np.minimum(raw_other_ovl, non_int_other_excl_val),
+                    non_int_other_excl_val,
+                )
+                eff_ovl = np.minimum(raw_iu, int_ovl + other_ovl)
                 return np.maximum(raw_iu - eff_ovl, 0.0)
 
             ri_int_div = _ri_int_div_at(period)
@@ -892,8 +998,14 @@ class medicaid_ltss_financial_pathway(Variable):
                         0,
                     )
                 )
-                ri_infreq_u_used = np.minimum(ri_infreq_u_used + q_u, qp_u_cap)
-                ri_infreq_e_used = np.minimum(ri_infreq_e_used + q_e, qp_e_cap)
+                q_u_excl_m = np.minimum(
+                    q_u, np.maximum(qp_u_cap - ri_infreq_u_used, 0.0)
+                )
+                q_e_excl_m = np.minimum(
+                    q_e, np.maximum(qp_e_cap - ri_infreq_e_used, 0.0)
+                )
+                ri_infreq_u_used = ri_infreq_u_used + q_u_excl_m
+                ri_infreq_e_used = ri_infreq_e_used + q_e_excl_m
             ri_infreq_u = np.minimum(
                 _ri_net_infreq_u_at(period, ri_int_div, ri_non_int_excl_cur),
                 np.maximum(ri_infreq_u_cap - ri_infreq_u_used, 0.0),
@@ -988,7 +1100,9 @@ class medicaid_ltss_financial_pathway(Variable):
                             dtype=bool,
                         )
                         | (person("medicaid_ltss_ssi_income", prev_p) > 0)
-                        | np.asarray(person("receives_ssi", prev_p), dtype=bool)
+                        | receives_ssi_for_period(
+                            person, prev_p, branch_name=branch_name
+                        )
                         | np.asarray(
                             person(
                                 "medicaid_ltss_has_section_1619b_ssi_status", prev_p
@@ -1052,9 +1166,7 @@ class medicaid_ltss_financial_pathway(Variable):
                         prev_inf_e_raw,
                         np.maximum(prev_inf_e_cap - prev_q_e_used, 0.0),
                     )
-                    prev_q_e_used = np.minimum(
-                        prev_q_e_used + prev_inf_e_raw, prev_inf_e_cap
-                    )
+                    prev_q_e_used = prev_q_e_used + prev_inf_e
                     prev_e_gross = _ri_recover_cents(
                         max_(
                             person("medicaid_ltss_qit_adjusted_earned_income", prev_p),
@@ -1190,6 +1302,26 @@ class medicaid_ltss_financial_pathway(Variable):
             mc_direct_in = mc_h is not None and (
                 ri_yr_sp in set(mc_h.get_input_periods(branch_name=ri_bn_top))
             )
+            mc_m_h = (
+                person.get_holder("medicaid_ltss_is_medicare_eligible_explicit_marker")
+                if ri_sim_top is not None
+                and "medicaid_ltss_is_medicare_eligible_explicit_marker"
+                in ri_sim_top.tax_benefit_system.variables
+                else None
+            )
+            mc_m_in = mc_m_h is not None and (
+                ri_yr_sp in set(mc_m_h.get_input_periods(branch_name=ri_bn_top))
+            )
+            mc_row_explicit = (
+                np.asarray(
+                    person(
+                        "medicaid_ltss_is_medicare_eligible_explicit_marker", ri_yr_sp
+                    ),
+                    dtype=bool,
+                )
+                if mc_m_in
+                else np.full(person.count, mc_direct_in, dtype=bool)
+            )
             mc_enr_h = (
                 person.get_holder("medicare_enrolled")
                 if ri_sim_top is not None
@@ -1199,11 +1331,30 @@ class medicaid_ltss_financial_pathway(Variable):
             mc_enr_direct_in = mc_enr_h is not None and (
                 ri_yr_sp in set(mc_enr_h.get_input_periods(branch_name=ri_bn_top))
             )
+            mc_enr_m_h = (
+                person.get_holder("medicaid_ltss_medicare_enrolled_explicit_marker")
+                if ri_sim_top is not None
+                and "medicaid_ltss_medicare_enrolled_explicit_marker"
+                in ri_sim_top.tax_benefit_system.variables
+                else None
+            )
+            mc_enr_m_in = mc_enr_m_h is not None and (
+                ri_yr_sp in set(mc_enr_m_h.get_input_periods(branch_name=ri_bn_top))
+            )
+            mc_enr_row_explicit = (
+                np.asarray(
+                    person("medicaid_ltss_medicare_enrolled_explicit_marker", ri_yr_sp),
+                    dtype=bool,
+                )
+                if mc_enr_m_in
+                else np.full(person.count, mc_enr_direct_in, dtype=bool)
+            )
             # 42 U.S.C. § 426 & RI 210-RICR-50-00-6 § 6.4(C)(2): when
-            # eligibility-month age is < 65 (despite annual age 65), do NOT let
-            # annual age 65 activate age-based Medicare eligibility or
-            # formula-derived medicare_enrolled, while preserving the 24-month
-            # SSDI Medicare disability pathway (and explicit Medicare inputs).
+            # eligibility-month age is < 65 (despite annual age 65 or another
+            # person's annual Medicare override), do NOT let annual age 65
+            # activate age-based Medicare eligibility or formula-derived
+            # medicare_enrolled, and preserve the 24-month SSDI Medicare
+            # disability pathway per person unless explicitly overridden.
             mc_p = parameters(ri_yr_sp).gov.hhs.medicare.eligibility
             mc_gets_ssdi = person("social_security_disability", ri_yr_sp) > 0
             mc_months = person("months_receiving_social_security_disability", ri_yr_sp)
@@ -1214,12 +1365,14 @@ class medicaid_ltss_financial_pathway(Variable):
             mc_allowed = np.isin(mc_status.decode_to_str(), mc_p.immigration_statuses)
             ri_mc_dis_only = mc_dis_elig & mc_allowed
             ri_mc_elig = where(
-                ltss_age_supplied & (ri_age_sp < 65) & (not mc_direct_in),
+                (ri_age_sp < 65) & ~mc_row_explicit,
                 ri_mc_dis_only,
                 person("is_medicare_eligible", ri_yr_sp),
             )
             ri_mc_enr = where(
-                ltss_age_supplied & (ri_age_sp < 65) & (not mc_enr_direct_in),
+                (ri_age_sp < 65)
+                & ~mc_enr_row_explicit
+                & (ltss_age_supplied | mc_enr_direct_in),
                 False,
                 person("medicare_enrolled", ri_yr_sp),
             )

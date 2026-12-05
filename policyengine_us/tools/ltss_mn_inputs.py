@@ -54,8 +54,35 @@ AGE_VAR = "age"
 AGE_MARKER_VAR = "medicaid_ltss_age_explicit_marker"
 ABD_VAR = "is_ssi_aged_blind_disabled"
 ABD_MARKER_VAR = "medicaid_ltss_abd_explicit_marker"
+MC_ELIG_VAR = "is_medicare_eligible"
+MC_ELIG_MARKER_VAR = "medicaid_ltss_is_medicare_eligible_explicit_marker"
+MC_ENR_VAR = "medicare_enrolled"
+MC_ENR_MARKER_VAR = "medicaid_ltss_medicare_enrolled_explicit_marker"
 
 _IN_INVALIDATION = ContextVar("_ltss_mn_in_invalidation", default=False)
+
+
+def receives_ssi_for_period(person, target_period, branch_name="default"):
+    """Return per-person receives_ssi strictly for target_period (or its year/formula), blocking prior-month auto-carryover."""
+    sim = getattr(person, "simulation", None)
+    if sim is None or "receives_ssi" not in sim.tax_benefit_system.variables:
+        return np.zeros(person.count, dtype=bool)
+    h = person.get_holder("receives_ssi")
+    in_ps = (
+        set(h.get_input_periods(branch_name=branch_name))
+        & set(h.get_known_periods(branch_name=branch_name))
+        if h is not None
+        else set()
+    )
+    v_obj = sim.tax_benefit_system.variables.get("receives_ssi")
+    has_calc = v_obj is not None and (
+        v_obj.get_formula(target_period) is not None
+        or getattr(v_obj, "adds", None) is not None
+        or getattr(v_obj, "subtracts", None) is not None
+    )
+    if target_period in in_ps or target_period.this_year in in_ps or has_calc:
+        return np.asarray(person("receives_ssi", target_period), dtype=bool)
+    return np.zeros(person.count, dtype=bool)
 
 
 def _scalar_residual(val):
@@ -273,6 +300,8 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
             MONTHLY_AGE_VAR: set(),
             AGE_VAR: set(),
             ABD_VAR: set(),
+            MC_ELIG_VAR: set(),
+            MC_ENR_VAR: set(),
         }
         for pk in people_keys
     }
@@ -295,6 +324,8 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
                             MONTHLY_AGE_VAR,
                             AGE_VAR,
                             ABD_VAR,
+                            MC_ELIG_VAR,
+                            MC_ENR_VAR,
                         )
                         and ax_p is not None
                     ):
@@ -322,6 +353,8 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
             or MONTHLY_AGE_VAR in p_data
             or AGE_VAR in p_data
             or ABD_VAR in p_data
+            or MC_ELIG_VAR in p_data
+            or MC_ENR_VAR in p_data
             or any(k in p_data for k in PRECISION_RESIDUAL_MAP)
         ):
             needs_copy = True
@@ -364,7 +397,7 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
                 )
                 dp_key = (
                     str(pe_periods.period(default_period).this_year)
-                    if var_key in (AGE_VAR, ABD_VAR)
+                    if var_key in (AGE_VAR, ABD_VAR, MC_ELIG_VAR, MC_ENR_VAR)
                     else str(default_period)
                 )
                 m_dict[dp_key] = True
@@ -396,6 +429,12 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
         )
         _mark_periods(p_data, AGE_VAR, AGE_MARKER_VAR, p_ax.get(AGE_VAR, set()))
         _mark_periods(p_data, ABD_VAR, ABD_MARKER_VAR, p_ax.get(ABD_VAR, set()))
+        _mark_periods(
+            p_data, MC_ELIG_VAR, MC_ELIG_MARKER_VAR, p_ax.get(MC_ELIG_VAR, set())
+        )
+        _mark_periods(
+            p_data, MC_ENR_VAR, MC_ENR_MARKER_VAR, p_ax.get(MC_ENR_VAR, set())
+        )
         if not ci_in_axes and COUNTABLE_INCOME_VAR in p_data:
             raw_val = p_data.pop(COUNTABLE_INCOME_VAR)
             if COUNTABLE_INCOME_OVERRIDE_VAR not in p_data:
@@ -460,13 +499,9 @@ def install_ltss_mn_input_hooks():
         sim = getattr(holder, "simulation", None)
         if sim is None:
             return
-        is_ltss = "medicaid_ltss" in holder.variable.name
-        if is_ltss:
+        if "medicaid_ltss" in holder.variable.name:
             sim._ltss_ever_computed = True
-        if is_ltss or getattr(sim, "_ltss_ever_computed", False):
-            sim._ltss_derived_cache_epoch = (
-                getattr(sim, "_ltss_derived_cache_epoch", 0) + 1
-            )
+        sim._ltss_derived_cache_epoch = getattr(sim, "_ltss_derived_cache_epoch", 0) + 1
 
     orig_put_in_cache = Holder.put_in_cache
     if not getattr(orig_put_in_cache, "_tracks_ltss_derived_cache", False):
@@ -611,7 +646,15 @@ def install_ltss_mn_input_hooks():
                             ov_holder, period, arr64.astype(np.float32), branch_name
                         )
         if (
-            var_name in (STUDENT_REG_VAR, MONTHLY_AGE_VAR, AGE_VAR, ABD_VAR)
+            var_name
+            in (
+                STUDENT_REG_VAR,
+                MONTHLY_AGE_VAR,
+                AGE_VAR,
+                ABD_VAR,
+                MC_ELIG_VAR,
+                MC_ENR_VAR,
+            )
             and not _IN_BUILDER_LOAD.get()
             and not holder.variable.is_neutralized
         ):
@@ -620,6 +663,8 @@ def install_ltss_mn_input_hooks():
                 MONTHLY_AGE_VAR: MONTHLY_AGE_MARKER_VAR,
                 AGE_VAR: AGE_MARKER_VAR,
                 ABD_VAR: ABD_MARKER_VAR,
+                MC_ELIG_VAR: MC_ELIG_MARKER_VAR,
+                MC_ENR_VAR: MC_ENR_MARKER_VAR,
             }[var_name]
             if sim is not None and m_var in sim.tax_benefit_system.variables:
                 sm_holder = sim.get_holder(m_var)
@@ -691,6 +736,10 @@ def install_ltss_mn_input_hooks():
                 cleanup_vars.append(AGE_MARKER_VAR)
             elif var_name == ABD_VAR:
                 cleanup_vars.append(ABD_MARKER_VAR)
+            elif var_name == MC_ELIG_VAR:
+                cleanup_vars.append(MC_ELIG_MARKER_VAR)
+            elif var_name == MC_ENR_VAR:
+                cleanup_vars.append(MC_ENR_MARKER_VAR)
             elif var_name in PRECISION_RESIDUAL_MAP:
                 cleanup_vars.append(PRECISION_RESIDUAL_MAP[var_name])
             bn = kwargs.get(
