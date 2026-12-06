@@ -1,4 +1,4 @@
-description: Oklahoma limits gross earned income to this amount for the earned income disregard under the Temporary Assistance for Needy Families program.
+description: Oklahoma limits the assistance unit's combined monthly income to this amount for the temporary TANF earned income disregard.
 
 values:
   2015-09-15: 2_064
@@ -8,5 +8,5 @@ metadata:
   period: month
   label: Oklahoma TANF earned income disregard cap
   reference:
-    - title: OAC 340:10-3-31.1(a) - Earned Income Disregard Eligibility
-      href: https://www.law.cornell.edu/regulations/oklahoma/OAC-340-10-3-31.1
+    - title: HHS TANF 13th Report to Congress, Figure 6-C, note 17
+      href: https://acf.gov/sites/default/files/documents/ofa/13th_tanf_report_to_congress_final.pdf#page=65

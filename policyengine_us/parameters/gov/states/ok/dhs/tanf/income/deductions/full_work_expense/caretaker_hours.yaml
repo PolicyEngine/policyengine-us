@@ -1,0 +1,9 @@
+description: Oklahoma requires TANF recipients caring for a young child to work at least this many hours per week to qualify for the full work expense deduction.
+values:
+  2020-07-01: 20
+metadata:
+  unit: hour
+  label: Oklahoma TANF full work expense weekly hours for caretakers of young children
+  reference:
+    - title: HHS TANF 13th Report to Congress, Figure 6-C, note 17
+      href: https://acf.gov/sites/default/files/documents/ofa/13th_tanf_report_to_congress_final.pdf#page=65
