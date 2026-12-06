@@ -3164,8 +3164,8 @@
         medicaid_ltss_individual_countable_resources: 2_000
         medicaid_ltss_non_delaware_community_spouse_countable_resources: 162_671.12
       tn_max_one_cent_over_fails:
-        # Discriminating one-cent-over case: $82,300.00 + $82,360.01 = $164,660.01 > $164,660.00 -> fails
-        # (float32-only addition rounds to $164,660.00 and would falsely pass).
+        # Discriminating one-cent-over case: $82,300.00 + $82,371.13 = $164,671.13 > $164,671.12 -> fails
+        # (statutory 2026 max CSRA $162,671.12 + $2,000 applicant limit; float32-only addition would lose cent precision).
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
@@ -3178,7 +3178,7 @@
         medicaid_ltss_non_delaware_community_spouse_countable_resources: 82_371.13
       tn_cross_year_onset_162k_passes:
         # 42 USC 1396r-5(f)(2),(g) over TennCare Policy 125.015: $400k 2025 snapshot with $162,000
-        # combined at 2026 initial determination passes 2026 limit ($164,660) vs 2025 limit ($159,920).
+        # combined at 2026 initial determination passes 2026 limit ($164,671.12) vs 2025 limit ($159,920).
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE

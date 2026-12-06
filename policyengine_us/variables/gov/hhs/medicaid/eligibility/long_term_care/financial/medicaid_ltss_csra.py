@@ -1126,6 +1126,91 @@ def _resolve_snapshot_exact64(
             return None
         return None
 
+    from policyengine_us.tools.ltss_inputs import (
+        delete_non_input_periods_preserving_inputs,
+    )
+
+    def _evict_derived_preserving_inputs():
+        anc_sims = []
+        anc_bns = []
+        cur_ev = sim
+        seen_ev = set()
+        while cur_ev is not None:
+            anc_sims.append(cur_ev)
+            ev_bn = getattr(cur_ev, "branch_name", "default")
+            if ev_bn not in seen_ev:
+                seen_ev.add(ev_bn)
+                anc_bns.append(ev_bn)
+            cur_ev = getattr(cur_ev, "parent_branch", None)
+        if "default" not in seen_ev:
+            anc_bns.append("default")
+        for ev_sim in anc_sims:
+            for _pop_m in getattr(ev_sim, "populations", {}).values():
+                for _vn_m, _h_m in getattr(_pop_m, "_holders", {}).items():
+                    if _vn_m in (snap_var_name, "medicaid_ltss_csra"):
+                        continue
+                    for ev_bn in anc_bns:
+                        try:
+                            _kp_m = set(_h_m.get_known_periods(branch_name=ev_bn))
+                            _ip_m = set(_h_m.get_input_periods(branch_name=ev_bn))
+                            _to_del_m = _kp_m - _ip_m
+                            if _to_del_m:
+                                delete_non_input_periods_preserving_inputs(
+                                    _h_m,
+                                    _to_del_m,
+                                    _ip_m,
+                                    branch_name=ev_bn,
+                                )
+                        except Exception:
+                            pass
+            fc_m = getattr(ev_sim, "_fast_cache", None)
+            if isinstance(fc_m, dict):
+                fc_m.clear()
+
+    # Batch 4 R76 P2 #1: Check BEFORE evaluating `df_mask` whether a prior
+    # mutating snapshot formula left stale derived caches on `snap_h` / `df_spec`.
+    _pre_is_stale_mut = False
+    if (
+        df_spec is not None
+        and snap_fn is not None
+        and not snap_has_calc
+        and snap_h is not None
+        and target_period in snap_h.get_known_periods(branch_name=branch_name)
+        and target_period not in snap_h.get_input_periods(branch_name=branch_name)
+    ):
+        _pre_inh_arr = snap_h.get_array(target_period, branch_name=branch_name)
+        _pre_mut_runs = getattr(snap_h, "_ltss_mutated_periods", None)
+        _pre_mut_entry = None
+        if isinstance(_pre_mut_runs, dict) and _pre_mut_runs:
+            _pre_cur_m = sim
+            _pre_seen_m = set()
+            while _pre_cur_m is not None:
+                _pre_bn_m = getattr(_pre_cur_m, "branch_name", "default")
+                if _pre_bn_m not in _pre_seen_m:
+                    _pre_seen_m.add(_pre_bn_m)
+                    _pre_cand_m = _pre_mut_runs.get((_pre_bn_m, target_period))
+                    if _pre_cand_m is not None:
+                        _pre_mut_entry = _pre_cand_m
+                        break
+                _pre_cur_m = getattr(_pre_cur_m, "parent_branch", None)
+        if (
+            _pre_inh_arr is not None
+            and isinstance(_pre_mut_entry, tuple)
+            and len(_pre_mut_entry) == 2
+        ):
+            _pm_fn_id, _pm_c32 = _pre_mut_entry
+            if _pm_fn_id == id(snap_fn) and (
+                _pm_c32 is None
+                or np.array_equal(
+                    np.broadcast_to(np.asarray(_pre_inh_arr, dtype=np.float32), shape),
+                    np.broadcast_to(np.asarray(_pm_c32, dtype=np.float32), shape),
+                    equal_nan=True,
+                )
+            ):
+                _pre_is_stale_mut = True
+    if _pre_is_stale_mut:
+        _evict_derived_preserving_inputs()
+
     df_mask = _eval_df_mask()
     need_calc_mask = (~has_same_month_snap) & (
         df_mask if df_mask is not None else np.ones(shape, dtype=bool)
@@ -1394,52 +1479,8 @@ def _resolve_snapshot_exact64(
                 snap_has_calc = True
         else:
             import inspect
-            from policyengine_us.tools.ltss_inputs import (
-                delete_non_input_periods_preserving_inputs,
-            )
 
-            def _evict_derived_preserving_inputs():
-                anc_sims = []
-                anc_bns = []
-                cur_ev = sim
-                seen_ev = set()
-                while cur_ev is not None:
-                    anc_sims.append(cur_ev)
-                    ev_bn = getattr(cur_ev, "branch_name", "default")
-                    if ev_bn not in seen_ev:
-                        seen_ev.add(ev_bn)
-                        anc_bns.append(ev_bn)
-                    cur_ev = getattr(cur_ev, "parent_branch", None)
-                if "default" not in seen_ev:
-                    anc_bns.append("default")
-                for ev_sim in anc_sims:
-                    for _pop_m in getattr(ev_sim, "populations", {}).values():
-                        for _vn_m, _h_m in getattr(_pop_m, "_holders", {}).items():
-                            if _vn_m in (snap_var_name, "medicaid_ltss_csra"):
-                                continue
-                            for ev_bn in anc_bns:
-                                try:
-                                    _kp_m = set(
-                                        _h_m.get_known_periods(branch_name=ev_bn)
-                                    )
-                                    _ip_m = set(
-                                        _h_m.get_input_periods(branch_name=ev_bn)
-                                    )
-                                    _to_del_m = _kp_m - _ip_m
-                                    if _to_del_m:
-                                        delete_non_input_periods_preserving_inputs(
-                                            _h_m,
-                                            _to_del_m,
-                                            _ip_m,
-                                            branch_name=ev_bn,
-                                        )
-                                except Exception:
-                                    pass
-                    fc_m = getattr(ev_sim, "_fast_cache", None)
-                    if isinstance(fc_m, dict):
-                        fc_m.clear()
-
-            if _is_stale_mut_root:
+            if _is_stale_mut_root and not _pre_is_stale_mut:
                 _evict_derived_preserving_inputs()
                 if df_spec is not None:
                     df_mask = _eval_df_mask()

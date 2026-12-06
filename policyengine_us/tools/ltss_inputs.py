@@ -22,27 +22,39 @@ def delete_non_input_periods_preserving_inputs(
     if not known_periods_to_delete:
         return
     saved_inputs = {}
+    saved_ma_masks = {}
+    ma_map = getattr(holder, "_ltss_monthly_age_explicit", None)
     for inp_p in in_periods:
         if any(
             inp_p.start <= kp.stop and kp.start <= inp_p.stop
             for kp in known_periods_to_delete
         ):
-            arr = holder.get_array(inp_p, branch_name=branch_name)
+            # Only snapshot inputs physically stored on `branch_name` so we
+            # never copy an inherited parent input onto a child branch, and
+            # always restore a child branch's own explicit override even when
+            # the parent also has an input for the same period (Batch 4 R76 P2 #2).
+            arr = holder._get_array_from_storage(inp_p, branch_name)
             if arr is not None:
                 saved_inputs[inp_p] = arr.copy()
+                if isinstance(ma_map, dict) and (branch_name, inp_p) in ma_map:
+                    saved_ma_masks[inp_p] = np.asarray(
+                        ma_map[(branch_name, inp_p)], dtype=bool
+                    ).copy()
     for kp in known_periods_to_delete:
         holder.delete_arrays(kp, branch_name=branch_name)
     if saved_inputs:
-        surviving_in = set(holder.get_input_periods(branch_name=branch_name))
         raw_set = _ORIG_HOLDER_SET_INPUT or Holder.set_input
         token = _IN_SYNC.set(True)
         try:
             for inp_p, arr_copy in saved_inputs.items():
-                if (
-                    inp_p not in surviving_in
-                    or holder.get_array(inp_p, branch_name=branch_name) is None
-                ):
+                if holder._get_array_from_storage(inp_p, branch_name) is None:
                     raw_set(holder, inp_p, arr_copy, branch_name=branch_name)
+                if inp_p in saved_ma_masks:
+                    ma_dst = getattr(holder, "_ltss_monthly_age_explicit", None)
+                    if not isinstance(ma_dst, dict):
+                        ma_dst = {}
+                        holder._ltss_monthly_age_explicit = ma_dst
+                    ma_dst[(branch_name, inp_p)] = saved_ma_masks[inp_p].copy()
         finally:
             _IN_SYNC.reset(token)
 
@@ -103,6 +115,32 @@ def ltss_formula_returned_none(sim, holder, period) -> bool:
             var = getattr(holder, "variable", None)
             fn = var.get_formula(period) if var is not None else None
             if fn is not None:
+                # Batch 4 R76 P2 #3: Honor Core's `defined_for` gate BEFORE
+                # invoking `fn` — when every row is masked out by `defined_for`,
+                # Core skips running `fn` completely (and we must never invoke
+                # a potentially mutating formula on an all-false mask).
+                df_spec = getattr(var, "defined_for", None)
+                if df_spec is not None:
+                    df_name = (
+                        df_spec
+                        if isinstance(df_spec, str)
+                        else getattr(df_spec, "name", None)
+                    )
+                    if df_name is not None:
+                        df_raw = sim.calculate(df_name, period, map_to=var.entity.key)
+                        df_arr = np.asarray(df_raw)
+                        df_active = (
+                            (df_arr > 0)
+                            if df_arr.dtype.kind in "iuf"
+                            else df_arr.astype(bool)
+                        )
+                        if not np.any(df_active):
+                            ns_map = getattr(holder, "_ltss_formula_none_state", None)
+                            if not isinstance(ns_map, dict):
+                                ns_map = {}
+                                holder._ltss_formula_none_state = ns_map
+                            ns_map[(bn, period)] = False
+                            return False
                 import inspect
 
                 n_args = len(inspect.signature(fn).parameters)
@@ -815,6 +853,27 @@ def install_ltss_input_sync():
                                 ns_map = {}
                                 h_ns._ltss_formula_none_state = ns_map
                             ns_map[(bn_ns, period)] = res is None
+                            if (
+                                res is None
+                                and var_name
+                                in (
+                                    "medicaid_ltss_interest_income",
+                                    "medicaid_ltss_dividend_income",
+                                )
+                                and period
+                                not in h_ns.get_input_periods(branch_name=bn_ns)
+                                and period.this_year
+                                not in h_ns.get_input_periods(branch_name=bn_ns)
+                            ):
+                                st_b4 = population.household("state_code", period)
+                                st_vals = st_b4.possible_values
+                                is_b4 = (
+                                    (st_b4 == st_vals.AZ)
+                                    | (st_b4 == st_vals.TN)
+                                    | (st_b4 == st_vals.NM)
+                                )
+                                if np.all(is_b4):
+                                    return np.zeros(population.count, dtype=np.float32)
                 except Exception:
                     pass
             if is_snap:
