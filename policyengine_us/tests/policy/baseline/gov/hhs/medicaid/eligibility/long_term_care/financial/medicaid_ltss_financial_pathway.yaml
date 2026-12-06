@@ -868,7 +868,7 @@
     medicaid_ltss_assistance_unit_size: [1, 1, 1, 1, 2, 2]
     is_medicaid_ltss_financial_threshold_eligible: [false, false, true, true, false, false]
 
-- name: Case 26, Arizona, Tennessee, and New Mexico institutional pathways and unmodeled fail-closed boundaries.
+- name: Case 27, Arizona, Tennessee, and New Mexico institutional pathways and unmodeled fail-closed boundaries.
   period: 2026-01
   input:
     people:
@@ -943,7 +943,7 @@
       - UNMODELED
     medicaid_ltss_special_income_limit: [2_982, 2_982, 2_982, 2_982, 2_982, 2_982, 2_982, 0]
 
-- name: Case 27, South Dakota, Alaska, and Mississippi institutional pathways and fail-closed boundaries.
+- name: Case 28, South Dakota, Alaska, and Mississippi institutional pathways and fail-closed boundaries.
   period: 2026-01
   input:
     people:
@@ -1056,7 +1056,7 @@
       - UNMODELED
 
 
-- name: Case 28, Round-3 South Dakota ARSD 67:46:04:10(2)-(3) and 67:46:05:42(2)-(3) entry-month minor parental-deeming fail-closed vs post-entry continuing month and continuously hospitalized newborn.
+- name: Case 29, Round-3 South Dakota ARSD 67:46:04:10(2)-(3) and 67:46:05:42(2)-(3) entry-month minor parental-deeming fail-closed vs post-entry continuing month and continuously hospitalized newborn.
   period: 2026-01
   input:
     people:
@@ -1123,7 +1123,7 @@
       - SPECIAL_INCOME
     is_medicaid_ltss_financial_threshold_eligible: [false, true, true, true]
 
-- name: Case 29, South Dakota joint-entry flag resets in February, minor entry-month flag resets to fail closed in February, and age 19 vs 21 parental-deeming boundary.
+- name: Case 30, South Dakota joint-entry flag resets in February, minor entry-month flag resets to fail closed in February, and age 19 vs 21 parental-deeming boundary.
   period: 2026-02
   input:
     people:
@@ -1165,7 +1165,7 @@
       - UNMODELED
       - SPECIAL_INCOME
 
-- name: Case 30, Round-11 South Dakota entry-month under-21 parental-deeming gate uses monthly_age (20 in modeled month with annual age 21 -> UNMODELED).
+- name: Case 31, Round-11 South Dakota entry-month under-21 parental-deeming gate uses monthly_age (20 in modeled month with annual age 21 -> UNMODELED).
   period: 2026-01
   input:
     people:
@@ -1184,3 +1184,1777 @@
   output:
     medicaid_ltss_financial_pathway: [UNMODELED]
     is_medicaid_ltss_financial_threshold_eligible: [false]
+- name: Case 32, Oklahoma, Kentucky, and Arkansas institutional pathways (acute-hospital, KY ICF/IID, KY dual-couple, KY entry-month minor, and AR entry-month dual-couple fail-closed guards).
+  period: 2026-07
+  input:
+    people:
+      ok_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ok_hospital_fails_closed:
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ok_entry_minor_fails_closed:
+        # OAC 317:35-9-65 & 317:35-7-36: minor < 18 in separation month requires parental deeming -> UNMODELED.
+        age: {2026: 12}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+      ok_delayed_non_separation_minor_passes:
+        age: {2026: 12}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        ok_medicaid_ltss_is_month_of_separation_from_parents: false
+      ky_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ky_hospital:
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ky_icf_iid_fails_closed:
+        # 907 KAR 20:005 § 1(3)(c)3: ICF/IID cost-of-care comparison is unmodeled -> UNMODELED.
+        medicaid_ltss_setting: INSTITUTIONAL
+        ky_medicaid_ltss_is_icf_iid: true
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ky_dual_spouse_a_fails_closed:
+        # KY DCBS MS 2080(D) & 907 KAR 20:025 § 1: dual-institutional couple budget is unmodeled -> UNMODELED.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ky_dual_spouse_b_fails_closed:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ky_entry_minor_fails_closed:
+        # 907 KAR 20:040 § 1 & MS 1820: minor < 18 in separation month requires parental deeming -> UNMODELED.
+        age: {2026: 16}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+      ky_continuing_minor_passes:
+        # Minor < 18 after separation month -> SPECIAL_INCOME.
+        age: {2026: 16}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+      ky_initial_non_separation_minor_passes:
+        # Minor < 18 explicitly not in separation month -> SPECIAL_INCOME.
+        age: {2026: 16}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        ky_medicaid_ltss_is_month_of_separation_from_parents: false
+      ar_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ar_hospital_fails_closed:
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ar_entry_dual_a_fails_closed:
+        # AR MS E-502: spouses entering NF together use $3,000 couple limit in entry month -> UNMODELED.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+      ar_entry_dual_b_fails_closed:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+      ar_continuing_dual_a_passes:
+        # AR MS E-502: after entry month, dual-institutional spouses are budgeted individually -> SPECIAL_INCOME.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+      ar_continuing_dual_b_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+      ar_delayed_dual_a_passes:
+        # AR MS E-502: spouses entered NF in May and first apply in July (not entry month) -> SPECIAL_INCOME.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        ar_medicaid_ltss_is_month_of_institutional_entry: false
+      ar_delayed_dual_b_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        ar_medicaid_ltss_is_month_of_institutional_entry: false
+    marital_units:
+      m1: {members: [ok_nf]}
+      m2: {members: [ok_hospital_fails_closed]}
+      m2b: {members: [ok_entry_minor_fails_closed]}
+      m2c: {members: [ok_delayed_non_separation_minor_passes]}
+      m3: {members: [ky_nf]}
+      m4: {members: [ky_hospital]}
+      m5: {members: [ky_icf_iid_fails_closed]}
+      m6: {members: [ky_dual_spouse_a_fails_closed, ky_dual_spouse_b_fails_closed]}
+      m7: {members: [ky_entry_minor_fails_closed]}
+      m8: {members: [ky_continuing_minor_passes]}
+      m9: {members: [ky_initial_non_separation_minor_passes]}
+      m10: {members: [ar_nf]}
+      m11: {members: [ar_hospital_fails_closed]}
+      m12: {members: [ar_entry_dual_a_fails_closed, ar_entry_dual_b_fails_closed]}
+      m13: {members: [ar_continuing_dual_a_passes, ar_continuing_dual_b_passes]}
+      m14: {members: [ar_delayed_dual_a_passes, ar_delayed_dual_b_passes]}
+    households:
+      h_ok:
+        members:
+          [
+            ok_nf,
+            ok_hospital_fails_closed,
+            ok_entry_minor_fails_closed,
+            ok_delayed_non_separation_minor_passes,
+          ]
+        state_code: {2026: OK}
+      h_ky:
+        members:
+          [
+            ky_nf,
+            ky_hospital,
+            ky_icf_iid_fails_closed,
+            ky_dual_spouse_a_fails_closed,
+            ky_dual_spouse_b_fails_closed,
+            ky_entry_minor_fails_closed,
+            ky_continuing_minor_passes,
+            ky_initial_non_separation_minor_passes,
+          ]
+        state_code: {2026: KY}
+      h_ar:
+        members:
+          [
+            ar_nf,
+            ar_hospital_fails_closed,
+            ar_entry_dual_a_fails_closed,
+            ar_entry_dual_b_fails_closed,
+            ar_continuing_dual_a_passes,
+            ar_continuing_dual_b_passes,
+            ar_delayed_dual_a_passes,
+            ar_delayed_dual_b_passes,
+          ]
+        state_code: {2026: AR}
+  output:
+    medicaid_ltss_financial_pathway:
+      - SPECIAL_INCOME
+      - UNMODELED
+      - UNMODELED
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+
+- name: Case 33, Round-3 AR single-requester entry-month couple fail-closed and OK/AR short-stay death 30-day federal contract conflict cases.
+  period: 2026-07
+  input:
+    people:
+      ar_entry_one_requester:
+        # AR MS E-502: both spouses entered the same NF in July ($1,700 resources each = $3,400 > $3,000),
+        # only one spouse requests the screen (other spouse UNKNOWN) -> UNMODELED / false.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ar_medicaid_ltss_is_month_of_institutional_entry: true
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_individual_countable_resources: 1_700
+      ar_entry_non_requesting_spouse:
+        medicaid_ltss_setting: UNKNOWN
+        medicaid_ltss_individual_countable_resources: 1_700
+      ok_day20_death_non_30day:
+        # Conflict us-ok:medicaid-ltss-short-stay-death-deemed-30-days:
+        # 42 USC 1396a(a)(10)(A)(ii)(V) & 42 CFR 435.622(c) require actual 30-day stay (UNKNOWN -> UNMODELED).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: UNKNOWN
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_individual_countable_resources: 1_000
+      ar_day18_death_non_30day:
+        # Conflict us-ar:medicaid-ltss-short-stay-death-actual-days:
+        # 42 USC 1396a(a)(10)(A)(ii)(V) & 42 CFR 435.622(c) require actual 30-day stay (UNKNOWN -> UNMODELED).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: UNKNOWN
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_individual_countable_resources: 1_000
+      ar_cs_likely_to_remain_day20_non_30day:
+        # Conflict us-ar:medicaid-ltss-short-stay-death-actual-days (AR MS F-152 p. 235
+        # community-spouse "likely to remain" early-certification exception): federal
+        # statute requires actual 30-consecutive-day institutionalization (UNKNOWN -> UNMODELED).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: UNKNOWN
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_individual_countable_resources: 1_000
+      ky_day15_death_non_30day:
+        # Conflict us-ky:medicaid-ltss-30-day-early-death:
+        # 42 USC 1396a(a)(10)(A)(ii)(V) & 42 CFR 435.622(c) require actual 30-day stay (UNKNOWN -> UNMODELED).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: UNKNOWN
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_individual_countable_resources: 1_000
+    marital_units:
+      m_ar_entry:
+        members: [ar_entry_one_requester, ar_entry_non_requesting_spouse]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m_ok: {members: [ok_day20_death_non_30day]}
+      m_ar_short: {members: [ar_day18_death_non_30day]}
+      m_ar_cs_short: {members: [ar_cs_likely_to_remain_day20_non_30day]}
+      m_ky_short: {members: [ky_day15_death_non_30day]}
+    households:
+      h_ar:
+        members: [ar_entry_one_requester, ar_entry_non_requesting_spouse, ar_day18_death_non_30day, ar_cs_likely_to_remain_day20_non_30day]
+        state_code: {2026: AR}
+      h_ok:
+        members: [ok_day20_death_non_30day]
+        state_code: {2026: OK}
+      h_ky:
+        members: [ky_day15_death_non_30day]
+        state_code: {2026: KY}
+  output:
+    medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [false, false, false, false, false, false]
+
+- name: Case 34, Round-4/6 Arkansas entry-month couple guard excludes an acute-hospital spouse even when same-facility flag is set (MS E-502 applies only when both spouses enter a nursing facility).
+  period: 2026-07
+  input:
+    people:
+      ar_nf_applicant:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        ar_medicaid_ltss_is_month_of_institutional_entry: true
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_individual_countable_resources: 1_000
+      ar_hospital_spouse:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_individual_countable_resources: 1_000
+      ky_19yo_disabled_student_admission_passes:
+        # Conflict us-ky:medicaid-ltss-student-age-18-to-20-deeming:
+        # 907 KAR 20:040 § 1 governs the deeming cutoff over MS 3560 (20 CFR 416.1165 ends deeming month after turning 18),
+        # so an enrolled disabled 19-year-old student enters SPECIAL_INCOME -> true.
+        age: {2026: 19}
+        is_full_time_student: {2026: true}
+        is_full_time_college_student: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        ky_medicaid_ltss_is_month_of_separation_from_parents: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+        medicaid_ltss_individual_countable_resources: 1_000
+      ar_nf_private_pay_spouse_applicant:
+        # Round-7 P1 (AR MS E-502): both spouses enter NFs in July ($1,700 each = $3,400 > $3,000 couple limit);
+        # other spouse pays privately and leaves after 20 days (setting=UNKNOWN, has_community_spouse=false) -> UNMODELED.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        medicaid_ltss_is_initial_eligibility_determination: true
+        ar_medicaid_ltss_is_month_of_institutional_entry: true
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_individual_countable_resources: 1_700
+      ar_private_pay_20day_spouse:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: UNKNOWN
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_individual_countable_resources: 1_700
+    marital_units:
+      m_ar_mixed:
+        members: [ar_nf_applicant, ar_hospital_spouse]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m_ky_student: {members: [ky_19yo_disabled_student_admission_passes]}
+      m_ar_private_pay: {members: [ar_nf_private_pay_spouse_applicant, ar_private_pay_20day_spouse]}
+    households:
+      h_ar: {members: [ar_nf_applicant, ar_hospital_spouse, ar_nf_private_pay_spouse_applicant, ar_private_pay_20day_spouse], state_code: {2026: AR}}
+      h_ky: {members: [ky_19yo_disabled_student_admission_passes], state_code: {2026: KY}}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [true, false, true, false, false]
+
+- name: Case 35, Round-10 Arkansas MS E-502 & MS H-490 continuing reentry dual-entry couple fails closed to UNMODELED when entry-month flag is explicitly true.
+  period: 2026-07
+  input:
+    people:
+      ar_reentry_spouse_a:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        ar_medicaid_ltss_is_month_of_institutional_entry: true
+        medicaid_ltss_reported_gross_unearned_income: 1_600
+        medicaid_ltss_individual_countable_resources: 1_600
+      ar_reentry_spouse_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        ar_medicaid_ltss_is_month_of_institutional_entry: true
+        medicaid_ltss_reported_gross_unearned_income: 1_600
+        medicaid_ltss_individual_countable_resources: 1_600
+    marital_units:
+      m_ar_reentry: {members: [ar_reentry_spouse_a, ar_reentry_spouse_b]}
+    households:
+      h_ar: {members: [ar_reentry_spouse_a, ar_reentry_spouse_b], state_code: {2026: AR}}
+  output:
+    medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [false, false]
+
+- name: Case 36, Round-11 OK & KY continuing minor explicit separation-month fail-closed (OAC 317:35-7-36(2)(A); 907 KAR 20:040 § 1(4)(g)) and KY separation-month married applicant with privately-paying spouse in another NF (907 KAR 20:040 § 1(4)(c)-(d)).
+  period: 2026-07
+  input:
+    people:
+      ok_minor_cont_sep:
+        age: {2026: 16}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        ok_medicaid_ltss_is_month_of_separation_from_parents: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+      ky_minor_cont_sep:
+        age: {2026: 16}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        ky_medicaid_ltss_is_month_of_separation_from_parents: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+      ky_sep_privpay_applicant:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_reported_gross_unearned_income: 1_500
+      ky_sep_privpay_spouse:
+        medicaid_ltss_setting: UNKNOWN
+      ky_post_sep_applicant:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 1_500
+      ky_post_sep_spouse:
+        medicaid_ltss_setting: UNKNOWN
+    marital_units:
+      m_ok: {members: [ok_minor_cont_sep]}
+      m_ky_m: {members: [ky_minor_cont_sep]}
+      m_ky_sep: {members: [ky_sep_privpay_applicant, ky_sep_privpay_spouse]}
+      m_ky_post: {members: [ky_post_sep_applicant, ky_post_sep_spouse]}
+    households:
+      h_ok: {members: [ok_minor_cont_sep], state_code: {2026: OK}}
+      h_ky:
+        members:
+          [
+            ky_minor_cont_sep,
+            ky_sep_privpay_applicant,
+            ky_sep_privpay_spouse,
+            ky_post_sep_applicant,
+            ky_post_sep_spouse,
+          ]
+        state_code: {2026: KY}
+  output:
+    medicaid_ltss_financial_pathway:
+      [UNMODELED, UNMODELED, UNMODELED, UNMODELED, SPECIAL_INCOME, UNMODELED]
+
+- name: Case 38, Round-12/13/36 KY separate-household explicit separation fails closed, KY single-applicant shared-room passes individually (MS 3540 p. 273), AR staggered admissions (both NF, same-facility UNKNOWN spouse, and separate-facility UNKNOWN spouse with full threshold check) evaluate individually, and direct sparse OK minor timing returns [false, true].
+  period: 2026-07
+  input:
+    people:
+      ky_sep_solo:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        ky_medicaid_ltss_is_month_of_institutional_separation: true
+      ar_new_nf:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        ar_medicaid_ltss_is_month_of_institutional_entry: true
+      ar_cont_nf:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        ar_medicaid_ltss_is_month_of_institutional_entry: false
+      ar_new_samefac:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        ar_medicaid_ltss_is_month_of_institutional_entry: true
+      ar_cont_unknown:
+        is_ssi_aged_blind_disabled: {2026: true}
+        ar_medicaid_ltss_is_month_of_institutional_entry: false
+      ok_minor_false:
+        age: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ok_medicaid_ltss_is_month_of_separation_from_parents: false
+      ok_minor_omitted:
+        age: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ar_new_difffac:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        ar_medicaid_ltss_is_month_of_institutional_entry: true
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_individual_countable_resources: 1_700
+      ar_cont_difffac_unknown:
+        age: {2026: 74}
+        medicaid_ltss_setting: UNKNOWN
+        medicaid_ltss_has_community_spouse: false
+        ar_medicaid_ltss_is_month_of_institutional_entry: false
+      ky_shared_room_solo_app:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        ky_medicaid_ltss_is_month_of_institutional_separation: false
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_individual_countable_resources: 1_500
+      ky_shared_room_priv_spouse:
+        age: {2026: 74}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_has_community_spouse: false
+        ky_medicaid_ltss_is_month_of_institutional_separation: false
+      ky_shared_room_abd_with_magi_spouse:
+        # KY MS 3540 p. 273 & MAGI MS 2000 p. 54: shared-room couple budget requires BOTH spouses
+        # to be aged, blind, or disabled; an ABD resident sharing a room with a 60yo MAGI spouse
+        # (is_ssi_aged_blind_disabled=false) even with joint-service=true evaluates individually -> SPECIAL_INCOME & PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        ky_medicaid_ltss_is_month_of_institutional_separation: false
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_individual_countable_resources: 1_500
+      ky_shared_room_magi_spouse:
+        age: {2026: 60}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_has_community_spouse: false
+        ky_medicaid_ltss_is_month_of_institutional_separation: false
+      ky_shared_room_abd_with_disabled_preg_magi_spouse:
+        # KY MS 3300 p. 252, MAGI MS 2000 p. 54, 42 CFR § 435.603(j)(3)-(4): a same-room spouse
+        # receiving NF services via MAGI pregnancy coverage can also be blind/disabled; the ABD
+        # spouse still evaluates individually -> SPECIAL_INCOME & PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        ky_medicaid_ltss_is_month_of_institutional_separation: false
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_individual_countable_resources: 1_500
+      ky_shared_room_disabled_preg_magi_spouse:
+        age: {2026: 35}
+        is_ssi_aged_blind_disabled: {2026: true}
+        is_pregnant: {2026: true}
+        ky_medicaid_ltss_receives_magi_medicaid: true
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_has_community_spouse: false
+        ky_medicaid_ltss_is_month_of_institutional_separation: false
+    marital_units:
+      m_ky: {members: [ky_sep_solo]}
+      m_ar1: {members: [ar_new_nf, ar_cont_nf]}
+      m_ar2:
+        members: [ar_new_samefac, ar_cont_unknown]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m_ok1: {members: [ok_minor_false]}
+      m_ok2: {members: [ok_minor_omitted]}
+      m_ar3:
+        members: [ar_new_difffac, ar_cont_difffac_unknown]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: false
+      m_ky2:
+        members: [ky_shared_room_solo_app, ky_shared_room_priv_spouse]
+        ky_medicaid_ltss_spouses_share_same_room: true
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: false
+      m_ky3:
+        members: [ky_shared_room_abd_with_magi_spouse, ky_shared_room_magi_spouse]
+        ky_medicaid_ltss_spouses_share_same_room: true
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m_ky4:
+        members: [ky_shared_room_abd_with_disabled_preg_magi_spouse, ky_shared_room_disabled_preg_magi_spouse]
+        ky_medicaid_ltss_spouses_share_same_room: true
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+    households:
+      h_ky: {members: [ky_sep_solo], state_code: {2026: KY}}
+      h_ar1: {members: [ar_new_nf, ar_cont_nf], state_code: {2026: AR}}
+      h_ar2: {members: [ar_new_samefac, ar_cont_unknown], state_code: {2026: AR}}
+      h_ok1: {members: [ok_minor_false], state_code: {2026: OK}}
+      h_ok2: {members: [ok_minor_omitted], state_code: {2026: OK}}
+      h_ar3: {members: [ar_new_difffac, ar_cont_difffac_unknown], state_code: {2026: AR}}
+      h_ky2: {members: [ky_shared_room_solo_app, ky_shared_room_priv_spouse], state_code: {2026: KY}}
+      h_ky3: {members: [ky_shared_room_abd_with_magi_spouse, ky_shared_room_magi_spouse], state_code: {2026: KY}}
+      h_ky4: {members: [ky_shared_room_abd_with_disabled_preg_magi_spouse, ky_shared_room_disabled_preg_magi_spouse], state_code: {2026: KY}}
+  output:
+    medicaid_ltss_financial_pathway:
+      [
+        UNMODELED,
+        SPECIAL_INCOME,
+        SPECIAL_INCOME,
+        SPECIAL_INCOME,
+        UNMODELED,
+        SPECIAL_INCOME,
+        UNMODELED,
+        SPECIAL_INCOME,
+        UNMODELED,
+        SPECIAL_INCOME,
+        UNMODELED,
+        SPECIAL_INCOME,
+        UNMODELED,
+        SPECIAL_INCOME,
+        UNMODELED,
+      ]
+    ok_medicaid_ltss_is_month_of_separation_from_parents:
+      [true, true, true, true, true, false, true, true, true, true, true, true, true, true, true]
+    is_medicaid_ltss_income_eligible:
+      [false, true, true, true, false, true, false, true, false, true, false, true, false, true, false]
+    medicaid_ltss_csra_resource_eligible:
+      [false, true, true, true, false, true, false, true, false, true, false, true, false, true, false]
+    is_medicaid_ltss_financial_threshold_eligible:
+      [false, true, true, true, false, true, false, true, false, true, false, true, false, true, false]
+
+- name: Case 39, Round-13 OK minor-separation abolition keeps omitted minor on SPECIAL_INCOME even with an unrelated July separation input.
+  period: 2026-07
+  input:
+    gov.abolitions.ok_medicaid_ltss_is_month_of_separation_from_parents: true
+    people:
+      ok_minor_abol:
+        age: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      other_sep:
+        age: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ok_medicaid_ltss_is_month_of_separation_from_parents: true
+    marital_units:
+      m1: {members: [ok_minor_abol]}
+      m2: {members: [other_sep]}
+    households:
+      h1: {members: [ok_minor_abol], state_code: {2026: OK}}
+      h2: {members: [other_sep], state_code: {2026: OK}}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, SPECIAL_INCOME]
+
+- name: Case 40, Round-13 prior-month June initial=False one-point axis carries into July despite unrelated July initial=True, and same-month July initial=False axis resolves direct sparse OK timing to [false, false].
+  input:
+    people:
+      ok_june_axis_minor:
+        age: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+      ok_july_axis_minor:
+        age: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+      ok_july_false_direct:
+        age: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        ok_medicaid_ltss_is_month_of_separation_from_parents: {2026-07: false}
+      unrelated_july_true:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+    marital_units:
+      m1: {members: [ok_june_axis_minor]}
+      m2: {members: [ok_july_axis_minor]}
+      m3: {members: [ok_july_false_direct]}
+      m4: {members: [unrelated_july_true]}
+    households:
+      h1: {members: [ok_june_axis_minor], state_code: {2026: OK}}
+      h2: {members: [ok_july_axis_minor], state_code: {2026: OK}}
+      h3: {members: [ok_july_false_direct], state_code: {2026: OK}}
+      h4: {members: [unrelated_july_true], state_code: {2026: OK}}
+    axes:
+      - - name: medicaid_ltss_is_initial_eligibility_determination
+          period: 2026-06
+          index: 0
+          min: 0
+          max: 0
+          count: 1
+        - name: medicaid_ltss_is_initial_eligibility_determination
+          period: 2026-07
+          index: 1
+          min: 0
+          max: 0
+          count: 1
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-07: [SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME]
+    ok_medicaid_ltss_is_month_of_separation_from_parents:
+      2026-07: [false, false, false, true]
+
+- name: Case 41, Round-14 AR parallel one-point initial-determination axis preserves continuing spouses' June-to-July carry-forward, and KY spouses in different facilities after the separation month evaluate individually (907 KAR 20:040 § 1(4)(c)-(d); KY MS 3540(B)(2)).
+  input:
+    people:
+      ar_other_reentry:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+      ar_cont_s1:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: false}
+      ar_cont_s2:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: false}
+      ky_diff_fac_s1:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: false}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_500}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_500}
+      ky_diff_fac_s2:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: false}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_500}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_500}
+      ky_diff_fac_sep_s1:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: false}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_500}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_500}
+      ky_diff_fac_sep_s2:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: false}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_500}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_500}
+    marital_units:
+      m_ar_other: {members: [ar_other_reentry]}
+      m_ar_cont: {members: [ar_cont_s1, ar_cont_s2]}
+      m_ky_diff:
+        members: [ky_diff_fac_s1, ky_diff_fac_s2]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: {2026-07: false}
+      m_ky_diff_sep:
+        members: [ky_diff_fac_sep_s1, ky_diff_fac_sep_s2]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: {2026-07: false}
+    households:
+      h_ar_other: {members: [ar_other_reentry], state_code: {2026: AR}}
+      h_ar_cont: {members: [ar_cont_s1, ar_cont_s2], state_code: {2026: AR}}
+      h_ky_diff: {members: [ky_diff_fac_s1, ky_diff_fac_s2], state_code: {2026: KY}}
+      h_ky_diff_sep: {members: [ky_diff_fac_sep_s1, ky_diff_fac_sep_s2], state_code: {2026: KY}}
+    axes:
+      - - name: ar_medicaid_ltss_is_month_of_institutional_entry
+          period: 2026-07
+          index: 0
+          min: 1
+          max: 1
+          count: 1
+        - name: medicaid_ltss_is_initial_eligibility_determination
+          period: 2026-07
+          index: 0
+          min: 0
+          max: 0
+          count: 1
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-07: [SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-07: [true, true, true, true, true, false, false]
+
+- name: Case 42, Batch 6 Round-29 Kentucky post-separation same-facility spouses (MS 3540 p. 273 & 907 KAR 20:040 — separate rooms use individual SPECIAL_INCOME budgeting; shared room fails closed as UNMODELED).
+  period: 2026-07
+  input:
+    people:
+      ky_sep_room_a:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_individual_countable_resources: 1_500
+      ky_sep_room_b:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_individual_countable_resources: 1_500
+      ky_same_room_a:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_individual_countable_resources: 1_500
+      ky_same_room_b:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_individual_countable_resources: 1_500
+    marital_units:
+      m_sep:
+        members: [ky_sep_room_a, ky_sep_room_b]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m_same:
+        members: [ky_same_room_a, ky_same_room_b]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+        ky_medicaid_ltss_spouses_share_same_room: true
+    households:
+      h1: {members: [ky_sep_room_a, ky_sep_room_b], state_code: {2026: KY}}
+      h2: {members: [ky_same_room_a, ky_same_room_b], state_code: {2026: KY}}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [true, true, false, false]
+
+- name: Case 43, Batch 6 Round-34 Kentucky and Arkansas 30-day institutional stay conflict cases (us-ky:medicaid-ltss-30-day-waiver-credit-and-short-stay-retroactivity & us-ar:medicaid-ltss-30-day-waiver-credit — following 42 U.S.C. 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. 435.236 / 435.622(c), stays under 30 consecutive institutional days relying on KY waiver-day credit, KY separate-short-stay retroactivity, or AR waiver-day credit remain UNKNOWN -> UNMODELED / false).
+  period: 2026-07
+  input:
+    people:
+      ky_waiver_credit_short_stay:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: UNKNOWN
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_individual_countable_resources: 1_500
+      ky_separate_short_stay_retro:
+        age: {2026: 76}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: UNKNOWN
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_individual_countable_resources: 1_500
+      ar_waiver_credit_short_stay:
+        age: {2026: 77}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: UNKNOWN
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_individual_countable_resources: 1_500
+    marital_units:
+      m1: {members: [ky_waiver_credit_short_stay]}
+      m2: {members: [ky_separate_short_stay_retro]}
+      m3: {members: [ar_waiver_credit_short_stay]}
+    households:
+      h1: {members: [ky_waiver_credit_short_stay], state_code: {2026: KY}}
+      h2: {members: [ky_separate_short_stay_retro], state_code: {2026: KY}}
+      h3: {members: [ar_waiver_credit_short_stay], state_code: {2026: AR}}
+  output:
+    medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [false, false, false]
+
+- name: Case 43, Batch 6 Round-39 Kentucky MAGI non-carryover into August ABD and explicit False MAGI overriding pregnancy inference (KY MS 3300 & MS 3540).
+  period: 2026-08
+  input:
+    people:
+      ky_aug_abd_app:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false, 2026-08: false}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000, 2026-08: 2_000}
+      ky_aug_spouse_jul_magi_only:
+        # July-only ky_medicaid_ltss_receives_magi_medicaid=true must NOT carry into August where ABD category applies.
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_category: {2026: SENIOR_OR_DISABLED}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false, 2026-08: false}
+        ky_medicaid_ltss_receives_magi_medicaid: {2026-07: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000, 2026-08: 2_000}
+      ky_preg_exp_false_app:
+        age: {2026: 35}
+        is_ssi_aged_blind_disabled: {2026: true}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-08: false}
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 2_000}
+      ky_preg_exp_false_spouse:
+        # Explicit ky_medicaid_ltss_receives_magi_medicaid=false overrides bare is_pregnant=true inference -> dual-ABD UNMODELED.
+        age: {2026: 32}
+        is_ssi_aged_blind_disabled: {2026: true}
+        is_pregnant: {2026: true}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-08: false}
+        ky_medicaid_ltss_receives_magi_medicaid: {2026-08: false}
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 2_000}
+    marital_units:
+      m1:
+        members: [ky_aug_abd_app, ky_aug_spouse_jul_magi_only]
+        ky_medicaid_ltss_spouses_share_same_room: {2026-08: true}
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: {2026-08: true}
+      m2:
+        members: [ky_preg_exp_false_app, ky_preg_exp_false_spouse]
+        ky_medicaid_ltss_spouses_share_same_room: {2026-08: true}
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: {2026-08: true}
+    households:
+      h1: {members: [ky_aug_abd_app, ky_aug_spouse_jul_magi_only], state_code: {2026: KY}}
+      h2: {members: [ky_preg_exp_false_app, ky_preg_exp_false_spouse], state_code: {2026: KY}}
+  output:
+    medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [false, false, false, false]
+
+- name: Case 45, Batch 6 Round-52/53 Kentucky non-ABD special-income coverage under 42 U.S.C. § 1396a(a)(10)(A)(ii)(V), 42 U.S.C. § 1396d(a) [SSA § 1905(a)], and CMS-approved SPA KY-25-0001 p. 69 (19yo and pregnant non-ABD pass; 21yo and 40yo childless nonpregnant non-ABD fail closed as UNMODELED).
+  period: 2026-07
+  input:
+    people:
+      ky_19yo_nonabd_hosp_pass:
+        age: {2026: 19}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_countable_resources: 0
+      ky_21yo_nonabd_hosp_fail:
+        age: {2026: 21}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_countable_resources: 0
+      ky_40yo_nonabd_hosp_fail:
+        age: {2026: 40}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_countable_resources: 0
+      ky_30yo_preg_nonabd_hosp_pass:
+        age: {2026: 30}
+        is_pregnant: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_countable_resources: 0
+    marital_units:
+      m1: {members: [ky_19yo_nonabd_hosp_pass]}
+      m2: {members: [ky_21yo_nonabd_hosp_fail]}
+      m3: {members: [ky_40yo_nonabd_hosp_fail]}
+      m4: {members: [ky_30yo_preg_nonabd_hosp_pass]}
+    households:
+      h1: {members: [ky_19yo_nonabd_hosp_pass], state_code: {2026: KY}}
+      h2: {members: [ky_21yo_nonabd_hosp_fail], state_code: {2026: KY}}
+      h3: {members: [ky_40yo_nonabd_hosp_fail], state_code: {2026: KY}}
+      h4: {members: [ky_30yo_preg_nonabd_hosp_pass], state_code: {2026: KY}}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, UNMODELED, UNMODELED, SPECIAL_INCOME]
+    is_medicaid_ltss_financial_threshold_eligible: [true, false, false, true]
+
+- name: Case 45, Batch 6 Round-54/55 Kentucky § 1905(a) non-ABD categories (migrated from Python) — postpartum without prior Medicaid coverage, monthly age-21 transition, custodial parent with child claimed in another tax unit (parent_1_id), child monthly_age 17/annual age 18, monthly pregnancy progression (current_pregnancy_month), and dual-ABD shared-room MAGI enrollment guard (postpartum non-enrolled spouse & explicit monthly False overriding annual MAGI category).
+  input:
+    people:
+      ky_postpartum_fail:
+        # Un-enrolled postpartum fails closed (SPA KY-22-0002 requires prior Medicaid pregnancy enrollment).
+        age: {2026: 30}
+        is_ssi_aged_blind_disabled: {2026: false}
+        is_pregnant: {2026: false}
+        count_days_postpartum: {2026: 100}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_980}
+        medicaid_ltss_countable_resources: {2026-07: 0}
+      ky_turns_21:
+        # Monthly age 20 in June (PASS) -> 21 in July (FAIL).
+        age: {2026: 20}
+        monthly_age: {2026-06: 20, 2026-07: 21}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {2026-06: true, 2026-07: true}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 2_980, 2026-07: 2_980}
+        medicaid_ltss_countable_resources: {2026-06: 0, 2026-07: 0}
+      ky_noncustodial_fail:
+        # Noncustodial tax filer claiming child who lives in another household -> UNMODELED / False.
+        age: {2026: 30}
+        person_id: {2026: 101}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_980}
+        medicaid_ltss_countable_resources: {2026-07: 0}
+      ky_custodial_other_tu_pass:
+        # P1 #1a: Custodial parent living with child who identifies them via parent_1_id passes even when noncustodial parent claims child in another tax unit.
+        age: {2026: 31}
+        person_id: {2026: 102}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_980}
+        medicaid_ltss_countable_resources: {2026-07: 0}
+      ky_claimed_away_child:
+        age: {2026: 10}
+        person_id: {2026: 103}
+        parent_1_id: {2026: 102}
+      ky_caretaker_child_turns_18:
+        # P1 #1b: Caretaker qualifies in June (child monthly_age=17, annual age=18) -> PASS in June, FAIL in July (child monthly_age=18).
+        age: {2026: 35}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {2026-06: true, 2026-07: true}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 2_980, 2026-07: 2_980}
+        medicaid_ltss_countable_resources: {2026-06: 0, 2026-07: 0}
+      ky_child_turns_18:
+        age: {2026: 18}
+        monthly_age: {2026-06: 17, 2026-07: 18}
+      ky_preg_ends_before_jul:
+        # P1 #2: Pregnant in June (current_pregnancy_month=9 -> PASS), ended before July (0 -> FAIL despite annual is_pregnant=True).
+        age: {2026: 30}
+        is_ssi_aged_blind_disabled: {2026: false}
+        is_pregnant: {2026: true}
+        current_pregnancy_month: {2026-06: 9, 2026-07: 0}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {2026-06: true, 2026-07: true}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 2_980, 2026-07: 2_980}
+        medicaid_ltss_countable_resources: {2026-06: 0, 2026-07: 0}
+      ky_sr_abd_a:
+        # P1 #3a: Dual-ABD shared-room couple where spouse B is postpartum without prior Medicaid pregnancy enrollment -> both UNMODELED / False.
+        age: {2026: 40}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: false}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_countable_resources: {2026-07: 0}
+      ky_sr_abd_postpartum_b:
+        age: {2026: 35}
+        is_ssi_aged_blind_disabled: {2026: true}
+        is_pregnant: {2026: false}
+        count_days_postpartum: {2026: 100}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: false}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_countable_resources: {2026-07: 0}
+      ky_sr_abd_c:
+        # P1 #3b: Dual-ABD shared-room couple where spouse D has annual medicaid_category=PREGNANT but explicit monthly ky_medicaid_ltss_receives_magi_medicaid=False -> explicit monthly False governs -> both UNMODELED / False.
+        age: {2026: 40}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: false}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_countable_resources: {2026-07: 0}
+      ky_sr_abd_magi_false_d:
+        age: {2026: 35}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_category: {2026: PREGNANT}
+        ky_medicaid_ltss_receives_magi_medicaid: {2026-07: false}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: false}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_countable_resources: {2026-07: 0}
+    tax_units:
+      tu1: {members: [ky_postpartum_fail]}
+      tu2: {members: [ky_turns_21]}
+      tu3: {members: [ky_noncustodial_fail, ky_claimed_away_child]}
+      tu4: {members: [ky_custodial_other_tu_pass]}
+      tu5: {members: [ky_caretaker_child_turns_18, ky_child_turns_18]}
+      tu6: {members: [ky_preg_ends_before_jul]}
+      tu7: {members: [ky_sr_abd_a, ky_sr_abd_postpartum_b]}
+      tu8: {members: [ky_sr_abd_c, ky_sr_abd_magi_false_d]}
+    marital_units:
+      m1: {members: [ky_postpartum_fail]}
+      m2: {members: [ky_turns_21]}
+      m3: {members: [ky_noncustodial_fail]}
+      m4: {members: [ky_custodial_other_tu_pass]}
+      m5: {members: [ky_claimed_away_child]}
+      m6: {members: [ky_caretaker_child_turns_18]}
+      m7: {members: [ky_child_turns_18]}
+      m8: {members: [ky_preg_ends_before_jul]}
+      m9:
+        members: [ky_sr_abd_a, ky_sr_abd_postpartum_b]
+        ky_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: {2026-07: true}
+      m10:
+        members: [ky_sr_abd_c, ky_sr_abd_magi_false_d]
+        ky_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: {2026-07: true}
+    households:
+      h1: {members: [ky_postpartum_fail], state_code: {2026: KY}}
+      h2: {members: [ky_turns_21], state_code: {2026: KY}}
+      h3: {members: [ky_noncustodial_fail], state_code: {2026: KY}}
+      h4: {members: [ky_custodial_other_tu_pass, ky_claimed_away_child], state_code: {2026: KY}}
+      h5: {members: [ky_caretaker_child_turns_18, ky_child_turns_18], state_code: {2026: KY}}
+      h6: {members: [ky_preg_ends_before_jul], state_code: {2026: KY}}
+      h7: {members: [ky_sr_abd_a, ky_sr_abd_postpartum_b], state_code: {2026: KY}}
+      h8: {members: [ky_sr_abd_c, ky_sr_abd_magi_false_d], state_code: {2026: KY}}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-06:
+        - UNMODELED
+        - SPECIAL_INCOME
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - SPECIAL_INCOME
+        - UNMODELED
+        - SPECIAL_INCOME
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+      2026-07:
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - SPECIAL_INCOME
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-06: [false, true, false, false, false, true, false, true, false, false, false, false]
+      2026-07: [false, false, false, true, false, false, false, false, false, false, false, false]
+
+- name: Case 46, Batch 6 Round-56 KY co-resident caretaker fallback with single parent_1_id and own_children_in_household, July-only current_pregnancy_month preserving June annual is_pregnant, OK/KY/AR monthly_age age-65 threshold, OK 2026 federal CSRA cap conflict, and migrated KY shared-room MAGI tests
+  input:
+    people:
+      ky_shared_tu_linked_p1:
+        # P1 #1a: Shared tax unit where only parent 1 is linked via parent_1_id -> BOTH caretakers qualify.
+        age: {2026: 40}
+        person_id: {2026: 101}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+      ky_shared_tu_unlinked_p2:
+        age: {2026: 42}
+        person_id: {2026: 102}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+      ky_shared_tu_child:
+        age: {2026: 10}
+        person_id: {2026: 103}
+        parent_1_id: {2026: 101}
+      ky_own_child_other_tu_parent:
+        # P1 #1b: Sole co-resident parent with own_children_in_household=1 while child is claimed in another tax unit (no parent_id).
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+      ky_own_child_other_tu_kid:
+        age: {2026: 8}
+      ky_jul_only_preg_mo_jun_pass:
+        # P1 #2a: July-only current_pregnancy_month=9 must NOT suppress annual is_pregnant=true in June.
+        age: {2026: 30}
+        is_pregnant: {2026: true}
+        current_pregnancy_month: {2026-07: 9}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 2_000, 2026-07: 2_000}
+      ok_age64_oct65_pass:
+        # P1 #4: Annual age 64, October monthly_age 65 -> SPECIAL_INCOME / true in Oct.
+        age: {2026: 64}
+        monthly_age: {2026-10: 65}
+        medicaid_ltss_setting: {2026-10: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-10: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-10: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-10: 2_000}
+      ky_age64_oct65_pass:
+        age: {2026: 64}
+        monthly_age: {2026-10: 65}
+        medicaid_ltss_setting: {2026-10: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-10: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-10: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-10: 2_000}
+      ar_age64_oct65_pass:
+        age: {2026: 64}
+        monthly_age: {2026-10: 65}
+        medicaid_ltss_setting: {2026-10: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-10: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-10: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-10: 2_000}
+      ok_age65_mar64_fail:
+        # P1 #4: Annual age 65, March monthly_age 64 -> UNMODELED / false in Mar.
+        age: {2026: 65}
+        monthly_age: {2026-03: 64}
+        medicaid_ltss_setting: {2026-03: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-03: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-03: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-03: 2_000}
+      ky_age65_mar64_fail:
+        age: {2026: 65}
+        monthly_age: {2026-03: 64}
+        medicaid_ltss_setting: {2026-03: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-03: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-03: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-03: 2_000}
+      ar_age65_mar64_fail:
+        age: {2026: 65}
+        monthly_age: {2026-03: 64}
+        medicaid_ltss_setting: {2026-03: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-03: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-03: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-03: 2_000}
+      ky_sr_magi_true_app:
+        # P2 #4 (migrated from sim_r38_1): ABD resident sharing room with MAGI-enrolled spouse passes.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: false}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_500}
+      ky_sr_magi_true_sp:
+        age: {2026: 35}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_has_community_spouse: {2026-07: false}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false}
+        ky_medicaid_ltss_receives_magi_medicaid: {2026-07: true}
+      ky_sr_cat_preg_app:
+        # P2 #4 (migrated from sim_r38_1): spouse has explicit annual medicaid_category=PREGNANT.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: false}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_500}
+      ky_sr_cat_preg_sp:
+        age: {2026: 35}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_has_community_spouse: {2026-07: false}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false}
+        medicaid_category: {2026: PREGNANT}
+      ky_sr_hi_inc_preg_a:
+        # P2 #4 (migrated from sim_r41_4): high-income ($100k) pregnant shared-room spouse without MAGI enrollment -> UNMODELED.
+        age: {2026: 35}
+        is_ssi_aged_blind_disabled: {2026: true}
+        employment_income: {2026: 100_000}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+      ky_sr_hi_inc_preg_b:
+        age: {2026: 32}
+        is_ssi_aged_blind_disabled: {2026: true}
+        is_pregnant: {2026: true}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+      ok_2025_onset_2026_cap_pass:
+        # P2 #6 (us-ok:medicaid-ltss-onset-year-csra-cap): $400k 2025 snapshot + $162k combined in 2026 passes 2026 federal cap ($164,660) vs OAC 317:35-19-21 ($159,920).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 400_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 2_000}
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: {2026-07: 160_000}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+    tax_units:
+      tu1: {members: [ky_shared_tu_linked_p1, ky_shared_tu_unlinked_p2, ky_shared_tu_child]}
+      tu2a: {members: [ky_own_child_other_tu_parent]}
+      tu2b: {members: [ky_own_child_other_tu_kid]}
+      tu3: {members: [ky_jul_only_preg_mo_jun_pass]}
+      tu4: {members: [ok_age64_oct65_pass]}
+      tu5: {members: [ky_age64_oct65_pass]}
+      tu6: {members: [ar_age64_oct65_pass]}
+      tu7: {members: [ok_age65_mar64_fail]}
+      tu8: {members: [ky_age65_mar64_fail]}
+      tu9: {members: [ar_age65_mar64_fail]}
+      tu10: {members: [ky_sr_magi_true_app, ky_sr_magi_true_sp]}
+      tu11: {members: [ky_sr_cat_preg_app, ky_sr_cat_preg_sp]}
+      tu12: {members: [ky_sr_hi_inc_preg_a, ky_sr_hi_inc_preg_b]}
+      tu13: {members: [ok_2025_onset_2026_cap_pass]}
+    marital_units:
+      m1: {members: [ky_shared_tu_linked_p1, ky_shared_tu_unlinked_p2]}
+      m1c: {members: [ky_shared_tu_child]}
+      m2a: {members: [ky_own_child_other_tu_parent]}
+      m2b: {members: [ky_own_child_other_tu_kid]}
+      m3: {members: [ky_jul_only_preg_mo_jun_pass]}
+      m4: {members: [ok_age64_oct65_pass]}
+      m5: {members: [ky_age64_oct65_pass]}
+      m6: {members: [ar_age64_oct65_pass]}
+      m7: {members: [ok_age65_mar64_fail]}
+      m8: {members: [ky_age65_mar64_fail]}
+      m9: {members: [ar_age65_mar64_fail]}
+      m10:
+        members: [ky_sr_magi_true_app, ky_sr_magi_true_sp]
+        ky_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: {2026-07: true}
+      m11:
+        members: [ky_sr_cat_preg_app, ky_sr_cat_preg_sp]
+        ky_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: {2026-07: true}
+      m12:
+        members: [ky_sr_hi_inc_preg_a, ky_sr_hi_inc_preg_b]
+        ky_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: {2026-07: true}
+      m13: {members: [ok_2025_onset_2026_cap_pass]}
+    households:
+      h1: {members: [ky_shared_tu_linked_p1, ky_shared_tu_unlinked_p2, ky_shared_tu_child], state_code: {2026: KY}}
+      h2: {members: [ky_own_child_other_tu_parent, ky_own_child_other_tu_kid], state_code: {2026: KY}}
+      h3: {members: [ky_jul_only_preg_mo_jun_pass], state_code: {2026: KY}}
+      h4: {members: [ok_age64_oct65_pass, ok_age65_mar64_fail, ok_2025_onset_2026_cap_pass], state_code: {2026: OK}}
+      h5: {members: [ky_age64_oct65_pass, ky_age65_mar64_fail], state_code: {2026: KY}}
+      h6: {members: [ar_age64_oct65_pass, ar_age65_mar64_fail], state_code: {2026: AR}}
+      h7: {members: [ky_sr_magi_true_app, ky_sr_magi_true_sp], state_code: {2026: KY}}
+      h8: {members: [ky_sr_cat_preg_app, ky_sr_cat_preg_sp], state_code: {2026: KY}}
+      h9: {members: [ky_sr_hi_inc_preg_a, ky_sr_hi_inc_preg_b], state_code: {2026: KY}}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-03:
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+      2026-06:
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - SPECIAL_INCOME
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+      2026-07:
+        - SPECIAL_INCOME
+        - SPECIAL_INCOME
+        - UNMODELED
+        - SPECIAL_INCOME
+        - UNMODELED
+        - SPECIAL_INCOME
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - SPECIAL_INCOME
+        - UNMODELED
+        - SPECIAL_INCOME
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - SPECIAL_INCOME
+      2026-10:
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - SPECIAL_INCOME
+        - SPECIAL_INCOME
+        - SPECIAL_INCOME
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-03: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+      2026-06: [false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false]
+      2026-07: [true, true, false, true, false, true, false, false, false, false, false, false, true, false, true, false, false, false, true]
+      2026-10: [false, false, false, false, false, false, true, true, true, false, false, false, false, false, false, false, false, false, false]
+
+- name: Case 47, Batch 6 Round-57 regressions (KY caretaker linked-22yo vs unrelated 8yo in same HH, KY July-only pregnancy month 9 does not carry into August, KY shared-room guard uses monthly-age ABD, and OK/KY/AR age-65 SGA disability check uses is_ssi_disabled).
+  input:
+    people:
+      ky_r57_linked22_parent_fail:
+        # P1 #1: Applicant's own linked child is 22; unrelated parent's linked 8yo in same HH must NOT qualify applicant -> UNMODELED / false.
+        person_id: {2026: 101}
+        age: {2026: 45}
+        own_children_in_household: {2026: 1}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_countable_resources: {2026-07: 1_500}
+      ky_r57_child22:
+        person_id: {2026: 102}
+        parent_1_id: {2026: 101}
+        age: {2026: 22}
+      ky_r57_other_parent:
+        person_id: {2026: 201}
+        age: {2026: 35}
+      ky_r57_other_child8:
+        person_id: {2026: 202}
+        parent_1_id: {2026: 201}
+        age: {2026: 8}
+      ky_r57_preg_jul_only_aug_fail:
+        # P1 #2: July-only current_pregnancy_month=9 with annual is_pregnant=false -> Jul SPECIAL_INCOME / true, Aug UNMODELED / false.
+        age: {2026: 30}
+        is_pregnant: {2026: false}
+        current_pregnancy_month: {2026-07: 9}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000, 2026-08: 2_000}
+        medicaid_ltss_countable_resources: {2026-07: 1_500, 2026-08: 1_500}
+      ky_r57_sr_sp1_fail:
+        # P1 #6: Ongoing same-room KY spouses (initial=false, joint-service=true) with annual age 64 and monthly_age 65 -> both ABD -> fail closed UNMODELED / false.
+        age: {2026: 64}
+        monthly_age: {2026-07: 65}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_countable_resources: {2026-07: 1_500}
+      ky_r57_sr_sp2_fail:
+        age: {2026: 64}
+        monthly_age: {2026-07: 65}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_countable_resources: {2026-07: 1_500}
+      ky_r58_sr_magi_sp1_pass:
+        # P2 #3 control: Same ongoing shared-room KY couple, but spouse 2 receives explicit monthly MAGI Medicaid -> ABD+MAGI mixed couple budgeted individually -> SPECIAL_INCOME / true.
+        age: {2026: 64}
+        monthly_age: {2026-07: 65}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_countable_resources: {2026-07: 1_500}
+      ky_r58_sr_magi_sp2_pass:
+        age: {2026: 64}
+        monthly_age: {2026-07: 65}
+        ky_medicaid_ltss_receives_magi_medicaid: {2026-07: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_countable_resources: {2026-07: 1_500}
+      ok_r57_sga_age64_fail:
+        # P1 #7: Annual age 65, monthly_age 64, meets_ssi_disability_criteria=true, is_ssi_disabled=false (SGA) -> UNMODELED / false.
+        age: {2026: 65}
+        monthly_age: {2026-07: 64}
+        meets_ssi_disability_criteria: {2026: true}
+        is_ssi_disabled: {2026: false}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_countable_resources: {2026-07: 1_500}
+    tax_units:
+      t1: {members: [ky_r57_linked22_parent_fail, ky_r57_child22]}
+      t2: {members: [ky_r57_other_parent, ky_r57_other_child8]}
+      t3: {members: [ky_r57_preg_jul_only_aug_fail]}
+      t4: {members: [ky_r57_sr_sp1_fail, ky_r57_sr_sp2_fail]}
+      t4b: {members: [ky_r58_sr_magi_sp1_pass, ky_r58_sr_magi_sp2_pass]}
+      t5: {members: [ok_r57_sga_age64_fail]}
+    marital_units:
+      m1: {members: [ky_r57_linked22_parent_fail]}
+      m2: {members: [ky_r57_child22]}
+      m3: {members: [ky_r57_other_parent]}
+      m4: {members: [ky_r57_other_child8]}
+      m5: {members: [ky_r57_preg_jul_only_aug_fail]}
+      m6:
+        members: [ky_r57_sr_sp1_fail, ky_r57_sr_sp2_fail]
+        ky_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: {2026-07: true}
+      m6b:
+        members: [ky_r58_sr_magi_sp1_pass, ky_r58_sr_magi_sp2_pass]
+        ky_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: {2026-07: true}
+      m7: {members: [ok_r57_sga_age64_fail]}
+    households:
+      h_ky1: {members: [ky_r57_linked22_parent_fail, ky_r57_child22, ky_r57_other_parent, ky_r57_other_child8], state_code: {2026: KY}}
+      h_ky2: {members: [ky_r57_preg_jul_only_aug_fail], state_code: {2026: KY}}
+      h_ky3: {members: [ky_r57_sr_sp1_fail, ky_r57_sr_sp2_fail, ky_r58_sr_magi_sp1_pass, ky_r58_sr_magi_sp2_pass], state_code: {2026: KY}}
+      h_ok: {members: [ok_r57_sga_age64_fail], state_code: {2026: OK}}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-07: [UNMODELED, UNMODELED, UNMODELED, UNMODELED, SPECIAL_INCOME, UNMODELED, UNMODELED, SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED]
+      2026-08: [UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-07: [false, false, false, false, true, false, false, true, true, false]
+      2026-08: [false, false, false, false, false, false, false, false, false, false]
+
+- name: Case 48, Batch 6 Round-67/68/69/70 Kentucky caretaker-relative relationship & dependent-child rules (42 CFR § 435.4, KY State Plan S25 — nonresident parent_1_id on 27yo adult offspring fails closed; unrelated 8yo foster child with two identified nonresident parents or is_in_foster_care=true does not qualify 50yo applicant; unlinked 8yo child with is_tax_unit_dependent=False or one known nonresident or co-resident parent_1_id qualifies 40yo caretaker; August-only foster placement preserves July caretaker eligibility).
+  period: 2026-07
+  input:
+    people:
+      ky_r67_parent_nr27_fail:
+        person_id: {2026: 101}
+        age: {2026: 50}
+        own_children_in_household: {2026: 1}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_income: 1_000
+      ky_r67_adult27_nr:
+        person_id: {2026: 102}
+        parent_1_id: {2026: 987}
+        age: {2026: 27}
+      ky_r68_parent_foster_fail:
+        person_id: {2026: 201}
+        age: {2026: 50}
+        own_children_in_household: {2026: 1}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_income: 1_000
+      ky_r68_adult27:
+        person_id: {2026: 202}
+        age: {2026: 27}
+      ky_r68_unrelated_foster8:
+        person_id: {2026: 203}
+        parent_1_id: {2026: 901}
+        parent_2_id: {2026: 902}
+        age: {2026: 8}
+      ky_r67_parent_8yo_nontax_pass:
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_income: 1_000
+      ky_r67_child_8yo_nontax:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: false}
+      ky_r69_parent_one_nr_pass:
+        person_id: {2026: 301}
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_income: 1_000
+      ky_r69_child_8yo_one_nr:
+        person_id: {2026: 302}
+        parent_1_id: {2026: 901}
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: false}
+      ky_r69_parent_foster_flag_fail:
+        person_id: {2026: 401}
+        age: {2026: 50}
+        own_children_in_household: {2026: 1}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_income: 1_000
+      ky_r69_adult27_ff:
+        person_id: {2026: 402}
+        age: {2026: 27}
+      ky_r69_foster8_flag:
+        person_id: {2026: 403}
+        age: {2026: 8}
+        is_in_foster_care: {2026: true}
+      ky_r70_parent_cores_p1_pass:
+        person_id: {2026: 501}
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_income: 1_000
+      ky_r70_other_parent_901:
+        person_id: {2026: 901}
+        age: {2026: 42}
+      ky_r70_child_8yo_cores_p1:
+        person_id: {2026: 502}
+        parent_1_id: {2026: 901}
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: false}
+    tax_units:
+      t1: {members: [ky_r67_parent_nr27_fail]}
+      t2: {members: [ky_r67_adult27_nr]}
+      t3: {members: [ky_r68_parent_foster_fail]}
+      t4: {members: [ky_r68_adult27]}
+      t5: {members: [ky_r68_unrelated_foster8]}
+      t6: {members: [ky_r67_parent_8yo_nontax_pass]}
+      t7: {members: [ky_r67_child_8yo_nontax]}
+      t8: {members: [ky_r69_parent_one_nr_pass]}
+      t9: {members: [ky_r69_child_8yo_one_nr]}
+      t10: {members: [ky_r69_parent_foster_flag_fail]}
+      t11: {members: [ky_r69_adult27_ff]}
+      t12: {members: [ky_r69_foster8_flag]}
+      t13: {members: [ky_r70_parent_cores_p1_pass]}
+      t14: {members: [ky_r70_other_parent_901]}
+      t15: {members: [ky_r70_child_8yo_cores_p1]}
+    marital_units:
+      m1: {members: [ky_r67_parent_nr27_fail]}
+      m2: {members: [ky_r67_adult27_nr]}
+      m3: {members: [ky_r68_parent_foster_fail]}
+      m4: {members: [ky_r68_adult27]}
+      m5: {members: [ky_r68_unrelated_foster8]}
+      m6: {members: [ky_r67_parent_8yo_nontax_pass]}
+      m7: {members: [ky_r67_child_8yo_nontax]}
+      m8: {members: [ky_r69_parent_one_nr_pass]}
+      m9: {members: [ky_r69_child_8yo_one_nr]}
+      m10: {members: [ky_r69_parent_foster_flag_fail]}
+      m11: {members: [ky_r69_adult27_ff]}
+      m12: {members: [ky_r69_foster8_flag]}
+      m13: {members: [ky_r70_parent_cores_p1_pass]}
+      m14: {members: [ky_r70_other_parent_901]}
+      m15: {members: [ky_r70_child_8yo_cores_p1]}
+    households:
+      h1: {members: [ky_r67_parent_nr27_fail, ky_r67_adult27_nr], state_code: {2026: KY}}
+      h2: {members: [ky_r68_parent_foster_fail, ky_r68_adult27, ky_r68_unrelated_foster8], state_code: {2026: KY}}
+      h3: {members: [ky_r67_parent_8yo_nontax_pass, ky_r67_child_8yo_nontax], state_code: {2026: KY}}
+      h4: {members: [ky_r69_parent_one_nr_pass, ky_r69_child_8yo_one_nr], state_code: {2026: KY}}
+      h5: {members: [ky_r69_parent_foster_flag_fail, ky_r69_adult27_ff, ky_r69_foster8_flag], state_code: {2026: KY}}
+      h6: {members: [ky_r70_parent_cores_p1_pass, ky_r70_other_parent_901, ky_r70_child_8yo_cores_p1], state_code: {2026: KY}}
+  output:
+    medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME, UNMODELED, UNMODELED, UNMODELED, UNMODELED, SPECIAL_INCOME, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [false, false, false, false, false, true, false, true, false, false, false, false, true, false, false]
+
+- name: Case 49, Batch 6 Round-70 Kentucky shared-tax-unit caretaker monthly foster-care timing (42 CFR § 435.4, KY State Plan S25 — an August-only foster placement preserves July caretaker eligibility while excluding August).
+  input:
+    people:
+      ky_r70_aug_foster_jul_pass:
+        person_id: {2026: 601}
+        age: {2026: 40}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_countable_income: {2026-07: 1_000, 2026-08: 1_000}
+      ky_r70_child_aug_foster:
+        person_id: {2026: 602}
+        age: {2026: 8}
+        is_in_foster_care: {2026-08: true}
+    tax_units:
+      t1: {members: [ky_r70_aug_foster_jul_pass, ky_r70_child_aug_foster]}
+    marital_units:
+      m1: {members: [ky_r70_aug_foster_jul_pass]}
+      m2: {members: [ky_r70_child_aug_foster]}
+    households:
+      h1: {members: [ky_r70_aug_foster_jul_pass, ky_r70_child_aug_foster], state_code: {2026: KY}}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-07: [SPECIAL_INCOME, UNMODELED]
+      2026-08: [UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-07: [true, false]
+      2026-08: [false, false]

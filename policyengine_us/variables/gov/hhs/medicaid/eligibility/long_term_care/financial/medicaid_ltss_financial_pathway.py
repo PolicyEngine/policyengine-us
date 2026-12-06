@@ -17,8 +17,12 @@ class medicaid_ltss_financial_pathway(Variable):
     documentation = (
         "Identifies the modeled financial pathway for the opt-in Medicaid "
         "long-term services and supports threshold screen. Except in Ohio, "
-        "modeled routes are SSI-related, so a person who is not aged, blind, "
-        "or disabled is unmodeled (42 CFR 435.236; 42 CFR 435.1005); Ohio's "
+        "Arizona (CMS § 1115 ALTCS demonstration, approval letter PDF p. 23, "
+        "expenditure authority 10), and "
+        "Kentucky (42 U.S.C. §§ 1396a(a)(10)(A)(ii)(V) and 1396d(a); SPA "
+        "KY-25-0001 p. 69), modeled routes are SSI-related, so a person who is "
+        "not aged, blind, or disabled is unmodeled (42 CFR 435.236; 42 CFR "
+        "435.1005); Ohio's "
         "special income level pathway covers institutional applicants "
         "regardless of age, blindness, or disability status when excess "
         "income prevents base Medicaid eligibility (Ohio Admin. Code "
@@ -106,7 +110,32 @@ class medicaid_ltss_financial_pathway(Variable):
         "Mississippi aged, blind, or disabled institutional residents "
         "(23 Miss. Admin. Code Pt. 105, R. 6.3(A)-(B) and R. 7.4: nursing "
         "facility, ICF/IID, or long-term hospitalization >= 30 consecutive "
-        "days) route to SPECIAL_INCOME for individual budgets. For New "
+        "days), Oklahoma aged, blind, or disabled NF/ICF-IID residents "
+        "(OAC 317:35-19-21 and 317:35-9-65; acute hospital stays and "
+        "separation-month minors < 18 [initial or continuing] under OAC "
+        "317:35-9-65 / 317:35-7-36 fail closed), Kentucky Medicaid-category "
+        "(42 U.S.C. § 1396d(a) [SSA § 1905(a)]: aged, blind, or disabled; "
+        "under age 21; pregnant; or parent/caretaker relative per "
+        "42 U.S.C. § 1396a(a)(10)(A)(ii)(V) and CMS-approved SPA KY-25-0001 "
+        "pp. 68-69; adults aged 21-64 outside those statutory categories fail "
+        "closed) NF and acute-care "
+        "hospital >= 30-day residents (907 KAR 20:005 § 1(3)(c)1; ICF/IID via "
+        "ky_medicaid_ltss_is_icf_iid—where § 1(3)(c)3 compares income against "
+        "cost of care when gross income exceeds 300% of SSI, so all flagged "
+        "ICF/IID applicants conservatively fail closed—separation-month "
+        "married non-community-spouse applicants, post-separation "
+        "same-facility ABD couples jointly applying for or receiving "
+        "institutional Medicaid and sharing a room via "
+        "ky_medicaid_ltss_spouses_share_same_room and "
+        "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility "
+        "per MS 3540 p. 273 [continuing same-facility spouses in separate "
+        "rooms, single-applicant shared-room stays, and ABD+MAGI mixed couples "
+        "use individual SPECIAL_INCOME budgeting], and "
+        "separation-month minors < 18 fail closed), and Arkansas aged, blind, "
+        "or disabled NF/ICF-IID residents (AR MS H-111 / E-502; acute "
+        "hospital stays and entry-month dual-institutional couples flagged "
+        "via ar_medicaid_ltss_is_month_of_institutional_entry fail closed) "
+        "route to SPECIAL_INCOME for individual budgets. For New "
         "Jersey and Colorado, "
         "setting models nursing-facility residents only: acute general and "
         "Class A special hospitals excluded from New Jersey's cap under "
@@ -163,6 +192,15 @@ class medicaid_ltss_financial_pathway(Variable):
         "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=47.07.020&secEnd=47.07.020",
         "https://www.law.cornell.edu/regulations/alaska/7-AAC-100.502",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=26",
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=3",
+        "https://apps.legislature.ky.gov/law/kar/titles/907/020/005/",
+        "https://apps.legislature.ky.gov/law/kar/titles/907/020/040/",
+        "https://www.medicaid.gov/medicaid/spa/downloads/KY-25-0001.pdf#page=69",
+        "https://www.ssa.gov/OP_Home/ssact/title19/1902.htm",
+        "https://www.ssa.gov/OP_Home/ssact/title19/1905.htm",
+        "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=273",
+        "https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=168",
+        "https://humanservices.arkansas.gov/rules/medical-services-policy-manual/",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -177,6 +215,170 @@ class medicaid_ltss_financial_pathway(Variable):
         income = person("medicaid_ltss_individual_countable_income", period)
         special_income_limit = person("medicaid_ltss_special_income_limit", period)
         aged_blind_disabled = person("is_ssi_aged_blind_disabled", period.this_year)
+        # 42 U.S.C. § 1396d(a)(iii) & 42 CFR § 435.236: honor explicit
+        # monthly_age at the age-65 threshold in OK, KY, and AR when monthly_age
+        # differs from annual age (e.g. annual age 64 with October monthly_age
+        # 65 qualifies; annual age 65 with March monthly_age 64 does not qualify
+        # as aged unless otherwise blind/disabled or explicitly marked ABD).
+        b6_age_state = (
+            (state == states.OK) | (state == states.KY) | (state == states.AR)
+        )
+        if np.any(b6_age_state):
+            b6_ma = np.asarray(person("monthly_age", period), dtype=np.float64)
+            b6_ann_age = np.asarray(person("age", period.this_year), dtype=np.float64)
+            b6_ma_diff = b6_age_state & (b6_ma > 0) & (b6_ma != b6_ann_age)
+            if np.any(b6_ma_diff):
+                b6_abd_arr = np.asarray(aged_blind_disabled, dtype=bool)
+                b6_abd_exp = np.zeros(person.count, dtype=bool)
+                b6_sim = getattr(person, "simulation", None)
+                if b6_sim is not None:
+                    b6_bn = getattr(b6_sim, "branch_name", "default")
+                    b6_abd_h = person.get_holder("is_ssi_aged_blind_disabled")
+                    if b6_abd_h is not None and period.this_year in set(
+                        b6_abd_h.get_input_periods(branch_name=b6_bn)
+                    ):
+                        from policyengine_core import periods as pe_periods
+
+                        b6_sit = getattr(b6_sim, "situation_input", None) or getattr(
+                            b6_sim, "_ltss_builder_input", None
+                        )
+                        if b6_sit is None:
+                            _b6_anc_sit = getattr(b6_sim, "parent_branch", None)
+                            while _b6_anc_sit is not None and b6_sit is None:
+                                b6_sit = getattr(
+                                    _b6_anc_sit, "situation_input", None
+                                ) or getattr(_b6_anc_sit, "_ltss_builder_input", None)
+                                _b6_anc_sit = getattr(
+                                    _b6_anc_sit, "parent_branch", None
+                                )
+                        b6_ppl = (
+                            b6_sit.get("people", {}) if isinstance(b6_sit, dict) else {}
+                        )
+                        b6_raw_def = getattr(
+                            b6_sim, "default_input_period", None
+                        ) or getattr(b6_sim, "_ltss_builder_default_period", None)
+                        b6_def_p = None
+                        if b6_raw_def is not None:
+                            try:
+                                b6_def_p = pe_periods.period(str(b6_raw_def))
+                            except Exception:
+                                b6_def_p = None
+                        b6_axes = (
+                            b6_sit.get("axes") if isinstance(b6_sit, dict) else None
+                        )
+                        b6_pids = list(getattr(person, "ids", ()))
+                        b6_rec = getattr(b6_abd_h, "_ltss_set_inputs", None)
+                        b6_anc_bns = {b6_bn, "default"}
+                        _b6_cur_s = b6_sim
+                        while _b6_cur_s is not None:
+                            b6_anc_bns.add(getattr(_b6_cur_s, "branch_name", "default"))
+                            _b6_cur_s = getattr(_b6_cur_s, "parent_branch", None)
+                        b6_has_rt = isinstance(b6_rec, (set, frozenset)) and any(
+                            bn_r in b6_anc_bns
+                            and (
+                                p_r == period.this_year
+                                or p_r.contains(period.this_year)
+                            )
+                            for bn_r, p_r in b6_rec
+                        )
+                        b6_bkeys = (
+                            list(b6_ppl.keys()) if isinstance(b6_ppl, dict) else []
+                        )
+                        b6_nb = len(b6_bkeys)
+                        b6_is_ax = (
+                            b6_nb > 0
+                            and len(b6_pids) == person.count
+                            and person.count >= b6_nb
+                            and person.count % b6_nb == 0
+                            and all(
+                                b6_pids[i] == f"{b6_bkeys[i % b6_nb]}{i // b6_nb}"
+                                for i in range(person.count)
+                            )
+                        )
+                        b6_can_map = (
+                            len(b6_pids) == person.count
+                            and b6_ppl
+                            and (b6_is_ax or all(pid in b6_ppl for pid in b6_pids))
+                        )
+                        if b6_has_rt or not b6_can_map:
+                            b6_abd_exp[:] = True
+                        else:
+                            for i_b6, pid_b6 in enumerate(b6_pids):
+                                opid_b6 = b6_bkeys[i_b6 % b6_nb] if b6_is_ax else pid_b6
+                                pd_b6 = b6_ppl.get(opid_b6)
+                                if not isinstance(pd_b6, dict):
+                                    continue
+                                v_b6 = pd_b6.get("is_ssi_aged_blind_disabled")
+                                if v_b6 is None:
+                                    continue
+                                if isinstance(v_b6, dict):
+                                    for k_b6, kv_b6 in v_b6.items():
+                                        if kv_b6 is None:
+                                            continue
+                                        try:
+                                            pk_b6 = pe_periods.period(str(k_b6))
+                                        except Exception:
+                                            continue
+                                        if pk_b6 == period.this_year or pk_b6.contains(
+                                            period.this_year
+                                        ):
+                                            b6_abd_exp[i_b6] = True
+                                            break
+                                elif b6_def_p is not None and (
+                                    b6_def_p == period.this_year
+                                    or b6_def_p.contains(period.this_year)
+                                ):
+                                    b6_abd_exp[i_b6] = True
+                            if isinstance(b6_axes, list) and b6_nb > 0:
+                                for dim_b6 in b6_axes:
+                                    if not isinstance(dim_b6, list):
+                                        continue
+                                    for ax_b6 in dim_b6:
+                                        if (
+                                            isinstance(ax_b6, dict)
+                                            and ax_b6.get("name")
+                                            == "is_ssi_aged_blind_disabled"
+                                        ):
+                                            ax_p_raw = ax_b6.get("period") or b6_raw_def
+                                            try:
+                                                ax_p_b6 = (
+                                                    pe_periods.period(str(ax_p_raw))
+                                                    if ax_p_raw is not None
+                                                    else None
+                                                )
+                                            except Exception:
+                                                ax_p_b6 = None
+                                            if ax_p_b6 is None or (
+                                                ax_p_b6 == period.this_year
+                                                or ax_p_b6.contains(period.this_year)
+                                                or period.this_year.contains(ax_p_b6)
+                                            ):
+                                                ai_b6 = int(ax_b6.get("index", 0))
+                                                if 0 <= ai_b6 < b6_nb:
+                                                    b6_abd_exp[ai_b6::b6_nb] = True
+                b6_turned_65 = (
+                    b6_ma_diff
+                    & (b6_ma >= 65)
+                    & (b6_ann_age < 65)
+                    & (~(b6_abd_exp & (~b6_abd_arr)))
+                )
+                b6_not_yet_65 = (
+                    b6_ma_diff
+                    & (b6_ma < 65)
+                    & (b6_ann_age >= 65)
+                    & (~(b6_abd_exp & b6_abd_arr))
+                    & (~np.asarray(person("is_blind", period.this_year), dtype=bool))
+                    & (
+                        ~np.asarray(
+                            person("is_ssi_disabled", period.this_year), dtype=bool
+                        )
+                    )
+                )
+                aged_blind_disabled = where(
+                    b6_turned_65,
+                    True,
+                    where(b6_not_yet_65, False, aged_blind_disabled),
+                )
 
         institutional = (setting == settings.INSTITUTIONAL) & (waiver == waivers.NONE)
         washington_hcbs = (setting == settings.HCBS) & (
@@ -191,13 +393,117 @@ class medicaid_ltss_financial_pathway(Variable):
             & ((state == states.TX) | (state == states.DE))
             & ((assistance_unit_size == 1) | (assistance_unit_size == 2))
         )
-        same_facility_unmodeled_couple = (
-            ((state == states.NJ) | (state == states.GA))
+
+        def _resolve_initial_default_flag(flag_name, marker_name):
+            # CoreSimulation._calculate (hooked in policyengine_us.system)
+            # resolves sparse initial-default timing flags dynamically using
+            # Core's exact formula/adds/subtracts/defined_for semantics.
+            return person(flag_name, period)
+
+        def _is_explicit_flag_true(flag_name, marker_name):
+            raw_flag = np.asarray(person(flag_name, period), dtype=bool)
+            sim_obj = getattr(person, "simulation", None)
+            if sim_obj is None:
+                return np.zeros_like(raw_flag, dtype=bool)
+            b_name = getattr(sim_obj, "branch_name", "default")
+            flag_h = person.get_holder(flag_name)
+            marker_h = person.get_holder(marker_name)
+            if flag_h is None or period not in flag_h.get_input_periods(
+                branch_name=b_name
+            ):
+                return np.zeros_like(raw_flag, dtype=bool)
+            if marker_h is not None and period in marker_h.get_input_periods(
+                branch_name=b_name
+            ):
+                return raw_flag & np.asarray(person(marker_name, period), dtype=bool)
+            return raw_flag
+
+        ky_couple_separation_month = _resolve_initial_default_flag(
+            "ky_medicaid_ltss_is_month_of_institutional_separation",
+            "ky_medicaid_ltss_institutional_separation_explicit_marker",
+        )
+        ky_explicit_sep_unmodeled = (
+            (state == states.KY)
+            & ~person("medicaid_ltss_has_community_spouse", period)
+            & _is_explicit_flag_true(
+                "ky_medicaid_ltss_is_month_of_institutional_separation",
+                "ky_medicaid_ltss_institutional_separation_explicit_marker",
+            )
+        )
+        ky_on_magi_flag = np.asarray(
+            person("ky_medicaid_ltss_receives_magi_medicaid", period), dtype=bool
+        )
+        sim_mc = getattr(person, "simulation", None)
+        b_mc = (
+            getattr(sim_mc, "branch_name", "default")
+            if sim_mc is not None
+            else "default"
+        )
+        ky_magi_h = (
+            person.get_holder("ky_medicaid_ltss_receives_magi_medicaid")
+            if sim_mc is not None
+            else None
+        )
+        ky_magi_mk_h = (
+            person.get_holder("ky_medicaid_ltss_receives_magi_medicaid_explicit_marker")
+            if sim_mc is not None
+            else None
+        )
+        if ky_magi_mk_h is not None and period in ky_magi_mk_h.get_input_periods(
+            branch_name=b_mc
+        ):
+            ky_magi_explicit_row = np.asarray(
+                person(
+                    "ky_medicaid_ltss_receives_magi_medicaid_explicit_marker", period
+                ),
+                dtype=bool,
+            )
+        elif ky_magi_h is not None and period in ky_magi_h.get_input_periods(
+            branch_name=b_mc
+        ):
+            ky_magi_explicit_row = np.ones(person.count, dtype=bool)
+        else:
+            ky_magi_explicit_row = np.zeros(person.count, dtype=bool)
+        mc_h = person.get_holder("medicaid_category") if sim_mc is not None else None
+        ky_cat_is_magi = np.zeros(person.count, dtype=bool)
+        ky_explicit_abd_cat = np.zeros(person.count, dtype=bool)
+        if mc_h is not None and period.this_year in mc_h.get_input_periods(
+            branch_name=b_mc
+        ):
+            mc_val = person("medicaid_category", period.this_year)
+            mc_vals = mc_val.possible_values
+            ky_cat_is_magi = (
+                (mc_val == mc_vals.PREGNANT)
+                | (mc_val == mc_vals.PARENT)
+                | (mc_val == mc_vals.ADULT)
+                | (mc_val == mc_vals.INFANT)
+                | (mc_val == mc_vals.YOUNG_CHILD)
+                | (mc_val == mc_vals.OLDER_CHILD)
+                | (mc_val == mc_vals.YOUNG_ADULT)
+            )
+            ky_explicit_abd_cat = (
+                (mc_val == mc_vals.SSI_RECIPIENT)
+                | (mc_val == mc_vals.SENIOR_OR_DISABLED)
+                | (mc_val == mc_vals.WORKING_DISABLED_BUY_IN)
+            )
+        ky_on_magi_medicaid = np.where(
+            ky_magi_explicit_row,
+            ky_on_magi_flag,
+            ky_cat_is_magi,
+        )
+        ky_abd_medicaid_participant = (
+            aged_blind_disabled | ky_explicit_abd_cat
+        ) & ~ky_on_magi_medicaid
+        same_facility_unmodeled_couple = ky_explicit_sep_unmodeled | (
+            ((state == states.NJ) | (state == states.GA) | (state == states.KY))
             & (person.marital_unit.nb_persons() == 2)
             & (
-                person.marital_unit(
-                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
-                    period,
+                (
+                    ((state == states.NJ) | (state == states.GA))
+                    & person.marital_unit(
+                        "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
+                        period,
+                    )
                 )
                 | (
                     (state == states.GA)
@@ -206,7 +512,107 @@ class medicaid_ltss_financial_pathway(Variable):
                         period,
                     )
                 )
+                | (
+                    (state == states.KY)
+                    & ~person("medicaid_ltss_has_community_spouse", period)
+                    & (
+                        ky_couple_separation_month
+                        | (
+                            person.marital_unit(
+                                "ky_medicaid_ltss_spouses_share_same_room", period
+                            )
+                            & person.marital_unit(
+                                "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
+                                period,
+                            )
+                            & (
+                                person.marital_unit.sum(ky_abd_medicaid_participant)
+                                >= 2
+                            )
+                        )
+                    )
+                )
             )
+        )
+        # AR DHS MS E-502 & MS H-490: when both spouses enter or reenter a
+        # nursing facility in the same month (excluding acute-care hospital
+        # inpatients and staggered admissions where one spouse was already a
+        # continuing NF resident), the $3,000 couple resource standard applies
+        # for the month of entry (unmodeled couple budget)—including when the
+        # other spouse pays privately or leaves before 30 days—while post-entry
+        # months (including delayed first applications and staggered entries)
+        # evaluate each spouse individually against $2,000.
+        ar_nf_resident = institutional & ~person(
+            "medicaid_ltss_is_hospital_inpatient", period
+        )
+        ar_entry_month = _resolve_initial_default_flag(
+            "ar_medicaid_ltss_is_month_of_institutional_entry",
+            "ar_medicaid_ltss_entry_month_explicit_marker",
+        )
+        ar_same_fac = person.marital_unit(
+            "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
+            period,
+        )
+        ar_both_nf = person.marital_unit.sum(ar_nf_resident) == 2
+        ar_both_entering = person.marital_unit.sum(ar_nf_resident & ar_entry_month) == 2
+        ar_any_continuing_nf = person.marital_unit.any(~ar_entry_month)
+        ar_entry_month_unmodeled_couple = (
+            (state == states.AR)
+            & (person.marital_unit.nb_persons() == 2)
+            & ~person.marital_unit.any(
+                person("medicaid_ltss_is_hospital_inpatient", period)
+            )
+            & (
+                ar_both_entering
+                | (
+                    ~ar_both_nf
+                    & ~ar_any_continuing_nf
+                    & (
+                        ar_same_fac
+                        | ~person("medicaid_ltss_has_community_spouse", period)
+                    )
+                    & ar_entry_month
+                )
+            )
+        )
+        # OAC 317:35-9-65 and 317:35-7-36: Oklahoma deems parental income and
+        # resources through the month of separation for unmarried minors under
+        # age 18 entering NF/ICF-IID from the parental home outside TEFRA.
+        ok_minor_sep_month = _resolve_initial_default_flag(
+            "ok_medicaid_ltss_is_month_of_separation_from_parents",
+            "ok_medicaid_ltss_minor_separation_explicit_marker",
+        )
+        _raw_ma_ok_ky = person("monthly_age", period)
+        _ann_age_ok_ky = person("age", period.this_year)
+        _eff_ma_ok_ky = where(
+            (_raw_ma_ok_ky == 0) & (_ann_age_ok_ky > 0), _ann_age_ok_ky, _raw_ma_ok_ky
+        )
+        ok_unmodeled_entry_month_minor = (
+            (state == states.OK)
+            & (_eff_ma_ok_ky < 18)
+            & (person.marital_unit.nb_persons() == 1)
+            & ok_minor_sep_month
+        )
+        # 907 KAR 20:040 § 1 and Kentucky DCBS MS 1820: parental income and
+        # resources are deemed in the separation month (and applicable
+        # retroactive months) for unmarried minors under age 18.
+        ky_minor_sep_month = _resolve_initial_default_flag(
+            "ky_medicaid_ltss_is_month_of_separation_from_parents",
+            "ky_medicaid_ltss_minor_separation_explicit_marker",
+        )
+        ky_unmodeled_entry_month_minor = (
+            (state == states.KY)
+            & (_eff_ma_ok_ky < 18)
+            & (person.marital_unit.nb_persons() == 1)
+            & ky_minor_sep_month
+        )
+        # 907 KAR 20:005 § 1(3)(c)3: when gross income exceeds 300% of SSI,
+        # Kentucky ICF/IID eligibility compares income against the cost of
+        # care; the screen conservatively fails closed to UNMODELED for all
+        # flagged ICF/IID applicants rather than partially modeling sub-300%
+        # ICF/IID cases.
+        ky_unmodeled_icf_iid = (state == states.KY) & person(
+            "ky_medicaid_ltss_is_icf_iid", period
         )
         sd_same_month_unmodeled_couple = (
             (state == states.SD)
@@ -241,6 +647,8 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.GA)
             | (state == states.ID)
             | (state == states.AZ)
+            | (state == states.OK)
+            | (state == states.AR)
         ) & person("medicaid_ltss_is_hospital_inpatient", period)
         # IDAPA 16.03.05.762: for a non-FSI married couple (no community
         # spouse) where either spouse receives SSI/AABD cash or has an
@@ -351,6 +759,373 @@ class medicaid_ltss_financial_pathway(Variable):
             & person("medicaid_ltss_is_initial_eligibility_determination", period)
             & person("id_medicaid_ltss_applying_in_separation_month", period)
         )
+        ky_eff_age = np.zeros(person.count, dtype=np.float32)
+        ky_parent_qualifies = np.zeros(person.count, dtype=bool)
+        ky_is_pregnant_month = np.zeros(person.count, dtype=bool)
+        if np.any(state == states.KY):
+            from policyengine_us.variables.household.demographic.person._parent_links import (
+                co_resident_parent_indices,
+                linked_child_count,
+            )
+
+            ky_raw_ma = person("monthly_age", period)
+            ky_ann_age = person("age", period.this_year)
+            ky_eff_age = where(
+                (ky_raw_ma == 0) & (ky_ann_age > 0), ky_ann_age, ky_raw_ma
+            )
+            # 42 U.S.C. § 1396d(a)(ii) & 42 CFR § 435.4: caretaker/parent
+            # eligibility looks to living with a dependent child (using monthly
+            # age when supplied) regardless of which tax unit claims the child.
+            ky_p_parent = parameters(
+                period.this_year
+            ).gov.hhs.medicaid.eligibility.categories.parent
+            ky_dc = ky_p_parent.dependent_child
+            ky_st_str = person.household("state_code_str", period.this_year)
+            ky_child_age = ky_eff_age
+            ky_child_age_ok = (ky_child_age < ky_dc.age_limit[ky_st_str]) | (
+                ky_dc.student_option[ky_st_str].astype(bool)
+                & person("is_full_time_student", period.this_year)
+                & (ky_child_age < ky_dc.student_age_limit)
+            )
+            ky_linked_parent = (
+                linked_child_count(person, period.this_year, ky_child_age_ok) > 0
+            )
+            # Evaluate foster-care exclusion at eligibility month `period`
+            # (unless `is_child_of_medicaid_caretaker` is explicitly input,
+            # neutralized, abolished, or reformed) so a later-month foster
+            # placement (e.g. August) never strips July caretaker eligibility
+            # (42 C.F.R. § 435.4 — Batch 6 R70 P1 #3).
+            _ky_in_foster = np.asarray(person("is_in_foster_care", period), dtype=bool)
+            _ky_elects_any_adult = ky_p_parent.caretaker_relative.any_adult_option[
+                ky_st_str
+            ].astype(bool)
+            _ky_excluded_foster = _ky_in_foster & (~_ky_elects_any_adult)
+            _ky_use_annual_caretaker = False
+            _ky_abolished_in_period = False
+            try:
+                _ky_sim = person.simulation
+                _ky_cm_h = (
+                    _ky_sim.get_holder("is_child_of_medicaid_caretaker")
+                    if _ky_sim is not None
+                    else None
+                )
+                if _ky_cm_h is not None:
+                    _ky_bn = getattr(_ky_sim, "branch_name", "default")
+                    _ky_cm_v = _ky_cm_h.variable
+                    _ky_cm_in = set(_ky_cm_h.get_input_periods(branch_name=_ky_bn))
+                    _ky_abol_node = getattr(parameters(period).gov, "abolitions", None)
+                    if _ky_abol_node is not None and bool(
+                        getattr(
+                            _ky_abol_node,
+                            "is_child_of_medicaid_caretaker",
+                            False,
+                        )
+                    ):
+                        _ky_abolished_in_period = True
+                    elif getattr(_ky_cm_v, "is_neutralized", False):
+                        _ky_use_annual_caretaker = True
+                    elif any(
+                        p_in.start <= period.start and p_in.stop >= period.stop
+                        for p_in in _ky_cm_in
+                    ):
+                        _ky_use_annual_caretaker = True
+                    else:
+                        from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.parent.is_child_of_medicaid_caretaker import (
+                            is_child_of_medicaid_caretaker as _base_ky_cm_cls,
+                        )
+
+                        _cm_fs = list(getattr(_ky_cm_v, "formulas", {}).values())
+                        _cm_codes = [getattr(f, "__code__", None) for f in _cm_fs]
+                        _base_code = getattr(_base_ky_cm_cls.formula, "__code__", None)
+                        if (
+                            _cm_codes != [_base_code]
+                            or getattr(_ky_cm_v, "defined_for", None) is not None
+                            or getattr(_ky_cm_v, "end", None) is not None
+                        ):
+                            _ky_use_annual_caretaker = True
+            except Exception:
+                _ky_use_annual_caretaker = True
+            if _ky_abolished_in_period:
+                _ky_dep_child_rel = np.zeros(person.count, dtype=bool)
+            elif _ky_use_annual_caretaker:
+                _ky_dep_child_rel = np.asarray(
+                    person("is_child_of_medicaid_caretaker", period.this_year),
+                    dtype=bool,
+                )
+            else:
+                _ky_dep_child_rel = np.asarray(
+                    person("is_tax_unit_dependent", period.this_year),
+                    dtype=bool,
+                ) & (~_ky_excluded_foster)
+            ky_dep_child = _ky_dep_child_rel & ky_child_age_ok
+            ky_hh_ids = np.asarray(person.household.reference_entity.members_entity_id)
+            ky_tu_ids = np.asarray(person.tax_unit.reference_entity.members_entity_id)
+            ky_child_pairs = set(
+                zip(
+                    ky_hh_ids[ky_dep_child].tolist(),
+                    ky_tu_ids[ky_dep_child].tolist(),
+                )
+            )
+            ky_lives_with_tu_child = np.array(
+                [
+                    (h_id, t_id) in ky_child_pairs
+                    for h_id, t_id in zip(ky_hh_ids.tolist(), ky_tu_ids.tolist())
+                ],
+                dtype=bool,
+            )
+            ky_is_tu_caretaker = np.asarray(
+                person("is_tax_unit_head_or_spouse", period.this_year), dtype=bool
+            ) & (
+                ~np.asarray(
+                    person("is_tax_unit_dependent", period.this_year), dtype=bool
+                )
+            )
+            # Also honor explicit own_children_in_household when the parent has
+            # unresolved co-resident children not already accounted for by
+            # co-resident parent_1_id / parent_2_id links, allowing any
+            # co-resident age-qualified child whose second parent slot remains
+            # open (not linked to applicant `i` and not already carrying two
+            # distinct parent IDs) to satisfy applicant `i`'s unresolved slot
+            # even when the child's other parent is also co-resident (42 CFR
+            # § 435.4 — Batch 6 R70 P1 #2), while excluding foster children when
+            # the state leaves the S25 any-adult caretaker option unchecked.
+            ky_linked_all = linked_child_count(person, period.this_year)
+            _ky_p1_idx, _ky_p2_idx = co_resident_parent_indices(
+                person, period.this_year
+            )
+            ky_unlinked_mask = (_ky_p1_idx < 0) & (_ky_p2_idx < 0)
+            _ky_p1_id = np.asarray(person("parent_1_id", period.this_year))
+            _ky_p2_id = np.asarray(person("parent_2_id", period.this_year))
+            _ky_both_parents_id = (
+                (_ky_p1_id != 0) & (_ky_p2_id != 0) & (_ky_p1_id != _ky_p2_id)
+            )
+            _ky_open_qual_child = (
+                ky_child_age_ok & (~_ky_both_parents_id) & (~_ky_excluded_foster)
+            )
+            ky_mu_ids = np.asarray(
+                person.marital_unit.reference_entity.members_entity_id
+            )
+            ky_hh_members = {}
+            for _idx_m, _h_m in enumerate(ky_hh_ids.tolist()):
+                ky_hh_members.setdefault(_h_m, []).append(_idx_m)
+            ky_hh_has_qual_child = np.array(
+                [
+                    any(
+                        j != i
+                        and _ky_open_qual_child[j]
+                        and _ky_p1_idx[j] != i
+                        and _ky_p2_idx[j] != i
+                        for j in ky_hh_members.get(h_i, ())
+                    )
+                    for i, h_i in enumerate(ky_hh_ids.tolist())
+                ],
+                dtype=bool,
+            )
+            # Batch 6 R66 P1 #2: When any other unlinked non-spouse co-resident
+            # (such as an adult 27-year-old offspring in a separate tax unit) is
+            # represented in the household, require an actual age-qualified
+            # dependent child (`ky_hh_has_qual_child`) rather than blindly
+            # accepting `own_children_in_household` without dependent evidence.
+            ky_hh_unlinked_mus = {}
+            for _h_i, _m_i, _u_i in zip(
+                ky_hh_ids.tolist(), ky_mu_ids.tolist(), ky_unlinked_mask.tolist()
+            ):
+                if _u_i:
+                    ky_hh_unlinked_mus.setdefault(_h_i, set()).add(_m_i)
+            ky_hh_has_unlinked_other = np.array(
+                [
+                    any(m != m_i for m in ky_hh_unlinked_mus.get(h_i, ()))
+                    for h_i, m_i in zip(ky_hh_ids.tolist(), ky_mu_ids.tolist())
+                ],
+                dtype=bool,
+            )
+            ky_unlinked_any_child = (
+                _ky_dep_child_rel | (ky_eff_age < 26)
+            ) & ky_unlinked_mask
+            ky_any_child_hhs = set(ky_hh_ids[ky_unlinked_any_child].tolist())
+            ky_hh_has_any_child = (
+                np.array(
+                    [h_id in ky_any_child_hhs for h_id in ky_hh_ids.tolist()],
+                    dtype=bool,
+                )
+                | ky_hh_has_unlinked_other
+            )
+            ky_own_child_parent = (
+                np.asarray(
+                    person("own_children_in_household", period.this_year),
+                    dtype=np.int32,
+                )
+                > ky_linked_all
+            ) & (ky_hh_has_qual_child | (~ky_hh_has_any_child))
+            ky_meets_deprivation = ~ky_p_parent.requires_deprivation[ky_st_str].astype(
+                bool
+            ) | np.asarray(
+                person("is_single_parent_household", period.this_year), dtype=bool
+            )
+            ky_parent_qualifies = (
+                ky_linked_parent
+                | (ky_is_tu_caretaker & ky_lives_with_tu_child)
+                | ky_own_child_parent
+            ) & ky_meets_deprivation
+
+            # 42 U.S.C. § 1396d(a)(viii): honor monthly pregnancy progression
+            # (current_pregnancy_month) per person for the queried month only so
+            # a later-month entry never suppresses annual is_pregnant in an
+            # earlier month, while runtime set_input overrides cleanly.
+            ky_ann_preg = np.asarray(
+                person("is_pregnant", period.this_year), dtype=bool
+            )
+            ky_preg_mo = np.asarray(
+                person("current_pregnancy_month", period), dtype=np.int32
+            )
+            ky_has_mo_preg = np.zeros(person.count, dtype=bool)
+            if sim_mc is not None:
+                pm_h = person.get_holder("current_pregnancy_month")
+                pm_v = (
+                    sim_mc.tax_benefit_system.variables.get("current_pregnancy_month")
+                    if hasattr(sim_mc, "tax_benefit_system")
+                    else None
+                )
+                pm_reformed = pm_v is not None and (
+                    pm_v.get_formula(period) is not None
+                    or bool(getattr(pm_v, "adds", None))
+                    or bool(getattr(pm_v, "subtracts", None))
+                )
+                pm_in_ps = (
+                    set(pm_h.get_input_periods(branch_name=b_mc))
+                    if pm_h is not None
+                    else set()
+                )
+                cov_pm_ps = [
+                    pp for pp in pm_in_ps if pp == period or pp.contains(period)
+                ]
+                if pm_reformed:
+                    ky_has_mo_preg[:] = True
+                elif cov_pm_ps:
+                    pm_rec = getattr(pm_h, "_ltss_set_inputs", None)
+                    pm_anc_bns = {b_mc, "default"}
+                    _pm_cur_s = sim_mc
+                    while _pm_cur_s is not None:
+                        pm_anc_bns.add(getattr(_pm_cur_s, "branch_name", "default"))
+                        _pm_cur_s = getattr(_pm_cur_s, "parent_branch", None)
+                    pm_has_rt = isinstance(pm_rec, (set, frozenset)) and any(
+                        bn_r in pm_anc_bns and (p_r == period or p_r.contains(period))
+                        for bn_r, p_r in pm_rec
+                    )
+                    if pm_has_rt:
+                        ky_has_mo_preg[:] = True
+                    else:
+                        from policyengine_core import periods as pe_periods
+
+                        sit_pm = getattr(sim_mc, "situation_input", None) or getattr(
+                            sim_mc, "_ltss_builder_input", None
+                        )
+                        ppl_pm = (
+                            sit_pm.get("people", {}) if isinstance(sit_pm, dict) else {}
+                        )
+                        raw_def_pm = getattr(
+                            sim_mc, "default_input_period", None
+                        ) or getattr(sim_mc, "_ltss_builder_default_period", None)
+                        def_pm = None
+                        if raw_def_pm is not None:
+                            try:
+                                def_pm = pe_periods.period(str(raw_def_pm))
+                            except Exception:
+                                def_pm = None
+                        pm_axes = (
+                            sit_pm.get("axes") if isinstance(sit_pm, dict) else None
+                        )
+                        pids_pm = list(getattr(person, "ids", ()))
+                        pm_bkeys = (
+                            list(ppl_pm.keys()) if isinstance(ppl_pm, dict) else []
+                        )
+                        pm_nb = len(pm_bkeys)
+                        pm_is_ax = (
+                            pm_nb > 0
+                            and len(pids_pm) == person.count
+                            and person.count >= pm_nb
+                            and person.count % pm_nb == 0
+                            and all(
+                                pids_pm[i] == f"{pm_bkeys[i % pm_nb]}{i // pm_nb}"
+                                for i in range(person.count)
+                            )
+                        )
+                        pm_can_map = (
+                            len(pids_pm) == person.count
+                            and ppl_pm
+                            and (pm_is_ax or all(pid in ppl_pm for pid in pids_pm))
+                        )
+                        if pm_can_map:
+                            any_pm_key = False
+                            for i_pm, pid_pm in enumerate(pids_pm):
+                                opid_pm = pm_bkeys[i_pm % pm_nb] if pm_is_ax else pid_pm
+                                pd_pm = ppl_pm.get(opid_pm)
+                                if not isinstance(pd_pm, dict):
+                                    continue
+                                val_pm = pd_pm.get("current_pregnancy_month")
+                                if val_pm is None:
+                                    continue
+                                if isinstance(val_pm, dict):
+                                    for k_pm, v_pm in val_pm.items():
+                                        if v_pm is None:
+                                            continue
+                                        try:
+                                            pk_pm = pe_periods.period(str(k_pm))
+                                        except Exception:
+                                            continue
+                                        if pk_pm == period or pk_pm.contains(period):
+                                            ky_has_mo_preg[i_pm] = True
+                                            any_pm_key = True
+                                            break
+                                elif def_pm is not None and (
+                                    def_pm == period or def_pm.contains(period)
+                                ):
+                                    ky_has_mo_preg[i_pm] = True
+                                    any_pm_key = True
+                            if isinstance(pm_axes, list) and pm_nb > 0:
+                                for dim_pm in pm_axes:
+                                    if not isinstance(dim_pm, list):
+                                        continue
+                                    for ax_pm in dim_pm:
+                                        if (
+                                            isinstance(ax_pm, dict)
+                                            and ax_pm.get("name")
+                                            == "current_pregnancy_month"
+                                        ):
+                                            ax_p_raw_pm = (
+                                                ax_pm.get("period") or raw_def_pm
+                                            )
+                                            try:
+                                                ax_p_pm = (
+                                                    pe_periods.period(str(ax_p_raw_pm))
+                                                    if ax_p_raw_pm is not None
+                                                    else None
+                                                )
+                                            except Exception:
+                                                ax_p_pm = None
+                                            if ax_p_pm is None or (
+                                                ax_p_pm == period
+                                                or ax_p_pm.contains(period)
+                                            ):
+                                                ai_pm = int(ax_pm.get("index", 0))
+                                                if 0 <= ai_pm < pm_nb:
+                                                    ky_has_mo_preg[ai_pm::pm_nb] = True
+                                                    any_pm_key = True
+                            if not any_pm_key:
+                                ky_has_mo_preg[:] = True
+                        else:
+                            ky_has_mo_preg[:] = True
+            ky_is_pregnant_month = np.where(
+                ky_has_mo_preg,
+                ky_preg_mo > 0,
+                ky_ann_preg,
+            )
+        ky_section_1905a_category = (
+            aged_blind_disabled
+            | ((ky_eff_age < 21) if np.any(state == states.KY) else False)
+            | ky_is_pregnant_month
+            | ky_parent_qualifies
+        )
         individual_income_cap_institutional = (
             institutional
             & (
@@ -370,12 +1145,19 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.SD)
                         | (state == states.AK)
                         | (state == states.MS)
+                        | (state == states.OK)
+                        | (state == states.AR)
                     )
                 )
                 | (state == states.OH)
                 | (state == states.AZ)
+                | ((state == states.KY) & ky_section_1905a_category)
             )
             & ~same_facility_unmodeled_couple
+            & ~ar_entry_month_unmodeled_couple
+            & ~ok_unmodeled_entry_month_minor
+            & ~ky_unmodeled_entry_month_minor
+            & ~ky_unmodeled_icf_iid
             & ~sd_same_month_unmodeled_couple
             & ~sd_unmodeled_entry_month_minor
             & ~unmodeled_hospital_inpatient

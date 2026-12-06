@@ -93,6 +93,9 @@ class medicaid_ltss_mmmna(Variable):
         "https://sdlegislature.gov/Rules/Administrative/67:46:07:12",
         "https://www.law.cornell.edu/regulations/alaska/7-AAC-100.560",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=29",
+        "https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-for-care-in-nursing-facility.html",
+        "https://www.law.cornell.edu/regulations/kentucky/907-KAR-20-035",
+        "https://humanservices.arkansas.gov/rules/medical-services-policy-manual/",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -127,7 +130,8 @@ class medicaid_ltss_mmmna(Variable):
             | (state == states.GA)
             | (state == states.NM)
             | (state == states.AK)
-            | (state == states.MS),
+            | (state == states.MS)
+            | (state == states.OK),
             p.federal.mmmna.maximum,
             formula_mmmna,
         )

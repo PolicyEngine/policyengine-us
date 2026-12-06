@@ -167,6 +167,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.SD)
             | (state == states.AK)
             | (state == states.MS)
+            | (state == states.OK)
+            | (state == states.KY)
+            | (state == states.AR)
         )
         individual_ssi_resource_state = texas_or_delaware | (
             transfer_window_state & (state != states.MS)
@@ -258,20 +261,43 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             return np.where(unique_cent, rounded, arr64)
 
         csra = person("medicaid_ltss_csra", period)
-        # Use half_ulp < 0.005 legacy recovery on the float32 CSRA so half-cent
-        # legacy snapshots (e.g. $300,000.15 -> $150,000.075) are not rounded up.
-        csra64 = _recover_cents_legacy(csra)
+        csra_cents = person("medicaid_ltss_csra_cents", period)
         branch_name = getattr(person.simulation, "branch_name", "default")
         csra_holder = (
             person.get_holder("medicaid_ltss_csra")
             if getattr(person, "simulation", None) is not None
             else None
         )
-        direct_csra_override = (
+        direct_csra_period = (
             csra_holder is not None
             and period in csra_holder.get_input_periods(branch_name=branch_name)
         )
+        csra_f32 = np.asarray(csra, dtype=np.float32)
+        direct_csra_override_mask = np.zeros(person.count, dtype=bool)
+        if direct_csra_period:
+            # Isolate direct dollar medicaid_ltss_csra overrides per person via
+            # medicaid_ltss_csra_explicit_input_marker (populated by
+            # preprocess_situation for sparse inputs/axes and set all-True by
+            # dense set_input calls), so omitted households preserve statutory
+            # CSRA calculations while explicit $0 / -0.0 inputs are honored.
+            marker_holder = (
+                person.get_holder("medicaid_ltss_csra_explicit_input_marker")
+                if getattr(person, "simulation", None) is not None
+                else None
+            )
+            has_marker_for_period = (
+                marker_holder is not None
+                and period in marker_holder.get_input_periods(branch_name=branch_name)
+            )
+            if has_marker_for_period:
+                direct_csra_override_mask = np.asarray(
+                    person("medicaid_ltss_csra_explicit_input_marker", period),
+                    dtype=bool,
+                )
+            else:
+                direct_csra_override_mask = np.ones(person.count, dtype=bool)
         csra_reformed = False
+        var_fn = None
         if getattr(person, "simulation", None) is not None:
             from policyengine_us.system import system as _baseline_system
 
@@ -300,15 +326,13 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     end_changed = (
                         var_end is not None and str(var_end) < period_start
                     ) != (base_end is not None and str(base_end) < period_start)
-                csra_reformed = (
+                csra_reformed_body = (
                     getattr(var_obj, "is_neutralized", False)
                     or getattr(var_obj, "is_deleted", False)
                     or csra_abolished
                     or end_changed
-                    or getattr(var_obj, "defined_for", None) is not None
-                    or getattr(var_obj, "default_value", 0) != 0
-                    or getattr(var_obj, "adds", None) is not None
-                    or getattr(var_obj, "subtracts", None) is not None
+                    or bool(getattr(var_obj, "adds", None))
+                    or bool(getattr(var_obj, "subtracts", None))
                     or (
                         var_fn is not base_fn
                         and (
@@ -319,6 +343,253 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                         )
                     )
                 )
+                csra_df_mask = np.ones_like(csra, dtype=bool)
+                var_df_name = getattr(var_obj, "defined_for", None)
+                if var_df_name is not None:
+                    csra_df_mask = (
+                        np.asarray(
+                            person.simulation.calculate(
+                                var_df_name, period, map_to="person"
+                            ),
+                            dtype=np.float64,
+                        )
+                        > 0
+                    )
+                csra_reformed = csra_reformed_body
+        else:
+            csra_df_mask = np.ones_like(csra, dtype=bool)
+        csra_abolished = bool(
+            parameters(period).gov.abolitions.medicaid_ltss_csra
+        ) or bool(getattr(var_obj, "is_neutralized", False))
+        has_csra_cents = (
+            (csra_cents >= 0)
+            & ~direct_csra_override_mask
+            & (not csra_abolished)
+            & (not csra_reformed)
+            & csra_df_mask
+        )
+
+        def _resolve_csra_carryover_64(explicit_mask_in):
+            fb_arr = np.array(
+                person.simulation._cast_formula_result(
+                    np.full(csra.shape, var_default), var_obj
+                ),
+                copy=True,
+            )
+            up_path = getattr(var_obj, "uprating", None)
+            auto_co = bool(
+                getattr(
+                    person.simulation.tax_benefit_system,
+                    "auto_carry_over_input_variables",
+                    False,
+                )
+                and getattr(var_obj, "calculate_output", None) is None
+            )
+            if csra_holder is not None and (up_path is not None or auto_co):
+                def_p = getattr(var_obj, "definition_period", None)
+                csra_in_ps = list(
+                    csra_holder.get_input_periods(branch_name=branch_name)
+                )
+                try:
+                    from policyengine_core.simulations.simulation import (
+                        _latest_input_key as _core_latest_key,
+                    )
+                except ImportError:
+
+                    def _core_latest_key(p_k, dp):
+                        return (p_k.unit == dp, p_k.start, p_k.stop)
+
+                # Match Core's exact two-phase fallback order:
+                # 1) Explicit variable.uprating runs first on earlier
+                #    definition_period inputs (< period.start), even when
+                #    auto_carry_over_input_variables is False and ahead of
+                #    compound periods starting at period.start;
+                # 2) auto_carry_over_input_variables fills any remaining rows.
+                uprate_ps = (
+                    sorted(
+                        (
+                            kp
+                            for kp in csra_in_ps
+                            if kp.unit == def_p and kp.start < period.start
+                        ),
+                        key=lambda p_k: _core_latest_key(p_k, def_p),
+                        reverse=True,
+                    )
+                    if up_path is not None
+                    else []
+                )
+                carry_ps = (
+                    sorted(
+                        (
+                            kp
+                            for kp in csra_in_ps
+                            if kp != period
+                            and kp.start <= period.start
+                            and kp not in set(uprate_ps)
+                        ),
+                        key=lambda p_k: _core_latest_key(p_k, def_p),
+                        reverse=True,
+                    )
+                    if auto_co
+                    else []
+                )
+                ordered_phases = [
+                    *((kp, True) for kp in uprate_ps),
+                    *((kp, False) for kp in carry_ps),
+                ]
+                if ordered_phases:
+                    csra_m_h = person.get_holder(
+                        "medicaid_ltss_csra_explicit_input_marker"
+                    )
+                    csra_m_ps = (
+                        set(csra_m_h.get_input_periods(branch_name=branch_name))
+                        if csra_m_h is not None
+                        else set()
+                    )
+                    resolved = np.array(explicit_mask_in, dtype=bool, copy=True)
+                    for kp, do_uprate in ordered_phases:
+                        if np.all(resolved):
+                            break
+                        kp_vals = csra_holder.get_array(kp, branch_name=branch_name)
+                        if kp_vals is None:
+                            continue
+                        if kp in csra_m_ps:
+                            kp_exp = np.asarray(
+                                csra_m_h.get_array(kp, branch_name=branch_name),
+                                dtype=bool,
+                            )
+                        elif (
+                            getattr(kp, "unit", None) == "year"
+                            and kp.first_month in csra_m_ps
+                        ):
+                            kp_exp = np.asarray(
+                                csra_m_h.get_array(
+                                    kp.first_month, branch_name=branch_name
+                                ),
+                                dtype=bool,
+                            )
+                        else:
+                            kp_exp = np.ones(fb_arr.shape, dtype=bool)
+                        take = (~resolved) & kp_exp
+                        if np.any(take):
+                            kp_use = kp_vals
+                            if do_uprate and up_path is not None:
+                                try:
+                                    from policyengine_core.parameters import (
+                                        get_parameter as _get_param,
+                                    )
+                                    from policyengine_core.simulations.simulation import (
+                                        _uprating_index_value as _up_idx_val,
+                                    )
+
+                                    up_node = _get_param(
+                                        person.simulation.tax_benefit_system.parameters,
+                                        up_path,
+                                    )
+                                    v_src = _up_idx_val(up_node, kp.start)
+                                    v_dst = _up_idx_val(up_node, period.start)
+                                    if (
+                                        v_src is not None
+                                        and v_dst is not None
+                                        and v_src != 0
+                                    ):
+                                        # Multiply directly on Core's float32
+                                        # holder array (matching Core's exact
+                                        # `holder.get_array(...) * uprating_factor`
+                                        # semantics under NumPy NEP 50).
+                                        kp_use = kp_vals * (v_dst / v_src)
+                                except Exception:
+                                    pass
+                            fb_arr = np.where(take, kp_use, fb_arr)
+                            resolved = resolved | take
+            if getattr(var_obj, "defined_for", None) is not None:
+                fb_arr = np.where(csra_df_mask, fb_arr, var_default)
+            return _recover_cents_legacy(
+                person.simulation._cast_formula_result(fb_arr, var_obj)
+            )
+
+        base_csra64 = _recover_cents_legacy(csra)
+        if direct_csra_period and np.any(~direct_csra_override_mask):
+            var_default = float(getattr(var_obj, "default_value", 0.0))
+            var_end = getattr(var_obj, "end", None)
+            default_cast64 = (
+                _recover_cents_legacy(
+                    person.simulation._cast_formula_result(
+                        np.full(csra.shape, var_default), var_obj
+                    )
+                )
+                if var_obj is not None
+                else np.full_like(base_csra64, var_default, dtype=np.float64)
+            )
+            if csra_abolished:
+                fallback_csra64 = np.zeros_like(base_csra64, dtype=np.float64)
+            elif var_end is not None and str(var_end) < str(period.start):
+                fallback_csra64 = default_cast64
+            elif getattr(var_obj, "defined_for", None) is not None and not np.any(
+                csra_df_mask & (~direct_csra_override_mask)
+            ):
+                fallback_csra64 = default_cast64
+            elif var_obj is not None:
+                from policyengine_core.simulations.simulation import _formula_simulation
+
+                _csra_tok = _formula_simulation.set(person.simulation)
+                try:
+                    _csra_raw_fb = person.simulation._run_formula(
+                        var_obj, person, period
+                    )
+                finally:
+                    _formula_simulation.reset(_csra_tok)
+                if _csra_raw_fb is None:
+                    fallback_csra64 = _resolve_csra_carryover_64(
+                        direct_csra_override_mask
+                    )
+                else:
+                    if getattr(var_obj, "defined_for", None) is not None:
+                        _csra_raw_fb = np.where(csra_df_mask, _csra_raw_fb, var_default)
+                    _csra_cast = person.simulation._cast_formula_result(
+                        _csra_raw_fb, var_obj
+                    )
+                    fallback_csra64 = _recover_cents_legacy(_csra_cast)
+            else:
+                fallback_csra64 = base_csra64
+            base_csra64 = where(
+                direct_csra_override_mask,
+                base_csra64,
+                fallback_csra64,
+            )
+        elif (
+            not direct_csra_period
+            and getattr(person, "simulation", None) is not None
+            and var_obj is not None
+            and not csra_abolished
+            and var_obj.get_formula(period) is None
+            and not getattr(var_obj, "adds", None)
+            and not getattr(var_obj, "subtracts", None)
+            and getattr(var_obj, "calculate_output", None) is None
+            and (
+                getattr(var_obj, "end", None) is None
+                or str(getattr(var_obj, "end", None)) >= str(period.start)
+            )
+        ):
+            var_default = float(getattr(var_obj, "default_value", 0.0))
+            csra_m_h = person.get_holder("medicaid_ltss_csra_explicit_input_marker")
+            csra_m_ps = (
+                set(csra_m_h.get_input_periods(branch_name=branch_name))
+                if csra_m_h is not None
+                else set()
+            )
+            if csra_holder is not None and any(
+                kp.start <= period.start and kp in csra_m_ps
+                for kp in csra_holder.get_input_periods(branch_name=branch_name)
+            ):
+                base_csra64 = _resolve_csra_carryover_64(
+                    np.zeros(person.count, dtype=bool)
+                )
+        csra64 = where(
+            has_csra_cents,
+            csra_cents.astype(np.float64) / 100.0,
+            base_csra64,
+        )
         # Preserve exact float64 50% CSRA precision when an exact-cent
         # first-institutionalization snapshot override is supplied (above
         # PolicyEngine Core's $131,072 float32 ceiling, e.g., $300,000.10
@@ -341,6 +612,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.TN)
             | (state == states.NM)
             | (state == states.SD)
+            | (state == states.OK)
+            | (state == states.KY)
+            | (state == states.AR)
         )
         csra_floor64 = where(
             state == states.DE,
@@ -361,13 +635,28 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         sd_pre_1989 = (state == states.SD) & person(
             "sd_medicaid_ltss_first_institutionalized_before_oct_1989", period
         )
+        ok_pre_1989 = (state == states.OK) & person(
+            "ok_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        ky_pre_1989 = (state == states.KY) & person(
+            "ky_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        ar_pre_1989 = (state == states.AR) & person(
+            "ar_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
         exact_snapshot_active = (
             has_snapshot_cents
             & federal_range_snapshot_state
             & ~nj_pre_1989
             & ~sd_pre_1989
-            & (not direct_csra_override)
+            & ~ok_pre_1989
+            & ~ky_pre_1989
+            & ~ar_pre_1989
+            & ~has_csra_cents
+            & ~direct_csra_override_mask
             & (not csra_reformed)
+            & (not csra_abolished)
+            & csra_df_mask
         )
         csra64 = where(
             exact_snapshot_active,
@@ -496,7 +785,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         # operand uses an exact-cent integer override, and use exact float64
         # cents (preserving exact transfer_cap64) whenever either override is
         # supplied.
-        legacy_csra64 = _recover_cents_legacy(csra)
+        legacy_csra64 = base_csra64
         legacy_tn_declined64 = where(
             state == states.TN,
             np.minimum(
@@ -550,15 +839,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             ),
             0.0,
         )
-        # Only let an exact-cent snapshot override switch continuing arithmetic
-        # out of legacy float32 cancellation when the exact snapshot cap is
+        # Only let an exact-cent snapshot or CSRA override switch continuing
+        # arithmetic out of legacy float32 cancellation when the exact cap is
         # actually active and binding on the awaiting-transfer amount.
-        snapshot_caps_awaiting = exact_snapshot_active & (
+        csra_or_snapshot_caps_awaiting = (exact_snapshot_active | has_csra_cents) & (
             (awaiting_transfer_raw64 > transfer_cap64)
             | (awaiting_transfer_raw64 > legacy_transfer_cap64)
         )
         any_continuing_cents = (
-            has_resources_cents | has_awaiting_cents | snapshot_caps_awaiting
+            has_resources_cents | has_awaiting_cents | csra_or_snapshot_caps_awaiting
         )
         continuing_applicant_resources = where(
             any_continuing_cents,
@@ -578,6 +867,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.SD)
             | (state == states.AK)
             | (state == states.MS)
+            | (state == states.OK)
+            | (state == states.KY)
+            | (state == states.AR)
         )
         spousal_refusal_exception = spousal_refusal_state & person(
             "medicaid_ltss_community_spouse_refusal_exception", period
@@ -641,11 +933,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & (pre_1989_resources <= resource_limit),
             community_spouse_eligible,
         ) & ((state != states.WA) | valid_onset)
-        # ARSD 67:46:05:42(4) & 42 USC 1396r-5 effective-date note: South
-        # Dakota continuous stays beginning before September 30, 1989 test only
-        # the applicant's own countable resources against the individual limit.
+        # ARSD 67:46:05:42(4), OK/KY/AR pre-1989 rules & 42 USC 1396r-5
+        # effective-date note: continuous stays beginning before September 30,
+        # 1989 test only the applicant's own countable resources against the
+        # individual limit.
         community_spouse_eligible = where(
-            sd_pre_1989,
+            sd_pre_1989 | ok_pre_1989 | ky_pre_1989 | ar_pre_1989,
             (assistance_unit_size == 1) & no_community_spouse_eligible,
             community_spouse_eligible,
         )
