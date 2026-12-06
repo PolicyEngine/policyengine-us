@@ -14,7 +14,9 @@ class mn_msa_net_income_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.MN
     reference = (
+        "https://www.revisor.mn.gov/statutes/cite/256D.425#stat.256D.425.1",
         "https://www.revisor.mn.gov/statutes/cite/256D.435",
+        "https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&RevisionSelectionMethod=LatestReleased&dDocName=CM_00221201",
         "https://www.revisor.mn.gov/statutes/cite/256D.44",
         "https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-073585.pdf#page=2",
     )
@@ -24,10 +26,8 @@ class mn_msa_net_income_eligible(Variable):
         # avoid a defined_for cycle (mn_msa_person is gated on
         # mn_msa_eligible_person, which depends on this variable). Keep the
         # two formulas in sync when changing income treatment.
-        # Per House Research Oct 2024 p.3 and CM 0018.18: for SSI recipients,
-        # MSA's net-income calc counts the full federal SSI FBR as gross
-        # unearned income and applies only the $20 general disregard
-        # (federal SSI already consumed the $65 + 1/2 earned disregards).
+        # SSI recipients in the community count the federal benefit rate
+        # less the general income disregard.
         # Non-SSI track recipients get the standard $20 + $65 + 1/2
         # disregards on actual earned and unearned income.
         # Section 256D.435 Subd. 4a adopts SSI income exclusions, including
@@ -55,15 +55,12 @@ class mn_msa_net_income_eligible(Variable):
             ],
         )
 
-        # SSI track: count FBR as unearned, apply $20 once at AU level for
-        # couples (matches mn_msa_person.py SSI track formula).
+        # The general disregard applies once per couple.
         couple_ssi_countable = max_(
-            _ssi_couple_total(person, period.this_year, ssi_fbr)
-            + _ssi_couple_total(person, period.this_year, raw_unearned)
-            - disregard,
-            0,
+            _ssi_couple_total(person, period.this_year, ssi_fbr) - disregard, 0
         )
-        individual_ssi_countable = max_(ssi_fbr + raw_unearned - disregard, 0)
+        facility_unearned = where(is_medicaid_facility, raw_unearned, 0)
+        individual_ssi_countable = max_(ssi_fbr + facility_unearned - disregard, 0)
         ssi_countable = where(is_couple, couple_ssi_countable, individual_ssi_countable)
 
         # Non-SSI track: federal $20 + $65 + 1/2 disregards on actual
@@ -110,4 +107,4 @@ class mn_msa_net_income_eligible(Variable):
             _ssi_couple_total(person, period.this_year, special_needs),
             special_needs,
         )
-        return countable <= need_standard
+        return countable < need_standard
