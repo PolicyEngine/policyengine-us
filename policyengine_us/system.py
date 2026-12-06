@@ -481,6 +481,7 @@ def _install_ltci_multidim_hook():
                 if "medicaid_ltss" in v_k and h_obj is not None:
                     dep_holders[id(h_obj)] = h_obj
         for dep_v in (
+            "monthly_age",
             "medicaid_ltss_csra",
             "medicaid_ltss_csra_resource_eligible",
             "medicaid_ltss_home_equity_eligible",
@@ -517,6 +518,58 @@ def _install_ltci_multidim_hook():
                 for p_d in to_del:
                     _pop_exact_derived_period(dh, p_d, t_bn, all_in_ps)
 
+    def _drop_unmarked_later_ltci_carry(holder_obj, period, branch_name="default"):
+        """On direct Holder.set_input / Holder.delete_arrays for LTCI, drop any
+        later-period arrays synthesized by Core carry-forward (whose explicit
+        marker is absent or all-False) so August+ recalculates from the updated
+        or deleted July input."""
+        if (
+            getattr(getattr(holder_obj, "variable", None), "name", None)
+            != "medicaid_ltss_long_term_care_insurance_income"
+        ):
+            return
+        sim_l = getattr(holder_obj, "simulation", None)
+        if sim_l is None:
+            return
+        try:
+            import numpy as _np_lc
+            from policyengine_core import periods as _pe_lc
+
+            mk_h_l = sim_l.get_holder("medicaid_ltss_ltci_explicit_input_marker")
+            src_p_l = _pe_lc.period(period) if period is not None else None
+            mk_ps_l = (
+                set(mk_h_l.get_input_periods(branch_name=branch_name))
+                if mk_h_l is not None
+                else set()
+            )
+            for lp_l in list(holder_obj.get_input_periods(branch_name=branch_name)):
+                if src_p_l is not None and lp_l.start <= src_p_l.stop:
+                    continue
+                lp_has_any_exp = False
+                if mk_h_l is not None:
+                    if lp_l in mk_ps_l:
+                        m_a = mk_h_l.get_array(lp_l, branch_name=branch_name)
+                        lp_has_any_exp = m_a is not None and bool(
+                            _np_lc.any(_np_lc.asarray(m_a, dtype=bool))
+                        )
+                    elif lp_l.unit == "month" and lp_l.size == 1:
+                        for mp_l in mk_ps_l:
+                            if (
+                                mp_l.unit != "month"
+                                and mp_l.start <= lp_l.start
+                                and mp_l.stop >= lp_l.stop
+                            ):
+                                m_a = mk_h_l.get_array(mp_l, branch_name=branch_name)
+                                if m_a is not None and bool(
+                                    _np_lc.any(_np_lc.asarray(m_a, dtype=bool))
+                                ):
+                                    lp_has_any_exp = True
+                                    break
+                if not lp_has_any_exp:
+                    orig_h_del(holder_obj, lp_l, branch_name=branch_name)
+        except Exception:
+            pass
+
     orig_h_set_input = Holder.set_input
     if not getattr(orig_h_set_input, "_ltss_csra_cache_inv", False):
 
@@ -538,9 +591,9 @@ def _install_ltci_multidim_hook():
                 )
             )
             if is_live_rt:
-                # Batch 6 R60 P2 #4: direct Holder.set_input writes on pregnancy,
-                # ABD, or LTSS inputs must record _ltss_set_inputs identically to
-                # Simulation.set_input and clear stale derived pathway caches.
+                # Batch 6 R60 P2 #4 & R66 P2 #1: direct Holder.set_input writes on
+                # age, pregnancy, ABD, or LTSS inputs must record _ltss_set_inputs
+                # identically to Simulation.set_input and clear stale derived caches.
                 try:
                     from policyengine_core import periods as _pe_h_set
 
@@ -560,6 +613,47 @@ def _install_ltci_multidim_hook():
                     "monthly_age",
                 ):
                     _invalidate_csra_sim_caches(self, branch_name=branch_name)
+                elif v_name_s in (
+                    "age",
+                    "birth_year",
+                    "social_security_birth_month",
+                    "social_security_birth_day",
+                ):
+                    # Evict derived monthly_age and final pathway/eligibility
+                    # outputs on direct Holder.set_input(age/birth_year) without
+                    # prematurely clearing unrelated income-holder derived caches
+                    # before Simulation.set_input's own disk-preserving cleanup.
+                    _fc_a = getattr(sim_s, "_fast_cache", None)
+                    if isinstance(_fc_a, dict):
+                        _fc_a.clear()
+                    _bns_a = {branch_name, getattr(sim_s, "branch_name", "default")}
+                    for _dv_a in (
+                        "monthly_age",
+                        "medicaid_ltss_financial_pathway",
+                        "is_medicaid_ltss_income_eligible",
+                        "medicaid_ltss_csra_resource_eligible",
+                        "medicaid_ltss_home_equity_eligible",
+                        "is_medicaid_ltss_financial_threshold_eligible",
+                    ):
+                        try:
+                            _dh_a = sim_s.get_holder(_dv_a)
+                        except Exception:
+                            _dh_a = None
+                        if _dh_a is None:
+                            continue
+                        _in_a = set()
+                        for _bn_i in _bns_a:
+                            try:
+                                _in_a.update(_dh_a.get_input_periods(branch_name=_bn_i))
+                            except Exception:
+                                pass
+                        for _bn_i in _bns_a:
+                            try:
+                                _kn_a = set(_dh_a.get_known_periods(branch_name=_bn_i))
+                            except Exception:
+                                continue
+                            for _pd_a in _kn_a - _in_a:
+                                _pop_exact_derived_period(_dh_a, _pd_a, _bn_i, _in_a)
             marker_v_s = _LTSS_SPARSE_MARKER_MAP.get(v_name_s)
             if marker_v_s is not None:
                 # Batch 6 R60 P2 #3 & R64 P2 #3: only synthesize all-True
@@ -581,6 +675,9 @@ def _install_ltci_multidim_hook():
                             )
                     except Exception:
                         pass
+                    _drop_unmarked_later_ltci_carry(
+                        self, period, branch_name=branch_name
+                    )
                 _invalidate_csra_sim_caches(self, branch_name=branch_name)
             elif isinstance(v_name_s, str) and (
                 v_name_s.startswith("medicaid_ltss_") or "_medicaid_ltss_" in v_name_s
@@ -613,6 +710,7 @@ def _install_ltci_multidim_hook():
             v_name_d = getattr(self.variable, "name", None)
             marker_v_d = _LTSS_SPARSE_MARKER_MAP.get(v_name_d)
             if marker_v_d is not None:
+                _drop_unmarked_later_ltci_carry(self, period, branch_name=bn_d)
                 try:
                     exp_h_d = (
                         sim_d.get_holder(marker_v_d) if sim_d is not None else None
@@ -3664,7 +3762,7 @@ def _resolve_sparse_ltci_unmaterialized(simulation, period, raw):
         return raw
     bn = getattr(simulation, "branch_name", "default")
     ltci_in_ps = list(ltci_h.get_input_periods(branch_name=bn))
-    if not ltci_in_ps or period in ltci_in_ps:
+    if not ltci_in_ps:
         return raw
     mk_in_ps = set(mk_h.get_input_periods(branch_name=bn))
     if not mk_in_ps:
@@ -3694,11 +3792,26 @@ def _resolve_sparse_ltci_unmaterialized(simulation, period, raw):
                 mk_cache[kp] = m_comb
                 if not np.all(m_comb):
                     has_sparse = True
-    if not has_sparse:
+            else:
+                # Synthesized carry-forward period without any explicit marker.
+                mk_cache[kp] = np.zeros(raw.shape, dtype=bool)
+                has_sparse = True
+    if period in ltci_in_ps:
+        cur_mk = mk_cache.get(period)
+        if cur_mk is not None and np.all(cur_mk):
+            return raw
+        if not has_sparse:
+            return raw
+    elif not has_sparse:
         return raw
     default_val = float(getattr(ltci_v, "default_value", 0.0) or 0.0)
     out = np.full(raw.shape, default_val, dtype=np.float64)
     resolved = np.zeros(raw.shape, dtype=bool)
+    if period in ltci_in_ps:
+        cur_mk = mk_cache.get(period)
+        if cur_mk is not None and np.any(cur_mk):
+            out = np.where(cur_mk, np.asarray(raw, dtype=np.float64), out)
+            resolved = resolved | cur_mk
     all_true = np.ones(raw.shape, dtype=bool)
     if can_upr:
         upr_ps = sorted(
@@ -3726,7 +3839,7 @@ def _resolve_sparse_ltci_unmaterialized(simulation, period, raw):
                     resolved = resolved | take
     if can_car and not np.all(resolved):
         car_ps = sorted(
-            (kp for kp in ltci_in_ps if kp.start <= period.start),
+            (kp for kp in ltci_in_ps if kp != period and kp.start <= period.start),
             key=lambda p: _core_latest_input_key(p, "month"),
             reverse=True,
         )

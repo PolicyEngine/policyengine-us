@@ -818,6 +818,31 @@ class medicaid_ltss_financial_pathway(Variable):
             ky_linked_all = linked_child_count(person, period.this_year)
             ky_unlinked_mask = ~has_parent_ids(person, period.this_year)
             ky_unlinked_qual_child = ky_dep_child & ky_unlinked_mask
+            ky_mu_ids = np.asarray(
+                person.marital_unit.reference_entity.members_entity_id
+            )
+            ky_qual_child_hhs = set(ky_hh_ids[ky_unlinked_qual_child].tolist())
+            ky_hh_has_qual_child = np.array(
+                [h_id in ky_qual_child_hhs for h_id in ky_hh_ids.tolist()], dtype=bool
+            )
+            # Batch 6 R66 P1 #2: When any other unlinked non-spouse co-resident
+            # (such as an adult 27-year-old offspring in a separate tax unit) is
+            # represented in the household, require an actual age-qualified
+            # dependent child (`ky_hh_has_qual_child`) rather than blindly
+            # accepting `own_children_in_household` without dependent evidence.
+            ky_hh_unlinked_mus = {}
+            for _h_i, _m_i, _u_i in zip(
+                ky_hh_ids.tolist(), ky_mu_ids.tolist(), ky_unlinked_mask.tolist()
+            ):
+                if _u_i:
+                    ky_hh_unlinked_mus.setdefault(_h_i, set()).add(_m_i)
+            ky_hh_has_unlinked_other = np.array(
+                [
+                    any(m != m_i for m in ky_hh_unlinked_mus.get(h_i, ()))
+                    for h_i, m_i in zip(ky_hh_ids.tolist(), ky_mu_ids.tolist())
+                ],
+                dtype=bool,
+            )
             ky_unlinked_any_child = (
                 np.asarray(
                     person("is_child_of_medicaid_caretaker", period.this_year),
@@ -825,13 +850,13 @@ class medicaid_ltss_financial_pathway(Variable):
                 )
                 | (ky_eff_age < 26)
             ) & ky_unlinked_mask
-            ky_qual_child_hhs = set(ky_hh_ids[ky_unlinked_qual_child].tolist())
             ky_any_child_hhs = set(ky_hh_ids[ky_unlinked_any_child].tolist())
-            ky_hh_has_qual_child = np.array(
-                [h_id in ky_qual_child_hhs for h_id in ky_hh_ids.tolist()], dtype=bool
-            )
-            ky_hh_has_any_child = np.array(
-                [h_id in ky_any_child_hhs for h_id in ky_hh_ids.tolist()], dtype=bool
+            ky_hh_has_any_child = (
+                np.array(
+                    [h_id in ky_any_child_hhs for h_id in ky_hh_ids.tolist()],
+                    dtype=bool,
+                )
+                | ky_hh_has_unlinked_other
             )
             ky_own_child_parent = (
                 np.asarray(
