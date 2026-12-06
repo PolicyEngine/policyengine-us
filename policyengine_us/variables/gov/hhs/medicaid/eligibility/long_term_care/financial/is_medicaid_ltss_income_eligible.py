@@ -2407,6 +2407,25 @@ class is_medicaid_ltss_income_eligible(Variable):
                                         else:
                                             _axis_rec_ssi_all = True
                         if _rec_ssi_ref_p:
+                            _rec_ssi_abol_p = False
+                            try:
+                                _va_ab_node = getattr(
+                                    parameters(prev_p).gov, "abolitions", None
+                                )
+                                if _va_ab_node is not None:
+                                    try:
+                                        _rec_ssi_abol_p = bool(
+                                            _va_ab_node["receives_ssi"]
+                                        )
+                                    except Exception:
+                                        _rec_ssi_abol_p = bool(
+                                            getattr(_va_ab_node, "receives_ssi", False)
+                                        )
+                            except Exception:
+                                pass
+                            _rec_v_chk = sim_s.tax_benefit_system.variables.get(
+                                "receives_ssi"
+                            )
                             _rec_ssi_raw = np.asarray(
                                 person("receives_ssi", prev_p), dtype=bool
                             )
@@ -2414,7 +2433,11 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 prev_p in rec_ssi_input_ps
                                 or prev_p.this_year in rec_ssi_input_ps
                             )
-                            if _has_any_rec_in:
+                            if _rec_ssi_abol_p or getattr(
+                                _rec_v_chk, "is_neutralized", False
+                            ):
+                                _rec_ssi_raw = np.zeros(person.count, dtype=bool)
+                            elif _has_any_rec_in:
                                 _rec_dir_m = None
                                 if (
                                     not _post_build_touched

@@ -527,15 +527,19 @@ def preprocess_ltss_mn_situation(
                         except TypeError:
                             continue
                         if _exp_n_base > 0:
-                            _hit_rows = list(range(_exp_n_tot))[_idx_i::_exp_n_base]
-                            if _hit_rows:
-                                _hit_base = {r % _exp_n_base for r in _hit_rows}
+                            # Batch 15/8 R57 P2 #3: Only mark base people here
+                            # when the axis index hits every expanded copy of
+                            # that base person (0 <= idx < n_base); partial
+                            # slices such as negative index=-2 on a 1-point
+                            # multidimensional axis are stamped onto the exact
+                            # expanded rows in wrapped_expand_axes so unswept
+                            # copies never suppress reformed expenses.
+                            if 0 <= _idx_i < _exp_n_base:
                                 cp = _canon_period_str(ax_p)
                                 exp_all_periods.add(cp)
-                                for _bi in _hit_base:
-                                    exp_person_periods.setdefault(
-                                        person_keys[_bi], set()
-                                    ).add(cp)
+                                exp_person_periods.setdefault(
+                                    person_keys[_idx_i], set()
+                                ).add(cp)
     if exp_all_periods:
         for pid, p_data in out_people.items():
             if not isinstance(p_data, dict):
@@ -1430,6 +1434,19 @@ def install_ltss_mn_input_hooks():
                         res_arr = np.array(res_arr, dtype=np.float32, copy=True)
                     res_arr[ax_idx::step] = res_vals
                     self.input_buffer[res_name][ax_p] = res_arr
+                if (
+                    ax_name == MN_EXPENSES_VAR
+                    and MN_EXPENSES_MARKER_VAR in self.variable_entities
+                ):
+                    mk_arr = self.get_input(MN_EXPENSES_MARKER_VAR, ax_p)
+                    if mk_arr is None:
+                        mk_arr = np.zeros(total_cells * step, dtype=bool)
+                    elif mk_arr.size == step:
+                        mk_arr = np.tile(mk_arr, total_cells).astype(bool)
+                    else:
+                        mk_arr = np.array(mk_arr, dtype=bool, copy=True)
+                    mk_arr[ax_idx::step] = True
+                    self.input_buffer[MN_EXPENSES_MARKER_VAR][ax_p] = mk_arr
                 if swept_targets:
                     try:
                         ax_p_obj = pe_periods.period(ax_p)
@@ -1489,12 +1506,15 @@ def install_ltss_mn_input_hooks():
                     step = self.entity_counts[ax_entity.plural]
                     ax_idx = axis.get("index", 0)
                     ax_p = _canon_period_str(axis.get("period") or self.default_period)
-                    vals64 = np.linspace(
-                        float(axis["min"]),
-                        float(axis["max"]),
-                        num=axis_count,
-                        dtype=np.float64,
-                    )
+                    if axis_count == 1:
+                        vals64 = np.float64(float(axis["min"]))
+                    else:
+                        vals64 = np.linspace(
+                            float(axis["min"]),
+                            float(axis["max"]),
+                            num=axis_count,
+                            dtype=np.float64,
+                        )
                     _apply_axis_precision_and_carry(
                         ax_name, res_name, ax_idx, ax_p, step, vals64, axis_count
                     )

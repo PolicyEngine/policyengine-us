@@ -15201,5 +15201,149 @@ def test_batch8_round33_regressions():
         == 4
     )
     del sim_pa_r56_1pt
+
+    # Batch 8 Round-57 regressions covering both Round-56 code P2s:
+    # (1) VA dated abolition of receives_ssi in January returns [True, True] in July
+    #     instead of restoring raw January receives_ssi=True inputs.
+    class _VaJanSsiAbolAndRefR57(Reform):
+        def apply(self):
+            class receives_ssi(Variable):
+                value_type = bool
+                entity = Person
+                definition_period = MONTH
+                default_value = False
+
+                def formula(person, period, parameters):
+                    return np.zeros(person.count, dtype=bool)
+
+            self.update_variable(receives_ssi)
+            from policyengine_core.parameters import Parameter
+
+            if "receives_ssi" not in self.parameters.gov.abolitions.children:
+                ab_p = Parameter(
+                    "gov.abolitions.receives_ssi",
+                    data={
+                        "values": {
+                            "0000-01-01": False,
+                            "2026-01-01": True,
+                            "2026-02-01": False,
+                        }
+                    },
+                )
+                self.parameters.gov.abolitions.add_child("receives_ssi", ab_p)
+            else:
+                self.parameters.gov.abolitions.receives_ssi.update(
+                    period="2026-01", value=True
+                )
+
+    _va_r57_abol_sit = {
+        "people": {
+            "a": {
+                "age": {YEAR: 20},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "is_ssi_disabled": {YEAR: True},
+                "is_full_time_student": {YEAR: True},
+                "receives_ssi": {
+                    "2026-01": True,
+                    "2026-02": True,
+                    "2026-03": True,
+                    "2026-04": True,
+                    "2026-05": True,
+                },
+                "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                "medicaid_ltss_reported_gross_earned_income": {
+                    "2026-01": 2_410.0,
+                    "2026-02": 2_410.0,
+                    "2026-03": 2_410.0,
+                    "2026-04": 2_410.0,
+                    "2026-05": 100.0,
+                    "2026-07": 3_000.0,
+                },
+                "medicaid_ltss_cost_of_care": {"2026-07": 1_000.0},
+            },
+            "b": {
+                "age": {YEAR: 20},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "is_ssi_disabled": {YEAR: True},
+                "is_full_time_student": {YEAR: True},
+                "receives_ssi": {
+                    "month:2026-01:1": True,
+                    "2026-02": True,
+                    "2026-03": True,
+                    "2026-04": True,
+                    "2026-05": True,
+                },
+                "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                "medicaid_ltss_reported_gross_earned_income": {
+                    "2026-01": 2_410.0,
+                    "2026-02": 2_410.0,
+                    "2026-03": 2_410.0,
+                    "2026-04": 2_410.0,
+                    "2026-05": 100.0,
+                    "2026-07": 3_000.0,
+                },
+                "medicaid_ltss_cost_of_care": {"2026-07": 1_000.0},
+            },
+        },
+        "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+        "households": {
+            "h1": {"members": ["a"], "state_code": {YEAR: "VA"}},
+            "h2": {"members": ["b"], "state_code": {YEAR: "VA"}},
+        },
+    }
+    sim_va_r57_abol = Simulation(
+        reform=_VaJanSsiAbolAndRefR57, situation=_va_r57_abol_sit
+    )
+    assert list(
+        sim_va_r57_abol.calculate("is_medicaid_ltss_income_eligible", "2026-07").astype(
+            bool
+        )
+    ) == [True, True]
+    del sim_va_r57_abol
+
+    # (2) PA 1-point multidimensional index=-2 expense axis under June expense reform
+    #     stamps explicit marker ONLY on row 2 (leaving unswept copy row 0 at reform $440)
+    #     -> July [True, True, False, True].
+    _pa_r57_1pt_ax = {
+        **_pa_r55_sit,
+        "axes": [
+            [
+                {
+                    "name": "medicaid_ltss_medically_needy_expenses",
+                    "period": "2026-06",
+                    "index": -2,
+                    "min": 0,
+                    "max": 0,
+                    "count": 1,
+                }
+            ],
+            [
+                {
+                    "name": "age",
+                    "period": "2026",
+                    "index": 0,
+                    "min": 75,
+                    "max": 76,
+                    "count": 2,
+                }
+            ],
+        ],
+    }
+    sim_pa_r57_1pt = Simulation(reform=_PaJuneRefR54, situation=_pa_r57_1pt_ax)
+    assert list(
+        sim_pa_r57_1pt.calculate(
+            "medicaid_ltss_medically_needy_expenses_explicit_marker", "2026-06"
+        ).astype(bool)
+    ) == [False, True, True, True]
+    assert list(
+        sim_pa_r57_1pt.calculate("is_medicaid_ltss_income_eligible", "2026-07").astype(
+            bool
+        )
+    ) == [True, True, False, True]
+    del sim_pa_r57_1pt
     system.simulation = None
     gc.collect()
