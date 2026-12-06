@@ -125,3 +125,130 @@
   output:
     # Assets exceed $9,000 resource limit
     vt_reach_up_eligible: false
+
+- name: Reach Up covers full-time secondary students under 22 who are dependents.
+  period: 2026-01
+  input:
+    people:
+      parent: &parent
+        age: 30
+        tax_unit_role_input: HEAD
+        immigration_status: CITIZEN
+        pre_subsidy_rent: 3_696  # $308/month
+      student: &student
+        age: 20
+        tax_unit_role_input: DEPENDENT
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_at_limit: *parent
+      student_at_limit:
+        <<: *student
+        age: 22
+      parent_part_time: *parent
+      student_part_time:
+        <<: *student
+        is_full_time_student: false
+      spouse_of_student: *parent
+      student_spouse:
+        <<: *student
+        tax_unit_role_input: SPOUSE
+    tax_units:
+      eligible:
+        members: [parent, student]
+      at_limit:
+        members: [parent_at_limit, student_at_limit]
+      part_time:
+        members: [parent_part_time, student_part_time]
+      spouse:
+        members: [spouse_of_student, student_spouse]
+    spm_units:
+      eligible:
+        members: [parent, student]
+        spm_unit_cash_assets: 0
+      at_limit:
+        members: [parent_at_limit, student_at_limit]
+        spm_unit_cash_assets: 0
+      part_time:
+        members: [parent_part_time, student_part_time]
+        spm_unit_cash_assets: 0
+      spouse:
+        members: [spouse_of_student, student_spouse]
+        spm_unit_cash_assets: 0
+    households:
+      eligible:
+        members: [parent, student]
+        state_code: VT
+        county: WASHINGTON_COUNTY_VT
+      at_limit:
+        members: [parent_at_limit, student_at_limit]
+        state_code: VT
+        county: WASHINGTON_COUNTY_VT
+      part_time:
+        members: [parent_part_time, student_part_time]
+        state_code: VT
+        county: WASHINGTON_COUNTY_VT
+      spouse:
+        members: [spouse_of_student, student_spouse]
+        state_code: VT
+        county: WASHINGTON_COUNTY_VT
+  output:
+    # The 20-year-old full-time dependent qualifies. Age 22, part-time
+    # attendance at age 20, and a student spouse each fail the child test.
+    vt_reach_up_eligible: [true, false, false, false]
+    # For two people with no income: ($942 + $308) * 0.496 = $620.
+    vt_reach_up: [620, 0, 0, 0]
+
+- name: Reach Up extends the secondary student age limit in January 2024.
+  period: 2024
+  input:
+    people:
+      parent:
+        age:
+          2023: 30
+          2024: 30
+        tax_unit_role_input:
+          2023: HEAD
+          2024: HEAD
+        immigration_status:
+          2023: CITIZEN
+          2024: CITIZEN
+        pre_subsidy_rent:
+          2023: 3_696
+          2024: 3_696
+      student:
+        age:
+          2023: 20
+          2024: 20
+        tax_unit_role_input:
+          2023: DEPENDENT
+          2024: DEPENDENT
+        is_in_secondary_school:
+          2023: true
+          2024: true
+        is_full_time_student:
+          2023: true
+          2024: true
+    tax_units:
+      family:
+        members: [parent, student]
+    spm_units:
+      family:
+        members: [parent, student]
+    households:
+      family:
+        members: [parent, student]
+        state_code:
+          2023: VT
+          2024: VT
+        county:
+          2023: WASHINGTON_COUNTY_VT
+          2024: WASHINGTON_COUNTY_VT
+  output:
+    # Age 20 is above the prior limit and below 22 starting in January.
+    vt_reach_up_eligible:
+      2023-12: false
+      2024-01: true
+    # With no income: ($942 + $308) * 0.496 = $620 once eligible.
+    vt_reach_up:
+      2023-12: 0
+      2024-01: 620
