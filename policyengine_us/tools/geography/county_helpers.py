@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.household.demographic.geographic.county.county_enum import (
     County,
 )
@@ -15,24 +16,44 @@ COUNTY_FIPS_DATASET_FILENAME = "county_fips_2020.csv.gz"
 COUNTY_FIPS_PACKAGE = "policyengine_us.data"
 
 
-def county_has_state_suffix(county: np.ndarray, state_code: str) -> np.ndarray:
-    """Match county suffixes without ASCII-decoding UTF-8 byte inputs.
-
-    Core can store bytes inside object arrays, so match each value with a
-    suffix of the same type and leave the county lookup keys unchanged.
-    """
+@lru_cache
+def _county_keys_in_state(state_code: str) -> frozenset:
     suffix = f"_{state_code}"
-    byte_suffix = suffix.encode("utf-8")
+    names = [county.name for county in County if county.name.endswith(suffix)]
+    return frozenset(names + [name.encode("utf-8") for name in names])
+
+
+def county_is_in_state(county: np.ndarray, state_code: str) -> np.ndarray:
+    """Recognize county enum keys supplied as text or UTF-8 bytes."""
+    keys = _county_keys_in_state(state_code)
     return np.fromiter(
-        (
-            value.endswith(byte_suffix)
-            if isinstance(value, bytes)
-            else str(value).endswith(suffix)
-            for value in county
-        ),
-        dtype=bool,
-        count=len(county),
+        (value in keys for value in county), dtype=bool, count=len(county)
     )
+
+
+def county_key_for_lookup(household, period, state_code, fallback):
+    """Choose an in-state county key before indexing a parameter table."""
+    county = household("county_str", period)
+    in_state = household("state_code_str", period) == state_code
+    valid_string = county_is_in_state(county, state_code)
+    needs_county = in_state & ~valid_string
+    if needs_county.any():
+        simulation = household.simulation
+        supplied = has_input_for_period(simulation, "county", period)
+        if simulation.is_over_dataset:
+            holder = simulation.get_holder("county")
+            supplied |= bool(holder.get_input_periods(simulation.branch_name))
+        enum_key = household("county", period).decode_to_str()
+        if not supplied:
+            # An omitted county can resolve to the state's first county.
+            # Use a derived enum only when the FIPS input supplies geography.
+            fips = household("county_fips", period).astype(str)
+            known_fips = load_county_fips_dataset()["county_fips"].to_numpy()
+            needs_county &= np.isin(fips, known_fips)
+        use_enum = needs_county & county_is_in_state(enum_key, state_code)
+        county = np.where(use_enum, enum_key, county)
+        valid_string |= use_enum
+    return np.where(in_state & valid_string, county, fallback)
 
 
 def _read_county_fips_dataset(dataset_file) -> pd.DataFrame:
