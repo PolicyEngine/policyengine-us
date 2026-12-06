@@ -1,9 +1,12 @@
 description: Missouri provides this amount as the maximum payment under the Supplemental Aid to the Blind program.
 values:
-  # The $510 row is out of date: IM-57 shows a $750 grant before July 2023,
-  # and archived Appendix K editions show $750 from at least August 2020.
-  # Correcting the history before July 2023 is left for a separate change.
-  2011-01-01: 510
+  2011-01-01: 686
+  2011-07-01: 707
+  2012-07-01: 711
+  2014-07-01: 718
+  2016-07-01: 728
+  2017-07-01: 738
+  2018-07-01: 750
   2023-07-01: 789
   2024-07-01: 828
   2025-07-01: 917
@@ -18,16 +21,32 @@ metadata:
     - title: RSMo § 209.040.3 — Blind Pension grant amount
       href: https://revisor.mo.gov/main/OneSection.aspx?section=209.040
     - title: 13 CSR 40-2.130(2) — Maximum Supplemental Aid to the Blind Payments
-      href: https://www.law.cornell.edu/regulations/missouri/13-CSR-40-2-130
+      href: https://www.sos.mo.gov/cmsimages/adrules/csr/current/13csr/13c40-2.pdf
     - title: MO DSS Supplemental Aid to the Blind Manual § 0415.005.00 — Maximum and Minimum Payments
       href: https://dssmanuals.mo.gov/supplemental-aid-to-the-blind/0415-000-00/0415-005-00/
-    - title: MO DSS IM-57 (06/08/2023) — SAB grant $789 effective 07-01-23
-      href: https://web.archive.org/web/20230925041524/https://dssmanuals.mo.gov/2023/06/08/im-57-4/
-    - title: MO DSS MHABD Appendix K (12/2024) — SAB grant $828
-      href: https://web.archive.org/web/20250202215415id_/https://dssmanuals.mo.gov/wp-content/uploads/2018/10/appendix_k.pdf#page=5
-    - title: MO DSS MHABD Appendix K (07/2025) — SAB grant $917
-      href: https://web.archive.org/web/20250831223648id_/https://dssmanuals.mo.gov/wp-content/uploads/2018/10/appendix_k.pdf#page=5
+    - title: MO DSS IM-44 (06/29/2010) — SAB grant $686 effective 07-01-10
+      href: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_10/im44_10.html
+    - title: MO DSS IM-30 (06/21/2011) — SAB grant $707 effective 07-01-11
+      href: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_11/im30_11.html
+    - title: MO DSS IM-50 (06/11/2012) — SAB grant $711 effective 07-01-12
+      href: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_12/im50_12.html
+    - title: MO DSS IM-35 (06/24/2014) — SAB grant $718 effective 07-01-14
+      href: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_14/im035_14.html
+    - title: MO DSS IM-61 (06/26/2015) — SAB grant continued at $718 for SFY 2016
+      href: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_15/im061_15.html
+    - title: MO DSS IM-37 (06/20/2016) — SAB grant $728 effective 07-01-16
+      href: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_16/im037_16.html
+    - title: MO DSS IM-68 (06/15/2017) — SAB grant $738 effective 07-01-17
+      href: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_17/im068_17.html
+    - title: MO House fiscal note 1135-01 — Blind Pension grant $750 in SFY 2019
+      href: https://documents.house.mo.gov/billtracking/bills191/fiscal/fispdf/1135-01N.ORG.pdf#page=6
+    - title: MO DSS Blind Pension program description — SAB grant maximum $750
+      href: https://oa.mo.gov/sites/default/files/dss_blind_pension.pdf#page=2
+    - title: MO DSS FY 2026 Programs Book — SAB maximum $828 in SFY 2025
+      href: https://oa.mo.gov/sites/default/files/FY26_DSS_Programs_Book.pdf#page=245
+    - title: MO DSS FY 2026 Programs Book — Blind Pension grant $789 in SFY 2024
+      href: https://oa.mo.gov/sites/default/files/FY26_DSS_Programs_Book.pdf#page=246
+    - title: MO DMH MO HealthNet eligibility codes — SAB grant $917 effective 07-01-25
+      href: https://dmh.mo.gov/medicaid-eligibility/understanding-types-medicaid/me-codes/explained
     - title: MO DSS MHABD Appendix K (07/2026) — SAB grant $949
       href: https://dssmanuals.mo.gov/wp-content/uploads/2018/10/appendix_k.pdf#page=5
-    - title: SSA State Assistance Programs for SSI Recipients, January 2011 — Missouri
-      href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/mo.html

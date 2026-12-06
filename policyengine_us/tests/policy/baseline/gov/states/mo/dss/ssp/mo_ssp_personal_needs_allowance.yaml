@@ -65,9 +65,7 @@
         members: [person1]
         state_code: MO
   output:
-    # defined_for = mo_ssp_eligible filters output to zero; SNC need test
-    # fails because the (defaulted-to-zero) facility base charge does not
-    # exceed the (zero) countable income.
+    # The default $0 base charge equals the $0 countable income, so SNC is unavailable.
     mo_ssp_personal_needs_allowance: 0
 
 - name: Case 5, SNF resident at PNA effective date gets PNA.
@@ -193,3 +191,17 @@
         state_code: MO
   output:
     mo_ssp_personal_needs_allowance: 50
+
+- name: An aged SNC recipient in DMH alternate care receives no allowance.
+  period: 2026-07
+  input:
+    state_code: {2026: MO}
+    age: {2026: 75}
+    ssi: 500
+    mo_snc_facility_base_charge: 1000
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_ssp_is_dmh_alternate_care: true
+  output:
+    # min($1,000 - $500, $156) = $156. The DMH placement excludes the $50.
+    mo_ssp_personal_needs_allowance: 0
+    mo_ssp: 156
