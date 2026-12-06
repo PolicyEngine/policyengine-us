@@ -4897,9 +4897,7 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
             cur = object.__getattribute__(owner, "_cloned") or object.__getattribute__(
                 owner, "_orig"
             )
-            super().__init__(
-                {k: _CowParamProxy(v, owner, k) for k, v in cur.children.items()}
-            )
+            super().__init__({k: owner._child(k) for k in cur.children})
 
         def __setitem__(self, key, value):
             owner = object.__getattribute__(self, "_owner")
@@ -4913,17 +4911,19 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
             c.children[key] = raw
             if hasattr(c, "__dict__") and key in c.__dict__:
                 c.__dict__[key] = raw
-            super().__setitem__(
-                key,
+            proxy = (
                 value
                 if isinstance(value, _CowParamProxy)
-                else _CowParamProxy(raw, owner, key),
+                else _CowParamProxy(raw, owner, key)
             )
+            object.__getattribute__(owner, "_child_proxies")[key] = proxy
+            super().__setitem__(key, proxy)
 
         def __delitem__(self, key):
             owner = object.__getattribute__(self, "_owner")
             c = owner._materialize()
             c.children.pop(key, None)
+            object.__getattribute__(owner, "_child_proxies").pop(key, None)
             if hasattr(c, "__dict__") and key in c.__dict__:
                 delattr(c, key)
             super().__delitem__(key)
@@ -4932,6 +4932,7 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
             owner = object.__getattribute__(self, "_owner")
             c = owner._materialize()
             c.children.pop(key, None)
+            object.__getattribute__(owner, "_child_proxies").pop(key, None)
             if hasattr(c, "__dict__") and key in c.__dict__:
                 delattr(c, key)
             return super().pop(key, *args)
@@ -5015,9 +5016,34 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
                     for _br_c in c.brackets:
                         if hasattr(_br_c, "metadata"):
                             _br_c.metadata = copy.deepcopy(_br_c.metadata)
-                        for _sub_k in ("amount", "threshold", "rate"):
+                        _seen_sub = set()
+                        for _sub_k in (
+                            "amount",
+                            "threshold",
+                            "rate",
+                            "base",
+                            "average_rate",
+                        ):
                             _sub_p = getattr(_br_c, _sub_k, None)
-                            if _sub_p is not None:
+                            if _sub_p is not None and id(_sub_p) not in _seen_sub:
+                                _seen_sub.add(id(_sub_p))
+                                if hasattr(_sub_p, "values_list"):
+                                    _sub_p.values_list = copy.deepcopy(
+                                        _sub_p.values_list
+                                    )
+                                if hasattr(_sub_p, "metadata"):
+                                    _sub_p.metadata = copy.deepcopy(_sub_p.metadata)
+                        for _sub_k, _sub_p in getattr(_br_c, "__dict__", {}).items():
+                            if (
+                                _sub_k == "parent"
+                                or _sub_p is None
+                                or id(_sub_p) in _seen_sub
+                            ):
+                                continue
+                            if hasattr(_sub_p, "values_list") or hasattr(
+                                _sub_p, "metadata"
+                            ):
+                                _seen_sub.add(id(_sub_p))
                                 if hasattr(_sub_p, "values_list"):
                                     _sub_p.values_list = copy.deepcopy(
                                         _sub_p.values_list
@@ -5064,7 +5090,7 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
 
             node = self
             for part in path.split("."):
-                m_br = _re_cw.match(r"^([^\[]*)\[(\d+)\]$", part)
+                m_br = _re_cw.match(r"^([^\[]*)\[(-?\d+)\]$", part)
                 if m_br:
                     base_k, idx_i = m_br.group(1), int(m_br.group(2))
                     if base_k:
@@ -18556,3 +18582,102 @@ def test_batch4_round79_regressions():
     assert float(
         system.parameters.gov.irs.credits.eitc.max("2026-01-01").calc(np.array([0]))[0]
     ) == pytest.approx(_orig_2026_b0, abs=0.01)
+
+    # Round-86 regressions:
+    # (1) Empty perpendicular axis slice (index=4 on 4 rows) must not erase
+    #     AZ pre-1989 carry-forward from January into February.
+    _s86_empty_ax = _copy_r80.deepcopy(_s85_perp)
+    _s86_empty_ax["axes"][0][0]["index"] = 4
+    _sim86_empty = Simulation(situation=_s86_empty_ax)
+    assert list(
+        _sim86_empty.calculate(
+            "medicaid_ltss_csra_resource_eligible", "2026-02"
+        ).astype(bool)
+    ) == [False, False, False, False]
+
+    # (2) Negative bracket path in Reform.from_dict must not mutate global scale.
+    _orig_2026_last = float(
+        system.parameters.gov.irs.credits.eitc.max("2026-01-01").calc(np.array([3]))[0]
+    )
+    _r86_neg = Reform.from_dict(
+        {"gov.irs.credits.eitc.max[-1].amount": {"2026-01-01.2026-12-31": 555}},
+        country_id="us",
+    )
+    _sim86_neg = _batch4_sim(
+        reform=_r86_neg,
+        situation={
+            "people": {"p": {"age": {YEAR: 70}}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert float(
+        _sim86_neg.tax_benefit_system.parameters.gov.irs.credits.eitc.max(
+            "2026-01-01"
+        ).calc(np.array([3]))[0]
+    ) == pytest.approx(555.0, abs=0.01)
+    assert float(
+        system.parameters.gov.irs.credits.eitc.max("2026-01-01").calc(np.array([3]))[0]
+    ) == pytest.approx(_orig_2026_last, abs=0.01)
+
+    # (3) Two .children["max"] lookups share one cached proxy and retain both updates.
+    class _CowChildrenR86(Reform):
+        def apply(self):
+            c1 = self.parameters.gov.irs.credits.eitc.children["max"]
+            c2 = self.parameters.gov.irs.credits.eitc.children["max"]
+            assert c1 is c2
+            c1.brackets[0].amount.update(period="2026", value=999)
+            c2.brackets[1].amount.update(period="2026", value=111)
+            cv = self.parameters.gov.irs.credits.eitc.max("2026-01-01").calc(
+                np.array([0, 1])
+            )
+            assert [float(cv[0]), float(cv[1])] == pytest.approx(
+                [999.0, 111.0], abs=0.01
+            )
+
+    _ = _batch4_sim(
+        reform=_CowChildrenR86,
+        situation={
+            "people": {"p": {"age": {YEAR: 70}}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert float(
+        system.parameters.gov.irs.credits.eitc.max("2026-01-01").calc(np.array([0]))[0]
+    ) == pytest.approx(_orig_2026_b0, abs=0.01)
+
+    # (4) ParameterScale bracket `base` sub-parameter metadata stays isolated.
+    from policyengine_core.parameters import ParameterScale as _PeScale
+
+    _synth_scale = _PeScale(
+        name="synthetic_base_scale",
+        file_path="synthetic_base_scale.yaml",
+        data={
+            "brackets": [
+                {
+                    "threshold": {"2026-01-01": 0},
+                    "rate": {"2026-01-01": 0.1},
+                    "base": {"2026-01-01": 100},
+                }
+            ]
+        },
+    )
+    _synth_scale.brackets[0].base.metadata = {"uprating": {"interval": 1}}
+    system.parameters.gov.children["_ltss_r86_synth_scale"] = _synth_scale
+    try:
+
+        class _CowBaseMetaR86(Reform):
+            def apply(self):
+                self.parameters.gov._ltss_r86_synth_scale.brackets[0].base.metadata[
+                    "uprating"
+                ]["interval"] = 7
+
+        _ = _batch4_sim(
+            reform=_CowBaseMetaR86,
+            situation={
+                "people": {"p": {"age": {YEAR: 70}}},
+                "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+            },
+        )
+        assert _synth_scale.brackets[0].base.metadata["uprating"]["interval"] == 1
+    finally:
+        system.parameters.gov.children.pop("_ltss_r86_synth_scale", None)

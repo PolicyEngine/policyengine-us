@@ -2262,6 +2262,7 @@ def _resolve_row_carried_pre_1989_flag(person, period, var_name):
         base_m = np.asarray(flags, dtype=bool)
         # Core tiles people across axis cells ([p0, p1, p0, p1]), never repeats.
         full_m = np.tile(base_m, rep) if rep > 1 else base_m.copy()
+        _has_axis_entry = False
         if axis_masks_map:
             for _am_k in (
                 (var_name, ps),
@@ -2272,11 +2273,14 @@ def _resolve_row_carried_pre_1989_flag(person, period, var_name):
                     continue
                 _am_v = axis_masks_map.get(_am_k)
                 if _am_v is not None and len(_am_v) == person.count:
+                    _has_axis_entry = True
                     full_m = full_m | np.asarray(_am_v, dtype=bool)
         # If Core stored an input array at p_obj yet NO person had a non-null
         # build-time entry at p_obj (e.g. post-build set_input), treat p_obj as
-        # explicit for all rows rather than ignoring it.
-        if not np.any(full_m):
+        # explicit for all rows rather than ignoring it. An explicit axis entry
+        # whose slice is empty (e.g. out-of-range index) is NOT a post-build
+        # set_input and must remain False for all rows.
+        if not np.any(full_m) and not _has_axis_entry:
             return np.ones(person.count, dtype=bool)
         return full_m
 

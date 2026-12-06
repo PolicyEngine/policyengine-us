@@ -1439,3 +1439,30 @@
       h_fl: {members: [fl_may_2006_applicant_fail, fl_pre_2006_grandfathered_pass], state_code: {2026: FL}}
   output:
     medicaid_ltss_home_equity_eligible: [false, true]
+
+- name: Case 31, 2027 Colorado home-equity maximum boundary ($1,170,000 passes; $1,171,500 fails).
+  period: 2027-01
+  input:
+    people:
+      co_at:
+        age: {2027: 75}
+        is_ssi_aged_blind_disabled: {2027: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_home_ownership_share: 1
+        medicaid_ltss_home_market_value: 1_170_000
+      co_over:
+        age: {2027: 75}
+        is_ssi_aged_blind_disabled: {2027: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_home_ownership_share: 1
+        medicaid_ltss_home_market_value: 1_171_500
+    marital_units:
+      m1: {members: [co_at]}
+      m2: {members: [co_over]}
+    households:
+      h1: {members: [co_at], state_code: {2027: CO}}
+      h2: {members: [co_over], state_code: {2027: CO}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false]
