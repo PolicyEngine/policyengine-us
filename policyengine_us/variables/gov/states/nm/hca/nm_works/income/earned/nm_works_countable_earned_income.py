@@ -11,9 +11,12 @@ class nm_works_countable_earned_income(Variable):
     defined_for = StateCode.NM
 
     def formula(spm_unit, period, parameters):
-        gross_earned = add(spm_unit, period, ["tanf_gross_earned_income"])
-        earned_deduction = add(
-            spm_unit, period, ["nm_works_earned_income_deduction_person"]
+        person = spm_unit.members
+        member = person("nm_works_benefit_group_member", period)
+        gross_earned = person("tanf_gross_earned_income", period)
+        earned_deduction = person("nm_works_earned_income_deduction_person", period)
+        net_earned = spm_unit.sum(where(member, gross_earned, 0)) - spm_unit.sum(
+            where(member, earned_deduction, 0)
         )
         childcare_deduction = spm_unit("nm_works_childcare_deduction", period)
-        return max_(gross_earned - earned_deduction - childcare_deduction, 0)
+        return max_(net_earned - childcare_deduction, 0)

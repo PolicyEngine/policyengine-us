@@ -10,17 +10,9 @@ class nm_works_countable_non_liquid_resources(Variable):
     quantity_type = STOCK
     reference = (
         "https://www.srca.nm.gov/parts/title08/08.102.0510.html",
-        "https://www.hca.nm.gov/wp-content/uploads/TANF-Final-State-Plan-2024-to-2026.pdf#page=20",
+        "https://www.nmlegis.gov/Sessions/03%20Regular/FinalVersions/hb0122.pdf#page=6",
     )
     defined_for = StateCode.NM
 
-    def formula(spm_unit, period, parameters):
-        # 8.102.510.9 and 8.102.510.10 NMAC make non-liquid resources a
-        # program-specific concept: the home is excluded, and vehicles used for
-        # transportation to work, school, or other daily living activities are
-        # excluded. Current inputs do not distinguish exempt home value from
-        # other real property, or exempt transportation vehicles from countable
-        # recreational vehicles/equipment. Keep the state-specific concept in
-        # policy code, but conservatively assign zero until those non-exempt
-        # signals are modeled explicitly.
-        return 0
+    def formula(spm_unit, period):
+        return max_(spm_unit("nm_works_available_real_estate_equity", period), 0)
