@@ -1,0 +1,63 @@
+Source: Minn. Stat. §§ 256B.056, 256B.0575, 256B.059, 256B.35, 256B.36 — https://www.revisor.mn.gov/statutes/cite/256B.056 ; MN DHS Eligibility Policy Manual Appendix F — https://hcopub.dhs.state.mn.us/epm/appendix_f.htm
+Extraction: Verbatim text extracted via HTTP GET HTML-to-text from official Minnesota Revisor of Statutes and MN DHS EPM Appendix F on 2026-12-05. No editorial commentary.
+
+=== Minn. Stat. § 256B.056 subd. 4(f) (VA Aid & Attendance, verbatim) ===
+"(f) In computing income to determine eligibility of persons under paragraphs (a) to (e) who are not residents of long-term care facilities, the commissioner shall disregard increases in income as required by Public Laws 94-566, section 503; 99-272; and 99-509. For persons eligible under paragraph (a), veteran aid and attendance benefits and Veterans Administration unusual medical expense payments are considered income to the recipient."
+
+=== Minn. Stat. § 256B.0575 subd. 1(a)-(b) (Institutional Income Deductions & Home Maintenance Allocation, verbatim) ===
+"Subdivision 1. Income deductions. When an institutionalized person is determined eligible for medical assistance, the income that exceeds the deductions in paragraphs (a) and (b) must be applied to the cost of institutional care. (a) The following amounts must be deducted from the institutionalized person's income in the following order: (1) the personal needs allowance under section 256B.35 or, for a veteran who does not have a spouse or child, or a surviving spouse of a veteran having no child, the amount of an improved pension received from the veteran's administration, whichever amount is greater; (2) the personal allowance for disabled individuals under section 256B.36; (3) if the institutionalized person has a legally appointed guardian or conservator, five percent of the recipient's gross monthly income up to $100 as reimbursement for guardianship or conservatorship services; (4) a monthly income allowance determined under section 256B.058, subdivision 2, but only to the extent income of the institutionalized spouse is made available to the community spouse; ... (9) amounts for reasonable expenses, as specified in subdivision 2, incurred for necessary medical or remedial care for the institutionalized person that are recognized under state law, not medical assistance covered expenses, and not subject to payment by a third party.
+(b) Income shall be allocated to an institutionalized person for a period of up to three calendar months, in an amount equal to the medical assistance standard for a family size of one if: (1) a physician, advanced practice registered nurse, or physician assistant certifies that the person is expected to reside in the long-term care facility for three calendar months or less; (2) if the person has expenses of maintaining a residence in the community; and (3) if one of the following circumstances apply: (i) the person was not living together with a spouse or a family member as defined in paragraph (a) when the person entered a long-term care facility; or (ii) the person and the person's spouse become institutionalized on the same date, in which case the allocation shall be applied to the income of one of the spouses. For purposes of this paragraph, a person is determined to be residing in a licensed nursing home, regional treatment center, or medical institution if the person is expected to remain for a period of one full calendar month or more."
+
+=== MN DHS EPM § 2.3.3.3.2.2 (IRWE Ordering Conflict, verbatim from https://hcopub.dhs.state.mn.us/epm/2_3_3_3_2_2.htm) ===
+- Ordered deduction list: "The following disregards and deductions are then deducted in the specific order listed: Plan to Achieve Self-Support (PASS) Deduction | Student Earned Income Exclusion | Earned Income Disregard | Impairment Related Work Expense Deduction | Remaining Earned Income Disregard | Blind Work Expense Deduction"
+- Opposing IRWE paragraph text: "The IRWEs are excluded from earned income after applying one-half of the remaining earned income deduction."
+
+=== Minn. Stat. § 256B.36 (Personal Allowance for Certain Individuals, verbatim) ===
+"In addition to the personal allowance established in section 256B.35, any disabled recipient of medical assistance who is a resident of a nursing facility or intermediate care facility for the developmentally disabled, shall also be permitted a special personal allowance drawn solely from earnings from any employment under an individual plan of rehabilitation. This special personal allowance shall consist of the sum of the following amounts, deducted from earnings in the following order: (1) $80 for the costs of meals and miscellaneous work expenses; (2) Federal Insurance Contributions Act payments withheld from the person's earned income; (3) actual employment related transportation expenses; (4) other actual employment related expenses; and (5) state and federal income taxes withheld from the person's earned income, if the person cannot be claimed as exempt from federal income tax withholding. The maximum special personal allowance from earnings is the sum of clauses (1) to (5)."
+
+=== MN DHS EPM Appendix F (Standards and Guidelines, verbatim tables from https://hcopub.dhs.state.mn.us/epm/appendix_f.htm) ===
+Basic Shelter Allowance
+The Basic Shelter Allowance is used to determine if the community spouse has any excess shelter expenses.
+Effective Dates | Basic Shelter Allowance
+July 1, 2026 to June 30, 2027 | $812
+July 1, 2025 to June 30, 2026 | $794
+
+Maximum Monthly Income Allowance
+The Maximum Monthly Income Allowance, along with the Minimum Monthly Income Allowance, is used to determine the community spouse's monthly maintenance needs amount.
+Effective Dates | Maximum Monthly Income Allowance
+January 1, 2026 to December 31, 2026 | $4,066.50
+January 1, 2025 to December 31, 2025 | $3,948.00
+
+Minimum Monthly Income Allowance
+The Minimum Monthly Income Allowance, along with the Maximum Monthly Income Allowance, is used to determine the community spouse's monthly maintenance needs amount.
+Effective Dates | Minimum Monthly Income Allowance
+July 1, 2026 to June 30, 2027 | $2,705
+July 1, 2025 to June 30, 2026 | $2,645
+
+Clothing and Personal Needs Allowance
+The Clothing and Personal Needs Allowance is used when the enrollee is not eligible for any of the other LTC needs allowances.
+Effective Dates | Clothing and Personal Needs Allowance
+January 1, 2026 to December 31, 2026 | $132
+January 1, 2025 to December 31, 2025 | $128
+
+Home Maintenance Allowance
+The Home Maintenance Allowance can be deducted from a person's LTC income calculation if certain conditions are met.
+Effective Dates | Home Maintenance Allowance
+July 1, 2026 to June 30, 2027 | $1,330
+July 1, 2025 to June 30, 2026 | $1,305
+
+Home Equity Limit
+The Home Equity Limit is applied only in specific situations and at certain times.
+Effective Dates | Home Equity Limit
+January 1, 2026 to December 31, 2026 | $752,000
+January 1, 2025 to December 31, 2025 | $730,000
+
+=== Minn. Stat. § 256B.35 subd. 1(c)-(d) (Garnished Child Support & Spousal Maintenance, verbatim) ===
+"(c) The personal needs allowance shall be increased to include income garnished for child support under a court order, up to a maximum of $250 per month but only to the extent that the amount garnished is not deducted as a monthly allowance for children under section 256B.0575, paragraph (a), clause (5).
+(d) Solely for the purpose of section 256B.0575, subdivision 1, paragraph (a), clause (1), the personal needs allowance shall be increased to include income garnished for spousal maintenance under a judgment and decree for dissolution of marriage, and any administrative fees garnished for collection efforts."
+
+=== MN DHS EPM § 2.4.2.5.1 (Court-Ordered Child Support & Home Maintenance Allowance, verbatim from https://hcopub.dhs.state.mn.us/epm/2_4_2_5_1.htm) ===
+"Court-Ordered Child Support
+Court-ordered child support that is garnished from the person's income up to a maximum of $250 per month is deducted. The garnishment can be for current child support or arrearages. The garnishment must be verified. This deduction does not apply when a family allocation is deducted for the child for whom the court-ordered child support obligation is due unless the calculated family allocation is less than $250. The difference between the calculated family allocation and $250 may be deducted."
+"Home Maintenance Allowance (HMA)
+A person who is eligible for the HMA is also eligible for the PNA. The Home Maintenance Allowance (HMA) amount, listed in Appendix F, combines the allowed amount for home maintenance with the PNA. The HMA is adjusted each year on July 1."

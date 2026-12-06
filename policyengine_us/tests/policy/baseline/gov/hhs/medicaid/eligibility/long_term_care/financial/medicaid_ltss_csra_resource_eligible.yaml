@@ -5236,3 +5236,434 @@
       - false
       - true
       - true
+
+- name: Batch 13 — Massachusetts ($2,000 + flat $162,660 CSRA), Minnesota ($3,000 + flat $162,660 CSRA), and Missouri (RSMo § 208.010.2(7) statutory CPI-U $6,129.70 Jan-Jun / $6,295.50 Jul-Dec 2026 individual, $12,591.00 couple, + 50% federal-range CSRA).
+  input:
+    people:
+      ma_flat_csra_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 164_660}
+        medicaid_ltss_countable_resources: {2026-07: 2_000}
+        medicaid_ltss_community_spouse_countable_resources: {2026-07: 162_660}
+      mn_flat_csra_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 165_660}
+        medicaid_ltss_countable_resources: {2026-07: 3_000}
+        medicaid_ltss_community_spouse_countable_resources: {2026-07: 162_660}
+      mn_over_3k_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_countable_resources: {2026-07: 3_000.01}
+      mo_jul_stepup:
+        # Conflict us-mo:medicaid-ltss-resource-limit-cpi-u-formula: $6,230 fails in June ($6,129.70 limit) and passes in July ($6,295.50 statutory limit; DSS table $6,220.50 would deny).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_countable_resources: {2026-06: 6_230, 2026-07: 6_230}
+      mo_exact_stat_limit_pass:
+        # Conflict us-mo:medicaid-ltss-resource-boundary-strict-less-than: exact $6,295.50 passes (<= per RSMo § 208.010.2(7)).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_countable_resources: {2026-07: 6_295.50}
+      mo_over_stat_limit_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_countable_resources: {2026-07: 6_295.51}
+      mo_50pct_csra_pass:
+        # $200,000 snapshot -> $100,000 CSRA + $6,295.50 individual = $106,295.50 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 200_000}
+        medicaid_ltss_countable_resources: {2026-07: 6_295.50}
+        medicaid_ltss_community_spouse_countable_resources: {2026-07: 100_000}
+      mo_dual_inst_spouse_a:
+        # Real two-person dual-institutional married couple aggregating spouse resources
+        # against MO statutory couple limits: Jan-Jun $12,259.40 ($6,129.70+$6,129.70) PASS,
+        # Jul $12,591.00 ($6,295.50+$6,295.50) PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 2, 2026-07: 2}
+        medicaid_ltss_individual_countable_resources: {2026-06: 6_129.70, 2026-07: 6_295.50}
+      mo_dual_inst_spouse_b:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 2, 2026-07: 2}
+        medicaid_ltss_individual_countable_resources: {2026-06: 6_129.70, 2026-07: 6_295.50}
+      mo_dual_inst_over_a:
+        # One cent above MO statutory couple limits: Jan-Jun $12,259.41, Jul $12,591.01;
+        # spouse A exceeds both couple and individual limits (FAIL), while spouse B at exact
+        # individual limit ($6,129.70 / $6,295.50) remains eligible individually per 42 C.F.R. § 435.602(a)(2)(iv).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 2, 2026-07: 2}
+        medicaid_ltss_individual_countable_resources: {2026-06: 6_129.71, 2026-07: 6_295.51}
+      mo_dual_inst_over_b:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 2, 2026-07: 2}
+        medicaid_ltss_individual_countable_resources: {2026-06: 6_129.70, 2026-07: 6_295.50}
+    marital_units:
+      m1: {members: [ma_flat_csra_pass]}
+      m2: {members: [mn_flat_csra_pass]}
+      m3: {members: [mn_over_3k_fail]}
+      m4: {members: [mo_jul_stepup]}
+      m5: {members: [mo_exact_stat_limit_pass]}
+      m6: {members: [mo_over_stat_limit_fail]}
+      m7: {members: [mo_50pct_csra_pass]}
+      m8:
+        members: [mo_dual_inst_spouse_a, mo_dual_inst_spouse_b]
+        mo_medicaid_ltss_spouses_share_same_room: {2026-06: true, 2026-07: true}
+      m9:
+        members: [mo_dual_inst_over_a, mo_dual_inst_over_b]
+        mo_medicaid_ltss_spouses_share_same_room: {2026-06: true, 2026-07: true}
+    households:
+      h_ma: {members: [ma_flat_csra_pass], state_code: {2026: MA}}
+      h_mn: {members: [mn_flat_csra_pass, mn_over_3k_fail], state_code: {2026: MN}}
+      h_mo: {members: [mo_jul_stepup, mo_exact_stat_limit_pass, mo_over_stat_limit_fail, mo_50pct_csra_pass, mo_dual_inst_spouse_a, mo_dual_inst_spouse_b, mo_dual_inst_over_a, mo_dual_inst_over_b], state_code: {2026: MO}}
+  output:
+    medicaid_ltss_csra_resource_eligible:
+      2026-06: [false, false, false, false, false, false, false, true, true, false, true]
+      2026-07: [true, true, false, true, true, false, true, true, true, false, true]
+
+- name: "Batch 13 Round 4 — Massachusetts snapshot-capped CSRA (130 CMR 520.016(B)(2)) and Missouri singleton assistance-unit size 2 rejection."
+  period: 2026-07
+  input:
+    people:
+      ma_snap100k_102k_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 100_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 100_000
+      ma_snap100k_120k_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 100_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 118_000
+      mo_singleton_unit2_10k_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_countable_resources: 10_000
+    marital_units:
+      m1: {members: [ma_snap100k_102k_pass]}
+      m2: {members: [ma_snap100k_120k_fail]}
+      m3: {members: [mo_singleton_unit2_10k_fail]}
+    households:
+      h1: {members: [ma_snap100k_102k_pass], state_code: {2026: MA}}
+      h2: {members: [ma_snap100k_120k_fail], state_code: {2026: MA}}
+      h3: {members: [mo_singleton_unit2_10k_fail], state_code: {2026: MO}}
+  output:
+    medicaid_ltss_csra_resource_eligible: [true, false, false]
+
+- name: "Batch 13 Round 5 — MA federal minimum CSRA ($32,532 floor on $20k snapshot), MA exact snapshot cents ($150,000.02 -> $152,000.02 exact pass), and MO separate-facility dual-institutional spouses tested individually ($6,295.50)."
+  period: 2026-07
+  input:
+    people:
+      ma_min_csra_pass:
+        # Conflict us-ma:medicaid-ltss-csra-federal-minimum: $20k snapshot -> $32,532 federal min CSRA + $2,000 = $34,532 >= $25,000 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 20_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 23_000
+      ma_exact_cents_pass:
+        # $150,000.02 snapshot -> exact $150,000.02 CSRA + $2,000 = $152,000.02 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 150_000.02
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 150_000.02
+      ma_exact_cents_fail:
+        # One cent above $152,000.02 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 150_000.02
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 150_000.03
+      mo_sep_fac_a_fail:
+        # Conflict us-mo:medicaid-ltss-dual-institutional-same-room-couple: separate facilities (share_same_room=false) cannot pool -> $7,000 fails $6,295.50.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 7_000
+      mo_sep_fac_b_fail:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 0
+      mo_sep_fac_ind_a_fail:
+        # Individual unit size 1 in separate facilities: $7,000 fails $6,295.50, $0 passes.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_individual_countable_resources: 7_000
+      mo_sep_fac_ind_b_pass:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_individual_countable_resources: 0
+    marital_units:
+      m1: {members: [ma_min_csra_pass]}
+      m2: {members: [ma_exact_cents_pass]}
+      m3: {members: [ma_exact_cents_fail]}
+      m4: {members: [mo_sep_fac_a_fail, mo_sep_fac_b_fail]}
+      m5: {members: [mo_sep_fac_ind_a_fail, mo_sep_fac_ind_b_pass]}
+    households:
+      h_ma: {members: [ma_min_csra_pass, ma_exact_cents_pass, ma_exact_cents_fail], state_code: {2026: MA}}
+      h_mo: {members: [mo_sep_fac_a_fail, mo_sep_fac_b_fail, mo_sep_fac_ind_a_fail, mo_sep_fac_ind_b_pass], state_code: {2026: MO}}
+  output:
+    medicaid_ltss_csra_resource_eligible: [true, true, false, false, false, false, true]
+
+- name: Batch 13 Round 6 — Missouri same-room institutional spouses retain more advantageous individual $6,295.50 budget when combined $12,591.01 exceeds pooled $12,591 limit (42 C.F.R. § 435.602(a)(2)(iv)).
+  period: 2026-07
+  input:
+    people:
+      mo_sr_fail_6295_51:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 6_295.51
+      mo_sr_pass_6295_50:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 6_295.50
+    marital_units:
+      m1:
+        members: [mo_sr_fail_6295_51, mo_sr_pass_6295_50]
+        mo_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+    households:
+      h: {members: [mo_sr_fail_6295_51, mo_sr_pass_6295_50], state_code: {2026: MO}}
+  output:
+    medicaid_ltss_csra_resource_eligible: [false, true]
+
+- name: Batch 13 Round 7 — MO pooled same-room couple with omitted individual inventories fails both spouses, and MO same-room spouse paired with categorically ineligible non-ABD spouse is tested individually against $6,295.50.
+  period: 2026-07
+  input:
+    people:
+      mo_pool_no_ind_a:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_countable_resources: 12_591.02
+      mo_pool_no_ind_b:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_countable_resources: 12_591.02
+      mo_mixed_abd_7000_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 7_000
+      mo_mixed_nonabd_0_fail:
+        age: {2026: 45}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 0
+      mo_mixed_abd_5000_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 5_000
+      mo_mixed_nonabd_0_b:
+        age: {2026: 45}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 0
+    marital_units:
+      m1:
+        members: [mo_pool_no_ind_a, mo_pool_no_ind_b]
+        mo_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+      m2:
+        members: [mo_mixed_abd_7000_fail, mo_mixed_nonabd_0_fail]
+        mo_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+      m3:
+        members: [mo_mixed_abd_5000_pass, mo_mixed_nonabd_0_b]
+        mo_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+    households:
+      h: {members: [mo_pool_no_ind_a, mo_pool_no_ind_b, mo_mixed_abd_7000_fail, mo_mixed_nonabd_0_fail, mo_mixed_abd_5000_pass, mo_mixed_nonabd_0_b], state_code: {2026: MO}}
+  output:
+    medicaid_ltss_csra_resource_eligible: [false, false, false, false, true, false]
+
+- name: Batch 13 Round-8 — MO one-sided pooled report fails both spouses [false, false] and single ABD spouse with verified $5,000 individual + $10,000 pooled passes [true, false].
+  period: 2026-07
+  input:
+    people:
+      mo_onesided_a:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_countable_resources: 12_591.02
+      mo_onesided_b:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+      mo_mixed_abd_5k_with_pool_a:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_countable_resources: 10_000
+        medicaid_ltss_individual_countable_resources: 5_000
+      mo_mixed_nonabd_omitted_b:
+        age: {2026: 45}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_countable_resources: 10_000
+    marital_units:
+      m1:
+        members: [mo_onesided_a, mo_onesided_b]
+        mo_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+      m2:
+        members: [mo_mixed_abd_5k_with_pool_a, mo_mixed_nonabd_omitted_b]
+        mo_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+    households:
+      h: {members: [mo_onesided_a, mo_onesided_b, mo_mixed_abd_5k_with_pool_a, mo_mixed_nonabd_omitted_b], state_code: {2026: MO}}
+  output:
+    medicaid_ltss_csra_resource_eligible: [false, false, true, false]
+
+- name: Batch 13 Round-10 — MO future August individual resource report fails July verification while carried June verified zero passes July.
+  period: 2026-07
+  input:
+    people:
+      fut_a:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_countable_resources: 12_600
+        medicaid_ltss_individual_countable_resources: {2026-07: 12_600}
+      fut_b:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_countable_resources: 12_600
+        medicaid_ltss_individual_countable_resources: {2026-08: 0}
+      carry_a:
+        # P1-11: June inventories ($12,600 / $0) carried into July verify individual resources -> [false, true].
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_countable_resources: 12_600
+        medicaid_ltss_individual_countable_resources: {2026-06: 12_600}
+      carry_b:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_countable_resources: 12_600
+        medicaid_ltss_individual_countable_resources: {2026-06: 0}
+    marital_units:
+      m1:
+        members: [fut_a, fut_b]
+        mo_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+      m2:
+        members: [carry_a, carry_b]
+        mo_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+    households:
+      h1: {members: [fut_a, fut_b, carry_a, carry_b], state_code: {2026: MO}}
+  output:
+    medicaid_ltss_csra_resource_eligible: [false, false, false, true]

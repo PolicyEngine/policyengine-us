@@ -31,10 +31,15 @@ class medicaid_ltss_excluded_impairment_related_work_expenses(Variable):
     )
 
     def formula_2026_01_01(person, period, parameters):
-        from policyengine_us.tools.ltss_mn_inputs import compute_ltss_month_age
+        from policyengine_us.tools.ltss_mn_inputs import (
+            compute_ltss_month_age,
+            resolve_ssdi_monthly_amount64,
+        )
 
         state = person.household("state_code", period)
         states = state.possible_values
+        sim_ir = getattr(person, "simulation", None)
+        bn_ir = getattr(sim_ir, "branch_name", "default")
         b9_state = (
             (state == states.MI)
             | (state == states.WI)
@@ -42,16 +47,44 @@ class medicaid_ltss_excluded_impairment_related_work_expenses(Variable):
             | (state == states.NC)
             | (state == states.KS)
             | (state == states.NE)
+            | (state == states.MN)
         )
-        disabled = person("meets_ssi_disability_criteria", period.this_year) | (
-            b9_state & (person("social_security_disability", period.this_year) > 0)
+        mn_smrt = (state == states.MN) & np.asarray(
+            person("mn_medicaid_ltss_has_ssa_or_smrt_disability_certification", period),
+            dtype=bool,
+        )
+        mn_ssi_dis = (
+            (state == states.MN)
+            & np.asarray(person("is_ssi_disabled", period.this_year), dtype=bool)
+            if np.any(state == states.MN)
+            else np.zeros(person.count, dtype=bool)
+        )
+        ssdi_ended = np.asarray(
+            person("medicaid_ltss_ssdi_entitlement_ended", period), dtype=bool
+        )
+        ssdi_active = (
+            resolve_ssdi_monthly_amount64(person, period, branch_name=bn_ir) > 0
+        ) & (~ssdi_ended)
+        if np.any(state == states.MN):
+            from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_financial_pathway import (
+                ssdi_active_in_period,
+            )
+
+            ssdi_active = where(
+                state == states.MN,
+                ssdi_active_in_period(person, period),
+                ssdi_active,
+            )
+        disabled = (
+            person("meets_ssi_disability_criteria", period.this_year)
+            | mn_ssi_dis
+            | (b9_state & ssdi_active)
+            | mn_smrt
         )
         blind = person("is_blind", period.this_year)
         aged_threshold = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
         ann_below = person("age", period.this_year) < aged_threshold
         if np.any(b9_state):
-            sim_ir = getattr(person, "simulation", None)
-            bn_ir = getattr(sim_ir, "branch_name", "default")
             m_age, m_age_sup = compute_ltss_month_age(person, period, branch_name=bn_ir)
             below_aged_threshold = where(
                 b9_state & m_age_sup, m_age < aged_threshold, ann_below

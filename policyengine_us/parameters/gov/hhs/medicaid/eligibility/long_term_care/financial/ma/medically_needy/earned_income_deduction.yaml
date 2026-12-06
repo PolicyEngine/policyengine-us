@@ -1,0 +1,10 @@
+description: Massachusetts institutional long-term care monthly earned-income deduction for countable income and Patient-Paid Amount (130 CMR 520.014(A)(1)).
+values:
+  2026-01-01: 11
+metadata:
+  unit: currency-USD
+  period: month
+  label: Massachusetts Medicaid LTSS institutional earned-income deduction
+  reference:
+    - title: 130 CMR 520.014(A)(1) — Long-Term-Care Earned-Income Deductions
+      href: https://www.sec.state.ma.us/reg_pub/pdf/100/130520.pdf#page=19

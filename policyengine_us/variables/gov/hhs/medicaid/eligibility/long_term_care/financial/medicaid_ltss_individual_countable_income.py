@@ -1265,6 +1265,7 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.NC)
             | (state == states.KS)
             | (state == states.NE)
+            | (state == states.MA)
         )
         va_aa_excluded = where(
             va_aa_state,

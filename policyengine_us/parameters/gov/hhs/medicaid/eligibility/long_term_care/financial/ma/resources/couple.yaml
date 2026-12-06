@@ -1,0 +1,10 @@
+description: Couple countable asset limit for Massachusetts MassHealth Standard (130 CMR 520.003(A)(2)).
+values:
+  2025-01-01: 3_000
+metadata:
+  unit: currency-USD
+  period: month
+  label: Massachusetts Medicaid LTSS couple asset limit
+  reference:
+    - title: 130 CMR 520.003(A)(2) — MassHealth Couple Asset Limit
+      href: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-520-003

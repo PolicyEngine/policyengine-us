@@ -1,0 +1,10 @@
+description: Maximum percentage of gross monthly income deductible for guardianship or conservatorship fees in Minnesota institutional LTSS budgeting (Minn. Stat. § 256B.0575 subd. 1(a)(3)).
+values:
+  2025-01-01: 0.05
+metadata:
+  unit: /1
+  period: month
+  label: Minnesota Medicaid LTSS guardianship fee gross-income rate cap
+  reference:
+    - title: Minn. Stat. § 256B.0575 subd. 1(a)(3) — Guardianship or Conservatorship Fee Deduction
+      href: https://www.revisor.mn.gov/statutes/cite/256B.0575

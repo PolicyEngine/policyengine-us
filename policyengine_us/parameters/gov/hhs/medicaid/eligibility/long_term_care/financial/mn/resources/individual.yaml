@@ -1,0 +1,10 @@
+description: Individual countable asset limit for Minnesota Medical Assistance aged, blind, or disabled long-term care eligibility (Minn. Stat. § 256B.056 subd. 3(a)).
+values:
+  2025-01-01: 3_000
+metadata:
+  unit: currency-USD
+  period: month
+  label: Minnesota Medicaid LTSS individual asset limit
+  reference:
+    - title: Minn. Stat. § 256B.056 subd. 3(a) — Medical Assistance Asset Limitations
+      href: https://www.revisor.mn.gov/statutes/cite/256B.056
