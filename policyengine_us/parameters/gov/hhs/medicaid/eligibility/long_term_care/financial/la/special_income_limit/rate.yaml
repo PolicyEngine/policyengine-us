@@ -1,0 +1,13 @@
+description: Louisiana sets the Medicaid LTSS special income limit at this multiple of the SSI federal benefit rate for an eligible individual.
+values:
+  2026-01-01: 3.0
+
+metadata:
+  unit: /1
+  period: month
+  label: Louisiana Medicaid LTSS special income limit rate
+  reference:
+    - title: Louisiana Medicaid Eligibility Manual Chart Z-700 (SIL Rate, Resource Limits & PCNA, eff. Jan. 1, 2026)
+      href: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/Z-700.pdf
+    - title: La. Admin. Code tit. 50, § III-2313 - Medically Needy Program
+      href: https://www.law.cornell.edu/regulations/louisiana/La-Admin-Code-tit-50-SS-III-2313

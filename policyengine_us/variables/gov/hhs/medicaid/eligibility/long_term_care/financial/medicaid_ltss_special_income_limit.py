@@ -106,6 +106,9 @@ class medicaid_ltss_special_income_limit(Variable):
                 (state == states.MI) & (assistance_unit_size == 1),
                 (state == states.WI) & (assistance_unit_size == 1),
                 (state == states.RI) & (assistance_unit_size == 1),
+                (state == states.LA) & (assistance_unit_size == 1),
+                (state == states.WV) & (assistance_unit_size == 1),
+                (state == states.MD) & (assistance_unit_size == 1),
             ],
             [
                 texas_individual_limit,
@@ -140,6 +143,9 @@ class medicaid_ltss_special_income_limit(Variable):
                 p.mi.special_income_limit.rate * fbr.individual,
                 p.wi.special_income_limit.rate * fbr.individual,
                 p.ri.special_income_limit.rate * fbr.individual,
+                p.la.special_income_limit.rate * fbr.individual,
+                p.wv.special_income_limit.rate * fbr.individual,
+                p.md.special_income_limit.rate * fbr.individual,
             ],
             default=0,
         )

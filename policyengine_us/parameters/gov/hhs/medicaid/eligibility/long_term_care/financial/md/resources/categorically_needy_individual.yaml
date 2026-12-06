@@ -1,0 +1,11 @@
+description: Maryland sets the categorically needy individual countable resource standard (Schedule MA-2A) at this amount.
+values:
+  2026-01-01: 2_000
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Maryland Medicaid LTSS categorically needy individual resource limit
+  reference:
+    - title: COMAR 10.09.24.08N (Schedule MA-2A) & 10.09.24.10B(2)
+      href: https://dsd.maryland.gov/regulations/Pages/10.09.24.08.aspx

@@ -1,0 +1,12 @@
+description: Maryland Medically Needy Income Level (Schedule MA-1) for 1 person, capping the single-person residential maintenance allowance under COMAR 10.09.24.10D(2)(e).
+values:
+  2026-01-01: 350
+metadata:
+  unit: currency-USD
+  period: month
+  label: Maryland Medicaid LTSS medically needy monthly income level (1 person)
+  reference:
+    - title: COMAR 10.09.24.07L (Schedule MA-1 — Medical Assistance Standards, 1 person $350/month)
+      href: https://regs.maryland.gov/us/md/exec/comar/10.09.24.07
+    - title: COMAR 10.09.24.10D(2)(e) (Residential Maintenance Allowance for a Single Person)
+      href: https://regs.maryland.gov/us/md/exec/comar/10.09.24.10
