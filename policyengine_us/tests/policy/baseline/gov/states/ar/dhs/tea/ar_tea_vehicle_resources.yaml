@@ -1,0 +1,179 @@
+# $6,002 / 2 = $3,001 for each vehicle. See the TEA manual, pp. 57 and 71.
+# Exclude one vehicle. The other $3,001 exceeds the $3,000 resource limit.
+- name: Second vehicle puts a two-person family over the resource limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 0
+      child:
+        age: 10
+    households:
+      household:
+        members: [parent, child]
+        state_code: AR
+        household_vehicles_owned: 2
+        household_vehicles_value: 6_002
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+  output:
+    spm_unit_cash_assets: 0
+    ar_tea_resources_eligible: false
+    ar_tea_eligible: false
+    ar_tea: 0
+
+# $10,000 - $9,000 = $1,000 in vehicles. Add $2,000 cash to reach $3,000.
+# The family gets its full $162 grant, so it does not qualify for SRA ESS.
+- name: Exclude the highest vehicle value
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, weekly_hours_worked: 25}
+      child: {age: 10}
+    households:
+      home:
+        members: [parent, child]
+        state_code: AR
+        household_vehicles_owned: 2
+        household_vehicles_value: 10_000
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_cash_assets: 2_000
+        ar_tea_total_vehicle_value: 10_000
+        ar_tea_highest_vehicle_value: 9_000
+        is_tanf_enrolled: true
+        ar_was_tea_recipient: true
+        ar_months_since_tea_exit: 6
+  output:
+    ar_tea_resources_eligible: true
+    ar_tea_eligible: true
+    ar_tea: 162
+    tanf_if_takes_up: 162
+    tanf: 162
+    is_ar_sra_ess_eligible: false
+
+# The same $10,000 total with a $5,000 highest value counts $5,000.
+# $5,000 + $2,000 = $7,000, so the family is ineligible.
+- name: Equal values can put the same vehicle total over the limit
+  period: 2026-01
+  input:
+    state_code: AR
+    spm_unit_cash_assets: 2_000
+    ar_tea_total_vehicle_value: 10_000
+    ar_tea_highest_vehicle_value: 5_000
+  output:
+    ar_tea_resources_eligible: false
+
+# The $8,000 shared household total does not belong to either unit.
+# Each family has one $4,000 vehicle, so each counts $0 and receives $162.
+- name: Do not charge shared household vehicles to each TEA family
+  period: 2026-01
+  input:
+    people:
+      first_parent: {age: 30}
+      first_child: {age: 8}
+      second_parent: {age: 32}
+      second_child: {age: 9}
+    households:
+      home:
+        members: [first_parent, first_child, second_parent, second_child]
+        state_code: AR
+        household_vehicles_owned: 2
+        household_vehicles_value: 8_000
+    spm_units:
+      first: {members: [first_parent, first_child], is_tanf_enrolled: true}
+      second: {members: [second_parent, second_child], is_tanf_enrolled: true}
+  output:
+    ar_tea_resources_eligible: [true, true]
+    ar_tea: [162, 162]
+
+# The first family counts $8,000 - $4,000 = $4,000 and receives $0.
+# The second counts $4,000 - $4,000 = $0 and receives $162.
+- name: Use each TEA family's reported vehicles in a shared household
+  period: 2026-01
+  input:
+    people:
+      first_parent: {age: 30}
+      first_child: {age: 8}
+      second_parent: {age: 32}
+      second_child: {age: 9}
+    households:
+      home:
+        members: [first_parent, first_child, second_parent, second_child]
+        state_code: AR
+        household_vehicles_owned: 3
+        household_vehicles_value: 12_000
+    spm_units:
+      first:
+        members: [first_parent, first_child]
+        ar_tea_total_vehicle_value: 8_000
+        ar_tea_highest_vehicle_value: 4_000
+        is_tanf_enrolled: true
+      second:
+        members: [second_parent, second_child]
+        ar_tea_total_vehicle_value: 4_000
+        ar_tea_highest_vehicle_value: 4_000
+        is_tanf_enrolled: true
+  output:
+    ar_tea_resources_eligible: [false, true]
+    ar_tea: [0, 162]
+
+# $500.13 + ($4,999.74 / 2) = $3,000.00, which is eligible.
+- name: Cash and vehicle total exactly 3000 dollars
+  period: 2026-01
+  input:
+    state_code: AR
+    spm_unit_cash_assets: 500.13
+    household_vehicles_owned: 2
+    household_vehicles_value: 4_999.74
+  output:
+    ar_tea_resources_eligible: true
+
+# $500.14 + ($4,999.74 / 2) = $3,000.01, which is ineligible.
+- name: Cash and vehicle total 3000 dollars and one cent
+  period: 2026-01
+  input:
+    state_code: AR
+    spm_unit_cash_assets: 500.14
+    household_vehicles_owned: 2
+    household_vehicles_value: 4_999.74
+  output:
+    ar_tea_resources_eligible: false
+
+# $3,000 + ($10,000 - $10,000) = $3,000, which is eligible.
+- name: One vehicle is exempt at the cash limit
+  period: 2026-01
+  input:
+    state_code: AR
+    spm_unit_cash_assets: 3_000
+    household_vehicles_owned: 1
+    household_vehicles_value: 10_000
+  output:
+    ar_tea_resources_eligible: true
+
+# $3,100 cash plus $0 for the invalid negative value exceeds $3,000.
+- name: Invalid negative vehicle value cannot offset positive cash
+  period: 2026-01
+  input:
+    state_code: AR
+    spm_unit_cash_assets: 3_100
+    household_vehicles_owned: 2
+    household_vehicles_value: -400
+  output:
+    ar_tea_resources_eligible: false
+
+# January 1: $4,000 - $4,000 = $0. February 1: $8,000 - $4,000 = $4,000.
+- name: Vehicle resources can change between first-of-month snapshots
+  period: 2026
+  input:
+    state_code: AR
+    household_vehicles_owned: 2
+    household_vehicles_value: 8_000
+    ar_tea_total_vehicle_value: {2026-01: 4_000, 2026-02: 8_000}
+    ar_tea_highest_vehicle_value: {2026-01: 4_000, 2026-02: 4_000}
+  output:
+    ar_tea_resources_eligible: {2026-01: true, 2026-02: false}
