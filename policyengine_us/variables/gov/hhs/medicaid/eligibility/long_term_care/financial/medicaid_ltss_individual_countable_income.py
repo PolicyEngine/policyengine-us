@@ -358,12 +358,32 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             "medicaid_ltss_qit_adjusted_unearned_income", period
         )
     )
+    _int_h_b4 = (
+        person.get_holder("medicaid_ltss_interest_income")
+        if getattr(person, "simulation", None) is not None
+        else None
+    )
+    _div_h_b4 = (
+        person.get_holder("medicaid_ltss_dividend_income")
+        if getattr(person, "simulation", None) is not None
+        else None
+    )
     direct_interest_override = _has_direct_input(
         "medicaid_ltss_interest_income", period
-    ) or not _is_unmodified_baseline("medicaid_ltss_interest_income", period)
+    ) or (
+        not _is_unmodified_baseline("medicaid_ltss_interest_income", period)
+        and not _ltss_formula_returned_none(
+            getattr(person, "simulation", None), _int_h_b4, period
+        )
+    )
     direct_dividend_override = _has_direct_input(
         "medicaid_ltss_dividend_income", period
-    ) or not _is_unmodified_baseline("medicaid_ltss_dividend_income", period)
+    ) or (
+        not _is_unmodified_baseline("medicaid_ltss_dividend_income", period)
+        and not _ltss_formula_returned_none(
+            getattr(person, "simulation", None), _div_h_b4, period
+        )
+    )
 
     def _b4_month_scoped_reported(var_name, raw_values):
         sim = getattr(person, "simulation", None)
@@ -2188,13 +2208,31 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         person("medicaid_ltss_reported_dividend_income", period),
     )
     az_interest_raw = _recover_cents_az(
-        max_(person("medicaid_ltss_interest_income", period), 0)
+        max_(
+            _month_scoped_batch3(
+                "medicaid_ltss_interest_income",
+                person("medicaid_ltss_interest_income", period),
+            ),
+            0,
+        )
     )
     az_dividend_raw = _recover_cents_az(
-        max_(person("medicaid_ltss_dividend_income", period), 0)
+        max_(
+            _month_scoped_batch3(
+                "medicaid_ltss_dividend_income",
+                person("medicaid_ltss_dividend_income", period),
+            ),
+            0,
+        )
     )
     if np.any(state == states.AZ):
-        if not direct_interest_override:
+        _int_ret_none = _ltss_formula_returned_none(
+            getattr(person, "simulation", None), _int_h_b4, period
+        )
+        _div_ret_none = _ltss_formula_returned_none(
+            getattr(person, "simulation", None), _div_h_b4, period
+        )
+        if (not direct_interest_override) or _int_ret_none:
             az_ann_int = _recover_cents_az(
                 max_(person("interest_income", period.this_year) / MONTHS_IN_YEAR, 0)
             )
@@ -2204,7 +2242,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                 _recover_cents_az(np.maximum(az_rep_interest, 0.0)),
             )
             az_interest_raw = where(state == states.AZ, az_scoped_int, az_interest_raw)
-        if not direct_dividend_override:
+        if (not direct_dividend_override) or _div_ret_none:
             az_ann_div = _recover_cents_az(
                 max_(person("dividend_income", period.this_year) / MONTHS_IN_YEAR, 0)
             )
