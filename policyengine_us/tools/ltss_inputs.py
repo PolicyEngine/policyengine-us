@@ -598,6 +598,10 @@ def install_ltss_input_sync():
             )
         finally:
             _IN_BUILDER_LOAD.reset(token)
+        if isinstance(input_dict, dict) and sim_built is not None:
+            sim_built._ltss_builder_input = input_dict
+            if getattr(self, "default_period", None) is not None:
+                sim_built._ltss_builder_default_period = self.default_period
         try:
             if (
                 isinstance(input_dict, dict)

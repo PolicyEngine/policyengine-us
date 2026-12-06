@@ -2168,26 +2168,42 @@ def _resolve_row_carried_pre_1989_flag(person, period, var_name):
     if h is None:
         return cur_val
     in_ps = list(h.get_input_periods(branch_name=bn))
-    if period not in in_ps:
+    in_ps_le = sorted(
+        [p_in for p_in in in_ps if p_in.start <= period.start],
+        key=lambda p_item: (p_item.start, p_item.stop),
+        reverse=True,
+    )
+    if not in_ps_le:
         return cur_val
-    recorded_set = getattr(h, "_ltss_set_inputs", None)
-    if recorded_set and any(
-        b_p[1] == period
-        for b_p in recorded_set
-        if isinstance(b_p, tuple) and len(b_p) >= 2
-    ):
-        return cur_val
-    sit = getattr(sim, "situation_input", None)
-    if not isinstance(sit, dict) or not isinstance(sit.get("people"), dict):
+    recorded_set = getattr(h, "_ltss_set_inputs", None) or ()
+    recorded_ps = {
+        b_p[1] for b_p in recorded_set if isinstance(b_p, tuple) and len(b_p) >= 2
+    }
+    sit = None
+    cur_s = sim
+    seen_s = set()
+    while cur_s is not None and id(cur_s) not in seen_s:
+        seen_s.add(id(cur_s))
+        cand_s = getattr(cur_s, "situation_input", None) or getattr(
+            cur_s, "_ltss_builder_input", None
+        )
+        if isinstance(cand_s, dict) and isinstance(cand_s.get("people"), dict):
+            sit = cand_s
+            break
+        cur_s = getattr(cur_s, "parent_branch", None) or getattr(
+            cur_s, "default_branch", None
+        )
+    if sit is None:
         return cur_val
     pids = list(sit["people"].keys())
     if not pids or (person.count % len(pids)) != 0:
         return cur_val
     rep = person.count // len(pids)
-    p_str = str(period)
-    y_str = str(period.start.year)
+    def_p_str = str(getattr(sim, "_ltss_builder_default_period", "") or "")
 
     def _row_explicit_at(p_obj):
+        if p_obj in recorded_ps:
+            return np.ones(person.count, dtype=bool)
         ps = str(p_obj)
         ys = str(p_obj.start.year)
         ys_int = p_obj.start.year
@@ -2200,31 +2216,31 @@ def _resolve_row_carried_pre_1989_flag(person, period, var_name):
                     ps in vmap
                     or (p_obj.unit == "year" and (ys in vmap or ys_int in vmap))
                 )
+            elif vmap is not None:
+                flags.append(not def_p_str or def_p_str == ps or def_p_str == ys)
             else:
                 flags.append(False)
         base_m = np.asarray(flags, dtype=bool)
-        return np.repeat(base_m, rep) if rep > 1 else base_m
+        # Core tiles people across axis cells ([p0, p1, p0, p1]), never repeats.
+        return np.tile(base_m, rep) if rep > 1 else base_m
 
-    cur_exp = _row_explicit_at(period)
-    if np.all(cur_exp) or not np.any(cur_exp):
-        return cur_val
-    resolved = cur_val.copy()
-    needs = ~cur_exp
-    prior_ps = sorted(
-        [p_in for p_in in in_ps if p_in.start < period.start],
-        key=lambda p_item: (p_item.start, p_item.stop),
-        reverse=True,
-    )
-    for p_in in prior_ps:
+    resolved = np.zeros(person.count, dtype=bool)
+    needs = np.ones(person.count, dtype=bool)
+    any_explicit = False
+    for p_in in in_ps_le:
         if not np.any(needs):
             break
         p_exp = _row_explicit_at(p_in)
+        if np.any(p_exp):
+            any_explicit = True
         hit = needs & p_exp
         if np.any(hit):
             p_arr = h.get_array(p_in, branch_name=bn)
             if p_arr is not None:
                 resolved = np.where(hit, np.asarray(p_arr, dtype=bool), resolved)
                 needs = needs & (~hit)
+    if not any_explicit:
+        return cur_val
     return resolved
 
 
