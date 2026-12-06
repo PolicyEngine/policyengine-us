@@ -11,6 +11,30 @@
 # unreviewed.
 version: 1
 candidates:
+- id: us-sc:oss-net-income-limit-equality
+  program: optional-state-supplementation
+  years:
+    from: 2007
+    type: calendar
+  question: Is a South Carolina OSS resident eligible when countable income equals the net income limit?
+  sources:
+  - kind: regulation
+    citation: S.C. Code Regs. 126-920(A)(4)(a) and (b), PDF page 28
+    url: https://www.scstatehouse.gov/coderegs/Chapter%20126.pdf#page=28
+  - kind: manual
+    citation: SCDHHS Medicaid Policy and Procedures Manual, sections 403.05 and 403.05.03A, pages 4 and 6
+    url: https://img1.scdhhs.gov/mppm/SCMPPM/Chapter_403.docx
+  readings:
+    statute: The regulation requires the relevant countable income to be less than the limit.
+    other: The manual allows income equal to or less than the limit.
+  example: In January 2026 a 70-year-old CRCF resident with a monthly pension of $1,824 and no SSI has $1,804 in countable income after the $20 disregard. The regulation makes the resident ineligible. The manual treats the resident as eligible with a $0 OSS payment.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/sc/scdhhs/ssi_state_supplement/sc_ssi_state_supplement_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11432
+  state: open
 - id: us-ca:expectant-parent-payment-residential-rate
   program: foster-care
   years:
