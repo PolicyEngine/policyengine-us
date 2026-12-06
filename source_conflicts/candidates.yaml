@@ -16059,6 +16059,41 @@ candidates:
     as an overridable proxy, read together with is_veteran in wa_pte_categorical_eligible; it over-includes a veteran
     whose disability is not service-connected. SSDI receipt requires insured status and an application under
     42 U.S.C. 423(a); Washington imports only the disability definition.
+- id: us-wa:rca-approved-full-time-education
+  program: refugee-cash-assistance
+  years:
+    from: 2023
+    type: calendar
+  question: Can a person still qualify for Washington RCA while in full-time college under a DSHS-approved employability plan?
+  sources:
+  - kind: regulation
+    citation: WAC 388-400-0030(2)(c), page 1
+    url: https://app.leg.wa.gov/WAC/default.aspx?cite=388-400-0030&pdf=true
+  - kind: regulation
+    citation: WAC 388-466-0120(2)(d) and (3)(d), page 1
+    url: https://app.leg.wa.gov/WAC/default.aspx?cite=388-466-0120&pdf=true
+  - kind: regulation
+    citation: 45 CFR 400.53(a)(4)
+    url: https://www.ecfr.gov/current/title-45/subtitle-B/chapter-IV/part-400/subpart-E/section-400.53
+  - kind: regulation
+    citation: 45 CFR 400.81(b)
+    url: https://www.ecfr.gov/current/title-45/subtitle-B/chapter-IV/part-400/subpart-F/section-400.81
+  - kind: guidance
+    citation: Washington DSHS Refugee Cash Assistance, eligibility
+    url: https://www.dshs.wa.gov/family-food-and-housing-services/cash-assistance/refugee-cash-assistance
+  readings:
+    statute: Read the general full-time higher education exclusions in the WAC and 45 CFR 400.53(a)(4) as applying to every student.
+    other: Read 45 CFR 400.81(b) as the specific rule for approved professional relicensing and apply the DSHS approved-plan
+      exception when the monthly educational activity qualifies under the plan.
+  example: An otherwise eligible refugee working for $100 per month receives $450 under the approved-plan reading while
+    attending qualifying full-time relicensing training. The general student exclusion alone gives $0.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/wa/dshs/rca/eligibility/wa_rca_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11494
+  state: unreviewed
 - id: us-wi:age-65-exemption-claimable-filer
   program: income-tax
   years:
