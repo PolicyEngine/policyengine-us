@@ -13093,28 +13093,6 @@ def test_batch13_ma_mn_mo_invariants():
         sim_r11_neut.calculate("medicaid_ltss_gross_unearned_income", "2026-10")[0]
     ) == pytest.approx(0.0, abs=0.01)
 
-    # P1 #7: Compound rolling SSDI year:2026-10:2 ($24,000 over 24 months) -> $1,000/mo.
-    sim_r11_2yr = Simulation(
-        situation={
-            "people": {
-                "p": {
-                    "age": {YEAR: 55, "2027": 56},
-                    "social_security_disability": {"year:2026-10:2": 24_000.0},
-                    "medicaid_ltss_setting": {"2026-10": "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {"2026-10": "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-10": 1},
-                }
-            },
-            "marital_units": {"m": {"members": ["p"]}},
-            "households": {
-                "h": {"members": ["p"], "state_code": {YEAR: "MO", "2027": "MO"}}
-            },
-        }
-    )
-    assert float(
-        sim_r11_2yr.calculate("medicaid_ltss_gross_unearned_income", "2026-10")[0]
-    ) == pytest.approx(1_000.0, abs=0.01)
-
     # P1 #13: Deleting a June individual-resource write in MO never leaves July treated as verified.
     sim_r11_mo_del = Simulation(
         situation={
@@ -13165,28 +13143,6 @@ def test_batch13_ma_mn_mo_invariants():
         ).astype(bool)
     ) == [False, False]
 
-    # Round-12 P1 #1a: Oct 2026 public SSDI ($2k) must not suppress independent
-    # 2027 social_security_disability_reported ($12k -> $1,000 in Jan 2027).
-    sim_r12_ssdi_yr = Simulation(
-        situation={
-            "people": {
-                "p": {
-                    "age": {2026: 75, 2027: 76},
-                    "is_ssi_aged_blind_disabled": {2026: True, 2027: True},
-                    "social_security_disability": {"2026-10": 2_000.0},
-                    "social_security_disability_reported": {2027: 12_000.0},
-                }
-            },
-            "marital_units": {"m": {"members": ["p"]}},
-            "households": {
-                "h": {"members": ["p"], "state_code": {2026: "MN", 2027: "MN"}}
-            },
-        }
-    )
-    assert float(
-        sim_r12_ssdi_yr.calculate("medicaid_ltss_gross_unearned_income", "2027-01")[0]
-    ) == pytest.approx(1_000.0, abs=0.01)
-
     # Round-12 P1 #1b: Deleting a runtime Oct 2026 SSDI override restores
     # independent annual social_security_disability_reported ($12k -> $1k) in Oct & Nov.
     sim_r12_ssdi_in = Simulation(
@@ -13230,27 +13186,6 @@ def test_batch13_ma_mn_mo_invariants():
     assert float(
         sim_r12_ydel.calculate("medicaid_ltss_gross_unearned_income", "2026-10")[0]
     ) == pytest.approx(3_000.0, abs=0.01)
-
-    # Round-12 P1 #3: year:2026-01:2 $24,000 prorates to $1,000/mo in Jan 2026, Oct 2026, & Jan 2027.
-    sim_r12_jan2y = Simulation(
-        situation={
-            "people": {
-                "p": {
-                    "age": {2026: 75, 2027: 76},
-                    "is_ssi_aged_blind_disabled": {2026: True, 2027: True},
-                    "social_security_disability": {"year:2026-01:2": 24_000.0},
-                }
-            },
-            "marital_units": {"m": {"members": ["p"]}},
-            "households": {
-                "h": {"members": ["p"], "state_code": {2026: "MN", 2027: "MN"}}
-            },
-        }
-    )
-    for _m_j2 in ("2026-01", "2026-10", "2027-01"):
-        assert float(
-            sim_r12_jan2y.calculate("medicaid_ltss_gross_unearned_income", _m_j2)[0]
-        ) == pytest.approx(1_000.0, abs=0.01)
 
     # Round-12 P1 #4: Monthly SSDI replacement evaluates at monthly period ($333 / $0)
     # and does not export ignored monthly sidecar overrides.
@@ -14317,6 +14252,105 @@ def test_batch13_ma_mn_mo_invariants():
             _s18_mo_unw.tax_benefit_system.parameters,
         )[0]
     )
+
+    # Round-21 dynamic regressions:
+    # (1) Single-person overlapping public rolling SSDI preserves explicit $0 live
+    #     AND after export/reload regardless of dict key order.
+    for _ssdi_r21_map in (
+        {"year:2026-10": 12_000.0, "year:2026-11": 0.0},
+        {"year:2026-11": 0.0, "year:2026-10": 12_000.0},
+    ):
+        _s21_r = Simulation(
+            situation={
+                "people": {
+                    "p": {
+                        "age": {2026: 50, 2027: 51},
+                        "is_ssi_aged_blind_disabled": {2026: True, 2027: True},
+                        "social_security_disability": _ssdi_r21_map,
+                    }
+                },
+                "marital_units": {"m": {"members": ["p"]}},
+                "households": {
+                    "h": {"members": ["p"], "state_code": {2026: "MN", 2027: "MN"}}
+                },
+            }
+        )
+        assert float(
+            _s21_r.calculate("medicaid_ltss_gross_unearned_income", "2026-11")[0]
+        ) == pytest.approx(0.0, abs=0.01)
+        _s21_r_rel = reload_source_inputs(
+            export_source_inputs(_s21_r),
+            tax_benefit_system=_s21_r.tax_benefit_system,
+        )
+        assert float(
+            _s21_r_rel.calculate("medicaid_ltss_gross_unearned_income", "2026-11")[0]
+        ) == pytest.approx(0.0, abs=0.01)
+        del _s21_r, _s21_r_rel
+
+    # (2) MN runtime set_input(is_child_of_tax_head=False) for a 20yo student when
+    #     another household supplied constructor is_child_of_tax_head=False.
+    _s21_mn = Simulation(
+        situation={
+            "people": {
+                "v1": {
+                    "age": {2026: 75},
+                    "is_ssi_aged_blind_disabled": {2026: True},
+                    "is_tax_unit_head": {2026: True},
+                    "own_children_in_household": {2026: 0},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 1_450.0
+                    },
+                    "mn_medicaid_ltss_improved_va_pension": {"2026-07": 850.0},
+                    "medicaid_ltss_cost_of_care": {"2026-07": 1_000.0},
+                },
+                "n12": {
+                    "age": {2026: 12},
+                    "is_tax_unit_dependent": {2026: True},
+                    "is_child_of_tax_head": {2026: False},
+                },
+                "v2": {
+                    "age": {2026: 75},
+                    "is_ssi_aged_blind_disabled": {2026: True},
+                    "is_tax_unit_head": {2026: True},
+                    "own_children_in_household": {2026: 0},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 1_450.0
+                    },
+                    "mn_medicaid_ltss_improved_va_pension": {"2026-07": 850.0},
+                    "medicaid_ltss_cost_of_care": {"2026-07": 1_000.0},
+                },
+                "s20": {
+                    "age": {2026: 20},
+                    "is_full_time_student": {2026: True},
+                    "is_tax_unit_dependent": {2026: True},
+                },
+            },
+            "tax_units": {
+                "t1": {"members": ["v1", "n12"]},
+                "t2": {"members": ["v2", "s20"]},
+            },
+            "marital_units": {
+                "m1": {"members": ["v1"]},
+                "m2": {"members": ["n12"]},
+                "m3": {"members": ["v2"]},
+                "m4": {"members": ["s20"]},
+            },
+            "households": {
+                "h1": {"members": ["v1", "n12"], "state_code": {2026: "MN"}},
+                "h2": {"members": ["v2", "s20"], "state_code": {2026: "MN"}},
+            },
+        }
+    )
+    assert not bool(_s21_mn.calculate("is_medicaid_ltss_income_eligible", "2026-07")[2])
+    _s21_mn.set_input("is_child_of_tax_head", "2026", [False, False, False, False])
+    assert bool(_s21_mn.calculate("is_medicaid_ltss_income_eligible", "2026-07")[2])
+    del _s21_mn
     del (
         _s18_sq,
         _s18_sq_rel,
@@ -14374,12 +14408,9 @@ def test_batch13_ma_mn_mo_invariants():
         sim_r11_oct,
         sim_r11_rep,
         sim_r11_neut,
-        sim_r11_2yr,
         sim_r11_mo_del,
-        sim_r12_ssdi_yr,
         sim_r12_ssdi_in,
         sim_r12_ydel,
-        sim_r12_jan2y,
         sim_r12_mrep,
         sim_r12_ctor_del,
         sim_r12_nan,

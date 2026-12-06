@@ -475,6 +475,7 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
             if _py_set:
                 person_year_slots[pid] = _py_set
         gen_roll_ctor = getattr(sim, "_ltss_ssdi_genuine_rolling", None)
+        _roll_ctor_best = {}
         for i_p, pid in enumerate(pids):
             ssdi_spec = ssdi_by_pid.get(pid)
             if not isinstance(ssdi_spec, dict):
@@ -551,8 +552,14 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
                     p_k.start != p_k.this_year.start or int(p_k.size) > 1
                 ):
                     if p_k.start <= period.start and p_k.stop >= period.stop:
-                        roll_mask[i_p] = True
-                        roll_val[i_p] = v_i / (12.0 * max(int(p_k.size), 1))
+                        _rk_prec = (p_k.start, -int(p_k.size))
+                        if (
+                            i_p not in _roll_ctor_best
+                            or _rk_prec >= _roll_ctor_best[i_p]
+                        ):
+                            _roll_ctor_best[i_p] = _rk_prec
+                            roll_mask[i_p] = True
+                            roll_val[i_p] = v_i / (12.0 * max(int(p_k.size), 1))
                 elif p_k.unit == pe_periods.YEAR and p_k == year:
                     cal_mask[i_p] = True
                     cal_val[i_p] = v_i / (12.0 * max(int(p_k.size), 1))
@@ -592,7 +599,14 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
         rec_map = getattr(s_obj, "_ltss_ssdi_exact_inputs", None)
         if not isinstance(rec_map, dict):
             continue
-        for (rec_bn, p_k), rec_arr in rec_map.items():
+        _rec_items_sorted = sorted(
+            rec_map.items(),
+            key=lambda kv: (
+                getattr(kv[0][1], "start", None) or period.start,
+                -int(getattr(kv[0][1], "size", 1) or 1),
+            ),
+        )
+        for (rec_bn, p_k), rec_arr in _rec_items_sorted:
             if (
                 not getattr(sim, "_ltss_ssdi_fork_initialized", False)
                 and rec_bn not in vis_bns
@@ -638,7 +652,11 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
 
     # 3. Handle any remaining unclassified physical periods (e.g. direct
     # low-level storage writes without situation_input or set_input).
-    for p_in in phys_ps:
+    for p_in in sorted(
+        phys_ps,
+        key=lambda p: (p.start, -int(getattr(p, "size", 1) or 1)),
+        reverse=True,
+    ):
         if p_in in classified_phys or p_in in deleted_ssdi_ps:
             continue
         if (
@@ -688,10 +706,19 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
         or max(mp.start for mp in _mo_phys_le_yr) >= _latest_non_mo_start
     )
     has_indep_rep_le_yr = np.zeros(n_p, dtype=bool)
+    _sit_rep_src = getattr(sim, "situation_input", None) or getattr(
+        sim, "_ltss_builder_input", None
+    )
+    if not isinstance(_sit_rep_src, dict):
+        for _anc_r in anc_chain[1:]:
+            _cand_r = getattr(_anc_r, "situation_input", None) or getattr(
+                _anc_r, "_ltss_builder_input", None
+            )
+            if isinstance(_cand_r, dict):
+                _sit_rep_src = _cand_r
+                break
     sit_ppl_rep = (
-        (getattr(sim, "situation_input", None) or {}).get("people", {})
-        if isinstance(getattr(sim, "situation_input", None), dict)
-        else {}
+        _sit_rep_src.get("people", {}) if isinstance(_sit_rep_src, dict) else {}
     )
     _indep_rep_ps_vis = set()
     if sit_ppl_rep and len(pids) == n_p:
@@ -724,6 +751,24 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
                     _indep_rep_ps_vis.add(s_p_r)
                     if s_p_r.start <= year.stop:
                         has_indep_rep_le_yr[:] = True
+    # Also inspect `social_security_disability_reported`'s own holder input
+    # periods (excluding synthetic monthly physical slots) so SimulationBuilder /
+    # YAML runs without `situation_input` still preserve independent future-year
+    # reported SSDI (e.g. Oct 2026 public SSDI + 2027 reported SSDI -> $1,000 in
+    # Jan 2027; Batch 13 R21).
+    try:
+        _rep_h_ind = sim.get_holder("social_security_disability_reported")
+    except Exception:
+        _rep_h_ind = None
+    if _rep_h_ind is not None:
+        for _rp_in in _rep_h_ind.get_input_periods(branch_name=branch_name):
+            if _rp_in in mo_phys_slots_vis or _rp_in in deleted_ssdi_ps:
+                continue
+            _indep_rep_ps_vis.add(_rp_in)
+            if _rp_in.start <= year.stop:
+                _rp_arr = _rep_h_ind.get_array(_rp_in, branch_name=branch_name)
+                if _rp_arr is not None:
+                    has_indep_rep_le_yr |= np.asarray(_rp_arr, dtype=np.float64) != 0.0
     _rep_h_fb = (
         person.get_holder("social_security_disability_reported")
         if sim is not None
@@ -2358,6 +2403,7 @@ def install_ltss_mn_input_hooks():
                     else (kwargs.get("input_dict") or kwargs.get("entities"))
                 )
                 if isinstance(ent_dict, dict):
+                    sim_res._ltss_builder_input = ent_dict
                     p_ent = ent_dict.get("people") or ent_dict.get("persons")
                     if isinstance(p_ent, dict):
                         sim_res._ltss_builder_people_order = tuple(p_ent.keys())
@@ -2980,6 +3026,42 @@ def install_ltss_mn_input_hooks():
             norm_scalar_arr if norm_scalar_arr is not None else array,
             branch_name,
         )
+        # Record runtime post-build set_input periods on the holder itself so
+        # variables like `is_child_of_tax_head` and `monthly_age` distinguish
+        # runtime whole-vector writes from sparse constructor inputs (Batch 13 R21 P1 #3).
+        if (
+            not in_builder
+            and not _IN_BUILDER_LOAD.get()
+            and sim is not None
+            and not getattr(getattr(holder, "variable", None), "is_neutralized", False)
+        ):
+            try:
+                _p_rt_rec = p_norm if p_norm is not None else pe_periods.period(period)
+            except Exception:
+                _p_rt_rec = None
+            if _p_rt_rec is not None:
+                _h_rec = getattr(holder, "_ltss_set_inputs", None)
+                holder._ltss_set_inputs = (
+                    frozenset(_h_rec) if _h_rec is not None else frozenset()
+                ) | {(branch_name, _p_rt_rec)}
+            if var_name == "is_child_of_tax_head" and _needs_ltss_invalidation(
+                sim, branch_name=branch_name
+            ):
+                _tok_ic_i = _IN_INVALIDATION.set(True)
+                try:
+                    _invalidate_ltss_downstream(
+                        sim,
+                        raw_delete_arrays_orig,
+                        set_input,
+                        exclude_var=var_name,
+                        period=None,
+                        branch_name=branch_name,
+                    )
+                finally:
+                    _IN_INVALIDATION.reset(_tok_ic_i)
+                _fc_ic = getattr(sim, "_fast_cache", None)
+                if isinstance(_fc_ic, dict):
+                    _fc_ic.clear()
         # Record genuine runtime rolling-year SSDI inputs AFTER set_input
         # succeeds so rejected writes (e.g. NaN) never alter slot
         # classification or promote a monthly slot to a rolling-year benefit

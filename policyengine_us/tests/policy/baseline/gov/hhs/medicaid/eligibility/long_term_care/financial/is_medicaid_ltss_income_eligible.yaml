@@ -13363,21 +13363,58 @@
         is_full_time_student: {2026: true}
         is_tax_unit_dependent: {2026: true}
         is_child_of_tax_head: {2026: false}
+      ma_r21_jun_det_after_apr:
+        # Round-21 P1 #2: April application/stay + $50k May verified bills + June initial determination keeps Apr-Sep window (May/Jun/Jul all True).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-04: INSTITUTIONAL, 2026-05: INSTITUTIONAL, 2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-04: NONE, 2026-05: NONE, 2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-04: 1, 2026-05: 1, 2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-04: 8_000, 2026-05: 8_000, 2026-06: 8_000, 2026-07: 8_000}
+        medicaid_ltss_cost_of_care: {2026-04: 1_000, 2026-05: 1_000, 2026-06: 1_000, 2026-07: 1_000}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true}
+        ma_medicaid_ltss_six_month_deductible_bills: {2026-05: 50_000}
+      mn_r21_vet_unmarked12_fail:
+        # Round-21 P1 #3: Separate household with unmarked 12yo child must NOT inherit peer household's is_child_of_tax_head=false -> False.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        is_tax_unit_head: {2026: true}
+        own_children_in_household: {2026: 0}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_450}
+        mn_medicaid_ltss_improved_va_pension: {2026-07: 850}
+        medicaid_ltss_cost_of_care: {2026-07: 1_000}
+      mn_r21_unmarked12:
+        age: {2026: 12}
+        is_tax_unit_dependent: {2026: true}
     tax_units:
       t_ma: {members: [ma_r20_cum_bills]}
       t_mn: {members: [mn_r20_vet_niece20_pass, mn_r20_niece20]}
+      t_ma21: {members: [ma_r21_jun_det_after_apr]}
+      t_mn21: {members: [mn_r21_vet_unmarked12_fail, mn_r21_unmarked12]}
     marital_units:
       m1: {members: [ma_r20_cum_bills]}
       m2: {members: [mn_r20_vet_niece20_pass]}
       m3: {members: [mn_r20_niece20]}
+      m4: {members: [ma_r21_jun_det_after_apr]}
+      m5: {members: [mn_r21_vet_unmarked12_fail]}
+      m6: {members: [mn_r21_unmarked12]}
     households:
       h_ma: {members: [ma_r20_cum_bills], state_code: {2026: MA}}
       h_mn: {members: [mn_r20_vet_niece20_pass, mn_r20_niece20], state_code: {2026: MN}}
+      h_ma21: {members: [ma_r21_jun_det_after_apr], state_code: {2026: MA}}
+      h_mn21: {members: [mn_r21_vet_unmarked12_fail, mn_r21_unmarked12], state_code: {2026: MN}}
   output:
     is_medicaid_ltss_income_eligible:
-      2026-02: [false, false, false]
-      2026-03: [true, false, false]
-      2026-07: [false, true, false]
+      2026-02: [false, false, false, false, false, false]
+      2026-03: [true, false, false, false, false, false]
+      2026-05: [false, false, false, true, false, false]
+      2026-06: [false, false, false, true, false, false]
+      2026-07: [false, true, false, true, false, false]
     is_medicaid_ltss_financial_threshold_eligible:
-      2026-03: [true, false, false]
-      2026-07: [false, true, false]
+      2026-03: [true, false, false, false, false, false]
+      2026-05: [false, false, false, true, false, false]
+      2026-06: [false, false, false, true, false, false]
+      2026-07: [false, true, false, true, false, false]

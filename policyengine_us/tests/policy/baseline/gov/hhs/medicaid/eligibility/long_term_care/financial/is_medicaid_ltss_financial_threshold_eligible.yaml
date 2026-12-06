@@ -2332,22 +2332,35 @@
         medicaid_ltss_reported_gross_unearned_income: {2026-05: 500, 2026-06: 500, 2026-07: 500}
         medicaid_ltss_cost_of_care: {2026-05: 2_000, 2026-06: 2_000, 2026-07: 2_000}
         medicaid_ltss_individual_countable_resources: {2026-05: 1_000, 2026-06: 1_000, 2026-07: 10_000}
+      mo_r21_omit_jun_jul_fail:
+        # Round-21 P1 #4: May monthly_age 18.95 places 19th birthday in June; omitting BOTH June and July monthly_age must still fail July CEC.
+        age: {2026: 18}
+        monthly_age: {2026-05: 18.95}
+        is_ssi_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL, 2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE, 2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1, 2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 500, 2026-06: 500, 2026-07: 500}
+        medicaid_ltss_cost_of_care: {2026-05: 2_000, 2026-06: 2_000, 2026-07: 2_000}
+        medicaid_ltss_individual_countable_resources: {2026-05: 1_000, 2026-06: 1_000, 2026-07: 10_000}
     marital_units:
       m1: {members: [mo_r20_inf_fail]}
       m2: {members: [mo_r20_pub_dec_over_fail]}
       m3: {members: [mo_r20_pub_dec_at_pass]}
       m4: {members: [mo_r20_sparse_1912_fail]}
+      m5: {members: [mo_r21_omit_jun_jul_fail]}
     households:
       h1: {members: [mo_r20_inf_fail], state_code: {2025: MO, 2026: MO}}
       h2: {members: [mo_r20_pub_dec_over_fail], state_code: {2026: MO}}
       h3: {members: [mo_r20_pub_dec_at_pass], state_code: {2026: MO}}
       h4: {members: [mo_r20_sparse_1912_fail], state_code: {2026: MO}}
+      h5: {members: [mo_r21_omit_jun_jul_fail], state_code: {2026: MO}}
   output:
     medicaid_ltss_csra_resource_eligible:
-      2026-01: [false, true, true, false]
-      2026-02: [false, false, true, false]
-      2026-07: [false, false, false, false]
+      2026-01: [false, true, true, false, false]
+      2026-02: [false, false, true, false, false]
+      2026-07: [false, false, false, false, false]
     is_medicaid_ltss_financial_threshold_eligible:
-      2026-01: [false, false, true, false]
-      2026-02: [false, false, true, false]
-      2026-07: [false, false, false, false]
+      2026-01: [false, false, true, false, false]
+      2026-02: [false, false, true, false, false]
+      2026-07: [false, false, false, false, false]

@@ -1422,10 +1422,14 @@ def export_source_inputs(simulation):
     _has_partial_ctor_pub = any(
         0 < len(_p_set) < _n_ppl_exp for _p_set in _ctor_pub_by_period.values()
     )
-    _use_per_person_ctor_ssdi = _has_partial_ctor_pub or any(
-        _is_m
-        for _w_map in _sit_ctor_winning_ssdi.values()
-        for (_, _, _is_m, _) in _w_map.values()
+    _use_per_person_ctor_ssdi = (
+        _has_partial_ctor_pub
+        or bool(_gen_roll_slots)
+        or any(
+            _is_m
+            for _w_map in _sit_ctor_winning_ssdi.values()
+            for (_, _, _is_m, _) in _w_map.values()
+        )
     )
     _ctor_year_period_objs = set()
     if _sit_ctor_winning_ssdi:

@@ -22,3 +22,64 @@
       h1: {members: [p1], state_code: {2026: MN}}
   output:
     medicaid_ltss_gross_unearned_income: [0, 1_000]
+
+- name: "Batch 13 Round-21 — Compound 2-year rolling SSDI (year:2026-10:2 & year:2026-01:2 -> $1,000/mo) and key-order-independent overlapping rolling SSDI (year:2026-10 12k + year:2026-11 0 -> $0 in Nov)."
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p_2yr_oct:
+        age: {2026: 55, 2027: 56}
+        social_security_disability: {"year:2026-10:2": 24_000}
+        medicaid_ltss_setting: {2026-10: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-10: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-10: 1}
+      p_2yr_jan:
+        age: {2026: 75, 2027: 76}
+        is_ssi_aged_blind_disabled: {2026: true, 2027: true}
+        social_security_disability: {"year:2026-01:2": 24_000}
+      p_roll_ord_fwd:
+        age: {2026: 50, 2027: 51}
+        is_ssi_aged_blind_disabled: {2026: true, 2027: true}
+        social_security_disability:
+          year:2026-10: 12_000
+          year:2026-11: 0
+      p_roll_ord_rev:
+        age: {2026: 50, 2027: 51}
+        is_ssi_aged_blind_disabled: {2026: true, 2027: true}
+        social_security_disability:
+          year:2026-11: 0
+          year:2026-10: 12_000
+    marital_units:
+      m1: {members: [p_2yr_oct]}
+      m2: {members: [p_2yr_jan]}
+      m4: {members: [p_roll_ord_fwd]}
+      m5: {members: [p_roll_ord_rev]}
+    households:
+      h1: {members: [p_2yr_oct], state_code: {2026: MO, 2027: MO}}
+      h2: {members: [p_2yr_jan], state_code: {2026: MN, 2027: MN}}
+      h4: {members: [p_roll_ord_fwd], state_code: {2026: MN, 2027: MN}}
+      h5: {members: [p_roll_ord_rev], state_code: {2026: MN, 2027: MN}}
+  output:
+    medicaid_ltss_gross_unearned_income:
+      2026-01: [0, 1_000, 0, 0]
+      2026-10: [1_000, 1_000, 1_000, 1_000]
+      2026-11: [1_000, 1_000, 0, 0]
+      2027-01: [1_000, 1_000, 0, 0]
+
+- name: "Batch 13 Round-21 — October 2026 public SSDI ($2k) does not suppress independent 2027 social_security_disability_reported ($12k -> $1,000 in Jan 2027)."
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p_indep_2027:
+        age: {2026: 75, 2027: 76}
+        is_ssi_aged_blind_disabled: {2026: true, 2027: true}
+        social_security_disability: {2026-10: 2_000}
+        social_security_disability_reported: {2027: 12_000}
+    marital_units:
+      m1: {members: [p_indep_2027]}
+    households:
+      h1: {members: [p_indep_2027], state_code: {2026: MN, 2027: MN}}
+  output:
+    medicaid_ltss_gross_unearned_income:
+      2026-10: 2_000
+      2027-01: 1_000
