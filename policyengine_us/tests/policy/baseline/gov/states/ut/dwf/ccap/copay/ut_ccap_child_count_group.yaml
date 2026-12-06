@@ -1,7 +1,6 @@
 # Tests for ut_ccap_child_count_group (SPMUnit, MONTH, Enum).
 # Table 4 copayments vary by the number of children receiving the subsidy:
-# one, two, or more than two. The model counts CCAP-eligible children in
-# the SPM unit.
+# one, two, or more than two.
 
 - name: Case 1, one eligible child.
   period: 2026-01
@@ -130,4 +129,77 @@
   output:
     # Zero eligible children map to the one-child column so the copayment
     # lookup stays defined for units that never qualify.
+    ut_ccap_child_count_group: ONE
+
+- name: Case G, the copay counts the child in care.
+  # Set both children's eligibility to isolate the copay column.
+  # One child in care and $32,400 / 12 - $100 - $100 = $2,500 in
+  # countable income put this size-three unit in the $23 column (Table 4).
+  # The benefit is min($12,000 / 12, $900) - $23 = $877.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income:
+          2026: 32_400
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      child:
+        age:
+          2026: 3
+        ut_ccap_provider_type: LICENSED_CENTER
+        ut_ccap_eligible_child: true
+        childcare_hours_per_week:
+          2026: 40
+        pre_subsidy_childcare_expenses:
+          2026: 12_000
+      sibling:
+        age:
+          2026: 8
+        childcare_hours_per_week:
+          2026: 0
+        pre_subsidy_childcare_expenses:
+          2026: 0
+        ut_ccap_eligible_child: true
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling]
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 12_000
+    tax_units:
+      tax_unit:
+        members: [parent, child, sibling]
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code:
+          2026: UT
+  output:
+    ut_ccap_child_count_group: ONE
+    ut_ccap_copay: 23
+    ut_ccap: 877
+
+- name: A zero-hours sibling does not count before October 2024.
+  # Both children are set eligible. Only one needs care, so use column one
+  # from the October 2023 through September 2024 Table 4.
+  period: 2024-09
+  input:
+    people:
+      child:
+        age: {2024: 3}
+        childcare_hours_per_week: {2024: 40}
+        ut_ccap_eligible_child: true
+      sibling:
+        age: {2024: 8}
+        childcare_hours_per_week: {2024: 0}
+        ut_ccap_eligible_child: true
+    spm_units:
+      family: {members: [child, sibling]}
+    households:
+      household:
+        members: [child, sibling]
+        state_code: {2024: UT}
+  output:
     ut_ccap_child_count_group: ONE

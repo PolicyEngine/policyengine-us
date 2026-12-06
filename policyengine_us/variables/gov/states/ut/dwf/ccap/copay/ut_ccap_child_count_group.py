@@ -16,17 +16,21 @@ class ut_ccap_child_count_group(Variable):
     label = "Utah CCAP children receiving subsidy group"
     defined_for = StateCode.UT
     reference = (
-        "https://jobs.utah.gov/Infosource/eligibilitymanual/Tables,_Appendicies,_and_Charts/Tables,_Appendicies,_and_Charts/Table_4_-_Child_Care_Income_Eligibility_and_Co-Payment.htm",
-        "https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R986-700-707",
+        "https://jobs.utah.gov/occ/provider/table1026.pdf#page=1",
+        "https://jobs.utah.gov/Infosource/eligibilitymanual/Obsolete_Policy/Obsolete_Tables,_Appendices,_and_Charts/Table_4/Obsolete_Table_4_(10_01_23_to_09_30_24).htm",
     )
 
     def formula(spm_unit, period, parameters):
-        # The Table 4 copayment columns are keyed by the number of children
-        # receiving a subsidy; eligible children proxy the children in
-        # subsidized care.
-        eligible_children = add(spm_unit, period, ["ut_ccap_eligible_child"])
-        return select(
-            [eligible_children <= 1, eligible_children == 2],
-            [UTCCAPChildCountGroup.ONE, UTCCAPChildCountGroup.TWO],
-            default=UTCCAPChildCountGroup.THREE_PLUS,
-        )
+        person = spm_unit.members
+        eligible = person("ut_ccap_eligible_child", period)
+        weekly_hours = person("ut_ccap_weekly_care_hours", period)
+        eligible_in_care = eligible & (weekly_hours != 0)
+        return _child_count_group(spm_unit.sum(eligible_in_care))
+
+
+def _child_count_group(count):
+    return select(
+        [count <= 1, count == 2],
+        [UTCCAPChildCountGroup.ONE, UTCCAPChildCountGroup.TWO],
+        default=UTCCAPChildCountGroup.THREE_PLUS,
+    )
