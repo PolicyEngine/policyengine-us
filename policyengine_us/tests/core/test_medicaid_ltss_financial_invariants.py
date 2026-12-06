@@ -4519,6 +4519,9 @@ def test_batch6_round10_regressions():
         def generate(self):
             pass
 
+        def load(self, *args, **kwargs):
+            return self.load_dataset()
+
         def load_dataset(self):
             return self.load()
 
@@ -4637,6 +4640,9 @@ def test_batch6_round11_regressions():
 
         def generate(self):
             pass
+
+        def load(self, *args, **kwargs):
+            return self.load_dataset()
 
         def load_dataset(self):
             return self.load()
@@ -14460,9 +14466,10 @@ def test_batch6_round47_regressions():
     ) == ["UNMODELED", "SPECIAL_INCOME", "UNMODELED"]
     del sim_r60_dir
 
-    # Round-61 regressions (P1 + 5 P2s):
-    # P1: KY ongoing shared-room couple with 1 ABD spouse + 1 non-ABD pregnant
-    # spouse with medicaid_category=MEDICALLY_NEEDY returns SPECIAL_INCOME.
+    # Round-61/62 regressions (P1 + 6 P2s):
+    # P1 & R62 P2 #6: KY ongoing shared-room couple with BOTH marital-unit flags
+    # explicitly true: 1 ABD + 1 non-ABD pregnant with medicaid_category=MEDICALLY_NEEDY
+    # returns [SPECIAL_INCOME, SPECIAL_INCOME]; both-ABD control returns [UNMODELED, UNMODELED].
     sim_r61_ky_mn = Simulation(
         situation={
             "people": {
@@ -14486,16 +14493,54 @@ def test_batch6_round47_regressions():
                         "2026-03": False
                     },
                 },
+                "c1": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-03": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-03": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-03": 1},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        "2026-03": False
+                    },
+                },
+                "c2": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-03": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-03": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-03": 1},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        "2026-03": False
+                    },
+                },
             },
-            "marital_units": {"m0": {"members": ["s1", "s2"]}},
-            "households": {"h0": {"members": ["s1", "s2"], "state_code": {YEAR: "KY"}}},
+            "marital_units": {
+                "m0": {
+                    "members": ["s1", "s2"],
+                    "ky_medicaid_ltss_spouses_share_same_room": {"2026-03": True},
+                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility": {
+                        "2026-03": True
+                    },
+                },
+                "m_ctrl": {
+                    "members": ["c1", "c2"],
+                    "ky_medicaid_ltss_spouses_share_same_room": {"2026-03": True},
+                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility": {
+                        "2026-03": True
+                    },
+                },
+            },
+            "households": {
+                "h0": {
+                    "members": ["s1", "s2", "c1", "c2"],
+                    "state_code": {YEAR: "KY"},
+                }
+            },
         }
     )
     assert list(
         sim_r61_ky_mn.calculate(
             "medicaid_ltss_financial_pathway", "2026-03"
         ).decode_to_str()
-    ) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
+    ) == ["SPECIAL_INCOME", "SPECIAL_INCOME", "UNMODELED", "UNMODELED"]
 
     # P2 #1: Snapshot cents deletion invalidates warmed CSRA, resource, and composite screens.
     sim_r61_del = Simulation(
@@ -14645,7 +14690,6 @@ def test_batch6_round47_regressions():
         _csim61.calculate("medicaid_ltss_csra", "2026-07")[:2]
     ) == pytest.approx([50_000.0, 400.0], abs=0.02)
     _rsb61 = _SB61()
-    _rsb61.simulation = _csim61
     _rsim61 = _rsb61.build_from_variables(
         _tbs61,
         {
@@ -14669,6 +14713,13 @@ def test_batch6_round47_regressions():
             },
             "medicaid_ltss_csra": {"2026-03": np.array([50_000.0, 0.0])},
         },
+        simulation=Simulation(
+            situation={
+                "people": {"x": {"is_ssi_aged_blind_disabled": {YEAR: True}}},
+                "marital_units": {"mx": {"members": ["x"]}},
+                "households": {"hx": {"members": ["x"], "state_code": {YEAR: "KY"}}},
+            }
+        ),
     )
     assert list(_rsim61.calculate("medicaid_ltss_csra", "2026-03")) == pytest.approx(
         [50_000.0, 100_000.0], abs=0.02
@@ -14772,5 +14823,279 @@ def test_batch6_round47_regressions():
     assert list(
         _sva61.calculate("medicaid_ltss_va_aid_and_attendance_income", "1900-01")
     ) == pytest.approx([100.0, 200.0], abs=0.01)
-    del sim_r61_ky_mn, sim_r61_del, cl_r61_del, _csim61, _rsim61, _saf61, _sva61
+
+    # Round-62 regressions (all 6 R61 P2s):
+    # R62 P2 #1a: Deleting inherited snapshot cents on a warmed named branch AND
+    # direct Holder.set_input snapshot cents write on default branch invalidate CSRA & eligibility.
+    sim_r62_br = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-03": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-03": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-03": 1},
+                    "medicaid_ltss_has_community_spouse": {"2026-03": True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        "2026-03": True
+                    },
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2026-03": 160_000.0
+                    },
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents": {
+                        "2026-03": 20_000_000
+                    },
+                    "medicaid_ltss_individual_countable_resources": {
+                        "2026-03": 90_000.0
+                    },
+                }
+            },
+            "marital_units": {"m1": {"members": ["p1"]}},
+            "households": {"h1": {"members": ["p1"], "state_code": {YEAR: "KY"}}},
+        }
+    )
+    br_r62 = sim_r62_br.get_branch("br_r62_del")
+    assert float(br_r62.calculate("medicaid_ltss_csra", "2026-03")[0]) == pytest.approx(
+        100_000.0, abs=0.02
+    )
+    assert bool(br_r62.calculate("medicaid_ltss_csra_resource_eligible", "2026-03")[0])
+    assert bool(
+        br_r62.calculate("is_medicaid_ltss_financial_threshold_eligible", "2026-03")[0]
+    )
+    br_r62.get_holder(
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents"
+    ).delete_arrays("2026-03")
+    assert float(br_r62.calculate("medicaid_ltss_csra", "2026-03")[0]) == pytest.approx(
+        80_000.0, abs=0.02
+    )
+    assert not bool(
+        br_r62.calculate("medicaid_ltss_csra_resource_eligible", "2026-03")[0]
+    )
+    assert not bool(
+        br_r62.calculate("is_medicaid_ltss_financial_threshold_eligible", "2026-03")[0]
+    )
+    # Direct Holder.set_input on warmed default branch updates CSRA immediately.
+    sim_r62_def = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-03": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-03": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-03": 1},
+                    "medicaid_ltss_has_community_spouse": {"2026-03": True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        "2026-03": True
+                    },
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2026-03": 160_000.0
+                    },
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents": {
+                        "2026-03": 20_000_000
+                    },
+                }
+            },
+            "marital_units": {"m1": {"members": ["p1"]}},
+            "households": {"h1": {"members": ["p1"], "state_code": {YEAR: "KY"}}},
+        }
+    )
+    assert float(
+        sim_r62_def.calculate("medicaid_ltss_csra", "2026-03")[0]
+    ) == pytest.approx(100_000.0, abs=0.02)
+    sim_r62_def.get_holder(
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents"
+    ).set_input("2026-03", np.array([12_000_000], dtype=np.int64))
+    assert float(
+        sim_r62_def.calculate("medicaid_ltss_csra", "2026-03")[0]
+    ) == pytest.approx(60_000.0, abs=0.02)
+    del sim_r62_def
+
+    # R62 P2 #3: CoreSimulation.build_from_dataset marks _ltss_init_done so live
+    # direct Holder.set_input of [51000, 52000] overwrites old False marker.
+    from pathlib import Path as _Path62
+    from policyengine_core.data import Dataset as _DS62
+    from policyengine_core.simulations.simulation import Simulation as _CoreSim62
+
+    class _MiniDS62(_DS62):
+        name = "mini_b6_r62"
+        label = "Mini B6 R62"
+        data_format = _DS62.TIME_PERIOD_ARRAYS
+        time_period = 2026
+        file_path = _Path62("/tmp/mini_b6_r62_unused.h5")
+
+        def generate(self):
+            pass
+
+        def load(self, *args, **kwargs):
+            return self.load_dataset()
+
+        def load_dataset(self):
+            d = {
+                "person_id": {YEAR: np.array([0, 1])},
+                "state_code": {YEAR: np.array(["KY", "KY"])},
+                "is_ssi_aged_blind_disabled": {YEAR: np.array([True, True])},
+                "medicaid_ltss_setting": {
+                    "2026-03": np.array(["INSTITUTIONAL", "INSTITUTIONAL"])
+                },
+                "medicaid_ltss_waiver": {"2026-03": np.array(["NONE", "NONE"])},
+                "medicaid_ltss_has_community_spouse": {
+                    "2026-03": np.array([True, True])
+                },
+                "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                    "2026-03": np.array([200_000.0, 200_000.0])
+                },
+                "medicaid_ltss_csra_explicit_input_marker": {
+                    "2026-03": np.array([True, False])
+                },
+                "medicaid_ltss_csra": {"2026-03": np.array([50_000.0, 0.0])},
+            }
+            for _ge in _tbs61.group_entities:
+                d[f"{_ge.key}_id"] = {YEAR: np.array([0, 1])}
+                d[f"person_{_ge.key}_id"] = {YEAR: np.array([0, 1])}
+            return d
+
+    _ds_sim62 = _CoreSim62(tax_benefit_system=_tbs61, dataset=_MiniDS62())
+    assert list(_ds_sim62.calculate("medicaid_ltss_csra", "2026-03")) == pytest.approx(
+        [50_000.0, 100_000.0], abs=0.02
+    )
+    _ds_sim62.get_holder("medicaid_ltss_csra").set_input(
+        "2026-03", np.array([51_000.0, 52_000.0], dtype=np.float32)
+    )
+    assert list(_ds_sim62.calculate("medicaid_ltss_csra", "2026-03")) == pytest.approx(
+        [51_000.0, 52_000.0], abs=0.02
+    )
+    del _ds_sim62
+
+    # R62 P2 #1b: Deleting a $700k home-equity override on a warmed simulation
+    # invalidates medicaid_ltss_home_equity_eligible and composite when $800k fallback takes effect.
+    sim_r62_he = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-03": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-03": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-03": 1},
+                    "medicaid_ltss_home_ownership_share": {"2026-03": 1.0},
+                    "medicaid_ltss_home_market_value": {
+                        "2026-02": 800_000.0,
+                        "2026-03": 700_000.0,
+                    },
+                }
+            },
+            "marital_units": {"m1": {"members": ["p1"]}},
+            "households": {"h1": {"members": ["p1"], "state_code": {YEAR: "KY"}}},
+        }
+    )
+    assert bool(
+        sim_r62_he.calculate("medicaid_ltss_home_equity_eligible", "2026-03")[0]
+    )
+    assert bool(
+        sim_r62_he.calculate(
+            "is_medicaid_ltss_financial_threshold_eligible", "2026-03"
+        )[0]
+    )
+    sim_r62_he.get_holder("medicaid_ltss_home_market_value").delete_arrays("2026-03")
+    assert not bool(
+        sim_r62_he.calculate("medicaid_ltss_home_equity_eligible", "2026-03")[0]
+    )
+    assert not bool(
+        sim_r62_he.calculate(
+            "is_medicaid_ltss_financial_threshold_eligible", "2026-03"
+        )[0]
+    )
+
+    # R62 P2 #4: Annual null marker {"2026": None} behaves like omitted marker ([50000, 100000]).
+    _snull62 = Simulation(
+        situation={
+            "people": {
+                "p0": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-03": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-03": "NONE"},
+                    "medicaid_ltss_has_community_spouse": {"2026-03": True},
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2026-03": 200_000.0
+                    },
+                    "medicaid_ltss_csra": {"2026-03": 50_000.0},
+                    "medicaid_ltss_csra_explicit_input_marker": {YEAR: None},
+                },
+                "p1": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-03": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-03": "NONE"},
+                    "medicaid_ltss_has_community_spouse": {"2026-03": True},
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2026-03": 200_000.0
+                    },
+                },
+            },
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"], "state_code": {YEAR: "KY"}},
+                "h1": {"members": ["p1"], "state_code": {YEAR: "KY"}},
+            },
+        }
+    )
+    assert list(_snull62.calculate("medicaid_ltss_csra", "2026-03")) == pytest.approx(
+        [50_000.0, 100_000.0], abs=0.02
+    )
+
+    # R62 P2 #5: Shadowed CSRA axis never erases genuine January 1900 VA sweep in either order.
+    for _va_first in (True, False):
+        _ax_va = [
+            {
+                "name": "medicaid_ltss_va_aid_and_attendance_income",
+                "period": "1900-01",
+                "min": 100,
+                "max": 200,
+                "count": 2,
+            }
+        ]
+        _ax_csra = [
+            {
+                "name": "medicaid_ltss_csra",
+                "period": YEAR,
+                "min": 40_000,
+                "max": 60_000,
+                "count": 2,
+            }
+        ]
+        _s1900 = Simulation(
+            situation={
+                "people": {
+                    "p0": {
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                        "medicaid_ltss_csra": {
+                            f"{YEAR}-{m:02d}": 50_000.0 for m in range(1, 13)
+                        },
+                    }
+                },
+                "marital_units": {"m0": {"members": ["p0"]}},
+                "households": {"h0": {"members": ["p0"], "state_code": {YEAR: "KY"}}},
+                "axes": [_ax_va, _ax_csra] if _va_first else [_ax_csra, _ax_va],
+            }
+        )
+        _va_vals = sorted(
+            float(x)
+            for x in _s1900.calculate(
+                "medicaid_ltss_va_aid_and_attendance_income", "1900-01"
+            )
+        )
+        assert _va_vals == pytest.approx([100.0, 100.0, 200.0, 200.0], abs=0.01)
+        del _s1900
+
+    del (
+        sim_r61_ky_mn,
+        sim_r61_del,
+        cl_r61_del,
+        _csim61,
+        _rsim61,
+        _saf61,
+        _sva61,
+        br_r62,
+        sim_r62_br,
+        sim_r62_he,
+        _snull62,
+    )
     gc.collect()

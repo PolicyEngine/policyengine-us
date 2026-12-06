@@ -138,7 +138,9 @@ class UnreformedBuild:
 
 
 _PENDING_LTCI_MULTIDIM = ContextVar("_pe_us_pending_ltci_multidim", default=None)
-_HAS_CSRA_SENTINEL = ContextVar("_ltss_has_csra_sentinel", default=False)
+_CSRA_SENTINEL_PERIOD = ContextVar("_ltss_csra_sentinel_period", default=None)
+_IN_CSRA_BUILD = ContextVar("_ltss_in_csra_build", default=False)
+_IN_CSRA_CALC = ContextVar("_ltss_in_csra_calc", default=False)
 
 
 def _core_latest_input_key(p_obj, def_period="month"):
@@ -228,12 +230,8 @@ def _is_valid_ltci_axis(ax, n_people):
 
 
 def _install_ltci_multidim_hook():
+    from policyengine_core.simulations.simulation import Simulation as CoreSimBuild
     from policyengine_core.simulations.simulation_builder import SimulationBuilder
-
-    from contextvars import ContextVar as _CSRA_CV
-
-    _IN_CSRA_BUILD = _CSRA_CV("_ltss_in_csra_build", default=False)
-    _IN_CSRA_CALC = _CSRA_CV("_ltss_in_csra_calc", default=False)
 
     orig_build = SimulationBuilder.build_from_entities
     if not getattr(orig_build, "_clears_ltci_multidim", False):
@@ -247,7 +245,7 @@ def _install_ltci_multidim_hook():
             finally:
                 _IN_CSRA_BUILD.reset(tok_b)
                 _PENDING_LTCI_MULTIDIM.set(None)
-                _HAS_CSRA_SENTINEL.set(False)
+                _CSRA_SENTINEL_PERIOD.set(None)
             if sim is not None:
                 sim._ltss_init_done = True
                 if isinstance(raw_input, dict):
@@ -277,7 +275,7 @@ def _install_ltci_multidim_hook():
                 sim = orig_build_vars(self, *args, **kwargs)
             finally:
                 _IN_CSRA_BUILD.reset(tok_bv)
-                _HAS_CSRA_SENTINEL.set(False)
+                _CSRA_SENTINEL_PERIOD.set(None)
             if sim is not None:
                 sim._ltss_init_done = True
             return sim
@@ -285,7 +283,7 @@ def _install_ltci_multidim_hook():
         wrapped_build_from_variables._tracks_ltss_csra_build = True
         SimulationBuilder.build_from_variables = wrapped_build_from_variables
 
-    orig_build_ds = getattr(SimulationBuilder, "build_from_dataset", None)
+    orig_build_ds = getattr(CoreSimBuild, "build_from_dataset", None)
     if callable(orig_build_ds) and not getattr(
         orig_build_ds, "_tracks_ltss_csra_build", False
     ):
@@ -294,16 +292,17 @@ def _install_ltci_multidim_hook():
         def wrapped_build_from_dataset(self, *args, **kwargs):
             tok_bd = _IN_CSRA_BUILD.set(True)
             try:
-                sim = orig_build_ds(self, *args, **kwargs)
+                res_ds = orig_build_ds(self, *args, **kwargs)
             finally:
                 _IN_CSRA_BUILD.reset(tok_bd)
-                _HAS_CSRA_SENTINEL.set(False)
-            if sim is not None:
-                sim._ltss_init_done = True
-            return sim
+                _CSRA_SENTINEL_PERIOD.set(None)
+            self._ltss_init_done = True
+            if res_ds is not None and res_ds is not self:
+                res_ds._ltss_init_done = True
+            return res_ds
 
         wrapped_build_from_dataset._tracks_ltss_csra_build = True
-        SimulationBuilder.build_from_dataset = wrapped_build_from_dataset
+        CoreSimBuild.build_from_dataset = wrapped_build_from_dataset
 
     from policyengine_core.holders.holder import Holder
 
@@ -392,12 +391,18 @@ def _install_ltci_multidim_hook():
         fc = getattr(sim_i, "_fast_cache", None)
         if isinstance(fc, dict):
             fc.clear()
+        sim_bn = getattr(sim_i, "branch_name", "default")
+        target_bns = {branch_name, sim_bn}
         # Clear any derived-only cached periods on medicaid_ltss_csra and its
-        # direct LTSS dependents so direct holder writes/deletes never leave
-        # stale derived results on warmed simulations.
+        # direct LTSS dependents across both the explicit and active branch
+        # names so direct holder writes/deletes never leave stale derived
+        # results on warmed default or named branches.
         for dep_v in (
             "medicaid_ltss_csra",
             "medicaid_ltss_csra_resource_eligible",
+            "medicaid_ltss_home_equity_eligible",
+            "medicaid_ltss_financial_pathway",
+            "is_medicaid_ltss_income_eligible",
             "is_medicaid_ltss_financial_threshold_eligible",
         ):
             try:
@@ -406,16 +411,17 @@ def _install_ltci_multidim_hook():
                 dh = None
             if dh is None:
                 continue
-            try:
-                in_ps = set(dh.get_input_periods(branch_name=branch_name))
-                kn_ps = set(dh.get_known_periods(branch_name=branch_name))
-            except Exception:
-                continue
-            for p_d in kn_ps - in_ps:
+            for t_bn in target_bns:
                 try:
-                    orig_h_del(dh, p_d, branch_name=branch_name)
+                    in_ps = set(dh.get_input_periods(branch_name=t_bn))
+                    kn_ps = set(dh.get_known_periods(branch_name=t_bn))
                 except Exception:
-                    pass
+                    continue
+                for p_d in kn_ps - in_ps:
+                    try:
+                        orig_h_del(dh, p_d, branch_name=t_bn)
+                    except Exception:
+                        pass
 
     orig_h_set_input = Holder.set_input
     if not getattr(orig_h_set_input, "_ltss_csra_cache_inv", False):
@@ -501,6 +507,10 @@ def _install_ltci_multidim_hook():
                     except Exception:
                         pass
                 _invalidate_csra_sim_caches(self, branch_name=branch_name)
+            elif isinstance(v_name_s, str) and (
+                v_name_s.startswith("medicaid_ltss_") or "_medicaid_ltss_" in v_name_s
+            ):
+                _invalidate_csra_sim_caches(self, branch_name=branch_name)
             return res
 
         wrapped_h_set_input._ltss_csra_cache_inv = True
@@ -538,7 +548,9 @@ def _install_ltci_multidim_hook():
                 except Exception:
                     pass
                 _invalidate_csra_sim_caches(self, branch_name=bn_d)
-            elif isinstance(v_name_d, str) and v_name_d.startswith("medicaid_ltss_"):
+            elif isinstance(v_name_d, str) and (
+                v_name_d.startswith("medicaid_ltss_") or "_medicaid_ltss_" in v_name_d
+            ):
                 _invalidate_csra_sim_caches(self, branch_name=bn_d)
             return res
 
@@ -627,15 +639,16 @@ def _install_ltci_multidim_hook():
     @wraps(orig_expand)
     def wrapped_expand_axes(self, *args, **kwargs):
         pending_payload = _PENDING_LTCI_MULTIDIM.get()
+        sentinel_p = _CSRA_SENTINEL_PERIOD.get()
         if pending_payload is None:
             result_np = orig_expand(self, *args, **kwargs)
-            if _HAS_CSRA_SENTINEL.get():
-                _HAS_CSRA_SENTINEL.set(False)
+            if sentinel_p is not None:
+                _CSRA_SENTINEL_PERIOD.set(None)
                 _csra_ph = self.input_buffer.get(
                     "medicaid_ltss_va_aid_and_attendance_income"
                 )
-                if isinstance(_csra_ph, dict) and "1900-01" in _csra_ph:
-                    _csra_ph.pop("1900-01", None)
+                if isinstance(_csra_ph, dict) and sentinel_p in _csra_ph:
+                    _csra_ph.pop(sentinel_p, None)
                     if not _csra_ph:
                         self.input_buffer.pop(
                             "medicaid_ltss_va_aid_and_attendance_income", None
@@ -644,13 +657,13 @@ def _install_ltci_multidim_hook():
         _PENDING_LTCI_MULTIDIM.set(None)
         expected_sig, pending = pending_payload
         result = orig_expand(self, *args, **kwargs)
-        if _HAS_CSRA_SENTINEL.get():
-            _HAS_CSRA_SENTINEL.set(False)
+        if sentinel_p is not None:
+            _CSRA_SENTINEL_PERIOD.set(None)
             _csra_ph2 = self.input_buffer.get(
                 "medicaid_ltss_va_aid_and_attendance_income"
             )
-            if isinstance(_csra_ph2, dict) and "1900-01" in _csra_ph2:
-                _csra_ph2.pop("1900-01", None)
+            if isinstance(_csra_ph2, dict) and sentinel_p in _csra_ph2:
+                _csra_ph2.pop(sentinel_p, None)
                 if not _csra_ph2:
                     self.input_buffer.pop(
                         "medicaid_ltss_va_aid_and_attendance_income", None
@@ -2058,14 +2071,46 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                     # expression strings like "45000 + 1".
                                     ax0 = dim_c[0]
                                     ax_const = dict(ax0)
+                                    va_used_ps = set()
+                                    for _d_chk in axes_list:
+                                        if isinstance(_d_chk, list):
+                                            for _a_chk in _d_chk:
+                                                if (
+                                                    isinstance(_a_chk, dict)
+                                                    and _a_chk.get("name")
+                                                    == "medicaid_ltss_va_aid_and_attendance_income"
+                                                ):
+                                                    _ap_chk = _a_chk.get("period")
+                                                    if _ap_chk is not None:
+                                                        va_used_ps.add(str(_ap_chk))
+                                    for _pd_chk in people.values():
+                                        if isinstance(_pd_chk, dict):
+                                            _va_v = _pd_chk.get(
+                                                "medicaid_ltss_va_aid_and_attendance_income"
+                                            )
+                                            if isinstance(_va_v, dict):
+                                                va_used_ps.update(
+                                                    str(_vk) for _vk in _va_v
+                                                )
+                                    sent_p = None
+                                    for _yr_s in range(1900, 1800, -1):
+                                        for _mo_s in range(1, 13):
+                                            _cand_s = f"{_yr_s:04d}-{_mo_s:02d}"
+                                            if _cand_s not in va_used_ps:
+                                                sent_p = _cand_s
+                                                break
+                                        if sent_p is not None:
+                                            break
+                                    if sent_p is None:
+                                        sent_p = "1800-01"
                                     ax_const["name"] = (
                                         "medicaid_ltss_va_aid_and_attendance_income"
                                     )
-                                    ax_const["period"] = "1900-01"
+                                    ax_const["period"] = sent_p
                                     ax_const["min"] = 0.0
                                     ax_const["max"] = 0.0
                                     new_dim_c.append(ax_const)
-                                    _HAS_CSRA_SENTINEL.set(True)
+                                    _CSRA_SENTINEL_PERIOD.set(sent_p)
                                 new_csra_axes.append(new_dim_c)
                             if csra_ax_changed:
                                 axes_list = new_csra_axes
@@ -2105,6 +2150,8 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                             # first, then let exact month keys override them.
                             _exact_m_entries = []
                             for mk_k, mk_v in raw_m_val.items():
+                                if mk_v is None:
+                                    continue
                                 try:
                                     mk_p = pe_periods.period(str(mk_k))
                                     mk_ck = str(mk_p)
@@ -3016,6 +3063,8 @@ def _fill_ltci_reformed_missing_rows(simulation, super_set_input):
 
 def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
     """Shared LTSS post-set_input marker sync and cache invalidation for Simulation & Microsimulation."""
+    if _IN_CSRA_BUILD.get():
+        return
     if not (
         getattr(simulation, "_ltss_init_done", False)
         or getattr(simulation, "parent_branch", None) is not None
