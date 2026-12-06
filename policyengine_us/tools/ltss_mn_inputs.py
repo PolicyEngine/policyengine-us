@@ -1420,6 +1420,38 @@ def eval_reformed_sparse_var_core(
                                                     if isinstance(
                                                         tv_def, (int, float, np.number)
                                                     ) and not isinstance(tv_def, bool):
+                                                        tv_ent_k = getattr(
+                                                            getattr(tv, "entity", None),
+                                                            "key",
+                                                            None,
+                                                        )
+                                                        if (
+                                                            tv_ent_k is not None
+                                                            and tv_ent_k
+                                                            != self._wrapped.entity.key
+                                                            and tv_ent_k
+                                                            in sim.populations
+                                                        ):
+                                                            tv_def_arr = np.full(
+                                                                sim.populations[
+                                                                    tv_ent_k
+                                                                ].count,
+                                                                float(tv_def),
+                                                                dtype=np.float64,
+                                                            )
+                                                            g_tot = (
+                                                                g_tot
+                                                                + sgn
+                                                                * np.asarray(
+                                                                    sim.map_result(
+                                                                        tv_def_arr,
+                                                                        tv_ent_k,
+                                                                        self._wrapped.entity.key,
+                                                                    ),
+                                                                    dtype=np.float64,
+                                                                )
+                                                            )
+                                                            continue
                                                         g_tot = g_tot + sgn * float(
                                                             tv_def
                                                         )
@@ -1449,10 +1481,76 @@ def eval_reformed_sparse_var_core(
                                                         t_p = gp_eff.get_subperiods(
                                                             pe_periods.MONTH
                                                         )[-1]
-                                                g_tot = g_tot + sgn * np.asarray(
-                                                    g_proxy(tn, t_p, options=t_opts),
-                                                    dtype=np.float64,
+                                                tv_ent_k = (
+                                                    getattr(
+                                                        getattr(tv, "entity", None),
+                                                        "key",
+                                                        None,
+                                                    )
+                                                    if tv is not None
+                                                    else None
                                                 )
+                                                if (
+                                                    tv_ent_k is not None
+                                                    and tv_ent_k
+                                                    != self._wrapped.entity.key
+                                                ):
+                                                    if tv_ent_k == "person":
+                                                        _sub_p = _make_sparse_proxy(
+                                                            person,
+                                                            _visiting=_visiting
+                                                            | {variable_name},
+                                                        )
+                                                        _sub_arr = np.asarray(
+                                                            _sub_p(
+                                                                tn,
+                                                                t_p,
+                                                                options=t_opts,
+                                                            ),
+                                                            dtype=np.float64,
+                                                        )
+                                                    elif tv_ent_k in sim.populations:
+                                                        _sub_g = (
+                                                            _make_sparse_group_proxy(
+                                                                sim.populations[
+                                                                    tv_ent_k
+                                                                ],
+                                                                _visiting=_visiting
+                                                                | {variable_name},
+                                                            )
+                                                        )
+                                                        _sub_arr = np.asarray(
+                                                            _sub_g(
+                                                                tn,
+                                                                t_p,
+                                                                options=t_opts,
+                                                            ),
+                                                            dtype=np.float64,
+                                                        )
+                                                    else:
+                                                        _sub_arr = np.asarray(
+                                                            sim.calculate(
+                                                                tn,
+                                                                t_p,
+                                                                decode_enums=False,
+                                                            ),
+                                                            dtype=np.float64,
+                                                        )
+                                                    g_tot = g_tot + sgn * np.asarray(
+                                                        sim.map_result(
+                                                            _sub_arr,
+                                                            tv_ent_k,
+                                                            self._wrapped.entity.key,
+                                                        ),
+                                                        dtype=np.float64,
+                                                    )
+                                                else:
+                                                    g_tot = g_tot + sgn * np.asarray(
+                                                        g_proxy(
+                                                            tn, t_p, options=t_opts
+                                                        ),
+                                                        dtype=np.float64,
+                                                    )
                                         g_arr = (
                                             (g_tot > 0).astype(bool)
                                             if g_dtype is bool
@@ -1476,10 +1574,17 @@ def eval_reformed_sparse_var_core(
                                             getattr(gv, "quantity_type", None)
                                             == _QT_g.FLOW
                                         ):
+                                            g_flow_dtype = (
+                                                np.float32
+                                                if np.issubdtype(
+                                                    np.dtype(g_dtype), np.integer
+                                                )
+                                                else g_dtype
+                                            )
                                             g_arr = (
                                                 g_arr.astype(np.float64)
                                                 * (float(gp.size) / 12.0)
-                                            ).astype(g_dtype)
+                                            ).astype(g_flow_dtype)
                                     return g_arr
                 return self._wrapped(variable_name, period, options, *a_req, **kw_req)
 

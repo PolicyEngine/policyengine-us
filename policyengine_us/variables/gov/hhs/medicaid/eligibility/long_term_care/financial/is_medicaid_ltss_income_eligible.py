@@ -4765,7 +4765,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                             _ci_row_is_passthrough = (st_t == st_vals.MD) & (
                                 (~_md_rows_pt)
                                 | np.isclose(
-                                    _reformed_md_ci,
+                                    _recover_cents(_reformed_md_ci),
                                     _ind_ci_pt,
                                     rtol=0.0,
                                     atol=1e-4,
@@ -6003,7 +6003,10 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 )
                             )
                             t_ci_pt_row = np.isclose(
-                                _t_ref_ci, _t_ind_val, rtol=0.0, atol=1e-4
+                                _recover_cents(_t_ref_ci),
+                                _t_ind_val,
+                                rtol=0.0,
+                                atol=1e-4,
                             )
                     return (
                         t_ci_ov
@@ -6158,8 +6161,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                             mp,
                         )
                     )
+                    non_bank_id = np.maximum(raw_i - bank_i, 0.0) + raw_d
                     min_bank_ovl = np.minimum(
-                        bank_i, np.maximum(fed_id_excl - raw_d, 0.0)
+                        bank_i, np.maximum(fed_id_excl - non_bank_id, 0.0)
                     )
                     max_bank_ovl = np.minimum(bank_i, np.minimum(raw_i, fed_id_excl))
                     bank_ovl_eff = np.where(

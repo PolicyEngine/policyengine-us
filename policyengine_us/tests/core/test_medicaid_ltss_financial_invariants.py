@@ -21737,7 +21737,8 @@ def test_batch10_round24_regressions():
     del sim_r32_null
 
     # 2. P1 #2: Pure aggregate identity reform honors both forms of June individual
-    # override when tracking MD's 6-month $60 irregular-income cap.
+    # override when tracking MD's 6-month $200 irregular-income cap
+    # (COMAR 10.09.24.07J(26)).
     sim_r32_md_jun = Simulation(
         reform=_MdPureIdentityReformR29,
         situation={
@@ -22038,6 +22039,210 @@ def test_batch10_round24_regressions():
         called_vars=set(),
     )
     assert list(out_r32_hh) == pytest.approx([72.0], abs=0.01)
+
+    # Round-33 P1 #1, P1 #2, P2 #3, P2 #4 regressions:
+    # (a) Declarative MD identity reform adds=["medicaid_ltss_individual_countable_income"]
+    # preserves exact cent-boundary seasonal & ABD results and June lookback at $3,000.11.
+    class _MdDeclIdentityR33(Reform):
+        def apply(self):
+            class medicaid_ltss_countable_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                adds = ["medicaid_ltss_individual_countable_income"]
+
+            self.update_variable(medicaid_ltss_countable_income)
+
+    sim_r33_decl = Simulation(
+        reform=_MdDeclIdentityR33,
+        situation={
+            "people": {
+                "p_seas": {
+                    "age": {YEAR: 70},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.11},
+                    "md_medicaid_ltss_annual_seasonal_or_irregular_earned_income": {
+                        YEAR: 12_000.0
+                    },
+                    "medicaid_ltss_cost_of_care": {PERIOD: 3_000.0},
+                    "medicaid_ltss_individual_countable_resources": {PERIOD: 1_000.0},
+                },
+                "p_abd": {
+                    "age": {YEAR: 70},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.11},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_900.0},
+                    "medicaid_ltss_individual_countable_resources": {PERIOD: 1_000.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["p_seas"]},
+                "m2": {"members": ["p_abd"]},
+            },
+            "households": {
+                "h1": {"members": ["p_seas"], "state_code": {YEAR: "MD"}},
+                "h2": {"members": ["p_abd"], "state_code": {YEAR: "MD"}},
+            },
+        },
+    )
+    assert list(sim_r33_decl.calculate("is_medicaid_ltss_income_eligible", PERIOD)) == [
+        False,
+        True,
+    ]
+    del sim_r33_decl
+
+    # (b) Independent MD bank interest ($100) + federally excluded non-bank bond
+    # interest ($100) with explicit overlap=$0 both exclude ($2,671 <= $2,750 -> True).
+    sim_r33_bank = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {YEAR: 70},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
+                    "medicaid_ltss_interest_income": {PERIOD: 200.0},
+                    "medicaid_ltss_countable_interest_and_dividend_income": {
+                        PERIOD: 100.0
+                    },
+                    "md_medicaid_ltss_excluded_bank_interest": {PERIOD: 100.0},
+                    "md_medicaid_ltss_excluded_bank_interest_overlapping_federal_exclusion": {
+                        PERIOD: 0.0
+                    },
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_750.0},
+                    "medicaid_ltss_individual_countable_resources": {PERIOD: 1_000.0},
+                }
+            },
+            "marital_units": {"m1": {"members": ["p1"]}},
+            "households": {"h1": {"members": ["p1"], "state_code": {YEAR: "MD"}}},
+        }
+    )
+    assert (
+        bool(sim_r33_bank.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+        is True
+    )
+    del sim_r33_bank
+
+    # (c) Sparse Household proxy preserves fractional annual int FLOW (5/12 > 0),
+    # cross-entity TaxUnit STOCK adds ($42), and neutralized Person STOCK default
+    # aggregated across all household members ($5 * 2 = $10).
+    from policyengine_us.model_api import TaxUnit
+
+    class _HhCrossEntityR33(Reform):
+        def apply(self):
+            class _r33_hh_gate(Variable):
+                label = "R33 HH gate"
+                value_type = bool
+                entity = Household
+                definition_period = YEAR_UNIT
+                default_value = False
+
+            class _r33_hh_gate_true(Variable):
+                label = "R33 HH gate true"
+                value_type = bool
+                entity = Household
+                definition_period = YEAR_UNIT
+                default_value = True
+
+            class _r33_int_flow(Variable):
+                label = "R33 annual int flow"
+                value_type = int
+                entity = Household
+                definition_period = YEAR_UNIT
+                quantity_type = QuantityType.FLOW
+                defined_for = "_r33_hh_gate"
+                default_value = 5
+
+                def formula(household, period, parameters):
+                    return household.filled_array(99)
+
+            class _r33_tu_stock(Variable):
+                label = "R33 TU stock"
+                value_type = float
+                entity = TaxUnit
+                definition_period = MONTH
+                quantity_type = QuantityType.STOCK
+                default_value = 42.0
+
+                def formula(tax_unit, period, parameters):
+                    return tax_unit.filled_array(42.0)
+
+            class _r33_hh_tu_adds(Variable):
+                label = "R33 HH TU adds"
+                value_type = float
+                entity = Household
+                definition_period = YEAR_UNIT
+                adds = ["_r33_tu_stock"]
+                defined_for = "_r33_hh_gate_true"
+
+            class _r33_p_abol(Variable):
+                label = "R33 P abolished"
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                quantity_type = QuantityType.STOCK
+                default_value = 5.0
+
+                def formula(person, period, parameters):
+                    return person.filled_array(99.0)
+
+            class _r33_hh_p_adds(Variable):
+                label = "R33 HH P adds"
+                value_type = float
+                entity = Household
+                definition_period = YEAR_UNIT
+                adds = ["_r33_p_abol"]
+                defined_for = "_r33_hh_gate_true"
+
+            class medicaid_ltss_individual_countable_income(Variable):
+                label = "R33 reformed ind CI"
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+
+                def formula(person, period, parameters):
+                    v_flow = person.household("_r33_int_flow", period)
+                    v_tu = person.household("_r33_hh_tu_adds", period.this_year)
+                    v_pa = person.household("_r33_hh_p_adds", period.this_year)
+                    return np.where(v_flow > 0, 1_000.0, 0.0) + v_tu + v_pa
+
+            for cls in (
+                _r33_hh_gate,
+                _r33_hh_gate_true,
+                _r33_int_flow,
+                _r33_tu_stock,
+                _r33_hh_tu_adds,
+                _r33_p_abol,
+                _r33_hh_p_adds,
+            ):
+                if cls.__name__ not in self.variables:
+                    self.add_variable(cls)
+            self.neutralize_variable("_r33_p_abol")
+            self.update_variable(medicaid_ltss_individual_countable_income)
+
+    sim_r33_hh = Simulation(
+        reform=_HhCrossEntityR33,
+        situation={
+            "people": {"p1": {"age": {YEAR: 70}}, "p2": {"age": {YEAR: 70}}},
+            "marital_units": {
+                "m1": {"members": ["p1"]},
+                "m2": {"members": ["p2"]},
+            },
+            "households": {"h1": {"members": ["p1", "p2"], "state_code": {YEAR: "MD"}}},
+        },
+    )
+    out_r33_hh = eval_reformed_sparse_var_core(
+        sim_r33_hh.populations["person"],
+        periods.period(PERIOD),
+        sim_r33_hh.tax_benefit_system.parameters,
+        "medicaid_ltss_individual_countable_income",
+        nonnegative=False,
+        called_vars=set(),
+    )
+    assert list(out_r33_hh) == pytest.approx([1_052.0, 1_052.0], abs=0.01)
+    del sim_r33_hh
     del sim_r32_hh
 
     class _HhProxyAbolR32(Reform):
