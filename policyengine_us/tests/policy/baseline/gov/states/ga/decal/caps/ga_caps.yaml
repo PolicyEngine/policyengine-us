@@ -1,5 +1,6 @@
 # GA CAPS benefit
-# Subsidy = max(min(expenses, sum_of_max_rates) - fee, 0) * (1 + weighted_quality_bonus_rate)
+# The base payment includes published-rate charges for qualifying children in DFCS custody.
+# It caps the remaining charges at the sum of the other children's schedule rates.
 #
 # 2026 FPG (Contiguous US):
 #   first_person = 15,960, additional = 5,680
@@ -530,3 +531,271 @@
     # base = min(5,000, 151.67) = $151.67 (capped at max, not expenses)
     # net_base = max(151.67 - 203.67, 0) = $0 (fee exceeds the capped base)
     ga_caps: 0
+
+- name: Case 13, published rates apply to eligible children in DFCS custody at licensed providers.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      custody_center: &custody_center
+        age: {2026: 4}
+        immigration_status: {2026: CITIZEN}
+        is_in_foster_care: true
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: ONE_STAR
+      custody_informal:
+        <<: *custody_center
+        ga_caps_provider_type: INFORMAL
+      ordinary_center: &ordinary_center
+        <<: *custody_center
+        is_in_foster_care: false
+      mixed_parent: {age: {2026: 35}, immigration_status: {2026: CITIZEN}}
+      mixed_custody: *custody_center
+      mixed_ordinary: *ordinary_center
+      custody_family:
+        <<: *custody_center
+        ga_caps_provider_type: FAMILY
+      ineligible_parent: {age: {2026: 35}, immigration_status: {2026: CITIZEN}}
+      ineligible_custody:
+        <<: *custody_center
+        immigration_status: {2026: UNDOCUMENTED}
+      eligible_sibling: *ordinary_center
+    tax_units:
+      center: {members: &center_members [custody_center]}
+      informal: {members: &informal_members [custody_informal]}
+      ordinary: {members: &ordinary_members [ordinary_center]}
+      mixed: {members: &mixed_members [mixed_parent, mixed_custody, mixed_ordinary]}
+      family: {members: &family_members [custody_family]}
+      ineligible: {members: &ineligible_members [ineligible_parent, ineligible_custody, eligible_sibling]}
+    spm_units:
+      center:
+        <<: &one_child_expense
+          meets_ccdf_activity_test: {2026: true}
+          spm_unit_pre_subsidy_childcare_expenses: {2026: 15_600}
+        members: *center_members
+      informal:
+        <<: *one_child_expense
+        members: *informal_members
+      ordinary:
+        <<: *one_child_expense
+        members: *ordinary_members
+      mixed:
+        <<: &two_child_expense
+          meets_ccdf_activity_test: {2026: true}
+          spm_unit_pre_subsidy_childcare_expenses: {2026: 31_200}
+        members: *mixed_members
+      family:
+        <<: *one_child_expense
+        members: *family_members
+      ineligible:
+        <<: *two_child_expense
+        members: *ineligible_members
+    households:
+      center:
+        <<: &fulton
+          state_code: {2026: GA}
+          county_str: {2026: FULTON_COUNTY_GA}
+        members: *center_members
+      informal:
+        <<: *fulton
+        members: *informal_members
+      ordinary:
+        <<: *fulton
+        members: *ordinary_members
+      mixed:
+        <<: *fulton
+        members: *mixed_members
+      family:
+        <<: *fulton
+        members: *family_members
+      ineligible:
+        <<: *fulton
+        members: *ineligible_members
+  output:
+    ga_caps_eligible: [true, true, true, true, true, true]
+    ga_caps_family_fee: [0, 0, 0, 0, 0, 0]
+    # One star adds 0%. Licensed care in custody pays $300 * 52 / 12 = $1,300.
+    # Informal care is capped at $180 * 52 / 12 = $780.
+    # A center outside custody is capped at $221 * 52 / 12 = $957.67.
+    # The mixed unit divides $600/week equally. It receives
+    # ($300 + $221) * 52 / 12 = $2,257.67.
+    # The ineligible custody child receives $0. The eligible sibling's
+    # center rate is $221 * 52 / 12 = $957.67.
+    ga_caps: [1_300, 780, 957.67, 2_257.67, 1_300, 957.67]
+
+- name: A sibling above the CAPS age limit does not absorb a custody child's bill.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input: &custody_with_older_sibling
+    people:
+      parent: &parent {age: {2026: 35}, immigration_status: {2026: CITIZEN}}
+      custody:
+        <<: *custody_center
+        is_in_foster_care:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      sibling: {<<: *ordinary_center, age: {2026: 16}}
+    tax_units:
+      family: {members: &custody_members [parent, custody, sibling]}
+    spm_units:
+      family: {<<: *one_child_expense, members: *custody_members}
+    households:
+      home: {<<: *fulton, members: *custody_members}
+  output:
+    # Only the custody child can receive CAPS. $15,600 / 12 = $1,300.
+    ga_caps: 1_300
+    # The same charge and payment recur every month. $1,300 * 12 = $15,600.
+    ga_child_care_subsidies: {2026: 15_600}
+    child_care_subsidies: {2026: 15_600}
+    household_child_care_subsidies: {2026: 15_600}
+    # The annual subsidy covers the full tuition. $15,600 - $15,600 = $0.
+    childcare_expenses: {2026: 0}
+
+- name: An ineligible custody child's reported bill does not subsidize a sibling.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    <<: *custody_with_older_sibling
+    people:
+      parent: *parent
+      custody:
+        <<: *custody_center
+        immigration_status: {2026: UNDOCUMENTED}
+        pre_subsidy_childcare_expenses: {2026: 15_600}
+      sibling:
+        <<: *ordinary_center
+        pre_subsidy_childcare_expenses: {2026: 5_200}
+    spm_units:
+      family:
+        <<: *one_child_expense
+        members: *custody_members
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 20_800}
+  output:
+    # The sibling's $100/week charge is below the $221/week cap.
+    # The ineligible bill pays $0. $100 * 52 / 12 = $433.33.
+    ga_caps: 433.33
+
+- name: The quality add-on uses each provider's own base payment.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input: &custody_with_rated_providers
+    <<: *custody_with_older_sibling
+    people:
+      parent: *parent
+      custody: {<<: *custody_center, ga_caps_quality_rating: THREE_STAR}
+      sibling: *ordinary_center
+    spm_units:
+      family: {<<: *two_child_expense, members: *custody_members}
+  output:
+    # Each child incurs $300/week. Only the custody child's provider earns 10%.
+    # ($300 * 1.10 + $221) * 52 / 12 = $2,387.67.
+    ga_caps: 2_387.67
+
+- name: The quality add-on uses the ordinary provider's base after its fee.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    <<: *custody_with_rated_providers
+    people:
+      parent: *parent
+      custody: *custody_center
+      sibling: {<<: *ordinary_center, ga_caps_quality_rating: THREE_STAR}
+    spm_units:
+      family:
+        <<: *two_child_expense
+        members: *custody_members
+        ga_caps_family_fee: 173.33333
+  output:
+    # The $40/week fee reduces the ordinary provider's $221 base.
+    # The custody provider keeps its $300 base and earns no add-on.
+    # ($300 + ($221 - $40) * 1.10) * 52 / 12 = $2,162.77.
+    ga_caps: 2_162.77
+
+- name: A participating license-exempt facility receives its published rate.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    <<: *custody_with_older_sibling
+    people:
+      parent: *parent
+      custody: {<<: *custody_center, ga_caps_provider_type: LICENSE_EXEMPT}
+      sibling: {<<: *ordinary_center, age: {2026: 16}}
+  output:
+    # The participating facility bills its published $300/week.
+    # $300 * 52 / 12 = $1,300.
+    ga_caps: 1_300
+
+- name: An informal provider uses the negotiated rate starting with approval.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    <<: *custody_with_older_sibling
+    people:
+      parent: *parent
+      custody:
+        <<: *custody_center
+        ga_caps_provider_type: {2026-10: INFORMAL, 2026-11: INFORMAL}
+        is_in_foster_care: {2026-10: true, 2026-11: true}
+        ga_caps_dfcs_weekly_rate: {2026-11: 300}
+      sibling: {<<: *ordinary_center, age: {2026: 16}}
+    spm_units:
+      family:
+        <<: *one_child_expense
+        members: *custody_members
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 16_640}
+  output:
+    # On a $320/week bill, the default $180 cap pays $180 * 52 / 12 = $780.
+    # The approved $300 cap pays $300 * 52 / 12 = $1,300.
+    ga_caps: {2026-10: 780, 2026-11: 1_300}
+
+- name: The supplied full-time weekly ceiling caps combined custody care.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    <<: *custody_with_older_sibling
+    people:
+      parent: *parent
+      custody: {<<: *custody_center, ga_caps_dfcs_weekly_rate: 300}
+      sibling: {<<: *ordinary_center, age: {2026: 16}}
+    spm_units:
+      family:
+        <<: *one_child_expense
+        members: *custody_members
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 18_200}
+  output:
+    # Mixed services bill $350 in a typical week. The authorized full-time
+    # rate caps the combined amount at $300 * 52 / 12 = $1,300.
+    ga_caps: 1_300
+
+- name: The published rate begins at the purchase chapter's effective date.
+  period: 2016-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      custody:
+        age: {2016: 4}
+        immigration_status: {2016: CITIZEN}
+        is_in_foster_care: {2016-09: true, 2016-10: true}
+        ga_caps_maximum_weekly_benefit: {2016-09: 221, 2016-10: 221}
+    spm_units:
+      family:
+        members: [custody]
+        ga_caps_eligible: {2016-09: true, 2016-10: true}
+        spm_unit_pre_subsidy_childcare_expenses: {2016: 15_600}
+    households:
+      home: {members: [custody], state_code: {2016: GA}}
+  output:
+    # Use a supplied schedule to isolate the switch. $221 * 52 / 12 = $957.67.
+    # Under the exception, the $300/week bill pays $300 * 52 / 12 = $1,300.
+    ga_caps: {2016-09: 957.67, 2016-10: 1_300}
