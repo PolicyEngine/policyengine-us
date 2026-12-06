@@ -1,0 +1,1 @@
+Cap the employer dependent care benefits that reduce Wisconsin's additional child and dependent care credit expenses at $5,000 ($2,500 separate) for 2026, and subtract them from the expense base for 2024 and later (Schedule WI-2441 lines 4-5).
