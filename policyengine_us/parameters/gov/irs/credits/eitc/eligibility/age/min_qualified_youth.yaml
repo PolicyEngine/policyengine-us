@@ -1,0 +1,10 @@
+description: The US limits the 2021 childless EITC for qualified former foster youth and qualified homeless youth to those at least this age.
+values:
+  2021-01-01: 18
+  2022-01-01: null
+metadata:
+  unit: year
+  label: EITC minimum childless age for qualified youth
+  reference:
+    - title: American Rescue Plan Act of 2021, section 9621(a), IRC section 32(n)(1)(B)(iii)
+      href: https://www.govinfo.gov/content/pkg/PLAW-117publ2/pdf/PLAW-117publ2.pdf#page=150
