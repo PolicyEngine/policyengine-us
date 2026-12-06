@@ -13,7 +13,7 @@
 # - SSI recipients are excluded from the assistance-plan size (KEESM 4113).
 # - Assigned child support is excluded from the payment amount
 #   (KEESM 6220, Assigned Support Retained by CSS, TANF only).
-# - Resource limit: $3,000
+# - The resource limit has been $3,000 since October 2024 (KEESM 5110).
 
 - name: Case 1, family of 3 with no income, receives full benefit.
   period: 2025-01
@@ -853,3 +853,38 @@
     ks_tanf_eligible: true
     # Benefit: 309 - 124 = 185
     ks_tanf: 185
+
+- name: Case 23, the October 2024 resource limit increase makes the family eligible.
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 30
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [adult, child]
+        spm_unit_cash_assets:
+          2024: 3_000
+    tax_units:
+      tax_unit:
+        members: [adult, child]
+    households:
+      household:
+        members: [adult, child]
+        state_code: KS
+        county: ALLEN_COUNTY_KS
+  output:
+    # In September, $3,000 > $2,750, so the family gets $0.
+    # In October, $3,000 <= $3,000. The Group I two-person grant is $309 - $0 = $309.
+    ks_tanf_resources_eligible:
+      2024-09: false
+      2024-10: true
+    ks_tanf_eligible:
+      2024-09: false
+      2024-10: true
+    ks_tanf:
+      2024-09: 0
+      2024-10: 309
