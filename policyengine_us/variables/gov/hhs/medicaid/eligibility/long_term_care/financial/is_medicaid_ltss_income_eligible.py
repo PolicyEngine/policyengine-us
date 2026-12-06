@@ -6137,6 +6137,24 @@ class is_medicaid_ltss_income_eligible(Variable):
                         if md_tbs is not None
                         else False
                     )
+                    if not gu_ref_mp and md_tbs is not None:
+                        try:
+                            from policyengine_us.system import (
+                                system as _md_ssi_base_sys,
+                            )
+
+                            _cur_ssi_u = tuple(
+                                parameters(mp).gov.ssa.ssi.income.sources.unearned
+                            )
+                            _base_ssi_u = tuple(
+                                _md_ssi_base_sys.parameters(
+                                    mp
+                                ).gov.ssa.ssi.income.sources.unearned
+                            )
+                            if _cur_ssi_u != _base_ssi_u:
+                                gu_ref_mp = True
+                        except Exception:
+                            pass
                     if (
                         gu_ref_mp
                         and md_sim is not None

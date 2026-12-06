@@ -586,7 +586,51 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                         _csra_v.get_formula(period) if _csra_v is not None else None
                     )
                     if _csra_fn is not None:
-                        _csra_calc = _csra_fn(person, period, parameters)
+                        _csra_def_v = getattr(_csra_v, "default_value", 0.0)
+                        _csra_inact = getattr(_csra_v, "is_neutralized", False) or (
+                            getattr(_csra_v, "end", None) is not None
+                            and str(getattr(_csra_v, "end")) < str(period.start)
+                        )
+                        if not _csra_inact:
+                            try:
+                                _ab_c = parameters(period).gov.abolitions
+                                if "medicaid_ltss_csra" in _ab_c and bool(
+                                    _ab_c["medicaid_ltss_csra"]
+                                ):
+                                    _csra_inact = True
+                            except Exception:
+                                pass
+                        if _csra_inact:
+                            _csra_calc = np.full(
+                                person.count, _csra_def_v, dtype=np.float32
+                            )
+                        else:
+                            _csra_df_m = None
+                            _csra_df_n = getattr(_csra_v, "defined_for", None)
+                            if _csra_df_n is not None:
+                                _csra_df_raw = np.asarray(
+                                    person.simulation.calculate(
+                                        _csra_df_n, period, map_to="person"
+                                    )
+                                )
+                                _csra_df_m = (
+                                    _csra_df_raw.astype(bool)
+                                    if _csra_df_raw.dtype == bool
+                                    else (_csra_df_raw > 0)
+                                )
+                            if _csra_df_m is not None and not np.any(_csra_df_m):
+                                _csra_calc = np.full(
+                                    person.count, _csra_def_v, dtype=np.float32
+                                )
+                            else:
+                                _csra_calc = np.asarray(
+                                    _csra_fn(person, period, parameters),
+                                    dtype=np.float32,
+                                )
+                                if _csra_df_m is not None:
+                                    _csra_calc = np.where(
+                                        _csra_df_m, _csra_calc, _csra_def_v
+                                    ).astype(np.float32)
                         csra = where(csra_row_explicit, csra, _csra_calc)
                         csra_f32 = np.asarray(csra, dtype=np.float32)
                         csra_res = where(

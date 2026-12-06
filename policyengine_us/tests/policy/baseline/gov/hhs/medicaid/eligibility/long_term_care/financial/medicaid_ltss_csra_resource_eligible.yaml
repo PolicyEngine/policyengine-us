@@ -5029,3 +5029,26 @@
     medicaid_ltss_csra_resource_eligible:
       2026-06: [true, true, true, true, true]
       2026-07: [false, false, false, false, false]
+
+- name: Case 67, Batch 10 Round-36/37 Louisiana explicit CSRA override takes precedence over prior-award precision residual guard (42 U.S.C. § 1396r-5(f)(2)).
+  period: 2026-07
+  input:
+    people:
+      la_r37_explicit_csra_ov_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_csra_override: 10_000
+        la_medicaid_ltss_prior_csra_award: 157_920.01
+        medicaid_ltss_individual_countable_resources: 13_000
+        medicaid_ltss_csra_resources_awaiting_transfer: 13_000
+    marital_units:
+      m1: {members: [la_r37_explicit_csra_ov_fail]}
+    households:
+      h_la: {members: [la_r37_explicit_csra_ov_fail], state_code: {2026: LA}}
+  output:
+    medicaid_ltss_csra_resource_eligible: [false]

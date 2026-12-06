@@ -2676,3 +2676,66 @@
     medicaid_ltss_financial_pathway:
       2026-06: [UNMODELED, UNMODELED, SPECIAL_INCOME, UNMODELED, INSTITUTIONAL_MEDICALLY_NEEDY]
       2026-07: [UNMODELED, UNMODELED, UNMODELED, UNMODELED, INSTITUTIONAL_MEDICALLY_NEEDY]
+
+- name: Case 56, Batch 10 Round-36/37 Louisiana historical 2025 birth-date evidence and explicit July monthly_age precedence on the entry-month age-18 minor guard (LDH H-831.4).
+  period: 2026-07
+  input:
+    people:
+      la_r37_minor_2009_hist:
+        birth_year: {2025: 2009}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        la_medicaid_ltss_is_month_of_separation_from_parents: true
+        medicaid_ltss_countable_income: 1_000
+      la_r37_adult_jun30_2008_hist:
+        birth_year: {2025: 2008}
+        social_security_birth_month: {2025: 6}
+        social_security_birth_day: {2025: 30}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        la_medicaid_ltss_is_month_of_separation_from_parents: true
+        medicaid_ltss_countable_income: 1_000
+      la_r37_adult_jun30_2008_hist_ma18:
+        birth_year: {2025: 2008}
+        social_security_birth_month: {2025: 6}
+        social_security_birth_day: {2025: 30}
+        monthly_age: 18
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        la_medicaid_ltss_is_month_of_separation_from_parents: true
+        medicaid_ltss_countable_income: 1_000
+      la_r37_minor_ma17_overrides_hist:
+        birth_year: {2025: 2008}
+        social_security_birth_month: {2025: 6}
+        social_security_birth_day: {2025: 30}
+        monthly_age: 17
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        la_medicaid_ltss_is_month_of_separation_from_parents: true
+        medicaid_ltss_countable_income: 1_000
+    marital_units:
+      m1: {members: [la_r37_minor_2009_hist]}
+      m2: {members: [la_r37_adult_jun30_2008_hist]}
+      m3: {members: [la_r37_adult_jun30_2008_hist_ma18]}
+      m4: {members: [la_r37_minor_ma17_overrides_hist]}
+    households:
+      h_la:
+        members:
+          [
+            la_r37_minor_2009_hist,
+            la_r37_adult_jun30_2008_hist,
+            la_r37_adult_jun30_2008_hist_ma18,
+            la_r37_minor_ma17_overrides_hist,
+          ]
+        state_code: {2026: LA}
+  output:
+    medicaid_ltss_financial_pathway: [UNMODELED, SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [false, true, true, false]

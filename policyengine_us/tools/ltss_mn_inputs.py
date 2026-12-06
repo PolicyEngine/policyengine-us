@@ -1247,7 +1247,33 @@ def eval_reformed_sparse_var_core(
                 )
 
             def __getattr__(self, attr):
-                return getattr(self._wrapped, attr)
+                val = getattr(self._wrapped, attr)
+                if (
+                    attr in sim.populations
+                    and callable(val)
+                    and hasattr(val, "project")
+                ):
+                    grp_p = _make_sparse_group_proxy(
+                        sim.populations[attr], _visiting=_visiting
+                    )
+
+                    class _SparseProjectorProxy:
+                        def __init__(self, proj, g_prx):
+                            self._proj = proj
+                            self._g_prx = g_prx
+
+                        def __getattr__(self, a_name):
+                            return getattr(self._proj, a_name)
+
+                        def __call__(
+                            self, v_name, p_arg=None, options=None, *a_p, **kw_p
+                        ):
+                            return self._proj.project(
+                                self._g_prx(v_name, p_arg, options, *a_p, **kw_p)
+                            )
+
+                    return _SparseProjectorProxy(val, grp_p)
+                return val
 
             def __call__(
                 self, variable_name, period=None, options=None, *a_req, **kw_req
@@ -1285,6 +1311,30 @@ def eval_reformed_sparse_var_core(
                             )
 
                             gv_dp = getattr(gv, "definition_period", None)
+                            gh = self._wrapped.get_holder(variable_name)
+                            _gh_in_ps = (
+                                set(gh.get_input_periods(branch_name=branch_name))
+                                if gh is not None
+                                else set()
+                            )
+                            if gp in _gh_in_ps:
+                                return self._wrapped(
+                                    variable_name, gp, options, *a_req, **kw_req
+                                )
+                            if (
+                                gv_dp == pe_periods.MONTH
+                                and gp.unit == pe_periods.YEAR
+                                and getattr(gv, "quantity_type", None) == _QT_gp.FLOW
+                            ):
+                                _g_flow_acc = None
+                                for _mp_g in gp.get_subperiods(pe_periods.MONTH):
+                                    _m_v = np.asarray(self(variable_name, _mp_g))
+                                    _g_flow_acc = (
+                                        _m_v
+                                        if _g_flow_acc is None
+                                        else (_g_flow_acc + _m_v)
+                                    )
+                                return _g_flow_acc
                             if gv_dp == pe_periods.YEAR and gp.unit != pe_periods.YEAR:
                                 gp_eff = gp.this_year
                             elif (
@@ -1295,10 +1345,7 @@ def eval_reformed_sparse_var_core(
                                 gp_eff = gp.get_subperiods(pe_periods.MONTH)[-1]
                             else:
                                 gp_eff = gp
-                            gh = self._wrapped.get_holder(variable_name)
-                            g_dir = gh is not None and gp_eff in set(
-                                gh.get_input_periods(branch_name=branch_name)
-                            )
+                            g_dir = gp_eff in _gh_in_ps
                             g_end = getattr(gv, "end", None)
                             g_past = g_end is not None and str(g_end) < str(
                                 gp_eff.start
@@ -1351,7 +1398,7 @@ def eval_reformed_sparse_var_core(
                                         g_mask = (
                                             g_m_raw.astype(bool)
                                             if g_m_raw.dtype == bool
-                                            else (g_m_raw != 0)
+                                            else (g_m_raw > 0)
                                         )
                                     from policyengine_core.enums import (
                                         Enum as _PEEnum_g,
@@ -1412,18 +1459,29 @@ def eval_reformed_sparse_var_core(
                                                 )
                                             return list(spec)
 
-                                        g_tot = np.zeros(
-                                            self._wrapped.count, dtype=np.float64
+                                        g_acc_dtype = (
+                                            np.float32
+                                            if (
+                                                g_dtype is bool
+                                                or np.dtype(g_dtype) == np.float32
+                                            )
+                                            else np.float64
                                         )
-                                        for sgn, spec in (
+                                        g_tot = np.zeros(
+                                            self._wrapped.count, dtype=g_acc_dtype
+                                        )
+                                        for sgn_f, spec in (
                                             (1.0, g_adds),
                                             (-1.0, g_subs),
                                         ):
+                                            sgn = g_acc_dtype(sgn_f)
                                             for tn in _resolve_g_terms(spec):
                                                 if isinstance(
                                                     tn, (int, float, np.number)
                                                 ) and not isinstance(tn, bool):
-                                                    g_tot = g_tot + sgn * float(tn)
+                                                    g_tot = g_tot + sgn * g_acc_dtype(
+                                                        tn
+                                                    )
                                                     continue
                                                 tv = (
                                                     tbs.variables.get(tn)
@@ -1434,7 +1492,9 @@ def eval_reformed_sparse_var_core(
                                                     p_node = parameters(gp_eff)
                                                     for part in tn.split("."):
                                                         p_node = getattr(p_node, part)
-                                                    g_tot = g_tot + sgn * float(p_node)
+                                                    g_tot = g_tot + sgn * g_acc_dtype(
+                                                        float(p_node)
+                                                    )
                                                     continue
                                                 if tv is not None and (
                                                     getattr(tv, "is_neutralized", False)
@@ -1465,8 +1525,8 @@ def eval_reformed_sparse_var_core(
                                                                 sim.populations[
                                                                     tv_ent_k
                                                                 ].count,
-                                                                float(tv_def),
-                                                                dtype=np.float64,
+                                                                g_acc_dtype(tv_def),
+                                                                dtype=g_acc_dtype,
                                                             )
                                                             g_tot = (
                                                                 g_tot
@@ -1477,12 +1537,13 @@ def eval_reformed_sparse_var_core(
                                                                         tv_ent_k,
                                                                         self._wrapped.entity.key,
                                                                     ),
-                                                                    dtype=np.float64,
+                                                                    dtype=g_acc_dtype,
                                                                 )
                                                             )
                                                             continue
-                                                        g_tot = g_tot + sgn * float(
-                                                            tv_def
+                                                        g_tot = (
+                                                            g_tot
+                                                            + sgn * g_acc_dtype(tv_def)
                                                         )
                                                     continue
                                                 t_p = gp_eff
@@ -1536,7 +1597,7 @@ def eval_reformed_sparse_var_core(
                                                                 t_p,
                                                                 options=t_opts,
                                                             ),
-                                                            dtype=np.float64,
+                                                            dtype=g_acc_dtype,
                                                         )
                                                     elif tv_ent_k in sim.populations:
                                                         _sub_g = (
@@ -1554,7 +1615,7 @@ def eval_reformed_sparse_var_core(
                                                                 t_p,
                                                                 options=t_opts,
                                                             ),
-                                                            dtype=np.float64,
+                                                            dtype=g_acc_dtype,
                                                         )
                                                     else:
                                                         _sub_arr = np.asarray(
@@ -1563,7 +1624,7 @@ def eval_reformed_sparse_var_core(
                                                                 t_p,
                                                                 decode_enums=False,
                                                             ),
-                                                            dtype=np.float64,
+                                                            dtype=g_acc_dtype,
                                                         )
                                                     g_tot = g_tot + sgn * np.asarray(
                                                         sim.map_result(
@@ -1571,14 +1632,14 @@ def eval_reformed_sparse_var_core(
                                                             tv_ent_k,
                                                             self._wrapped.entity.key,
                                                         ),
-                                                        dtype=np.float64,
+                                                        dtype=g_acc_dtype,
                                                     )
                                                 else:
                                                     g_tot = g_tot + sgn * np.asarray(
                                                         g_proxy(
                                                             tn, t_p, options=t_opts
                                                         ),
-                                                        dtype=np.float64,
+                                                        dtype=g_acc_dtype,
                                                     )
                                         g_arr = (
                                             (g_tot != 0).astype(bool)
@@ -1601,7 +1662,9 @@ def eval_reformed_sparse_var_core(
                                             )
                                             g_arr = _PEEnumArray_g(
                                                 np.where(
-                                                    g_mask, g_arr.codes, _def_ea.codes
+                                                    g_mask,
+                                                    np.asarray(g_arr),
+                                                    np.asarray(_def_ea),
                                                 ),
                                                 gv.possible_values,
                                             )
@@ -1682,7 +1745,33 @@ def eval_reformed_sparse_var_core(
                 self._wrapped = wrapped
 
             def __getattr__(self, attr):
-                return getattr(self._wrapped, attr)
+                val = getattr(self._wrapped, attr)
+                if (
+                    attr in sim.populations
+                    and callable(val)
+                    and hasattr(val, "project")
+                ):
+                    grp_p = _make_sparse_group_proxy(
+                        sim.populations[attr], _visiting=_visiting
+                    )
+
+                    class _SparseProjectorProxy:
+                        def __init__(self, proj, g_prx):
+                            self._proj = proj
+                            self._g_prx = g_prx
+
+                        def __getattr__(self, a_name):
+                            return getattr(self._proj, a_name)
+
+                        def __call__(
+                            self, v_name, p_arg=None, options=None, *a_p, **kw_p
+                        ):
+                            return self._proj.project(
+                                self._g_prx(v_name, p_arg, options, *a_p, **kw_p)
+                            )
+
+                    return _SparseProjectorProxy(val, grp_p)
+                return val
 
             def __call__(
                 self, variable_name, period=None, options=None, *a_req, **kw_req

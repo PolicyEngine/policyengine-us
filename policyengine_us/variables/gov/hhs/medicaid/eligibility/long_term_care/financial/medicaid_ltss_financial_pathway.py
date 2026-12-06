@@ -148,12 +148,13 @@ class medicaid_ltss_financial_pathway(Variable):
         "unmarried minors under 18 with parental deeming fail closed), West "
         "Virginia aged, blind, or disabled NF/ICF-IID and qualifying "
         "acute-hospital residents (W. Va. IMM §§ 24.7.2, 24.8; SPA WV-25-0003; "
-        "hybrid 300% special income cap and 6-month medically needy spenddown "
+        "hybrid 300% special income cap and monthly medically needy spenddown "
         "with $200 MNIL), and Maryland aged, blind, or disabled institutional "
         "residents (COMAR 10.09.24.07, .10, .10-1; SPA MD-16-0003; hybrid "
-        "300% categorically needy route and 6-month medically needy spenddown, "
-        "with Maryland's available-income test applying to both institutional "
-        "routes) route to SPECIAL_INCOME (or INSTITUTIONAL_MEDICALLY_NEEDY "
+        "300% categorically needy route and medically needy available-income "
+        "route under COMAR 10.09.24.10D(6), distinct from the separate "
+        ".10D(8) 6-month spend-down, with Maryland's .10D(6) available-income "
+        "test applying to both institutional routes) route to SPECIAL_INCOME (or INSTITUTIONAL_MEDICALLY_NEEDY "
         "for over-cap medically needy states) for individual budgets. For New "
         "Jersey and Colorado, "
         "setting models nursing-facility residents only: acute general and "
@@ -1277,6 +1278,55 @@ class medicaid_ltss_financial_pathway(Variable):
                     la_by_val = np.where(_take_by, _arr_by_i, la_by_val)
                     la_by_row_exp = la_by_row_exp | _take_by
             la_by_in = bool(np.any(la_by_row_exp))
+            la_bm = np.asarray(birth_month, dtype=np.int64)
+            la_bd = np.asarray(birth_day, dtype=np.int64)
+            if "birth_month" in la_vars:
+                la_bm_raw = np.asarray(
+                    person("birth_month", period.this_year), dtype=np.int64
+                )
+                la_bm = np.where(la_bm_raw > 0, la_bm_raw, la_bm)
+            # Batch 10 R36/R37 P1 #3: Reuse historical birth_month / birth_day
+            # inputs (e.g. stored in 2025) BEFORE evaluating the age-18 boundary
+            # so historical month/day informs exact monthly_age == 18 while
+            # explicit July monthly_age retains precedence.
+            for _bm_vn in ("social_security_birth_month", "birth_month"):
+                if np.all(la_bm > 0):
+                    break
+                _bm_h = person.get_holder(_bm_vn) if _bm_vn in la_vars else None
+                if _bm_h is None:
+                    continue
+                for _kp_bm in sorted(
+                    (
+                        kp
+                        for kp in _bm_h.get_input_periods(branch_name=la_bn)
+                        if kp.start <= period.this_year.start
+                    ),
+                    key=lambda kp: kp.start,
+                    reverse=True,
+                ):
+                    _a_bm = _bm_h.get_array(_kp_bm, branch_name=la_bn)
+                    if _a_bm is not None:
+                        _a_bm_i = np.asarray(_a_bm, dtype=np.int64)
+                        la_bm = np.where((la_bm == 0) & (_a_bm_i > 0), _a_bm_i, la_bm)
+            if not np.all(la_bd > 0) and "social_security_birth_day" in la_vars:
+                _bd_h = person.get_holder("social_security_birth_day")
+                if _bd_h is not None:
+                    for _kp_bd in sorted(
+                        (
+                            kp
+                            for kp in _bd_h.get_input_periods(branch_name=la_bn)
+                            if kp.start <= period.this_year.start
+                        ),
+                        key=lambda kp: kp.start,
+                        reverse=True,
+                    ):
+                        _a_bd = _bd_h.get_array(_kp_bd, branch_name=la_bn)
+                        if _a_bd is not None:
+                            _a_bd_i = np.asarray(_a_bd, dtype=np.int64)
+                            la_bd = np.where(
+                                (la_bd == 0) & (_a_bd_i > 0), _a_bd_i, la_bd
+                            )
+            la_born_first_of_cur_month = (la_bm == cur_month) & (la_bd == 1)
             la_ma_explicit = np.asarray(
                 person("medicaid_ltss_monthly_age_explicit_marker", period),
                 dtype=bool,
@@ -1296,78 +1346,29 @@ class medicaid_ltss_financial_pathway(Variable):
                 | (
                     la_exact_18
                     & (
-                        (birth_month == 0)
-                        | (birth_month > cur_month)
-                        | ((birth_month == cur_month) & ~born_first_of_cur_month)
+                        (la_bm == 0)
+                        | (la_bm > cur_month)
+                        | ((la_bm == cur_month) & ~la_born_first_of_cur_month)
                     )
                 )
                 | (
                     la_frac_18
                     & (
-                        (birth_month == 0)
-                        | ((birth_month == cur_month) & ~born_first_of_cur_month)
+                        (la_bm == 0)
+                        | ((la_bm == cur_month) & ~la_born_first_of_cur_month)
                     )
                 )
             )
             if la_by_in:
                 la_by = la_by_val
-                la_bm = np.asarray(birth_month, dtype=np.int64)
-                la_bd = np.asarray(birth_day, dtype=np.int64)
-                if "birth_month" in la_vars:
-                    la_bm_raw = np.asarray(
-                        person("birth_month", period.this_year), dtype=np.int64
-                    )
-                    la_bm = np.where(la_bm_raw > 0, la_bm_raw, la_bm)
-                # Batch 10 R36 P1 #2: Reuse historical birth_month / birth_day
-                # inputs (e.g. stored in 2025) when 2026 has no explicit value.
-                for _bm_vn in ("social_security_birth_month", "birth_month"):
-                    if np.all(la_bm > 0):
-                        break
-                    _bm_h = person.get_holder(_bm_vn) if _bm_vn in la_vars else None
-                    if _bm_h is None:
-                        continue
-                    for _kp_bm in sorted(
-                        (
-                            kp
-                            for kp in _bm_h.get_input_periods(branch_name=la_bn)
-                            if kp.start <= period.this_year.start
-                        ),
-                        key=lambda kp: kp.start,
-                        reverse=True,
-                    ):
-                        _a_bm = _bm_h.get_array(_kp_bm, branch_name=la_bn)
-                        if _a_bm is not None:
-                            _a_bm_i = np.asarray(_a_bm, dtype=np.int64)
-                            la_bm = np.where(
-                                (la_bm == 0) & (_a_bm_i > 0), _a_bm_i, la_bm
-                            )
-                if not np.all(la_bd > 0) and "social_security_birth_day" in la_vars:
-                    _bd_h = person.get_holder("social_security_birth_day")
-                    if _bd_h is not None:
-                        for _kp_bd in sorted(
-                            (
-                                kp
-                                for kp in _bd_h.get_input_periods(branch_name=la_bn)
-                                if kp.start <= period.this_year.start
-                            ),
-                            key=lambda kp: kp.start,
-                            reverse=True,
-                        ):
-                            _a_bd = _bd_h.get_array(_kp_bd, branch_name=la_bn)
-                            if _a_bd is not None:
-                                _a_bd_i = np.asarray(_a_bd, dtype=np.int64)
-                                la_bd = np.where(
-                                    (la_bd == 0) & (_a_bd_i > 0), _a_bd_i, la_bd
-                                )
                 la_yr_age = period.start.year - la_by
                 la_by_in_18 = la_yr_age == 18
-                la_by_first = (la_bm == cur_month) & (la_bd == 1)
                 la_by_minor = (la_yr_age < 18) | (
                     la_by_in_18
                     & (
                         (la_bm == 0)
                         | (la_bm > cur_month)
-                        | ((la_bm == cur_month) & ~la_by_first)
+                        | ((la_bm == cur_month) & ~la_born_first_of_cur_month)
                     )
                 )
                 la_minor_age = np.where(
@@ -2486,16 +2487,92 @@ class medicaid_ltss_financial_pathway(Variable):
             )
             md_csra_h = person.get_holder("medicaid_ltss_csra")
             md_csra_sim = getattr(person, "simulation", None)
-            md_direct_csra = (person("medicaid_ltss_csra_override", period) >= 0) | (
+            _md_csra_bn = (
+                getattr(md_csra_sim, "branch_name", "default")
+                if md_csra_sim is not None
+                else "default"
+            )
+            _md_csra_dir_any = (
                 md_csra_h is not None
                 and md_csra_sim is not None
-                and period
-                in set(
-                    md_csra_h.get_input_periods(
-                        branch_name=getattr(md_csra_sim, "branch_name", "default")
-                    )
-                )
+                and period in set(md_csra_h.get_input_periods(branch_name=_md_csra_bn))
             )
+            _md_csra_row_exp = np.full(person.count, _md_csra_dir_any, dtype=bool)
+            if _md_csra_dir_any and md_csra_sim is not None:
+                _md_mk_h = (
+                    person.get_holder("medicaid_ltss_csra_explicit_marker")
+                    if "medicaid_ltss_csra_explicit_marker"
+                    in md_csra_sim.tax_benefit_system.variables
+                    else None
+                )
+                if _md_mk_h is not None and period in _md_mk_h.get_input_periods(
+                    branch_name=_md_csra_bn
+                ):
+                    _md_csra_row_exp = np.asarray(
+                        person("medicaid_ltss_csra_explicit_marker", period),
+                        dtype=bool,
+                    )
+                    if not np.all(_md_csra_row_exp):
+                        _mcv_m = md_csra_sim.tax_benefit_system.variables.get(
+                            "medicaid_ltss_csra"
+                        )
+                        _mcfn_m = (
+                            _mcv_m.get_formula(period) if _mcv_m is not None else None
+                        )
+                        if _mcfn_m is not None:
+                            _mc_def = getattr(_mcv_m, "default_value", 0.0)
+                            _mc_inact = (
+                                getattr(_mcv_m, "is_neutralized", False)
+                                or (
+                                    getattr(_mcv_m, "end", None) is not None
+                                    and str(getattr(_mcv_m, "end")) < str(period.start)
+                                )
+                                or is_var_inactive(
+                                    person, parameters, period, "medicaid_ltss_csra"
+                                )
+                            )
+                            if _mc_inact:
+                                _mc_calc = np.full(
+                                    person.count, _mc_def, dtype=np.float32
+                                )
+                            else:
+                                _mc_df_m = None
+                                _mc_df_n = getattr(_mcv_m, "defined_for", None)
+                                if _mc_df_n is not None:
+                                    _mc_df_raw = np.asarray(
+                                        md_csra_sim.calculate(
+                                            _mc_df_n, period, map_to="person"
+                                        )
+                                    )
+                                    _mc_df_m = (
+                                        _mc_df_raw.astype(bool)
+                                        if _mc_df_raw.dtype == bool
+                                        else (_mc_df_raw > 0)
+                                    )
+                                if _mc_df_m is not None and not np.any(_mc_df_m):
+                                    _mc_calc = np.full(
+                                        person.count, _mc_def, dtype=np.float32
+                                    )
+                                else:
+                                    _mc_calc = np.asarray(
+                                        _mcfn_m(person, period, parameters),
+                                        dtype=np.float32,
+                                    )
+                                    if _mc_df_m is not None:
+                                        _mc_calc = np.where(
+                                            _mc_df_m, _mc_calc, _mc_def
+                                        ).astype(np.float32)
+                            md_csra_f32 = np.where(
+                                _md_csra_row_exp, md_csra_f32, _mc_calc
+                            ).astype(np.float32)
+                            md_csra_res = np.where(
+                                _md_csra_row_exp,
+                                md_csra_res,
+                                np.zeros_like(md_csra_res),
+                            ).astype(np.float32)
+            md_direct_csra = (
+                person("medicaid_ltss_csra_override", period) >= 0
+            ) | _md_csra_row_exp
             md_csra_reformed = False
             _md_csra_abol = False
             if md_csra_sim is not None:
