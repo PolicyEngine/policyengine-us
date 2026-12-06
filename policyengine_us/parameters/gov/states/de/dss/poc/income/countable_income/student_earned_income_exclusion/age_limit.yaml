@@ -1,0 +1,12 @@
+description: Delaware excludes the earned income of students under this age for Purchase of Care.
+values:
+  2021-01-11: 18
+metadata:
+  unit: year
+  period: year
+  label: Delaware Purchase of Care student earnings exclusion age limit
+  reference:
+    - title: Delaware Social Services Manual 11003.9.1(6)(E), p. 18
+      href: https://regulations.delaware.gov/api/AdminCode/title16/11000/d4a60754-55cf-4996-beda-0fc4138caea4#page=18
+    - title: Delaware Register of Regulations, 24 DE Reg. 704, PDF pp. 2 and 5
+      href: https://regulations.delaware.gov/api/register/January2021/e52b9489-c158-474b-abf0-35795deb1759
