@@ -1,3 +1,10 @@
+## [2.173.0] - 2026-12-06
+
+### Added
+
+- Extended the opt-in monthly Medicaid LTSS financial-threshold screen to institutional applicants in Ohio, Oregon, and Alabama.
+
+
 ## [2.172.0] - 2026-12-06
 
 ### Added
