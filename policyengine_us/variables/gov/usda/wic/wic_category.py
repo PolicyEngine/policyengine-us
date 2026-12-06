@@ -24,6 +24,7 @@ class wic_category(Variable):
     )
 
     def formula(person, period, parameters):
+        p = parameters(period).gov.usda.wic
         pregnant = person("is_pregnant", period)
         mother = person("is_mother", period)
         breastfeeding = person("is_breastfeeding", period)
@@ -34,8 +35,8 @@ class wic_category(Variable):
         # since their own pregnancy (up to six months and one year), so an
         # infant makes only its mother postpartum or breastfeeding. Without
         # parent-child links, match each infant to at most one woman.
-        infant = age < 1
-        young_infant = age < 0.5
+        infant = age < p.age_limit.infant
+        young_infant = age < p.postpartum_period / MONTHS_IN_YEAR
         in_motherless_tax_unit = ~tax_unit.any(mother)
 
         # 1. A woman reported as breastfeeding is feeding an infant, so match
@@ -84,8 +85,8 @@ class wic_category(Variable):
                 pregnant,
                 breastfeeding_woman,
                 postpartum,
-                age < 1,
-                age < 5,
+                infant,
+                age < p.age_limit.child,
             ],
             [
                 WICCategory.PREGNANT,

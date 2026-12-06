@@ -112,6 +112,7 @@ changelog.d/medicaid-ce-exclusions.md
 - Program takeup is assigned during microdata construction, not simulation time
   - Changes to takeup parameters (SNAP, EITC, etc.) have no effect in the web app
   - These parameters should include `economy: false` in their metadata
+- Assign stochastic inputs such as the unemployment compensation start month during dataset construction. Store the draw as an input and have formulas compare against it. Seeding and hashing entity IDs are engine-time draws. `tests/code_health/test_no_engine_time_randomness.py` checks for recognized draw, sample and entity-hash patterns outside reviewed exemptions and a shrinking list of transitional draws.
 - **Labor Supply Response & Negative Earnings**: Use `max_(earnings, 0)` to prevent sign flips. Negative total earnings should result in zero labor supply responses.
 
 ## Program registry (programs.yaml)

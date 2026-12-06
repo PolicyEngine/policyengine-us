@@ -16,12 +16,8 @@ class is_acp_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         fcc = parameters(period).gov.fcc
-        categorically_eligible = np.any(
-            [
-                add(spm_unit, period, [program])
-                for program in fcc.acp.categorical_eligibility
-            ],
-            axis=0,
+        categorically_eligible = (
+            add(spm_unit, period, fcc.acp.categorical_eligibility) > 0
         )
         # ACP categorical eligibility points includes Lifeline categorical eligibility.
         household = spm_unit.household

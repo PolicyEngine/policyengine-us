@@ -1,0 +1,13 @@
+description: The Special Supplemental Nutrition Program for Women, Infants, and Children defines infants as persons under this age.
+values:
+  1978-10-01: 1
+
+metadata:
+  unit: year
+  period: year
+  label: WIC infant age limit
+  reference:
+    - title: 42 U.S. Code § 1786(b)(5) - Infants
+      href: https://www.law.cornell.edu/uscode/text/42/1786#b_5
+    - title: 7 CFR 246.2 - Definitions (Infants)
+      href: https://www.ecfr.gov/current/title-7/part-246/section-246.2

@@ -1,0 +1,91 @@
+# Wis. Stat. 71.07(5)(a)15 excludes medical care insurance subtracted under
+# 71.05(6)(b)19, 35, 38 and 42 from the itemized deduction credit. 2025 Form 1
+# instructions, line 13 (pages 16-17), Worksheet for Medical Care Insurance and
+# Long-Term Care Insurance Allowable for the Itemized Deduction Credit.
+
+- name: Case 1, an employee's subtracted premiums leave the credit's medical expenses.
+  # The full household (40,000 of wages) is tested end to end in
+  # wi_itemized_deduction_credit.yaml.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: WI
+    health_insurance_premiums: 6_000
+    # Worksheet line 2: 6,000 of premiums plus 14,000 of other expenses.
+    itemized_medical_expenses: 20_000
+    # Line 4: 20,000 - 7.5% x 40,000 = 17,000.
+    medical_expense_deduction: 17_000
+    # Line 11: all 6,000 is subtracted on Schedule SB line 6.
+    wi_medical_care_insurance_subtraction: 6_000
+  output:
+    # Line 3: 6,000 / 20,000 = 0.3. Line 5: 17,000 x 0.3 = 5,100.
+    # Line 10: 17,000 - 5,100 = 11,900. Line 12: 5,100 - 6,000 < 0, so 0.
+    # Line 15: 11,900 + 0 = 11,900.
+    wi_itemized_deduction_credit_medical_expense_deduction: 11_900
+
+- name: Case 2, premiums above the income limit on the subtraction still count.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: WI
+    age: 50
+    taxable_interest_income: 3_000
+    health_insurance_premiums: 4_000
+    other_medical_expenses: 1_000
+  output:
+    # Lines 1-2: 4,000 of premiums in 5,000. Line 4: 5,000 - 7.5% x 3,000
+    # = 4,775.
+    medical_expense_deduction: 4_775
+    # Line 11: the subtraction is limited to Wisconsin income of 3,000.
+    wi_medical_care_insurance_subtraction: 3_000
+    # Line 3: 0.8. Line 5: 4,775 x 0.8 = 3,820. Line 10: 4,775 - 3,820 = 955.
+    # Line 12: 3,820 - 3,000 = 820. Line 15: 955 + 820 = 1,775.
+    wi_itemized_deduction_credit_medical_expense_deduction: 1_775
+
+- name: Case 3, the federal medical expense deduction counts in full without premiums.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: WI
+    age: 40
+    employment_income: 40_000
+    other_medical_expenses: 14_000
+  output:
+    # Line 1 is zero, so skip lines 1-5: 14,000 - 7.5% x 40,000 = 11,000.
+    medical_expense_deduction: 11_000
+    wi_itemized_deduction_credit_medical_expense_deduction: 11_000
+
+- name: Case 4, premiums subtracted in full leave no medical expenses for the credit.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: WI
+    age: 40
+    employment_income: 40_000
+    health_insurance_premiums: 6_000
+  output:
+    # Line 4: 6,000 - 3,000 = 3,000. Line 3: 1. Line 5: 3,000. Line 10: 0.
+    # Line 12: 3,000 - 6,000 < 0, so 0.
+    medical_expense_deduction: 3_000
+    wi_itemized_deduction_credit_medical_expense_deduction: 0
+
+- name: Case 5, no medical expenses.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: WI
+    age: 40
+    employment_income: 40_000
+  output:
+    wi_itemized_deduction_credit_medical_expense_deduction: 0
+
+- name: Case 6, no Wisconsin medical expense deduction outside Wisconsin.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: MN
+    age: 40
+    employment_income: 40_000
+    other_medical_expenses: 14_000
+  output:
+    wi_itemized_deduction_credit_medical_expense_deduction: 0

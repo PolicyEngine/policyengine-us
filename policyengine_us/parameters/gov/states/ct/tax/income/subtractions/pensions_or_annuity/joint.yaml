@@ -5,7 +5,7 @@ metadata:
   threshold_unit: currency-USD
   amount_unit: /1
   period: year
-  label: Connecticut annuity and pension subtraction rate for joint filers.
+  label: Connecticut annuity and pension subtraction rate for joint filers
   reference:
     - title: Connecticut General Statutes, Chapter 229, Sec. 12-701 (20)(B)(xxii)
       href: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-701

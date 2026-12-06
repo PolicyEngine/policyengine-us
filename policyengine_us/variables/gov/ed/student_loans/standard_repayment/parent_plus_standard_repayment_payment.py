@@ -35,7 +35,8 @@ class parent_plus_standard_repayment_payment(Variable):
         "Repayment plan is not modeled. For a borrower with both Direct and "
         "parent PLUS loans on the standard plan, "
         "combined_standard_repayment_payment gives the total, with one "
-        "minimum where both are under 34 CFR 685.208(b)(1)."
+        "minimum where both are under the same paragraph of 34 CFR "
+        "685.208(b)."
     )
     unit = USD
     definition_period = MONTH

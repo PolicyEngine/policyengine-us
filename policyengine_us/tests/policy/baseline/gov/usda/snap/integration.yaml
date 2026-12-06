@@ -132,3 +132,193 @@
     snap_standard_deduction: 184 #(parameter for family of 4 in contiguous US)
     snap_excess_shelter_expense_deduction: 0 # No shelter costs reported.
     snap_max_allotment: 835 # (parameter for family of 4 in contiguous US).
+
+- name: Idaho person aged 70 with income above the net income limit is ineligible.
+  period: 2024-01
+  input:
+    people:
+      person_1:
+        age: 70
+        social_security_retirement:
+          2024: 24_000
+    spm_units:
+      spm_unit:
+        members: [person_1]
+    households:
+      household:
+        members: [person_1]
+        state_code: ID
+  output:
+    # Idaho exempts a household with an elderly or disabled member from the
+    # gross income limit but not from the net income limit (IDAPA
+    # 16.03.04.532 and 16.03.04.549), so this household is not conferred
+    # categorical eligibility and does not receive the minimum allotment.
+    is_snap_eligible: false
+    snap: 0
+
+- name: Colorado person aged 70 under 200% of the poverty level with net income above the limit is eligible in January 2024.
+  period: 2024-01
+  input:
+    people:
+      person_1:
+        age: 70
+        social_security_retirement:
+          2024: 28_000
+    spm_units:
+      spm_unit:
+        members: [person_1]
+    households:
+      household:
+        members: [person_1]
+        state_code: CO
+  output:
+    # Gross income of $2,333 a month is within the $2,430 limit for Expanded
+    # Categorical Eligibility, which has no net income limit (10 CCR 2506-1
+    # 4.401(A)(1)), so this one-person household receives the FY 2024
+    # minimum allotment.
+    is_snap_eligible: true
+    snap: 23
+
+- name: Colorado part-time worker under 200% of the poverty level with net income above the limit is eligible in January 2024.
+  period: 2024-01
+  input:
+    people:
+      person_1:
+        age: 40
+        weekly_hours_worked_before_lsr: 30
+        employment_income:
+          2024: 26_000
+    spm_units:
+      spm_unit:
+        members: [person_1]
+    households:
+      household:
+        members: [person_1]
+        state_code: CO
+  output:
+    # Gross income of $2,167 a month is within the $2,430 limit, and net
+    # income of $1,535 is above the $1,215 net standard, which Expanded
+    # Categorical Eligibility does not apply.
+    is_snap_eligible: true
+    snap: 23
+
+- name: Idaho parent and child with unemployment compensation above the net income limit are ineligible.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        unemployment_compensation:
+          2026: 26_400
+      child:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ID
+  output:
+    # Gross income of $2,200 a month is within Idaho's 130% BBCE limit, but
+    # net income of $1,991 is above the two-person FY 2026 net standard of
+    # $1,763. Broad-based categorically eligible households stay subject to
+    # the net income standard (IDAPA 16.03.04.010.09 and 16.03.04.549), so
+    # this household does not receive the minimum allotment.
+    is_snap_eligible: false
+    snap: 0
+
+- name: Minnesota person aged 70 under 200% of the poverty level with net income above the limit is eligible in January 2026.
+  period: 2026-01
+  input:
+    people:
+      person_1:
+        age: 70
+        social_security_retirement:
+          2026: 28_000
+    spm_units:
+      spm_unit:
+        members: [person_1]
+    households:
+      household:
+        members: [person_1]
+        state_code: MN
+  output:
+    # Gross income of $2,333 a month is within the 200% BBCE limit of
+    # $2,608, and units that meet BBCE are exempt from the net income test
+    # (Combined Manual 0013.06), so net income of $1,956 above the $1,305
+    # standard does not bar this household from the FY 2026 minimum
+    # allotment.
+    is_snap_eligible: true
+    snap: 24
+
+- name: Minnesota person aged 70 above 200% of the poverty level with net income above the limit is ineligible in January 2026.
+  period: 2026-01
+  input:
+    people:
+      person_1:
+        age: 70
+        social_security_retirement:
+          2026: 40_000
+    spm_units:
+      spm_unit:
+        members: [person_1]
+    households:
+      household:
+        members: [person_1]
+        state_code: MN
+  output:
+    # Gross income of $3,333 a month is above the $2,608 BBCE limit, so the
+    # unit takes the regular tests, and net income of $2,956 is above the
+    # $1,305 standard.
+    is_snap_eligible: false
+    snap: 0
+
+- name: Mississippi person aged 70 with income far above the poverty level is ineligible in January 2018.
+  period: 2018-01
+  input:
+    people:
+      person_1:
+        age: 70
+        social_security_retirement:
+          2018: 100_000
+    spm_units:
+      spm_unit:
+        members: [person_1]
+    households:
+      household:
+        members: [person_1]
+        state_code:
+          2018: MS
+  output:
+    # Gross income of $8,333 a month is above the 130% BBCE limit of
+    # $1,306.50, so the household is not BBCE (MDHS SNAP Manual, Volume V,
+    # page 5000), and net income of $8,074 is above the $1,005 standard.
+    is_snap_eligible: false
+    snap: 0
+
+- name: Mississippi parent and child with unemployment compensation above the net income limit are ineligible in January 2018.
+  period: 2018-01
+  input:
+    people:
+      parent:
+        age: 35
+        unemployment_compensation:
+          2018: 20_400
+      child:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2018: MS
+  output:
+    # Gross income of $1,700 a month is within the 130% BBCE limit, but net
+    # income of $1,540 is above the two-person FY 2018 net standard of
+    # $1,354, which BBCE households still had to meet (MDHS SNAP Manual,
+    # Volume V, pages 5000 and 6101).
+    is_snap_eligible: false
+    snap: 0

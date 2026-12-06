@@ -1,8 +1,21 @@
-description: California provides these refundable income tax credits.
+description: >-
+  California provides these refundable income tax credits. One-time rebates are
+  included for the eligibility tax year identified by the return, even when payment
+  occurs later. A standalone rebate value does not establish inclusion in this total.
 values:
   2015-01-01:
     - ca_eitc
   2019-01-01:
+    - ca_eitc
+    - ca_yctc
+  # The one-time Middle Class Tax Refund (Welf. & Inst. Code 8161), paid from
+  # October 2022 to January 2023, is determined from the 2020 return, so it is
+  # included for 2020 only.
+  2020-01-01:
+    - ca_eitc
+    - ca_yctc
+    - ca_middle_class_tax_refund
+  2021-01-01:
     - ca_eitc
     - ca_yctc
   2022-01-01:
@@ -18,6 +31,8 @@ metadata:
       href: https://www.ftb.ca.gov/forms/2019/2019-3514-instructions.html
     - title: California Form 540
       href: "https://www.ftb.ca.gov/forms/Search/Home/Confirmation"
+    - title: Cal. Welf. & Inst. Code § 8161 (Middle Class Tax Refund)
+      href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=8161
     # San Francisco working families tax credit
     - title: CHAPTER 12S-SEC. 12S.1. WORKING FAMILIES CREDIT PROGRAM
       href: https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-8675

@@ -48,6 +48,7 @@ nonrefundable totals reduce tax before refundable credits.
 | Montana HB 192 income tax rebate: `mt_income_tax_rebate` (person level); supporting `mt_income_tax_before_2021_rebate` | 2021 only | 2023 | R: `mt_refundable_credits` adds person-level amounts directly, outside the parameter list. The rebate is liability-capped once per return and zero outside 2021. The separate-versus-joint filing election is determined before the rebate by assumption. |
 | South Carolina rebate: `sc_2022_rebate` | 2021 only | 2022 | N: `sc_non_refundable_credits`. The rebate is capped at $800 and eligible liability; the amount is zero outside 2021. |
 | Massachusetts essential employee premium pay: `ma_covid_19_essential_employee_premium_pay_program` (person level); input `claimed_ma_covid_19_essential_employee_premium_pay_program_2020` | 2020 and 2021 only | Both modeled rounds paid in 2022 | R: `ma_refundable_credits`. The two $500 rounds use 2020 and 2021 earnings, respectively. The amount is zero before 2020 and from 2022. Set the prior-recipient input in 2021 to exclude a first-round recipient from the second round. The later $250 third round is outside this inventory's coverage. |
+| California Middle Class Tax Refund: `ca_middle_class_tax_refund` | 2020 only | October 2022 to January 2023 | R: `ca_refundable_credits`, removed from the dated list in 2021. The Welfare and Institutions Code section 8161 amounts depend on 2020 California AGI, filing status and whether the return claimed a dependent; they are zero outside 2020. The model assumes the 2020 return was filed on time and the residency tests were met. |
 
 The model's first modeled year is 2015. Colorado's 2015 amounts follow the
 2015 DR 0104 table (Form 104, line 46); the refund is zero in 2016–2020, when it
@@ -65,10 +66,10 @@ dated credit totals exclude them after 2021. Arizona and Massachusetts Chapter
 62F also have standalone formulas that can remain positive in other years,
 while their dated credit lists include them only in 2021.
 
-Maine, Montana, South Carolina, Colorado Cash Back, Connecticut, Rhode Island,
-Georgia, New York, and Massachusetts premium pay have amount or formula end
-dates. Eligibility helpers and positive standalone amounts are not substitutes
-for checking the dated aggregation path and applied liability cap.
+California, Maine, Montana, South Carolina, Colorado Cash Back, Connecticut,
+Rhode Island, Georgia, New York, and Massachusetts premium pay have amount or
+formula end dates. Eligibility helpers and positive standalone amounts are not
+substitutes for checking the dated aggregation path and applied liability cap.
 
 The [TAXSIM validation comparison](taxsim.md#how-agreement-is-measured) includes
 a rebate-adjusted metric. Its limitations and each program's aggregation path

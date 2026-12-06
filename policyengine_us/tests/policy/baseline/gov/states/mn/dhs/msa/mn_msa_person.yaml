@@ -307,9 +307,9 @@
         state_code: MN
   output:
     # Housing assistance switches the base standard from $755.33 to $1,055.
-    # Base $81 plus housing allowance $497 = $578.
+    # Base $81 plus half of the July 2025 SSI rate ($967 / 2) = $564.50.
     mn_msa_payment_category: INDIVIDUAL_LIVING_ALONE
-    mn_msa_person: 578
+    mn_msa_person: 564.50
 
 - name: Case 10, asymmetric SSI couple — only one spouse has extra unearned income.
   period: 2026-01

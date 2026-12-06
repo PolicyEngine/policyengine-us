@@ -1,6 +1,6 @@
-description: Deduct the Premium Tax Credit from the flat tax.
+description: The flat tax reform counts the assigned Premium Tax Credit (assigned_aca_ptc) as a Supplemental Poverty Measure unit benefit if this is true; it does not change the flat tax itself.
 values:
   0000-01-01: false
 metadata:
   unit: bool
-  label: Premium Tax Credit flat tax deduction
+  label: Flat tax reform Premium Tax Credit in SPM unit benefits

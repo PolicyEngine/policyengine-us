@@ -49,8 +49,7 @@ def de_combined_separate_credit_choices(tax_unit, period, parameters):
     eitc = tax_unit("de_non_refundable_eitc_potential", period)
     head_own = where(tax_unit("head_is_dependent_elsewhere", period), 0, credit_per)
     spouse_own = where(tax_unit("spouse_is_dependent_elsewhere", period), 0, credit_per)
-    own_units = tax_unit("head_spouse_count_not_dependent_elsewhere", period)
-    dep_units = max_(tax_unit("exemptions_count", period) - own_units, 0)
+    dep_units = tax_unit("de_dependent_personal_credit_units", period)
 
     # Max (d1684) retains the CDCC tie election (rulespec-us#1607) and selects
     # the statutory EITC rule: 1117(b) and PIT-RSS Schedule II line 12 compare

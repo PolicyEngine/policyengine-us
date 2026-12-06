@@ -398,3 +398,110 @@
     # above 52,988. Propane column: 800 - 3 x 50 = 650. A 2,000 bill exceeds
     # the cap, and no electric bill is reported.
     ms_liheap: [650, 0]
+- name: Case 21, FY2027 one-person income boundaries include a seventh band.
+  period: 2027
+  input:
+    state_code: [MS, MS, MS, MS, MS, MS]
+    ms_liheap_eligible: [true, true, true, true, true, true]
+    ms_liheap_household_size: [1, 1, 1, 1, 1, 1]
+    ms_liheap_income: [0, 3_990, 3_991, 23_940, 23_941, 28_000]
+    heating_type: [PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE]
+    heating_expense: [2_000, 2_000, 2_000, 2_000, 2_000, 2_000]
+  output:
+    # FY2027 matrix, household size 1: 0-3,990, 3,991-7,980, 7,981-11,970,
+    # 11,971-15,960, 15,961-19,950, 19,951-23,940, 23,941-28,088.
+    # Bands: 1, 1, 2, 6, 7, 7.
+    # Propane column: 800, 750, 700, 650, 600, 550, 500.
+    # The 2,000 propane bill exceeds every cap, so each payment equals its cap.
+    ms_liheap: [800, 800, 750, 550, 500, 500]
+- name: Case 22, FY2027 last income band starts for household sizes two through twenty.
+  period: 2027
+  input:
+    state_code: [MS, MS, MS, MS, MS, MS, MS, MS, MS, MS, MS, MS, MS, MS, MS, MS, MS, MS, MS, MS, MS, MS, MS, MS, MS, MS,
+      MS, MS, MS, MS, MS, MS, MS, MS, MS, MS, MS, MS]
+    ms_liheap_eligible: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+      true, true, true]
+    ms_liheap_household_size: [2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15,
+      15, 16, 16, 17, 17, 18, 18, 19, 19, 20, 20]
+    ms_liheap_income: [27_050, 27_051, 34_150, 34_151, 41_250, 41_251, 48_350, 48_351, 55_450, 55_451, 50_040, 50_041,
+      55_720, 55_721, 46_050, 46_051, 67_080, 67_081, 54_570, 54_571, 58_830, 58_831, 42_060, 42_061, 44_900, 44_901,
+      47_740, 47_741, 50_580, 50_581, 53_420, 53_421, 56_260, 56_261, 59_100, 59_101, 61_940, 61_941]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY,
+      ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY,
+      ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY,
+      ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY,
+      ELECTRICITY, ELECTRICITY, ELECTRICITY]
+    pre_subsidy_electricity_expense: [2_400, 2_400, 2_400, 2_400, 2_400, 2_400, 2_400, 2_400, 2_400, 2_400, 2_400, 2_400,
+      2_400, 2_400, 2_400, 2_400, 2_400, 2_400, 2_400, 2_400, 2_400, 2_400, 2_400, 2_400, 2_400, 2_400, 2_400, 2_400,
+      2_400, 2_400, 2_400, 2_400, 2_400, 2_400, 2_400, 2_400, 2_400, 2_400]
+  output:
+    # Two incomes per size: the top of the next-to-last band and one dollar
+    # more, which starts the last band. FY2027 matrix band counts: six for
+    # sizes 2-6, five for sizes 7, 8 and 10, four for sizes 9, 11 and 12, and
+    # three for sizes 13-20.
+    # Bands: 5, 6, 5, 6, 5, 6, 5, 6, 5, 6, 4, 5, 4, 5, 3, 4, 4, 5, 3, 4,
+    # 3, 4, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3.
+    # Total-electric cap = 1,500 - 100 * (band - 1).
+    # The 2,400 electricity bill exceeds every cap, so each payment equals its cap.
+    ms_liheap: [1_100, 1_000, 1_100, 1_000, 1_100, 1_000, 1_100, 1_000, 1_100, 1_000, 1_200, 1_100, 1_200, 1_100, 1_300,
+      1_200, 1_200, 1_100, 1_300, 1_200, 1_300, 1_200, 1_400, 1_300, 1_400, 1_300, 1_400, 1_300, 1_400, 1_300, 1_400,
+      1_300, 1_400, 1_300, 1_400, 1_300, 1_400, 1_300]
+- name: Case 23, FY2027 matrix covers the FY2026 unprinted intervals and drops the size-sixteen propane cap.
+  period: 2027
+  input:
+    state_code: [MS, MS, MS, MS, MS, MS]
+    ms_liheap_eligible: [true, true, true, true, true, true]
+    ms_liheap_household_size: [11, 15, 10, 18, 20, 16]
+    ms_liheap_income: [17_650, 69_000, 72_508, 84_850, 60_076, 78_000]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, PROPANE]
+    heating_expense: [2_000, 2_000, 2_000, 2_000, 2_000, 2_000]
+  output:
+    # The FY2026 matrix printed no band for these size-11, 15, 10, 18 and 20
+    # incomes. FY2027 matrix: size 11, 0-18,190 is band 1; size 15,
+    # 47,741-85,884 is band 3; size 10, 67,081-77,782 is band 5; size 18,
+    # 56,261-90,745 is band 3; size 20, 30,971-61,940 is band 2.
+    # Total Electric column: 1,500, 1,300, 1,100, 1,300, 1,400.
+    # Size 16, 50,581-87,504 is band 3 with Propane 700. The FY2026 matrix
+    # printed Propane 350 for 78,000.
+    # The 2,000 bill exceeds every cap.
+    ms_liheap: [1_500, 1_300, 1_100, 1_300, 1_400, 700]
+- name: Case 24, FY2027 last bands for sizes that print one band fewer run through the income limit.
+  period: 2027
+  input:
+    state_code: [MS, MS, MS, MS, MS]
+    age: [40, 40, 40, 40, 40]
+    ms_liheap_household_size: [7, 9, 13, 14, 17]
+    ms_liheap_income: [72_920, 76_161, 82_642, 84_263, 89_124]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY]
+    heating_expense: [2_000, 2_000, 2_000, 2_000, 2_000]
+  output:
+    # Each income is the size's FY2027 60% state median income limit.
+    ms_liheap_eligible: [true, true, true, true, true]
+    # FY2027 matrix last bands: size 7, 50,041-72,920 is band 5; size 9,
+    # 46,051-76,161 is band 4; sizes 13, 14 and 17 end in band 3 (42,061-82,643,
+    # 44,901-84,263 and 53,421-89,125). The FY2026 matrix printed one more band
+    # for each size, from 60,814, 59,651, 61,239, 65,364 and 77,739.
+    # Total Electric column: 1,100, 1,200, 1,300, 1,300, 1,300.
+    # The 2,000 bill exceeds every cap.
+    ms_liheap: [1_100, 1_200, 1_300, 1_300, 1_300]
+- name: Case 25, FY2027 household of eighteen that qualifies only through the federal 110% poverty floor is paid from the last income band.
+  period: 2027
+  input:
+    state_code: [MS, MS]
+    age: [40, 40]
+    ms_liheap_household_size: [18, 18]
+    ms_liheap_income: [100_000, 123_772]
+    heating_type: [ELECTRICITY, ELECTRICITY]
+    heating_expense: [2_000, 2_000]
+  output:
+    # Both incomes exceed the 90,745 size-18 limit. The floor is 110% of the
+    # 2026 guideline: 1.1 x (15,960 + 5,680 x 17) = 123,772. Household 1 is
+    # below the floor and qualifies under 42 U.S.C. 8624(b)(2)(B). Household 2
+    # is at the floor and does not qualify.
+    ms_liheap_eligible: [true, false]
+    # The FY2027 matrix prints 0 above 90,745.49 for a household of 18. The
+    # floor keeps household 1 eligible, and it is paid from the last printed
+    # band, 56,261-90,745: Total Electric 1,300. A 2,000 bill exceeds the cap.
+    # The FY2026 matrix printed no band above 84,849 for this size.
+    ms_liheap: [1_300, 0]

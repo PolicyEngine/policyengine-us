@@ -16,10 +16,13 @@ class auto_loan_interest_deduction(Variable):
     )
 
     def formula(tax_unit, period, parameters):
+        p = parameters(period).gov.irs.deductions.auto_loan_interest
+        if not p.in_effect:
+            return 0
+
         auto_loan_interest = tax_unit(
             "tax_unit_qualified_passenger_vehicle_loan_interest", period
         )
-        p = parameters(period).gov.irs.deductions.auto_loan_interest
         capped_interest = min_(auto_loan_interest, p.cap)
         # Get filing status.
         filing_status = tax_unit("filing_status", period)

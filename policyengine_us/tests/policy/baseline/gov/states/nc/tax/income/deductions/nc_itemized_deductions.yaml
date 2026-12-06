@@ -97,3 +97,13 @@
   output:
     medical_expense_deduction: 3_250
     nc_itemized_deductions: 3_250
+
+- name: The 2024 itemized list excludes a supplied wagering amount
+  period: 2024
+  input:
+    state_code: NC
+    nc_wagering_losses_deduction: 10_000
+    charitable_deduction: 5_000
+  output:
+    # 5,000 of charity + 0 of wagering losses = 5,000.
+    nc_itemized_deductions: 5_000

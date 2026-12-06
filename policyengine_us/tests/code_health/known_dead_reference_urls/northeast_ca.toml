@@ -112,3 +112,15 @@ replacement = "https://www.sf.gov/news--san-francisco-launches-free-tax-preparat
 prefix = "https://www.sfhsa.org/sites/default/files/media/document/2026-06/manual_caap_eligibility_6_9_2026_v2.pdf"
 verified = "2026-10-01"
 replacement = "https://www.sfhsa.org/sites/default/files/media/document/2026-07/manual_caap_eligibility_7_6_2026.pdf"
+
+# LA County DPSS retired its old ePolicy host; the domain no longer resolves
+# (NXDOMAIN on 2026-12-03). CalWORKs policy now lives on my.dpss.lacounty.gov.
+[[dead]]
+prefix = "http://epolicy.dpss.lacounty.gov/"
+verified = "2026-12-03"
+replacement = "https://my.dpss.lacounty.gov/public/en/home/epolicy/program/calworks/income/income-definitions.html"
+
+[[dead]]
+prefix = "https://epolicy.dpss.lacounty.gov/"
+verified = "2026-12-03"
+replacement = "https://my.dpss.lacounty.gov/public/en/home/epolicy/program/calworks/income/income-definitions.html"

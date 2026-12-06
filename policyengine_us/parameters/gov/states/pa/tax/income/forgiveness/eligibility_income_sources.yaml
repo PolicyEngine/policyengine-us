@@ -4,8 +4,20 @@ values:
     - pa_total_taxable_income # Not adjusted, i.e. no deductions.s
     - alimony_income
     - tax_exempt_interest_income
+    # Interest on U.S. government obligations. Poverty income includes
+    # "interest, gains or income derived from obligations which are
+    # statutorily free from State or local taxation ... under the laws of the
+    # United States" (72 P.S. 7301(o.2)), and Schedule SP line 2 counts exempt
+    # income from direct obligations of the federal government. PA taxable
+    # income subtracts this interest (nontaxable_income_sources), so it is
+    # added back here.
+    - us_govt_interest_person
     # non-taxable dividends and gains
     # insurance proceeds and inheritances (Schedule SP line 4, includes survivor annuities)
+    # Line 4 counts "the total proceeds received from life or other insurance
+    # policies"; 61 Pa. Code 101.1 lists "life insurance proceeds". No input
+    # holds inheritances.
+    - life_insurance_benefits
     - military_retirement_pay_survivors
     # Strike benefits a union pays, which PA taxable income leaves out.
     # Eligibility income is "all moneys or property ... received of whatever
@@ -31,7 +43,15 @@ values:
     # nontaxable military income (military pension benefits excluded per PA-40 SP)
     # gain excluded from the sale of a residence
     # nontaxable education assistance
+    # Line 9 counts nontaxable scholarships, fellowships and stipends and
+    # federal and state educational grants, but not student loans; 61 Pa.
+    # Code 101.1 lists "educational stipends".
+    - educational_assistance
     # cash received for personal use outside your home
+    # Line 10 counts "any payments received from other persons outside your
+    # household, including nontaxable cash or property received for personal
+    # use"; 61 Pa. Code 101.1 lists "gifts of cash or property".
+    - financial_assistance
 metadata:
   unit: list
   period: year
@@ -47,7 +67,7 @@ metadata:
       href: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/061/chapter123/s123.3.html
     - title: 61 Pa. Code 101.6(c)(9), payments for strike benefit plans
       href: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/061/chapter101/s101.6.html
-    - title: "2025 PA-40 instructions, Schedule SP Section III, lines 5 and 10 and the income not to include #page 38-39"
+    - title: "2025 PA-40 instructions, Schedule SP Section III, lines 2, 4, 5, 9 and 10 and the income not to include #page 38-39"
       href: https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf#page=38
     - title: PA Form PA-40 Instructions, page 1
       href: https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2021/2021_pa-40in.pdf#page=39

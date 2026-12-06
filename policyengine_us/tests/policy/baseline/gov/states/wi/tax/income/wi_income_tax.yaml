@@ -3,7 +3,7 @@
 # Verifies that state_income_tax equals wi_income_tax when the
 # retirement income exclusion path produces a lower tax.
 - name: WI retirement exclusion reflected in state_income_tax
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   period: 2025
   input:
     people:
@@ -23,9 +23,24 @@
         members: [person1]
         state_code: WI
   output:
+    # The modeled Medicare Part B premium with its income-related adjustment
+    # is subtracted on Schedule SB line 6. Federal AGI of about 203,450
+    # (186,935 plus 85% of the 19,429 of Social Security), deflated to two
+    # years prior (about 178,604), falls in the 2025 single 167,001-200,000
+    # tier: (185 + 295.90) x 12 = 5,770.80. Wisconsin income leaves out
+    # Social Security and 30% of the long-term gain:
+    # 18,145 + 11,677 + 85,655 x 70% + 71,458 - 5,770.80 = 155,467.70.
+    # The line 16 exclusion of 24,000 brings
+    # it to 131,467.70, inside the single phaseout, which unlocks a standard
+    # deduction of 13,560 - 12% x (131,467.70 - 19,550) = 129.88; at the
+    # full 155,467.70 it is 0 (past the 132,550 end of the phaseout).
+    # Exclusion taxable income: 155,467.70 - 950 - 24,000 - 129.88
+    # = 130,387.82.
+    # Tax: 14,680 x 3.5% + 35,800 x 4.4% + (130,387.82 - 50,480) x 5.3%
+    # = 513.80 + 1,575.20 + 4,235.11 = 6,324.11.
     # Both variables must agree (#7805).
-    wi_income_tax: 6_636.85
-    state_income_tax: 6_636.85
+    wi_income_tax: 6_324.11
+    state_income_tax: 6_324.11
 
 # Household inputs match the PolicyBench scenario conversion, including
 # takeup defaults. Filing status is inferred from the supplied person facts.
@@ -85,8 +100,13 @@
   output:
     state_income_tax_before_refundable_credits: 0
     wi_capital_gain_loss_subtraction: 1125.90
-    # The standard path isolates the capital gain correction: 708.70 - 300.
-    wi_income_tax_before_credits: 708.70
+    # The modeled 2026 Medicare Part B premium, 202.90 x 12 = 2,434.80, is
+    # subtracted on Schedule SB line 6. Lower Wisconsin income raises the
+    # phased-out standard deduction by 12% x 2,434.80 = 292.18, so taxable
+    # income falls by 2,726.98; at 4.4% that is 119.99: 708.70 - 119.99.
+    wi_medical_care_insurance_subtraction: 2_434.8
+    # The standard path isolates the capital gain correction: 588.71 - 300.
+    wi_income_tax_before_credits: 588.71
     wi_non_refundable_credits: 300
     state_refundable_credits: 0
     state_income_tax: 0
@@ -151,10 +171,15 @@
         members: [head]
         state_code: WI
   output:
-    state_income_tax_before_refundable_credits: 878.52
+    # The 1,800 of after-tax premiums is subtracted on Schedule SB line 6.
+    # Lower Wisconsin income raises the phased-out standard deduction by
+    # 12% x 1,800 = 216, so taxable income falls by 2,016; at 4.4% that is
+    # 88.70: 878.52 - 88.70 = 789.82.
+    wi_medical_care_insurance_subtraction: 1_800
+    state_income_tax_before_refundable_credits: 789.82
     wi_capital_gain_loss_subtraction: 351
     state_refundable_credits: 0
-    state_income_tax: 878.52
+    state_income_tax: 789.82
 
 - name: Minimal retirement election is reflected before refundable credits
   absolute_error_margin: 0.01

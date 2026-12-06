@@ -4,7 +4,7 @@ metadata:
   threshold_unit: currency-USD
   period: year
   rate_unit: /1
-  label: Oregon State income tax rate for single filers.
+  label: Oregon State income tax rate for single filers
   reference:
     - title: Chapter 316 - Personal Income Tax
       href: https://www.oregonlegislature.gov/bills_laws/ors/ors316.html #3160.037 (1)(a)

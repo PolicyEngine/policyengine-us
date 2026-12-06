@@ -8,9 +8,17 @@ Basically a tax and benefit system contains simulation variables (source code) a
 See https://openfisca.org/doc/key-concepts/tax_and_benefit_system.html
 """
 
+from importlib import metadata as _metadata
+
 from policyengine_us.system import (
     CountryTaxBenefitSystem,
     Simulation,
     Microsimulation,
     IndividualSim,
 )
+
+try:
+    __version__ = _metadata.version("policyengine-us")
+except _metadata.PackageNotFoundError:
+    # Imported from a source tree with no installed distribution metadata.
+    __version__ = "0.0.0"

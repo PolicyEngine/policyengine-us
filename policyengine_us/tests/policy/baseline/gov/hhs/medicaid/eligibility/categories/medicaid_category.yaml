@@ -589,3 +589,25 @@
   output:
     medicaid_category: NONE
     is_aca_ptc_eligible: true
+
+# Appendix A-7, p. 1: $29,880 / 12 = $2,490, above the $2,399
+# older-child standard and below the $3,337 + $109 pregnancy standard.
+- name: FL pregnant 18-year-old qualifies through pregnancy without a MAGI disregard
+  period: 2026
+  input: {state_code: FL, age: 18, is_pregnant: true, employment_income: 29880}
+  output:
+    medicaid_household_size: 2
+    is_medicaid_eligible: true
+    medicaid_category: PREGNANT
+    medicaid_group: NON_EXPANSION_ADULT
+
+# $28,788 / 12 = $2,399, exactly the older-child standard before the
+# 5% MAGI disregard. The child category has priority at this income.
+- name: FL pregnant 18-year-old at the older-child standard
+  period: 2026
+  input: {state_code: FL, age: 18, is_pregnant: true, employment_income: 28788}
+  output:
+    medicaid_household_size: 2
+    is_medicaid_eligible: true
+    medicaid_category: OLDER_CHILD
+    medicaid_group: CHILD

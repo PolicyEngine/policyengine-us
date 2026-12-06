@@ -1,0 +1,42 @@
+Source: https://www.nj.gov/treasury/taxation/pdf/pubs/tams/tam7.pdf#page=1
+Pages 1-1, fetched 2026-11-29, text extracted with pdftotext (poppler), reading order.
+
+Claim of Right Repayment Refunds (IRC 1341)
+TAM 2011-7 – Issued January 13, 2011
+Tax: Gross Income Tax
+For Federal Income Tax purposes, if a taxpayer must return income paid and already included in
+income, a deduction for this amount in the year of repayment is allowed under the “claim of
+right doctrine.” This doctrine states that if a taxpayer is required to restore amounts which
+previously have been included in income, the taxpayer is permitted a deduction in the year of
+repayment.
+The administration of this deduction in the year of repayment is governed by section 1341 of
+the Internal Revenue Code. This section provides a taxpayer with two alternate methods of
+calculating a claim of right adjustment. Under section 1341, the taxpayer may either take the
+deduction in the year of repayment or treat the amount as if the repayment had been excluded
+in the year the claim of right income was first reported.
+The New Jersey Gross Income Tax Act, however, does not contain provisions similar to IRC
+section 1341.
+In Wigton v. Director, 12 N.J. Tax 373 (1992), the Tax Court stated that federal and State case law
+interpreting section 1341 holds that this section does not result in a reopening of the earlier
+taxable year. The prior year is simply used as a means of determining the least amount of tax
+due under the section 1341 recalculation. Therefore, for New Jersey Gross income Tax purposes,
+New Jersey does not permit taxpayers to file an amended return to recover repaid amounts
+taxed in prior years since the income was received and used under the “claim of right” doctrine.
+Also, the New Jersey Legislature did not adopt the IRC section 1341 alternative calculation
+method allowing a taxpayer to compute tax due in the year of repayment using the original
+payment year as the basis for calculation instead of the repayment year.
+On the Gross Income Tax return, any repayment or deduction may be applied against other
+income earned in the same category and in the same tax year as the repayment in accordance
+with N.J.S.A. 54A:5-2. For example, if wages received by the taxpayer in 2010 are repaid back to
+the employer in 2011, the taxpayer can adjust 2011 year wages by the repayment made during
+the 2011 tax year. If the offset results in a net loss or negative amount, the taxpayer must report
+zero income in that category.
+
+Note: A Technical Advisory Memorandum (“TAM”) is an informational statement of the law,
+regulations, or Division policies. It is accurate on the date issued. Subsequent changes in the law
+or regulations, judicial decisions or changes in Division policies could affect the validity of the
+information presented in a TAM.
+
+Page 1
+
+

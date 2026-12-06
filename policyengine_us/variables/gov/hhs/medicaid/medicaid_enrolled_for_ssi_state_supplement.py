@@ -14,10 +14,13 @@ class medicaid_enrolled_for_ssi_state_supplement(Variable):
     )
     documentation = (
         "Medicaid enrollment condition for SSI/aged/blind/disabled state "
-        "supplement candidates only (state supplements that require Medicaid enrollment). "
-        "SSI recipients and aged, blind, or disabled RCAP candidates do not "
-        "need the SNAP/TANF community-engagement exclusion. Other consumers "
-        "must use medicaid_enrolled, which retains that exclusion."
+        "supplement candidates that require Medicaid enrollment. "
+        "Uses supplied enrollment or the supplied SNAP/TANF community "
+        "engagement exclusion when available. Otherwise it calculates "
+        "enrollment without the exclusion to avoid the dependency on SNAP. "
+        "SSI-recipient Medicaid coverage and RCAP age, blindness, and "
+        "disability exemptions do not rely on that exclusion. Other "
+        "consumers must use medicaid_enrolled, which retains the exclusion."
     )
 
     def formula(person, period, parameters):
@@ -26,14 +29,22 @@ class medicaid_enrolled_for_ssi_state_supplement(Variable):
             return person("medicaid_enrolled", period)
 
         simulation = person.simulation
-        enrolled = simulation.get_array("medicaid_enrolled", period)
-        if enrolled is not None:
-            return enrolled
+        holder = simulation.get_holder("medicaid_enrolled")
+        branch_name = simulation.branch_name
+        if period in holder.get_input_periods(branch_name):
+            return holder.get_array(period, branch_name)
 
-        # SNAP counts these state supplements as income, so asking for receipt
-        # status here would recurse. SSP candidates qualify through SSI or
-        # age/blindness/disability independently of SNAP/TANF. Keep all other
-        # Medicaid conditions, take-up and supplied inputs in a private branch.
+        # A supplied exclusion breaks the dependency on SNAP, so use ordinary
+        # enrollment whether or not it was calculated first.
+        pass_through = "medicaid_community_engagement_pass_through_eligible"
+        january = period.first_month
+        if january in simulation.get_holder(pass_through).get_input_periods(
+            branch_name
+        ):
+            return person("medicaid_enrolled", period)
+
+        # SNAP counts these supplements as income. Calculate Medicaid without
+        # the SNAP/TANF exclusion to avoid recursing into SNAP.
         branch_name = f"{simulation.branch_name}_ssi_state_supplement_medicaid_{period}"
         try:
             branch = get_override_branch(
@@ -41,10 +52,7 @@ class medicaid_enrolled_for_ssi_state_supplement(Variable):
                 branch_name,
                 period,
                 {
-                    "medicaid_community_engagement_pass_through_eligible": (
-                        period.first_month,
-                        np.zeros(person.count, dtype=bool),
-                    )
+                    pass_through: (january, np.zeros(person.count, dtype=bool)),
                 },
             )
             return branch.calculate("medicaid_enrolled", period)

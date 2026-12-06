@@ -1,0 +1,11 @@
+Source: https://billstatus.ls.state.ms.us/documents/2023/html/HB/1100-1199/HB1125SG.htm
+Location: 2023 Mississippi House Bill 1125, section 6, § 27-7-17(3)(a)(i)
+Retrieved: 2026-11-30
+Original SHA256: 8f3b4f7eb382ef8a5482f2309cca4b28251e1eff7adee88134e8f95cfbdf7bbe
+Extraction: HTML text with markup removed and whitespace normalized.
+
+(3) Individual nonbusiness deductions.
+
+(a) The amount allowable for individual nonbusiness itemized deductions for federal income tax purposes where the individual is eligible to elect, for the taxable year, to itemize deductions on his federal return except the following:
+
+(i) The deduction for state income taxes paid or other taxes allowed for federal purposes in lieu of state income taxes paid;

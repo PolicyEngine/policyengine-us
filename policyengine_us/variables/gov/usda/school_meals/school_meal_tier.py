@@ -13,8 +13,7 @@ def whole_dollar_ratio_limit(limit, fpg, dtype):
     a fraction of a cent above a whole dollar, which projected guidelines can
     produce, still rounds up. Then divide the dollar limit by the guideline in
     the precision of school_meal_fpg_ratio, so a household exactly at the
-    published limit passes. A zero guideline (the territories) keeps the
-    unrounded limit.
+    published limit passes. A zero guideline keeps the unrounded limit.
 
     The product is rounded for each household size, the method the notice
     states. Above eight people, USDA's table instead adds a rounded
@@ -74,7 +73,7 @@ class school_meal_tier(Variable):
 
     def formula(spm_unit, period, parameters):
         fpg_ratio = spm_unit("school_meal_fpg_ratio", period)
-        fpg = spm_unit("spm_unit_fpg", period)
+        fpg = spm_unit("school_meal_fpg", period)
         p = parameters(period).gov.usda.school_meals
         p_income_limit = p.income.limit
         state = spm_unit.household("state_code_str", period)

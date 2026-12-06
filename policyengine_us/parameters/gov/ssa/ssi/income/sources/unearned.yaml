@@ -1,6 +1,11 @@
 description: The US counts these income sources as unearned income for Supplemental Security Income.
 values:
   1975-01-01:
+    # 42 U.S.C. 1382a(a)(2) and 20 CFR 416.1120 count all income that is not
+    # earned income, beyond the types 416.1121 names. Union strike benefits
+    # are not wages (1382a(a)(1)(A), 20 CFR 416.1110(a), POMS SI 00820.100
+    # B.1 and RS 01402.440), so they are unearned income.
+    - strike_benefits
     # (a) Annuities, pensions, and other periodic payments.
     - pension_income
     - social_security
@@ -33,9 +38,17 @@ values:
 metadata:
   label: SSI unearned income sources
   reference:
+    - title: United States Code of Federal Regulations, Title 20, Subsection 416.1120
+      href: https://www.law.cornell.edu/cfr/text/20/416.1120
     - title: United States Code of Federal Regulations, Title 20, Subsection 416.1121
       href: https://www.law.cornell.edu/cfr/text/20/416.1121
     - title: 42 U.S.C. 1382a(a)(2)(B)
       href: https://www.law.cornell.edu/uscode/text/42/1382a#a_2_B
     - title: SSA POMS SI 00830.225 Railroad Retirement Payments
       href: https://secure.ssa.gov/poms.nsf/lnx/0500830225
+    - title: United States Code of Federal Regulations, Title 20, Subsection 416.1110(a)
+      href: https://www.law.cornell.edu/cfr/text/20/416.1110#a
+    - title: SSA POMS SI 00820.100 Wages - General
+      href: https://secure.ssa.gov/poms.nsf/lnx/0500820100
+    - title: SSA POMS RS 01402.440 Definition of Strike Benefits
+      href: https://secure.ssa.gov/poms.nsf/lnx/0301402440

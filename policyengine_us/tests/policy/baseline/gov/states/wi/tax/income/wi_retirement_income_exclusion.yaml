@@ -60,7 +60,7 @@
 # End-to-end tests (no stubbed intermediate variables)
 
 - name: E2E - Single age 68 with pension and wages, exclusion reduces tax
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   period: 2025
   input:
     people:
@@ -79,14 +79,20 @@
         state_code: WI
   output:
     # AGI = $45k → Line 17 ineligible (> $15k), Line 16 = $20k.
-    # The $20k Line 16 subtraction lowers WI income to $25k, where the
-    # standard deduction phaseout is smaller, so the standard deduction is
-    # $12,906 (vs $10,506 at $45k) — $2,400 larger. Exclusion taxable income
-    # = ($45k - $10,506 - $950 exemption) - $20k - $2,400 = $11,144;
-    # exclusion tax = $11,144 * 0.035 = $390.
-    # Standard tax ≈ $1,344 → min($1,344, $390) = $390 → exclusion path wins.
+    # The modeled 2025 standard Medicare Part B premium (income is under the
+    # first $106,000 IRMAA tier), $185 x 12 = $2,220, is subtracted on
+    # Schedule SB line 6, so WI income is $42,780 and the
+    # standard deduction is $13,560 - 12% x ($42,780 - $19,550) = $10,772.40.
+    # The $20k Line 16 subtraction lowers WI income to $22,780, where the
+    # standard deduction is $13,172.40 — $2,400 larger. Exclusion taxable
+    # income = ($42,780 - $10,772.40 - $950 exemption) - $20k - $2,400
+    # = $8,657.60; exclusion tax = $8,657.60 * 0.035 = $303.016 → $303.02.
+    # Standard tax = $14,680 * 0.035 + ($31,057.60 - $14,680) * 0.044
+    # = $513.80 + $720.61 = $1,234.41 → min($1,234.41, $303.02) = $303.02
+    # → exclusion path wins.
+    wi_medical_care_insurance_subtraction: 2_220
     wi_retirement_income_exclusion_amount: 20_000
-    wi_income_tax: 390
+    wi_income_tax: 303.02
 
 - name: E2E - Joint both 68, large pension, exclusion zeroes out tax
   absolute_error_margin: 1
