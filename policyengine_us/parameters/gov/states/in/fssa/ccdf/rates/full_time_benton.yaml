@@ -1,0 +1,167 @@
+description: Benton County's full-time weekly Indiana Child Care and Development Fund reimbursement ceilings before the October 2025 regional schedule.
+metadata:
+  propagate_metadata_to_children: true
+  period: week
+  unit: currency-USD
+  label: Benton County CCDF full-time weekly reimbursement rates
+  breakdown:
+    - in_ccdf_provider_type
+    - in_ccdf_ptq_level
+    - in_ccdf_age_group
+  reference:
+    - title: "Benton County CCDF Reimbursement Rates, Fiscal Year 2023 #page 1-3"
+      href: https://www.in.gov/fssa/carefinder/files/BentonReimbRateCCDF.pdf#page=1
+
+# Omitted PTQ levels reuse the base row. The FY2023 CCDF schedule
+# has no public or private school row.
+
+LICENSED_CENTER:
+  BASE: &licensed_center_base
+    INFANT: {2023-07-30: 387}
+    TODDLER: {2023-07-30: 305}
+    THREE_TO_FIVE: {2023-07-30: 211}
+    KINDERGARTEN: {2023-07-30: 199}
+    SCHOOL_AGE_BEFORE_AFTER: {2023-07-30: 113}
+    SCHOOL_AGE_OTHER: {2023-07-30: 194}
+  PTQ_1: *licensed_center_base
+  PTQ_2:
+    INFANT: {2023-07-30: 401}
+    TODDLER: {2023-07-30: 315}
+    THREE_TO_FIVE: {2023-07-30: 217}
+    KINDERGARTEN: {2023-07-30: 205}
+    SCHOOL_AGE_BEFORE_AFTER: {2023-07-30: 136}
+    SCHOOL_AGE_OTHER: {2023-07-30: 199}
+  PTQ_3:
+    INFANT: {2023-07-30: 420}
+    TODDLER: {2023-07-30: 330}
+    THREE_TO_FIVE: {2023-07-30: 227}
+    KINDERGARTEN: {2023-07-30: 214}
+    SCHOOL_AGE_BEFORE_AFTER: {2023-07-30: 146}
+    SCHOOL_AGE_OTHER: {2023-07-30: 208}
+  PTQ_4:
+    INFANT: {2023-07-30: 439}
+    TODDLER: {2023-07-30: 345}
+    THREE_TO_FIVE: {2023-07-30: 236}
+    KINDERGARTEN: {2023-07-30: 223}
+    SCHOOL_AGE_BEFORE_AFTER: {2023-07-30: 158}
+    SCHOOL_AGE_OTHER: {2023-07-30: 216}
+
+LICENSED_HOME:
+  BASE: &licensed_home_base
+    INFANT: {2023-07-30: 131}
+    TODDLER: {2023-07-30: 131}
+    THREE_TO_FIVE: {2023-07-30: 131}
+    KINDERGARTEN: {2023-07-30: 131}
+    SCHOOL_AGE_BEFORE_AFTER: {2023-07-30: 104}
+    SCHOOL_AGE_OTHER: {2023-07-30: 131}
+  PTQ_1: *licensed_home_base
+  PTQ_2:
+    INFANT: {2023-07-30: 144}
+    TODDLER: {2023-07-30: 144}
+    THREE_TO_FIVE: {2023-07-30: 144}
+    KINDERGARTEN: {2023-07-30: 141}
+    SCHOOL_AGE_BEFORE_AFTER: {2023-07-30: 125}
+    SCHOOL_AGE_OTHER: {2023-07-30: 141}
+  PTQ_3:
+    INFANT: {2023-07-30: 156}
+    TODDLER: {2023-07-30: 156}
+    THREE_TO_FIVE: {2023-07-30: 156}
+    KINDERGARTEN: {2023-07-30: 145}
+    SCHOOL_AGE_BEFORE_AFTER: {2023-07-30: 136}
+    SCHOOL_AGE_OTHER: {2023-07-30: 149}
+  PTQ_4:
+    INFANT: {2023-07-30: 168}
+    TODDLER: {2023-07-30: 168}
+    THREE_TO_FIVE: {2023-07-30: 168}
+    KINDERGARTEN: {2023-07-30: 156}
+    SCHOOL_AGE_BEFORE_AFTER: {2023-07-30: 146}
+    SCHOOL_AGE_OTHER: {2023-07-30: 160}
+
+REGISTERED_MINISTRY:
+  BASE:
+    INFANT: {2023-07-30: 342}
+    TODDLER: {2023-07-30: 270}
+    THREE_TO_FIVE: {2023-07-30: 179}
+    KINDERGARTEN: {2023-07-30: 169}
+    SCHOOL_AGE_BEFORE_AFTER: {2023-07-30: 65}
+    SCHOOL_AGE_OTHER: {2023-07-30: 162}
+  PTQ_1:
+    INFANT: {2023-07-30: 342}
+    TODDLER: {2023-07-30: 270}
+    THREE_TO_FIVE: {2023-07-30: 179}
+    KINDERGARTEN: {2023-07-30: 169}
+    SCHOOL_AGE_BEFORE_AFTER: {2023-07-30: 80}
+    SCHOOL_AGE_OTHER: {2023-07-30: 162}
+  PTQ_2:
+    INFANT: {2023-07-30: 372}
+    TODDLER: {2023-07-30: 293}
+    THREE_TO_FIVE: {2023-07-30: 194}
+    KINDERGARTEN: {2023-07-30: 183}
+    SCHOOL_AGE_BEFORE_AFTER: {2023-07-30: 136}
+    SCHOOL_AGE_OTHER: {2023-07-30: 175}
+  PTQ_3:
+    INFANT: {2023-07-30: 402}
+    TODDLER: {2023-07-30: 316}
+    THREE_TO_FIVE: {2023-07-30: 208}
+    KINDERGARTEN: {2023-07-30: 197}
+    SCHOOL_AGE_BEFORE_AFTER: {2023-07-30: 146}
+    SCHOOL_AGE_OTHER: {2023-07-30: 188}
+  PTQ_4:
+    INFANT: {2023-07-30: 426}
+    TODDLER: {2023-07-30: 335}
+    THREE_TO_FIVE: {2023-07-30: 220}
+    KINDERGARTEN: {2023-07-30: 208}
+    SCHOOL_AGE_BEFORE_AFTER: {2023-07-30: 158}
+    SCHOOL_AGE_OTHER: {2023-07-30: 199}
+
+EXEMPT_CENTER:
+  BASE: &exempt_center_base
+    INFANT: {2023-07-30: 331}
+    TODDLER: {2023-07-30: 261}
+    THREE_TO_FIVE: {2023-07-30: 173}
+    KINDERGARTEN: {2023-07-30: 160}
+    SCHOOL_AGE_BEFORE_AFTER: {2023-07-30: 60}
+    SCHOOL_AGE_OTHER: {2023-07-30: 151}
+  PTQ_1: *exempt_center_base
+  PTQ_2: *exempt_center_base
+  PTQ_3: *exempt_center_base
+  PTQ_4: *exempt_center_base
+
+ACCREDITED_EXEMPT_CENTER:
+  BASE: &accredited_exempt_center_base
+    INFANT: {2023-07-30: 331}
+    TODDLER: {2023-07-30: 261}
+    THREE_TO_FIVE: {2023-07-30: 173}
+    KINDERGARTEN: {2023-07-30: 160}
+    SCHOOL_AGE_BEFORE_AFTER: {2023-07-30: 121}
+    SCHOOL_AGE_OTHER: {2023-07-30: 151}
+  PTQ_1: *accredited_exempt_center_base
+  PTQ_2: *accredited_exempt_center_base
+  PTQ_3: *accredited_exempt_center_base
+  PTQ_4: *accredited_exempt_center_base
+
+EXEMPT_HOME:
+  BASE: &exempt_home_base
+    INFANT: {2023-07-30: 131}
+    TODDLER: {2023-07-30: 131}
+    THREE_TO_FIVE: {2023-07-30: 131}
+    KINDERGARTEN: {2023-07-30: 131}
+    SCHOOL_AGE_BEFORE_AFTER: {2023-07-30: 54}
+    SCHOOL_AGE_OTHER: {2023-07-30: 131}
+  PTQ_1: *exempt_home_base
+  PTQ_2: *exempt_home_base
+  PTQ_3: *exempt_home_base
+  PTQ_4: *exempt_home_base
+
+PUBLIC_PRIVATE_SCHOOL:
+  BASE: &public_private_school_base
+    INFANT: {2023-07-30: 0}
+    TODDLER: {2023-07-30: 0}
+    THREE_TO_FIVE: {2023-07-30: 0}
+    KINDERGARTEN: {2023-07-30: 0}
+    SCHOOL_AGE_BEFORE_AFTER: {2023-07-30: 0}
+    SCHOOL_AGE_OTHER: {2023-07-30: 0}
+  PTQ_1: *public_private_school_base
+  PTQ_2: *public_private_school_base
+  PTQ_3: *public_private_school_base
+  PTQ_4: *public_private_school_base

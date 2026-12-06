@@ -1,0 +1,13 @@
+description: Indiana retains this weekly subsidy on an active Child Care and Development Fund voucher when the copayment exceeds the subsidy.
+values:
+  0001-01-01: 0
+  2026-10-04: 1
+metadata:
+  unit: currency-USD
+  period: week
+  label: Indiana CCDF active voucher minimum weekly subsidy
+  reference:
+    - title: Indiana CCDF Policy Manual, Copayment Exceeds Subsidy
+      href: https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=44
+    - title: Indiana CCDF Provider Manual, Copay Definition
+      href: https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=14
