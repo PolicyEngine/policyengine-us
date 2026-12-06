@@ -8,29 +8,42 @@ metadata:
   reference:
     - title: OAR 414-175-0050(3)(b), Need group size 2
       href: https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0050
+    - title: DELC 11-2024, OAR 414-175-0050(3)(b), PDF p. 25
+      href: https://secure.sos.state.or.us/oard/viewReceiptPDF.action?filingRsn=56628#page=25
+    - title: February 25, 2026 Early Learning Council meeting packet, March 2025 copay schedule, PDF p. 85
+      href: https://www.oregon.gov/delc/Documents/Early%20Learning%20Council%20Meeting%20Packet%2002.25.26.pdf#page=85
 
-# Earlier copayment schedules in the OAR 414-175-0050 rule history (the
-# 2023-07-01, 2024-03-01, and 2025-03-01 versions) are not encoded; the model
-# applies this 2026-03-01 schedule to earlier periods through parameter
-# backdating.
+# The 2015 thresholds preserve the model defaults through February 2024.
 brackets:
   - threshold:
-      2026-03-01: -.inf
+      2015-01-01: -.inf
     amount:
-      2026-03-01: 0
+      2015-01-01: 0
   - threshold:
+      2015-01-01: 1_804
+      2024-03-01: 1_704
+      2025-03-01: 1_763
       2026-03-01: 1_804
     amount:
-      2026-03-01: 5
+      2015-01-01: 5
   - threshold:
+      2015-01-01: 2_705
+      2024-03-01: 2_555
+      2025-03-01: 2_644
       2026-03-01: 2_705
     amount:
-      2026-03-01: 10
+      2015-01-01: 10
   - threshold:
+      2015-01-01: 3_607
+      2024-03-01: 3_407
+      2025-03-01: 3_525
       2026-03-01: 3_607
     amount:
-      2026-03-01: 40
+      2015-01-01: 40
   - threshold:
+      2015-01-01: 4_058
+      2024-03-01: 3_833
+      2025-03-01: 3_966
       2026-03-01: 4_058
     amount:
-      2026-03-01: 100
+      2015-01-01: 100

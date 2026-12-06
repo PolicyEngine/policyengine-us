@@ -98,3 +98,101 @@
     # 1,500/month is below the first paid bracket threshold of 1,804, so the
     # non-categorical family owes no copay.
     or_erdc_copay: 0
+
+- name: Size-four copays at the March 2024 and March 2025 schedule thresholds.
+  period: 2024-02
+  absolute_error_margin: 0.01
+  input:
+    or_erdc_countable_income:
+      2024-02: 2_600
+      2024-03: 2_600
+      2025-02: 2_600
+      2025-03: 2_600
+      2026-02: 2_680
+      2026-03: 2_680
+    spm_unit_size:
+      2024: 4
+      2025: 4
+      2026: 4
+    state_code:
+      2024: OR
+      2025: OR
+      2026: OR
+  output:
+    # The $5 band starts at $2,600 in March 2024, $2,680 in March
+    # 2025, and $2,750 in March 2026. Earlier modeled months use $2,750.
+    or_erdc_copay:
+      2024-02: 0
+      2024-03: 5
+      2025-02: 5
+      2025-03: 0
+      2026-02: 5
+      2026-03: 0
+
+- name: Both sides of the size-two five-dollar thresholds and the 2026 hundred-dollar threshold.
+  period: 2025-03
+  input:
+    state_code: {2025: OR, 2026: OR}
+    spm_unit_size: {2025: 2, 2026: 2}
+    or_erdc_countable_income:
+      2025-03: 1_762.99
+      2025-04: 1_763
+      2026-02: 1_803.99
+      2026-03: 1_803.99
+      2026-04: 1_804
+      2026-05: 4_057.99
+      2026-06: 4_058
+  output:
+    # The $5 band starts at $1,763 through February 2026 and $1,804 from March.
+    # $4,058 - $0.01 stays in the $40 band. At $4,058 the $100 band starts.
+    or_erdc_copay: {2025-03: 0, 2025-04: 5, 2026-02: 5, 2026-03: 0, 2026-04: 5, 2026-05: 40, 2026-06: 100}
+
+- name: Zero and negative countable income owe no copay.
+  period: 2024-03
+  input:
+    state_code: {2024: OR}
+    spm_unit_size: {2024: 2}
+    or_erdc_countable_income: {2024-03: 0, 2024-04: -1}
+  output:
+    # $0 and -$1 are both below the first paid threshold of $1,704.
+    or_erdc_copay: {2024-03: 0, 2024-04: 0}
+
+- name: A nine-person group uses the eight-or-more historical thresholds.
+  period: 2024-03
+  input:
+    state_code: {2024: OR, 2025: OR, 2026: OR}
+    spm_unit_size: {2024: 9, 2025: 9, 2026: 9}
+    or_erdc_countable_income: {2024-03: 4_394, 2025-03: 4_513, 2026-03: 4_644}
+  output:
+    # min(9, 8) = 8. Each income equals the start of its schedule's $5 band.
+    or_erdc_copay: {2024-03: 5, 2025-03: 5, 2026-03: 5}
+
+- name: The March 2024 size-four copay changes at the next lower endpoint.
+  period: 2024-03
+  input:
+    state_code: {2024: OR}
+    spm_unit_size: {2024: 4}
+    or_erdc_countable_income: {2024-03: 5_849.50, 2024-04: 5_850}
+  output:
+    # $5,200 <= $5,849.50 < $5,850 gives $60. At $5,850 the $120 band starts.
+    or_erdc_copay: {2024-03: 60, 2024-04: 120}
+
+- name: The March 2025 size-three copay changes at the next lower endpoint.
+  period: 2025-03
+  input:
+    state_code: {2025: OR}
+    spm_unit_size: {2025: 3}
+    or_erdc_countable_income: {2025-03: 4_980, 2025-04: 4_997}
+  output:
+    # $4,442 <= $4,980 < $4,997 gives $50. At $4,997 the $110 band starts.
+    or_erdc_copay: {2025-03: 50, 2025-04: 110}
+
+- name: Size-seven copays cover cents below the first paid threshold.
+  period: 2024-03
+  input:
+    state_code: {2024: OR, 2025: OR}
+    spm_unit_size: {2024: 7, 2025: 7}
+    or_erdc_countable_income: {2024-03: 3_944.50, 2024-04: 3_945, 2025-03: 4_054.50, 2025-04: 4_055}
+  output:
+    # $3,945 - $0.50 and $4,055 - $0.50 owe $0. At each threshold the $5 band starts.
+    or_erdc_copay: {2024-03: 0, 2024-04: 5, 2025-03: 0, 2025-04: 5}
