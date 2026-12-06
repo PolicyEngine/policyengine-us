@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._spouse_allocation import (
+    assistance_unit_size,
+)
 
 
 class ga_tanf_family_maximum(Variable):
@@ -15,9 +18,7 @@ class ga_tanf_family_maximum(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ga.dfcs.tanf.financial_standards
-        # In simplified implementation, use SPM unit size directly
-        # (does not exclude SSI recipients from assistance unit)
-        unit_size = spm_unit("spm_unit_size", period)
+        unit_size = assistance_unit_size(spm_unit, period)
 
         # Maximum amounts for units up to max_table_size
         max_table_size = p.max_table_size

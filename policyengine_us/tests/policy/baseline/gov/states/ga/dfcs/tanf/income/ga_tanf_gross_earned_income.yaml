@@ -1,0 +1,57 @@
+- name: Part-time dependent student excludes earnings
+  period: 2026-03
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+      child:
+        age: {2026: 16}
+        is_in_k12_school: {2026: true}
+        is_full_time_student: {2026: false}
+        employment_income_before_lsr: {2026: 8400}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: GA}
+  output:
+    # The dependent student's $8,400 / 12 = $700 is excluded.
+    # The two-person grant is min($356 - $0, $235) = $235.
+    ga_tanf_gross_earned_income: [0, 0]
+    ga_tanf_eligible: true
+    ga_tanf: 235
+
+- name: Minor caretaker in own unit counts wages
+  period: 2026-03
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      guardian:
+        age: {2026: 39}
+      parent:
+        age: {2026: 17}
+        is_parent: {2026: true}
+        is_in_k12_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 6000}
+      baby:
+        age: {2026: 1}
+    spm_units:
+      guardian:
+        members: [guardian]
+      family:
+        members: [parent, baby]
+    households:
+      home:
+        members: [guardian, parent, baby]
+        state_code: {2026: GA}
+  output:
+    # The caretaker's $6,000 / 12 = $500 counts.
+    # $500 >= $356, so the applicant unit fails the trial and receives $0.
+    ga_tanf_gross_earned_income: [0, 500, 0]
+    ga_tanf_passes_trial_budget: [true, false]
+    ga_tanf: [0, 0]
+    ga_tanf_eligible: [false, false]
