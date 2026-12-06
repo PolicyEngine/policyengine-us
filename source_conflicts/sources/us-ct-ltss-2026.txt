@@ -29,3 +29,8 @@ When excess income would preclude eligibility in the six month prospective perio
 - Asset Limits (UPM § 4005.10): $1,600 individual / $2,400 couple.
 - Home Equity (UPM § 4030.20(E)): Excess home equity limit for institutionalized indiv.: $1,130,000.
 - 300% SSI Cap (DSS L01 § 2540.88 / Policy Transmittal 12-07 p. 6 / UPM § 5520.15(B)): strict < $2,982 (equality routes to medically needy spenddown).
+
+=== Opposing CT Partnership Home-Equity Guidance vs. 42 U.S.C. § 1396p(f) ===
+CT Office of Policy and Management — Connecticut Partnership for Long-Term Care Consumer Government Programs Guidance (https://portal.ct.gov/OPM/PDPD-HHS-Long-Term-Care/Consumer/Partnership-Consumer-Government-Programs, verbatim):
+"In addition, the following individuals may be eligible to receive payment for Medicaid long-term care services even if their home equity exceeds $1,130,000: An individual who demonstrates that they cannot obtain a reverse mortgage, home equity loan, or similar instrument; or An individual eligible for Medicaid Asset Protection earned through the use of their Connecticut Partnership for Long-Term Care insurance policy in an amount greater than or equal to the amount of home equity in excess of $1,130,000, plus the amount of any other counted assets."
+Contrast 42 U.S.C. § 1396p(f)(1)-(3), which mandates disqualification above the home-equity ceiling with enumerated statutory exceptions solely for a resident spouse, child under 21, blind/disabled child, undue hardship waiver, or pre-Jan. 1, 2006 DRA § 6014(b) application grandfathering (and does not authorize a state Partnership home-equity offset exception).

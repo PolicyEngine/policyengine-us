@@ -4376,7 +4376,11 @@ class is_medicaid_ltss_income_eligible(Variable):
             )
 
             me_b = compute_me_same_room_budgets64(person, period, parameters)
-            me_special_eligible_ok = me_b["me_ind_special_ok"]
+            me_special_eligible_ok = np.where(
+                me_b["me_is_couple"] & ~me_b["me_choose_ind"],
+                me_b["me_cpl_special_ok"],
+                me_b["me_ind_special_ok"],
+            )
             me_institutional_mn_eligible = (
                 (state == states.ME)
                 & (setting == settings.INSTITUTIONAL)

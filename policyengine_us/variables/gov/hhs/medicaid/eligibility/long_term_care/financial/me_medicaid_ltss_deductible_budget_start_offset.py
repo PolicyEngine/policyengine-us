@@ -14,10 +14,13 @@ class me_medicaid_ltss_deductible_budget_start_offset(Variable):
         "ME-20-0005 pp. 19-21 and 10-144 C.M.R. ch. 332 Part 7. When -1 "
         "(default), the model anchors fixed 6-month budget blocks from the "
         "start of the applicant's continuous institutional spell (offset = "
-        "months_since_spell_start % 6) so expenses from a prior 6-month budget "
-        "period never roll over into a new budget period. Set 0 to explicitly "
-        "begin a new 6-month budget period in the evaluated month. Resets to "
-        "-1 in unspecified months."
+        "months_since_spell_start % 6). Under Approved SPA ME-20-0005 p. 21 "
+        "§ C.2.c and 42 C.F.R. § 435.831(f)(6), previously used expenses are "
+        "not double-counted, while unused unpaid medical expenses from the "
+        "prior 6-month budget block (or the remaining unpaid excess above "
+        "the prior block's deductible) carry over to the next budget period. "
+        "Set 0 to explicitly begin a new 6-month budget period in the "
+        "evaluated month. Resets to -1 in unspecified months."
     )
     reference = (
         "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-20-0005.pdf#page=19",

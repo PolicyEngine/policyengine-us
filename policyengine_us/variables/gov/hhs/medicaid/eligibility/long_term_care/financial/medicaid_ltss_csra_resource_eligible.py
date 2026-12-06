@@ -782,15 +782,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.ND)
             | (state == states.MO)
             | (state == states.CT)
-            | (
-                (state == states.IL)
-                & np.asarray(
-                    person(
-                        "medicaid_ltss_is_initial_eligibility_determination", period
-                    ),
-                    dtype=bool,
-                )
-            )
+            | (state == states.IL)
         )
         csra_floor64 = select(
             [
@@ -1634,8 +1626,18 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         # reapplication (§ 120.384(c)).
         if np.any(state == states.IL):
             from policyengine_us.tools.ltss_mn_inputs import (
+                compute_il_same_room_budgets64,
                 compute_il_spenddown_excess64,
             )
+
+            def _il_with_r64(val_a, res_a):
+                v32 = np.asarray(val_a, dtype=np.float32)
+                r32 = np.asarray(res_a, dtype=np.float32)
+                return np.where(
+                    r32 != 0.0,
+                    np.maximum(v32.astype(np.float64) + r32.astype(np.float64), 0.0),
+                    _recover_cents(np.maximum(v32, 0.0)),
+                )
 
             def _il_month_rem_exp64(p_eval):
                 is_h_m = np.asarray(
@@ -1647,21 +1649,27 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 )
                 coc_m = np.where(
                     coc_mk_m,
-                    _recover_cents(
-                        max_(person("medicaid_ltss_cost_of_care", p_eval), 0)
+                    _il_with_r64(
+                        person("medicaid_ltss_cost_of_care", p_eval),
+                        person("medicaid_ltss_cost_of_care_precision_residual", p_eval),
                     ),
                     0.0,
                 )
                 proj_m = np.where(is_h_m, 0.0, coc_m)
-                inc_fac_m = _recover_cents(
-                    max_(
-                        person("medicaid_ltss_incurred_facility_care_expenses", p_eval),
-                        0,
-                    )
+                inc_fac_m = _il_with_r64(
+                    person("medicaid_ltss_incurred_facility_care_expenses", p_eval),
+                    person(
+                        "medicaid_ltss_incurred_facility_care_expenses_precision_residual",
+                        p_eval,
+                    ),
                 )
                 fac_m = np.where(inc_fac_m > 0.0, inc_fac_m, proj_m)
-                mn_exp_m = _recover_cents(
-                    max_(person("medicaid_ltss_medically_needy_expenses", p_eval), 0)
+                mn_exp_m = _il_with_r64(
+                    person("medicaid_ltss_medically_needy_expenses", p_eval),
+                    person(
+                        "medicaid_ltss_medically_needy_expenses_precision_residual",
+                        p_eval,
+                    ),
                 )
                 inc_ex_m, is_cpl_m = compute_il_spenddown_excess64(
                     person, p_eval, parameters
@@ -1674,6 +1682,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 return np.maximum(tot_off_m - inc_ex_m, 0.0), is_cpl_m
 
             il_rem_exp_r, il_is_cpl_r = _il_month_rem_exp64(period)
+            il_cur_b = compute_il_same_room_budgets64(person, period, parameters)
 
             # 89 Ill. Adm. Code § 120.384(c): walk prior months back to the most
             # recent redetermination/reapplication (up to 11 prior months in the
@@ -1713,7 +1722,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 prior_months = []
                 for k_back in range(1, 12):
                     p_prev = period.offset(-k_back, "month")
-                    if p_prev.start.year < 2026:
+                    if p_prev.start.year < 2025:
                         break
                     prev_set = person("medicaid_ltss_setting", p_prev)
                     if not np.any(
@@ -1833,13 +1842,22 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     used_acc = np.where(prev_met, used_acc + prev_ex, used_acc)
                 il_prior_used_res64 = np.where(active_hist, used_acc, 0.0)
 
+            il_tested_res_no_cs = np.where(
+                il_cur_b["il_choose_ind"],
+                il_cur_b["il_ind_res64"],
+                resources64,
+            )
             il_res_ex_single = np.maximum(
-                resources64 - il_prior_used_res64 - resource_limit64, 0.0
+                il_tested_res_no_cs - il_prior_used_res64 - resource_limit64, 0.0
             )
             no_community_spouse_eligible = where(
                 state == states.IL,
-                no_community_spouse_eligible
-                | (np.round(il_res_ex_single, 6) <= np.round(il_rem_exp_r, 6)),
+                np.where(
+                    il_cur_b["il_choose_ind"],
+                    np.round(il_res_ex_single, 6) <= np.round(il_rem_exp_r, 6),
+                    no_community_spouse_eligible
+                    | (np.round(il_res_ex_single, 6) <= np.round(il_rem_exp_r, 6)),
+                ),
                 no_community_spouse_eligible,
             )
             il_res_ex_cs = where(

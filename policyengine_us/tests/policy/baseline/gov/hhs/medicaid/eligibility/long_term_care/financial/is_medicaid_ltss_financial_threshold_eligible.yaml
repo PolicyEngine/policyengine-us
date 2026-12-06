@@ -1862,14 +1862,16 @@
         medicaid_ltss_home_market_value: {2026-07: 500_000, 2026-08: 500_000}
         medicaid_ltss_home_ownership_share: {2026-07: 1.0, 2026-08: 1.0}
       me_june_carryover_pass:
-        # ME R5 P1 #9 (ME-20-0005 p. 21 § C.2.c): $15,000 June unpaid bill did not meet prior 6-month deductible ($15,660),
-        # so unused $15,000 carries into new July-Dec block and combines with $660 July charges -> FAIL June, PASS July.
+        # ME R5 P1 #9 / R6 P2 #6 (ME-20-0005 p. 21 § C.2.c): explicit new July-Dec block
+        # (offset=0 in 2026-07); $15,000 June unpaid bill did not meet prior 6-month deductible
+        # ($15,660), so unused $15,000 carries into July-Dec block + $660 July -> PASS July.
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
         medicaid_ltss_is_hospital_inpatient: {2026-06: true, 2026-07: true, 2026-08: true}
         medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE, 2026-08: NONE}
         medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1, 2026-08: 1}
+        me_medicaid_ltss_deductible_budget_start_offset: {2026-07: 0}
         medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_000, 2026-07: 3_000, 2026-08: 3_000}
         medicaid_ltss_medically_needy_expenses: {2026-06: 15_000, 2026-07: 660, 2026-08: 0}
         medicaid_ltss_countable_resources: {2026-06: 2_000, 2026-07: 2_000, 2026-08: 2_000}
@@ -2077,15 +2079,16 @@
         medicaid_ltss_home_market_value: 500_000
         medicaid_ltss_home_ownership_share: 1.0
       me_zero_mo1_rate_fail:
-        # R5 P2 #6 (ME): Explicit zero month-one private-pay rate ($0 in July, $2,610 Aug-Dec -> $13,050 < $15,660) -> FAIL.
+        # R5/R6 P2 #6 (ME): $9,000 private-pay ceiling passes, while explicit $0 July Medicaid
+        # cost + $2,665 Aug-Dec projects $13,325 < $15,990 deductible -> FAIL.
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 3_000
-        me_medicaid_ltss_private_pay_facility_rate: {2026-07: 0, 2026-08: 2_610}
-        medicaid_ltss_cost_of_care: {2026-07: 2_610, 2026-08: 2_610}
+        me_medicaid_ltss_private_pay_facility_rate: {2026-07: 9_000, 2026-08: 9_000, 2026-09: 9_000, 2026-10: 9_000, 2026-11: 9_000, 2026-12: 9_000}
+        medicaid_ltss_cost_of_care: {2026-07: 0, 2026-08: 2_665, 2026-09: 2_665, 2026-10: 2_665, 2026-11: 2_665, 2026-12: 2_665}
         medicaid_ltss_countable_resources: 2_000
         medicaid_ltss_home_market_value: 500_000
         medicaid_ltss_home_ownership_share: 1.0
@@ -2138,3 +2141,445 @@
       h_ct: {members: [ct_6mo_total_pass], state_code: {2026: CT}}
   output:
     is_medicaid_ltss_financial_threshold_eligible: true
+
+- name: Batch 14 Round-6 — Single-period P1 & P2 #8 fixes (CT/ME explicit $0 resources with aggregate, CT explicit countable income < wages, CT/IL/ME explicit monthly SSDI zeros, CT incurred facility bills & $0 Aug-Dec projection, CT VA UME counted, IL is_ssi_disabled IRWE & recognized expenses, IL resource spenddown cents, IL favorable same-room individual budget, IL acute hospital UNMODELED, IL explicit countable income no double $25, ME mixed-income exact GA cap, ME coherent same-room, ME needs-based no $20 disregard, ME explicit countable income, CT Partnership home-equity conflict).
+  period: 2026-07
+  input:
+    people:
+      ct_r6_p1_1_sp1_pass:
+        # P1 #1 (CT): $0 explicit individual assets + $1,800 aggregate supplied -> sp1 PASS, sp2 FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_reported_gross_unearned_income: 2_900
+        medicaid_ltss_individual_countable_resources: 0
+        medicaid_ltss_countable_resources: 1_800
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      ct_r6_p1_1_sp2_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_reported_gross_unearned_income: 3_064
+        medicaid_ltss_individual_countable_resources: 1_800
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      ct_r6_p1_2_ci_pass:
+        # P1 #2 (CT): Explicit countable_income=$1,000 overrides $10,000 reported wages -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_income: 1_000
+        medicaid_ltss_reported_gross_earned_income: 10_000
+        medicaid_ltss_countable_resources: 1_600
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      ct_r6_p1_3_ssdi_zero_pass:
+        # P1 #3 (CT): July SSDI $3,000 + Aug-Dec explicit $0 -> $2,438 <= $5,106 combined MNIL -> PASS.
+        age: {2026: 50}
+        is_ssi_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        social_security_disability: {2026-07: 3_000, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        medicaid_ltss_countable_resources: 1_600
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      ct_r6_p1_4_incurred_fac_pass:
+        # P1 #4 (CT): $3,000 unearned + $9,522 incurred facility expenses -> meets $9,522 spenddown -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_incurred_facility_care_expenses: 9_522
+        medicaid_ltss_countable_resources: 1_600
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      ct_r6_p1_4_zero_proj_fail:
+        # P1 #4 (CT): $3,000 unearned + $1,587 July projected care + $0 Aug-Dec -> $1,587 < $9,522 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_cost_of_care: {2026-07: 1_587, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        medicaid_ltss_countable_resources: 1_600
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      ct_r6_p1_5_va_ume_fail:
+        # P1 #5 (CT-20-0003 p. 18 § D.5): $4,000 unearned incl. $100 VA UME in excluded_non_income is COUNTED -> $15,522 > $15,000 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_excluded_non_income: 100
+        medicaid_ltss_cost_of_care: 2_500
+        medicaid_ltss_countable_resources: 1_600
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      ct_r6_p2_8_home_eq_partnership_fail:
+        # P2 #8 (us-ct:medicaid-ltss-home-equity-partnership-exception): $1.2M home equity + $70k Partnership -> FAIL under 42 U.S.C. § 1396p(f).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_countable_resources: 0
+        medicaid_ltss_home_market_value: 1_200_000
+        medicaid_ltss_home_ownership_share: 1.0
+      il_r6_p1_3_ssdi_zero_pass:
+        # P1 #3 (IL): Annual SSDI $12,000 overridden by July SSDI $0 + $500 wages -> $425 <= $1,330 -> PASS.
+        age: {2026: 50}
+        is_ssi_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        social_security_disability: {2026: 12_000, 2026-07: 0}
+        medicaid_ltss_reported_gross_earned_income: 500
+        medicaid_ltss_countable_resources: 17_500
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      il_r6_p1_6_irwe_pass:
+        # P1 #6 (IL): Age 50 is_ssi_disabled=True, $1,500 wages, $100 IRWE -> $1,325 <= $1,330 -> PASS.
+        age: {2026: 50}
+        is_ssi_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 1_500
+        medicaid_ltss_impairment_related_work_expenses: 100
+        medicaid_ltss_countable_resources: 17_500
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      il_r6_p1_6_rec_exp_pass:
+        # P1 #6 (IL 89 Ill. Adm. Code § 120.370(a)): $1,500 wages + $100 recognized employment expenses -> $1,325 <= $1,330 -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 1_500
+        il_medicaid_ltss_recognized_employment_expenses: 100
+        medicaid_ltss_countable_resources: 17_500
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      il_r6_p1_8_res_cents_pass:
+        # P1 #8 (IL): $317,500.01 assets + $300,000.01 allowable bill -> exact $0.01 residual preserved -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_countable_resources: 317_500.01
+        medicaid_ltss_medically_needy_expenses: 300_000.01
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      il_r6_p1_10_sr1_pass:
+        # P1 #10 (IL): Same-room couple $1,000/$2,000 unearned, $0 assets/bills -> sp1 PASSES individual ($975 <= $1,330), sp2 FAILS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_individual_countable_resources: 0
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      il_r6_p1_10_sr2_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_individual_countable_resources: 0
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      il_r6_p1_11_acute_unmodeled_fail:
+        # P1 #11 (IL 89 Ill. Adm. Code § 120.61(a)): Acute general hospital ward is UNMODELED -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_countable_resources: 17_500
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      il_r6_p1_12_ci_no_double25_fail:
+        # P1 #12 (IL): Explicit medicaid_ltss_countable_income=$1,350 (already net of $25) > $1,330 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_income: 1_350
+        medicaid_ltss_countable_resources: 17_500
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      me_r6_p1_1_sp1_pass:
+        # P1 #1 (ME): Same-room acute couple, sp1 $0 individual assets + $3,000 aggregate + $15,660 bills -> PASS, sp2 FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_medically_needy_expenses: 15_660
+        medicaid_ltss_individual_countable_resources: 0
+        medicaid_ltss_countable_resources: 3_000
+        medicaid_ltss_home_market_value: 500_000
+        medicaid_ltss_home_ownership_share: 1.0
+      me_r6_p1_1_sp2_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_individual_countable_resources: 3_000
+        medicaid_ltss_home_market_value: 500_000
+        medicaid_ltss_home_ownership_share: 1.0
+      me_r6_p1_3_ssdi_zero_pass:
+        # P1 #3 (ME): Annual SSDI $39,600 overridden by July SSDI $0 -> $0 <= $2,982 -> PASS.
+        age: {2026: 50}
+        is_ssi_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        social_security_disability: {2026: 39_600, 2026-07: 0}
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 500_000
+        medicaid_ltss_home_ownership_share: 1.0
+      me_r6_p1_14_mixed_ga_pass:
+        # P1 #14 (ME): $3,081.88 unearned + $0.13 earned - $100.01 shared GA = exact $2,982.00 <= $2,982 -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_081.88
+        medicaid_ltss_reported_gross_earned_income: 0.13
+        medicaid_ltss_state_local_needs_based_assistance: 100.01
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 500_000
+        medicaid_ltss_home_ownership_share: 1.0
+      me_r6_p1_15_coh_sp1_fail:
+        # P1 #15 (ME): Same-room acute couple $2,000/$2,000 income, $2,500/$500 assets, $0 bills -> sp1 FAIL, sp2 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_individual_countable_resources: 2_500
+        medicaid_ltss_home_market_value: 500_000
+        medicaid_ltss_home_ownership_share: 1.0
+      me_r6_p1_15_coh_sp2_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_individual_countable_resources: 500
+        medicaid_ltss_home_market_value: 500_000
+        medicaid_ltss_home_ownership_share: 1.0
+      me_r6_p1_16_needs_based_fail:
+        # P1 #16 (ME): $3,000 countable needs-based income gets NO $20 federal disregard -> $15,780 deductible > $15,660 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_needs_based_income: 3_000
+        medicaid_ltss_medically_needy_expenses: 15_660
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 500_000
+        medicaid_ltss_home_ownership_share: 1.0
+      me_r6_p1_18_ci_fail:
+        # P1 #18 (ME): Explicit medicaid_ltss_countable_income=$3,300 with $0 bills -> $17,460 deductible -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_income: 3_300
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 500_000
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m_ct1:
+        members: [ct_r6_p1_1_sp1_pass, ct_r6_p1_1_sp2_fail]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m_ct2: {members: [ct_r6_p1_2_ci_pass]}
+      m_ct3: {members: [ct_r6_p1_3_ssdi_zero_pass]}
+      m_ct4: {members: [ct_r6_p1_4_incurred_fac_pass]}
+      m_ct5: {members: [ct_r6_p1_4_zero_proj_fail]}
+      m_ct6: {members: [ct_r6_p1_5_va_ume_fail]}
+      m_ct7: {members: [ct_r6_p2_8_home_eq_partnership_fail]}
+      m_il1: {members: [il_r6_p1_3_ssdi_zero_pass]}
+      m_il2: {members: [il_r6_p1_6_irwe_pass]}
+      m_il3: {members: [il_r6_p1_6_rec_exp_pass]}
+      m_il4: {members: [il_r6_p1_8_res_cents_pass]}
+      m_il5:
+        members: [il_r6_p1_10_sr1_pass, il_r6_p1_10_sr2_fail]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m_il6: {members: [il_r6_p1_11_acute_unmodeled_fail]}
+      m_il7: {members: [il_r6_p1_12_ci_no_double25_fail]}
+      m_me1:
+        members: [me_r6_p1_1_sp1_pass, me_r6_p1_1_sp2_fail]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m_me2: {members: [me_r6_p1_3_ssdi_zero_pass]}
+      m_me3: {members: [me_r6_p1_14_mixed_ga_pass]}
+      m_me4:
+        members: [me_r6_p1_15_coh_sp1_fail, me_r6_p1_15_coh_sp2_pass]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m_me5: {members: [me_r6_p1_16_needs_based_fail]}
+      m_me6: {members: [me_r6_p1_18_ci_fail]}
+    households:
+      h_ct: {members: [ct_r6_p1_1_sp1_pass, ct_r6_p1_1_sp2_fail, ct_r6_p1_2_ci_pass, ct_r6_p1_3_ssdi_zero_pass, ct_r6_p1_4_incurred_fac_pass, ct_r6_p1_4_zero_proj_fail, ct_r6_p1_5_va_ume_fail, ct_r6_p2_8_home_eq_partnership_fail], state_code: {2026: CT}}
+      h_il: {members: [il_r6_p1_3_ssdi_zero_pass, il_r6_p1_6_irwe_pass, il_r6_p1_6_rec_exp_pass, il_r6_p1_8_res_cents_pass, il_r6_p1_10_sr1_pass, il_r6_p1_10_sr2_fail, il_r6_p1_11_acute_unmodeled_fail, il_r6_p1_12_ci_no_double25_fail], state_code: {2026: IL}}
+      h_me: {members: [me_r6_p1_1_sp1_pass, me_r6_p1_1_sp2_fail, me_r6_p1_3_ssdi_zero_pass, me_r6_p1_14_mixed_ga_pass, me_r6_p1_15_coh_sp1_fail, me_r6_p1_15_coh_sp2_pass, me_r6_p1_16_needs_based_fail, me_r6_p1_18_ci_fail], state_code: {2026: ME}}
+  output:
+    is_medicaid_ltss_financial_threshold_eligible: [true, false, true, true, true, false, false, false, true, true, true, true, true, false, false, false, true, false, true, true, false, true, false, false]
+
+- name: Batch 14 Round-6 — Multi-month P1 fixes (CT anchored 6-mo block July/August, IL continuing CSRA cents, IL Dec 2025 -> Jan 2026 used-resource carryover, ME prior-block deductible carryover & partial remainder, ME NF anchored 6-mo block July/August).
+  input:
+    people:
+      ct_r6_p1_4_anchored_pass:
+        # P1 #4 (CT): $3,000 recurring unearned + $9,522 July bill -> meets 6-mo spenddown in July AND remains eligible in August.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000, 2026-08: 3_000, 2026-09: 3_000, 2026-10: 3_000, 2026-11: 3_000, 2026-12: 3_000}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 9_522, 2026-08: 0}
+        medicaid_ltss_countable_resources: {2026-07: 1_600, 2026-08: 1_600}
+        medicaid_ltss_home_market_value: {2026-07: 752_000, 2026-08: 752_000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0, 2026-08: 1.0}
+      il_r6_p1_7_cont_csra_cents_pass:
+        # P1 #7 (IL): June initial + July continuing $300,000.04 onset snapshot -> exact $150,000.02 CSRA + $17,500 = $167,500.02 -> PASS July.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 1_000}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-06: 300_000.04, 2026-07: 300_000.04}
+        medicaid_ltss_countable_resources: {2026-06: 17_500, 2026-07: 167_500.02}
+        medicaid_ltss_community_spouse_countable_resources: {2026-06: 150_000.02, 2026-07: 0}
+        medicaid_ltss_csra_resources_awaiting_transfer: {2026-07: 150_000.02}
+        medicaid_ltss_home_market_value: {2026-06: 752_000, 2026-07: 752_000}
+        medicaid_ltss_home_ownership_share: {2026-06: 1.0, 2026-07: 1.0}
+      il_r6_p1_9_dec_jan_carry_pass:
+        # P1 #9 (IL 89 Ill. Adm. Code § 120.384(c)): Dec 2025 $500 resource spenddown carries across year boundary into Jan 2026 -> PASS Jan 2026.
+        age: {2025: 74, 2026: 75}
+        is_ssi_aged_blind_disabled: {2025: true, 2026: true}
+        medicaid_ltss_setting: {2025-12: INSTITUTIONAL, 2026-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2025-12: NONE, 2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2025-12: 1, 2026-01: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2025-12: 1_000, 2026-01: 1_000}
+        medicaid_ltss_countable_resources: {2025-12: 18_000, 2026-01: 18_000}
+        medicaid_ltss_medically_needy_expenses: {2025-12: 500, 2026-01: 0}
+        medicaid_ltss_home_market_value: {2025-12: 752_000, 2026-01: 752_000}
+        medicaid_ltss_home_ownership_share: {2025-12: 1.0, 2026-01: 1.0}
+      me_r6_p1_13_unmet_carry_pass:
+        # P1 #13a (ME): Jan-Jun $4,000 ($21,660 deductible) with $18,000 June bill unmet -> carries $18,000 into July $3,300 ($17,460) block -> PASS July.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL, 2026-04: INSTITUTIONAL, 2026-05: INSTITUTIONAL, 2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-02: NONE, 2026-03: NONE, 2026-04: NONE, 2026-05: NONE, 2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1, 2026-03: 1, 2026-04: 1, 2026-05: 1, 2026-06: 1, 2026-07: 1}
+        me_medicaid_ltss_deductible_budget_start_offset: {2026-07: 0}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 4_000, 2026-02: 4_000, 2026-03: 4_000, 2026-04: 4_000, 2026-05: 4_000, 2026-06: 4_000, 2026-07: 3_300, 2026-08: 3_300, 2026-09: 3_300, 2026-10: 3_300, 2026-11: 3_300, 2026-12: 3_300}
+        medicaid_ltss_medically_needy_expenses: {2026-06: 18_000, 2026-07: 0}
+        medicaid_ltss_countable_resources: {2026-01: 2_000, 2026-02: 2_000, 2026-03: 2_000, 2026-04: 2_000, 2026-05: 2_000, 2026-06: 2_000, 2026-07: 2_000}
+        medicaid_ltss_home_market_value: {2026-01: 500_000, 2026-06: 500_000, 2026-07: 500_000}
+        medicaid_ltss_home_ownership_share: {2026-01: 1.0, 2026-06: 1.0, 2026-07: 1.0}
+      me_r6_p1_13_used_no_carry_fail:
+        # P1 #13b (ME): Jan-Jun $3,300 ($17,460 deductible) FULLY USED by $17,460 June bill -> $0 carries into July $4,000 ($21,660) block + $4,200 new bill -> FAIL July.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL, 2026-04: INSTITUTIONAL, 2026-05: INSTITUTIONAL, 2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-02: NONE, 2026-03: NONE, 2026-04: NONE, 2026-05: NONE, 2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1, 2026-03: 1, 2026-04: 1, 2026-05: 1, 2026-06: 1, 2026-07: 1}
+        me_medicaid_ltss_deductible_budget_start_offset: {2026-07: 0}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 3_300, 2026-02: 3_300, 2026-03: 3_300, 2026-04: 3_300, 2026-05: 3_300, 2026-06: 3_300, 2026-07: 4_000, 2026-08: 4_000, 2026-09: 4_000, 2026-10: 4_000, 2026-11: 4_000, 2026-12: 4_000}
+        medicaid_ltss_medically_needy_expenses: {2026-06: 17_460, 2026-07: 4_200}
+        medicaid_ltss_countable_resources: {2026-01: 2_000, 2026-02: 2_000, 2026-03: 2_000, 2026-04: 2_000, 2026-05: 2_000, 2026-06: 2_000, 2026-07: 2_000}
+        medicaid_ltss_home_market_value: {2026-01: 500_000, 2026-06: 500_000, 2026-07: 500_000}
+        medicaid_ltss_home_ownership_share: {2026-01: 1.0, 2026-06: 1.0, 2026-07: 1.0}
+      me_r6_p1_13_partial_rem_pass:
+        # P1 #13c (ME): Jan-Jun $3,000 ($15,660 deductible) with $16,660 June unpaid bill -> $1,000 unused remainder carries into July $3,000 ($15,660) block + $14,660 July bill = $15,660 -> PASS July.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL, 2026-04: INSTITUTIONAL, 2026-05: INSTITUTIONAL, 2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-02: NONE, 2026-03: NONE, 2026-04: NONE, 2026-05: NONE, 2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1, 2026-03: 1, 2026-04: 1, 2026-05: 1, 2026-06: 1, 2026-07: 1}
+        me_medicaid_ltss_deductible_budget_start_offset: {2026-07: 0}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 3_000, 2026-02: 3_000, 2026-03: 3_000, 2026-04: 3_000, 2026-05: 3_000, 2026-06: 3_000, 2026-07: 3_000, 2026-08: 3_000, 2026-09: 3_000, 2026-10: 3_000, 2026-11: 3_000, 2026-12: 3_000}
+        medicaid_ltss_medically_needy_expenses: {2026-06: 16_660, 2026-07: 14_660}
+        medicaid_ltss_countable_resources: {2026-01: 2_000, 2026-02: 2_000, 2026-03: 2_000, 2026-04: 2_000, 2026-05: 2_000, 2026-06: 2_000, 2026-07: 2_000}
+        medicaid_ltss_home_market_value: {2026-01: 500_000, 2026-06: 500_000, 2026-07: 500_000}
+        medicaid_ltss_home_ownership_share: {2026-01: 1.0, 2026-06: 1.0, 2026-07: 1.0}
+      me_r6_p1_17_nf_anchored_pass:
+        # P1 #17 (ME): NF $3,000 gross, $9,000 private, $2,000 Medicaid, $3,990 July bill, $0 Aug bill -> meets $15,990 in July AND stays eligible in August.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000, 2026-08: 3_000, 2026-09: 3_000, 2026-10: 3_000, 2026-11: 3_000, 2026-12: 3_000}
+        me_medicaid_ltss_private_pay_facility_rate: {2026-07: 9_000, 2026-08: 9_000, 2026-09: 9_000, 2026-10: 9_000, 2026-11: 9_000, 2026-12: 9_000}
+        medicaid_ltss_cost_of_care: {2026-07: 2_000, 2026-08: 2_000, 2026-09: 2_000, 2026-10: 2_000, 2026-11: 2_000, 2026-12: 2_000}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 3_990, 2026-08: 0}
+        medicaid_ltss_countable_resources: {2026-07: 2_000, 2026-08: 2_000}
+        medicaid_ltss_home_market_value: {2026-07: 500_000, 2026-08: 500_000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0, 2026-08: 1.0}
+    marital_units:
+      m_ct: {members: [ct_r6_p1_4_anchored_pass]}
+      m_il1: {members: [il_r6_p1_7_cont_csra_cents_pass]}
+      m_il2: {members: [il_r6_p1_9_dec_jan_carry_pass]}
+      m_me1: {members: [me_r6_p1_13_unmet_carry_pass]}
+      m_me2: {members: [me_r6_p1_13_used_no_carry_fail]}
+      m_me3: {members: [me_r6_p1_13_partial_rem_pass]}
+      m_me4: {members: [me_r6_p1_17_nf_anchored_pass]}
+    households:
+      h_ct: {members: [ct_r6_p1_4_anchored_pass], state_code: {2026: CT}}
+      h_il: {members: [il_r6_p1_7_cont_csra_cents_pass, il_r6_p1_9_dec_jan_carry_pass], state_code: {2025: IL, 2026: IL}}
+      h_me: {members: [me_r6_p1_13_unmet_carry_pass, me_r6_p1_13_used_no_carry_fail, me_r6_p1_13_partial_rem_pass, me_r6_p1_17_nf_anchored_pass], state_code: {2026: ME}}
+  output:
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-01: [false, false, true, false, false, false, false]
+      2026-07: [true, true, false, true, false, true, true]
+      2026-08: [true, false, false, false, false, false, true]

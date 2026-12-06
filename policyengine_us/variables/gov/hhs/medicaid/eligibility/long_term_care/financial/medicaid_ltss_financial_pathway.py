@@ -499,6 +499,7 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.IA)
             | (state == states.PA)
             | (state == states.MO)
+            | (state == states.IL)
         ) & person("medicaid_ltss_is_hospital_inpatient", period)
         # IDAPA 16.03.05.762: for a non-FSI married couple (no community
         # spouse) where either spouse receives SSI/AABD cash or has an
@@ -715,6 +716,9 @@ class medicaid_ltss_financial_pathway(Variable):
                 | (state == states.WV)
                 | (state == states.MD)
                 | (state == states.KS)
+                | (state == states.CT)
+                | (state == states.IL)
+                | (state == states.ME)
             )
             base_pw_inc = np.where(b10_ci_reform_state, _reformed_ci_pw, income)
         elif _reformed_ind_pw is not None:
@@ -723,6 +727,9 @@ class medicaid_ltss_financial_pathway(Variable):
                 | (state == states.WV)
                 | (state == states.MD)
                 | (state == states.KS)
+                | (state == states.CT)
+                | (state == states.IL)
+                | (state == states.ME)
             )
             base_pw_inc = np.where(b10_ci_reform_state, _reformed_ind_pw, income)
         else:
@@ -2748,10 +2755,30 @@ class medicaid_ltss_financial_pathway(Variable):
 
             ct_pw_b = compute_ct_same_room_budgets64(person, period, parameters)
             ct_pw_choose_ind = ct_pw_b["ct_choose_ind"]
+        me_couple_au = (
+            (state == states.ME)
+            & (assistance_unit_size == 2)
+            & (~mo_has_cs)
+            & mo_both_institutional
+        )
+        me_pw_choose_ind = np.zeros(person.count, dtype=bool)
+        me_pw_cpl_gross = np.zeros(person.count, dtype=np.float64)
+        if np.any(me_couple_au):
+            from policyengine_us.tools.ltss_mn_inputs import (
+                compute_me_same_room_budgets64,
+            )
+
+            me_pw_b = compute_me_same_room_budgets64(person, period, parameters)
+            me_pw_choose_ind = me_pw_b["me_choose_ind"]
+            me_pw_cpl_gross = me_pw_b["me_cpl_gross64"]
         eff_pathway_income64 = np.where(
             ct_couple_au & ~ct_pw_choose_ind,
             person.marital_unit.sum(pathway_income64),
-            pathway_income64,
+            np.where(
+                me_couple_au & ~me_pw_choose_ind,
+                me_pw_cpl_gross,
+                pathway_income64,
+            ),
         )
         eff_special_limit64 = special_limit64
         under_special_cap = np.where(

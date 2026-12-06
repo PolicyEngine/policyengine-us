@@ -1,4 +1,4 @@
-description: Illinois flat Community Spouse Resource Allowance under 305 ILCS 5/5-4, Public Act 102-1037, and IDHS PM 07-02-22 / IDHS award history ($109,560 in 2020-2022; $120,780 in 2023; $129,084 in 2024; $135,648 in 2025; $143,172 eff. Jan. 1, 2026; $152,016 eff. Jan. 1, 2027 per statutory indexing and published 2027 federal max).
+description: "Illinois initial Community Spouse Resource Allowance (CSRA) state standard (floor beneath the federally capped 50% onset-snapshot share under 42 U.S.C. § 1396r-5(c), (f), 305 ILCS 5/5-4, Public Act 102-1037, and Approved SPA IL-23-0009 p. 6: $109,560 in 2020-2022; $120,780 in 2023; $129,084 in 2024; $135,648 in 2025; $143,172 eff. Jan. 1, 2026; $152,016 eff. Jan. 1, 2027)."
 values:
   2020-01-01: 109560
   2021-01-01: 109560
@@ -11,7 +11,7 @@ values:
 metadata:
   unit: currency-USD
   period: year
-  label: Illinois Medicaid LTSS flat CSRA
+  label: Illinois Medicaid LTSS initial CSRA state standard (floor)
   reference:
     - title: 89 Ill. Adm. Code § 120.379 — Prevention of Spousal Impoverishment (indexed via P.A. 102-1037 / IDHS PM 07-02-22)
       href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.379

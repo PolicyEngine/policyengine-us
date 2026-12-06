@@ -22801,20 +22801,49 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/tools/ltss_mn_inputs.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11809
   state: ruled
   note: Approved Connecticut State Plan Amendment CT-20-0003 section B.2 and 42 C.F.R. section 435.831(g) (Medicaid reimbursement rate for projected facility expenses) govern over UPM section 5520.35(B)'s private-rate text.
+- id: us-ct:medicaid-ltss-home-equity-partnership-exception
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a Connecticut institutional Medicaid applicant whose home equity exceeds the $1,130,000 federal maximum with no resident spouse, child under 21, blind/disabled child, pre-2006 application grandfathering, or undue hardship waiver, does 42 U.S.C. section 1396p(f) bar LTSS payment regardless of Connecticut Partnership for Long-Term Care asset protection, or does CT OPM Partnership guidance / CT UPM section 4030.20(E)(4) exempt excess home equity offset by Partnership protection?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(1)-(3) (mandatory substantial home-equity disqualification with enumerated statutory exceptions only)
+    url: https://uscode.house.gov/us/usc/119-149/t42/s1396p/
+  - kind: guidance
+    citation: Connecticut Office of Policy and Management Partnership for Long-Term Care Consumer Government Programs Guidance & CT UPM section 4030.20(E)(4) (permitting eligibility above $1,130,000 home equity when offset by Partnership Medicaid Asset Protection)
+    url: https://portal.ct.gov/OPM/PDPD-HHS-Long-Term-Care/Consumer/Partnership-Consumer-Government-Programs
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(1)-(3) disqualifies applicants with home equity exceeding the federal maximum ($1,130,000 in 2026) unless a statutory exception applies (resident spouse, child under 21, blind/disabled child, undue hardship waiver, or DRA section 6014(b) pre-January 1, 2006 application), without creating a state Partnership home-equity offset exception.
+    other: Connecticut OPM Partnership guidance and CT UPM section 4030.20(E)(4) state that an individual with home equity exceeding $1,130,000 may still receive Medicaid LTSS payment if earned Connecticut Partnership asset protection equals or exceeds the excess home equity plus other counted assets.
+  example: A Connecticut institutional applicant in July 2026 with $1,200,000 home equity, $70,000 earned Partnership protection, $0 other assets, and no statutory resident-relative or hardship exception fails the $1,130,000 home-equity screen under 42 U.S.C. section 1396p(f) (versus passing under CT OPM Partnership guidance).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11809
+  state: ruled
+  note: Federal statutory 42 U.S.C. section 1396p(f)(1)-(3) enumerated home-equity exceptions govern over Connecticut OPM Partnership guidance and CT UPM section 4030.20(E)(4).
 - id: us-il:medicaid-ltss-csra-unindexed-regulation
   program: medicaid-ltss
   years:
     from: 2026
     type: calendar
-  question: What is Illinois's initial Community Spouse Resource Allowance (CSRA) in 2026 — the greater of the indexed statutory state standard ($143,172 eff. Jan. 1, 2026 under 305 ILCS 5/5-4, Public Act 102-1037, and approved SPA IL-23-0009 page 6) and the federally capped 50% onset snapshot share (up to $162,660 under 42 U.S.C. section 1396r-5(c), (f)), or the unindexed $109,560 ceiling in 89 Ill. Adm. Code section 120.379(d)(1)?
+  question: What is Illinois's initial Community Spouse Resource Allowance (CSRA) in 2026 — the greater of the indexed statutory state floor ($143,172 eff. Jan. 1, 2026 under 305 ILCS 5/5-4(a), Public Act 102-1037, and approved SPA IL-23-0009 page 6) and the federally capped 50% onset snapshot share (up to $162,660 under 42 U.S.C. section 1396r-5(c), (f)), or a flat ceiling capped at $143,172 per HFS Provider Notice PRN260122A or unindexed $109,560 in 89 Ill. Adm. Code section 120.379(d)(1)?
   sources:
   - kind: statute
-    citation: 42 U.S.C. section 1396r-5(c), (f) and 305 ILCS 5/5-4 (Public Act 102-1037 annual CSRA state standard $143,172 eff. Jan. 1, 2026 as floor beneath the federally capped 50% snapshot share up to $162,660)
+    citation: 42 U.S.C. section 1396r-5(c), (f) (federally capped 50% onset-snapshot CSRA up to $162,660 in 2026 above state standard floor)
     url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: statute
+    citation: 305 ILCS 5/5-4(a) (Public Act 102-1037 requiring HFS to follow federal law and indexing Illinois's CSRA state standard to $143,172 eff. Jan. 1, 2026)
+    url: https://www.ilga.gov/documents/legislation/ilcs/documents/030500050K5-4.htm
   - kind: plan
     citation: Approved Illinois Medicaid State Plan Amendment IL-23-0009, page 6 (statutory CSRA indexing formula)
     url: https://www.medicaid.gov/medicaid/spa/downloads/IL-23-0009.pdf#page=6
@@ -22825,9 +22854,9 @@ candidates:
     citation: Illinois HFS Provider Notice PRN260122A (Jan. 22, 2026, describing $143,172 as maximum community-spouse resource transfer without federal 50% snapshot share up to $162,660)
     url: https://hfs.illinois.gov/medicalproviders/notices/notice.prn260122a.html
   readings:
-    statute: 305 ILCS 5/5-4 (as amended by Public Act 102-1037) and approved SPA IL-23-0009 page 6 increase Illinois's CSRA state standard annually by $2,784 plus the annual change in the federal maximum ($129,084 in 2024, $135,648 in 2025, $143,172 eff. Jan. 1, 2026, $152,016 eff. Jan. 1, 2027), and 42 U.S.C. section 1396r-5(c), (f) sets initial CSRA to max(state standard, min(50% onset snapshot, federal maximum $162,660)).
+    statute: 305 ILCS 5/5-4(a) (as amended by Public Act 102-1037) and approved SPA IL-23-0009 page 6 increase Illinois's CSRA state standard annually by $2,784 plus the annual change in the federal maximum ($129,084 in 2024, $135,648 in 2025, $143,172 eff. Jan. 1, 2026, $152,016 eff. Jan. 1, 2027), and 42 U.S.C. section 1396r-5(c), (f) sets initial CSRA to max(state standard, min(50% onset snapshot, federal maximum $162,660)).
     other: 89 Ill. Adm. Code section 120.379(d)(1) still prints the historical unindexed $109,560 figure as a flat ceiling, and HFS Provider Notice PRN260122A (Jan. 22, 2026) describes $143,172 as the maximum resource transfer without applying the higher federal 50% onset-snapshot share up to $162,660.
-  example: An Illinois institutionalized spouse with a community spouse and $160,672.00 combined countable resources in July 2026 passes under the indexed statutory floor ($143,172 + $17,500 = $160,672), and a couple with a $325,320 onset snapshot and $175,000 current joint resources passes under the federal 50% snapshot share ($162,660 + $17,500 = $180,160 >= $175,000), whereas unindexed section 120.379(d)(1) ($109,560 + $17,500 = $127,060) would deny both.
+  example: An Illinois institutionalized spouse with a community spouse and $160,672.00 combined countable resources in July 2026 passes under the indexed statutory floor ($143,172 + $17,500 = $160,672), and a couple with a $325,320 onset snapshot and $175,000 current joint resources passes under the federal 50% snapshot share ($162,660 + $17,500 = $180,160 >= $175,000), whereas both HFS PRN260122A's $143,172 cap ($160,672 < $175,000) and unindexed section 120.379(d)(1) ($127,060) would deny the $325,320 onset-snapshot couple.
   pe_us:
     follows: statute
     code:
@@ -22836,7 +22865,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11809
   state: ruled
-  note: Indexed statutory state CSRA floor under 305 ILCS 5/5-4 / P.A. 102-1037 and approved SPA IL-23-0009 p. 6 ($143,172 in 2026) combined with 42 U.S.C. section 1396r-5(c), (f)'s 50% onset-snapshot share (up to $162,660 federal maximum) governs over unindexed $109,560 in 89 Ill. Adm. Code section 120.379(d)(1).
+  note: Indexed statutory state CSRA floor under 305 ILCS 5/5-4(a) / P.A. 102-1037 and approved SPA IL-23-0009 p. 6 ($143,172 in 2026) combined with 42 U.S.C. section 1396r-5(c), (f)'s 50% onset-snapshot share (up to $162,660 federal maximum) governs over both HFS PRN260122A's competing $143,172 ceiling and unindexed $109,560 in 89 Ill. Adm. Code section 120.379(d)(1).
 - id: us-il:medicaid-ltss-pna-60-vs-stale-manual-30
   program: medicaid-ltss
   years:

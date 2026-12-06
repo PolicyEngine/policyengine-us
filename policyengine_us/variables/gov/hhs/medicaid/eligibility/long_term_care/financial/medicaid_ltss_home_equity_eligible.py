@@ -423,6 +423,10 @@ class medicaid_ltss_home_equity_eligible(Variable):
         pre_2006_grandfathered = person(
             "medicaid_ltss_grandfathered_pre_2006_home_equity", period
         )
+        # Candidate: us-ct:medicaid-ltss-home-equity-partnership-exception
+        # 42 U.S.C. § 1396p(f)(1)-(3) enumerated statutory home-equity
+        # exceptions govern over Connecticut OPM Partnership home-equity
+        # offset guidance and CT UPM § 4030.20(E)(4).
         exception = (
             (
                 add(
