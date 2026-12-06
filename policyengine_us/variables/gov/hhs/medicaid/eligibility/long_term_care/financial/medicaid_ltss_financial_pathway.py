@@ -74,7 +74,13 @@ class medicaid_ltss_financial_pathway(Variable):
         "same-room couple election (§ 720.01) are unmodeled (assistance "
         "unit size 2 fails closed). Arizona qualifying ALTCS institutional "
         "residents under A.R.S. § 36-2934(A)(4), A.A.C. R9-28-406(A)(1) "
-        "(NF, age-limited IMD under 21 or 65+, ICF/IID, qualifying "
+        "(NF, age-limited IMD under 21, age 21 while receiving qualifying "
+        "inpatient psychiatric services immediately before turning 21 and "
+        "continuing to require them up to age 22 under 42 U.S.C. "
+        "§ 1396d(h)(1)(C) — requiring BOTH "
+        "medicaid_ltss_is_temporary_hospitalization_from_imd=True and "
+        "az_medicaid_ltss_imd_continuing_from_before_age_21=True during "
+        "temporary acute hospitalization — or age 65+, ICF/IID, qualifying "
         "hospice, or qualifying LTC bed in a hospital where "
         "medicaid_ltss_is_hospital_inpatient is false; acute-care-only "
         "hospital stays use the pre-admission setting under AHCCCS EPM "
@@ -450,9 +456,11 @@ class medicaid_ltss_financial_pathway(Variable):
         # living arrangement immediately before hospital admission — anyone
         # transferring from a qualifying nursing facility, ICF/IID, qualifying
         # hospital LTC bed, qualifying hospice, or age-eligible IMD (under 21,
-        # age 21 continuing inpatient psychiatric services begun immediately
-        # before age 21 with BOTH medicaid_ltss_is_temporary_hospitalization_from_imd
-        # and az_medicaid_ltss_imd_continuing_from_before_age_21 set to True per
+        # age 21 for individuals who were receiving qualifying inpatient
+        # psychiatric services immediately before turning 21 and continue to
+        # require them up to age 22, with BOTH
+        # medicaid_ltss_is_temporary_hospitalization_from_imd and
+        # az_medicaid_ltss_imd_continuing_from_before_age_21 set to True per
         # 42 U.S.C. § 1396d(h)(1)(C), or 65+ per 42 U.S.C. § 1396d(a)(B) and
         # A.A.C. R9-28-406) retains LTSS institutional setting (SPECIAL_INCOME),
         # while acute-only hospital admissions (and non-continuing 21-64 IMD

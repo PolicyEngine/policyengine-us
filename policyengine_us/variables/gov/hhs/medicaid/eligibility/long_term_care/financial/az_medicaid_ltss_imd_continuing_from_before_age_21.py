@@ -10,11 +10,14 @@ class az_medicaid_ltss_imd_continuing_from_before_age_21(Variable):
     definition_period = MONTH
     default_value = False
     documentation = (
-        "True when a 21-year-old Arizona ALTCS applicant began covered "
-        "inpatient psychiatric services in an Institution for Mental Diseases "
-        "(IMD) before turning age 21 and continues to require those services, "
-        "extending Medicaid IMD coverage until age 22 (or discharge) under "
-        "42 U.S.C. § 1396d(h)(1)(C) and AHCCCS ACOM Policy 109 p. 3. "
+        "True when a 21-year-old Arizona ALTCS applicant was receiving "
+        "qualifying inpatient psychiatric services in an Institution for Mental "
+        "Diseases (IMD) immediately before turning age 21 and continues to "
+        "require those services, extending Medicaid IMD coverage up to age 22 "
+        "(or discharge) under 42 U.S.C. § 1396d(h)(1)(C) and AHCCCS ACOM Policy "
+        "109 p. 3. During temporary acute hospitalization, callers must set "
+        "BOTH medicaid_ltss_is_temporary_hospitalization_from_imd=True and "
+        "az_medicaid_ltss_imd_continuing_from_before_age_21=True. "
         "Resets to False in unspecified months."
     )
     reference = (
