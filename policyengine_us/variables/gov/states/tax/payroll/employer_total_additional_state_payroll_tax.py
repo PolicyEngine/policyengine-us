@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.tax.payroll.paid_leave.ma_paid_leave_taxable_wages import (
+    ma_paid_leave_covered_year_fraction,
+)
+from policyengine_us.variables.gov.states.vt.tax.payroll.child_care.vt_child_care_contribution_wages import (
+    vt_child_care_covered_year_fraction,
+)
 
 
 class employer_total_additional_state_payroll_tax(Variable):
@@ -65,23 +71,13 @@ class employer_total_additional_state_payroll_tax(Variable):
         )
         de = de_contribution_rate * (1 - de_p.employee_share * deducted) * ss_taxable
 
-        ma_p = parameters(period).gov.states.ma.tax.payroll.paid_leave
-        ma_wages = person("employer_total_ma_paid_leave_taxable_wages", period)
-        ma_employer_rate = ma_p.family_rate * (
-            1 - ma_p.family_employee_share
-        ) + ma_p.medical_rate * (1 - ma_p.medical_employee_share)
-        ma_employee_rate = (
-            ma_p.family_rate * ma_p.family_employee_share
-            + ma_p.medical_rate * ma_p.medical_employee_share
-        )
-        ma = (
-            where(
-                headcount >= ma_p.employer_headcount_threshold,
-                ma_employer_rate * ma_wages,
-                0,
-            )
-            + (1 - deducted) * ma_employee_rate * ma_wages
-        )
+        # The wage bases already reflect the covered part of each start year.
+        # Convert the year-average rates back to rates on covered wages.
+        ma_wages = person("employer_ma_paid_leave_covered_wages", period)
+        ma_rate = person("ma_employer_paid_leave_contribution_rate", period) + (
+            1 - deducted
+        ) * person("ma_employee_paid_leave_contribution_rate", period)
+        ma = ma_rate / ma_paid_leave_covered_year_fraction(period) * ma_wages
 
         me_p = parameters(period).gov.states.me.tax.payroll.paid_leave
         me_wages = person("employer_total_me_paid_leave_taxable_wages", period)
@@ -120,10 +116,11 @@ class employer_total_additional_state_payroll_tax(Variable):
         ri_p = parameters(period).gov.states.ri.tax.payroll.job_development_fund
         ri = (ri_p.employer_rate + ri_p.adjustment_rate) * state_ui_taxable
 
-        vt_p = parameters(period).gov.states.vt.tax.payroll.child_care
-        vt = (vt_p.employer_rate + (1 - deducted) * vt_p.employee_rate) * person(
-            "employer_total_vt_child_care_contribution_wages", period
-        )
+        vt_rate = person("vt_employer_child_care_contribution_rate", period) + (
+            1 - deducted
+        ) * person("vt_employee_child_care_contribution_rate", period)
+        vt_wages = person("employer_vt_child_care_covered_wages", period)
+        vt = vt_rate / vt_child_care_covered_year_fraction(period) * vt_wages
 
         wa_p = parameters(period).gov.states.wa.tax.payroll.paid_leave
         wa_wages = person("employer_total_wa_paid_leave_taxable_wages", period)
