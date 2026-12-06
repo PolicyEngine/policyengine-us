@@ -1,0 +1,1 @@
+Require Connecticut Temporary Family Assistance applicants' countable income and recipients' countable unearned income to be below the applicable need standard. Use the historical regional and published March need standards, round the corresponding statewide payment standards, and exclude nonrecipient caretakers' unearned income.

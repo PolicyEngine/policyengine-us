@@ -1,0 +1,19 @@
+description: Connecticut's monthly TFA standards of need by region and assistance unit size, for units without a child subject to the family cap.
+metadata:
+  label: Connecticut TFA regional standards of need
+  unit: currency-USD
+  period: month
+  reference:
+    - title: "Connecticut DSS Uniform Policy Manual § 8562.15(A)(6), page 3"
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm8---special-programs-saga-jobs-first-program/8562_15.doc?rev=75fa0c41dc154be4ace51eeeabc5f506
+
+# Each list starts with the standard for an assistance unit of one.
+region_a:
+  values:
+    2007-07-01: [569, 725, 899, 1048, 1181, 1322, 1470, 1617, 1736, 1896, 1972, 2140, 2192, 2346, 2479, 2553, 2662, 2772, 2881, 2992]
+region_b:
+  values:
+    2007-07-01: [472, 627, 768, 903, 1033, 1169, 1320, 1458, 1579, 1725, 1799, 1972, 2048, 2174, 2309, 2381, 2491, 2602, 2709, 2821]
+region_c:
+  values:
+    2007-07-01: [472, 627, 758, 880, 1002, 1139, 1279, 1416, 1536, 1710, 1781, 1953, 2005, 2159, 2294, 2365, 2474, 2584, 2695, 2805]
