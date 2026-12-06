@@ -1,0 +1,6 @@
+Source: https://www.irs.gov/pub/irs-prior/p525--2023.pdf#page=37
+Retrieved: 2026-11-30 UTC
+SHA-256 (source PDF): 0035cc7cf9f74dcac1b34498cfa00ad412a89dacc7055f0a4b2eddfa67511e16
+Spillover payments under certain 2022 state tax payment programs, PDF p. 37. Excerpt extracted with pdftotext (Poppler).
+
+the same tax treatment applies to the special tax refund or payments received in 2023.
