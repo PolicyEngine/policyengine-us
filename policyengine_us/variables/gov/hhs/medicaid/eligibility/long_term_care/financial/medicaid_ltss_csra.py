@@ -1365,6 +1365,8 @@ def _resolve_snapshot_exact64(
                 and snap_h.get_array(target_period, branch_name=branch_name) is not None
                 else None
             )
+            pre_seq = getattr(sim, "_inputs_set", 0)
+            pre_drop_gen = getattr(sim, "_ltss_drop_gen", 0)
             n_args = len(inspect.signature(snap_fn).parameters)
             probe_errored = False
             try:
@@ -1377,6 +1379,43 @@ def _resolve_snapshot_exact64(
                 probe_val = None
                 probe_errored = True
             post_seq = getattr(sim, "_inputs_set", 0)
+            post_drop_gen = getattr(sim, "_ltss_drop_gen", 0)
+            probe_mutated = (post_seq != pre_seq) or (post_drop_gen != pre_drop_gen)
+            wrote_same_period_input_pre = False
+            if (
+                probe_mutated
+                and not probe_errored
+                and probe_val is not None
+                and snap_h is not None
+                and target_period in snap_h.get_input_periods(branch_name=branch_name)
+            ):
+                _post_chk = snap_h.get_array(target_period, branch_name=branch_name)
+                if _post_chk is not None and (
+                    pre_in_arr is None or not np.array_equal(pre_in_arr, _post_chk)
+                ):
+                    wrote_same_period_input_pre = True
+            if (
+                probe_mutated
+                and not probe_errored
+                and probe_val is not None
+                and not wrote_same_period_input_pre
+            ):
+                retry_pre_seq = post_seq
+                retry_pre_drop = post_drop_gen
+                try:
+                    probe_val = (
+                        snap_fn(person, target_period)
+                        if n_args == 2
+                        else snap_fn(person, target_period, parameters)
+                    )
+                except Exception:
+                    probe_val = None
+                    probe_errored = True
+                post_seq = getattr(sim, "_inputs_set", 0)
+                post_drop_gen = getattr(sim, "_ltss_drop_gen", 0)
+                probe_mutated = (post_seq != retry_pre_seq) or (
+                    post_drop_gen != retry_pre_drop
+                )
             post_params_at = _untraced(sim.tax_benefit_system.parameters)(target_period)
             if snap_h is not None and not isinstance(
                 getattr(snap_h, "_ltss_probe_cache", None), dict
@@ -1467,7 +1506,9 @@ def _resolve_snapshot_exact64(
                     if df_mask is not None
                     else probe_arr32
                 )
-                if snap_h is not None:
+                if snap_h is not None and not (
+                    probe_mutated and not wrote_same_period_input
+                ):
                     if not wrote_same_period_input:
                         try:
                             snap_h.put_in_cache(

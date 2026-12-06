@@ -222,13 +222,18 @@ class medicaid_ltss_financial_pathway(Variable):
             or period in hosp_input_periods
             or period.this_year in hosp_input_periods
         )
-        batch3_state = (
-            (state == states.GA) | (state == states.IN) | (state == states.ID)
+        batch3_4_state = (
+            (state == states.GA)
+            | (state == states.IN)
+            | (state == states.ID)
+            | (state == states.AZ)
+            | (state == states.TN)
+            | (state == states.NM)
         )
         effective_hospital = (
             raw_hospital
             if hosp_has_period_input
-            else where(batch3_state, False, raw_hospital)
+            else where(batch3_4_state, False, raw_hospital)
         )
 
         # Preserve exact float64 individual countable income for sub-cent
@@ -425,7 +430,7 @@ class medicaid_ltss_financial_pathway(Variable):
         ) | (
             (state == states.AZ)
             & (~az_temp_hosp_from_qualifying_ltss_setting)
-            & person("medicaid_ltss_is_hospital_inpatient", period)
+            & effective_hospital
         )
         # IDAPA 16.03.05.762: for a non-FSI married couple (no community
         # spouse) where either spouse receives SSI/AABD cash or has an

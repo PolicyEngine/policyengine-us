@@ -99,7 +99,12 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         state = person.household("state_code", period)
         states = state.possible_values
         batch3_state = (
-            (state == states.GA) | (state == states.IN) | (state == states.ID)
+            (state == states.GA)
+            | (state == states.IN)
+            | (state == states.ID)
+            | (state == states.AZ)
+            | (state == states.TN)
+            | (state == states.NM)
         )
         branch_name = getattr(person.simulation, "branch_name", "default")
 
@@ -202,7 +207,13 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         )
         tn_hospital_no_qit = (
             (state == state.possible_values.TN)
-            & person("medicaid_ltss_is_hospital_inpatient", period)
+            & (
+                _month_scoped_batch3(
+                    "medicaid_ltss_is_hospital_inpatient",
+                    person("medicaid_ltss_is_hospital_inpatient", period),
+                )
+                > 0
+            )
             & (~is_temp_hosp_from_ltss_facility)
         )
         return where(
