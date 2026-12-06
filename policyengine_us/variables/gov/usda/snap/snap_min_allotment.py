@@ -8,7 +8,10 @@ class snap_min_allotment(Variable):
     label = "SNAP minimum allotment"
     documentation = "Minimum allotment for SNAP based on household size and state"
     unit = USD
-    reference = "https://www.law.cornell.edu/uscode/text/7/2017#a"
+    reference = (
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title7/pdf/USCODE-2024-title7-chap51-sec2017.pdf#page=1",
+        "https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec273-10.pdf#page=8",
+    )
 
     def formula(spm_unit, period, parameters):
         # Parameters for the minimum benefit.
@@ -16,9 +19,9 @@ class snap_min_allotment(Variable):
         min_allotment = snap.min_allotment
         snap_region = spm_unit.household("snap_region_str", period)
 
-        # Minimum benefits only apply to households up to a certain size.
+        # The federal minimum applies to one- and two-person SNAP units.
         size = spm_unit("snap_unit_size", period)
-        eligible = size <= snap.min_allotment.maximum_household_size
+        eligible = (size > 0) & (size <= min_allotment.maximum_household_size)
         # 7 U.S.C. 2017(a): 8 percent of the one-person thrifty food plan
         # cost, rounded to the nearest whole dollar. USDA rounds 8 percent
         # of the unrounded cost, which can land a dollar above 8 percent of
