@@ -16511,11 +16511,11 @@ candidates:
     citation: IRS News Release IR-2023-23, footnote 1
     url: https://www.irs.gov/newsroom/irs-issues-guidance-on-state-tax-payments-to-help-taxpayers
   - kind: guidance
-    citation: IRS Notice 2023-56, sections 2, 3.03, 3.04 and 4.03 (PDF pages 2, 6-7 and 13-14)
+    citation: IRS Notice 2023-56, sections 2, 3.03, 3.04 and 4.03 (PDF pages 2, 5-7 and 13-14)
     url: https://www.irs.gov/pub/irs-drop/n-23-56.pdf#page=2
   - kind: agency-practice
     citation: Alaska Department of Revenue, DOR Response to IRS Guidance on 2022 PFD (February 17, 2023)
-    url: https://dor.alaska.gov/docs/default-source/press-releases/2023_02_17-dor-response-to-irs-guidance-on-2022-pfd.pdf#page=1
+    url: https://dor.alaska.gov/docs/default-source/press-releases/2023_02_17-dor-response-to-irs-guidance-on-2022-pfd.pdf
   - kind: agency-practice
     citation: Alaska Permanent Fund Dividend Division, Annual Report 2023, page 4 (dividend calculation)
     url: https://dor.alaska.gov/docs/permanentfunddividendlibraries/annual-reports/2023-pfd-annual-report.pdf?sfvrsn=6f6d9c6c_1#page=4
@@ -16525,8 +16525,8 @@ candidates:
     url: https://dor.alaska.gov/department-of-revenue/news-detail/2024/09/19/department-of-revenue-announces-2024-permanent-fund-dividend-amount-and-energy-relief
   readings:
     statute: Section 61(a) counts all income unless another section excludes it. Section 139 excludes a government
-      payment only in connection with a qualified disaster, and the general welfare exclusion requires a payment
-      based on individual or family need.
+      payment only in connection with a qualified disaster (and the administrative general welfare exclusion described
+      in Notice 2023-56 section 3.03 requires a payment based on individual or family need).
     other: In IR-2023-23, the IRS says that if a taxpayer leaves the payment out of 2022 income, it will not challenge
       that treatment. In a footnote, it limits the Alaska item to the supplemental energy relief payment. In section
       4.03 of Notice 2023-56, the IRS lets a taxpayer who got nothing under the 2022 program in 2022 exclude a payment

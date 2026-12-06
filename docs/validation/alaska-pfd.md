@@ -238,8 +238,9 @@ stays in federal gross income.
 ## Medicaid income in the receipt month
 
 Medicaid counts a dividend paid with taxable energy relief in the month of
-receipt. Supply `medicaid_ak_pfd_income_month` as a month number from 1 to 12.
-PolicyEngine assumes the scheduled October distribution for the combined
+receipt. Supply `medicaid_ak_pfd_income_month` as the month Medicaid assesses
+(1 for January to 12 for December), not the receipt month. PolicyEngine compares
+that assessed month against the scheduled October distribution for the combined
 2024 and 2026 payments. Set `medicaid_ak_pfd_payment_timing` to `INCOME_MONTH`
 or `OTHER_MONTH` when the actual timing is known. Set it to `UNKNOWN` to use
 an annual estimate when the actual receipt month is uncertain. If the
