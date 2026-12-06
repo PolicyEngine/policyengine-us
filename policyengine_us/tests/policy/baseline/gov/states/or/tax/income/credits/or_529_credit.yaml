@@ -42,3 +42,121 @@
     investment_in_529_plan_indv: 0
   output:
     or_529_credit: 0
+
+- name: 2026 single filer at the top of the 100 percent band
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    adjusted_gross_income: 30_000
+    investment_in_529_plan_indv: 150
+  output:
+    # ORS 315.650(2)(a): the full contribution counts when adjusted gross
+    # income "does not exceed $30,000". min(190, 100% x 150) = 150.
+    or_529_credit: 150
+
+- name: 2026 single filer in the 50 percent band
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    adjusted_gross_income: 45_000
+    investment_in_529_plan_indv: 300
+  output:
+    # ORS 315.650(2)(b): 50% over $30,000 up to $70,000.
+    # min(190, 50% x 300 = 150) = 150.
+    or_529_credit: 150
+
+- name: 2026 joint filers in the 25 percent band
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    state_code: OR
+    filing_status: JOINT
+    adjusted_gross_income: 85_000
+    investment_in_529_plan_indv: 1_200
+  output:
+    # ORS 315.650(2)(c): 25% over $70,000 up to $100,000.
+    # min(380, 25% x 1,200 = 300) = 300.
+    or_529_credit: 300
+
+- name: 2026 joint filers in the 10 percent band
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    state_code: OR
+    filing_status: JOINT
+    adjusted_gross_income: 150_000
+    investment_in_529_plan_indv: 2_400
+  output:
+    # ORS 315.650(2)(d): 10% over $100,000 up to $250,000.
+    # min(380, 10% x 2,400 = 240) = 240.
+    or_529_credit: 240
+
+- name: 2026 joint filers in the 5 percent band
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    state_code: OR
+    filing_status: JOINT
+    adjusted_gross_income: 300_000
+    investment_in_529_plan_indv: 6_000
+  output:
+    # ORS 315.650(2)(e): 5% over $250,000.
+    # min(380, 5% x 6,000 = 300) = 300.
+    or_529_credit: 300
+
+- name: 2026 Publication OR-17 example, single filer limited by the max credit
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    adjusted_gross_income: 72_000
+    investment_in_529_plan_indv: 1_000
+  output:
+    # 2026 Publication OR-17, Oregon higher education savings plan account
+    # contributions: Carol is single, contributes $1,000 and has AGI of
+    # $72,000. Her percentage is 25, and her credit is the lesser of $250 or
+    # $190.
+    or_529_credit: 190
+
+- name: 2026 separate filer uses the percentage for the couple's combined income
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    state_code: OR
+    filing_status: SEPARATE
+    adjusted_gross_income: 40_000
+    investment_in_529_plan_indv: 300
+  output:
+    # The other spouse's return is assumed to report the same $40,000, so the
+    # combined income is $80,000 and the percentage is 25, not the 50 that
+    # $40,000 alone would give. min(190, 25% x 300 = 75) = 75.
+    or_529_credit: 75
+
+- name: 2023 joint filers limited by the 2023 max credit
+  absolute_error_margin: 0.01
+  period: 2023
+  input:
+    state_code: OR
+    filing_status: JOINT
+    adjusted_gross_income: 60_000
+    investment_in_529_plan_indv: 1_200
+  output:
+    # min(340, 50% x 1,200 = 600) = 340.
+    or_529_credit: 340
+
+- name: 2024 single filer limited by the 2024 max credit
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    adjusted_gross_income: 40_000
+    investment_in_529_plan_indv: 600
+  output:
+    # min(180, 50% x 600 = 300) = 180.
+    or_529_credit: 180
