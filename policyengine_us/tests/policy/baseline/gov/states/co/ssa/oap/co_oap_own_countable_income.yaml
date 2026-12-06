@@ -176,8 +176,8 @@
         members: [person]
         state_code: CO
   output:
-    ssi: 7_952
-    co_oap_own_countable_income: 3_976
+    ssi: 7_952.04  # $662.67 x 12.
+    co_oap_own_countable_income: 3_975.96  # ($994 - $662.67) x 12.
     co_oap: 2_268
 
 - name: Case 10, a client not on SSI is counted Colorado's own ISM.

@@ -1,0 +1,21 @@
+description: The Social Security Administration truncates federal SSI payments to mills before rounding up to cents.
+calculation_units_per_dollar:
+  description: The Social Security Administration retains this many units per dollar before rounding the federal SSI payment.
+  values:
+    1999-01-08: 1_000
+  metadata:
+    label: Federal SSI calculation units per dollar
+    unit: /1
+    reference:
+      - title: SSA POMS SI 02001.010 A.1-A.3 - Rounding of Supplemental Security Income (SSI) and Payments
+        href: https://secure.ssa.gov/poms.nsf/lnx/0502001010
+payment_units_per_dollar:
+  description: The Social Security Administration rounds the federal SSI payment up to a whole number of these units per dollar.
+  values:
+    1999-01-08: 100
+  metadata:
+    label: Federal SSI payment units per dollar
+    unit: /1
+    reference:
+      - title: SSA POMS SI 02001.010 A.1-A.3 - Rounding of Supplemental Security Income (SSI) and Payments
+        href: https://secure.ssa.gov/poms.nsf/lnx/0502001010

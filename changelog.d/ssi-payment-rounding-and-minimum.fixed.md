@@ -1,0 +1,1 @@
+Rounded each recipient's federal SSI and applied the standalone $1 minimum based on modeled supplement awards. Counted federally administered state supplements for SSI-linked Medicaid in Section 1634 states.

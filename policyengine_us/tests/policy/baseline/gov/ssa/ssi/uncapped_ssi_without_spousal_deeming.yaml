@@ -276,7 +276,7 @@
     # January through November count food: 11 x ($943 - $943 / 3) =
     # $6,915.33. December counts none: $943. Total $7,858.33.
     uncapped_ssi_without_spousal_deeming: [7_858.33, 0]
-    ssi: [7_858.33, 0]
+    ssi: [7_858.37, 0]  # 11 rounded payments of $628.67 plus $943.
 
 - name: Under deeming, shelter support that starts in July 2024 adds no ISM to the March payment.
   period: 2024-03
