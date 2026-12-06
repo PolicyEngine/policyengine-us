@@ -1,0 +1,30 @@
+- name: One spouse's split input preserves the other's projected legacy carryovers
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+        collectibles_gain_or_loss: 5000
+        long_term_capital_gains: 2000
+        short_term_capital_gains: 1000
+        long_term_capital_loss_carryover: {2024: 3000}
+        short_term_capital_loss_carryover: {2024: 300}
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        own_long_term_capital_loss_carryover: 500
+        own_short_term_capital_loss_carryover: 50
+    tax_units:
+      tax_unit: {members: [head, spouse], filing_status: JOINT}
+    households:
+      household: {members: [head, spouse], state_code: AZ}
+  output:
+    # 2024 amounts grow by 1.25836053. The spouse's 2025 amounts are entered.
+    long_term_capital_loss_carryover: [3775.08, 500]
+    short_term_capital_loss_carryover: [377.51, 50]
+    # Worksheet line 7: 5000 - (3775.08 + 500).
+    capital_gains_28_percent_rate_gain: 724.92
+    # Arizona line D: 2000 + 1000 + 3775.08 + 377.51; 500 + 50.
+    az_property_tax_credit_capital_gains: [7152.59, 550]

@@ -1,0 +1,1 @@
+Split capital loss carryovers into own and estate or trust inputs for projections, preserved each person's carryovers when households mix input types, and added short-term carryovers back to Arizona property tax credit income.
