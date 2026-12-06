@@ -1,0 +1,12 @@
+description: Kansas uses this published monthly income upper bound for the 180 percent federal poverty tier for a family of 11 under the Child Care Assistance Program.
+values:
+  2015-01-01: 0  # Use the calculated guideline bound.
+  2026-05-01: 10_917
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Kansas CCAP size-11 180 percent poverty tier upper bound
+  reference:
+    - title: KEESM Appendix F-1 — Monthly Family Income and Family Share Deduction Schedule
+      href: https://content.dcf.ks.gov/ees/KEESM/Appendix/F-1MonthlyFamilyIncomeandFamilyShareDeductionSchedule.pdf#page=1
