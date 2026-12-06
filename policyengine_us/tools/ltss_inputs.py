@@ -74,18 +74,38 @@ def ltss_monthly_age_explicit_mask(sim, holder, period):
             return None
         target_p = max(prior, key=lambda p: (p.start, p.stop))
     ma_map = getattr(holder, "_ltss_monthly_age_explicit", None)
-    if not isinstance(ma_map, dict) or not ma_map:
-        return None
-    cur = sim
-    seen = set()
-    while cur is not None:
-        cur_bn = getattr(cur, "branch_name", "default")
-        if cur_bn not in seen:
-            seen.add(cur_bn)
-            mask = ma_map.get((cur_bn, target_p))
-            if mask is not None:
-                return np.asarray(mask, dtype=bool)
-        cur = getattr(cur, "parent_branch", None)
+    if isinstance(ma_map, dict) and ma_map:
+        cur = sim
+        seen = set()
+        while cur is not None:
+            cur_bn = getattr(cur, "branch_name", "default")
+            if cur_bn not in seen:
+                seen.add(cur_bn)
+                mask = ma_map.get((cur_bn, target_p))
+                if mask is not None:
+                    return np.asarray(mask, dtype=bool)
+            cur = getattr(cur, "parent_branch", None)
+    # Batch 4 R78 P2 #4: Fall back to Core-persisted marker holder so native
+    # dump_simulation/restore_simulation (even when imported before
+    # policyengine_us or without any sidecar file) preserves row-level
+    # monthly_age provenance.
+    mk_h = (
+        sim.get_holder("medicaid_ltss_monthly_age_explicit_marker")
+        if "medicaid_ltss_monthly_age_explicit_marker"
+        in getattr(sim.tax_benefit_system, "variables", {})
+        else None
+    )
+    if mk_h is not None:
+        cur = sim
+        seen = set()
+        while cur is not None:
+            cur_bn = getattr(cur, "branch_name", "default")
+            if cur_bn not in seen:
+                seen.add(cur_bn)
+                mk_arr = mk_h.get_array(target_p, branch_name=cur_bn)
+                if mk_arr is not None:
+                    return np.asarray(mk_arr, dtype=bool)
+            cur = getattr(cur, "parent_branch", None)
     return None
 
 
@@ -442,13 +462,17 @@ def install_ltss_input_sync():
             p_obj = pe_periods.period(period)
             if var_name == "monthly_age" and not in_builder:
                 try:
+                    ma_mask = np.ones(holder.population.count, dtype=bool)
                     ma_map = getattr(holder, "_ltss_monthly_age_explicit", None)
                     if not isinstance(ma_map, dict):
                         ma_map = {}
                         holder._ltss_monthly_age_explicit = ma_map
-                    ma_map[(branch_name, p_obj)] = np.ones(
-                        holder.population.count, dtype=bool
+                    ma_map[(branch_name, p_obj)] = ma_mask
+                    ma_mk_h = sim.get_holder(
+                        "medicaid_ltss_monthly_age_explicit_marker"
                     )
+                    if ma_mk_h is not None:
+                        orig_holder_set_input(ma_mk_h, p_obj, ma_mask, branch_name)
                 except Exception:
                     pass
             if var_name in LTSS_PRECISION_MAP:
@@ -658,6 +682,28 @@ def install_ltss_input_sync():
                                         ax_idx = int(ax.get("index", 0))
                                         cur_m[ax_idx::n_base] = True
                                         ma_map[(bn_built, ap)] = cur_m
+                        ma_mk_h = (
+                            sim_built.get_holder(
+                                "medicaid_ltss_monthly_age_explicit_marker"
+                            )
+                            if "medicaid_ltss_monthly_age_explicit_marker"
+                            in getattr(sim_built.tax_benefit_system, "variables", {})
+                            else None
+                        )
+                        if ma_mk_h is not None:
+                            raw_set_ma = _ORIG_HOLDER_SET_INPUT or Holder.set_input
+                            tok_ma = _IN_SYNC.set(True)
+                            try:
+                                for (bn_k, po_k), mask_v in ma_map.items():
+                                    if bn_k == bn_built:
+                                        raw_set_ma(
+                                            ma_mk_h,
+                                            po_k,
+                                            np.asarray(mask_v, dtype=bool),
+                                            bn_built,
+                                        )
+                            finally:
+                                _IN_SYNC.reset(tok_ma)
         except Exception:
             pass
         return sim_built
@@ -908,69 +954,124 @@ def install_ltss_input_sync():
                 )
             ):
                 try:
-                    if variable.get_formula(period) is not None:
-                        h_ns = population.get_holder(var_name)
-                        if h_ns is not None:
-                            bn_ns = getattr(self, "branch_name", "default")
+                    h_ns = population.get_holder(var_name)
+                    if h_ns is not None:
+                        bn_ns = getattr(self, "branch_name", "default")
+                        if variable.get_formula(period) is not None:
                             ns_map = getattr(h_ns, "_ltss_formula_none_state", None)
                             if not isinstance(ns_map, dict):
                                 ns_map = {}
                                 h_ns._ltss_formula_none_state = ns_map
                             ns_map[(bn_ns, period)] = res is None
-                            if (
-                                res is None
-                                and var_name
-                                in (
-                                    "medicaid_ltss_interest_income",
-                                    "medicaid_ltss_dividend_income",
-                                )
-                                and period
-                                not in h_ns.get_input_periods(branch_name=bn_ns)
-                                and period.this_year
-                                not in h_ns.get_input_periods(branch_name=bn_ns)
-                            ):
-                                st_b4 = population.household("state_code", period)
-                                st_vals = st_b4.possible_values
-                                is_b4 = (
-                                    (st_b4 == st_vals.AZ)
-                                    | (st_b4 == st_vals.TN)
-                                    | (st_b4 == st_vals.NM)
-                                )
-                                if np.all(is_b4):
-                                    return np.zeros(population.count, dtype=np.float32)
-                                if np.any(is_b4) and getattr(
-                                    self.tax_benefit_system,
-                                    "auto_carry_over_input_variables",
-                                    True,
-                                ):
-                                    if getattr(variable, "uprating", None) is None:
-                                        prior_in = [
-                                            ip
-                                            for ip in h_ns.get_input_periods(
-                                                branch_name=bn_ns
-                                            )
-                                            if ip.start <= period.start
-                                        ]
-                                        if prior_in:
-                                            last_in = max(
-                                                prior_in,
-                                                key=lambda p: (p.start, p.stop),
-                                            )
-                                            carried = h_ns.get_array(
-                                                last_in, branch_name=bn_ns
-                                            )
-                                            if carried is not None:
-                                                carried_f32 = np.broadcast_to(
+                        if (
+                            res is None
+                            and var_name
+                            in (
+                                "medicaid_ltss_interest_income",
+                                "medicaid_ltss_dividend_income",
+                            )
+                            and period not in h_ns.get_input_periods(branch_name=bn_ns)
+                            and period.this_year
+                            not in h_ns.get_input_periods(branch_name=bn_ns)
+                        ):
+                            st_b4 = population.household("state_code", period)
+                            st_vals = st_b4.possible_values
+                            is_b4 = (
+                                (st_b4 == st_vals.AZ)
+                                | (st_b4 == st_vals.TN)
+                                | (st_b4 == st_vals.NM)
+                            )
+                            if np.all(is_b4):
+                                return np.zeros(population.count, dtype=np.float32)
+                            if np.any(is_b4):
+                                if getattr(variable, "uprating", None) is not None:
+                                    # Batch 4 R78 P2 #2: Match Core's
+                                    # uprating carry-over for non-Batch-4
+                                    # rows while preserving month-scoped $0
+                                    # for Batch 4 states.
+                                    prior_up = [
+                                        ip
+                                        for ip in h_ns.get_input_periods(
+                                            branch_name=bn_ns
+                                        )
+                                        if ip.unit == variable.definition_period
+                                        and ip.start < period.start
+                                    ]
+                                    if prior_up:
+                                        from policyengine_core.simulations.simulation import (
+                                            _latest_input_key,
+                                            _uprating_index_value,
+                                            get_parameter,
+                                        )
+
+                                        last_up = max(
+                                            prior_up,
+                                            key=lambda p: _latest_input_key(
+                                                p, variable.definition_period
+                                            ),
+                                        )
+                                        up_param = get_parameter(
+                                            self.tax_benefit_system.parameters,
+                                            variable.uprating,
+                                        )
+                                        v_last = _uprating_index_value(
+                                            up_param, last_up.start
+                                        )
+                                        v_cur = _uprating_index_value(
+                                            up_param, period.start
+                                        )
+                                        carried_u = h_ns.get_array(
+                                            last_up, branch_name=bn_ns
+                                        )
+                                        if carried_u is not None and v_last:
+                                            uprated_f32 = (
+                                                np.broadcast_to(
                                                     np.asarray(
-                                                        carried, dtype=np.float32
+                                                        carried_u, dtype=np.float64
                                                     ),
                                                     (population.count,),
                                                 )
-                                                return np.where(
-                                                    is_b4,
-                                                    np.float32(0.0),
-                                                    carried_f32,
-                                                )
+                                                * (float(v_cur) / float(v_last))
+                                            ).astype(np.float32)
+                                            return np.where(
+                                                is_b4,
+                                                np.float32(0.0),
+                                                uprated_f32,
+                                            )
+                                elif (
+                                    getattr(
+                                        self.tax_benefit_system,
+                                        "auto_carry_over_input_variables",
+                                        True,
+                                    )
+                                    and getattr(variable, "calculate_output", None)
+                                    is None
+                                ):
+                                    prior_in = [
+                                        ip
+                                        for ip in h_ns.get_input_periods(
+                                            branch_name=bn_ns
+                                        )
+                                        if ip.start <= period.start
+                                    ]
+                                    if prior_in:
+                                        last_in = max(
+                                            prior_in,
+                                            key=lambda p: (p.start, p.stop),
+                                        )
+                                        carried = h_ns.get_array(
+                                            last_in, branch_name=bn_ns
+                                        )
+                                        if carried is not None:
+                                            carried_f32 = np.broadcast_to(
+                                                np.asarray(carried, dtype=np.float32),
+                                                (population.count,),
+                                            )
+                                            return np.where(
+                                                is_b4,
+                                                np.float32(0.0),
+                                                carried_f32,
+                                            )
                 except Exception:
                     pass
             if is_snap:

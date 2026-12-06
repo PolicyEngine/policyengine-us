@@ -3577,7 +3577,7 @@
         medicaid_ltss_is_initial_eligibility_determination: {2026-01: true}
         medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-01: 400_000}
         medicaid_ltss_individual_countable_resources: {2026-01: 2_000.99}
-        medicaid_ltss_non_delaware_community_spouse_countable_resources: {2026-01: 162_659.01}
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: {2026-01: 162_670.13}
       tn_exact_164660_passes:
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: {2026-01: INSTITUTIONAL}
@@ -3587,7 +3587,7 @@
         medicaid_ltss_is_initial_eligibility_determination: {2026-01: true}
         medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-01: 400_000}
         medicaid_ltss_individual_countable_resources: {2026-01: 2_000.99}
-        medicaid_ltss_non_delaware_community_spouse_countable_resources: {2026-01: 162_659.01}
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: {2026-01: 162_670.13}
       nm_exact_164660_passes:
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: {2026-01: INSTITUTIONAL}
@@ -3597,7 +3597,7 @@
         medicaid_ltss_is_initial_eligibility_determination: {2026-01: true}
         medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-01: 400_000}
         medicaid_ltss_individual_countable_resources: {2026-01: 2_000.99}
-        medicaid_ltss_non_delaware_community_spouse_countable_resources: {2026-01: 162_659.01}
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: {2026-01: 162_670.13}
       nm_over_164660_01_fails:
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: {2026-01: INSTITUTIONAL}
@@ -4298,7 +4298,7 @@
   output:
     medicaid_ltss_csra_resource_eligible: [true, true, false, false, true, false]
 
-- name: Batch 4 Round-73 — GA 2026 & 2030 exact float64 continuing-transfer CSRA boundaries and 2029 direct statutory $811k home-equity floor in AZ, TN, and NM.
+- name: Batch 4 Round-73 — GA 2026 & 2030 exact float64 continuing-transfer CSRA boundaries and 2029 cumulative statutory $810k home-equity floor in AZ, TN, and NM.
   input:
     people:
       ga_2026_cont_1c_over_fail:
@@ -4325,8 +4325,8 @@
         medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2030-07: 400_000}
         medicaid_ltss_countable_resources_cents: {2030-07: 18_127_482}
         medicaid_ltss_csra_resources_awaiting_transfer: {2030-07: 179_274.82}
-      az_2029_he_810500_pass:
-        # P2 #7: 2029 direct statutory 42 USC 1396p(f)(1)(C) floor is $811,000 -> $810,500 PASS.
+      az_2029_he_810500_fail:
+        # Cumulative statutory 42 USC 1396p(f)(1)(C) floor (rounded once from 2026 $752k) is $810,000 -> $810,500 FAIL.
         age: {2029: 75}
         is_ssi_aged_blind_disabled: {2029: true}
         medicaid_ltss_setting: {2029-07: INSTITUTIONAL}
@@ -4334,7 +4334,7 @@
         medicaid_ltss_non_delaware_assistance_unit_size: {2029-07: 1}
         medicaid_ltss_home_market_value: {2029-07: 810_500}
         medicaid_ltss_home_ownership_share: {2029-07: 1}
-      tn_2029_he_810500_pass:
+      tn_2029_he_810500_fail:
         age: {2029: 75}
         is_ssi_aged_blind_disabled: {2029: true}
         medicaid_ltss_setting: {2029-07: INSTITUTIONAL}
@@ -4342,7 +4342,7 @@
         medicaid_ltss_non_delaware_assistance_unit_size: {2029-07: 1}
         medicaid_ltss_home_market_value: {2029-07: 810_500}
         medicaid_ltss_home_ownership_share: {2029-07: 1}
-      nm_2029_he_810500_pass:
+      nm_2029_he_810500_fail:
         age: {2029: 75}
         is_ssi_aged_blind_disabled: {2029: true}
         medicaid_ltss_setting: {2029-07: INSTITUTIONAL}
@@ -4353,20 +4353,20 @@
     marital_units:
       m1: {members: [ga_2026_cont_1c_over_fail]}
       m2: {members: [ga_2030_cont_exact_2000_pass]}
-      m3: {members: [az_2029_he_810500_pass]}
-      m4: {members: [tn_2029_he_810500_pass]}
-      m5: {members: [nm_2029_he_810500_pass]}
+      m3: {members: [az_2029_he_810500_fail]}
+      m4: {members: [tn_2029_he_810500_fail]}
+      m5: {members: [nm_2029_he_810500_fail]}
     households:
       h_ga: {members: [ga_2026_cont_1c_over_fail, ga_2030_cont_exact_2000_pass], state_code: {2026: GA, 2030: GA}}
-      h_az: {members: [az_2029_he_810500_pass], state_code: {2029: AZ}}
-      h_tn: {members: [tn_2029_he_810500_pass], state_code: {2029: TN}}
-      h_nm: {members: [nm_2029_he_810500_pass], state_code: {2029: NM}}
+      h_az: {members: [az_2029_he_810500_fail], state_code: {2029: AZ}}
+      h_tn: {members: [tn_2029_he_810500_fail], state_code: {2029: TN}}
+      h_nm: {members: [nm_2029_he_810500_fail], state_code: {2029: NM}}
   output:
     medicaid_ltss_csra_resource_eligible:
       2026-07: [false, false, false, false, false]
       2030-07: [false, true, false, false, false]
     medicaid_ltss_home_equity_eligible:
-      2029-07: [true, true, true, true, true]
+      2029-07: [true, true, false, false, false]
 
 - name: Batch 4 Round-74 — CO 2030 float64 federal transfer cap without float32 truncation, NM pre-MCCA / Sept 1989 static policy vectors, and AZ exact-cent resource boundaries.
   input:
@@ -4617,3 +4617,51 @@
         state_code: {2026: NM}
   output:
     medicaid_ltss_csra_resource_eligible: [true, false, false, true, true, false, true, false, false, false]
+
+- name: Batch 4 Round-78 AZ pre-September 30, 1989 CSRD exclusion (A.A.C. R9-28-410 / AHCCCS MA508)
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      az_pre1989_10k_fail:
+        age: {2026: 88}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1}
+        medicaid_ltss_has_community_spouse: {2026-01: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-01: true}
+        az_medicaid_ltss_pre_sept_30_1989_institutionalization: {2026-01: true}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {1989-08: 40_000, 2026-01: 40_000}
+        medicaid_ltss_individual_countable_resources: {2026-01: 10_000}
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: {2026-01: 0}
+      az_pre1989_2k_pass:
+        age: {2026: 88}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1}
+        medicaid_ltss_has_community_spouse: {2026-01: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-01: true}
+        az_medicaid_ltss_pre_sept_30_1989_institutionalization: {2026-01: true}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {1989-08: 40_000, 2026-01: 40_000}
+        medicaid_ltss_individual_countable_resources: {2026-01: 2_000}
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: {2026-01: 100_000}
+      az_pre1989_2000_01_fail:
+        age: {2026: 88}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1}
+        medicaid_ltss_has_community_spouse: {2026-01: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-01: true}
+        az_medicaid_ltss_pre_sept_30_1989_institutionalization: {2026-01: true}
+        medicaid_ltss_individual_countable_resources: {2026-01: 2_000.01}
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: {2026-01: 0}
+    households:
+      h1: {members: [az_pre1989_10k_fail], state_code: {2026: AZ}}
+      h2: {members: [az_pre1989_2k_pass], state_code: {2026: AZ}}
+      h3: {members: [az_pre1989_2000_01_fail], state_code: {2026: AZ}}
+  output:
+    medicaid_ltss_csra: [0, 0, 0]
+    medicaid_ltss_csra_resource_eligible: [false, true, false]

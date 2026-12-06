@@ -1269,12 +1269,78 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     "nm_medicaid_ltss_pre_sept_30_1989_institutionalization",
                     period,
                 )
+        # A.A.C. R9-28-410 / AHCCCS EPM MA508: Arizona excludes continuous
+        # institutionalizations beginning before September 30, 1989 from the
+        # community-spouse resource methodology (CSRD = $0; only the applicant's
+        # own countable resources are compared to the standard <= $2,000 limit).
+        az_pre_mcca = np.zeros_like(is_initial_determination, dtype=bool)
+        if np.any(state == states.AZ):
+            _az_sim = getattr(person, "simulation", None)
+            _az_bn = getattr(_az_sim, "branch_name", "default")
+            _az_init_h = (
+                _az_sim.get_holder("medicaid_ltss_is_initial_eligibility_determination")
+                if _az_sim is not None
+                else None
+            )
+            _az_mk_h = (
+                _az_sim.get_holder("nm_medicaid_ltss_explicit_initial_determination")
+                if _az_sim is not None
+                else None
+            )
+            if _az_init_h is not None:
+                _az_sel_ord = np.zeros_like(is_initial_determination, dtype=np.int64)
+                for _p_in in _az_init_h.get_input_periods(branch_name=_az_bn):
+                    if _p_in.start >= period.start:
+                        continue
+                    _p_ord = (
+                        _p_in.start.year * 10000
+                        + _p_in.start.month * 100
+                        + _p_in.start.day
+                    )
+                    _was_i = np.asarray(
+                        _az_init_h.get_array(_p_in, branch_name=_az_bn),
+                        dtype=bool,
+                    )
+                    _mk_a = (
+                        _az_mk_h.get_array(_p_in, branch_name=_az_bn)
+                        if _az_mk_h is not None
+                        else None
+                    )
+                    _valid_i = (
+                        _was_i
+                        if _mk_a is None
+                        else (_was_i & (np.asarray(_mk_a, dtype=np.int64) != 0))
+                    )
+                    _newer_i = (
+                        (state == states.AZ)
+                        & (~is_initial_determination)
+                        & _valid_i
+                        & (_p_ord > _az_sel_ord)
+                    )
+                    _az_sel_ord = np.where(_newer_i, _p_ord, _az_sel_ord)
+                az_pre_mcca = (state == states.AZ) & (
+                    person(
+                        "az_medicaid_ltss_pre_sept_30_1989_institutionalization",
+                        period,
+                    )
+                    | ((_az_sel_ord > 0) & (_az_sel_ord < 19890901))
+                )
+            else:
+                az_pre_mcca = (state == states.AZ) & person(
+                    "az_medicaid_ltss_pre_sept_30_1989_institutionalization",
+                    period,
+                )
         csra_initial64 = where(is_batch4_state | b4_csra_exact_mask, csra_u64, csra64)
         initial_limit64 = csra_initial64 + resource_limit64
         ordinary_initial_eligible = np.where(
             nm_pre_mcca,
             np.round(continuing_applicant_resources, 6) < np.round(resource_limit64, 6),
-            np.round(current_couple_resources, 6) <= np.round(initial_limit64, 6),
+            np.where(
+                az_pre_mcca,
+                np.round(continuing_applicant_resources, 6)
+                <= np.round(resource_limit64, 6),
+                np.round(current_couple_resources, 6) <= np.round(initial_limit64, 6),
+            ),
         )
         refusal_initial_ok = np.where(
             nm_pre_mcca,

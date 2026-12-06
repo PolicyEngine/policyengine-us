@@ -17134,4 +17134,221 @@ def test_batch4_round74_regressions():
             ).decode_to_str()
         ) == ["UNMODELED", "SPECIAL_INCOME", "SPECIAL_INCOME"]
     del sim_r77_dr, _rest_r77
+
+    # Round-78 regressions (P2 #1 child CSRA retry on detached clone, P2 #2 mixed-state
+    # calculate_output_add + uprating, P2 #3 empty adds=[], P2 #4 unwrapped native Core
+    # dump_simulation/restore_simulation without sidecar):
+    from policyengine_core.model_api import calculate_output_add as _calc_out_add_r78
+
+    class _ChildMutSnapR78(Reform):
+        def apply(self):
+            class _r78_src(Variable):
+                value_type = float
+                entity = Person
+                label = "R78 source"
+                definition_period = MONTH
+                default_value = 0.0
+
+            class _r78_derived(Variable):
+                value_type = float
+                entity = Person
+                label = "R78 derived"
+                definition_period = MONTH
+
+                def formula(person, period, parameters):
+                    return person("_r78_src", period)
+
+            class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                Variable
+            ):
+                def formula(person, period, parameters):
+                    d = person("_r78_derived", period)
+                    sim = person.simulation
+                    h = sim.get_holder("_r78_src")
+                    cur = h.get_array(period, branch_name=sim.branch_name)
+                    if cur is None or float(cur[1]) == 0.0:
+                        sim.set_input(
+                            "_r78_src",
+                            period,
+                            np.array([0.0, 200_000.0], dtype=np.float32),
+                        )
+                    return d
+
+            if "_r78_src" not in self.variables:
+                self.add_variable(_r78_src)
+            if "_r78_derived" not in self.variables:
+                self.add_variable(_r78_derived)
+            self.update_variable(
+                medicaid_ltss_couple_countable_resources_at_first_institutionalization
+            )
+
+    root_r78 = Simulation(
+        reform=_ChildMutSnapR78,
+        situation={
+            "people": {
+                "p0": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: False},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                },
+                "p1": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                },
+            },
+            "households": {
+                "h0": {"members": ["p0"], "state_code": {YEAR: "AZ"}},
+                "h1": {"members": ["p1"], "state_code": {YEAR: "AZ"}},
+            },
+        },
+    )
+    _ = root_r78.calculate("_r78_derived", PERIOD)
+    ch_r78 = root_r78.get_branch("ch_r78")
+    assert list(ch_r78.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [0.0, 100_000.0], abs=0.05
+    )
+    del root_r78, ch_r78
+
+    class _CalcAddIntR78(Reform):
+        def apply(self):
+            class medicaid_ltss_interest_income(Variable):
+                calculate_output = _calc_out_add_r78
+
+                def formula_2026_07_01(person, period, parameters):
+                    return None
+
+            self.update_variable(medicaid_ltss_interest_income)
+
+    class _UprIntR78(Reform):
+        def apply(self):
+            self.parameters.gov.bls.cpi.cpi_u.update(start="2026-06-01", value=100.0)
+            self.parameters.gov.bls.cpi.cpi_u.update(start="2026-07-01", value=200.0)
+
+            class medicaid_ltss_interest_income(Variable):
+                def formula_2026_07_01(person, period, parameters):
+                    return None
+
+            self.update_variable(medicaid_ltss_interest_income)
+            self.variables[
+                "medicaid_ltss_interest_income"
+            ]._uprating = "gov.bls.cpi.cpi_u"
+
+    sit_r78_int = {
+        "people": {
+            "a": {"medicaid_ltss_interest_income": {"2026-06": 200.0}},
+            "b": {"medicaid_ltss_interest_income": {"2026-06": 200.0}},
+        },
+        "households": {
+            "h1": {"members": ["a"], "state_code": {YEAR: "AZ"}},
+            "h2": {"members": ["b"], "state_code": {YEAR: "CO"}},
+        },
+    }
+    sim_r78_ca = Simulation(reform=_CalcAddIntR78, situation=sit_r78_int)
+    assert list(
+        sim_r78_ca.calculate("medicaid_ltss_interest_income", PERIOD)
+    ) == pytest.approx([0.0, 0.0])
+    sim_r78_up = Simulation(reform=_UprIntR78, situation=sit_r78_int)
+    assert list(
+        sim_r78_up.calculate("medicaid_ltss_interest_income", PERIOD)
+    ) == pytest.approx([0.0, 400.0])
+    del sim_r78_ca, sim_r78_up
+
+    class _EmptyAddsR78(Reform):
+        def apply(self):
+            class medicaid_ltss_is_hospital_inpatient(Variable):
+                adds = []
+
+            class medicaid_ltss_reported_gross_unearned_income(Variable):
+                adds = []
+
+            self.update_variable(medicaid_ltss_is_hospital_inpatient)
+            self.update_variable(medicaid_ltss_reported_gross_unearned_income)
+
+    sim_r78_ea = Simulation(
+        reform=_EmptyAddsR78,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_hospital_inpatient": {"2026-06": True},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-06": 2_000.0
+                    },
+                    "social_security": {YEAR: 36_000.0},
+                }
+            },
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert (
+        str(
+            sim_r78_ea.calculate(
+                "medicaid_ltss_financial_pathway", PERIOD
+            ).decode_to_str()[0]
+        )
+        == "SPECIAL_INCOME"
+    )
+    assert float(
+        sim_r78_ea.calculate("medicaid_ltss_gross_unearned_income", PERIOD)[0]
+    ) == pytest.approx(3_000.0, abs=0.05)
+    del sim_r78_ea
+
+    sim_r78_dr = Simulation(
+        situation={
+            "people": {
+                "infant": {
+                    "monthly_age": {PERIOD: 0},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_hospital_inpatient": {PERIOD: True},
+                    "medicaid_ltss_is_temporary_hospitalization_from_imd": {
+                        PERIOD: True
+                    },
+                },
+                "adult40": {
+                    "age": {YEAR: 40},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_hospital_inpatient": {PERIOD: True},
+                    "medicaid_ltss_is_temporary_hospitalization_from_imd": {
+                        PERIOD: True
+                    },
+                },
+            },
+            "households": {
+                "h1": {"members": ["infant"], "state_code": {YEAR: "AZ"}},
+                "h2": {"members": ["adult40"], "state_code": {YEAR: "AZ"}},
+            },
+        }
+    )
+    _raw_dump_r78 = getattr(_dump_r77, "__wrapped__", _dump_r77)
+    _raw_restore_r78 = getattr(_restore_r77, "__wrapped__", _restore_r77)
+    with tempfile.TemporaryDirectory() as _tmp_r78:
+        _raw_dump_r78(sim_r78_dr, _tmp_r78)
+        _rest_r78 = _raw_restore_r78(_tmp_r78, sim_r78_dr.tax_benefit_system)
+        assert list(
+            _rest_r78.calculate(
+                "medicaid_ltss_financial_pathway", PERIOD
+            ).decode_to_str()
+        ) == ["SPECIAL_INCOME", "UNMODELED"]
+    del sim_r78_dr, _rest_r78
     gc.collect()

@@ -225,8 +225,8 @@ class medicaid_ltss_financial_pathway(Variable):
             or (
                 hosp_var.get_formula(period) is None
                 and (
-                    getattr(hosp_var, "adds", None) is not None
-                    or getattr(hosp_var, "subtracts", None) is not None
+                    bool(getattr(hosp_var, "adds", None))
+                    or bool(getattr(hosp_var, "subtracts", None))
                 )
             )
         )
@@ -407,16 +407,9 @@ class medicaid_ltss_financial_pathway(Variable):
                     _by_h is not None
                     and bool(_by_h.get_input_periods(branch_name=_ma_bn))
                 )
-                _age_default = (
-                    float(getattr(_age_h.variable, "default_value", 40.0))
-                    if _age_h is not None
-                    else 40.0
-                )
                 monthly_age = (
                     where(
-                        (_raw_monthly_age == 0)
-                        & (_annual_age > 0)
-                        & (_annual_age != _age_default),
+                        (_raw_monthly_age == 0) & (_annual_age > 0),
                         _annual_age,
                         _raw_monthly_age,
                     )

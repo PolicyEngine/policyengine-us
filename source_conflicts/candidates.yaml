@@ -20757,3 +20757,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11754
   state: ruled
   note: Federal statute-first rule applies. 42 U.S.C. section 1396d(h)(1)(C)(ii) and AHCCCS ACOM Policy 109 section D.1 govern over the narrower "under age 21" wording in A.A.C. R9-28-406(A)(1)(b), evaluated against monthly_age at the queried month.
+- id: us:medicaid-ltss-home-equity-indexing-cms-vs-statute
+  program: medicaid-ltss
+  years:
+    from: 2027
+    type: calendar
+  question: For projected Medicaid LTSS home equity limits indexed under 42 U.S.C. section 1396p(f)(1)(C), do unrounded cumulative CPI-U ratios from the last published year rounded once to the nearest $1,000 govern (matching RuleSpec's statutory formula), or does CMS's bulletin convention of 0.1% intermediate percentage rounding and year-by-year intermediate $1,000 rounding govern?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(1)(C) (annual CPI-U increase rounded to the nearest $1,000 without intermediate percentage or intermediate dollar-rounding drift)
+    url: https://www.law.cornell.edu/uscode/text/42/1396p#f_1
+  - kind: guidance
+    citation: CMS Informational Bulletins, Updated SSI and Spousal Impoverishment Standards (June 4, 2021, p. 2; April 27, 2026, p. 2)
+    url: https://www.medicaid.gov/sites/default/files/2026-04/cib04272026.pdf#page=2
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(1)(C) increases the statutory home equity limits based on the cumulative percentage increase in CPI-U (all items; U.S. city average) and rounds the resulting amount once to the nearest $1,000, without intermediate 0.1% percentage rounding or year-by-year intermediate $1,000 rounding.
+    other: CMS Informational Bulletins round each year's September-to-September CPI-U percentage increase to the nearest 0.1% and multiply the prior year's already-$1,000-rounded bulletin figure, compounding intermediate rounding across years.
+  example: Starting from $500,000 across two consecutive 0.14% CPI-U increases, cumulative unrounded indexing rounded once yields $501,000 ($500,000 * 1.0014^2 = $501,400.98 -> $501,000), whereas chaining year-by-year $1,000-rounded figures yields $502,000 ($500,700 -> $501,000; $501,000 * 1.0014 = $501,701.40 -> $502,000).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/uprating_extensions.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/home_equity/minimum_limit.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/home_equity/agricultural_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11754
+  state: ruled
+  note: Federal statute-first rule applies for projected years (2027+). extend_medicaid_home_equity_limits compounds exact Decimal September-to-September CPI-U ratios from the last published year's limit and rounds once to the nearest $1,000, matching 42 U.S.C. section 1396p(f)(1)(C) and RuleSpec while preserving already-published historical CMS YAML entries (2020-2026).

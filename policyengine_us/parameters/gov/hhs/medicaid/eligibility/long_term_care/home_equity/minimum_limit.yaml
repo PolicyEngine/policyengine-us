@@ -13,8 +13,9 @@ metadata:
   unit: currency-USD
   period: year
   label: Medicaid long-term care federal minimum home equity limit
-  # Projected in uprating_extensions.py using CMS's September-to-September
-  # CPI-U increase rounded to 0.1%, then rounding the amount to $1,000.
+  # Projected in uprating_extensions.py (extend_medicaid_home_equity_limits)
+  # under 42 USC 1396p(f)(1)(C) using cumulative unrounded September-to-September
+  # CPI-U ratios from the last published year, rounded once to the nearest $1,000.
   # The consuming formula caps this minimum at the non-agricultural maximum.
   reference:
     - title: MEPD Handbook F-3600 - Substantial Home Equity

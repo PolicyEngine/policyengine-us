@@ -286,8 +286,8 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 or (
                     v_obj.get_formula(period) is None
                     and (
-                        getattr(v_obj, "adds", None) is not None
-                        or getattr(v_obj, "subtracts", None) is not None
+                        bool(getattr(v_obj, "adds", None))
+                        or bool(getattr(v_obj, "subtracts", None))
                     )
                 )
             )
