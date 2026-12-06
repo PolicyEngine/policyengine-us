@@ -1,4 +1,4 @@
-description: Georgia provides this quality bonus rate under the Childcare and Parent Services program.
+description: Georgia pays Quality Rated providers this share of their payments as an add-on under the Childcare and Parent Services program.
 metadata:
   type: single_amount
   threshold_unit: /1
@@ -8,6 +8,8 @@ metadata:
   reference:
     - title: Georgia CCDF Plan FFY 2025-2027, Section 4.3.3 (Quality Rated Differential)
       href: https://www.decal.ga.gov/documents/attachments/CCDFStatePlan25-27.pdf#page=69
+    - title: Georgia DECAL, Commitment to Quality Payments
+      href: https://www.decal.ga.gov/documents/attachments/CommitmenttoQualityPayments.pdf#page=10
 
 brackets:
   - threshold:

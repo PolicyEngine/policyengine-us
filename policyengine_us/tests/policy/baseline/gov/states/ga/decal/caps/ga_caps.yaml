@@ -1,5 +1,7 @@
 # GA CAPS benefit
-# Subsidy = max(min(expenses, sum_of_max_rates) - fee, 0) * (1 + weighted_quality_bonus_rate)
+# Subsidy = max(min(expenses, sum_of_max_rates) - fee, 0)
+# The Quality Rated add-on goes to the provider and is not part of the
+# benefit: see payment/ga_caps_quality_rated_add_on.yaml
 #
 # 2026 FPG (Contiguous US):
 #   first_person = 15,960, additional = 5,680
@@ -49,10 +51,9 @@
     # annual fee = 47 * 52 = $2,444
     # uncapped = max(2,000 - 2,444, 0) = $0 (fee > expenses)
     # base_subsidy = min(0, 11,492) = 0
-    # quality bonus = 0 (base_subsidy is 0)
     ga_caps: 0
 
-- name: Case 2, quality bonus 1-star gives zero bonus.
+- name: Case 2, 1-star rating does not change the benefit.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -92,14 +93,10 @@
     # annual fee = 19 * 52 = $988
     # uncapped = max(10,000 - 988, 0) = $9,012
     # base_subsidy = min(9,012, 11,492) = $9,012
-    # 1-star bonus rate = 0% (threshold = 2 for 5%, 3 for 10%)
-    # quality_enhanced = 221 * (1 + 0) = 221/wk
-    # quality_max_monthly = 221 * 52 / 12 = $957.67
-    # quality_bonus = 957.67 - 957.67 = 0
-    # total = 9,012 / 12 + 0 = $751.00
+    # benefit = 9,012 / 12 = $751.00
     ga_caps: 751.00
 
-- name: Case 3, quality bonus 2-star gives 5 percent.
+- name: Case 3, 2-star rating does not change the benefit.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -136,11 +133,11 @@
     # pre_subsidy_monthly = 10,000 / 12 = $833.33
     # base_payment = min(833.33, 957.67) = $833.33
     # net_base = max(833.33 - 82.33, 0) = $751.00
-    # effective_bonus = (221 * 0.05) / 221 = 0.05
-    # subsidy = 751.00 * 1.05 = $788.55
-    ga_caps: 788.55
+    # The 5% add-on ($37.55) goes to the provider, so the benefit falls
+    # from $788.55 to $751.00
+    ga_caps: 751.00
 
-- name: Case 4, quality bonus 3-star gives 10 percent.
+- name: Case 4, 3-star rating does not change the benefit.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -173,9 +170,9 @@
     ga_caps_eligible: true
     ga_caps_family_fee: 82.33
     # net_base = $751.00 (same as Cases 2-3)
-    # effective_bonus = (221 * 0.10) / 221 = 0.10
-    # subsidy = 751.00 * 1.10 = $826.10
-    ga_caps: 826.10
+    # The 10% add-on ($75.10) goes to the provider, so the benefit falls
+    # from $826.10 to $751.00
+    ga_caps: 751.00
 
 - name: Case 5, expenses capped at max rate.
   period: 2026-01
@@ -221,7 +218,7 @@
     # subsidy = $949.00
     ga_caps: 949.00
 
-- name: Case 6, minor parent with zero fee and quality bonus.
+- name: Case 6, minor parent with zero fee at a 3-star provider.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -259,9 +256,9 @@
     # pre_subsidy_monthly = 10,000 / 12 = $833.33
     # base_payment = min(833.33, 1,126.67) = $833.33
     # net_base = max(833.33 - 0, 0) = $833.33
-    # effective_bonus = (260 * 0.10) / 260 = 0.10
-    # subsidy = 833.33 * 1.10 = $916.67
-    ga_caps: 916.67
+    # The 10% add-on ($83.33) goes to the provider, so the benefit falls
+    # from $916.67 to $833.33
+    ga_caps: 833.33
 
 - name: Case 7, two children different age groups and care types.
   period: 2026-01
@@ -437,7 +434,6 @@
     ga_caps_eligible: true
     # uncapped = max(0 - fee, 0) = 0
     # base_subsidy = 0
-    # quality bonus = 0 (base_subsidy is 0, so no bonus applied)
     ga_caps: 0
 
 - name: Case 11, part-time care with daily rate conversion.
