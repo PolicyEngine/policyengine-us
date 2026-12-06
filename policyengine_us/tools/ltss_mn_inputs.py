@@ -364,9 +364,13 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
         ended_r = np.asarray(
             person("medicaid_ltss_ssdi_entitlement_ended", period), dtype=bool
         )
+        if getattr(ssdi_h.variable, "definition_period", None) == pe_periods.MONTH:
+            reformed_mo = _rec_cents(person("social_security_disability", period))
+        else:
+            reformed_mo = _rec_cents(person("social_security_disability", year)) / 12.0
         return np.where(
             ent_ok_r & (~ended_r),
-            _rec_cents(person("social_security_disability", year)) / 12.0,
+            reformed_mo,
             0.0,
         )
 
@@ -511,7 +515,9 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
                     if p_k == period:
                         month_mask[i_p] = True
                         month_val[i_p] = v_i
-                elif p_k.unit == pe_periods.YEAR and p_k.start != p_k.this_year.start:
+                elif p_k.unit == pe_periods.YEAR and (
+                    p_k.start != p_k.this_year.start or int(p_k.size) > 1
+                ):
                     if p_k.start <= period.start and p_k.stop >= period.stop:
                         roll_mask[i_p] = True
                         roll_val[i_p] = v_i / (12.0 * max(int(p_k.size), 1))
@@ -550,9 +556,7 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
                 and rec_bn != branch_name
             ):
                 continue
-            if p_k in deleted_ssdi_ps or (
-                p_k.unit == pe_periods.MONTH and p_k.this_year in deleted_ssdi_ps
-            ):
+            if p_k in deleted_ssdi_ps:
                 continue
             if p_k.unit == pe_periods.MONTH:
                 # Runtime monthly SSDI overrides are stored exclusively in
@@ -575,7 +579,9 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
                 continue
             classified_phys.add(p_store if p_store in phys_ps else p_k)
             arr_b = np.broadcast_to(np.asarray(rec_arr, dtype=np.float64), (n_p,))
-            if p_k.unit == pe_periods.YEAR and p_k.start != p_k.this_year.start:
+            if p_k.unit == pe_periods.YEAR and (
+                p_k.start != p_k.this_year.start or int(p_k.size) > 1
+            ):
                 if p_k.start <= period.start and p_k.stop >= period.stop:
                     roll_mask[:] = True
                     roll_val[:] = arr_b / (12.0 * max(int(p_k.size), 1))
@@ -588,7 +594,11 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
     for p_in in phys_ps:
         if p_in in classified_phys or p_in in deleted_ssdi_ps:
             continue
-        if p_in.unit == pe_periods.YEAR and p_in.start == year.start:
+        if (
+            p_in.unit == pe_periods.YEAR
+            and p_in.start == year.start
+            and int(p_in.size) == 1
+        ):
             continue
         if not (p_in.start <= period.start and p_in.stop >= period.stop):
             continue
@@ -607,16 +617,53 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
                 month_mask |= unmatched
 
     # 4. Fallback for rows with neither monthly, rolling-year, nor classified
-    # calendar-year input. Suppress annual fallback whenever a row supplied
-    # constructor monthly-only SSDI entries without a calendar-year entry for
-    # this year (preventing Jan-only or Oct-only inputs from leaking 1/12 into
-    # other months or the next calendar year, or surviving deletion — Batch 13
-    # R11 P1 #3).
-    suppress_fb = (
-        (has_sit_monthly_only & (~has_sit_cal_this_yr))
-        | (period in deleted_ssdi_ps)
-        | (year in deleted_ssdi_ps)
+    # calendar-year input. Preserve independent annual
+    # social_security_disability_reported for `year` (even if another year or a
+    # deleted single month had a public SSDI override — Batch 13 R12 P1 #1),
+    # while still suppressing auto-copied constructor monthly-only leaks.
+    has_indep_rep_this_yr = np.zeros(n_p, dtype=bool)
+    sit_ppl_rep = (
+        (getattr(sim, "situation_input", None) or {}).get("people", {})
+        if isinstance(getattr(sim, "situation_input", None), dict)
+        else {}
     )
+    if sit_ppl_rep and len(pids) == n_p:
+        for i_r, pid_r in enumerate(pids):
+            pd_r = sit_ppl_rep.get(pid_r)
+            if not isinstance(pd_r, dict):
+                continue
+            rep_spec = pd_r.get("social_security_disability_reported")
+            if isinstance(rep_spec, dict):
+                for kr_raw, vr_raw in rep_spec.items():
+                    if vr_raw is None:
+                        continue
+                    try:
+                        pr_k = pe_periods.period(str(kr_raw))
+                    except Exception:
+                        continue
+                    if pr_k.start <= year.start and pr_k.stop >= year.stop:
+                        has_indep_rep_this_yr[i_r] = True
+                        break
+            elif rep_spec is not None:
+                has_indep_rep_this_yr[i_r] = True
+    for s_obj_r in _exact_src_objs:
+        ss_set_r = getattr(s_obj_r, "_ltss_ss_set_inputs", None)
+        if isinstance(ss_set_r, set):
+            for s_bn_r, s_vn_r, s_p_r in ss_set_r:
+                if (
+                    s_vn_r == "social_security_disability_reported"
+                    and (
+                        s_bn_r in vis_bns
+                        or getattr(sim, "_ltss_ssdi_fork_initialized", False)
+                    )
+                    and s_p_r.start <= year.start
+                    and s_p_r.stop >= year.stop
+                ):
+                    has_indep_rep_this_yr[:] = True
+                    break
+    suppress_fb = (
+        has_sit_monthly_only & (~has_sit_cal_this_yr) & (~has_indep_rep_this_yr)
+    ) | ((year in deleted_ssdi_ps) & (~has_indep_rep_this_yr))
     need_fallback = ~month_mask & ~roll_mask & ~cal_mask & ~suppress_fb
     if np.any(need_fallback):
         ann_fb = np.where(
@@ -2445,6 +2492,22 @@ def install_ltss_mn_input_hooks():
                         raise RuntimeError(
                             "Simulation is read-only; set_input is refused."
                         )
+                if _is_reformed_in_tbs(
+                    getattr(sim, "tax_benefit_system", None),
+                    "social_security_disability",
+                    _p_mo_ssdi,
+                ):
+                    # When SSDI is replaced by a reform (e.g. a monthly or
+                    # constant annual formula), do not store an ignored sidecar
+                    # override (which would pollute export_source_inputs) or
+                    # overwrite the replacement formula with a raw monthly input.
+                    return None
+                if holder.variable.value_type in (float, int) and isinstance(
+                    array, str
+                ):
+                    from policyengine_core import tools as _pe_tools
+
+                    array = _pe_tools.eval_expression(array)
                 if hasattr(holder, "_raise_if_input_contains_nan"):
                     holder._raise_if_input_contains_nan(np.asarray(array))
                 else:
@@ -2508,9 +2571,15 @@ def install_ltss_mn_input_hooks():
                 _gen_roll = set()
                 sim._ltss_ssdi_genuine_rolling = _gen_roll
             _gen_roll.add((branch_name, _p_mo_ssdi))
-        # Record runtime set_input calls on individual countable resources so
-        # MO same-room verified-zero resource checks recognize runtime zeros
-        # (P1-11).
+        result = set_input(
+            holder,
+            period,
+            norm_scalar_arr if norm_scalar_arr is not None else array,
+            branch_name,
+        )
+        # Record runtime set_input calls on individual countable resources AFTER
+        # set_input succeeds so rejected writes (e.g. NaN) never verify a spouse
+        # (Batch 13 R12 P1 #11).
         if (
             var_name == "medicaid_ltss_individual_countable_resources"
             and not in_builder
@@ -2527,12 +2596,9 @@ def install_ltss_mn_input_hooks():
                     _ind_res_set = set()
                     sim._ltss_ind_res_set_inputs = _ind_res_set
                 _ind_res_set.add((branch_name, _p_ind_rec))
-        result = set_input(
-            holder,
-            period,
-            norm_scalar_arr if norm_scalar_arr is not None else array,
-            branch_name,
-        )
+                _ind_res_del = getattr(sim, "_ltss_ind_res_deleted_periods", None)
+                if isinstance(_ind_res_del, set):
+                    _ind_res_del.discard((branch_name, _p_ind_rec))
         if residual is not None and not res_already_same:
             if sim is not None and res_name in sim.tax_benefit_system.variables:
                 res_holder = sim.get_holder(res_name)
@@ -2803,6 +2869,26 @@ def install_ltss_mn_input_hooks():
                     ov_r = PRECISION_RESIDUAL_MAP.get(ov_v)
                     if ov_r is not None:
                         cleanup_vars.append(ov_r)
+                if var_name == "medicaid_ltss_individual_countable_resources":
+                    # Batch 13 R12 P1 #11: clear runtime resource-verification
+                    # markers and record deleted period so constructor values
+                    # cannot be replayed after deletion.
+                    _p_del_ind = (
+                        pe_periods.period(period) if period is not None else None
+                    )
+                    _ind_rt_del = getattr(sim, "_ltss_ind_res_set_inputs", None)
+                    if isinstance(_ind_rt_del, set):
+                        if _p_del_ind is None:
+                            _ind_rt_del.difference_update(
+                                {it for it in _ind_rt_del if it[0] == bn}
+                            )
+                        else:
+                            _ind_rt_del.discard((bn, _p_del_ind))
+                    _ind_del_rec = getattr(sim, "_ltss_ind_res_deleted_periods", None)
+                    if not isinstance(_ind_del_rec, set):
+                        _ind_del_rec = set()
+                        sim._ltss_ind_res_deleted_periods = _ind_del_rec
+                    _ind_del_rec.add((bn, _p_del_ind))
                 if mk_v is not None and mk_v not in cleanup_vars:
                     if mk_v == SS_MARKER_VAR:
                         ss_set_rec = getattr(sim, "_ltss_ss_set_inputs", None)
@@ -2820,18 +2906,30 @@ def install_ltss_mn_input_hooks():
                                 )
                             else:
                                 ss_set_rec.discard((bn, var_name, p_del_norm))
-                        if var_name == "medicaid_ltss_individual_countable_resources":
-                            # Batch 13 R11 P1 #13: clear runtime resource-verification
-                            # markers when individual countable resources are deleted.
-                            _ind_rt_del = getattr(sim, "_ltss_ind_res_set_inputs", None)
-                            if isinstance(_ind_rt_del, set):
-                                if p_del_norm is None:
-                                    _ind_rt_del.difference_update(
-                                        {it for it in _ind_rt_del if it[0] == bn}
-                                    )
-                                else:
-                                    _ind_rt_del.discard((bn, p_del_norm))
                         if var_name == "social_security_disability":
+                            # Batch 13 R12 P1 #2: clear any exact SSDI inputs
+                            # covered by this deletion so a later monthly write
+                            # after a year deletion is never masked.
+                            _exact_del = getattr(sim, "_ltss_ssdi_exact_inputs", None)
+                            if isinstance(_exact_del, dict):
+                                if p_del_norm is None:
+                                    for _ek in [k for k in _exact_del if k[0] == bn]:
+                                        _exact_del.pop(_ek, None)
+                                else:
+                                    for _ek in [
+                                        k
+                                        for k in _exact_del
+                                        if k[0] == bn
+                                        and (
+                                            k[1] == p_del_norm
+                                            or (
+                                                p_del_norm.unit == pe_periods.YEAR
+                                                and k[1].unit == pe_periods.MONTH
+                                                and k[1].this_year == p_del_norm
+                                            )
+                                        )
+                                    ]:
+                                        _exact_del.pop(_ek, None)
                             # Batch 13 R10 P1-03: record deleted period on this
                             # simulation/branch so deleted constructor monthly
                             # inputs do not survive on clones, and delete the

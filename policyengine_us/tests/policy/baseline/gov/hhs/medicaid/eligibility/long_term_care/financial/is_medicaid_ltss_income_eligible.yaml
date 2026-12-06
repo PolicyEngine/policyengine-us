@@ -11923,7 +11923,7 @@
         sstb_self_employment_income: {2026: 240_000}
         medicaid_ltss_cost_of_care: 29_130
       ma_sstb_rep_fail:
-        # P1-05: truthful monthly reported gross earned ($30k) still excludes $20k/mo SSTB from employer FICA -> $29,151.20 > $29,130 -> FAIL.
+        # P1-05: truthful monthly reported gross earned ($30k) with explicit $20k monthly SE/SSTB excludes $20k from employer FICA -> $29,151.20 > $29,130 -> FAIL.
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
@@ -11932,6 +11932,7 @@
         employment_income: {2026: 120_000}
         sstb_self_employment_income: {2026: 240_000}
         medicaid_ltss_reported_gross_earned_income: 30_000
+        ma_medicaid_ltss_reported_monthly_self_employment_income: 20_000
         ma_medicaid_ltss_prior_ytd_same_employer_wages: 0
         medicaid_ltss_cost_of_care: 29_130
       mn_pre_ent_ssdi_pass:
@@ -12352,3 +12353,171 @@
       h1: {members: [mo_cec_feb_pass], state_code: {2026: MO, 2027: MO}}
   output:
     is_medicaid_ltss_income_eligible: [true]
+
+- name: Batch 13 Round-12 — MA explicit monthly employee wages without annual SE inference (P1 #5), MN non-income irregular overlap (P1 #6), MN VA cross-unit parent_1_id & 22yo student child bar (P1 #7), MN garnishment before max(PNA, VA) (P1 #8), MN month-scoped VA pension (P1 #9), MN Jan 2027 $137 PNA (P1 #10), MO explicit aggregate ABD blind-disq guard (P1 #12), and MO 19th-birthday-month CEC (P1 #14).
+  input:
+    people:
+      ma_r12_10k_no_emp_pass:
+        # P1 #5a: $10k reported July wages + $120k annual SSTB (no annual employment_income) -> $765 FICA -> $9,151.20 <= $9,500 -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        sstb_self_employment_income: {2026: 120_000}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 10_000}
+        ma_medicaid_ltss_prior_ytd_same_employer_wages: {2026-07: 0}
+        medicaid_ltss_cost_of_care: {2026-07: 9_500}
+      ma_r12_20k_with_emp_sstb_pass:
+        # P1 #5b: $20k reported July wages + $120k annual wages + $120k annual SSTB -> $1,530 FICA -> $18,386.20 <= $19,000 -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        employment_income: {2026: 120_000}
+        sstb_self_employment_income: {2026: 120_000}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 20_000}
+        ma_medicaid_ltss_prior_ytd_same_employer_wages: {2026-07: 0}
+        medicaid_ltss_cost_of_care: {2026-07: 19_000}
+      mn_r12_noninc_irreg_ovl_fail:
+        # P1 #6: $1,400 gross incl. $50 restitution tagged excluded_non_income + irregular + overlapping_other_exclusions -> $1,350 > $1,330 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_month_of_institutional_admission: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_400}
+        medicaid_ltss_excluded_non_income: {2026-07: 50}
+        medicaid_ltss_infrequent_or_irregular_unearned_income: {2026-07: 50}
+        medicaid_ltss_infrequent_unearned_overlapping_other_exclusions: {2026-07: 50}
+      mn_r12_va_linked_child_fail:
+        # P1 #7a: Veteran (person_id=11) with 12yo child in separate tax unit (parent_1_id=11) -> ineligible for $850 VA allowance -> $1,318 > $1,000 -> FAIL.
+        person_id: {2026: 11}
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        mn_medicaid_ltss_is_state_veterans_home: {2026-07: true}
+        mn_medicaid_ltss_improved_va_pension: {2026-07: 850}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_450}
+        medicaid_ltss_cost_of_care: {2026-07: 1_000}
+      mn_r12_child12:
+        person_id: {2026: 12}
+        parent_1_id: {2026: 11}
+        age: {2026: 12}
+      mn_r12_va_student22_fail:
+        # P1 #7b: Veteran with 22yo enrolled full-time college dependent (38 U.S.C. § 101(4)(A)(iii)) -> $1,318 > $1,000 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        mn_medicaid_ltss_is_state_veterans_home: {2026-07: true}
+        mn_medicaid_ltss_improved_va_pension: {2026-07: 850}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_450}
+        medicaid_ltss_cost_of_care: {2026-07: 1_000}
+      mn_r12_stu22:
+        age: {2026: 22}
+        is_full_time_college_student: {2026: true}
+      mn_r12_va_garn_fail:
+        # P1 #8: $1,450 gross incl. $850 VA pension + $100 garnished maintenance + $550 care -> max($132+$100, $850)=$850 -> $600 > $550 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        mn_medicaid_ltss_is_state_veterans_home: {2026-07: true}
+        mn_medicaid_ltss_improved_va_pension: {2026-07: 850}
+        mn_medicaid_ltss_garnished_spousal_maintenance: {2026-07: 100}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_450}
+        medicaid_ltss_cost_of_care: {2026-07: 550}
+      mn_r12_va_jul_only_aug_fail:
+        # P1 #9: $850 VA pension entered only in July does not carry into August -> Jul PASS ($600 <= $1,000), Aug FAIL ($1,318 > $1,000).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        mn_medicaid_ltss_is_icf_iid: {2026-07: true, 2026-08: true}
+        mn_medicaid_ltss_improved_va_pension: {2026-07: 850}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_450, 2026-08: 1_450}
+        medicaid_ltss_cost_of_care: {2026-07: 1_000, 2026-08: 1_000}
+      mn_r12_2027_pna_pass:
+        # P1 #10: Jan 2027 PNA = $137 -> $1,137 unearned - $137 = $1,000 <= $1,000 -> PASS.
+        age: {2027: 75}
+        is_ssi_aged_blind_disabled: {2027: true}
+        medicaid_ltss_setting: {2027-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2027-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2027-01: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2027-01: 1_137}
+        medicaid_ltss_cost_of_care: {2027-01: 1_000}
+      mo_r12_blind_disq_agg_abd_fail:
+        # P1 #12: MO SPA MO-23-0030 § D.5 blind-only bar enforced even when is_ssi_aged_blind_disabled=true.
+        age: {2026: 25}
+        is_blind: {2026: true}
+        is_ssi_disabled: {2026: false}
+        is_ssi_aged_blind_disabled: {2026: true}
+        mo_medicaid_ltss_blind_route_disqualified: {2026-07: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 500}
+        medicaid_ltss_cost_of_care: {2026-07: 6_000}
+        medicaid_ltss_countable_resources: {2026-07: 1_000}
+      mo_r12_19th_bday_mo_cec_pass:
+        # P1 #14: Disabled child turns 19 in July 2026 (qualified June at 18 with $450 surplus & $1,000 assets):
+        # July protected through end of birthday month ($450 <= $1,000 & $10k assets -> PASS); August unprotected -> FAIL.
+        birth_year: {2026: 2007}
+        social_security_birth_month: {2026: 7}
+        is_ssi_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 500, 2026-07: 6_000, 2026-08: 6_000}
+        medicaid_ltss_cost_of_care: {2026-06: 1_000, 2026-07: 1_000, 2026-08: 1_000}
+        medicaid_ltss_countable_resources: {2026-06: 1_000, 2026-07: 10_000, 2026-08: 10_000}
+    tax_units:
+      t1: {members: [ma_r12_10k_no_emp_pass]}
+      t2: {members: [ma_r12_20k_with_emp_sstb_pass]}
+      t3: {members: [mn_r12_noninc_irreg_ovl_fail]}
+      t4: {members: [mn_r12_va_linked_child_fail]}
+      t5: {members: [mn_r12_child12]}
+      t6: {members: [mn_r12_va_student22_fail, mn_r12_stu22]}
+      t7: {members: [mn_r12_va_garn_fail]}
+      t8: {members: [mn_r12_va_jul_only_aug_fail]}
+      t9: {members: [mn_r12_2027_pna_pass]}
+      t10: {members: [mo_r12_blind_disq_agg_abd_fail]}
+      t11: {members: [mo_r12_19th_bday_mo_cec_pass]}
+    marital_units:
+      m1: {members: [ma_r12_10k_no_emp_pass]}
+      m2: {members: [ma_r12_20k_with_emp_sstb_pass]}
+      m3: {members: [mn_r12_noninc_irreg_ovl_fail]}
+      m4: {members: [mn_r12_va_linked_child_fail]}
+      m5: {members: [mn_r12_child12]}
+      m6: {members: [mn_r12_va_student22_fail]}
+      m7: {members: [mn_r12_stu22]}
+      m8: {members: [mn_r12_va_garn_fail]}
+      m9: {members: [mn_r12_va_jul_only_aug_fail]}
+      m10: {members: [mn_r12_2027_pna_pass]}
+      m11: {members: [mo_r12_blind_disq_agg_abd_fail]}
+      m12: {members: [mo_r12_19th_bday_mo_cec_pass]}
+    households:
+      h_ma: {members: [ma_r12_10k_no_emp_pass, ma_r12_20k_with_emp_sstb_pass], state_code: {2026: MA}}
+      h_mn1: {members: [mn_r12_noninc_irreg_ovl_fail], state_code: {2026: MN}}
+      h_mn2: {members: [mn_r12_va_linked_child_fail, mn_r12_child12], state_code: {2026: MN}}
+      h_mn3: {members: [mn_r12_va_student22_fail, mn_r12_stu22], state_code: {2026: MN}}
+      h_mn4: {members: [mn_r12_va_garn_fail], state_code: {2026: MN}}
+      h_mn5: {members: [mn_r12_va_jul_only_aug_fail], state_code: {2026: MN}}
+      h_mn6: {members: [mn_r12_2027_pna_pass], state_code: {2027: MN}}
+      h_mo: {members: [mo_r12_blind_disq_agg_abd_fail, mo_r12_19th_bday_mo_cec_pass], state_code: {2026: MO}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-07: [true, true, false, false, false, false, false, false, true, false, false, true]
+      2026-08: [false, false, false, false, false, false, false, false, false, false, false, false]
+      2027-01: [false, false, false, false, false, false, false, false, false, true, false, false]
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-07: [true, true, false, false, false, false, false, false, true, false, false, true]
+      2026-08: [false, false, false, false, false, false, false, false, false, false, false, false]

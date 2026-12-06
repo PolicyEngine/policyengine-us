@@ -1312,8 +1312,16 @@ def export_source_inputs(simulation):
         sim_bn = getattr(simulation, "branch_name", "default")
         ssdi_var = simulation.tax_benefit_system.variables["social_security_disability"]
         if not getattr(ssdi_var, "is_neutralized", False):
+            from policyengine_us.tools.ltss_mn_inputs import _is_reformed_in_tbs
+
             for (rec_bn, rec_p), rec_arr in ssdi_exact.items():
                 if rec_bn != sim_bn:
+                    continue
+                if _is_reformed_in_tbs(
+                    simulation.tax_benefit_system,
+                    "social_security_disability",
+                    rec_p,
+                ):
                     continue
                 if str(rec_p.unit) == "month" and rec_p.size == 1:
                     if ssdi_var.is_input_variable():

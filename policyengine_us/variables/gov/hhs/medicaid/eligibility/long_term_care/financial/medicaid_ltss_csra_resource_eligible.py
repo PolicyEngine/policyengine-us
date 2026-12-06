@@ -1531,8 +1531,29 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     if sit_ppl_mo and len(pids_mo) == person.count:
                         from policyengine_core import periods as _pe_mo_p
 
+                        _mo_del_ind_ps = set()
+                        _mo_del_all = False
+                        _cur_md_s = sim_mo_res
+                        _seen_md_s = set()
+                        while _cur_md_s is not None and id(_cur_md_s) not in _seen_md_s:
+                            _seen_md_s.add(id(_cur_md_s))
+                            _md_set = getattr(
+                                _cur_md_s, "_ltss_ind_res_deleted_periods", None
+                            )
+                            if isinstance(_md_set, set):
+                                for _d_bn, _d_p in _md_set:
+                                    if _d_bn in (bn_mo_res, "default"):
+                                        if _d_p is None:
+                                            _mo_del_all = True
+                                        else:
+                                            _mo_del_ind_ps.add(_d_p)
+                            if getattr(_cur_md_s, "_ltss_ssdi_fork_initialized", False):
+                                break
+                            _cur_md_s = getattr(_cur_md_s, "parent_branch", None)
                         exp_ind_m = np.zeros(person.count, dtype=bool)
                         for _idx_m, _pid_m in enumerate(pids_mo):
+                            if _mo_del_all:
+                                continue
                             _pd_m = sit_ppl_mo.get(_pid_m)
                             if not isinstance(_pd_m, dict):
                                 continue
@@ -1551,6 +1572,11 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                                     try:
                                         _pk_o = _pe_mo_p.period(_pk_s)
                                     except Exception:
+                                        continue
+                                    if (
+                                        _pk_o in _mo_del_ind_ps
+                                        or _pk_o not in ind_in_ps_mo
+                                    ):
                                         continue
                                     if (
                                         _pk_o.start <= period.start
@@ -1618,8 +1644,17 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             no_community_spouse_eligible,
         )
         modeled_pathway = pathway != pathways.UNMODELED
-        return modeled_pathway & where(
+        res_elig = modeled_pathway & where(
             has_community_spouse,
             community_spouse_eligible,
             no_community_spouse_eligible,
         )
+        if np.any(state == states.MO):
+            from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.is_medicaid_ltss_income_eligible import (
+                mo_child_has_active_cec,
+            )
+
+            res_elig = res_elig | (
+                modeled_pathway & mo_child_has_active_cec(person, period, parameters)
+            )
+        return res_elig

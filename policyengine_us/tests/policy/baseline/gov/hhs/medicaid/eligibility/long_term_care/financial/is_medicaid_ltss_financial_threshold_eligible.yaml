@@ -1874,3 +1874,48 @@
       2026-01: [false, false, false]
       2026-07: [true, false, true]
       2026-08: [true, false, true]
+
+- name: Batch 13 Round-12 — MO pre-2026 (Dec 2025 MO -> Jan 2026 MO) CEC carryover (P1 #13) and July 2027 RSMo § 208.010.2(7) nickel-rounded $6,507.35 individual / $13,014.70 couple resource limits (P1 #15).
+  input:
+    people:
+      mo_r12_dec2025_mo_cec_pass:
+        # P1 #13: Child qualifying in MO Dec 2025 ($1,000 assets, $450 surplus <= $6,000 care) retains CEC protection in Jan 2026 at $10,000 assets -> PASS.
+        age: {2025: 15, 2026: 16}
+        is_ssi_disabled: {2025: true, 2026: true}
+        medicaid_ltss_setting: {2025-12: INSTITUTIONAL, 2026-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2025-12: NONE, 2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2025-12: 1, 2026-01: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2025-12: 500, 2026-01: 500}
+        medicaid_ltss_cost_of_care: {2025-12: 6_000, 2026-01: 6_000}
+        medicaid_ltss_countable_resources: {2025-12: 1_000, 2026-01: 10_000}
+      mo_r12_jul2027_res_pass:
+        # P1 #15: Jul 2027 MO individual limit = $6,507.35 -> $6,400 PASS.
+        age: {2027: 75}
+        is_ssi_aged_blind_disabled: {2027: true}
+        medicaid_ltss_setting: {2027-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2027-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2027-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2027-07: 1_000}
+        medicaid_ltss_cost_of_care: {2027-07: 6_000}
+        medicaid_ltss_countable_resources: {2027-07: 6_400}
+      mo_r12_jul2027_res_fail:
+        # P1 #15 boundary: $6,507.40 > $6,507.35 -> FAIL.
+        age: {2027: 75}
+        is_ssi_aged_blind_disabled: {2027: true}
+        medicaid_ltss_setting: {2027-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2027-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2027-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2027-07: 1_000}
+        medicaid_ltss_cost_of_care: {2027-07: 6_000}
+        medicaid_ltss_countable_resources: {2027-07: 6_507.40}
+    marital_units:
+      m1: {members: [mo_r12_dec2025_mo_cec_pass]}
+      m2: {members: [mo_r12_jul2027_res_pass]}
+      m3: {members: [mo_r12_jul2027_res_fail]}
+    households:
+      h1: {members: [mo_r12_dec2025_mo_cec_pass], state_code: {2025: MO, 2026: MO}}
+      h2: {members: [mo_r12_jul2027_res_pass, mo_r12_jul2027_res_fail], state_code: {2027: MO}}
+  output:
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-01: [true, false, false]
+      2027-07: [false, true, false]

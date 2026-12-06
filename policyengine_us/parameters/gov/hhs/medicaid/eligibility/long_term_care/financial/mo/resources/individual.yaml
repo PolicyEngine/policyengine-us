@@ -2,6 +2,7 @@ description: Missouri MO HealthNet institutional ABD individual countable resour
 values:
   2026-01-01: 6129.70
   2026-07-01: 6295.50
+  2027-07-01: 6507.35
 metadata:
   unit: currency-USD
   period: month

@@ -14,7 +14,14 @@ class medicaid_ltss_countable_income(Variable):
         "the model computes the combined budget and its exclusions for "
         "states that model couple budgets (Delaware and Texas). States "
         "without a modeled couple budget evaluate the individual "
-        "countable income budget."
+        "countable income budget. Note that in states whose institutional "
+        "eligibility threshold applies post-eligibility / patient-liability "
+        "or work-expense deductions (such as Massachusetts's 130 CMR "
+        "520.014(A) mandatory payroll withholdings and $11 earned-income "
+        "deduction before PNA, or Minnesota/Missouri institutional budgets), "
+        "this variable reports gross countable income before those "
+        "state-specific operative threshold deductions applied inside "
+        "is_medicaid_ltss_income_eligible."
     )
     reference = (
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=9",

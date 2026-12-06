@@ -17,7 +17,11 @@ class ma_medicaid_ltss_qualifying_salary_withholdings(Variable):
         "taxes (6.2% OASDI up to the annual wage cap, 1.45% Medicare, plus "
         "0.9% Additional Medicare Tax withholding above the $200,000 YTD "
         "same-employer threshold under 26 U.S.C. § 3102(f)) on monthly "
-        "employer wages (excluding self-employment income)."
+        "employer wages (excluding self-employment income), rounding OASDI "
+        "and Medicare components to the cent assuming a single payroll event "
+        "per month under 26 C.F.R. § 31.3102-1 and IRS Publication 15; "
+        "supply this override explicitly when multi-paycheck rounding or "
+        "income-tax/union/retirement withholdings differ."
     )
     reference = "https://www.sec.state.ma.us/reg_pub/pdf/100/130520.pdf#page=19"
 

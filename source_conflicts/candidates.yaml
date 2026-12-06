@@ -22477,21 +22477,24 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: What is Massachusetts's flat community spouse asset allowance maximum in 2026 — CPI-U indexed $162,660 under M.G.L. c. 118E section 21A(a)(2)(v), 42 U.S.C. section 1396r-5(f)(2)(A)(i), (g), and CMS CIB (Dec. 9, 2025), or the unindexed $109,560 printed in current 130 CMR 520.016(B)(2)(a)(1)?
+  question: What is Massachusetts's community spouse resource allowance ceiling in 2026 (applied as an asset-dependent snapshot allowance capped at the ceiling under MassHealth Eligibility Letter 159) — CPI-U indexed $162,660 under M.G.L. c. 118E section 21A(a)(2)(v), 42 U.S.C. section 1396r-5(f)(2)(A)(i), (g), and CMS CIB (Dec. 9, 2025), or the unindexed $109,560 printed in current 130 CMR 520.016(B)(2)(a)(1)?
   sources:
   - kind: statute
-    citation: M.G.L. c. 118E section 21A(a)(2)(v) (directing MassHealth to establish the maximum permissible community spouse resource allowance), 42 U.S.C. section 1396r-5(f)(2)(A)(i), (g), and CMS CIB (Dec. 9, 2025)
+    citation: M.G.L. c. 118E section 21A(a)(2)(v) (directing MassHealth to establish the maximum permissible community spouse resource allowance ceiling), 42 U.S.C. section 1396r-5(f)(2)(A)(i), (g), and CMS CIB (Dec. 9, 2025)
     url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter118e/Section21a
   - kind: statute
     citation: 42 U.S.C. section 1396r-5(f)(2)(A)(i) and (g) (federal maximum CSRA ceiling and annual CPI-U indexing)
     url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: guidance
+    citation: MassHealth Eligibility Letter 159 (establishing the asset-dependent snapshot computation capped at the federal maximum ceiling, up to 100% of combined snapshot countable assets)
+    url: https://www.mass.gov/doc/eligibility-letter-159-changes-to-regulations-about-the-treatment-of-a-married-couples-assets/download#page=1
   - kind: regulation
     citation: 130 CMR 520.016(B)(2)(a)(1) (Rev. 07/01/21, currently published PDF)
     url: https://www.mass.gov/doc/130-cmr-520000-masshealth-financial-eligibility-0/download
   readings:
-    statute: M.G.L. c. 118E section 21A(a)(2)(v) directs the division to establish the maximum community spouse resource allowance permitted by federal law, and 42 U.S.C. section 1396r-5(f)(2)(A)(i), (g) indexes that federal maximum ceiling annually by CPI-U to $162,660 in 2026 (matching MassHealth's published 2026 financial guidelines).
+    statute: M.G.L. c. 118E section 21A(a)(2)(v) and 42 U.S.C. section 1396r-5(f)(2)(A)(i), (g) establish the CPI-U-indexed federal maximum CSRA ceiling ($162,660 in 2026, matching MassHealth's published 2026 financial guidelines), while MassHealth Eligibility Letter 159 governs the asset-dependent snapshot computation (the couple's combined snapshot countable assets clamped between the federal minimum $32,532 and the indexed $162,660 ceiling, e.g. $100,000 on a $100,000 snapshot).
     other: Current published 130 CMR 520.016(B)(2)(a)(1) prints the unindexed $109,560 cap without an indexing cross-reference.
-  example: A Massachusetts married institutional applicant in July 2026 with $164,660 combined countable resources ($2,000 applicant + $162,660 community spouse) passes under M.G.L. c. 118E section 21A(a)(2)(v) and federal CPI-U indexing ($162,660 CSRA), whereas literal 130 CMR 520.016(B)(2)(a)(1) ($109,560) would deny.
+  example: A Massachusetts married institutional applicant in July 2026 with $164,660 combined countable resources ($2,000 applicant + $162,660 community spouse) passes under M.G.L. c. 118E section 21A(a)(2)(v) and federal CPI-U indexing ($162,660 ceiling; a $100,000 snapshot yields a $100,000 asset-dependent CSRA per Eligibility Letter 159), whereas literal 130 CMR 520.016(B)(2)(a)(1) ($109,560 cap) would deny.
   pe_us:
     follows: statute
     code:
@@ -22499,7 +22502,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11808
   state: ruled
-  note: Controlling state election in M.G.L. c. 118E section 21A(a)(2)(v) combined with federal CPI-U indexing under 42 U.S.C. section 1396r-5(f)(2)(A)(i), (g) ($162,660 in 2026) governs over unindexed $109,560 printed in 130 CMR 520.016(B)(2)(a)(1).
+  note: M.G.L. c. 118E section 21A(a)(2)(v) and federal CPI-U indexing under 42 U.S.C. section 1396r-5(f)(2)(A)(i), (g) establish the indexed $162,660 CSRA ceiling in 2026 over unindexed $109,560 printed in 130 CMR 520.016(B)(2)(a)(1), while MassHealth Eligibility Letter 159 governs the asset-dependent snapshot computation (clamped to the federal minimum $32,532 and indexed ceiling $162,660).
 - id: us-ma:medicaid-ltss-mmmna-unindexed-regulation
   program: medicaid-ltss
   years:
@@ -22690,9 +22693,12 @@ candidates:
   - kind: statute
     citation: Mo. Rev. Stat. section 208.010.1 (medical-separation language enacted in 1981 per Palmer v. Missouri Division of Family Services, 793 S.W.2d 354 (Mo. Ct. App. 1990), post-dating the January 1, 1972 209(b) baseline)
     url: https://revisor.mo.gov/main/OneSection.aspx?section=208.010
-  - kind: guidance
-    citation: Palmer v. Missouri Division of Family Services, 793 S.W.2d 354 (Mo. Ct. App. 1990), and Approved SPA MO-23-0030 section C.5 (p. 7)
+  - kind: plan
+    citation: Approved SPA MO-23-0030 section C.5 (p. 7, leaving more-restrictive financial responsibility of relatives unchecked)
     url: https://www.medicaid.gov/sites/default/files/2024-01/MO-23-0030.pdf#page=7
+  - kind: guidance
+    citation: Palmer v. Missouri Division of Family Services, 793 S.W.2d 354 (Mo. Ct. App. May 1, 1990) (dating Mo. Rev. Stat. section 208.010.1 medical-separation clause to 1981, post-dating the January 1, 1972 209(b) baseline; verbatim capture in source_conflicts/sources/us-mo-ltss-2026.txt)
+    url: https://static.case.law/sw2d/793/cases/0354-01.json
   - kind: manual
     citation: MO DSS IM-21 (2004) and MHABD Manual Appendix K p. 4 (couple budgeting when both institutionalized spouses apply)
     url: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_04/im21_04.html
@@ -22792,18 +22798,18 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: For a single veteran (or surviving spouse without a spouse or child) residing in a Minnesota facility outside the federal $90 nursing-facility reduction under 38 U.S.C. section 5503(d) (such as an ICF/IID or Medicaid-certified state Veterans Home receiving VA per diem), does Minn. Stat. section 256B.0575 subd. 1(a)(1) deduct the greater of the standard PNA ($132) or the full improved VA pension received, or does MN DHS EPM section 2.4.2.5.1 cap the Veteran's Improved Pension allowance at $90?
+  question: For a single veteran (or surviving spouse without a spouse or child) residing in a Minnesota facility outside the federal $90 nursing-facility reduction under 38 U.S.C. section 5503(d) (such as an ICF/IID or Medicaid-certified state Veterans Home receiving VA per diem), does Minn. Stat. section 256B.0575 subd. 1(a)(1) deduct the greater of the full section 256B.35 personal needs allowance (including statutory garnished spousal-maintenance / child-support PNA increases under Minn. Stat. section 256B.35 subd. 1(c)-(d)) or the full improved VA pension received, or does MN DHS EPM section 2.4.2.5.1 cap the Veteran's Improved Pension allowance at $90 and deduct court-ordered garnishments separately on top of the VA allowance?
   sources:
   - kind: statute
-    citation: Minn. Stat. section 256B.0575 subd. 1(a)(1) and 38 U.S.C. section 5503(d) (deducting the personal needs allowance under section 256B.35 or the amount of an improved pension received from the VA, whichever amount is greater)
+    citation: Minn. Stat. section 256B.0575 subd. 1(a)(1), Minn. Stat. section 256B.35 subd. 1(c)-(d), and 38 U.S.C. section 5503(d) (deducting the section 256B.35 personal needs allowance — which includes statutory garnished spousal-maintenance and capped child-support PNA increases — or the amount of an improved pension received from the VA, whichever amount is greater)
     url: https://www.revisor.mn.gov/statutes/cite/256B.0575
   - kind: manual
-    citation: MN DHS Eligibility Policy Manual section 2.4.2.5.1 (Veteran's Improved Pension described as a $90 allowance)
+    citation: MN DHS Eligibility Policy Manual section 2.4.2.5.1 (Veteran's Improved Pension described as a $90 allowance and court-ordered support presented as a separate deduction)
     url: https://hcopub.dhs.state.mn.us/epm/2_4_2_5_1.htm
   readings:
-    statute: Minn. Stat. section 256B.0575 subd. 1(a)(1) mandates deducting the section 256B.35 personal needs allowance ($132 in 2026) or, for a veteran without a spouse or child (or a surviving spouse without a child), the amount of an improved pension received from the VA, whichever amount is greater; in an ICF/IID or Medicaid-certified state Veterans Home receiving VA per diem exempt from 38 U.S.C. section 5503(d)'s $90 reduction, the full unreduced improved VA pension exceeds $132 and governs.
-    other: MN DHS EPM section 2.4.2.5.1 states only that a $90 veteran's improved pension is available without accounting for higher unreduced improved VA pensions received in facilities outside 38 U.S.C. section 5503(d)'s nursing-facility cap.
-  example: A qualifying single veteran in a Minnesota Medicaid-certified state Veterans Home receiving VA per diem (or ICF/IID) with $1,450 gross income including an $850 unreduced improved VA pension and $1,000 care cost has $1,450 - $850 = $600 spenddown under Minn. Stat. section 256B.0575 subd. 1(a)(1) (PASS), whereas capping the allowance at $90 (leaving the $132 standard PNA) yields $1,318 > $1,000 (FAIL).
+    statute: Minn. Stat. section 256B.0575 subd. 1(a)(1) mandates deducting the section 256B.35 personal needs allowance ($132 in 2026 / $137 in 2027, increased by court-ordered garnished spousal maintenance and capped child support under section 256B.35 subd. 1(c)-(d)) or, for a veteran without a spouse or 38 U.S.C. section 101(4)(A) child (or a surviving spouse without a child), the amount of an improved pension received from the VA, whichever amount is greater — i.e., max(PNA + garnishments, improved_VA_pension). In an ICF/IID or Medicaid-certified state Veterans Home receiving VA per diem exempt from 38 U.S.C. section 5503(d)'s $90 reduction, the full unreduced improved VA pension exceeds $132 and governs, while garnished maintenance increases the section 256B.35 PNA before the max() comparison rather than stacking on top of the improved VA pension.
+    other: MN DHS EPM section 2.4.2.5.1 states only that a $90 veteran's improved pension is available without accounting for higher unreduced improved VA pensions received in facilities outside 38 U.S.C. section 5503(d)'s nursing-facility cap, and presents court-ordered support garnishments as a separate post-PNA deduction.
+  example: A qualifying single veteran in a Minnesota Medicaid-certified state Veterans Home receiving VA per diem (or ICF/IID) with $1,450 gross income including an $850 unreduced improved VA pension, $100 court-garnished former-spouse maintenance, and $550 care cost has max($132 + $100, $850) = $850 allowance and $600 spenddown (> $550 FAIL) under Minn. Stat. sections 256B.0575 subd. 1(a)(1) and 256B.35 subd. 1(d), whereas stacking $100 separately on top of $850 would give $500 (PASS); with $1,000 care cost and no garnishment, $1,450 - $850 = $600 (PASS) vs $1,318 (FAIL) under EPM's $90 cap.
   pe_us:
     follows: statute
     code:
@@ -22812,4 +22818,4 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11808
   state: ruled
-  note: Statutory Minn. Stat. section 256B.0575 subd. 1(a)(1) (greater of the standard PNA or the full improved VA pension received when outside 38 U.S.C. section 5503(d)'s $90 nursing-facility reduction) governs over MN DHS EPM section 2.4.2.5.1's $90-only summary.
+  note: Statutory Minn. Stat. sections 256B.0575 subd. 1(a)(1) and 256B.35 subd. 1(c)-(d) (max(PNA + statutory garnishments, full improved VA pension received when outside 38 U.S.C. section 5503(d)'s $90 nursing-facility reduction)) govern over MN DHS EPM section 2.4.2.5.1's $90-only summary and separate-deduction layout.

@@ -835,8 +835,13 @@ class medicaid_ltss_financial_pathway(Variable):
         )
         ssi_aged_thr_top = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
         b9_monthly_elder_ok = ltss_age_supplied & (b9_elder_age >= ssi_aged_thr_top)
-        b9_need_computed = (b9_state & ~abd_row_explicit) | (
-            (state == states.MO) & (ltss_month_age < 18)
+        mo_blind_disq_top = (state == states.MO) & np.asarray(
+            person("mo_medicaid_ltss_blind_route_disqualified", period), dtype=bool
+        )
+        b9_need_computed = (
+            (b9_state & ~abd_row_explicit)
+            | ((state == states.MO) & (ltss_month_age < 18))
+            | mo_blind_disq_top
         )
         mn_smrt_certified = (state == states.MN) & np.asarray(
             person("mn_medicaid_ltss_has_ssa_or_smrt_disability_certification", period),
