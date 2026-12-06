@@ -186,3 +186,24 @@
       2012: true
   output:
     nh_ssp_ineligible_child: true
+
+- name: New Hampshire deems to the ANB applicant and allocates for a disabled nonapplicant sibling.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 1, age: 42, is_tax_unit_head: true, ssi_earned_income: 48_000}
+      applicant: {person_id: 2, parent_1_id: 1, age: 17, is_tax_unit_dependent: true, is_blind: true}
+      sibling: {person_id: 3, parent_1_id: 1, age: 9, is_tax_unit_dependent: true, is_ssi_disabled: true}
+    tax_units:
+      family: {members: [mother, applicant, sibling]}
+    marital_units:
+      mother_unit: {members: [mother]}
+      applicant_unit: {members: [applicant]}
+      sibling_unit: {members: [sibling]}
+    households:
+      home: {members: [mother, applicant, sibling], state_code: NH}
+  output:
+    # The sibling allocation is $1,450 - $967 = $483.
+    # ($4,000 - $483 - $85) / 2 - $967 = $749 to the sole ANB applicant.
+    nh_ssp_unearned_income_deemed_from_ineligible_parent: [0, 749, 0]

@@ -1,0 +1,276 @@
+- name: A1 - A working student's entire exclusion applies to their own earnings.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 45
+        is_tax_unit_head: true
+        ssi_earned_income: 30_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 10
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        meets_ssi_disability_criteria: true
+        is_full_time_student: true
+        takes_up_ssi_if_eligible: true
+        ssi_earned_income: 1_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    ssi_unearned_income_deemed_from_ineligible_parent: [0, 2_562]
+    ssi_blind_or_disabled_working_student_exclusion: [0, 1_000]
+    ssi: [0, 9_606]
+
+- name: A2 - The annual student exclusion cap does not reduce parental wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        ssi_earned_income: 48_000
+      son:
+        person_id: 2
+        parent_1_id: 1
+        age: 16
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        meets_ssi_disability_criteria: true
+        is_full_time_student: true
+        takes_up_ssi_if_eligible: true
+        ssi_earned_income: 12_000
+    tax_units:
+      tax_unit:
+        members: [mother, son]
+    marital_units:
+      mother_unit:
+        members: [mother]
+      son_unit:
+        members: [son]
+    households:
+      household:
+        members: [mother, son]
+        state_code: TX
+  output:
+    # In both months, ($4,000 - $20 - $65) / 2 - $994 = $963.50.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2026-01: [0, 963.50]
+      2026-10: [0, 963.50]
+    ssi_unearned_income_deemed_from_ineligible_parent: [0, 11_562]
+    ssi_blind_or_disabled_working_student_exclusion: [0, 9_730]
+    ssi_blind_or_disabled_working_student_exclusion_monthly:
+      2026-01: [0, 1_000]
+      2026-10: [0, 730]
+      2026-11: [0, 0]
+    # January: $963.50 - $20 = $943.50.
+    # October: $943.50 + ($1,000 - $730 - $65) / 2 = $1,046.
+    ssi_countable_income_monthly:
+      2026-01: [0, 943.50]
+      2026-10: [0, 1_046]
+    # Nine payments of $994 - $943.50 = $50.50 before rounding.
+    ssi:
+      2026: [0, 454.50]
+
+- name: B1 - A married minor lives with their spouse and parents.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        person_id: 1
+        age: 45
+        is_tax_unit_head: true
+        ssi_earned_income: 60_000
+      father:
+        person_id: 2
+        age: 46
+        is_tax_unit_spouse: true
+      daughter:
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        age: 17
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+      husband:
+        person_id: 4
+        age: 18
+    tax_units:
+      tax_unit:
+        members: [mother, father, daughter, husband]
+    marital_units:
+      parents:
+        members: [mother, father]
+      couple:
+        members: [daughter, husband]
+    households:
+      household:
+        members: [mother, father, daughter, husband]
+        state_code: TX
+  output:
+    ssi_unearned_income_deemed_from_ineligible_parent: [0, 0, 0, 0]
+    is_ssi_ineligible_parent: [false, false, false, false]
+
+- name: B2 - A married minor lives apart from their spouse.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &separate_spouse_input
+    people:
+      mother: &separate_spouse_mother
+        person_id: 1
+        age: 42
+        is_tax_unit_head: true
+        ssi_earned_income: 48_000
+      daughter: &separate_spouse_daughter
+        person_id: 2
+        parent_1_id: 1
+        age: 17
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+      son: &separate_spouse_son
+        person_id: 3
+        parent_1_id: 1
+        age: 9
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+      husband: &separate_spouse_husband
+        person_id: 4
+        age: 19
+        is_tax_unit_head: true
+    tax_units:
+      family:
+        members: [mother, daughter, son]
+      husband_tax_unit:
+        members: [husband]
+    marital_units:
+      mother_unit:
+        members: [mother]
+      couple:
+        members: [daughter, husband]
+      son_unit:
+        members: [son]
+    households:
+      family_home:
+        members: [mother, daughter, son]
+        state_code: TX
+      husband_home:
+        members: [husband]
+        state_code: TX
+  output:
+    ssi_unearned_income_deemed_from_ineligible_parent: [0, 0, 11_886, 0]
+    is_ssi_ineligible_parent: [true, false, false, false]
+
+- name: B2 monthly - A married minor uses the own-household living arrangement.
+  period: 2025-01
+  input: *separate_spouse_input
+  output:
+    ssi_federal_living_arrangement:
+      [OWN_HOUSEHOLD, OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, OWN_HOUSEHOLD]
+
+- name: B3 - A minor heads their household.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        ssi_earned_income: 36_000
+      daughter:
+        person_id: 2
+        parent_1_id: 1
+        age: 17
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        is_household_head: true
+    tax_units:
+      tax_unit:
+        members: [mother, daughter]
+    marital_units:
+      mother_unit:
+        members: [mother]
+      daughter_unit:
+        members: [daughter]
+    households:
+      household:
+        members: [mother, daughter]
+        state_code: TX
+  output:
+    ssi_unearned_income_deemed_from_ineligible_parent: [0, 0]
+    is_ssi_ineligible_parent: [false, false]
+
+- name: B5 - California CAPI deems parental income to the unmarried sibling.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate_spouse_input
+    households:
+      family_home:
+        members: [mother, daughter, son]
+        state_code: CA
+      husband_home:
+        members: [husband]
+        state_code: CA
+  output:
+    ca_capi_countable_income: [0, 0, 970.50, 0]
+
+- name: New Hampshire ANB splits parental income between two blind applicants when one is married.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate_spouse_input
+    people: &blind_siblings
+      mother: *separate_spouse_mother
+      daughter:
+        <<: *separate_spouse_daughter
+        is_blind: true
+      son:
+        <<: *separate_spouse_son
+        is_blind: true
+      husband: *separate_spouse_husband
+    households:
+      family_home:
+        members: [mother, daughter, son]
+        state_code: NH
+      husband_home:
+        members: [husband]
+        state_code: NH
+  output:
+    # (($4,000 - $20 - $65) / 2 - $967) / 2 = $495.25 each.
+    nh_ssp_unearned_income_deemed_from_ineligible_parent:
+      2025-01: [0, 495.25, 495.25, 0]
+
+- name: Oklahoma SSP splits parental income between two blind applicants when one is married.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate_spouse_input
+    people: *blind_siblings
+    households:
+      family_home:
+        members: [mother, daughter, son]
+        state_code: OK
+      husband_home:
+        members: [husband]
+        state_code: OK
+  output:
+    # (($4,000 - $20 - $65) / 2 - $967) / 2 = $495.25 each.
+    ok_ssp_unearned_income_deemed_from_ineligible_parent:
+      2025-01: [0, 495.25, 495.25, 0]

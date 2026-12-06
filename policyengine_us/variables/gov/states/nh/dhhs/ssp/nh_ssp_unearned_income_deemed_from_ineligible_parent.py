@@ -2,6 +2,12 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input impo
     annual_input,
 )
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.ssi_ineligible_child_allocation_monthly import (
+    ssi_child_allocation,
+)
+from policyengine_us.variables.gov.states.nh.dhhs.ssp._nh_anb_child import (
+    nh_anb_child,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._ssi_parental_deemed_income import (
     ssi_parental_deemed_income,
 )
@@ -16,8 +22,8 @@ class nh_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
     defined_for = StateCode.NH
     reference = "https://gc.nh.gov/rules/state_agencies/he-w600.html"
     documentation = (
-        "SSI's monthly parental deeming, with the ineligible-child "
-        "allocation limited to the siblings He-W 652.03(h)(1) allows."
+        "Monthly ANB parental deeming for applicants under 18, with the "
+        "ineligible-child allocation limited to the siblings He-W 652.03(h) allows."
     )
 
     def formula(person, period, parameters):
@@ -26,9 +32,19 @@ class nh_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
         )
         if supplied is not None:
             return supplied / MONTHS_IN_YEAR
-        # Keep SSI's allocation amount and its reduction by the child's
-        # income; only the children who receive one follow New Hampshire.
-        allocations = person(
-            "ssi_ineligible_child_allocation_monthly", period
-        ) * person("nh_ssp_ineligible_child", period)
-        return ssi_parental_deemed_income(person, period, parameters, allocations)
+        # He-W 652.03(g) deems to applicants under 18. Paragraph (h)
+        # separately defines which siblings receive an allocation.
+        recipients = nh_anb_child(person, period.this_year)
+        siblings = person("nh_ssp_ineligible_child", period)
+        allocations = (
+            ssi_child_allocation(person, period, parameters, ineligible_child=siblings)
+            * siblings
+        )
+        return ssi_parental_deemed_income(
+            person,
+            period,
+            parameters,
+            allocations,
+            recipients=recipients,
+            deeming_children=recipients,
+        )
