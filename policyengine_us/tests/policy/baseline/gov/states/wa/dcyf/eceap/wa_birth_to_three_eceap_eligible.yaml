@@ -26,7 +26,7 @@
     # $20,000 < 130% FPL family of 3 ($34,645), and child age 2 is under BT3 limit (3).
     wa_birth_to_three_eceap_eligible: [false, true, false]
 
-- name: 2026 family with 2-year-old at $50,000, BT3 still in FPL era — not eligible.
+- name: June 2026 family with a 2-year-old at $50,000 exceeds 130% of FPL.
   period: 2026
   input:
     people:
@@ -48,9 +48,9 @@
         members: [parent, child]
         state_code: WA
   output:
-    # BT3 toggle flips 2026-07-01; annual reads Jan 1, so 2026 is still FPL.
-    # $50,000 well above 130% FPL family of 2, no SNAP — not eligible.
-    wa_birth_to_three_eceap_eligible: [false, false]
+    # $50,000 exceeds $21,640 × 130% = $28,132. The family has no SNAP.
+    wa_birth_to_three_eceap_eligible:
+      2026-06: [false, false]
 
 - name: 2027 family with 2-year-old at $49,000, BT3 SMI era — eligible.
   period: 2027
@@ -310,3 +310,86 @@
     # Income above 130% FPL and not SNAP eligible, but reported SNAP receipt
     # confers eligibility for the age-eligible child
     wa_birth_to_three_eceap_eligible: [false, true]
+
+- name: Birth to Three uses SNAP eligibility and receipt from the application month.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 60_000
+        is_single_parent_household: false
+      child:
+        age: 2
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+        is_snap_eligible:
+          2026-01: true
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-12: false
+        snap:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 1
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+        receives_snap:
+          2026-01: false
+          2026-05: true
+          2026-06: false
+
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+  output:
+    # $60,000 exceeds $21,640 × 130% = $28,132. January eligibility,
+    # March SNAP of $1 and May reported SNAP each qualify in their month.
+    wa_birth_to_three_eceap_eligible:
+      2026-01: [false, true]
+      2026-02: [false, false]
+      2026-03: [false, true]
+      2026-04: [false, false]
+      2026-05: [false, true]
+      2026-06: [false, false]
+
+- name: December SNAP eligibility does not qualify a child in January.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 60_000
+        is_single_parent_household: false
+      child:
+        age: 2
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+        is_snap_eligible:
+          2026-01: false
+          2026-12: true
+        snap: 0
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+  output:
+    # $60,000 exceeds $28,132 in January and $146,816 × 68% × 50% = $49,917.44 in December.
+    wa_birth_to_three_eceap_eligible:
+      2026-01: [false, false]
+      2026-12: [false, true]

@@ -1,11 +1,14 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wa.dcyf.eceap.wa_eceap_income_eligible import (
+    eceap_income_and_basis,
+)
 
 
 class wa_eceap_risk_factor_eligible(Variable):
     value_type = bool
     entity = Person
     label = "Risk-factor eligible for Washington ECEAP"
-    definition_period = YEAR
+    definition_period = MONTH
     defined_for = StateCode.WA
     reference = (
         "https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.512",
@@ -20,18 +23,17 @@ class wa_eceap_risk_factor_eligible(Variable):
         if not p.income.risk_factor_pathway.in_effect:
             return False
 
-        spm_unit = person.spm_unit
-        income = spm_unit("wa_eceap_family_income", period)
-        # The risk-factor band starts where the standard pathway ends, so the
-        # lower bound reuses the parent fpg_rate / smi_rate parameter.
+        income, basis = eceap_income_and_basis(person, period, parameters, p)
+        # The risk-factor band starts above the standard income limit.
         if p.uses_fpg:
-            fpg = spm_unit("spm_unit_fpg", period)
-            lower_bound = fpg * p.income.fpg_rate
-            upper_bound = fpg * p.income.risk_factor_pathway.fpg_rate
+            lower_rate = p.income.fpg_rate
+            upper_rate = p.income.risk_factor_pathway.fpg_rate
         else:
-            smi = spm_unit("hhs_smi", period)
-            lower_bound = smi * p.income.smi_rate
-            upper_bound = smi * p.income.risk_factor_pathway.smi_rate
+            lower_rate = p.income.smi_rate
+            upper_rate = p.income.risk_factor_pathway.smi_rate
+        lower_bound = np.round(basis * lower_rate, 2)
+        upper_bound = np.round(basis * upper_rate, 2)
+        income = np.round(income, 2)
         in_income_band = (income > lower_bound) & (income <= upper_bound)
 
         # Modelable risk factors from RCW 43.216.512 and DCYF priority points.
@@ -42,17 +44,18 @@ class wa_eceap_risk_factor_eligible(Variable):
         # family history, English-language-learner status (we track non-English-
         # speaking home at the household level, but not per-person English
         # proficiency reliably).
-        esl = person.household("is_non_english_speaking_home", period)
-        migrant = person("is_migratory_child", period)
-        developmental_delay = person("has_developmental_delay", period)
-        has_iep = person("has_individualized_education_program", period)
+        year = period.this_year
+        esl = person.household("is_non_english_speaking_home", year)
+        migrant = person("is_migratory_child", year)
+        developmental_delay = person("has_developmental_delay", year)
+        has_iep = person("has_individualized_education_program", year)
         child_welfare_involvement = person("is_in_foster_care", period) | person(
-            "was_in_foster_care", period
+            "was_in_foster_care", year
         )
         # is_single_parent_household is only True on the unmarried tax-unit
         # head; project from the parent to the child via the SPM unit.
         single_parent_in_unit = person.spm_unit.any(
-            person("is_single_parent_household", period)
+            person("is_single_parent_household", year)
         )
         has_risk_factor = (
             esl
