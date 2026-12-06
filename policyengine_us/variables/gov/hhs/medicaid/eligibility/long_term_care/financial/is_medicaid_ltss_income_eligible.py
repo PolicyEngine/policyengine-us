@@ -487,6 +487,22 @@ def _mo_cec_age_eligible(person, period, branch_name="default"):
     def _ma_row_explicit(tp_m):
         if not any(p_i.contains(tp_m) for p_i in ma_in_ps):
             return np.zeros(person.count, dtype=bool)
+        if (
+            sim_ma is not None
+            and "medicaid_ltss_monthly_age_explicit_marker"
+            in sim_ma.tax_benefit_system.variables
+        ):
+            _mk_ma_h = person.get_holder("medicaid_ltss_monthly_age_explicit_marker")
+            if _mk_ma_h is not None and any(
+                p_m.contains(tp_m)
+                for p_m in _mk_ma_h.get_input_periods(branch_name=branch_name)
+            ):
+                _mk_ma_arr = np.asarray(
+                    person("medicaid_ltss_monthly_age_explicit_marker", tp_m),
+                    dtype=bool,
+                )
+                if np.any(_mk_ma_arr):
+                    return _mk_ma_arr
         if ma_h is not None:
             _rec_ma = getattr(ma_h, "_ltss_set_inputs", None)
             if _rec_ma and any(
@@ -583,7 +599,7 @@ def _mo_cec_age_eligible(person, period, branch_name="default"):
         & (cur_age >= 19.0)
         & (cur_age < 20.0)
         & (
-            (prev_age < 19.0)
+            ((prev_age < 19.0) & ((~cur_ma_exp) | prev_ma_exp))
             | (
                 cur_ma_exp
                 & (~prev_ma_exp)
@@ -5062,6 +5078,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                     _ma_is_init_cur, 0, _ma_stay_elapsed % int(ma_ded_mos)
                 )
                 _still_ma_ded = ma_need_prior_ded & (~_ma_is_init_cur)
+                ma_cum_ded_bills64 = np.where(ma_ded_bills64 > 0.0, ma_ded_bills64, 0.0)
                 for _ma_back in range(1, int(ma_ded_mos)):
                     _still_ma_ded = _still_ma_ded & (_ma_back <= _ma_max_back)
                     if not np.any(_still_ma_ded):
@@ -5097,17 +5114,20 @@ class is_medicaid_ltss_income_eligible(Variable):
                         ),
                         _recover_cents(_pm_b32),
                     )
-                    # Batch 13 R19 P1 #5 (130 CMR 520.032-.035): Verified bills
-                    # from an earlier month in the SAME 6-month deductible
-                    # period remain valid toward a revised lower deductible when
-                    # income drops later in the same period, even if they did
-                    # not yet satisfy the earlier higher deductible.
-                    _pm_cand = (
-                        _still_ma_ded
-                        & (_pm_b64 > 0.0)
-                        & (np.round(_pm_b64, 6) >= np.round(ma_6mo_ded64, 6))
+                    # Batch 13 R19/R20 P1 #2 (130 CMR 520.032-.035): Cumulate
+                    # verified unpaid medical bills across months in the SAME
+                    # 6-month deductible period (e.g. $25k Feb + $25k Mar = $50k
+                    # >= $47,563.20 passes in March), and carry prior bills
+                    # toward a revised lower deductible when income drops.
+                    ma_cum_ded_bills64 = ma_cum_ded_bills64 + np.where(
+                        _still_ma_ded & (_pm_b64 > 0.0), _pm_b64, 0.0
                     )
-                    ma_ded_met_prior |= _pm_cand
+                ma_ded_met_prior = (
+                    ma_need_prior_ded
+                    & (~_ma_is_init_cur)
+                    & (ma_cum_ded_bills64 > 0.0)
+                    & (np.round(ma_cum_ded_bills64, 6) >= np.round(ma_6mo_ded64, 6))
+                )
         ma_institutional_mn_eligible = (
             (state == states.MA)
             & (setting == settings.INSTITUTIONAL)
@@ -5195,7 +5215,76 @@ class is_medicaid_ltss_income_eligible(Variable):
             _mn_is_child_th = np.asarray(
                 person("is_child_of_tax_head", period.this_year), dtype=bool
             )
-            _mn_not_th_child = (_mn_m_age < 18) & (~_mn_is_child_th)
+            _mn_icth_exp = np.zeros(person.count, dtype=bool)
+            _mn_sim_c = getattr(person, "simulation", None)
+            _mn_icth_h = (
+                person.get_holder("is_child_of_tax_head")
+                if _mn_sim_c is not None
+                else None
+            )
+            if _mn_icth_h is not None and any(
+                p_ic.contains(period.this_year)
+                for p_ic in _mn_icth_h.get_input_periods(branch_name=branch_name)
+            ):
+                from policyengine_core import periods as _pe_mn_ic
+
+                _sit_ic = getattr(_mn_sim_c, "situation_input", None) or getattr(
+                    _mn_sim_c, "_ltss_builder_input", None
+                )
+                if _sit_ic is None:
+                    _anc_ic = getattr(_mn_sim_c, "parent_branch", None)
+                    _seen_ic = {id(_mn_sim_c)}
+                    while _anc_ic is not None and id(_anc_ic) not in _seen_ic:
+                        _seen_ic.add(id(_anc_ic))
+                        _cs_ic = getattr(_anc_ic, "situation_input", None) or getattr(
+                            _anc_ic, "_ltss_builder_input", None
+                        )
+                        if isinstance(_cs_ic, dict):
+                            _sit_ic = _cs_ic
+                            break
+                        _anc_ic = getattr(_anc_ic, "parent_branch", None)
+                if isinstance(_sit_ic, dict) and isinstance(
+                    _sit_ic.get("people"), dict
+                ):
+                    _pk_ic = list(_sit_ic["people"].keys())
+                    if _pk_ic and (person.count % len(_pk_ic)) == 0:
+                        _fl_ic = []
+                        for _pid_ic in _pk_ic:
+                            _pd_ic = _sit_ic["people"].get(_pid_ic)
+                            _vm_ic = (
+                                _pd_ic.get("is_child_of_tax_head")
+                                if isinstance(_pd_ic, dict)
+                                else None
+                            )
+                            _hit_ic = False
+                            if isinstance(_vm_ic, dict):
+                                for _k_ic, _v_ic in _vm_ic.items():
+                                    if _v_ic is None:
+                                        continue
+                                    try:
+                                        if _pe_mn_ic.period(str(_k_ic)).contains(
+                                            period.this_year
+                                        ):
+                                            _hit_ic = True
+                                            break
+                                    except Exception:
+                                        pass
+                            elif _vm_ic is not None:
+                                _hit_ic = True
+                            _fl_ic.append(_hit_ic)
+                        _bm_ic = np.asarray(_fl_ic, dtype=bool)
+                        if np.any(_bm_ic):
+                            _rep_ic = person.count // len(_pk_ic)
+                            _mn_icth_exp = (
+                                np.tile(_bm_ic, _rep_ic) if _rep_ic > 1 else _bm_ic
+                            )
+                        else:
+                            _mn_icth_exp = np.ones(person.count, dtype=bool)
+                    else:
+                        _mn_icth_exp = np.ones(person.count, dtype=bool)
+                else:
+                    _mn_icth_exp = np.ones(person.count, dtype=bool)
+            _mn_not_th_child = ((_mn_m_age < 18) | _mn_icth_exp) & (~_mn_is_child_th)
             _mn_tu_dep_child = (
                 np.asarray(
                     person("is_tax_unit_dependent", period.this_year), dtype=bool

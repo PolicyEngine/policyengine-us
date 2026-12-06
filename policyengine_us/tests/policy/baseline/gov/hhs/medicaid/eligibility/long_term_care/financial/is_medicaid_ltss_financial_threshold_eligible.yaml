@@ -2285,3 +2285,69 @@
       2026-01: [false, true, false, false, false, false]
       2026-07: [false, false, false, true, true, false]
       2026-08: [false, false, false, false, false, false]
+
+- name: Case 43, Batch 13 Round-20 Missouri infinite home-value guard, public decimal home-equity boundaries ($994,709*75.6%>$752k fail vs $940k*80%=$752k pass), and sparse age-19 progression (May 18.95 -> omitted Jun -> Jul 19.12 fails).
+  input:
+    people:
+      mo_r20_inf_fail:
+        age: {2025: 15, 2026: 16}
+        is_ssi_disabled: {2025: true, 2026: true}
+        medicaid_ltss_setting: {2025-12: INSTITUTIONAL, 2026-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2025-12: NONE, 2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2025-12: 1, 2026-01: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2025-12: 500, 2026-01: 500}
+        medicaid_ltss_cost_of_care: {2025-12: 2_000, 2026-01: 2_000}
+        medicaid_ltss_individual_countable_resources: {2025-12: 1_000, 2026-01: 10_000}
+        medicaid_ltss_home_market_value: {2025-12: .inf, 2026-01: 0}
+        medicaid_ltss_home_ownership_share: {2025-12: 1.0}
+      mo_r20_pub_dec_over_fail:
+        age: {2026: 16}
+        is_ssi_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-02: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 500, 2026-02: 500}
+        medicaid_ltss_cost_of_care: {2026-01: 2_000, 2026-02: 2_000}
+        medicaid_ltss_individual_countable_resources: {2026-01: 1_000, 2026-02: 10_000}
+        medicaid_ltss_home_market_value: {2026-01: 994_709, 2026-02: 0}
+        medicaid_ltss_home_ownership_share: {2026-01: 0.756}
+      mo_r20_pub_dec_at_pass:
+        age: {2026: 16}
+        is_ssi_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-02: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 500, 2026-02: 500}
+        medicaid_ltss_cost_of_care: {2026-01: 2_000, 2026-02: 2_000}
+        medicaid_ltss_individual_countable_resources: {2026-01: 1_000, 2026-02: 10_000}
+        medicaid_ltss_home_market_value: {2026-01: 940_000, 2026-02: 0}
+        medicaid_ltss_home_ownership_share: {2026-01: 0.8}
+      mo_r20_sparse_1912_fail:
+        age: {2026: 18}
+        monthly_age: {2026-05: 18.95, 2026-07: 19.12}
+        is_ssi_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL, 2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE, 2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1, 2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 500, 2026-06: 500, 2026-07: 500}
+        medicaid_ltss_cost_of_care: {2026-05: 2_000, 2026-06: 2_000, 2026-07: 2_000}
+        medicaid_ltss_individual_countable_resources: {2026-05: 1_000, 2026-06: 1_000, 2026-07: 10_000}
+    marital_units:
+      m1: {members: [mo_r20_inf_fail]}
+      m2: {members: [mo_r20_pub_dec_over_fail]}
+      m3: {members: [mo_r20_pub_dec_at_pass]}
+      m4: {members: [mo_r20_sparse_1912_fail]}
+    households:
+      h1: {members: [mo_r20_inf_fail], state_code: {2025: MO, 2026: MO}}
+      h2: {members: [mo_r20_pub_dec_over_fail], state_code: {2026: MO}}
+      h3: {members: [mo_r20_pub_dec_at_pass], state_code: {2026: MO}}
+      h4: {members: [mo_r20_sparse_1912_fail], state_code: {2026: MO}}
+  output:
+    medicaid_ltss_csra_resource_eligible:
+      2026-01: [false, true, true, false]
+      2026-02: [false, false, true, false]
+      2026-07: [false, false, false, false]
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-01: [false, false, true, false]
+      2026-02: [false, false, true, false]
+      2026-07: [false, false, false, false]

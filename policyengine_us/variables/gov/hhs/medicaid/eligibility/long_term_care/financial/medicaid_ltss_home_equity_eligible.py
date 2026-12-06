@@ -256,6 +256,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
         any_rational_in_unit = person.marital_unit.sum(has_rational_share) > 0
         use_exact_fraction = (
             np.where(is_de, any_rational_in_unit, has_rational_share)
+            | (state == states.MO)
             | has_hv_cents
             | has_enc_cents
             | has_va_tax_res
