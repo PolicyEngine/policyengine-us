@@ -92,3 +92,20 @@
     # 3,333.33 - 25 = 3,308.33 > 851.33 need standard, so no AABD.
     il_aabd_countable_unearned_income: 3_308.33
     il_aabd: 0
+
+- name: Outside-spouse support leaves the Cash wage disregard available.
+  period: 2025-12
+  input:
+    state_code: { "2025": IL }
+    age: { "2025": 70 }
+    ssi: 0
+    alimony_income: { "2025": 240 }
+    il_aabd_gross_earned_income: 25
+    il_aabd_expense_exemption_person: 0
+  output:
+    # $240 / 12 = $20 in countable spousal support. All $25 is available
+    # for wages, so $25 - $25 = $0 in countable earnings.
+    il_aabd_gross_unearned_income: 20
+    il_aabd_flat_exemption_excess_over_unearned_income: 25
+    il_aabd_countable_unearned_income: 20
+    il_aabd_earned_income_after_exemption_person: 0

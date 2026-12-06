@@ -64,3 +64,29 @@
     il_aabd_earned_income_after_exemption_person: 0
     # 0 earned + 475 countable unearned = 475.
     il_hbi_senior_countable_income: 475
+
+- name: HBIS excludes SSI before applying the medical income disregard.
+  period: 2025-12
+  input:
+    state_code: { "2025": IL }
+    age: { "2025": 70 }
+    ssi: 20
+    il_aabd_gross_earned_income: 200
+    il_aabd_expense_exemption_person: 0
+  output:
+    # Exclude $20 SSI. Count $200 - $25 flat - ($20 + $30 earned) = $125.
+    il_hbi_senior_countable_income: 125
+
+- name: HBIS shares its disregard between a pension and wages without counting SSI.
+  period: 2025-12
+  input:
+    state_code: { "2025": IL }
+    age: { "2025": 70 }
+    ssi: 100
+    pension_income: { "2025": 180 }
+    il_aabd_gross_earned_income: 200
+    il_aabd_expense_exemption_person: 0
+  output:
+    # Exclude $100 SSI. Apply $15 ($180 / 12) to the pension and $10 to wages.
+    # Count $200 - $10 - ($20 + $30 earned) = $140, with no countable pension.
+    il_hbi_senior_countable_income: 140
