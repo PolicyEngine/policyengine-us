@@ -33,14 +33,15 @@ class nd_renters_refund_income(Variable):
         "property and has no line for a loss (SFN 24777). "
         "The paid-cost base restores the self-employed premiums excluded from "
         "the federal subtotal: by the federal formula, or as supplied with a "
-        "caller's subtotal in itemized_medical_expenses_applied_exclusion. A "
-        "caller-supplied subtotal without that amount is used unchanged, "
-        "including when components are supplied. Premium inputs use payer "
+        "caller's subtotal in itemized_medical_expenses_applied_exclusion. For "
+        "a supplied subtotal, include an explicit applied exclusion if any "
+        "premiums were already deducted. Set itemized_medical_expenses_filer_only "
+        "if the subtotal excludes dependent-paid health premiums. Premium inputs use payer "
         "attribution: each person reports premiums that person paid, including "
-        "family coverage regardless of whom it covers."
-        " With a computed subtotal, a supplied applied exclusion covers the "
-        "filers' premiums only, so the model also restores the dependents' "
-        "computed medical exclusion, as Montana does."
+        "family coverage regardless of whom it covers. The federal subtotal "
+        "counts the head's and spouse's health insurance premiums. North "
+        "Dakota also counts medical expenses paid by dependents, restoring "
+        "their health insurance premiums when the subtotal excludes them."
     )
 
     def formula(tax_unit, period, parameters):
@@ -122,20 +123,25 @@ class nd_renters_refund_income(Variable):
                 "itemized_medical_expenses_applied_exclusion",
             ],
         )
-        # NDCC 57-02-08.1(5)(c) takes out of income the medical expenses "paid
-        # during the year by the applicant or the applicant's dependent". A
-        # supplied exclusion beside a computed subtotal covers the filers
-        # only, so restore the dependents' computed exclusion as well, as
-        # Montana does.
-        simulation = tax_unit.simulation
-        if not has_input_for_period(
-            simulation, "itemized_medical_expenses", period
-        ) and has_input_for_period(
-            simulation, "itemized_medical_expenses_applied_exclusion", period
-        ):
-            medical_expenses = medical_expenses + tax_unit(
-                "itemized_medical_expenses_excluded_dependent_premiums", period
+        # NDCC 57-02-08.1(5)(c) includes costs paid by the applicant or
+        # their dependents. A legacy supplied subtotal already reflects
+        # those payments, even when the individual premiums are supplied.
+        dependent_premiums = tax_unit.sum(
+            where(
+                is_dependent,
+                person("medical_expense_health_insurance_premiums", period),
+                0,
             )
+        )
+        if has_input_for_period(
+            tax_unit.simulation, "itemized_medical_expenses", period
+        ):
+            dependent_premiums = where(
+                tax_unit("itemized_medical_expenses_filer_only", period),
+                dependent_premiums,
+                0,
+            )
+        medical_expenses = medical_expenses + dependent_premiums
         return max_(
             add(tax_unit, period, p.income_sources)
             + net_losses
