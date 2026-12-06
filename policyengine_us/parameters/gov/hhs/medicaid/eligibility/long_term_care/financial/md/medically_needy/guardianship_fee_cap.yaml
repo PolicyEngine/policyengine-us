@@ -1,0 +1,15 @@
+description: Maryland statutory monthly guardianship fee personal needs allowance increment per distinct guardian under Md. Code, Health-Gen. § 15-122.3(c) (2016 Md. Laws ch. 390, eff. October 1, 2016) and COMAR 10.09.24.10D(3)-(4).
+values:
+  2013-01-01: 0
+  2016-10-01: 50
+metadata:
+  unit: currency-USD
+  period: month
+  label: Maryland Medicaid LTSS per-guardian fee PNA increment
+  reference:
+    - title: 2016 Md. Laws ch. 390 (SB 449) / Md. Code, Health-Gen. § 15-122.3(c)
+      href: https://mgaleg.maryland.gov/2016RS/chapters_noln/Ch_390_sb0449T.pdf#page=3
+    - title: COMAR 10.09.24.10D(3)-(4)
+      href: https://regs.maryland.gov/us/md/exec/comar/10.09.24.10
+    - title: Approved Maryland Medicaid State Plan Amendment MD-16-0003 (pp. 2, 6)
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MD/MD-16-0003.pdf#page=6

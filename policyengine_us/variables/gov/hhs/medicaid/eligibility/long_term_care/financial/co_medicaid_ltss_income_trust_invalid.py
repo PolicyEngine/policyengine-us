@@ -130,7 +130,16 @@ def _explicit_colorado_county(household, year_period):
         resolved = np.where(county_vals != "UNKNOWN", county_vals, resolved)
 
     if has_input_for_period(simulation, "county_str", year_period):
-        county_str_vals = np.asarray(household("county_str", year_period)).astype(str)
+        raw_cstr = np.asarray(household("county_str", year_period))
+        county_str_vals = np.array(
+            [
+                v.decode("utf-8", errors="replace")
+                if isinstance(v, (bytes, np.bytes_))
+                else ("" if v is None else str(v))
+                for v in raw_cstr.tolist()
+            ],
+            dtype=object,
+        )
         known_str = (county_str_vals != "") & (county_str_vals != "UNKNOWN")
         resolved = np.where(known_str, county_str_vals, resolved)
 
@@ -168,6 +177,8 @@ class co_medicaid_ltss_income_trust_invalid(Variable):
 
     def formula_2026_01_01(person, period, parameters):
         state = person.household("state_code", period)
+        if not np.any(state == state.possible_values.CO):
+            return np.zeros(person.count, dtype=bool)
         p = parameters(
             period
         ).gov.hhs.medicaid.eligibility.long_term_care.financial.co.income_trust.regional_limit

@@ -2411,3 +2411,268 @@
         UNMODELED,
         UNMODELED,
       ]
+
+- name: Case 36, Batch 10 Louisiana, West Virginia, and Maryland institutional pathways (300% SPECIAL_INCOME vs INSTITUTIONAL_MEDICALLY_NEEDY, MD COMAR 10.09.24.10B(3) resource-triggered MN routing, 30-day hospitals modeled, same-facility dual couples UNMODELED).
+  period: 2026-07
+  input:
+    people:
+      la_si:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      la_mn:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982.01
+      la_hosp:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+      la_dual_a:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+      la_dual_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+      wv_si:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      wv_mn:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982.01
+      md_cn_si:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+        medicaid_ltss_countable_resources: 2_000
+      md_res_triggered_mn:
+        # COMAR 10.09.24.10B(3): income <= 300% FBR but resources > $2,000 Schedule MA-2A
+        # routes to INSTITUTIONAL_MEDICALLY_NEEDY ($2,500 Schedule MA-2).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_countable_resources: 2_200
+      md_cs_refusal_si:
+        # 42 U.S.C. § 1396r-5(c)(3): spousal refusal excludes CS resources at initial determination,
+        # so applicant with $2,000 own resources stays SPECIAL_INCOME.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_community_spouse_refusal_exception: true
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: 300_000
+      md_income_mn:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_countable_resources: 1_500
+    marital_units:
+      m1: {members: [la_si]}
+      m2: {members: [la_mn]}
+      m3: {members: [la_hosp]}
+      m4:
+        members: [la_dual_a, la_dual_b]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m5: {members: [wv_si]}
+      m6: {members: [wv_mn]}
+      m7: {members: [md_cn_si]}
+      m8: {members: [md_res_triggered_mn]}
+      m9: {members: [md_cs_refusal_si]}
+      m10: {members: [md_income_mn]}
+    households:
+      h_la: {members: [la_si, la_mn, la_hosp, la_dual_a, la_dual_b], state_code: {2026: LA}}
+      h_wv: {members: [wv_si, wv_mn], state_code: {2026: WV}}
+      h_md: {members: [md_cn_si, md_res_triggered_mn, md_cs_refusal_si, md_income_mn], state_code: {2026: MD}}
+  output:
+    medicaid_ltss_financial_pathway:
+      - SPECIAL_INCOME
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - SPECIAL_INCOME
+      - UNMODELED
+      - UNMODELED
+      - SPECIAL_INCOME
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - SPECIAL_INCOME
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - SPECIAL_INCOME
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+
+- name: Case 37, Batch 10 Round-2 pathway regressions (LA acute hospital >$2,982 & full-month Medicare SNF coinsurance UNMODELED, LA minor admission-month deeming UNMODELED vs continuing SPECIAL_INCOME, WV dual-institutional couple in different facilities UNMODELED, MD additive spousal refusal preserves CN SPECIAL_INCOME, and MD exact-cent CSRA alignment).
+  period: 2026-07
+  input:
+    people:
+      la_hosp_over_cap_unmodeled:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+      la_snf_coinsurance_unmodeled:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        la_medicaid_ltss_medicare_snf_full_month_coinsurance: true
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+      la_minor_admission_unmodeled:
+        age: {2026: 16}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      la_minor_continuing_si:
+        age: {2026: 16}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        la_medicaid_ltss_is_month_of_separation_from_parents: false
+      wv_diff_fac_a:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_countable_resources: 1_900
+      wv_diff_fac_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_countable_resources: 1_900
+      md_additive_refusal_si:
+        # 42 U.S.C. § 1396r-5(c)(2)-(3): combined $32,400 <= $34,532 passes MA-2A even with refusal=true and own=$2,400.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_community_spouse_refusal_exception: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 50_000
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+        medicaid_ltss_countable_resources: 2_400
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: 30_000
+      md_exact_cent_csra_si:
+        # Exact cents: $2,000 own + $100,000.01 CS = $102,000.01 <= $100,000.01 CSRA + $2,000 -> SPECIAL_INCOME.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources_cents: 10_000_001
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents: 20_000_002
+    marital_units:
+      m1: {members: [la_hosp_over_cap_unmodeled]}
+      m2: {members: [la_snf_coinsurance_unmodeled]}
+      m3: {members: [la_minor_admission_unmodeled]}
+      m4: {members: [la_minor_continuing_si]}
+      m5: {members: [wv_diff_fac_a, wv_diff_fac_b]}
+      m6: {members: [md_additive_refusal_si]}
+      m7: {members: [md_exact_cent_csra_si]}
+    households:
+      h_la:
+        members:
+          [
+            la_hosp_over_cap_unmodeled,
+            la_snf_coinsurance_unmodeled,
+            la_minor_admission_unmodeled,
+            la_minor_continuing_si,
+          ]
+        state_code: {2026: LA}
+      h_wv: {members: [wv_diff_fac_a, wv_diff_fac_b], state_code: {2026: WV}}
+      h_md: {members: [md_additive_refusal_si, md_exact_cent_csra_si], state_code: {2026: MD}}
+  output:
+    medicaid_ltss_financial_pathway:
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+      - SPECIAL_INCOME
+      - UNMODELED
+      - UNMODELED
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+
+- name: "Case 38, Batch 10 Round-3/Round-6 pathway regressions (WV dual-institutional guard independent of second spouse waiver=UNKNOWN, LA minor separation flag resets to true in unspecified July, LA birth-date-aware minor turning 18 in November fails closed in July, and MD bank interest is NOT deducted before the federal 300% gross cap per SPA MD-09-03)."
+  input:
+    people:
+      wv_unk_waiver_a:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 1_000}
+      wv_unk_waiver_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+      la_minor_reset:
+        age: {2026: 16}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        la_medicaid_ltss_is_month_of_separation_from_parents: {2026-06: false}
+      la_minor_nov_bday:
+        age: {2026: 18}
+        social_security_birth_month: {2026: 11}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+      md_bank_int_gross_mn:
+        # SPA MD-09-03 & CMS 300% gross-cap guidance: $3,000 gross incl. $50 bank interest exceeds federal $2,982 gross cap -> INSTITUTIONAL_MEDICALLY_NEEDY (bank interest is disregarded in the MN available-income test).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_000, 2026-07: 3_000}
+        md_medicaid_ltss_excluded_bank_interest: {2026-06: 50, 2026-07: 50}
+        medicaid_ltss_countable_resources: {2026-06: 2_000, 2026-07: 2_000}
+    marital_units:
+      m1: {members: [wv_unk_waiver_a, wv_unk_waiver_b]}
+      m2: {members: [la_minor_reset]}
+      m3: {members: [la_minor_nov_bday]}
+      m4: {members: [md_bank_int_gross_mn]}
+    households:
+      h_wv: {members: [wv_unk_waiver_a, wv_unk_waiver_b], state_code: {2026: WV}}
+      h_la: {members: [la_minor_reset, la_minor_nov_bday], state_code: {2026: LA}}
+      h_md: {members: [md_bank_int_gross_mn], state_code: {2026: MD}}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-06: [UNMODELED, UNMODELED, SPECIAL_INCOME, UNMODELED, INSTITUTIONAL_MEDICALLY_NEEDY]
+      2026-07: [UNMODELED, UNMODELED, UNMODELED, UNMODELED, INSTITUTIONAL_MEDICALLY_NEEDY]

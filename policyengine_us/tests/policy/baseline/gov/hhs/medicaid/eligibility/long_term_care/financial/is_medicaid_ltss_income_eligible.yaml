@@ -9735,3 +9735,695 @@
     is_medicaid_ltss_income_eligible:
       2026-06: [false, false, false, false, false, false, false]
       2026-07: [true, true, false, false, false, true, true]
+
+- name: Batch 10 Round-25 — LA/WV student & BWE exclusions, MD 50% rental & self-employment cost-to-produce deductions, MD countable_income override without re-applying $20, MD CN irregular gift exclusion, MD non-interest & bank-interest overlap, MD prior student exclusion with $30 irregular earned income, MD seasonal-before-student projection, and MD monthly_age IRWE gate.
+  period: 2026-07
+  input:
+    people:
+      la_bwe_pass:
+        age: {2026: 55}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        la_medicaid_ltss_parish_region: URBAN
+        medicaid_ltss_reported_gross_earned_income: 8_000
+        medicaid_ltss_blind_work_expenses: 200
+        medicaid_ltss_cost_of_care: 3_657.50
+      wv_bwe_pass:
+        age: {2026: 55}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 8_000
+        medicaid_ltss_blind_work_expenses: 200
+        medicaid_ltss_cost_of_care: 3_557.50
+      la_stu_pass:
+        age: {2026: 21}
+        meets_ssi_disability_criteria: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_is_ssi_regularly_attending_student: true
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        la_medicaid_ltss_parish_region: URBAN
+        medicaid_ltss_reported_gross_earned_income: 8_000
+        medicaid_ltss_cost_of_care: 2_652.50
+      wv_stu_pass:
+        age: {2026: 21}
+        meets_ssi_disability_criteria: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_is_ssi_regularly_attending_student: true
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 8_000
+        medicaid_ltss_cost_of_care: 2_552.50
+      md_rent_50_pass:
+        # COMAR 10.09.24.07K(3): $19,200/yr rent ($1,600/mo -> $800 after 50%) + $18,000/yr pension ($1,500) = $2,300 - $20 - $109 = $2,171 <= $2,500 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        rental_income: {2026: 19_200}
+        pension_income: {2026: 18_000}
+        medicaid_ltss_countable_resources: 2_200
+        medicaid_ltss_cost_of_care: 2_500
+      md_se_50_pass:
+        # COMAR 10.09.24.07K(3): $48,000/yr SE ($4,000/mo -> $2,000 after 50%) -> ($2,000 - $20 - $65)*0.5 - $109 = $848.50 <= $1,000 PASS.
+        age: {2026: 55}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        self_employment_income: {2026: 48_000}
+        medicaid_ltss_countable_resources: 2_200
+        medicaid_ltss_cost_of_care: 1_000
+      md_ci_ov_no_double20_fail:
+        # Direct countable_income=$3,000 is already after $20 disregard: $3,000 - $109 = $2,891 > $2,880 FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_income: 3_000
+        medicaid_ltss_cost_of_care: 2_880
+      md_cn_irreg_gift_pass:
+        # COMAR 10.09.24.07G(1), J(15), .10D(6): CN (SPECIAL_INCOME) $2,900 gross incl. $100 gift -> $2,800 - $20 - $109 = $2,671 <= $2,671 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_900
+        medicaid_ltss_infrequent_or_irregular_unearned_income: 100
+        medicaid_ltss_cost_of_care: 2_671
+      md_nonint_ovl_fail:
+        # $3,100 gross incl. $100 state/local grant overlapping $100 irregular: deducted ONCE -> $3,000 - $20 - $109 = $2,871 > $2,850 FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_100
+        medicaid_ltss_state_local_needs_based_assistance: 100
+        medicaid_ltss_infrequent_or_irregular_unearned_income: 100
+        medicaid_ltss_infrequent_unearned_overlapping_other_exclusions: 100
+        medicaid_ltss_cost_of_care: 2_850
+      md_prior_stu_feb_irreg_pass:
+        # Feb-Jun prior eligible: Feb $30 irregular wages uses $0 of $9,730 SEIE cap; Mar-Jun $2,410*4 = $9,640 -> $90 left in Jul -> $1,353.50 <= $1,353.50 PASS.
+        age: {2026: 21}
+        meets_ssi_disability_criteria: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_prior_month_student_exclusion_eligible:
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+        medicaid_ltss_is_ssi_regularly_attending_student:
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+        medicaid_ltss_setting:
+          2026-02: INSTITUTIONAL
+          2026-03: INSTITUTIONAL
+          2026-04: INSTITUTIONAL
+          2026-05: INSTITUTIONAL
+          2026-06: INSTITUTIONAL
+          2026-07: INSTITUTIONAL
+        medicaid_ltss_waiver:
+          2026-02: NONE
+          2026-03: NONE
+          2026-04: NONE
+          2026-05: NONE
+          2026-06: NONE
+          2026-07: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size:
+          2026-02: 1
+          2026-03: 1
+          2026-04: 1
+          2026-05: 1
+          2026-06: 1
+          2026-07: 1
+        medicaid_ltss_reported_gross_earned_income:
+          2026-02: 30
+          2026-03: 2_410
+          2026-04: 2_410
+          2026-05: 2_410
+          2026-06: 2_410
+          2026-07: 3_100
+        medicaid_ltss_infrequent_or_irregular_earned_income: {2026-02: 30}
+        medicaid_ltss_countable_resources: {2026-07: 2_200}
+        medicaid_ltss_cost_of_care: {2026-07: 1_353.50}
+      md_seasonal_stu_pass:
+        # $37,200 seasonal -> $3,100/mo projected BEFORE $2,410 federal SEIE -> ($690 - $20 - $65)*0.5 - $109 = $193.50 <= $193.50 PASS (COMAR $1,620 cap would yield $588.50 FAIL).
+        age: {2026: 21}
+        meets_ssi_disability_criteria: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_is_ssi_regularly_attending_student: true
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        md_medicaid_ltss_annual_seasonal_or_irregular_earned_income: {2026: 37_200}
+        medicaid_ltss_countable_resources: 2_200
+        medicaid_ltss_cost_of_care: 193.50
+      md_monthly_age_irwe_pass:
+        # Annual age 65, July monthly_age 64 -> nonblind disabled qualifies for $115 raw IRWE -> (($4,000 - $115 - $20 - $65)*0.5) - $109 = $1,791 <= $1,791 PASS.
+        age: {2026: 65}
+        monthly_age: {2026-07: 64}
+        meets_ssi_disability_criteria: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 4_000
+        medicaid_ltss_impairment_related_work_expenses: 115
+        medicaid_ltss_cost_of_care: 1_791
+      md_bank_int_cur_ovl_fail:
+        # Migrated from Python: $3,100 gross incl. $100 bank int overlapping $100 irreg -> $3,000 - $20 - $109 = $2,871 > $2,850 FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_100
+        md_medicaid_ltss_excluded_bank_interest: 100
+        medicaid_ltss_infrequent_or_irregular_unearned_income: 100
+        medicaid_ltss_infrequent_unearned_overlapping_interest_and_dividends: 100
+        medicaid_ltss_cost_of_care: 2_850
+      md_bank_int_prior_ovl_cap200_pass:
+        # Migrated from Python: June $100 bank int overlapping $100 irreg uses $0 of MD's $200 6-month cap,
+        # leaving full $200 available in July ($3,100 - $200 - $20 - $109 = $2,771 <= $2,771 PASS).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_100, 2026-07: 3_100}
+        md_medicaid_ltss_excluded_bank_interest: {2026-06: 100, 2026-07: 0}
+        medicaid_ltss_infrequent_or_irregular_unearned_income: {2026-06: 100, 2026-07: 200}
+        medicaid_ltss_infrequent_unearned_overlapping_interest_and_dividends: {2026-06: 100, 2026-07: 0}
+        medicaid_ltss_cost_of_care: {2026-06: 2_900, 2026-07: 2_771}
+      md_pension_20_pass:
+        # Migrated from Python: $3,000 - $20 - $109 = $2,871 <= $2,880 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_cost_of_care: 2_880
+      md_blind_bwe_pass:
+        # Migrated & fixed from Python: blind applicant uses raw BWE ($200) without IRWE -> (($4,000 - $20 - $65)*0.5) - $200 - $109 = $1,648.50 <= $1,648.50 PASS.
+        age: {2026: 55}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 4_000
+        medicaid_ltss_blind_work_expenses: 200
+        medicaid_ltss_cost_of_care: 1_648.50
+    marital_units:
+      m1: {members: [la_bwe_pass]}
+      m2: {members: [wv_bwe_pass]}
+      m3: {members: [la_stu_pass]}
+      m4: {members: [wv_stu_pass]}
+      m5: {members: [md_rent_50_pass]}
+      m6: {members: [md_se_50_pass]}
+      m7: {members: [md_ci_ov_no_double20_fail]}
+      m8: {members: [md_cn_irreg_gift_pass]}
+      m9: {members: [md_nonint_ovl_fail]}
+      m10: {members: [md_prior_stu_feb_irreg_pass]}
+      m11: {members: [md_seasonal_stu_pass]}
+      m12: {members: [md_monthly_age_irwe_pass]}
+      m13: {members: [md_bank_int_cur_ovl_fail]}
+      m14: {members: [md_bank_int_prior_ovl_cap200_pass]}
+      m15: {members: [md_pension_20_pass]}
+      m16: {members: [md_blind_bwe_pass]}
+    households:
+      h_la: {members: [la_bwe_pass, la_stu_pass], state_code: {2026: LA}}
+      h_wv: {members: [wv_bwe_pass, wv_stu_pass], state_code: {2026: WV}}
+      h_md:
+        members:
+          - md_rent_50_pass
+          - md_se_50_pass
+          - md_ci_ov_no_double20_fail
+          - md_cn_irreg_gift_pass
+          - md_nonint_ovl_fail
+          - md_prior_stu_feb_irreg_pass
+          - md_seasonal_stu_pass
+          - md_monthly_age_irwe_pass
+          - md_bank_int_cur_ovl_fail
+          - md_bank_int_prior_ovl_cap200_pass
+          - md_pension_20_pass
+          - md_blind_bwe_pass
+        state_code: {2026: MD}
+  output:
+    is_medicaid_ltss_income_eligible:
+      [true, true, true, true, true, true, false, true, false, true, true, true, false, true, true, true]
+
+- name: Batch 10 Round-26 policy regressions (LA/WV/MD SSDI disability, MD CN ABD disregards, LA/WV direct countable-income no double $20, MD omitted overlap inference, MD ordinary dividends, MD seasonal 50% SE & IRWE & prior student exhaust, LA/WV July 2 age-22 attainment, LA/WV post-65 BWE prior nonblind SSI, WV Census Bureau wage disregard)
+  period: 2026-07
+  input:
+    people:
+      la_ssdi_pass:
+        age: {2026: 55}
+        social_security_disability: {2026: 24_000}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_resources: 1_000
+        medicaid_ltss_cost_of_care: 2_500
+      wv_ssdi_pass:
+        age: {2026: 55}
+        social_security_disability: {2026: 24_000}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_resources: 1_000
+        medicaid_ltss_cost_of_care: 2_500
+      md_ssdi_pass:
+        age: {2026: 55}
+        social_security_disability: {2026: 24_000}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_resources: 1_000
+        medicaid_ltss_cost_of_care: 2_500
+      md_cn_abd_disregard_pass:
+        # $2,900 pension - $20 general - $109 PNA = $2,771 <= $2,780 PASS (COMAR 10.09.24.07/.10).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_900
+        medicaid_ltss_cost_of_care: 2_780
+      la_direct_ci_no_double20_fail:
+        # Direct countable_income=$3,000 does NOT subtract another $20: $3,000 - $2,890 = $110 > $100 urban MNIES FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        la_medicaid_ltss_parish_region: URBAN
+        medicaid_ltss_countable_income: 3_000
+        medicaid_ltss_cost_of_care: 2_890
+      wv_direct_ci_no_double20_fail:
+        # Direct countable_income=$3,000 does NOT subtract another $20: $3,000 - $2,790 = $210 > $200 MNIL FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_income: 3_000
+        medicaid_ltss_cost_of_care: 2_790
+      md_omitted_other_ovl_fail:
+        # Omitted overlap (-1) infers overlap with $100 state/local grant: $3,100 - $100 - $20 - $109 = $2,871 > $2,850 FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_100
+        medicaid_ltss_state_local_needs_based_assistance: 100
+        medicaid_ltss_infrequent_or_irregular_unearned_income: 100
+        medicaid_ltss_cost_of_care: 2_850
+      md_ordinary_dividends_pass:
+        # 42 U.S.C. 1382a(b)(23): $3,100 gross incl. $100 ordinary dividends -> $3,000 - $20 - $109 = $2,871 <= $2,900 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_100
+        medicaid_ltss_reported_dividend_income: 100
+        medicaid_ltss_countable_resources: 2_200
+        medicaid_ltss_cost_of_care: 2_900
+      md_seasonal_se_50_pass:
+        # $48,000 SE + matching $48,000 seasonal projection -> 50% cost-to-produce ($2,000) -> ($2,000 - $20 - $65)*0.5 - $109 = $848.50 <= $1,000 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        self_employment_income: {2026: 48_000}
+        md_medicaid_ltss_annual_seasonal_or_irregular_earned_income: {2026: 48_000}
+        medicaid_ltss_cost_of_care: 1_000
+      md_seasonal_irwe_pass:
+        # $48,000 seasonal wages ($4,000/mo) caps $115 IRWE against projected wages -> ($4,000 - $115 - $20 - $65)*0.5 - $109 = $1,791 <= $1,791 PASS.
+        age: {2026: 65}
+        monthly_age: {2026-07: 64}
+        meets_ssi_disability_criteria: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        md_medicaid_ltss_annual_seasonal_or_irregular_earned_income: {2026: 48_000}
+        medicaid_ltss_impairment_related_work_expenses: 115
+        medicaid_ltss_cost_of_care: 1_791
+      md_prior_seasonal_stu_exhaust_fail:
+        # $37,200 seasonal ($3,100/mo) with Feb-Jun eligible attending exhausts $9,730 SEIE before July -> $1,398.50 > $1,000 FAIL.
+        age: {2026: 21}
+        meets_ssi_disability_criteria: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_prior_month_student_exclusion_eligible:
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+        medicaid_ltss_is_ssi_regularly_attending_student:
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+        medicaid_ltss_setting:
+          2026-02: INSTITUTIONAL
+          2026-03: INSTITUTIONAL
+          2026-04: INSTITUTIONAL
+          2026-05: INSTITUTIONAL
+          2026-06: INSTITUTIONAL
+          2026-07: INSTITUTIONAL
+        medicaid_ltss_waiver:
+          2026-02: NONE
+          2026-03: NONE
+          2026-04: NONE
+          2026-05: NONE
+          2026-06: NONE
+          2026-07: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size:
+          2026-02: 1
+          2026-03: 1
+          2026-04: 1
+          2026-05: 1
+          2026-06: 1
+          2026-07: 1
+        md_medicaid_ltss_annual_seasonal_or_irregular_earned_income: {2026: 37_200}
+        medicaid_ltss_countable_resources: {2026-07: 2_200}
+        medicaid_ltss_cost_of_care: {2026-07: 1_000}
+      la_stu_july2_att_pass:
+        # Born July 2, 2004 -> attains age 22 July 1 -> retains SEIE through July attainment month -> $2,652.50 care PASS.
+        birth_year: {2026: 2004}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 2}
+        meets_ssi_disability_criteria: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_is_ssi_regularly_attending_student: true
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        la_medicaid_ltss_parish_region: URBAN
+        medicaid_ltss_reported_gross_earned_income: 8_000
+        medicaid_ltss_cost_of_care: 2_652.50
+      wv_stu_july2_att_pass:
+        birth_year: {2026: 2004}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 2}
+        meets_ssi_disability_criteria: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_is_ssi_regularly_attending_student: true
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 8_000
+        medicaid_ltss_cost_of_care: 2_552.50
+      la_post65_bwe_nonblind_ssi_pass:
+        # 42 U.S.C. 1382a(b)(4)(A): currently blind 66yo with prior nonblind disability SSI before 65 gets $200 BWE -> $3,657.50 PASS.
+        age: {2026: 66}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_received_disability_payments_before_age_65: true
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        la_medicaid_ltss_parish_region: URBAN
+        medicaid_ltss_reported_gross_earned_income: 8_000
+        medicaid_ltss_blind_work_expenses: 200
+        medicaid_ltss_cost_of_care: 3_657.50
+      wv_post65_bwe_nonblind_ssi_pass:
+        age: {2026: 66}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_received_disability_payments_before_age_65: true
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 8_000
+        medicaid_ltss_blind_work_expenses: 200
+        medicaid_ltss_cost_of_care: 3_557.50
+      wv_census_wages_pass:
+        # WV-25-0003 p. 94: $3,300 gross wages incl. $500 Census pay -> ($2,800 - $20 - $65)*0.5 - $200 = $1,157.50 <= $1,200 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 3_300
+        wv_medicaid_ltss_census_bureau_wages: 500
+        medicaid_ltss_cost_of_care: 1_200
+      md_prior_stu_feb_irreg_1cent_fail:
+        # Tight boundary control for P2 #1: $1,353.49 < $1,353.50 FAIL.
+        age: {2026: 21}
+        meets_ssi_disability_criteria: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_prior_month_student_exclusion_eligible:
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+        medicaid_ltss_is_ssi_regularly_attending_student:
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+        medicaid_ltss_setting:
+          2026-02: INSTITUTIONAL
+          2026-03: INSTITUTIONAL
+          2026-04: INSTITUTIONAL
+          2026-05: INSTITUTIONAL
+          2026-06: INSTITUTIONAL
+          2026-07: INSTITUTIONAL
+        medicaid_ltss_waiver:
+          2026-02: NONE
+          2026-03: NONE
+          2026-04: NONE
+          2026-05: NONE
+          2026-06: NONE
+          2026-07: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size:
+          2026-02: 1
+          2026-03: 1
+          2026-04: 1
+          2026-05: 1
+          2026-06: 1
+          2026-07: 1
+        medicaid_ltss_reported_gross_earned_income:
+          2026-02: 30
+          2026-03: 2_410
+          2026-04: 2_410
+          2026-05: 2_410
+          2026-06: 2_410
+          2026-07: 3_100
+        medicaid_ltss_infrequent_or_irregular_earned_income: {2026-02: 30}
+        medicaid_ltss_countable_resources: {2026-07: 2_200}
+        medicaid_ltss_cost_of_care: {2026-07: 1_353.49}
+    marital_units:
+      m1: {members: [la_ssdi_pass]}
+      m2: {members: [wv_ssdi_pass]}
+      m3: {members: [md_ssdi_pass]}
+      m4: {members: [md_cn_abd_disregard_pass]}
+      m5: {members: [la_direct_ci_no_double20_fail]}
+      m6: {members: [wv_direct_ci_no_double20_fail]}
+      m7: {members: [md_omitted_other_ovl_fail]}
+      m8: {members: [md_ordinary_dividends_pass]}
+      m9: {members: [md_seasonal_se_50_pass]}
+      m10: {members: [md_seasonal_irwe_pass]}
+      m11: {members: [md_prior_seasonal_stu_exhaust_fail]}
+      m12: {members: [la_stu_july2_att_pass]}
+      m13: {members: [wv_stu_july2_att_pass]}
+      m14: {members: [la_post65_bwe_nonblind_ssi_pass]}
+      m15: {members: [wv_post65_bwe_nonblind_ssi_pass]}
+      m16: {members: [wv_census_wages_pass]}
+      m17: {members: [md_prior_stu_feb_irreg_1cent_fail]}
+    households:
+      h_la:
+        members:
+          - la_ssdi_pass
+          - la_direct_ci_no_double20_fail
+          - la_stu_july2_att_pass
+          - la_post65_bwe_nonblind_ssi_pass
+        state_code: {2026: LA}
+      h_wv:
+        members:
+          - wv_ssdi_pass
+          - wv_direct_ci_no_double20_fail
+          - wv_stu_july2_att_pass
+          - wv_post65_bwe_nonblind_ssi_pass
+          - wv_census_wages_pass
+        state_code: {2026: WV}
+      h_md:
+        members:
+          - md_ssdi_pass
+          - md_cn_abd_disregard_pass
+          - md_omitted_other_ovl_fail
+          - md_ordinary_dividends_pass
+          - md_seasonal_se_50_pass
+          - md_seasonal_irwe_pass
+          - md_prior_seasonal_stu_exhaust_fail
+          - md_prior_stu_feb_irreg_1cent_fail
+        state_code: {2026: MD}
+  output:
+    is_medicaid_ltss_income_eligible:
+      [true, true, true, true, false, false, false, true, true, true, false, true, true, true, true, true, false]
+
+- name: Batch 10 Round-28 — Maryland post-65 blind work expenses conflict vector (42 U.S.C. § 1382a(b)(4)(A) vs COMAR 10.09.24.07K(4)) and WV prior-month Census-pay / irregular overlap.
+  period: 2026-07
+  input:
+    people:
+      md_bwe_post65_prior_ssi_pass:
+        # Conflict us-md:medicaid-ltss-post65-bwe-prior-ssi-basis: 66yo blind applicant with
+        # qualifying prior SSI before age 65, $8,000 wages, $200 BWE, $3,850 care:
+        # ($8,000 - $20 - $65) / 2 - $200 BWE - $109 PNA = $3,648.50 <= $3,850 -> PASS.
+        age: {2026: 66}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 8_000
+        medicaid_ltss_blind_work_expenses: 200
+        medicaid_ltss_received_blind_payments_before_age_65: true
+        medicaid_ltss_cost_of_care: 3_850
+      md_bwe_post65_no_prior_ssi_fail:
+        # Control: without prior SSI before age 65, no post-65 BWE ($3,848.50 > $3,800) -> FAIL.
+        age: {2026: 66}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 8_000
+        medicaid_ltss_blind_work_expenses: 200
+        medicaid_ltss_received_blind_payments_before_age_65: false
+        medicaid_ltss_cost_of_care: 3_800
+      md_bwe_post65_prior_ssi_exact_pass:
+        # Exact distinguishing vector at $3,800 care: with prior SSI -> $3,648.50 <= $3,800 -> PASS
+        # (COMAR 10.09.24.07K(4) without post-65 BWE gives $3,848.50 > $3,800 -> FAIL).
+        age: {2026: 66}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 8_000
+        medicaid_ltss_blind_work_expenses: 200
+        medicaid_ltss_received_blind_payments_before_age_65: true
+        medicaid_ltss_cost_of_care: 3_800
+    marital_units:
+      m1: {members: [md_bwe_post65_prior_ssi_pass]}
+      m2: {members: [md_bwe_post65_no_prior_ssi_fail]}
+      m3: {members: [md_bwe_post65_prior_ssi_exact_pass]}
+    households:
+      h_md:
+        members:
+          - md_bwe_post65_prior_ssi_pass
+          - md_bwe_post65_no_prior_ssi_fail
+          - md_bwe_post65_prior_ssi_exact_pass
+        state_code: {2026: MD}
+  output:
+    is_medicaid_ltss_income_eligible: [true, false, true]
+
+- name: Batch 10 Round-28/29 — WV prior-month Census pay vs separate irregular earned income quarterly cap & under-22 SEIE history (SPA WV-25-0003 p. 94).
+  period: 2026-08
+  input:
+    people:
+      wv_prior_census_aug_irreg_pass:
+        # July has $30 temporary Census pay also reported as irregular earned income ($30 gross):
+        # excluded under WV Census pay, leaving full $30 Q3 irregular exclusion for August.
+        # Aug has $100 gross earned ($70 regular + $30 irregular), $3,000 unearned, $2,785 care:
+        # ($100-$30-$65)/2 = $2.50 + ($3,000-$20) - $2,785 = $197.50 <= $200 MNIL -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 30, 2026-08: 100}
+        medicaid_ltss_infrequent_or_irregular_earned_income: {2026-07: 30, 2026-08: 30}
+        wv_medicaid_ltss_census_bureau_wages: {2026-07: 30, 2026-08: 0}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000, 2026-08: 3_000}
+        medicaid_ltss_cost_of_care: {2026-07: 2_780, 2026-08: 2_785}
+      wv_prior_noncensus_aug_irreg_fail:
+        # Control: July $30 non-Census irregular wages consumes Q3 $30 cap:
+        # Aug ($100-$65)/2 = $17.50 + $2,980 - $2,785 = $212.50 > $200 MNIL -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 30, 2026-08: 100}
+        medicaid_ltss_infrequent_or_irregular_earned_income: {2026-07: 30, 2026-08: 30}
+        wv_medicaid_ltss_census_bureau_wages: {2026-07: 0, 2026-08: 0}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000, 2026-08: 3_000}
+        medicaid_ltss_cost_of_care: {2026-07: 2_780, 2026-08: 2_785}
+      wv_prior_separate_census_and_irreg_fail:
+        # Round-29 P1 #3: July has SEPARATE $30 Census wages AND $30 non-Census irregular wages
+        # ($60 gross earned). Census excludes $30 and separate irregular exhausts the Q3 $30 cap:
+        # Aug ($100-$65)/2 = $17.50 + $2,980 - $2,785 = $212.50 > $200 MNIL -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 60, 2026-08: 100}
+        medicaid_ltss_infrequent_or_irregular_earned_income: {2026-07: 30, 2026-08: 30}
+        wv_medicaid_ltss_census_bureau_wages: {2026-07: 30, 2026-08: 0}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000, 2026-08: 3_000}
+        medicaid_ltss_cost_of_care: {2026-07: 2_780, 2026-08: 2_785}
+      wv_student_prior_separate_census_seie_pass:
+        # Under-22 disabled student: Jan-Apr use $9,640 of $9,730 annual SEIE ($90 left).
+        # July has $120 gross = $30 Census + $30 separate irregular + $60 regular:
+        # Census ($30) + irregular ($30) leave $60 for July SEIE -> $30 SEIE remains for Aug.
+        # Aug $100 gross (0 irreg left, $30 SEIE) -> ($100-$30-$65)/2 = $2.50 -> $197.50 <= $200 -> PASS.
+        age: {2026: 20}
+        is_disabled: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_is_ssi_regularly_attending_student: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-07: true, 2026-08: true}
+        medicaid_ltss_prior_month_student_exclusion_eligible: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-07: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL, 2026-04: INSTITUTIONAL, 2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-02: NONE, 2026-03: NONE, 2026-04: NONE, 2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1, 2026-03: 1, 2026-04: 1, 2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-01: 2_410, 2026-02: 2_410, 2026-03: 2_410, 2026-04: 2_410, 2026-07: 120, 2026-08: 100}
+        medicaid_ltss_infrequent_or_irregular_earned_income: {2026-07: 30, 2026-08: 0}
+        wv_medicaid_ltss_census_bureau_wages: {2026-07: 30, 2026-08: 0}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000, 2026-08: 3_000}
+        medicaid_ltss_cost_of_care: {2026-07: 2_780, 2026-08: 2_785}
+    marital_units:
+      m1: {members: [wv_prior_census_aug_irreg_pass]}
+      m2: {members: [wv_prior_noncensus_aug_irreg_fail]}
+      m3: {members: [wv_prior_separate_census_and_irreg_fail]}
+      m4: {members: [wv_student_prior_separate_census_seie_pass]}
+    households:
+      h_wv:
+        members:
+          - wv_prior_census_aug_irreg_pass
+          - wv_prior_noncensus_aug_irreg_fail
+          - wv_prior_separate_census_and_irreg_fail
+          - wv_student_prior_separate_census_seie_pass
+        state_code: {2026: WV}
+  output:
+    is_medicaid_ltss_income_eligible: [true, false, false, true]

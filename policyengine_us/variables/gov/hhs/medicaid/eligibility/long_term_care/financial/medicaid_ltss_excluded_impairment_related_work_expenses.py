@@ -20,7 +20,9 @@ class medicaid_ltss_excluded_impairment_related_work_expenses(Variable):
         "income trust. Individual and couple budgets further cap the "
         "deduction at earnings left after the $20 and $65 exclusions; "
         "expenses cannot reduce unearned income. Disability and blindness use "
-        "the existing annual facts; Michigan, Wisconsin, and Rhode Island "
+        "the existing annual facts (including active Title II SSDI under "
+        "42 CFR 435.541(b) in MI, WI, RI, LA, WV, and MD); Michigan, "
+        "Wisconsin, Rhode Island, Louisiana, West Virginia, and Maryland "
         "honor explicit monthly_age inputs when supplied (falling back to "
         "annual age when omitted)."
     )
@@ -34,7 +36,14 @@ class medicaid_ltss_excluded_impairment_related_work_expenses(Variable):
 
         state = person.household("state_code", period)
         states = state.possible_values
-        b9_state = (state == states.MI) | (state == states.WI) | (state == states.RI)
+        b9_state = (
+            (state == states.MI)
+            | (state == states.WI)
+            | (state == states.RI)
+            | (state == states.LA)
+            | (state == states.WV)
+            | (state == states.MD)
+        )
         disabled = person("meets_ssi_disability_criteria", period.this_year) | (
             b9_state & (person("social_security_disability", period.this_year) > 0)
         )
@@ -65,12 +74,20 @@ class medicaid_ltss_excluded_impairment_related_work_expenses(Variable):
             before_bday_a = (cur_m < bm) | ((cur_m == bm) & (eff_bd_a > 2))
             eff_age = np.where(use_bm_on_age & before_bday_a, eff_age - 1, eff_age)
         below_aged_threshold = eff_age < aged_threshold
-        if np.any(b9_state):
+        month_age_state = (
+            b9_state
+            | (state == states.LA)
+            | (state == states.WV)
+            | (state == states.MD)
+        )
+        if np.any(month_age_state):
             sim_ir = getattr(person, "simulation", None)
             bn_ir = getattr(sim_ir, "branch_name", "default")
             m_age, m_age_sup = compute_ltss_month_age(person, period, branch_name=bn_ir)
             below_aged_threshold = where(
-                b9_state & m_age_sup, m_age < aged_threshold, below_aged_threshold
+                month_age_state & m_age_sup,
+                m_age < aged_threshold,
+                below_aged_threshold,
             )
         qualifying_prior_receipt = person(
             "medicaid_ltss_received_disability_payments_before_age_65", period
@@ -83,4 +100,14 @@ class medicaid_ltss_excluded_impairment_related_work_expenses(Variable):
             person("medicaid_ltss_impairment_related_work_expenses", period), 0
         )
         earned = person("medicaid_ltss_qit_adjusted_earned_income", period)
+        if np.any(state == states.MD):
+            md_seas = person(
+                "md_medicaid_ltss_annual_seasonal_or_irregular_earned_income",
+                period.this_year,
+            )
+            earned = where(
+                (state == states.MD) & (md_seas >= 0),
+                max_(md_seas * 0.5 / 6.0, 0),
+                earned,
+            )
         return where(eligible, min_(expenses, earned), 0)
