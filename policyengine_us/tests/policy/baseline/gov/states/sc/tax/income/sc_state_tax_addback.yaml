@@ -90,3 +90,40 @@
     state_code: SC
   output:
     sc_state_tax_addback: 0
+
+- name: Both property tax lines fill the 2024 South Carolina worksheet limit
+  period: 2024
+  input:
+    state_code: SC
+    age: 40
+    filing_status: SINGLE
+    employment_income: 100_000
+    deductible_mortgage_interest: 20_000
+    state_and_local_sales_or_income_tax: 5_000
+    real_estate_taxes: 7_000
+    personal_property_taxes: 3_000
+  output:
+    # min($10,000, $5,000 + $7,000 + $3,000) = $10,000.
+    salt_deduction: 10_000
+    # $10,000 - $7,000 - $3,000 leaves $0 of income tax on line a.
+    sc_state_tax_addback: 0
+    # $100,000 - $20,000 - $10,000 + $0 = $70,000.
+    sc_taxable_income: 70_000
+
+- name: Personal property tax uses $8,000 of the 2024 South Carolina worksheet limit
+  period: 2024
+  input:
+    state_code: SC
+    age: 40
+    filing_status: SINGLE
+    employment_income: 100_000
+    deductible_mortgage_interest: 20_000
+    state_and_local_sales_or_income_tax: 9_000
+    personal_property_taxes: 8_000
+  output:
+    # min($10,000, $9,000 + $8,000) = $10,000.
+    salt_deduction: 10_000
+    # $10,000 - $8,000 leaves $2,000 of income tax on line a.
+    sc_state_tax_addback: 2_000
+    # $100,000 - $20,000 - $10,000 + $2,000 = $72,000.
+    sc_taxable_income: 72_000

@@ -48,3 +48,21 @@
     standard_deduction: 10_000
   output:
     co_state_addback: 0
+
+- name: Both property tax lines fill the federal SALT cap
+  period: 2025
+  input:
+    state_code: CO
+    age: 40
+    filing_status: SINGLE
+    employment_income: 100_000
+    deductible_mortgage_interest: 20_000
+    state_and_local_sales_or_income_tax: 5_000
+    state_withheld_income_tax: 5_000
+    real_estate_taxes: 35_000
+    personal_property_taxes: 5_000
+  output:
+    # min($40,000, $5,000 + $35,000 + $5,000) = $40,000.
+    salt_deduction: 40_000
+    # $40,000 - $35,000 - $5,000 leaves $0 of state income tax.
+    co_state_addback: 0
