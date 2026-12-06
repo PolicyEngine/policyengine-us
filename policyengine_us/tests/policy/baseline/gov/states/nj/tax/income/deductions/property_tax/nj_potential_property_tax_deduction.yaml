@@ -52,3 +52,15 @@
         state_code: NJ
   output:
     nj_potential_property_tax_deduction: 0
+
+- name: Negative real estate taxes do not offset qualifying rent.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    filing_status: SINGLE
+    nj_agi: 50_000
+    rent: 1_000
+    real_estate_taxes: -200
+  output:
+    nj_potential_property_tax_deduction: 180
