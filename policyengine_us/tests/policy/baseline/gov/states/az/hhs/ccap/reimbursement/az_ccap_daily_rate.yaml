@@ -348,3 +348,88 @@
   output:
     az_ccap_special_needs_child: true
     az_ccap_daily_rate: 89.81
+
+- name: A foster infant cannot receive payment for care by a noncertified relative.
+  # The provider is barred under R6-5-4911(H)(2). $0 * 20 days = $0.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 35
+      infant:
+        age: 0
+        is_in_foster_care: true
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: RELATIVE
+    spm_units:
+      spm_unit:
+        members: [adult, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18_000
+    households:
+      household:
+        members: [adult, infant]
+        state_code: AZ
+  output:
+    az_ccap_eligible_child: [false, true]
+    az_ccap_eligible: true
+    az_ccap_daily_rate: [0, 0]
+    az_ccap: 0
+
+- name: A foster infant at a noncertified relative and another infant at a center.
+  # The copay is waived. ($0 + $64.15) * 20 days = $1,283.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 35
+      foster_infant:
+        age: 0
+        is_in_foster_care: true
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: RELATIVE
+      other_infant:
+        age: 0
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: CENTER
+    spm_units:
+      spm_unit:
+        members: [adult, foster_infant, other_infant]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [adult, foster_infant, other_infant]
+        state_code: AZ
+  output:
+    az_ccap_daily_rate: [0, 0, 64.15]
+    az_ccap: 1_283
+
+- name: The noncertified relative rate is zero for the child with a protective services referral.
+  # The copay is waived. ($0 + $15) * 20 days = $300.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 35
+      protected_infant:
+        age: 0
+        receives_or_needs_protective_services: true
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: RELATIVE
+      other_infant:
+        age: 0
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: RELATIVE
+    spm_units:
+      spm_unit:
+        members: [adult, protected_infant, other_infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18_000
+    households:
+      household:
+        members: [adult, protected_infant, other_infant]
+        state_code: AZ
+  output:
+    az_ccap_daily_rate: [0, 0, 15]
+    az_ccap: 300

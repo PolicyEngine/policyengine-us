@@ -12,6 +12,7 @@ class az_ccap_daily_rate(Variable):
     definition_period = MONTH
     defined_for = "az_ccap_eligible_child"
     reference = (
+        "https://apps.azsos.gov/public_services/Title_06/6-05.pdf#page=27",
         "https://des.az.gov/sites/default/files/dl/CCA-1227A.pdf",
         "https://des.az.gov/services/child-and-family/child-care/des-contracted-child-care-provider-resources",
     )
@@ -22,6 +23,11 @@ class az_ccap_daily_rate(Variable):
         age_group = person("az_ccap_age_group", period)
         quality = person("az_ccap_quality_enhanced_provider", period)
         special_needs = person("az_ccap_special_needs_child", period)
+        # R6-5-4911(H)(2) bars noncertified relative care for CPS referrals
+        # and CPS or DDD foster families.
+        referred = person(
+            "receives_or_needs_protective_services", period.this_year
+        ) | person("is_in_foster_care", period)
         base_rate = select(
             [
                 provider_type == AZCCAPProviderType.CENTER,
@@ -33,7 +39,7 @@ class az_ccap_daily_rate(Variable):
                 p.center[age_group],
                 p.group_home[age_group],
                 p.certified_family[age_group],
-                p.relative[age_group],
+                where(referred, 0, p.relative[age_group]),
             ],
             default=p.center[age_group],
         )
