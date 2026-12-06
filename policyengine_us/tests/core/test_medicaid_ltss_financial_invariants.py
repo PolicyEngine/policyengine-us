@@ -4911,13 +4911,21 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
             c.children[key] = raw
             if hasattr(c, "__dict__") and key in c.__dict__:
                 c.__dict__[key] = raw
-            proxy = (
-                value
-                if isinstance(value, _CowParamProxy)
+            if (
+                isinstance(value, _CowParamProxy)
+                and object.__getattribute__(value, "_parent") is None
+            ):
+                object.__setattr__(value, "_parent", owner)
+                object.__setattr__(value, "_key", key)
+                proxy = value
+            elif (
+                isinstance(value, _CowParamProxy)
                 and object.__getattribute__(value, "_parent") is owner
                 and object.__getattribute__(value, "_key") == key
-                else _CowParamProxy(raw, owner, key)
-            )
+            ):
+                proxy = value
+            else:
+                proxy = _CowParamProxy(raw, owner, key)
             object.__getattribute__(owner, "_child_proxies")[key] = proxy
             super().__setitem__(key, proxy)
 
@@ -4925,7 +4933,10 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
             owner = object.__getattribute__(self, "_owner")
             c = owner._materialize()
             c.children.pop(key, None)
-            object.__getattribute__(owner, "_child_proxies").pop(key, None)
+            removed = object.__getattribute__(owner, "_child_proxies").pop(key, None)
+            if isinstance(removed, _CowParamProxy):
+                object.__setattr__(removed, "_parent", None)
+                object.__setattr__(removed, "_key", None)
             if hasattr(c, "__dict__") and key in c.__dict__:
                 delattr(c, key)
             super().__delitem__(key)
@@ -4934,10 +4945,17 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
             owner = object.__getattribute__(self, "_owner")
             c = owner._materialize()
             c.children.pop(key, None)
-            object.__getattribute__(owner, "_child_proxies").pop(key, None)
+            removed = object.__getattribute__(owner, "_child_proxies").pop(key, None)
+            if isinstance(removed, _CowParamProxy):
+                object.__setattr__(removed, "_parent", None)
+                object.__setattr__(removed, "_key", None)
             if hasattr(c, "__dict__") and key in c.__dict__:
                 delattr(c, key)
-            return super().pop(key, *args)
+            res = super().pop(key, *args)
+            if isinstance(res, _CowParamProxy):
+                object.__setattr__(res, "_parent", None)
+                object.__setattr__(res, "_key", None)
+            return res
 
     class _CowParamProxy(ParameterNode):
         __slots__ = ("_orig", "_parent", "_key", "_cloned")
@@ -5090,31 +5108,29 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
         def _walk(self, path):
             node = self
             for part in path.split("."):
-                idx_i = None
-                base_k = None
-                if part.endswith("]") and "[" in part:
-                    _lb = part.rfind("[")
-                    try:
-                        idx_i = int(part[_lb + 1 : -1])
-                        base_k = part[:_lb]
-                    except ValueError:
-                        idx_i = None
-                if idx_i is not None:
-                    if base_k:
-                        if isinstance(node, _CowParamProxy):
-                            nxt = node._child(base_k)
-                            node = (
-                                nxt
-                                if nxt is not None
-                                else node._materialize().get_child(base_k)
-                            )
-                        else:
-                            node = node.get_child(base_k)
-                    node = (
-                        node._materialize()[idx_i]
-                        if isinstance(node, _CowParamProxy)
-                        else node[idx_i]
-                    )
+                if "[" in part:
+                    # Materialize the target scale child FIRST so delegating
+                    # to Core's own ParameterNode.get_child(part) matches every
+                    # Core-accepted bracket syntax (including e.g. max[3x) while
+                    # guaranteeing all mutations stay isolated from globals.
+                    base_k = part.split("[", 1)[0]
+                    if isinstance(node, _CowParamProxy):
+                        if base_k:
+                            base_ch = node._child(base_k)
+                            if base_ch is not None:
+                                base_ch._materialize()
+                        c_n = node._materialize()
+                        node = (
+                            c_n.get_child(part)
+                            if hasattr(c_n, "get_child")
+                            else getattr(c_n, part)
+                        )
+                    else:
+                        node = (
+                            node.get_child(part)
+                            if hasattr(node, "get_child")
+                            else getattr(node, part)
+                        )
                 else:
                     if isinstance(node, _CowParamProxy):
                         nxt = node._child(part)
@@ -18740,6 +18756,53 @@ def test_batch4_round79_regressions():
     assert float(
         _eitc87.children["moved_max"]("2026-01-01").calc(np.array([0]))[0]
     ) == pytest.approx(777.0, abs=0.01)
+    assert float(
+        system.parameters.gov.irs.credits.eitc.max("2026-01-01").calc(np.array([0]))[0]
+    ) == pytest.approx(_orig_2026_b0, abs=0.01)
+
+    # Round-88 regressions:
+    # (1) Core-accepted non-closing bracket path ("max[3x.amount") stays isolated.
+    _r88_bp = Reform.from_dict(
+        {"gov.irs.credits.eitc.max[3x.amount": {"2026-01-01.2026-12-31": 556}},
+        country_id="us",
+    )
+    _s88_bp = _batch4_sim(
+        reform=_r88_bp,
+        situation={
+            "people": {"p": {"age": {YEAR: 70}}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert float(
+        _s88_bp.tax_benefit_system.parameters.gov.irs.credits.eitc.max(
+            "2026-01-01"
+        ).calc(np.array([3]))[0]
+    ) == pytest.approx(556.0, abs=0.01)
+    assert float(
+        system.parameters.gov.irs.credits.eitc.max("2026-01-01").calc(np.array([3]))[0]
+    ) == pytest.approx(_orig_2026_last, abs=0.01)
+
+    # (2) Updating through retained `moved` reference after pop/reassign updates
+    #     ONLY "moved_max" and never restores "max".
+    class _CowMoveRetainedR88(Reform):
+        def apply(self):
+            eitc_ch = self.parameters.gov.irs.credits.eitc.children
+            moved = eitc_ch.pop("max")
+            eitc_ch["moved_max"] = moved
+            moved.brackets[0].amount.update(period="2026", value=778)
+
+    _s88_mv = _batch4_sim(
+        reform=_CowMoveRetainedR88,
+        situation={
+            "people": {"p": {"age": {YEAR: 70}}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    _eitc88 = _s88_mv.tax_benefit_system.parameters.gov.irs.credits.eitc
+    assert "max" not in _eitc88.children
+    assert float(
+        _eitc88.children["moved_max"]("2026-01-01").calc(np.array([0]))[0]
+    ) == pytest.approx(778.0, abs=0.01)
     assert float(
         system.parameters.gov.irs.credits.eitc.max("2026-01-01").calc(np.array([0]))[0]
     ) == pytest.approx(_orig_2026_b0, abs=0.01)
