@@ -1,0 +1,6 @@
+Source: https://www.nmlegis.gov/Sessions/26%20Regular/final/SB0241.pdf#page=8
+Retrieved: 2026-11-30
+Source PDF SHA-256: 2d65f73f53e96e5425ef65efb14bdf1f8990f05aadc8df0ea6d1b8bbeaaa2da3
+Page 8, Section 4(C)(5), extracted with pdftotext -raw. Line numbers and wrapping removed.
+
+(5) receiving aid from the federal temporary assistance for needy families program;

@@ -10505,6 +10505,31 @@ candidates:
   state: ruled
   note: Monthly periods resolve parameters at the first of the month, so the 60-month threshold first applies in
     October 2026. TheAxiomFoundation/rulespec-us#1956 lists the same choice as an open point.
+- id: us-nm:ccap-tanf-qualifying-status-start-date
+  program: child-care-assistance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Does receipt of TANF qualify a parent for child care assistance from May 20, 2026, before the replacement rule took effect?
+  sources:
+  - kind: statute
+    citation: 2026 New Mexico Laws, Chapter 63 (SB 241), Section 4(C)(5), p. 8
+    url: https://www.nmlegis.gov/Sessions/26%20Regular/final/SB0241.pdf#page=8
+  - kind: regulation
+    citation: 8.9.3.11(H)(2) NMAC, as amended effective November 4, 2025, p. 11
+    url: https://www.nmececd.org/wp-content/uploads/2025/11/8.9.3_integrated_FULL-TEXT.pdf#page=11
+  readings:
+    statute: Receipt of TANF is itself a qualifying status from May 20, 2026.
+    other: Families receiving TANF must verify a TANF-approved activity or have a TANF exemption through September 8, 2026.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/nm/ececd/ccap/eligibility/tanf_receipt_qualifies.yaml
+    - policyengine_us/variables/gov/states/nm/ececd/ccap/eligibility/nm_ccap_activity_eligible.py
+    prs: []
+  state: ruled
+  note: Monthly eligibility first reflects the May 20, 2026 effective date in June 2026.
 - id: us-nm:liheap-plan-income-checklist
   program: liheap
   years:
