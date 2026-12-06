@@ -111,21 +111,77 @@ def _mo_pre2026_month_qual_and_surplus(person, p_m, parameters, branch_name="def
             dtype=bool,
         )
     )
-    hmv = np.maximum(
-        np.asarray(person("medicaid_ltss_home_market_value", p_m), dtype=np.float64),
-        0.0,
+    hmv_c = np.asarray(
+        person("medicaid_ltss_home_market_value_cents", p_m), dtype=np.int64
     )
-    henc = np.maximum(
-        np.asarray(person("medicaid_ltss_home_encumbrances", p_m), dtype=np.float64),
-        0.0,
+    hmv = np.where(
+        hmv_c >= 0,
+        hmv_c.astype(np.float64) / 100.0,
+        np.maximum(
+            np.asarray(
+                person("medicaid_ltss_home_market_value", p_m), dtype=np.float64
+            ),
+            0.0,
+        ),
     )
-    hshr = np.clip(
-        np.asarray(person("medicaid_ltss_home_ownership_share", p_m), dtype=np.float64),
-        0.0,
-        1.0,
+    henc_c = np.asarray(
+        person("medicaid_ltss_home_encumbrances_cents", p_m), dtype=np.int64
+    )
+    henc = np.where(
+        henc_c >= 0,
+        henc_c.astype(np.float64) / 100.0,
+        np.maximum(
+            np.asarray(
+                person("medicaid_ltss_home_encumbrances", p_m), dtype=np.float64
+            ),
+            0.0,
+        ),
+    )
+    hshr_raw = np.asarray(
+        person("medicaid_ltss_home_ownership_share", p_m), dtype=np.float64
+    )
+    hshr_num = np.asarray(
+        person("medicaid_ltss_home_ownership_share_numerator", p_m), dtype=np.int64
+    )
+    hshr_den = np.asarray(
+        person("medicaid_ltss_home_ownership_share_denominator", p_m), dtype=np.int64
+    )
+    has_rat_sh = (hshr_num >= 0) | (hshr_den != 0)
+    valid_rat_sh = (hshr_num >= 0) & (hshr_den > 0) & (hshr_num <= hshr_den)
+    valid_flt_sh = (hshr_raw >= 0.0) & (hshr_raw <= 1.0)
+    valid_sh = np.where(has_rat_sh, valid_rat_sh, valid_flt_sh)
+    hshr = np.where(
+        has_rat_sh,
+        np.where(
+            valid_rat_sh, hshr_num.astype(np.float64) / np.maximum(hshr_den, 1), 1.0
+        ),
+        np.clip(hshr_raw, 0.0, 1.0),
     )
     he_lim_m = float(p_ltc_m.home_equity.minimum_limit)
-    he_ok_m = he_exc_m | (np.maximum(hmv - henc, 0.0) * hshr <= he_lim_m + 1e-6)
+    he_ok_m = he_exc_m | (
+        valid_sh & (np.maximum(hmv - henc, 0.0) * hshr <= he_lim_m + 1e-6)
+    )
+    # Assistance-unit size & non-acute institutional setting (acute hospital
+    # stays and au_size == 0 fail closed in MO and cannot anchor CEC).
+    au_size_m = np.asarray(
+        person("medicaid_ltss_non_delaware_assistance_unit_size", p_m), dtype=np.int32
+    )
+    has_cs_m = np.asarray(person("medicaid_ltss_has_community_spouse", p_m), dtype=bool)
+    mo_both_inst_m = (
+        (person.marital_unit.nb_persons() == 2)
+        & (
+            person.marital_unit.sum(
+                person("medicaid_ltss_setting", p_m)
+                == person("medicaid_ltss_setting", p_m).possible_values.INSTITUTIONAL
+            )
+            == 2
+        )
+        & np.asarray(
+            person.marital_unit("mo_medicaid_ltss_spouses_share_same_room", p_m),
+            dtype=bool,
+        )
+    )
+    au_ok_m = (au_size_m == 1) | ((au_size_m == 2) & (~has_cs_m) & mo_both_inst_m)
     # Income & vendor surplus using MO DSS § 0805.015.10 & § 0815.030.05 rules
     # ($50 PNA; exclude verified VA Aid & Attendance and federal non-income
     # exclusions; honor explicit medicaid_ltss_individual_countable_income /
@@ -328,12 +384,56 @@ def _mo_pre2026_month_qual_and_surplus(person, p_m, parameters, branch_name="def
     qual_m = (
         in_mo_child
         & cat_ok_m
+        & au_ok_m
+        & (~hosp_m)
         & (~mo_short_deem_m)
         & res_ok_m
         & he_ok_m
         & (np.round(eff_s_m, 6) <= np.round(coc_m, 6))
     )
     return qual_m, surplus_m, mid_m
+
+
+def _mo_cec_age_eligible(person, period, branch_name="default"):
+    """Approved SPA MO-24-0001 § B.1 (p. 8): CEC protects children under age 19
+    and extends through the last day of the calendar month in which the child
+    turns 19 — even when the prior month omits explicit monthly_age (e.g., May
+    18.88 -> July 19.04 passes, August 19.12 fails)."""
+    from policyengine_us.tools.ltss_mn_inputs import compute_ltss_month_age
+
+    prev_p = period.offset(-1, "month")
+    cur_age, _ = compute_ltss_month_age(
+        person, period, branch_name=branch_name, calendar_month_attainment=True
+    )
+    prev_age, _ = compute_ltss_month_age(
+        person,
+        prev_p,
+        branch_name=branch_name,
+        calendar_month_attainment=True,
+    )
+    sim_ma = getattr(person, "simulation", None)
+    ma_h = person.get_holder("monthly_age") if sim_ma is not None else None
+    ma_in_ps = (
+        set(ma_h.get_input_periods(branch_name=branch_name))
+        if ma_h is not None
+        else set()
+    )
+    cur_ma_exp = any(p_i.contains(period) for p_i in ma_in_ps)
+    prev_ma_exp = any(p_i.contains(prev_p) for p_i in ma_in_ps)
+    turned_19_this_mo = (
+        (cur_age >= 19.0)
+        & (cur_age < 20.0)
+        & (
+            (prev_age < 19.0)
+            | (
+                cur_ma_exp
+                & (not prev_ma_exp)
+                & (cur_age > 19.0)
+                & (cur_age < (19.0 + (1.0 / 12.0) - 1e-6))
+            )
+        )
+    )
+    return (cur_age < 19.0) | turned_19_this_mo
 
 
 def mo_child_has_active_cec(person, period, parameters):
@@ -349,21 +449,11 @@ def mo_child_has_active_cec(person, period, parameters):
     settings = setting.possible_values
     sim = getattr(person, "simulation", None)
     bn = getattr(sim, "branch_name", "default")
-    cur_age, _ = compute_ltss_month_age(
-        person, period, branch_name=bn, calendar_month_attainment=True
-    )
-    prev_age_cur, _ = compute_ltss_month_age(
-        person,
-        period.offset(-1, "month"),
-        branch_name=bn,
-        calendar_month_attainment=True,
-    )
     # Approved SPA MO-24-0001 § B.1 (p. 8): CEC extends through the last day
     # of the calendar month in which the child turns 19 (including fractional
-    # monthly_age such as 18.95 -> 19.04 -> 19.12 — Batch 13 R15 P1 #8).
-    cec_age_ok = (cur_age < 19) | (
-        (cur_age >= 19) & (cur_age < 20) & (prev_age_cur < 19)
-    )
+    # monthly_age such as May 18.88 -> July 19.04 -> Aug 19.12 even without an
+    # explicit June monthly_age input — Batch 13 R17 P1 #7).
+    cec_age_ok = _mo_cec_age_eligible(person, period, branch_name=bn)
     cand = (state == states.MO) & (setting == settings.INSTITUTIONAL) & cec_age_ok
     if not np.any(cand):
         return np.zeros(person.count, dtype=bool)
@@ -417,8 +507,12 @@ def mo_child_has_active_cec(person, period, parameters):
             pre_q, _, _ = _mo_pre2026_month_qual_and_surplus(
                 person, p_m, parameters, branch_name=bn
             )
-            keep_pre = in_win & pre_q
-            open_pre = need_q & pre_q
+            unw_pre = np.asarray(
+                person("mo_medicaid_ltss_pre_2024_unwinding_enrolled", p_m),
+                dtype=bool,
+            )
+            keep_pre = in_win & (pre_q | unw_pre)
+            open_pre = need_q & (pre_q | unw_pre)
             rem = np.where(keep_pre, rem - 1, np.where(open_pre, 11, 0))
             continue
         new_q = np.zeros(person.count, dtype=bool)
@@ -4669,15 +4763,96 @@ class is_medicaid_ltss_income_eligible(Variable):
             ),
             _recover_cents(ma_ded_bills32),
         )
+        ma_ded_met_now = (ma_ded_bills64 > 0.0) & (
+            np.round(ma_ded_bills64, 6) >= np.round(ma_6mo_ded64, 6)
+        )
+        # 130 CMR 520.031(B) & 520.035 (Batch 13 R17 P1 #5): Once the 6-month
+        # deductible is met in an earlier month of the continuous MA
+        # institutional stay (back = 1..5 for a 6-month deductible period),
+        # eligibility persists through the remainder of that 6-month period
+        # while the deductible does not exceed the satisfied bills.
+        ma_ded_met_prior = np.zeros(person.count, dtype=bool)
+        ma_need_prior_ded = (
+            (state == states.MA)
+            & (setting == settings.INSTITUTIONAL)
+            & (~ma_ded_met_now)
+            & (np.round(ma_ppa64, 6) > np.round(wv_proj_coc64, 6))
+        )
+        if np.any(ma_need_prior_ded) and int(ma_ded_mos) > 1:
+            _ma_sim_d = getattr(person, "simulation", None)
+            _ma_ded_h = (
+                person.get_holder("ma_medicaid_ltss_six_month_deductible_bills")
+                if _ma_sim_d is not None
+                else None
+            )
+            _ma_ded_in_ps = (
+                set(_ma_ded_h.get_input_periods(branch_name=branch_name))
+                if _ma_ded_h is not None
+                else set()
+            )
+            from policyengine_us.tools.ltss_mn_inputs import (
+                _is_reformed_in_tbs as _ma_is_var_ref,
+            )
+
+            _ma_ded_ref = _ma_sim_d is not None and _ma_is_var_ref(
+                _ma_sim_d.tax_benefit_system,
+                "ma_medicaid_ltss_six_month_deductible_bills",
+                period,
+            )
+            if _ma_ded_in_ps or _ma_ded_ref:
+                _still_ma_ded = ma_need_prior_ded.copy()
+                for _ma_back in range(1, int(ma_ded_mos)):
+                    if not np.any(_still_ma_ded):
+                        break
+                    _pm_ma = period.offset(-_ma_back, "month")
+                    _pm_st = person.household("state_code", _pm_ma)
+                    _pm_set = person("medicaid_ltss_setting", _pm_ma)
+                    _still_ma_ded = (
+                        _still_ma_ded
+                        & (_pm_st == states.MA)
+                        & (_pm_set == settings.INSTITUTIONAL)
+                    )
+                    if not np.any(_still_ma_ded):
+                        break
+                    if not _ma_ded_ref and not any(
+                        _dp.contains(_pm_ma) for _dp in _ma_ded_in_ps
+                    ):
+                        continue
+                    _pm_b32 = max_(
+                        person("ma_medicaid_ltss_six_month_deductible_bills", _pm_ma),
+                        0,
+                    )
+                    _pm_bres = person(
+                        "ma_medicaid_ltss_six_month_deductible_bills_precision_residual",
+                        _pm_ma,
+                    )
+                    _pm_b64 = np.where(
+                        _pm_bres != 0,
+                        np.maximum(
+                            np.asarray(_pm_b32, dtype=np.float32).astype(np.float64)
+                            + np.asarray(_pm_bres, dtype=np.float32).astype(np.float64),
+                            0.0,
+                        ),
+                        _recover_cents(_pm_b32),
+                    )
+                    _pm_cand = (
+                        _still_ma_ded
+                        & (_pm_b64 > 0.0)
+                        & (np.round(_pm_b64, 6) >= np.round(ma_6mo_ded64, 6))
+                    )
+                    if np.any(_pm_cand):
+                        _pm_elig = np.asarray(
+                            person("is_medicaid_ltss_income_eligible", _pm_ma),
+                            dtype=bool,
+                        )
+                        ma_ded_met_prior |= _pm_cand & _pm_elig
         ma_institutional_mn_eligible = (
             (state == states.MA)
             & (setting == settings.INSTITUTIONAL)
             & (
                 (np.round(ma_ppa64, 6) <= np.round(wv_proj_coc64, 6))
-                | (
-                    (ma_ded_bills64 > 0.0)
-                    & (np.round(ma_ded_bills64, 6) >= np.round(ma_6mo_ded64, 6))
-                )
+                | ma_ded_met_now
+                | ma_ded_met_prior
             )
         )
         # Minnesota (Minn. Stat. §§ 256B.056 subds. 4(a), 4(f), 5c(b)(2),
@@ -4699,11 +4874,12 @@ class is_medicaid_ltss_income_eligible(Variable):
         # § 2.4.2.5, for an applicant without a community spouse, admission and
         # discharge months use the 100% FPG community MA-ABD income/spenddown
         # standard without a separate $20 general disregard.
-        # Minn. Stat. § 256B.0575 subd. 1(a)(1) & 38 C.F.R. § 3.551(e)(1):
+        # Minn. Stat. § 256B.0575 subd. 1(a)(1), 38 C.F.R. § 3.551(i) & § 3.501(g)(7):
         # Minnesota's improved veterans pension deduction is receipt-based for
-        # a single veteran/surviving spouse with no spouse or VA child (not
-        # restricted to ICF/IID or state Veterans Homes; federal reduction in
-        # an ordinary NF takes effect only after the first full calendar month).
+        # a single veteran/surviving spouse with no spouse or 38 U.S.C. § 101(4)(A)
+        # child (not restricted to ICF/IID or state Veterans Homes; ordinary
+        # Medicaid nursing-facility reduction is governed by 38 C.F.R. § 3.551(i)
+        # with effective-date timing under 38 C.F.R. § 3.501(g)(7)).
         # Candidate: us-mn:medicaid-ltss-improved-va-pension-allowance
         mn_base_pna64 = float(p.mn.medically_needy.personal_needs_allowance)
         mn_imp_va64 = _recover_cents(
@@ -5440,18 +5616,7 @@ class is_medicaid_ltss_income_eligible(Variable):
         # month), an income increase cannot raise the child's vendor surplus
         # during their 12-month continuous eligibility period (decreases still
         # take effect).
-        _mo_cur_age_cal, _ = compute_ltss_month_age(
-            person, period, branch_name=branch_name, calendar_month_attainment=True
-        )
-        _mo_prev_age_cur, _ = compute_ltss_month_age(
-            person,
-            period.offset(-1, "month"),
-            branch_name=branch_name,
-            calendar_month_attainment=True,
-        )
-        mo_cec_age_ok = (_mo_cur_age_cal < 19) | (
-            (_mo_cur_age_cal >= 19) & (_mo_cur_age_cal < 20) & (_mo_prev_age_cur < 19)
-        )
+        mo_cec_age_ok = _mo_cec_age_eligible(person, period, branch_name=branch_name)
         mo_cec_child = (
             (state == states.MO)
             & (setting == settings.INSTITUTIONAL)
@@ -5542,8 +5707,14 @@ class is_medicaid_ltss_income_eligible(Variable):
                             person, _p_mo, parameters, branch_name=branch_name
                         )
                     )
-                    _keep_pre = _in_existing_win & _pre_q_mo
-                    _open_pre = _step_active & (~_in_existing_win) & _pre_q_mo
+                    _unw_pre_mo = np.asarray(
+                        person("mo_medicaid_ltss_pre_2024_unwinding_enrolled", _p_mo),
+                        dtype=bool,
+                    )
+                    _keep_pre = _in_existing_win & (_pre_q_mo | _unw_pre_mo)
+                    _open_pre = (
+                        _step_active & (~_in_existing_win) & (_pre_q_mo | _unw_pre_mo)
+                    )
                     _in_win_update = (
                         _keep_pre & (~_prev_mid) & np.isfinite(_p_mo_surplus)
                     )

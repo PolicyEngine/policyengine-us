@@ -10,11 +10,17 @@ class ma_medicaid_ltss_is_month_of_separation_from_parents(Variable):
     documentation = (
         "Whether an unmarried Massachusetts institutional applicant under age "
         "18 is in the calendar month of admission/separation from the parental "
-        "home, during which parental income and assets remain deemed under "
-        "130 CMR 520.002(B)(3) (modeled as fail-closed UNMODELED). Resets to "
-        "False in unspecified months."
+        "home. Under M.G.L. c. 118E § 25 (disregarding parental income and "
+        "resources for institutionalized minors regardless of the 130 CMR "
+        "520.002(B)(3) administrative calendar-month lag; logged as "
+        "us-ma:medicaid-ltss-separation-month-minor-parental-deeming), the "
+        "screen follows the statute and continues routing the minor to "
+        "INSTITUTIONAL_MEDICALLY_NEEDY. Resets to False in unspecified months."
     )
-    reference = "https://www.sec.state.ma.us/reg_pub/pdf/100/130520.pdf#page=2"
+    reference = (
+        "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter118E/Section25",
+        "https://www.sec.state.ma.us/reg_pub/pdf/100/130520.pdf#page=2",
+    )
 
     def formula(person, period, parameters):
         return False

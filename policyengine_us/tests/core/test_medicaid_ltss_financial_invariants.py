@@ -13798,6 +13798,231 @@ def test_batch13_ma_mn_mo_invariants():
         ) == pytest.approx(_r15_base27, abs=0.02)
     del sim_r16_roll, sim_r16_roll_rel
 
+    # Round-17 P1 #1: per-person SSDI export preserves other person's annual SSDI
+    # when one person has monthly (Jan-only or Oct-only) constructor SSDI.
+    sim_r17_2p_jan = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {"2026": 70, "2027": 71},
+                    "social_security_disability": {"2026-01": 1_000},
+                    "medicaid_ltss_setting": {
+                        "2026-02": "INSTITUTIONAL",
+                        "2027-01": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {
+                        "2026-02": "NONE",
+                        "2027-01": "NONE",
+                    },
+                },
+                "p2": {
+                    "age": {"2026": 70, "2027": 71},
+                    "social_security_disability": {"2026": 12_000},
+                    "medicaid_ltss_setting": {
+                        "2026-02": "INSTITUTIONAL",
+                        "2027-01": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {
+                        "2026-02": "NONE",
+                        "2027-01": "NONE",
+                    },
+                },
+            },
+            "households": {
+                "h1": {
+                    "members": ["p1", "p2"],
+                    "state_code": {"2026": "MA", "2027": "MA"},
+                }
+            },
+        }
+    )
+    sim_r17_2p_jan_rel = reload_source_inputs(export_source_inputs(sim_r17_2p_jan))
+    assert float(
+        sim_r17_2p_jan_rel.calculate(
+            "medicaid_ltss_individual_countable_income", "2026-02"
+        )[1]
+    ) == pytest.approx(1_000.0, abs=0.02)
+    assert float(
+        sim_r17_2p_jan_rel.calculate(
+            "medicaid_ltss_individual_countable_income", "2027-01"
+        )[1]
+    ) == pytest.approx(_r15_base27, abs=0.02)
+
+    sim_r17_2p_oct = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {"2026": 70},
+                    "social_security_disability": {"2026-10": 2_000},
+                    "medicaid_ltss_setting": {"2026-10": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-10": "NONE"},
+                },
+                "p2": {
+                    "age": {"2026": 70},
+                    "social_security_disability": {"2026": 12_000},
+                    "medicaid_ltss_setting": {"2026-10": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-10": "NONE"},
+                },
+            },
+            "households": {
+                "h1": {"members": ["p1", "p2"], "state_code": {"2026": "MA"}}
+            },
+        }
+    )
+    sim_r17_2p_oct_rel = reload_source_inputs(export_source_inputs(sim_r17_2p_oct))
+    assert list(
+        sim_r17_2p_oct_rel.calculate(
+            "medicaid_ltss_individual_countable_income", "2026-10"
+        )
+    ) == pytest.approx([2_000.0, 1_000.0], abs=0.02)
+
+    # Round-17 P1 #2: arithmetic string constructor SSDI survives export/reload.
+    sim_r17_expr = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {"2026": 70},
+                    "social_security_disability": {"2026-10": "1000 + 1000"},
+                    "medicaid_ltss_setting": {"2026-10": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-10": "NONE"},
+                }
+            },
+            "households": {"h1": {"members": ["p1"], "state_code": {"2026": "MA"}}},
+        }
+    )
+    sim_r17_expr_rel = reload_source_inputs(export_source_inputs(sim_r17_expr))
+    assert float(
+        sim_r17_expr_rel.calculate(
+            "medicaid_ltss_individual_countable_income", "2026-10"
+        )[0]
+    ) == pytest.approx(2_000.0, abs=0.02)
+
+    # Round-17 P1 #3: covering annual delete_arrays suppresses monthly SSDI on reload.
+    sim_r17_del = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {"2026": 70},
+                    "social_security_disability": {"2026-10": 2_000},
+                    "medicaid_ltss_setting": {"2026-10": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-10": "NONE"},
+                }
+            },
+            "households": {"h1": {"members": ["p1"], "state_code": {"2026": "MA"}}},
+        }
+    )
+    sim_r17_del.delete_arrays("social_security_disability", "2026")
+    sim_r17_del_rel = reload_source_inputs(export_source_inputs(sim_r17_del))
+    assert float(
+        sim_r17_del_rel.calculate(
+            "medicaid_ltss_individual_countable_income", "2026-10"
+        )[0]
+    ) == pytest.approx(0.0, abs=0.01)
+
+    # Round-17 P1 #4: standalone reported rolling-year SSDI (year:2026-10) works
+    # in Oct & Nov, AND combining annual SSDI + Oct set_input + -0.5 benefit lever
+    # yields $527.93 in Jan 2027 both pre- and post-reload.
+    sim_r17_roll = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {"2026": 70, "2027": 71},
+                    "social_security_disability_reported": {"year:2026-10": 12_000},
+                    "medicaid_ltss_setting": {
+                        "2026-10": "INSTITUTIONAL",
+                        "2026-11": "INSTITUTIONAL",
+                        "2027-01": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {
+                        "2026-10": "NONE",
+                        "2026-11": "NONE",
+                        "2027-01": "NONE",
+                    },
+                }
+            },
+            "households": {
+                "h1": {
+                    "members": ["p1"],
+                    "state_code": {"2026": "MA", "2027": "MA"},
+                }
+            },
+        }
+    )
+    assert float(
+        sim_r17_roll.calculate("medicaid_ltss_individual_countable_income", "2026-10")[
+            0
+        ]
+    ) == pytest.approx(1_000.0, abs=0.02)
+    assert float(
+        sim_r17_roll.calculate("medicaid_ltss_individual_countable_income", "2026-11")[
+            0
+        ]
+    ) == pytest.approx(1_000.0, abs=0.02)
+
+    from policyengine_core.reforms import Reform as _ReformR17
+
+    _ref_r17_ssdi = _ReformR17.from_dict(
+        {
+            "gov.contrib.ssa.benefit_levers.across_the_board.rate": {
+                "2027-01-01.2100-12-31": -0.5
+            },
+            "gov.contrib.ssa.benefit_levers.across_the_board.start_year": {
+                "2027-01-01.2100-12-31": 2027
+            },
+        },
+        country_id="us",
+    )
+    sim_r17_lev = Simulation(
+        reform=_ref_r17_ssdi,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {"2026": 70, "2027": 71},
+                    "social_security_disability_reported": {"2026": 12_000},
+                    "medicaid_ltss_setting": {
+                        "2026-10": "INSTITUTIONAL",
+                        "2027-01": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {
+                        "2026-10": "NONE",
+                        "2027-01": "NONE",
+                    },
+                }
+            },
+            "households": {
+                "h1": {
+                    "members": ["p1"],
+                    "state_code": {"2026": "MA", "2027": "MA"},
+                }
+            },
+        },
+    )
+    sim_r17_lev.set_input("social_security_disability", "2026-10", [2_000.0])
+    assert float(
+        sim_r17_lev.calculate("medicaid_ltss_individual_countable_income", "2027-01")[0]
+    ) == pytest.approx(_r15_base27 * 0.5, abs=0.02)
+    sim_r17_lev_rel = reload_source_inputs(
+        export_source_inputs(sim_r17_lev), reform=_ref_r17_ssdi
+    )
+    assert float(
+        sim_r17_lev_rel.calculate(
+            "medicaid_ltss_individual_countable_income", "2027-01"
+        )[0]
+    ) == pytest.approx(_r15_base27 * 0.5, abs=0.02)
+    del (
+        sim_r17_2p_jan,
+        sim_r17_2p_jan_rel,
+        sim_r17_2p_oct,
+        sim_r17_2p_oct_rel,
+        sim_r17_expr,
+        sim_r17_expr_rel,
+        sim_r17_del,
+        sim_r17_del_rel,
+        sim_r17_roll,
+        sim_r17_lev,
+        sim_r17_lev_rel,
+    )
+
     del (
         sim_r13_rew,
         sim_r13_mo_old,

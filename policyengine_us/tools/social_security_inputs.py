@@ -1293,6 +1293,7 @@ def export_source_inputs(simulation):
     _synth_ssdi_slots = set()
     _gen_roll_slots = set()
     _indep_rep_slots = set()
+    _runtime_ssdi_set_periods = set()
     _cur_exp_s = simulation
     _seen_exp_s = set()
     while _cur_exp_s is not None and id(_cur_exp_s) not in _seen_exp_s:
@@ -1313,17 +1314,66 @@ def export_source_inputs(simulation):
             for _sbn, _svn, _sp in _ss_set_e:
                 if _sbn == _cbn_e and _svn == "social_security_disability_reported":
                     _indep_rep_slots.add(_sp)
+                elif _sbn == _cbn_e and _svn == "social_security_disability":
+                    _runtime_ssdi_set_periods.add(_sp)
         _cur_exp_s = getattr(_cur_exp_s, "parent_branch", None) or getattr(
             _cur_exp_s, "parent", None
         )
-    # Batch 13 R16 P1 #3 & #4: Inspect constructor situation_input so:
-    # (a) constructor-only monthly public SSDI entries (e.g. "2026-10": 2000)
-    #     suppress their synthetic year:2026-10 physical slot and re-export
-    #     as "2026-10" instead of turning into a rolling year, and
-    # (b) genuine constructor social_security_disability_reported rolling-year
-    #     entries (e.g. "year:2026-10": 12000) are preserved even after a
-    #     runtime public "2026-10" SSDI override.
+
+    def _eval_ssdi_ctor_val(_raw_v):
+        import ast as _ss_ast
+        import numbers as _ss_num
+        import operator as _ss_op
+
+        if isinstance(_raw_v, _ss_num.Real) and not isinstance(_raw_v, bool):
+            return float(_raw_v)
+        if isinstance(_raw_v, str):
+            try:
+                return float(_raw_v)
+            except ValueError:
+                pass
+            _ops = {
+                _ss_ast.Add: _ss_op.add,
+                _ss_ast.Sub: _ss_op.sub,
+                _ss_ast.Mult: _ss_op.mul,
+                _ss_ast.Div: _ss_op.truediv,
+                _ss_ast.FloorDiv: _ss_op.floordiv,
+                _ss_ast.Mod: _ss_op.mod,
+                _ss_ast.Pow: _ss_op.pow,
+            }
+            _uops = {_ss_ast.UAdd: _ss_op.pos, _ss_ast.USub: _ss_op.neg}
+
+            def _ev(node):
+                if isinstance(node, _ss_ast.Expression):
+                    return _ev(node.body)
+                if (
+                    isinstance(node, _ss_ast.Constant)
+                    and isinstance(node.value, _ss_num.Real)
+                    and not isinstance(node.value, bool)
+                ):
+                    return float(node.value)
+                if isinstance(node, _ss_ast.UnaryOp) and type(node.op) in _uops:
+                    return float(_uops[type(node.op)](_ev(node.operand)))
+                if isinstance(node, _ss_ast.BinOp) and type(node.op) in _ops:
+                    return float(_ops[type(node.op)](_ev(node.left), _ev(node.right)))
+                raise ValueError("Unsupported constructor expression")
+
+            return float(_ev(_ss_ast.parse(_raw_v, mode="eval")))
+        return float(_raw_v)
+
+    # Batch 13 R16/R17 P1 #1-#3: Inspect constructor situation_input so:
+    # (a) constructor-only monthly and annual public SSDI entries are exported
+    #     per person into `sources["people"]` (preserving Person 2's annual
+    #     benefit alongside Person 1's monthly benefit without 0.0 overwrites),
+    # (b) constructor arithmetic expressions (e.g. "1000 + 1000") evaluate
+    #     cleanly via AST parsing,
+    # (c) deletions of a covering year (e.g. delete_arrays("...", "2026"))
+    #     suppress covered constructor monthly entries (e.g. "2026-10"), and
+    # (d) genuine constructor social_security_disability_reported entries
+    #     (e.g. "year:2026-10": 12000) are preserved even after a runtime
+    #     public "2026-10" SSDI override.
     _sit_ctor_monthly_ssdi = {}
+    _sit_ctor_year_ssdi = {}
     _sit_exp_in = getattr(simulation, "situation_input", None)
     if isinstance(_sit_exp_in, dict) and isinstance(_sit_exp_in.get("people"), dict):
         from policyengine_core import periods as _ss_exp_periods
@@ -1350,35 +1400,59 @@ def export_source_inputs(simulation):
                         _pp = _ss_exp_periods.period(str(_pk))
                     except Exception:
                         continue
+                    _ev_pv = _eval_ssdi_ctor_val(_pv)
                     if _pp.unit == _ss_exp_periods.MONTH and int(_pp.size) == 1:
                         _p_syn = _ss_exp_periods.Period(
                             (_ss_exp_periods.YEAR, _pp.start, 1)
                         )
                         _synth_ssdi_slots.add(_p_syn)
                         _sit_ctor_monthly_ssdi.setdefault(str(_pp), {})[_ep_name] = (
-                            float(_pv)
+                            _ev_pv
                         )
-                    elif _pp.unit == _ss_exp_periods.YEAR and (
-                        _pp.start != _pp.this_year.start or int(_pp.size) > 1
-                    ):
-                        _gen_roll_slots.add(_pp)
+                    elif _pp.unit == _ss_exp_periods.YEAR:
+                        _sit_ctor_year_ssdi.setdefault(str(_pp), {})[_ep_name] = _ev_pv
+                        if _pp.start != _pp.this_year.start or int(_pp.size) > 1:
+                            _gen_roll_slots.add(_pp)
+    _use_per_person_ctor_ssdi = bool(_sit_ctor_monthly_ssdi)
+    _ctor_year_period_objs = set()
+    if _sit_ctor_year_ssdi:
+        from policyengine_core import periods as _ss_exp_periods2
+
+        for _cyk in _sit_ctor_year_ssdi:
+            try:
+                _ctor_year_period_objs.add(_ss_exp_periods2.period(_cyk))
+            except Exception:
+                pass
     for name, variable in simulation.tax_benefit_system.variables.items():
         for period in simulation._get_set_input_periods(name):
-            # Never export synthetic physical year:YYYY-MM slots (or their
-            # auto-copied social_security_disability_reported mirrors) created
-            # solely to back a single-month SSDI override (which is exported
-            # below as YYYY-MM from _ltss_ssdi_exact_inputs — Batch 13 R15 P1 #3).
-            if (
-                name
-                in ("social_security_disability", "social_security_disability_reported")
-                and period in _synth_ssdi_slots
-                and period not in _gen_roll_slots
-                and (
-                    name == "social_security_disability"
-                    or period not in _indep_rep_slots
-                )
+            # Never export synthetic physical year:YYYY-MM slots (or collided
+            # constructor annual slots when another person has a monthly SSDI
+            # constructor entry — those are exported per-person into `sources`
+            # below so Person 2's annual benefit is never dropped or zeroed).
+            if name in (
+                "social_security_disability",
+                "social_security_disability_reported",
             ):
-                continue
+                _is_synth_skip = (
+                    period in _synth_ssdi_slots
+                    and period not in _runtime_ssdi_set_periods
+                    and (period not in _gen_roll_slots or _use_per_person_ctor_ssdi)
+                    and (
+                        name == "social_security_disability"
+                        or period not in _indep_rep_slots
+                    )
+                )
+                _is_ctor_yr_skip = (
+                    _use_per_person_ctor_ssdi
+                    and period in _ctor_year_period_objs
+                    and period not in _runtime_ssdi_set_periods
+                    and (
+                        name == "social_security_disability"
+                        or period not in _indep_rep_slots
+                    )
+                )
+                if _is_synth_skip or _is_ctor_yr_skip:
+                    continue
             values = simulation._get_recorded_input_array(name, period)
             if values is None:
                 continue
@@ -1390,48 +1464,62 @@ def export_source_inputs(simulation):
                     source.setdefault(name, {})[str(period)] = values[index]
             else:
                 overrides.setdefault(name, {})[str(period)] = values
-    # Re-export constructor-only monthly SSDI inputs as YYYY-MM (unless deleted
-    # or superseded by a runtime override below) so snapshot reload preserves
-    # single-month semantics rather than converting to rolling year:YYYY-MM.
+    # Re-export constructor-supplied monthly (and any coexisting constructor
+    # annual/rolling-year) SSDI inputs per-person into `sources["people"]`
+    # (unless covered by a deletion such as delete_arrays(..., "2026")) so
+    # snapshot reload preserves single-month semantics AND other people's
+    # annual benefits identically without whole-entity 0.0 overwrites.
     if (
-        _sit_ctor_monthly_ssdi
+        _use_per_person_ctor_ssdi
         and "social_security_disability" in simulation.tax_benefit_system.variables
     ):
         _ssdi_v_c = simulation.tax_benefit_system.variables[
             "social_security_disability"
         ]
         if not getattr(_ssdi_v_c, "is_neutralized", False):
-            _del_ssdi_exp = set()
+            from policyengine_core import periods as _ss_del_periods
+
+            _del_ssdi_periods = []
             _cur_ds = simulation
-            while _cur_ds is not None:
+            _seen_ds = set()
+            while _cur_ds is not None and id(_cur_ds) not in _seen_ds:
+                _seen_ds.add(id(_cur_ds))
                 _dm_e = getattr(_cur_ds, "_ltss_ssdi_deleted_periods", None)
                 if isinstance(_dm_e, set):
                     _b_ds = getattr(_cur_ds, "branch_name", "default")
                     for _dbn, _dp in _dm_e:
                         if _dbn == _b_ds:
-                            _del_ssdi_exp.add(str(_dp))
+                            _del_ssdi_periods.append(_dp)
                 _cur_ds = getattr(_cur_ds, "parent_branch", None) or getattr(
                     _cur_ds, "parent", None
                 )
-            for _m_str, _m_map in _sit_ctor_monthly_ssdi.items():
-                if _m_str in _del_ssdi_exp:
-                    continue
-                if _ssdi_v_c.is_input_variable():
+
+            def _is_del_ctor_p(_p_str):
+                try:
+                    _p_chk = _ss_del_periods.period(_p_str)
+                except Exception:
+                    return False
+                return any(
+                    _dp == _p_chk
+                    or (_dp.start <= _p_chk.start and _dp.stop >= _p_chk.stop)
+                    for _dp in _del_ssdi_periods
+                )
+
+            for _ctor_map in (_sit_ctor_year_ssdi, _sit_ctor_monthly_ssdi):
+                for _p_str, _m_map in _ctor_map.items():
+                    if _is_del_ctor_p(_p_str):
+                        continue
+                    try:
+                        _p_obj_c = _ss_del_periods.period(_p_str)
+                    except Exception:
+                        _p_obj_c = None
+                    if _p_obj_c is not None and _p_obj_c in _runtime_ssdi_set_periods:
+                        continue
                     for _en_m, _ev_m in _m_map.items():
                         if _en_m in sources.get("people", {}):
                             sources["people"][_en_m].setdefault(
                                 "social_security_disability", {}
-                            )[_m_str] = _ev_m
-                else:
-                    import numpy as _np_ss_c
-
-                    _arr_c = _np_ss_c.array(
-                        [float(_m_map.get(en, 0.0)) for en in names["person"]],
-                        dtype=_np_ss_c.float32,
-                    )
-                    overrides.setdefault("social_security_disability", {})[_m_str] = (
-                        _arr_c
-                    )
+                            )[_p_str] = _ev_m
     # Include runtime monthly SSDI overrides stored by LTSS hooks so
     # export_source_inputs / reload_source_inputs preserves them identically.
     ssdi_exact = getattr(simulation, "_ltss_ssdi_exact_inputs", None)

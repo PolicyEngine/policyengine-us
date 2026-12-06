@@ -681,6 +681,7 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
         if isinstance(getattr(sim, "situation_input", None), dict)
         else {}
     )
+    _indep_rep_ps_vis = set()
     if sit_ppl_rep and len(pids) == n_p:
         for i_r, pid_r in enumerate(pids):
             pd_r = sit_ppl_rep.get(pid_r)
@@ -695,37 +696,92 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
                         pr_k = pe_periods.period(str(kr_raw))
                     except Exception:
                         continue
+                    _indep_rep_ps_vis.add(pr_k)
                     if pr_k.start <= year.stop:
                         has_indep_rep_le_yr[i_r] = True
-                        break
             elif rep_spec is not None:
                 has_indep_rep_le_yr[i_r] = True
     for s_obj_r in _exact_src_objs:
         ss_set_r = getattr(s_obj_r, "_ltss_ss_set_inputs", None)
         if isinstance(ss_set_r, set):
             for s_bn_r, s_vn_r, s_p_r in ss_set_r:
-                if (
-                    s_vn_r == "social_security_disability_reported"
-                    and (
-                        s_bn_r in vis_bns
-                        or getattr(sim, "_ltss_ssdi_fork_initialized", False)
-                    )
-                    and s_p_r.start <= year.stop
+                if s_vn_r == "social_security_disability_reported" and (
+                    s_bn_r in vis_bns
+                    or getattr(sim, "_ltss_ssdi_fork_initialized", False)
                 ):
-                    has_indep_rep_le_yr[:] = True
-                    break
+                    _indep_rep_ps_vis.add(s_p_r)
+                    if s_p_r.start <= year.stop:
+                        has_indep_rep_le_yr[:] = True
     _rep_h_fb = (
         person.get_holder("social_security_disability_reported")
         if sim is not None
         and "social_security_disability_reported" in sim.tax_benefit_system.variables
         else None
     )
+
+    def _apply_ssdi_benefit_levers(val_arr, yr_p):
+        out_v = val_arr
+        for _bf_name in (
+            "social_security_disability_joint_cola_factor",
+            "social_security_disability_pia_ratio_factor",
+            "social_security_across_the_board_factor",
+            "social_security_disability_payable_factor",
+        ):
+            if _bf_name in sim.tax_benefit_system.variables:
+                out_v = out_v * np.asarray(person(_bf_name, yr_p), dtype=np.float64)
+        return out_v
+
+    # Batch 13 R17 P1 #4: Honor genuine rolling-year social_security_disability_reported
+    # periods covering `period` (e.g., standalone Oct-start `year:2026-10: 12000`
+    # queried in Oct/Nov 2026 or Jan 2027) AND apply SSA benefit-lever factors
+    # (and COLA uprating when crossing into a later calendar year such as Jan 2027).
+    if _rep_h_fb is not None:
+        _rep_roll_cand = [
+            p_r
+            for p_r in _rep_h_fb.get_input_periods(branch_name=branch_name)
+            if p_r.unit == pe_periods.YEAR
+            and (p_r.start != p_r.this_year.start or int(p_r.size) > 1)
+            and (p_r not in mo_phys_slots_vis or p_r in _indep_rep_ps_vis)
+            and p_r not in deleted_ssdi_ps
+            and p_r.start <= period.start
+            and p_r.stop >= period.stop
+        ]
+        for p_rr in sorted(_rep_roll_cand, key=lambda x: x.start, reverse=True):
+            rr_arr = _rep_h_fb.get_array(p_rr, branch_name=branch_name)
+            if rr_arr is None:
+                continue
+            rr_val64 = _rec_cents(rr_arr)
+            if p_rr.start.year != year.start.year:
+                rep_v_rr = sim.tax_benefit_system.variables.get(
+                    "social_security_disability_reported"
+                )
+                up_path_rr = (
+                    getattr(rep_v_rr, "uprating", None) if rep_v_rr else None
+                ) or getattr(ssdi_h.variable, "uprating", None)
+                if up_path_rr:
+                    try:
+                        p_up_rr = sim.tax_benefit_system.parameters.get_child(
+                            up_path_rr
+                        )
+                        v_to_rr = float(p_up_rr(year.start))
+                        v_from_rr = float(p_up_rr(p_rr.start))
+                        if v_from_rr != 0.0:
+                            rr_val64 = rr_val64 * (v_to_rr / v_from_rr)
+                    except Exception:
+                        pass
+            rr_val64 = _apply_ssdi_benefit_levers(rr_val64, year)
+            rr_mo = rr_val64 / (12.0 * max(int(p_rr.size), 1))
+            unm_rr = ~month_mask & ~roll_mask & ~cal_mask & (rr_val64 != 0.0)
+            if np.any(unm_rr):
+                roll_val = np.where(unm_rr, rr_mo, roll_val)
+                roll_mask |= unm_rr
+
     _rep_in_ps_le_yr = (
         [
             p_r
             for p_r in _rep_h_fb.get_input_periods(branch_name=branch_name)
             if p_r.start <= year.stop
-            and p_r not in mo_phys_slots_vis
+            and (p_r not in mo_phys_slots_vis or p_r in _indep_rep_ps_vis)
             and p_r not in deleted_ssdi_ps
         ]
         if _rep_h_fb is not None
@@ -777,30 +833,19 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
                                 gen_val64 = gen_val64 * (v_to / v_from)
                         except Exception:
                             pass
-                # Batch 13 R16 P1 #2: When falling back to reported annual SSDI
-                # (social_security_disability_reported), apply the same SSA
-                # benefit-lever factors used by social_security_disability.py
-                # so reforms (e.g. a 0.5 benefit factor in 2027) are honored.
+                # Batch 13 R16/R17 P1 #4: When falling back to reported annual
+                # SSDI, apply SSA benefit-lever factors so reforms (e.g. 0.5
+                # benefit factor in 2027) are honored identically.
                 if h_gen is _rep_h_fb:
-                    for _bf_name in (
-                        "social_security_disability_joint_cola_factor",
-                        "social_security_disability_pia_ratio_factor",
-                        "social_security_across_the_board_factor",
-                        "social_security_disability_payable_factor",
-                    ):
-                        if _bf_name in sim.tax_benefit_system.variables:
-                            gen_val64 = gen_val64 * np.asarray(
-                                person(_bf_name, year), dtype=np.float64
-                            )
+                    gen_val64 = _apply_ssdi_benefit_levers(gen_val64, year)
                 ann_fb = np.where(need_fallback, gen_val64 / 12.0, 0.0)
             else:
                 ann_fb = np.zeros(n_p, dtype=np.float64)
         elif _mo_phys_shadows_ssdi:
-            ann_fb = np.where(
-                need_fallback,
-                _rec_cents(person("social_security_disability_reported", year)) / 12.0,
-                0.0,
+            rep_fb64 = _apply_ssdi_benefit_levers(
+                _rec_cents(person("social_security_disability_reported", year)), year
             )
+            ann_fb = np.where(need_fallback, rep_fb64 / 12.0, 0.0)
         else:
             ann_fb = np.where(
                 need_fallback,
