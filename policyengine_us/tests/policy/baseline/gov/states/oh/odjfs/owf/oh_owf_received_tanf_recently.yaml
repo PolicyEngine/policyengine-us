@@ -1,0 +1,97 @@
+- name: Out-of-state TANF in December does not waive Ohio's initial test
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 11_400}
+      child: {age: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        receives_tanf: {2025-12: true, 2026-01: false}
+        oh_owf_application_date: "2026-01-01"
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: MI, 2026: OH}
+  output:
+    # Without prior OWF, $11,400 / 12 = $950 exceeds $21,150 x 50% / 12 = $881.25.
+    oh_owf_received_tanf_recently: false
+    oh_owf_income_eligible: false
+    oh_owf_eligible: false
+    oh_owf: 0
+    tanf_if_takes_up: {2026: 0}
+
+- name: Reapplication qualifies on the fourth-month deadline and fails the next day
+  period: 2026-01
+  input:
+    people:
+      on_time_parent: {age: 35, employment_income_before_lsr: 11_400}
+      on_time_child: {age: 5}
+      late_parent: {age: 35, employment_income_before_lsr: 11_400}
+      late_child: {age: 5}
+    spm_units:
+      on_time:
+        members: [on_time_parent, on_time_child]
+        oh_owf_cessation_date: "2025-09-15"
+        oh_owf_application_date: "2026-01-15"
+      late:
+        members: [late_parent, late_child]
+        oh_owf_cessation_date: "2025-09-15"
+        oh_owf_application_date: "2026-01-16"
+    households:
+      on_time: {members: [on_time_parent, on_time_child], state_code: OH}
+      late: {members: [late_parent, late_child], state_code: OH}
+  output:
+    # September 15 + 4 months = January 15.
+    # ($950 - $250) x 50% = $350 < $521, but $950 > the $881.25 initial limit.
+    spm_units:
+      on_time:
+        oh_owf_received_tanf_recently: true
+        oh_owf_income_eligible: true
+      late:
+        oh_owf_received_tanf_recently: false
+        oh_owf_income_eligible: false
+
+- name: A shorter deadline month ends on its last day
+  period: 2026-02
+  input:
+    state_code: {2026: OH}
+    oh_owf_cessation_date: {2026-02: "2025-10-31", 2026-03: "2025-10-31"}
+    oh_owf_application_date: {2026-02: "2026-02-28", 2026-03: "2026-03-01"}
+  output:
+    # October 31 + 4 months ends on February 28. March 1 is one day late.
+    oh_owf_received_tanf_recently: {2026-02: true, 2026-03: false}
+
+- name: The four-month rule applies on its September 2013 effective date
+  period: 2013-09
+  input:
+    people:
+      before: {age: 35}
+      effective: {age: 35}
+      after: {age: 35}
+    spm_units:
+      before:
+        members: [before]
+        oh_owf_application_date: "2013-09-28"
+        oh_owf_cessation_date: "2013-08-15"
+      effective:
+        members: [effective]
+        oh_owf_application_date: "2013-09-29"
+        oh_owf_cessation_date: "2013-08-15"
+      after:
+        members: [after]
+        oh_owf_application_date: "2013-09-30"
+        oh_owf_cessation_date: "2013-08-15"
+    households:
+      before: {members: [before], state_code: {2013: OH}}
+      effective: {members: [effective], state_code: {2013: OH}}
+      after: {members: [after], state_code: {2013: OH}}
+  output:
+    # August 15 + 4 months = December 15. The modeled window starts September 29.
+    spm_units:
+      before:
+        oh_owf_received_tanf_recently: false
+      effective:
+        oh_owf_received_tanf_recently: true
+      after:
+        oh_owf_received_tanf_recently: true
