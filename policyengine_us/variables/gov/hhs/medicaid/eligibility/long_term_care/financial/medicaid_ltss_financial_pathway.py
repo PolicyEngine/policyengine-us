@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.ltss_inputs import (
+    ltss_formula_returned_none as _ltss_formula_returned_none,
+)
 
 
 class MedicaidLTSSFinancialPathway(Enum):
@@ -213,9 +216,14 @@ class medicaid_ltss_financial_pathway(Variable):
             else None
         )
         hosp_has_formula = hosp_var is not None and (
-            hosp_var.get_formula(period) is not None
-            or getattr(hosp_var, "adds", None) is not None
+            getattr(hosp_var, "adds", None) is not None
             or getattr(hosp_var, "subtracts", None) is not None
+            or (
+                hosp_var.get_formula(period) is not None
+                and not _ltss_formula_returned_none(
+                    getattr(person, "simulation", None), hosp_holder, period
+                )
+            )
         )
         hosp_has_period_input = (
             hosp_has_formula
@@ -368,7 +376,13 @@ class medicaid_ltss_financial_pathway(Variable):
         # of the month (social_security_birth_day == 1); under p. 67, parental
         # resources are exempt beginning in the month of birth if an infant
         # remains institutionalized/hospitalized in the following month.
-        monthly_age = person("monthly_age", period)
+        _raw_monthly_age = person("monthly_age", period)
+        _annual_age = person("age", period.this_year)
+        monthly_age = where(
+            (_raw_monthly_age == 0) & (_annual_age > 0),
+            _annual_age,
+            _raw_monthly_age,
+        )
         in_birth_month_exempt = (
             (state == states.IN)
             & (monthly_age == 0)
@@ -411,7 +425,7 @@ class medicaid_ltss_financial_pathway(Variable):
             "medicaid_ltss_is_temporary_hospitalization_from_icf_iid",
             period,
         )
-        person_age = person("monthly_age", period)
+        person_age = monthly_age
         az_temp_hosp_from_qualifying_ltss_setting = (
             is_temp_hosp_from_ltss_facility
             | person(

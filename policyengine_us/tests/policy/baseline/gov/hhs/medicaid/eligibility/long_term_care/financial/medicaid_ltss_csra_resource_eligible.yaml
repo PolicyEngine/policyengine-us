@@ -4366,3 +4366,242 @@
       2030-07: [false, true, false, false, false]
     medicaid_ltss_home_equity_eligible:
       2029-07: [true, true, true, true, true]
+
+- name: Batch 4 Round-74 — CO 2030 float64 federal transfer cap without float32 truncation, NM pre-MCCA / Sept 1989 static policy vectors, and AZ exact-cent resource boundaries.
+  input:
+    people:
+      co_2030_exact_2000_pass:
+        # P2 #6: 2030 CO no prior award -> federal cap $179,274.82 in float64 ($181,274.82 - $179,274.82 = $2,000.00 -> PASS).
+        age: {2030: 75}
+        is_ssi_aged_blind_disabled: {2030: true}
+        medicaid_ltss_setting: {2030-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2030-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2030-07: 1}
+        medicaid_ltss_has_community_spouse: {2030-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2030-07: false}
+        medicaid_ltss_countable_resources_cents: {2030-07: 18_127_482}
+        medicaid_ltss_csra_resources_awaiting_transfer: {2030-07: 179_274.82}
+      co_2030_1c_over_fail:
+        age: {2030: 75}
+        is_ssi_aged_blind_disabled: {2030: true}
+        medicaid_ltss_setting: {2030-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2030-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2030-07: 1}
+        medicaid_ltss_has_community_spouse: {2030-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2030-07: false}
+        medicaid_ltss_countable_resources_cents: {2030-07: 18_127_483}
+        medicaid_ltss_csra_resources_awaiting_transfer: {2030-07: 179_274.82}
+      nm_modern_sep30_1989:
+        age: {1989: 38, 2026: 75}
+        is_ssi_aged_blind_disabled: {1989: true, 2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {1989-09: true, 2026-07: false}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {1989-09: 80_000}
+        medicaid_ltss_countable_resources: {2026-07: 2_000}
+      nm_pre_sep30_flag_fail:
+        age: {1989: 38, 2026: 75}
+        is_ssi_aged_blind_disabled: {1989: true, 2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {1989-09: true, 2026-07: false}
+        nm_medicaid_ltss_pre_sept_30_1989_institutionalization: {2026-07: true}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {1989-09: 80_000}
+        medicaid_ltss_countable_resources: {2026-07: 2_000}
+      nm_pre_init_2000_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        nm_medicaid_ltss_pre_sept_30_1989_institutionalization: {2026-07: true}
+        medicaid_ltss_countable_resources: {2026-07: 2_000}
+      nm_pre_init_1999_99_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        nm_medicaid_ltss_pre_sept_30_1989_institutionalization: {2026-07: true}
+        medicaid_ltss_countable_resources: {2026-07: 1_999.99}
+      nm_span89_floor_30k:
+        age: {1989: 38, 2026: 75}
+        is_ssi_aged_blind_disabled: {1989: true, 2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {"month:1989-09:5": true, 2026-07: false}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {"month:1989-09:5": 40_000.01}
+      az_single_cents_over_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_countable_resources: {2026-07: 2_000}
+        medicaid_ltss_countable_resources_cents: {2026-07: 200_001}
+      az_cont_cents_over_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 264_000}
+        medicaid_ltss_csra_resources_awaiting_transfer: {2026-07: 132_000}
+        medicaid_ltss_countable_resources: {2026-07: 134_000}
+        medicaid_ltss_countable_resources_cents: {2026-07: 13_400_001}
+    marital_units:
+      m_co1: {members: [co_2030_exact_2000_pass]}
+      m_co2: {members: [co_2030_1c_over_fail]}
+      m_nm1: {members: [nm_modern_sep30_1989]}
+      m_nm2: {members: [nm_pre_sep30_flag_fail]}
+      m_nm3: {members: [nm_pre_init_2000_fail]}
+      m_nm4: {members: [nm_pre_init_1999_99_pass]}
+      m_nm5: {members: [nm_span89_floor_30k]}
+      m_az1: {members: [az_single_cents_over_fail]}
+      m_az2: {members: [az_cont_cents_over_fail]}
+    households:
+      h_co: {members: [co_2030_exact_2000_pass, co_2030_1c_over_fail], state_code: {2030: CO}}
+      h_nm:
+        members:
+          - nm_modern_sep30_1989
+          - nm_pre_sep30_flag_fail
+          - nm_pre_init_2000_fail
+          - nm_pre_init_1999_99_pass
+          - nm_span89_floor_30k
+        state_code: {1989: NM, 2026: NM}
+      h_az: {members: [az_single_cents_over_fail, az_cont_cents_over_fail], state_code: {2026: AZ}}
+  output:
+    medicaid_ltss_csra_resource_eligible:
+      2030-07: [true, false, false, false, false, false, false, false, false]
+      2026-07: [false, false, true, false, false, true, true, false, false]
+    medicaid_ltss_csra:
+      2026-07: [0, 0, 40_000, 0, 0, 0, 30_000, 0, 132_000]
+
+- name: Batch 4 Round-74 — NM pre-MCCA individual-resource and marital-status static policy vectors.
+  period: 2026-07
+  input:
+    people:
+      nm_pre_split_app_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        nm_medicaid_ltss_pre_sept_30_1989_institutionalization: {2026-07: true}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_000}
+      nm_pre_split_sp:
+        age: {2026: 74}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_000}
+      nm_diff_fac_app_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: false}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        nm_medicaid_ltss_pre_sept_30_1989_institutionalization: {2026-07: true}
+        medicaid_ltss_individual_countable_resources: {2026-07: 2_000}
+      nm_diff_fac_sp:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: false}
+      nm_widowed_2000_pass:
+        age: {2026: 88}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: false}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false}
+        nm_medicaid_ltss_pre_sept_30_1989_institutionalization: {2026-07: true}
+        medicaid_ltss_individual_countable_resources: {2026-07: 2_000}
+      nm_sep_married_fail:
+        age: {2026: 88}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: false}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false}
+        nm_medicaid_ltss_pre_sept_30_1989_institutionalization: {2026-07: true}
+        medicaid_ltss_individual_countable_resources: {2026-07: 2_000}
+      nm_shared_fam_widow_pass:
+        age: {2026: 88}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: false}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false}
+        nm_medicaid_ltss_pre_sept_30_1989_institutionalization: {2026-07: true}
+        medicaid_ltss_individual_countable_resources: {2026-07: 2_000}
+      nm_shared_fam_h: {age: {2026: 55}}
+      nm_shared_fam_w: {age: {2026: 54}}
+      nm_married_dep_fail:
+        age: {2026: 88}
+        is_ssi_aged_blind_disabled: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: false}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false}
+        nm_medicaid_ltss_pre_sept_30_1989_institutionalization: {2026-07: true}
+        medicaid_ltss_individual_countable_resources: {2026-07: 2_000}
+    families:
+      f_nm6: {members: [nm_pre_split_app_pass, nm_pre_split_sp]}
+      f_nm7: {members: [nm_diff_fac_app_fail, nm_diff_fac_sp]}
+      f_nm8: {members: [nm_widowed_2000_pass]}
+      f_nm9: {members: [nm_sep_married_fail], is_married: {2026: true}}
+      f_nm10: {members: [nm_shared_fam_widow_pass, nm_shared_fam_h, nm_shared_fam_w], is_married: {2026: true}}
+      f_nm11: {members: [nm_married_dep_fail], is_married: {2026: true}}
+    marital_units:
+      m_nm6: {members: [nm_pre_split_app_pass, nm_pre_split_sp]}
+      m_nm7: {members: [nm_diff_fac_app_fail, nm_diff_fac_sp]}
+      m_nm8: {members: [nm_widowed_2000_pass]}
+      m_nm9: {members: [nm_sep_married_fail]}
+      m_nm10a: {members: [nm_shared_fam_widow_pass]}
+      m_nm10b: {members: [nm_shared_fam_h, nm_shared_fam_w]}
+      m_nm11: {members: [nm_married_dep_fail]}
+    tax_units:
+      t_nm6: {members: [nm_pre_split_app_pass, nm_pre_split_sp]}
+      t_nm7: {members: [nm_diff_fac_app_fail, nm_diff_fac_sp]}
+      t_nm8: {members: [nm_widowed_2000_pass]}
+      t_nm9: {members: [nm_sep_married_fail]}
+      t_nm10a: {members: [nm_shared_fam_widow_pass]}
+      t_nm10b: {members: [nm_shared_fam_h, nm_shared_fam_w]}
+      t_nm11: {members: [nm_married_dep_fail]}
+    households:
+      h_nm:
+        members:
+          - nm_pre_split_app_pass
+          - nm_pre_split_sp
+          - nm_diff_fac_app_fail
+          - nm_diff_fac_sp
+          - nm_widowed_2000_pass
+          - nm_sep_married_fail
+          - nm_shared_fam_widow_pass
+          - nm_shared_fam_h
+          - nm_shared_fam_w
+          - nm_married_dep_fail
+        state_code: {2026: NM}
+  output:
+    medicaid_ltss_csra_resource_eligible: [true, false, false, true, true, false, true, false, false, false]

@@ -1586,3 +1586,65 @@
   output:
     medicaid_ltss_financial_pathway: [SPECIAL_INCOME, UNMODELED, UNMODELED]
     is_medicaid_ltss_financial_threshold_eligible: [true, false, false]
+
+- name: Batch 4 Round-74 — AZ mixed-population sparse monthly_age preserves annual age for omitted IMD transfers, and GA post-admission same-facility couple remains SPECIAL_INCOME.
+  period: 2026-07
+  input:
+    people:
+      az_imd_21_explicit_ma_pass:
+        # P2 #5: Explicit July monthly_age=21 with continuation -> SPECIAL_INCOME.
+        age: {2026: 21}
+        monthly_age: {2026-07: 21}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true}
+        medicaid_ltss_is_temporary_hospitalization_from_imd: {2026-07: true}
+        az_medicaid_ltss_imd_continuing_from_before_age_21: {2026-07: true}
+      az_imd_21_omitted_ma_no_cont_fail:
+        # P2 #5: Omitted monthly_age must NOT default to 0 and admit a 21yo without continuation.
+        age: {2026: 21}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true}
+        medicaid_ltss_is_temporary_hospitalization_from_imd: {2026-07: true}
+        az_medicaid_ltss_imd_continuing_from_before_age_21: {2026-07: false}
+      az_imd_22_omitted_ma_cont_fail:
+        # P2 #5: Omitted monthly_age must NOT default to 0 and admit a 22yo even with continuation=true.
+        age: {2026: 22}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true}
+        medicaid_ltss_is_temporary_hospitalization_from_imd: {2026-07: true}
+        az_medicaid_ltss_imd_continuing_from_before_age_21: {2026-07: true}
+      ga_same_fac_a:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_000}
+      ga_same_fac_b:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_000}
+    marital_units:
+      m1: {members: [az_imd_21_explicit_ma_pass]}
+      m2: {members: [az_imd_21_omitted_ma_no_cont_fail]}
+      m3: {members: [az_imd_22_omitted_ma_cont_fail]}
+      m4:
+        members: [ga_same_fac_a, ga_same_fac_b]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: {2026-07: true}
+    households:
+      h_az: {members: [az_imd_21_explicit_ma_pass, az_imd_21_omitted_ma_no_cont_fail, az_imd_22_omitted_ma_cont_fail], state_code: {2026: AZ}}
+      h_ga: {members: [ga_same_fac_a, ga_same_fac_b], state_code: {2026: GA}}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, UNMODELED, UNMODELED, SPECIAL_INCOME, SPECIAL_INCOME]

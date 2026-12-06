@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.ltss_inputs import (
+    ltss_formula_returned_none as _ltss_formula_returned_none,
+)
 
 
 class medicaid_ltss_qit_adjusted_unearned_income(Variable):
@@ -110,15 +113,18 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
 
         def _month_scoped_batch3(var_name, raw_values):
             sim = getattr(person, "simulation", None)
+            holder = person.get_holder(var_name) if sim is not None else None
             if sim is not None:
                 v_obj = sim.tax_benefit_system.variables.get(var_name)
                 if v_obj is not None and (
-                    v_obj.get_formula(period) is not None
-                    or getattr(v_obj, "adds", None) is not None
+                    getattr(v_obj, "adds", None) is not None
                     or getattr(v_obj, "subtracts", None) is not None
+                    or (
+                        v_obj.get_formula(period) is not None
+                        and not _ltss_formula_returned_none(sim, holder, period)
+                    )
                 ):
                     return raw_values
-            holder = person.get_holder(var_name) if sim is not None else None
             input_periods = (
                 holder.get_input_periods(branch_name=branch_name)
                 if holder is not None

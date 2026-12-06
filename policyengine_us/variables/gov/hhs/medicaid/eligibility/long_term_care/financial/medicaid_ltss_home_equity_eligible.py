@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.ltss_inputs import (
+    ltss_formula_returned_none as _ltss_formula_returned_none,
+)
 
 
 class medicaid_ltss_home_equity_eligible(Variable):
@@ -274,10 +277,14 @@ class medicaid_ltss_home_equity_eligible(Variable):
             if sim is None:
                 return False
             v_obj = sim.tax_benefit_system.variables.get(var_name)
+            h_obj = person.get_holder(var_name)
             return v_obj is not None and (
-                v_obj.get_formula(period) is not None
-                or getattr(v_obj, "adds", None) is not None
+                getattr(v_obj, "adds", None) is not None
                 or getattr(v_obj, "subtracts", None) is not None
+                or (
+                    v_obj.get_formula(period) is not None
+                    and not _ltss_formula_returned_none(sim, h_obj, period)
+                )
             )
 
         if sim is not None:

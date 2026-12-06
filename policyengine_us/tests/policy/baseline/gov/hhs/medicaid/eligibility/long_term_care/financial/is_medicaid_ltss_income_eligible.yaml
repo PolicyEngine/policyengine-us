@@ -5515,3 +5515,126 @@
       - SPECIAL_INCOME
       - UNMODELED
     is_medicaid_ltss_income_eligible: [false, false, true, false, false, true, false]
+
+- name: Batch 4 Round-74 — AZ June-only interest/dividend reports do not leak into July annual selectors or public monthly outputs at the $2,982 cap, plus migrated static policy vectors.
+  period: 2026-07
+  input:
+    people:
+      az_jun_int_cap_2982_pass:
+        # P2 #3: $2,982/mo pension + $72,000.01 taxable & $72,000.01 tax-exempt annual interest + June-only $200 report -> July stays exact $2,982 & eligible=true; public interest_income = $12,000.00.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        pension_income: {2026: 35_784}
+        taxable_interest_income: {2026: 72_000.01}
+        tax_exempt_interest_income: {2026: 72_000.01}
+        medicaid_ltss_reported_interest_income: {2026-06: 200}
+      az_jun_div_cap_2982_pass:
+        # P2 #3 symmetric dividend check: July stays exact $2,982 & eligible=true; public dividend_income = $12,000.00.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        pension_income: {2026: 35_784}
+        qualified_dividend_income: {2026: 72_000.01}
+        non_qualified_dividend_income: {2026: 72_000.01}
+        medicaid_ltss_reported_dividend_income: {2026-06: 200}
+      nm_singleton_married_cp_2500:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        nm_medicaid_ltss_is_married: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 4_000}
+        medicaid_ltss_community_spouse_countable_income: {2026-07: 1_000}
+      az_jun_hosp_qit_no_carry:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_is_hospital_inpatient: {2026-06: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_gross_earned_income: {2026-07: 3_100}
+        medicaid_ltss_earned_income_deposited_to_qit: {2026-06: 200}
+        medicaid_ltss_countable_resources: {2026-07: 2_000}
+      tn_jun_hosp_qit_no_carry:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_is_hospital_inpatient: {2026-06: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_gross_earned_income: {2026-07: 3_100}
+        medicaid_ltss_earned_income_deposited_to_qit: {2026-06: 200}
+        medicaid_ltss_countable_resources: {2026-07: 2_000}
+        medicaid_ltss_home_market_value: {2026-07: 800_000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+      nm_jun_hosp_qit_no_carry:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_is_hospital_inpatient: {2026-06: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_gross_earned_income: {2026-07: 3_100}
+        medicaid_ltss_earned_income_deposited_to_qit: {2026-06: 200}
+        medicaid_ltss_countable_resources: {2026-07: 2_000}
+        medicaid_ltss_home_market_value: {2026-07: 800_000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+    marital_units:
+      m1: {members: [az_jun_int_cap_2982_pass]}
+      m2: {members: [az_jun_div_cap_2982_pass]}
+      m6: {members: [nm_singleton_married_cp_2500]}
+      m7: {members: [az_jun_hosp_qit_no_carry]}
+      m8: {members: [tn_jun_hosp_qit_no_carry]}
+      m9: {members: [nm_jun_hosp_qit_no_carry]}
+    households:
+      h_az: {members: [az_jun_int_cap_2982_pass, az_jun_div_cap_2982_pass, az_jun_hosp_qit_no_carry], state_code: {2026: AZ}}
+      h_nm: {members: [nm_singleton_married_cp_2500, nm_jun_hosp_qit_no_carry], state_code: {2026: NM}}
+      h_tn: {members: [tn_jun_hosp_qit_no_carry], state_code: {2026: TN}}
+  output:
+    medicaid_ltss_interest_income: [12_000.00, 0, 0, 0, 0, 0]
+    medicaid_ltss_dividend_income: [0, 12_000.00, 0, 0, 0, 0]
+    medicaid_ltss_individual_countable_income: [2_982, 2_982, 2_500, 3_100, 3_100, 3_100]
+    medicaid_ltss_home_equity_eligible: [true, true, true, true, false, false]
+    is_medicaid_ltss_income_eligible: [true, true, true, false, false, false]
+
+- name: Batch 4 Round-74 — Annual ssi_unearned_income override on one applicant does not erase unrelated applicants' annual taxable private pensions.
+  period: 2026-07
+  input:
+    people:
+      ga_ssi_unearned_ov_1000:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        ssi_unearned_income: {2026: 12_000}
+      de_pension_3480_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        taxable_private_pension_income: {2026: 42_000}
+      az_pension_3500_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        taxable_private_pension_income: {2026: 42_000}
+    marital_units:
+      m1: {members: [ga_ssi_unearned_ov_1000]}
+      m2: {members: [de_pension_3480_fail]}
+      m3: {members: [az_pension_3500_fail]}
+    households:
+      h_ga: {members: [ga_ssi_unearned_ov_1000], state_code: {2026: GA}}
+      h_de: {members: [de_pension_3480_fail], state_code: {2026: DE}}
+      h_az: {members: [az_pension_3500_fail], state_code: {2026: AZ}}
+  output:
+    medicaid_ltss_individual_countable_income: [1_000, 3_480, 3_500]
+    is_medicaid_ltss_income_eligible: [true, false, false]
