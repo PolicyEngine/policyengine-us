@@ -277,3 +277,13 @@
     age_spouse: 35
   output:
     or_standard_deduction: 5_820
+
+# 2026 Form OR-40 Instructions, Table 5: $4,685 for head of household.
+- name: 2026 head of household filer who is not blind and not at the age threshold
+  period: 2026
+  input:
+    state_code: OR
+    filing_status: HEAD_OF_HOUSEHOLD
+    age_head: 35
+  output:
+    or_standard_deduction: 4_685
