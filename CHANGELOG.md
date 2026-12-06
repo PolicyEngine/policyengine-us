@@ -1,3 +1,10 @@
+## [2.168.3] - 2026-12-06
+
+### Changed
+
+- Parameterize the CCDF duration-of-care hour thresholds and give the Idaho Child Care Program its own 25-hour full-time threshold.
+
+
 ## [2.168.2] - 2026-12-06
 
 ### Changed
