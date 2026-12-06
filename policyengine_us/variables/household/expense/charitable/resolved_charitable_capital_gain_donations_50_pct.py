@@ -26,5 +26,5 @@ class resolved_charitable_capital_gain_donations_50_pct(Variable):
         return where(
             cg_50_explicit > 0,
             cg_50_explicit,
-            max_(0, cg_total - cg_to_non_50),
+            max_(0, cg_total - max_(0, cg_to_non_50)),
         )

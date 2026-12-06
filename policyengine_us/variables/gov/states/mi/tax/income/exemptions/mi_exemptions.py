@@ -56,11 +56,7 @@ class mi_exemptions(Variable):
         ) * p.personal
         dependent_filer_exemptions = dependent_filers * p.dependent_on_other_return
 
-        dependent_taxpayer = tax_unit(
-            "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
-        )
-        own_dependents = max_(tax_unit("tax_unit_size", period) - filers, 0)
-        dependent_exemptions = where(dependent_taxpayer, 0, own_dependents) * p.personal
+        dependent_exemptions = tax_unit("mi_dependent_exemptions", period)
 
         # Total exemptions
         return (
