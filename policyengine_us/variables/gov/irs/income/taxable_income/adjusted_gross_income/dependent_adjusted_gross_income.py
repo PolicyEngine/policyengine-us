@@ -47,9 +47,12 @@ class dependent_adjusted_gross_income(Variable):
         excluded_unemployment_compensation = max_(
             0, received - person("taxable_unemployment_compensation", period)
         )
-        return (
+        agi = (
             income
             - excluded_unemployment_compensation
             - add(person, period, deductions)
             + taxable_social_security
         )
+        if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
+            agi = agi + person("basic_income_person", period)
+        return agi

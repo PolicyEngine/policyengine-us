@@ -278,3 +278,68 @@
     dependent_taxable_income: [0, 3_600]
     dependent_net_unearned_income: [0, 2_200]
     dependent_income_tax: [0, 330]
+
+- name: Taxable per-person $1,500 basic income taxes children on their own returns, not parents' AGI (2027 TX)
+  period: 2027
+  input:
+    gov.contrib.ubi_center.basic_income.amount.person.flat: 1_500
+    gov.contrib.ubi_center.basic_income.taxable: true
+    people:
+      parent_1:
+        age: 38
+        employment_income: 50_000
+        is_tax_unit_head: true
+      parent_2:
+        age: 37
+        is_tax_unit_spouse: true
+      child_1:
+        age: 8
+        is_tax_unit_dependent: true
+      child_2:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent_1, parent_2, child_1, child_2]
+    households:
+      household:
+        members: [parent_1, parent_2, child_1, child_2]
+        state_code: TX
+  output:
+    basic_income: 6_000
+    basic_income_person: [1_500, 1_500, 1_500, 1_500]
+    filer_basic_income: 3_000
+    # Parents' AGI includes only their own $3,000, not the children's $3,000.
+    adjusted_gross_income: 53_000
+    dependent_adjusted_gross_income: [0, 0, 1_500, 1_500]
+    dependent_taxable_income: [0, 0, 100, 100]
+    dependent_income_tax: [0, 0, 10, 10]
+    medicaid_person_is_required_to_file: [true, true, true, true]
+
+- name: Taxable per-person $3,800 basic income triggers Form 8615 Kiddie Tax for child (2027 TX)
+  period: 2027
+  input:
+    gov.contrib.ubi_center.basic_income.amount.person.flat: 3_800
+    gov.contrib.ubi_center.basic_income.taxable: true
+    people:
+      parent:
+        age: 40
+        employment_income: 110_000
+        is_tax_unit_head: true
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    basic_income: 7_600
+    filer_basic_income: 3_800
+    adjusted_gross_income: 113_800
+    dependent_adjusted_gross_income: [0, 3_800]
+    dependent_net_unearned_income: [0, 1_000]
+    dependent_income_tax: [0, 360]
