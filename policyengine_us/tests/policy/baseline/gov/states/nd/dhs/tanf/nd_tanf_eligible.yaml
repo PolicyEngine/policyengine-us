@@ -150,3 +150,38 @@
   output:
     # Both parent (LPR) and child (citizen) meet immigration requirements
     nd_tanf_eligible: true
+
+- name: Two children receive SSI and there is no eligible child or pregnancy
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child1: {age: {2026: 8}, ssi: 100}
+      child2: {age: {2026: 6}, receives_ssi: true}
+    households:
+      home: {members: [parent, child1, child2], state_code: {2026: ND}}
+  output:
+    # Two SSI children leave zero eligible children. The sole-child exception fails.
+    nd_tanf_standard_of_need: 523
+    nd_tanf_eligible: false
+    nd_tanf: 0
+
+- name: An 18-year-old secondary student on SSI is the only child
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 35}, tax_unit_role_input: {2026: HEAD}}
+      child:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        tax_unit_role_input: {2026: DEPENDENT}
+        ssi: 100
+    tax_units:
+      tax: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    # Age 18 fails the under-18 exception: no issued grant.
+    nd_tanf_standard_of_need: 523
+    nd_tanf_eligible: false
+    nd_tanf: 0
