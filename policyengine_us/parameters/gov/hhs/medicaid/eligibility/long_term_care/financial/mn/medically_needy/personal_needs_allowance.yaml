@@ -1,0 +1,12 @@
+description: Monthly clothing and personal needs allowance for Minnesota Medical Assistance institutional residents (Minn. Stat. § 256B.35 subd. 1, CPI/SSA COLA-indexed annually to whole dollars; MN DHS EPM Appendix F; 2027 $137 = round($132 * 1.036) per SSA 2027 3.6% COLA).
+values:
+  2025-01-01: 128
+  2026-01-01: 132
+  2027-01-01: 137
+metadata:
+  unit: currency-USD
+  period: month
+  label: Minnesota Medicaid LTSS clothing and personal needs allowance
+  reference:
+    - title: Minn. Stat. § 256B.35 subd. 1 — Personal Needs Allowance (CPI-indexed)
+      href: https://www.revisor.mn.gov/statutes/cite/256B.35

@@ -1,0 +1,89 @@
+Source: Mo. Rev. Stat. § 208.010 — https://revisor.mo.gov/main/OneSection.aspx?section=208.010 ; 13 CSR 40-8.020 — https://www.sos.mo.gov/CMSImages/AdRules/csr/current/13csr/13c40-8.pdf#page=2 ; MO DSS MHABD Manual §§ 0805.015.30, 0815.030.15, Appendix B, Appendix J, Appendix K — https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/appendix-b-maintenance-standards-for-allotments/ ; https://dssmanuals.mo.gov/wp-content/uploads/2022/07/mhabd-appendix-j.pdf ; MO DSS Family MO HealthNet MAGI Manual § 1805.070.00 — https://dssmanuals.mo.gov/family-mo-healthnet-magi/1805-000-00/1805-070-00/ ; 42 C.F.R. § 435.926 — https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-J/section-435.926 ; MO DMH ME Codes Explained — https://dmh.mo.gov/medicaid-eligibility/understanding-types-medicaid/me-codes/explained ; Approved SPA MO-23-0030 — https://www.medicaid.gov/sites/default/files/2024-01/MO-23-0030.pdf#page=7 ; Approved SPA MO-24-0001 — https://www.medicaid.gov/medicaid/spa/downloads/MO-24-0001.pdf#page=8 ; Palmer v. Missouri Division of Family Services, 793 S.W.2d 354 (Mo. Ct. App. 1990) — https://static.case.law/sw2d/793/cases/0354-01.json
+Extraction: Verbatim text extracted via HTTP GET HTML-to-text, eCFR API XML-to-text, pypdf, and Harvard Caselaw Access Project JSON from official Missouri Revisor, SOS CSR, DSS Manuals, DMH, eCFR, Medicaid.gov SPA PDFs, and published Missouri Court of Appeals reporter archives on 2026-12-05 and 2026-12-06. No editorial commentary.
+
+=== Mo. Rev. Stat. § 208.010.2(7) (Resource Limits, "not to exceed" Boundary & Annual CPI-U Indexing, verbatim) ===
+"(7) In the case of MO HealthNet blind claimants, MO HealthNet aged claimants, and MO HealthNet permanent and total disability claimants, starting in fiscal year 2018, owns or possesses resources not to exceed two thousand dollars; provided, however, that if such person is married and living with spouse, he or she, or they, individually or jointly, may own resources not to exceed four thousand dollars except for medical savings accounts and independent living accounts as defined and limited under subsection 3 of section 208.146. These resource limits shall be increased annually by one thousand dollars and two thousand dollars respectively until the sum of resources reach the amount of five thousand dollars and ten thousand dollars respectively by fiscal year 2021. Beginning in fiscal year 2022 and each successive fiscal year thereafter, the division shall measure the cost-of-living percentage increase, if any, as of the preceding July over the level as of July of the immediately preceding year of the Consumer Price Index for All Urban Consumers or successor index published by the U.S. Department of Labor or its successor agency, and the sum of resources allowed under this subdivision shall be modified accordingly to reflect any increases in the cost-of-living, with the amount of the resource limit rounded to the nearest five cents;"
+
+=== 13 CSR 40-8.020(4)(B)-(C) (Missouri Code of State Regulations Asset Boundary Language, verbatim) ===
+"(B) Effective July 1, 2017, a household is not eligible for MHABD, regardless of whether eligibility is determined based on age, blindness, or permanent and total disability, if it has countable assets at or in excess of the following limits: ...
+(C) Effective July 1, 2021 (Fiscal Year 2022), the asset limit identified in section (4) of this rule shall increase every July thereafter at the same rate as the increase in the cost-of-living percentage of the Consumer Price Index for All Urban Consumers (CPI-U), or its successor, as determined by the U.S. Department of Labor. The asset limit shall be rounded to the nearest five cents (5¢)."
+
+=== MO DMH ME Codes Explained (FY 2026 Agency Resource Row, verbatim) ===
+"Available resource limit (effective 7/1/25) is $6,068.80 for a single individual, $12,137.55 for a married couple"
+
+=== MO DSS MHABD Manual § 0805.015.30 (Unearned Income, verbatim) ===
+"Gross unearned income is the total amount of all non-excluded, unearned income, including gross unearned income from income producing property minus any overhead expenses such as taxes and insurance. ... Possible sources of unearned income include but are not limited to: ... Interest income ... Property rental ... Income from stocks, bonds, investments, trusts ..."
+
+=== MO DSS MHABD Manual § 0815.030.15 (Effective Date of Surplus, verbatim) ===
+"The effective date of the participant's surplus must always be the first day of a month. If the participant was in the facility on the first day of the month of request, the surplus is effective on the first day of that month. If the participant was not in the facility on the first day of the month of request, the surplus is effective the first day of the following month."
+
+=== MO DSS MHABD Appendix J (11/2026, p. 3 of 4, verbatim table rows) ===
+Vendor Care - in a nursing facility, institution for the intellectually disabled, or mental or psychiatric hospital
+Vendor Surplus Calculation | Resource Maximum | Effective Date
+All income paid to the facility as surplus minus $50 personal needs allowance and allowable deductions: medical insurance premiums, allotments, child support | $6,220.50 after Division of Assets | 07-01-26
+
+Other numbers used for Vendor and HCB calculations
+Spousal share - used to determine Division of Assets | Available assets | Effective Date
+Minimum | $32,532 | 01-01-26
+Maximum | $162,660 | 01-01-26
+
+Allotment of income - used to determine allotments to a community spouse or dependents | Monthly amount | Effective Date
+Minimum monthly maintenance needs allowance (MMMNA) | $2,705.00 | 07-01-26
+Maximum MMMNA | $4,066.50 | 01-01-26
+Maximum allocation to a child | $497.00 | 01-01-26
+
+Shelter Expenses - used to determine allotments to a community spouse
+Allowable Expense | Monthly limit | Effective Date
+Shelter standard | $812 | 07-01-26
+Utility standard | $527 | 10-01-26
+Telephone standard | $84 | 10-01-26
+
+Maximum home equity - For Vendor, HCB, or PACE | Asset Maximum | Effective Date
+| $752,000 | 01-01-26
+
+=== MO DSS MHABD Appendix B (Maintenance Standards for Allotments, verbatim top rows) ===
+EFFECTIVE DATE | MINIMUM MAINTENANCE | SHELTER STANDARD | UTILITY STANDARD | TELEPHONE STANDARD | MAXIMUM MAINTENANCE
+01-01-25 | $2555.00 | $767.00 | $495.00 | $79.00 | $3948.00
+10-01-24 | $2555.00 | $767.00 | $495.00 | $79.00 | $3854.00
+07-01-24 | $2555.00 | $767.00 | $475.00 | $76.00 | $3854.00
+
+=== MO DSS MHABD Appendix K (07/2026, p. 4 of 6, Vendor Care row, verbatim) ===
+Program: Vendor Care in a: Nursing facility; Institution for the intellectually disabled; State mental hospital (if age 65 or older); Psychiatric hospital (if under age 22)
+Resource limits: "Individual: $6,220.50" ; "Couple: $12,441.00, if both are institutionalized or Division of Assets (see bottom of chart for Division of Assets information)"
+
+=== MO DSS MHABD Manual § 0815.030.20 (Changes in Surplus Amount — Continuous Eligibility for Children, verbatim) ===
+"Continuous Eligibility for Children (CEC) must be applied to eligible participants under the age of 19. A child's surplus amount cannot be increased during their Continuous Eligibility period."
+
+=== Mo. Rev. Stat. § 208.152.11 (Certified Sheltered-Workshop Extended-Employment Earnings Exclusion, verbatim) ===
+"11. Any income earned by individuals eligible for certified extended employment at a sheltered workshop under chapter 178 shall not be considered as income for purposes of determining eligibility under this section."
+
+=== MO DSS MHABD Manual § 0815.030.05 (Vendor Surplus Income Exclusions, verbatim) ===
+"Exclude the following as income: All income exclusions in 0805.015.10 Income Exclusions. Income from employment in a sheltered workshop or income from employment as a patient worker at sub-minimum wage in an institution, per the Fair Labor Standards Act (Section 14, Regulation 29 CFR 529)."
+
+=== Approved SPA MO-23-0030 §§ C.5, D.5 (pp. 7-8, effective Jan. 1, 2024, verbatim) ===
+Section C. Types of More Restrictive Requirements Used (p. 7):
+"[ ] 5. The state uses more restrictive requirements with respect to financial responsibility of relatives." (unchecked)
+Section D. More Restrictive Requirements with Respect to Income, Item 5 (p. 8):
+"Blind: 1. Does not have parents, living in Missouri, nor a sighted spouse who can provide support. 2. Does not publicly solicit alms."
+
+=== Palmer v. Missouri Division of Family Services, 793 S.W.2d 354 (Mo. Ct. App. May 1, 1990) (Harvard CAP static.case.law/sw2d/793/cases/0354-01.json, verbatim) ===
+"The Director held that Mr. Palmer was indeed married and living with Mrs. Palmer, and that Mrs. Palmer's $10,000 made Mr. Palmer ineligible for medical assistance. In determining that Mr. Palmer was 'living with' Mrs. Palmer, the Director applied a definition of 'living together' that was first adopted by the legislature in 1981, and which was not in the statute on December 31, 1973. That definition is found in section 208.010.1, RSMo Supp. 1989, and provides: '‘Living together’ for the purpose of this chapter is defined as including a husband and wife separated for the purpose of obtaining medical care or nursing home care_' That definition is inapplicable to the case before us, since it was not in the statute December 31, 1973. Presumably this definition was enacted into law in response to Garner v. Missouri Division of Family Services, 591 S.W.2d 27 (Mo.App.1979), which had rejected a similar definition adopted by the Director."
+
+=== 42 C.F.R. § 435.926 (Continuous Eligibility for Children, eCFR 2026-01-01, verbatim) ===
+"§ 435.926 Continuous eligibility for children. (a) Basis. This section implements section 1902(e)(12) of the Act. (b) Eligibility. The agency must provide continuous eligibility for the period specified in paragraph (c) of this section for an individual who is: (1) Under age 19; and (2) Eligible and enrolled for mandatory or optional coverage under the State plan in accordance with subpart B or C of this part. (c) Continuous eligibility period. (1) The length of the continuous eligibility period is 12 months. (2) A continuous eligibility period begins on the effective date of the individual's eligibility under § 435.915 or most recent redetermination or renewal of eligibility under § 435.916 and ends after the period specified by the agency under paragraph (c)(1) of this section. (d) Applicability. A child's eligibility may not be terminated during a continuous eligibility period, regardless of any changes in circumstances, unless: (1) The child attains age 19; (2) The child or child's representative requests a voluntary termination of eligibility; (3) The child ceases to be a resident of the State; (4) The agency determines that eligibility was erroneously granted at the most recent determination, redetermination or renewal of eligibility because of agency error or fraud, abuse, or perjury attributed to the child or the child's representative; or (5) The child dies."
+
+=== MO DSS Family MO HealthNet MAGI Manual § 1805.070.00 (Continuous Eligibility for Children, IM-22 April 11, 2024, verbatim) ===
+"Effective January 1, 2024 all children active on MO HealthNet (MHN) have continuous eligibility at their current level of care (LOC) or better until the household is due for an annual renewal. At the annual renewal, staff will make a new eligibility determination and a new CEC period will begin if the child remains eligible. Children are defined as being under 19 years of age. A child’s CEC period ends at 11:59 pm the day before the child’s 19th birthday."
+
+=== Approved SPA MO-24-0001 § B.1 (p. 8, Approval Date 03/15/2024, Effective Date 1/1/2024, verbatim) ===
+"B. Mandatory Continuous Eligibility for Children
+The state provides continuous eligibility to all children under age 19 and that :
+1. The continuous eligibility period begins on the effective date of the child's most recent determination or redetermination of eligibility, and ends the last day of the earlier of the following periods :
+a. The month that the child turns 19 years old;
+b. 12 months .
+2. Continuous eligibility is provided to children eligible under all mandatory and optional eligibility groups (excluding Medically Needy) who would otherwise lose eligibility because of any change in circumstances, unless :
+a. The child dies;
+b. The child or the child 's representative voluntarily requests a termination of the child's eligibility;
+c. The child ceases to be a resident of the state ;
+d. The Medicaid agency determines that eligibility was determined incorrectly at the most recent determination or redetermination of eligibility because of agency error or fraud, abuse, or perjury attributed to the child or the child's representative ; or
+e. The child attains the maximum age specified in B."

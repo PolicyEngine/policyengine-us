@@ -151,10 +151,12 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 "nm_medicaid_ltss_grandfathered_pre_march_2018_home_equity", period
             )
         )
+        # Minn. Stat. § 256B.056 subd. 2a(a) & 42 U.S.C. § 1396p(f)(1)(C): $752,000 federal-minimum home-equity cap in 2026
         elects_federal_maximum = (
             (state == states.WA)
             | (state == states.NJ)
             | (state == states.CO)
+            | (state == states.MA)
             | nm_grandfathered_max
         )
         # CMS-approved SPA WY-26-0004 (approved June 12, 2026) increases
@@ -254,6 +256,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
         any_rational_in_unit = person.marital_unit.sum(has_rational_share) > 0
         use_exact_fraction = (
             np.where(is_de, any_rational_in_unit, has_rational_share)
+            | (state == states.MO)
             | has_hv_cents
             | has_enc_cents
             | has_va_tax_res
@@ -396,6 +399,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | (state == states.UT)
             | (state == states.MT)
             | (state == states.ND)
+            | (state == states.MA)
+            | (state == states.MN)
+            | (state == states.MO)
             | (
                 (state == states.SC)
                 & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)

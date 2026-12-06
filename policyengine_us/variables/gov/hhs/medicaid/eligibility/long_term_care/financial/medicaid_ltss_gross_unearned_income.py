@@ -90,6 +90,17 @@ class medicaid_ltss_gross_unearned_income(Variable):
             )
 
         def _exact_annual_64(var_name):
+            if (
+                var_name == "social_security_disability"
+                and getattr(person, "simulation", None) is not None
+            ):
+                from policyengine_us.tools.ltss_mn_inputs import (
+                    resolve_ssdi_monthly_amount64,
+                )
+
+                return resolve_ssdi_monthly_amount64(
+                    person, period, branch_name=branch_name
+                ) * float(MONTHS_IN_YEAR)
             val = _recover_cents(person(var_name, year))
             if not _is_unmodified_leaf_base(var_name):
                 return val

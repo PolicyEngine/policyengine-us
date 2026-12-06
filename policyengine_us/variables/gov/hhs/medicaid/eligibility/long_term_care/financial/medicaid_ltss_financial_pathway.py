@@ -1,6 +1,38 @@
 from policyengine_us.model_api import *
 
 
+def ssdi_active_in_period(person, period):
+    """Return True where Title II SSDI entitlement is active in ``period``.
+
+    Uses annual ``social_security_disability`` alongside its entitlement start
+    year/month, explicit monthly ``medicaid_ltss_ssdi_entitlement_ended``
+    override (when annual SSDI reflects only earlier months of the year), and
+    any sub-year ``social_security_disability`` input spans when present.
+    """
+    ssdi_ent_yr = np.asarray(
+        person("social_security_disability_entitlement_year", period.this_year),
+        dtype=np.int64,
+    )
+    ssdi_ent_mo = np.asarray(
+        person("social_security_disability_entitlement_month", period.this_year),
+        dtype=np.int64,
+    )
+    entitled_by_start = (
+        (ssdi_ent_yr <= 0)
+        | (ssdi_ent_yr < period.start.year)
+        | ((ssdi_ent_yr == period.start.year) & (ssdi_ent_mo <= period.start.month))
+    )
+    ssdi_ended = np.asarray(
+        person("medicaid_ltss_ssdi_entitlement_ended", period), dtype=bool
+    )
+    sim = getattr(person, "simulation", None)
+    bn = getattr(sim, "branch_name", "default")
+    from policyengine_us.tools.ltss_mn_inputs import resolve_ssdi_monthly_amount64
+
+    has_active_amt = resolve_ssdi_monthly_amount64(person, period, branch_name=bn) > 0.0
+    return has_active_amt & entitled_by_start & (~ssdi_ended)
+
+
 class MedicaidLTSSFinancialPathway(Enum):
     SPECIAL_INCOME = "Special income"
     INSTITUTIONAL_MEDICALLY_NEEDY = "Institutional medically needy"
@@ -16,16 +48,19 @@ class medicaid_ltss_financial_pathway(Variable):
     definition_period = MONTH
     documentation = (
         "Identifies the modeled financial pathway for the opt-in Medicaid "
-        "long-term services and supports threshold screen. Except in Ohio, "
-        "modeled routes are SSI-related, so a person who is not aged, blind, "
-        "or disabled is unmodeled (42 CFR 435.236; 42 CFR 435.1005); Ohio's "
-        "special income level pathway covers institutional applicants "
-        "regardless of age, blindness, or disability status when excess "
-        "income prevents base Medicaid eligibility (Ohio Admin. Code "
-        "5160:1-6-03 and 5160:1-6-03.1(B); approved Ohio SPA OH-24-0013, "
-        "page 51; this screen does not test base Medicaid eligibility and "
-        "routes qualifying Ohio institutional applicants directly through "
-        "the special-income threshold). "
+        "long-term services and supports threshold screen. Except in Ohio "
+        "and Massachusetts, modeled routes are SSI-related, so a person who "
+        "is not aged, blind, or disabled is unmodeled (42 CFR 435.236; "
+        "42 CFR 435.1005); Ohio's special income level pathway covers "
+        "institutional applicants regardless of age, blindness, or disability "
+        "status when excess income prevents base Medicaid eligibility (Ohio "
+        "Admin. Code 5160:1-6-03 and 5160:1-6-03.1(B); approved Ohio SPA "
+        "OH-24-0013, page 51; this screen does not test base Medicaid "
+        "eligibility and routes qualifying Ohio institutional applicants "
+        "directly through the special-income threshold), and Massachusetts "
+        "also routes non-ABD applicants under age 21, pregnant applicants "
+        "aged 21–64, and verified SSI/EAEDC recipients to "
+        "INSTITUTIONAL_MEDICALLY_NEEDY (130 CMR 519.006(A)(1), 519.002(B),(D)). "
         "Institutional pathways are modeled for Texas, Delaware, Washington, "
         "New Jersey, Florida, Colorado, Ohio, Oregon, Alabama, Georgia, "
         "Indiana, and Idaho. New Jersey, Florida, Colorado, Ohio, Oregon, "
@@ -407,6 +442,8 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.AR)
             | (state == states.IA)
             | (state == states.PA)
+            | (state == states.MN)
+            | (state == states.MO)
         ) & person("medicaid_ltss_is_hospital_inpatient", period)
         # IDAPA 16.03.05.762: for a non-FSI married couple (no community
         # spouse) where either spouse receives SSI/AABD cash or has an
@@ -702,7 +739,10 @@ class medicaid_ltss_financial_pathway(Variable):
             (state == states.MI)
             | (state == states.WI)
             | (state == states.KS)
-            | (state == states.NE),
+            | (state == states.NE)
+            | (state == states.UT)
+            | (state == states.ND)
+            | (state == states.MN),
             mi_wi_cal_age,
             ltss_month_age,
         )
@@ -789,10 +829,24 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.UT)
             | (state == states.MT)
             | (state == states.ND)
+            | (state == states.MA)
+            | (state == states.MN)
+            | (state == states.MO)
         )
         ssi_aged_thr_top = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
         b9_monthly_elder_ok = ltss_age_supplied & (b9_elder_age >= ssi_aged_thr_top)
-        b9_need_computed = b9_state & ~abd_row_explicit
+        mo_blind_disq_top = (state == states.MO) & np.asarray(
+            person("mo_medicaid_ltss_blind_route_disqualified", period), dtype=bool
+        )
+        b9_need_computed = (
+            (b9_state & ~abd_row_explicit)
+            | ((state == states.MO) & (ltss_month_age < 18))
+            | mo_blind_disq_top
+        )
+        mn_smrt_certified = (state == states.MN) & np.asarray(
+            person("mn_medicaid_ltss_has_ssa_or_smrt_disability_certification", period),
+            dtype=bool,
+        )
         if np.any(b9_need_computed):
             b9_elder_ok = where(
                 ltss_age_supplied,
@@ -1030,10 +1084,9 @@ class medicaid_ltss_financial_pathway(Variable):
                 np.round(sga_countable, 6) > np.round(sga_lim, 6)
             ) & ~b9_is_blind_yr
             # 42 CFR § 435.541(b)(1)(i), MI BEM 260 p. 2, WI MEH § 5.4.1,
-            # NC MA-2525 p. 2, KDHE § 2662: active Title II OASDI disability
-            # (SSDI) establishes Medicaid disability in MI, WI, RI, NC, KS,
-            # and NE without requiring a redundant raw meets_ssi_disability_criteria
-            # flag.
+            # NC MA-2525 p. 2, KDHE § 2662, MO DSS IM-70: active Title II
+            # OASDI disability (SSDI) establishes Medicaid disability without
+            # requiring a redundant raw meets_ssi_disability_criteria flag.
             b9_ssdi_disabled = (
                 (state == states.RI)
                 | (state == states.MI)
@@ -1041,7 +1094,13 @@ class medicaid_ltss_financial_pathway(Variable):
                 | (state == states.NC)
                 | (state == states.KS)
                 | (state == states.NE)
-            ) & (person("social_security_disability", period.this_year) > 0)
+                | (state == states.UT)
+                | (state == states.MT)
+                | (state == states.ND)
+                | (state == states.MA)
+                | (state == states.MN)
+                | (state == states.MO)
+            ) & ssdi_active_in_period(person, period)
             b9_computed_disabled = (
                 b9_meets_dis & ~b9_engaged_in_sga
             ) | b9_ssdi_disabled
@@ -1067,14 +1126,83 @@ class medicaid_ltss_financial_pathway(Variable):
                     b9_computed_disabled,
                 ),
             )
+            meets_dis_h = (
+                person.get_holder("meets_ssi_disability_criteria")
+                if ri_sim_top is not None
+                and "meets_ssi_disability_criteria"
+                in ri_sim_top.tax_benefit_system.variables
+                else None
+            )
+            meets_dis_direct = meets_dis_h is not None and (
+                period.this_year
+                in set(meets_dis_h.get_input_periods(branch_name=ri_bn_top))
+            )
+            meets_dis_row_explicit = np.full(person.count, meets_dis_direct, dtype=bool)
+            if (
+                meets_dis_direct
+                and ri_sim_top is not None
+                and isinstance(getattr(ri_sim_top, "situation_input", None), dict)
+            ):
+                _pids_md = list(getattr(person, "ids", ()))
+                _sit_p_md = ri_sim_top.situation_input.get("people", {})
+                if isinstance(_sit_p_md, dict) and len(_pids_md) == person.count:
+                    _yr_s = str(period.this_year)
+                    _row_md = np.zeros(person.count, dtype=bool)
+                    for _i_md, _pid_md in enumerate(_pids_md):
+                        _pdata_md = _sit_p_md.get(_pid_md, {})
+                        if isinstance(_pdata_md, dict) and isinstance(
+                            _pdata_md.get("meets_ssi_disability_criteria"), dict
+                        ):
+                            if _yr_s in _pdata_md["meets_ssi_disability_criteria"]:
+                                _row_md[_i_md] = True
+                    if np.any(_row_md):
+                        meets_dis_row_explicit = _row_md
+            # Approved Missouri State Plan § G (SPA MO-23-0030 p. 9/12) &
+            # § D.5 (p. 8): blindness categorical eligibility applies only at
+            # age 18+ AND requires that the applicant (1) does not have parents
+            # living in Missouri or a sighted spouse who can provide support and
+            # (2) does not publicly solicit alms; aged eligibility requires age
+            # 65+; under age 18, disability is the sole MO ABD basis.
+            mo_blind_disq = np.asarray(
+                person("mo_medicaid_ltss_blind_route_disqualified", period),
+                dtype=bool,
+            )
+            b9_blind_ok = where(
+                state == states.MO,
+                b9_is_blind_yr & (ltss_month_age >= 18) & (~mo_blind_disq),
+                b9_is_blind_yr,
+            )
+            mo_under18_blind_only = (
+                (state == states.MO)
+                & (~b9_elder_ok)
+                & (~b9_ssi_disabled)
+                & (
+                    (
+                        (ltss_month_age < 18)
+                        & (
+                            b9_is_blind_yr
+                            | ssi_dis_row_explicit
+                            | meets_dis_row_explicit
+                        )
+                    )
+                    | mo_blind_disq
+                )
+            )
             b9_computed_abd = (
-                b9_elder_ok | b9_is_blind_yr | b9_ssi_disabled | ri_ssi_elig_top
+                b9_elder_ok
+                | b9_blind_ok
+                | b9_ssi_disabled
+                | ri_ssi_elig_top
+                | mn_smrt_certified
             )
             b9_effective_abd = where(
                 b9_state,
                 where(
                     abd_row_explicit,
-                    aged_blind_disabled | b9_monthly_elder_ok | ri_ssi_elig_top,
+                    (aged_blind_disabled & (~mo_under18_blind_only))
+                    | b9_monthly_elder_ok
+                    | ri_ssi_elig_top
+                    | mn_smrt_certified,
                     b9_computed_abd,
                 ),
                 aged_blind_disabled,
@@ -1082,7 +1210,10 @@ class medicaid_ltss_financial_pathway(Variable):
         else:
             b9_effective_abd = where(
                 b9_state,
-                aged_blind_disabled | b9_monthly_elder_ok | ri_ssi_elig_top,
+                aged_blind_disabled
+                | b9_monthly_elder_ok
+                | ri_ssi_elig_top
+                | mn_smrt_certified,
                 aged_blind_disabled,
             )
         ri_unmodeled_minor = (state == states.RI) & (ltss_month_age < 19)
@@ -1224,14 +1355,92 @@ class medicaid_ltss_financial_pathway(Variable):
                 & (person.marital_unit.nb_persons() == 1)
                 & b11_entry_flag
             )
+        ma_ssi_cat = np.zeros_like(aged_blind_disabled, dtype=bool)
+        if np.any(state == states.MA):
+            from policyengine_us.tools.ltss_mn_inputs import (
+                ma_verified_ssi_and_eaedc_flags,
+            )
+
+            ma_pw_sim = getattr(person, "simulation", None)
+            ma_pw_bn = (
+                getattr(ma_pw_sim, "branch_name", "default")
+                if ma_pw_sim is not None
+                else "default"
+            )
+            ma_v_ssi, ma_v_eaedc = ma_verified_ssi_and_eaedc_flags(
+                person, period, branch_name=ma_pw_bn
+            )
+            # 130 CMR 519.002(B) & (D): SSI recipients qualify automatically;
+            # EAEDC confers automatic institutional categorical eligibility only
+            # at age 65+ (and never by attributing a multi-person SPM-unit grant
+            # to non-recipient household members).
+            ma_ssi_cat = (state == states.MA) & (
+                ma_v_ssi | (ma_v_eaedc & (ltss_month_age >= 65))
+            )
+        ma_non_abd_categorical = (state == states.MA) & (
+            (ltss_month_age < 21)
+            | (person("is_pregnant", period.this_year) & (ltss_month_age < 65))
+            | ma_ssi_cat
+        )
+        # M.G.L. c. 118E § 25 (statute-first; conflict
+        # us-ma:medicaid-ltss-separation-month-parental-deeming): for a child
+        # under age 18 who does not live with his or her parents (including in
+        # the calendar month of institutional separation), only income and
+        # assets actually contributed by the parent are counted, overriding
+        # 130 CMR 520.002(B)(3)'s separation-month parental deeming rule.
+        ma_unmodeled_entry_month_minor = np.zeros_like(aged_blind_disabled, dtype=bool)
+        # MO CMS SHO 25-001 Q16 (p. 24) & Approved § 209(b) SPA MO-23-0030
+        # (p. 10): an active 12-month Continuous Eligibility for Children (CEC)
+        # window preserves Missouri institutional categorical coverage even if
+        # disability status changes mid-window (Batch 13 R16 P1 #10).
+        mo_cec_categorical = np.zeros_like(aged_blind_disabled, dtype=bool)
+        if np.any((state == states.MO) & institutional & (~b9_effective_abd)):
+            from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.is_medicaid_ltss_income_eligible import (
+                mo_child_has_active_cec,
+            )
+
+            mo_cec_categorical = (
+                (state == states.MO)
+                & institutional
+                & mo_child_has_active_cec(person, period, parameters)
+            )
+        # MO DSS MHABD Manual § 0815.065.00: disabled minors under age 18
+        # expected to stay <= 30 days in an NF or ICF/IID are treated as living
+        # with their parents and subject to parental income and resource
+        # deeming (§ 0805.020.15); fail closed as UNMODELED.
+        mo_unmodeled_parental_deeming_minor = (
+            (state == states.MO)
+            & (ltss_month_age < 18)
+            & (person.marital_unit.nb_persons() == 1)
+            & np.asarray(
+                person("mo_medicaid_ltss_minor_treated_as_living_with_parents", period),
+                dtype=bool,
+            )
+        )
+        mo_has_cs = person("medicaid_ltss_has_community_spouse", period)
+        mo_both_institutional = (
+            (person.marital_unit.nb_persons() == 2)
+            & (person.marital_unit.sum(institutional) == 2)
+            & person.marital_unit("mo_medicaid_ltss_spouses_share_same_room", period)
+        )
         medically_needy_modeled_setting = (
-            b9_effective_abd
-            & (assistance_unit_size == 1)
+            (b9_effective_abd | ma_non_abd_categorical | mo_cec_categorical)
+            & (
+                (assistance_unit_size == 1)
+                | (
+                    (state == states.MO)
+                    & (assistance_unit_size == 2)
+                    & (~mo_has_cs)
+                    & mo_both_institutional
+                )
+            )
             & ~same_facility_unmodeled_couple
             & ~unmodeled_hospital_inpatient
             & ~ri_unmodeled_minor
             & ~la_unmodeled_entry_month_minor
             & ~b11_unmodeled_entry_month_minor
+            & ~ma_unmodeled_entry_month_minor
+            & ~mo_unmodeled_parental_deeming_minor
             & (
                 ((state == states.WA) & (institutional | washington_hcbs))
                 | (
@@ -1250,6 +1459,9 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.UT)
                         | (state == states.MT)
                         | (state == states.ND)
+                        | (state == states.MA)
+                        | (state == states.MN)
+                        | (state == states.MO)
                     )
                     & institutional
                 )
@@ -2452,6 +2664,9 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.UT)
             | (state == states.MT)
             | (state == states.ND)
+            | (state == states.MA)
+            | (state == states.MN)
+            | (state == states.MO)
         )
         mn_special_income = (
             medically_needy_modeled_setting

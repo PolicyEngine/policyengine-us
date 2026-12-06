@@ -1,0 +1,10 @@
+description: Monthly statutory maximum PNA increase for court-ordered child support garnishment in Minnesota institutional LTC income calculations under Minn. Stat. § 256B.35, subd. 1(c).
+values:
+  2020-01-01: 250
+metadata:
+  unit: currency-USD
+  period: month
+  label: Minnesota Medicaid LTSS garnished child support cap
+  reference:
+    - title: Minn. Stat. § 256B.35, subd. 1(c) — Child support garnishment PNA increase cap ($250/month)
+      href: https://www.revisor.mn.gov/statutes/cite/256B.35#stat.256B.35.1

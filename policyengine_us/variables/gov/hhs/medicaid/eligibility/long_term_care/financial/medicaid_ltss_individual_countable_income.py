@@ -316,6 +316,17 @@ class medicaid_ltss_individual_countable_income(Variable):
                             )
                     return tot
                 return val
+            if (
+                var_name == "social_security_disability"
+                and getattr(person, "simulation", None) is not None
+            ):
+                from policyengine_us.tools.ltss_mn_inputs import (
+                    resolve_ssdi_monthly_amount64,
+                )
+
+                return resolve_ssdi_monthly_amount64(
+                    person, period, branch_name=branch_name
+                ) * float(MONTHS_IN_YEAR)
             val = recover_fn(person(var_name, year))
             if _has_direct_input(var_name, year) or not _is_unmodified_baseline(
                 var_name, year
@@ -501,6 +512,9 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.NC)
             | (state == states.KS)
             | (state == states.NE)
+            | (state == states.MA)
+            | (state == states.MN)
+            | (state == states.MO)
         )
         if np.any(b10_qit_state):
             sim_qit = getattr(person, "simulation", None)
@@ -1265,6 +1279,7 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.NC)
             | (state == states.KS)
             | (state == states.NE)
+            | (state == states.MA)
         )
         va_aa_excluded = where(
             va_aa_state,
@@ -1354,6 +1369,9 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.NC)
             | (state == states.KS)
             | (state == states.NE)
+            | (state == states.MA)
+            | (state == states.MN)
+            | (state == states.MO)
         )
         # Rhode Island 210-RICR-50-00-6 § 6.4(F) excludes qualifying LTCI
         # distributions in state SSI-method medically needy budgeting, but
