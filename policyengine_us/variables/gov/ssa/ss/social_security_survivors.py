@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.social_security_benefit_levers import (
-    SocialSecurityBenefitSource,
+    benefit_with_levers,
 )
 
 
@@ -13,22 +13,9 @@ class social_security_survivors(Variable):
     documentation = "Selected source with applicable benefit levers; an explicit public input is a final override."
 
     def formula(person, period, parameters):
-        base = person("social_security_survivors_base", period)
-        reported = (
-            person("social_security_survivors_source", period)
-            == SocialSecurityBenefitSource.reported
-        )
-        reported_benefit = (
-            base
-            * where(
-                reported,
-                person("social_security_survivors_joint_cola_factor", period)
-                * person("social_security_survivors_pia_ratio_factor", period),
-                1,
-            )
-            * person("social_security_across_the_board_factor", period)
-            * person("social_security_survivors_payable_factor", period)
-        )
-        # The calculator applies the complete payment policy before its
-        # earnings test. Its public route must not repeat any of those factors.
-        return where(reported, reported_benefit, base)
+        benefit = benefit_with_levers(person, period, "survivors")
+        # 42 U.S.C. 402(k)(5): survivor's benefits bear any Government Pension
+        # Offset that the dependents benefit did not absorb, but not below zero.
+        dependents = benefit_with_levers(person, period, "dependents")
+        remaining_offset = max_(person("ss_gpo_amount", period) - dependents, 0)
+        return max_(benefit - remaining_offset, 0)
