@@ -17,10 +17,18 @@ from policyengine_us import Simulation
 from policyengine_us.system import system
 
 
+_RELEASE_MEM_COUNTER = 0
+
+
 @pytest.fixture(autouse=True)
 def _release_simulation_memory():
+    global _RELEASE_MEM_COUNTER
     yield
-    gc.collect()
+    _RELEASE_MEM_COUNTER += 1
+    if _RELEASE_MEM_COUNTER % 16 == 0:
+        gc.collect()
+    else:
+        gc.collect(1)
 
 
 PERIOD = "2026-07"
@@ -1867,7 +1875,7 @@ def test_batch3_round18_regressions():
         country_id="us",
     )
     for st in ("GA", "IN", "ID"):
-        sim_ae = Simulation(
+        sim_ae = _batch4_sim(
             reform=abolish_earned,
             situation={
                 "people": {
@@ -1888,7 +1896,7 @@ def test_batch3_round18_regressions():
         ) == pytest.approx(0.0, abs=1e-4)
         assert bool(sim_ae.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
 
-        sim_au = Simulation(
+        sim_au = _batch4_sim(
             reform=abolish_unearned,
             situation={
                 "people": {
@@ -1918,7 +1926,7 @@ def test_batch3_round18_regressions():
         },
         country_id="us",
     )
-    sim_ps = Simulation(
+    sim_ps = _batch4_sim(
         reform=param_source_reform,
         situation={
             "people": {
@@ -2917,7 +2925,7 @@ def test_batch3_round25_reform_and_branch_regressions():
 
             self.update_variable(medicaid_ltss_long_term_care_insurance_income)
 
-    in_ltci_sim = Simulation(
+    in_ltci_sim = _batch4_sim(
         reform=InLtciFormulaReform,
         situation={
             "people": {
@@ -2953,7 +2961,7 @@ def test_batch3_round25_reform_and_branch_regressions():
 
             self.update_variable(medicaid_ltss_needs_based_income_deposited_to_qit)
 
-    in_nb_sim = Simulation(
+    in_nb_sim = _batch4_sim(
         reform=InNeedsBasedQitReform,
         situation={
             "people": {
@@ -3008,7 +3016,7 @@ def test_batch3_round25_reform_and_branch_regressions():
         "medicaid_ltss_community_spouse_countable_income": {PERIOD: 0},
         "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 2_100},
     }
-    id_only = Simulation(
+    id_only = _batch4_sim(
         reform=DefinedForGroupSilParityReform,
         situation={
             "people": {"id_p": id_person},
@@ -3016,7 +3024,7 @@ def test_batch3_round25_reform_and_branch_regressions():
             "households": {"h_id": {"members": ["id_p"], "state_code": {YEAR: "ID"}}},
         },
     )
-    id_plus_de = Simulation(
+    id_plus_de = _batch4_sim(
         reform=DefinedForGroupSilParityReform,
         situation={
             "people": {
@@ -4998,6 +5006,10 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
                 c = orig.clone()
                 if hasattr(orig, "metadata"):
                     c.metadata = copy.deepcopy(orig.metadata)
+                if hasattr(c, "values_list"):
+                    c.values_list = copy.deepcopy(c.values_list)
+                if hasattr(c, "brackets"):
+                    c.brackets = copy.deepcopy(c.brackets)
                 if hasattr(c, "_at_instant_cache"):
                     c._at_instant_cache = {}
             else:
@@ -5142,7 +5154,18 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
 
         target_tbs.get_variable = _cow_get_var
         if orig_get_vars is not None:
-            target_tbs.get_variables = lambda: cow_vars
+
+            def _cow_get_vars(entity=None):
+                if not entity:
+                    return cow_vars
+                ek = getattr(entity, "key", entity)
+                return {
+                    k: cow_vars[k]
+                    for k in cow_vars.keys()
+                    if getattr(getattr(cow_vars[k], "entity", None), "key", None) == ek
+                }
+
+            target_tbs.get_variables = _cow_get_vars
         try:
             for r_item in reform_seq:
                 target_tbs.apply_reform_set(r_item)
@@ -18084,3 +18107,135 @@ def test_batch4_round79_regressions():
     )
     assert system.variables["employment_income"].default_value == _orig_emp_def
     assert system.parameters.gov.bls.cpi.cpi_u.metadata == _orig_cpi_meta
+
+    # R83 P2 #1a: a has "2026-02": True while b has "month:2026-02": False -> a stays $0 / False.
+    s4_r83_1a_sit = _copy_r80.deepcopy(s4_sit)
+    s4_r83_1a_sit["people"]["a"][
+        "az_medicaid_ltss_pre_sept_30_1989_institutionalization"
+    ] = {"2026-02": True}
+    s4_r83_1a_sit["people"]["b"][
+        "az_medicaid_ltss_pre_sept_30_1989_institutionalization"
+    ] = {"month:2026-02": False}
+    s4_r83_1a = Simulation(situation=s4_r83_1a_sit)
+    assert float(s4_r83_1a.calculate("medicaid_ltss_csra", "2026-02")[0]) == 0.0
+    assert not bool(
+        s4_r83_1a.calculate("medicaid_ltss_csra_resource_eligible", "2026-02")[0]
+    )
+    assert float(s4_r83_1a.calculate("medicaid_ltss_csra", "2026-02")[1]) > 32_000.0
+    assert bool(
+        s4_r83_1a.calculate("medicaid_ltss_csra_resource_eligible", "2026-02")[1]
+    )
+
+    # R83 P2 #1b: target="b" axis sweeps Core's default index 0 (a), preserving b's carried Jan True.
+    s4_r83_1b_sit = _copy_r80.deepcopy(s4_sit)
+    s4_r83_1b_sit["people"]["a"][
+        "az_medicaid_ltss_pre_sept_30_1989_institutionalization"
+    ] = {"2026-01": True}
+    s4_r83_1b_sit["people"]["b"][
+        "az_medicaid_ltss_pre_sept_30_1989_institutionalization"
+    ] = {"2026-01": True}
+    s4_r83_1b_sit["people"]["b"]["medicaid_ltss_individual_countable_resources"] = {
+        "2026-02": 30_000
+    }
+    s4_r83_1b_sit["axes"] = [
+        [
+            {
+                "name": "az_medicaid_ltss_pre_sept_30_1989_institutionalization",
+                "period": "2026-02",
+                "min": 0,
+                "max": 1,
+                "count": 2,
+                "target": "b",
+            }
+        ]
+    ]
+    s4_r83_1b = Simulation(situation=s4_r83_1b_sit)
+    _csra_1b = list(s4_r83_1b.calculate("medicaid_ltss_csra", "2026-02"))
+    assert (
+        _csra_1b[0] > 32_000.0
+        and _csra_1b[1] == 0.0
+        and _csra_1b[2] == 0.0
+        and _csra_1b[3] == 0.0
+    )
+    assert list(
+        s4_r83_1b.calculate("medicaid_ltss_csra_resource_eligible", "2026-02").astype(
+            bool
+        )
+    ) == [True, False, False, False]
+
+    # R83 P2 #1c: scalar default_period="2026-01" True on a + indexed Feb sweep on a honors False cell.
+    s4_r83_1c_sit = _copy_r80.deepcopy(s4_sit)
+    s4_r83_1c_sit["people"]["a"][
+        "az_medicaid_ltss_pre_sept_30_1989_institutionalization"
+    ] = True
+    s4_r83_1c_sit["people"]["b"].pop(
+        "az_medicaid_ltss_pre_sept_30_1989_institutionalization", None
+    )
+    s4_r83_1c_sit["axes"] = [
+        [
+            {
+                "name": "az_medicaid_ltss_pre_sept_30_1989_institutionalization",
+                "period": "2026-02",
+                "min": 0,
+                "max": 1,
+                "count": 2,
+                "index": 0,
+            }
+        ]
+    ]
+    _sb_r83 = SimulationBuilder()
+    _sb_r83.set_default_period("2026-01")
+    s4_r83_1c = _sb_r83.build_from_dict(system, s4_r83_1c_sit)
+    _el_1c = list(
+        s4_r83_1c.calculate("medicaid_ltss_csra_resource_eligible", "2026-02").astype(
+            bool
+        )
+    )
+    assert (_el_1c[0], _el_1c[2]) == (True, False)
+
+    # R83 P2 #2: child.get_holder(flag).delete_arrays("2026-03", branch_name="default")
+    # invalidates child's cached CSRA & eligibility while preserving parent's override.
+    s4_r83_2_sit = _copy_r80.deepcopy(s4_sit)
+    s4_r83_2_sit["people"]["a"][
+        "az_medicaid_ltss_pre_sept_30_1989_institutionalization"
+    ] = {"2026-01": True, "2026-03": False}
+    s4_r83_2 = Simulation(situation=s4_r83_2_sit)
+    ch_r83_2 = s4_r83_2.get_branch("ch_r83_2")
+    assert bool(
+        ch_r83_2.calculate("medicaid_ltss_csra_resource_eligible", "2026-03")[0]
+    )
+    ch_r83_2.get_holder(
+        "az_medicaid_ltss_pre_sept_30_1989_institutionalization"
+    ).delete_arrays("2026-03", branch_name="default")
+    assert float(ch_r83_2.calculate("medicaid_ltss_csra", "2026-03")[0]) == 0.0
+    assert not bool(
+        ch_r83_2.calculate("medicaid_ltss_csra_resource_eligible", "2026-03")[0]
+    )
+    assert bool(
+        s4_r83_2.calculate("medicaid_ltss_csra_resource_eligible", "2026-03")[0]
+    )
+
+    # R83 P2 #3: _batch4_sim isolates values_list[0].value.append AND supports get_variables(entity=...).
+    _orig_un_len = len(
+        system.parameters.gov.ssa.ssi.income.sources.unearned.values_list[0].value
+    )
+
+    class _MutValListAndEntityVarsR83(Reform):
+        def apply(self):
+            self.parameters.gov.ssa.ssi.income.sources.unearned.values_list[
+                0
+            ].value.append("r83_isolated_entry")
+            _p_vars = self.get_variables(entity=Person)
+            assert isinstance(_p_vars, dict) and "employment_income" in _p_vars
+
+    _ = _batch4_sim(
+        reform=_MutValListAndEntityVarsR83,
+        situation={
+            "people": {"p": {"age": {YEAR: 70}}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert (
+        len(system.parameters.gov.ssa.ssi.income.sources.unearned.values_list[0].value)
+        == _orig_un_len
+    )
