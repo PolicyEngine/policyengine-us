@@ -4,6 +4,13 @@ from policyengine_us.variables.gov.aca.slspc.aca_ptc_slcsp import (
 )
 
 
+def coverage_family_share(tax_unit, period, parameters, member, enrolled):
+    family_benchmark = tax_unit("aca_ptc_slcsp", period)
+    other_benchmark = benchmark_premium(tax_unit, period, parameters, ~member, enrolled)
+    total = family_benchmark + other_benchmark
+    return np.divide(family_benchmark, total, out=np.zeros_like(total), where=total > 0)
+
+
 class aca_ptc_coverage_family_premium(Variable):
     value_type = float
     entity = TaxUnit
@@ -32,7 +39,7 @@ class aca_ptc_coverage_family_premium(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        premium = tax_unit("selected_marketplace_plan_premium_proxy", period)
+        premium = max_(0, tax_unit("selected_marketplace_plan_premium_proxy", period))
         person = tax_unit.members
         enrolled = person("is_aca_marketplace_enrollee", period)
         member = person("is_aca_tax_family_member", period)
@@ -63,7 +70,7 @@ class aca_ptc_coverage_family_premium(Variable):
             # needed (as in aca_magi).
             return where(any_enrollee_covered | no_enrollee_found, premium, 0)
         monthly_premiums = [
-            tax_unit("monthly_selected_marketplace_plan_premium_proxy", month)
+            max_(0, tax_unit("monthly_selected_marketplace_plan_premium_proxy", month))
             for month in months
         ]
         annual_proxy = sum(monthly_premiums)
@@ -78,17 +85,7 @@ class aca_ptc_coverage_family_premium(Variable):
                 out=np.full_like(annual_proxy, 1 / len(months)),
                 where=annual_proxy > 0,
             )
-            coverage_family_benchmark = tax_unit("aca_ptc_slcsp", month)
-            other_benchmark = benchmark_premium(
-                tax_unit, month, parameters, ~member, enrolled
-            )
-            total = coverage_family_benchmark + other_benchmark
-            share = np.divide(
-                coverage_family_benchmark,
-                total,
-                out=np.zeros_like(total),
-                where=total > 0,
-            )
+            share = coverage_family_share(tax_unit, month, parameters, member, enrolled)
             allocated_share += month_weight * share
         return where(
             any_enrollee_covered,

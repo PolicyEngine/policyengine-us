@@ -1,0 +1,1 @@
+Calculate California's 2027 premium subsidy and federal credit by coverage month. Use the same applied federal credit for Marketplace premiums and household health benefits, and keep the federal award independent of the state subsidy switch.

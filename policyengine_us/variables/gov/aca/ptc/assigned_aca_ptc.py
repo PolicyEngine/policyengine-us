@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.ptc.aca_ptc_before_filing_gate_by_month import (
+    uses_coverage_month_credit,
+)
 
 
 class assigned_aca_ptc(Variable):
@@ -13,3 +16,11 @@ class assigned_aca_ptc(Variable):
         return tax_unit("aca_ptc", period) * tax_unit(
             "takes_up_aca_if_eligible", period
         )
+
+    def formula_2027(tax_unit, period, parameters):
+        use_monthly = uses_coverage_month_credit(tax_unit, period)
+        annual_credit = tax_unit("aca_ptc", period)
+        if use_monthly.any():
+            applied = tax_unit("used_aca_ptc", period)
+            annual_credit = where(use_monthly, applied, annual_credit)
+        return annual_credit * tax_unit("takes_up_aca_if_eligible", period)

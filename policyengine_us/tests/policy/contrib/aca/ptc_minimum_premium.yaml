@@ -186,6 +186,7 @@
   absolute_error_margin: 0.01
   reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
   input:
+    state_code: CA
     gov.contrib.aca.minimum_premium.in_effect: true
     is_aca_ptc_eligible: true
     is_aca_marketplace_enrollee: true
@@ -195,8 +196,8 @@
     tax_unit_is_filer: true
     selected_marketplace_plan_premium_proxy: 3_000
   output:
-    aca_ptc: 5_940  # min(6,000, max(6,000, 3,000) - 60)
-    used_aca_ptc: 2_940  # min(5,940, 3,000 - 60)
+    aca_ptc: 2_940  # 12 * min(6,000 / 12, 3,000 / 12 - 5)
+    used_aca_ptc: 2_940
     marketplace_net_premium: 60  # 3,000 - 2,940
 
 - name: An inactive minimum premium preserves the historical credit in 2014
@@ -557,3 +558,39 @@
     aca_ptc_slcsp: 6_000
     aca_ptc_minimum_premium: 0
     aca_ptc: 5_310.6
+
+- name: A California plan with one covered month leaves one five-dollar minimum
+  # $31,920 * 6.78% / 12 = $180.348; min(688 - 180.348, 300 - 5) = 295.
+  # Net premium is 300 - 295 = 5. The state cap is min(688 - 140.448, 300)
+  # = 300, leaving $5 of state assistance after the federal credit.
+  period: 2027
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
+  input:
+    state_code: CA
+    tax_unit_is_filer: true
+    is_aca_ptc_eligible: true
+    aca_fpg: 15_960
+    aca_magi: 31_920
+    aca_ptc_slcsp:
+      2027-01: 688
+      2027-02: 0
+      2027-03: 0
+      2027-04: 0
+      2027-05: 0
+      2027-06: 0
+      2027-07: 0
+      2027-08: 0
+      2027-09: 0
+      2027-10: 0
+      2027-11: 0
+      2027-12: 0
+    monthly_selected_marketplace_plan_premium_proxy: {2027-01: 300}
+    gov.contrib.aca.minimum_premium.in_effect: true
+  output:
+    aca_ptc: 295
+    assigned_aca_ptc: 295
+    used_aca_ptc: 295
+    premium_tax_credit_in_force: 295
+    marketplace_net_premium: 5
+    ca_premium_subsidy: 5
