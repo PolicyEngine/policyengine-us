@@ -1,0 +1,88 @@
+- name: Case 1, tuition below the cap earns half of tuition.
+  period: 2025
+  input:
+    is_full_time_college_student: true
+    qualified_tuition_expenses: 2_000
+    state_code: SC
+  output:
+    # I-319 line 7: 2,000 * 50% = 1,000, below the 1,500 limit on line 8.
+    sc_tuition_credit: 1_000
+
+- name: Case 2, tuition of exactly 3,000 reaches the cap.
+  period: 2025
+  input:
+    is_full_time_college_student: true
+    qualified_tuition_expenses: 3_000
+    state_code: SC
+  output:
+    # 3,000 * 50% = 1,500, equal to the 1,500 limit.
+    sc_tuition_credit: 1_500
+
+- name: Case 3, tuition above the cap is limited to 1,500.
+  period: 2025
+  input:
+    is_full_time_college_student: true
+    qualified_tuition_expenses: 12_000
+    state_code: SC
+  output:
+    # min(12,000 * 50% = 6,000, 1,500) = 1,500.
+    sc_tuition_credit: 1_500
+
+- name: Case 4, student who is not full time gets no credit.
+  period: 2025
+  input:
+    is_full_time_college_student: false
+    qualified_tuition_expenses: 2_000
+    state_code: SC
+  output:
+    sc_tuition_credit: 0
+
+- name: Case 5, full-time student outside South Carolina gets no credit.
+  period: 2025
+  input:
+    is_full_time_college_student: true
+    qualified_tuition_expenses: 2_000
+    state_code: NC
+  output:
+    sc_tuition_credit: 0
+
+- name: Case 6, first year of the 50 percent rate and 1,500 cap.
+  period: 2018
+  input:
+    is_full_time_college_student: true
+    qualified_tuition_expenses: 1_000
+    state_code: SC
+  output:
+    # Act No. 40 of 2017 applies to tax years after 2017: 1,000 * 50% = 500.
+    sc_tuition_credit: 500
+
+- name: Case 7, two dependent students combine their credits as a refundable credit.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 48
+        employment_income: 60_000
+      person2:
+        age: 19
+        is_tax_unit_dependent: true
+        is_full_time_college_student: true
+        qualified_tuition_expenses: 4_000
+      person3:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_college_student: true
+        qualified_tuition_expenses: 1_500
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: SC
+  output:
+    # Parent is not a student; min(4,000 * 50%, 1,500) = 1,500;
+    # min(1,500 * 50%, 1,500) = 750.
+    sc_tuition_credit: [0, 1_500, 750]
+    # One I-319 per student, combined on SC1040 line 21: 1,500 + 750 = 2,250.
+    sc_refundable_credits: 2_250
