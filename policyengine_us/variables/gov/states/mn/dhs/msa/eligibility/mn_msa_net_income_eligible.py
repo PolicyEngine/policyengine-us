@@ -36,9 +36,7 @@ class mn_msa_net_income_eligible(Variable):
         # collapses to FBR + unearned vs PNA.
         arrangement = person("mn_msa_payment_category", period)
         LA = arrangement.possible_values
-        is_couple = (arrangement == LA.COUPLE_LIVING_ALONE) | (
-            arrangement == LA.COUPLE_LIVING_WITH_OTHERS
-        )
+        is_couple = LA.is_couple(arrangement)
         is_medicaid_facility = arrangement == LA.MEDICAID_FACILITY
         ssi = person("ssi", period)
         receives_ssi = ssi > 0

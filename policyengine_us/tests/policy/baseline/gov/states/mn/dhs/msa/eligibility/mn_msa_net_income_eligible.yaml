@@ -265,3 +265,29 @@
     # Countable $1,063 > $1,055 basic standard, but <= $1,112 standard
     # after the $57 representative-payee allowance.
     mn_msa_net_income_eligible: true
+
+- name: A pre-1994 couple living with others tests combined SSI against its shared standard.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 72
+        ssi_claim_is_joint: true
+        ssi: 745.50
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+      person2:
+        age: 70
+        ssi_claim_is_joint: true
+        ssi: 745.50
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    # Combined countable income is 2 × $745.50 - $20 = $1,471.
+    # The $1,321 shared standard is below $1,471.
+    mn_msa_net_income_eligible: [false, false]
