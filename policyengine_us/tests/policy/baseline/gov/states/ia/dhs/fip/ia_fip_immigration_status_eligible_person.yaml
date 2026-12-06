@@ -1,0 +1,104 @@
+- name: The waiting period applied before recodification
+  # Two years is below five. With only a barred child, the family gets $0.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      child:
+        age: 5
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip_eligible: {2025-06: false}
+    ia_fip: {2025-06: 0}
+
+- name: Iowa admits US nationals and exempts qualifying noncitizens from the wait
+  # All listed people qualify in January. Each noncitizen qualifies with only two years.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      veteran:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        is_veteran: true
+      active_duty:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        is_military: true
+      us_national:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        ia_fip_immigration_exception:
+          2026-01: US_NATIONAL
+      battered_noncitizen:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        ia_fip_immigration_exception:
+          2026-01: BATTERED_NONCITIZEN
+      amerasian:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        ia_fip_immigration_exception:
+          2026-01: AMERASIAN
+      trafficking_victim:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        ia_fip_immigration_exception:
+          2026-01: TRAFFICKING_VICTIM
+      iraqi_afghan_immigrant:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        ia_fip_immigration_exception:
+          2026-01: IRAQI_AFGHAN_IMMIGRANT
+      pre_1996_resident:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        ia_fip_immigration_exception:
+          2026-01: PRE_1996_RESIDENT
+      military_relative:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        ia_fip_immigration_exception:
+          2026-01: MILITARY_RELATIVE
+    spm_units:
+      family: {members: [veteran, active_duty, us_national, battered_noncitizen, amerasian, trafficking_victim, iraqi_afghan_immigrant, pre_1996_resident, military_relative]}
+    households:
+      home: {members: [veteran, active_duty, us_national, battered_noncitizen, amerasian, trafficking_victim, iraqi_afghan_immigrant, pre_1996_resident, military_relative], state_code: IA}
+  output:
+    ia_fip_immigration_status_eligible_person:
+      2026-01:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+
+- name: The qualified entry date controls the five-year anniversary
+  # 2021-06-15 plus five years = 2026-06-15. On June 1 the bar still applies.
+  # On July 1 it has ended, even though the annual approximation is five in both months.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 5
+        ia_fip_qualified_entry_date: '2021-06-15'
+    spm_units:
+      family: {members: [applicant]}
+    households:
+      home: {members: [applicant], state_code: IA}
+  output:
+    ia_fip_immigration_status_eligible_person:
+      2026-06: false
+      2026-07: true
