@@ -801,6 +801,7 @@ class medicaid_ltss_financial_pathway(Variable):
             ].astype(bool)
             _ky_excluded_foster = _ky_in_foster & (~_ky_elects_any_adult)
             _ky_use_annual_caretaker = False
+            _ky_abolished_in_period = False
             try:
                 _ky_sim = person.simulation
                 _ky_cm_h = (
@@ -830,7 +831,7 @@ class medicaid_ltss_financial_pathway(Variable):
                                 False,
                             )
                         ):
-                            _ky_use_annual_caretaker = True
+                            _ky_abolished_in_period = True
                         else:
                             from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.parent.is_child_of_medicaid_caretaker import (
                                 is_child_of_medicaid_caretaker as _base_ky_cm_cls,
@@ -849,7 +850,9 @@ class medicaid_ltss_financial_pathway(Variable):
                                 _ky_use_annual_caretaker = True
             except Exception:
                 _ky_use_annual_caretaker = True
-            if _ky_use_annual_caretaker:
+            if _ky_abolished_in_period:
+                _ky_dep_child_rel = np.zeros(person.count, dtype=bool)
+            elif _ky_use_annual_caretaker:
                 _ky_dep_child_rel = np.asarray(
                     person("is_child_of_medicaid_caretaker", period.this_year),
                     dtype=bool,

@@ -595,11 +595,7 @@ def _install_ltci_multidim_hook():
                         )
                     elif lp_l.unit == "month" and lp_l.size == 1:
                         for mp_l in mk_ps_l:
-                            if (
-                                mp_l.unit != "month"
-                                and mp_l.start <= lp_l.start
-                                and mp_l.stop >= lp_l.stop
-                            ):
+                            if mp_l.start <= lp_l.start and mp_l.stop >= lp_l.stop:
                                 m_a = mk_h_l.get_array(mp_l, branch_name=branch_name)
                                 if m_a is not None and bool(
                                     _np_lc.any(_np_lc.asarray(m_a, dtype=bool))
@@ -648,6 +644,7 @@ def _install_ltci_multidim_hook():
                 if v_name_s in (
                     "is_ssi_aged_blind_disabled",
                     "is_in_foster_care",
+                    "is_child_of_medicaid_caretaker",
                     "current_pregnancy_month",
                     "pregnant_months",
                     "medicaid_ltss_pregnancy_months",
@@ -770,7 +767,13 @@ def _install_ltci_multidim_hook():
 
                         _p_h_del = _pe_h_del.period(period)
                         self._ltss_set_inputs = frozenset(
-                            e for e in _rec_d if not (e[0] == bn_d and e[1] == _p_h_del)
+                            e
+                            for e in _rec_d
+                            if not (
+                                e[0] == bn_d
+                                and e[1].start >= _p_h_del.start
+                                and e[1].stop <= _p_h_del.stop
+                            )
                         )
                 except Exception:
                     pass
@@ -802,6 +805,7 @@ def _install_ltci_multidim_hook():
             elif v_name_d in (
                 "is_ssi_aged_blind_disabled",
                 "is_in_foster_care",
+                "is_child_of_medicaid_caretaker",
                 "current_pregnancy_month",
                 "pregnant_months",
                 "medicaid_ltss_pregnancy_months",
@@ -3917,9 +3921,7 @@ def _resolve_sparse_ltci_unmaterialized(simulation, period, raw):
                     has_sparse = True
         elif kp.unit == "month" and kp.size == 1:
             cov_m = [
-                mp
-                for mp in mk_in_ps
-                if mp.unit != "month" and mp.start <= kp.start and mp.stop >= kp.stop
+                mp for mp in mk_in_ps if mp.start <= kp.start and mp.stop >= kp.stop
             ]
             if cov_m:
                 m_comb = np.zeros(raw.shape, dtype=bool)

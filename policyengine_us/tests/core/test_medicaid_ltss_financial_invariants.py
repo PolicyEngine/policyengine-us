@@ -4334,47 +4334,7 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
 
         def __setitem__(self, key, value):
             owner = object.__getattribute__(self, "_owner")
-            c = owner._materialize()
-            raw = value._materialize() if isinstance(value, _CowParamProxy) else value
-            c.children[key] = raw
-            if hasattr(c, "__dict__") and key in c.__dict__:
-                c.__dict__[key] = raw
-            cps = object.__getattribute__(owner, "_child_proxies")
-            old_p = cps.get(key)
-            if isinstance(old_p, _CowParamProxy) and old_p is not value:
-                object.__setattr__(old_p, "_parent", None)
-                object.__setattr__(old_p, "_key", None)
-                _cl_old = object.__getattribute__(old_p, "_cloned")
-                if _cl_old is not None and hasattr(_cl_old, "parent"):
-                    _cl_old.parent = None
-            if (
-                isinstance(value, _CowParamProxy)
-                and object.__getattribute__(value, "_parent") is None
-            ):
-                object.__setattr__(value, "_parent", owner)
-                object.__setattr__(value, "_key", key)
-                if hasattr(raw, "parent"):
-                    raw.parent = c
-                proxy = value
-            elif (
-                isinstance(value, _CowParamProxy)
-                and object.__getattribute__(value, "_parent") is owner
-                and object.__getattribute__(value, "_key") == key
-            ):
-                if hasattr(raw, "parent"):
-                    raw.parent = c
-                proxy = value
-            else:
-                if (
-                    not isinstance(value, _CowParamProxy)
-                    and hasattr(raw, "parent")
-                    and getattr(raw, "parent", None) is None
-                ):
-                    raw.parent = c
-                proxy = _CowParamProxy(raw, owner, key)
-                object.__setattr__(proxy, "_cloned", raw)
-            _invalidate_cow_caches(c)
-            cps[key] = proxy
+            owner._install_child(key, value, "setitem")
 
         def __delitem__(self, key):
             if key not in self._cur_map():
@@ -4387,7 +4347,11 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
                 object.__setattr__(old_p, "_parent", None)
                 object.__setattr__(old_p, "_key", None)
                 _cl_rm = object.__getattribute__(old_p, "_cloned")
-                if _cl_rm is not None and hasattr(_cl_rm, "parent"):
+                if (
+                    _cl_rm is not None
+                    and hasattr(_cl_rm, "parent")
+                    and not any(_v is _cl_rm for _v in c.children.values())
+                ):
                     _cl_rm.parent = None
             if hasattr(c, "__dict__") and key in c.__dict__:
                 delattr(c, key)
@@ -4406,9 +4370,76 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
             del self[key]
             return res
 
+        def popitem(self):
+            cur_m = self._cur_map()
+            if not cur_m:
+                raise KeyError("popitem(): dictionary is empty")
+            last_k = next(reversed(cur_m))
+            return last_k, self.pop(last_k)
+
         def clear(self):
             for k in list(self):
                 del self[k]
+
+    def _cow_clone_detached(orig):
+        if isinstance(orig, ParameterNode):
+            c = copy.copy(orig)
+            c.children = dict(orig.children)
+            if hasattr(orig, "metadata"):
+                c.metadata = copy.deepcopy(orig.metadata)
+            if hasattr(c, "_at_instant_cache"):
+                c._at_instant_cache = {}
+            if hasattr(c, "_change_count"):
+                c._change_count = getattr(orig, "_change_count", 0) + 1
+        elif hasattr(orig, "clone"):
+            c = orig.clone()
+            if hasattr(orig, "metadata"):
+                c.metadata = copy.deepcopy(orig.metadata)
+            if hasattr(c, "values_list"):
+                c.values_list = copy.deepcopy(c.values_list)
+            if hasattr(c, "brackets"):
+                for _br_c in c.brackets:
+                    if hasattr(_br_c, "metadata"):
+                        _br_c.metadata = copy.deepcopy(_br_c.metadata)
+                    _seen_sub = set()
+                    for _sub_k in (
+                        "amount",
+                        "threshold",
+                        "rate",
+                        "base",
+                        "average_rate",
+                    ):
+                        _sub_p = getattr(_br_c, _sub_k, None)
+                        if _sub_p is not None and id(_sub_p) not in _seen_sub:
+                            _seen_sub.add(id(_sub_p))
+                            if hasattr(_sub_p, "values_list"):
+                                _sub_p.values_list = copy.deepcopy(_sub_p.values_list)
+                            if hasattr(_sub_p, "metadata"):
+                                _sub_p.metadata = copy.deepcopy(_sub_p.metadata)
+                    for _sub_k, _sub_p in getattr(_br_c, "__dict__", {}).items():
+                        if (
+                            _sub_k == "parent"
+                            or _sub_p is None
+                            or id(_sub_p) in _seen_sub
+                        ):
+                            continue
+                        if hasattr(_sub_p, "values_list") or hasattr(
+                            _sub_p, "metadata"
+                        ):
+                            _seen_sub.add(id(_sub_p))
+                            if hasattr(_sub_p, "values_list"):
+                                _sub_p.values_list = copy.deepcopy(_sub_p.values_list)
+                            if hasattr(_sub_p, "metadata"):
+                                _sub_p.metadata = copy.deepcopy(_sub_p.metadata)
+            if hasattr(c, "_at_instant_cache"):
+                c._at_instant_cache = {}
+        else:
+            c = copy.deepcopy(orig)
+            if hasattr(c, "_at_instant_cache"):
+                c._at_instant_cache = {}
+        if hasattr(c, "parent"):
+            c.parent = None
+        return c
 
     class _CowParamProxy(ParameterNode):
         __slots__ = ("_orig", "_parent", "_key", "_cloned")
@@ -4428,10 +4459,13 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
                 "_cloned",
                 "_child_proxies",
                 "_materialize",
+                "_install_child",
                 "_child",
                 "_walk",
+                "_replace_child",
+                "_link_child",
                 "add_child",
-                "add_parameter",
+                "attach_to_parent",
                 "get_child",
                 "get_descendant",
                 "get_descendants",
@@ -4454,6 +4488,10 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
                 "update_from_dict",
                 "uprate_parameter",
                 "uprate_parameters",
+                "mark_as_modified",
+                "clear_parent_cache",
+                "propagate_units",
+                "propagate_uprating",
                 "metadata",
                 "values",
                 "brackets",
@@ -4465,21 +4503,73 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
             )
             return getattr(cur, name)
 
-        def add_child(self, name, child):
+        def _install_child(self, name, child, op):
             c = self._materialize()
-            raw = child._materialize() if isinstance(child, _CowParamProxy) else child
-            res = c.add_child(name, raw)
+            if isinstance(child, _CowParamProxy):
+                _anc = self
+                _is_anc = False
+                if op == "_replace_child":
+                    while _anc is not None:
+                        if _anc is child:
+                            _is_anc = True
+                            break
+                        _anc = (
+                            object.__getattribute__(_anc, "_parent")
+                            if isinstance(_anc, _CowParamProxy)
+                            else getattr(_anc, "parent", None)
+                        )
+                if _is_anc:
+                    raw = child._materialize()
+                    reuse_proxy = False
+                else:
+                    _cp = object.__getattribute__(child, "_parent")
+                    _ck = object.__getattribute__(child, "_key")
+                    if _cp is None or (_cp is self and _ck == name):
+                        raw = child._materialize()
+                        reuse_proxy = True
+                    elif _cp is self:
+                        raw = child._materialize()
+                        reuse_proxy = False
+                    else:
+                        raw = _cow_clone_detached(child._materialize())
+                        reuse_proxy = False
+            else:
+                if getattr(child, "parent", None) is not None:
+                    raw = _cow_clone_detached(child)
+                else:
+                    raw = child
+                reuse_proxy = False
+
+            if op == "setitem":
+                c.children[name] = raw
+                if hasattr(c, "__dict__") and name in c.__dict__:
+                    c.__dict__[name] = raw
+                if hasattr(raw, "parent") and getattr(raw, "parent", None) is None:
+                    raw.parent = c
+                res = None
+            elif op == "add_child":
+                res = c.add_child(name, raw)
+            elif op == "_replace_child":
+                res = c._replace_child(name, raw)
+            elif op == "_link_child":
+                res = c._link_child(name, raw)
+            else:
+                raise ValueError(f"Unsupported _install_child op: {op!r}")
+
             cps = object.__getattribute__(self, "_child_proxies")
             old_p = cps.get(name)
-            if isinstance(old_p, _CowParamProxy) and old_p is not child:
+            keep_p = child if reuse_proxy else None
+            if isinstance(old_p, _CowParamProxy) and old_p is not keep_p:
                 object.__setattr__(old_p, "_parent", None)
                 object.__setattr__(old_p, "_key", None)
                 _cl_old = object.__getattribute__(old_p, "_cloned")
-                if _cl_old is not None and hasattr(_cl_old, "parent"):
+                if (
+                    _cl_old is not None
+                    and hasattr(_cl_old, "parent")
+                    and not any(_v is _cl_old for _v in c.children.values())
+                ):
                     _cl_old.parent = None
-            if isinstance(child, _CowParamProxy) and object.__getattribute__(
-                child, "_parent"
-            ) in (None, self):
+            if reuse_proxy:
                 object.__setattr__(child, "_parent", self)
                 object.__setattr__(child, "_key", name)
                 if hasattr(raw, "parent"):
@@ -4492,34 +4582,31 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
             _invalidate_cow_caches(c)
             return res
 
-        def add_parameter(self, name, parameter):
+        def _replace_child(self, name, new_child):
+            return self._install_child(name, new_child, "_replace_child")
+
+        def _link_child(self, name, child):
+            return self._install_child(name, child, "_link_child")
+
+        def add_child(self, name, child):
+            return self._install_child(name, child, "add_child")
+
+        def attach_to_parent(self, parent):
             c = self._materialize()
-            raw = (
-                parameter._materialize()
-                if isinstance(parameter, _CowParamProxy)
-                else parameter
+            raw_p = (
+                parent._materialize() if isinstance(parent, _CowParamProxy) else parent
             )
-            res = c.add_parameter(name, raw)
-            cps = object.__getattribute__(self, "_child_proxies")
-            old_p = cps.get(name)
-            if isinstance(old_p, _CowParamProxy) and old_p is not parameter:
-                object.__setattr__(old_p, "_parent", None)
-                object.__setattr__(old_p, "_key", None)
-                _cl_old = object.__getattribute__(old_p, "_cloned")
-                if _cl_old is not None and hasattr(_cl_old, "parent"):
-                    _cl_old.parent = None
-            if isinstance(parameter, _CowParamProxy) and object.__getattribute__(
-                parameter, "_parent"
-            ) in (None, self):
-                object.__setattr__(parameter, "_parent", self)
-                object.__setattr__(parameter, "_key", name)
-                if hasattr(raw, "parent"):
-                    raw.parent = c
-                cps[name] = parameter
+            res = c.attach_to_parent(raw_p)
+            object.__setattr__(self, "_parent", parent)
+            if isinstance(parent, _CowParamProxy):
+                _found_k = None
+                for _k_p, _v_p in getattr(raw_p, "children", {}).items():
+                    if _v_p is c:
+                        _found_k = _k_p
+                        break
+                object.__setattr__(self, "_key", _found_k)
             else:
-                proxy = _CowParamProxy(raw, self, name)
-                object.__setattr__(proxy, "_cloned", raw)
-                cps[name] = proxy
+                object.__setattr__(self, "_key", None)
             _invalidate_cow_caches(c)
             return res
 
@@ -4528,75 +4615,21 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
             if c is not None:
                 return c
             orig = object.__getattribute__(self, "_orig")
-            if isinstance(orig, ParameterNode):
-                c = copy.copy(orig)
-                c.children = dict(orig.children)
-                if hasattr(orig, "metadata"):
-                    c.metadata = copy.deepcopy(orig.metadata)
-                if hasattr(c, "_at_instant_cache"):
-                    c._at_instant_cache = {}
-                if hasattr(c, "_change_count"):
-                    c._change_count = getattr(orig, "_change_count", 0) + 1
-            elif hasattr(orig, "clone"):
-                c = orig.clone()
-                if hasattr(orig, "metadata"):
-                    c.metadata = copy.deepcopy(orig.metadata)
-                if hasattr(c, "values_list"):
-                    c.values_list = copy.deepcopy(c.values_list)
-                if hasattr(c, "brackets"):
-                    for _br_c in c.brackets:
-                        if hasattr(_br_c, "metadata"):
-                            _br_c.metadata = copy.deepcopy(_br_c.metadata)
-                        _seen_sub = set()
-                        for _sub_k in (
-                            "amount",
-                            "threshold",
-                            "rate",
-                            "base",
-                            "average_rate",
-                        ):
-                            _sub_p = getattr(_br_c, _sub_k, None)
-                            if _sub_p is not None and id(_sub_p) not in _seen_sub:
-                                _seen_sub.add(id(_sub_p))
-                                if hasattr(_sub_p, "values_list"):
-                                    _sub_p.values_list = copy.deepcopy(
-                                        _sub_p.values_list
-                                    )
-                                if hasattr(_sub_p, "metadata"):
-                                    _sub_p.metadata = copy.deepcopy(_sub_p.metadata)
-                        for _sub_k, _sub_p in getattr(_br_c, "__dict__", {}).items():
-                            if (
-                                _sub_k == "parent"
-                                or _sub_p is None
-                                or id(_sub_p) in _seen_sub
-                            ):
-                                continue
-                            if hasattr(_sub_p, "values_list") or hasattr(
-                                _sub_p, "metadata"
-                            ):
-                                _seen_sub.add(id(_sub_p))
-                                if hasattr(_sub_p, "values_list"):
-                                    _sub_p.values_list = copy.deepcopy(
-                                        _sub_p.values_list
-                                    )
-                                if hasattr(_sub_p, "metadata"):
-                                    _sub_p.metadata = copy.deepcopy(_sub_p.metadata)
-                if hasattr(c, "_at_instant_cache"):
-                    c._at_instant_cache = {}
-            else:
-                c = copy.deepcopy(orig)
-                if hasattr(c, "_at_instant_cache"):
-                    c._at_instant_cache = {}
+            c = _cow_clone_detached(orig)
             object.__setattr__(self, "_cloned", c)
             parent = object.__getattribute__(self, "_parent")
             key = object.__getattribute__(self, "_key")
-            if parent is not None:
+            if isinstance(parent, _CowParamProxy):
                 pc = parent._materialize()
-                pc.children[key] = c
+                if key is not None:
+                    pc.children[key] = c
+                    if hasattr(pc, "__dict__") and key in pc.__dict__:
+                        pc.__dict__[key] = c
                 if hasattr(c, "parent"):
                     c.parent = pc
-                if hasattr(pc, "__dict__") and key in pc.__dict__:
-                    pc.__dict__[key] = c
+            elif parent is not None:
+                if hasattr(c, "parent"):
+                    c.parent = parent
             elif hasattr(c, "parent"):
                 c.parent = None
             return c
@@ -16870,6 +16903,206 @@ def test_batch6_round47_regressions():
         ).max.calc(np.array([100.0]))[0]
     ) == pytest.approx(33.0, abs=0.01)
     del _s70_cow
+
+    # Batch 6 Round-71 regressions covering all 5 Round-70 findings (1 P1 / 4 P2):
+    # (1) P1: Covering two-month LTCI marker (month:2026-07:2) preserves explicit August reimbursement ($1,000) after July write [100, 50].
+    _s71_ltci = _batch6_sim(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_long_term_care_insurance_income": {
+                        "2026-08": 1_000.0
+                    },
+                    "medicaid_ltss_ltci_explicit_input_marker": {
+                        "month:2026-07:2": True
+                    },
+                },
+                "p2": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_ltci_explicit_input_marker": {
+                        "month:2026-07:2": False
+                    },
+                },
+            },
+            "households": {
+                "h1": {"members": ["p1"], "state_code": {YEAR: "AR"}},
+                "h2": {"members": ["p2"], "state_code": {YEAR: "AR"}},
+            },
+        }
+    )
+    _s71_ltci.get_holder("medicaid_ltss_long_term_care_insurance_income").set_input(
+        "2026-07", np.array([100.0, 50.0])
+    )
+    assert list(
+        _s71_ltci.calculate("medicaid_ltss_long_term_care_insurance_income", "2026-08")
+    ) == pytest.approx([1_000.0, 50.0], abs=0.01)
+    del _s71_ltci
+
+    # (2) P2 #1: Covering-period deletion ("year:2026:2") clears named-branch ABD _ltss_set_inputs entry.
+    _s71_abd = _batch6_sim(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {YEAR: 45},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_countable_income": {PERIOD: 1_000},
+                },
+                "p2": {
+                    "age": {YEAR: 64},
+                    "monthly_age": {PERIOD: 65},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_countable_income": {PERIOD: 1_000},
+                },
+            },
+            "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+            "tax_units": {"t1": {"members": ["p1"]}, "t2": {"members": ["p2"]}},
+            "households": {
+                "h1": {"members": ["p1"], "state_code": {YEAR: "AR"}},
+                "h2": {"members": ["p2"], "state_code": {YEAR: "AR"}},
+            },
+        }
+    )
+    _br71 = _s71_abd.get_branch("r71_abd_br")
+    _br71.get_holder("is_ssi_aged_blind_disabled").set_input(
+        YEAR, np.array([False, False]), branch_name="r71_abd_br"
+    )
+    assert list(
+        _br71.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)
+    ) == [False, False]
+    _br71.get_holder("is_ssi_aged_blind_disabled").delete_arrays(
+        "year:2026:2", branch_name="r71_abd_br"
+    )
+    assert list(
+        _br71.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)
+    ) == [False, True]
+    del _br71, _s71_abd
+
+    # (3) P2 #2 & #3: Direct Holder.set_input on is_child_of_medicaid_caretaker refreshes warmed KY eligibility,
+    #     AND August-effective caretaker abolition turns July=SPECIAL_INCOME/True -> August=UNMODELED/False.
+    _sit_ky_r71 = {
+        "people": {
+            "parent": {
+                "age": {YEAR: 35},
+                "medicaid_ltss_setting": {
+                    "2026-07": "INSTITUTIONAL",
+                    "2026-08": "INSTITUTIONAL",
+                },
+                "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {
+                    "2026-07": 1,
+                    "2026-08": 1,
+                },
+                "medicaid_ltss_countable_income": {"2026-07": 1_000, "2026-08": 1_000},
+            },
+            "child": {"age": {YEAR: 10}},
+        },
+        "families": {"f": {"members": ["parent", "child"]}},
+        "marital_units": {"m": {"members": ["parent"]}},
+        "tax_units": {"t": {"members": ["parent", "child"]}},
+        "spm_units": {"s": {"members": ["parent", "child"]}},
+        "households": {
+            "h": {"members": ["parent", "child"], "state_code": {YEAR: "KY"}}
+        },
+    }
+    _s71_cm = _batch6_sim(situation=_sit_ky_r71)
+    assert (
+        _s71_cm.calculate("medicaid_ltss_financial_pathway", "2026-07").decode_to_str()[
+            0
+        ]
+        == "SPECIAL_INCOME"
+    )
+    assert (
+        _s71_cm.calculate("medicaid_ltss_financial_pathway", "2026-08").decode_to_str()[
+            0
+        ]
+        == "SPECIAL_INCOME"
+    )
+    _s71_cm.get_holder("is_child_of_medicaid_caretaker").set_input(
+        YEAR, np.array([False, False])
+    )
+    assert (
+        _s71_cm.calculate("medicaid_ltss_financial_pathway", "2026-07").decode_to_str()[
+            0
+        ]
+        == "UNMODELED"
+    )
+    assert (
+        _s71_cm.calculate("medicaid_ltss_financial_pathway", "2026-08").decode_to_str()[
+            0
+        ]
+        == "UNMODELED"
+    )
+    del _s71_cm
+
+    from policyengine_core.periods import instant as _inst71
+
+    class _KyAugCaretakerAbolR71(Reform):
+        def apply(self):
+            def _mod(parameters):
+                parameters.gov.abolitions.is_child_of_medicaid_caretaker.update(
+                    start=_inst71("2026-08-01"), value=True
+                )
+                return parameters
+
+            self.modify_parameters(_mod)
+
+    _s71_ab = _batch6_sim(reform=_KyAugCaretakerAbolR71, situation=_sit_ky_r71)
+    assert (
+        _s71_ab.calculate("medicaid_ltss_financial_pathway", "2026-07").decode_to_str()[
+            0
+        ]
+        == "SPECIAL_INCOME"
+    )
+    assert bool(
+        _s71_ab.calculate("is_medicaid_ltss_financial_threshold_eligible", "2026-07")[0]
+    )
+    assert (
+        _s71_ab.calculate("medicaid_ltss_financial_pathway", "2026-08").decode_to_str()[
+            0
+        ]
+        == "UNMODELED"
+    )
+    assert not bool(
+        _s71_ab.calculate("is_medicaid_ltss_financial_threshold_eligible", "2026-08")[0]
+    )
+    del _s71_ab
+
+    # (4) P2 #4: Assigning an attached raw baseline scale through children[...] clones it without mutating baseline.
+    _orig_rate_sc_val = float(
+        system.parameters.gov.irs.credits.eitc.max("2026-01-01").calc(np.array([0]))[0]
+    )
+
+    class _CowAttachedBaselineScaleR71(Reform):
+        def apply(self):
+            eitc = self.parameters.gov.irs.credits.eitc
+            eitc.children["max"] = system.parameters.gov.irs.credits.eitc.max
+            eitc.children["max"].brackets[0].amount.update(period="2026", value=555)
+
+    _s71_cow = _batch6_sim(
+        reform=_CowAttachedBaselineScaleR71,
+        situation={
+            "people": {"p": {"age": {YEAR: 75}}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AR"}}},
+        },
+    )
+    assert float(
+        _s71_cow.tax_benefit_system.parameters.gov.irs.credits.eitc(
+            "2026-01-01"
+        ).max.calc(np.array([0]))[0]
+    ) == pytest.approx(555.0, abs=0.01)
+    assert float(
+        system.parameters.gov.irs.credits.eitc.max("2026-01-01").calc(np.array([0]))[0]
+    ) == pytest.approx(_orig_rate_sc_val, abs=0.01)
+    assert (
+        system.parameters.gov.irs.credits.eitc.max.parent
+        is system.parameters.gov.irs.credits.eitc
+    )
+    del _s71_cow
 
     del (
         sim_r61_ky_mn,
