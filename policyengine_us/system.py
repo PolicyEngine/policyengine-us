@@ -662,7 +662,19 @@ def _install_ltci_multidim_hook():
                     if isinstance(_fc_a, dict):
                         _fc_a.clear()
                     _bns_a = {branch_name, getattr(sim_s, "branch_name", "default")}
+                    _anc_a = sim_s
+                    _seen_anc_a = set()
+                    while _anc_a is not None and id(_anc_a) not in _seen_anc_a:
+                        _seen_anc_a.add(id(_anc_a))
+                        _abn_a = getattr(_anc_a, "branch_name", None)
+                        if _abn_a is not None:
+                            _bns_a.add(_abn_a)
+                        _anc_a = getattr(_anc_a, "parent_branch", None)
                     for _dv_a in (
+                        "age",
+                        "birth_year",
+                        "social_security_birth_month",
+                        "social_security_birth_day",
                         "monthly_age",
                         "is_aged",
                         "is_ssi_aged",
@@ -790,7 +802,19 @@ def _install_ltci_multidim_hook():
                     and sim_d is not None
                 ):
                     _bns_da = {bn_d, getattr(sim_d, "branch_name", "default")}
+                    _anc_da = sim_d
+                    _seen_anc_da = set()
+                    while _anc_da is not None and id(_anc_da) not in _seen_anc_da:
+                        _seen_anc_da.add(id(_anc_da))
+                        _abn_da = getattr(_anc_da, "branch_name", None)
+                        if _abn_da is not None:
+                            _bns_da.add(_abn_da)
+                        _anc_da = getattr(_anc_da, "parent_branch", None)
                     for _dv_da in (
+                        "age",
+                        "birth_year",
+                        "social_security_birth_month",
+                        "social_security_birth_day",
                         "monthly_age",
                         "is_aged",
                         "is_ssi_aged",

@@ -2801,7 +2801,7 @@
       2026-07: [false, false, false, false, true, false, false, true, true, false]
       2026-08: [false, false, false, false, false, false, false, false, false, false]
 
-- name: Case 48, Batch 6 Round-67/68 Kentucky caretaker-relative relationship & dependent-child rules (42 CFR § 435.4, KY State Plan S25 — nonresident parent_1_id on 27yo adult offspring fails closed; unrelated 8yo foster child with two identified nonresident parents does not qualify 50yo applicant; unlinked 8yo child with is_tax_unit_dependent=False qualifies 40yo caretaker).
+- name: Case 48, Batch 6 Round-67/68/69 Kentucky caretaker-relative relationship & dependent-child rules (42 CFR § 435.4, KY State Plan S25 — nonresident parent_1_id on 27yo adult offspring fails closed; unrelated 8yo foster child with two identified nonresident parents or is_in_foster_care=true does not qualify 50yo applicant; unlinked 8yo child with is_tax_unit_dependent=False or one known nonresident parent_1_id qualifies 40yo caretaker).
   period: 2026-07
   input:
     people:
@@ -2843,6 +2843,34 @@
       ky_r67_child_8yo_nontax:
         age: {2026: 8}
         is_tax_unit_dependent: {2026: false}
+      ky_r69_parent_one_nr_pass:
+        person_id: {2026: 301}
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_income: 1_000
+      ky_r69_child_8yo_one_nr:
+        person_id: {2026: 302}
+        parent_1_id: {2026: 901}
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: false}
+      ky_r69_parent_foster_flag_fail:
+        person_id: {2026: 401}
+        age: {2026: 50}
+        own_children_in_household: {2026: 1}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_income: 1_000
+      ky_r69_adult27_ff:
+        person_id: {2026: 402}
+        age: {2026: 27}
+      ky_r69_foster8_flag:
+        person_id: {2026: 403}
+        age: {2026: 8}
+        is_in_foster_care: {2026: true}
     tax_units:
       t1: {members: [ky_r67_parent_nr27_fail]}
       t2: {members: [ky_r67_adult27_nr]}
@@ -2851,6 +2879,11 @@
       t5: {members: [ky_r68_unrelated_foster8]}
       t6: {members: [ky_r67_parent_8yo_nontax_pass]}
       t7: {members: [ky_r67_child_8yo_nontax]}
+      t8: {members: [ky_r69_parent_one_nr_pass]}
+      t9: {members: [ky_r69_child_8yo_one_nr]}
+      t10: {members: [ky_r69_parent_foster_flag_fail]}
+      t11: {members: [ky_r69_adult27_ff]}
+      t12: {members: [ky_r69_foster8_flag]}
     marital_units:
       m1: {members: [ky_r67_parent_nr27_fail]}
       m2: {members: [ky_r67_adult27_nr]}
@@ -2859,10 +2892,17 @@
       m5: {members: [ky_r68_unrelated_foster8]}
       m6: {members: [ky_r67_parent_8yo_nontax_pass]}
       m7: {members: [ky_r67_child_8yo_nontax]}
+      m8: {members: [ky_r69_parent_one_nr_pass]}
+      m9: {members: [ky_r69_child_8yo_one_nr]}
+      m10: {members: [ky_r69_parent_foster_flag_fail]}
+      m11: {members: [ky_r69_adult27_ff]}
+      m12: {members: [ky_r69_foster8_flag]}
     households:
       h1: {members: [ky_r67_parent_nr27_fail, ky_r67_adult27_nr], state_code: {2026: KY}}
       h2: {members: [ky_r68_parent_foster_fail, ky_r68_adult27, ky_r68_unrelated_foster8], state_code: {2026: KY}}
       h3: {members: [ky_r67_parent_8yo_nontax_pass, ky_r67_child_8yo_nontax], state_code: {2026: KY}}
+      h4: {members: [ky_r69_parent_one_nr_pass, ky_r69_child_8yo_one_nr], state_code: {2026: KY}}
+      h5: {members: [ky_r69_parent_foster_flag_fail, ky_r69_adult27_ff, ky_r69_foster8_flag], state_code: {2026: KY}}
   output:
-    medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, SPECIAL_INCOME, UNMODELED]
-    is_medicaid_ltss_financial_threshold_eligible: [false, false, false, false, false, true, false]
+    medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME, UNMODELED, UNMODELED, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [false, false, false, false, false, true, false, true, false, false, false, false]

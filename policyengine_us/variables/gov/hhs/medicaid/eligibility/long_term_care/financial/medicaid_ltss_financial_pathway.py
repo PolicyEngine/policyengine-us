@@ -756,7 +756,6 @@ class medicaid_ltss_financial_pathway(Variable):
         if np.any(state == states.KY):
             from policyengine_us.variables.household.demographic.person._parent_links import (
                 co_resident_parent_indices,
-                has_parent_ids,
                 linked_child_count,
             )
 
@@ -823,13 +822,28 @@ class medicaid_ltss_financial_pathway(Variable):
                 person, period.this_year
             )
             ky_unlinked_mask = (_ky_p1_idx < 0) & (_ky_p2_idx < 0)
-            # Exclude children whose explicit parent_1_id / parent_2_id already
-            # identify other (nonresident) parents (e.g. an unrelated foster
-            # child with two identified nonresident parents cannot serve as
-            # qualifying child evidence for an applicant whose own child is 27;
-            # 42 CFR § 435.4, KY State Plan S25 — Batch 6 R68 P1 #2).
-            ky_unlinked_qual_child = ky_child_age_ok & (
-                ~has_parent_ids(person, period.this_year)
+            # Exclude children whose two distinct parent_1_id / parent_2_id slots
+            # already identify both (nonresident) parents (if only one nonresident
+            # parent is identified, the unknown second slot can still be the
+            # co-resident applicant; 42 CFR § 435.4 — Batch 6 R69 P1 #1), and
+            # exclude foster children when the state does not elect the 42 CFR
+            # § 435.4(3) any-adult caretaker option (KY State Plan S25 leaves it
+            # unchecked; Batch 6 R69 P1 #2).
+            _ky_p1_id = np.asarray(person("parent_1_id", period.this_year))
+            _ky_p2_id = np.asarray(person("parent_2_id", period.this_year))
+            _ky_both_parents_id = (
+                (_ky_p1_id != 0) & (_ky_p2_id != 0) & (_ky_p1_id != _ky_p2_id)
+            )
+            _ky_in_foster = np.asarray(person("is_in_foster_care", period), dtype=bool)
+            _ky_elects_any_adult = ky_p_parent.caretaker_relative.any_adult_option[
+                ky_st_str
+            ].astype(bool)
+            _ky_excluded_foster = _ky_in_foster & (~_ky_elects_any_adult)
+            ky_unlinked_qual_child = (
+                ky_child_age_ok
+                & ky_unlinked_mask
+                & (~_ky_both_parents_id)
+                & (~_ky_excluded_foster)
             )
             ky_mu_ids = np.asarray(
                 person.marital_unit.reference_entity.members_entity_id
