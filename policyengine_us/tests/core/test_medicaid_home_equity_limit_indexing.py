@@ -18,11 +18,14 @@ from policyengine_us import Simulation
 from policyengine_core.parameters import ParameterNode
 
 from policyengine_us.parameters.uprating_extensions import (
+    STATUTORY_HOME_EQUITY_MAXIMUM_BASE,
+    STATUTORY_HOME_EQUITY_MINIMUM_BASE,
     adjust_home_equity_limit_by_multiplier,
     adjust_home_equity_limit_for_inflation,
     extend_medicaid_home_equity_limits,
     get_cms_cpi_u_percentage_increase,
     get_statutory_home_equity_cpi_u_multiplier,
+    get_statutory_home_equity_cumulative_cpi_u_multiplier,
 )
 from policyengine_us.system import system
 
@@ -91,22 +94,70 @@ def test_published_limits_are_parameter_values():
         )
 
 
-@pytest.mark.parametrize("name", ["minimum_limit", "agricultural_limit"])
-def test_indexed_limits_are_projected_year_to_year_on_january_1(name):
-    from decimal import Decimal
-
+@pytest.mark.parametrize(
+    "name, statutory_base",
+    [
+        ("minimum_limit", STATUTORY_HOME_EQUITY_MINIMUM_BASE),
+        ("agricultural_limit", STATUTORY_HOME_EQUITY_MAXIMUM_BASE),
+    ],
+)
+def test_indexed_limits_are_projected_year_to_year_on_january_1(name, statutory_base):
     parameter = getattr(HOME_EQUITY, name)
-    base_amount = parameter("2026-01-01")
-    cum_multiplier = Decimal(1)
     for year in range(2027, 2041):
-        cum_multiplier *= get_statutory_home_equity_cpi_u_multiplier(CPI, year)
+        cum_multiplier = get_statutory_home_equity_cumulative_cpi_u_multiplier(
+            CPI, year
+        )
         current = parameter(f"{year}-01-01")
         assert current == adjust_home_equity_limit_by_multiplier(
-            base_amount,
+            statutory_base,
             cum_multiplier,
         )
         for month in ["02", "07", "12"]:
             assert parameter(f"{year}-{month}-01") == current
+
+
+def test_2027_projected_limits_match_rulespec_statutory_bases():
+    """2027 applies one common cumulative CPI-U factor from September 2009 to
+    the statutory $500,000 and $750,000 bases ($780,000 and $1,170,000),
+    matching RuleSpec us/statutes/42/1396p/f.yaml."""
+    assert HOME_EQUITY.minimum_limit("2027-01-01") == 780_000
+    assert HOME_EQUITY.agricultural_limit("2027-01-01") == 1_170_000
+    assert HOME_EQUITY.limit("2027-01-01") == 1_170_000
+    assert HOME_EQUITY.minimum_limit("2029-01-01") == 810_000
+    sim = Simulation(
+        situation={
+            "people": {
+                "co_at": {
+                    "age": {"2027": 75},
+                    "is_ssi_aged_blind_disabled": {"2027": True},
+                    "medicaid_ltss_setting": {"2027-01": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2027-01": "NONE"},
+                    "medicaid_ltss_home_ownership_share": {"2027-01": 1},
+                    "medicaid_ltss_home_market_value": {"2027-01": 1_170_000},
+                },
+                "co_over": {
+                    "age": {"2027": 75},
+                    "is_ssi_aged_blind_disabled": {"2027": True},
+                    "medicaid_ltss_setting": {"2027-01": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2027-01": "NONE"},
+                    "medicaid_ltss_home_ownership_share": {"2027-01": 1},
+                    "medicaid_ltss_home_market_value": {"2027-01": 1_171_500},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["co_at"]},
+                "m2": {"members": ["co_over"]},
+            },
+            "households": {
+                "h1": {"members": ["co_at"], "state_code": {"2027": "CO"}},
+                "h2": {"members": ["co_over"], "state_code": {"2027": "CO"}},
+            },
+        }
+    )
+    assert sim.calculate("medicaid_ltss_home_equity_eligible", "2027-01").tolist() == [
+        True,
+        False,
+    ]
 
 
 def test_cumulative_home_equity_indexing_rounds_once_matching_statute():

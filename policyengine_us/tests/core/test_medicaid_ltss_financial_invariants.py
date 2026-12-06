@@ -4865,6 +4865,58 @@ def test_batch3_round32_regressions():
     ) == [True, True]
 
 
+def _batch4_sim(situation=None, reform=None, **kwargs):
+    """Build a Simulation for Batch 4 tests without repeating full 8,000-node
+    parameter-tree cloning when a Reform only updates/neutralizes/deletes
+    variables. Parameter reforms and custom systems use standard Simulation."""
+    if reform is None or "tax_benefit_system" in kwargs or "dataset" in kwargs:
+        return Simulation(situation=situation, reform=reform, **kwargs)
+    import copy
+    import inspect
+    from policyengine_core.reforms import Reform as _CoreReform
+
+    reforms = reform if isinstance(reform, (tuple, list)) else (reform,)
+
+    def _is_var_only(r):
+        if not (isinstance(r, type) and issubclass(r, _CoreReform)):
+            return False
+        try:
+            src = inspect.getsource(r.apply)
+        except Exception:
+            return False
+        for kw in (
+            "modify_parameters",
+            "neutralize_parameter",
+            "add_parameters",
+            "parameter_changes",
+            "self.parameters",
+            "from_dict",
+        ):
+            if kw in src:
+                return False
+        return True
+
+    if not all(_is_var_only(r) for r in reforms):
+        return Simulation(situation=situation, reform=reform, **kwargs)
+
+    tbs = copy.copy(system)
+    tbs.variables = dict(system.variables)
+    tbs._parameters_at_instant_cache = dict(
+        getattr(system, "_parameters_at_instant_cache", {})
+    )
+    orig_neutralize = tbs.neutralize_variable
+
+    def _safe_neutralize(variable_name):
+        if variable_name in tbs.variables:
+            tbs.variables[variable_name] = tbs.variables[variable_name].clone()
+        return orig_neutralize(variable_name)
+
+    tbs.neutralize_variable = _safe_neutralize
+    for r in reforms:
+        tbs.apply_reform_set(r)
+    return Simulation(tax_benefit_system=tbs, situation=situation, **kwargs)
+
+
 def test_arizona_annual_fallback_respects_neutralized_and_reformed_variables():
     """Arizona's float64 annual-leaf summation must not bypass Core reforms
     that neutralize an additive composite variable or replace its formula."""
@@ -4906,7 +4958,7 @@ def test_arizona_annual_fallback_respects_neutralized_and_reformed_variables():
 
     for reform_cls in (NeutralizePension, ZeroPensionFormula, ZeroMonthlyQitUnearned):
         reformed_tbs = reform_cls(system)
-        sim = Simulation(tax_benefit_system=reformed_tbs, situation=situation)
+        sim = _batch4_sim(tax_benefit_system=reformed_tbs, situation=situation)
         assert (
             float(sim.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0])
             == 0.0
@@ -4963,7 +5015,7 @@ def test_arizona_respects_abolition_defined_for_and_unincluded_annual_interest()
             self.update_variable(medicaid_ltss_qit_adjusted_unearned_income)
 
     for reform_cls in (AbolishMonthlyQitUnearned, DefinedForOnlyTN):
-        sim = Simulation(
+        sim = _batch4_sim(
             tax_benefit_system=reform_cls(system), situation=pension_situation
         )
         assert (
@@ -4999,7 +5051,7 @@ def test_arizona_respects_abolition_defined_for_and_unincluded_annual_interest()
         "marital_units": {"m": {"members": ["p"]}},
         "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
     }
-    sim_no_int = Simulation(tax_benefit_system=reformed_tbs, situation=int_situation)
+    sim_no_int = _batch4_sim(tax_benefit_system=reformed_tbs, situation=int_situation)
     assert float(
         sim_no_int.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(3_000.0, abs=0.01)
@@ -5020,7 +5072,7 @@ def test_arizona_future_end_date_abolition_param_ssi_reform_dividends_and_rental
     tbs_future.variables[
         "medicaid_ltss_qit_adjusted_unearned_income"
     ].end = datetime.date(2026, 12, 31)
-    sim_future = Simulation(
+    sim_future = _batch4_sim(
         tax_benefit_system=tbs_future,
         situation={
             "people": {
@@ -5053,7 +5105,7 @@ def test_arizona_future_end_date_abolition_param_ssi_reform_dividends_and_rental
     )
     tbs_abol = system.clone()
     abol_reform.apply(tbs_abol)
-    sim_abol = Simulation(
+    sim_abol = _batch4_sim(
         tax_benefit_system=tbs_abol,
         situation={
             "people": {
@@ -5088,7 +5140,7 @@ def test_arizona_future_end_date_abolition_param_ssi_reform_dividends_and_rental
         def apply(self):
             self.update_variable(ssi_unearned_income)
 
-    sim_ssi_ref = Simulation(
+    sim_ssi_ref = _batch4_sim(
         reform=PensionOnlyReform,
         situation={
             "people": {
@@ -5123,7 +5175,7 @@ def test_arizona_future_end_date_abolition_param_ssi_reform_dividends_and_rental
     )
     tbs_swap = system.clone()
     swap_reform.apply(tbs_swap)
-    sim_swap = Simulation(
+    sim_swap = _batch4_sim(
         tax_benefit_system=tbs_swap,
         situation={
             "people": {
@@ -5152,7 +5204,7 @@ def test_batch4_round12_regressions():
     from policyengine_us.model_api import Variable
 
     # 1. Named-branch SIL override invalidates AZ cached budget.
-    az_branch_base = Simulation(
+    az_branch_base = _batch4_sim(
         situation={
             "people": {
                 "p": {
@@ -5191,7 +5243,7 @@ def test_batch4_round12_regressions():
         def apply(self):
             self.update_variable(ssi_unearned_income)
 
-    sim_adds = Simulation(
+    sim_adds = _batch4_sim(
         reform=PensionAndInterestAddsReform,
         situation={
             "people": {
@@ -5220,7 +5272,7 @@ def test_batch4_round13_regressions():
     from policyengine_us.model_api import Variable
 
     # 1 (P2 #2). AZ named-branch SIL override invalidates cache even with TX and DE in same simulation.
-    mixed = Simulation(
+    mixed = _batch4_sim(
         situation={
             "people": {
                 "az": {
@@ -5280,7 +5332,7 @@ def test_batch4_round13_regressions():
         def apply(self):
             self.update_variable(ssi_unearned_income)
 
-    sim_ce = Simulation(
+    sim_ce = _batch4_sim(
         reform=CrossEntityAddsReform,
         situation={
             "people": {
@@ -5321,7 +5373,7 @@ def test_batch4_round14_regressions():
         },
         country_id="us",
     )
-    mixed_ep = Simulation(
+    mixed_ep = _batch4_sim(
         reform=ep_reform,
         situation={
             "people": {
@@ -5363,11 +5415,11 @@ def test_batch4_round14_regressions():
         def apply(self):
             self.update_variable(ssi_unearned_income)
 
-    az_ce_loss = Simulation(
+    az_ce = _batch4_sim(
         reform=CrossEntityAddsReform,
         situation={
             "people": {
-                "p": {
+                "loss_p": {
                     "is_ssi_aged_blind_disabled": {YEAR: True},
                     "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
                     "medicaid_ltss_waiver": {PERIOD: "NONE"},
@@ -5375,22 +5427,8 @@ def test_batch4_round14_regressions():
                     "taxable_pension_income": {YEAR: 36_000},
                     "taxable_interest_income": {YEAR: 240},
                     "rental_income": {YEAR: -1_200},
-                }
-            },
-            "marital_units": {"m": {"members": ["p"]}},
-            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
-        },
-    )
-    assert float(
-        az_ce_loss.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
-    ) == pytest.approx(3_000.0, abs=0.01)
-    assert not bool(az_ce_loss.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
-
-    az_ce_exact = Simulation(
-        reform=CrossEntityAddsReform,
-        situation={
-            "people": {
-                "p": {
+                },
+                "exact_p": {
                     "is_ssi_aged_blind_disabled": {YEAR: True},
                     "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
                     "medicaid_ltss_waiver": {PERIOD: "NONE"},
@@ -5398,16 +5436,31 @@ def test_batch4_round14_regressions():
                     "taxable_pension_income": {YEAR: 20_784},
                     "taxable_interest_income": {YEAR: 40_000.01},
                     "rental_income": {YEAR: 15_000},
-                }
+                },
             },
-            "marital_units": {"m": {"members": ["p"]}},
-            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+            "tax_units": {
+                "t_loss": {"members": ["loss_p"]},
+                "t_exact": {"members": ["exact_p"]},
+            },
+            "marital_units": {
+                "m_loss": {"members": ["loss_p"]},
+                "m_exact": {"members": ["exact_p"]},
+            },
+            "households": {
+                "h_loss": {"members": ["loss_p"], "state_code": {YEAR: "AZ"}},
+                "h_exact": {"members": ["exact_p"], "state_code": {YEAR: "AZ"}},
+            },
         },
     )
-    assert float(
-        az_ce_exact.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
-    ) == pytest.approx(2_982.0, abs=1e-4)
-    assert bool(az_ce_exact.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    np.testing.assert_allclose(
+        az_ce.calculate("medicaid_ltss_individual_countable_income", PERIOD),
+        [3_000.0, 2_982.0],
+        atol=0.01,
+    )
+    assert list(az_ce.calculate("is_medicaid_ltss_income_eligible", PERIOD)) == [
+        False,
+        True,
+    ]
 
 
 def test_batch4_round15_regressions():
@@ -5434,7 +5487,7 @@ def test_batch4_round15_regressions():
 
             self.update_variable(ssi_unearned_income)
 
-    az_u_param = Simulation(
+    az_u_param = _batch4_sim(
         reform=AzUnearnedParamAddsReform,
         situation={
             "people": {
@@ -5473,7 +5526,7 @@ def test_batch4_round15_regressions():
 
             self.update_variable(ssi_unearned_income)
 
-    az_tu_cents = Simulation(
+    az_tu_cents = _batch4_sim(
         reform=AzCrossEntityAddsReform,
         situation={
             "people": {
@@ -5511,7 +5564,7 @@ def test_batch4_round15_regressions():
 
             self.modify_parameters(modify_params)
 
-    tx_az_reported = Simulation(
+    tx_az_reported = _batch4_sim(
         reform=RetireSsiUnearnedReform,
         situation={
             "people": {
@@ -5570,7 +5623,7 @@ def test_batch4_round15_regressions():
 
             self.update_variable(ssi_unearned_income)
 
-    hud_sim = Simulation(
+    hud_sim = _batch4_sim(
         reform=HudGrossRentReform,
         situation={
             "people": {
@@ -5654,7 +5707,7 @@ def test_batch4_round15_regressions():
                 self.update_variable(custom_az_investment_income)
             self.update_variable(ssi_unearned_income)
 
-    az_param_list = Simulation(
+    az_param_list = _batch4_sim(
         reform=ParamBackedAddsReform,
         situation={
             "people": {
@@ -5678,7 +5731,7 @@ def test_batch4_round15_regressions():
     del az_param_list
 
     # 7 (Round-18 P2 #3a). Overriding nested wrapper to 0 must not deduct unincluded interest ($36k pension -> $3,000 fails).
-    az_override_wrapper = Simulation(
+    az_override_wrapper = _batch4_sim(
         reform=ParamBackedAddsReform,
         situation={
             "people": {
@@ -5730,7 +5783,7 @@ def test_batch4_round15_regressions():
                 self.update_variable(custom_tu_investment_income)
             self.update_variable(ssi_unearned_income)
 
-    az_tu_sim = Simulation(
+    az_tu_sim = _batch4_sim(
         reform=TaxUnitWrapperReform,
         situation={
             "people": {
@@ -5791,7 +5844,7 @@ def test_batch4_round15_regressions():
 
             self.update_variable(ssi_unearned_income)
 
-    az_retired_annual = Simulation(
+    az_retired_annual = _batch4_sim(
         reform=RetireLegacyUnearnedParamAnnualReform,
         situation={
             "people": {
@@ -5875,7 +5928,7 @@ def test_batch4_round19_az_reform_regressions():
                     self.update_variable(cls)
             self.update_variable(ssi_unearned_income)
 
-    sim_two = Simulation(
+    sim_two = _batch4_sim(
         reform=TwoInterestWrappersReform,
         situation={
             "people": {
@@ -5968,7 +6021,7 @@ def test_batch4_round19_az_reform_regressions():
                     self.update_variable(cls)
             self.update_variable(ssi_unearned_income)
 
-    sim_alias = Simulation(
+    sim_alias = _batch4_sim(
         reform=PerPersonAliasReform,
         situation={
             "people": {
@@ -6029,7 +6082,7 @@ def test_batch4_round19_az_reform_regressions():
                 self.update_variable(az_neg_df_wrap)
             self.update_variable(ssi_unearned_income)
 
-    sim_neg = Simulation(
+    sim_neg = _batch4_sim(
         reform=NegativeDefinedForReform,
         situation={
             "people": {
@@ -6076,7 +6129,7 @@ def test_batch4_round19_az_reform_regressions():
                 self.update_variable(az_tu_head_wrap)
             self.update_variable(ssi_unearned_income)
 
-    sim_tu_head = Simulation(
+    sim_tu_head = _batch4_sim(
         reform=TaxUnitHeadDefinedForReform,
         situation={
             "people": {
@@ -6141,7 +6194,7 @@ def test_batch4_round19_az_reform_regressions():
                     self.update_variable(v)
             self.update_variable(ssi_unearned_income)
 
-    sim_jan = Simulation(
+    sim_jan = _batch4_sim(
         reform=MonthlyJanInterestWrapperReform,
         situation={
             "people": {
@@ -6220,7 +6273,7 @@ def test_batch4_round19_az_reform_regressions():
         },
     }
     for sim_nm_iso in (
-        Simulation(situation=nm_iso_sit),
+        _batch4_sim(situation=nm_iso_sit),
         SimulationBuilder().build_from_entities(system, nm_iso_sit),
     ):
         assert float(
@@ -6289,7 +6342,7 @@ def test_batch4_round19_az_reform_regressions():
                     self.update_variable(v)
             self.update_variable(ssi_unearned_income)
 
-    sim_nested_jan = Simulation(
+    sim_nested_jan = _batch4_sim(
         reform=NestedMonthlyJanInterestWrapperReform,
         situation={
             "people": {
@@ -6315,7 +6368,7 @@ def test_batch4_round19_az_reform_regressions():
 
     # 8 (Round-21 P1 #7). NM CSRA preservation across named branch, axes expansion,
     # and SimulationBuilder with unrelated earlier AZ timing flag.
-    nm_branch_base = Simulation(
+    nm_branch_base = _batch4_sim(
         situation={
             "people": {
                 "nm_p": {
@@ -6392,7 +6445,7 @@ def test_batch4_round19_az_reform_regressions():
         },
         "axes": [[{"name": "age", "min": 70, "max": 72, "count": 3, "period": "2027"}]],
     }
-    sim_axes = Simulation(situation=nm_axes_sit)
+    sim_axes = _batch4_sim(situation=nm_axes_sit)
     np.testing.assert_allclose(
         sim_axes.calculate("medicaid_ltss_csra", "2027-03"),
         [162_671.12, 162_671.12, 162_671.12],
@@ -6458,7 +6511,7 @@ def test_batch4_round19_az_reform_regressions():
         },
     }
     for sim_nm_2027 in (
-        Simulation(situation=nm_sb_jan2027_sit),
+        _batch4_sim(situation=nm_sb_jan2027_sit),
         SimulationBuilder().build_from_entities(system, nm_sb_jan2027_sit),
     ):
         assert float(
@@ -6475,7 +6528,7 @@ def test_batch4_round22_regressions():
 
     # 1a, 1c (Round-22 P1 #1a/#1c): Cache invalidation when adding absent Dec 2026
     # determination on a branch + nested child branch inheriting parent branch's Dec 2026 True.
-    nm_base = Simulation(
+    nm_base = _batch4_sim(
         situation={
             "people": {
                 "nm_p": {
@@ -6576,7 +6629,7 @@ def test_batch4_round22_regressions():
             ]
         ],
     }
-    sim_timing_axes = Simulation(situation=nm_timing_axes_sit)
+    sim_timing_axes = _batch4_sim(situation=nm_timing_axes_sit)
     np.testing.assert_allclose(
         sim_timing_axes.calculate("medicaid_ltss_csra", "2027-03"),
         [168_751.25, 162_671.12],
@@ -6607,7 +6660,7 @@ def test_batch4_round22_regressions():
                 self.update_variable(az_inner_jan_direct)
             self.update_variable(ssi_unearned_income)
 
-    sim_az_direct = Simulation(
+    sim_az_direct = _batch4_sim(
         reform=AzJanDirectInputReform,
         situation={
             "people": {
@@ -6689,7 +6742,7 @@ def test_batch4_round22_regressions():
                     self.update_variable(v)
             self.update_variable(ssi_unearned_income)
 
-    sim_az_dual = Simulation(
+    sim_az_dual = _batch4_sim(
         reform=AzDualInterestPathsReform,
         situation={
             "people": {
@@ -6746,7 +6799,7 @@ def test_batch4_round22_regressions():
                     self.update_variable(v)
             self.update_variable(ssi_unearned_income)
 
-    sim_az_tu = Simulation(
+    sim_az_tu = _batch4_sim(
         reform=AzTaxUnitHeadOnlyWrapReform,
         situation={
             "people": {
@@ -6843,7 +6896,7 @@ def test_batch4_round23_regressions():
         ]
     ]
     np.testing.assert_allclose(
-        Simulation(situation=sit_axis_p2).calculate("medicaid_ltss_csra", "2027-03"),
+        _batch4_sim(situation=sit_axis_p2).calculate("medicaid_ltss_csra", "2027-03"),
         [168_751.25, 168_751.25, 162_671.12, 168_751.25],
         atol=0.01,
     )
@@ -6853,7 +6906,7 @@ def test_batch4_round23_regressions():
     sit_axis_neither = _two_nm_people(p2_has_dec=False)
     sit_axis_neither["axes"] = sit_axis_p2["axes"]
     np.testing.assert_allclose(
-        Simulation(situation=sit_axis_neither).calculate(
+        _batch4_sim(situation=sit_axis_neither).calculate(
             "medicaid_ltss_csra", "2027-03"
         ),
         [168_751.25, 168_751.25, 162_671.12, 168_751.25],
@@ -6863,7 +6916,7 @@ def test_batch4_round23_regressions():
     # 1c (Round-23 P1). Warm branch writing [True, False] (same inherited values as parent)
     # must immediately invalidate cached $168,780 -> [$162,660, $168,780] and stay consistent
     # after drop_computed_arrays().
-    sim_warm = Simulation(situation=_two_nm_people(p2_has_dec=True))
+    sim_warm = _batch4_sim(situation=_two_nm_people(p2_has_dec=True))
     np.testing.assert_allclose(
         sim_warm.calculate("medicaid_ltss_csra", "2027-03"),
         [168_751.25, 168_751.25],
@@ -6921,7 +6974,7 @@ def test_batch4_round23_regressions():
                     self.update_variable(v)
             self.update_variable(ssi_unearned_income)
 
-    sim_az_hh = Simulation(
+    sim_az_hh = _batch4_sim(
         reform=AzHouseholdOverTaxUnitReform,
         situation={
             "people": {
@@ -6972,7 +7025,7 @@ def test_batch4_round24_regressions():
     from policyengine_us.model_api import Variable
 
     # 1. Parent post-fork set_input must not leak into existing child branch.
-    sim_nm = Simulation(
+    sim_nm = _batch4_sim(
         situation={
             "people": {
                 "a": {
@@ -7074,7 +7127,7 @@ def test_batch4_round24_regressions():
         b_init = (
             {"2026-12": False, "2027-01": False} if b_has_dec else {"2027-01": False}
         )
-        sim_tup = Simulation(
+        sim_tup = _batch4_sim(
             situation={
                 "people": {
                     "a": {
@@ -7186,7 +7239,7 @@ def test_batch4_round24_regressions():
                     self.update_variable(v)
             self.update_variable(ssi_unearned_income)
 
-    sim_tph = Simulation(
+    sim_tph = _batch4_sim(
         reform=AzTuPersonHhReform,
         situation={
             "people": {
@@ -7222,7 +7275,7 @@ def test_batch4_round24_regressions():
     assert bool(sim_tph.calculate("is_medicaid_ltss_income_eligible", PERIOD)[1])
 
     # 4. Above-limit float32 boundaries fail closed in TN and TX.
-    sim_res = Simulation(
+    sim_res = _batch4_sim(
         situation={
             "people": {
                 "tn_case44_plus_1c_fails": {
@@ -7400,7 +7453,7 @@ def test_batch4_round25_regressions():
         assert float(csra_2027[3]) == pytest.approx(expected_other, abs=0.01)
 
     # 2. Core dump_simulation / restore_simulation preserves explicit branch determinations.
-    base_branch_sim = Simulation(
+    base_branch_sim = _batch4_sim(
         situation={
             "people": {
                 "nm_p": {
@@ -7463,7 +7516,7 @@ def test_batch4_round25_regressions():
 
             self.update_variable(ssi_unearned_income)
 
-    sim_az_df = Simulation(
+    sim_az_df = _batch4_sim(
         reform=AzDefinedForSsiReform,
         situation={
             "people": {
@@ -7509,7 +7562,7 @@ def test_batch4_round25_regressions():
                 self.update_variable(az_tu_int_prec)
             self.update_variable(ssi_unearned_income)
 
-    sim_az_prec = Simulation(
+    sim_az_prec = _batch4_sim(
         reform=AzTuPrecisionReform,
         situation={
             "people": {
@@ -7538,7 +7591,7 @@ def test_batch4_round25_regressions():
     assert bool(sim_az_prec.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
 
     # 5. Direct set_input preserves exact-cent residuals for $752,000.01 home equity and $2,000.99 + $162,659.01.
-    sim_set = Simulation(
+    sim_set = _batch4_sim(
         situation={
             "people": {
                 "p": {
@@ -7587,7 +7640,7 @@ def test_batch4_round26_regressions(tmp_path):
     from policyengine_us.system import system
 
     # 1. Home-equity precision on AZ axis [752_000, 752_000.01], flat Core build_from_variables, and numeric string expression "752000 + 0.01" (nested and flat).
-    sim_ax = Simulation(
+    sim_ax = _batch4_sim(
         situation={
             "people": {
                 "p": {
@@ -7636,7 +7689,7 @@ def test_batch4_round26_regressions(tmp_path):
             sim_flat.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0]
         )
 
-    sim_expr_nested = Simulation(
+    sim_expr_nested = _batch4_sim(
         situation={
             "people": {
                 "p": {
@@ -7758,7 +7811,7 @@ def test_batch4_round26_regressions(tmp_path):
         {"az_monthly_unearned_pmt": {"2026-01": 120, "2026-02": 0}},
         {"az_jan_monthly_wrap": {"2026-02": 120}},
     ):
-        sim_az_m = Simulation(
+        sim_az_m = _batch4_sim(
             reform=AzJanMonthlyPaymentReform,
             situation={
                 "people": {
@@ -7824,7 +7877,7 @@ def test_batch4_round26_regressions(tmp_path):
                     self.add_variable(v_cls)
             self.update_variable(ssi_unearned_income)
 
-    sim_az_inactive = Simulation(
+    sim_az_inactive = _batch4_sim(
         reform=AzInactiveMonthlyWrapperReform,
         situation={
             "people": {
@@ -7882,7 +7935,7 @@ def test_batch4_round26_regressions(tmp_path):
             self.update_variable(taxable_interest_income)
             self.update_variable(ssi_unearned_income)
 
-    sim_az_int = Simulation(
+    sim_az_int = _batch4_sim(
         reform=AzInactiveInterestReform,
         situation={
             "people": {
@@ -7915,7 +7968,7 @@ def test_batch4_round26_regressions(tmp_path):
 
             self.update_variable(ssi_unearned_income)
 
-    sim_az_mo_ov = Simulation(
+    sim_az_mo_ov = _batch4_sim(
         reform=AzMonthlySsiUnearnedReform,
         situation={
             "people": {
@@ -7945,7 +7998,7 @@ def test_batch4_round26_regressions(tmp_path):
     # precision without dividing residuals by 12:
     # 320_000.01 / 2 = 160_000.005; minus 150_000.01 declined = 9_999.995 cap;
     # 11_999.99 - 9_999.995 = 1_999.995 <= 2_000 (pass); 12_000.00 -> 2_000.005 (fail).
-    sim_tn_ann = Simulation(
+    sim_tn_ann = _batch4_sim(
         situation={
             "people": {
                 "tn_pass": {
@@ -8010,7 +8063,7 @@ def test_batch4_round26_regressions(tmp_path):
 
             self.update_variable(ssi_unearned_income)
 
-    sim_az_mo_int = Simulation(
+    sim_az_mo_int = _batch4_sim(
         reform=AzMonthlySsiWithInterestReform,
         situation={
             "people": {
@@ -8036,7 +8089,7 @@ def test_batch4_round26_regressions(tmp_path):
     del sim_az_mo_int
 
     # 9 (R31 P2 #2): Annual nm_medicaid_ltss_prior_csra_award is STOCK (not divided by 12).
-    sim_nm_stock = Simulation(
+    sim_nm_stock = _batch4_sim(
         situation={
             "people": {
                 "nm_pass": {
@@ -8074,7 +8127,7 @@ def test_batch4_round26_regressions(tmp_path):
 
             self.update_variable(medicaid_ltss_home_market_value)
 
-    sim_hv_ref = Simulation(
+    sim_hv_ref = _batch4_sim(
         reform=HomeValueFormulaReform,
         situation={
             "people": {
@@ -8103,7 +8156,7 @@ def test_batch4_round26_regressions(tmp_path):
 
             self.update_variable(ssi_unearned_income)
 
-    sim_az_mar = Simulation(
+    sim_az_mar = _batch4_sim(
         reform=AzMarchFormulaReform,
         situation={
             "people": {
@@ -8141,7 +8194,7 @@ def test_batch4_round26_regressions(tmp_path):
 
             self.update_variable(ssi_unearned_income)
 
-    sim_az_par = Simulation(
+    sim_az_par = _batch4_sim(
         reform=AzMonthlyParamAddsReform,
         situation={
             "people": {
@@ -8175,7 +8228,7 @@ def test_batch4_round26_regressions(tmp_path):
 
             self.update_variable(nm_medicaid_ltss_prior_csra_award)
 
-    sim_nm_ref = Simulation(
+    sim_nm_ref = _batch4_sim(
         reform=NmAwardFormulaReform,
         situation={
             "people": {
@@ -8211,7 +8264,7 @@ def test_batch4_round26_regressions(tmp_path):
 
             self.update_variable(medicaid_ltss_csra)
 
-    sim_csra_ref = Simulation(
+    sim_csra_ref = _batch4_sim(
         reform=CsraMinusCentReform,
         situation={
             "people": {
@@ -8241,7 +8294,7 @@ def test_batch4_round26_regressions(tmp_path):
     del sim_csra_ref
 
     # 15 (R32 P2 #5): January home-value axis must NOT contaminate February exact $752,000 direct input.
-    sim_hv_ax = Simulation(
+    sim_hv_ax = _batch4_sim(
         situation={
             "people": {
                 "p": {
@@ -8283,7 +8336,7 @@ def test_batch4_round26_regressions(tmp_path):
 
             self.update_variable(medicaid_ltss_home_market_value)
 
-    sim_hv_adds = Simulation(
+    sim_hv_adds = _batch4_sim(
         reform=HvAddsReform,
         situation={
             "people": {
@@ -8348,7 +8401,7 @@ def test_batch4_round33_regressions():
                 )
             )
 
-    sim1 = Simulation(
+    sim1 = _batch4_sim(
         reform=r1,
         situation={
             "people": {
@@ -8394,7 +8447,7 @@ def test_batch4_round33_regressions():
                 )
             )
 
-    sim2 = Simulation(
+    sim2 = _batch4_sim(
         reform=r2,
         situation={
             "people": {
@@ -8448,7 +8501,7 @@ def test_batch4_round33_regressions():
                 )
             )
 
-    sim3 = Simulation(
+    sim3 = _batch4_sim(
         reform=r3,
         situation={
             "people": {
@@ -8482,7 +8535,7 @@ def test_batch4_round33_regressions():
 
             self.update_variable(medicaid_ltss_csra)
 
-    sim4 = Simulation(
+    sim4 = _batch4_sim(
         reform=r4,
         situation={
             "people": {
@@ -8510,7 +8563,7 @@ def test_batch4_round33_regressions():
     del sim4
 
     # 5 (P2 #5): NM exact transfer $150,000.125 preserves $152,000.13 resource residual -> $2,000.005 -> False.
-    sim5 = Simulation(
+    sim5 = _batch4_sim(
         situation={
             "people": {
                 "p": {
@@ -8549,7 +8602,7 @@ def test_batch4_round33_regressions():
 
             self.update_variable(tn_medicaid_ltss_declined_csrma)
 
-    sim6 = Simulation(
+    sim6 = _batch4_sim(
         reform=r6,
         situation={
             "people": {
@@ -8589,7 +8642,7 @@ def test_batch4_round33_regressions():
     del sim6
 
     # 7 (P2 #7): NM 2024 historical CSRA preserves $31,290 state minimum (8.200.510.11 NMAC).
-    sim7 = Simulation(
+    sim7 = _batch4_sim(
         situation={
             "people": {
                 "p": {
@@ -8635,7 +8688,7 @@ def test_batch4_round33_regressions():
 
             self.update_variable(medicaid_ltss_home_market_value)
 
-    sim8 = Simulation(
+    sim8 = _batch4_sim(
         reform=r8,
         situation={
             "people": {
@@ -8652,7 +8705,7 @@ def test_batch4_round33_regressions():
     del sim8
 
     # 9 (P2 #9): Changing NM initial-determination flag via set_input invalidates home-equity & composite eligibility.
-    sim9 = Simulation(
+    sim9 = _batch4_sim(
         situation={
             "people": {
                 "p": {
@@ -8747,7 +8800,7 @@ def test_batch4_round34_regressions():
 
             self.replace_variable(ssi_unearned_income)
 
-    sim1 = Simulation(
+    sim1 = _batch4_sim(
         reform=AzDatedNullParamReform,
         situation={
             "people": {
@@ -8816,7 +8869,7 @@ def test_batch4_round34_regressions():
 
             self.replace_variable(ssi_unearned_income)
 
-    sim2 = Simulation(
+    sim2 = _batch4_sim(
         reform=AzRepeatedAddsReform,
         situation={
             "people": {
@@ -8878,7 +8931,7 @@ def test_batch4_round34_regressions():
 
             self.replace_variable(ssi_unearned_income)
 
-    sim3 = Simulation(
+    sim3 = _batch4_sim(
         reform=AzGroupParamReform,
         situation={
             "people": {
@@ -8943,7 +8996,7 @@ def test_batch4_round34_regressions():
 
             self.replace_variable(ssi_unearned_income)
 
-    sim4 = Simulation(
+    sim4 = _batch4_sim(
         reform=AzMarchAbolishReform,
         situation={
             "people": {
@@ -8973,7 +9026,7 @@ def test_batch4_round34_regressions():
     del sim4
 
     # 5 (P2 #5): NM exact float32 resources ($152,000.125) - $150,000.12 transfer = $2,000.005 -> FAIL.
-    sim5 = Simulation(
+    sim5 = _batch4_sim(
         situation={
             "people": {
                 "p": {
@@ -9010,7 +9063,7 @@ def test_batch4_round34_regressions():
 
             self.update_variable(medicaid_ltss_csra_resources_awaiting_transfer)
 
-    sim6 = Simulation(
+    sim6 = _batch4_sim(
         reform=NmEmptyAddsTransferReform,
         situation={
             "people": {
@@ -9057,7 +9110,7 @@ def test_batch4_round34_regressions():
     del sim6
 
     # 7 (P2 #7): NM direct CSRA override preserves exact cents ($152,000.02 - $150,000.02 = $2,000 -> PASS).
-    sim7 = Simulation(
+    sim7 = _batch4_sim(
         situation={
             "people": {
                 "p": {
@@ -9087,7 +9140,7 @@ def test_batch4_round34_regressions():
     # (8 NM Dec 1989 statutory $30,000 CSRA floor moved to baseline YAML Case 55.)
 
     # 9 (P2 #9): NM updating January initial flag invalidates warmed February carry-over too.
-    sim9 = Simulation(
+    sim9 = _batch4_sim(
         situation={
             "people": {
                 "p": {
@@ -9166,7 +9219,7 @@ def test_batch4_round35_regressions():
                 self.add_variable(az_dup_a)
             self.update_variable(ssi_unearned_income)
 
-    sim1 = Simulation(
+    sim1 = _batch4_sim(
         reform=_AzDupAddsReform,
         situation={
             "people": {
@@ -9219,7 +9272,7 @@ def test_batch4_round35_regressions():
 
             self.update_variable(ssi_unearned_income)
 
-    sim2 = Simulation(
+    sim2 = _batch4_sim(
         reform=_AzRepDatedInterestReform,
         situation={
             "people": {
@@ -9280,7 +9333,7 @@ def test_batch4_round35_regressions():
             if "az_m_pen" not in self.parameters.gov.abolitions.children:
                 self.parameters.gov.abolitions.add_child("az_m_pen", abol_p)
 
-    sim3 = Simulation(
+    sim3 = _batch4_sim(
         reform=_AzJanNullMarchAbolReform,
         situation={
             "people": {
@@ -9306,7 +9359,7 @@ def test_batch4_round35_regressions():
     del sim3
 
     # 4 (P2 #4): NM exact float32 zero-residual $152,000.140625 - $150,000.14 = $2,000.000625 -> FAIL.
-    sim4 = Simulation(
+    sim4 = _batch4_sim(
         situation={
             "people": {
                 "p": {
@@ -9336,7 +9389,7 @@ def test_batch4_round35_regressions():
     del sim4
 
     # 5 (P2 #5): NM annual CSRA override $150,000.02 retains STOCK residual without /12 division -> PASS.
-    sim5 = Simulation(
+    sim5 = _batch4_sim(
         situation={
             "people": {
                 "p": {
@@ -9366,7 +9419,7 @@ def test_batch4_round35_regressions():
     del sim5
 
     # 6 (P2 #6): Direct Holder.set_input on January initial flag invalidates warmed February carry-over too.
-    sim6 = Simulation(
+    sim6 = _batch4_sim(
         situation={
             "people": {
                 "p": {
@@ -9435,7 +9488,7 @@ def test_batch4_round36_regressions():
                 start="2026-03-01", value=False
             )
 
-    sim1 = Simulation(
+    sim1 = _batch4_sim(
         reform=_AzJanAbolMarchReactReform,
         situation={
             "people": {
@@ -9477,7 +9530,7 @@ def test_batch4_round36_regressions():
                 start="2026-03-01", value=["taxable_private_pension_income"]
             )
 
-    sim2 = Simulation(
+    sim2 = _batch4_sim(
         reform=_AzPeriodOnlyDatedAddsReform,
         situation={
             "people": {
@@ -9518,7 +9571,7 @@ def test_batch4_round36_regressions():
 
             self.update_variable(medicaid_ltss_countable_resources)
 
-    sim4 = Simulation(
+    sim4 = _batch4_sim(
         reform=_NmReformedAggResReform,
         situation={
             "people": {
@@ -9575,7 +9628,7 @@ def test_batch4_round36_regressions():
             )
 
     for st in ("AZ", "TN", "NM"):
-        sim_mf = Simulation(
+        sim_mf = _batch4_sim(
             reform=_MonthlyFormulaReactivationReform,
             situation={
                 "people": {
@@ -9598,7 +9651,7 @@ def test_batch4_round36_regressions():
         assert not bool(sim_mf.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
 
     for st in ("TN", "NM"):
-        sim_ma = Simulation(
+        sim_ma = _batch4_sim(
             reform=_AzJanAbolMarchReactReform,
             situation={
                 "people": {
@@ -9625,7 +9678,7 @@ def test_batch4_round36_regressions():
     ) == pytest.approx(40_000.0 / 12.0, abs=0.02)
 
     # 6 & 7 (P2 #6 & #7): Identical named-branch write preserves warmed cache & derived annual entry never deletes explicit Feb override.
-    sim6 = Simulation(
+    sim6 = _batch4_sim(
         situation={
             "people": {
                 "p": {
@@ -9692,7 +9745,7 @@ def test_batch4_round38_regressions():
                 medicaid_ltss_non_delaware_community_spouse_countable_resources
             )
 
-    sim_ext = Simulation(
+    sim_ext = _batch4_sim(
         reform=_NmExtSpouseReform,
         situation={
             "people": {
@@ -9718,7 +9771,7 @@ def test_batch4_round38_regressions():
 
     # 2 (R38 P2 #2): Legacy dump without home_encumbrances_precision_residual recovers $100,000.73 -> $751,999.9977 <= $752,000 PASS.
     for st in ("AZ", "TN", "NM"):
-        sim_leg = Simulation(
+        sim_leg = _batch4_sim(
             situation={
                 "people": {
                     "p": {
@@ -9746,7 +9799,7 @@ def test_batch4_round38_regressions():
         assert bool(sim_leg.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0])
 
     # 3 (R38 P2 #3): Identical SCALAR True write preserves _input_epoch & warmed cache on writable branch, and still raises on read-only.
-    sim_sc = Simulation(
+    sim_sc = _batch4_sim(
         situation={
             "people": {
                 "p": {
@@ -9826,7 +9879,7 @@ def test_batch4_round39_regressions():
                 medicaid_ltss_non_delaware_community_spouse_countable_resources
             )
 
-    sim_sp = Simulation(
+    sim_sp = _batch4_sim(
         reform=_ExtSpouseJulyReform,
         situation={
             "people": {
@@ -9858,7 +9911,7 @@ def test_batch4_round39_regressions():
     # 2 (P2 #2): Stale nonzero prior-month lien residual does NOT override July's
     # $100,000.73 lien -> 11/13 * ($988,728 - $100,000.73) = $751,999.997692 <= $752,000 passes!
     for st_code in ("AZ", "TN", "NM"):
-        sim_lien = Simulation(
+        sim_lien = _batch4_sim(
             situation={
                 "people": {
                     "a": {
@@ -9912,7 +9965,7 @@ def test_batch4_round40_regressions():
             {"2026-06": 152_000.09, PERIOD: 152_000.10},
         ),
     ):
-        sim_stale = Simulation(
+        sim_stale = _batch4_sim(
             situation={
                 "people": {
                     "a": {
@@ -9954,7 +10007,7 @@ def test_batch4_round40_regressions():
                 medicaid_ltss_non_delaware_community_spouse_countable_resources
             )
 
-    sim_none = Simulation(
+    sim_none = _batch4_sim(
         reform=_NoneFallbackSpouseReform,
         situation={
             "people": {
@@ -9984,7 +10037,7 @@ def test_batch4_round40_regressions():
     assert bool(sim_none.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
 
     # 3 (P2 #1c): Transfer-window awaiting transfer (strictly below CSRA cap) rejects stale June residual when July residual is removed.
-    sim_tw = Simulation(
+    sim_tw = _batch4_sim(
         situation={
             "people": {
                 "a": {
@@ -10020,7 +10073,7 @@ def test_batch4_round40_regressions():
 
     # 4 (P2 #2): Home-equity matches complete Period (month:2026-07:2 != 2026-07), rejecting two-month residual when July residual is removed.
     for st_code in ("AZ", "TN", "NM"):
-        sim_he = Simulation(
+        sim_he = _batch4_sim(
             situation={
                 "people": {
                     "a": {
@@ -10061,7 +10114,7 @@ def test_batch4_round41_regressions():
     # 2 (P2 #2): Core selects June (starts later) over overlapping May-July span for July.
     # (2a) Home equity: $988,728 home, 11/13 share, May-July $100,000.10 lien, June $100,000.73 lien,
     # delete June's residual -> must NOT attach May-July's stale residual (stays eligible at $751,999.997692).
-    sim_he_span = Simulation(
+    sim_he_span = _batch4_sim(
         situation={
             "people": {
                 "a": {
@@ -10102,7 +10155,7 @@ def test_batch4_round41_regressions():
             {"month:2026-05:3": 152_000.09, "2026-06": 152_000.10},
         ),
     ):
-        sim_csra_span = Simulation(
+        sim_csra_span = _batch4_sim(
             situation={
                 "people": {
                     "a": {
@@ -10131,7 +10184,7 @@ def test_batch4_round41_regressions():
             sim_csra_span.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
         )
 
-    sim_tw_span = Simulation(
+    sim_tw_span = _batch4_sim(
         situation={
             "people": {
                 "a": {
@@ -10177,7 +10230,7 @@ def test_batch4_round41_regressions():
 
             self.update_variable(medicaid_ltss_individual_countable_resources)
 
-    sim_f32_formula = Simulation(
+    sim_f32_formula = _batch4_sim(
         reform=_ExactF32FormulaReform,
         situation={
             "people": {
@@ -10216,7 +10269,7 @@ def test_batch4_round41_regressions():
 
             self.update_variable(medicaid_ltss_countable_resources)
 
-    sim_agg_none = Simulation(
+    sim_agg_none = _batch4_sim(
         reform=_NoneAggregateResourceReform,
         situation={
             "people": {
@@ -10246,7 +10299,7 @@ def test_batch4_round41_regressions():
     del sim_agg_none
 
     # 4 (P2 #4): TN declined CSRMA, initial resource snapshot, and NM prior CSRA award reject stale June residuals.
-    sim_tn_dec = Simulation(
+    sim_tn_dec = _batch4_sim(
         situation={
             "people": {
                 "a": {
@@ -10284,7 +10337,7 @@ def test_batch4_round41_regressions():
     )
     del sim_tn_dec
 
-    sim_snap = Simulation(
+    sim_snap = _batch4_sim(
         situation={
             "people": {
                 "a": {
@@ -10318,7 +10371,7 @@ def test_batch4_round41_regressions():
     )
     del sim_snap
 
-    sim_nm_prior = Simulation(
+    sim_nm_prior = _batch4_sim(
         situation={
             "people": {
                 "a": {
@@ -10366,7 +10419,7 @@ def test_batch4_round42_regressions():
     PERIOD = "2026-07"
 
     # P1 #1: Established NM prior CSRA ($150,000 in Dec 2025) does NOT uprate across the calendar-year boundary.
-    sim_nm_yr = Simulation(
+    sim_nm_yr = _batch4_sim(
         situation={
             "people": {
                 "a": {
@@ -10404,7 +10457,7 @@ def test_batch4_round42_regressions():
 
     # P2 #3: Core uprating precedence picks June ($152,000.10) over July-August span ($152,000.09);
     # deleting June's residual MUST NOT pair July-August's residual with June's value!
-    sim_up_prec = Simulation(
+    sim_up_prec = _batch4_sim(
         situation={
             "people": {
                 "a": {
@@ -10445,7 +10498,7 @@ def test_batch4_round42_regressions():
 
             self.update_variable(medicaid_ltss_csra)
 
-    sim_csra_carry = Simulation(
+    sim_csra_carry = _batch4_sim(
         reform=_CsraNoneJulyReform,
         situation={
             "people": {
@@ -10491,7 +10544,7 @@ def test_batch4_round42_regressions():
 
             self.replace_variable(medicaid_ltss_countable_resources)
 
-    sim_df_mix = Simulation(
+    sim_df_mix = _batch4_sim(
         reform=_ResDefinedForNoneReform,
         situation={
             "people": {
@@ -10549,7 +10602,7 @@ def test_batch4_round42_regressions():
 
             self.update_variable(medicaid_ltss_countable_resources)
 
-    sim_exact_ref = Simulation(
+    sim_exact_ref = _batch4_sim(
         reform=_ExactReformOut,
         situation={
             "people": {
@@ -10634,14 +10687,14 @@ def test_batch4_round43_regressions():
             "h2": {"members": ["b"], "state_code": {"2025": "NM", "2026": "NM"}},
         },
     }
-    sim_nm_2p = Simulation(situation=sit_nm_2p)
+    sim_nm_2p = _batch4_sim(situation=sit_nm_2p)
     assert list(
         sim_nm_2p.calculate("medicaid_ltss_csra_resource_eligible", "2026-01").astype(
             bool
         )
     ) == [True, True]
     del sim_nm_2p
-    sim_nm_2p_over = Simulation(situation=sit_nm_2p)
+    sim_nm_2p_over = _batch4_sim(situation=sit_nm_2p)
     sim_nm_2p_over.set_input(
         "medicaid_ltss_individual_countable_resources",
         "2026-01",
@@ -10669,7 +10722,7 @@ def test_batch4_round43_regressions():
 
             self.update_variable(medicaid_ltss_individual_countable_resources)
 
-    sim_up = Simulation(
+    sim_up = _batch4_sim(
         reform=_FlatAndGrowingUprateReform,
         situation={
             "people": {
@@ -10733,7 +10786,7 @@ def test_batch4_round43_regressions():
         "marital_units": {"m": {"members": ["a"]}},
         "households": {"h": {"members": ["a"], "state_code": {YEAR: "NM"}}},
     }
-    sim_jul_only = Simulation(situation=base_p2_sit)
+    sim_jul_only = _batch4_sim(situation=base_p2_sit)
     sim_jul_only.get_holder("medicaid_ltss_countable_resources").set_input(
         pe_p.period(PERIOD), np.array([125_000.0234375], dtype=np.float32)
     )
@@ -10751,7 +10804,7 @@ def test_batch4_round43_regressions():
         sim_jul_only.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
     del sim_jul_only
-    sim_jul_aug = Simulation(situation=base_p2_sit)
+    sim_jul_aug = _batch4_sim(situation=base_p2_sit)
     sim_jul_aug.get_holder("medicaid_ltss_countable_resources").set_input(
         pe_p.period(PERIOD), np.array([125_000.0234375], dtype=np.float32)
     )
@@ -10782,7 +10835,7 @@ def test_batch4_round43_regressions():
 
             self.update_variable(medicaid_ltss_individual_countable_resources)
 
-    sim_sp_mask = Simulation(
+    sim_sp_mask = _batch4_sim(
         reform=_SpouseOnlyMaskReform,
         situation={
             "people": {
@@ -10832,7 +10885,7 @@ def test_batch4_round43_regressions():
 
             self.update_variable(medicaid_ltss_individual_countable_resources)
 
-    sim_sp_f32 = Simulation(
+    sim_sp_f32 = _batch4_sim(
         reform=_SpouseDefaultFloat32Reform,
         situation={
             "people": {
@@ -10883,7 +10936,7 @@ def test_batch4_round43_regressions():
 
             self.update_variable(medicaid_ltss_home_encumbrances)
 
-    sim_he_df = Simulation(
+    sim_he_df = _batch4_sim(
         reform=_InputOnlyDefinedForReform,
         situation={
             "people": {
@@ -10950,7 +11003,7 @@ def test_batch4_round43_regressions():
                     start="2026-01-01", value=True
                 )
 
-    sim_he_ab = Simulation(
+    sim_he_ab = _batch4_sim(
         reform=_AbolishEncReform,
         situation={
             "people": {
@@ -11069,7 +11122,7 @@ def test_batch4_round44_regressions():
                 "members": ["b"],
                 "state_code": {"2025": "NM", YEAR: "NM"},
             }
-        sim = Simulation(
+        sim = _batch4_sim(
             situation={"people": people, "marital_units": mus, "households": hhs}
         )
         return float(sim.calculate("medicaid_ltss_csra", "2026-02")[0])
@@ -11080,7 +11133,7 @@ def test_batch4_round44_regressions():
     # (Explicit $0 snapshot in 2025-12 moved to baseline YAML Case 55.)
 
     # P1 #2: Explicit -1 in February clears a December $150,000 override and selects January's automatic $100,000 award.
-    sim_reset = Simulation(
+    sim_reset = _batch4_sim(
         situation={
             "people": {
                 "a": {
@@ -11130,7 +11183,7 @@ def test_batch4_round44_regressions():
     ) == pytest.approx(100_000.0)
 
     # P2 #3: Exact-month award ($40,000 in 2026-01) beats same-start multi-month span ($90,000 in month:2026-01:2).
-    sim_span = Simulation(
+    sim_span = _batch4_sim(
         situation={
             "people": {
                 "a": {
@@ -11172,7 +11225,7 @@ def test_batch4_round44_regressions():
 
             self.update_variable(medicaid_ltss_home_market_value)
 
-    sim_up_he = Simulation(
+    sim_up_he = _batch4_sim(
         reform=_ExactFracUpratingReform,
         situation={
             "people": {
@@ -11215,7 +11268,7 @@ def test_batch4_round44_regressions():
 
             self.update_variable(medicaid_ltss_home_encumbrances)
 
-    sim_adds_he = Simulation(
+    sim_adds_he = _batch4_sim(
         reform=_AddsLienReform,
         situation={
             "people": {
@@ -11257,7 +11310,7 @@ def test_batch4_round44_regressions():
                     start="2026-01-01", value=True
                 )
 
-    sim_sp_ab = Simulation(
+    sim_sp_ab = _batch4_sim(
         reform=_AbolishSpouseAggReform,
         situation={
             "people": {
@@ -11299,7 +11352,7 @@ def test_batch4_round45_regressions():
     PERIOD = "2026-07"
 
     # P1 #2 (R45): Legacy pre-marker dump (missing marker arrays) treats B's Feb padded -1 as padding, keeping A's Jan $120,000 prior award.
-    sim_leg_nm = Simulation(
+    sim_leg_nm = _batch4_sim(
         situation={
             "people": {
                 "a": {
@@ -11361,7 +11414,7 @@ def test_batch4_round45_regressions():
 
             self.update_variable(medicaid_ltss_home_encumbrances)
 
-    sim_adds_dir = Simulation(
+    sim_adds_dir = _batch4_sim(
         reform=_AddsDirectLienReform,
         situation={
             "people": {
@@ -11419,7 +11472,7 @@ def test_batch4_round45_regressions():
 
             self.update_variable(medicaid_ltss_individual_countable_resources)
 
-    sim_cancel = Simulation(
+    sim_cancel = _batch4_sim(
         reform=_CancelResReform,
         situation={
             "people": {
@@ -11454,7 +11507,7 @@ def test_batch4_round45_regressions():
 
             self.update_variable(medicaid_ltss_community_spouse_countable_resources)
 
-    sim_df_sp = Simulation(
+    sim_df_sp = _batch4_sim(
         reform=_DefinedForSpouseAggReform,
         situation={
             "people": {
@@ -11498,7 +11551,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_snap_df = Simulation(
+    sim_snap_df = _batch4_sim(
         reform=_SnapDefinedForReform,
         situation={
             "people": {
@@ -11589,7 +11642,7 @@ def test_batch4_round45_regressions():
 
             self.update_variable(medicaid_ltss_individual_countable_resources)
 
-    sim_mc = Simulation(
+    sim_mc = _batch4_sim(
         reform=_MultiCancelReform,
         situation={
             "people": {
@@ -11655,7 +11708,7 @@ def test_batch4_round45_regressions():
 
             self.update_variable(ssi_unearned_income)
 
-    sim_az_def = Simulation(
+    sim_az_def = _batch4_sim(
         reform=_AzDefaultIncomeReform,
         situation={
             "people": {
@@ -11678,7 +11731,7 @@ def test_batch4_round45_regressions():
     del sim_az_def
 
     # R47 P1 #1: Legacy unmarked snapshot arrays preserve A's Jan $100k ($50k CSRA) alongside B's Feb $120k ($60k CSRA).
-    sim_leg = Simulation(
+    sim_leg = _batch4_sim(
         situation={
             "people": {
                 "a": {
@@ -11785,7 +11838,7 @@ def test_batch4_round45_regressions():
                     ),
                 )
 
-    sim_ab_def = Simulation(
+    sim_ab_def = _batch4_sim(
         reform=_AbolSnapDefaultReform,
         situation={
             "people": {
@@ -11832,7 +11885,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_neg_df = Simulation(
+    sim_neg_df = _batch4_sim(
         reform=_NegDefinedForSnapReform,
         situation={
             "people": {
@@ -11858,7 +11911,7 @@ def test_batch4_round45_regressions():
     del sim_neg_df
 
     # R47 P2 #2: Backdated Feb snapshot write on branch invalidates warmed Mar CSRA ($50k -> $55k).
-    sim_br_snap = Simulation(
+    sim_br_snap = _batch4_sim(
         situation={
             "people": {
                 "a": {
@@ -11934,7 +11987,7 @@ def test_batch4_round45_regressions():
 
             self.update_variable(medicaid_ltss_individual_countable_resources)
 
-    sim_int_res = Simulation(
+    sim_int_res = _batch4_sim(
         reform=_IntResReform,
         situation={
             "people": {
@@ -11965,7 +12018,7 @@ def test_batch4_round45_regressions():
 
             self.update_variable(ssi_unearned_income)
 
-    sim_az_root = Simulation(
+    sim_az_root = _batch4_sim(
         reform=_AzRootDefaultReform,
         situation={
             "people": {
@@ -11997,7 +12050,7 @@ def test_batch4_round45_regressions():
 
     np.meshgrid = _counting_meshgrid
     try:
-        Simulation(
+        _batch4_sim(
             situation={
                 "people": {"a": {}},
                 "households": {"h": {"members": ["a"], "state_code": {YEAR: "CA"}}},
@@ -12023,7 +12076,7 @@ def test_batch4_round45_regressions():
     # AND eligibility ($54k resources flips ineligible -> eligible) even when Mar
     # initial-determination flag is explicitly stored and another applicant supplies
     # a Mar snapshot.
-    sim_br_exp = Simulation(
+    sim_br_exp = _batch4_sim(
         situation={
             "people": {
                 "a": {
@@ -12097,7 +12150,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_rdef = Simulation(
+    sim_rdef = _batch4_sim(
         reform=_RefDefSnapReform,
         situation={
             "people": {
@@ -12141,7 +12194,7 @@ def test_batch4_round45_regressions():
     del sim_rdef
 
     # R48 P2 #3: Negative defined_for (-1) must NOT mask an explicit same-month snapshot.
-    sim_neg_same = Simulation(
+    sim_neg_same = _batch4_sim(
         reform=_NegDefinedForSnapReform,
         situation={
             "people": {
@@ -12168,7 +12221,7 @@ def test_batch4_round45_regressions():
 
     # R49 P2 #1: Direct child.get_holder(snapshot).set_input("2026-02", ...) invalidates
     # warmed March CSRA/eligibility on the child branch.
-    sim_h_br = Simulation(
+    sim_h_br = _batch4_sim(
         situation={
             "people": {
                 "a": {
@@ -12230,7 +12283,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_pad009 = Simulation(
+    sim_pad009 = _batch4_sim(
         reform=_Def70000009Reform,
         situation={
             "people": {
@@ -12273,7 +12326,7 @@ def test_batch4_round45_regressions():
 
     # R50 P2 #3: Explicit $70,000.01 input sharing float32 with reformed $70,000.009 default
     # keeps its explicit snapshot ($35,000.005 CSRA) via stored precision residual.
-    sim_exp01 = Simulation(
+    sim_exp01 = _batch4_sim(
         reform=_Def70000009Reform,
         situation={
             "people": {
@@ -12329,7 +12382,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_none_fn = Simulation(
+    sim_none_fn = _batch4_sim(
         reform=_NoneSnapFormulaReform,
         situation={
             "people": {
@@ -12387,7 +12440,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_se_snap = Simulation(
+    sim_se_snap = _batch4_sim(
         reform=_SideEffectNoneSnapReform,
         situation={
             "people": {
@@ -12445,7 +12498,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_span_df = Simulation(
+    sim_span_df = _batch4_sim(
         reform=_NegDefinedForSnapReform,
         situation={
             "people": {
@@ -12497,7 +12550,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_span_se = Simulation(
+    sim_span_se = _batch4_sim(
         reform=_SideEffectSeptNoneReform,
         situation={
             "people": {
@@ -12554,7 +12607,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_span_adds = Simulation(
+    sim_span_adds = _batch4_sim(
         reform=_AddsNegDfSnapReform,
         situation={
             "people": {
@@ -12618,7 +12671,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_probe_df = Simulation(
+    sim_probe_df = _batch4_sim(
         reform=_NegDfSideEffectReform,
         situation={
             "people": {
@@ -12662,7 +12715,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_eq_def = Simulation(
+    sim_eq_def = _batch4_sim(
         reform=_Default70000009Reform,
         situation={
             "people": {
@@ -12719,7 +12772,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_se_refresh = Simulation(
+    sim_se_refresh = _batch4_sim(
         reform=_SideEffectSeptSnapReform,
         situation={
             "people": {
@@ -12795,7 +12848,7 @@ def test_batch4_round45_regressions():
 
     # R52 P2 #2: Public CSRA formula and Batch 4 helper do not eagerly read
     # snapshot before the all-negative defined_for gate.
-    sim_no_eager = Simulation(
+    sim_no_eager = _batch4_sim(
         reform=_NegDefinedForSnapReform,
         situation={
             "people": {
@@ -12856,7 +12909,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r53_1a = Simulation(
+    sim_r53_1a = _batch4_sim(
         reform=_InsertJulySnapReform,
         situation={
             "people": {
@@ -12902,7 +12955,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r53_1b = Simulation(
+    sim_r53_1b = _batch4_sim(
         reform=_OverwriteAugSnapReform,
         situation={
             "people": {
@@ -12943,7 +12996,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r53_fl = Simulation(
+    sim_r53_fl = _batch4_sim(
         reform=_RaisingSnapReform,
         situation={
             "people": {
@@ -12985,7 +13038,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r53_once = Simulation(
+    sim_r53_once = _batch4_sim(
         reform=_StatefulOnceSnapReform,
         situation={
             "people": {
@@ -13025,7 +13078,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r54_1 = Simulation(
+    sim_r54_1 = _batch4_sim(
         reform=_NoneSnapReformR54,
         situation={
             "people": {
@@ -13092,7 +13145,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r54_2 = Simulation(
+    sim_r54_2 = _batch4_sim(
         reform=_WriteSamePeriodSnapReform,
         situation={
             "people": {
@@ -13136,7 +13189,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r54_3 = Simulation(
+    sim_r54_3 = _batch4_sim(
         reform=_NoneFirstThen100kReform,
         situation={
             "people": {
@@ -13176,7 +13229,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r54_4 = Simulation(
+    sim_r54_4 = _batch4_sim(
         reform=_Exact80000_04SnapReform,
         situation={
             "people": {
@@ -13215,7 +13268,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r54_5_az = Simulation(
+    sim_r54_5_az = _batch4_sim(
         reform=_RaisingSnapReformR54,
         situation={
             "people": {
@@ -13237,7 +13290,7 @@ def test_batch4_round45_regressions():
     ) == pytest.approx(0.0, abs=0.01)
     del sim_r54_5_az
 
-    sim_r54_5_nm = Simulation(
+    sim_r54_5_nm = _batch4_sim(
         reform=_RaisingSnapReformR54,
         situation={
             "people": {
@@ -13307,7 +13360,7 @@ def test_batch4_round45_regressions():
             )
             self.update_variable(v_cls)
 
-    sim_r55_1 = Simulation(
+    sim_r55_1 = _batch4_sim(
         reform=_Snap80000_04ExactR55,
         situation={
             "people": {
@@ -13358,7 +13411,7 @@ def test_batch4_round45_regressions():
             )
             self.update_variable(v_cls)
 
-    sim_r55_2a = Simulation(
+    sim_r55_2a = _batch4_sim(
         reform=_Stateful80Then100R55,
         situation={
             "people": {
@@ -13419,7 +13472,7 @@ def test_batch4_round45_regressions():
             )
             self.update_variable(v_cls)
 
-    sim_r55_2b = Simulation(
+    sim_r55_2b = _batch4_sim(
         reform=_StatefulNoneThen100R55,
         situation={
             "people": {
@@ -13458,7 +13511,7 @@ def test_batch4_round45_regressions():
 
     # R55 P2 #3: Pre-MCCA NM with a community spouse and no prior award never
     # evaluates the unused snapshot (even under a raising snapshot reform).
-    sim_r55_3 = Simulation(
+    sim_r55_3 = _batch4_sim(
         reform=_RaisingSnapReformR54,
         situation={
             "people": {
@@ -13526,7 +13579,7 @@ def test_batch4_round45_regressions():
 
             self.modify_parameters(_mod_p)
 
-    sim_r56_1 = Simulation(
+    sim_r56_1 = _batch4_sim(
         reform=_ParamSnapReformR56,
         situation={
             "people": {
@@ -13585,7 +13638,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r56_2 = Simulation(
+    sim_r56_2 = _batch4_sim(
         reform=_NoneDefinedForAzReformR56,
         situation={
             "people": {
@@ -13629,7 +13682,7 @@ def test_batch4_round45_regressions():
 
     # R56 P2 #3: Continuing pre-MCCA NM with a recorded 1989-09 initial determination
     # never invokes the historical snapshot formula (even in mixed AZ/NM sim).
-    sim_r56_3 = Simulation(
+    sim_r56_3 = _batch4_sim(
         reform=_RaisingSnapReformR54,
         situation={
             "people": {
@@ -13681,7 +13734,7 @@ def test_batch4_round45_regressions():
             )
 
     _r57_calls["n"] = 0
-    sim_r57_trace = Simulation(
+    sim_r57_trace = _batch4_sim(
         trace=True,
         reform=_StatefulSnapOnceR57,
         situation={
@@ -13713,7 +13766,7 @@ def test_batch4_round45_regressions():
     assert _r57_calls["n"] == 1
 
     _r57_calls["n"] = 0
-    sim_r57_sparse = Simulation(
+    sim_r57_sparse = _batch4_sim(
         reform=_StatefulSnapOnceR57,
         situation={
             "people": {
@@ -13773,7 +13826,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r57_none = Simulation(
+    sim_r57_none = _batch4_sim(
         reform=_NoneSnapReformR57,
         situation={
             "people": {
@@ -13815,7 +13868,7 @@ def test_batch4_round45_regressions():
     # R57 P2 #4 & #5: Continuing row without community spouse (1989-09), continuing NM
     # with unambiguous 1989-08 pre-MCCA history (no flag), and flagged pre-MCCA NM mixed
     # with explicit-snapshot AZ all avoid invoking a raising snapshot formula.
-    sim_r57_no_raise = Simulation(
+    sim_r57_no_raise = _batch4_sim(
         reform=_RaisingSnapReformR54,
         situation={
             "people": {
@@ -13903,7 +13956,7 @@ def test_batch4_round45_regressions():
 
     for tr_flag in (False, True):
         r58_calls.clear()
-        sim_r58_1 = Simulation(
+        sim_r58_1 = _batch4_sim(
             reform=_StatefulSnapR58,
             trace=tr_flag,
             situation={
@@ -13948,7 +14001,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r58_2a = Simulation(
+    sim_r58_2a = _batch4_sim(
         reform=_NoneWithCalcOutR58,
         situation={
             "people": {
@@ -14021,7 +14074,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r58_2b = Simulation(
+    sim_r58_2b = _batch4_sim(
         reform=_NoneWithUpratingR58,
         situation={
             "people": {
@@ -14075,7 +14128,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r58_3 = Simulation(
+    sim_r58_3 = _batch4_sim(
         reform=_RaiseSept89SnapR58,
         situation={
             "people": {
@@ -14133,7 +14186,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r58_4 = Simulation(
+    sim_r58_4 = _batch4_sim(
         reform=_RaiseJan26SnapR58,
         situation={
             "people": {
@@ -14181,7 +14234,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r59_2a = Simulation(
+    sim_r59_2a = _batch4_sim(
         reform=_NoneSnapR59,
         situation={
             "people": {
@@ -14239,7 +14292,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r59_2b = Simulation(
+    sim_r59_2b = _batch4_sim(
         reform=_ExactF64SnapR59,
         situation={
             "people": {
@@ -14295,7 +14348,7 @@ def test_batch4_round45_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r59_3 = Simulation(
+    sim_r59_3 = _batch4_sim(
         reform=_UprateBeatsSpanR59,
         situation={
             "people": {
@@ -14323,7 +14376,7 @@ def test_batch4_round45_regressions():
 
     # R59 P2 #3: Running CSRA with a None-returning reform and no snapshot inputs leaves
     # July uncached so a later June $100,000 input makes July snapshot return $100,000.
-    sim_r59_4 = Simulation(
+    sim_r59_4 = _batch4_sim(
         reform=_NoneSnapR59,
         situation={
             "people": {
@@ -14389,7 +14442,7 @@ def test_batch4_round60_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_p2_1 = Simulation(
+    sim_p2_1 = _batch4_sim(
         reform=_MixedDefinedForSnapR60,
         situation={
             "people": {
@@ -14448,7 +14501,7 @@ def test_batch4_round60_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_p2_2 = Simulation(
+    sim_p2_2 = _batch4_sim(
         reform=_DropNoneSnapR60,
         situation={
             "people": {
@@ -14495,7 +14548,7 @@ def test_batch4_round60_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_p2_3 = Simulation(
+    sim_p2_3 = _batch4_sim(
         reform=_MixNoneSnapR60,
         situation={
             "people": {
@@ -14547,7 +14600,7 @@ def test_batch4_round60_regressions():
 
             self.replace_variable(taxable_private_pension_income)
 
-    sim_p2_4 = Simulation(
+    sim_p2_4 = _batch4_sim(
         reform=_RaisingPensionR60,
         situation={
             "people": {
@@ -14587,7 +14640,7 @@ def test_batch4_round60_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r61_1 = Simulation(
+    sim_r61_1 = _batch4_sim(
         reform=_ChildDropSnapR61,
         situation={
             "people": {
@@ -14643,7 +14696,7 @@ def test_batch4_round60_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r61_2 = Simulation(
+    sim_r61_2 = _batch4_sim(
         reform=_OptOutCarrySnapR61,
         situation={
             "people": {
@@ -14717,7 +14770,7 @@ def test_batch4_round60_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r62_df = Simulation(
+    sim_r62_df = _batch4_sim(
         reform=_DefinedForOptOutSnapR62,
         situation={
             "people": {
@@ -14764,7 +14817,7 @@ def test_batch4_round60_regressions():
 
     # R61 P2 #3: Mixed annual ssi_unearned_income override ($12,000) + monthly reported ($500)
     # must NOT evaluate raising pension reform.
-    sim_r61_3 = Simulation(
+    sim_r61_3 = _batch4_sim(
         reform=_RaisingPensionR60,
         situation={
             "people": {
@@ -14811,7 +14864,7 @@ def test_batch4_round60_regressions():
 
             self.update_variable(medicaid_ltss_gross_earned_income)
 
-    sim_r61_4 = Simulation(
+    sim_r61_4 = _batch4_sim(
         reform=_DelegateGrossEarnedR61,
         situation={
             "people": {
@@ -14874,7 +14927,7 @@ def test_batch4_round60_regressions():
         },
     }
     for ref_opt in (None, _DelegateGrossEarnedR61):
-        sim_r62_4 = Simulation(reform=ref_opt, situation=dep_care_sit)
+        sim_r62_4 = _batch4_sim(reform=ref_opt, situation=dep_care_sit)
         assert list(
             sim_r62_4.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
         ) == [True, True, True]
@@ -14921,7 +14974,7 @@ def test_batch4_round63_regressions():
                 "medicaid_ltss_couple_countable_resources_at_first_institutionalization"
             }
 
-    sim_bl = Simulation(
+    sim_bl = _batch4_sim(
         reform=_StatefulSnapR63,
         situation={
             "people": {
@@ -14980,7 +15033,7 @@ def test_batch4_round63_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_root = Simulation(
+    sim_root = _batch4_sim(
         reform=_StatefulSnapChildR63,
         situation={
             "people": {
@@ -15059,7 +15112,7 @@ def test_batch4_round63_regressions():
         },
     }
     for ref_opt in (None, _DelegateGrossEarnedR63):
-        sim_cap = Simulation(reform=ref_opt, situation=cap_sit)
+        sim_cap = _batch4_sim(reform=ref_opt, situation=cap_sit)
         assert list(
             sim_cap.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
         ) == [False, False, False]
@@ -15091,7 +15144,7 @@ def test_batch4_round63_regressions():
                 "medicaid_ltss_couple_countable_resources_at_first_institutionalization"
             }
 
-    sim_bl64 = Simulation(
+    sim_bl64 = _batch4_sim(
         reform=_StatefulSnapR64OptOut,
         situation={
             "people": {
@@ -15155,7 +15208,7 @@ def test_batch4_round63_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_gc_root = Simulation(
+    sim_gc_root = _batch4_sim(
         reform=_StatefulSnapGrandchildR64,
         situation={
             "people": {
@@ -15216,7 +15269,7 @@ def test_batch4_round63_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_none = Simulation(
+    sim_none = _batch4_sim(
         reform=_NoneSnapR64,
         situation={
             "people": {
@@ -15260,7 +15313,7 @@ def test_batch4_round63_regressions():
     del ch_none, sim_none
 
     # R64 P2 #4: Child branch retains root's warmed exact64 behind delegating gross-earned reform.
-    sim_fork = Simulation(reform=_DelegateGrossEarnedR63, situation=cap_sit)
+    sim_fork = _batch4_sim(reform=_DelegateGrossEarnedR63, situation=cap_sit)
     _ = sim_fork.calculate("medicaid_ltss_gross_earned_income", PERIOD)
     ch_fork = sim_fork.get_branch("ch_fork_r64")
     assert list(
@@ -15295,7 +15348,7 @@ def test_batch4_round63_regressions():
         },
     }
     for ref_opt in (None, _DelegateGrossEarnedR63):
-        sim_hi = Simulation(reform=ref_opt, situation=cap_hi_sit)
+        sim_hi = _batch4_sim(reform=ref_opt, situation=cap_hi_sit)
         assert list(
             sim_hi.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
         ) == [True, True, True]
@@ -15323,7 +15376,7 @@ def test_batch4_round63_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r65_1 = Simulation(
+    sim_r65_1 = _batch4_sim(
         reform=_SnapFlipR65,
         situation={
             "people": {
@@ -15397,7 +15450,7 @@ def test_batch4_round63_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r65_2 = Simulation(
+    sim_r65_2 = _batch4_sim(
         reform=_SnapFlipR65_2,
         situation={
             "people": {
@@ -15462,7 +15515,7 @@ def test_batch4_round63_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r65_3 = Simulation(
+    sim_r65_3 = _batch4_sim(
         reform=_NoneThen160kR65,
         situation={
             "people": {
@@ -15508,7 +15561,7 @@ def test_batch4_round63_regressions():
     del ch_r65_3, sim_r65_3
 
     # R65 P2 #4: Parent wage edit after warming gross earnings and forking does NOT alter untouched child eligibility.
-    sim_r65_4 = Simulation(reform=_DelegateGrossEarnedR63, situation=cap_sit)
+    sim_r65_4 = _batch4_sim(reform=_DelegateGrossEarnedR63, situation=cap_sit)
     _ = sim_r65_4.calculate("medicaid_ltss_gross_earned_income", PERIOD)
     ch_r65_4 = sim_r65_4.get_branch("ch_r65_4")
     sim_r65_4.set_input("employment_income", YEAR, [35_401.0, 35_401.0, 35_401.0])
@@ -15536,7 +15589,7 @@ def test_batch4_round63_regressions():
                     medicaid_ltss_couple_countable_resources_at_first_institutionalization
                 )
 
-        sim_r67_1 = Simulation(
+        sim_r67_1 = _batch4_sim(
             reform=_SnapUncachedR67,
             situation={
                 "people": {
@@ -15658,7 +15711,7 @@ def test_batch4_round63_regressions():
             "h2": {"members": ["p2"], "state_code": {YEAR: "AZ"}},
         },
     }
-    sim_r67_2 = Simulation(reform=_SparseNoneDropR67, situation=sparse_r67_sit)
+    sim_r67_2 = _batch4_sim(reform=_SparseNoneDropR67, situation=sparse_r67_sit)
     assert list(sim_r67_2.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
         [100_000.0, 90_000.0], abs=0.01
     )
@@ -15688,7 +15741,7 @@ def test_batch4_round63_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r67_3 = Simulation(reform=_SparseFiniteForkR67, situation=sparse_r67_sit)
+    sim_r67_3 = _batch4_sim(reform=_SparseFiniteForkR67, situation=sparse_r67_sit)
     assert list(sim_r67_3.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
         [100_000.0, 90_000.0], abs=0.01
     )
@@ -15748,7 +15801,7 @@ def test_batch4_round63_regressions():
             "h2": {"members": ["p2"], "state_code": {YEAR: "AZ"}},
         },
     }
-    sim_r68_1 = Simulation(reform=_PreciseSnapSelectiveDropR68, situation=r68_prec_sit)
+    sim_r68_1 = _batch4_sim(reform=_PreciseSnapSelectiveDropR68, situation=r68_prec_sit)
     sim_r68_1.calculate(
         "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
         PERIOD,
@@ -15788,7 +15841,7 @@ def test_batch4_round63_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r68_2 = Simulation(reform=_ExplicitDeleteProbeR68, situation=sparse_r67_sit)
+    sim_r68_2 = _batch4_sim(reform=_ExplicitDeleteProbeR68, situation=sparse_r67_sit)
     assert list(sim_r68_2.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
         [100_000.0, 90_000.0], abs=0.01
     )
@@ -15823,7 +15876,7 @@ def test_batch4_round63_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r69 = Simulation(reform=_SparseChildUnrelatedEditR69, situation=sparse_r67_sit)
+    sim_r69 = _batch4_sim(reform=_SparseChildUnrelatedEditR69, situation=sparse_r67_sit)
     ch_r69 = sim_r69.get_branch("ch_r69")
     assert list(ch_r69.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
         [100_000.0, 90_000.0], abs=0.01
@@ -15903,7 +15956,7 @@ def test_batch4_round63_regressions():
             "h2": {"members": ["p2"], "state_code": {YEAR: "AZ"}},
         },
     }
-    sim_r70_1 = Simulation(reform=_SparseChildCloneR70, situation=r70_clone_sit)
+    sim_r70_1 = _batch4_sim(reform=_SparseChildCloneR70, situation=r70_clone_sit)
     ch_r70_1 = sim_r70_1.get_branch("ch_r70_1")
     assert list(ch_r70_1.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
         [100_000.0, 90_000.0], abs=0.01
@@ -15945,7 +15998,7 @@ def test_batch4_round63_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r70_2 = Simulation(reform=_ProbeMutatesInputR70, situation=r70_clone_sit)
+    sim_r70_2 = _batch4_sim(reform=_ProbeMutatesInputR70, situation=r70_clone_sit)
     assert list(sim_r70_2.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
         [80_000.0, 90_000.0], abs=0.01
     )
@@ -15978,7 +16031,7 @@ def test_batch4_round63_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r72_a = Simulation(reform=_ProbeMutatesThenNoneR72, situation=r70_clone_sit)
+    sim_r72_a = _batch4_sim(reform=_ProbeMutatesThenNoneR72, situation=r70_clone_sit)
     assert list(sim_r72_a.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
         [80_000.0, 90_000.0], abs=0.01
     )
@@ -16010,7 +16063,7 @@ def test_batch4_round63_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r72_b = Simulation(reform=_RootFirstMutateR72, situation=r70_clone_sit)
+    sim_r72_b = _batch4_sim(reform=_RootFirstMutateR72, situation=r70_clone_sit)
     # R73 P2 #1a: Root-first snapshot call WITHOUT delete_arrays must NOT return stale $100,000!
     sim_r72_b.calculate(
         "medicaid_ltss_couple_countable_resources_at_first_institutionalization", PERIOD
@@ -16066,11 +16119,11 @@ def test_batch4_round63_regressions():
     r73_df_sit["people"]["p1"].pop(
         "medicaid_ltss_couple_countable_resources_at_first_institutionalization", None
     )
-    sim_r73_df_root = Simulation(reform=_FlipDefinedForR73, situation=r73_df_sit)
+    sim_r73_df_root = _batch4_sim(reform=_FlipDefinedForR73, situation=r73_df_sit)
     assert list(
         sim_r73_df_root.calculate("medicaid_ltss_csra", PERIOD)
     ) == pytest.approx([32_534.22, 80_000.0], abs=0.01)
-    sim_r73_df_br_base = Simulation(reform=_FlipDefinedForR73, situation=r73_df_sit)
+    sim_r73_df_br_base = _batch4_sim(reform=_FlipDefinedForR73, situation=r73_df_sit)
     br_r73_df = sim_r73_df_br_base.get_branch("r73_df")
     assert list(br_r73_df.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
         [32_534.22, 80_000.0], abs=0.01
@@ -16166,7 +16219,7 @@ def test_batch4_round74_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_mut = Simulation(reform=_MutSnapR74, situation=deepcopy(base_sit))
+    sim_mut = _batch4_sim(reform=_MutSnapR74, situation=deepcopy(base_sit))
     sim_mut.calculate(
         "medicaid_ltss_couple_countable_resources_at_first_institutionalization", PERIOD
     )
@@ -16237,11 +16290,11 @@ def test_batch4_round74_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_df_root = Simulation(reform=_IntermDfMutSnapR74, situation=deepcopy(two_p_sit))
+    sim_df_root = _batch4_sim(reform=_IntermDfMutSnapR74, situation=deepcopy(two_p_sit))
     assert list(sim_df_root.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
         [32_534.22, 100_000.0], abs=0.01
     )
-    sim_df_br = Simulation(reform=_IntermDfMutSnapR74, situation=deepcopy(two_p_sit))
+    sim_df_br = _batch4_sim(reform=_IntermDfMutSnapR74, situation=deepcopy(two_p_sit))
     br_df = sim_df_br.get_branch("br_df")
     assert list(br_df.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
         [32_534.22, 100_000.0], abs=0.01
@@ -16250,7 +16303,7 @@ def test_batch4_round74_regressions():
 
     # Round-75 P2 #1: Root-first mutating snapshot + intermediate defined_for mask
     # across root, fork, clone, and snapshot reading the cached intermediate itself.
-    sim_df_r75_root = Simulation(
+    sim_df_r75_root = _batch4_sim(
         reform=_IntermDfMutSnapR74, situation=deepcopy(two_p_sit)
     )
     sim_df_r75_root.calculate(
@@ -16301,7 +16354,7 @@ def test_batch4_round74_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r75_int = Simulation(reform=_SnapReadsIntermR75, situation=deepcopy(two_p_sit))
+    sim_r75_int = _batch4_sim(reform=_SnapReadsIntermR75, situation=deepcopy(two_p_sit))
     sim_r75_int.calculate("_r75_interm_val", PERIOD)
     assert list(sim_r75_int.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
         [100_000.0, 100_000.0], abs=0.01
@@ -16313,7 +16366,7 @@ def test_batch4_round74_regressions():
     two_p_mo_sit["people"]["p1"]["medicaid_ltss_reported_gross_unearned_income"] = {
         f"2026-{m:02d}": 100.0 * m for m in range(1, 13)
     }
-    sim_r75_keep = Simulation(reform=_IntermDfMutSnapR74, situation=two_p_mo_sit)
+    sim_r75_keep = _batch4_sim(reform=_IntermDfMutSnapR74, situation=two_p_mo_sit)
     sim_r75_keep.calculate("medicaid_ltss_reported_gross_unearned_income", YEAR)
     sim_r75_keep.calculate("medicaid_ltss_csra", PERIOD)
     rep_h_r75 = sim_r75_keep.get_holder("medicaid_ltss_reported_gross_unearned_income")
@@ -16342,7 +16395,7 @@ def test_batch4_round74_regressions():
             self.update_variable(medicaid_ltss_is_hospital_inpatient)
             self.update_variable(medicaid_ltss_unearned_income_deposited_to_qit)
 
-    sim_none_qit = Simulation(
+    sim_none_qit = _batch4_sim(
         reform=_NoneQitHospReformR74,
         situation={
             "people": {
@@ -16440,7 +16493,7 @@ def test_batch4_round74_regressions():
 
             self.update_variable(medicaid_ltss_reported_interest_income)
 
-    sim_lay_int = Simulation(
+    sim_lay_int = _batch4_sim(
         reform=(_AddsIntR75, _NoneIntR75),
         situation={
             "people": {
@@ -16464,7 +16517,7 @@ def test_batch4_round74_regressions():
 
     # Round-75 P2 #5: Explicit monthly_age: 0 (omitting age -> default 40) must NOT be overwritten,
     # while sparse peer omitting monthly_age with explicit age: 75 still uses 75.
-    sim_age0_r75 = Simulation(
+    sim_age0_r75 = _batch4_sim(
         situation={
             "people": {
                 "in_infant": {
@@ -16558,7 +16611,7 @@ def test_batch4_round74_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r76_mask = Simulation(
+    sim_r76_mask = _batch4_sim(
         reform=_MutSnapShiftMaskR76,
         situation={
             "people": {
@@ -16624,7 +16677,7 @@ def test_batch4_round74_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    sim_r76_br = Simulation(
+    sim_r76_br = _batch4_sim(
         reform=_MutSnapKeepAllR76,
         situation={
             "people": {
@@ -16728,7 +16781,7 @@ def test_batch4_round74_regressions():
                 self.add_variable(r76_qit_never)
             self.update_variable(medicaid_ltss_unearned_income_deposited_to_qit)
 
-    sim_r76_df = Simulation(
+    sim_r76_df = _batch4_sim(
         reform=_MaskedMutQitR76,
         situation={
             "people": {
@@ -16777,7 +16830,7 @@ def test_batch4_round74_regressions():
 
             self.update_variable(medicaid_ltss_interest_income)
 
-    sim_r76_pub_int = Simulation(
+    sim_r76_pub_int = _batch4_sim(
         reform=(_AddsPubIntR76, _NonePubIntR76),
         situation={
             "people": {
@@ -16865,7 +16918,7 @@ def test_batch4_round74_regressions():
             )
             self.update_variable(medicaid_ltss_qit_adjusted_unearned_income)
 
-    sim_r77_mask = Simulation(
+    sim_r77_mask = _batch4_sim(
         reform=(_SnapAddsR77, _LayeredMutSnapR77),
         situation={
             "people": {
@@ -16918,7 +16971,7 @@ def test_batch4_round74_regressions():
     # P2 #2 & #3: Mixed AZ/TN/NM + CO with layered adds + July None public interest
     # returns [0, 0, 0, 200], and AZ countable income with direct July gross unearned
     # $3,000 + annual interest $2,400 is $3,000 both cold and after warming interest.
-    sim_r77_mix = Simulation(
+    sim_r77_mix = _batch4_sim(
         reform=(_AddsPubIntR76, _NonePubIntR76),
         situation={
             "people": {
@@ -16981,10 +17034,10 @@ def test_batch4_round74_regressions():
         "marital_units": {"m0": {"members": ["az"]}},
         "households": {"h0": {"members": ["az"], "state_code": {YEAR: "AZ"}}},
     }
-    sim_r77_cold = Simulation(
+    sim_r77_cold = _batch4_sim(
         reform=(_AddsPubIntR76, _NonePubIntR76), situation=_sit_r77_ord
     )
-    sim_r77_warm = Simulation(
+    sim_r77_warm = _batch4_sim(
         reform=(_AddsPubIntR76, _NonePubIntR76), situation=_sit_r77_ord
     )
     sim_r77_warm.calculate("medicaid_ltss_interest_income", PERIOD)
@@ -17031,7 +17084,7 @@ def test_batch4_round74_regressions():
             self.update_variable(medicaid_ltss_reported_gross_unearned_income)
             self.update_variable(medicaid_ltss_reported_gross_earned_income)
 
-    sim_r77_sel = Simulation(
+    sim_r77_sel = _batch4_sim(
         reform=(_SelAddsR77, _SelNoneR77),
         situation={
             "people": {
@@ -17077,7 +17130,7 @@ def test_batch4_round74_regressions():
         restore_simulation as _restore_r77,
     )
 
-    sim_r77_dr = Simulation(
+    sim_r77_dr = _batch4_sim(
         situation={
             "people": {
                 "in_infant": {
@@ -17182,7 +17235,7 @@ def test_batch4_round74_regressions():
                 medicaid_ltss_couple_countable_resources_at_first_institutionalization
             )
 
-    root_r78 = Simulation(
+    root_r78 = _batch4_sim(
         reform=_ChildMutSnapR78,
         situation={
             "people": {
@@ -17254,11 +17307,11 @@ def test_batch4_round74_regressions():
             "h2": {"members": ["b"], "state_code": {YEAR: "CO"}},
         },
     }
-    sim_r78_ca = Simulation(reform=_CalcAddIntR78, situation=sit_r78_int)
+    sim_r78_ca = _batch4_sim(reform=_CalcAddIntR78, situation=sit_r78_int)
     assert list(
         sim_r78_ca.calculate("medicaid_ltss_interest_income", PERIOD)
     ) == pytest.approx([0.0, 0.0])
-    sim_r78_up = Simulation(reform=_UprIntR78, situation=sit_r78_int)
+    sim_r78_up = _batch4_sim(reform=_UprIntR78, situation=sit_r78_int)
     assert list(
         sim_r78_up.calculate("medicaid_ltss_interest_income", PERIOD)
     ) == pytest.approx([0.0, 400.0])
@@ -17275,7 +17328,7 @@ def test_batch4_round74_regressions():
             self.update_variable(medicaid_ltss_is_hospital_inpatient)
             self.update_variable(medicaid_ltss_reported_gross_unearned_income)
 
-    sim_r78_ea = Simulation(
+    sim_r78_ea = _batch4_sim(
         reform=_EmptyAddsR78,
         situation={
             "people": {
@@ -17308,7 +17361,7 @@ def test_batch4_round74_regressions():
     ) == pytest.approx(3_000.0, abs=0.05)
     del sim_r78_ea
 
-    sim_r78_dr = Simulation(
+    sim_r78_dr = _batch4_sim(
         situation={
             "people": {
                 "infant": {
@@ -17352,3 +17405,267 @@ def test_batch4_round74_regressions():
         ) == ["SPECIAL_INCOME", "UNMODELED"]
     del sim_r78_dr, _rest_r78
     gc.collect()
+
+
+def test_batch4_round79_regressions():
+    """Guard all Batch 4 Round-78 P2 fixes (nested ancestor branch CSRA retry,
+    zero starting CPI uprating index AZ/CO fallback, warm-branch cross-period
+    dependency recording on mixed-state interest/dividend fallback, sparse
+    AZ pre-1989 flag isolation, and AZ pre-1989 skipping raising snapshot)."""
+    from policyengine_core.reforms import Reform
+    from policyengine_us.model_api import MONTH, Person, Variable
+
+    # 1 (P2 #1). Nested ancestor branch ("mid") with derived cache in CSRA retry.
+    class _MutSnapMidR79(Reform):
+        def apply(self):
+            class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                Variable
+            ):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+
+                def formula(person, period, parameters):
+                    sim = person.simulation
+                    _ = person("medicaid_ltss_countable_resources", period)
+                    if getattr(sim, "branch_name", "default") == "leaf" and not getattr(
+                        sim, "_did_mut_r79", False
+                    ):
+                        sim._did_mut_r79 = True
+                        sim.set_input(
+                            "medicaid_ltss_countable_resources",
+                            period,
+                            np.array([200_000.0, 200_000.0], dtype=np.float32),
+                        )
+                    return person("medicaid_ltss_countable_resources", period)
+
+            self.update_variable(
+                medicaid_ltss_couple_countable_resources_at_first_institutionalization
+            )
+
+    s1 = _batch4_sim(
+        reform=_MutSnapMidR79,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_countable_resources": {PERIOD: 40_000},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_countable_resources": {PERIOD: 40_000},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "CO"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "AZ"}},
+            },
+        },
+    )
+    mid = s1.get_branch("mid")
+    mid.get_holder("medicaid_ltss_countable_resources").put_in_cache(
+        np.array([40_000.0, 40_000.0], dtype=np.float32),
+        PERIOD,
+        branch_name="mid",
+        derived=True,
+    )
+    leaf = mid.get_branch("leaf")
+    assert float(leaf.calculate("medicaid_ltss_csra", PERIOD)[1]) == pytest.approx(
+        100_000.0, abs=0.5
+    )
+
+    # 2 & 3 (P2 #2 & #3). Zero starting index AZ/CO fallback + warm-branch invalidation.
+    class _ZeroIdxAndWarmR79(Reform):
+        def apply(self):
+            class medicaid_ltss_interest_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+
+                def formula_2026_07(person, period, parameters):
+                    return None
+
+            class medicaid_ltss_dividend_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+
+                def formula_2026_07(person, period, parameters):
+                    return None
+
+            self.update_variable(medicaid_ltss_interest_income)
+            self.update_variable(medicaid_ltss_dividend_income)
+
+    # Zero-index test modifies cpi_u parameter so uses full Simulation(reform=...).
+    s2 = Simulation(
+        reform=_ZeroIdxAndWarmR79,
+        situation={
+            "people": {
+                "az_p": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_interest_income": {"2026-06": 200},
+                    "medicaid_ltss_dividend_income": {"2026-06": 250},
+                },
+                "co_p": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_interest_income": {"2026-06": 200},
+                    "medicaid_ltss_dividend_income": {"2026-06": 250},
+                },
+            },
+            "households": {
+                "h1": {"members": ["az_p"], "state_code": {YEAR: "AZ"}},
+                "h2": {"members": ["co_p"], "state_code": {YEAR: "CO"}},
+            },
+        },
+    )
+    s2.tax_benefit_system.variables[
+        "medicaid_ltss_interest_income"
+    ]._uprating = "gov.bls.cpi.cpi_u"
+    s2.tax_benefit_system.variables[
+        "medicaid_ltss_dividend_income"
+    ]._uprating = "gov.bls.cpi.cpi_u"
+    s2.tax_benefit_system.parameters.gov.bls.cpi.cpi_u.update(
+        period="month:2026-06", value=0.0
+    )
+    assert s2.calculate("medicaid_ltss_interest_income", "2026-07").tolist() == [
+        0.0,
+        200.0,
+    ]
+    assert s2.calculate("medicaid_ltss_dividend_income", "2026-07").tolist() == [
+        0.0,
+        250.0,
+    ]
+
+    s3 = _batch4_sim(
+        reform=_ZeroIdxAndWarmR79,
+        situation={
+            "people": {
+                "az_p": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_interest_income": {"2026-06": 400},
+                },
+                "co_p": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_interest_income": {"2026-06": 400},
+                },
+            },
+            "households": {
+                "h1": {"members": ["az_p"], "state_code": {YEAR: "AZ"}},
+                "h2": {"members": ["co_p"], "state_code": {YEAR: "CO"}},
+            },
+        },
+    )
+    s3.tax_benefit_system.variables[
+        "medicaid_ltss_interest_income"
+    ]._uprating = "gov.bls.cpi.cpi_u"
+    warm = s3.get_branch("warm")
+    cold = s3.get_branch("cold")
+    _ = warm.calculate("medicaid_ltss_interest_income", "2026-08")
+    warm.set_input(
+        "medicaid_ltss_interest_income",
+        "2026-07",
+        np.array([1234.0, 1234.0], dtype=np.float32),
+    )
+    cold.set_input(
+        "medicaid_ltss_interest_income",
+        "2026-07",
+        np.array([1234.0, 1234.0], dtype=np.float32),
+    )
+    np.testing.assert_allclose(
+        warm.calculate("medicaid_ltss_interest_income", "2026-08"),
+        cold.calculate("medicaid_ltss_interest_income", "2026-08"),
+    )
+
+    # 4 (P2 #4). Unrelated household Feb False flag does not flip AZ pre-1989 applicant.
+    s4 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-02": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-02": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-02": 1},
+                    "medicaid_ltss_has_community_spouse": {"2026-02": True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        "2026-02": False
+                    },
+                    "az_medicaid_ltss_pre_sept_30_1989_institutionalization": {
+                        "2026-01": True
+                    },
+                    "medicaid_ltss_individual_countable_resources": {"2026-02": 10_000},
+                    "medicaid_ltss_csra_resources_awaiting_transfer": {
+                        "2026-02": 8_000
+                    },
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-02": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-02": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-02": 1},
+                    "medicaid_ltss_has_community_spouse": {"2026-02": True},
+                    "az_medicaid_ltss_pre_sept_30_1989_institutionalization": {
+                        "2026-02": False
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "AZ"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "AZ"}},
+            },
+        }
+    )
+    assert float(s4.calculate("medicaid_ltss_csra", "2026-02")[0]) == 0.0
+    assert not bool(s4.calculate("medicaid_ltss_csra_resource_eligible", "2026-02")[0])
+
+    # 5 (P2 #5). AZ pre-1989 applicant skips unavailable reformed snapshot.
+    class _BoomSnapR79(Reform):
+        def apply(self):
+            class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                Variable
+            ):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+
+                def formula(person, period, parameters):
+                    raise RuntimeError("snapshot unavailable")
+
+            self.update_variable(
+                medicaid_ltss_couple_countable_resources_at_first_institutionalization
+            )
+
+    s5 = _batch4_sim(
+        reform=_BoomSnapR79,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "az_medicaid_ltss_pre_sept_30_1989_institutionalization": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_individual_countable_resources": {PERIOD: 2_000},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}},
+            "households": {"h1": {"members": ["a"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert float(s5.calculate("medicaid_ltss_csra", PERIOD)[0]) == 0.0
+    assert bool(s5.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])

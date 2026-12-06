@@ -1257,17 +1257,27 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                         & (_p_ord > _nm_sel_ord)
                     )
                     _nm_sel_ord = np.where(_newer_i, _p_ord, _nm_sel_ord)
+                from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_csra import (
+                    _resolve_row_carried_pre_1989_flag,
+                )
+
                 nm_pre_mcca = (state == states.NM) & (
-                    person(
-                        "nm_medicaid_ltss_pre_sept_30_1989_institutionalization",
+                    _resolve_row_carried_pre_1989_flag(
+                        person,
                         period,
+                        "nm_medicaid_ltss_pre_sept_30_1989_institutionalization",
                     )
                     | ((_nm_sel_ord > 0) & (_nm_sel_ord < 19890901))
                 )
             else:
-                nm_pre_mcca = (state == states.NM) & person(
-                    "nm_medicaid_ltss_pre_sept_30_1989_institutionalization",
+                from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_csra import (
+                    _resolve_row_carried_pre_1989_flag,
+                )
+
+                nm_pre_mcca = (state == states.NM) & _resolve_row_carried_pre_1989_flag(
+                    person,
                     period,
+                    "nm_medicaid_ltss_pre_sept_30_1989_institutionalization",
                 )
         # A.A.C. R9-28-410 / AHCCCS EPM MA508: Arizona excludes continuous
         # institutionalizations beginning before September 30, 1989 from the
@@ -1275,6 +1285,10 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         # own countable resources are compared to the standard <= $2,000 limit).
         az_pre_mcca = np.zeros_like(is_initial_determination, dtype=bool)
         if np.any(state == states.AZ):
+            from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_csra import (
+                _resolve_row_carried_pre_1989_flag,
+            )
+
             _az_sim = getattr(person, "simulation", None)
             _az_bn = getattr(_az_sim, "branch_name", "default")
             _az_init_h = (
@@ -1319,16 +1333,18 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     )
                     _az_sel_ord = np.where(_newer_i, _p_ord, _az_sel_ord)
                 az_pre_mcca = (state == states.AZ) & (
-                    person(
-                        "az_medicaid_ltss_pre_sept_30_1989_institutionalization",
+                    _resolve_row_carried_pre_1989_flag(
+                        person,
                         period,
+                        "az_medicaid_ltss_pre_sept_30_1989_institutionalization",
                     )
                     | ((_az_sel_ord > 0) & (_az_sel_ord < 19890901))
                 )
             else:
-                az_pre_mcca = (state == states.AZ) & person(
-                    "az_medicaid_ltss_pre_sept_30_1989_institutionalization",
+                az_pre_mcca = (state == states.AZ) & _resolve_row_carried_pre_1989_flag(
+                    person,
                     period,
+                    "az_medicaid_ltss_pre_sept_30_1989_institutionalization",
                 )
         csra_initial64 = where(is_batch4_state | b4_csra_exact_mask, csra_u64, csra64)
         initial_limit64 = csra_initial64 + resource_limit64

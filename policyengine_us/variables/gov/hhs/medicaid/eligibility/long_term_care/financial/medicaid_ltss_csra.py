@@ -1619,11 +1619,24 @@ def _resolve_snapshot_exact64(
                             branch_name,
                             "default",
                         }
+                        _r_anc = sim
+                        while _r_anc is not None:
+                            _r_bns.add(getattr(_r_anc, "branch_name", "default"))
+                            _r_anc = getattr(_r_anc, "parent_branch", None)
                         for _r_pop in getattr(_r_clone, "populations", {}).values():
                             for _r_vn, _r_h in getattr(_r_pop, "_holders", {}).items():
                                 if _r_vn in (snap_var_name, "medicaid_ltss_csra"):
                                     continue
-                                for _r_bn in _r_bns:
+                                _r_h_bns = set(_r_bns)
+                                _r_ms = getattr(_r_h, "_memory_storage", None)
+                                _r_ms_arr = getattr(_r_ms, "_arrays", None)
+                                if isinstance(_r_ms_arr, dict):
+                                    for _r_k in _r_ms_arr.keys():
+                                        if isinstance(_r_k, tuple) and len(_r_k) >= 2:
+                                            _r_h_bns.add(_r_k[1])
+                                        elif isinstance(_r_k, str):
+                                            _r_h_bns.add(_r_k)
+                                for _r_bn in _r_h_bns:
                                     try:
                                         _r_kp = set(
                                             _r_h.get_known_periods(branch_name=_r_bn)
@@ -2135,6 +2148,86 @@ def _resolve_snapshot_exact64(
     return out_snap
 
 
+def _resolve_row_carried_pre_1989_flag(person, period, var_name):
+    """Read a monthly pre-Sept-30-1989 institutionalization flag per row without
+    letting another household's explicit entry at ``period`` pad omitted rows
+    with ``False`` and erase their prior carried-over ``True`` value."""
+    cur_val = np.asarray(person(var_name, period), dtype=bool)
+    sim = getattr(person, "simulation", None)
+    if sim is None:
+        return cur_val
+    bn = getattr(sim, "branch_name", "default")
+    var_obj = sim.tax_benefit_system.variables.get(var_name)
+    if var_obj is not None and (
+        var_obj.get_formula(period) is not None
+        or bool(getattr(var_obj, "adds", None))
+        or bool(getattr(var_obj, "subtracts", None))
+    ):
+        return cur_val
+    h = person.get_holder(var_name)
+    if h is None:
+        return cur_val
+    in_ps = list(h.get_input_periods(branch_name=bn))
+    if period not in in_ps:
+        return cur_val
+    recorded_set = getattr(h, "_ltss_set_inputs", None)
+    if recorded_set and any(
+        b_p[1] == period
+        for b_p in recorded_set
+        if isinstance(b_p, tuple) and len(b_p) >= 2
+    ):
+        return cur_val
+    sit = getattr(sim, "situation_input", None)
+    if not isinstance(sit, dict) or not isinstance(sit.get("people"), dict):
+        return cur_val
+    pids = list(sit["people"].keys())
+    if not pids or (person.count % len(pids)) != 0:
+        return cur_val
+    rep = person.count // len(pids)
+    p_str = str(period)
+    y_str = str(period.start.year)
+
+    def _row_explicit_at(p_obj):
+        ps = str(p_obj)
+        ys = str(p_obj.start.year)
+        ys_int = p_obj.start.year
+        flags = []
+        for pid in pids:
+            pdata = sit["people"].get(pid)
+            vmap = pdata.get(var_name) if isinstance(pdata, dict) else None
+            if isinstance(vmap, dict):
+                flags.append(
+                    ps in vmap
+                    or (p_obj.unit == "year" and (ys in vmap or ys_int in vmap))
+                )
+            else:
+                flags.append(False)
+        base_m = np.asarray(flags, dtype=bool)
+        return np.repeat(base_m, rep) if rep > 1 else base_m
+
+    cur_exp = _row_explicit_at(period)
+    if np.all(cur_exp) or not np.any(cur_exp):
+        return cur_val
+    resolved = cur_val.copy()
+    needs = ~cur_exp
+    prior_ps = sorted(
+        [p_in for p_in in in_ps if p_in.start < period.start],
+        key=lambda p_item: (p_item.start, p_item.stop),
+        reverse=True,
+    )
+    for p_in in prior_ps:
+        if not np.any(needs):
+            break
+        p_exp = _row_explicit_at(p_in)
+        hit = needs & p_exp
+        if np.any(hit):
+            p_arr = h.get_array(p_in, branch_name=bn)
+            if p_arr is not None:
+                resolved = np.where(hit, np.asarray(p_arr, dtype=bool), resolved)
+                needs = needs & (~hit)
+    return resolved
+
+
 def _compute_batch4_csra_exact64(person, period, parameters):
     from policyengine_core.errors import ParameterNotFoundError
 
@@ -2150,11 +2243,11 @@ def _compute_batch4_csra_exact64(person, period, parameters):
     nm_has_prior, nm_prior64 = _resolve_nm_prior_award_exact64(
         person, period, parameters
     )
-    az_pre_1989 = arizona & person(
-        "az_medicaid_ltss_pre_sept_30_1989_institutionalization", period
+    az_pre_1989 = arizona & _resolve_row_carried_pre_1989_flag(
+        person, period, "az_medicaid_ltss_pre_sept_30_1989_institutionalization"
     )
-    nm_pre_1989 = new_mexico & person(
-        "nm_medicaid_ltss_pre_sept_30_1989_institutionalization", period
+    nm_pre_1989 = new_mexico & _resolve_row_carried_pre_1989_flag(
+        person, period, "nm_medicaid_ltss_pre_sept_30_1989_institutionalization"
     )
     has_prior_override = new_mexico & nm_has_prior
     n_people = len(state)
@@ -2342,6 +2435,7 @@ def _compute_batch4_csra_exact64(person, period, parameters):
         batch4_preserve
         & has_cs
         & (~nm_pre_1989)
+        & (~az_pre_1989)
         & ~(has_prior_override & (~is_initial))
         & (~settled_by_history)
     )
@@ -2368,8 +2462,8 @@ def _compute_batch4_csra_exact64(person, period, parameters):
         nm_prior64,
         np.where(settled_by_history, preserved_hist, modern64),
     )
-    if np.any(state == states.NM):
-        batch4_allowance = np.where(nm_pre_1989, 0.0, batch4_allowance)
+    if np.any(nm_pre_1989 | az_pre_1989):
+        batch4_allowance = np.where(nm_pre_1989 | az_pre_1989, 0.0, batch4_allowance)
     return batch4_allowance
 
 
@@ -2492,11 +2586,11 @@ class medicaid_ltss_csra(Variable):
         nj_pre_1989 = (state == states.NJ) & person(
             "nj_medicaid_ltss_pre_october_1989_institutionalization", period
         )
-        az_pre_1989 = arizona & person(
-            "az_medicaid_ltss_pre_sept_30_1989_institutionalization", period
+        az_pre_1989 = arizona & _resolve_row_carried_pre_1989_flag(
+            person, period, "az_medicaid_ltss_pre_sept_30_1989_institutionalization"
         )
-        nm_pre_1989 = (state == states.NM) & person(
-            "nm_medicaid_ltss_pre_sept_30_1989_institutionalization", period
+        nm_pre_1989 = (state == states.NM) & _resolve_row_carried_pre_1989_flag(
+            person, period, "nm_medicaid_ltss_pre_sept_30_1989_institutionalization"
         )
         # 8.281.500.15(B)(1)(h) and (3)-(5) NMAC (NM), AHCCCS EPM MA0707 (AZ),
         # and TennCare Resource Assessment § 7.b (TN): an assessed CSRA

@@ -1023,7 +1023,27 @@ def install_ltss_input_sync():
                                         carried_u = h_ns.get_array(
                                             last_up, branch_name=bn_ns
                                         )
-                                        if carried_u is not None and v_last:
+                                        if carried_u is not None:
+                                            # Batch 4 R79 P2 #2 & #3: Match Core's
+                                            # factor-1 fallback when v_last == 0
+                                            # (for non-Batch-4 rows while AZ/TN/NM
+                                            # stay month-scoped at $0) AND record
+                                            # Core's cross-period derived dependency
+                                            # so later prior-period inputs invalidate
+                                            # warm cached months.
+                                            if hasattr(self, "_get_store_history"):
+                                                from policyengine_core.data_storage.store_history import (
+                                                    next_sequence_number,
+                                                )
+
+                                                self._get_store_history().record_derived(
+                                                    var_name, next_sequence_number()
+                                                )
+                                            up_factor = (
+                                                float(v_cur) / float(v_last)
+                                                if v_last
+                                                else 1.0
+                                            )
                                             uprated_f32 = (
                                                 np.broadcast_to(
                                                     np.asarray(
@@ -1031,7 +1051,7 @@ def install_ltss_input_sync():
                                                     ),
                                                     (population.count,),
                                                 )
-                                                * (float(v_cur) / float(v_last))
+                                                * up_factor
                                             ).astype(np.float32)
                                             return np.where(
                                                 is_b4,
@@ -1063,6 +1083,14 @@ def install_ltss_input_sync():
                                             last_in, branch_name=bn_ns
                                         )
                                         if carried is not None:
+                                            if hasattr(self, "_get_store_history"):
+                                                from policyengine_core.data_storage.store_history import (
+                                                    next_sequence_number,
+                                                )
+
+                                                self._get_store_history().record_derived(
+                                                    var_name, next_sequence_number()
+                                                )
                                             carried_f32 = np.broadcast_to(
                                                 np.asarray(carried, dtype=np.float32),
                                                 (population.count,),
