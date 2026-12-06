@@ -2801,7 +2801,7 @@
       2026-07: [false, false, false, false, true, false, false, true, true, false]
       2026-08: [false, false, false, false, false, false, false, false, false, false]
 
-- name: Case 48, Batch 6 Round-67/68/69 Kentucky caretaker-relative relationship & dependent-child rules (42 CFR § 435.4, KY State Plan S25 — nonresident parent_1_id on 27yo adult offspring fails closed; unrelated 8yo foster child with two identified nonresident parents or is_in_foster_care=true does not qualify 50yo applicant; unlinked 8yo child with is_tax_unit_dependent=False or one known nonresident parent_1_id qualifies 40yo caretaker).
+- name: Case 48, Batch 6 Round-67/68/69/70 Kentucky caretaker-relative relationship & dependent-child rules (42 CFR § 435.4, KY State Plan S25 — nonresident parent_1_id on 27yo adult offspring fails closed; unrelated 8yo foster child with two identified nonresident parents or is_in_foster_care=true does not qualify 50yo applicant; unlinked 8yo child with is_tax_unit_dependent=False or one known nonresident or co-resident parent_1_id qualifies 40yo caretaker; August-only foster placement preserves July caretaker eligibility).
   period: 2026-07
   input:
     people:
@@ -2871,6 +2871,22 @@
         person_id: {2026: 403}
         age: {2026: 8}
         is_in_foster_care: {2026: true}
+      ky_r70_parent_cores_p1_pass:
+        person_id: {2026: 501}
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_income: 1_000
+      ky_r70_other_parent_901:
+        person_id: {2026: 901}
+        age: {2026: 42}
+      ky_r70_child_8yo_cores_p1:
+        person_id: {2026: 502}
+        parent_1_id: {2026: 901}
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: false}
     tax_units:
       t1: {members: [ky_r67_parent_nr27_fail]}
       t2: {members: [ky_r67_adult27_nr]}
@@ -2884,6 +2900,9 @@
       t10: {members: [ky_r69_parent_foster_flag_fail]}
       t11: {members: [ky_r69_adult27_ff]}
       t12: {members: [ky_r69_foster8_flag]}
+      t13: {members: [ky_r70_parent_cores_p1_pass]}
+      t14: {members: [ky_r70_other_parent_901]}
+      t15: {members: [ky_r70_child_8yo_cores_p1]}
     marital_units:
       m1: {members: [ky_r67_parent_nr27_fail]}
       m2: {members: [ky_r67_adult27_nr]}
@@ -2897,12 +2916,45 @@
       m10: {members: [ky_r69_parent_foster_flag_fail]}
       m11: {members: [ky_r69_adult27_ff]}
       m12: {members: [ky_r69_foster8_flag]}
+      m13: {members: [ky_r70_parent_cores_p1_pass]}
+      m14: {members: [ky_r70_other_parent_901]}
+      m15: {members: [ky_r70_child_8yo_cores_p1]}
     households:
       h1: {members: [ky_r67_parent_nr27_fail, ky_r67_adult27_nr], state_code: {2026: KY}}
       h2: {members: [ky_r68_parent_foster_fail, ky_r68_adult27, ky_r68_unrelated_foster8], state_code: {2026: KY}}
       h3: {members: [ky_r67_parent_8yo_nontax_pass, ky_r67_child_8yo_nontax], state_code: {2026: KY}}
       h4: {members: [ky_r69_parent_one_nr_pass, ky_r69_child_8yo_one_nr], state_code: {2026: KY}}
       h5: {members: [ky_r69_parent_foster_flag_fail, ky_r69_adult27_ff, ky_r69_foster8_flag], state_code: {2026: KY}}
+      h6: {members: [ky_r70_parent_cores_p1_pass, ky_r70_other_parent_901, ky_r70_child_8yo_cores_p1], state_code: {2026: KY}}
   output:
-    medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME, UNMODELED, UNMODELED, UNMODELED, UNMODELED]
-    is_medicaid_ltss_financial_threshold_eligible: [false, false, false, false, false, true, false, true, false, false, false, false]
+    medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME, UNMODELED, UNMODELED, UNMODELED, UNMODELED, SPECIAL_INCOME, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [false, false, false, false, false, true, false, true, false, false, false, false, true, false, false]
+
+- name: Case 49, Batch 6 Round-70 Kentucky shared-tax-unit caretaker monthly foster-care timing (42 CFR § 435.4, KY State Plan S25 — an August-only foster placement preserves July caretaker eligibility while excluding August).
+  input:
+    people:
+      ky_r70_aug_foster_jul_pass:
+        person_id: {2026: 601}
+        age: {2026: 40}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_countable_income: {2026-07: 1_000, 2026-08: 1_000}
+      ky_r70_child_aug_foster:
+        person_id: {2026: 602}
+        age: {2026: 8}
+        is_in_foster_care: {2026-08: true}
+    tax_units:
+      t1: {members: [ky_r70_aug_foster_jul_pass, ky_r70_child_aug_foster]}
+    marital_units:
+      m1: {members: [ky_r70_aug_foster_jul_pass]}
+      m2: {members: [ky_r70_child_aug_foster]}
+    households:
+      h1: {members: [ky_r70_aug_foster_jul_pass, ky_r70_child_aug_foster], state_code: {2026: KY}}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-07: [SPECIAL_INCOME, UNMODELED]
+      2026-08: [UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-07: [true, false]
+      2026-08: [false, false]

@@ -300,8 +300,13 @@ def _install_ltci_multidim_hook():
                             _ltci_h_bv.get_input_periods(branch_name=_bn_bv)
                         ):
                             # Preserve caller-supplied explicit marker masks (e.g.
-                            # [True, False]) rather than overwriting them with all-True.
-                            if _p_bv in _mk_in_ps_bv:
+                            # [True, False] on the month OR covering annual period)
+                            # rather than overwriting them with all-True.
+                            if _p_bv in _mk_in_ps_bv or any(
+                                _mp_bv.start <= _p_bv.start
+                                and _mp_bv.stop >= _p_bv.stop
+                                for _mp_bv in _mk_in_ps_bv
+                            ):
                                 continue
                             _arr_bv = _ltci_h_bv.get_array(_p_bv, branch_name=_bn_bv)
                             if _arr_bv is not None:
@@ -517,6 +522,7 @@ def _install_ltci_multidim_hook():
                     dep_holders[id(h_obj)] = h_obj
         for dep_v in (
             "monthly_age",
+            "is_child_of_medicaid_caretaker",
             "medicaid_ltss_csra",
             "medicaid_ltss_csra_resource_eligible",
             "medicaid_ltss_home_equity_eligible",
@@ -641,6 +647,7 @@ def _install_ltci_multidim_hook():
                     pass
                 if v_name_s in (
                     "is_ssi_aged_blind_disabled",
+                    "is_in_foster_care",
                     "current_pregnancy_month",
                     "pregnant_months",
                     "medicaid_ltss_pregnancy_months",
@@ -748,6 +755,25 @@ def _install_ltci_multidim_hook():
         def wrapped_h_del(self, period=None, *args, **kwargs):
             res = orig_h_del(self, period, *args, **kwargs)
             bn_d = args[0] if len(args) >= 1 else kwargs.get("branch_name", "default")
+            # Batch 6 R70 P2 #2: discard deleted (branch, period) entries from
+            # _ltss_set_inputs so deleting a named-branch ABD override restores
+            # sparse parent/root eligibility instead of treating it as explicit.
+            _rec_d = getattr(self, "_ltss_set_inputs", None)
+            if _rec_d:
+                try:
+                    if period is None:
+                        self._ltss_set_inputs = frozenset(
+                            e for e in _rec_d if e[0] != bn_d
+                        )
+                    else:
+                        from policyengine_core import periods as _pe_h_del
+
+                        _p_h_del = _pe_h_del.period(period)
+                        self._ltss_set_inputs = frozenset(
+                            e for e in _rec_d if not (e[0] == bn_d and e[1] == _p_h_del)
+                        )
+                except Exception:
+                    pass
             sim_d = getattr(self, "simulation", None)
             if sim_d is not None:
                 # Batch 6 R60 P2 #1: bump _ltss_csra_del_epoch and clear
@@ -775,6 +801,7 @@ def _install_ltci_multidim_hook():
                 _invalidate_csra_sim_caches(self, branch_name=bn_d)
             elif v_name_d in (
                 "is_ssi_aged_blind_disabled",
+                "is_in_foster_care",
                 "current_pregnancy_month",
                 "pregnant_months",
                 "medicaid_ltss_pregnancy_months",

@@ -242,6 +242,15 @@ class medicaid_ltss_financial_pathway(Variable):
                         b6_sit = getattr(b6_sim, "situation_input", None) or getattr(
                             b6_sim, "_ltss_builder_input", None
                         )
+                        if b6_sit is None:
+                            _b6_anc_sit = getattr(b6_sim, "parent_branch", None)
+                            while _b6_anc_sit is not None and b6_sit is None:
+                                b6_sit = getattr(
+                                    _b6_anc_sit, "situation_input", None
+                                ) or getattr(_b6_anc_sit, "_ltss_builder_input", None)
+                                _b6_anc_sit = getattr(
+                                    _b6_anc_sit, "parent_branch", None
+                                )
                         b6_ppl = (
                             b6_sit.get("people", {}) if isinstance(b6_sit, dict) else {}
                         )
@@ -781,13 +790,76 @@ class medicaid_ltss_financial_pathway(Variable):
             ky_linked_parent = (
                 linked_child_count(person, period.this_year, ky_child_age_ok) > 0
             )
-            ky_dep_child = (
-                np.asarray(
+            # Evaluate foster-care exclusion at eligibility month `period`
+            # (unless `is_child_of_medicaid_caretaker` is explicitly input,
+            # neutralized, abolished, or reformed) so a later-month foster
+            # placement (e.g. August) never strips July caretaker eligibility
+            # (42 C.F.R. § 435.4 — Batch 6 R70 P1 #3).
+            _ky_in_foster = np.asarray(person("is_in_foster_care", period), dtype=bool)
+            _ky_elects_any_adult = ky_p_parent.caretaker_relative.any_adult_option[
+                ky_st_str
+            ].astype(bool)
+            _ky_excluded_foster = _ky_in_foster & (~_ky_elects_any_adult)
+            _ky_use_annual_caretaker = False
+            try:
+                _ky_sim = person.simulation
+                _ky_cm_h = (
+                    _ky_sim.get_holder("is_child_of_medicaid_caretaker")
+                    if _ky_sim is not None
+                    else None
+                )
+                if _ky_cm_h is not None:
+                    _ky_bn = getattr(_ky_sim, "branch_name", "default")
+                    _ky_cm_v = _ky_cm_h.variable
+                    _ky_cm_in = set(_ky_cm_h.get_input_periods(branch_name=_ky_bn))
+                    if any(
+                        p_in.start <= period.start and p_in.stop >= period.stop
+                        for p_in in _ky_cm_in
+                    ):
+                        _ky_use_annual_caretaker = True
+                    elif getattr(_ky_cm_v, "is_neutralized", False):
+                        _ky_use_annual_caretaker = True
+                    else:
+                        _ky_abol_node = getattr(
+                            parameters(period).gov, "abolitions", None
+                        )
+                        if _ky_abol_node is not None and bool(
+                            getattr(
+                                _ky_abol_node,
+                                "is_child_of_medicaid_caretaker",
+                                False,
+                            )
+                        ):
+                            _ky_use_annual_caretaker = True
+                        else:
+                            from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.parent.is_child_of_medicaid_caretaker import (
+                                is_child_of_medicaid_caretaker as _base_ky_cm_cls,
+                            )
+
+                            _cm_fs = list(getattr(_ky_cm_v, "formulas", {}).values())
+                            _cm_codes = [getattr(f, "__code__", None) for f in _cm_fs]
+                            _base_code = getattr(
+                                _base_ky_cm_cls.formula, "__code__", None
+                            )
+                            if (
+                                _cm_codes != [_base_code]
+                                or getattr(_ky_cm_v, "defined_for", None) is not None
+                                or getattr(_ky_cm_v, "end", None) is not None
+                            ):
+                                _ky_use_annual_caretaker = True
+            except Exception:
+                _ky_use_annual_caretaker = True
+            if _ky_use_annual_caretaker:
+                _ky_dep_child_rel = np.asarray(
                     person("is_child_of_medicaid_caretaker", period.this_year),
                     dtype=bool,
                 )
-                & ky_child_age_ok
-            )
+            else:
+                _ky_dep_child_rel = np.asarray(
+                    person("is_tax_unit_dependent", period.this_year),
+                    dtype=bool,
+                ) & (~_ky_excluded_foster)
+            ky_dep_child = _ky_dep_child_rel & ky_child_age_ok
             ky_hh_ids = np.asarray(person.household.reference_entity.members_entity_id)
             ky_tu_ids = np.asarray(person.tax_unit.reference_entity.members_entity_id)
             ky_child_pairs = set(
@@ -812,52 +884,42 @@ class medicaid_ltss_financial_pathway(Variable):
             )
             # Also honor explicit own_children_in_household when the parent has
             # unresolved co-resident children not already accounted for by
-            # co-resident parent_1_id / parent_2_id links, matching only children
-            # not linked to a co-resident parent so an absent/nonresident parent
-            # ID (e.g. parent_1_id=987) never bypasses the adult-offspring guard,
-            # while honoring any co-resident age-qualified child under 42 CFR
-            # § 435.4 regardless of optional tax-unit dependent claiming.
+            # co-resident parent_1_id / parent_2_id links, allowing any
+            # co-resident age-qualified child whose second parent slot remains
+            # open (not linked to applicant `i` and not already carrying two
+            # distinct parent IDs) to satisfy applicant `i`'s unresolved slot
+            # even when the child's other parent is also co-resident (42 CFR
+            # § 435.4 — Batch 6 R70 P1 #2), while excluding foster children when
+            # the state leaves the S25 any-adult caretaker option unchecked.
             ky_linked_all = linked_child_count(person, period.this_year)
             _ky_p1_idx, _ky_p2_idx = co_resident_parent_indices(
                 person, period.this_year
             )
             ky_unlinked_mask = (_ky_p1_idx < 0) & (_ky_p2_idx < 0)
-            # Exclude children whose two distinct parent_1_id / parent_2_id slots
-            # already identify both (nonresident) parents (if only one nonresident
-            # parent is identified, the unknown second slot can still be the
-            # co-resident applicant; 42 CFR § 435.4 — Batch 6 R69 P1 #1), and
-            # exclude foster children when the state does not elect the 42 CFR
-            # § 435.4(3) any-adult caretaker option (KY State Plan S25 leaves it
-            # unchecked; Batch 6 R69 P1 #2).
             _ky_p1_id = np.asarray(person("parent_1_id", period.this_year))
             _ky_p2_id = np.asarray(person("parent_2_id", period.this_year))
             _ky_both_parents_id = (
                 (_ky_p1_id != 0) & (_ky_p2_id != 0) & (_ky_p1_id != _ky_p2_id)
             )
-            _ky_in_foster = np.asarray(person("is_in_foster_care", period), dtype=bool)
-            _ky_elects_any_adult = ky_p_parent.caretaker_relative.any_adult_option[
-                ky_st_str
-            ].astype(bool)
-            _ky_excluded_foster = _ky_in_foster & (~_ky_elects_any_adult)
-            ky_unlinked_qual_child = (
-                ky_child_age_ok
-                & ky_unlinked_mask
-                & (~_ky_both_parents_id)
-                & (~_ky_excluded_foster)
+            _ky_open_qual_child = (
+                ky_child_age_ok & (~_ky_both_parents_id) & (~_ky_excluded_foster)
             )
             ky_mu_ids = np.asarray(
                 person.marital_unit.reference_entity.members_entity_id
             )
-            ky_hh_qual_counts = {}
-            for _h_i, _q_i in zip(ky_hh_ids.tolist(), ky_unlinked_qual_child.tolist()):
-                if _q_i:
-                    ky_hh_qual_counts[_h_i] = ky_hh_qual_counts.get(_h_i, 0) + 1
+            ky_hh_members = {}
+            for _idx_m, _h_m in enumerate(ky_hh_ids.tolist()):
+                ky_hh_members.setdefault(_h_m, []).append(_idx_m)
             ky_hh_has_qual_child = np.array(
                 [
-                    (ky_hh_qual_counts.get(h_i, 0) - int(q_i)) > 0
-                    for h_i, q_i in zip(
-                        ky_hh_ids.tolist(), ky_unlinked_qual_child.tolist()
+                    any(
+                        j != i
+                        and _ky_open_qual_child[j]
+                        and _ky_p1_idx[j] != i
+                        and _ky_p2_idx[j] != i
+                        for j in ky_hh_members.get(h_i, ())
                     )
+                    for i, h_i in enumerate(ky_hh_ids.tolist())
                 ],
                 dtype=bool,
             )
@@ -880,11 +942,7 @@ class medicaid_ltss_financial_pathway(Variable):
                 dtype=bool,
             )
             ky_unlinked_any_child = (
-                np.asarray(
-                    person("is_child_of_medicaid_caretaker", period.this_year),
-                    dtype=bool,
-                )
-                | (ky_eff_age < 26)
+                _ky_dep_child_rel | (ky_eff_age < 26)
             ) & ky_unlinked_mask
             ky_any_child_hhs = set(ky_hh_ids[ky_unlinked_any_child].tolist())
             ky_hh_has_any_child = (
