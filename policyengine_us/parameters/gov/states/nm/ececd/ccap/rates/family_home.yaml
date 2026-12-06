@@ -7,6 +7,7 @@ description: New Mexico provides these full-time monthly reimbursement rates for
 # The 2025-11-04 amendment to 8.9.3.17 NMAC raised these base rates. Only
 # full-time base rates are stored here; the NMAC schedule's separate Part-Time
 # and Wrap-Around columns and the "Enhanced Rate" tables are not modeled.
+# The September 9, 2026 replacement raises the preschool base rates.
 metadata:
   propagate_metadata_to_children: true
   period: month
@@ -22,6 +23,10 @@ metadata:
       href: https://www.nmececd.org/wp-content/uploads/2025/11/8.9.3_integrated_FULL-TEXT.pdf#page=16
     - title: 8.9.3.17(J) NMAC, LICENSED FAMILY HOMES (2+/3/4/5 Star), effective 11/04/2025 (integrated full text)
       href: https://www.nmececd.org/wp-content/uploads/2025/11/8.9.3_integrated_FULL-TEXT.pdf#page=17
+    - title: 8.9.3.19(G) NMAC, Licensed Family Homes (2 Star), effective September 9, 2026
+      href: https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/b0e207a9-a1a3-412d-9660-0a6e925f6f25/8.9.3.pdf#page=18
+    - title: 8.9.3.19(J) NMAC, Licensed Family Homes (2+/3/4/5 Star), effective September 9, 2026
+      href: https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/b0e207a9-a1a3-412d-9660-0a6e925f6f25/8.9.3.pdf#page=20
 
 TWO_STAR:
   INFANT:
@@ -33,6 +38,7 @@ TWO_STAR:
   PRESCHOOL:
     2023-08-01: 870
     2025-11-04: 914
+    2026-09-09: 1_046.78
   SCHOOL_AGE:
     2023-08-01: 530
     2025-11-04: 730
@@ -46,6 +52,7 @@ TWO_PLUS_STAR:
   PRESCHOOL:
     2023-08-01: 950
     2025-11-04: 998
+    2026-09-09: 1_142.98
   SCHOOL_AGE:
     2023-08-01: 600
     2025-11-04: 826
@@ -59,6 +66,7 @@ THREE_STAR:
   PRESCHOOL:
     2023-08-01: 950
     2025-11-04: 998
+    2026-09-09: 1_142.98
   SCHOOL_AGE:
     2023-08-01: 600
     2025-11-04: 826
@@ -72,6 +80,7 @@ FOUR_STAR:
   PRESCHOOL:
     2023-08-01: 1_075
     2025-11-04: 1_129
+    2026-09-09: 1_293.01
   SCHOOL_AGE:
     2023-08-01: 680
     2025-11-04: 937
@@ -85,6 +94,7 @@ FIVE_STAR:
   PRESCHOOL:
     2023-08-01: 1_160
     2025-11-04: 1_219
+    2026-09-09: 1_396.08
   SCHOOL_AGE:
     2023-08-01: 725
     2025-11-04: 999

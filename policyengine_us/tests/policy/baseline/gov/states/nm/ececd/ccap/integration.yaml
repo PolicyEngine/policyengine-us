@@ -676,3 +676,69 @@
     nm_ccap_monthly_rate: [0, 750]
     # Monthly charge = 1_000 > 750. Subsidy = min(750, 1_000) - 0 = 750.
     nm_ccap: 750
+
+- name: Case 17, twenty nine hour center care receives full time subsidies in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 24_000
+        weekly_hours_worked: 40
+        immigration_status: CITIZEN
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 29
+        nm_ccap_provider_type: CENTER
+        nm_ccap_focus_level: TWO_STAR
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NM
+  output:
+    # 29 hours qualifies as full time. The monthly subsidy is
+    # min(735, 12_000 / 12) - 0 = 735. The annual subsidy is 735 x 12.
+    nm_child_care_subsidies: 8_820
+    nm_ccap_service_unit:
+      2026-01: [PART_TIME_3, FULL_TIME]
+    nm_ccap_monthly_rate:
+      2026-01: [0, 735]
+    nm_ccap:
+      2026-01: 735
+
+- name: Case 18, full time two star family home care uses the September 2026 preschool rate.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 24_000}
+        weekly_hours_worked: {2026: 40}
+        immigration_status: {2026: CITIZEN}
+      child:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 40}
+        nm_ccap_provider_type: FAMILY_HOME
+        nm_ccap_focus_level: TWO_STAR
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 24_000}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: NM}
+  output:
+    # 8.9.3.19(G) NMAC (p. 18). min(1_046.78, 24_000 / 12) - 0 = 1_046.78.
+    nm_ccap_monthly_rate: [0, 1_046.78]
+    nm_ccap: 1_046.78
