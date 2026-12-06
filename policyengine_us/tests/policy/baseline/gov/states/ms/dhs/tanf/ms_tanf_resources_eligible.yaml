@@ -1,6 +1,6 @@
 # Mississippi TANF resources eligibility tests
 # Resource limit: $2,000 for all households
-# Effective date: July 1, 2019
+# Miss. Admin. Code tit. 18, pt. 13, ch. 5, § 5300 (PDF p. 420).
 
 - name: Case 1, zero resources.
   period: 2026-01
@@ -64,3 +64,211 @@
   output:
     # Not in MS, returns false (defined_for = MS)
     ms_tanf_resources_eligible: false
+
+- name: Cash and other real estate equity share the resource limit.
+  period: 2026-01
+  input:
+    people:
+      parent_over_limit:
+        age: 30
+        bank_account_assets: 500
+      child_over_limit:
+        age: 5
+        is_tax_unit_dependent: true
+      parent_combined_at_limit:
+        age: 30
+        bank_account_assets: 1_500
+      child_combined_at_limit:
+        age: 5
+        is_tax_unit_dependent: true
+      parent_cash_at_limit:
+        age: 30
+        bank_account_assets: 2_000
+      child_cash_at_limit:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      over_limit:
+        members: [parent_over_limit, child_over_limit]
+      combined_at_limit:
+        members: [parent_combined_at_limit, child_combined_at_limit]
+      cash_at_limit:
+        members: [parent_cash_at_limit, child_cash_at_limit]
+    tax_units:
+      over_limit:
+        members: [parent_over_limit, child_over_limit]
+      combined_at_limit:
+        members: [parent_combined_at_limit, child_combined_at_limit]
+      cash_at_limit:
+        members: [parent_cash_at_limit, child_cash_at_limit]
+    households:
+      over_limit:
+        members: [parent_over_limit, child_over_limit]
+        state_code: MS
+        household_other_real_estate_equity:
+          2026: 3_000
+      combined_at_limit:
+        members: [parent_combined_at_limit, child_combined_at_limit]
+        state_code: MS
+        household_other_real_estate_equity:
+          2026: 500
+      cash_at_limit:
+        members: [parent_cash_at_limit, child_cash_at_limit]
+        state_code: MS
+  output:
+    # $500 + $3,000 = $3,500 > $2,000. The ineligible unit receives $0.
+    # $1,500 + $500 = $2,000 and $2,000 + $0 = $2,000.
+    # The two eligible units have no income and receive $200 + $36 = $236 each.
+    ms_tanf_resources_eligible: [false, true, true]
+    ms_tanf_eligible: [false, true, true]
+    ms_tanf: [0, 236, 236]
+
+- name: Combined resources at the limit and one cent over.
+  period: 2026-01
+  input:
+    state_code: [MS, MS]
+    bank_account_assets: [1_157.81, 1_157.81]
+    stock_assets: [285.17, 285.17]
+    household_other_real_estate_equity: [557.02, 557.03]
+  output:
+    # $1,157.81 + $285.17 + $557.02 = $2,000.00, which passes.
+    # $1,157.81 + $285.17 + $557.03 = $2,000.01, which fails.
+    ms_tanf_resources_eligible: [true, false]
+
+- name: Underwater property and overdrafts cannot offset other assets.
+  period: 2026-01
+  input:
+    state_code: [MS, MS, MS, MS, MS]
+    bank_account_assets: [2_001, -100, 0, 0, 0]
+    household_other_real_estate_equity: [-100, 2_100, 0, 2_100, -100]
+    household_rental_property_equity: [0, 0, 0, -100, 2_100]
+  output:
+    # Flooring each negative balance at zero gives $2,001, $2,100,
+    # $0, $2,100, and $2,100. Only $0 is at or below $2,000.
+    ms_tanf_resources_eligible: [false, false, true, false, false]
+
+- name: Available non-home rental equity counts alongside other property.
+  period: 2026-01
+  input:
+    state_code: [MS, MS, MS]
+    bank_account_assets: [500, 500, 500]
+    household_other_real_estate_equity: [0, 1_000, 1_000]
+    household_rental_property_equity: [3_000, 500, 501]
+  output:
+    # $500 + $0 + $3,000 = $3,500 > $2,000.
+    # $500 + $1,000 + $500 = $2,000, while $501 in rental equity totals $2,001.
+    ms_tanf_resources_eligible: [false, true, false]
+
+- name: An unrelated co-resident's property is unavailable to the TANF family.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: 500}
+      child: {age: 5, is_tax_unit_dependent: true}
+      unrelated_owner: {age: 40}
+      solo: {age: 55, bank_account_assets: 1_500}
+    spm_units:
+      applicant: {members: [parent, child]}
+      owner:
+        members: [unrelated_owner]
+        ms_tanf_reported_real_estate_equity: {"2026-01": 3_000}
+      solo: {members: [solo]}
+    tax_units:
+      applicant: {members: [parent, child]}
+      owner: {members: [unrelated_owner]}
+      solo: {members: [solo]}
+    households:
+      shared:
+        members: [parent, child, unrelated_owner]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 3_000}
+      solo:
+        members: [solo]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 501}
+  output:
+    # $500 + $0 = $500 for the family. $0 + $3,000 = $3,000 for the owner.
+    # The family qualifies at $500 and receives min(60% of $460, $200 + $36).
+    # The solo unit's $1,500 + $501 = $2,001 using its own household equity.
+    ms_tanf_resources_eligible: [true, false, false]
+    ms_tanf_eligible: [true, false, false]
+    ms_tanf: [236, 0, 0]
+
+- name: Count the unit's joint share and exclude property titled to an SSI parent.
+  period: 2026-01
+  input:
+    state_code: [MS, MS]
+    bank_account_assets: [500, 1_900]
+    household_other_real_estate_equity: [3_000, 3_000]
+    # The first unit owns half. The second parcel is titled to the SSI parent.
+    ms_tanf_reported_real_estate_equity: [1_500, 0]
+  output:
+    # $500 + 50% of $3,000 = $2,000. $1,900 + $0 = $1,900. Both pass.
+    ms_tanf_resources_eligible: [true, true]
+
+- name: Exclude probate and qualifying sale property from countable equity.
+  period: 2026-01
+  input:
+    state_code: [MS, MS]
+    bank_account_assets: [500, 1_500]
+    household_other_real_estate_equity: [3_000, 3_000]
+    household_rental_property_equity: [0, 500]
+    # The first parcel is in probate. The second household is making a
+    # qualifying good-faith effort to sell its $3,000 parcel.
+    ms_tanf_reported_real_estate_equity: [0, 500]
+  output:
+    # $500 + $0 = $500. $1,500 + $500 in available rental equity = $2,000.
+    ms_tanf_resources_eligible: [true, true]
+
+- name: Count equity available in the application month.
+  period: 2026-01
+  input:
+    state_code: MS
+    bank_account_assets: 1_500
+    household_other_real_estate_equity: 501
+    ms_tanf_reported_real_estate_equity: {"2026-01": 501, "2026-02": 500}
+  output:
+    # $1,500 + $501 = $2,001 in January. $1,500 + $500 = $2,000 in February.
+    ms_tanf_resources_eligible: {"2026-01": false, "2026-02": true}
+
+- name: Ignore occupied home equity and sum countable cash across members.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: 700, home_equity: 100_000}
+      child: {age: 5, bank_account_assets: 800, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home:
+        members: [parent, child]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 500}
+  output:
+    # $700 + $800 + $500 = $2,000. The occupied home contributes $0.
+    # At zero net income, min(60% of $460, $200 + $36) = $236.
+    ms_tanf_resources_eligible: true
+    ms_tanf_eligible: true
+    ms_tanf: 236
+
+- name: Use the calendar year's household stock when equity is unallocated.
+  period: 2026-01
+  input:
+    state_code: MS
+    bank_account_assets: {2025: 1_500, 2026: 1_500}
+    household_other_real_estate_equity: {2025: 501, 2026: 500}
+  output:
+    # $1,500 + $501 = $2,001 in December. $1,500 + $500 = $2,000 in January.
+    ms_tanf_resources_eligible: {"2025-12": false, "2026-01": true}
+
+- name: The resource limit is the same across federal filing statuses.
+  period: 2026-01
+  input:
+    state_code: [MS, MS, MS, MS, MS]
+    filing_status: [SINGLE, SEPARATE, SURVIVING_SPOUSE, HEAD_OF_HOUSEHOLD, JOINT]
+    household_other_real_estate_equity: [2_000, 2_000, 2_000, 2_000, 2_000]
+  output:
+    # Each unit has $0 in cash and $2,000 in equity, exactly the limit.
+    ms_tanf_resources_eligible: [true, true, true, true, true]
