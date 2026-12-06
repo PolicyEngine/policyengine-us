@@ -33,8 +33,15 @@ class medicaid_adjusted_gross_income_person(Variable):
     def formula(person, period, parameters):
         gross_income = person("medicaid_irs_gross_income", period)
         sources = parameters(period).gov.irs.gross_income.sources
-        if "taxable_ak_energy_relief" in sources:
-            relief = max_(0, person("taxable_ak_energy_relief", period))
+        if (
+            "ak_permanent_fund_dividend" in sources
+            or "taxable_ak_energy_relief" in sources
+        ):
+            relief = (
+                max_(0, person("taxable_ak_energy_relief", period))
+                if "taxable_ak_energy_relief" in sources
+                else 0
+            )
             timing = person("medicaid_ak_pfd_payment_timing", period)
             known_timing = timing != timing.possible_values.UNKNOWN
             in_receipt_month = timing == timing.possible_values.INCOME_MONTH
@@ -43,23 +50,29 @@ class medicaid_adjusted_gross_income_person(Variable):
                 dividend = max_(0, person("ak_permanent_fund_dividend", period))
                 reported = person("medicaid_ak_pfd_dividend_received", period)
                 dor = parameters(period).gov.states.ak.dor
-                # Only the regular portion of the scheduled combined payment
-                # belongs in its receipt month by default.
-                combined_dividend = where(
-                    dor.combined_pfd_payment_month > 0,
+                scheduled_month = where(
+                    relief > 0,
+                    dor.combined_pfd_payment_month,
+                    dor.pfd_payment_month,
+                )
+                # Only the current year's scheduled dividend belongs in its
+                # receipt month by default.
+                scheduled_dividend = where(
+                    scheduled_month > 0,
                     min_(dividend, dor.permanent_fund_dividend),
                     dividend,
                 )
                 dividend_received = where(
                     reported >= 0,
                     min_(reported, dividend),
-                    where(in_receipt_month, combined_dividend, 0),
+                    where(in_receipt_month, scheduled_dividend, 0),
                 )
             # Replace annual receipts with annualized receipts in the assessed
-            # month. The filing check continues to use the annual amounts.
+            # month (42 CFR 435.603(e)(1)). The filing check continues to use
+            # the annual amounts.
             monthly_receipts = dividend_received + where(in_receipt_month, relief, 0)
             gross_income = gross_income + where(
-                (relief > 0) & known_timing,
+                ((dividend + relief) > 0) & known_timing,
                 monthly_receipts * MONTHS_IN_YEAR - dividend - relief,
                 0,
             )
