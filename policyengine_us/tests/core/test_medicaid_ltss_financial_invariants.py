@@ -5009,7 +5009,25 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
                 if hasattr(c, "values_list"):
                     c.values_list = copy.deepcopy(c.values_list)
                 if hasattr(c, "brackets"):
-                    c.brackets = copy.deepcopy(c.brackets)
+                    for _br_c in c.brackets:
+                        if hasattr(_br_c, "amount") and hasattr(
+                            _br_c.amount, "values_list"
+                        ):
+                            _br_c.amount.values_list = copy.deepcopy(
+                                _br_c.amount.values_list
+                            )
+                        if hasattr(_br_c, "threshold") and hasattr(
+                            _br_c.threshold, "values_list"
+                        ):
+                            _br_c.threshold.values_list = copy.deepcopy(
+                                _br_c.threshold.values_list
+                            )
+                        if hasattr(_br_c, "rate") and hasattr(
+                            _br_c.rate, "values_list"
+                        ):
+                            _br_c.rate.values_list = copy.deepcopy(
+                                _br_c.rate.values_list
+                            )
                 if hasattr(c, "_at_instant_cache"):
                     c._at_instant_cache = {}
             else:
@@ -5075,10 +5093,7 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
             ch = self._child(key)
             if ch is not None:
                 return ch
-            cur = object.__getattribute__(self, "_cloned") or object.__getattribute__(
-                self, "_orig"
-            )
-            return cur[key]
+            return self._materialize()[key]
 
         def __contains__(self, key):
             cur = object.__getattribute__(self, "_cloned") or object.__getattribute__(
@@ -18238,4 +18253,139 @@ def test_batch4_round79_regressions():
     assert (
         len(system.parameters.gov.ssa.ssi.income.sources.unearned.values_list[0].value)
         == _orig_un_len
+    )
+
+    # R84 P2 #1-#3: Null period alias skips None, tuple axes & negative index
+    # match Core, and COW helper preserves bracket cache invalidation & isolates
+    # indexed scale mutations.
+    _s84_base = {
+        "people": {
+            "a": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {"2026-02": "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {"2026-02": "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-02": 1},
+                "medicaid_ltss_has_community_spouse": {"2026-02": True},
+                "medicaid_ltss_is_initial_eligibility_determination": {
+                    "2026-02": False
+                },
+                "medicaid_ltss_individual_countable_resources": {"2026-02": 10_000.0},
+                "medicaid_ltss_csra_resources_awaiting_transfer": {"2026-02": 8_000.0},
+            },
+            "b": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {"2026-02": "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {"2026-02": "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-02": 1},
+                "medicaid_ltss_has_community_spouse": {"2026-02": True},
+                "medicaid_ltss_is_initial_eligibility_determination": {
+                    "2026-02": False
+                },
+                "medicaid_ltss_individual_countable_resources": {"2026-02": 10_000.0},
+                "medicaid_ltss_csra_resources_awaiting_transfer": {"2026-02": 8_000.0},
+            },
+        },
+        "marital_units": {"ma": {"members": ["a"]}, "mb": {"members": ["b"]}},
+        "households": {
+            "ha": {"members": ["a"], "state_code": {YEAR: "AZ"}},
+            "hb": {"members": ["b"], "state_code": {YEAR: "AZ"}},
+        },
+    }
+    _s84_null = _copy_r80.deepcopy(_s84_base)
+    _s84_null["people"]["a"][
+        "az_medicaid_ltss_pre_sept_30_1989_institutionalization"
+    ] = {
+        "2026-02": True,
+        "month:2026-02": None,
+    }
+    _s84_null["people"]["b"][
+        "az_medicaid_ltss_pre_sept_30_1989_institutionalization"
+    ] = {"2026-02": False}
+    _sim84_n = Simulation(situation=_s84_null)
+    assert float(_sim84_n.calculate("medicaid_ltss_csra", "2026-02")[0]) == 0.0
+    assert list(
+        _sim84_n.calculate("medicaid_ltss_csra_resource_eligible", "2026-02").astype(
+            bool
+        )
+    ) == [False, True]
+
+    _s84_tup = _copy_r80.deepcopy(_s84_base)
+    _s84_tup["people"]["a"][
+        "az_medicaid_ltss_pre_sept_30_1989_institutionalization"
+    ] = {"2026-01": True}
+    _s84_tup["people"]["b"][
+        "az_medicaid_ltss_pre_sept_30_1989_institutionalization"
+    ] = {"2026-01": True}
+    _s84_tup["axes"] = (
+        (
+            {
+                "name": "az_medicaid_ltss_pre_sept_30_1989_institutionalization",
+                "period": "2026-02",
+                "index": 0,
+                "min": 0,
+                "max": 1,
+                "count": 2,
+            },
+        ),
+    )
+    assert list(
+        Simulation(situation=_s84_tup)
+        .calculate("medicaid_ltss_csra_resource_eligible", "2026-02")
+        .astype(bool)
+    ) == [True, False, False, False]
+
+    _s84_neg = _copy_r80.deepcopy(_s84_base)
+    _s84_neg["people"]["a"][
+        "az_medicaid_ltss_pre_sept_30_1989_institutionalization"
+    ] = {"2026-01": True}
+    _s84_neg["people"]["b"][
+        "az_medicaid_ltss_pre_sept_30_1989_institutionalization"
+    ] = {"2026-01": True}
+    _s84_neg["axes"] = [
+        [
+            {
+                "name": "az_medicaid_ltss_pre_sept_30_1989_institutionalization",
+                "period": "2026-02",
+                "index": -1,
+                "min": 0,
+                "max": 0,
+                "count": 1,
+            }
+        ]
+    ]
+    assert list(
+        Simulation(situation=_s84_neg)
+        .calculate("medicaid_ltss_csra_resource_eligible", "2026-02")
+        .astype(bool)
+    ) == [False, True]
+
+    _orig_eitc_b0 = float(
+        system.parameters.gov.irs.credits.eitc.max[0].amount.values_list[0].value
+    )
+
+    class _BracketAndIdxIsoR84(Reform):
+        def apply(self):
+            scale = self.parameters.gov.irs.credits.eitc.max
+            br0 = scale.brackets[0]
+            _ = float(scale("2026-01-01").calc(np.array([0]))[0])
+            br0.amount.update(period="2026", value=999)
+            assert float(scale("2026-01-01").calc(np.array([0]))[0]) == pytest.approx(
+                999.0, abs=0.01
+            )
+            self.parameters.gov.irs.credits.eitc.max[0].amount.values_list[
+                0
+            ].value = 12_345
+
+    _ = _batch4_sim(
+        reform=_BracketAndIdxIsoR84,
+        situation={
+            "people": {"p": {"age": {YEAR: 70}}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert (
+        float(system.parameters.gov.irs.credits.eitc.max[0].amount.values_list[0].value)
+        == _orig_eitc_b0
     )
