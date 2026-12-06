@@ -347,3 +347,285 @@
         state_code: KY
   output:
     ky_ccap_income_eligible: false
+
+- name: Case 17, a new applicant qualifies at the July and December 2022 SMI limit.
+  period: 2022
+  input:
+    people:
+      person1:
+        employment_income: 55_476
+        is_enrolled_in_ccdf: false
+      person2:
+        age: 4
+      person3:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # 922 KAR 2:160E applies the inclusive $4,623 SMI limit to new
+    # applicants from July 1. The ordinary amendment continues it.
+    ky_ccap_countable_income:
+      2022-07: 4_623
+    ky_ccap_income_eligible:
+      2022-07: true
+      2022-12: true
+
+- name: Case 18, July 2022 begins the lower modeled limit for a family of three.
+  period: 2022
+  input:
+    people:
+      person1:
+        employment_income: 55_488
+      person2:
+        age: 4
+      person3:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    ky_ccap_countable_income:
+      2022-07: 4_624
+    ky_ccap_income_eligible:
+      # Pin the model's existing pre-July fallback.
+      2022-06: true
+      # DCC-113 R.10/22 sets the three-person limit at $4,623.
+      2022-07: false
+
+- name: Case 19, October 2023 raises the limit for a family of three.
+  period: 2023
+  input:
+    people:
+      person1:
+        employment_income: 55_488
+      person2:
+        age: 4
+      person3:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # DCC-113 raises the limit from $4,623 to $5,210.
+    ky_ccap_income_eligible:
+      2023-09: false
+      2023-10: true
+
+- name: Case 20, an enrolled family of three also qualifies at the July 2022 SMI limit.
+  period: 2022
+  input:
+    people:
+      person1: {employment_income: 55_476, is_enrolled_in_ccdf: true}
+      person2: {age: 4}
+      person3: {age: 6}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    ky_ccap_income_eligible:
+      2022-07: true
+
+- name: Case 21, a family of nine qualifies at the September 2023 SMI limit.
+  period: 2023
+  input:
+    people:
+      person1: {employment_income: 93_132}
+      person2: {age: 38}
+      person3: {age: 12}
+      person4: {age: 11}
+      person5: {age: 10}
+      person6: {age: 8}
+      person7: {age: 6}
+      person8: {age: 4}
+      person9: {age: 2}
+    spm_units:
+      spm_unit:
+        members:
+          [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+    households:
+      household:
+        members:
+          [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+        state_code: KY
+  output:
+    ky_ccap_countable_income:
+      2023-09: 7_761
+    ky_ccap_income_eligible:
+      2023-09: true
+
+- name: Case 22, a family of nine fails one dollar above the September 2023 SMI limit.
+  period: 2023
+  input:
+    people:
+      person1: {employment_income: 93_144}
+      person2: {age: 38}
+      person3: {age: 12}
+      person4: {age: 11}
+      person5: {age: 10}
+      person6: {age: 8}
+      person7: {age: 6}
+      person8: {age: 4}
+      person9: {age: 2}
+    spm_units:
+      spm_unit:
+        members:
+          [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+    households:
+      household:
+        members:
+          [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+        state_code: KY
+  output:
+    ky_ccap_countable_income:
+      2023-09: 7_762
+    ky_ccap_income_eligible:
+      2023-09: false
+
+- name: Case 23, a family of ten qualifies after two increments in September 2023.
+  period: 2023
+  input:
+    people:
+      person1: {employment_income: 95_124}
+      person2: {age: 38}
+      person3: {age: 12}
+      person4: {age: 11}
+      person5: {age: 10}
+      person6: {age: 8}
+      person7: {age: 6}
+      person8: {age: 4}
+      person9: {age: 2}
+      person10: {age: 1}
+    spm_units:
+      spm_unit:
+        members:
+          [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+    households:
+      household:
+        members:
+          [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+        state_code: KY
+  output:
+    ky_ccap_countable_income:
+      2023-09: 7_927
+    ky_ccap_income_eligible:
+      2023-09: true
+
+- name: Case 24, verified child care employment with funding excludes all income.
+  period: 2023
+  input:
+    people:
+      parent:
+        age: {2022: 31, 2023: 32}
+        employment_income: {2022: 60_000, 2023: 60_000}
+        weekly_hours_worked_before_lsr: {2022: 30, 2023: 30}
+      preschooler:
+        age: {2022: 3, 2023: 4}
+        immigration_status: {2022: CITIZEN, 2023: CITIZEN}
+      school_age_child:
+        age: {2022: 5, 2023: 6}
+        immigration_status: {2022: CITIZEN, 2023: CITIZEN}
+    spm_units:
+      spm_unit:
+        members: [parent, preschooler, school_age_child]
+        ky_ccap_child_care_worker_income_exclusion:
+          2022-09: true
+          2022-10: true
+          2023-07: true
+          # The composite input is omitted in August and explicitly false in September.
+          2023-09: false
+    households:
+      household:
+        members: [parent, preschooler, school_age_child]
+        state_code: {2022: KY, 2023: KY}
+  output:
+    # $60,000 / 12 = $5,000, above $4,623. The exclusion lowers it to $0
+    # for eligibility starting October 24, 2022, when both conditions hold.
+    ky_ccap_countable_income: {2023-07: 5_000}
+    ky_ccap_income_eligible:
+      2022-09: false
+      2022-10: true
+      2023-07: true
+      2023-08: false
+      2023-09: false
+    ky_ccap_eligible:
+      2022-09: false
+      2022-10: true
+      2023-07: true
+      2023-08: false
+      2023-09: false
+
+- name: A family of ten fails one dollar above the September 2023 SMI limit.
+  period: 2023
+  input:
+    people:
+      person1: {employment_income: 95_136}
+      person2: {age: 38}
+      person3: {age: 12}
+      person4: {age: 11}
+      person5: {age: 10}
+      person6: {age: 8}
+      person7: {age: 6}
+      person8: {age: 4}
+      person9: {age: 2}
+      person10: {age: 1}
+    spm_units:
+      spm_unit:
+        members:
+          [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+    households:
+      household:
+        members:
+          [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+        state_code: KY
+  output:
+    # $95,136 / 12 = $7,928, above $7,595 + 2 * $166 = $7,927.
+    ky_ccap_countable_income: {2023-09: 7_928}
+    ky_ccap_income_eligible: {2023-09: false}
+
+- name: Funded worker eligibility excludes both wages and interest.
+  period: 2024
+  input:
+    people:
+      applicant:
+        age: 32
+        employment_income: 120_000
+        taxable_interest_income: 12_000
+        weekly_hours_worked_before_lsr: 30
+      preschooler:
+        age: 4
+        immigration_status: CITIZEN
+      school_age_child:
+        age: 6
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [applicant, preschooler, school_age_child]
+        ky_ccap_child_care_worker_income_exclusion: {2024-11: true}
+    households:
+      household:
+        members: [applicant, preschooler, school_age_child]
+        state_code: KY
+  output:
+    # ($120,000 + $12,000) / 12 = $11,000. The funded pathway excludes
+    # the full $11,000 in November. In December $11,000 exceeds $5,210.
+    ky_ccap_countable_income: {2024-11: 11_000, 2024-12: 11_000}
+    ky_ccap_income_eligible: {2024-11: true, 2024-12: false}
+    ky_ccap_activity_eligible: {2024-11: true, 2024-12: true}
+    ky_ccap_eligible: {2024-11: true, 2024-12: false}
