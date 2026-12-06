@@ -157,6 +157,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         _cr_direct_in = _cr_h is not None and (
             period in _cr_h.get_input_periods(branch_name=_cr_bn)
         )
+        _cr_row_direct = np.full(person.count, bool(_cr_direct_in), dtype=bool)
         if _cr_direct_in:
             _cr_mk_h = (
                 person.get_holder("medicaid_ltss_countable_resources_explicit_marker")
@@ -171,6 +172,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     person("medicaid_ltss_countable_resources_explicit_marker", period),
                     dtype=bool,
                 )
+                _cr_row_direct = _cr_row_exp
                 if not np.all(_cr_row_exp):
                     _ind_res = person(
                         "medicaid_ltss_individual_countable_resources", period
@@ -229,6 +231,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.NH)
             | (state == states.VT)
             | (state == states.HI)
+            | (state == states.CA)
+            | (state == states.NY)
+            | (state == states.DC)
         )
         individual_ssi_resource_state = texas_or_delaware | (
             transfer_window_state
@@ -252,6 +257,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & (state != states.NH)
             & (state != states.VT)
             & (state != states.HI)
+            & (state != states.CA)
+            & (state != states.NY)
+            & (state != states.DC)
         )
         # Rhode Island 210-RICR-50-00-1 § 1.9(A)(1)(a)-(b): SSI-eligible
         # beneficiaries (cash SSI recipients and confirmed § 1619(b)
@@ -401,6 +409,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 (state == states.VT) & (assistance_unit_size == 2),
                 (state == states.HI) & (assistance_unit_size == 1),
                 (state == states.HI) & (assistance_unit_size == 2),
+                (state == states.CA) & (assistance_unit_size == 1),
+                (state == states.CA) & (assistance_unit_size == 2),
+                (state == states.NY) & (assistance_unit_size == 1),
+                (state == states.NY) & (assistance_unit_size == 2),
+                (state == states.DC) & (assistance_unit_size == 1),
+                (state == states.DC) & (assistance_unit_size == 2),
             ],
             [
                 ssi_resource_limit.individual,
@@ -454,6 +468,16 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 p.vt.resources.couple,
                 p.hi.resources.individual,
                 p.hi.resources.couple,
+                p.ca.resources.individual,
+                p.ca.resources.couple,
+                p.ny.resources.individual,
+                where(
+                    person("ny_medicaid_ltss_is_entry_or_temporary_stay", period),
+                    p.ny.resources.couple,
+                    p.ny.resources.individual,
+                ),
+                p.dc.resources.individual,
+                p.dc.resources.couple,
             ],
             default=0,
         )
@@ -757,6 +781,14 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents",
             period,
         )
+        first_snapshot_raw = person(
+            "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
+            period,
+        )
+        first_snapshot_res = person(
+            "medicaid_ltss_couple_countable_resources_at_first_institutionalization_precision_residual",
+            period,
+        )
         has_snapshot_cents = first_snapshot_cents >= 0
         first_snapshot_f32 = np.asarray(
             person(
@@ -783,6 +815,32 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             + first_snapshot_res.astype(np.float64),
         )
         has_exact_snapshot = has_snapshot_cents | has_snapshot_res
+        ca_app_snap = person(
+            "ca_medicaid_ltss_couple_countable_resources_at_application", period
+        )
+        ca_app_snap_cents = person(
+            "ca_medicaid_ltss_couple_countable_resources_at_application_cents", period
+        )
+        ca_app_snap_res = person(
+            "ca_medicaid_ltss_couple_countable_resources_at_application_precision_residual",
+            period,
+        )
+        ca_has_app_snap = (ca_app_snap_cents >= 0) | (ca_app_snap >= 0)
+        ca_app_exact64 = where(
+            ca_app_snap_cents >= 0,
+            ca_app_snap_cents.astype(np.float64) / 100.0,
+            np.asarray(ca_app_snap, dtype=np.float32).astype(np.float64)
+            + np.asarray(ca_app_snap_res, dtype=np.float32).astype(np.float64),
+        )
+        ca_snap_exact64 = where(ca_has_app_snap, ca_app_exact64, 0.0)
+        ca_has_snap_exact = (
+            (state == states.CA)
+            & ca_has_app_snap
+            & ((ca_app_snap_cents >= 0) | (ca_app_snap_res != 0))
+        )
+        ca_exact_csra64 = np.minimum(
+            np.maximum(ca_snap_exact64, 0.0), float(p.federal.csra.maximum)
+        )
         federal_range_snapshot_state = (
             (state == states.TX)
             | (state == states.DE)
@@ -818,6 +876,8 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.CT)
             | (state == states.IL)
             | (state == states.NH)
+            | (state == states.NY)
+            | (state == states.DC)
         )
         csra_floor64 = select(
             [
@@ -826,6 +886,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 state == states.WI,
                 state == states.CT,
                 state == states.IL,
+                state == states.NY,
             ],
             [
                 float(max(p.de.csra.state_minimum, p.federal.csra.minimum)),
@@ -833,6 +894,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 float(max(p.wi.csra.minimum, p.federal.csra.minimum)),
                 float(max(p.ct.csra.minimum, p.federal.csra.minimum)),
                 float(max(p.il.csra.maximum, p.federal.csra.minimum)),
+                float(max(p.ny.csra.state_minimum, p.federal.csra.minimum)),
             ],
             default=float(p.federal.csra.minimum),
         )
@@ -843,12 +905,16 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 float(p.federal.csra.minimum),
                 float(p.federal.csra.maximum),
             ),
-            np.minimum(
-                np.maximum(
-                    exact_snapshot_val64 * float(p.federal.csra.snapshot_share),
-                    csra_floor64,
+            where(
+                state == states.CA,
+                ca_exact_csra64,
+                np.minimum(
+                    np.maximum(
+                        exact_snapshot_val64 * float(p.federal.csra.snapshot_share),
+                        csra_floor64,
+                    ),
+                    float(p.federal.csra.maximum),
                 ),
-                float(p.federal.csra.maximum),
             ),
         )
         nj_pre_1989 = (state == states.NJ) & person(
@@ -951,9 +1017,23 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         hi_pre_1989 = (state == states.HI) & person(
             "hi_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
         )
+        ca_pre_1989 = (state == states.CA) & person(
+            "ca_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        ny_pre_1989 = (state == states.NY) & person(
+            "ny_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        dc_pre_1989 = (state == states.DC) & person(
+            "dc_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
         exact_snapshot_active = (
-            has_exact_snapshot
-            & (federal_range_snapshot_state | (state == states.MA))
+            (
+                (
+                    has_exact_snapshot
+                    & (federal_range_snapshot_state | (state == states.MA))
+                )
+                | ca_has_snap_exact
+            )
             & ~nj_pre_1989
             & ~sd_pre_1989
             & ~ok_pre_1989
@@ -986,6 +1066,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & ~nh_pre_1989
             & ~vt_pre_1989
             & ~hi_pre_1989
+            & ~ca_pre_1989
+            & ~ny_pre_1989
+            & ~dc_pre_1989
             & ~csra_row_explicit
             & (not csra_reformed)
         )
@@ -1033,13 +1116,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         has_spouse_cents = spouse_resources_cents >= 0
         resources_f32 = np.asarray(resources, dtype=np.float32)
         spouse_resources_f32 = np.asarray(spouse_resources, dtype=np.float32)
-        sp_holder = (
-            person.get_holder("medicaid_ltss_community_spouse_countable_resources")
-            if res_sim is not None
-            else None
+        from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.is_medicaid_ltss_income_eligible import (
+            _row_explicit_input_in_sim,
         )
-        sp_direct = sp_holder is not None and period in sp_holder.get_input_periods(
-            branch_name=res_branch
+
+        sp_direct_row = _row_explicit_input_in_sim(
+            person,
+            period,
+            "medicaid_ltss_community_spouse_countable_resources",
+            branch_name=res_branch,
         )
         spouse_res_direct = np.asarray(
             person(
@@ -1063,23 +1148,52 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             person.marital_unit.sum(ind_resources_res) - ind_resources_res,
             dtype=np.float32,
         )
+        if not sp_res_reformed:
+            ext_spouse_val_f32 = np.asarray(
+                max_(
+                    person(
+                        "medicaid_ltss_non_delaware_community_spouse_countable_resources",
+                        period,
+                    ),
+                    0,
+                ),
+                dtype=np.float32,
+            )
+            ind_cr_base_f32 = np.asarray(
+                max_(person("medicaid_ltss_individual_countable_resources", period), 0),
+                dtype=np.float32,
+            )
+            mu_spouse_val_f32 = np.asarray(
+                person.marital_unit.sum(ind_cr_base_f32) - ind_cr_base_f32,
+                dtype=np.float32,
+            )
+            spouse_resources_f32 = np.where(
+                sp_direct_row,
+                spouse_resources_f32,
+                np.where(
+                    represented_spouse_mu,
+                    mu_spouse_val_f32,
+                    ext_spouse_val_f32,
+                ),
+            )
+            spouse_resources = spouse_resources_f32
         if sp_res_reformed:
-            spouse_res_raw = (
-                spouse_res_direct
-                if sp_direct
-                else np.zeros_like(spouse_res_direct, dtype=np.float32)
+            spouse_res_raw = np.where(
+                sp_direct_row,
+                spouse_res_direct,
+                np.zeros_like(spouse_res_direct, dtype=np.float32),
             )
         else:
-            spouse_res_raw = (
-                spouse_res_direct
-                if sp_direct
-                else np.where(
+            spouse_res_raw = np.where(
+                sp_direct_row,
+                spouse_res_direct,
+                np.where(
                     represented_spouse_mu,
                     np.zeros_like(mu_spouse_res, dtype=np.float32)
                     if ind_res_reformed
                     else mu_spouse_res,
                     ext_spouse_res,
-                )
+                ),
             )
         sp_max_ulp = (
             float(np.spacing(np.max(np.abs(spouse_resources_f32))))
@@ -1170,17 +1284,27 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             la_prior_f32.astype(np.float64) + la_prior_res.astype(np.float64),
             effective_csra64,
         )
+        ca_renewal_win = (state == states.CA) & person(
+            "ca_medicaid_ltss_is_pre_2026_renewal_transfer_window", period
+        )
+        ca_hardship_exc = (state == states.CA) & person(
+            "ca_medicaid_ltss_transfer_hardship_exception", period
+        )
         transfer_cap64 = where(
-            state == states.CO,
+            ca_renewal_win,
+            np.inf,
             where(
-                co_prior_award >= 0,
-                _recover_cents(co_prior_award),
-                _recover_cents(p.federal.csra.maximum),
-            ),
-            where(
-                la_prior_res_ok,
-                la_prior64,
-                effective_csra64,
+                state == states.CO,
+                where(
+                    co_prior_award >= 0,
+                    _recover_cents(co_prior_award),
+                    _recover_cents(p.federal.csra.maximum),
+                ),
+                where(
+                    la_prior_res_ok,
+                    la_prior64,
+                    effective_csra64,
+                ),
             ),
         )
         raw_awaiting_transfer = person(
@@ -1310,6 +1434,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.NH)
             | (state == states.VT)
             | (state == states.HI)
+            | (state == states.CA)
+            | (state == states.NY)
+            | (state == states.DC)
         )
         continuing_applicant_resources = where(
             any_continuing_cents,
@@ -1359,6 +1486,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.NH)
             | (state == states.VT)
             | (state == states.HI)
+            | (state == states.CA)
+            | (state == states.NY)
+            | (state == states.DC)
         )
         raw_refusal = np.asarray(
             person("medicaid_ltss_community_spouse_refusal_exception", period),
@@ -1392,6 +1522,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.NH)
             | (state == states.VT)
             | (state == states.HI)
+            | (state == states.CA)
+            | (state == states.NY)
+            | (state == states.DC)
         )
         if np.any(no_carryforward_refusal_state & raw_refusal):
             sim_ref = getattr(person, "simulation", None)
@@ -1435,9 +1568,32 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         # Federal 42 U.S.C. § 1396r-5(c)(2)(B) makes the initial resource boundary
         # inclusive (combined <= CSRA + individual limit), governing over North
         # Dakota N.D. Admin. Code § 75-02-02.1-24(5)'s strict "<" wording.
-        ordinary_initial_eligible = np.round(current_couple_resources, 6) <= np.round(
-            csra64 + ak_additional_csra64 + resource_limit64, 6
+        # New York (18 NYCRR § 360-4.8; 03 OMM/ADM-1 p. 10; 91 ADM-17 p. 9):
+        # qualifying incurred medical bills (including institutional nursing
+        # facility care supplied as medicaid_ltss_cost_of_care, excluding
+        # acute inpatient stays) offset excess countable resources over NY's
+        # resource standard; the portion consumed against excess resources is
+        # removed identically from NAMI/spenddown offsets in
+        # is_medicaid_ltss_income_eligible.
+        ny_is_hosp_res = np.asarray(
+            person("medicaid_ltss_is_hospital_inpatient", period), dtype=bool
         )
+        ny_coc_res64 = np.where(
+            (state == states.NY) & (~ny_is_hosp_res),
+            _recover_cents(max_(person("medicaid_ltss_cost_of_care", period), 0)),
+            0.0,
+        )
+        ny_mn_exp_res64 = where(
+            state == states.NY,
+            _recover_cents(
+                max_(person("medicaid_ltss_medically_needy_expenses", period), 0)
+            ),
+            0.0,
+        )
+        ny_unpaid_bills64 = ny_coc_res64 + ny_mn_exp_res64
+        ordinary_initial_eligible = np.round(
+            np.maximum(current_couple_resources - ny_unpaid_bills64, 0.0), 6
+        ) <= np.round(csra64 + ak_additional_csra64 + resource_limit64, 6)
         # Michigan BEM 402 pp. 2, 4-5: existing SSI-related Medicaid recipients
         # whose prior asset group included the community spouse (or whose
         # community spouse receives SSI-related MA/SSI) skip IAA/CSRA at
@@ -1452,24 +1608,67 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         mi_in_presumed_period = (state == states.MI) & person(
             "mi_medicaid_ltss_in_presumed_asset_eligible_period", period
         )
+        # California (W&I Code § 14006.2; ACWDL 90-01 § 50490.3 p. 100 &
+        # § 50490.5 p. 102; 42 U.S.C. § 1396r-5(c)(3)(C)):
+        # - Approved undue-hardship determination (ca_hardship_exc) covers BOTH
+        #   initial eligibility (inaccessible spousal/joint assets) and the
+        #   transfer window.
+        # - For continuing community-spouse eligibility when application-month
+        #   snapshot facts are unavailable (neither application snapshot nor an
+        #   explicit CSRA override/award was provided — a first-stay snapshot
+        #   alone is NOT evidence of California's application-date CSRA under
+        #   ACWDL 90-01 § 50490.5 p. 102) and awaiting-transfer is claimed, fail
+        #   closed rather than issuing a definitive result on a $0 snapshot.
+        ca_app_snap_chk = person(
+            "ca_medicaid_ltss_couple_countable_resources_at_application", period
+        )
+        ca_app_snap_cents_chk = person(
+            "ca_medicaid_ltss_couple_countable_resources_at_application_cents", period
+        )
+        ca_csra_ov_chk = person("medicaid_ltss_csra_override", period)
+        ca_has_explicit_snap = (
+            (ca_app_snap_chk >= 0)
+            | (ca_app_snap_cents_chk >= 0)
+            | (ca_csra_ov_chk >= 0)
+            | csra_row_explicit
+        )
+        ca_missing_cont_snap = (
+            (state == states.CA)
+            & (~is_initial_determination)
+            & (~ca_renewal_win)
+            & (~ca_has_explicit_snap)
+            & (awaiting_transfer_raw64 > 0.0)
+        )
         initial_community_spouse_eligible = (
             ordinary_initial_eligible
             | (
                 spousal_refusal_exception
                 & (
-                    np.round(refusal_tested_resources, 6)
+                    np.round(
+                        np.maximum(refusal_tested_resources - ny_unpaid_bills64, 0.0), 6
+                    )
                     <= np.round(resource_limit64, 6)
                 )
             )
             | mi_existing_ssi_exc
+            | ca_hardship_exc
         )
         community_spouse_eligible = (assistance_unit_size == 1) & where(
             is_initial_determination,
             initial_community_spouse_eligible,
             mi_in_presumed_period
+            | ca_hardship_exc
             | (
-                np.round(continuing_applicant_resources, 6)
-                <= np.round(resource_limit64, 6)
+                (~ca_missing_cont_snap)
+                & (
+                    np.round(
+                        np.maximum(
+                            continuing_applicant_resources - ny_unpaid_bills64, 0.0
+                        ),
+                        6,
+                    )
+                    <= np.round(resource_limit64, 6)
+                )
             ),
         )
         start_year = person(
@@ -1526,7 +1725,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         # ARSD 67:46:05:42(4), OK/KY/AR pre-1989 rules & 42 USC 1396r-5
         # effective-date note: continuous stays beginning before September 30,
         # 1989 test only the applicant's own countable resources against the
-        # individual limit.
+        # individual limit. Apply NY's 18 NYCRR § 360-4.8(b) qualifying medical
+        # bill offset to individual resources BEFORE the pre-MCCA gate so pre-
+        # MCCA applicants with a community spouse receive the bill offset.
+        ny_ind_after_bills_ok = where(
+            (state == states.NY) & (ny_unpaid_bills64 > 0.0),
+            np.round(np.maximum(resources64 - ny_unpaid_bills64, 0.0), 6)
+            <= np.round(resource_limit64, 6),
+            no_community_spouse_eligible,
+        )
         community_spouse_eligible = where(
             sd_pre_1989
             | ok_pre_1989
@@ -1558,8 +1765,11 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | me_pre_1989
             | nh_pre_1989
             | vt_pre_1989
-            | hi_pre_1989,
-            (assistance_unit_size == 1) & no_community_spouse_eligible,
+            | hi_pre_1989
+            | ca_pre_1989
+            | ny_pre_1989
+            | dc_pre_1989,
+            (assistance_unit_size == 1) & ny_ind_after_bills_ok,
             community_spouse_eligible,
         )
         # 477 Neb. Admin. Code ch. 24 § 001.02B4 vs. ch. 26 § 003.03(D):
@@ -2002,9 +2212,140 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 where(_hi_use_sep_r, _hi_ind_ok, _hi_cpl_ok),
                 no_community_spouse_eligible,
             )
+        # NY temporary-stay couple resource budget (GIS 26 MA/05 Att. 1 p. 2:
+        # $44,796 in 2026) and incurred-bill resource offset on non-community-
+        # spouse budgets (18 NYCRR § 360-4.8; 03 OMM/ADM-1 p. 10; 91 ADM-17 p. 9).
+        # medicaid_ltss_countable_resources is a whole-unit total per its input
+        # contract: when supplied directly on one or both rows of a couple
+        # without individual resource inputs, take marital_unit.max (never sum
+        # to double-count); when individual countable resources are supplied,
+        # sum each spouse's own resources.
+        ny_dc_row_direct = _cr_row_direct | has_resources_cents
+        _ind_cr_row_ny = _row_explicit_input_in_sim(
+            person,
+            period,
+            "medicaid_ltss_individual_countable_resources",
+            branch_name=res_branch,
+        )
+        ny_dc_mu_has_ind = np.asarray(
+            person.marital_unit.any(_ind_cr_row_ny | (ind_res64 > 0.0)), dtype=bool
+        )
+        ny_dc_mu_has_agg = np.asarray(
+            person.marital_unit.any(ny_dc_row_direct), dtype=bool
+        )
+        ny_dc_mu_max_agg64 = np.asarray(
+            person.marital_unit.max(where(ny_dc_row_direct, resources64, 0.0)),
+            dtype=np.float64,
+        )
+        ny_dc_ind_res64 = where(
+            ny_dc_mu_has_ind,
+            ind_res64,
+            where(ny_dc_mu_has_agg, ny_dc_mu_max_agg64, ind_res64),
+        )
+        ny_dc_couple_res64 = where(
+            person.marital_unit.nb_persons() == 2,
+            where(
+                ny_dc_mu_has_ind,
+                person.marital_unit.sum(ind_res64),
+                where(
+                    ny_dc_mu_has_agg,
+                    ny_dc_mu_max_agg64,
+                    person.marital_unit.sum(ind_res64),
+                ),
+            ),
+            where(ny_dc_row_direct, resources64, ind_res64),
+        )
+        ny_is_entry_temp_res = (state == states.NY) & np.asarray(
+            person("ny_medicaid_ltss_is_entry_or_temporary_stay", period), dtype=bool
+        )
+        ny_couple_res = (
+            ny_is_entry_temp_res & (assistance_unit_size == 2) & (~has_community_spouse)
+        )
+        ny_couple_res64 = ny_dc_couple_res64
+        ny_couple_bills64 = where(
+            person.marital_unit.nb_persons() == 2,
+            person.marital_unit.sum(ny_unpaid_bills64),
+            ny_unpaid_bills64,
+        )
+        no_community_spouse_eligible = where(
+            ny_couple_res,
+            np.round(np.maximum(ny_couple_res64 - ny_couple_bills64, 0.0), 6)
+            <= np.round(float(p.ny.resources.couple), 6),
+            where(
+                (state == states.NY) & (ny_unpaid_bills64 > 0.0),
+                np.round(np.maximum(resources64 - ny_unpaid_bills64, 0.0), 6)
+                <= np.round(resource_limit64, 6),
+                no_community_spouse_eligible,
+            ),
+        )
+        # DC couple budget (assistance_unit_size == 2, no community spouse;
+        # CMS-approved SPA DC-22-0014 p. 10): honor the SAME single coherent
+        # couple-level election (combined vs separate) chosen across income and
+        # resources in is_medicaid_ltss_income_eligible — never mixing combined
+        # resources with separate income or vice versa.
+        dc_couple_res = (
+            (state == states.DC) & (assistance_unit_size == 2) & (~has_community_spouse)
+        )
+        dc_couple_res64 = ny_dc_couple_res64
+        dc_comb_res_ok_gate = np.round(dc_couple_res64, 6) <= np.round(
+            float(p.dc.resources.couple), 6
+        )
+        dc_sep_res_ok_gate = np.round(ny_dc_ind_res64, 6) <= np.round(
+            float(p.dc.resources.individual), 6
+        )
+        if np.any(dc_couple_res):
+            dc_mu_2_res = dc_couple_res & (person.marital_unit.nb_persons() == 2)
+            dc_res_chosen = dc_comb_res_ok_gate | dc_sep_res_ok_gate
+            if np.any(dc_mu_2_res):
+                from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.is_medicaid_ltss_income_eligible import (
+                    compute_dc_same_room_couple_election,
+                )
+
+                _, _dc_elect_arr, _ = compute_dc_same_room_couple_election(
+                    person, period, parameters
+                )
+                if _dc_elect_arr is not None and len(_dc_elect_arr) == person.count:
+                    dc_res_chosen = where(
+                        dc_mu_2_res,
+                        where(_dc_elect_arr, dc_comb_res_ok_gate, dc_sep_res_ok_gate),
+                        dc_res_chosen,
+                    )
+            no_community_spouse_eligible = where(
+                dc_couple_res,
+                dc_res_chosen,
+                no_community_spouse_eligible,
+            )
+        # DC 29 DCMR § 9802.2 & 42 U.S.C. § 1382h(b) (§ 1619(b)): SSI
+        # recipients (including deemed § 1619(b) status) are categorically
+        # exempt from the DC LTSS resource test.
+        from policyengine_us.tools.ltss_mn_inputs import receives_ssi_for_period
+
+        dc_ssi_res_exempt = (state == states.DC) & (
+            (person("medicaid_ltss_ssi_income", period) > 0)
+            | receives_ssi_for_period(person, period, branch_name=res_branch)
+            | np.asarray(
+                person("medicaid_ltss_has_section_1619b_ssi_status", period), dtype=bool
+            )
+        )
+        # California DHCS ACWDL 25-14 (p. 2): pre-January 1, 2026 Medi-Cal
+        # beneficiaries remain exempt from the reinstated $130,000 asset test
+        # until their first post-2025 annual renewal or qualifying change-in-
+        # circumstance review.
+        ca_pre2026_awaiting_renewal = (
+            (state == states.CA)
+            & (period.start.year >= 2026)
+            & np.asarray(
+                person("ca_medicaid_ltss_pre_2026_enrollee_awaiting_renewal", period),
+                dtype=bool,
+            )
+        )
         modeled_pathway = pathway != pathways.UNMODELED
-        return modeled_pathway & where(
-            has_community_spouse,
-            community_spouse_eligible,
-            no_community_spouse_eligible,
+        return modeled_pathway & (
+            dc_ssi_res_exempt
+            | ca_pre2026_awaiting_renewal
+            | where(
+                has_community_spouse,
+                community_spouse_eligible,
+                no_community_spouse_eligible,
+            )
         )

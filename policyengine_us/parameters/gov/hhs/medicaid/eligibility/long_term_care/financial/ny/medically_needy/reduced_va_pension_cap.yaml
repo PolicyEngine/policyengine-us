@@ -1,0 +1,12 @@
+description: Maximum monthly reduced VA pension personal needs allowance ($90/month under N.Y. Social Services Law § 366(2)(a)(10), 18 NYCRR § 360-4.9(a)(1), and 38 U.S.C. § 5503(d)).
+values:
+  2026-01-01: 90
+metadata:
+  unit: currency-USD
+  period: month
+  label: New York Medicaid LTSS reduced VA pension PNA cap
+  reference:
+    - title: N.Y. Social Services Law § 366(2)(a)(10)
+      href: https://www.nysenate.gov/legislation/laws/SOS/366
+    - title: 18 NYCRR § 360-4.9(a)(1)
+      href: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.9

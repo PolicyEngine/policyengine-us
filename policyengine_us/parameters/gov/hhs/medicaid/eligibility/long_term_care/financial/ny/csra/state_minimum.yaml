@@ -1,0 +1,10 @@
+description: New York statutory state-minimum community spouse resource allowance floor ($74,820 under N.Y. SSL § 366-c(2)(d) and 18 NYCRR § 360-4.10(a)(4)(ii)(a)).
+values:
+  2026-01-01: 74_820
+metadata:
+  unit: currency-USD
+  period: month
+  label: New York Medicaid LTSS CSRA state minimum
+  reference:
+    - title: N.Y. Soc. Serv. Law § 366-c(2)(d); 18 NYCRR § 360-4.10(a)(4)(ii)(a)
+      href: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.10

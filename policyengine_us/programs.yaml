@@ -798,6 +798,703 @@ programs:
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.hi
         verified_years: "2026"
         notes: "Institutional Med-QUEST ABD screen (Haw. Code R. §§ 17-1719-10, 17-1719-11.1(a)(1),(3), 17-1719-12, 17-1724.1-53, 17-1724.1-56(1)-(8), 17-1724.1-63, 17-1725.1-43, 17-1725.1-50, 17-1725.1-59, 17-1730.1-11 to -13; 42 U.S.C. §§ 1382a(b)(2)(A), 1382a(b)(4)(A), 1396a(r)(2)(A); 42 C.F.R. § 435.121(e)(5), (f); SPA HI-19-0001 pp. 12, 18, 20; Act 18 SLH 2024 & SPA HI-24-0012; HCBS waivers fail closed; no 300% cap; no Miller Trust): Mandatory Categorically Needy (HAR § 17-1719-11.1(a)(1), 42 C.F.R. § 435.121(e)(5), (f): aged, blind, or disabled SSI/SSP recipients or SSI-eligible applicants at the SSI FBR excluding SSI/SSP cash, plus positive categorical spenddown to the $994 ind / $1,491 couple SSI FBR after incurred care/medical expenses for SSI/SSP beneficiaries and their eligible ABD spouses) and Optional Categorically Needy (HAR § 17-1719-11.1(a)(3), aged >= 65 in the eligibility month or disabled, NOT blind-only, at 100% current HI FPL: $1,500 Jan 1-12 / $1,530 eff. Jan 13, 2026 ind; $2,027 / $2,075 couple via hi_medicaid_ltss_determination_day_of_month) route to SPECIAL_INCOME, plus unlimited-ceiling Medically Needy spenddown over $469 ind / $632 couple MNIL (50% of 2006 HI FPL) with mandatory whole-dollar flooring (HAR § 17-1724.1-56(8)), federal non-needs-based $20 general exclusion (42 U.S.C. § 1382a(b)(2)(A)), and federal post-halving BWE capped per blind spouse's own post-halving earned income (overriding more-restrictive HAR § 17-1724.1-56(6)-(7)), offset by month-specific LTC cost of care + incurred medical expenses; same-room couples apply the more advantageous of joint vs. separate financial treatment per SPA HI-19-0001 p. 12; $75 ind / $150 couple PNA (Act 18 & SPA HI-24-0012 overriding unamended $50 in HAR § 17-1724.1-63(b)(1)(A)). $2,000 individual / $3,000 couple SSI resource limit, flat federal-maximum CSRA ($162,660 in 2026) with Sept. 30, 1989 pre-MCCA guard and month-scoped federal spousal refusal, flat federal-maximum MMMNA ($4,066.50 in 2026), and $1,130,000 federal-maximum home equity limit (HAR § 17-1725.1-59(a),(c),(f) CPI-U indexing overriding unindexed $750,000 text; acute-hospital exempt)."
+      - state: CA
+        status: complete
+        name: California universal meals
+        effective: 2022-07-01
+        reference: AB 130 (2021); Cal. Educ. Code § 49501.5
+      - state: CO
+        status: complete
+        name: Colorado reduced-price meal copay coverage
+        effective: 2007-07-01
+        notes: Breakfast-only copay coverage from SY2007-08 (Start Smart Nutrition Program); both meals from SY2019-20, when the Child Nutrition School Lunch Protection Program reached grade 12 (grade-limited lunch coverage before then is not modeled); superseded by universal meals from SY2023-24.
+        reference: SB 07-059 (C.R.S. § 22-82.7-104); HB 19-1171 (C.R.S. § 22-82.9-105)
+      - state: CO
+        status: partial
+        name: Colorado Healthy School Meals for All
+        effective: 2023-07-01
+        notes: School food authorities opt in (C.R.S. § 22-82.9-204(2)). Partial because the model treats the program as covering every student.
+        reference: HB 22-1414 / Proposition FF (2022); C.R.S. § 22-82.9-201 et seq.
+      - state: CT
+        status: partial
+        name: Connecticut SMART funds universal meals
+        effective: 2022-07-01
+        notes: SY2022-23 only. School food authorities that opted in served breakfast and lunch free to all students until their first allocation ran out and again from March 1, 2023. Partial because the model treats this opt-in, funding-limited program as covering every student for the whole year.
+        reference: P.A. 22-118 § 10 (CSDE OM 14-22); P.A. 23-1 § 1 (CSDE OM 06-23)
+      - state: CT
+        status: partial
+        name: Connecticut reduced-price meal copay coverage and free breakfast
+        effective: 2023-07-01
+        notes: STABLE (SY2023-24) and RISE (SY2026-27) funded free breakfast for all students and free lunch for reduced-price students; STAR (SY2024-25) covered both reduced-price copays; SY2025-26 had no state funding. Partial because STABLE and RISE were school food authority opt-in programs, which the model treats as covering every student.
+        reference: P.A. 23-204 (CSDE OM 18-23); P.A. 24-81 § 242 (CSDE OM 16-24); P.A. 26-68 (CSDE OM 13-26)
+      - state: DC
+        status: complete
+        name: District of Columbia Healthy Schools Act meals
+        effective: 2010-08-01
+        notes: Free breakfast for all students, and free breakfast and lunch for reduced-price students, at public and public charter schools.
+        reference: D.C. Law 18-209 (Healthy Schools Act of 2010), §§ 203, 802; D.C. Code § 38-822.03
+      - state: DE
+        status: complete
+        name: Delaware reduced-price meal copay coverage and free breakfast
+        effective: 2024-07-01
+        notes: Both-meal copay coverage at public district and charter schools from SY2024-25; free breakfast for all students at public schools in the School Breakfast Program from SY2025-26, excluding CEP and Provision 1-3 schools.
+        reference: 84 Del. Laws c. 317 (14 Del. C. § 4137A); 85 Del. Laws c. 110 (14 Del. C. § 4137C); 85 Del. Laws c. 65, § 33
+      - state: HI
+        status: complete
+        name: Hawaii reduced-price meal copay coverage and expanded free meals
+        effective: 2025-07-01
+        notes: Both-meal copay coverage from SY2025-26; free meals up to 300% of the Hawaii poverty guideline at department schools from SY2026-27.
+        reference: Act 139, SLH 2025 (SB 1300 CD1); HRS § 302A-404(b)-(c)
+      - state: LA
+        status: complete
+        name: Louisiana reduced-price meal copay coverage
+        effective: 2023-07-01
+        notes: Both-meal copay coverage for K-12 students from SY2023-24, effective July 1, 2023 with the HB 1 (Act 447) appropriation; not limited to public schools.
+        reference: Act 305 of 2023 (HB 282); Act 447 of 2023 (HB 1); La. R.S. 17:192(B)(3)
+      - state: MA
+        status: complete
+        name: Massachusetts universal meals
+        effective: 2022-07-01
+        notes: Universal through the FY2023 budget in SY2022-23 and by statute from SY2023-24.
+        reference: FY2023 Budget — St. 2022, c. 126, item 7053-1925; FY2024 Budget — Ch. 28 of the Acts of 2023, Outside Sections; M.G.L. c. 69, § 1C(a)(1)
+      - state: MD
+        status: complete
+        name: Maryland reduced-price meal copay coverage
+        effective: 2021-07-01
+        notes: Reduced-price breakfast free from FY2022 and both meals free from FY2023, at county boards and nonpublic schools that opt in.
+        reference: Md. Code, Educ. § 7-602(e)
+      - state: ME
+        status: complete
+        name: Maine reduced-price meal copay coverage
+        effective: 2008-06-30
+        notes: Breakfast-only copay coverage at public schools from SY2008-09; both meals from SY2019-20; superseded by universal meals.
+        reference: P.L. 2007, c. 539, Part IIII; P.L. 2019, c. 343, Part NNNN; 20-A M.R.S. § 6602(1)(B), (D)
+      - state: ME
+        status: complete
+        name: Maine School Meals for All
+        effective: 2022-07-01
+        notes: The act was approved July 1, 2021, but the program took effect with SY2022-23, its first funded year; federal waivers made SY2021-22 meals free.
+        reference: LD 221 / P.L. 2021, c. 398, Part OOOO (approved July 1, 2021); 20-A M.R.S. § 6602(1)(H)-(I)
+      - state: MI
+        status: partial
+        name: Michigan School Meals
+        effective: 2023-07-01
+        notes: Universal free meals funded by annual School Aid Act § 30d allocations; ends September 30, 2027 with the last enacted allocation (2026 PA 25). Partial because participating entities opt in, and the model treats the program as covering every student.
+        reference: PA 103 of 2023 (SB 0173); MCL 388.1630d; 2026 PA 25, § 30d
+      - state: MN
+        status: complete
+        name: Minnesota reduced-price meal copay coverage
+        effective: 2003-07-01
+        notes: Breakfast-only copay coverage at schools receiving state breakfast aid from SY2003-04; both meals from SY2014-15; superseded by universal meals from SY2023-24.
+        reference: Laws 2003, 1st Sp., c. 9, art. 5, § 6; Laws 2014, c. 312, art. 19, §§ 1-4; Minn. Stat. §§ 124D.111, subd. 4, 124D.1158, subd. 4
+      - state: MN
+        status: complete
+        name: Minnesota Free School Meals for Kids
+        effective: 2023-07-01
+        reference: Laws 2023, c. 18 (HF 5); Minn. Stat. § 124D.111, subd. 1c
+      - state: NC
+        status: complete
+        name: North Carolina reduced-price meal copay coverage
+        effective: 2011-07-01
+        notes: Breakfast-only copay coverage from SY2011-12 through SY2019-20 and in SY2021-22; both-meal copay coverage in SY2020-21 and from SY2022-23 onward. Assumes a covered school participating in both meal programs.
+        reference: G.S. 115C-264(a1) (S.L. 2025-89 § 2A.8); S.L. 2023-134 § 7.58; S.L. 2022-74 § 7.3; S.L. 2020-80 § 2.3.(b); S.L. 2011-342 § 1
+      - state: ND
+        status: complete
+        name: North Dakota expanded free meals
+        effective: 2023-07-01
+        notes: Free meals up to 200% of the federal poverty guideline in the 2023-25 biennium and 225% in the 2025-27 biennium; it ends June 30, 2027 with the enacted biennium. The $6 million grant cap per biennium is not modeled.
+        reference: S.B. 2284 (2023), § 17; H.B. 1013 (2025), § 12
+      - state: NE
+        status: complete
+        name: Nebraska Hunger-Free Schools Act
+        effective: 2026-07-01
+        notes: No charge to reduced-price students for either meal from SY2026-27 through SY2031-32, the statutory pilot period; the Department of Education requires every school food authority outside CEP to charge them $0, with no application.
+        reference: LB966 (2026), Hunger-Free Schools Act, §§ 3-4
+      - state: NH
+        status: partial
+        name: New Hampshire reduced-price breakfast coverage
+        effective: 2019-07-01
+        notes: Breakfast only. Partial because schools apply for the state reimbursement, which the model treats as covering every school.
+        reference: RSA 189:11-a, VII(b)
+      - state: NJ
+        status: complete
+        name: New Jersey reduced-price meal copay coverage and expanded free meals
+        effective: 2020-07-19
+        notes: Both-meal copay coverage at public schools from July 2020; free meals up to 199% of the federal poverty level from September 1, 2023 and 224% from SY2024-25, excluding CEP sites; after SY2024-25 free lunch above 185% rests on annual Working Class Families State Supplement appropriations through June 30, 2027, while free breakfast up to 224% is standing law; nonpublic schools added January 16, 2024.
+        reference: P.L.2019, c.445 (N.J.S.A. 18A:33-21.1); P.L.2022, c.104; P.L.2023, c.336; P.L.2025, c.74; P.L.2026, c.27
+      - state: NM
+        status: complete
+        name: New Mexico reduced-price meal copay coverage
+        effective: 2020-07-01
+        notes: Both-meal copay coverage at school districts and charter schools from SY2020-21; superseded by universal meals from SY2023-24.
+        reference: HB 10 (2020)
+      - state: NM
+        status: complete
+        name: New Mexico Healthy Universal School Meals
+        effective: 2023-07-01
+        reference: SB 4 (2023), Chapter 30, § 3; N.M. Stat. § 22-13C-4(A)
+      - state: NV
+        status: complete
+        name: Nevada universal meals
+        effective: 2022-07-01
+        notes: SY2022-23 and SY2023-24 only, funded with state American Rescue Plan Act money.
+        reference: Interim Finance Committee approval of State ARPA funds (June 21, 2022); Nevada Department of Agriculture Food and Nutrition Board reports (August 31, 2023; June 4, 2024)
+      - state: NY
+        status: complete
+        name: New York reduced-price meal copay coverage
+        effective: 2019-07-01
+        notes: Both-meal copay coverage from SY2019-20 through SY2024-25, funded by annual Aid to Localities appropriations; superseded by universal meals (Education Law § 915-a) from SY2025-26.
+        reference: Laws of 2019-2024, ch. 53 (Aid to Localities), Education Department, student cost of reduced price meals; NYSED 2019-2020 Adult/Student Selling Prices
+      - state: NY
+        status: complete
+        name: New York Universal Free School Meals
+        effective: 2025-07-01
+        reference: Chapter 56 of the Laws of 2025 (S3006C/A3006C, FY26 ELFA Article VII); NY Education Law § 915-a
+      - state: OH
+        status: complete
+        name: Ohio reduced-price meal copay coverage
+        effective: 2023-10-03
+        notes: Both-meal copay coverage at public and chartered nonpublic schools.
+        reference: ORC § 3313.819(B); ORC § 3301.91
+      - state: OR
+        status: complete
+        name: Oregon reduced-price meal coverage and expanded free meals
+        effective: 2009-08-04
+        notes: Reduced-price breakfast free from SY2009-10 and lunch from SY2015-16; free meals up to 300% of the federal poverty guidelines at public schools outside CEP from SY2021-22.
+        reference: Oregon Laws 2009, c. 885, §§ 49-50; Oregon Laws 2015, c. 718; Oregon Laws 2021, c. 119 (HB 2536); ORS 327.531, 327.535
+      - state: PA
+        status: complete
+        name: Pennsylvania universal free breakfast and reduced-price lunch coverage
+        effective: 2022-10-01
+        notes: Free breakfast for all students from October 1, 2022 (the Governor's Universal Free Breakfast Program for SY2022-23, then the FY2023-24 budget and Act 33) and free lunch for reduced-price students from SY2023-24, to the extent funds are available.
+        reference: Governor's news release, September 9, 2022; Act 33 of 2023; 24 P.S. § 13-1337.1(c.2)
+      - state: RI
+        status: complete
+        name: Rhode Island reduced-price meal copay coverage
+        effective: 2024-07-01
+        notes: Both-meal copay coverage at public schools from FY2025, to the extent funds are available.
+        reference: P.L. 2024, ch. 117; R.I. Gen. Laws §§ 16-8-10, 16-8-10.1
+      - state: SC
+        status: complete
+        name: South Carolina reduced-price meal copay coverage and free breakfast
+        effective: 2024-07-01
+        notes: Both-meal copay coverage under annual budget provisos from FY2024-25, and free breakfast for all public school students in SY2026-27; both end June 30, 2027 with the last enacted proviso.
+        reference: FY2024-25 Proviso 1.115; FY2025-26 Proviso 1.109; FY2026-27 Proviso 1.103
+      - state: SD
+        status: complete
+        name: South Dakota reduced-price meal copay coverage
+        effective: 2026-07-01
+        notes: Public school districts may not charge reduced-price students for either meal.
+        reference: 2026 S.D. Sess. Laws ch. 84 (HB 1082)
+      - state: TX
+        status: complete
+        name: Texas reduced-price meal copay coverage
+        effective: 2023-09-01
+        notes: Breakfast-only copay coverage from September 1, 2023 and both meals from September 1, 2025 under General Appropriations Act riders; it ends August 31, 2027 with the enacted riders.
+        reference: GAA 2024-25, Art. IX, § 17.19(b); GAA 2026-27, Art. VI, Department of Agriculture riders 29, 31
+      - state: UT
+        status: partial
+        name: Utah reduced-price lunch coverage
+        effective: 2025-07-01
+        notes: Lunch only, for K-12 students at LEAs in the National School Lunch Program, under a standing statute. Partial because reimbursement depends on appropriations (one-time money for FY2026 and FY2027 so far); LEAs are reimbursed pro rata if funds fall short and may ask parents to cover the remaining cost.
+        reference: H.B. 100 (2025); Utah Code § 53F-2-423; S.B. 3 (2025), Item 356; S.B. 2 (2026), Item 12
+      - state: VT
+        status: complete
+        name: Vermont reduced-price meal copay coverage
+        effective: 2010-04-28
+        notes: Breakfast-only copay coverage in force by 2010 (earlier start unverified); both meals from July 1, 2013; superseded by universal meals from SY2022-23.
+        reference: Act 87 of 2010 (H.408); Act 50 of 2013 (H.530), Sec. E.501.2; 16 V.S.A. § 1264(c)
+      - state: VT
+        status: complete
+        name: Vermont Universal School Meals
+        effective: 2022-07-01
+        notes: Universal under Act 151 in SY2022-23 and permanently under Act 64 from SY2023-24.
+        reference: Act 151 of 2022 (S.100); Act 64 / H.165 (2023); 16 V.S.A. §§ 1264(a)(1)(B), 4017
+      - state: WA
+        status: complete
+        name: Washington reduced-price meal copay coverage
+        effective: 2006-07-01
+        notes: Breakfast-only copay coverage from FY2007 (2006 supplemental budget) through FY2021 (K-3 lunch coverage from FY2008 is not modeled); both meals from SY2021-22 (lunch by statute, breakfast by budget proviso through June 30, 2027); lunch only from July 1, 2027.
+        reference: ESSB 6386 (2006 c 372), § 512; RCW 28A.235.160(7); ESSB 5092 (2021 c 334), §§ 508, 1505; ESSB 5167 (2025 c 424), §§ 508, 1506
+
+  - id: summer_ebt
+    name: Summer EBT
+    full_name: Summer Electronic Benefit Transfer
+    category: Benefits
+    agency: USDA
+    status: in_progress
+    coverage: US
+
+  - id: csfp
+    name: Commodity Supplemental Food Program
+    full_name: Commodity Supplemental Food Program
+    category: Benefits
+    agency: USDA
+    status: complete
+    coverage: US
+    variable: csfp
+    parameter_prefix: gov.usda.csfp
+    verified_start_year: 2024
+    verified_end_year: 2026
+    notes: Nutritious foods for low-income pregnant/postpartum women, infants, children, and seniors
+
+  - id: fdpir
+    name: FDPIR
+    full_name: Food Distribution Program on Indian Reservations
+    category: Benefits
+    agency: USDA
+    status: partial
+    coverage: US
+    variable: fdpir
+    parameter_prefix: gov.usda.fdpir
+    notes: Benefits are input variables (not computed from eligibility rules)
+
+  # --- HHS programs ---
+  - id: medicaid
+    name: Medicaid
+    full_name: Medicaid
+    category: Healthcare
+    agency: HHS
+    status: complete
+    coverage: US
+    has_state_variation: true
+    variable: medicaid
+    parameter_prefix: gov.hhs.medicaid
+    verified_start_year: 2021
+    notes: 8 pathways
+
+  - id: medicaid_ltss_financial_screen
+    name: Medicaid LTSS financial screen
+    full_name: Medicaid long-term services and supports financial-threshold screen
+    category: Healthcare
+    agency: HHS
+    status: partial
+    coverage: US
+    has_state_variation: true
+    variable: is_medicaid_ltss_financial_threshold_eligible
+    parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial
+    verified_years: "2026"
+    notes: >-
+      Opt-in screen of the financial thresholds for Medicaid long-term
+      services and supports across all 50 states and the District of Columbia
+      (51 jurisdictions): the special income limit, qualified income trusts,
+      medically needy and spenddown routes, resources, the community spouse
+      resource allowance, home equity, and the community spouse maintenance
+      needs allowance. Income exclusions and couple budgets are derived from
+      each person's gross receipts, deposit facts, and comprehensive
+      countable-resource inventory; asset classification remains caller-supplied.
+      The screen does not feed Medicaid eligibility, enrollment, or benefit
+      values, and HCBS waiver settings remain fail-closed except where expressly
+      modeled.
+    state_implementations:
+      - state: TX
+        status: partial
+        name: Texas Medicaid LTSS financial screen
+        full_name: Texas Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.tx
+        verified_years: "2026"
+        notes: Institutional special income limit for individuals and couples; home and community-based waivers are unmodeled.
+      - state: DE
+        status: partial
+        name: Delaware Medicaid LTSS financial screen
+        full_name: Delaware Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.de
+        verified_years: "2026"
+        notes: Nursing facility 250% special income limit for individuals and couples; the hospital standard and home and community-based waivers are unmodeled.
+      - state: WA
+        status: partial
+        name: Washington Medicaid LTSS financial screen
+        full_name: Washington Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.wa
+        verified_years: "2026"
+        notes: Institutional and COPES, New Freedom, and Residential Support waiver applicants without a spouse in the assistance unit, through the special income level or medically needy route.
+      - state: NJ
+        status: partial
+        name: New Jersey Medicaid LTSS financial screen
+        full_name: New Jersey Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.nj
+        verified_years: "2026"
+        notes: Nursing-facility 300% special income limit with QIT, federal-range CSRA, CSRA transfer-window protection, federal-formula MMMNA, and federal-maximum home-equity limit for individual budgets; acute/Class A hospitals, same-facility couples, and HCBS waivers are unmodeled.
+      - state: FL
+        status: partial
+        name: Florida Medicaid LTSS financial screen
+        full_name: Florida Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.fl
+        verified_years: "2026"
+        notes: Institutional Care Program 300% special income limit with QIT and investment-income exclusion, flat federal-maximum CSRA, CSRA transfer-window protection, federal-formula MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers are unmodeled.
+      - state: CO
+        status: partial
+        name: Colorado Medicaid LTSS financial screen
+        full_name: Colorado Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.co
+        verified_years: "2026"
+        notes: Institutional 300% special income limit with unearned-only regional-ceiling Income Trust (nursing facilities only; over-cap hospital Income Trusts excluded under 8.100.7.A.2.e while under-cap hospital stays pass) and LTCI exclusion, application-date couple-resources-up-to-federal-maximum CSRA, CSRA transfer-window protection, federal-formula MMMNA, and federal-maximum home-equity limit for individual budgets; HCBS waivers are unmodeled.
+      - state: OH
+        status: partial
+        name: Ohio Medicaid LTSS financial screen
+        full_name: Ohio Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.oh
+        verified_years: "2026"
+        notes: Institutional (nursing-facility and hospital, regardless of ABD status) 300% special income level with QIT and VA Aid and Attendance exclusion, federal-range 50%-snapshot CSRA with spousal-refusal/support-assignment exception and 12-month CSRA transfer-window protection, federal-formula MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers and PACE are unmodeled.
+      - state: OR
+        status: partial
+        name: Oregon Medicaid LTSS financial screen
+        full_name: Oregon Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.or
+        verified_years: "2026"
+        notes: Institutional (nursing-facility and acute-care hospital) 300% OSIPM special income standard with all-income Income Cap Trust, bank/security investment-income exclusion, and VA Aid and Attendance exclusion, federal first-period snapshot CSRA (before court or fair-hearing revisions), support-assignment/hardship exception, 90-day CSRA transfer-window protection, federal-formula MMMNA, and federal-minimum home-equity limit (with acute-care-only dependent-relative exemption) for individual budgets; HCBS waivers are unmodeled.
+      - state: AL
+        status: partial
+        name: Alabama Medicaid LTSS financial screen
+        full_name: Alabama Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.al
+        verified_years: "2026"
+        notes: Institutional (nursing-home and hospital) 300% special income limit with QIT and VA Aid and Attendance exclusion, federal-range 50%-snapshot CSRA with spousal-refusal/undue-hardship exception and 12-month CSRA transfer-window protection, federal-formula MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers are unmodeled.
+      - state: GA
+        status: partial
+        name: Georgia Medicaid LTSS financial screen
+        full_name: Georgia Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ga
+        verified_years: "2026"
+        notes: Institutional (nursing-home and institutionalized-hospice LA-D; acute-only Hospital COA, same-facility couples, and separate-facility admission-month dual-institutional couples fail closed) strict less-than-300% Medicaid CAP (federal statute-first 42 USC 1396b(f)(4)(C) gross ceiling) with QIT and VA Aid and Attendance exclusion, flat federal-maximum CSRA with first-annual-review transfer-window protection and federal support-assignment exception, flat federal-maximum MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers are unmodeled.
+      - state: IN
+        status: partial
+        name: Indiana Medicaid LTSS financial screen
+        full_name: Indiana Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.in
+        verified_years: "2026"
+        notes: Institutional (nursing-facility, hospital, and ICF/IID >= 30 days) 300% special income level with QIT (405 IAC 2-3-29), reported SSI exclusion (405 IAC 2-1.1-5(g)), Nazi persecution restitution and reduced $90 VA pension exclusion (medicaid_ltss_excluded_non_income), and VA Aid and Attendance/Housebound exclusion, $2,000 individual resource limit (405 IAC 2-3-14(c)(1)), federal-range 50%-snapshot CSRA with 90-day transfer-window protection and federal support-assignment exception, federal-formula MMMNA, and federal statute-first $752,000 home-equity limit (42 USC 1396p(f), CMS SMDL LTCEnclosure p. 4, SPA IN-10-014) for individual budgets; HCBS waivers are unmodeled.
+      - state: ID
+        status: partial
+        name: Idaho Medicaid LTSS financial screen
+        full_name: Idaho Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.id
+        verified_years: "2026"
+        notes: Institutional (nursing-facility and ICF/IID >= 30 days; hospitals fail closed) 300% special income limit following federal statute-first 42 USC 1396b(f)(4)(C) gross ceiling with Miller Trust (IDAPA 16.03.05.872.02), VA Aid and Attendance exclusion, and IDAPA 16.03.05.761 and .763-.764 initial-eligibility community-property 50% income fallback on community income (retaining applicant legally separate income via medicaid_ltss_applicant_separate_income) for married individual-budget applicants with a community spouse or a spouse institutionalized elsewhere (shared CP election when both spouses are institutionalized), $2,000 individual resource limit, federal-range 50%-snapshot CSRA (approved SPAs ID-20-0001 and ID-21-0010) with 60-day RTA transfer-window protection and federal support-assignment exception, federal-formula MMMNA, and federal-minimum fail-closed home-equity floor for individual budgets; HCBS waivers, PAARR disability deeming, and 6-month same-room couple election are unmodeled.
+      - state: AZ
+        status: partial
+        name: Arizona Medicaid LTSS financial screen
+        full_name: Arizona Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.az
+        verified_years: "2026"
+        notes: "Institutional ALTCS (NF, age-limited IMD, ICF/IID, hospice, or qualifying LTC hospital bed; acute-only hospital stays fail closed under R9-28-406 and AHCCCS MA521.C; non-ABD under-65 PAS-eligible residents supported via CMS § 1115 expenditure authorities 7(b) and 10) 300% special income limit with interest/dividend exclusion (AHCCCS 606.KK), statute-first Income-Only Trust direct beneficiary and third-party food/shelter distribution add-backs (A.R.S. § 36-2934.01(D)), and half-combined-first community-property gross income test with name-on-check fallback (A.A.C. R9-28-410(C)(1)-(3)), $2,000 individual resource limit, federal-range 50%-snapshot CSRD with 12-month transfer-window protection and federal refusal exception, exact federal-formula MMMNA, and federal-minimum $752,000 home-equity limit for individual budgets; HCBS waivers are unmodeled."
+      - state: TN
+        status: partial
+        name: Tennessee Medicaid LTSS financial screen
+        full_name: Tennessee Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.tn
+        verified_years: "2026"
+        notes: "Institutional Medicaid (nursing facility, ICF/IID, and acute-care Institutional Medicaid Hospital >= 30 days) 300% special income limit following federal statute-first 42 USC 1396b(f)(4)(C), 20 CFR 416.1123(b)(2), and approved SPA TN-21-0010 gross ceiling (without countable-resource interest or pension tax-withholding deductions above 300%), QIT (disallowed for earned and unearned deposits in acute hospital stays per TennCare Policy 115.015), VA Aid and Attendance/Housebound exclusion (1200-13-20-.06(3)(b)61.(i)), $2,000 individual resource limit, service-year federal-range 50%-snapshot CSRMA with declined-CSRMA reduction (tn_medicaid_ltss_declined_csrma), 12-month grace period, and additive federal refusal exception, federal-formula MMMNA, and federal-minimum $752,000 home-equity limit (exempting acute hospital inpatients under 42 USC 1396p(f)(1)(A) and Policy 115.015) for individual budgets; HCBS waivers are unmodeled."
+      - state: NM
+        status: partial
+        name: New Mexico Medicaid LTSS financial screen
+        full_name: New Mexico Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.nm
+        verified_years: "2026"
+        notes: "Institutional Care Medicaid (nursing facility, ICF/IID, and acute-care hospital >= 30 days under 8.281.400.10 and .500.18 NMAC; <30-day 100% SSI-FBR route and entry-month parental deeming for blind/disabled minors entering from a parental household under 8.281.500.16 and .20 NMAC are unmodeled) inclusive 300% gross cap (Approved State Plan p. 152, 42 USC 1396b(f)(4)(C), no SSI disregards) with VA Aid and Attendance exclusion, Supplement 8a community-property 50% split preserving pre-QIT separate income, and Income Diversion Trust, $2,000 individual resource limit, service-year federal-range 50%-snapshot CSRA with first-periodic-review transfer window and additive federal refusal exception, CMS-approved State Plan Attachment 2.6-A Page 4b (TN 00-10) flat federal-maximum MMMNA ($4,066.50 in 2026), and federal-minimum $752,000 home-equity limit (with CMS-approved NM-18-001 grandfathering for pre-March 2018 continuing beneficiaries via nm_medicaid_ltss_grandfathered_pre_march_2018_home_equity and acute-hospital exemption under 42 USC 1396p(f)(1)(A)) for individual budgets; HCBS waivers are unmodeled."
+      - state: SD
+        status: partial
+        name: South Dakota Medicaid LTSS financial screen
+        full_name: South Dakota Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.sd
+        verified_years: "2026"
+        notes: "Institutional Medicaid for aged, blind, or disabled residents (S.D. Admin. R. 67:46:03:03 and 67:46:04:14; licensed hospital, nursing facility, or ICF/IID >= 30 days; assisted living and same-month dual-institutional couples flagged via sd_medicaid_ltss_spouses_begin_services_in_same_month under 67:46:05:30 and :42(8) fail closed) 300% SSI gross cap (following federal 42 USC 1396b(f)(4)(C) without irregular-income disregards above 300% gross) with Medicaid income trust (67:46:05:33.01, counting beneficiary trust distributions via medicaid_ltss_qit_countable_distributions), VA Aid and Attendance/UME, $90 reduced VA pension, and VA Ch. 18 exclusions (67:46:04:03(6); 38 USC 1833(c)), $2,000 individual resource limit (67:46:05:30), federal-range 50%-snapshot CSRA (SDCL 28-6-18; 67:46:07:02/.06/.08) with redetermination transfer window and additive federal refusal exception, federal-formula MMMNA ($4,066.50 federal cap governing Jan-Jun 2026 over archived $3,948 in 67:46:07:12 before 52 SDR 125 eff. 7/1/2026), and $752,000 federal home-equity floor (governing Jan-Jun 2026 over archived $730,000 in 67:46:05:15 before 52 SDR 125 eff. 7/1/2026) for individual budgets; HCBS waivers are unmodeled."
+      - state: AK
+        status: partial
+        name: Alaska Medicaid LTSS financial screen
+        full_name: Alaska Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ak
+        verified_years: "2026"
+        notes: "Institutional Medicaid for aged, blind, or disabled medical-institution residents (Alaska Stat. § 47.07.020(b)(6); 7 AAC 100.500(2) and 100.502(b); >= 30 consecutive days requiring SNF/ICF/ICF-IID level of care) 300% SSI gross cap (following federal 42 USC 1396b(f)(4)(C) without 7 AAC 40.320 APA disregards or 7 AAC 40.350 dollar rounding above 300% gross) with qualifying income trust (7 AAC 100.606, 100.610, counting beneficiary/vendor trust distributions via medicaid_ltss_qit_countable_distributions), VA Aid and Attendance, ANCSA Settlement Trust (P.L. 119-22), and federal Pub. L. 103-286 exclusions, $2,000 individual resource limit (7 AAC 40.270(a)(1)), application-date flat federal-maximum CSRA (42 USC 1396r-5(c)(2) and Approved AK State Plan Supp. 13 overriding entry-date wording in 7 AAC 100.506(b)) plus any additional authorized allowance (ak_medicaid_ltss_additional_csra_allowance per 7 AAC 100.506(b),(e)), transfer window through first redetermination (.506(c)) and additive federal refusal exception, flat federal-maximum MMMNA (7 AAC 100.560(a)), and federal-minimum $752,000 home-equity floor (42 USC 1396p(f), governing over unindexed $500,000 text in 7 AAC 100.502(a)(3)) for individual budgets; HCBS waivers are unmodeled."
+      - state: MS
+        status: partial
+        name: Mississippi Medicaid LTSS financial screen
+        full_name: Mississippi Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ms
+        verified_years: "2026"
+        notes: "Institutional Medicaid for aged, blind, or disabled residents (23 Miss. Admin. Code Pt. 105, R. 6.3(A)-(B) and R. 7.4; NF, ICF/IID, or long-term hospitalization >= 30 days) strict less-than-300% SSI gross cap with Income Trust (Pt. 103, R. 5.17; valid non-hospital NF/ICF-IID trusts pass even with $0 monthly trust funding via ms_medicaid_ltss_has_valid_income_trust per R. 5.17(C)(4); disallowed for acute-care long-term hospitalization per Pt. 105, R. 6.3(A)(2)), VA Aid and Attendance/UME and federal statutory exclusions, liberalized $4,000 individual LTC resource limit (Pt. 103, R. 1.4(C)(1) and 1.7(A)(1); 42 USC 1396a(r)(2)), service/application-year flat federal-maximum CSRA (42 USC 1396r-5(f)(2)(A),(g) overriding onset-month cap in Pt. 105, R. 7.2(D)(2)) with 90-day transfer window (R. 7.2(D)(3); federal combined-resource initial test governs for completed hospital stays over R. 7.2(D)(3)(a)) and additive federal refusal/hardship exception (R. 7.2(G)), flat federal-maximum MMMNA (R. 8.3(B)(2)(a)), and CPI-indexed $752,000 home-equity limit (Pt. 103, R. 4.22; inapplicable to long-term hospitalization per Pt. 105, R. 6.3(A)(2)) for individual budgets; HCBS waivers are unmodeled."
+      - state: OK
+        status: partial
+        name: Oklahoma Medicaid LTSS financial screen
+        full_name: Oklahoma Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ok
+        verified_years: "2026"
+        notes: "Institutional (NF and ICF/IID >= 30 days; acute hospital stays, initial separation-month minors < 18 via ok_medicaid_ltss_is_month_of_separation_from_parents per OAC 317:35-9-65 / 317:35-7-36, and HCBS waivers fail closed) 300% special income limit with all-income Medicaid Income Pension Trust strictly above $2,982 and below statewide average monthly NF cost ($7,535 Jan-Jun 2026; $7,637 eff. July 1, 2026 per OK SPA 26-0013 and OAC 317:35-5-41.6(a)(6)(B)), VA Aid & Attendance/CME/UME exclusion, $2,000 individual resource limit, federal-range CSRA with 1-year deemed-top-up transfer window (OAC 317:35-19-21(a)(3)(B)(iv); callers expire awaiting-transfer inputs after window), pre-Sept. 30, 1989 separate-ownership legacy path (ok_medicaid_ltss_first_institutionalized_before_oct_1989), flat federal-maximum MMMNA ($4,066.50), and $752,000 home-equity limit (with DRA § 6014(b) pre-2006 application grandfathering via medicaid_ltss_grandfathered_pre_2006_home_equity)."
+      - state: KY
+        status: partial
+        name: Kentucky Medicaid LTSS financial screen
+        full_name: Kentucky Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ky
+        verified_years: "2026"
+        notes: "Institutional (NF and acute-care hospital >= 30 days; ICF/IID via ky_medicaid_ltss_is_icf_iid per 907 KAR 20:005 § 1(3)(c)3, dual-institutional couples, entry-month minors < 18 via ky_medicaid_ltss_is_month_of_separation_from_parents, and HCBS waivers fail closed) 300% special income limit (907 KAR 20:005 § 1(3)(c)1) with QIT (disallowed for acute hospital inpatients), VA Aid & Attendance/UME and qualifying temporary SSI/state-supplement exclusions (ky_medicaid_ltss_temporary_ssi_and_supplements per 907 KAR 20:035 § 3(7),(9)), $2,000 individual resource limit (SPA KY-25-0001 § C post-application resource increases disregarded via caller resource inputs), federal-range CSRA ($32,532 federal floor governing over unindexed $20,000 in 907 KAR 20:035 § 2(4)(b)2) with 6-month transfer window (callers expire awaiting-transfer inputs after window), pre-Sept. 30, 1989 legacy separate-ownership path (ky_medicaid_ltss_first_institutionalized_before_oct_1989 per MS 1770/2130), and additive federal refusal exception, federal shelter-formula MMMNA ($2,643.75 Jan-Jun / $2,705.00 Jul-Dec 2026 base; $4,066.50 cap), and $752,000 home-equity limit (exempting acute hospital inpatients and DRA § 6014(b) pre-2006 grandfathered beneficiaries)."
+      - state: AR
+        status: partial
+        name: Arkansas Medicaid LTSS financial screen
+        full_name: Arkansas Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ar
+        verified_years: "2026"
+        notes: "Institutional (NF and ICF/IID >= 30 days; acute hospital stays, entry-month dual-institutional couples via ar_medicaid_ltss_is_month_of_institutional_entry per MS E-502, and HCBS waivers fail closed) 300% special income limit with partial/excess-only Miller Trust (MS H-111 #2 eff. 08/29/22), LTCI exclusion (MS H-112 via medicaid_ltss_long_term_care_insurance_income), participating life-insurance dividends and first-3-month temporary SSI exclusions (MS E-451(6) / H-401 via ar_medicaid_ltss_excluded_income), VA Aid & Attendance/CME/UME exclusion, $2,000 individual resource limit, federal-range CSRA with 12-month transfer window (MS H-210; callers expire awaiting-transfer inputs after window) and additive federal refusal exception, federal shelter-formula MMMNA ($2,643.75 Jan-Jun / $2,705.00 Jul-Dec 2026 base; $4,066.50 cap), and $752,000 home-equity limit (with DRA § 6014(b) pre-2006 application grandfathering via medicaid_ltss_grandfathered_pre_2006_home_equity)."
+      - state: IA
+        status: partial
+        name: Iowa Medicaid LTSS financial screen
+        full_name: Iowa Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ia
+        verified_years: "2026"
+        notes: "Institutional nursing-facility >= 30 days (ICF/IID via ia_medicaid_ltss_is_icf_iid, specialized NF/PMIC/MHI via ia_medicaid_ltss_is_specialized_facility_care, all applicants under age 21 regardless of marital status per 441 IAC 75.6(4)(b), acute hospital stays, admission-month dual-institutional couples and same-room dual-institutional couples via ia_medicaid_ltss_spouses_share_same_room per 441 IAC 75.82(2)(b)-(c)/(4)(c)-(d), and HCBS waivers fail closed; post-admission separate-room couples are evaluated individually by default, while the seventh-month election options for same-room and same-facility separate-room couples under 441 IAC 75.82(2)(b)-(c) and (4)(c)-(d) are outside scope) 300% special income limit (441 IAC 75.6(4)(b)) with Medical Assistance Income Trust strict < 125% statewide NF average charge ceiling ($11,713.75 Jan-Jun 2026 / $12,002.50 Jul-Dec 2026 per Iowa Code § 633C.3(1)-(2) and Iowa HHS Manual Chapter 8-I General Letter 8-I-90 pp. 46-47, including retained and current-month distributed trust earnings per § 633C.1(12) and authorized <= $10/mo trustee expense via ia_medicaid_ltss_mait_trustee_expense per § 633C.3(2)(a)), separately countable prior-principal MAIT distributions via medicaid_ltss_qit_countable_distributions, VA Aid & Attendance/UME exclusion, $2,000 individual resource limit, federal-range CSRA with 90-day/inability transfer window (441 IAC 75.82(4)(a)(2)), pre-Sept. 30, 1989 legacy guard (ia_medicaid_ltss_first_institutionalized_before_oct_1989 per 441 IAC 75.82(4)(b)), and month-scoped federal refusal exception, federal flat-maximum MMMNA ($4,066.50), and $752,000 home-equity limit (with DRA § 6014(b) pre-2006 grandfathering)."
+      - state: NV
+        status: partial
+        name: Nevada Medicaid LTSS financial screen
+        full_name: Nevada Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.nv
+        verified_years: "2026"
+        notes: "Institutional (NF, ICF/IID, and qualifying 30-day acute-care hospital stays per NV MAM F-100 p. 1; entry-month unmarried minors under age 18 and through their 18th-birthday month per NV MAM E-245.2.1 p. 17, same-facility couples, and HCBS waivers fail closed) 300% special income limit with unearned-only Miller Trust (NV MAM F-520.6(a)(2); depositing earned income invalidates the entire trust), countable QIT withdrawals (NV MAM F-530 via medicaid_ltss_qit_countable_distributions), Equal Division of Income fallback on combined countable gross marital income for married spouses living apart due to institutionalization (NV MAM F-110.1(d), E-210.3), VA Aid & Attendance/UME exclusion, $2,000 individual resource limit, flat federal-maximum CSRA ($162,660; continuing prior-award locking via nv_medicaid_ltss_prior_csra_award per NV MAM F-115.2.2) with 30-day/extended transfer window, pre-Sept. 30, 1989 legacy guard (nv_medicaid_ltss_first_institutionalized_before_oct_1989), and month-scoped federal refusal exception, flat federal-maximum MMMNA ($4,066.50), and federal CPI-indexed $752,000 home-equity limit (42 U.S.C. § 1396p(f) overriding unindexed $713,000 in Aug. 2025 NV MAM F-115.4 p. 10)."
+      - state: SC
+        status: partial
+        name: South Carolina Medicaid LTSS financial screen
+        full_name: South Carolina Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.sc
+        verified_years: "2026"
+        notes: "Institutional (NF, ICF/IID, and qualifying 30-day hospital stays; entry-month unmarried minors under age 18 and through their 18th-birthday month per SC Reg. 126-365(H) and SSA POMS SI 00601.009, entry-month/same-facility dual couples, and HCBS waivers fail closed) 300% Medicaid Cap with Income Trust for NF and hospital swing-bed NF stays (disallowed for acute-care-only hospital inpatients per SC MPPM 304.19.01), continuing variable-income averaging via sc_medicaid_ltss_continuing_averaged_monthly_income (SC Reg. 126-365(H)(4)), VA Aid & Attendance/UME exclusion, $2,000 individual resource limit, federal statute-first CSRA max($66,480, min(snapshot/2, $162,660)) under 42 U.S.C. § 1396r-5(f)(2)(A)(i)-(ii), (g), and approved SPA SC-25-0011 p. 10 overriding flat $66,480 cap in SC MPPM 304.14/304.15.02B, 30-day notice transfer window (Form 3229), pre-Sept. 30, 1989 legacy guard (sc_medicaid_ltss_first_institutionalized_before_oct_1989), and month-scoped federal refusal exception, flat federal-maximum MMMNA ($4,066.50), and $752,000 home-equity limit (exempting acute-care-only hospital inpatients—swing-bed NF care remains subject per SC Nursing Manual p. 14—and DRA § 6014(b) pre-2006 grandfathered beneficiaries)."
+      - state: WY
+        status: partial
+        name: Wyoming Medicaid LTSS financial screen
+        full_name: Wyoming Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.wy
+        verified_years: "2026"
+        notes: "Institutional (NF/swing-bed, ICF/ID, INPAT PSYCH, hospice via wy_medicaid_ltss_is_hospice, and 30-day inpatient hospital care per WY EOM Table 1A, POL M1001A, M1001C, and M1001D; admission-month unmarried minors under age 18 per POL M901 #14, same-facility dual couples, and HCBS waivers fail closed) 300% special income limit ($2,982) with Miller Trust for nursing-facility stays (POL M805 #8; disallowed for acute-care hospital inpatients and Hospice Medicaid per WY Medicaid Rule ch. 18 § 8(c)(iii) and POL M1001C; countable trust distributions reported in medicaid_ltss_qit_countable_distributions), VA Aid & Attendance/UME exclusion, $2,000 individual resource limit, flat federal-maximum CSRA ($162,660 per approved WY State Plan Attachment 2.6-A Supplement 13 TN 90-11) with first-periodic-review transfer window (POL M806 #6) and federal refusal exception, flat federal-maximum MMMNA ($4,066.50 per Table 1A item D), and mid-year home-equity increase from $752,000 (Jan-Jun 2026, Supplement 15) to $1,000,000 effective July 1, 2026 (CMS-approved SPA WY-26-0004, approved June 12, 2026; acute-care hospital inpatients and DRA § 6014(b) pre-2006 applicants exempt)."
+      - state: VA
+        status: partial
+        name: Virginia Medicaid LTSS financial screen
+        full_name: Virginia Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.va
+        verified_years: "2026"
+        notes: "Institutional (NF, ICF/IID, and 30-day inpatient hospital care per DMAS M1410.010, M1460.611, and M1460.710; same-facility dual couples and HCBS waivers fail closed) 300% special income limit ($2,982) or SSI-related ABD Medically Needy spenddown (no Miller Trust per 42 U.S.C. § 1396p(d)(4)(B)(iii); excludes wholly state/local needs-based assistance per DMAS M1460.611 & 20 CFR 416.1124(c)(2)) with person-level dated locality-group monthly income limits via va_medicaid_ltss_locality_group (DMAS M1460.410 & M00 Charts p. 20: Group I $410.05/$421.94, Group II $473.14/$485.58, Group III $615.08/$631.26), VA Aid & Attendance/UME exclusion, $2,000 individual resource limit, federal-range 50%-snapshot CSRA ($32,532-$162,660 per M1480.231) with 90-day protected transfer period (12VAC30-110-860; M1480.240) and federal statute-first 42 U.S.C. § 1396r-5(c)(3) refusal exception (overriding 12VAC30-110-831 and M1480.225 36-month separation bar), exact federal shelter-formula MMMNA (42 U.S.C. § 1396r-5(d)(3)-(4)), and $752,000 home-equity limit (DMAS M1460.150 tax-assessed value via va_medicaid_ltss_home_tax_assessed_value less encumbrances, honoring federal resident child under 21 without dependency restriction, acute-hospital exemption, and DRA § 6014(b) pre-2006 application-date grandfathering)."
+      - state: PA
+        status: partial
+        name: Pennsylvania Medicaid LTSS financial screen
+        full_name: Pennsylvania Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.pa
+        verified_years: "2026"
+        notes: "Institutional (NF and ICF/IID >= 30 days per 55 Pa. Code § 181.11(c) and PA LTC Handbook 468.21-468.22; acute hospital stays, same-facility dual couples, and HCBS waivers fail closed) 300% FBR NMP special income limit ($2,982 in 2026 / $3,087 in 2027 per 468 Appendix A) or SSI-related six-month MNO medically needy spenddown (62 P.S. § 442.1; 55 Pa. Code § 181.14: $2,550 six-month MNIL = 6 x $425/mo; no Miller Trust per 42 U.S.C. § 1396p(d)(4)(B)(iii); wholly state/local needs-based assistance remains countable unearned income eligible for the $20 general disregard per 55 Pa. Code § 181.131(b)), VA Aid & Attendance/UME exclusion, pathway-dependent individual resource limit ($8,000 NMP = $2,000 + $6,000 disregard for SPECIAL_INCOME vs $2,400 MNO for INSTITUTIONAL_MEDICALLY_NEEDY per 440.7 and 440 Appendix A), federal-range 50%-snapshot CSRA ($32,532-$162,660 in 2026 / $33,744-$168,720 in 2027) with 90-day transfer period (55 Pa. Code § 178.125; PA LTC Handbook 440.93) and federal refusal exception, exact federal shelter-formula MMMNA (overriding whole-dollar rounded manual standards in 468 Appendix A), and federal CPI-indexed home-equity limit ($752,000 in 2026 / $780,000 in 2027) honoring DRA § 6014(b) Jan. 1, 2006 federal application grandfathering over 55 Pa. Code § 178.62a."
+      - state: MI
+        status: partial
+        name: Michigan Medicaid LTSS financial screen
+        full_name: Michigan Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.mi
+        verified_years: "2026"
+        notes: "Institutional (LTC/hospital >= 30 days per BEM 164, BEM 166, & BEM 240 p. 4 birthday-month elder age attainment; spouses in the same LTC facility are budgeted individually per BEM 211 pp. 6-7; HCBS waivers fail closed) 300% SSI Extended-Care special income limit ($2,982; no Miller Trust per 42 U.S.C. § 1396p(d)(4)(B)(iii)) or Group 2 ABD medically needy spenddown (excludes countable-resource interest/dividends and infrequent/irregular income up to $60/$30 per quarter per 20 CFR §§ 416.1124(c)(6),(22) & 416.1112(c)(2), wholly state/local needs-based aid SDA via medicaid_ltss_state_local_needs_based_assistance per 20 CFR § 416.1124(c)(2) and federally funded FIP & RCA via mi_medicaid_ltss_excluded_fip_and_rca per BEM 503 p. 17; SSI student earned-income exclusion per MI-25-0101 p. 96, 20 CFR §§ 416.1112(c)(3) & 416.1861 including regular part-time attendance via medicaid_ltss_is_ssi_regularly_attending_student; $20 general, $65 + IRWE using monthly SSA age + 1/2 earned, and post-halving BWE with age < 65 or blindness-based prior-payment gate via medicaid_ltss_received_blind_payments_before_age_65 per 20 CFR § 416.1112(c)(8) overriding BEM 541's pre-halving order; BEM 545 calendar-month care costs without cross-month carry-forward vs. statutory-floor County Shelter Area I-VI monthly PILs $363/$363/$363/$375/$391/$408 via mi_medicaid_ltss_shelter_area under MCL 400.106(1)(b)(iii), 2025 PA 22 § 1605, 2026 PA 21 § 1605, and RFT 210 overriding un-updated RFT 240 $341/$341/$350 for Areas I-III), VA Aid & Attendance/UME exclusion, $9,950 individual countable asset limit effective Jan. 1, 2026 (BEM 400 p. 8), federal-range 50%-snapshot CSRA ($32,532-$162,660; BEM 402), existing SSI-related recipient exception (mi_medicaid_ltss_existing_ssi_related_recipient_exception per BEM 402 p. 2), 12-month presumed asset eligible period (mi_medicaid_ltss_in_presumed_asset_eligible_period per BEM 402 pp. 4-5; post-period continuing tests applicant assets <= $9,950), pre-Sept. 30, 1989 legacy guard (mi_medicaid_ltss_first_institutionalized_before_oct_1989), and month-scoped federal spousal refusal exception (42 U.S.C. § 1396r-5(c)(3) overriding BEM 402 p. 12 refusal-to-verify denial), exact federal shelter-formula MMMNA (42 U.S.C. § 1396r-5(d)(4) $793.125 Jan-Jun / $811.50 Jul-Dec over BEM 546 $793.13 rounding), and $752,000 federal-minimum home-equity limit (BEM 400 p. 38; acute-hospital and DRA § 6014(b) pre-2006 applicants exempt)."
+      - state: WI
+        status: partial
+        name: Wisconsin Medicaid LTSS financial screen
+        full_name: Wisconsin Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.wi
+        verified_years: "2026"
+        notes: "Institutional (NF, ICF/IID, and 30-day inpatient hospital care per MEH 27.5 & § 2.8.1 birthday-month elder age attainment; HCBS waivers fail closed; blind/disabled under-21 applicants within the $2,000 ABD resource standard independently qualify under WI-25-0005 pp. 86-87 & 42 CFR § 435.324, while under-21 applicants exceeding $2,000 resources without a community spouse fail closed as UNMODELED because SPA WI-20-0016 pp. 18 & 83 150% FPL MAGI child MN and WI-26-0010-A p. 9 / Attachment 2.2-A p. 54 optional under-21 institutional MN are outside this ABD screen) 300% SSI Institutions Categorically Needy special income limit ($2,982; no Miller Trust per 42 U.S.C. § 1396p(d)(4)(B)(iii)) or approved 6-month SSI-method institutional medically needy spenddown exclusively (42 U.S.C. §§ 1396a(a)(10)(C)(i)(III) & 1396a(r)(2), 42 CFR § 435.601(f), Wis. Stat. § 49.47(4)(c), Approved State Plan WI-25-0005 pp. 88, 90, & 93, Approved Spenddown WI-19-0011 pp. 29-30, overriding uncodified DHS Worksheet 04; excludes countable-resource interest/dividends excluding countable excluded-resource interest via medicaid_ltss_countable_interest_and_dividend_income, $60/$30 quarterly infrequent/irregular income, wholly state/local needs-based aid, temporary Social Security COLA disregard from January until new FPL takes effect via wi_medicaid_ltss_social_security_cola_disregard per WI-25-0005 p. 90 & MEH § 15.3.35, SSI student earned-income exclusion, $20 general, $65 + IRWE + 1/2 earned, and post-halving BWE with blindness-based prior-payment gate; compares positive monthly excesses above the SSI-Related MNIL ($1,304.17 Jan 2026 / $1,330.00 eff. Feb 1, 2026 individual; $1,803.33 eff. Feb 1, 2026 2-person couple per MEH § 39.4.1) against incurred medical expenses through the evaluation month plus qualifying projected Medicaid-rate NF/ICF-IID institutional care; includes all known increases at initial creation via wi_medicaid_ltss_notified_deductible_amount and never raises an already-notified unmet deductible for post-notification income increases per WI-25-0005 p. 90 & MEH § 24.6.1; rejects asset-ineligible elected start months using Wisconsin's $50,000 CSRA floor, start-month calendar-year federal CSRA max, reformed CSRA, and Wisconsin pre-1989 rules per MEH § 24.3), VA Aid & Attendance/UME exclusion, $2,000 individual asset limit (MEH 39.4.1 & WI-25-0005 pp. 65-66 & 94), 50%-snapshot CSRA with $50,000 state minimum floor ($50,000-$162,660 in 2026 per Wis. Stat. § 49.455(6)(b) & MEH 18.4.3, honoring 42 U.S.C. § 1396r-5(c)(1)(A) first-stay snapshot over DHS 103.075(4)(b) most-recent-stay rule), 12-month transfer period (MEH 18.4.6.1), pre-Sept. 30, 1989 legacy guard (wi_medicaid_ltss_first_institutionalized_before_oct_1989), and month-scoped federal refusal exception, 200% FPL shelter-formula MMMNA ($3,525.00/$1,057.50 Jan-Jun -> $3,606.66/$1,082.00 eff. July 1, 2026, cap $4,066.50 per Wis. Stat. § 49.455(4)(b) & MEH 39.4.4), and $752,000 federal-minimum home-equity limit (42 U.S.C. § 1396p(f) & DHS Ops Memo DMS-OPS-2025-24 overriding unamended $750,000 in Wis. Stat. § 49.47(4)(bc)1; acute-hospital and DRA § 6014(b) pre-2006 applicants exempt)."
+      - state: RI
+        status: partial
+        name: Rhode Island Medicaid LTSS financial screen
+        full_name: Rhode Island Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ri
+        verified_years: "2026"
+        notes: "Institutional (health institution >= 30 days for adults age 19+ per 210-RICR-50-00-6 § 6.4(C)(2)-(3), honoring monthly elder age 65+ including SSA POMS GN 00302.400 day-before attainment regardless of annual age or annual ABD flag; minors under age 19, non-SSI adults ages 19-64 without Medicare eligibility/enrollment—including per-person 24-month SSDI disability entitlement per 42 U.S.C. § 426 and calendar-month 65th-birthday Part A entitlement per 42 CFR § 406.10 while blocking annual-age-65 Medicare artifacts for monthly-age-64 claimants—on the 300% Special Income pathway per § 6.4(C)(2)(b) & 210-RICR-40-15-1 § 1.5(B), dual-LTSS couples in the same or different facilities per 210-RICR-40-00-3 § 3.6.3, and HCBS waivers fail closed; confirmed § 1619(b) beneficiaries and month-verified active cash SSI recipients via medicaid_ltss_ssi_income, month-specific receives_ssi, or explicit ssi input without a re-evaluation trigger via ri_medicaid_ltss_ssi_requires_reevaluation are automatically protected without requiring a separate annual ABD flag or the new-applicant $2,982 Special Income cap under the $2,000 SSI resource standard per 210-RICR-50-00-1 § 1.9(A)(1)(a)-(b), § 6.4(C)(2)(a), & 42 U.S.C. § 1382h(b)) 300% SSI special income limit ($2,982 gross under 42 U.S.C. § 1396b(f)(4)(C) & 42 CFR § 435.1005 reconciling § 6.4(C)(2) SSI-method text and counting flat-rate LTCI per 20 CFR § 416.1103(a)(5) & POMS SI 00815.050 D.2.c.1; no Miller Trust per 42 U.S.C. § 1396p(d)(4)(B)(iii)) or SSI-method medically needy spenddown (210-RICR-50-00-2 §§ 2.5-2.7, 210-RICR-50-00-6 §§ 6.4(C)(3), 6.4(F), 210-RICR-50-00-8 § 8.6(A)(1)(a), 210-RICR-40-00-3 §§ 3.2.8(A)(8), 3.4.2, 3.4.3(A)(6)-(7), 3.4.4, Current RI State Plan SPA RI-19-0002 p. 5, 42 CFR § 435.831(g), 20 CFR §§ 416.1112(c)(2)-(3),(6),(8), 416.1124(c)(6),(22), POMS SI 00810.410 H.1: excludes wholly state/local needs-based aid, qualifying LTCI distributions via ri_medicaid_ltss_qualifying_ltci_distributions, countable-resource interest/dividends excluding countable excluded-resource interest via medicaid_ltss_countable_interest_and_dividend_income, non-overlapping infrequent/irregular income up to federal $60/$30 per quarter via medicaid_ltss_infrequent_unearned_overlapping_{interest_and_dividends,other_exclusions} overriding 210-RICR-40-00-3 § 3.4.2 full-inclusion text above $30/quarter and applied before student cap usage, SSI student earned-income exclusion, monthly-age IRWE, and post-halving blind work expenses with blindness-based prior-payment gate; requires SSI-method countable income strictly > $2,982 per § 2.5(B)(1) and <= projected private-pay rate ceiling via ri_medicaid_ltss_private_pay_rate defaulting to the published § 2.7(A) facility ceiling via ri_medicaid_ltss_facility_type ($10,190/mo NF, $22,350/mo ICF/I-DD, $55,500/mo long-term hospital), deducts the mandatory $75 institutional personal needs allowance per 210-RICR-50-00-2 § 2.5(B)(3) & 210-RICR-50-00-8 § 8.6(A)(1)(a) (replaced rather than stacked by an already-reduced $90 VA nursing-facility pension reported in ri_medicaid_ltss_reduced_va_pension per 210-RICR-50-00-8 § 8.6(A)(1)(b) & 38 U.S.C. § 5503(d), while other federally excluded non-income in medicaid_ltss_excluded_non_income preserves the $75 PNA), and tests remaining excess above the $1,200 MNIL against projected Medicaid-rate NF/ICF-IDD/LTH care via medicaid_ltss_cost_of_care (acute hospital stays via medicaid_ltss_is_hospital_inpatient do not project future hospital costs) plus incurred medical expenses per Approved State Plan SPA RI-19-0002 p. 5 & 42 CFR § 435.831(g)), VA Aid & Attendance/UME exclusion, $4,000 general individual resource limit (§ 6.5(A); $2,000 for protected SSI group per 210-RICR-50-00-1 § 1.9(A)(1)(a)), federal-range 50%-snapshot CSRA ($32,532-$162,660 eff. Jan. 1 per 42 U.S.C. § 1396r-5(c),(f)-(g), reconciling first-of-month § 6.5.2(B)(1) vs actual-start §§ 6.5.2(C)(1)(a)/(C)(2) and overriding July 1 maximum increase in § 6.5.2(D)(7)), 90-day transfer period (§ 6.5.2(D)(6)), pre-Sept. 30, 1989 legacy guard (ri_medicaid_ltss_first_institutionalized_before_oct_1989), and month-scoped federal spousal refusal exception, exact federal shelter-formula MMMNA (42 U.S.C. § 1396r-5(d)(4) overriding 210-RICR-50-00-8 § 8.6(C)(1)(d) shelter wording), and $752,000 federal-minimum home-equity limit (210-RICR-40-00-3 § 3.2.8(A)(7)(e); acute-hospital and DRA § 6014(b) pre-2006 applicants exempt)."
+      - state: LA
+        status: partial
+        name: Louisiana Medicaid LTSS financial screen
+        full_name: Louisiana Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.la
+        verified_years: "2026"
+        notes: "Institutional (NF, ICF/IID, and 30-day hospital stays per LA Manual Z-700, I-1661, H-850, and LAC 50:III.2313; acute-only hospital stays cap at 300% SSI and fail closed above $2,982; Medicare SNF full-month coinsurance cases via la_medicaid_ltss_medicare_snf_full_month_coinsurance qualify under SPECIAL_INCOME <= $2,982 without the vendor-payment home-equity bar per LDH H-841.4(D) while over-cap coinsurance cases route to separate incurred-expense spenddown and fail closed; minor admission-month parental deeming via la_medicaid_ltss_is_month_of_separation_from_parents per H-831.4/I-1423.2, same-facility dual couples, and HCBS waivers fail closed) 300% SSI special income limit ($2,982; no Miller Trust per Manual I-1700 and 42 U.S.C. § 1396p(d)(4)(B)(iii)) or one-month LTC Spend-Down Medically Needy (LAC 50:III.2313, CMS-approved SPA LA-23-0002 pp. 8-9, & Manual H-1040: SSI-disregarded income less medical expenses and monthly facility cost of care converted at 30.4167 days/month per LDH H-1041.4 (e.g., $3,041.67/mo at $100/day) <= $100 urban OMB MSA parishes [overriding Manual Table Z-300's four-parish list] or $92 rural non-MSA parishes via la_medicaid_ltss_parish_region, defaulting fail-closed to RURAL), VA Aid & Attendance/UME and month-scoped wholly state/local needs-based aid exclusions, $2,000 individual resource limit (Z-700), flat federal-maximum CSRA ($162,660 in 2026 per Manual I-1664 Step 5 & Z-800, or admission-year cap via la_medicaid_ltss_prior_csra_award on continuing transfers per I-1660 pp. 8 & 10) with transfer-until-first-renewal window, pre-Sept. 30, 1989 legacy guard (la_medicaid_ltss_first_institutionalized_before_oct_1989), and month-scoped federal refusal exception, flat federal-maximum MMMNA ($4,066.50 in 2026 per Approved State Plan Attachment 2.6-A p. 4b & Z-800 under 42 U.S.C. § 1396r-5(d)(3)), and $752,000 federal-minimum home-equity limit (42 U.S.C. § 1396p(f)(1)(C) & Z-2300 overriding unindexed $500,000 in LAC 50:III.10717(A)(5)(a); DRA § 6014(b) Jan. 1, 2006 grandfathering overriding Nov. 1, 2007 in I-1630; acute-hospital and full-month Medicare SNF coinsurance exempt)."
+      - state: WV
+        status: partial
+        name: West Virginia Medicaid LTSS financial screen
+        full_name: West Virginia Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.wv
+        verified_years: "2026"
+        notes: "Institutional (NF, ICF/IID, and 30-day hospital stays per WV IMM Chapter 24; dual-institutionalized couples applying in the same OR different facilities fail closed independently of waiver flags because WV IMM § 24.8 & SPA WV-25-0003 p. 19 apply a combined $3,000 couple asset limit; HCBS waivers fail closed) 300% SSI Nursing Facility Coverage Group ($2,982 per § 24.7.2.C & Ch. 4 App. A p. 239; no Miller Trust per 42 U.S.C. § 1396p(d)(4)(B)(iii)) or one-month SSI-related institutional spenddown (§§ 24.7.2.D, 24.7.2.D.1, Approved SPA WV-25-0003 pp. 10-11, 42 C.F.R. § 435.831(g)(1), & Ch. 4 App. A: SSI-disregarded income less incurred medical expenses and, for non-hospital NF/ICF-IID stays only — acute-care hospital costs are never projected under 42 C.F.R. § 435.831(g)(1) — monthly facility Medicaid rate converted at 30 days/month per WV IMM § 24.7.2.D.1 (e.g., $3,000/mo at $100/day) <= $200 1-person monthly MNIL), VA Aid & Attendance/UME and month-scoped wholly state/local needs-based aid exclusions, $2,000 individual asset limit, federal-range 50%-snapshot CSRA ($32,532-$162,660 per 42 U.S.C. § 1396r-5(f)-(g) & § 24.8.1.B Steps 2/4 overriding stale 2025 $31,584 typo in Step 3) with 90-day/extended transfer window (§ 24.8.1.F), pre-Sept. 30, 1989 legacy guard (wv_medicaid_ltss_first_institutionalized_before_oct_1989), and month-scoped federal refusal exception, flat federal-maximum MMMNA ($4,066.50 in 2026 per Approved State Plan Attachment 2.6-A p. 5a [TN 90-8] & 42 U.S.C. § 1396r-5(d)(3)(C) overriding WV IMM § 24.7.3.A.2 shelter formula), and $752,000 federal-minimum home-equity limit (§ 24.8.4; acute-hospital and DRA § 6014(b) pre-2006 applicants exempt)."
+      - state: MD
+        status: partial
+        name: Maryland Medicaid LTSS financial screen
+        full_name: Maryland Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.md
+        verified_years: "2026"
+        notes: "Institutional (NF, ICF/IID, and full-calendar-month institutional stays per COMAR 10.09.24.10A; same-facility dual couples and HCBS waivers fail closed) 300% SSI categorically needy ($2,982 federal gross income cap and resources <= $2,000 Schedule MA-2A per .10B(2) & .08N; no Miller Trust per 42 U.S.C. § 1396p(d)(4)(B)(iii)) or institutional medically needy (.10B(3): triggered when gross income > $2,982 OR countable resources > $2,000 Schedule MA-2A, raising individual resource limit to $2,500 Schedule MA-2 per .08M), BOTH subject to the .10D(6) L98 institutional LTC available-income test (gross countable income using COMAR .07F(4) 6-month seasonal/irregular earnings projection via md_medicaid_ltss_annual_seasonal_or_irregular_earned_income when supplied, excluding month-scoped bank interest via md_medicaid_ltss_excluded_bank_interest per SPA MD-09-03 & .07J(26), medically needy infrequent/irregular income up to $200/6-mo unearned and $30/quarter earned per COMAR .07J(14)-(15) & SPA MD-09-03 p. 2, VA Aid & Attendance/UME, and month-scoped wholly state/local needs-based aid, minus PNA [$106 Jan-Jun / $109 Jul-Dec 2026 per Transmittal No. 312 or approved ICF/IID therapeutic-work PNA capped at $350 per .10D(2)(b)(iii) + flat $50/month per billed distinct guardian ($100 for two distinct guardians) via md_medicaid_ltss_guardianship_pna_addon and md_medicaid_ltss_second_guardian_pna_addon when md_medicaid_ltss_has_two_distinct_guardians is true per Md. Health-General § 15-122.3(c) & COMAR .10D(3)-(4), overriding SPA MD-16-0003 p. 6 lesser-of cap], CSMA with court-ordered support floor via md_medicaid_ltss_court_ordered_spousal_support capped at actual income made available via md_medicaid_ltss_income_made_available_to_spouse per 42 U.S.C. § 1396r-5(d)(1)(B),(d)(5) using exact float64 or overridden/reformed MMMNA, mutually exclusive family allowance via md_medicaid_ltss_family_allowance or single-person residential maintenance allowance via md_medicaid_ltss_residential_maintenance_allowance capped at $350 Schedule MA-1 MNIL per .10D(2)(d)-(e) & .07L, and COMAR 10.09.24.10D(2)(f) allowable medical deductions via md_medicaid_ltss_d2f_medical_expenses <= calendar-month projected cost of care; COMAR 10.09.24.10D(8) L99 spend-down is excluded from institutional LTSS eligibility because L99 covers non-LTSS medical services only and does not cover LTC facility cost of care per Maryland Coverage Group Guide p. 9 and Manual §§ 1000.6, 1000.8), federal-range 50%-snapshot CSRA ($32,532-$162,660 per COMAR 10.09.24.10-1E(2) & G, exact-cent aligned between pathway and resource gate) with transfer window (.10-1E(1)), pre-Sept. 30, 1989 legacy guard (md_medicaid_ltss_first_institutionalized_before_oct_1989), and additive month-scoped federal refusal exception (42 U.S.C. § 1396r-5(c)(3) overriding extra conditions in COMAR 10.09.24.10-1D(3)-(7)), and $752,000 federal-minimum home-equity limit (COMAR 10.09.24.10-2; DRA § 6014(b) Jan. 1, 2006 grandfathering overriding Jan. 1, 2007 cutoff in .10-2B; acute-hospital exempt)."
+      - state: NC
+        status: partial
+        name: North Carolina Medicaid LTSS financial screen
+        full_name: North Carolina Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.nc
+        verified_years: "2026"
+        notes: "Institutional (NF, ICF/IID, and >=30-day medical-facility stays per 10A NCAC 23E .0202/.0203 and NC DHHS MA-2270; same-room dual-institutional couples requesting Medicaid via nc_medicaid_ltss_spouses_share_same_room, admission-month unmarried minors <18 via nc_medicaid_ltss_is_month_of_separation_from_parents, and HCBS waivers fail closed; separate-room dual-institutional spouses are evaluated individually) pure institutional medically needy / categorical ABD screen with no 300% cap and no Miller Trust: Step I SSI Title XVI § 1634 net income (with Jan-Mar Title II Social Security COLA disregard per 42 U.S.C. §§ 1396a(m)(2)(C), 1396d(p)(2)(D) & Change Notice 03-26 via nc_medicaid_ltss_social_security_cola_disregard — returning $0 when prior-year social_security is explicitly 0 — and post-halving BWE per 20 CFR § 416.1112(c)(8) & MA-2250 IX.E-F) <= MAABD-N ($1,305 Jan-Mar / $1,330 eff. Apr. 1, 2026 per MA-2252) OR DHB-5008B Step I A-D need test (excess over MAABD-M MNIL [$242] offset by non-acute facility 31-day private rate via nc_medicaid_ltss_private_pay_rate or Medicaid rate plus predictable incurred medical expenses; acute hospital costs are not projected in Step I per 42 C.F.R. § 435.831(g)(1)), AND Step II institutional care financial test (10A NCAC 23E .0209-.0210 & MA-2270 V.C pp. 6-8, XI.A p. 30: gross countable income less PNA [$70 + ICF/IID work-incentive tiered schedule capped at $242 combined via nc_medicaid_ltss_is_icf_iid], verified and made-available exact float64 CSMA via medicaid_ltss_community_spouse_countable_income & medicaid_ltss_income_made_available_to_spouse, dependent family allowance via nc_medicaid_ltss_family_allowance, and unmet medical needs must be strictly less than the facility Medicaid reimbursement rate; continuing acute hospital inpatients >30 days are assigned PML per MA-2270 XI.A.4.a), VA Aid & Attendance/UME and month-scoped wholly state/local needs-based aid exclusions, $2,000 individual resource limit (MA-2252), federal-range 50%-snapshot CSRA ($32,532-$162,660 per MA-2231) with transfer window, Sept. 30, 1989 pre-MCCA legacy guard (nc_medicaid_ltss_first_institutionalized_before_sept_30_1989 overriding Oct. 1, 1989 in MA-2231 § I.1.c), and month-scoped federal refusal exception, exact federal shelter-formula MMMNA ($2,643.75/$793.125 Jan-Jun, $2,705/$811.50 Jul-Dec, $4,066.50 cap overriding rounded figures in Change Notice 08-26 and $4,067 cap in MA-2270 p. 15), and $752,000 federal-minimum home-equity limit (MA-2242; DRA § 6014(b) Jan. 1, 2006 grandfathering overriding Nov. 1, 2007 in MA-2242 § I.A; acute-hospital exempt)."
+      - state: KS
+        status: partial
+        name: Kansas Medicaid LTSS financial screen
+        full_name: Kansas Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ks
+        verified_years: "2026"
+        notes: "Institutional long-term care arrangements exceeding independent-living / short-term stay thresholds (NF and ICF/IID long-term arrangements per K.A.R. 129-6-54(d), 129-6-85(a), 129-6-103(a)(2), & Medical KEESM § 8113 — short-term temporary stays remaining under independent-living budgeting, entry-month dual-institutional couples and entry-month unmarried minors <18 via ks_medicaid_ltss_is_month_of_institutional_entry per K.A.R. 129-6-106(f)(3)(B),(g), and HCBS waivers fail closed; eligibility-month age 65+ governs elder ABD status; continuing post-entry dual-institutional spouses are evaluated individually) two-tier hybrid screen: 300% SSI special income limit ($2,982 in 2026 / $3,087 in 2027 per K.A.R. 129-6-54(d)(1) & 129-6-103(a)(13); no Miller Trust; federal statute-first gross cap without dependent-allowance deduction overriding K.A.R. 129-6-106(k)(3)) or two-stage medically needy institutional spenddown (K.A.R. 129-6-54(d)(2)(A)-(B) & (d)(3), 129-6-103, 129-6-111, Approved SPA KS-25-0019 pp. 2 & 46, 2025 KS ch. 117 § 85(m), 2026 KS ch. 150 § 74(m), & Medical KEESM §§ 8151, 8172.2: Stage 1 SSI-disregarded income less incurred expenses and non-acute projected Medicaid-rate care <= effective 100% SSI FBR PIL [$967 eff. Jul. 1, 2025; $994 in 2026; $1,029 in 2027; SSA-uprated], AND Stage 2 final institutional client obligation [gross countable income less K.A.R. 129-6-111 / KEESM § 8151 institutional earned-income deduction (BWE/IRWE, first $65, and 1/2 remainder), $62 PNA, verified and made-available exact float64 CSMA, and dependent family allowance via ks_medicaid_ltss_family_allowance] <= Medicaid-rate facility care + incurred medical expenses), VA Aid & Attendance/UME and month-scoped wholly state/local needs-based aid exclusions, $2,000 individual resource limit (K.A.R. 129-6-107(a)), federal-range 50%-snapshot CSRA ($32,532-$162,660 per K.A.R. 129-6-106(k)(4)-(7)) with 90-day transfer window, Sept. 30, 1989 pre-MCCA legacy guard (ks_medicaid_ltss_first_institutionalized_before_sept_30_1989), and month-scoped federal refusal exception, exact federal shelter-formula MMMNA (K.A.R. 129-6-106(k)(2)), and $752,000 federal-minimum home-equity limit (K.A.R. 129-6-108(c); DRA § 6014(b) pre-Jan. 1, 2006 and acute-hospital exempt)."
+      - state: NE
+        status: partial
+        name: Nebraska Medicaid LTSS financial screen
+        full_name: Nebraska Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ne
+        verified_years: "2026"
+        notes: "Institutional (NF, ICF/IID, and >=30-day medical-facility stays per 477 NAC ch. 25 §§ 002-003; birthday-month age 65 grants full-month eligibility per 477 NAC ch. 25 § 002.02; admission-month unmarried minors <18 via ne_medicaid_ltss_is_month_of_separation_from_parents and HCBS waivers fail closed; dual-institutional spouses living apart must BOTH hold <= $4,000 AND combined countable resources strictly < $8,000 per 477 NAC ch. 24 § 001.02B4, or each <= $4,000 when transitioning out of spousal impoverishment via ne_medicaid_ltss_exiting_spousal_impoverishment per 477 NAC ch. 26 § 003.03(D)) pure institutional medically needy / categorical ABD screen with no 300% cap and no Miller Trust: SSI-method net income (applying SSI student earned-income exclusion per SPA NE-19-0005 p. 56 & 20 CFR § 416.1112(c)(3), $85 + 1/2 earned disregard for blind/blind-aged vs $65 + 1/2 for aged/disabled per 477 NAC ch. 22 § 005.01(B)(i), post-halving BWE, $20 general disregard per § 005.03(A), statutory Jan-Feb Title II Social Security COLA disregard per 42 U.S.C. §§ 1396a(m)(2)(C), 1396d(p)(2)(D)(ii) via ne_medicaid_ltss_social_security_cola_disregard, and private health insurance premium disregard via ne_medicaid_ltss_private_health_insurance_premiums per 477 NAC ch. 22 § 005.03(B) & Approved SPA NE-19-0005 p. 56) <= ABD/OMB 100% FPL ($1,330 per NE DHHS 477-000-012) OR 1-month Share of Cost spenddown (excess over $392 MNIL offset by non-acute projected Medicaid-rate institutional care plus incurred medical expenses and private health insurance premiums), VA Aid & Attendance/UME and month-scoped wholly state/local needs-based aid exclusions, $4,000 individual resource limit (477 NAC ch. 26 § 003.03(A),(D) & 477-000-012), federal-range 50%-snapshot CSRA ($32,532-$162,660 using eligibility-year min/max per 42 U.S.C. § 1396r-5(c)(2)(B),(f)(2)(A) overriding assessment-date min/max in 477 NAC ch. 26 § 003.01(E)) with first-renewal transfer window (§ 003.02(D)), Sept. 30, 1989 pre-MCCA legacy guard (ne_medicaid_ltss_first_institutionalized_before_sept_30_1989), and month-scoped federal refusal exception (§ 003.04), exact federal shelter-formula MMMNA ($2,643.75/$793.125 Jan-Jun, $2,705/$811.50 Jul-Dec, $4,066.50 cap per 477 NAC ch. 26 § 004.05(A) overriding rounded whole-dollar figures in 477-000-012), and $752,000 federal-minimum home-equity limit (477-000-014; DRA § 6014(b) pre-Jan. 1, 2006 and acute-hospital exempt)."
+      - state: UT
+        status: partial
+        name: Utah Medicaid LTSS financial screen
+        full_name: Utah Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ut
+        verified_years: "2026"
+        notes: "Institutional (NF, ICF/IID, and medical-institution stays >= 30 days under Utah Admin. Code R414-304-11, R414-305-3, R414-305-6, and Utah DHHS Medicaid Policy Manual §§ 431-4, 463-1, Table II-A; HCBS waivers fail closed) pure institutional cost-of-care contribution screen with no 300% cap, no Miller Trust, and no $20 general disregard: deducts min(earned, $125) (§ 431-4), PNA ($45 long-term, or $382 1-person BMS for single/no-community-spouse short-term return-home stays <= 6 months via ut_medicaid_ltss_is_short_term_return_home per R414-304-11(13)-(14)), verified/made-available exact float64 CSMA, dependent family allowance (ut_medicaid_ltss_family_allowance), and health insurance premiums / incurred medical expenses; eligible iff contribution <= facility private-pay rate (ut_medicaid_ltss_private_pay_rate falling back to non-acute cost_of_care, following R414-304-11(15) & § 463-1(C)(2) over § 463(A)(1)'s looser summary). Excludes statutory non-income (including $90 reduced VA pension), countable-resource interest/dividends, and federal infrequent/irregular income; $2,000 individual / $3,000 couple resource limits (R414-305-3(3)), federal-range 50%-snapshot CSRA ($32,532-$162,660 per R414-305-6) with transfer-window protection, Sept. 30, 1989 pre-MCCA legacy guard (ut_medicaid_ltss_first_institutionalized_before_sept_30_1989), and month-scoped federal refusal exception, exact federal shelter-formula MMMNA ($2,643.75/$793.125 Jan-Jun, $2,705/$811.50 Jul-Dec, $4,066.50 cap overriding rounded $812 in Table II-A), and $752,000 federal-minimum home-equity limit (R414-305-3(13); DRA § 6014(b) pre-Jan. 1, 2006 and acute-hospital exempt)."
+      - state: MT
+        status: partial
+        name: Montana Medicaid LTSS financial screen
+        full_name: Montana Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.mt
+        verified_years: "2026"
+        notes: "Institutional (NF and ICF/IID >= 30 days under ARM 37.82.1313, .1320, .1110, .1331, .1336, and Montana DPHHS ABD 013, CMA 002, CMA 402; HCBS waivers fail closed) pure institutional CN/MN + post-eligibility patient-liability screen with no 300% cap, no Miller Trust, and no $391 CMA 002 community deduction for institutional applicants: Step 1 passes outright when SSI-method net income <= $525 MNIL (encompassing $30 CN standard); otherwise Step 2 patient liability (gross countable income less min(earned, $65), $50 PNA, single-only $525 home maintenance when eligible via mt_medicaid_ltss_home_maintenance_allowance_eligible OR married CSMA with court-ordered floor via mt_medicaid_ltss_court_ordered_spousal_support & dependent family allowance via mt_medicaid_ltss_family_allowance, and incurred medical expenses) <= non-acute cost of care. $2,000 individual / $3,000 couple resource limits (ARM 37.82.1110(1)), federal-range 50%-snapshot CSRA ($32,532-$162,660 per ARM 37.82.1336) with transfer-window protection, federal Sept. 30, 1989 pre-MCCA legacy guard (mt_medicaid_ltss_first_institutionalized_before_sept_30_1989 overriding ARM 37.82.1331(1) Oct. 1 phrasing), and month-scoped federal refusal exception, exact federal shelter-formula MMMNA ($2,643.75/$793.125 Jan-Jun, $2,705/$811.50 Jul-Dec, $4,066.50 cap overriding ABD 013 rounded $811/$4,067), and $752,000 federal-minimum home-equity limit (CMA 402; DRA § 6014(b) pre-Jan. 1, 2006 and acute-hospital exempt)."
+      - state: ND
+        status: partial
+        name: North Dakota Medicaid LTSS financial screen
+        full_name: North Dakota Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.nd
+        verified_years: "2026"
+        notes: "Institutional (NF and ICF/IID >= 30 days under N.D.C.C. § 50-24.1-02.6(6), 2025 HB 1485 § 2, N.D. Admin. Code §§ 75-02-02.1-24, -26, -38.1, -40, -41, -41.1, and ND HHS Manual §§ 510-05-65-15/-65-20/-70-27/-85-25/-85-40/-85-45; HCBS waivers fail closed) 209(b) pure institutional recipient-liability screen with no 300% cap and no Miller Trust: disregards statutory non-income (including $90 reduced VA pension), liquid-asset interest/dividends (§ 75-02-02.1-38.1(1)(h)), and mandatory FICA/Medicare payroll taxes (7.65% default or explicit nd_medicaid_ltss_mandatory_fica_medicare_deduction); deducts nursing care income level / PNA ($118 eff. Jul. 2026 / $115 prior overriding stale $100 in Manual 510-05-85-45; ICF-ID $153/$149 via nd_medicaid_ltss_is_icf_iid; short-term < 6 mo single 90% FPL MNIL $1,197 eff. Apr. 2026 / $1,174 prior via nd_medicaid_ltss_is_short_term_return_home), verified/made-available exact float64 CSMA (following 42 U.S.C. § 1396r-5(d)(3)-(4) excess-shelter formula over Manual 510-05-85-40 flat $2,705 omission), dependent family allowance (nd_medicaid_ltss_family_allowance), health/LTCI premiums and incurred medical expenses, and guardian/conservator fees up to 5% of gross countable income (nd_medicaid_ltss_guardian_conservator_fees); subtracts up to $15/mo prior unpaid medical expenses (nd_medicaid_ltss_prior_unpaid_medical_expenses) ONLY from non-medical-payment liability before adding LTCI benefit payments and VA Aid & Attendance (510-05-85-25); eligible iff remaining recipient liability <= $0 or strictly < non-acute cost of care (§ 75-02-02.1-41.1(2)). $3,000 individual / $6,000 couple resource limits (§ 75-02-02.1-26), federal-range 50%-snapshot CSRA ($32,532-$162,660 with inclusive <= CSRA + $3,000 boundary under 42 U.S.C. § 1396r-5(c)(2)(B) overriding Manual 510-05-65-15 strict '<' phrasing) with transfer-window protection, Sept. 30, 1989 pre-MCCA legacy guard (nd_medicaid_ltss_first_institutionalized_before_sept_30_1989), and month-scoped federal refusal exception, and $752,000 federal-minimum home-equity limit (510-05-70-27; DRA § 6014(b) pre-Jan. 1, 2006 and acute-hospital exempt)."
+      - state: MA
+        status: partial
+        name: Massachusetts Medicaid LTSS financial screen
+        full_name: Massachusetts Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ma
+        verified_years: "2026"
+        notes: "Institutional MassHealth Standard long-term-care screen (130 CMR 519.006, 520.002(B)(3), 520.007(G)(3), 520.014(A), 520.015, 520.016(A)-(B), 520.025, 520.026(A)-(E), 520.028(C), 520.030, 520.032-.033; covers ABD, active SSDI-disabled, under-21, and pregnant 21-64 institutional applicants, with under-18 unmarried minor separation-month parental-deeming fail-closed guard via ma_medicaid_ltss_is_month_of_separation_from_parents; HCBS waivers fail closed) with no 300% cap: counts ordinary bank interest; excludes tagged SSI (130 CMR 520.015(A) via medicaid_ltss_ssi_income); deducts qualifying salary withholdings (130 CMR 520.014(A)(2) & IRS Pub. 15, defaulting to employee FICA up to the full annual OASDI wage base or exact-cent ma_medicaid_ltss_qualifying_salary_withholdings) and $11 institutional earned-income deduction (130 CMR 520.014(A)(1)), $72.80 PNA, verified/made-available exact float64 SMNA (with court-ordered floor via ma_medicaid_ltss_court_ordered_spousal_support without requiring duplicate made-available entry; federal 2026 MMMNA overriding unindexed 130 CMR 520.026(B)), family-maintenance-needs allowance (ma_medicaid_ltss_family_allowance), single-only <= 6-month 100% FPL former-home maintenance allowance ($1,330 eff. Mar. 2026 / $1,305 prior via ma_medicaid_ltss_is_short_term_return_home), and health premiums / uncovered medical & guardianship expenses; eligible iff Patient-Paid Amount <= non-acute public facility rate OR verified 6-month deductible bills (ma_medicaid_ltss_six_month_deductible_bills with float64 precision residual) >= 6 * max(countable_net - $72.80, 0) (130 CMR 520.030). $2,000 individual asset limit for an institutionalized single individual or each member of an institutionalized couple (130 CMR 520.016(A)), federal-minimum-clamped snapshot CSRA equal to clip(combined snapshot assets, $32,532 federal min, $162,660 federal max in 2026 per 42 U.S.C. § 1396r-5(f)(2)(A)(i) overriding 130 CMR 520.016(B)(2)(a)) with exact snapshot cent precision, 90-day transfer window, Sept. 30, 1989 pre-MCCA legacy guard (ma_medicaid_ltss_first_institutionalized_before_sept_30_1989), and month-scoped federal spousal refusal, and $1,130,000 federal-maximum home-equity limit (130 CMR 520.007(G)(3); DRA § 6014(b) pre-Jan. 1, 2006 and acute-hospital exempt)."
+      - state: MN
+        status: partial
+        name: Minnesota Medicaid LTSS financial screen
+        full_name: Minnesota Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.mn
+        verified_years: "2026"
+        notes: "Institutional Medical Assistance LTC screen (Minn. Stat. §§ 256B.056, .0575, .058, .059, .35, .36; MN DHS EPM §§ 2.3.2.1, 2.3.3.3.2.2, 2.4.2.4, 2.4.2.5, 2.4.2.5.1 & Appendix F; birthday-month age 65 & active SSDI disability recognized; HCBS waivers fail closed) with no 300% cap: counts VA Aid & Attendance (§ 256B.056 subd. 4(f)) and ordinary bank interest; excludes tagged SSI (medicaid_ltss_ssi_income) and deducts court-ordered garnished spousal maintenance (mn_medicaid_ltss_garnished_spousal_maintenance per § 256B.35 subd. 1(d)) and garnished child support capped at $250/mo and coordinated with child family allowance (mn_medicaid_ltss_garnished_child_support & mn_medicaid_ltss_garnished_child_support_family_allowance_overlap per § 256B.35 subd. 1(c)), CPI-indexed PNA ($132 in 2026 / $128 in 2025) OR single/same-day-couple <= 3-month 100% FPG home maintenance allowance ($1,330 eff. Jul. 2026 / $1,305 prior via mn_medicaid_ltss_is_short_term_return_home, inclusive of PNA and allocated only to an eligible ongoing-LTC spouse per marital unit under § 256B.0575 subd. 1(b) & EPM § 2.4.2.5.1), disabled work allowance ($80 + mn_medicaid_ltss_work_related_expenses capped at earned income ONLY for SSA/SMRT-certified disabled residents via mn_medicaid_ltss_has_ssa_or_smrt_disability_certification / explicit SSI disability / active SSDI with mn_medicaid_ltss_has_rehabilitation_plan per § 256B.36), guardian/conservator fees up to min(5% of gross, $100) (mn_medicaid_ltss_guardian_conservator_fees), verified/made-available exact float64 CSMA (with court-ordered floor via mn_medicaid_ltss_court_ordered_spousal_support; exact federal basic MMMNA and 30% shelter threshold overriding Appendix F rounded $2,645/$794 Jan-Jun and $812 Jul+), family allocation (mn_medicaid_ltss_family_allowance), and health premiums / medical expenses; for applicants without a community spouse, admission and discharge months (medicaid_ltss_is_month_of_institutional_admission / mn_medicaid_ltss_is_month_of_institutional_discharge) apply the 100% FPG community MA-ABD income/spenddown standard without a separate $20 general disregard (§ 256B.056 subd. 5c(a)) and apply the Jan-Jun RSDI COLA disregard (mn_medicaid_ltss_rsdi_cola_disregard per EPM § 2.3.3.3.2.2); in ongoing LTC months eligible iff contribution <= non-acute cost of care. $3,000 individual institutional asset limit (§ 256B.056 subd. 3; one-person institutional budgets per EPM § 2.4.2.4), flat federal-maximum CSRA ($162,660 in 2026 per § 256B.059 subd. 3) with transfer-window protection, Sept. 30, 1989 pre-MCCA legacy guard (mn_medicaid_ltss_first_institutionalized_before_sept_30_1989), and month-scoped federal spousal refusal, and $752,000 federal-minimum home-equity limit (§ 256B.056 subd. 2a; DRA § 6014(b) pre-Jan. 1, 2006 and acute-hospital exempt)."
+      - state: MO
+        status: partial
+        name: Missouri Medicaid LTSS financial screen
+        full_name: Missouri Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.mo
+        verified_years: "2026"
+        notes: "Institutional MO HealthNet Aged, Blind, and Disabled (MHABD) 209(b) vendor-surplus screen (RSMo § 208.010; SPA MO-23-0030 § G age 18+ blindness minimum enforced even under explicit federal ABD flags; MO DSS MHABD Manual §§ 0805.015.05, .30, 0815.005.00, 0815.030.00-.20, 1060.005.00; active SSDI disability & same-room dual-institutional couple unit size 2 via mo_medicaid_ltss_spouses_share_same_room recognized; acute general hospital stays & HCBS waivers fail closed) with no 300% cap: counts ordinary bank interest (§ 0805.015.30); excludes unreduced SSI (§ 0815.030.05 via medicaid_ltss_ssi_income); deducts $50 PNA (§ 0815.030.10.05) plus verified child-support PNA increase (mo_medicaid_ltss_child_support_pna_increase per § 0815.030.10.05.05), verified/made-available exact float64 community spouse allotment (with court-ordered floor via mo_medicaid_ltss_court_ordered_spousal_support; federal 2026 MMMNA overriding stale Appendix B and Appendix J rounded $812), dependent family allotment (mo_medicaid_ltss_family_allowance), and health premiums / medical expenses, with $0 admission-month surplus when entered after the 1st of the request month (mo_medicaid_ltss_entered_facility_after_first_of_month per § 0815.030.15); eligible iff vendor surplus <= non-acute cost of care. Statutory CPI-U resource limits ($6,129.70 individual / $12,259.40 same-room couple Jan-Jun 2026; $6,295.50 individual / $12,591.00 same-room couple eff. Jul. 1, 2026 per RSMo § 208.010.2(7) inclusive <= boundary overriding DSS Appendix K/J & 13 CSR 40-8.020; separate-facility spouses tested individually per 42 U.S.C. § 1382c(f)(1) & CMS MACPro IG p. 5), federal-range 50%-snapshot CSRA ($32,532-$162,660) with transfer-window protection, Sept. 30, 1989 pre-MCCA legacy guard (mo_medicaid_ltss_first_institutionalized_before_sept_30_1989), and month-scoped federal spousal refusal, and $752,000 federal-minimum home-equity limit (DRA § 6014(b) pre-Jan. 1, 2006 and acute-hospital exempt)."
+      - state: CT
+        status: partial
+        name: Connecticut Medicaid LTSS financial screen
+        full_name: Connecticut Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ct
+        verified_years: "2026"
+        notes: "Institutional HUSKY C LTC screen (Approved SPA CT-20-0003 pp. 12, 18, 23-24; Conn. Gen. Stat. §§ 17b-261x(b), 17b-272; CT DSS UPM §§ 4005.10, 4030.20(E), 5030.10-.15, 5045.10, 5520.15-.20; DSS P-5520.15; HCBS waivers fail closed): strict < 300% SSI special income limit ($2,982 in 2026, single cap for both individual and couple units per DSS P-5520.15 & 42 CFR § 435.236; CT allows no QIT/Miller Trust deduction in this institutional screen, and counts VA unusual medical expense allowances per CT-20-0003 p. 18 § D.5) and anchored 6-month prospective medically needy spenddown summing 6-month total applied income against 6-month combined MNIL across March 1 MNIL updates ($835/$1,128 Jan-Feb -> $851/$1,153 Mar+ per UPM § 5520.20(B)(5)), applying the $562 unearned disregard per member, deducting IRWE before halving earned income, and projecting nursing-facility care month-by-month at the Medicaid reimbursement rate (CT-20-0003 B.2 & 42 CFR § 435.831(g), replaced by medicaid_ltss_incurred_facility_care_expenses when incurred); same-room institutional spouses choose ONE coherent living arrangement across pathway, income, and resources ($1,600 individual / $2,400 couple). $50,000 statutory CSRA floor up to $162,660 federal maximum (Conn. Gen. Stat. § 17b-261x(b)), federal-formula MMMNA, and $1,130,000 federal-maximum home-equity limit (42 U.S.C. § 1396p(f) governing over CT Partnership guidance, DRA § 6014(b) & acute-hospital exempt)."
+      - state: IL
+        status: partial
+        name: Illinois Medicaid LTSS financial screen
+        full_name: Illinois Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.il
+        verified_years: "2026"
+        notes: "Institutional MANG(AABD) 1-month medically needy spenddown screen (305 ILCS 5/5-4, 5/5-35.5; Approved SPAs IL-23-0009 p. 6, IL-23-0021, IL-23-0046 p. 4; 89 Ill. Adm. Code §§ 120.61, 120.330(c), 120.360(e), 120.362, 120.370(a), 120.379, 120.382, 120.384(c); IDHS MR #26.11 & PM 15-04-04; acute general hospital wards & HCBS waivers fail closed) with no 300% cap: per-payment cents truncation across individual income streams (including monthly SSDI), $25 standard AABD exemption (not re-subtracted on directly supplied medicaid_ltss_countable_income), aged/disabled ($20 + 1/2 of next $60) or blind ($85 + 1/2 remainder) earned exemption plus § 120.370(a) recognized employment expenses (il_medicaid_ltss_recognized_employment_expenses & IRWE/BWE), over $1,330 single / $1,803 couple 100% FPL standard ($1,304 / $1,762 in 2025), offset by Medicaid-rate projected facility care (42 CFR § 435.831(g)(1)) or incurred facility care (medicaid_ltss_incurred_facility_care_expenses) plus separate incurred medical bills; same-room institutional spouses choose ONE coherent favorable living arrangement across income and resources (42 CFR § 435.602(a)(2)(iv)). $17,500 individual and couple resource disregard with exact-cent resource spenddown and used-resource carry-forward across calendar years until redetermination for single, couple, and community-spouse cases (§ 120.384(c)); CSRA equals max(indexed statutory standard $143,172 in 2026, min(50% onset snapshot, federal maximum $162,660)) per 42 U.S.C. § 1396r-5(c),(f) & IL-23-0009 p. 6 with exact float64 initial and continuing intake-year award preservation; flat federal-maximum MMMNA ($4,066.50); $752,000 federal-minimum home-equity limit."
+      - state: ME
+        status: partial
+        name: Maine Medicaid LTSS financial screen
+        full_name: Maine Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.me
+        verified_years: "2026"
+        notes: "Institutional MaineCare LTC screen (Approved SPA ME-20-0005 pp. 11, 19-21; 10-144 C.M.R. ch. 332 Parts 7, 14, 16, 17; 42 CFR § 435.831(f)(6),(g)(1),(i)(2); HCBS waivers fail closed): Part 17 exclusions (me_medicaid_ltss_excluded_income & single-month medicaid_ltss_state_local_needs_based_assistance) applied once before the individual 300% SSI cap (strict < $2,982 NF / inclusive <= $2,982 acute hospital; nursing facilities require gross non-excluded income < me_medicaid_ltss_private_pay_facility_rate) and before federal SSI disregards (excluding countable medicaid_ltss_needs_based_income from the $20 general disregard per 20 CFR § 416.1124(c)(12)) + $55/$80 acute state disregard over $315/$341 PIL; anchored 6-month NF and acute-hospital deductible blocks (me_medicaid_ltss_deductible_budget_start_offset or spell-start mod 6) project NF care strictly at Medicaid reimbursement rate (replaced by medicaid_ltss_incurred_facility_care_expenses when incurred) plus accumulated non-facility bills within the block and lawful carryover of unused or remaining unpaid prior-block medical expenses above the prior block's own deductible (ME-20-0005 p. 21 § C.2.c). Same-room spouses select ONE coherent living arrangement across pathway, income, and resources (ME-20-0005 p. 11); inclusive <= $2,000 individual / <= $3,000 couple asset limits plus up to $8,000 / $12,000 excluded savings (Part 16 § 4.47); flat federal-maximum CSRA ($162,660), federal-formula MMMNA, and $1,130,000 federal-maximum home-equity limit with child-under-21 exemption."
+      - state: NH
+        status: partial
+        name: New Hampshire Medicaid LTSS financial screen
+        full_name: New Hampshire Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.nh
+        verified_years: "2026"
+        notes: "Institutional nursing facility screen (RSA 167:3-c, I, RSA 167:4-f, RSA 167:27-a, Laws of 2024 Ch. 95 [HB 1236], SPA NH-24-0006 § C, SPA NH-25-0019 p. 7, Adopted He-W 858.04 [#14567], Adopted He-W 854.17 [#14587], N.H. Code Admin. R. He-W 854.02(f), 854.15, 854.16(a), 854.20, 856.06, 856.07, 858.05, 876.01, 878.01; HCBS waivers fail closed; no Miller Trust): hybrid 300% SSI nursing facility cap (<= $2,982 in 2026) plus medically needy NF eligibility (net income after unused $20 + $65+1/2 OAA/APTD or $85+1/2 blind earned disregard, IRWE gated on active SSDI/disability, allowable He-W 854.20/854.21 deductions via nh_medicaid_ltss_allowable_income_deductions, and no $13 standard disregard <= monthly Medicaid NF rate preserved until redetermination on nh_medicaid_ltss_monthly_facility_rate per He-W 876.01(f), or 1-month / elected 6-month in-and-out spenddown to $939 [eff. Jul. 1, 2025] / $966 [eff. Jul. 1, 2026 per Adopted He-W 858.04(c) 2.8% SSA COLA] PIL using month-specific NF cost of care + medicaid_ltss_incurred_facility_care_expenses + incurred medical expenses + unused prior medical debts); $93 PNA eff. Jan. 1, 2026 (RSA 167:27-a annual COLA codified in Adopted He-W 854.17(b) eff. May 19, 2026). Effective $7,500 adult individual resource limit (RSA 167:4-f & SPA NH-24-0006 § C; medically needy applicants under age 18 use $2,500 per He-W 856.06(d) without the He-W 856.07 adult disregard; separately owned spousal resources disregarded strictly on SPECIAL_INCOME pathway; each NF resident is an AG of 1 per He-W 876.01(b)), federal 50%-snapshot CSRA ($32,532-$162,660 in 2026) with Sept. 30, 1989 pre-MCCA guard and month-scoped federal spousal refusal, exact federal MMMNA (He-W 654.21(h)-(i)), and $752,000 federal-minimum home equity limit (acute-hospital exempt)."
+      - state: VT
+        status: partial
+        name: Vermont Medicaid LTSS financial screen
+        full_name: Vermont Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.vt
+        verified_years: "2026"
+        notes: "Institutional MABD screen (13-001-002 Code Vt. R. §§ 8.05(k)(3), 8.06; 13-001-004 § 24.04(c),(e); 13-001-005 §§ 29.04, 29.07, 29.08, 29.10(e)(2), 29.14(g), 30.02(c); DVHA Standards Change Version 5 pp. 3, 5; HCBS waivers fail closed; no Miller Trust): hybrid 300% SSI Institutional Income Standard (<= $2,982 individual / <= $5,964 qualifying 2-person couple in 2026) plus 1-month LTC medically needy spenddown of SSI-method countable income (ONE $20 general exclusion for a couple) less PNA ($79.93 individual / $159.85 couple per DVHA p. 3), CSMA (honoring partial or $0 medicaid_ltss_income_made_available_to_spouse per HBEE §§ 24.04, 29.14), and institutional allocations (vt_medicaid_ltss_institutional_allocations) over Protected Income Level ($1,375 outside Chittenden County / $1,483 inside Chittenden County via vt_medicaid_ltss_in_chittenden_county in 2026) offset by month-specific LTC cost of care + incurred medical expenses. $2,000 individual / $3,000 couple resource limit, flat federal-maximum CSRA ($162,660 in 2026 per HBEE § 29.10(e)(2)(i)(B)(I)) with Sept. 30, 1989 pre-MCCA guard and month-scoped federal spousal refusal, exact federal shelter-formula MMMNA (42 U.S.C. § 1396r-5(d)(3)-(4) $2,705/$811.50 governing over HBEE § 24.04(e)(1)(iv) omission and DVHA $2,707/$813 guidance), and $752,000 federal-minimum home equity limit (acute-hospital exempt)."
+      - state: HI
+        status: partial
+        name: Hawaii Medicaid LTSS financial screen
+        full_name: Hawaii Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.hi
+        verified_years: "2026"
+        notes: "Institutional Med-QUEST ABD screen (Haw. Code R. §§ 17-1719-10, 17-1719-11.1(a)(3), 17-1719-12, 17-1724.1-53, 17-1724.1-56(1)-(8), 17-1724.1-63, 17-1725.1-43, 17-1725.1-50, 17-1725.1-59, 17-1730.1-11 to -13; 42 U.S.C. §§ 1382a(b)(4)(A), 1396a(r)(2)(A); SPA HI-19-0001 p. 12; Act 18 SLH 2024 & SPA HI-24-0012; HCBS waivers fail closed; no 300% cap; no Miller Trust): aged >= 65 (in the eligibility month) or disabled (NOT blind-only) OCN (100% current HI FPL: $1,500 Jan 1-12 / $1,530 eff. Jan 13, 2026 ind; $2,027 / $2,075 couple via hi_medicaid_ltss_determination_day_of_month) routes to SPECIAL_INCOME, plus unlimited-ceiling Medically Needy spenddown over $469 ind / $632 couple MNIL (50% of 2006 HI FPL) with mandatory whole-dollar flooring (HAR § 17-1724.1-56(8)) and federal post-halving BWE capped per blind spouse's own post-halving earned income (overriding more-restrictive HAR § 17-1724.1-56(6)-(7)), offset by month-specific LTC cost of care + incurred medical expenses; same-room couples apply the more advantageous of joint vs. separate financial treatment per SPA HI-19-0001 p. 12; $75 ind / $150 couple PNA (Act 18 & SPA HI-24-0012 overriding unamended $50 in HAR § 17-1724.1-63(b)(1)(A)). $2,000 individual / $3,000 couple SSI resource limit, flat federal-maximum CSRA ($162,660 in 2026) with Sept. 30, 1989 pre-MCCA guard and month-scoped federal spousal refusal, flat federal-maximum MMMNA ($4,066.50 in 2026), and $1,130,000 federal-maximum home equity limit (HAR § 17-1725.1-59(a),(c),(f) CPI-U indexing overriding unindexed $750,000 text; acute-hospital exempt)."
+      - state: CA
+        status: partial
+        name: California Medicaid LTSS financial screen
+        full_name: California Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ca
+        verified_years: "2026"
+        notes: "Institutional Medi-Cal LTC screen (Cal. Welf. & Inst. Code §§ 14005.7, 14005.12, 14005.13, 14006, 14006.2, 14006.15 as amended by AB 116 / Stats. 2025 ch. 21; 22 CCR §§ 50507(a)(6), 50555.2, 50603, 50605, 50653, 50657; CA State Plan Att. 2.6-A pp. 12-13; DHCS Medi-Cal Manual Art. 10J p. 6; ACWDL 90-01 §§ 50490.3, 50490.5, ACWDL 25-14 & ACWDL 26-02; HCBS waivers and 22 CCR § 50377 joint multi-person family MFBUs fail closed; no 300% cap; no Miller Trust): institutional LTC Share of Cost (SOC) screen excluding tagged temporary SSI (§ 1611(e)(1)(E)/(G)), capping VA Aid & Attendance exclusion at $90/mo (ca.medically_needy.va_aid_and_attendance_exclusion_cap) for single veterans without a spouse or dependent (Art. 10J p. 6), deducting flat federal-maximum CSMA ($4,066.50 MMMNA per 42 U.S.C. § 1396r-5(d)(3)(C),(g) overriding ACWDL 26-02 rounded $4,067; court-ordered floor), family allowance, and pre-rounding health insurance premiums (ca_medicaid_ltss_health_insurance_premiums per § 50555.2), rounding net nonexempt income half-up to the nearest dollar (§ 50653(a)(2)(D)), and subtracting maintenance need ($35 PNA + min(therapeutic_wages_rate * therapeutic wages, therapeutic_wages_rate * maintenance_need_level_one_person) per § 50605(a)(2), or month-scoped ca_medicaid_ltss_maintenance_need_allowance for partial-month, home-upkeep, or disabled-relative allowances); ordinary incurred medical bills apply after rounding toward meeting SOC (§ 50657: SOC <= monthly LTC care + bills). Restored 2026 resource limits of $130,000 individual / $195,000 couple (eff. Jan. 1, 2026 per AB 116, deferred for pre-2026 enrollees until first renewal or change-in-circumstance review via ca_medicaid_ltss_pre_2026_enrollee_awaiting_renewal per ACWDL 25-14), application-date 100%-capped CSRA (ca_medicaid_ltss_couple_countable_resources_at_application or initial application-month combined resources up to $162,660 in 2026; continuing months require explicit snapshot facts), 2026 pre-2026 renewal uncapped transfer window (ca_medicaid_ltss_is_pre_2026_renewal_transfer_window), initial and continuing undue-hardship exception (ca_medicaid_ltss_transfer_hardship_exception per 42 U.S.C. § 1396r-5(c)(3)(C), ACWDL 90-01 p. 100 & ACWDL 26-02 p. 3), continuous-stay Sept. 30, 1989 pre-MCCA guard and month-scoped federal spousal refusal. Home-equity screen enforces the federal 42 U.S.C. § 1396p(f)(1)(A)-(C) LTC payment bar ($1,130,000 in 2026; ruled in us-ca:medicaid-ltss-home-equity-federal-payment-bar without asserting a W&I § 14006.15 Secretary of State regulation certification date; LAO Report 5092 notes H.R. 1's Jan. 2028 $1M transition) using min(assessed, appraised) net of liens (including exact-cent appraisals) with ca_medicaid_ltss_home_equity_pre_certification_exempt for W&I § 14006.15(c)(3)(B) pre-certification hardship (acute-hospital exempt)."
+      - state: NY
+        status: partial
+        name: New York Medicaid LTSS financial screen
+        full_name: New York Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ny
+        verified_years: "2026"
+        notes: "Institutional Chronic Care Medicaid screen (N.Y. Soc. Serv. Law §§ 366(2)(a)(1)(ii)-(iii), 366(2)(a)(10), 366-c(2)(c)-(d); 18 NYCRR §§ 360-4.8, 360-4.9, 360-4.10; 03 OMM/ADM-1 p. 10; 91 ADM-17 p. 9; NYS DOH GIS 26 MA/03 & GIS 26 MA/05; Matter of Balzarini; HCBS waivers fail closed; no 300% cap; no Miller Trust): permanent-absence chronic-care NAMI screen excluding protected temporary SSI continuation (ny_medicaid_ltss_temporary_ssi_continuation_income per 18 NYCRR § 360-4.9(a)(5)(iii) & 42 U.S.C. § 1396a(o)), deducting PNA ($50 Article 28, $55 Article 28 SSI/SSP-eligible via ny_medicaid_ltss_is_ssi_or_ssp_eligible or SSI receipt per SSL § 366(2)(a)(10), $35 Article 31 via ny_medicaid_ltss_is_article_31_facility, or non-floored reduced VA pension capped at ny.medically_needy.reduced_va_pension_cap ($90) via ny_medicaid_ltss_reduced_va_pension_income per § 360-4.9(a)(1)), flat federal-maximum CSMA ($4,066.50 MMMNA; court-ordered floor), and family allowance, with unified excess-resource and NAMI/spenddown allocation of combined incurred bills (medicaid_ltss_cost_of_care + medicaid_ltss_medically_needy_expenses, respecting spousal refusal) under § 360-4.8 / 03 OMM/ADM-1 p. 10 / 91 ADM-17 p. 9; month-scoped entry/partial-month or temporary stays (ny_medicaid_ltss_is_entry_or_temporary_stay) apply § 360-4.10(b)(3) SSI-related community budgeting against NY's $1,836 individual or $2,489 couple MNIL (single couple SSI disregards for temporary-stay 2-person units without a community spouse; 6-month spenddown for acute inpatient hospital stays per § 360-4.8(c)(2)(i)). 2026 resource limits of $33,038 individual / $44,796 couple (couple restricted to temporary-stay 2-person budgets; permanently absent spouses budget separately at $33,038 each) per GIS 26 MA/05, NY statutory first-continuous-stay CSRA range ($74,820-$162,660 in 2026 per SSL § 366-c(2)(c)-(d) with exact float64 boundary precision), continuous-stay Sept. 30, 1989 pre-MCCA guard and month-scoped federal spousal refusal, and $1,130,000 home-equity ceiling per N.Y. SSL § 366(2)(a)(1)(ii) (acute-hospital exempt)."
+      - state: DC
+        status: partial
+        name: District of Columbia Medicaid LTSS financial screen
+        full_name: District of Columbia Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.dc
+        verified_years: "2026"
+        notes: "Institutional Medicaid LTC screen (29 DCMR §§ 9516, 9800-9804, 9899; CMS-approved SPA DC-22-0014 pp. 10, 13, 18-20; DHCF Transmittal 26-02; Social Security Act § 1619(b); HCBS waivers fail closed; no Miller Trust): hybrid 300% SSI special income limit (<= $2,982 per spouse in 2026 for both individual and 2-person budgets, with federal non-income exclusions) plus fixed 6-month medically needy spenddown cycles (29 DCMR § 9516; DC-22-0014 pp. 18-20; month-scoped dc_medicaid_ltss_spenddown_budget_start_offset anchor propagation or fixed modulo-6 continuous-spell cycles without rolling forward) of SSI-method countable income (applying single couple $20/$65/50% disregards for 2-person units, plus qualifying countable-resource interest/dividend, state/local needs-based assistance, quarterly irregular-income, and blind work-expense exclusions per DC-22-0014 p. 13) over DC MNIL ($856.90 individual / $902.00 couple), projecting institutional Medicaid-rate care costs; SSI recipients and SSA-confirmed § 1619(b) deemed SSI beneficiaries are categorically exempt from DC income and resource screens (29 DCMR §§ 9801.2, 9802.2; 42 U.S.C. § 1382h(b)). Post-eligibility PNA is $109 individual / $218 couple per DHCF Transmittal 26-02 (informational parameter; no runtime reader in the financial-eligibility screen). Resource limits of $4,000 individual / $6,000 couple (29 DCMR § 9802; same-room institutionalized spouses receive the more advantageous of $6,000 combined or $4,000 individual per SPA DC-22-0014 p. 10), federal 50%-snapshot CSRA ($32,532-$162,660 in 2026 with exact float64 boundary precision), continuous-stay Sept. 30, 1989 federal pre-MCCA guard (governing over Oct. 1, 1989 in 29 DCMR § 9899) and month-scoped federal spousal refusal, exact federal shelter-formula MMMNA, and $1,130,000 federal-maximum home-equity limit (acute-hospital exempt)."
   - id: chip
     name: CHIP
     full_name: Children's Health Insurance Program

@@ -506,6 +506,7 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.NH)
             | (state == states.VT)
             | (state == states.HI)
+            | (state == states.DC)
         )
         if np.any(b10_qit_state):
             sim_qit = getattr(person, "simulation", None)
@@ -1300,6 +1301,7 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.NH)
             | (state == states.VT)
             | (state == states.HI)
+            | (state == states.DC)
         )
         va_aa_excluded = where(
             va_aa_state,
@@ -1394,6 +1396,7 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.NH)
             | (state == states.VT)
             | (state == states.HI)
+            | (state == states.DC)
         )
         # Rhode Island 210-RICR-50-00-6 § 6.4(F) excludes qualifying LTCI
         # distributions in state SSI-method medically needy budgeting, but

@@ -78,11 +78,14 @@ PRECISION_RESIDUAL_MAP = {
     "medicaid_ltss_csra_resources_awaiting_transfer": (
         "medicaid_ltss_csra_resources_awaiting_transfer_precision_residual"
     ),
-    "medicaid_ltss_csra": "medicaid_ltss_csra_precision_residual",
-    "medicaid_ltss_csra_override": "medicaid_ltss_csra_precision_residual",
     "medicaid_ltss_couple_countable_resources_at_first_institutionalization": (
         "medicaid_ltss_couple_countable_resources_at_first_institutionalization_precision_residual"
     ),
+    "ca_medicaid_ltss_couple_countable_resources_at_application": (
+        "ca_medicaid_ltss_couple_countable_resources_at_application_precision_residual"
+    ),
+    "medicaid_ltss_csra": "medicaid_ltss_csra_precision_residual",
+    "medicaid_ltss_csra_override": "medicaid_ltss_csra_precision_residual",
     "medicaid_ltss_mmmna": "medicaid_ltss_mmmna_precision_residual",
     "medicaid_ltss_mmmna_override": ("medicaid_ltss_mmmna_override_precision_residual"),
     "la_medicaid_ltss_prior_csra_award": (
@@ -102,6 +105,9 @@ PRECISION_RESIDUAL_MAP = {
     ),
     "va_medicaid_ltss_home_tax_assessed_value": (
         "va_medicaid_ltss_home_tax_assessed_value_precision_residual"
+    ),
+    "ca_medicaid_ltss_home_assessed_value": (
+        "ca_medicaid_ltss_home_assessed_value_precision_residual"
     ),
     "wi_medicaid_ltss_notified_deductible_amount": (
         "wi_medicaid_ltss_notified_deductible_amount_precision_residual"
@@ -204,6 +210,8 @@ INITIAL_DETERMINATION_VAR = "medicaid_ltss_is_initial_eligibility_determination"
 INITIAL_DETERMINATION_MARKER_VAR = (
     "medicaid_ltss_is_initial_eligibility_determination_explicit_marker"
 )
+HOME_MV_VAR = "medicaid_ltss_home_market_value"
+HOME_MV_MARKER_VAR = "medicaid_ltss_home_market_value_explicit_marker"
 
 SPARSE_OVERRIDE_MAP = {
     COUNTABLE_INCOME_VAR: COUNTABLE_INCOME_OVERRIDE_VAR,
@@ -248,6 +256,7 @@ _ALL_MARKER_MAP = {
     MMMNA_VAR: MMMNA_MARKER_VAR,
     STATE_LOCAL_AID_VAR: STATE_LOCAL_AID_MARKER_VAR,
     INITIAL_DETERMINATION_VAR: INITIAL_DETERMINATION_MARKER_VAR,
+    HOME_MV_VAR: HOME_MV_MARKER_VAR,
 }
 EXPLICIT_MONTH_MARKER_MAP = {
     k: v for k, v in _ALL_MARKER_MAP.items() if k not in _YEAR_MARKER_VARS
@@ -1679,6 +1688,7 @@ def install_ltss_mn_input_hooks():
                 )
                 if sim_out is not None and isinstance(in_dict, dict):
                     sim_out._ltss_builder_input = in_dict
+                    sim_out._ltss_input_dict = in_dict
                     sim_out._ltss_builder_default_period = getattr(
                         self, "default_period", None
                     )

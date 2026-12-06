@@ -517,15 +517,15 @@
       no_home_household:
         members: [no_home]
         state_code:
-          2026: CA
+          2026: PR
       at_federal_minimum_household:
         members: [at_federal_minimum]
         state_code:
-          2026: CA
+          2026: PR
       above_federal_minimum_household:
         members: [above_federal_minimum]
         state_code:
-          2026: CA
+          2026: PR
   output:
     medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED, UNMODELED]
     medicaid_ltss_home_equity_eligible: [true, true, false]
@@ -1824,3 +1824,135 @@
       h6: {members: [hi_fail], state_code: {2026: HI}}
   output:
     medicaid_ltss_home_equity_eligible: [true, false, true, false, true, false]
+
+- name: Batch 16 (CA, NY, DC) home equity ($1,130,000 federal maximum across all three)
+  period: 2026-07
+  input:
+    people:
+      ca_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_home_market_value_cents: 113_000_000
+        medicaid_ltss_home_ownership_share: 1.0
+      ca_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_home_market_value_cents: 113_000_001
+        medicaid_ltss_home_ownership_share: 1.0
+      ny_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_home_market_value_cents: 113_000_000
+        medicaid_ltss_home_ownership_share: 1.0
+      ny_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_home_market_value_cents: 113_000_001
+        medicaid_ltss_home_ownership_share: 1.0
+      dc_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_home_market_value_cents: 113_000_000
+        medicaid_ltss_home_ownership_share: 1.0
+      dc_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_home_market_value_cents: 113_000_001
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m1: {members: [ca_pass]}
+      m2: {members: [ca_fail]}
+      m3: {members: [ny_pass]}
+      m4: {members: [ny_fail]}
+      m5: {members: [dc_pass]}
+      m6: {members: [dc_fail]}
+    households:
+      h1: {members: [ca_pass], state_code: {2026: CA}}
+      h2: {members: [ca_fail], state_code: {2026: CA}}
+      h3: {members: [ny_pass], state_code: {2026: NY}}
+      h4: {members: [ny_fail], state_code: {2026: NY}}
+      h5: {members: [dc_pass], state_code: {2026: DC}}
+      h6: {members: [dc_fail], state_code: {2026: DC}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, false, true, false]
+
+- name: Batch 16 Round-2/3 CA home-equity assessed value, exact-cents appraisal, and pre-certification exemption
+  period: 2026-07
+  input:
+    people:
+      ca_assessed_lt_market_pass:
+        # W&I § 14006.15(a): $900k assessed < $1.2M market <= $1.13M -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_home_market_value: 1_200_000
+        ca_medicaid_ltss_home_assessed_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+      ca_assessed_lt_cents_appraisal_pass:
+        # R3 P1 #2: $1.1M assessed < $1.2M appraisal supplied via exact-cents field <= $1.13M -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_home_market_value_cents: 120_000_000
+        ca_medicaid_ltss_home_assessed_value: 1_100_000
+        medicaid_ltss_home_ownership_share: 1.0
+      ca_pre_cert_exempt_pass:
+        # W&I § 14006.15(c)(3)(B): pre-certification hardship exempts $1.5M equity -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_home_market_value: 1_500_000
+        ca_medicaid_ltss_home_equity_pre_certification_exempt: true
+        medicaid_ltss_home_ownership_share: 1.0
+      ca_zero_appraisal_vs_assessed_pass:
+        # R4 P1 #2: Explicit $0 market appraisal vs $1.2M assessment uses $0 -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        ca_medicaid_ltss_home_assessed_value: 1_200_000
+        medicaid_ltss_home_market_value: 0
+        medicaid_ltss_home_ownership_share: 1.0
+      ca_assessed_over_cent_fail:
+        # R4 P1 #2: $1,130,000.01 assessment exceeds $1,130,000 ceiling (precision residual) -> false.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        ca_medicaid_ltss_home_assessed_value: 1_130_000.01
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m1: {members: [ca_assessed_lt_market_pass]}
+      m2: {members: [ca_assessed_lt_cents_appraisal_pass]}
+      m3: {members: [ca_pre_cert_exempt_pass]}
+      m4: {members: [ca_zero_appraisal_vs_assessed_pass]}
+      m5: {members: [ca_assessed_over_cent_fail]}
+    households:
+      h1: {members: [ca_assessed_lt_market_pass], state_code: {2026: CA}}
+      h2: {members: [ca_assessed_lt_cents_appraisal_pass], state_code: {2026: CA}}
+      h3: {members: [ca_pre_cert_exempt_pass], state_code: {2026: CA}}
+      h4: {members: [ca_zero_appraisal_vs_assessed_pass], state_code: {2026: CA}}
+      h5: {members: [ca_assessed_over_cent_fail], state_code: {2026: CA}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, true, true, true, false]

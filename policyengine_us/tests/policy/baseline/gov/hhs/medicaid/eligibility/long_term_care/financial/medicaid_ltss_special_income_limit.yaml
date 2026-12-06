@@ -245,3 +245,37 @@
       h3: {members: [mo_p], state_code: {2026: MO}}
   output:
     medicaid_ltss_special_income_limit: [0, 0, 0]
+
+- name: Batch 16 (CA, NY, DC) special income limit ($0 in pure MN CA/NY; $2,982 in hybrid DC)
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ca_p:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ny_p:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      dc_p:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m1: {members: [ca_p]}
+      m2: {members: [ny_p]}
+      m3: {members: [dc_p]}
+    households:
+      h1: {members: [ca_p], state_code: {2026: CA}}
+      h2: {members: [ny_p], state_code: {2026: NY}}
+      h3: {members: [dc_p], state_code: {2026: DC}}
+  output:
+    medicaid_ltss_special_income_limit: [0, 0, 2_982]
