@@ -141,3 +141,34 @@
   output:
     # Not in MS, returns 0 (defined_for = MS)
     ms_tanf_maximum_benefit: 0
+
+- name: A family of three receives the higher maximum for April 2021.
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 30
+      child1: {age: 5, is_tax_unit_dependent: true}
+      child2: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      unit:
+        members: [parent, child1, child2]
+        spm_unit_cash_assets: 500
+    tax_units:
+      unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: MS
+  output:
+    # March: $110 + $36 + $24 = $170.
+    # April and May: $200 + $36 + $24 = $260.
+    ms_tanf_maximum_benefit:
+      2021-03: 170
+      2021-04: 260
+      2021-05: 260
+    ms_tanf:
+      2021-03: 170
+      2021-04: 260
+      2021-05: 260
