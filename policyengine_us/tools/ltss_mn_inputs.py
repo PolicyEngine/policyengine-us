@@ -1179,6 +1179,7 @@ def eval_reformed_sparse_var_core(
     var_name,
     branch_name="default",
     nonnegative=True,
+    called_vars=None,
 ):
     """Evaluate a reformed sparse-override LTSS variable with PolicyEngine Core
     parity across direct-vs-computed mixed rows, 2-arg/3-arg formulas,
@@ -1344,13 +1345,13 @@ def eval_reformed_sparse_var_core(
                                             if g_m_raw.dtype == bool
                                             else (g_m_raw > 0)
                                         )
-                                        if not np.any(g_mask):
-                                            return np.full(
-                                                self._wrapped.count,
-                                                gv.default_value,
-                                                dtype=g_dtype,
-                                            )
-                                    if g_fn is not None:
+                                    if g_mask is not None and not np.any(g_mask):
+                                        g_arr = np.full(
+                                            self._wrapped.count,
+                                            gv.default_value,
+                                            dtype=g_dtype,
+                                        )
+                                    elif g_fn is not None:
                                         n_pg = len(inspect.signature(g_fn).parameters)
                                         g_out = (
                                             g_fn(g_proxy, gp_eff)
@@ -1407,6 +1408,22 @@ def eval_reformed_sparse_var_core(
                                                         p_node = getattr(p_node, part)
                                                     g_tot = g_tot + sgn * float(p_node)
                                                     continue
+                                                if tv is not None and (
+                                                    getattr(tv, "is_neutralized", False)
+                                                    or is_var_abolished(
+                                                        parameters, gp_eff, tn
+                                                    )
+                                                ):
+                                                    tv_def = getattr(
+                                                        tv, "default_value", 0.0
+                                                    )
+                                                    if isinstance(
+                                                        tv_def, (int, float, np.number)
+                                                    ) and not isinstance(tv_def, bool):
+                                                        g_tot = g_tot + sgn * float(
+                                                            tv_def
+                                                        )
+                                                    continue
                                                 t_p = gp_eff
                                                 t_opts = None
                                                 if (
@@ -1429,9 +1446,9 @@ def eval_reformed_sparse_var_core(
                                                     ):
                                                         t_opts = [ADD]
                                                     else:
-                                                        t_p = pe_periods.period(
-                                                            f"{gp_eff.start.year}-12"
-                                                        )
+                                                        t_p = gp_eff.get_subperiods(
+                                                            pe_periods.MONTH
+                                                        )[-1]
                                                 g_tot = g_tot + sgn * np.asarray(
                                                     g_proxy(tn, t_p, options=t_opts),
                                                     dtype=np.float64,
@@ -1514,6 +1531,9 @@ def eval_reformed_sparse_var_core(
                 self, variable_name, period=None, options=None, *a_req, **kw_req
             ):
                 from policyengine_core.model_api import ADD, DIVIDE
+
+                if called_vars is not None and isinstance(variable_name, str):
+                    called_vars.add(variable_name)
 
                 has_add = False
                 has_divide = False
@@ -2115,6 +2135,8 @@ def eval_reformed_sparse_var_core(
 
         def _resolve_term(term_name):
             if term_name in tbs.variables:
+                if called_vars is not None:
+                    called_vars.add(term_name)
                 if term_name != t_vname and term_name in _SPARSE_SIBLINGS:
                     sub_res = eval_reformed_sparse_var_core(
                         person,
@@ -2352,9 +2374,9 @@ def eval_reformed_sparse_var_core(
                                 if np.any(sm_b) and not np.all(sm_b):
                                     sib_mixed = True
                                     break
-                if sib_mixed:
+                if sib_mixed or (called_vars is not None and not direct_in):
                     break
-        if sib_mixed:
+        if sib_mixed or (called_vars is not None and not direct_in):
             if getattr(vr, "is_neutralized", False) or getattr(vr, "is_deleted", False):
                 out = np.full(person.count, default_val, dtype=np.float64)
             else:
@@ -2697,7 +2719,7 @@ def preprocess_ltss_mn_situation(
                 ):
                     if (
                         ax_n == _src_ov_v
-                        and (_src_ov_v != CSRA_VAR or _is_2026_or_later(str(ax_p)))
+                        and _is_2026_or_later(str(ax_p))
                         and not _is_var_reformed(
                             tax_benefit_system, _src_ov_v, period_obj=ax_p
                         )
@@ -2760,19 +2782,22 @@ def preprocess_ltss_mn_situation(
                 raw_csra = p_data_b9[_src_ov_v]
                 if isinstance(raw_csra, dict):
                     keep_c = {}
+                    raw_dst_c = p_data_b9.get(_dst_ov_v)
                     move_c = (
-                        dict(p_data_b9[_dst_ov_v])
-                        if isinstance(p_data_b9.get(_dst_ov_v), dict)
+                        {mk: mv for mk, mv in raw_dst_c.items() if mv is not None}
+                        if isinstance(raw_dst_c, dict)
                         else (
-                            {str(default_period): p_data_b9[_dst_ov_v]}
-                            if _dst_ov_v in p_data_b9 and default_period is not None
+                            {str(default_period): raw_dst_c}
+                            if raw_dst_c is not None and default_period is not None
                             else {}
                         )
                     )
                     move_c_canon = {_canon_period_str(mk) for mk in move_c}
                     moved_c = False
                     for pk_c, vk_c in raw_csra.items():
-                        if _is_2026_or_later(str(pk_c)) and not _is_var_reformed(
+                        if vk_c is None:
+                            keep_c[pk_c] = vk_c
+                        elif _is_2026_or_later(str(pk_c)) and not _is_var_reformed(
                             tax_benefit_system, _src_ov_v, period_obj=pk_c
                         ):
                             ck_c = _canon_period_str(pk_c)
@@ -2788,12 +2813,25 @@ def preprocess_ltss_mn_situation(
                         else:
                             p_data_b9.pop(_src_ov_v, None)
                         p_data_b9[_dst_ov_v] = move_c
-                elif _is_2026_or_later(str(default_period)) and not _is_var_reformed(
-                    tax_benefit_system, _src_ov_v, period_obj=default_period
+                elif (
+                    raw_csra is not None
+                    and _is_2026_or_later(str(default_period))
+                    and not _is_var_reformed(
+                        tax_benefit_system, _src_ov_v, period_obj=default_period
+                    )
                 ):
                     p_data_b9.pop(_src_ov_v, None)
-                    if _dst_ov_v not in p_data_b9:
+                    cur_dst_c = p_data_b9.get(_dst_ov_v)
+                    if cur_dst_c is None:
                         p_data_b9[_dst_ov_v] = raw_csra
+                    elif isinstance(cur_dst_c, dict) and default_period is not None:
+                        clean_dst = {
+                            mk: mv for mk, mv in cur_dst_c.items() if mv is not None
+                        }
+                        ck_def = _canon_period_str(default_period)
+                        if ck_def not in {_canon_period_str(mk) for mk in clean_dst}:
+                            clean_dst[ck_def] = raw_csra
+                        p_data_b9[_dst_ov_v] = clean_dst
 
     # 1. Record explicit input months for medicaid_ltss_medically_needy_expenses
     #    BEFORE carry-forward expansion so VA/PA only deduct explicit months
@@ -3318,7 +3356,7 @@ def preprocess_ltss_mn_situation(
             ) and not _is_reformed_at(COUNTABLE_INCOME_VAR, default_period):
                 p_data.pop(COUNTABLE_INCOME_VAR)
                 if raw_val is not None:
-                    if COUNTABLE_INCOME_OVERRIDE_VAR not in p_data:
+                    if p_data.get(COUNTABLE_INCOME_OVERRIDE_VAR) is None:
                         p_data[COUNTABLE_INCOME_OVERRIDE_VAR] = raw_val
                     elif default_period is not None:
                         _merge_redirected_into_ov(
@@ -3344,7 +3382,11 @@ def preprocess_ltss_mn_situation(
                 redir_g = {}
                 ex_gov = p_data.get(gross_ov_var)
                 ex_gov_keys = (
-                    {_canon_period_str(ek) for ek in ex_gov}
+                    {
+                        _canon_period_str(ek)
+                        for ek, ev in ex_gov.items()
+                        if ev is not None
+                    }
                     if isinstance(ex_gov, dict)
                     else (
                         {_canon_period_str(default_period)}
@@ -3377,7 +3419,7 @@ def preprocess_ltss_mn_situation(
                         _merge_redirected_into_ov(p_data, gross_ov_var, redir_g)
             elif raw_val is not None and not _is_reformed_at(gross_var, default_period):
                 p_data.pop(gross_var)
-                if gross_ov_var not in p_data:
+                if p_data.get(gross_ov_var) is None:
                     p_data[gross_ov_var] = raw_val
                 elif default_period is not None:
                     _merge_redirected_into_ov(

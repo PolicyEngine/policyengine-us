@@ -4713,12 +4713,14 @@ class is_medicaid_ltss_income_eligible(Variable):
                     ),
                     dtype=bool,
                 )
+                _ci_called_vars = set()
                 _reformed_md_ci = eval_reformed_sparse_var_core(
                     person,
                     target_period,
                     parameters,
                     "medicaid_ltss_countable_income",
                     branch_name=branch_name,
+                    called_vars=_ci_called_vars,
                 )
                 _reformed_md_ind = eval_reformed_sparse_var_core(
                     person,
@@ -4736,35 +4738,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                     wi_gross_ci = np.where(
                         st_t == st_vals.MD, _reformed_md_ci, base_gross_ci
                     )
-                    # Batch 10 R29/R30/R31: classify pure identity passthrough
-                    # PER ROW so an unchanged MD applicant retains ABD disregards
-                    # even when a peer in the same batch has a reformed value,
-                    # and explicit individual countable inputs/overrides still
-                    # apply on passthrough rows.
-                    _ci_v_md = (
-                        sim_ci_ref.tax_benefit_system.variables.get(
-                            "medicaid_ltss_countable_income"
-                        )
-                        if sim_ci_ref is not None
-                        else None
-                    )
-                    _ci_fn_md = (
-                        _ci_v_md.get_formula(target_period)
-                        if _ci_v_md is not None
-                        else None
-                    )
-                    _ci_consts = (
-                        getattr(getattr(_ci_fn_md, "__code__", None), "co_consts", ())
-                        if _ci_fn_md is not None
-                        else ()
-                    )
-                    _ci_var_refs = [
-                        c
-                        for c in _ci_consts
-                        if isinstance(c, str)
-                        and sim_ci_ref is not None
-                        and c in sim_ci_ref.tax_benefit_system.variables
-                    ]
+                    # Batch 10 R29/R30/R31/R32: classify pure identity passthrough
+                    # PER ROW using actual runtime variable reads recorded in
+                    # _ci_called_vars (spelling-independent across string literals,
+                    # module constants, closures, helpers, and adds) so an unchanged
+                    # MD applicant retains ABD disregards even when a peer has a
+                    # reformed value, and explicit individual overrides still apply.
                     _md_rows_pt = (st_t == st_vals.MD) & ~(
                         (direct_ci_in & ci_mk) | has_ci_ov
                     )
@@ -4778,10 +4757,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                         if np.any(_md_rows_pt)
                         else None
                     )
-                    _ci_struct_pt = (
-                        (not ind_ci_reformed)
-                        and _ci_fn_md is not None
-                        and "medicaid_ltss_individual_countable_income" in _ci_var_refs
+                    _ci_struct_pt = (not ind_ci_reformed) and (
+                        "medicaid_ltss_individual_countable_income" in _ci_called_vars
                     )
                     if _ci_struct_pt:
                         if _ind_ci_pt is not None:
@@ -5980,9 +5957,19 @@ class is_medicaid_ltss_income_eligible(Variable):
                         if t_ind_mk_in
                         else t_ind_direct
                     )
-                    # When aggregate countable_income is reformed, any shadowed direct
-                    # or override individual_countable_income does NOT win and must
-                    # NOT suppress Maryland bank-interest or irregular exclusions.
+                    # When aggregate countable_income is reformed, a shadowed
+                    # individual override does NOT govern unless the aggregate
+                    # reform passes through medicaid_ltss_individual_countable_income
+                    # on that row (e.g. pure aggregate identity reform).
+                    t_ind_ref = (
+                        _is_reformed_in_tbs(
+                            md_tbs,
+                            "medicaid_ltss_individual_countable_income",
+                            target_p,
+                        )
+                        if md_tbs is not None
+                        else False
+                    )
                     t_ci_ov = (
                         person("medicaid_ltss_countable_income_override", target_p) >= 0
                     ) & (not t_ci_abol)
@@ -5993,10 +5980,38 @@ class is_medicaid_ltss_income_eligible(Variable):
                         )
                         >= 0
                     ) & (not t_ind_abol)
+                    t_ci_pt_row = np.zeros(person.count, dtype=bool)
+                    if t_ci_ref and (not t_ind_ref):
+                        _t_ci_called = set()
+                        _t_ref_ci = eval_reformed_sparse_var_core(
+                            person,
+                            target_p,
+                            parameters,
+                            "medicaid_ltss_countable_income",
+                            branch_name=branch_name,
+                            called_vars=_t_ci_called,
+                        )
+                        if (
+                            _t_ref_ci is not None
+                            and "medicaid_ltss_individual_countable_income"
+                            in _t_ci_called
+                        ):
+                            _t_ind_val = _recover_cents(
+                                person(
+                                    "medicaid_ltss_individual_countable_income",
+                                    target_p,
+                                )
+                            )
+                            t_ci_pt_row = np.isclose(
+                                _t_ref_ci, _t_ind_val, rtol=0.0, atol=1e-4
+                            )
                     return (
                         t_ci_ov
                         | (t_ci_row & (not t_ci_abol))
-                        | ((not t_ci_ref) & (t_ind_ov | (t_ind_row & (not t_ind_abol))))
+                        | (
+                            ((not t_ci_ref) | t_ci_pt_row)
+                            & (t_ind_ov | (t_ind_row & (not t_ind_abol)))
+                        )
                     )
 
                 md_bn_w = (
@@ -6137,8 +6152,22 @@ class is_medicaid_ltss_income_eligible(Variable):
                         )
                     )
                     fed_id_excl = np.maximum(raw_i + raw_d - countable_id, 0.0)
-                    fed_i_excl = np.minimum(raw_i, fed_id_excl)
-                    extra_bank_i = np.maximum(bank_i - fed_i_excl, 0.0)
+                    raw_bank_ovl = _recover_cents(
+                        person(
+                            "md_medicaid_ltss_excluded_bank_interest_overlapping_federal_exclusion",
+                            mp,
+                        )
+                    )
+                    min_bank_ovl = np.minimum(
+                        bank_i, np.maximum(fed_id_excl - raw_d, 0.0)
+                    )
+                    max_bank_ovl = np.minimum(bank_i, np.minimum(raw_i, fed_id_excl))
+                    bank_ovl_eff = np.where(
+                        raw_bank_ovl >= 0.0,
+                        np.clip(raw_bank_ovl, min_bank_ovl, max_bank_ovl),
+                        max_bank_ovl,
+                    )
+                    extra_bank_i = np.maximum(bank_i - bank_ovl_eff, 0.0)
                     return fed_id_excl + extra_bank_i
 
                 def _md_month_avail_and_proj(target_p, use_cur_vals=False):
