@@ -40,3 +40,27 @@
     co_other_additions: 1_200
     co_additions: 1_200
     co_taxable_income: 31_200
+
+- name: Qualifying bond interest supplies the default line 9 amount
+  period: 2025
+  input:
+    state_code: CO
+    taxable_income: 30_000
+    co_taxable_state_local_bond_interest: 2_001
+  output:
+    # Line 9 defaults to the bond addition. 30_000 + 2_001 = 32_001.
+    co_other_additions: 2_001
+    co_taxable_income: 32_001
+
+- name: An explicit line 9 total already includes the bond component
+  period: 2025
+  input:
+    state_code: CO
+    taxable_income: 30_000
+    co_taxable_state_local_bond_interest: 2_001
+    co_other_additions: 3_000
+  output:
+    # Line 9 includes 2_001 of bond interest and 999 of other additions.
+    # The full 3_000 goes into taxable income once: 30_000 + 3_000 = 33_000.
+    co_other_additions: 3_000
+    co_taxable_income: 33_000
