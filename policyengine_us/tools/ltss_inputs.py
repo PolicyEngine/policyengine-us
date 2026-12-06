@@ -529,6 +529,16 @@ def install_ltss_input_sync():
                     pass
                 if not in_builder:
                     _invalidate_init_dependents(sim, p_obj, branch_name)
+            elif "1989" in var_name and (not in_builder or branch_name != "default"):
+                try:
+                    rec_pre = getattr(holder, "_ltss_set_inputs", None)
+                    holder._ltss_set_inputs = (
+                        frozenset(rec_pre) if rec_pre is not None else frozenset()
+                    ) | {(branch_name, p_obj)}
+                except Exception:
+                    pass
+                if not in_builder:
+                    _invalidate_init_dependents(sim, p_obj, branch_name)
             elif (
                 var_name
                 == "medicaid_ltss_couple_countable_resources_at_first_institutionalization"
@@ -599,9 +609,28 @@ def install_ltss_input_sync():
         finally:
             _IN_BUILDER_LOAD.reset(token)
         if isinstance(input_dict, dict) and sim_built is not None:
-            sim_built._ltss_builder_input = input_dict
+            if isinstance(input_dict.get("people"), dict):
+                _pre_snap = {}
+                for _pid_b, _pd_b in input_dict["people"].items():
+                    _pm_b = {}
+                    if isinstance(_pd_b, dict):
+                        for _vk_b, _vv_b in _pd_b.items():
+                            if "1989" in str(_vk_b):
+                                if isinstance(_vv_b, dict):
+                                    _pm_b[_vk_b] = frozenset(
+                                        str(_pk_b)
+                                        for _pk_b, _pv_b in _vv_b.items()
+                                        if _pv_b is not None
+                                    )
+                                elif _vv_b is not None:
+                                    _pm_b[_vk_b] = True
+                    _pre_snap[str(_pid_b)] = _pm_b
+                sim_built._ltss_builder_pre1989_snap = (
+                    tuple(str(k) for k in input_dict["people"].keys()),
+                    _pre_snap,
+                )
             if getattr(self, "default_period", None) is not None:
-                sim_built._ltss_builder_default_period = self.default_period
+                sim_built._ltss_builder_default_period = str(self.default_period)
         try:
             if (
                 isinstance(input_dict, dict)
@@ -1655,6 +1684,19 @@ def install_ltss_input_sync():
         ):
             res = orig_holder_del(self, period, branch_name, *args, **kwargs)
             _evict_ltss_on_delete(self, period=period, branch_name=branch_name)
+            _rec_del = getattr(self, "_ltss_set_inputs", None)
+            if _rec_del:
+                _p_del = pe_periods.period(period) if period is not None else None
+                self._ltss_set_inputs = frozenset(
+                    bp
+                    for bp in _rec_del
+                    if not (
+                        isinstance(bp, tuple)
+                        and len(bp) >= 2
+                        and bp[0] == branch_name
+                        and (_p_del is None or bp[1] == _p_del)
+                    )
+                )
             return res
 
         del_holder_with_ltss_bound._clears_ltss_bound_exact64 = True

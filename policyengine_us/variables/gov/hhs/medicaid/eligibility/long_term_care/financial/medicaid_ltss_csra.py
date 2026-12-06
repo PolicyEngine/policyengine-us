@@ -1122,7 +1122,10 @@ def _resolve_snapshot_exact64(
                     use_isolated_clone
                     and getattr(sim, "parent_branch", None) is not None
                 ):
-                    eval_sim = sim.clone()
+                    try:
+                        eval_sim = sim.clone(clone_tax_benefit_system=False)
+                    except TypeError:
+                        eval_sim = sim.clone()
                     eval_bns = {getattr(eval_sim, "branch_name", "default"), "default"}
                     for _pop_c in getattr(eval_sim, "populations", {}).values():
                         for _vn_c, _h_c in getattr(_pop_c, "_holders", {}).items():
@@ -1613,7 +1616,10 @@ def _resolve_snapshot_exact64(
                         # snapshot on a detached clone with all derived arrays
                         # cleared so it reads the mutated source input instead
                         # of stale parent data.
-                        _r_clone = sim.clone()
+                        try:
+                            _r_clone = sim.clone(clone_tax_benefit_system=False)
+                        except TypeError:
+                            _r_clone = sim.clone()
                         _r_bns = {
                             getattr(_r_clone, "branch_name", "default"),
                             branch_name,
@@ -2175,31 +2181,45 @@ def _resolve_row_carried_pre_1989_flag(person, period, var_name):
     )
     if not in_ps_le:
         return cur_val
-    recorded_set = getattr(h, "_ltss_set_inputs", None) or ()
-    recorded_ps = {
-        b_p[1] for b_p in recorded_set if isinstance(b_p, tuple) and len(b_p) >= 2
-    }
-    sit = None
+    vis_bns = {bn}
     cur_s = sim
     seen_s = set()
+    snap_tuple = None
+    sit = None
+    def_p_str = ""
     while cur_s is not None and id(cur_s) not in seen_s:
         seen_s.add(id(cur_s))
-        cand_s = getattr(cur_s, "situation_input", None) or getattr(
-            cur_s, "_ltss_builder_input", None
-        )
-        if isinstance(cand_s, dict) and isinstance(cand_s.get("people"), dict):
-            sit = cand_s
-            break
+        vis_bns.add(getattr(cur_s, "branch_name", "default"))
+        if not def_p_str:
+            def_p_str = str(getattr(cur_s, "_ltss_builder_default_period", "") or "")
+        if snap_tuple is None:
+            cand_snap = getattr(cur_s, "_ltss_builder_pre1989_snap", None)
+            if isinstance(cand_snap, tuple) and len(cand_snap) == 2:
+                snap_tuple = cand_snap
+        if sit is None:
+            cand_s = getattr(cur_s, "situation_input", None)
+            if isinstance(cand_s, dict) and isinstance(cand_s.get("people"), dict):
+                sit = cand_s
         cur_s = getattr(cur_s, "parent_branch", None) or getattr(
             cur_s, "default_branch", None
         )
-    if sit is None:
+    recorded_set = getattr(h, "_ltss_set_inputs", None) or ()
+    recorded_ps = {
+        b_p[1]
+        for b_p in recorded_set
+        if isinstance(b_p, tuple) and len(b_p) >= 2 and b_p[0] in vis_bns
+    }
+    if snap_tuple is not None:
+        pids = list(snap_tuple[0])
+        snap_map = snap_tuple[1]
+    elif sit is not None:
+        pids = list(sit["people"].keys())
+        snap_map = None
+    else:
         return cur_val
-    pids = list(sit["people"].keys())
     if not pids or (person.count % len(pids)) != 0:
         return cur_val
     rep = person.count // len(pids)
-    def_p_str = str(getattr(sim, "_ltss_builder_default_period", "") or "")
 
     def _row_explicit_at(p_obj):
         if p_obj in recorded_ps:
@@ -2209,18 +2229,37 @@ def _resolve_row_carried_pre_1989_flag(person, period, var_name):
         ys_int = p_obj.start.year
         flags = []
         for pid in pids:
-            pdata = sit["people"].get(pid)
-            vmap = pdata.get(var_name) if isinstance(pdata, dict) else None
-            if isinstance(vmap, dict):
-                flags.append(
-                    ps in vmap
-                    or (p_obj.unit == "year" and (ys in vmap or ys_int in vmap))
-                )
-            elif vmap is not None:
-                flags.append(not def_p_str or def_p_str == ps or def_p_str == ys)
+            if snap_map is not None:
+                vspec = snap_map.get(pid, {}).get(var_name)
+                if isinstance(vspec, frozenset):
+                    flags.append(ps in vspec or (p_obj.unit == "year" and ys in vspec))
+                elif vspec is True:
+                    flags.append(not def_p_str or def_p_str == ps or def_p_str == ys)
+                else:
+                    flags.append(False)
             else:
-                flags.append(False)
+                pdata = sit["people"].get(pid)
+                vmap = pdata.get(var_name) if isinstance(pdata, dict) else None
+                if isinstance(vmap, dict):
+                    flags.append(
+                        vmap.get(ps) is not None
+                        or (
+                            p_obj.unit == "year"
+                            and (
+                                vmap.get(ys) is not None or vmap.get(ys_int) is not None
+                            )
+                        )
+                    )
+                elif vmap is not None:
+                    flags.append(not def_p_str or def_p_str == ps or def_p_str == ys)
+                else:
+                    flags.append(False)
         base_m = np.asarray(flags, dtype=bool)
+        # If Core stored an input array at p_obj yet NO person had a non-null
+        # build-time entry at p_obj (e.g. post-build set_input or axis write),
+        # treat p_obj as explicit for all rows rather than ignoring it.
+        if not np.any(base_m):
+            return np.ones(person.count, dtype=bool)
         # Core tiles people across axis cells ([p0, p1, p0, p1]), never repeats.
         return np.tile(base_m, rep) if rep > 1 else base_m
 
