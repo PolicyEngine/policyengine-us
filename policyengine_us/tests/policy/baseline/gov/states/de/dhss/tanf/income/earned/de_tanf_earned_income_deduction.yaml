@@ -78,7 +78,7 @@
     # 1 earner * $90 = $90
     de_tanf_earned_income_deduction: 90
 
-- name: Case 5, minimal earnings still counts.
+- name: Case 5, deduction is capped by minimal earnings.
   period: 2025-01
   input:
     people:
@@ -93,5 +93,26 @@
         members: [person1]
         state_code: DE
   output:
-    # Any earnings counts as earner → $90
-    de_tanf_earned_income_deduction: 90
+    # The smaller of $1 in wages and the $90 allowance is $1.
+    de_tanf_earned_income_deduction: 1
+
+- name: The work deduction is limited to each earner's earnings
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 5_400
+      second_parent:
+        age: 31
+        employment_income_before_lsr: 360
+    spm_units:
+      family:
+        members: [parent, second_parent]
+    households:
+      home:
+        members: [parent, second_parent]
+        state_code: DE
+  output:
+    # min($450, $90) + min($30, $90) = $90 + $30 = $120.
+    de_tanf_earned_income_deduction: 120
