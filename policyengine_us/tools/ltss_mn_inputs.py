@@ -771,7 +771,64 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
                         pass
             rr_val64 = _apply_ssdi_benefit_levers(rr_val64, year)
             rr_mo = rr_val64 / (12.0 * max(int(p_rr.size), 1))
-            unm_rr = ~month_mask & ~roll_mask & ~cal_mask & (rr_val64 != 0.0)
+            # Batch 13 R18 P1 #3: Check per-person explicit presence at `p_rr`
+            # (not `rr_val64 != 0.0`) so a newer rolling $0 report for person 0
+            # overrides an older $12,000 rolling report while person 1 keeps theirs.
+            _rr_exp_m = None
+            _rt_rep_ss = getattr(sim, "_ltss_ss_set_inputs", None)
+            if isinstance(_rt_rep_ss, set) and any(
+                _svn == "social_security_disability_reported"
+                and _sp == p_rr
+                and _sbn in {branch_name, "default"}
+                for (_sbn, _svn, _sp) in _rt_rep_ss
+            ):
+                _rr_exp_m = np.ones(person.count, dtype=bool)
+            else:
+                _sit_rr = getattr(sim, "situation_input", None)
+                if _sit_rr is None:
+                    _cur_sr = getattr(sim, "parent_branch", None)
+                    _seen_sr = {id(sim)}
+                    while _cur_sr is not None and id(_cur_sr) not in _seen_sr:
+                        _seen_sr.add(id(_cur_sr))
+                        _cs_r = getattr(_cur_sr, "situation_input", None)
+                        if isinstance(_cs_r, dict):
+                            _sit_rr = _cs_r
+                            break
+                        _cur_sr = getattr(_cur_sr, "parent_branch", None)
+                if isinstance(_sit_rr, dict) and isinstance(
+                    _sit_rr.get("people"), dict
+                ):
+                    _p_keys_rr = list(_sit_rr["people"].keys())
+                    if _p_keys_rr and (person.count % len(_p_keys_rr)) == 0:
+                        _fl_rr = []
+                        for _pk_rr in _p_keys_rr:
+                            _pd_rr = _sit_rr["people"].get(_pk_rr)
+                            _rm_rr = (
+                                _pd_rr.get("social_security_disability_reported")
+                                if isinstance(_pd_rr, dict)
+                                else None
+                            )
+                            _hit_rr = False
+                            if isinstance(_rm_rr, dict):
+                                for _rk_rr, _rv_rr in _rm_rr.items():
+                                    if _rv_rr is None:
+                                        continue
+                                    try:
+                                        if pe_periods.period(str(_rk_rr)) == p_rr:
+                                            _hit_rr = True
+                                            break
+                                    except Exception:
+                                        pass
+                            _fl_rr.append(_hit_rr)
+                        _bm_rr = np.asarray(_fl_rr, dtype=bool)
+                        if np.any(_bm_rr):
+                            _rep_rr = person.count // len(_p_keys_rr)
+                            _rr_exp_m = (
+                                np.tile(_bm_rr, _rep_rr) if _rep_rr > 1 else _bm_rr
+                            )
+            if _rr_exp_m is None:
+                _rr_exp_m = rr_val64 != 0.0
+            unm_rr = ~month_mask & ~roll_mask & ~cal_mask & _rr_exp_m
             if np.any(unm_rr):
                 roll_val = np.where(unm_rr, rr_mo, roll_val)
                 roll_mask |= unm_rr
@@ -3657,6 +3714,8 @@ def install_ltss_mn_input_hooks():
                 snap_del = set()
                 snap_ind = set()
                 snap_mo_slots = set()
+                snap_ss_set = set()
+                snap_gen_roll = set()
                 anc = []
                 cur_a = self
                 seen_a = set()
@@ -3686,6 +3745,16 @@ def install_ltss_mn_input_hooks():
                         for rb, pk in a_mo_sl:
                             if rb == a_bn or rb == "default":
                                 snap_mo_slots.add((child_bn, pk))
+                    a_gr = getattr(a_obj, "_ltss_ssdi_genuine_rolling", None)
+                    if isinstance(a_gr, set):
+                        for rb, pk in a_gr:
+                            if rb == a_bn or rb == "default":
+                                snap_gen_roll.add((child_bn, pk))
+                    a_ss_s = getattr(a_obj, "_ltss_ss_set_inputs", None)
+                    if isinstance(a_ss_s, set):
+                        for rb, vn_s, pk in a_ss_s:
+                            if rb == a_bn or rb == "default":
+                                snap_ss_set.add((child_bn, vn_s, pk))
                     a_ind = getattr(a_obj, "_ltss_ind_res_set_inputs", None)
                     if isinstance(a_ind, set):
                         for rb, pk in a_ind:
@@ -3695,6 +3764,10 @@ def install_ltss_mn_input_hooks():
                 child._ltss_ssdi_deleted_periods = snap_del
                 if snap_mo_slots:
                     child._ltss_ssdi_monthly_phys_slots = snap_mo_slots
+                if snap_gen_roll:
+                    child._ltss_ssdi_genuine_rolling = snap_gen_roll
+                if snap_ss_set:
+                    child._ltss_ss_set_inputs = snap_ss_set
                 if snap_ind:
                     child._ltss_ind_res_set_inputs = snap_ind
                 child._ltss_ssdi_fork_initialized = True

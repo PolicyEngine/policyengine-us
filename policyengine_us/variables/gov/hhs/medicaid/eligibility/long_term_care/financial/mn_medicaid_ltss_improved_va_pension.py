@@ -18,7 +18,8 @@ class mn_medicaid_ltss_improved_va_pension(Variable):
         "support increases under Minn. Stat. § 256B.35 subd. 1(c)-(d)) or the "
         "improved veterans pension amount received (with federal Medicaid "
         "nursing-facility reduction governed by 38 C.F.R. § 3.551(i) and "
-        "effective-date timing by 38 C.F.R. § 3.501(g)(7)). Month-scoped "
+        "effective-date timing by 38 C.F.R. § 3.501(i)(6) for veterans and "
+        "38 C.F.R. § 3.502(f) for surviving spouses). Month-scoped "
         "(resets to 0 in other months)."
     )
     reference = (

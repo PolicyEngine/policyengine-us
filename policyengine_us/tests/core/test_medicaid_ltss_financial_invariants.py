@@ -14023,6 +14023,363 @@ def test_batch13_ma_mn_mo_invariants():
         sim_r17_lev_rel,
     )
 
+    # Round-18 P1 #1-#7: SSDI sqrt()/colliding-slot/fork export, rolling $0,
+    # MA stay-anchored 6-mo deductible, MO exact rational equity, per-person
+    # monthly_age birthday month (incl. exact 19.0), and unwinding flag alone.
+    _s18_sq = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {2026: 50},
+                    "social_security_disability": {2026: "sqrt(4000000)"},
+                }
+            },
+            "households": {"h": {"members": ["a"], "state_code": {2026: "MN"}}},
+        }
+    )
+    _s18_sq_rel = reload_source_inputs(export_source_inputs(_s18_sq))
+    assert float(
+        _s18_sq_rel.calculate("social_security_disability", "2026")[0]
+    ) == pytest.approx(2_000.0, abs=0.01)
+
+    _s18_col = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {2026: 50},
+                    "social_security_disability": {
+                        "2026-01": "1000 + 1000",
+                        "2026": 12_000,
+                    },
+                }
+            },
+            "households": {"h": {"members": ["a"], "state_code": {2026: "MN"}}},
+        }
+    )
+    _s18_col_rel = reload_source_inputs(export_source_inputs(_s18_col))
+    assert float(
+        _s18_col_rel.calculate("social_security_disability", "2026")[0]
+    ) == pytest.approx(12_000.0, abs=0.01)
+
+    _s18_fk = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {2026: 50},
+                    "is_ssi_aged_blind_disabled": {2026: True},
+                    "social_security_disability": {"2026-10": 2_000},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {2026: "MN"}}},
+        }
+    )
+    _fk18_br = _s18_fk.get_branch("child_r18_exp")
+    _s18_fk.set_input("social_security_disability", "2026-10", [500.0])
+    _s18_fk.delete_arrays("social_security_disability", "2026")
+    _fk18_rel = reload_source_inputs(export_source_inputs(_fk18_br))
+    assert float(
+        _fk18_rel.calculate("medicaid_ltss_gross_unearned_income", "2026-10")[0]
+    ) == pytest.approx(2_000.0, abs=0.01)
+
+    _s18_rz = Simulation(
+        situation={
+            "people": {
+                "p0": {
+                    "age": {2026: 50},
+                    "is_ssi_aged_blind_disabled": {2026: True},
+                    "social_security_disability_reported": {
+                        "year:2026-10": 12_000,
+                        "year:2026-11": 0,
+                    },
+                },
+                "p1": {
+                    "age": {2026: 50},
+                    "is_ssi_aged_blind_disabled": {2026: True},
+                    "social_security_disability_reported": {"year:2026-10": 12_000},
+                },
+            },
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"], "state_code": {2026: "MN"}},
+                "h1": {"members": ["p1"], "state_code": {2026: "MN"}},
+            },
+        }
+    )
+    assert list(
+        _s18_rz.calculate("medicaid_ltss_gross_unearned_income", "2026-11")
+    ) == pytest.approx([0.0, 1_000.0], abs=0.01)
+
+    _s18_ma = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {2026: 75},
+                    "is_ssi_aged_blind_disabled": {2026: True},
+                    "medicaid_ltss_setting": {
+                        f"2026-{m:02d}": "INSTITUTIONAL" for m in range(1, 8)
+                    },
+                    "medicaid_ltss_waiver": {
+                        f"2026-{m:02d}": "NONE" for m in range(1, 8)
+                    },
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        f"2026-{m:02d}": 1 for m in range(1, 8)
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        f"2026-{m:02d}": 8_000.0 for m in range(1, 8)
+                    },
+                    "medicaid_ltss_cost_of_care": {
+                        f"2026-{m:02d}": 1_000.0 for m in range(1, 8)
+                    },
+                    "ma_medicaid_ltss_six_month_deductible_bills": {
+                        "2026-01": 0.0,
+                        "2026-02": 50_000.0,
+                        "2026-07": 0.0,
+                    },
+                    "medicaid_ltss_individual_countable_resources": {
+                        f"2026-{m:02d}": 1_000.0 for m in range(1, 8)
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {2026: "MA"}}},
+        }
+    )
+    assert [
+        bool(_s18_ma.calculate("is_medicaid_ltss_income_eligible", f"2026-{m:02d}")[0])
+        for m in (1, 2, 6, 7)
+    ] == [False, True, True, False]
+
+    _s18_mo_he = Simulation(
+        situation={
+            "people": {
+                "c": {
+                    "age": {2025: 15, 2026: 16},
+                    "is_ssi_aged_blind_disabled": {2025: True, 2026: True},
+                    "medicaid_ltss_setting": {
+                        "2025-12": "INSTITUTIONAL",
+                        "2026-01": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2025-12": "NONE", "2026-01": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2025-12": 1,
+                        "2026-01": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2025-12": 500.0,
+                        "2026-01": 500.0,
+                    },
+                    "medicaid_ltss_cost_of_care": {
+                        "2025-12": 2_000.0,
+                        "2026-01": 2_000.0,
+                    },
+                    "medicaid_ltss_individual_countable_resources": {
+                        "2025-12": 1_000.0,
+                        "2026-01": 10_000.0,
+                    },
+                    "medicaid_ltss_home_market_value_cents": {"2025-12": 73_000_001},
+                    "medicaid_ltss_home_ownership_share_numerator": {
+                        "2025-12": 73_000_001
+                    },
+                    "medicaid_ltss_home_ownership_share_denominator": {
+                        "2025-12": 73_000_002
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["c"]}},
+            "households": {
+                "h": {"members": ["c"], "state_code": {2025: "MO", 2026: "MO"}}
+            },
+        }
+    )
+    assert not bool(
+        _s18_mo_he.calculate("medicaid_ltss_csra_resource_eligible", "2026-01")[0]
+    )
+    assert not bool(
+        _s18_mo_he.calculate(
+            "is_medicaid_ltss_financial_threshold_eligible", "2026-01"
+        )[0]
+    )
+
+    _s18_mo_ma = Simulation(
+        situation={
+            "people": {
+                "c1904": {
+                    "is_ssi_aged_blind_disabled": {2026: True},
+                    "monthly_age": {
+                        "2026-05": 18.88,
+                        "2026-07": 19.04,
+                        "2026-08": 19.12,
+                    },
+                    "medicaid_ltss_setting": {
+                        "2026-05": "INSTITUTIONAL",
+                        "2026-06": "INSTITUTIONAL",
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {
+                        "2026-05": "NONE",
+                        "2026-06": "NONE",
+                        "2026-07": "NONE",
+                        "2026-08": "NONE",
+                    },
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-05": 1,
+                        "2026-06": 1,
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-05": 500.0,
+                        "2026-06": 500.0,
+                        "2026-07": 500.0,
+                        "2026-08": 500.0,
+                    },
+                    "medicaid_ltss_cost_of_care": {
+                        "2026-05": 2_000.0,
+                        "2026-06": 2_000.0,
+                        "2026-07": 2_000.0,
+                        "2026-08": 2_000.0,
+                    },
+                    "medicaid_ltss_individual_countable_resources": {
+                        "2026-05": 1_000.0,
+                        "2026-06": 1_000.0,
+                        "2026-07": 8_000.0,
+                        "2026-08": 8_000.0,
+                    },
+                },
+                "c1900": {
+                    "is_ssi_aged_blind_disabled": {2026: True},
+                    "monthly_age": {
+                        "2026-05": 18.84,
+                        "2026-07": 19.0,
+                        "2026-08": 19.08,
+                    },
+                    "medicaid_ltss_setting": {
+                        "2026-05": "INSTITUTIONAL",
+                        "2026-06": "INSTITUTIONAL",
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {
+                        "2026-05": "NONE",
+                        "2026-06": "NONE",
+                        "2026-07": "NONE",
+                        "2026-08": "NONE",
+                    },
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-05": 1,
+                        "2026-06": 1,
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-05": 500.0,
+                        "2026-06": 500.0,
+                        "2026-07": 500.0,
+                        "2026-08": 500.0,
+                    },
+                    "medicaid_ltss_cost_of_care": {
+                        "2026-05": 2_000.0,
+                        "2026-06": 2_000.0,
+                        "2026-07": 2_000.0,
+                        "2026-08": 2_000.0,
+                    },
+                    "medicaid_ltss_individual_countable_resources": {
+                        "2026-05": 1_000.0,
+                        "2026-06": 1_000.0,
+                        "2026-07": 8_000.0,
+                        "2026-08": 8_000.0,
+                    },
+                },
+                "other": {"monthly_age": {"2026-06": 70.0}},
+            },
+            "marital_units": {
+                "m1": {"members": ["c1904"]},
+                "m2": {"members": ["c1900"]},
+                "m3": {"members": ["other"]},
+            },
+            "households": {
+                "h1": {"members": ["c1904"], "state_code": {2026: "MO"}},
+                "h2": {"members": ["c1900"], "state_code": {2026: "MO"}},
+                "h3": {"members": ["other"], "state_code": {2026: "MO"}},
+            },
+        }
+    )
+    assert list(
+        _s18_mo_ma.calculate("medicaid_ltss_csra_resource_eligible", "2026-07")[
+            :2
+        ].astype(bool)
+    ) == [True, True]
+    assert list(
+        _s18_mo_ma.calculate("medicaid_ltss_csra_resource_eligible", "2026-08")[
+            :2
+        ].astype(bool)
+    ) == [False, False]
+
+    from policyengine_core import periods as _pe_r18
+    from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.is_medicaid_ltss_income_eligible import (
+        mo_child_has_active_cec as _mo_cec_r18,
+    )
+
+    _s18_mo_unw = Simulation(
+        situation={
+            "people": {
+                "c": {
+                    "age": {2023: 15, 2024: 16},
+                    "is_ssi_aged_blind_disabled": {2023: True, 2024: True},
+                    "medicaid_ltss_setting": {
+                        "2023-12": "INSTITUTIONAL",
+                        "2024-01": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2023-12": "NONE", "2024-01": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2023-12": 1,
+                        "2024-01": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2023-12": 500.0,
+                        "2024-01": 500.0,
+                    },
+                    "medicaid_ltss_cost_of_care": {
+                        "2023-12": 2_000.0,
+                        "2024-01": 2_000.0,
+                    },
+                    "medicaid_ltss_individual_countable_resources": {
+                        "2023-12": 10_000.0,
+                        "2024-01": 10_000.0,
+                    },
+                    "mo_medicaid_ltss_pre_2024_unwinding_enrolled": {"2023-12": True},
+                }
+            },
+            "marital_units": {"m": {"members": ["c"]}},
+            "households": {
+                "h": {"members": ["c"], "state_code": {2023: "MO", 2024: "MO"}}
+            },
+        }
+    )
+    assert not bool(
+        _mo_cec_r18(
+            _s18_mo_unw.populations["person"],
+            _pe_r18.period("2024-01"),
+            _s18_mo_unw.tax_benefit_system.parameters,
+        )[0]
+    )
+    del (
+        _s18_sq,
+        _s18_sq_rel,
+        _s18_col,
+        _s18_col_rel,
+        _s18_fk,
+        _fk18_br,
+        _fk18_rel,
+        _s18_rz,
+        _s18_ma,
+        _s18_mo_he,
+        _s18_mo_ma,
+        _s18_mo_unw,
+    )
+
     del (
         sim_r13_rew,
         sim_r13_mo_old,

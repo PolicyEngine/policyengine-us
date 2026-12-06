@@ -11,10 +11,11 @@ class ma_medicaid_ltss_is_month_of_separation_from_parents(Variable):
         "Whether an unmarried Massachusetts institutional applicant under age "
         "18 is in the calendar month of admission/separation from the parental "
         "home. Under M.G.L. c. 118E § 25 (disregarding parental income and "
-        "resources for institutionalized minors regardless of the 130 CMR "
-        "520.002(B)(3) administrative calendar-month lag; logged as "
-        "us-ma:medicaid-ltss-separation-month-minor-parental-deeming), the "
-        "screen follows the statute and continues routing the minor to "
+        "resource deeming for institutionalized minors while still counting "
+        "income and assets actually contributed by a parent, regardless of the "
+        "130 CMR 520.002(B)(3) administrative calendar-month lag; logged as "
+        "us-ma:medicaid-ltss-separation-month-parental-deeming), the screen "
+        "follows the statute and continues routing the minor to "
         "INSTITUTIONAL_MEDICALLY_NEEDY. Resets to False in unspecified months."
     )
     reference = (
