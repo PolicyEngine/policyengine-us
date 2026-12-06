@@ -1,0 +1,59 @@
+- name: Case 1, a dependent student's own adjusted gross income plus untaxed income.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        tax_exempt_interest_income: 3_000
+      person2:
+        age: 19
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        dependent_adjusted_gross_income: 8_000
+        traditional_ira_deduction: 500
+        tax_exempt_interest_income: 200
+  output:
+    # The head is not a dependent student; the student has 8,000 + 500 + 200.
+    pell_grant_dependent_available_income: [0, 8_700]
+
+- name: Case 2, a dependent student's negative adjusted gross income stays negative.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      person2:
+        age: 20
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        dependent_adjusted_gross_income: -2_000
+        tax_exempt_pension_income: 500
+  output:
+    # -2,000 + 500
+    pell_grant_dependent_available_income: [0, -1_500]
+
+- name: Case 3, dependent student income stays an input before the Student Aid Index applies.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      person2:
+        age: 19
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        dependent_adjusted_gross_income: 8_000
+  output:
+    pell_grant_dependent_available_income: [0, 0]
