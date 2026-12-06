@@ -1,0 +1,100 @@
+description: Massachusetts publishes this maximum monthly income at 50% of state median income for Child Care Financial Assistance.
+# Zero denotes a size or fiscal year with no published amount in the table.
+0:
+  2021-10-01: 0
+1:
+  2021-10-01: 0
+  2023-10-01: 3_416
+  2024-10-01: 0
+2:
+  2021-10-01: 3_719
+  2022-10-01: 3_852
+  2023-10-01: 4_122
+  2024-10-01: 4_468
+  2025-10-01: 4_702
+  2026-10-01: 4_866
+  2027-10-01: 0
+3:
+  2021-10-01: 4_594
+  2022-10-01: 4_758
+  2023-10-01: 5_092
+  2024-10-01: 5_519
+  2025-10-01: 5_808
+  2026-10-01: 6_011
+  2027-10-01: 0
+4:
+  2021-10-01: 5_469
+  2022-10-01: 5_664
+  2023-10-01: 6_062
+  2024-10-01: 6_570
+  2025-10-01: 6_915
+  2026-10-01: 7_156
+  2027-10-01: 0
+5:
+  2021-10-01: 6_344
+  2022-10-01: 6_570
+  2023-10-01: 7_032
+  2024-10-01: 7_621
+  2025-10-01: 8_021
+  2026-10-01: 8_301
+  2027-10-01: 0
+6:
+  2021-10-01: 0
+  2025-10-01: 9_128
+  2026-10-01: 9_446
+  2027-10-01: 0
+7:
+  2021-10-01: 0
+  2025-10-01: 9_335
+  2026-10-01: 9_661
+  2027-10-01: 0
+8:
+  2021-10-01: 0
+  2025-10-01: 9_542
+  2026-10-01: 9_876
+  2027-10-01: 0
+9:
+  2021-10-01: 0
+  2025-10-01: 9_750
+  2026-10-01: 10_090
+  2027-10-01: 0
+10:
+  2021-10-01: 0
+  2025-10-01: 9_957
+  2026-10-01: 10_305
+  2027-10-01: 0
+11:
+  2021-10-01: 0
+  2025-10-01: 10_165
+  2026-10-01: 10_520
+  2027-10-01: 0
+12:
+  2021-10-01: 0
+  2025-10-01: 10_372
+  2026-10-01: 10_734
+  2027-10-01: 0
+
+metadata:
+  propagate_metadata_to_children: true
+  label: Massachusetts CCFA monthly income limit at 50% SMI
+  unit: currency-USD
+  period: month
+  breakdown:
+    - range(0, 13)
+  breakdown_labels:
+    - Family size
+  reference:
+    - title: "FFY 2022–2024 CCDF State Plan #page 85-86"
+      href: https://www.mass.gov/doc/department-of-early-education-and-care-child-care-and-development-fund-state-plan-2022-2024-updated-82922/download#page=85
+    - title: "FFY 2022–2024 CCDF State Plan, Amendment 3 #page 61-62"
+      href: https://www.mass.gov/doc/ma-eec-ccdf-state-plan-fy-2022-2024-amend-3/download#page=61
+    - title: FFY 2022–2024 CCDF State Plan, Amendment 4
+      href: https://www.mass.gov/doc/ma-eec-ccdf-state-plan-fy-2022-2024-amend-4/download#page=62
+    - title: FFY 2025–2027 CCDF State Plan
+      href: https://www.mass.gov/doc/20241108-approved-2025-2027-ccdf-state-plan/download#page=30
+    - title: EEC Contracted Provider Core Services Training, May 2025
+      href: https://www.mass.gov/doc/financial-assistance-policy-slide-deck/download#page=23
+    - title: EEC FY2026 Parent Fee Workbook, SMI CHART sheet
+      href: https://www.mass.gov/doc/parent-fee-chart-fy2026/download
+    - title: EEC FY2027 Income Eligibility Table
+      href: https://www.mass.gov/doc/fy27-smi-chart/download#page=1
