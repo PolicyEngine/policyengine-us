@@ -794,28 +794,26 @@ class medicaid_ltss_home_equity_eligible(Variable):
             )
             hv_preserve_arr = np.broadcast_to(hv_preserve_f32, hv_arr.shape)
             enc_preserve_arr = np.broadcast_to(enc_preserve_f32, enc_arr.shape)
-            hv_probe64, hv_probe_fracs = (
-                _probe_exact_formula_fractions(
+            if np.any(hv_preserve_arr):
+                hv_probe64, hv_probe_fracs = _probe_exact_formula_fractions(
                     person,
                     period,
                     parameters,
                     "medicaid_ltss_home_market_value",
                     hv_arr,
                 )
-                if np.any(hv_preserve_arr)
-                else (None, None)
-            )
-            enc_probe64, enc_probe_fracs = (
-                _probe_exact_formula_fractions(
+            else:
+                hv_probe64, hv_probe_fracs = (None, None)
+            if np.any(enc_preserve_arr):
+                enc_probe64, enc_probe_fracs = _probe_exact_formula_fractions(
                     person,
                     period,
                     parameters,
                     "medicaid_ltss_home_encumbrances",
                     enc_arr,
                 )
-                if np.any(enc_preserve_arr)
-                else (None, None)
-            )
+            else:
+                enc_probe64, enc_probe_fracs = (None, None)
             for idx in np.flatnonzero(use_exact_fraction):
                 if is_de_arr[idx]:
                     unit_members = np.flatnonzero(mu_ids == mu_ids[idx])

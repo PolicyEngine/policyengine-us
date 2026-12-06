@@ -475,8 +475,12 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             if ssi_u_obj.get_formula(pe_period(f"{yr_num}-{m:02d}")) is not None:
                 ssi_u_formula_ov_months[m - 1] = True
     ssi_u_opaque_months = ssi_u_direct_months | ssi_u_formula_ov_months
-    ssi_u_direct_any = bool(np.any(ssi_u_opaque_months))
-    ssi_u_direct_all = bool(np.all(ssi_u_opaque_months))
+    ssi_u_direct_any = False
+    if np.any(ssi_u_opaque_months):
+        ssi_u_direct_any = True
+    ssi_u_direct_all = False
+    if np.all(ssi_u_opaque_months):
+        ssi_u_direct_all = True
     ssi_u_base_unmodified = _is_unmodified_baseline("ssi_unearned_income", year)
     n_people_az = len(np.asarray(state))
     ssi_u_direct_row_mask = np.zeros(n_people_az, dtype=bool)
@@ -731,6 +735,9 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         resolved_ssi_u_adds_per_m, resolved_ssi_u_adds = _resolve_adds_by_month(
             raw_ssi_u_adds, ssi_u_is_monthly_def
         )
+    ssi_u_all_formula_ov = False
+    if np.all(ssi_u_formula_ov_months):
+        ssi_u_all_formula_ov = True
     ssi_u_reformed_adds = (
         ssi_u_overridden
         and not ssi_u_direct_all
@@ -743,7 +750,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             ssi_u_obj.get_formula(year) is None
             or (
                 getattr(ssi_u_obj, "definition_period", None) == MONTH
-                and not bool(np.all(ssi_u_formula_ov_months))
+                and not ssi_u_all_formula_ov
             )
         )
         and resolved_ssi_u_adds is not None
@@ -753,9 +760,9 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     ssi_u_opaque_row = ssi_u_opaque | (
         ssi_u_partial_year_direct & ssi_u_direct_row_mask
     )
-    need_unearned_sources = (
-        not ssi_u_reformed_adds and not ssi_u_opaque and np.any(used_annual_unearned)
-    )
+    need_unearned_sources = False
+    if not ssi_u_reformed_adds and not ssi_u_opaque and np.any(used_annual_unearned):
+        need_unearned_sources = True
     unearned_sources_list = (
         parameters(year).gov.ssa.ssi.income.sources.unearned
         if need_unearned_sources
@@ -1303,9 +1310,11 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         se_sum = np.zeros_like(earned, dtype=np.float64)
         tn_nm_non_se_sum = np.zeros_like(earned, dtype=np.float64)
         tn_nm_se_sum = np.zeros_like(earned, dtype=np.float64)
-        has_tn_nm_earned = np.any(
+        has_tn_nm_earned = False
+        if np.any(
             in_used_annual_earned & ((state == states.TN) | (state == states.NM))
-        )
+        ):
+            has_tn_nm_earned = True
         for source in earned_sources:
             if source in tbs_vars:
                 val = _exact_annual_64(source)
@@ -1509,9 +1518,11 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     if np.any(in_used_annual_unearned):
         in_unearned_sum = np.zeros_like(unearned, dtype=np.float64)
         tn_nm_unearned_sum = np.zeros_like(unearned, dtype=np.float64)
-        has_tn_nm = np.any(
+        has_tn_nm = False
+        if np.any(
             in_used_annual_unearned & ((state == states.TN) | (state == states.NM))
-        )
+        ):
+            has_tn_nm = True
         ssi_u_override_mask = _ssi_direct_override_mask("ssi_unearned_income", year)
         if np.any(in_used_annual_unearned & (~ssi_u_override_mask)):
             unearned_sources = parameters(year).gov.ssa.ssi.income.sources.unearned
@@ -1678,7 +1689,9 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         earned_sources = parameters(year).gov.ssa.ssi.income.sources.earned
         az_all_earned_vars = all(source in tbs_vars for source in earned_sources)
         az_ssi_e_override_mask = _ssi_direct_override_mask("ssi_earned_income", year)
-        az_ssi_e_any_overridden = bool(np.any(az_ssi_e_override_mask))
+        az_ssi_e_any_overridden = False
+        if np.any(az_ssi_e_override_mask):
+            az_ssi_e_any_overridden = True
         az_p_se = parameters(year).gov.irs.self_employment
         az_nese_factor = 1.0 - 0.5 * (
             float(az_p_se.rate.social_security) + float(az_p_se.rate.medicare)
@@ -1950,11 +1963,11 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             leaf_12 = np.broadcast_to(leaf_val[None, :], (12, n_people)).copy()
             return leaf_12, src_ent
 
-        az_need_unearned_sources = bool(
-            np.any(
-                (state == states.AZ) & used_annual_unearned & (~ssi_u_direct_row_mask)
-            )
-        )
+        az_need_unearned_sources = False
+        if np.any(
+            (state == states.AZ) & used_annual_unearned & (~ssi_u_direct_row_mask)
+        ):
+            az_need_unearned_sources = True
         if not ssi_u_opaque and az_all_unearned_supported and az_need_unearned_sources:
             ssi_u_is_monthly = (
                 ssi_u_obj is not None
@@ -2266,20 +2279,17 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     # monthly interest/dividend report or override) or the annual stream was
     # removed from SSI unearned sources, do not deduct annual interest or
     # dividends that were never included in gross unearned income.
+    _has_az_state = False
+    if np.any(state == states.AZ):
+        _has_az_state = True
     az_skip_annual_interest = (
         (az_rep_interest == -1)
-        & (
-            (not direct_interest_override)
-            or (np.any(state == states.AZ) and _int_ret_none)
-        )
+        & ((not direct_interest_override) or (_has_az_state and _int_ret_none))
         & (direct_unearned_override | ssi_u_opaque_row | (not interest_in_ssi_sources))
     )
     az_skip_annual_dividend = (
         (az_rep_dividend == -1)
-        & (
-            (not direct_dividend_override)
-            or (np.any(state == states.AZ) and _div_ret_none)
-        )
+        & ((not direct_dividend_override) or (_has_az_state and _div_ret_none))
         & (direct_unearned_override | ssi_u_opaque_row | (not dividend_in_ssi_sources))
     )
     az_interest_raw = where(

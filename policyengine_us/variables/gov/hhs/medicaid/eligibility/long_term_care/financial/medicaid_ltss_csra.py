@@ -717,11 +717,12 @@ def _apply_precision_residual64(person, period, raw_val, var_name, parameters=No
     snapped = np.where(
         np.abs(exact64 - rounded2) <= 1e-5, rounded2, np.round(exact64, 6)
     )
-    formula_exact64 = (
-        _probe_exact_formula64(person, period, parameters, var_name, val_f32)
-        if np.any(preserve_exact_f32)
-        else val_f32.astype(np.float64)
-    )
+    if np.any(preserve_exact_f32):
+        formula_exact64 = _probe_exact_formula64(
+            person, period, parameters, var_name, val_f32
+        )
+    else:
+        formula_exact64 = val_f32.astype(np.float64)
     exact_zero_in = exact_zero_ok & (res_f32 == 0.0)
     return np.where(
         res_valid,
@@ -2515,17 +2516,16 @@ def _compute_batch4_csra_exact64(person, period, parameters):
         & ~(has_prior_override & (~is_initial))
         & (~settled_by_history)
     )
-    snap_arr = (
-        _resolve_snapshot_exact64(
+    if np.any(needs_cur_snap):
+        snap_arr = _resolve_snapshot_exact64(
             person,
             period,
             parameters,
             fallback_arr=None,
             active_rows=needs_cur_snap,
         )
-        if np.any(needs_cur_snap)
-        else np.zeros(n_people, dtype=np.float64)
-    )
+    else:
+        snap_arr = np.zeros(n_people, dtype=np.float64)
     modern64 = np.minimum(
         np.maximum(
             snap_arr * float(p.federal.csra.snapshot_share),
@@ -2679,11 +2679,10 @@ class medicaid_ltss_csra(Variable):
         # Batch 4 before other states' Core snapshot read so mixed AZ/TX batches
         # probe a reformed snapshot formula strictly once and share the cached
         # result.
-        batch4_allowance = (
-            _compute_batch4_csra_exact64(person, period, parameters)
-            if np.any(batch4_preserve & has_spouse & (~nm_pre_1989) & (~az_pre_1989))
-            else np.zeros(person.count, dtype=np.float64)
-        )
+        if np.any(batch4_preserve & has_spouse & (~nm_pre_1989) & (~az_pre_1989)):
+            batch4_allowance = _compute_batch4_csra_exact64(person, period, parameters)
+        else:
+            batch4_allowance = np.zeros(person.count, dtype=np.float64)
         need_first_snapshot = has_spouse & ~(
             batch4_preserve | washington | florida | georgia | colorado | nj_pre_1989
         )

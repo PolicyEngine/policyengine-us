@@ -360,13 +360,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     np.round(csra_ex64, 6),
                 )
                 csra_exact_zero = (csra_zero_ok & (csra_lo == 0.0)) | csra_preserve_f32
-                csra_p64 = (
-                    _probe_exact_formula64(
+                if np.any(csra_preserve_f32):
+                    csra_p64 = _probe_exact_formula64(
                         person, period, parameters, "medicaid_ltss_csra", csra_f32
                     )
-                    if np.any(csra_preserve_f32)
-                    else csra_f32.astype(np.float64)
-                )
+                else:
+                    csra_p64 = csra_f32.astype(np.float64)
                 b4_csra_exact_mask = is_batch4_state & (csra_lo_valid | csra_exact_zero)
                 csra_u64 = np.where(
                     is_batch4_state & csra_lo_valid,
@@ -1081,17 +1080,16 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             )
         )
         await_has_exact_zero = (await_zero_ok & (await_lo == 0.0)) | await_preserve_f32
-        await_formula64 = (
-            _probe_exact_formula64(
+        if np.any(await_preserve_f32):
+            await_formula64 = _probe_exact_formula64(
                 person,
                 period,
                 parameters,
                 "medicaid_ltss_csra_resources_awaiting_transfer",
                 raw_awaiting_f32,
             )
-            if np.any(await_preserve_f32)
-            else None
-        )
+        else:
+            await_formula64 = None
         raw_awaiting_exact = _apply_precision_residual(
             raw_awaiting_f32,
             await_lo,
