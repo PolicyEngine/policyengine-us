@@ -12,11 +12,15 @@ class mo_medicaid_ltss_continuous_eligibility_surplus_cap(Variable):
         "Optional monthly ceiling recording an already-established vendor "
         "surplus during a child's 12-month Continuous Eligibility for Children "
         "(CEC) period under age 19 (42 C.F.R. § 435.926; CMS SHO 23-004 p. 5 "
-        "n. 15; MO DSS MHABD Manual § 0815.030.20). When -1 (default), the "
-        "screen automatically looks back across earlier eligible months within "
-        "the child's continuous institutional stay (up to 11 prior months) and "
-        "prevents an income increase from raising the child's vendor surplus "
-        "above the lowest prior eligible surplus in that continuous period."
+        "n. 15; MO DSS MHABD Manual § 0815.030.20; SPA MO-24-0001 p. 8). The "
+        "screen always scans the child's continuous Missouri institutional "
+        "stay (bounded by the actual stay start, without a 60-month cap) to "
+        "anchor each 12-month CEC window at the first qualifying Missouri "
+        "month and combines any explicit non-negative monthly ceiling with "
+        "that historical window (taking the minimum so verified downward "
+        "surplus decreases persist across the remaining months of the window "
+        "until renewal). Leave at -1 (default) when no separate explicit "
+        "ceiling is supplied."
     )
     reference = (
         "https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0815-000-00/0815-030-00/0815-030-20/",

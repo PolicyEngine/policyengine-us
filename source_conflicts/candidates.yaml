@@ -22685,18 +22685,21 @@ candidates:
   question: Do two institutionalized Missouri ABD spouses pool resources under the $12,591 couple limit only when both are categorically eligible and sharing the same room in the same institution (with the more advantageous individual budget preserved under 42 C.F.R. section 435.602(a)(2)(iv) and CMS MACPro Non-MAGI Methodologies IG p. 5), or also when residing in separate facilities under Missouri's 209(b) authority (42 C.F.R. section 435.602(b), Mo. Rev. Stat. section 208.010.1, MO DSS IM-21, and Appendix K p. 4)?
   sources:
   - kind: regulation
-    citation: 42 C.F.R. section 435.602(a)(2)(iv) and (b), 42 U.S.C. section 1382c(f)(1), and CMS MACPro Non-MAGI Methodologies IG p. 5 (same-room institutional couple election and 209(b) January 1972 plan exception)
+    citation: 42 C.F.R. section 435.602(a)(2)(iv) and (b), 42 U.S.C. section 1382c(f)(1), Approved SPA MO-23-0030 section C.5 (p. 7, leaving more-restrictive relative financial responsibility unchecked), and CMS MACPro Non-MAGI Methodologies IG p. 5
     url: https://www.ecfr.gov/current/title-42/section-435.602
   - kind: statute
-    citation: Mo. Rev. Stat. section 208.010.1 (treating separation for medical care as living together)
+    citation: Mo. Rev. Stat. section 208.010.1 (medical-separation language enacted in 1981 per Palmer v. Missouri Division of Family Services, 793 S.W.2d 354 (Mo. Ct. App. 1990), post-dating the January 1, 1972 209(b) baseline)
     url: https://revisor.mo.gov/main/OneSection.aspx?section=208.010
+  - kind: guidance
+    citation: Palmer v. Missouri Division of Family Services, 793 S.W.2d 354 (Mo. Ct. App. 1990), and Approved SPA MO-23-0030 section C.5 (p. 7)
+    url: https://www.medicaid.gov/sites/default/files/2024-01/MO-23-0030.pdf#page=7
   - kind: manual
     citation: MO DSS IM-21 (2004) and MHABD Manual Appendix K p. 4 (couple budgeting when both institutionalized spouses apply)
     url: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_04/im21_04.html
   readings:
-    statute: Under 42 C.F.R. section 435.602(a)(2)(iv) and CMS MACPro Non-MAGI Methodologies IG p. 5, the default federal rule considers two categorically eligible institutionalized ABD spouses as living together or separately only when sharing the same room in the same institution (preserving the more advantageous $6,295.50 individual budget when individual inventories are verified). Section 435.602(b) allows a 209(b) state to apply broader spousal financial responsibility only to the extent authorized by its January 1, 1972 state plan; pending archival verification of Missouri's January 1972 state plan text, PolicyEngine US applies the verified federal section 435.602(a)(2)(iv) same-room rule.
-    other: Mo. Rev. Stat. section 208.010.1 treats separation for medical care as living together, and MO DSS IM-21 and Appendix K p. 4 direct couple resource budgeting ($12,591 in FY 2027) when both institutionalized spouses apply without restricting to same-room couples; whether Missouri's January 1, 1972 209(b) plan baseline authorized separate-facility couple pooling remains unverified in publicly available digitized sources.
-  example: Two Missouri institutionalized ABD spouses in separate facilities with $7,000 and $0 in individual resources are tested separately against the $6,295.50 individual limit under the verified federal section 435.602(a)(2)(iv) default (so the $7,000 spouse fails), whereas pooling under the $12,591 couple limit applies when both spouses are categorically eligible ABD institutional applicants and mo_medicaid_ltss_spouses_share_same_room is True (subject to archival verification of Missouri's January 1, 1972 209(b) plan under section 435.602(b)).
+    statute: Under 42 C.F.R. section 435.602(a)(2)(iv) and CMS MACPro Non-MAGI Methodologies IG p. 5, the default federal rule considers two categorically eligible institutionalized ABD spouses as living together or separately only when sharing the same room in the same institution (preserving the more advantageous $6,295.50 individual budget when individual inventories are verified). Section 435.602(b) allows a 209(b) state to apply broader spousal financial responsibility only to the extent authorized by its January 1, 1972 state plan; Palmer v. Missouri Division of Family Services, 793 S.W.2d 354 (Mo. Ct. App. 1990), dates the medical-separation language in Mo. Rev. Stat. section 208.010.1 to 1981 (post-1972), and Missouri's current Approved SPA MO-23-0030 section C.5 (p. 7) leaves the more-restrictive relative-responsibility box unchecked, directly confirming the federal section 435.602(a)(2)(iv) default.
+    other: Mo. Rev. Stat. section 208.010.1 treats separation for medical care as living together, and MO DSS IM-21 and Appendix K p. 4 direct couple resource budgeting ($12,591 in FY 2027) when both institutionalized spouses apply without restricting to same-room couples.
+  example: Two Missouri institutionalized ABD spouses in separate facilities with $7,000 and $0 in individual resources are tested separately against the $6,295.50 individual limit under the federal section 435.602(a)(2)(iv) default confirmed by Palmer (1990) and Approved SPA MO-23-0030 section C.5 (so the $7,000 spouse fails), whereas pooling under the $12,591 couple limit applies when both spouses are categorically eligible ABD institutional applicants and mo_medicaid_ltss_spouses_share_same_room is True.
   pe_us:
     follows: statute
     code:
@@ -22705,7 +22708,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11808
   state: ruled
-  note: Pending archival verification of Missouri's January 1, 1972 209(b) state plan under 42 C.F.R. section 435.602(b) (against Mo. Rev. Stat. section 208.010.1 and MO DSS IM-21), PolicyEngine US follows the verified federal section 435.602(a)(2)(iv) same-room institutional couple rule and preserves the more advantageous individual budget.
+  note: Both Palmer v. Missouri Division of Family Services, 793 S.W.2d 354 (Mo. Ct. App. 1990) (dating Mo. Rev. Stat. section 208.010.1's medical-separation clause to 1981, after the January 1, 1972 209(b) baseline) and Approved SPA MO-23-0030 section C.5 (p. 7, leaving more-restrictive financial responsibility of relatives unchecked) confirm that PolicyEngine US follows the federal 42 C.F.R. section 435.602(a)(2)(iv) same-room institutional couple rule and preserves the more advantageous individual budget.
 - id: us-mn:medicaid-ltss-garnished-child-support-overlap-cap
   program: medicaid-ltss
   years:
@@ -22784,3 +22787,29 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11808
   state: ruled
   note: Incorporated federal SSI statutory/regulatory order (42 U.S.C. section 1382a(b)(4)(B)(i)-(iii) — clause (i) $780/year [$65/month], clause (ii) IRWE, clause (iii) one-half remainder — and 20 C.F.R. section 416.1112(c)(6)) governs over the conflicting narrative sentence in MN DHS EPM section 2.3.3.3.2.2.
+- id: us-mn:medicaid-ltss-improved-va-pension-allowance
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a single veteran (or surviving spouse without a spouse or child) residing in a Minnesota facility outside the federal $90 nursing-facility reduction under 38 U.S.C. section 5503(d) (such as an ICF/IID or Medicaid-certified state Veterans Home receiving VA per diem), does Minn. Stat. section 256B.0575 subd. 1(a)(1) deduct the greater of the standard PNA ($132) or the full improved VA pension received, or does MN DHS EPM section 2.4.2.5.1 cap the Veteran's Improved Pension allowance at $90?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. section 256B.0575 subd. 1(a)(1) and 38 U.S.C. section 5503(d) (deducting the personal needs allowance under section 256B.35 or the amount of an improved pension received from the VA, whichever amount is greater)
+    url: https://www.revisor.mn.gov/statutes/cite/256B.0575
+  - kind: manual
+    citation: MN DHS Eligibility Policy Manual section 2.4.2.5.1 (Veteran's Improved Pension described as a $90 allowance)
+    url: https://hcopub.dhs.state.mn.us/epm/2_4_2_5_1.htm
+  readings:
+    statute: Minn. Stat. section 256B.0575 subd. 1(a)(1) mandates deducting the section 256B.35 personal needs allowance ($132 in 2026) or, for a veteran without a spouse or child (or a surviving spouse without a child), the amount of an improved pension received from the VA, whichever amount is greater; in an ICF/IID or Medicaid-certified state Veterans Home receiving VA per diem exempt from 38 U.S.C. section 5503(d)'s $90 reduction, the full unreduced improved VA pension exceeds $132 and governs.
+    other: MN DHS EPM section 2.4.2.5.1 states only that a $90 veteran's improved pension is available without accounting for higher unreduced improved VA pensions received in facilities outside 38 U.S.C. section 5503(d)'s nursing-facility cap.
+  example: A qualifying single veteran in a Minnesota Medicaid-certified state Veterans Home receiving VA per diem (or ICF/IID) with $1,450 gross income including an $850 unreduced improved VA pension and $1,000 care cost has $1,450 - $850 = $600 spenddown under Minn. Stat. section 256B.0575 subd. 1(a)(1) (PASS), whereas capping the allowance at $90 (leaving the $132 standard PNA) yields $1,318 > $1,000 (FAIL).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/mn_medicaid_ltss_is_state_veterans_home.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11808
+  state: ruled
+  note: Statutory Minn. Stat. section 256B.0575 subd. 1(a)(1) (greater of the standard PNA or the full improved VA pension received when outside 38 U.S.C. section 5503(d)'s $90 nursing-facility reduction) governs over MN DHS EPM section 2.4.2.5.1's $90-only summary.

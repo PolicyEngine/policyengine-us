@@ -29,14 +29,23 @@ def mo_child_has_active_cec(person, period, parameters):
     min_set_p = min(set_in_ps) if set_in_ps else None
     spell_len = np.zeros(person.count, dtype=np.int64)
     still = cand.copy()
-    for off in range(1, 61):
+    _max_walk_c = 240
+    if min_set_p is not None:
+        _span_c = (
+            (period.start.year - min_set_p.start.year) * 12
+            + (period.start.month - min_set_p.start.month)
+            + 1
+        )
+        _max_walk_c = max(1, min(int(_span_c), 240))
+    for off in range(1, _max_walk_c + 1):
         if not np.any(still):
             break
         p_off = period.offset(-off, "month")
         if min_set_p is not None and p_off < min_set_p:
             break
+        st_off = person.household("state_code", p_off)
         s_off = person("medicaid_ltss_setting", p_off)
-        in_l = still & (s_off == settings.INSTITUTIONAL)
+        in_l = still & (st_off == states.MO) & (s_off == settings.INSTITUTIONAL)
         spell_len = np.where(in_l, off, spell_len)
         still = in_l
     max_len = int(np.max(spell_len)) if person.count > 0 else 0
@@ -4080,9 +4089,16 @@ class is_medicaid_ltss_income_eligible(Variable):
         def _ma_employer_wages_at(p_eval, earned_eff64):
             # 26 U.S.C. § 3102: employer FICA withholding (6.2% OASDI, 1.45%
             # Medicare, 0.9% Additional Medicare over $200k YTD) applies only
-            # to employer wages, not net self-employment income (SECA) — even
-            # when monthly gross work income is supplied through
-            # medicaid_ltss_reported_gross_earned_income alongside annual SE.
+            # to employer wages, not net self-employment income (SECA). When
+            # monthly gross work income is explicitly reported alongside annual
+            # employment_income and annual SE/SSTB earned in other months,
+            # avoid wiping out employee wages by subtracting 1/12 of annual SE
+            # unless the monthly total includes the monthly SE share.
+            emp_ann = np.maximum(
+                _recover_cents(person("employment_income", p_eval.this_year)),
+                0.0,
+            )
+            emp_mo = emp_ann / float(MONTHS_IN_YEAR)
             se_ann = np.maximum(
                 _recover_cents(person("self_employment_income", p_eval.this_year)),
                 0.0,
@@ -4091,7 +4107,37 @@ class is_medicaid_ltss_income_eligible(Variable):
                 0.0,
             )
             se_mo = se_ann / float(MONTHS_IN_YEAR)
-            return np.maximum(earned_eff64 - se_mo, 0.0)
+            rep_e_p = np.asarray(
+                person("medicaid_ltss_reported_gross_earned_income", p_eval),
+                dtype=np.float64,
+            )
+            ov_e_p = np.asarray(
+                person("medicaid_ltss_gross_earned_income_override", p_eval),
+                dtype=np.float64,
+            )
+            is_explicit_e = (rep_e_p >= 0.0) | (ov_e_p >= 0.0)
+            explicit_wages = np.where(
+                se_ann <= 0.0,
+                earned_eff64,
+                np.where(
+                    emp_ann <= 0.0,
+                    np.maximum(earned_eff64 - se_mo, 0.0),
+                    np.where(
+                        np.abs(earned_eff64 - (emp_mo + se_mo)) <= 1.0,
+                        np.minimum(earned_eff64, emp_mo),
+                        np.where(
+                            earned_eff64 <= emp_ann + 1e-6,
+                            earned_eff64,
+                            np.maximum(earned_eff64 - se_mo, emp_mo),
+                        ),
+                    ),
+                ),
+            )
+            return np.where(
+                is_explicit_e,
+                explicit_wages,
+                np.maximum(earned_eff64 - se_mo, 0.0),
+            )
 
         ma_cur_emp_wages64 = _ma_employer_wages_at(period, cur_mn_earned64)
         ma_ytd_prior_earned64 = np.zeros(person.count, dtype=np.float64)
@@ -4133,11 +4179,19 @@ class is_medicaid_ltss_income_eligible(Variable):
         ma_addl_med_taxable = np.maximum(
             ma_prior_ytd64 + ma_cur_emp_wages64 - ma_addl_med_thr, 0.0
         ) - np.maximum(ma_prior_ytd64 - ma_addl_med_thr, 0.0)
+
+        # 26 U.S.C. § 3102 / 26 C.F.R. § 31.3102-1 / IRS Pub. 15: round each
+        # employer FICA withholding component to the nearest cent.
+        def _round_cent(arr64):
+            return np.floor(arr64 * 100.0 + 0.5 + 1e-9) / 100.0
+
         ma_default_fica64 = (
-            np.minimum(ma_cur_emp_wages64, ma_ss_cap_rem)
-            * float(p_fica_ma.social_security.rate.employee)
-            + ma_cur_emp_wages64 * float(p_fica_ma.medicare.rate.employee)
-            + ma_addl_med_taxable * ma_addl_med_rate
+            _round_cent(
+                np.minimum(ma_cur_emp_wages64, ma_ss_cap_rem)
+                * float(p_fica_ma.social_security.rate.employee)
+            )
+            + _round_cent(ma_cur_emp_wages64 * float(p_fica_ma.medicare.rate.employee))
+            + _round_cent(ma_addl_med_taxable * ma_addl_med_rate)
         )
         ma_withhold64 = np.where(
             ~cur_b11_ov_active,
@@ -4157,14 +4211,16 @@ class is_medicaid_ltss_income_eligible(Variable):
             ),
             0.0,
         )
-        # 130 CMR 520.015(A): the income of any individual who is an SSI
-        # recipient is noncountable in full.
-        ma_ssi_amt64 = _recover_cents(
-            max_(person("medicaid_ltss_ssi_income", period), 0)
+        # 130 CMR 520.015(A): the income of any individual who is a verified
+        # SSI or EAEDC recipient is noncountable in full.
+        from policyengine_us.tools.ltss_mn_inputs import (
+            ma_verified_ssi_and_eaedc_flags,
         )
-        ma_is_ssi_recipient = (ma_ssi_amt64 > 0.0) | receives_ssi_for_period(
+
+        ma_v_ssi_inc, ma_v_eaedc_inc = ma_verified_ssi_and_eaedc_flags(
             person, period, branch_name=branch_name
         )
+        ma_is_ssi_recipient = ma_v_ssi_inc | ma_v_eaedc_inc
         ma_countable_net64 = np.where(
             ma_is_ssi_recipient & (~cur_b11_ov_active),
             0.0,
@@ -4244,15 +4300,55 @@ class is_medicaid_ltss_income_eligible(Variable):
         # Minn. Stat. § 256B.0575 subd. 1(a)(1) & 38 U.S.C. § 5503(d):
         # deduct the greater of the standard CPI-indexed PNA ($132 in 2026) or
         # an improved veterans pension allowance when residing in a facility
-        # not subject to the federal $90 nursing-facility reduction (e.g. an
-        # ICF/IID, single veteran with no spouse or dependent child).
+        # not subject to the federal $90 nursing-facility reduction (e.g., an
+        # ICF/IID or a Medicaid-certified state Veterans Home receiving VA per
+        # diem) for a single veteran/surviving spouse with no spouse or child.
+        # Candidate: us-mn:medicaid-ltss-improved-va-pension-allowance
         mn_base_pna64 = float(p.mn.medically_needy.personal_needs_allowance)
         mn_icf_iid = np.asarray(
             person("mn_medicaid_ltss_is_icf_iid", period), dtype=bool
         )
+        mn_state_vet_home = np.asarray(
+            person("mn_medicaid_ltss_is_state_veterans_home", period), dtype=bool
+        )
+        mn_imp_va_fac = mn_icf_iid | mn_state_vet_home
         mn_imp_va64 = _recover_cents(
             max_(person("mn_medicaid_ltss_improved_va_pension", period), 0)
         )
+        mn_has_dep_child = np.zeros(person.count, dtype=bool)
+        if np.any(state == states.MN):
+            _mn_m_age, _ = compute_ltss_month_age(
+                person, period, branch_name=branch_name
+            )
+            _mn_tu_dep_child = np.asarray(
+                person("is_tax_unit_dependent", period.this_year), dtype=bool
+            ) & (_mn_m_age < 21)
+            _mn_is_tu_parent = np.asarray(
+                person("is_tax_unit_head", period.this_year), dtype=bool
+            ) | np.asarray(person("is_tax_unit_spouse", period.this_year), dtype=bool)
+            mn_has_dep_child = (
+                _mn_is_tu_parent
+                & (person.tax_unit.sum(_mn_tu_dep_child) > 0)
+                & (~_mn_tu_dep_child)
+            )
+            _mn_sim_pl = getattr(person, "simulation", None)
+            if (
+                _mn_sim_pl is not None
+                and hasattr(person, "ids")
+                and isinstance(getattr(_mn_sim_pl, "situation_input", None), dict)
+            ):
+                _pl_dict = _mn_sim_pl.situation_input.get("parent_links")
+                if isinstance(_pl_dict, dict):
+                    _p_ids_mn = list(person.ids)
+                    _id_to_i = {pid: ii for ii, pid in enumerate(_p_ids_mn)}
+                    for _link in _pl_dict.values():
+                        if not isinstance(_link, dict):
+                            continue
+                        _p_id = _link.get("parent")
+                        _c_id = _link.get("child")
+                        if _p_id in _id_to_i and _c_id in _id_to_i:
+                            if _mn_m_age[_id_to_i[_c_id]] < 21:
+                                mn_has_dep_child[_id_to_i[_p_id]] = True
         mn_no_sp_or_dep = (
             (
                 ~np.asarray(
@@ -4267,9 +4363,10 @@ class is_medicaid_ltss_income_eligible(Variable):
                 )
                 <= 0.0
             )
+            & (~mn_has_dep_child)
         )
         mn_pna64 = np.where(
-            mn_icf_iid & mn_no_sp_or_dep,
+            mn_imp_va_fac & mn_no_sp_or_dep,
             np.maximum(mn_base_pna64, mn_imp_va64),
             mn_base_pna64,
         )
@@ -4519,11 +4616,99 @@ class is_medicaid_ltss_income_eligible(Variable):
             ),
             0.0,
         )
-        # 42 U.S.C. § 1382a(b)(3)(A) & Minn. Stat. § 256B.056 subd. 1a:
-        # apply the federal $60/calendar-quarter infrequent/irregular unearned
-        # income exclusion in MN transition-month (community MA-ABD) budgeting.
+        # 42 U.S.C. § 1382a(b)(3)(A), SSA POMS SI 00810.410, & Minn. Stat.
+        # § 256B.056 subd. 1a: apply the federal $60/calendar-quarter
+        # infrequent/irregular unearned income exclusion in MN transition-month
+        # (community MA-ABD) budgeting AFTER coordinating excluded interest/
+        # dividends and other unearned exclusions so overlapping receipts are
+        # never double-deducted or allowed to consume the quarterly cap early.
         mn_comm_irreg_u64 = np.zeros(person.count, dtype=np.float64)
         if np.any(state == states.MN):
+
+            def _mn_comm_int_div_at(p_chk):
+                _r_gu = np.asarray(
+                    person("medicaid_ltss_reported_gross_unearned_income", p_chk),
+                    dtype=np.float64,
+                )
+                _o_gu = np.asarray(
+                    person("medicaid_ltss_gross_unearned_income_override", p_chk),
+                    dtype=np.float64,
+                )
+                _ann_p = (_r_gu == -1.0) & (_o_gu < 0.0)
+                _ann_cap = (
+                    _recover_cents(max_(person("interest_income", p_chk.this_year), 0))
+                    + _recover_cents(
+                        max_(person("dividend_income", p_chk.this_year), 0)
+                    )
+                ) / float(MONTHS_IN_YEAR)
+                _cnt_id = _recover_cents(
+                    max_(
+                        person(
+                            "medicaid_ltss_countable_interest_and_dividend_income",
+                            p_chk,
+                        ),
+                        0,
+                    )
+                )
+                _raw_id = np.maximum(
+                    _recover_cents(
+                        max_(person("medicaid_ltss_interest_income", p_chk), 0)
+                    )
+                    + _recover_cents(
+                        max_(person("medicaid_ltss_dividend_income", p_chk), 0)
+                    )
+                    - _cnt_id,
+                    0.0,
+                )
+                return np.where(
+                    _ann_p,
+                    np.minimum(_raw_id, np.maximum(_ann_cap - _cnt_id, 0.0)),
+                    _raw_id,
+                )
+
+            def _mn_net_irreg_u_at(p_chk, int_div_v):
+                _raw_iu = _recover_cents(
+                    max_(
+                        person(
+                            "medicaid_ltss_infrequent_or_irregular_unearned_income",
+                            p_chk,
+                        ),
+                        0,
+                    )
+                )
+                _raw_ovl = _recover_cents(
+                    person(
+                        "medicaid_ltss_infrequent_unearned_overlapping_interest_and_dividends",
+                        p_chk,
+                    )
+                )
+                _int_ovl = np.where(
+                    _raw_ovl >= 0.0, np.minimum(_raw_ovl, int_div_v), int_div_v
+                )
+                _other_u_excl = _recover_cents(
+                    max_(person("medicaid_ltss_ssi_income", p_chk), 0)
+                ) + (
+                    _recover_cents(
+                        max_(person("mn_medicaid_ltss_rsdi_cola_disregard", p_chk), 0)
+                    )
+                    if p_chk.start.month <= 6
+                    else 0.0
+                )
+                _raw_oth = _recover_cents(
+                    person(
+                        "medicaid_ltss_infrequent_unearned_overlapping_other_exclusions",
+                        p_chk,
+                    )
+                )
+                _oth_ovl = np.where(
+                    _raw_oth >= 0.0,
+                    np.minimum(_raw_oth, _other_u_excl),
+                    _other_u_excl,
+                )
+                return np.maximum(
+                    _raw_iu - np.minimum(_raw_iu, _int_ovl + _oth_ovl), 0.0
+                )
+
             _mn_q_start = ((period.start.month - 1) // 3) * 3 + 1
             _mn_qu_used = np.zeros(person.count, dtype=np.float64)
             for _mn_qm in range(_mn_q_start, period.start.month):
@@ -4533,36 +4718,20 @@ class is_medicaid_ltss_income_eligible(Variable):
                         _mn_qp
                     ).gov.ssa.ssi.income.exclusions.infrequent_or_irregular.unearned_quarterly_cap
                 )
-                _mn_qu_raw = _recover_cents(
-                    max_(
-                        person(
-                            "medicaid_ltss_infrequent_or_irregular_unearned_income",
-                            _mn_qp,
-                        ),
-                        0,
-                    )
-                )
+                _mn_qu_net = _mn_net_irreg_u_at(_mn_qp, _mn_comm_int_div_at(_mn_qp))
                 _mn_qu_used = _mn_qu_used + np.minimum(
-                    _mn_qu_raw, np.maximum(_mn_qu_cap - _mn_qu_used, 0.0)
+                    _mn_qu_net, np.maximum(_mn_qu_cap - _mn_qu_used, 0.0)
                 )
             _mn_cur_qu_cap = float(
                 parameters(
                     period
                 ).gov.ssa.ssi.income.exclusions.infrequent_or_irregular.unearned_quarterly_cap
             )
-            _mn_cur_qu_raw = _recover_cents(
-                max_(
-                    person(
-                        "medicaid_ltss_infrequent_or_irregular_unearned_income",
-                        period,
-                    ),
-                    0,
-                )
-            )
+            _mn_cur_qu_net = _mn_net_irreg_u_at(period, mn_comm_int_div64)
             mn_comm_irreg_u64 = np.where(
                 ~cur_b11_ov_active,
                 np.minimum(
-                    _mn_cur_qu_raw,
+                    _mn_cur_qu_net,
                     np.maximum(_mn_cur_qu_cap - _mn_qu_used, 0.0),
                 ),
                 0.0,
@@ -4704,18 +4873,39 @@ class is_medicaid_ltss_income_eligible(Variable):
             person("mo_medicaid_ltss_entered_facility_after_first_of_month", period),
             dtype=bool,
         )
-        # Mo. Rev. Stat. § 208.152.11 & MO DSS § 0815.030.05: exclude certified
-        # extended-employment sheltered-workshop wages from vendor surplus.
+        # Mo. Rev. Stat. § 208.152.11 & MO DSS § 0815.030.05: exclude (a) all
+        # earned income of individuals certified eligible for extended
+        # employment at a sheltered workshop under ch. 178 (whether earned at
+        # the workshop or another employer), (b) tagged sheltered-workshop
+        # wages, and (c) institutional subminimum patient-worker wages under
+        # FLSA § 14 / 29 C.F.R. Part 529.
+        mo_cert_sw_elig = np.asarray(
+            person("mo_medicaid_ltss_is_certified_sheltered_workshop_eligible", period),
+            dtype=bool,
+        )
+        mo_pat_worker64 = _recover_cents(
+            max_(
+                person("mo_medicaid_ltss_patient_worker_subminimum_earnings", period),
+                0,
+            )
+        )
         mo_sheltered64 = np.where(
             ~cur_b11_ov_active,
-            np.minimum(
-                _recover_cents(
-                    max_(
-                        person("mo_medicaid_ltss_sheltered_workshop_earnings", period),
-                        0,
-                    )
-                ),
+            np.where(
+                mo_cert_sw_elig,
                 cur_mn_earned64,
+                np.minimum(
+                    _recover_cents(
+                        max_(
+                            person(
+                                "mo_medicaid_ltss_sheltered_workshop_earnings", period
+                            ),
+                            0,
+                        )
+                    )
+                    + mo_pat_worker64,
+                    cur_mn_earned64,
+                ),
             ),
             0.0,
         )
@@ -4773,14 +4963,31 @@ class is_medicaid_ltss_income_eligible(Variable):
             # of each 12-month CEC period and resetting at month 12 renewal.
             cec_spell_len = np.zeros(person.count, dtype=np.int64)
             still_len_mo = mo_cec_child.copy()
-            for _len_off in range(1, 61):
+            # Walk back across the entire continuous Missouri institutional stay
+            # (bounded by actual setting history min_set_p_mo, never truncating
+            # at 60 months and requiring state == MO in every prior month per
+            # Approved SPA MO-24-0001 p. 8).
+            _max_walk_mo = 240
+            if min_set_p_mo is not None:
+                _span_mo = (
+                    (period.start.year - min_set_p_mo.start.year) * 12
+                    + (period.start.month - min_set_p_mo.start.month)
+                    + 1
+                )
+                _max_walk_mo = max(1, min(int(_span_mo), 240))
+            for _len_off in range(1, _max_walk_mo + 1):
                 if not np.any(still_len_mo):
                     break
                 _p_len = period.offset(-_len_off, "month")
                 if min_set_p_mo is not None and _p_len < min_set_p_mo:
                     break
+                _st_len = person.household("state_code", _p_len)
                 _s_len = person("medicaid_ltss_setting", _p_len)
-                _in_l = still_len_mo & (_s_len == settings.INSTITUTIONAL)
+                _in_l = (
+                    still_len_mo
+                    & (_st_len == states.MO)
+                    & (_s_len == settings.INSTITUTIONAL)
+                )
                 cec_spell_len = np.where(_in_l, _len_off, cec_spell_len)
                 still_len_mo = _in_l
             max_len_mo = int(np.max(cec_spell_len)) if person.count > 0 else 0
@@ -4847,6 +5054,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                         _,
                         _,
                         _p_ov_act,
+                        _,
                         _,
                         _,
                         _,
@@ -4978,19 +5186,40 @@ class is_medicaid_ltss_income_eligible(Variable):
                         ),
                         0.0,
                     )
+                    _p_mo_cert_sw = np.asarray(
+                        person(
+                            "mo_medicaid_ltss_is_certified_sheltered_workshop_eligible",
+                            _p_mo,
+                        ),
+                        dtype=bool,
+                    )
+                    _p_mo_pat_w = _recover_cents(
+                        max_(
+                            person(
+                                "mo_medicaid_ltss_patient_worker_subminimum_earnings",
+                                _p_mo,
+                            ),
+                            0,
+                        )
+                    )
                     _p_mo_shelt = np.where(
                         ~_p_ov_act,
-                        np.minimum(
-                            _recover_cents(
-                                max_(
-                                    person(
-                                        "mo_medicaid_ltss_sheltered_workshop_earnings",
-                                        _p_mo,
-                                    ),
-                                    0,
-                                )
-                            ),
+                        np.where(
+                            _p_mo_cert_sw,
                             _p_earned64,
+                            np.minimum(
+                                _recover_cents(
+                                    max_(
+                                        person(
+                                            "mo_medicaid_ltss_sheltered_workshop_earnings",
+                                            _p_mo,
+                                        ),
+                                        0,
+                                    )
+                                )
+                                + _p_mo_pat_w,
+                                _p_earned64,
+                            ),
                         ),
                         0.0,
                     )
@@ -5003,6 +5232,18 @@ class is_medicaid_ltss_income_eligible(Variable):
                         - _p_mo_fam
                         - _p_exp64,
                         0.0,
+                    )
+                    # Honor any verified explicit surplus ceiling entered in
+                    # _p_mo so an approved downward surplus decrease persists
+                    # through the remaining months of the 12-month CEC window
+                    # (MO DSS § 0815.030.20; Batch 13 R11 P1 #15).
+                    _p_exp_cec_raw = person(
+                        "mo_medicaid_ltss_continuous_eligibility_surplus_cap", _p_mo
+                    )
+                    _p_mo_surplus = np.where(
+                        np.asarray(_p_exp_cec_raw, dtype=np.float64) >= 0.0,
+                        np.minimum(_p_mo_surplus, _recover_cents(_p_exp_cec_raw)),
+                        _p_mo_surplus,
                     )
                     _prev_hosp_mo = np.asarray(
                         person("medicaid_ltss_is_hospital_inpatient", _p_mo), dtype=bool

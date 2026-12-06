@@ -61,3 +61,7 @@ January 1, 2025 to December 31, 2025 | $730,000
 Court-ordered child support that is garnished from the person's income up to a maximum of $250 per month is deducted. The garnishment can be for current child support or arrearages. The garnishment must be verified. This deduction does not apply when a family allocation is deducted for the child for whom the court-ordered child support obligation is due unless the calculated family allocation is less than $250. The difference between the calculated family allocation and $250 may be deducted."
 "Home Maintenance Allowance (HMA)
 A person who is eligible for the HMA is also eligible for the PNA. The Home Maintenance Allowance (HMA) amount, listed in Appendix F, combines the allowed amount for home maintenance with the PNA. The HMA is adjusted each year on July 1."
+"Veteran's Improved Pension
+A $90 veteran's improved pension is available to people who are:
+veterans but who do not have a spouse or dependent child(ren)
+the surviving spouse of a veteran who does not have a dependent child(ren)"

@@ -1302,6 +1302,30 @@ def export_source_inputs(simulation):
                     source.setdefault(name, {})[str(period)] = values[index]
             else:
                 overrides.setdefault(name, {})[str(period)] = values
+    # Include runtime monthly SSDI overrides stored by LTSS hooks so
+    # export_source_inputs / reload_source_inputs preserves them identically.
+    ssdi_exact = getattr(simulation, "_ltss_ssdi_exact_inputs", None)
+    if (
+        isinstance(ssdi_exact, dict)
+        and "social_security_disability" in simulation.tax_benefit_system.variables
+    ):
+        sim_bn = getattr(simulation, "branch_name", "default")
+        ssdi_var = simulation.tax_benefit_system.variables["social_security_disability"]
+        if not getattr(ssdi_var, "is_neutralized", False):
+            for (rec_bn, rec_p), rec_arr in ssdi_exact.items():
+                if rec_bn != sim_bn:
+                    continue
+                if str(rec_p.unit) == "month" and rec_p.size == 1:
+                    if ssdi_var.is_input_variable():
+                        for index, entity_name in enumerate(names["person"]):
+                            source = sources["people"][entity_name]
+                            source.setdefault("social_security_disability", {})[
+                                str(rec_p)
+                            ] = float(rec_arr[index])
+                    else:
+                        overrides.setdefault("social_security_disability", {})[
+                            str(rec_p)
+                        ] = rec_arr
     return json.loads(
         json.dumps(
             {

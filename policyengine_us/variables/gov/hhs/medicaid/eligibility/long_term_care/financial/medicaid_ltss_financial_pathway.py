@@ -1152,23 +1152,36 @@ class medicaid_ltss_financial_pathway(Variable):
                                 _row_md[_i_md] = True
                     if np.any(_row_md):
                         meets_dis_row_explicit = _row_md
-            # Approved Missouri State Plan § G (SPA MO-23-0030 p. 9/12):
-            # blindness categorical eligibility applies only at age 18+, and
-            # aged eligibility requires age 65+; under age 18, disability is
-            # the sole MO ABD basis, so fail closed even under an aggregate
-            # federal is_ssi_aged_blind_disabled=True input whenever the
-            # minor is blind-only or disability is explicitly ruled out.
+            # Approved Missouri State Plan § G (SPA MO-23-0030 p. 9/12) &
+            # § D.5 (p. 8): blindness categorical eligibility applies only at
+            # age 18+ AND requires that the applicant (1) does not have parents
+            # living in Missouri or a sighted spouse who can provide support and
+            # (2) does not publicly solicit alms; aged eligibility requires age
+            # 65+; under age 18, disability is the sole MO ABD basis.
+            mo_blind_disq = np.asarray(
+                person("mo_medicaid_ltss_blind_route_disqualified", period),
+                dtype=bool,
+            )
             b9_blind_ok = where(
                 state == states.MO,
-                b9_is_blind_yr & (ltss_month_age >= 18),
+                b9_is_blind_yr & (ltss_month_age >= 18) & (~mo_blind_disq),
                 b9_is_blind_yr,
             )
             mo_under18_blind_only = (
                 (state == states.MO)
-                & (ltss_month_age < 18)
                 & (~b9_elder_ok)
                 & (~b9_ssi_disabled)
-                & (b9_is_blind_yr | ssi_dis_row_explicit | meets_dis_row_explicit)
+                & (
+                    (
+                        (ltss_month_age < 18)
+                        & (
+                            b9_is_blind_yr
+                            | ssi_dis_row_explicit
+                            | meets_dis_row_explicit
+                        )
+                    )
+                    | mo_blind_disq
+                )
             )
             b9_computed_abd = (
                 b9_elder_ok
@@ -1339,7 +1352,9 @@ class medicaid_ltss_financial_pathway(Variable):
             )
         ma_ssi_cat = np.zeros_like(aged_blind_disabled, dtype=bool)
         if np.any(state == states.MA):
-            from policyengine_us.tools.ltss_mn_inputs import receives_ssi_for_period
+            from policyengine_us.tools.ltss_mn_inputs import (
+                ma_verified_ssi_and_eaedc_flags,
+            )
 
             ma_pw_sim = getattr(person, "simulation", None)
             ma_pw_bn = (
@@ -1347,38 +1362,15 @@ class medicaid_ltss_financial_pathway(Variable):
                 if ma_pw_sim is not None
                 else "default"
             )
-            ma_pw_grant = np.zeros(person.count, dtype=bool)
-            if ma_pw_sim is not None:
-                if "ssi" in ma_pw_sim.tax_benefit_system.variables:
-                    _gh = person.get_holder("ssi")
-                    if _gh is not None and any(
-                        gp == period or gp.contains(period)
-                        for gp in _gh.get_input_periods(branch_name=ma_pw_bn)
-                    ):
-                        ma_pw_grant = ma_pw_grant | (
-                            np.asarray(person("ssi", period), dtype=np.float64) > 0.0
-                        )
-                if "ma_eaedc" in ma_pw_sim.tax_benefit_system.variables:
-                    _eh = person.spm_unit.get_holder("ma_eaedc")
-                    if _eh is not None and any(
-                        gp == period or gp.contains(period)
-                        for gp in _eh.get_input_periods(branch_name=ma_pw_bn)
-                    ):
-                        ma_pw_grant = ma_pw_grant | (
-                            np.asarray(
-                                person.spm_unit("ma_eaedc", period), dtype=np.float64
-                            )
-                            > 0.0
-                        )
+            ma_v_ssi, ma_v_eaedc = ma_verified_ssi_and_eaedc_flags(
+                person, period, branch_name=ma_pw_bn
+            )
+            # 130 CMR 519.002(B) & (D): SSI recipients qualify automatically;
+            # EAEDC confers automatic institutional categorical eligibility only
+            # at age 65+ (and never by attributing a multi-person SPM-unit grant
+            # to non-recipient household members).
             ma_ssi_cat = (state == states.MA) & (
-                (
-                    np.asarray(
-                        person("medicaid_ltss_ssi_income", period), dtype=np.float64
-                    )
-                    > 0.0
-                )
-                | receives_ssi_for_period(person, period, branch_name=ma_pw_bn)
-                | ma_pw_grant
+                ma_v_ssi | (ma_v_eaedc & (ltss_month_age >= 65))
             )
         ma_non_abd_categorical = (state == states.MA) & (
             (ltss_month_age < 21)

@@ -1494,13 +1494,22 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     _rt_set = getattr(cur_mo_s, "_ltss_ind_res_set_inputs", None)
                     if isinstance(_rt_set, set):
                         for _rbn, _rp in _rt_set:
-                            if _rbn in (bn_mo_res, "default") and (
-                                (_rp.start <= period.start and _rp.stop >= period.stop)
-                                or (_mo_auto_co and _rp.start <= period.start)
+                            if (
+                                _rbn in (bn_mo_res, "default")
+                                and _rp in ind_in_ps_mo
+                                and (
+                                    (
+                                        _rp.start <= period.start
+                                        and _rp.stop >= period.stop
+                                    )
+                                    or (_mo_auto_co and _rp.start <= period.start)
+                                )
                             ):
                                 _rt_ind_all = True
                                 break
-                    if _rt_ind_all:
+                    if _rt_ind_all or getattr(
+                        cur_mo_s, "_ltss_ssdi_fork_initialized", False
+                    ):
                         break
                     cur_mo_s = getattr(cur_mo_s, "parent_branch", None)
                 if _rt_ind_all:

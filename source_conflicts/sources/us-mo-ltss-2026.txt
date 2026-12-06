@@ -53,3 +53,15 @@ Resource limits: "Individual: $6,220.50" ; "Couple: $12,441.00, if both are inst
 
 === MO DSS MHABD Manual § 0815.030.20 (Changes in Surplus Amount — Continuous Eligibility for Children, verbatim) ===
 "Continuous Eligibility for Children (CEC) must be applied to eligible participants under the age of 19. A child's surplus amount cannot be increased during their Continuous Eligibility period."
+
+=== Mo. Rev. Stat. § 208.152.11 (Certified Sheltered-Workshop Extended-Employment Earnings Exclusion, verbatim) ===
+"11. Any income earned by individuals eligible for certified extended employment at a sheltered workshop under chapter 178 shall not be considered as income for purposes of determining eligibility under this section."
+
+=== MO DSS MHABD Manual § 0815.030.05 (Vendor Surplus Income Exclusions, verbatim) ===
+"Exclude the following as income: All income exclusions in 0805.015.10 Income Exclusions. Income from employment in a sheltered workshop or income from employment as a patient worker at sub-minimum wage in an institution, per the Fair Labor Standards Act (Section 14, Regulation 29 CFR 529)."
+
+=== Approved SPA MO-23-0030 §§ C.5, D.5 (pp. 7-8, effective Jan. 1, 2024, verbatim) ===
+Section C. Types of More Restrictive Requirements Used (p. 7):
+"[ ] 5. The state uses more restrictive requirements with respect to financial responsibility of relatives." (unchecked)
+Section D. More Restrictive Requirements with Respect to Income, Item 5 (p. 8):
+"Blind: 1. Does not have parents, living in Missouri, nor a sighted spouse who can provide support. 2. Does not publicly solicit alms."

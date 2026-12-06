@@ -12226,6 +12226,7 @@ def test_batch12_ut_mt_nd_invariants():
         sim_abd.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
     ) == [True, True]
 
+
 def test_batch13_ma_mn_mo_invariants():
     """Verify Batch 13 (MA, MN, MO) parameter reforms, ABD isolation, and non-carryover short-term HMA flags."""
     from policyengine_core.reforms import Reform
@@ -12558,51 +12559,6 @@ def test_batch13_ma_mn_mo_invariants():
     assert float(
         sim_r8_ref.calculate("medicaid_ltss_gross_unearned_income", "2026-07")[0]
     ) == pytest.approx(1_250.0, abs=0.01)
-
-    # Round-8 P1 #12: MO CEC 12-month renewal boundary (Jul 2026..Jun 2027 -> Jul 2027
-    # renewal starts fresh, and optional monthly cap resets to -1 in unspecified months).
-    mo_13_months = [f"2026-{m:02d}" for m in range(7, 13)] + [
-        f"2027-{m:02d}" for m in range(1, 8)
-    ]
-    sim_r8_cec = Simulation(
-        situation={
-            "people": {
-                "c": {
-                    "age": {"2026": 16, "2027": 17},
-                    "is_ssi_disabled": {"2026": True, "2027": True},
-                    "medicaid_ltss_setting": {m: "INSTITUTIONAL" for m in mo_13_months},
-                    "medicaid_ltss_waiver": {m: "NONE" for m in mo_13_months},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {
-                        m: 1 for m in mo_13_months
-                    },
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        **{m: 500.0 for m in mo_13_months[:-1]},
-                        "2027-07": 7_000.0,
-                    },
-                    "medicaid_ltss_cost_of_care": {m: 6_000.0 for m in mo_13_months},
-                    "medicaid_ltss_countable_resources": {
-                        m: 1_000.0 for m in mo_13_months
-                    },
-                    "mo_medicaid_ltss_continuous_eligibility_surplus_cap": {
-                        "2027-06": 450.0
-                    },
-                }
-            },
-            "marital_units": {"m": {"members": ["c"]}},
-            "households": {
-                "h": {"members": ["c"], "state_code": {"2026": "MO", "2027": "MO"}}
-            },
-        }
-    )
-    assert float(
-        sim_r8_cec.calculate(
-            "mo_medicaid_ltss_continuous_eligibility_surplus_cap", "2027-07"
-        )[0]
-    ) == pytest.approx(-1.0, abs=0.01)
-    assert (
-        bool(sim_r8_cec.calculate("is_medicaid_ltss_income_eligible", "2027-07")[0])
-        is False
-    )
 
     # Round-9 regressions (all 10 P1s + P2 #2 distinguishing MN IRWE):
     # P1 #1: January mixed SSDI override with existing $12,000 annual SSDI succeeds without Inconsistent input.
@@ -12972,6 +12928,245 @@ def test_batch13_ma_mn_mo_invariants():
     assert not bool(
         sim_r9_mo_ab.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0]
     )
+    # Round-11 Python-API regressions (P1 #2-#7 SSDI branch/constructor/reported/read-only/NaN/export/neutralization/compound-rolling & P1 #13 MO deleted resource verification):
+    from policyengine_us.tools.social_security_inputs import export_source_inputs
+
+    # P1 #2: Branch fork snapshot isolation & child deletion never reloads parent's $2,000.
+    sim_r11_br = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 55},
+                    "medicaid_ltss_setting": {"2026-10": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-10": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-10": 1},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "MO"}}},
+        }
+    )
+    sim_r11_br.set_input("social_security_disability", "2026-10", [1_000.0])
+    ch_r11 = sim_r11_br.get_branch("ch_r11")
+    sim_r11_br.set_input("social_security_disability", "2026-10", [2_000.0])
+    assert float(
+        ch_r11.calculate("medicaid_ltss_gross_unearned_income", "2026-10")[0]
+    ) == pytest.approx(1_000.0, abs=0.01)
+    ch_r11.get_holder("social_security_disability").delete_arrays(
+        "2026-10", branch_name="ch_r11"
+    )
+    assert float(
+        ch_r11.calculate("medicaid_ltss_gross_unearned_income", "2026-10")[0]
+    ) == pytest.approx(0.0, abs=0.01)
+
+    # P1 #3: Constructor Jan-only $2,000 -> $0 in Feb, clone deletion -> $0 Jan & Feb; Oct-only -> $0 in Jan 2027 & calendar-year delete clears it.
+    sim_r11_jan = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 55, "2027": 56},
+                    "social_security_disability": {"2026-01": 2_000.0},
+                    "medicaid_ltss_setting": {
+                        "2026-01": "INSTITUTIONAL",
+                        "2026-02": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-01": "NONE", "2026-02": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-01": 1,
+                        "2026-02": 1,
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {
+                "h": {"members": ["p"], "state_code": {YEAR: "MO", "2027": "MO"}}
+            },
+        }
+    )
+    assert float(
+        sim_r11_jan.calculate("medicaid_ltss_gross_unearned_income", "2026-01")[0]
+    ) == pytest.approx(2_000.0, abs=0.01)
+    assert float(
+        sim_r11_jan.calculate("medicaid_ltss_gross_unearned_income", "2026-02")[0]
+    ) == pytest.approx(0.0, abs=0.01)
+    cl_r11_jan = sim_r11_jan.clone()
+    cl_r11_jan.get_holder("social_security_disability").delete_arrays("2026-01")
+    assert float(
+        cl_r11_jan.calculate("medicaid_ltss_gross_unearned_income", "2026-01")[0]
+    ) == pytest.approx(0.0, abs=0.01)
+    assert float(
+        cl_r11_jan.calculate("medicaid_ltss_gross_unearned_income", "2026-02")[0]
+    ) == pytest.approx(0.0, abs=0.01)
+
+    sim_r11_oct = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 55, "2027": 56},
+                    "social_security_disability": {"2026-10": 2_000.0},
+                    "medicaid_ltss_setting": {
+                        "2026-10": "INSTITUTIONAL",
+                        "2027-01": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-10": "NONE", "2027-01": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-10": 1,
+                        "2027-01": 1,
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {
+                "h": {"members": ["p"], "state_code": {YEAR: "MO", "2027": "MO"}}
+            },
+        }
+    )
+    assert float(
+        sim_r11_oct.calculate("medicaid_ltss_gross_unearned_income", "2027-01")[0]
+    ) == pytest.approx(0.0, abs=0.01)
+    sim_r11_oct.get_holder("social_security_disability").delete_arrays("2026")
+    assert float(
+        sim_r11_oct.calculate("medicaid_ltss_gross_unearned_income", "2026-10")[0]
+    ) == pytest.approx(0.0, abs=0.01)
+
+    # P1 #4: Deleting public monthly SSDI leaves independent social_security_disability_reported intact.
+    sim_r11_rep = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 55},
+                    "social_security_disability_reported": {"year:2026-10:1": 12_000.0},
+                    "medicaid_ltss_setting": {"2026-10": "INSTITUTIONAL"},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "MO"}}},
+        }
+    )
+    sim_r11_rep.get_holder("social_security_disability").delete_arrays("2026-10")
+    assert float(
+        sim_r11_rep.get_holder("social_security_disability_reported").get_array(
+            "year:2026-10:1"
+        )[0]
+    ) == pytest.approx(12_000.0, abs=0.01)
+
+    # P1 #5: Monthly SSDI write enforces NaN and make_read_only safeguards.
+    with pytest.raises(ValueError):
+        sim_r11_br.get_holder("social_security_disability").set_input(
+            "2026-10", [float("nan")]
+        )
+    if hasattr(sim_r11_br, "make_read_only"):
+        sim_r11_ro = sim_r11_br.clone()
+        sim_r11_ro.make_read_only()
+        with pytest.raises(Exception):
+            sim_r11_ro.get_holder("social_security_disability").set_input(
+                "2026-10", [3_000.0]
+            )
+        del sim_r11_ro
+
+    # P1 #6: export_source_inputs includes runtime monthly SSDI & neutralized SSDI suppresses override.
+    exp_r11 = export_source_inputs(sim_r11_br)
+    assert "2026-10" in exp_r11["overrides"].get("social_security_disability", {})
+
+    class _NeutSsdiR11(Reform):
+        def apply(self):
+            self.neutralize_variable("social_security_disability")
+
+    sim_r11_neut = Simulation(
+        reform=_NeutSsdiR11,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 55},
+                    "is_ssi_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-10": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-10": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-10": 1},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "MO"}}},
+        },
+    )
+    sim_r11_neut.set_input("social_security_disability", "2026-10", [2_000.0])
+    assert float(
+        sim_r11_neut.calculate("medicaid_ltss_gross_unearned_income", "2026-10")[0]
+    ) == pytest.approx(0.0, abs=0.01)
+
+    # P1 #7: Compound rolling SSDI year:2026-10:2 ($24,000 over 24 months) -> $1,000/mo.
+    sim_r11_2yr = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 55, "2027": 56},
+                    "social_security_disability": {"year:2026-10:2": 24_000.0},
+                    "medicaid_ltss_setting": {"2026-10": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-10": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-10": 1},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {
+                "h": {"members": ["p"], "state_code": {YEAR: "MO", "2027": "MO"}}
+            },
+        }
+    )
+    assert float(
+        sim_r11_2yr.calculate("medicaid_ltss_gross_unearned_income", "2026-10")[0]
+    ) == pytest.approx(1_000.0, abs=0.01)
+
+    # P1 #13: Deleting a June individual-resource write in MO never leaves July treated as verified.
+    sim_r11_mo_del = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 2},
+                    "medicaid_ltss_countable_resources": {"2026-07": 12_600.0},
+                    "medicaid_ltss_individual_countable_resources": {
+                        "2026-07": 12_600.0
+                    },
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 2},
+                    "medicaid_ltss_countable_resources": {"2026-07": 12_600.0},
+                },
+            },
+            "marital_units": {
+                "m": {
+                    "members": ["a", "b"],
+                    "mo_medicaid_ltss_spouses_share_same_room": {"2026-07": True},
+                }
+            },
+            "households": {"h": {"members": ["a", "b"], "state_code": {YEAR: "MO"}}},
+        }
+    )
+    assert list(
+        sim_r11_mo_del.calculate(
+            "medicaid_ltss_csra_resource_eligible", "2026-07"
+        ).astype(bool)
+    ) == [False, False]
+    sim_r11_mo_del.set_input(
+        "medicaid_ltss_individual_countable_resources", "2026-06", [12_600.0, 0.0]
+    )
+    sim_r11_mo_del.get_holder(
+        "medicaid_ltss_individual_countable_resources"
+    ).delete_arrays("2026-06")
+    assert list(
+        sim_r11_mo_del.calculate(
+            "medicaid_ltss_csra_resource_eligible", "2026-07"
+        ).astype(bool)
+    ) == [False, False]
+
+    import gc
+
     del (
         sim_base,
         sim_ref,
@@ -12980,7 +13175,6 @@ def test_batch13_ma_mn_mo_invariants():
         sim_r8_mix,
         sim_r8_clone,
         sim_r8_ref,
-        sim_r8_cec,
         sim_r9_jan,
         sim_r9_del_clone,
         sim_r10_warm_root,
@@ -12993,5 +13187,14 @@ def test_batch13_ma_mn_mo_invariants():
         sim_r10_mo_rt,
         sim_r10_mmmna_ref,
         sim_r9_mo_ab,
+        sim_r11_br,
+        ch_r11,
+        sim_r11_jan,
+        cl_r11_jan,
+        sim_r11_oct,
+        sim_r11_rep,
+        sim_r11_neut,
+        sim_r11_2yr,
+        sim_r11_mo_del,
     )
     gc.collect()

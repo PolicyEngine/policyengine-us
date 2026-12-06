@@ -34,9 +34,11 @@ class medicaid_ltss_countable_income(Variable):
             person("medicaid_ltss_individual_countable_income", period),
         )
         # 130 CMR 520.015(A): the income of any Massachusetts SSI or EAEDC
-        # recipient is noncountable in full.
+        # recipient is noncountable in full (person-level or sole-person SPM unit).
         if np.any(state == states.MA):
-            from policyengine_us.tools.ltss_mn_inputs import receives_ssi_for_period
+            from policyengine_us.tools.ltss_mn_inputs import (
+                ma_verified_ssi_and_eaedc_flags,
+            )
 
             sim_ci = getattr(person, "simulation", None)
             bn_ci = (
@@ -44,34 +46,10 @@ class medicaid_ltss_countable_income(Variable):
                 if sim_ci is not None
                 else "default"
             )
-            ma_verified_grant = np.zeros(person.count, dtype=bool)
-            if sim_ci is not None:
-                if "ssi" in sim_ci.tax_benefit_system.variables:
-                    _gh = person.get_holder("ssi")
-                    if _gh is not None and any(
-                        gp == period or gp.contains(period)
-                        for gp in _gh.get_input_periods(branch_name=bn_ci)
-                    ):
-                        ma_verified_grant = ma_verified_grant | (
-                            np.asarray(person("ssi", period), dtype=np.float64) > 0.0
-                        )
-                if "ma_eaedc" in sim_ci.tax_benefit_system.variables:
-                    _eh = person.spm_unit.get_holder("ma_eaedc")
-                    if _eh is not None and any(
-                        gp == period or gp.contains(period)
-                        for gp in _eh.get_input_periods(branch_name=bn_ci)
-                    ):
-                        ma_verified_grant = ma_verified_grant | (
-                            np.asarray(
-                                person.spm_unit("ma_eaedc", period), dtype=np.float64
-                            )
-                            > 0.0
-                        )
-            ma_is_ssi = (state == states.MA) & (
-                (person("medicaid_ltss_ssi_income", period) > 0)
-                | receives_ssi_for_period(person, period, branch_name=bn_ci)
-                | ma_verified_grant
+            ma_v_ssi, ma_v_eaedc = ma_verified_ssi_and_eaedc_flags(
+                person, period, branch_name=bn_ci
             )
+            ma_is_ssi = (state == states.MA) & (ma_v_ssi | ma_v_eaedc)
             computed = where(ma_is_ssi, 0, computed)
         override = person("medicaid_ltss_countable_income_override", period)
         return where(override >= 0, override, computed)
