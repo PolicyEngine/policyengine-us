@@ -499,24 +499,43 @@ def preprocess_ltss_mn_situation(
         exp_person_periods[pid] = supplied
         exp_all_periods.update(supplied)
     if axes_list is not None:
+        import operator as _op_exp_ax
+
+        _exp_total_cells = 1
+        for _dim_c in axes_list:
+            if isinstance(_dim_c, (list, tuple)) and _dim_c:
+                _first_ax = _dim_c[0]
+                if isinstance(_first_ax, dict):
+                    try:
+                        _cnt_c = int(_first_ax.get("count", 1))
+                        if _cnt_c > 0:
+                            _exp_total_cells *= _cnt_c
+                    except Exception:
+                        pass
+        _exp_n_base = len(person_keys)
+        _exp_n_tot = _exp_n_base * _exp_total_cells
         for dim in axes_list:
-            if not isinstance(dim, list):
+            if not isinstance(dim, (list, tuple)):
                 continue
             for ax in dim:
                 if isinstance(ax, dict) and ax.get("name") == MN_EXPENSES_VAR:
                     ax_p = ax.get("period") or default_period
                     ax_idx = ax.get("index", 0)
-                    if (
-                        ax_p is not None
-                        and isinstance(ax_idx, (int, np.integer))
-                        and not isinstance(ax_idx, bool)
-                        and 0 <= int(ax_idx) < len(person_keys)
-                    ):
-                        cp = _canon_period_str(ax_p)
-                        exp_all_periods.add(cp)
-                        exp_person_periods.setdefault(
-                            person_keys[int(ax_idx)], set()
-                        ).add(cp)
+                    if ax_p is not None and not isinstance(ax_idx, bool):
+                        try:
+                            _idx_i = _op_exp_ax.index(ax_idx)
+                        except TypeError:
+                            continue
+                        if _exp_n_base > 0:
+                            _hit_rows = list(range(_exp_n_tot))[_idx_i::_exp_n_base]
+                            if _hit_rows:
+                                _hit_base = {r % _exp_n_base for r in _hit_rows}
+                                cp = _canon_period_str(ax_p)
+                                exp_all_periods.add(cp)
+                                for _bi in _hit_base:
+                                    exp_person_periods.setdefault(
+                                        person_keys[_bi], set()
+                                    ).add(cp)
     if exp_all_periods:
         for pid, p_data in out_people.items():
             if not isinstance(p_data, dict):

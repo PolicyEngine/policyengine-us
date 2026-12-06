@@ -37,19 +37,27 @@ def _b8_row_explicit_at(person, tp, var_name, branch_name="default"):
     if isinstance(sit, dict) and isinstance(sit.get("people"), dict):
         pids = list(sit["people"].keys())
         if pids and (person.count % len(pids)) == 0:
+            from policyengine_core import periods as _pe_b8_exp
+
             ps = str(tp)
             ys = str(tp.start.year)
-            y_int = tp.start.year
             flags = []
             for pid in pids:
                 pd = sit["people"].get(pid)
                 vm = pd.get(var_name) if isinstance(pd, dict) else None
+                hit = False
                 if isinstance(vm, dict):
-                    flags.append(
-                        ps in vm or (tp.unit == "year" and (ys in vm or y_int in vm))
-                    )
-                else:
-                    flags.append(False)
+                    for _k_vm, _v_vm in vm.items():
+                        if _v_vm is None:
+                            continue
+                        try:
+                            _k_s = str(_pe_b8_exp.period(str(_k_vm)))
+                        except Exception:
+                            _k_s = str(_k_vm)
+                        if _k_s == ps or (tp.unit == "year" and _k_s == ys):
+                            hit = True
+                            break
+                flags.append(hit)
             bm = np.asarray(flags, dtype=bool)
             rep = person.count // len(pids)
             return np.tile(bm, rep) if rep > 1 else bm
@@ -58,9 +66,24 @@ def _b8_row_explicit_at(person, tp, var_name, branch_name="default"):
 
 def _b8_run_formula_gated(sim, v_obj, person, tp, dtype=np.float64):
     """Run ``v_obj``'s active formula/adds/subtracts at ``tp`` while honoring
-    ``v_obj.end`` and ``v_obj.defined_for`` (matching Core's ``calculate``)."""
+    abolitions, neutralization, ``v_obj.end``, and ``v_obj.defined_for``
+    (matching Core's ``calculate``)."""
     end_d = getattr(v_obj, "end", None)
     def_v = getattr(v_obj, "default_value", 0)
+    if getattr(v_obj, "is_neutralized", False):
+        return np.full(person.count, def_v, dtype=dtype)
+    try:
+        _ab_node = getattr(sim.tax_benefit_system.parameters.gov, "abolitions", None)
+        _vn_ab = getattr(v_obj, "name", None)
+        if (
+            _ab_node is not None
+            and _vn_ab is not None
+            and _vn_ab in getattr(_ab_node, "children", {})
+            and bool(sim.tax_benefit_system.parameters(tp).gov.abolitions[_vn_ab])
+        ):
+            return np.full(person.count, def_v, dtype=dtype)
+    except Exception:
+        pass
     if end_d is not None and str(tp.start) > str(end_d):
         return np.full(person.count, def_v, dtype=dtype)
     df_name = getattr(v_obj, "defined_for", None)
@@ -2398,7 +2421,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     | _axis_rec_ssi_mask
                                     | (
                                         np.ones(person.count, dtype=bool)
-                                        if _axis_rec_ssi_all
+                                        if (_axis_rec_ssi_all or _post_build_touched)
                                         else False
                                     )
                                 )
@@ -2487,12 +2510,31 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     _rm = _p_obj_r.get("receives_ssi")
                                     if not isinstance(_rm, dict):
                                         continue
-                                    if _p_str in _rm:
-                                        _v_r = _rm[_p_str]
-                                    elif _yr_str in _rm:
-                                        _v_r = _rm[_yr_str]
-                                    else:
-                                        continue
+                                    from policyengine_core import periods as _pe_va
+
+                                    _v_r = None
+                                    _v_r_yr = None
+                                    _has_m_k = False
+                                    _has_y_k = False
+                                    for _rk_rm, _rv_rm in _rm.items():
+                                        if _rv_rm is None:
+                                            continue
+                                        try:
+                                            _rk_can = str(_pe_va.period(str(_rk_rm)))
+                                        except Exception:
+                                            _rk_can = str(_rk_rm)
+                                        if _rk_can == _p_str:
+                                            _v_r = _rv_rm
+                                            _has_m_k = True
+                                            break
+                                        elif _rk_can == _yr_str and not _has_y_k:
+                                            _v_r_yr = _rv_rm
+                                            _has_y_k = True
+                                    if not _has_m_k:
+                                        if _has_y_k:
+                                            _v_r = _v_r_yr
+                                        else:
+                                            continue
                                     if isinstance(_v_r, str):
                                         _row_rec_ssi[_idx_r] = (
                                             _v_r.strip().lower()

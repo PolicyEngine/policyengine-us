@@ -8423,3 +8423,68 @@
       2026-07: [true, true]
       2027-02: [false, false]
       2027-03: [false, true]
+
+- name: Case 89n, Batch 8 Round-54/55 Virginia receives_ssi canonical period alias (month:2026-01:1) on list axis and direct person input tracks Jan-May SSI student cap usage.
+  period: 2026-07
+  input:
+    people:
+      va_ax_stu:
+        birth_year: {2026: 2004}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        is_full_time_student: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_earned_income:
+          2026-01: 2_410
+          2026-02: 2_410
+          2026-03: 2_410
+          2026-04: 2_410
+          2026-05: 100
+          2026-07: 3_000
+        receives_ssi:
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-07: false
+      va_dir_alias_stu:
+        birth_year: {2026: 2004}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        is_full_time_student: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_earned_income:
+          2026-01: 2_410
+          2026-02: 2_410
+          2026-03: 2_410
+          2026-04: 2_410
+          2026-05: 100
+          2026-07: 3_000
+        receives_ssi:
+          month:2026-01:1: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-07: false
+    marital_units:
+      m1: {members: [va_ax_stu]}
+      m2: {members: [va_dir_alias_stu]}
+    households:
+      h1: {members: [va_ax_stu], state_code: {2026: VA}}
+      h2: {members: [va_dir_alias_stu], state_code: {2026: VA}}
+    axes:
+      - - name: receives_ssi
+          period: month:2026-01:1
+          index: 0
+          min: 0
+          max: 1
+          count: 2
+  output:
+    is_medicaid_ltss_income_eligible: [true, false, false, false]
