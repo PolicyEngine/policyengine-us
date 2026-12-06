@@ -371,11 +371,16 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         if sim is not None:
             v_obj = sim.tax_benefit_system.variables.get(var_name)
             if v_obj is not None and (
-                getattr(v_obj, "adds", None) is not None
-                or getattr(v_obj, "subtracts", None) is not None
-                or (
+                (
                     v_obj.get_formula(period) is not None
                     and not _ltss_formula_returned_none(sim, holder, period)
+                )
+                or (
+                    v_obj.get_formula(period) is None
+                    and (
+                        getattr(v_obj, "adds", None) is not None
+                        or getattr(v_obj, "subtracts", None) is not None
+                    )
                 )
             ):
                 return raw_values
@@ -1081,11 +1086,16 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         if sim is not None:
             v_obj = sim.tax_benefit_system.variables.get(var_name)
             if v_obj is not None and (
-                getattr(v_obj, "adds", None) is not None
-                or getattr(v_obj, "subtracts", None) is not None
-                or (
+                (
                     v_obj.get_formula(period) is not None
                     and not _ltss_formula_returned_none(sim, holder, period)
+                )
+                or (
+                    v_obj.get_formula(period) is None
+                    and (
+                        getattr(v_obj, "adds", None) is not None
+                        or getattr(v_obj, "subtracts", None) is not None
+                    )
                 )
             ):
                 return raw_values

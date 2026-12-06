@@ -1203,6 +1203,7 @@ def _resolve_snapshot_exact64(
                             still_valid = False
             if not still_valid:
                 cached_entry = None
+        _is_stale_mut_root = False
         if cached_entry is None and snap_h is not None:
             # Check holder-bound exact64 entry FIRST (copied on Holder.clone()
             # for both get_branch() forks and Simulation.clone(), completely
@@ -1260,6 +1261,7 @@ def _resolve_snapshot_exact64(
                                 b_f32.copy(),
                                 cur_params_at,
                             )
+        _is_stale_mut_root = False
         if cached_entry is None and snap_h is not None:
             if target_period in snap_h.get_known_periods(
                 branch_name=branch_name
@@ -1392,6 +1394,62 @@ def _resolve_snapshot_exact64(
                 snap_has_calc = True
         else:
             import inspect
+            from policyengine_us.tools.ltss_inputs import (
+                delete_non_input_periods_preserving_inputs,
+            )
+
+            def _evict_derived_preserving_inputs():
+                anc_sims = []
+                anc_bns = []
+                cur_ev = sim
+                seen_ev = set()
+                while cur_ev is not None:
+                    anc_sims.append(cur_ev)
+                    ev_bn = getattr(cur_ev, "branch_name", "default")
+                    if ev_bn not in seen_ev:
+                        seen_ev.add(ev_bn)
+                        anc_bns.append(ev_bn)
+                    cur_ev = getattr(cur_ev, "parent_branch", None)
+                if "default" not in seen_ev:
+                    anc_bns.append("default")
+                for ev_sim in anc_sims:
+                    for _pop_m in getattr(ev_sim, "populations", {}).values():
+                        for _vn_m, _h_m in getattr(_pop_m, "_holders", {}).items():
+                            if _vn_m in (snap_var_name, "medicaid_ltss_csra"):
+                                continue
+                            for ev_bn in anc_bns:
+                                try:
+                                    _kp_m = set(
+                                        _h_m.get_known_periods(branch_name=ev_bn)
+                                    )
+                                    _ip_m = set(
+                                        _h_m.get_input_periods(branch_name=ev_bn)
+                                    )
+                                    _to_del_m = _kp_m - _ip_m
+                                    if _to_del_m:
+                                        delete_non_input_periods_preserving_inputs(
+                                            _h_m,
+                                            _to_del_m,
+                                            _ip_m,
+                                            branch_name=ev_bn,
+                                        )
+                                except Exception:
+                                    pass
+                    fc_m = getattr(ev_sim, "_fast_cache", None)
+                    if isinstance(fc_m, dict):
+                        fc_m.clear()
+
+            if _is_stale_mut_root:
+                _evict_derived_preserving_inputs()
+                if df_spec is not None:
+                    df_mask = _eval_df_mask()
+                    need_calc_mask = (~has_same_month_snap) & (
+                        df_mask if df_mask is not None else np.ones(shape, dtype=bool)
+                    )
+                    if active_rows is not None:
+                        need_calc_mask = need_calc_mask & np.asarray(
+                            active_rows, dtype=bool
+                        )
 
             pre_in_arr = (
                 np.array(
@@ -1475,6 +1533,10 @@ def _resolve_snapshot_exact64(
                 ):
                     wrote_same_period_input_pre = True
             did_probe_mutate = probe_mutated
+            if did_probe_mutate:
+                _evict_derived_preserving_inputs()
+                post_seq = getattr(sim, "_inputs_set", 0)
+                post_drop_gen = getattr(sim, "_ltss_drop_gen", 0)
             if probe_mutated and not probe_errored and not wrote_same_period_input_pre:
                 retry_pre_seq = post_seq
                 retry_pre_drop = post_drop_gen
@@ -1492,22 +1554,11 @@ def _resolve_snapshot_exact64(
                 probe_mutated = (post_seq != retry_pre_seq) or (
                     post_drop_gen != retry_pre_drop
                 )
-            if did_probe_mutate and df_spec is not None:
-                for _pop_m in getattr(sim, "populations", {}).values():
-                    for _vn_m, _h_m in getattr(_pop_m, "_holders", {}).items():
-                        if _vn_m == snap_var_name:
-                            continue
-                        try:
-                            _kp_m = set(_h_m.get_known_periods(branch_name=branch_name))
-                            _ip_m = set(_h_m.get_input_periods(branch_name=branch_name))
-                            for _dp_m in _kp_m - _ip_m:
-                                _h_m.delete_arrays(_dp_m, branch_name=branch_name)
-                        except Exception:
-                            pass
-                fc_m = getattr(sim, "_fast_cache", None)
-                if isinstance(fc_m, dict):
-                    fc_m.clear()
-                post_drop_gen = getattr(sim, "_ltss_drop_gen", 0)
+                if probe_mutated:
+                    _evict_derived_preserving_inputs()
+                    post_seq = getattr(sim, "_inputs_set", 0)
+                    post_drop_gen = getattr(sim, "_ltss_drop_gen", 0)
+            if (did_probe_mutate or _is_stale_mut_root) and df_spec is not None:
                 df_mask = _eval_df_mask()
                 need_calc_mask = (~has_same_month_snap) & (
                     df_mask if df_mask is not None else np.ones(shape, dtype=bool)

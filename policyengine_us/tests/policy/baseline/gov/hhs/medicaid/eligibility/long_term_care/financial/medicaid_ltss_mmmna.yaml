@@ -566,7 +566,7 @@
         medicaid_ltss_community_spouse_shelter_expenses: 1_000
       nm_zero_shelter:
         # Approved NM State Plan Attachment 2.6-A Page 4b (TN 00-10, PDF p. 102)
-        # elects the 42 USC 1396r-5(d)(3)(C) flat federal maximum ($4,066.50) even at $0 shelter.
+        # elects the 42 USC 1396r-5(d)(3)(C),(g) flat federal maximum ($4,066.78 statutory; CMS CIB $4,066.50) even at $0 shelter.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE

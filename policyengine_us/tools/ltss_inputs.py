@@ -12,25 +12,115 @@ from policyengine_core.simulations.simulation_builder import SimulationBuilder
 from policyengine_core.tools import simulation_dumper
 
 
-def ltss_formula_returned_none(sim, holder, period) -> bool:
-    """Return True if a reformed LTSS variable formula ran for ``period`` and returned None."""
+_ORIG_HOLDER_SET_INPUT = None
+
+
+def delete_non_input_periods_preserving_inputs(
+    holder, known_periods_to_delete, in_periods, branch_name="default"
+):
+    """Delete derived cached periods without wiping narrower contained explicit inputs."""
+    if not known_periods_to_delete:
+        return
+    saved_inputs = {}
+    for inp_p in in_periods:
+        if any(
+            inp_p.start <= kp.stop and kp.start <= inp_p.stop
+            for kp in known_periods_to_delete
+        ):
+            arr = holder.get_array(inp_p, branch_name=branch_name)
+            if arr is not None:
+                saved_inputs[inp_p] = arr.copy()
+    for kp in known_periods_to_delete:
+        holder.delete_arrays(kp, branch_name=branch_name)
+    if saved_inputs:
+        surviving_in = set(holder.get_input_periods(branch_name=branch_name))
+        raw_set = _ORIG_HOLDER_SET_INPUT or Holder.set_input
+        token = _IN_SYNC.set(True)
+        try:
+            for inp_p, arr_copy in saved_inputs.items():
+                if (
+                    inp_p not in surviving_in
+                    or holder.get_array(inp_p, branch_name=branch_name) is None
+                ):
+                    raw_set(holder, inp_p, arr_copy, branch_name=branch_name)
+        finally:
+            _IN_SYNC.reset(token)
+
+
+def ltss_monthly_age_explicit_mask(sim, holder, period):
+    """Return bool mask of rows with explicit ``monthly_age`` input for ``period``, or None."""
     if sim is None or holder is None:
-        return False
-    none_state = getattr(holder, "_ltss_formula_none_state", None)
-    if not isinstance(none_state, dict) or not none_state:
-        return False
+        return None
     bn = getattr(sim, "branch_name", "default")
-    if period in holder.get_input_periods(branch_name=bn):
-        return False
+    in_ps = set(holder.get_input_periods(branch_name=bn))
+    if not in_ps:
+        return None
+    target_p = period if period in in_ps else None
+    if target_p is None:
+        prior = [p for p in in_ps if p.stop <= period.stop]
+        if not prior:
+            return None
+        target_p = max(prior, key=lambda p: (p.start, p.stop))
+    ma_map = getattr(holder, "_ltss_monthly_age_explicit", None)
+    if not isinstance(ma_map, dict) or not ma_map:
+        return None
     cur = sim
     seen = set()
     while cur is not None:
         cur_bn = getattr(cur, "branch_name", "default")
         if cur_bn not in seen:
             seen.add(cur_bn)
-            if (cur_bn, period) in none_state:
-                return bool(none_state[(cur_bn, period)])
+            mask = ma_map.get((cur_bn, target_p))
+            if mask is not None:
+                return np.asarray(mask, dtype=bool)
         cur = getattr(cur, "parent_branch", None)
+    return None
+
+
+def ltss_formula_returned_none(sim, holder, period) -> bool:
+    """Return True if a reformed LTSS variable formula ran for ``period`` and returned None."""
+    if sim is None or holder is None:
+        return False
+    bn = getattr(sim, "branch_name", "default")
+    if period in holder.get_input_periods(branch_name=bn):
+        return False
+    none_state = getattr(holder, "_ltss_formula_none_state", None)
+    if isinstance(none_state, dict) and none_state:
+        cur = sim
+        seen = set()
+        while cur is not None:
+            cur_bn = getattr(cur, "branch_name", "default")
+            if cur_bn not in seen:
+                seen.add(cur_bn)
+                if (cur_bn, period) in none_state:
+                    return bool(none_state[(cur_bn, period)])
+            cur = getattr(cur, "parent_branch", None)
+    # Restored or directly-populated derived cache fallback: if period is a
+    # derived cached value without an in-memory _run_formula record, probe the
+    # active formula once and cache whether it returns None.
+    try:
+        if period in holder.get_known_periods(branch_name=bn):
+            var = getattr(holder, "variable", None)
+            fn = var.get_formula(period) if var is not None else None
+            if fn is not None:
+                import inspect
+
+                n_args = len(inspect.signature(fn).parameters)
+                pop = getattr(holder, "population", None)
+                if pop is not None:
+                    params = sim.tax_benefit_system.parameters
+                    probe_res = (
+                        fn(pop, period) if n_args == 2 else fn(pop, period, params)
+                    )
+                    is_none = probe_res is None
+                    ns_map = getattr(holder, "_ltss_formula_none_state", None)
+                    if not isinstance(ns_map, dict):
+                        ns_map = {}
+                        holder._ltss_formula_none_state = ns_map
+                    ns_map[(bn, period)] = is_none
+                    return is_none
+    except Exception:
+        pass
     return False
 
 
@@ -146,26 +236,16 @@ def install_ltss_input_sync():
     if getattr(Holder.set_input, "_syncs_ltss_inputs", False):
         return
 
+    global _ORIG_HOLDER_SET_INPUT
     orig_holder_set_input = Holder.set_input
+    _ORIG_HOLDER_SET_INPUT = orig_holder_set_input
 
     def _delete_non_input_preserving_inputs(
         h, known_periods_to_delete, in_periods, b_name
     ):
-        if not known_periods_to_delete:
-            return
-        saved_inputs = {}
-        for inp_p in in_periods:
-            if any(
-                inp_p.start <= kp.stop and kp.start <= inp_p.stop
-                for kp in known_periods_to_delete
-            ):
-                arr = h.get_array(inp_p, branch_name=b_name)
-                if arr is not None:
-                    saved_inputs[inp_p] = arr.copy()
-        for kp in known_periods_to_delete:
-            h.delete_arrays(kp, branch_name=b_name)
-        for inp_p, arr_copy in saved_inputs.items():
-            orig_holder_set_input(h, inp_p, arr_copy, branch_name=b_name)
+        delete_non_input_periods_preserving_inputs(
+            h, known_periods_to_delete, in_periods, branch_name=b_name
+        )
 
     def _init_write_is_unchanged(sim_obj, holder, p_obj, array, b_name):
         try:
@@ -322,6 +402,17 @@ def install_ltss_input_sync():
         token = _IN_SYNC.set(True)
         try:
             p_obj = pe_periods.period(period)
+            if var_name == "monthly_age" and not in_builder:
+                try:
+                    ma_map = getattr(holder, "_ltss_monthly_age_explicit", None)
+                    if not isinstance(ma_map, dict):
+                        ma_map = {}
+                        holder._ltss_monthly_age_explicit = ma_map
+                    ma_map[(branch_name, p_obj)] = np.ones(
+                        holder.population.count, dtype=bool
+                    )
+                except Exception:
+                    pass
             if var_name in LTSS_PRECISION_MAP:
                 # During build_from_entities / restore_simulation, precision
                 # residuals were already populated by preprocess_situation or
@@ -440,11 +531,98 @@ def install_ltss_input_sync():
     def wrapped_build_from_entities(self, tax_benefit_system, input_dict, *args, **kw):
         token = _IN_BUILDER_LOAD.set(True)
         try:
-            return orig_build_from_entities(
+            sim_built = orig_build_from_entities(
                 self, tax_benefit_system, input_dict, *args, **kw
             )
         finally:
             _IN_BUILDER_LOAD.reset(token)
+        try:
+            if (
+                isinstance(input_dict, dict)
+                and sim_built is not None
+                and _ltss_enabled(sim_built)
+                and "people" in input_dict
+                and isinstance(input_dict["people"], dict)
+            ):
+                people_dict = input_dict["people"]
+                n_base = len(people_dict)
+                axes_spec = input_dict.get("axes")
+                has_ma_axis = False
+                if isinstance(axes_spec, list):
+                    for dim in axes_spec:
+                        if isinstance(dim, list) and any(
+                            isinstance(ax, dict) and ax.get("name") == "monthly_age"
+                            for ax in dim
+                        ):
+                            has_ma_axis = True
+                            break
+                if n_base > 0 and (
+                    has_ma_axis
+                    or any(
+                        isinstance(pd, dict) and "monthly_age" in pd
+                        for pd in people_dict.values()
+                    )
+                ):
+                    ma_h = sim_built.get_holder("monthly_age")
+                    if ma_h is not None:
+                        n_total = ma_h.population.count
+                        rep = (
+                            n_total // n_base if n_base and n_total % n_base == 0 else 1
+                        )
+                        base_masks = {}
+                        def_p = getattr(self, "default_period", None)
+                        for idx_p, pdata in enumerate(people_dict.values()):
+                            if (
+                                not isinstance(pdata, dict)
+                                or "monthly_age" not in pdata
+                            ):
+                                continue
+                            ma_v = pdata["monthly_age"]
+                            if isinstance(ma_v, dict):
+                                for pk, pv in ma_v.items():
+                                    if pv is None:
+                                        continue
+                                    po = pe_periods.period(pk)
+                                    if po not in base_masks:
+                                        base_masks[po] = np.zeros(n_base, dtype=bool)
+                                    base_masks[po][idx_p] = True
+                            elif ma_v is not None and def_p is not None:
+                                po = pe_periods.period(def_p)
+                                if po not in base_masks:
+                                    base_masks[po] = np.zeros(n_base, dtype=bool)
+                                base_masks[po][idx_p] = True
+                        bn_built = getattr(sim_built, "branch_name", "default")
+                        ma_map = getattr(ma_h, "_ltss_monthly_age_explicit", None)
+                        if not isinstance(ma_map, dict):
+                            ma_map = {}
+                            ma_h._ltss_monthly_age_explicit = ma_map
+                        for po, bmask in base_masks.items():
+                            ma_map[(bn_built, po)] = (
+                                np.tile(bmask, rep) if rep > 1 else bmask.copy()
+                            )
+                        if has_ma_axis and isinstance(axes_spec, list):
+                            for dim in axes_spec:
+                                if not isinstance(dim, list):
+                                    continue
+                                for ax in dim:
+                                    if (
+                                        isinstance(ax, dict)
+                                        and ax.get("name") == "monthly_age"
+                                    ):
+                                        ap = pe_periods.period(
+                                            ax.get("period") or def_p
+                                        )
+                                        cur_m = ma_map.get((bn_built, ap))
+                                        if cur_m is None:
+                                            cur_m = np.zeros(n_total, dtype=bool)
+                                        else:
+                                            cur_m = cur_m.copy()
+                                        ax_idx = int(ax.get("index", 0))
+                                        cur_m[ax_idx::n_base] = True
+                                        ma_map[(bn_built, ap)] = cur_m
+        except Exception:
+            pass
+        return sim_built
 
     SimulationBuilder.build_from_entities = wrapped_build_from_entities
 
@@ -628,11 +806,7 @@ def install_ltss_input_sync():
                 )
             ):
                 try:
-                    if (
-                        variable.get_formula(period) is not None
-                        and not getattr(variable, "adds", None)
-                        and not getattr(variable, "subtracts", None)
-                    ):
+                    if variable.get_formula(period) is not None:
                         h_ns = population.get_holder(var_name)
                         if h_ns is not None:
                             bn_ns = getattr(self, "branch_name", "default")
@@ -958,6 +1132,15 @@ def install_ltss_input_sync():
                 for k in list(ns.keys()):
                     if k[0] == branch_name and _period_matches(k[1], period, p_obj):
                         ns.pop(k, None)
+        ma_m = getattr(holder, "_ltss_monthly_age_explicit", None)
+        if isinstance(ma_m, dict) and ma_m:
+            if period is None:
+                for k in [k for k in ma_m if k[0] == branch_name]:
+                    ma_m.pop(k, None)
+            else:
+                for k in list(ma_m.keys()):
+                    if k[0] == branch_name and _period_matches(k[1], period, p_obj):
+                        ma_m.pop(k, None)
 
     orig_drop_computed = getattr(CoreSimulation, "_drop_computed", None)
     if callable(orig_drop_computed) and not getattr(
@@ -1101,6 +1284,12 @@ def install_ltss_input_sync():
             ns = getattr(self, "_ltss_formula_none_state", None)
             if isinstance(ns, dict):
                 new._ltss_formula_none_state = dict(ns)
+            ma_m = getattr(self, "_ltss_monthly_age_explicit", None)
+            if isinstance(ma_m, dict):
+                new._ltss_monthly_age_explicit = {
+                    mk: mv.copy() if hasattr(mv, "copy") else mv
+                    for mk, mv in ma_m.items()
+                }
             return new
 
         clone_holder_with_ltss_bound._clones_ltss_bound_exact64 = True
