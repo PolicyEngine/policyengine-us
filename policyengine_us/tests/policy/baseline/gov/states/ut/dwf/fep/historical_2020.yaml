@@ -70,7 +70,7 @@
     # After work expense = max(600 - 100, 0) = 500
     # Countable earned = 500 * 0.50 = 250
     # Countable income = 250
-    # Net limit = $568 (100% SNB), $250 < $568 -> PASS
+    # Test 2 income = $500, below the $568 net limit
     # Payment standard = $498 (old value, not $662)
     # Benefit = $498 - $250 = $248
     ut_fep_payment_standard: 498
@@ -119,3 +119,55 @@
     ut_fep_income_eligible: true
     ut_fep_eligible: true
     ut_fep: 399
+
+- name: May and June 2019 both apply the strict applicant net test
+  period: 2019-05
+  input:
+    state_code: {2019: UT}
+    spm_unit_size: {2019: 2}
+    is_demographic_tanf_eligible: {2019-05: true, 2019-06: true}
+    tanf_gross_earned_income: {2019-05: 556, 2019-06: 556}
+  output:
+    # $556 - $100 = $456, which fails at the ceiling in both months.
+    ut_fep_net_income_eligible: {2019-05: false, 2019-06: false}
+    ut_fep: {2019-05: 0, 2019-06: 0}
+
+- name: May 2019 grant applies both the student exclusion and paid support
+  period: 2019-05
+  input:
+    people:
+      parent: {age: {2019: 36}, tanf_gross_unearned_income: 100, ut_fep_child_support_paid: 60}
+      child: {age: {2019: 17}, is_full_time_student: {2019: true}, tanf_gross_earned_income: 400}
+    spm_units: {family: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2019: UT}}}
+  output:
+    # Test 2 = $400 - $100 + $100 - $60 = $340 < $456.
+    # Grant counts $0 student earnings + $100 - $60 = $40. $399 - $40 = $359.
+    ut_fep_net_income_eligible: true
+    ut_fep_countable_earned_income: 0
+    ut_fep_countable_income: 40
+    ut_fep: 359
+
+- name: Required activity exclusion begins in the September 2018 payment month
+  period: 2018-08
+  input:
+    people:
+      parent: {age: {2018: 36}}
+      child:
+        age: {2018: 17}
+        tanf_gross_earned_income: {2018-08: 600, 2018-09: 600}
+        ut_fep_child_in_required_activity: {2018-08: true, 2018-09: true}
+    spm_units: {family: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2018: UT}}}
+  output:
+    # August Test 2 counts $600 - $100 = $500. September excludes the $600.
+    ut_fep_gross_income: {2018-08: 600, 2018-09: 0}
+    ut_fep_net_income_eligible: {2018-08: false, 2018-09: true}
+    ut_fep: {2018-08: 0, 2018-09: 399}
+
+- name: October 2022 starts the new two-person payment standard
+  period: 2022-09
+  input: {state_code: {2022: UT}, spm_unit_size: {2022: 2}}
+  output:
+    # DWS Table 1 pays $399 through September and $531 from October.
+    ut_fep_payment_standard: {2022-09: 399, 2022-10: 531}
