@@ -1,0 +1,107 @@
+- name: Case 1, joint filer in worksheet 1 phases in from the $107,650 floor.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: NY
+    filing_status: JOINT
+    ny_agi: 110_000
+    ny_taxable_income: 27_900
+  output:
+    # Worksheet 1: (110,000 - 107,650) / 50,000 = 0.047.
+    ny_supplemental_tax_phase_in_fraction: 0.047
+
+- name: Case 2, single filer in worksheet 7 phases in from the $107,650 floor.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    ny_agi: 150_000
+    ny_taxable_income: 140_000
+  output:
+    # Worksheet 7: (150,000 - 107,650) / 50,000 = 0.847.
+    ny_supplemental_tax_phase_in_fraction: 0.847
+
+- name: Case 3, single filer in worksheet 8.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    ny_agi: 230_000
+    ny_taxable_income: 220_000
+  output:
+    # Worksheet 8: (230,000 - 215,400) / 50,000 = 0.292.
+    ny_supplemental_tax_phase_in_fraction: 0.292
+
+- name: Case 4, joint filer in worksheet 3.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: NY
+    filing_status: JOINT
+    ny_agi: 340_000
+    ny_taxable_income: 330_000
+  output:
+    # Worksheet 3: (340,000 - 323,200) / 50,000 = 0.336.
+    ny_supplemental_tax_phase_in_fraction: 0.336
+
+- name: Case 5, joint filer in worksheet 4.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: NY
+    filing_status: JOINT
+    ny_agi: 2_200_000
+    ny_taxable_income: 2_160_000
+  output:
+    # Worksheet 4: (2,200,000 - 2,155,350) / 50,000 = 0.893.
+    ny_supplemental_tax_phase_in_fraction: 0.893
+
+- name: Case 6, head of household in worksheet 14.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: NY
+    filing_status: HEAD_OF_HOUSEHOLD
+    ny_agi: 1_640_000
+    ny_taxable_income: 1_620_000
+  output:
+    # Worksheet 14: (1,640,000 - 1,616,450) / 50,000 = 0.471.
+    ny_supplemental_tax_phase_in_fraction: 0.471
+
+- name: Case 7, separate filer in worksheet 9.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: NY
+    filing_status: SEPARATE
+    ny_agi: 1_100_000
+    ny_taxable_income: 1_090_000
+  output:
+    # Worksheet 9: (1,100,000 - 1,077,550) / 50,000 = 0.449.
+    ny_supplemental_tax_phase_in_fraction: 0.449
+
+- name: Case 8, surviving spouse fully phased in.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: NY
+    filing_status: SURVIVING_SPOUSE
+    ny_agi: 6_000_000
+    ny_taxable_income: 5_500_000
+  output:
+    # Worksheet 5: lesser of (6,000,000 - 5,000,000) or 50,000 = 50,000; 50,000 / 50,000 = 1.
+    ny_supplemental_tax_phase_in_fraction: 1
+
+- name: Case 9, head of household with AGI below the floor.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: NY
+    filing_status: HEAD_OF_HOUSEHOLD
+    ny_agi: 100_000
+    ny_taxable_income: 90_000
+  output:
+    # AGI 100,000 is below the 107,650 floor, so no phase-in.
+    ny_supplemental_tax_phase_in_fraction: 0
