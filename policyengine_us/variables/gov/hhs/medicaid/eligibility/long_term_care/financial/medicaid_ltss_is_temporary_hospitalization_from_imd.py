@@ -12,10 +12,13 @@ class medicaid_ltss_is_temporary_hospitalization_from_imd(Variable):
         "entered the acute-care hospital directly from an institution for mental "
         "diseases (IMD) rather than applying for acute-only hospital coverage from "
         "the community. Under Arizona AHCCCS MA521.C, A.A.C. R9-28-406, and the "
-        "federal IMD age rule (42 USC 1396d(a)(B)), only age-eligible IMD residents "
-        "(under age 21 or age 65 and older) retain the pre-hospital institutional "
-        "living arrangement during temporary acute hospitalization. Defaults to False "
-        "each month."
+        "federal IMD age rule (42 U.S.C. § 1396d(a)(B) and § 1396d(h)(1)(C)), only "
+        "age-eligible IMD residents — under age 21, age 21 continuing qualifying "
+        "inpatient psychiatric services begun immediately before turning 21 (for "
+        "whom callers must set BOTH medicaid_ltss_is_temporary_hospitalization_from_imd=True "
+        "and az_medicaid_ltss_imd_continuing_from_before_age_21=True), or age 65 "
+        "and older — retain the pre-hospital institutional living arrangement "
+        "during temporary acute hospitalization. Defaults to False each month."
     )
     reference = (
         "https://epm.azahcccs.gov/epmplus/Policy/Chapter_500_Non-Financial_Conditions_of_Eligibility/521_Living_Arrangements/C_Hospitals.htm",
