@@ -4944,6 +4944,7 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
             object.__setattr__(self, "_parent", parent)
             object.__setattr__(self, "_key", key)
             object.__setattr__(self, "_cloned", None)
+            object.__setattr__(self, "_child_proxies", {})
 
         def __getattribute__(self, name):
             if name in (
@@ -4951,6 +4952,7 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
                 "_parent",
                 "_key",
                 "_cloned",
+                "_child_proxies",
                 "_materialize",
                 "_child",
                 "_walk",
@@ -4972,6 +4974,7 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
                 "update",
                 "add_child",
                 "add_parameter",
+                "merge",
                 "delete",
                 "neutralize",
                 "update_from_dict",
@@ -5010,24 +5013,17 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
                     c.values_list = copy.deepcopy(c.values_list)
                 if hasattr(c, "brackets"):
                     for _br_c in c.brackets:
-                        if hasattr(_br_c, "amount") and hasattr(
-                            _br_c.amount, "values_list"
-                        ):
-                            _br_c.amount.values_list = copy.deepcopy(
-                                _br_c.amount.values_list
-                            )
-                        if hasattr(_br_c, "threshold") and hasattr(
-                            _br_c.threshold, "values_list"
-                        ):
-                            _br_c.threshold.values_list = copy.deepcopy(
-                                _br_c.threshold.values_list
-                            )
-                        if hasattr(_br_c, "rate") and hasattr(
-                            _br_c.rate, "values_list"
-                        ):
-                            _br_c.rate.values_list = copy.deepcopy(
-                                _br_c.rate.values_list
-                            )
+                        if hasattr(_br_c, "metadata"):
+                            _br_c.metadata = copy.deepcopy(_br_c.metadata)
+                        for _sub_k in ("amount", "threshold", "rate"):
+                            _sub_p = getattr(_br_c, _sub_k, None)
+                            if _sub_p is not None:
+                                if hasattr(_sub_p, "values_list"):
+                                    _sub_p.values_list = copy.deepcopy(
+                                        _sub_p.values_list
+                                    )
+                                if hasattr(_sub_p, "metadata"):
+                                    _sub_p.metadata = copy.deepcopy(_sub_p.metadata)
                 if hasattr(c, "_at_instant_cache"):
                     c._at_instant_cache = {}
             else:
@@ -5051,19 +5047,59 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
                 self, "_orig"
             )
             if isinstance(cur, ParameterNode) and name in cur.children:
-                return _CowParamProxy(cur.children[name], self, name)
+                cps = object.__getattribute__(self, "_child_proxies")
+                cp = cps.get(name)
+                target = cur.children[name]
+                if cp is None or (
+                    object.__getattribute__(cp, "_cloned") is not target
+                    and object.__getattribute__(cp, "_orig") is not target
+                ):
+                    cp = _CowParamProxy(target, self, name)
+                    cps[name] = cp
+                return cp
             return None
 
         def _walk(self, path):
+            import re as _re_cw
+
             node = self
             for part in path.split("."):
-                nxt = node._child(part) if isinstance(node, _CowParamProxy) else None
-                if nxt is None:
-                    cur = object.__getattribute__(
-                        node, "_cloned"
-                    ) or object.__getattribute__(node, "_orig")
-                    return cur.get_child(part)
-                node = nxt
+                m_br = _re_cw.match(r"^([^\[]*)\[(\d+)\]$", part)
+                if m_br:
+                    base_k, idx_i = m_br.group(1), int(m_br.group(2))
+                    if base_k:
+                        if isinstance(node, _CowParamProxy):
+                            nxt = node._child(base_k)
+                            node = (
+                                nxt
+                                if nxt is not None
+                                else node._materialize().get_child(base_k)
+                            )
+                        else:
+                            node = node.get_child(base_k)
+                    node = (
+                        node._materialize()[idx_i]
+                        if isinstance(node, _CowParamProxy)
+                        else node[idx_i]
+                    )
+                else:
+                    if isinstance(node, _CowParamProxy):
+                        nxt = node._child(part)
+                        if nxt is not None:
+                            node = nxt
+                        else:
+                            c_n = node._materialize()
+                            node = (
+                                c_n.get_child(part)
+                                if hasattr(c_n, "get_child")
+                                else getattr(c_n, part)
+                            )
+                    else:
+                        node = (
+                            node.get_child(part)
+                            if hasattr(node, "get_child")
+                            else getattr(node, part)
+                        )
             return node
 
         def get_child(self, name):
@@ -5078,7 +5114,7 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
             )
             if isinstance(cur, ParameterNode):
                 for k, v in list(cur.children.items()):
-                    cp = _CowParamProxy(v, self, k)
+                    cp = self._child(k)
                     yield cp
                     if isinstance(v, ParameterNode):
                         yield from cp.get_descendants()
@@ -18389,3 +18425,134 @@ def test_batch4_round79_regressions():
         float(system.parameters.gov.irs.credits.eitc.max[0].amount.values_list[0].value)
         == _orig_eitc_b0
     )
+
+    # R85 P2 #1-#5: Perpendicular negative-index & np.int64 pre-1989 axes,
+    # tuple monthly_age=0 axis, isolated bracket metadata, native get_child
+    # bracket path traversal, and cached proxy identity across two refs.
+    _s85_perp = _copy_r80.deepcopy(_s84_neg)
+    _s85_perp["axes"] = [
+        [
+            {
+                "name": "az_medicaid_ltss_pre_sept_30_1989_institutionalization",
+                "period": "2026-02",
+                "index": -1,
+                "min": 1,
+                "max": 1,
+                "count": 1,
+            }
+        ],
+        [
+            {
+                "name": "age",
+                "period": YEAR,
+                "index": 0,
+                "min": 75,
+                "max": 76,
+                "count": 2,
+            }
+        ],
+    ]
+    assert list(
+        Simulation(situation=_s85_perp)
+        .calculate("medicaid_ltss_csra_resource_eligible", "2026-02")
+        .astype(bool)
+    ) == [False, False, False, False]
+
+    _s85_np = _copy_r80.deepcopy(_s84_neg)
+    _s85_np["axes"][0][0]["index"] = np.int64(1)
+    assert list(
+        SimulationBuilder()
+        .build_from_entities(system, _s85_np)
+        .calculate("medicaid_ltss_csra_resource_eligible", "2026-02")
+        .astype(bool)
+    ) == [False, True]
+
+    _s85_ma_tup = {
+        "people": {
+            "p": {
+                "age": {YEAR: 40},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                "medicaid_ltss_is_hospital_inpatient": {"2026-07": True},
+                "medicaid_ltss_is_temporary_hospitalization_from_imd": {
+                    "2026-07": True
+                },
+                "medicaid_ltss_countable_income": {"2026-07": 1_000.0},
+            }
+        },
+        "marital_units": {"m": {"members": ["p"]}},
+        "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        "axes": (
+            (
+                {
+                    "name": "monthly_age",
+                    "period": "2026-07",
+                    "index": 0,
+                    "min": 0,
+                    "max": 0,
+                    "count": 1,
+                },
+            ),
+        ),
+    }
+    _sim85_ma = Simulation(situation=_s85_ma_tup)
+    assert (
+        _sim85_ma.calculate(
+            "medicaid_ltss_financial_pathway", "2026-07"
+        ).decode_to_str()[0]
+        == "SPECIAL_INCOME"
+    )
+    assert bool(
+        _sim85_ma.calculate("is_medicaid_ltss_financial_threshold_eligible", "2026-07")[
+            0
+        ]
+    )
+
+    _orig_meta_int = system.parameters.gov.irs.credits.eitc.max.brackets[
+        0
+    ].amount.metadata["uprating"]["rounding"]["interval"]
+    _orig_2026_b0 = float(
+        system.parameters.gov.irs.credits.eitc.max("2026-01-01").calc(np.array([0]))[0]
+    )
+
+    class _CowHardeningR85(Reform):
+        def apply(self):
+            self.parameters.gov.irs.credits.eitc.max.brackets[0].amount.metadata[
+                "uprating"
+            ]["rounding"]["interval"] = 7
+            self.parameters.get_child("gov.irs.credits.eitc.max[0]").amount.update(
+                period="2026", value=999
+            )
+            assert (
+                self.parameters.get_child("gov.irs.credits.eitc.max[0].amount")
+                is self.parameters.gov.irs.credits.eitc.max.brackets[0].amount
+            )
+            r1 = self.parameters.gov.irs.credits.eitc.max
+            r2 = self.parameters.gov.irs.credits.eitc.max
+            r1.brackets[0].amount.update(period="2026", value=999)
+            r2.brackets[1].amount.update(period="2026", value=111)
+            calc_v = self.parameters.gov.irs.credits.eitc.max("2026-01-01").calc(
+                np.array([0, 1])
+            )
+            assert [float(calc_v[0]), float(calc_v[1])] == pytest.approx(
+                [999.0, 111.0], abs=0.01
+            )
+
+    _ = _batch4_sim(
+        reform=_CowHardeningR85,
+        situation={
+            "people": {"p": {"age": {YEAR: 70}}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert (
+        system.parameters.gov.irs.credits.eitc.max.brackets[0].amount.metadata[
+            "uprating"
+        ]["rounding"]["interval"]
+        == _orig_meta_int
+    )
+    assert float(
+        system.parameters.gov.irs.credits.eitc.max("2026-01-01").calc(np.array([0]))[0]
+    ) == pytest.approx(_orig_2026_b0, abs=0.01)
