@@ -1253,84 +1253,173 @@ def eval_reformed_sparse_var_core(
             ):
                 if (
                     period is not None
-                    and options is None
                     and not a_req
                     and not kw_req
                     and variable_name not in _visiting
                 ):
                     gv = tbs.variables.get(variable_name)
-                    if (
-                        gv is not None
-                        and getattr(getattr(gv, "entity", None), "key", None)
-                        == self._wrapped.entity.key
-                    ):
+                    if gv is not None:
                         gp = (
                             pe_periods.period(period)
                             if not isinstance(period, pe_periods.Period)
                             else period
                         )
-                        gh = self._wrapped.get_holder(variable_name)
-                        g_dir = gh is not None and gp in set(
-                            gh.get_input_periods(branch_name=branch_name)
-                        )
-                        g_end = getattr(gv, "end", None)
-                        g_past = g_end is not None and str(g_end) < str(gp.start)
-                        if (
-                            (not g_dir)
-                            and (not g_past)
-                            and (not is_var_abolished(parameters, gp, variable_name))
-                        ):
-                            g_fn = gv.get_formula(gp)
-                            if g_fn is not None:
-                                g_proxy = _make_sparse_group_proxy(
-                                    self._wrapped,
-                                    _visiting=_visiting | {variable_name},
+                        gv_ek = getattr(getattr(gv, "entity", None), "key", None)
+                        # Batch 10 R30 P2 #1: direct Household aggregation of a
+                        # member-entity variable (e.g., household("var", period)
+                        # or declarative Household adds over person variables).
+                        if gv_ek == person.entity.key:
+                            p_proxy = _make_sparse_proxy(person, _visiting=_visiting)
+                            mem_arr = np.asarray(
+                                p_proxy(variable_name, gp, options=options)
+                            )
+                            if (
+                                getattr(gv, "value_type", None) is bool
+                                or mem_arr.dtype == bool
+                            ):
+                                return self._wrapped.any(mem_arr.astype(bool))
+                            return self._wrapped.sum(mem_arr)
+                        if gv_ek == self._wrapped.entity.key and options is None:
+                            # Batch 10 R30 P2 #2: invoke YEAR-scoped group
+                            # formulas/adds at gp.this_year (matching native Core).
+                            gv_dp = getattr(gv, "definition_period", None)
+                            gp_eff = (
+                                gp.this_year
+                                if (
+                                    gv_dp == pe_periods.YEAR
+                                    and gp.unit != pe_periods.YEAR
                                 )
-                                g_df = getattr(gv, "defined_for", None)
-                                g_mask = None
-                                if g_df is not None:
-                                    gdf_v = tbs.variables.get(g_df)
-                                    if (
-                                        gdf_v is not None
-                                        and getattr(
-                                            getattr(gdf_v, "entity", None), "key", None
-                                        )
-                                        == self._wrapped.entity.key
-                                    ):
-                                        g_m_raw = np.asarray(g_proxy(g_df, gp))
-                                    else:
-                                        g_m_raw = np.asarray(
-                                            sim.calculate(
-                                                g_df,
-                                                gp,
-                                                map_to=self._wrapped.entity.key,
-                                            )
-                                        )
-                                    g_mask = (
-                                        g_m_raw.astype(bool)
-                                        if g_m_raw.dtype == bool
-                                        else (g_m_raw > 0)
+                                else gp
+                            )
+                            gh = self._wrapped.get_holder(variable_name)
+                            g_dir = gh is not None and gp_eff in set(
+                                gh.get_input_periods(branch_name=branch_name)
+                            )
+                            g_end = getattr(gv, "end", None)
+                            g_past = g_end is not None and str(g_end) < str(
+                                gp_eff.start
+                            )
+                            if (
+                                (not g_dir)
+                                and (not g_past)
+                                and (
+                                    not is_var_abolished(
+                                        parameters, gp_eff, variable_name
                                     )
-                                n_pg = len(inspect.signature(g_fn).parameters)
-                                g_out = (
-                                    g_fn(g_proxy, gp)
-                                    if n_pg == 2
-                                    else g_fn(g_proxy, gp, parameters)
                                 )
-                                g_dtype = (
-                                    bool
-                                    if getattr(gv, "value_type", None) is bool
-                                    else getattr(gv, "dtype", np.float32)
-                                )
-                                g_arr = np.broadcast_to(
-                                    np.asarray(g_out, dtype=g_dtype),
-                                    (self._wrapped.count,),
-                                ).copy()
-                                if g_mask is not None:
-                                    g_arr = np.where(
-                                        g_mask, g_arr, gv.default_value
-                                    ).astype(g_dtype)
-                                return g_arr
+                            ):
+                                g_fn = gv.get_formula(gp_eff)
+                                g_adds = getattr(gv, "adds", None)
+                                g_subs = getattr(gv, "subtracts", None)
+                                if (
+                                    g_fn is not None
+                                    or g_adds is not None
+                                    or g_subs is not None
+                                ):
+                                    g_proxy = _make_sparse_group_proxy(
+                                        self._wrapped,
+                                        _visiting=_visiting | {variable_name},
+                                    )
+                                    g_df = getattr(gv, "defined_for", None)
+                                    g_mask = None
+                                    if g_df is not None:
+                                        gdf_v = tbs.variables.get(g_df)
+                                        if (
+                                            gdf_v is not None
+                                            and getattr(
+                                                getattr(gdf_v, "entity", None),
+                                                "key",
+                                                None,
+                                            )
+                                            == self._wrapped.entity.key
+                                        ):
+                                            g_m_raw = np.asarray(g_proxy(g_df, gp_eff))
+                                        else:
+                                            g_m_raw = np.asarray(
+                                                sim.calculate(
+                                                    g_df,
+                                                    gp_eff,
+                                                    map_to=self._wrapped.entity.key,
+                                                )
+                                            )
+                                        g_mask = (
+                                            g_m_raw.astype(bool)
+                                            if g_m_raw.dtype == bool
+                                            else (g_m_raw > 0)
+                                        )
+                                    g_dtype = (
+                                        bool
+                                        if getattr(gv, "value_type", None) is bool
+                                        else getattr(gv, "dtype", np.float32)
+                                    )
+                                    if g_fn is not None:
+                                        n_pg = len(inspect.signature(g_fn).parameters)
+                                        g_out = (
+                                            g_fn(g_proxy, gp_eff)
+                                            if n_pg == 2
+                                            else g_fn(g_proxy, gp_eff, parameters)
+                                        )
+                                        g_arr = np.broadcast_to(
+                                            np.asarray(g_out, dtype=g_dtype),
+                                            (self._wrapped.count,),
+                                        ).copy()
+                                    else:
+                                        from policyengine_core.model_api import ADD
+
+                                        def _resolve_g_terms(spec):
+                                            if not spec:
+                                                return []
+                                            if isinstance(spec, str):
+                                                node = parameters(gp_eff)
+                                                for part in spec.split("."):
+                                                    node = getattr(node, part)
+                                                return (
+                                                    list(node)
+                                                    if isinstance(
+                                                        node, (list, tuple, set)
+                                                    )
+                                                    else [node]
+                                                )
+                                            return list(spec)
+
+                                        g_tot = np.zeros(
+                                            self._wrapped.count, dtype=np.float64
+                                        )
+                                        for sgn, spec in (
+                                            (1.0, g_adds),
+                                            (-1.0, g_subs),
+                                        ):
+                                            for tn in _resolve_g_terms(spec):
+                                                tv = tbs.variables.get(tn)
+                                                t_opts = (
+                                                    [ADD]
+                                                    if (
+                                                        tv is not None
+                                                        and getattr(
+                                                            tv,
+                                                            "definition_period",
+                                                            None,
+                                                        )
+                                                        == pe_periods.MONTH
+                                                        and gp_eff.unit
+                                                        == pe_periods.YEAR
+                                                    )
+                                                    else None
+                                                )
+                                                g_tot = g_tot + sgn * np.asarray(
+                                                    g_proxy(tn, gp_eff, options=t_opts),
+                                                    dtype=np.float64,
+                                                )
+                                        g_arr = (
+                                            (g_tot > 0).astype(bool)
+                                            if g_dtype is bool
+                                            else g_tot.astype(g_dtype)
+                                        )
+                                    if g_mask is not None:
+                                        g_arr = np.where(
+                                            g_mask, g_arr, gv.default_value
+                                        ).astype(g_dtype)
+                                    return g_arr
                 return self._wrapped(variable_name, period, options, *a_req, **kw_req)
 
         return _SparseGroupProxy(grp_pop)

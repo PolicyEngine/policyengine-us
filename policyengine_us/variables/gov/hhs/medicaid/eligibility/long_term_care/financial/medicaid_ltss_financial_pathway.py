@@ -1267,7 +1267,9 @@ class medicaid_ltss_financial_pathway(Variable):
                     )
                 )
                 la_minor_age = np.where(la_by > 0, la_by_minor, la_minor_age)
-            la_hosp_minor_exempt = person("medicaid_ltss_is_hospital_inpatient", period)
+            la_hosp_minor_exempt = ltss_is_hospital_inpatient_at(
+                person, period, parameters
+            )
             la_unmodeled_entry_month_minor = (
                 (state == states.LA)
                 & la_minor_age
@@ -1279,7 +1281,7 @@ class medicaid_ltss_financial_pathway(Variable):
         # inpatients cap at $2,982 SPECIAL_INCOME and full-month Medicare SNF
         # coinsurance cases cannot use projected care under LTC Spend-Down MNP.
         la_unmodeled_mn = (state == states.LA) & (
-            person("medicaid_ltss_is_hospital_inpatient", period)
+            ltss_is_hospital_inpatient_at(person, period, parameters)
             | person("la_medicaid_ltss_medicare_snf_full_month_coinsurance", period)
         )
         medically_needy_modeled_setting = (

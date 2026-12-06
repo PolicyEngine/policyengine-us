@@ -3245,6 +3245,39 @@ class is_medicaid_ltss_income_eligible(Variable):
                     q_e_used = np.zeros_like(mn_earned, dtype=np.float64)
                     cq_u_used = np.zeros_like(mn_unearned_gross, dtype=np.float64)
                     cq_e_used = np.zeros_like(mn_earned, dtype=np.float64)
+
+                    def _wv_net_infreq_e_at(mp, raw_ie, e_gross):
+                        if not np.any(st_t == st_vals.WV):
+                            return raw_ie
+                        wv_c = np.where(
+                            st_t == st_vals.WV,
+                            _recover_cents(
+                                max_(
+                                    person("wv_medicaid_ltss_census_bureau_wages", mp),
+                                    0,
+                                )
+                            ),
+                            0.0,
+                        )
+                        wv_c_eff = np.minimum(wv_c, e_gross)
+                        wv_ovl_raw = _recover_cents(
+                            person(
+                                "wv_medicaid_ltss_infrequent_earned_overlapping_census_wages",
+                                mp,
+                            )
+                        )
+                        wv_ovl = np.where(
+                            wv_ovl_raw >= 0.0,
+                            np.minimum(wv_ovl_raw, wv_c_eff),
+                            wv_c_eff,
+                        )
+                        wv_e_rem = np.maximum(e_gross - wv_c_eff, 0.0)
+                        wv_net_ie = np.minimum(
+                            np.maximum(raw_ie - np.minimum(raw_ie, wv_ovl), 0.0),
+                            wv_e_rem,
+                        )
+                        return np.where(st_t == st_vals.WV, wv_net_ie, raw_ie)
+
                     for qm in range(q_start_m, target_period.start.month):
                         qp = target_period.offset(
                             qm - target_period.start.month, "month"
@@ -3275,19 +3308,6 @@ class is_medicaid_ltss_income_eligible(Variable):
                             )
                         )
                         if np.any(st_t == st_vals.WV):
-                            q_wv_census_ovl = np.where(
-                                st_t == st_vals.WV,
-                                _recover_cents(
-                                    max_(
-                                        person(
-                                            "wv_medicaid_ltss_census_bureau_wages",
-                                            qp,
-                                        ),
-                                        0,
-                                    )
-                                ),
-                                0.0,
-                            )
                             q_wv_e_gross = np.where(
                                 st_t == st_vals.WV,
                                 _recover_cents(
@@ -3301,15 +3321,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 ),
                                 0.0,
                             )
-                            q_wv_e_rem = np.maximum(
-                                q_wv_e_gross
-                                - np.minimum(q_wv_census_ovl, q_wv_e_gross),
-                                0.0,
-                            )
-                            q_e_cand_m = np.where(
-                                st_t == st_vals.WV,
-                                np.minimum(q_e_cand_m, q_wv_e_rem),
-                                q_e_cand_m,
+                            q_e_cand_m = _wv_net_infreq_e_at(
+                                qp, q_e_cand_m, q_wv_e_gross
                             )
                         q_e_excl_m = np.minimum(
                             q_e_cand_m,
@@ -3357,27 +3370,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                         0.0,
                     )
                     if np.any(st_t == st_vals.WV):
-                        cur_wv_census_ovl = np.where(
-                            st_t == st_vals.WV,
-                            _recover_cents(
-                                max_(
-                                    person(
-                                        "wv_medicaid_ltss_census_bureau_wages",
-                                        target_period,
-                                    ),
-                                    0,
-                                )
-                            ),
-                            0.0,
-                        )
-                        cur_wv_e_rem = np.maximum(
-                            mn_earned - np.minimum(cur_wv_census_ovl, mn_earned),
-                            0.0,
-                        )
-                        cur_infreq_e_cand = np.where(
-                            st_t == st_vals.WV,
-                            np.minimum(cur_infreq_e_cand, cur_wv_e_rem),
-                            cur_infreq_e_cand,
+                        cur_infreq_e_cand = _wv_net_infreq_e_at(
+                            target_period, cur_infreq_e_cand, mn_earned
                         )
                     mn_b9_infreq_u = np.minimum(
                         cur_infreq_u_cand,
@@ -4040,14 +4034,32 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     ),
                                     0.0,
                                 )
+                                prev_wv_c_eff = np.minimum(prev_wv_census, prev_e_gross)
+                                prev_wv_ovl_raw = _recover_cents(
+                                    person(
+                                        "wv_medicaid_ltss_infrequent_earned_overlapping_census_wages",
+                                        prev_p,
+                                    )
+                                )
+                                prev_wv_ovl = np.where(
+                                    prev_wv_ovl_raw >= 0.0,
+                                    np.minimum(prev_wv_ovl_raw, prev_wv_c_eff),
+                                    prev_wv_c_eff,
+                                )
                                 prev_e_gross = np.maximum(
-                                    prev_e_gross
-                                    - np.minimum(prev_wv_census, prev_e_gross),
+                                    prev_e_gross - prev_wv_c_eff,
                                     0.0,
                                 )
                                 prev_inf_e_raw = np.where(
                                     st_t == st_vals.WV,
-                                    np.minimum(prev_inf_e_raw, prev_e_gross),
+                                    np.minimum(
+                                        np.maximum(
+                                            prev_inf_e_raw
+                                            - np.minimum(prev_inf_e_raw, prev_wv_ovl),
+                                            0.0,
+                                        ),
+                                        prev_e_gross,
+                                    ),
                                     prev_inf_e_raw,
                                 )
                             prev_inf_e = np.minimum(
@@ -4752,12 +4764,11 @@ class is_medicaid_ltss_income_eligible(Variable):
                         (direct_ci_in & ci_mk) | has_ci_ov
                     )
                     _ind_ci_pt = (
-                        np.asarray(
+                        _recover_cents(
                             person(
                                 "medicaid_ltss_individual_countable_income",
                                 target_period,
-                            ),
-                            dtype=np.float64,
+                            )
                         )
                         if np.any(_md_rows_pt)
                         else None
@@ -5773,7 +5784,7 @@ class is_medicaid_ltss_income_eligible(Variable):
             # § 435.831(g)(1)) monthly Medicaid facility rate (30 days/mo per WV IMM
             # § 24.7.2.D.1) against the 1-person monthly MNIL ($200).
             wv_is_hosp = np.asarray(
-                person("medicaid_ltss_is_hospital_inpatient", period), dtype=bool
+                ltss_is_hospital_inpatient_at(person, period, parameters), dtype=bool
             )
             wv_balance = np.where(
                 wv_is_hosp,
@@ -6264,7 +6275,10 @@ class is_medicaid_ltss_income_eligible(Variable):
                         0.0,
                         np.minimum(_md_excl_int_div_at(target_p), t_gross),
                     )
-                    t_is_hosp = person("medicaid_ltss_is_hospital_inpatient", target_p)
+                    t_is_hosp = np.asarray(
+                        ltss_is_hospital_inpatient_at(person, target_p, parameters),
+                        dtype=bool,
+                    )
                     t_coc_explicit = person(
                         "medicaid_ltss_cost_of_care_explicit_marker", target_p
                     )

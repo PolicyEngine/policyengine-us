@@ -10381,8 +10381,8 @@
         medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000, 2026-08: 3_000}
         medicaid_ltss_cost_of_care: {2026-07: 2_780, 2026-08: 2_785}
       wv_prior_separate_census_and_irreg_fail:
-        # Round-29 P1 #3: July has SEPARATE $30 Census wages AND $30 non-Census irregular wages
-        # ($60 gross earned). Census excludes $30 and separate irregular exhausts the Q3 $30 cap:
+        # Round-29/30 P1: July has SEPARATE $30 Census wages AND $30 non-Census irregular wages
+        # ($60 gross earned, overlap=0). Census excludes $30 and separate irregular exhausts the Q3 $30 cap:
         # Aug ($100-$65)/2 = $17.50 + $2,980 - $2,785 = $212.50 > $200 MNIL -> FAIL.
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
@@ -10392,11 +10392,12 @@
         medicaid_ltss_reported_gross_earned_income: {2026-07: 60, 2026-08: 100}
         medicaid_ltss_infrequent_or_irregular_earned_income: {2026-07: 30, 2026-08: 30}
         wv_medicaid_ltss_census_bureau_wages: {2026-07: 30, 2026-08: 0}
+        wv_medicaid_ltss_infrequent_earned_overlapping_census_wages: {2026-07: 0}
         medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000, 2026-08: 3_000}
         medicaid_ltss_cost_of_care: {2026-07: 2_780, 2026-08: 2_785}
       wv_student_prior_separate_census_seie_pass:
         # Under-22 disabled student: Jan-Apr use $9,640 of $9,730 annual SEIE ($90 left).
-        # July has $120 gross = $30 Census + $30 separate irregular + $60 regular:
+        # July has $120 gross = $30 Census + $30 separate irregular (overlap=0) + $60 regular:
         # Census ($30) + irregular ($30) leave $60 for July SEIE -> $30 SEIE remains for Aug.
         # Aug $100 gross (0 irreg left, $30 SEIE) -> ($100-$30-$65)/2 = $2.50 -> $197.50 <= $200 -> PASS.
         age: {2026: 20}
@@ -10410,13 +10411,29 @@
         medicaid_ltss_reported_gross_earned_income: {2026-01: 2_410, 2026-02: 2_410, 2026-03: 2_410, 2026-04: 2_410, 2026-07: 120, 2026-08: 100}
         medicaid_ltss_infrequent_or_irregular_earned_income: {2026-07: 30, 2026-08: 0}
         wv_medicaid_ltss_census_bureau_wages: {2026-07: 30, 2026-08: 0}
+        wv_medicaid_ltss_infrequent_earned_overlapping_census_wages: {2026-07: 0}
         medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000, 2026-08: 3_000}
         medicaid_ltss_cost_of_care: {2026-07: 2_780, 2026-08: 2_785}
+      wv_cur_overlapping_census_no_double_deduct_fail:
+        # Round-30 P1 #2: Aug has $130 gross = $100 regular + $30 irregular Census payment (default overlap=-1):
+        # Census excludes $30 ONCE (does NOT also apply $30 irregular exclusion to regular wages):
+        # ($100-$65)/2 = $17.50 + ($3,000-$20) - $2,785 = $212.50 > $200 MNIL -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-08: 130}
+        medicaid_ltss_infrequent_or_irregular_earned_income: {2026-08: 30}
+        wv_medicaid_ltss_census_bureau_wages: {2026-08: 30}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 3_000}
+        medicaid_ltss_cost_of_care: {2026-08: 2_785}
     marital_units:
       m1: {members: [wv_prior_census_aug_irreg_pass]}
       m2: {members: [wv_prior_noncensus_aug_irreg_fail]}
       m3: {members: [wv_prior_separate_census_and_irreg_fail]}
       m4: {members: [wv_student_prior_separate_census_seie_pass]}
+      m5: {members: [wv_cur_overlapping_census_no_double_deduct_fail]}
     households:
       h_wv:
         members:
@@ -10424,6 +10441,79 @@
           - wv_prior_noncensus_aug_irreg_fail
           - wv_prior_separate_census_and_irreg_fail
           - wv_student_prior_separate_census_seie_pass
+          - wv_cur_overlapping_census_no_double_deduct_fail
         state_code: {2026: WV}
   output:
-    is_medicaid_ltss_income_eligible: [true, false, false, true]
+    is_medicaid_ltss_income_eligible: [true, false, false, true, false]
+
+- name: Batch 10 Round-30 — LA, WV, and MD acute-hospital multi-month span honored alongside explicit single-month False peer (42 CFR 435.831(g)(1)).
+  period: 2026-07
+  input:
+    people:
+      la_hosp_span_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {month:2026-06:2: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {month:2026-06:2: true}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_500}
+        medicaid_ltss_cost_of_care: {2026-07: 5_000}
+      la_non_hosp_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {month:2026-06:2: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: false}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_500}
+        medicaid_ltss_cost_of_care: {2026-07: 5_000}
+      wv_hosp_span_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {month:2026-06:2: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {month:2026-06:2: true}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_500}
+        medicaid_ltss_cost_of_care: {2026-07: 5_000}
+      wv_non_hosp_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {month:2026-06:2: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: false}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_500}
+        medicaid_ltss_cost_of_care: {2026-07: 5_000}
+      md_hosp_span_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {month:2026-06:2: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {month:2026-06:2: true}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_500}
+        medicaid_ltss_cost_of_care: {2026-07: 5_000}
+      md_non_hosp_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {month:2026-06:2: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: false}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_500}
+        medicaid_ltss_cost_of_care: {2026-07: 5_000}
+    marital_units:
+      m1: {members: [la_hosp_span_fail]}
+      m2: {members: [la_non_hosp_pass]}
+      m3: {members: [wv_hosp_span_fail]}
+      m4: {members: [wv_non_hosp_pass]}
+      m5: {members: [md_hosp_span_fail]}
+      m6: {members: [md_non_hosp_pass]}
+    households:
+      h_la: {members: [la_hosp_span_fail, la_non_hosp_pass], state_code: {2026: LA}}
+      h_wv: {members: [wv_hosp_span_fail, wv_non_hosp_pass], state_code: {2026: WV}}
+      h_md: {members: [md_hosp_span_fail, md_non_hosp_pass], state_code: {2026: MD}}
+  output:
+    is_medicaid_ltss_income_eligible: [false, true, false, true, false, true]

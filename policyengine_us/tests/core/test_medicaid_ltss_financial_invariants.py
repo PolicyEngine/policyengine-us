@@ -20932,6 +20932,8 @@ def test_batch10_round24_regressions():
             self.replace_variable(medicaid_ltss_individual_countable_income)
             self.replace_variable(medicaid_ltss_countable_income)
 
+    _ONE_CENT_R30 = np.float32(0.01)
+
     class _MdAddOneCentReformR29(Reform):
         def apply(self):
             class medicaid_ltss_countable_income(Variable):
@@ -20939,12 +20941,13 @@ def test_batch10_round24_regressions():
                 entity = Person
                 definition_period = MONTH
                 unit = USD
-                label = "MD CI + $0.01"
+                label = "MD CI + $0.01 (no numeric co_consts)"
 
                 def formula(person, period, parameters):
-                    return person(
-                        "medicaid_ltss_individual_countable_income", period
-                    ) + np.float32(0.01)
+                    return (
+                        person("medicaid_ltss_individual_countable_income", period)
+                        + _ONE_CENT_R30
+                    )
 
             self.replace_variable(medicaid_ltss_countable_income)
 
@@ -20972,12 +20975,18 @@ def test_batch10_round24_regressions():
                 "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
                 "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
                 "medicaid_ltss_reported_dividend_income": {PERIOD: 300.0},
-                "medicaid_ltss_cost_of_care": {PERIOD: 2_850.0},
+                # $3,000 care cleanly distinguishes baseline/passthrough ($2,571/$2,871 <= $3,000 PASS)
+                # from properly applied scalar reform ($3,300 - $109 = $3,191 > $3,000 FAIL).
+                "medicaid_ltss_cost_of_care": {PERIOD: 3_000.0},
             }
         },
         "marital_units": {"m": {"members": ["p"]}},
         "households": {"h": {"members": ["p"], "state_code": {YEAR: "MD"}}},
     }
+    sim_r30_md_div_base = Simulation(situation=_r29_md_base_sit)
+    assert bool(
+        sim_r30_md_div_base.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )
     sim_r28_md_div = Simulation(reform=_MdAddDivReformR28, situation=_r29_md_base_sit)
     assert not bool(
         sim_r28_md_div.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
@@ -21024,11 +21033,14 @@ def test_batch10_round24_regressions():
     assert not bool(
         sim_r29_md_cent.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    # Round-30 P1 #1: MD pure identity reform on ordinary cent amount ($3,000.11)
+    # must match cent-recovered individual income and preserve BOTH seasonal
+    # projection (FAIL at $4,000 care) AND ABD disregards (PASS at $2,880 care).
     sim_r29_md_seas = Simulation(
         reform=_MdPureIdentityReformR29,
         situation={
             "people": {
-                "p": {
+                "p_seas": {
                     "age": {YEAR: 75},
                     "is_ssi_aged_blind_disabled": {YEAR: True},
                     "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
@@ -21037,26 +21049,52 @@ def test_batch10_round24_regressions():
                     "md_medicaid_ltss_annual_seasonal_or_irregular_earned_income": {
                         YEAR: 72_000.0
                     },
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.11},
                     "medicaid_ltss_cost_of_care": {PERIOD: 4_000.0},
-                }
+                },
+                "p_abd": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.11},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_880.0},
+                },
             },
-            "marital_units": {"m": {"members": ["p"]}},
-            "households": {"h": {"members": ["p"], "state_code": {YEAR: "MD"}}},
+            "marital_units": {
+                "m1": {"members": ["p_seas"]},
+                "m2": {"members": ["p_abd"]},
+            },
+            "households": {
+                "h1": {"members": ["p_seas"], "state_code": {YEAR: "MD"}},
+                "h2": {"members": ["p_abd"], "state_code": {YEAR: "MD"}},
+            },
         },
     )
-    assert not bool(
-        sim_r29_md_seas.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    assert list(
+        sim_r29_md_seas.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(
+            bool
+        )
+    ) == [False, True]
+    del (
+        sim_r30_md_div_base,
+        sim_r28_md_div,
+        sim_r29_md_wrap,
+        sim_r29_md_cent,
+        sim_r29_md_seas,
     )
-    del sim_r28_md_div, sim_r29_md_wrap, sim_r29_md_cent, sim_r29_md_seas
 
-    # Round-29 P2 #1 & #2:
-    # (a) Computed cross-entity household defined_for mask reading carried MMMNA
-    #     preserves sparse inputs for both households ([42.0, 42.0]).
-    # (b) Nested Dec -> Nov helper -> Oct dated parameter-backed adds discovers
-    #     October's sparse sibling list even when November's list is empty ([77.0, 42.0]).
+    # Round-29/30 P2 #1, #2 & #4:
+    # (a) Computed cross-entity household defined_for masks via .members(...),
+    #     direct household("person_var", period) aggregation, declarative adds,
+    #     and YEAR-scoped Household formula checking period.start.month == 1
+    #     all preserve sparse inputs ([42.0, 42.0]).
+    # (b) Nested Dec -> unchanged baseline Nov helper -> unchanged baseline Oct
+    #     dated parameter-backed adds exercises raw tbs.parameters values_list scan.
     from policyengine_core.parameters import Parameter
     from policyengine_us.model_api import Household
+    from policyengine_us.system import system as _base_sys_r30
 
     class _CrossEntComputedAndNestedAddsR29(Reform):
         def apply(self):
@@ -21080,6 +21118,34 @@ def test_batch10_round24_regressions():
                         household.members("medicaid_ltss_mmmna", period) > 0
                     )
 
+            class hh_flag_direct_r30(Variable):
+                value_type = bool
+                entity = Household
+                definition_period = MONTH
+                label = "HH direct aggregation mask R30"
+                default_value = False
+
+                def formula(household, period, parameters):
+                    return household("medicaid_ltss_mmmna", period) > 0
+
+            class hh_adds_r30(Variable):
+                value_type = float
+                entity = Household
+                definition_period = MONTH
+                unit = USD
+                adds = ["medicaid_ltss_mmmna"]
+                label = "HH declarative adds R30"
+
+            class hh_year_jan_mask_r30(Variable):
+                value_type = bool
+                entity = Household
+                definition_period = PE_YEAR
+                label = "HH annual mask checking January start R30"
+                default_value = False
+
+                def formula(household, period, parameters):
+                    return np.full(household.count, period.start.month == 1, dtype=bool)
+
             class medicaid_ltss_countable_income(Variable):
                 value_type = float
                 entity = Person
@@ -21091,10 +21157,52 @@ def test_batch10_round24_regressions():
                 def formula(person, period, parameters):
                     return np.full(person.count, 42.0, dtype=np.float32)
 
+            class medicaid_ltss_individual_countable_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                defined_for = "hh_flag_direct_r30"
+                label = "Direct HH agg defined_for R30"
+
+                def formula(person, period, parameters):
+                    return np.full(person.count, 42.0, dtype=np.float32)
+
+            class medicaid_ltss_gross_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                defined_for = "hh_adds_r30"
+                label = "Declarative HH adds defined_for R30"
+
+                def formula(person, period, parameters):
+                    return np.full(person.count, 42.0, dtype=np.float32)
+
+            class medicaid_ltss_gross_earned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                defined_for = "hh_year_jan_mask_r30"
+                label = "Annual HH mask defined_for R30"
+
+                def formula(person, period, parameters):
+                    return np.full(person.count, 42.0, dtype=np.float32)
+
             self.replace_variable(medicaid_ltss_mmmna)
-            if "hh_flag_computed_r29" not in self.variables:
-                self.add_variable(hh_flag_computed_r29)
+            for _nv in (
+                hh_flag_computed_r29,
+                hh_flag_direct_r30,
+                hh_adds_r30,
+                hh_year_jan_mask_r30,
+            ):
+                if _nv.__name__ not in self.variables:
+                    self.add_variable(_nv)
             self.replace_variable(medicaid_ltss_countable_income)
+            self.replace_variable(medicaid_ltss_individual_countable_income)
+            self.replace_variable(medicaid_ltss_gross_unearned_income)
+            self.replace_variable(medicaid_ltss_gross_earned_income)
 
     sim_r29_ce = Simulation(
         reform=_CrossEntComputedAndNestedAddsR29,
@@ -21117,14 +21225,20 @@ def test_batch10_round24_regressions():
         },
     )
     p_ent_r29 = sim_r29_ce.populations["person"]
-    ce_out = eval_reformed_sparse_var_core(
-        p_ent_r29,
-        periods.period(PERIOD),
-        sim_r29_ce.tax_benefit_system.parameters,
-        "medicaid_ltss_countable_income",
-        nonnegative=False,
-    )
-    assert list(ce_out) == pytest.approx([42.0, 42.0], abs=0.01)
+    for _v_ce, _p_ce in (
+        ("medicaid_ltss_countable_income", PERIOD),
+        ("medicaid_ltss_individual_countable_income", PERIOD),
+        ("medicaid_ltss_gross_unearned_income", PERIOD),
+        ("medicaid_ltss_gross_earned_income", "2026-08"),
+    ):
+        ce_out = eval_reformed_sparse_var_core(
+            p_ent_r29,
+            periods.period(_p_ce),
+            sim_r29_ce.tax_benefit_system.parameters,
+            _v_ce,
+            nonnegative=False,
+        )
+        assert list(ce_out) == pytest.approx([42.0, 42.0], abs=0.01)
 
     class _NestedDatedAddsR29(Reform):
         def apply(self):
@@ -21205,12 +21319,24 @@ def test_batch10_round24_regressions():
             },
         },
     )
-    nested_out = eval_reformed_sparse_var_core(
-        sim_r29_nested.populations["person"],
-        periods.period("2026-12"),
-        sim_r29_nested.tax_benefit_system.parameters,
-        "medicaid_ltss_countable_income",
-        nonnegative=False,
+    # Register unchanged baseline helpers so _is_reformed_in_tbs returns False
+    # on oct_dated_adds_r29 & nov_helper_r29 and exercises raw values_list scan.
+    _base_sys_r30.variables["oct_dated_adds_r29"] = (
+        sim_r29_nested.tax_benefit_system.variables["oct_dated_adds_r29"]
     )
+    _base_sys_r30.variables["nov_helper_r29"] = (
+        sim_r29_nested.tax_benefit_system.variables["nov_helper_r29"]
+    )
+    try:
+        nested_out = eval_reformed_sparse_var_core(
+            sim_r29_nested.populations["person"],
+            periods.period("2026-12"),
+            sim_r29_nested.tax_benefit_system.parameters,
+            "medicaid_ltss_countable_income",
+            nonnegative=False,
+        )
+    finally:
+        _base_sys_r30.variables.pop("oct_dated_adds_r29", None)
+        _base_sys_r30.variables.pop("nov_helper_r29", None)
     assert list(nested_out) == pytest.approx([77.0, 42.0], abs=0.01)
     del sim_r29_ce, sim_r29_nested
