@@ -1,3 +1,14 @@
+## [2.171.2] - 2026-12-06
+
+### Changed
+
+- Backfill the 2003-2018 phase-out start amounts for the student loan interest deduction from the yearly IRS revenue procedures, and date the standard repayment plan term and minimum payment from the 2003 edition of 34 CFR 685.208(b).
+
+### Fixed
+
+- Apply Montana's $15,000 adjusted gross income reduction to the disability income exclusion for 2017-2023.
+
+
 ## [2.171.1] - 2026-12-06
 
 ### Changed
