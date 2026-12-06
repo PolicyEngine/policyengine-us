@@ -105,3 +105,146 @@
         state_code: WY
   output:
     wy_ccap_daily_benefit: [0, 0]
+
+- name: A sibling who does not attend care has no share of the unit bill.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 12_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      attendee:
+        age: {2026: 3}
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 10}
+        wy_ccap_provider_type: {2026: CENTER}
+      sibling:
+        age: {2026: 7}
+        childcare_attending_days_per_month: {2026: 0}
+    spm_units:
+      unit:
+        members: [parent, attendee, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 6_000}
+    households:
+      household:
+        members: [parent, attendee, sibling]
+        state_code: {2026: WY}
+  output:
+    # 6,000 / 12 / 10 = 50 per day. Table I caps it at 32.
+    wy_ccap_daily_benefit: [0, 32, 0]
+    # 32 x 10 - 0 copay = 320 a month, or 3,840 for the year.
+    wy_ccap: 320
+    wy_child_care_subsidies: {2026: 3_840}
+
+- name: Wyoming reimburses the whole bill when the only attendee's charge is below the rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      attendee:
+        age: 4
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+      sibling:
+        age: 7
+        childcare_attending_days_per_month: 0
+    spm_units:
+      unit:
+        members: [parent, attendee, sibling]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+    households:
+      household:
+        members: [parent, attendee, sibling]
+        state_code: WY
+  output:
+    # 1,200 / 12 / 10 = 10 per day, below the 31.33 Table I rate.
+    wy_ccap_daily_benefit: {2026-01: [0, 10, 0]}
+    # 10 x 10 - 0 copay = 100 a month, or 1,200 for the year.
+    wy_ccap: {2026-01: 100}
+    wy_child_care_subsidies: 1_200
+
+- name: Attendees split unused shares by their original charges, including an ineligible attendee.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 12_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      younger_attendee:
+        age: {2026: 3}
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 10}
+        wy_ccap_provider_type: {2026: CENTER}
+        pre_subsidy_childcare_expenses: {2026: 480}
+      older_attendee:
+        age: {2026: 4}
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 10}
+        wy_ccap_provider_type: {2026: CENTER}
+        pre_subsidy_childcare_expenses: {2026: 960}
+      ineligible_attendee:
+        age: {2026: 14}
+        childcare_attending_days_per_month: {2026: 10}
+        pre_subsidy_childcare_expenses: {2026: 1_440}
+      sibling:
+        age: {2026: 7}
+        childcare_attending_days_per_month: {2026: 0}
+        pre_subsidy_childcare_expenses: {2026: 1_440}
+    spm_units:
+      unit:
+        members: [parent, younger_attendee, older_attendee, ineligible_attendee, sibling]
+    households:
+      household:
+        members: [parent, younger_attendee, older_attendee, ineligible_attendee, sibling]
+        state_code: {2026: WY}
+  output:
+    # Monthly charges of 40, 80 and 120 give weights of 1/6, 1/3 and 1/2.
+    # Split 120 by those weights to get monthly charges of 60, 120 and 180.
+    # Over 10 days the eligible charges are 6 and 12 per day, both below Table I.
+    wy_ccap_daily_benefit: [0, 6, 12, 0, 0]
+    wy_ccap: 180  # (6 + 12) x 10 with no copay.
+
+- name: Attendees split unused shares equally when their original charges are zero.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 12_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      younger_attendee:
+        age: {2026: 3}
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 10}
+        wy_ccap_provider_type: {2026: CENTER}
+        pre_subsidy_childcare_expenses: {2026: 0}
+      older_attendee:
+        age: {2026: 4}
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 10}
+        wy_ccap_provider_type: {2026: CENTER}
+        pre_subsidy_childcare_expenses: {2026: 0}
+      sibling:
+        age: {2026: 7}
+        childcare_attending_days_per_month: {2026: 0}
+        pre_subsidy_childcare_expenses: {2026: 1_440}
+    spm_units:
+      unit:
+        members: [parent, younger_attendee, older_attendee, sibling]
+    households:
+      household:
+        members: [parent, younger_attendee, older_attendee, sibling]
+        state_code: {2026: WY}
+  output:
+    # 1,440 / 12 / 2 / 10 = 6 per day per attendee, below both Table I rates.
+    wy_ccap_daily_benefit: [0, 6, 6, 0]
+    wy_ccap: 120  # (6 + 6) x 10 with no copay.
