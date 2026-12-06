@@ -490,8 +490,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             batch3_earned_sum = batch3_earned_sum - pretax_offset
         selected_earned_sum = where(batch3_state, batch3_earned_sum, raw_earned_sum)
         ssi_e_override_mask = _ssi_direct_override_mask("ssi_earned_income", year)
-        ssi_e_any_overridden = bool(np.any(ssi_e_override_mask))
-        if all_earned_vars or ssi_e_any_overridden:
+        if all_earned_vars or np.any(ssi_e_override_mask):
             try:
                 ssi_e_val = _recover_cents(person("ssi_earned_income", year))
             except AttributeError:

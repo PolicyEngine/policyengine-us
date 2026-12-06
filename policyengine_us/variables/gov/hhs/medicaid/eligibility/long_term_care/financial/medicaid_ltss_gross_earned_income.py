@@ -369,13 +369,12 @@ class medicaid_ltss_gross_earned_income(Variable):
         ssi_override_mask = _ssi_direct_override_mask(
             earned_holder, "ssi_earned_income"
         )
-        ssi_any_overridden = bool(np.any(ssi_override_mask))
         # Always evaluate ssi_earned_income when all sources are variables so
         # PolicyEngine's dependency tracker invalidates cached results if a
         # named branch sets an explicit override after initial calculation.
         # Core's ssi_earned_income uses add(), which raises AttributeError when
         # a parameter path is placed in gov.ssa.ssi.income.sources.earned.
-        if all_sources_are_vars or ssi_any_overridden:
+        if all_sources_are_vars or np.any(ssi_override_mask):
             try:
                 ssi_earned_value = _recover_cents(person("ssi_earned_income", year))
             except AttributeError:

@@ -349,8 +349,7 @@ class medicaid_ltss_couple_countable_income(Variable):
                 return (arr_f32 != 0.0) | (~np.signbit(arr_f32))
 
             ssi_e_override_mask = _ssi_direct_override_mask("ssi_earned_income", year)
-            ssi_e_overridden = bool(np.any(ssi_e_override_mask))
-            if all_e_vars or ssi_e_overridden:
+            if all_e_vars or np.any(ssi_e_override_mask):
                 try:
                     ssi_e_val = _recover_cents(person("ssi_earned_income", year))
                 except AttributeError:
