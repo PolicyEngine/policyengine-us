@@ -292,3 +292,113 @@
     # 2017 additional person = $80
     # Total = $905 + $80 = $985
     mi_fip_payment_standard: 985
+
+- name: Two certified children with an SSI parent across the rate change
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 67
+        ssi:
+          2024-11: 800
+          2024-12: 800
+      first_child:
+        age: 8
+      second_child:
+        age: 5
+    spm_units:
+      family:
+        members: [parent, first_child, second_child]
+    households:
+      home:
+        members: [parent, first_child, second_child]
+        state_code: MI
+  output:
+    # Three members minus the SSI parent leaves two certified children.
+    # The two-person ineligible-grantee rate rises from $274 (2017 plan p. 7)
+    # to $325 in December 2024 (RFT 210 p. 1).
+    mi_fip_payment_standard:
+      2024-11: 274
+      2024-12: 325
+    mi_fip_certified_group_size:
+      2024-11: 2
+      2024-12: 2
+
+- name: SSI child with a certified parent
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 5
+        ssi: 800
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: MI
+  output:
+    # Two members minus the SSI child leaves one certified parent.
+    # RFT 210 p. 1 gives one eligible grantee $363.
+    mi_fip_payment_standard: 363
+    mi_fip_certified_group_size: 1
+
+- name: An 18-year-old high-school student with an SSI parent gets the child-only rate
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 67, ssi: 800}
+      child: {age: 18, is_in_secondary_school: true}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MI}
+  output:
+    # BEM 210 p. 2 and RFT 210 p. 1: One certified child, $187 - $0 = $187.
+    mi_fip_certified_group_size: 1
+    mi_fip_payment_standard: 187
+    mi_fip_eligible: true
+    mi_fip: 187
+
+- name: A grantee disqualified by immigration status keeps the eligible-grantee rate
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: UNDOCUMENTED}
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MI}
+  output:
+    # BEM 515 p. 2 and RFT 210 p. 1: 2 people - 1 disqualified adult = 1,
+    # and a disqualified grantee uses the $363 eligible-grantee column.
+    mi_fip_certified_group_size: 1
+    mi_fip_payment_standard: 363
+    mi_fip: 363
+
+- name: Monthly SSI receipt changes certified size across the rate increase
+  period: 2024
+  input:
+    people:
+      parent: {age: 67, ssi: {2024-10: 800, 2024-11: 800, 2024-12: 800}}
+      c1: {age: 5}
+      c2: {age: 6}
+      c3: {age: 7}
+      c4: {age: 8}
+      c5: {age: 9}
+      c6: {age: 10}
+      c7: {age: 11}
+      c8: {age: 12, ssi: {2024-10: 800, 2024-11: 0, 2024-12: 0}}
+    spm_units:
+      family: {members: &family [parent, c1, c2, c3, c4, c5, c6, c7, c8]}
+    households:
+      home: {members: *family, state_code: MI}
+  output:
+    # October: 9 - 2 = 7, $905. November: 9 - 1 = 8, $905 + $80 = $985.
+    # December: 9 - 1 = 8, $1,072 + $95 = $1,167.
+    mi_fip_certified_group_size: {2024-10: 7, 2024-11: 8, 2024-12: 8}
+    mi_fip_payment_standard: {2024-10: 905, 2024-11: 985, 2024-12: 1167}
