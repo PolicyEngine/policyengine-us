@@ -2601,6 +2601,38 @@ candidates:
   state: ruled
   note: 'Ruled 2026-11-02 by the PR author in the pre-filing review of this PR, item CT-S3: keep the State Supplement out
     of countable income. Neither document names it, and plan 1.9 is the specific list.'
+- id: us-ct:tfa-vehicle-equity-at-exclusion
+  program: tanf
+  years:
+    from: 2017
+    type: calendar
+    note: The modeled resource test starts in October 2017.
+  question: Does $9,500 of equity in one vehicle qualify for the full Connecticut TFA vehicle exclusion?
+  sources:
+  - kind: manual
+    citation: Connecticut DSS Uniform Policy Manual section 8550.15(A)(13)(a), page 4
+    url: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm8---special-programs-saga-jobs-first-program/8550_15.doc?rev=cfa5e404b9254f7e8d87c07c46563c6f
+  - kind: guidance
+    citation: Connecticut DSS Temporary Family Assistance eligibility summary, What is the asset limit?
+    url: https://portal.ct.gov/dss/knowledge-base/articles/cash-assistance/temporary-family-assistance?language=en_US
+  - kind: plan
+    citation: Connecticut TANF State Plan 2024-2026, PDF pages 10 and 45
+    url: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/state-plans-and-federal-reports/tanf-state-plan/ct-tanf-state-plan-2024---2026---41524-amendment.pdf#page=10
+  - kind: plan
+    citation: Connecticut TANF State Plan 2027-2029, PDF pages 10 and 47
+    url: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/state-plans-and-federal-reports/tanf-state-plan/tanf-state-plan-2027--2029.pdf#page=10
+  readings:
+    manual: The manual counts equity in the selected vehicle only to the extent it exceeds $9,500. The program sections of both plans include equality.
+    other: The eligibility summary says the vehicle's equity must be under $9,500. The plans' reporting sections say less than $9,500.
+  example: With $6,000 in cash and one ordinary vehicle with $9,500 in equity, the manual counts $6,000 in resources. A strict reading that denies the vehicle exclusion at equality would count $15,500.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ct/dss/tfa/eligibility/ct_tfa_countable_vehicle_equity.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11387
+  state: unreviewed
+  note: PolicyEngine uses the manual's explicit excess-equity calculation.
 - id: us-dc:eitc-no-tin-child-schedule-before-2023
   program: income-tax
   years:

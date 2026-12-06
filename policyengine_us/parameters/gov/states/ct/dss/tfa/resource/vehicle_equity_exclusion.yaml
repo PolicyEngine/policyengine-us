@@ -1,0 +1,16 @@
+description: Connecticut excludes up to this amount of equity in one vehicle when determining Temporary Family Assistance eligibility.
+
+values:
+  2017-10-01: 9_500
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Connecticut TFA vehicle equity exclusion
+  reference:
+    - title: Connecticut DSS Uniform Policy Manual, section 8550.15(A)(13)(a)
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm8---special-programs-saga-jobs-first-program/8550_15.doc?rev=cfa5e404b9254f7e8d87c07c46563c6f
+    - title: Connecticut TANF State Plan 2018-2020, Temporary Family Assistance
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/state-plans-and-federal-reports/tanf-state-plan/cttanfplan.pdf?rev=b86137e125474e028f685a34ccbb478b&hash=2FAA6D639D5AD448B16DEF5DB39F8B9E#page=12
+    - title: Connecticut TANF State Plan 2027-2029, Temporary Family Assistance
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/state-plans-and-federal-reports/tanf-state-plan/tanf-state-plan-2027--2029.pdf?rev=d00cbad482154a0faffd6a4f90063f9d&hash=703B3C774D6AD8B80C5C305648C52C62#page=10
