@@ -239,3 +239,24 @@
     # Income too high for computed TANF/SSI/SNAP, but reported SNAP receipt
     # confers categorical eligibility
     is_head_start_categorically_eligible: [true, true]
+
+- name: An authorized Kansas TANF family keeps Head Start categorical eligibility
+  period: 2026
+  input:
+    people:
+      adult: {age: {2026: 30}, pension_income: {2026: 3600}}
+      child: {age: {2026: 4}}
+    spm_units:
+      family:
+        members: [adult, child]
+        takes_up_tanf_if_eligible: {2026: true}
+        is_tanf_enrolled: {2026-02: true}
+        snap: {2026: 0}
+    households:
+      home:
+        members: [adult, child]
+        state_code: {2026: KS}
+        county_str: {2026: ALLEN_COUNTY_KS}
+  output:
+    # $309 - ($3,600 / 12) = $9. Authorization continues with $0 paid.
+    is_head_start_categorically_eligible: [true, true]
