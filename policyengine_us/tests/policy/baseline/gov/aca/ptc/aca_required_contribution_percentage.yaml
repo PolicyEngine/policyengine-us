@@ -456,7 +456,7 @@
 
 - name: 2036 ACA contribution percentages glide using Trustees' excess health cost growth.
   # Reference year 2035 excess rate glides 1/16 of the way from 2033-2034
-  # (0.9069%) to 0.70% in 2050 (+0.8939%), ratio = 1.087039 ->
+  # (0.9069%) to 1.043/1.036 - 1 (0.6757%) in 2050 (+0.8924%), ratio = 1.087022 ->
   # [2.34%, 3.51%-4.67%, 4.67%-7.37%, 7.37%-9.41%, 9.41%-11.11%, 11.11%].
   period: 2036
   absolute_error_margin: 0.000001

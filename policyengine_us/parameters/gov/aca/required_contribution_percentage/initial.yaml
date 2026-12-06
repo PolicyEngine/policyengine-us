@@ -32,7 +32,9 @@ metadata:
     - title: IRS Revenue Procedure 2026-26 - Applicable percentage table for 2027
       href: https://www.irs.gov/pub/irs-drop/rp-26-26.pdf#page=3
     - title: Patient Protection and Affordable Care Act; Marketplace Integrity and Affordability (90 FR 27074)
-      href: https://www.govinfo.gov/content/pkg/FR-2025-06-25/pdf/2025-11606.pdf#page=94
+      href: https://www.govinfo.gov/content/pkg/FR-2025-06-25/pdf/2025-11606.pdf#page=96
+    - title: 2026 Annual Report of the Boards of Trustees of the Federal Hospital Insurance and Federal Supplementary Medical Insurance Trust Funds
+      href: https://www.cms.gov/oact/tr/2026#page=173
 values:
   2014-01-01:
     - 0.02

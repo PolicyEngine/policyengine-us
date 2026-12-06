@@ -1,17 +1,19 @@
 """Post-2027 ACA applicable percentage indexing.
 
 Under 26 U.S.C. 36B(b)(3)(A)(ii), Rev. Proc. 2014-37 sections 3-4, 90 FR 27074
-(June 25, 2025), and Rev. Proc. 2026-26 section 2, the ACA applicable
-percentage table is indexed each year by the excess of private health insurance
-spending per enrollee (excluding Medigap) growth over per-capita GDP growth in
-the preceding calendar year, rounded to the nearest 0.01 percentage point
-(0.0001), half-up.
+(June 25, 2025, final adoption at 90 FR 27169), and Rev. Proc. 2026-26
+section 2, the ACA applicable percentage table is indexed each year by the
+multiplicative quotient of private health insurance spending per enrollee
+(excluding Medigap) growth over per-capita GDP growth in the preceding calendar
+year, rounded to the nearest 0.01 percentage point (0.0001), half-up.
 
 Why Python: verifies transcription of CMS NHE Projections 2025-2034 Table 17
 and Table 1 calibration series, checks every projected year from 2028 through
-2100 against an independent Decimal reference implementation, tests statutory
-half-up tie-breaking, precedence, and validation guards on minimal parameter
-trees, and verifies reform-override and contrib-reform isolation without
+2100 against an independent exact-rational reference implementation (without
+importing production interpolation or rounding helpers), tests exact half-up
+tie-breaking on repeating denominators, precedence, omitted-year and
+atomicity validation guards on minimal parameter trees, and verifies
+bounded/open-ended reform overrides and contrib-reform isolation without
 rebuilding the full tax-benefit system. Household-level rate checks for 2028,
 2035, and 2036 live in
 ``tests/policy/baseline/gov/aca/ptc/aca_required_contribution_percentage.yaml``.
@@ -24,24 +26,30 @@ Invariants:
 2. Published IRS anchors: every authored 2014-2027 table in ``initial.yaml``
    and ``final.yaml`` is preserved bit-for-bit.
 3. NHE projection window (2028-2035): every bracket matches the hand-derived
-   CMS NHE Table 17 / Table 1 ratio spliced onto 2027 Rev. Proc. 2026-26
-   values and rounded half-up to 0.0001.
-4. Long-range glide (2036-2100) and hold (2101+): the excess health-over-GDP
-   growth rate glides linearly from 2033-2034 to the 2026 Medicare Trustees'
-   knots (+0.70% in calendar year 2050, +0.40% in calendar year 2100), applied
-   to the unrounded cumulative ratio before half-up rounding, stays monotonic
-   and continuous at interior tier edges, and holds the 2100 table after 2100.
-5. Tie-breaking, precedence, and guards: exact 0.00005 midpoints round up,
-   a newly published IRS year takes precedence and re-anchors later years,
-   invalid CMS inputs raise ValueError before mutating targets, and module
-   knots are immutable.
+   CMS NHE Table 17 / Table 1 ratio spliced cumulatively onto 2027 Rev. Proc.
+   2026-26 values and rounded half-up to 0.0001.
+4. Long-range glide (2036-2100) and hold (2101+): the annual excess
+   health-over-GDP ratio growth rate glides linearly from 2033-2034 to the
+   2026 Medicare Trustees' multiplicative excess growth knots
+   (``1.043 / 1.036 - 1`` in calendar year 2050, ``1.041 / 1.037 - 1`` in
+   calendar year 2100), applied to the unrounded cumulative ratio before
+   half-up rounding, stays monotonic and continuous at interior tier edges,
+   and holds the 2100 table after 2100.
+5. Tie-breaking, precedence, and guards: exact 0.00005 midpoints round up even
+   with repeating intermediate denominators (e.g. GDP = 39), a newly published
+   IRS year takes precedence and re-anchors later years, missing interior CMS
+   observations and invalid target arrays raise ValueError before mutating
+   either target, and module knots are immutable.
 6. Reform and contrib isolation: parametric reforms overriding 2027-2100
-   (range or open-ended) or 2029-2100 cleanly override the extended baseline
-   without mutating the baseline tree or contrib ACA bracket tables.
+   (bounded, restoring baseline in 2101, or open-ended, persisting past 2100)
+   or 2029-2100 cleanly override the extended baseline without mutating the
+   baseline tree or contrib ACA bracket tables.
 """
 
 import datetime
-from decimal import ROUND_HALF_UP, Decimal
+import gc
+from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -53,7 +61,6 @@ from policyengine_us import Simulation
 from policyengine_us.parameters.uprating_extensions import (
     ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH,
     extend_aca_required_contribution_percentage,
-    long_range_growth_rate,
 )
 from policyengine_us.system import system
 
@@ -167,22 +174,16 @@ EXPECTED_NHE_TABLES = {
     ),
 }
 
-BASE_2027_INITIAL = [
-    Decimal("0.0215"),
-    Decimal("0.0323"),
-    Decimal("0.0430"),
-    Decimal("0.0678"),
-    Decimal("0.0866"),
-    Decimal("0.1022"),
-]
-BASE_2027_FINAL = [
-    Decimal("0.0215"),
-    Decimal("0.0430"),
-    Decimal("0.0678"),
-    Decimal("0.0866"),
-    Decimal("0.1022"),
-    Decimal("0.1022"),
-]
+BASE_2027_INITIAL = tuple(
+    Fraction(Decimal(rate))
+    for rate in ("0.0215", "0.0323", "0.0430", "0.0678", "0.0866", "0.1022")
+)
+BASE_2027_FINAL = tuple(
+    Fraction(Decimal(rate))
+    for rate in ("0.0215", "0.0430", "0.0678", "0.0866", "0.1022", "0.1022")
+)
+TRUSTEES_2050_EXCESS = Fraction(1_043, 1_036) - 1
+TRUSTEES_2100_EXCESS = Fraction(1_041, 1_037) - 1
 
 
 def _synthetic_tree(initial_values, final_values, phi_values, gdp_values):
@@ -213,29 +214,42 @@ def _synthetic_tree(initial_values, final_values, phi_values, gdp_values):
     )
 
 
+def _reference_round_half_up(rate: Fraction) -> float:
+    """Independent half-up rounding of a rational rate to 0.0001."""
+    bps = rate * 10_000
+    whole = bps.numerator // bps.denominator
+    remainder = bps - whole
+    return (whole + (1 if remainder >= Fraction(1, 2) else 0)) / 10_000
+
+
 def _reference_ratios():
-    """Independent Decimal reference calculation of 2028-2100 indexing ratios."""
-    phi_base = Decimal(CMS_PHI_EXCLUDING_MEDIGAP[2026])
-    gdp_base = Decimal(CMS_GDP_PER_CAPITA[2026])
+    """Independent exact-rational reference calculation of 2028-2100 ratios
+    without importing production interpolation helpers."""
+    phi_base = Fraction(CMS_PHI_EXCLUDING_MEDIGAP[2026])
+    gdp_base = Fraction(CMS_GDP_PER_CAPITA[2026])
     ratios = {}
     for year in range(2028, 2036):
         ref = year - 1
-        ratios[year] = (Decimal(CMS_PHI_EXCLUDING_MEDIGAP[ref]) / phi_base) / (
-            Decimal(CMS_GDP_PER_CAPITA[ref]) / gdp_base
+        ratios[year] = (Fraction(CMS_PHI_EXCLUDING_MEDIGAP[ref]) / phi_base) / (
+            Fraction(CMS_GDP_PER_CAPITA[ref]) / gdp_base
         )
-    short = float(
-        (
-            Decimal(CMS_PHI_EXCLUDING_MEDIGAP[2034])
-            / Decimal(CMS_PHI_EXCLUDING_MEDIGAP[2033])
-        )
-        / (Decimal(CMS_GDP_PER_CAPITA[2034]) / Decimal(CMS_GDP_PER_CAPITA[2033]))
+    short = (
+        Fraction(CMS_PHI_EXCLUDING_MEDIGAP[2034], CMS_PHI_EXCLUDING_MEDIGAP[2033])
+        / Fraction(CMS_GDP_PER_CAPITA[2034], CMS_GDP_PER_CAPITA[2033])
         - 1
     )
     ratio = ratios[2035]
     for year in range(2036, END_YEAR + 1):
         ref = year - 1
-        growth = long_range_growth_rate(ref, 2034, short, {2050: 0.007, 2100: 0.004})
-        ratio = ratio * (Decimal(1) + Decimal(repr(growth)))
+        if ref <= 2050:
+            growth = short + (TRUSTEES_2050_EXCESS - short) * Fraction(
+                ref - 2034, 2050 - 2034
+            )
+        else:
+            growth = TRUSTEES_2050_EXCESS + (
+                TRUSTEES_2100_EXCESS - TRUSTEES_2050_EXCESS
+            ) * Fraction(ref - 2050, 2100 - 2050)
+        ratio = ratio * (1 + growth)
         ratios[year] = ratio
     return ratios
 
@@ -284,11 +298,10 @@ def test_2028_through_2035_match_hand_computed_nhe_ratios(year, expected):
 # 4. Long-range glide (2036-2100) and post-2100 hold.
 
 
-def test_long_range_excess_growth_knots_are_immutable():
-    assert dict(ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH) == {
-        2050: 0.007,
-        2100: 0.004,
-    }
+def test_long_range_excess_growth_knots_are_multiplicative_and_immutable():
+    assert ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH == pytest.approx(
+        {2050: 1.043 / 1.036 - 1, 2100: 1.041 / 1.037 - 1}, abs=1e-15
+    )
     with pytest.raises(TypeError):
         ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH[2050] = 0.0
 
@@ -301,12 +314,10 @@ def test_2028_through_2100_match_independent_reference_and_invariants():
     for year in range(2028, END_YEAR + 1):
         ratio = ratios[year]
         expected_initial = [
-            float((rate * ratio).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP))
-            for rate in BASE_2027_INITIAL
+            _reference_round_half_up(rate * ratio) for rate in BASE_2027_INITIAL
         ]
         expected_final = [
-            float((rate * ratio).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP))
-            for rate in BASE_2027_FINAL
+            _reference_round_half_up(rate * ratio) for rate in BASE_2027_FINAL
         ]
         actual_initial = RCP.initial(f"{year}-01-01")
         actual_final = RCP.final(f"{year}-01-01")
@@ -332,7 +343,7 @@ def test_2028_through_2100_match_independent_reference_and_invariants():
         previous_initial, previous_final = actual_initial, actual_final
 
     assert RCP.final("2036-01-01")[-1] == 0.1111
-    assert RCP.final("2100-01-01")[-1] == 0.1636
+    assert RCP.final("2100-01-01")[-1] == 0.1617
     # Years after 2100 hold 2100's values.
     for post_year in (2101, 2150):
         assert RCP.initial(f"{post_year}-01-01") == RCP.initial("2100-01-01")
@@ -342,14 +353,24 @@ def test_2028_through_2100_match_independent_reference_and_invariants():
 # 5. Half-up tie-breaking, precedence, and validation guards.
 
 
-def test_exact_half_basis_point_rounds_up_not_to_even():
-    # 0.0200 * (10025 / 10000) / (10000 / 10000) = 0.02005 -> rounds UP to 0.0201
-    # (banker's rounding would yield 0.0200).
+@pytest.mark.parametrize(
+    "phi_pair, gdp_pair",
+    [
+        ((10_000, 10_025), (10_000, 10_000)),
+        # Repeating intermediate decimal quotients (400/39, 401/39): exact
+        # ratio is still 401/400 = 1.0025, so 0.0200 * ratio = 0.02005 must
+        # round half-up to 0.0201 rather than 0.0200.
+        ((400, 401), (39, 39)),
+    ],
+)
+def test_exact_half_basis_point_rounds_up_even_with_repeating_denominators(
+    phi_pair, gdp_pair
+):
     tree = _synthetic_tree(
         initial_values={"2027-01-01": [0.0200, 0.0400]},
         final_values={"2027-01-01": [0.0200, 0.0600]},
-        phi_values={"2026-01-01": 10_000, "2027-01-01": 10_025},
-        gdp_values={"2026-01-01": 10_000, "2027-01-01": 10_000},
+        phi_values={"2026-01-01": phi_pair[0], "2027-01-01": phi_pair[1]},
+        gdp_values={"2026-01-01": gdp_pair[0], "2027-01-01": gdp_pair[1]},
     )
     extend_aca_required_contribution_percentage(tree, end_year=2028)
     rcp = tree.gov.aca.required_contribution_percentage
@@ -390,8 +411,40 @@ def test_zero_cms_value_is_rejected_before_mutating_targets():
     with pytest.raises(ValueError, match="positive and finite"):
         extend_aca_required_contribution_percentage(tree, end_year=2028)
     rcp = tree.gov.aca.required_contribution_percentage
-    assert rcp.initial("2028-01-01") == [0.0215]
-    assert rcp.final("2028-01-01") == [0.1022]
+    assert len(rcp.initial.values_list) == 1
+    assert len(rcp.final.values_list) == 1
+
+
+def test_omitted_interior_cms_year_is_rejected_without_carry_forward():
+    # Core's as-of lookup would carry 2026 forward onto 2027 if unchecked;
+    # explicit January 1 validation must reject the gap before writing.
+    tree = _synthetic_tree(
+        initial_values={"2027-01-01": [0.0215]},
+        final_values={"2027-01-01": [0.1022]},
+        phi_values={"2026-01-01": 9_222, "2028-01-01": 10_135},
+        gdp_values={"2026-01-01": 93_752, "2027-01-01": 97_171, "2028-01-01": 100_528},
+    )
+    with pytest.raises(
+        ValueError, match="missing an explicit observation on 2027-01-01"
+    ):
+        extend_aca_required_contribution_percentage(tree, end_year=2029)
+    rcp = tree.gov.aca.required_contribution_percentage
+    assert len(rcp.initial.values_list) == 1
+    assert len(rcp.final.values_list) == 1
+
+
+def test_invalid_final_rate_is_rejected_before_mutating_initial():
+    tree = _synthetic_tree(
+        initial_values={"2027-01-01": [0.0215]},
+        final_values={"2027-01-01": [-0.01]},
+        phi_values={"2026-01-01": 9_222, "2027-01-01": 9_659},
+        gdp_values={"2026-01-01": 93_752, "2027-01-01": 97_171},
+    )
+    with pytest.raises(ValueError, match="invalid rate"):
+        extend_aca_required_contribution_percentage(tree, end_year=2028)
+    rcp = tree.gov.aca.required_contribution_percentage
+    assert len(rcp.initial.values_list) == 1
+    assert len(rcp.final.values_list) == 1
 
 
 def test_already_covered_end_year_leaves_parameter_untouched():
@@ -446,11 +499,19 @@ def test_arpa_style_reform_overrides_extended_2028_plus_schedule(
         assert reformed_rcp.initial(f"{year}-01-01") == ARPA_INITIAL
         assert reformed_rcp.final(f"{year}-01-01") == ARPA_FINAL
     if post_2100_overridden:
-        assert reformed_rcp.final("2150-01-01") == ARPA_FINAL
+        for post_year in (2101, 2150):
+            assert reformed_rcp.initial(f"{post_year}-01-01") == ARPA_INITIAL
+            assert reformed_rcp.final(f"{post_year}-01-01") == ARPA_FINAL
+    else:
+        # Bounded 2027-2100 override restores the 2100 baseline rates on 2101-01-01.
+        assert reformed_rcp.initial("2101-01-01") == RCP.initial("2100-01-01")
+        assert reformed_rcp.final("2101-01-01") == RCP.final("2100-01-01")
 
     # Baseline system remains unmutated.
     assert RCP.final("2028-01-01")[-1] == 0.1033
     assert RCP.final("2035-01-01")[-1] == 0.1101
+    del derived, reformed_rcp
+    gc.collect()
 
 
 def test_future_dated_reform_preserves_2028_indexing_before_reform_start():
@@ -476,6 +537,10 @@ def test_future_dated_reform_preserves_2028_indexing_before_reform_start():
     for year in (2029, 2035, 2100):
         assert reformed_rcp.initial(f"{year}-01-01") == ARPA_INITIAL
         assert reformed_rcp.final(f"{year}-01-01") == ARPA_FINAL
+    assert reformed_rcp.initial("2101-01-01") == RCP.initial("2100-01-01")
+    assert reformed_rcp.final("2101-01-01") == RCP.final("2100-01-01")
+    del derived, reformed_rcp
+    gc.collect()
 
 
 def test_arpa_reform_simulation_computes_reformed_rates_in_2028_and_2035():
@@ -520,6 +585,8 @@ def test_arpa_reform_simulation_computes_reformed_rates_in_2028_and_2035():
     assert reformed_sim.calculate("aca_required_contribution_percentage", 2035)[
         0
     ] == pytest.approx(0.085, abs=1e-6)
+    del baseline_sim, reformed_sim
+    gc.collect()
 
 
 @pytest.mark.parametrize(

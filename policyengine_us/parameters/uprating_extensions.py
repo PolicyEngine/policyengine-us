@@ -2,6 +2,7 @@
 
 import math
 from decimal import ROUND_HALF_UP, Decimal
+from fractions import Fraction
 from types import MappingProxyType
 from typing import Dict, Mapping, Optional, Tuple
 
@@ -55,11 +56,21 @@ HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH = MappingProxyType(
 )
 
 # Long-range annual excess of per capita health spending growth over per capita
-# GDP growth from the 2026 Medicare Trustees Report: GDP plus 0.7 percent in
-# 2050, declining gradually to GDP plus 0.4 percent by 2100 (file page 173).
-# Used after CMS's NHE projections end (2034, indexing tax year 2035) to glide
-# the 26 U.S.C. 36B(b)(3)(A)(ii) ACA applicable percentage indexing ratio.
-ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH = MappingProxyType({2050: 0.007, 2100: 0.004})
+# GDP growth from the 2026 Medicare Trustees Report (file page 173): per capita
+# overall health spending grows at GDP plus 0.7 percentage points (4.3%) in
+# 2050 and GDP plus 0.4 percentage points (4.1%) in 2100, implying per capita
+# GDP growth of 3.6% in 2050 and 3.7% in 2100. Because 26 U.S.C.
+# 36B(b)(3)(A)(ii) and Rev. Proc. 2014-37 sections 3-4 compound the
+# multiplicative quotient of premium growth over income growth, convert the
+# additive gaps into ratio growth rates (1 + health) / (1 + gdp) - 1.
+ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH = MappingProxyType(
+    {
+        2050: (1 + HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH[2050]) / (1 + 0.036)
+        - 1,
+        2100: (1 + HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH[2100]) / (1 + 0.037)
+        - 1,
+    }
+)
 
 # The Trustees' Medicare cost growth rates exclude the effects of the aging of
 # the population and of changes in the sex and time-to-death mix of
@@ -1795,29 +1806,59 @@ def extend_social_security_wage_indexed_parameters(
         )
 
 
+def _round_aca_applicable_percentage(rate: Fraction) -> float:
+    """Round a non-negative rational ACA applicable percentage to the nearest
+    0.01 percentage point (0.0001), half-up, per Rev. Proc. 2014-37 section 4.
+
+    Using exact ``Fraction`` arithmetic avoids intermediate decimal/float
+    truncation on repeating denominators (e.g. GDP = 39) that could shift an
+    exact 0.00005 tie downward.
+    """
+    scaled = rate * 10_000
+    rounded_bps = (2 * scaled.numerator + scaled.denominator) // (
+        2 * scaled.denominator
+    )
+    return rounded_bps / 10_000
+
+
 def extend_aca_required_contribution_percentage(
     parameters: ParameterNode, end_year: int = 2100
 ) -> None:
     """Project ACA applicable percentage tables after the last IRS-published year.
 
     Under 26 U.S.C. 36B(b)(3)(A)(ii), Rev. Proc. 2014-37 sections 3-4,
-    90 FR 27074 (June 25, 2025), and Rev. Proc. 2026-26 section 2, each tax
-    year's applicable percentages are indexed by the excess of private health
-    insurance spending per enrollee (excluding Medigap) growth over per-capita
-    GDP growth for the preceding calendar year, rounded to the nearest 0.01
-    percentage point (0.0001) half-up. The 0.504 percent of GDP failsafe
-    additional adjustment under 36B(b)(3)(A)(ii)(II)-(III) does not apply in
-    baseline current law (Rev. Proc. 2025-25 and Rev. Proc. 2026-26 section 1).
+    90 FR 27074 (June 25, 2025, final adoption at 90 FR 27169), and Rev. Proc.
+    2026-26 section 2, each tax year's applicable percentages are indexed by
+    the multiplicative quotient of private health insurance spending per
+    enrollee (excluding Medigap) growth over per-capita GDP growth for the
+    preceding calendar year, rounded to the nearest 0.01 percentage point
+    (0.0001) half-up.
+
+    Forecast assumptions:
+    - Cumulative splicing: Rev. Proc. 2014-37 section 4 describes multiplying
+      the preceding year's calculated table and rounding the annual result
+      while allowing annual NHEA data revisions (no single multiplier on the
+      rounded 2026 table reproduces every published 2027 rate). On a fixed CMS
+      projection vintage, this projection splices cumulatively onto the last
+      IRS-published table to avoid multi-year rounding drift (chaining rounded
+      annual projections would yield a 10.48% top rate in 2029 vs. 10.47%).
+    - Failsafe exception: 26 U.S.C. 36B(b)(3)(A)(ii)(II)-(III) tests aggregate
+      PTC plus CSR outlays against 0.504% of GDP annually. Treasury and IRS
+      determined the failsafe exception applied for 2026 (Rev. Proc. 2025-25
+      section 1) and 2027 (Rev. Proc. 2026-26 section 1); this baseline
+      projection assumes the additional CPI adjustment continues not to apply
+      after 2027.
 
     All IRS-published tables encoded in initial.yaml and final.yaml take
     precedence for their own years. For each year after the last published
     year through ``last_cms_year + 1`` (2035 under CMS NHE Projections
     2025-2034), each bracket rate is spliced cumulatively from the last
-    published year using the CMS NHE Table 17 (PHI excluding Medigap) and
-    Table 1 (GDP per capita) ratios. For subsequent years through ``end_year``,
-    the annual excess health-over-GDP growth rate glides linearly from the
-    last CMS NHE projected excess rate (2033-2034) to the 2026 Medicare
-    Trustees' long-range excess cost growth rates (+0.70% in 2050, +0.40% in
+    published year using exact rational CMS NHE Table 17 (PHI excluding
+    Medigap) and Table 1 (GDP per capita) ratios. For subsequent years through
+    ``end_year``, the annual excess health-over-GDP ratio growth glides
+    linearly from the last CMS NHE projected excess rate (2033-2034) to the
+    2026 Medicare Trustees' multiplicative long-range excess growth rates
+    (1.043/1.036 - 1 in calendar year 2050, 1.041/1.037 - 1 in calendar year
     2100), applied to the unrounded cumulative ratio before rounding half-up
     to 0.0001. Years after ``end_year`` hold ``end_year``'s values.
     """
@@ -1831,37 +1872,84 @@ def extend_aca_required_contribution_percentage(
             raise ValueError(f"{parameter.name} holds no dated values.")
         return max(int(value.instant_str[:4]) for value in parameter.values_list)
 
-    def positive_decimal(parameter: Parameter, year: int) -> Decimal:
+    def explicit_january_values(parameter: Parameter) -> Dict[int, float]:
+        return {
+            int(value.instant_str[:4]): value.value
+            for value in parameter.values_list
+            if value.instant_str.endswith("-01-01")
+        }
+
+    def positive_fraction(
+        parameter: Parameter, values_by_year: Mapping[int, float], year: int
+    ) -> Fraction:
         period = f"{year}-01-01"
-        raw = parameter(period)
-        if raw is None or not math.isfinite(raw) or raw <= 0:
+        if year not in values_by_year:
+            raise ValueError(
+                f"{parameter.name} is missing an explicit observation on {period}."
+            )
+        raw = values_by_year[year]
+        if (
+            raw is None
+            or isinstance(raw, bool)
+            or not isinstance(raw, (int, float))
+            or not math.isfinite(raw)
+            or raw <= 0
+        ):
             raise ValueError(
                 f"{parameter.name} on {period} must be positive and finite; "
                 f"got {raw!r}."
             )
-        return Decimal(repr(raw))
+        return Fraction(Decimal(repr(raw)))
 
     targets = (rcp.initial, rcp.final)
     target_last_years = [(param, last_year_of(param)) for param in targets]
-    active_last_years = [
-        last_year for _, last_year in target_last_years if last_year < end_year
+    active_targets = [
+        (param, last_year)
+        for param, last_year in target_last_years
+        if last_year < end_year
     ]
-    if not active_last_years:
+    if not active_targets:
         return
 
+    # Validate both active rate arrays before computing or writing either target.
+    validated_bases = []
+    for parameter, last_year in active_targets:
+        raw_base_rates = parameter(f"{last_year}-01-01")
+        if not isinstance(raw_base_rates, (list, tuple)) or not raw_base_rates:
+            raise ValueError(
+                f"{parameter.name} on {last_year}-01-01 must be a non-empty "
+                f"sequence of rates; got {raw_base_rates!r}."
+            )
+        base_rates = []
+        for rate in raw_base_rates:
+            if (
+                isinstance(rate, bool)
+                or not isinstance(rate, (int, float))
+                or not math.isfinite(rate)
+                or rate < 0
+            ):
+                raise ValueError(
+                    f"{parameter.name} on {last_year}-01-01 contains an invalid "
+                    f"rate: {rate!r}."
+                )
+            base_rates.append(Fraction(Decimal(repr(rate))))
+        validated_bases.append((parameter, last_year, base_rates))
+
+    phi_values = explicit_january_values(phi)
+    gdp_values = explicit_january_values(gdp)
     last_cms_year = min(last_year_of(phi), last_year_of(gdp))
-    min_ref_year = min(last_year - 1 for last_year in active_last_years)
+    min_ref_year = min(last_year - 1 for _, last_year in active_targets)
     max_ref_year = end_year - 1
     needs_glide = max_ref_year > last_cms_year
 
     cms_start = min(min_ref_year, last_cms_year - 1) if needs_glide else min_ref_year
     cms_end = last_cms_year if needs_glide else max_ref_year
 
-    excess_index: Dict[int, Decimal] = {}
+    excess_index: Dict[int, Fraction] = {}
     for ref_year in range(cms_start, cms_end + 1):
-        excess_index[ref_year] = positive_decimal(phi, ref_year) / positive_decimal(
-            gdp, ref_year
-        )
+        excess_index[ref_year] = positive_fraction(
+            phi, phi_values, ref_year
+        ) / positive_fraction(gdp, gdp_values, ref_year)
 
     if needs_glide:
         short_excess_growth = float(
@@ -1875,35 +1963,15 @@ def extend_aca_required_contribution_percentage(
                 ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH,
             )
             excess_index[ref_year] = excess_index[ref_year - 1] * (
-                Decimal(1) + Decimal(repr(excess_growth))
+                1 + Fraction(Decimal(repr(excess_growth)))
             )
 
-    for parameter, last_year in target_last_years:
-        if last_year >= end_year:
-            continue
-        raw_base_rates = parameter(f"{last_year}-01-01")
-        if not isinstance(raw_base_rates, (list, tuple)) or not raw_base_rates:
-            raise ValueError(
-                f"{parameter.name} on {last_year}-01-01 must be a non-empty "
-                f"sequence of rates; got {raw_base_rates!r}."
-            )
-        base_rates = []
-        for rate in raw_base_rates:
-            if not math.isfinite(rate) or rate < 0:
-                raise ValueError(
-                    f"{parameter.name} on {last_year}-01-01 contains an invalid "
-                    f"rate: {rate!r}."
-                )
-            base_rates.append(Decimal(repr(rate)))
-
+    for parameter, last_year, base_rates in validated_bases:
         base_index = excess_index[last_year - 1]
         for year in range(last_year + 1, end_year + 1):
             ratio = excess_index[year - 1] / base_index
             projected = [
-                float(
-                    (rate * ratio).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
-                )
-                for rate in base_rates
+                _round_aca_applicable_percentage(rate * ratio) for rate in base_rates
             ]
             parameter.update(period=f"year:{year}-01-01:1", value=projected)
         parameter.update(
