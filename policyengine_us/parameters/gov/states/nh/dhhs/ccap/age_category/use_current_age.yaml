@@ -1,0 +1,12 @@
+description: New Hampshire uses the child's current age for scholarship payment when this is true.
+values:
+  0000-01-01: false
+  2024-04-30: true
+
+metadata:
+  unit: bool
+  period: month
+  label: New Hampshire CCAP uses current age for payment
+  reference:
+    - title: He-C 6910.07(r) and He-C 6910.17(i), Child Care Scholarship
+      href: https://www.gc.nh.gov/rules/state_agencies/he-c6900.html

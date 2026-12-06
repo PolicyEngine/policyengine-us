@@ -1,0 +1,12 @@
+description: New Hampshire divides the family cost share among eligible children enrolled in care when this is true.
+values:
+  0000-01-01: false
+  2023-10-28: true
+
+metadata:
+  unit: bool
+  period: month
+  label: New Hampshire CCAP splits the cost share among enrolled children
+  reference:
+    - title: He-C 6910.18(f), Cost Share Determination
+      href: https://www.gc.nh.gov/rules/state_agencies/he-c6900.html
