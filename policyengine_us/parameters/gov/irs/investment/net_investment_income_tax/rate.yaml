@@ -1,5 +1,12 @@
-description: Net Investment Income Tax rate
-metadata:
-  unit: currency-USD
+description: The IRS imposes the Net Investment Income Tax at this rate.
 values:
   2013-01-01: 0.038
+metadata:
+  unit: /1
+  period: year
+  label: Net Investment Income Tax rate
+  reference:
+    - title: 26 U.S. Code § 1411(a)(1)
+      href: https://www.law.cornell.edu/uscode/text/26/1411#a_1
+    - title: 2024 Instructions for Form 8960, Application to Individuals
+      href: https://www.irs.gov/pub/irs-prior/i8960--2024.pdf#page=2

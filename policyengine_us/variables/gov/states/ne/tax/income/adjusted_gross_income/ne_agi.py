@@ -13,4 +13,4 @@ class ne_agi(Variable):
     )
     defined_for = StateCode.NE
     adds = ["adjusted_gross_income", "ne_additions"]
-    subtracts = ["ne_agi_subtractions"]
+    subtracts = ["ne_subtractions"]

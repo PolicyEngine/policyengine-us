@@ -70,6 +70,19 @@ BASE_MODE_PARAMETERS = _base_mode_parameters()
 BASE_MODE_IDS = [parameter.name for parameter in BASE_MODE_PARAMETERS]
 
 NYC_THRESHOLDS = "gov.local.ny.nyc.tax.income.credits.income_tax_elimination"
+ME_STFC_START = "gov.states.me.tax.income.credits.fairness.sales_tax.reduction.start"
+UT_TAXPAYER = "gov.states.ut.tax.income.credits.taxpayer"
+UT_THRESHOLD = f"{UT_TAXPAYER}.phase_out.threshold"
+# Utah Code 59-10-1018(5)(a) indexes the (4)(a) single and (4)(b) head of
+# household amounts; separate filers have single filing status ((1)(d)(ii)).
+UT_INDEXED_STATUSES = ("SINGLE", "SEPARATE", "HEAD_OF_HOUSEHOLD")
+ME_STFC_STATUSES = (
+    "SINGLE",
+    "SEPARATE",
+    "HEAD_OF_HOUSEHOLD",
+    "JOINT",
+    "SURVIVING_SPOUSE",
+)
 
 
 def test_base_mode_covers_the_statutory_amounts():
@@ -90,6 +103,9 @@ def test_base_mode_covers_the_statutory_amounts():
         "gov.states.az.tax.income.deductions.standard.amount.SINGLE",
         "gov.states.az.tax.income.deductions.standard.amount.SEPARATE",
         "gov.states.az.tax.income.deductions.standard.amount.HEAD_OF_HOUSEHOLD",
+        *(f"{ME_STFC_START}.{status}" for status in ME_STFC_STATUSES),
+        f"{UT_TAXPAYER}.personal_exemption",
+        *(f"{UT_THRESHOLD}.{status}" for status in UT_INDEXED_STATUSES),
         *(
             "gov.irs.deductions.itemized.medical.long_term_care_premium_limit"
             f"[{bracket}].amount"
@@ -231,6 +247,7 @@ LTC_CITATION = "26 U.S.C. 213(d)(10)(A), (B)"
 NYC_INDEX = f"{NYC_THRESHOLDS}.cpi"
 OR_INDEX = "gov.states.or.tax.income.credits.ctc.cpi"
 AZ_SD = "gov.states.az.tax.income.deductions.standard.amount"
+UT_INDEX = f"{UT_TAXPAYER}.cpi"
 STATUTE = {
     "gov.irs.deductions.standard.amount.SINGLE": SD_SINGLE,
     # 63(c)(2)(C), "any other case", covers separate returns too.
@@ -355,6 +372,52 @@ STATUTE = {
     "gov.states.or.tax.income.credits.ctc.reduction.start": Statute(
         "ORS 315.273(3)(a), (5)", OR_INDEX, 25_000, 2023, True, "downwards", 50
     ),
+    # These Maine rows specify the model's projection, not the statute's
+    # formula. 36 M.R.S. 5403(5)(C) indexes the 5213-A(4) thresholds from June
+    # 2015 by Maine's chained CPI for the 12 months ending June 30, and 5403's
+    # closing paragraph rounds down to $50. The model has no Maine index, so it
+    # projects from the 2025 amounts Maine Revenue Services published with
+    # gov.irs.uprating, as main did before the explicit 2026 values. SEPARATE
+    # is a zero placeholder: 5213-A(6)(A) excludes married taxpayers filing
+    # separate returns.
+    **{
+        f"{ME_STFC_START}.{status}": Statute(
+            "36 M.R.S. 5213-A(4), 5403(5)(C)",
+            IRS_UPRATING,
+            None,
+            2025,
+            False,
+            "downwards",
+            50,
+        )
+        for status in ME_STFC_STATUSES
+    },
+    # Utah Code 59-10-1018(6)(a)-(c): the (1)(g) $1,750 personal exemption,
+    # increased by "the percentage by which" the CPI for the preceding
+    # calendar year exceeds the CPI for calendar year 2020, rounded to the
+    # nearest whole dollar, with the CPI as 26 U.S.C. 1(f)(4)-(5) define it.
+    f"{UT_TAXPAYER}.personal_exemption": Statute(
+        "Utah Code 59-10-1018(1)(g), (6)", UT_INDEX, 1_750, 2021, True, "nearest", 1
+    ),
+    # 59-10-1018(5)(a)-(b), (d): the (4)(a) $15,095 and (4)(b) $22,643, which
+    # the commission shall "increase or decrease" by the percentage difference
+    # between the same two CPIs, so no floor; nearest whole dollar.
+    **{
+        f"{UT_THRESHOLD}.{status}": Statute(
+            "Utah Code 59-10-1018(4)(a)-(b), (5)",
+            UT_INDEX,
+            base,
+            2021,
+            False,
+            "nearest",
+            1,
+        )
+        for status, base in [
+            ("SINGLE", 15_095),
+            ("SEPARATE", 15_095),
+            ("HEAD_OF_HOUSEHOLD", 22_643),
+        ]
+    },
 }
 # NY Tax Law 1310(h)(1)(B)(iii): each 2025 amount times one plus the
 # percentage by which the CPI for the preceding year exceeds the 2024 CPI; no
@@ -796,3 +859,137 @@ def test_projection_oracle_agrees_and_adjacent_indices_are_monotone(
     )
     assert _projection(base, current, initial, None, floor) == expected_unrounded
     assert project_from_base(base, current, initial, None, floor) == expected_unrounded
+
+
+# Utah taxpayer credit: Utah Code 59-10-1018(5) and (6) index the phase-out
+# thresholds and the personal exemption by the CPI "as provided in Sections
+# 1(f)(4) and 1(f)(5), Internal Revenue Code": the unchained CPI-U averaged
+# over the 12 months ending August 31. Unlike the federal amounts, they do not
+# use the C-CPI-U of 1(f)(6), which gov.irs.uprating holds.
+
+UT = PARAMETERS.gov.states.ut.tax.income.credits.taxpayer
+UT_CPI_U = PARAMETERS.gov.bls.cpi.cpi_u
+# BLS CUUR0000SA0 (not seasonally adjusted) monthly values in cpi_u.yaml.
+# Calendar year 2020 under 1(f)(4): September 2019 - August 2020.
+UT_CPI_U_2020_WINDOW = (
+    ("2019-09-01", "256.759"),
+    ("2019-10-01", "257.346"),
+    ("2019-11-01", "257.208"),
+    ("2019-12-01", "256.974"),
+    ("2020-01-01", "257.971"),
+    ("2020-02-01", "258.678"),
+    ("2020-03-01", "258.115"),
+    ("2020-04-01", "256.389"),
+    ("2020-05-01", "256.394"),
+    ("2020-06-01", "257.797"),
+    ("2020-07-01", "259.101"),
+    ("2020-08-01", "259.918"),
+)
+# Calendar year 2026: September 2025 - August 2026. BLS published no October
+# 2025 CPI; the model carries September's 324.800 into October.
+UT_CPI_U_2026_WINDOW = (
+    ("2025-09-01", "324.800"),
+    ("2025-10-01", "324.800"),
+    ("2025-11-01", "324.122"),
+    ("2025-12-01", "324.054"),
+    ("2026-01-01", "325.252"),
+    ("2026-02-01", "326.785"),
+    ("2026-03-01", "330.213"),
+    ("2026-04-01", "333.020"),
+    ("2026-05-01", "335.123"),
+    ("2026-06-01", "333.952"),
+    ("2026-07-01", "333.918"),
+    ("2026-08-01", "334.980"),
+)
+# The windows sum to 3,092.650 and 3,951.019, so the tax year 2027 ratio is
+# 3,951.019 / 3,092.650 = 1.2775513. Rounded to the nearest whole dollar:
+#   $1,750 x 1.2775513 = $2,235.71 -> $2,236 (personal exemption)
+#   $15,095 x 1.2775513 = $19,284.64 -> $19,285 (single and separate)
+#   $22,643 x 1.2775513 = $28,927.59 -> $28,928 (head of household)
+#   2 x $19,285 = $38,570 (joint and surviving spouse, (5)(c))
+UT_2027 = {
+    "personal_exemption": 2_236,
+    "SINGLE": 19_285,
+    "SEPARATE": 19_285,
+    "HEAD_OF_HOUSEHOLD": 28_928,
+    "JOINT": 38_570,
+    "SURVIVING_SPOUSE": 38_570,
+}
+
+
+def test_ut_index_is_the_hand_computed_cpi_u_average():
+    for window, total in (
+        (UT_CPI_U_2020_WINDOW, Fraction("3092.650")),
+        (UT_CPI_U_2026_WINDOW, Fraction("3951.019")),
+    ):
+        for month, value in window:
+            if month != "2025-10-01":
+                assert UT_CPI_U(month) == float(value), month
+        assert sum(Fraction(value) for _, value in window) == total
+    assert UT.cpi("2021-01-01") == pytest.approx(3_092.650 / 12, rel=1e-12)
+    assert UT.cpi("2027-01-01") == pytest.approx(3_951.019 / 12, rel=1e-12)
+
+
+def test_ut_2027_amounts_follow_the_hand_computation():
+    assert UT.personal_exemption("2027-01-01") == UT_2027["personal_exemption"]
+    for status in ("SINGLE", "SEPARATE", "HEAD_OF_HOUSEHOLD", "JOINT"):
+        assert (
+            getattr(UT.phase_out.threshold, status)("2027-01-01") == UT_2027[status]
+        ), status
+    assert (
+        UT.phase_out.threshold.SURVIVING_SPOUSE("2027-01-01")
+        == UT_2027["SURVIVING_SPOUSE"]
+    )
+
+
+@pytest.mark.parametrize("status", ["JOINT", "SURVIVING_SPOUSE"])
+def test_ut_joint_and_surviving_spouse_follow_the_single_threshold(status):
+    assert getattr(UT.phase_out.threshold, status).metadata["uprating"] == {
+        "parameter": f"{UT_THRESHOLD}.SINGLE",
+        "rounding": {"type": "nearest", "interval": 1},
+    }
+
+
+def test_ut_joint_threshold_is_twice_the_single_threshold_in_every_year():
+    """59-10-1018(5)(c): after rounding, the (4)(c) joint amount is twice the
+    (4)(a) single amount; surviving spouses have joint filing status
+    ((1)(b)(ii)) and separate filers single filing status ((1)(d)(ii))."""
+    threshold = UT.phase_out.threshold
+    for year in range(2021, LAST_YEAR + 1):
+        period = f"{year}-01-01"
+        single = threshold.SINGLE(period)
+        assert threshold.JOINT(period) == 2 * single, year
+        assert threshold.SURVIVING_SPOUSE(period) == 2 * single, year
+        assert threshold.SEPARATE(period) == single, year
+
+
+# Amounts the Utah State Tax Commission printed in the TC-40 instructions
+# for 2022-2026. Each equals the statute's formula on the CPI-U index: base
+# x CPI(Y - 1) / CPI(2020), rounded to the nearest whole dollar. A chained
+# index would not reproduce them.
+UT_PRINTED = {
+    "personal_exemption": (
+        1_750,
+        {2022: 1_802, 2023: 1_941, 2024: 2_046, 2025: 2_111, 2026: 2_167},
+    ),
+    "SINGLE": (
+        15_095,
+        {2022: 15_548, 2023: 16_742, 2024: 17_652, 2025: 18_213, 2026: 18_696},
+    ),
+    "HEAD_OF_HOUSEHOLD": (
+        22_643,
+        {2022: 23_322, 2023: 25_114, 2024: 26_478, 2025: 27_320, 2026: 28_045},
+    ),
+}
+
+
+@pytest.mark.parametrize("amount", sorted(UT_PRINTED))
+def test_ut_printed_amounts_against_the_statutory_formula(amount):
+    base, printed = UT_PRINTED[amount]
+    statute = _statute(
+        f"{UT_TAXPAYER}.personal_exemption"
+        if amount == "personal_exemption"
+        else f"{UT_THRESHOLD}.{amount}"
+    )
+    for year, value in printed.items():
+        assert _statutory_value(statute, base, year) == value, (amount, year)
