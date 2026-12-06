@@ -292,6 +292,7 @@ def _install_ltci_multidim_hook():
                         cur_epoch = (
                             getattr(sim_g, "_input_epoch", None),
                             getattr(sim_g, "_inputs_set", None),
+                            getattr(sim_g, "_ltss_csra_del_epoch", 0),
                         )
                         bs_fn = getattr(self, "_branch_storing", None)
                         cur_branch = (
@@ -382,14 +383,71 @@ def _install_ltci_multidim_hook():
         @wraps(orig_h_set_input)
         def wrapped_h_set_input(self, period, array, branch_name="default"):
             res = orig_h_set_input(self, period, array, branch_name=branch_name)
-            if getattr(self.variable, "name", None) == "medicaid_ltss_csra":
-                if not _IN_CSRA_BUILD.get():
+            # Batch 6 R60 P2 #2: an ignored write to a neutralized variable
+            # must NEVER mutate explicit markers, _ltss_set_inputs, or _inputs_set.
+            if getattr(self.variable, "is_neutralized", False):
+                return res
+            v_name_s = getattr(self.variable, "name", None)
+            sim_s = getattr(self, "simulation", None)
+            is_live_rt = (
+                not _IN_CSRA_BUILD.get()
+                and sim_s is not None
+                and (
+                    getattr(sim_s, "_ltss_init_done", False)
+                    or getattr(sim_s, "parent_branch", None) is not None
+                )
+            )
+            if is_live_rt:
+                # Batch 6 R60 P2 #4: direct Holder.set_input writes on pregnancy,
+                # ABD, or LTSS inputs must record _ltss_set_inputs identically to
+                # Simulation.set_input and clear stale derived pathway caches.
+                try:
+                    from policyengine_core import periods as _pe_h_set
+
+                    _p_h_set = _pe_h_set.period(period)
+                    _rec_h = getattr(self, "_ltss_set_inputs", None)
+                    self._ltss_set_inputs = (
+                        frozenset(_rec_h) if _rec_h is not None else frozenset()
+                    ) | {(branch_name, _p_h_set)}
+                except Exception:
+                    pass
+                if v_name_s in (
+                    "is_ssi_aged_blind_disabled",
+                    "current_pregnancy_month",
+                    "pregnant_months",
+                    "medicaid_ltss_pregnancy_months",
+                    "is_pregnant",
+                ):
+                    fc_s = getattr(sim_s, "_fast_cache", None)
+                    if isinstance(fc_s, dict):
+                        fc_s.clear()
+                    for dep_pw in (
+                        "medicaid_ltss_financial_pathway",
+                        "is_medicaid_ltss_income_eligible",
+                        "medicaid_ltss_csra_resource_eligible",
+                        "is_medicaid_ltss_financial_threshold_eligible",
+                    ):
+                        try:
+                            dh_pw = sim_s.get_holder(dep_pw)
+                            if dh_pw is not None:
+                                in_pw = set(
+                                    dh_pw.get_input_periods(branch_name=branch_name)
+                                )
+                                kn_pw = set(
+                                    dh_pw.get_known_periods(branch_name=branch_name)
+                                )
+                                for p_pw in kn_pw - in_pw:
+                                    orig_h_del(dh_pw, p_pw, branch_name=branch_name)
+                        except Exception:
+                            pass
+            if v_name_s == "medicaid_ltss_csra":
+                # Batch 6 R60 P2 #3: only synthesize all-True explicit marker
+                # on live post-init writes (never during flat dataset or
+                # variable-map loading, regardless of input key order).
+                if is_live_rt:
                     try:
-                        sim_s = getattr(self, "simulation", None)
-                        exp_h_s = (
-                            sim_s.get_holder("medicaid_ltss_csra_explicit_input_marker")
-                            if sim_s is not None
-                            else None
+                        exp_h_s = sim_s.get_holder(
+                            "medicaid_ltss_csra_explicit_input_marker"
                         )
                         if exp_h_s is not None and not exp_h_s.variable.is_neutralized:
                             import numpy as _np_set
@@ -414,12 +472,21 @@ def _install_ltci_multidim_hook():
         @wraps(orig_h_del)
         def wrapped_h_del(self, period=None, *args, **kwargs):
             res = orig_h_del(self, period, *args, **kwargs)
-            if getattr(self.variable, "name", None) == "medicaid_ltss_csra":
-                bn_d = (
-                    args[0] if len(args) >= 1 else kwargs.get("branch_name", "default")
+            bn_d = args[0] if len(args) >= 1 else kwargs.get("branch_name", "default")
+            sim_d = getattr(self, "simulation", None)
+            if sim_d is not None:
+                # Batch 6 R60 P2 #1: bump _ltss_csra_del_epoch and clear
+                # _ltss_csra_resolved_cache on ANY holder deletion (e.g.,
+                # deleting a snapshot cents override to expose a dollar snapshot)
+                # so clones never inherit stale resolved CSRA arrays.
+                sim_d._ltss_csra_del_epoch = (
+                    getattr(sim_d, "_ltss_csra_del_epoch", 0) + 1
                 )
+                rc_d = getattr(sim_d, "_ltss_csra_resolved_cache", None)
+                if isinstance(rc_d, dict) and rc_d:
+                    rc_d.clear()
+            if getattr(self.variable, "name", None) == "medicaid_ltss_csra":
                 try:
-                    sim_d = getattr(self, "simulation", None)
                     exp_h_d = (
                         sim_d.get_holder("medicaid_ltss_csra_explicit_input_marker")
                         if sim_d is not None
@@ -475,10 +542,12 @@ def _install_ltci_multidim_hook():
                     src_epoch = (
                         getattr(self, "_input_epoch", None),
                         getattr(self, "_inputs_set", None),
+                        getattr(self, "_ltss_csra_del_epoch", 0),
                     )
                     dst_epoch = (
                         getattr(cloned, "_input_epoch", None),
                         getattr(cloned, "_inputs_set", None),
+                        getattr(cloned, "_ltss_csra_del_epoch", 0),
                     )
                     bs_src = getattr(src_h, "_branch_storing", None)
                     bs_dst = getattr(dst_h, "_branch_storing", None)
@@ -516,10 +585,27 @@ def _install_ltci_multidim_hook():
     def wrapped_expand_axes(self, *args, **kwargs):
         pending_payload = _PENDING_LTCI_MULTIDIM.get()
         if pending_payload is None:
-            return orig_expand(self, *args, **kwargs)
+            result_np = orig_expand(self, *args, **kwargs)
+            _csra_ph = self.input_buffer.get(
+                "medicaid_ltss_va_aid_and_attendance_income"
+            )
+            if isinstance(_csra_ph, dict) and "1900-01" in _csra_ph:
+                _csra_ph.pop("1900-01", None)
+                if not _csra_ph:
+                    self.input_buffer.pop(
+                        "medicaid_ltss_va_aid_and_attendance_income", None
+                    )
+            return result_np
         _PENDING_LTCI_MULTIDIM.set(None)
         expected_sig, pending = pending_payload
         result = orig_expand(self, *args, **kwargs)
+        _csra_ph2 = self.input_buffer.get("medicaid_ltss_va_aid_and_attendance_income")
+        if isinstance(_csra_ph2, dict) and "1900-01" in _csra_ph2:
+            _csra_ph2.pop("1900-01", None)
+            if not _csra_ph2:
+                self.input_buffer.pop(
+                    "medicaid_ltss_va_aid_and_attendance_income", None
+                )
         import numpy as np
 
         ltci_key = "medicaid_ltss_long_term_care_insurance_income"
@@ -1912,35 +1998,23 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                             continue
                                     new_dim_c.append(ax_c)
                                 if not new_dim_c and dim_c:
-                                    # Every month in this CSRA axis dimension
-                                    # was shadowed by narrower fixed awards;
-                                    # keep a constant axis matching the first
-                                    # shadowed month's fixed value so Core
-                                    # preserves the requested dimension count
-                                    # without emitting an empty axes=[[]].
+                                    # Batch 6 R60 P1 #1: Every month in this
+                                    # CSRA axis dimension was shadowed by
+                                    # narrower sweeps or fixed awards. Keep a
+                                    # zero-effect placeholder on a monthly-reset
+                                    # sentinel (1900-01, cleaned up right after
+                                    # expand_axes) so Core preserves the exact
+                                    # Cartesian dimension count without EVER
+                                    # overwriting winning CSRA sweeps or Core
+                                    # expression strings like "45000 + 1".
                                     ax0 = dim_c[0]
-                                    ax0_idx = int(ax0.get("index", 0))
-                                    ax0_p = ax0.get("period") or default_period
-                                    try:
-                                        ax0_po = pe_periods.period(str(ax0_p))
-                                        m0_s = str(_ltci_period_months(ax0_po)[0])
-                                    except Exception:
-                                        m0_s = str(ax0_p)
-                                    pids_list = list(people.keys())
-                                    fix_v = 0.0
-                                    if 0 <= ax0_idx < len(pids_list):
-                                        p0_d = people[pids_list[ax0_idx]]
-                                        if isinstance(p0_d, dict):
-                                            vk_d = p0_d.get(var_key)
-                                            if isinstance(vk_d, dict) and m0_s in vk_d:
-                                                try:
-                                                    fix_v = float(vk_d[m0_s])
-                                                except Exception:
-                                                    fix_v = 0.0
                                     ax_const = dict(ax0)
-                                    ax_const["period"] = m0_s
-                                    ax_const["min"] = fix_v
-                                    ax_const["max"] = fix_v
+                                    ax_const["name"] = (
+                                        "medicaid_ltss_va_aid_and_attendance_income"
+                                    )
+                                    ax_const["period"] = "1900-01"
+                                    ax_const["min"] = 0.0
+                                    ax_const["max"] = 0.0
                                     new_dim_c.append(ax_const)
                                 new_csra_axes.append(new_dim_c)
                             if csra_ax_changed:
@@ -1970,10 +2044,19 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         else:
                             supplied_expanded = supplied
                         m_dict = {}
-                        if isinstance(p_data.get(marker_key), dict):
-                            m_dict.update(p_data[marker_key])
+                        explicit_m_keys = set()
+                        raw_m_val = p_data.get(marker_key)
+                        if isinstance(raw_m_val, dict):
+                            for mk_k, mk_v in raw_m_val.items():
+                                try:
+                                    mk_ck = str(pe_periods.period(str(mk_k)))
+                                except Exception:
+                                    mk_ck = str(mk_k)
+                                m_dict[mk_ck] = mk_v
+                                explicit_m_keys.add(mk_ck)
                         for cp in expanded_periods:
-                            m_dict[cp] = cp in supplied_expanded
+                            if cp not in explicit_m_keys:
+                                m_dict[cp] = cp in supplied_expanded
                         p_data[marker_key] = m_dict
             if axes_changed and axes_list is not None:
                 situation["axes"] = axes_list
@@ -2874,6 +2957,8 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
     p_obj = pe_periods.period(period)
     try:
         holder = simulation.get_holder(variable_name)
+        if holder is not None and getattr(holder.variable, "is_neutralized", False):
+            return
         if holder is not None:
             rec = getattr(holder, "_ltss_set_inputs", None)
             holder._ltss_set_inputs = (
@@ -3690,6 +3775,7 @@ def _install_sparse_initial_flag_hook():
                             (
                                 getattr(self, "_input_epoch", None),
                                 getattr(self, "_inputs_set", None),
+                                getattr(self, "_ltss_csra_del_epoch", 0),
                             ),
                             bs_fn_c(period, bn) if callable(bs_fn_c) else None,
                             resolved,

@@ -483,7 +483,9 @@ class medicaid_ltss_financial_pathway(Variable):
             ky_on_magi_flag,
             ky_cat_is_magi,
         )
-        ky_abd_medicaid_participant = aged_blind_disabled & ~ky_on_magi_medicaid
+        ky_abd_medicaid_participant = (
+            aged_blind_disabled | ky_explicit_abd_cat
+        ) & ~ky_on_magi_medicaid
         same_facility_unmodeled_couple = ky_explicit_sep_unmodeled | (
             ((state == states.NJ) | (state == states.GA) | (state == states.KY))
             & (person.marital_unit.nb_persons() == 2)
