@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.state_eitc_helpers import (
     calculate_eitc_like_amount,
+    eitc_filer_is_qualifying_child_elsewhere,
 )
 
 
@@ -14,18 +15,26 @@ class il_eitc(Variable):
         "https://tax.illinois.gov/programs/eitc.html",
         # 35 ILCS 5/212 bases the IL EIC on the federal IRC 32 credit.
         "https://www.ilga.gov/legislation/ilcs/fulltext.asp?DocName=003500050K212",
-        # IRC 32(c)(3)(A) applies the IRC 152(c) qualifying-child definition.
-        "https://www.law.cornell.edu/uscode/text/26/32#c_3_A",
+        # IRC 32(c)(1)(A)(ii)(III): a filer without a qualifying child
+        # must not be a dependent of another taxpayer.
+        "https://www.law.cornell.edu/uscode/text/26/32#c_1_A_ii",
+        # Publication 596: on a joint return, neither spouse may be claimable.
+        "https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=18",
+        # Step 3, question 5: qualifying child of another person.
+        "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-il-e-eic-instr.pdf#page=5",
     )
     defined_for = StateCode.IL
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.il.tax.income.credits.eitc
+        filer_is_qualifying_child = eitc_filer_is_qualifying_child_elsewhere(
+            tax_unit, period
+        )
         if not p.expansion_in_effect:
             # Before 2023 the IL EIC is a percentage of the federal credit
             # allowed, with no age or ITIN route (35 ILCS 5/212(a); Schedule
             # IL-E/EIC Step 4, lines 5 and 6).
-            return tax_unit("eitc", period) * p.match
+            return tax_unit("eitc", period) * p.match * ~filer_is_qualifying_child
         person = tax_unit.members
         age = person("age", period)
         has_tin = person("has_tin", period)
@@ -35,8 +44,16 @@ class il_eitc(Variable):
         qualifying_child = person("is_eitc_qualifying_child", period) & has_tin
         child_count = tax_unit.sum(qualifying_child)
         filer_has_tin = tax_unit.sum(is_head_or_spouse & ~has_tin) == 0
-        demographic_eligible = (child_count > 0) | tax_unit.any(
-            is_head_or_spouse & (age >= p.childless_min_age)
+        # The state extension waives only the identification and age rules. A
+        # filer without a qualifying child still must not be a dependent of
+        # another taxpayer (IRC 32(c)(1)(A)(ii)(III)); on a joint return
+        # neither spouse may be (Publication 596).
+        filer_is_dependent = tax_unit(
+            "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
+        )
+        demographic_eligible = (child_count > 0) | (
+            tax_unit.any(is_head_or_spouse & (age >= p.childless_min_age))
+            & ~filer_is_dependent
         )
         state_eitc = calculate_eitc_like_amount(
             tax_unit,
@@ -46,4 +63,4 @@ class il_eitc(Variable):
             demographic_eligible,
             filer_has_tin,
         )
-        return state_eitc * p.match
+        return state_eitc * p.match * ~filer_is_qualifying_child
