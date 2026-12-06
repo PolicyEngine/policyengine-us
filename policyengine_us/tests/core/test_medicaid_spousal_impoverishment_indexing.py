@@ -49,7 +49,17 @@ def test_published_and_projected_standards_are_january_parameters():
     assert FEDERAL.csra.minimum("2026-01-01") == 32_532
     assert FEDERAL.csra.maximum("2026-01-01") == 162_660
     assert FEDERAL.mmmna.maximum("2026-01-01") == 4_066.5
-    for year in range(2027, 2041):
+    # 2027 statutory values under 42 USC 1396r-5(g) using BLS Sept. 2026
+    # CPI-U NSA 336.940 / Sept. 1988 119.8 directly to cents (no
+    # extra-statutory intermediate 0.1% rounding).
+    assert FEDERAL.csra.minimum("2027-01-01") == pytest.approx(33_750.25)
+    assert FEDERAL.csra.maximum("2027-01-01") == pytest.approx(168_751.25)
+    assert FEDERAL.mmmna.maximum("2027-01-01") == pytest.approx(4_218.78)
+    for month in ("02", "07", "12"):
+        assert FEDERAL.csra.minimum(f"2027-{month}-01") == pytest.approx(33_750.25)
+        assert FEDERAL.csra.maximum(f"2027-{month}-01") == pytest.approx(168_751.25)
+        assert FEDERAL.mmmna.maximum(f"2027-{month}-01") == pytest.approx(4_218.78)
+    for year in range(2028, 2041):
         multiplier = get_cms_spousal_impoverishment_multiplier(system.parameters, year)
         for parameter, statutory_base in (
             (FEDERAL.csra.minimum, FEDERAL.csra.minimum_base),

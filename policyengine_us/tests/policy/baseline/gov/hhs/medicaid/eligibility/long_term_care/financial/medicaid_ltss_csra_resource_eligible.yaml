@@ -3358,7 +3358,7 @@
   output:
     medicaid_ltss_csra_resource_eligible: [false]
 
-- name: "Case 43, Round-19/68 statutory January 2027 spousal standards (42 U.S.C. § 1396r-5(g) CPI-U: $33,756 min CSRA, $168,780 max CSRA, $4,219.50 max MMMNA over CMS CIB $33,744/$168,720/$4,218)."
+- name: "Case 43, Round-19/68/71 direct statutory January 2027 spousal standards (42 U.S.C. § 1396r-5(g) CPI-U 336.940 / 119.8: $33,750.25 min CSRA, $168,751.25 max CSRA, $4,218.78 max MMMNA over CMS CIB $33,744/$168,720/$4,218; $170,760 fails)."
   period: 2027-01
   input:
     people:
@@ -3372,7 +3372,7 @@
         medicaid_ltss_couple_countable_resources_at_first_institutionalization: 400_000
         medicaid_ltss_countable_resources: 2_000
         medicaid_ltss_community_spouse_countable_resources: 168_730
-      tn_2027_170781_fails:
+      tn_2027_170760_fails:
         is_ssi_aged_blind_disabled: {2027: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
@@ -3381,7 +3381,7 @@
         medicaid_ltss_is_initial_eligibility_determination: true
         medicaid_ltss_couple_countable_resources_at_first_institutionalization: 400_000
         medicaid_ltss_countable_resources: 2_000
-        medicaid_ltss_community_spouse_countable_resources: 168_781
+        medicaid_ltss_community_spouse_countable_resources: 168_760
       nm_2027_min_csra_and_mmmna:
         is_ssi_aged_blind_disabled: {2027: true}
         medicaid_ltss_setting: INSTITUTIONAL
@@ -3391,18 +3391,18 @@
         medicaid_ltss_is_initial_eligibility_determination: true
         medicaid_ltss_couple_countable_resources_at_first_institutionalization: 40_000
         medicaid_ltss_countable_resources: 2_000
-        medicaid_ltss_community_spouse_countable_resources: 33_756
+        medicaid_ltss_community_spouse_countable_resources: 33_750.25
     marital_units:
       m1: {members: [az_2027_170730_passes]}
-      m2: {members: [tn_2027_170781_fails]}
+      m2: {members: [tn_2027_170760_fails]}
       m3: {members: [nm_2027_min_csra_and_mmmna]}
     households:
       h_az: {members: [az_2027_170730_passes], state_code: {2027: AZ}}
-      h_tn: {members: [tn_2027_170781_fails], state_code: {2027: TN}}
+      h_tn: {members: [tn_2027_170760_fails], state_code: {2027: TN}}
       h_nm: {members: [nm_2027_min_csra_and_mmmna], state_code: {2027: NM}}
   output:
-    medicaid_ltss_csra: [168_780, 168_780, 33_756]
-    medicaid_ltss_mmmna: [2_705, 2_705, 4_219.5]
+    medicaid_ltss_csra: [168_751.25, 168_751.25, 33_750.25]
+    medicaid_ltss_mmmna: [2_705, 2_705, 4_218.78]
     medicaid_ltss_csra_resource_eligible: [true, false, true]
 
 

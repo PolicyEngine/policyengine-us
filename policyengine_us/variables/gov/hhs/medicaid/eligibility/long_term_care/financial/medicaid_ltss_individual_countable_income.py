@@ -1031,6 +1031,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         & (not in_direct_unearned_override)
     )
     batch3_state = (state == states.GA) | (state == states.IN) | (state == states.ID)
+    batch4_state = (state == states.AZ) | (state == states.TN) | (state == states.NM)
 
     def _month_scoped_batch3(var_name, raw_values):
         sim = getattr(person, "simulation", None)
@@ -1050,7 +1051,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         )
         if period in input_periods or period.this_year in input_periods:
             return raw_values
-        return where(batch3_state, np.zeros_like(raw_values), raw_values)
+        return where(batch3_state | batch4_state, np.zeros_like(raw_values), raw_values)
 
     def _recover_unique_cent(values):
         arr32 = np.asarray(values, dtype=np.float32)

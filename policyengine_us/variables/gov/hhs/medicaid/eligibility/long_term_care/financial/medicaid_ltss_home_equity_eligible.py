@@ -953,7 +953,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
         acute_hospital_only_exempt = ((state == states.IN) & in_hosp_flag) | (
             ((state == states.TN) | (state == states.NM))
             & (~is_temp_hosp_from_ltss_facility)
-            & raw_hosp
+            & in_hosp_flag
         )
         # Deficit Reduction Act of 2005 § 6014(b) (P.L. 109-171, 120 Stat. 65):
         # nationally, beneficiaries whose eligibility for LTSS is based on an

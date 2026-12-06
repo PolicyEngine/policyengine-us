@@ -6479,7 +6479,7 @@ def test_batch4_round19_az_reform_regressions():
     ):
         assert float(
             sim_nm_2027.calculate("medicaid_ltss_csra", "2027-03")[0]
-        ) == pytest.approx(168_780.0, abs=0.01)
+        ) == pytest.approx(168_751.25, abs=0.01)
 
 
 def test_batch4_round22_regressions():
@@ -6528,13 +6528,13 @@ def test_batch4_round22_regressions():
     # Warm the cache first BEFORE setting absent 2026-12 on branch.
     assert float(
         nm_base.calculate("medicaid_ltss_csra", "2027-03")[0]
-    ) == pytest.approx(168_780.0, abs=0.01)
+    ) == pytest.approx(168_751.25, abs=0.01)
     b_parent = nm_base.get_branch("parent_dec")
     del nm_base
     gc.collect()
     assert float(
         b_parent.calculate("medicaid_ltss_csra", "2027-03")[0]
-    ) == pytest.approx(168_780.0, abs=0.01)
+    ) == pytest.approx(168_751.25, abs=0.01)
     b_parent.set_input(
         "medicaid_ltss_is_initial_eligibility_determination", "2026-12", [True]
     )
@@ -6598,7 +6598,7 @@ def test_batch4_round22_regressions():
     sim_timing_axes = Simulation(situation=nm_timing_axes_sit)
     np.testing.assert_allclose(
         sim_timing_axes.calculate("medicaid_ltss_csra", "2027-03"),
-        [168_780.0, 162_660.0],
+        [168_751.25, 162_660.0],
         atol=0.01,
     )
     del sim_timing_axes
@@ -6866,7 +6866,7 @@ def test_batch4_round23_regressions():
     ]
     np.testing.assert_allclose(
         Simulation(situation=sit_axis_p2).calculate("medicaid_ltss_csra", "2027-03"),
-        [168_780.0, 168_780.0, 162_660.0, 168_780.0],
+        [168_751.25, 168_751.25, 162_660.0, 168_751.25],
         atol=0.01,
     )
 
@@ -6878,7 +6878,7 @@ def test_batch4_round23_regressions():
         Simulation(situation=sit_axis_neither).calculate(
             "medicaid_ltss_csra", "2027-03"
         ),
-        [168_780.0, 168_780.0, 162_660.0, 168_780.0],
+        [168_751.25, 168_751.25, 162_660.0, 168_751.25],
         atol=0.01,
     )
 
@@ -6888,13 +6888,13 @@ def test_batch4_round23_regressions():
     sim_warm = Simulation(situation=_two_nm_people(p2_has_dec=True))
     np.testing.assert_allclose(
         sim_warm.calculate("medicaid_ltss_csra", "2027-03"),
-        [168_780.0, 168_780.0],
+        [168_751.25, 168_751.25],
         atol=0.01,
     )
     b_warm = sim_warm.get_branch("explicit_same_vals")
     np.testing.assert_allclose(
         b_warm.calculate("medicaid_ltss_csra", "2027-03"),
-        [168_780.0, 168_780.0],
+        [168_751.25, 168_751.25],
         atol=0.01,
     )
     b_warm.set_input(
@@ -6902,13 +6902,13 @@ def test_batch4_round23_regressions():
     )
     np.testing.assert_allclose(
         b_warm.calculate("medicaid_ltss_csra", "2027-03"),
-        [162_660.0, 168_780.0],
+        [162_660.0, 168_751.25],
         atol=0.01,
     )
     b_warm.drop_computed_arrays()
     np.testing.assert_allclose(
         b_warm.calculate("medicaid_ltss_csra", "2027-03"),
-        [162_660.0, 168_780.0],
+        [162_660.0, 168_751.25],
         atol=0.01,
     )
 
@@ -7025,8 +7025,8 @@ def test_batch4_round24_regressions():
                         "2027-01": 2_000,
                     },
                     "medicaid_ltss_community_spouse_countable_resources": {
-                        "2026-12": 168_780,
-                        "2027-01": 168_780,
+                        "2026-12": 168_751.25,
+                        "2027-01": 168_751.25,
                     },
                 },
                 "b": {
@@ -7076,7 +7076,7 @@ def test_batch4_round24_regressions():
     child_nm = sim_nm.get_branch("child_nm_iso")
     assert float(
         child_nm.calculate("medicaid_ltss_csra", "2027-01")[0]
-    ) == pytest.approx(168_780.0, abs=0.01)
+    ) == pytest.approx(168_751.25, abs=0.01)
     assert bool(
         child_nm.calculate("medicaid_ltss_csra_resource_eligible", "2027-01")[0]
     )
@@ -7086,7 +7086,7 @@ def test_batch4_round24_regressions():
     child_nm.drop_computed_arrays()
     assert float(
         child_nm.calculate("medicaid_ltss_csra", "2027-01")[0]
-    ) == pytest.approx(168_780.0, abs=0.01)
+    ) == pytest.approx(168_751.25, abs=0.01)
     assert bool(
         child_nm.calculate("medicaid_ltss_csra_resource_eligible", "2027-01")[0]
     )
@@ -7169,7 +7169,7 @@ def test_batch4_round24_regressions():
         # Axis point 1 has a=True in Dec 2026 -> $162,660 persists in Jan 2027;
         # b never had Dec True -> $168,780 in Jan 2027.
         assert float(csra_2027[2]) == pytest.approx(162_660.0, abs=0.01)
-        assert float(csra_2027[3]) == pytest.approx(168_780.0, abs=0.01)
+        assert float(csra_2027[3]) == pytest.approx(168_751.25, abs=0.01)
 
     # 3. AZ TaxUnit -> Person -> Household chain excludes full $200/mo -> $2,980 passes.
     class AzTuPersonHhReform(Reform):
@@ -7417,7 +7417,7 @@ def test_batch4_round25_regressions():
         csra_2027 = sb_np.calculate("medicaid_ltss_csra", "2027-01")
         # Axes expands [swept(False), other, swept(True), other] -> index 2 is swept(True) = $162,660.
         assert float(csra_2027[2]) == pytest.approx(162_660.0, abs=0.01)
-        expected_other = 162_660.0 if second_has_dec else 168_780.0
+        expected_other = 162_660.0 if second_has_dec else 168_751.25
         assert float(csra_2027[1]) == pytest.approx(expected_other, abs=0.01)
         assert float(csra_2027[3]) == pytest.approx(expected_other, abs=0.01)
 
@@ -7457,7 +7457,7 @@ def test_batch4_round25_regressions():
     )
     assert float(
         base_branch_sim.calculate("medicaid_ltss_csra", "2027-01")[0]
-    ) == pytest.approx(168_780.0, abs=0.01)
+    ) == pytest.approx(168_751.25, abs=0.01)
     branch_sim = base_branch_sim.get_branch("explicit_dec")
     branch_sim.set_input(
         "medicaid_ltss_is_initial_eligibility_determination", "2026-12", [True]
@@ -16485,4 +16485,238 @@ def test_batch4_round63_regressions():
     )
     assert calls_r69[0] == 1
     del ch_r69, sim_r69
+    gc.collect()
+
+    # Round-70 P2 #1: directly cloning a warmed child branch preserves valid July
+    # sparse snapshot across an unrelated AGI edit on the clone in 1 call.
+    calls_r70_1 = [0]
+
+    class _SparseChildCloneR70(Reform):
+        def apply(self):
+            class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                Variable
+            ):
+                def formula(person, period, parameters):
+                    calls_r70_1[0] += 1
+                    val = 200_000.006 if calls_r70_1[0] == 1 else 160_000.0
+                    return np.full(person.count, val, dtype=np.float64)
+
+            self.update_variable(
+                medicaid_ltss_couple_countable_resources_at_first_institutionalization
+            )
+
+    r70_clone_sit = {
+        "people": {
+            "p1": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {
+                    "2026-06": "INSTITUTIONAL",
+                    PERIOD: "INSTITUTIONAL",
+                },
+                "medicaid_ltss_waiver": {"2026-06": "NONE", PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {
+                    "2026-06": 1,
+                    PERIOD: 1,
+                },
+                "medicaid_ltss_has_community_spouse": {
+                    "2026-06": True,
+                    PERIOD: True,
+                },
+                "medicaid_ltss_is_initial_eligibility_determination": {
+                    "2026-06": True,
+                    PERIOD: True,
+                },
+                "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                    "2026-06": 200_000.0
+                },
+                "medicaid_ltss_countable_resources": {PERIOD: 102_000.003},
+            },
+            "p2": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                "medicaid_ltss_is_initial_eligibility_determination": {PERIOD: True},
+                "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                    PERIOD: 180_000.0
+                },
+                "medicaid_ltss_countable_resources": {PERIOD: 92_000.0},
+            },
+        },
+        "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+        "households": {
+            "h1": {"members": ["p1"], "state_code": {YEAR: "AZ"}},
+            "h2": {"members": ["p2"], "state_code": {YEAR: "AZ"}},
+        },
+    }
+    sim_r70_1 = Simulation(reform=_SparseChildCloneR70, situation=r70_clone_sit)
+    ch_r70_1 = sim_r70_1.get_branch("ch_r70_1")
+    assert list(ch_r70_1.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [100_000.0, 90_000.0], abs=0.01
+    )
+    assert calls_r70_1[0] == 1
+    cl_r70_1 = ch_r70_1.clone()
+    cl_r70_1.calculate("adjusted_gross_income", YEAR)
+    cl_r70_1.set_input("adjusted_gross_income", YEAR, [12_345.0])
+    cl_r70_1.delete_arrays("medicaid_ltss_csra", PERIOD)
+    cl_r70_1.delete_arrays("medicaid_ltss_csra_resource_eligible", PERIOD)
+    assert list(cl_r70_1.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [100_000.0, 90_000.0], abs=0.01
+    )
+    assert list(
+        cl_r70_1.calculate("medicaid_ltss_csra_resource_eligible", PERIOD).astype(bool)
+    ) == [True, True]
+    assert calls_r70_1[0] == 1
+    del cl_r70_1, ch_r70_1, sim_r70_1
+    gc.collect()
+
+    # Round-70 P2 #2: probe that mutates a branch input during call 1 does not
+    # cache stale pre-edit result under post-edit sequence/generation.
+    calls_r70_2 = [0]
+
+    class _ProbeMutatesInputR70(Reform):
+        def apply(self):
+            class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                Variable
+            ):
+                def formula(person, period, parameters):
+                    calls_r70_2[0] += 1
+                    emp = person("employment_income", period.this_year)
+                    if calls_r70_2[0] == 1:
+                        person.simulation.set_input(
+                            "employment_income", period.this_year, [100.0, 0.0]
+                        )
+                    return np.where(emp > 0, 160_000.0, 200_000.006)
+
+            self.update_variable(
+                medicaid_ltss_couple_countable_resources_at_first_institutionalization
+            )
+
+    sim_r70_2 = Simulation(reform=_ProbeMutatesInputR70, situation=r70_clone_sit)
+    assert list(sim_r70_2.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [80_000.0, 90_000.0], abs=0.01
+    )
+    assert not bool(
+        sim_r70_2.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
+    )
+    assert calls_r70_2[0] == 2
+    del sim_r70_2
+    gc.collect()
+
+    # Round-70 P2 #3: Batch 4 honors exact-cent medicaid_ltss_countable_resources_cents
+    # on both single/no-CS and continuing-couple paths.
+    sim_r70_3 = Simulation(
+        situation={
+            "people": {
+                "single_over": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_countable_resources": {PERIOD: 2_000},
+                    "medicaid_ltss_countable_resources_cents": {PERIOD: 200_001},
+                },
+                "cont_over": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: False
+                    },
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        PERIOD: 264_000
+                    },
+                    "medicaid_ltss_csra_resources_awaiting_transfer": {PERIOD: 132_000},
+                    "medicaid_ltss_countable_resources": {PERIOD: 134_000},
+                    "medicaid_ltss_countable_resources_cents": {PERIOD: 13_400_001},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["single_over"]},
+                "m2": {"members": ["cont_over"]},
+            },
+            "households": {
+                "h1": {"members": ["single_over"], "state_code": {YEAR: "AZ"}},
+                "h2": {"members": ["cont_over"], "state_code": {YEAR: "AZ"}},
+            },
+        }
+    )
+    assert list(
+        sim_r70_3.calculate("medicaid_ltss_csra_resource_eligible", PERIOD).astype(bool)
+    ) == [False, False]
+    del sim_r70_3
+    gc.collect()
+
+    # Round-70 P2 #4 & #5: June-only hospital status and June-only QIT deposits
+    # must not carry into July in AZ, TN, or NM.
+    sim_r70_45 = Simulation(
+        situation={
+            "people": {
+                "az_p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_is_hospital_inpatient": {"2026-06": True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_gross_earned_income": {PERIOD: 3_100},
+                    "medicaid_ltss_earned_income_deposited_to_qit": {"2026-06": 200},
+                    "medicaid_ltss_countable_resources": {PERIOD: 2_000},
+                },
+                "tn_p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_is_hospital_inpatient": {"2026-06": True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_gross_earned_income": {PERIOD: 3_100},
+                    "medicaid_ltss_earned_income_deposited_to_qit": {"2026-06": 200},
+                    "medicaid_ltss_countable_resources": {PERIOD: 2_000},
+                    "medicaid_ltss_home_market_value": {PERIOD: 800_000},
+                    "medicaid_ltss_home_ownership_share": {PERIOD: 1.0},
+                },
+                "nm_p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_is_hospital_inpatient": {"2026-06": True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_gross_earned_income": {PERIOD: 3_100},
+                    "medicaid_ltss_earned_income_deposited_to_qit": {"2026-06": 200},
+                    "medicaid_ltss_countable_resources": {PERIOD: 2_000},
+                    "medicaid_ltss_home_market_value": {PERIOD: 800_000},
+                    "medicaid_ltss_home_ownership_share": {PERIOD: 1.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["az_p"]},
+                "m2": {"members": ["tn_p"]},
+                "m3": {"members": ["nm_p"]},
+            },
+            "households": {
+                "h1": {"members": ["az_p"], "state_code": {YEAR: "AZ"}},
+                "h2": {"members": ["tn_p"], "state_code": {YEAR: "TN"}},
+                "h3": {"members": ["nm_p"], "state_code": {YEAR: "NM"}},
+            },
+        }
+    )
+    assert list(
+        sim_r70_45.calculate("medicaid_ltss_individual_countable_income", PERIOD)
+    ) == pytest.approx([3_100.0, 3_100.0, 3_100.0], abs=0.01)
+    assert list(
+        sim_r70_45.calculate("medicaid_ltss_home_equity_eligible", PERIOD).astype(bool)
+    ) == [True, False, False]
+    assert list(
+        sim_r70_45.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [False, False, False]
+    del sim_r70_45
     gc.collect()

@@ -883,7 +883,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         # cancellation (e.g. $150,000.02 - $148,000.01 = $2,000.01) matches
         # community-spouse precision.
         b4_no_cs_resources64 = where(
-            is_batch4_state, exact_ind_resources64, no_cs_resources64
+            is_batch4_state & (~has_res_cents),
+            exact_ind_resources64,
+            no_cs_resources64,
         )
         no_community_spouse_eligible = np.round(b4_no_cs_resources64, 6) <= np.round(
             resource_limit64, 6
@@ -912,17 +914,18 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             spouse_resources_cents / 100.0,
             sym_sp_f64,
         )
+        exact_sp_resources64 = _apply_precision_residual(
+            spouse_resources_f32,
+            sp_lo,
+            sp_lo_valid,
+            exact_zero=sp_lo_zero_ok & (sp_lo == 0.0),
+            preserve_f32=sp_preserve_f32,
+            exact_f64=sp_formula64,
+        )
         current_couple_resources = where(
             has_exact_residual,
-            exact_ind_resources64
-            + _apply_precision_residual(
-                spouse_resources_f32,
-                sp_lo,
-                sp_lo_valid,
-                exact_zero=sp_lo_zero_ok & (sp_lo == 0.0),
-                preserve_f32=sp_preserve_f32,
-                exact_f64=sp_formula64,
-            ),
+            where(has_res_cents, resources_cents / 100.0, exact_ind_resources64)
+            + where(has_sp_cents, spouse_resources_cents / 100.0, exact_sp_resources64),
             where(
                 has_res_cents | has_sp_cents,
                 exact_res_for_sum + exact_sp_for_sum,
@@ -1048,13 +1051,17 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             preserve_f32=await_preserve_f32,
             exact_f64=await_formula64,
         )
-        resources_b4 = _apply_precision_residual(
-            resources_f32,
-            res_lo,
-            res_lo_valid,
-            exact_zero=res_lo_zero_ok & (res_lo == 0.0),
-            preserve_f32=res_preserve_f32,
-            exact_f64=res_formula64,
+        resources_b4 = where(
+            has_res_cents,
+            resources64,
+            _apply_precision_residual(
+                resources_f32,
+                res_lo,
+                res_lo_valid,
+                exact_zero=res_lo_zero_ok & (res_lo == 0.0),
+                preserve_f32=res_preserve_f32,
+                exact_f64=res_formula64,
+            ),
         )
         awaiting_b4 = where(
             transfer_window_state,
@@ -1073,7 +1080,10 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             np.float32(0.0),
         )
         both_unique_b4 = (
-            res_lo_valid | res_has_exact_zero | _is_unique_cent(resources_f32)
+            has_res_cents
+            | res_lo_valid
+            | res_has_exact_zero
+            | _is_unique_cent(resources_f32)
         ) & (
             await_lo_valid
             | await_has_exact_zero
@@ -1101,6 +1111,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 where(
                     both_unique_b4
                     | cap_binds_with_declined
+                    | has_res_cents
                     | res_lo_valid
                     | await_lo_valid,
                     resources_b4 - awaiting_b4,

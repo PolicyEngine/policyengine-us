@@ -883,6 +883,39 @@ def install_ltss_input_sync():
         drop_arrays_with_ltss_gen._bumps_ltss_drop_gen = True
         CoreSimulation.drop_computed_arrays = drop_arrays_with_ltss_gen
 
+    orig_sim_clone = getattr(CoreSimulation, "clone", None)
+    if callable(orig_sim_clone) and not getattr(
+        orig_sim_clone, "_remaps_ltss_bound_seq", False
+    ):
+
+        @wraps(orig_sim_clone)
+        def clone_sim_with_ltss_bound(self, *args, **kwargs):
+            new = orig_sim_clone(self, *args, **kwargs)
+            try:
+                old_sh = getattr(self, "_store_history", None)
+                new_sh = getattr(new, "_store_history", None)
+                if old_sh is not None and new_sh is not None and old_sh is not new_sh:
+                    old_id = id(old_sh)
+                    new_id = id(new_sh)
+                    h = new.get_holder(_SNAP_VAR_NAME)
+                    seq_map = (
+                        getattr(h, "_ltss_bound_seq", None) if h is not None else None
+                    )
+                    if isinstance(seq_map, dict) and seq_map:
+                        for kp, b_info in list(seq_map.items()):
+                            if (
+                                isinstance(b_info, tuple)
+                                and len(b_info) == 2
+                                and b_info[0] == old_id
+                            ):
+                                seq_map[kp] = (new_id, b_info[1])
+            except Exception:
+                pass
+            return new
+
+        clone_sim_with_ltss_bound._remaps_ltss_bound_seq = True
+        CoreSimulation.clone = clone_sim_with_ltss_bound
+
     from policyengine_core.holders import Holder as CoreHolder
 
     orig_holder_clone = getattr(CoreHolder, "clone", None)
