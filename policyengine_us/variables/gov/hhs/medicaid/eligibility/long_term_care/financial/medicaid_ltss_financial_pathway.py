@@ -449,10 +449,14 @@ class medicaid_ltss_financial_pathway(Variable):
         # AHCCCS MA521.C: Arizona evaluates a hospitalized applicant using the
         # living arrangement immediately before hospital admission — anyone
         # transferring from a qualifying nursing facility, ICF/IID, qualifying
-        # hospital LTC bed, qualifying hospice, or age-eligible IMD (under 21
-        # or 65+ per 42 USC 1396d(a)(B) and A.A.C. R9-28-406) retains LTSS
-        # institutional setting (SPECIAL_INCOME), while acute-only hospital
-        # admissions (and age-ineligible 21-64 IMD transfers) remain unmodeled.
+        # hospital LTC bed, qualifying hospice, or age-eligible IMD (under 21,
+        # age 21 continuing inpatient psychiatric services begun immediately
+        # before age 21 with BOTH medicaid_ltss_is_temporary_hospitalization_from_imd
+        # and az_medicaid_ltss_imd_continuing_from_before_age_21 set to True per
+        # 42 U.S.C. § 1396d(h)(1)(C), or 65+ per 42 U.S.C. § 1396d(a)(B) and
+        # A.A.C. R9-28-406) retains LTSS institutional setting (SPECIAL_INCOME),
+        # while acute-only hospital admissions (and non-continuing 21-64 IMD
+        # transfers) remain unmodeled.
         is_temp_hosp_from_ltss_facility = person(
             "medicaid_ltss_is_temporary_hospitalization_from_nursing_facility",
             period,
