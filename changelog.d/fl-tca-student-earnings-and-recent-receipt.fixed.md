@@ -1,0 +1,1 @@
+Exclude eligible children's earnings from Florida Temporary Cash Assistance income tests using monthly age, full-time high school attendance, and payee status. Determine the $200 and one-half earned income disregard using each person's current Florida TCA enrollment and recent receipt.
