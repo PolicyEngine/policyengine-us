@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.schedule_a_line_5a import sales_tax_elected
 
 
 class ut_federal_deductions_for_taxpayer_credit(Variable):
@@ -51,13 +52,17 @@ class ut_federal_deductions_for_taxpayer_credit(Variable):
             tax_unit, period, ["state_withheld_income_tax", "local_income_tax"]
         )
         sales_tax = add(tax_unit, period, ["state_sales_tax", "local_sales_tax"])
-        # Sales-tax election only where the SALT amount the federal side used
-        # equals the sales tax and not the income tax, whether the formula
-        # (the larger of the two) or an input supplied it. A tie or a supplied
-        # amount that matches neither keeps the income-tax treatment.
-        sales_tax_elected = np.isclose(
-            raw_state_income_or_sales_tax, sales_tax
-        ) & ~np.isclose(raw_state_income_or_sales_tax, income_tax)
+        # Without a reported election, the SALT amount the federal side used is
+        # sales tax only where it equals the sales tax and not the income tax,
+        # whether the formula (the larger of the two) or an input supplied it.
+        # A tie or a supplied amount that matches neither keeps the income-tax
+        # treatment.
+        holds_sales_tax = sales_tax_elected(
+            tax_unit,
+            period,
+            np.isclose(raw_state_income_or_sales_tax, sales_tax)
+            & ~np.isclose(raw_state_income_or_sales_tax, income_tax),
+        )
         deductions = [
             deduction
             for deduction in p.itemized_deductions
@@ -72,7 +77,7 @@ class ut_federal_deductions_for_taxpayer_credit(Variable):
 
         # Claimants subtract paid and reported income tax up to $10,000
         # under 59-10-1018(1)(e) for 2018 through 2025, even above SALT limits.
-        income_tax_to_remove = min_(raw_state_income_or_sales_tax, p_ut.cap)
+        income_tax_to_remove = min_(max_(raw_state_income_or_sales_tax, 0), p_ut.cap)
         if p_ut.deducted_only:
             # Allocate property tax within the actual federal SALT deduction,
             # which already reflects salt_cap and its income phase-down.
@@ -101,6 +106,6 @@ class ut_federal_deductions_for_taxpayer_credit(Variable):
         # Keep the signed difference: personal exemptions enter the credit
         # before its final zero floor. Sales-tax electors subtract nothing.
         itemized_base = effective_itemized - where(
-            sales_tax_elected, 0, income_tax_to_remove
+            holds_sales_tax, 0, income_tax_to_remove
         )
         return where(us_itemizing, itemized_base, std_ded)

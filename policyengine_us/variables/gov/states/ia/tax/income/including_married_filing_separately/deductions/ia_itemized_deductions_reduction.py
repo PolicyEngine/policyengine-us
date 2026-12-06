@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.schedule_a_line_5a import sales_tax_elected
 
 
 class ia_itemized_deductions_reduction(Variable):
@@ -23,16 +24,16 @@ class ia_itemized_deductions_reduction(Variable):
             return 0
         # IA 104 line 1: Iowa Schedule A lines 1 to 25.
         deductions = tax_unit("ia_itemized_deductions_pre_limitation", period)
-        # IA 104 line 2: Iowa income tax on federal Schedule A line 5a, which
-        # holds state income taxes only when they exceed sales taxes.
+        # IA 104 line 2: Iowa income tax deducted on federal Schedule A line 5a.
         income_taxes = add(
             tax_unit, period, ["state_withheld_income_tax", "local_income_tax"]
         )
         sales_taxes = add(tax_unit, period, ["state_sales_tax", "local_sales_tax"])
+        deducts_sales_tax = sales_tax_elected(
+            tax_unit, period, ~(income_taxes >= sales_taxes)
+        )
         iowa_income_tax = where(
-            income_taxes >= sales_taxes,
-            add(tax_unit, period, ["ia_withheld_income_tax"]),
-            0,
+            deducts_sales_tax, 0, add(tax_unit, period, ["ia_withheld_income_tax"])
         )
         # IA 104 line 4: medical expenses, investment interest, and casualty,
         # theft and gambling losses, which section 68(c) leaves unlimited.

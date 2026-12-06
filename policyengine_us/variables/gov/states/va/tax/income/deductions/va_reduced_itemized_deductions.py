@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.schedule_a_line_5a import va_sales_tax_elected
 
 
 class va_reduced_itemized_deductions(Variable):
@@ -7,7 +8,17 @@ class va_reduced_itemized_deductions(Variable):
     label = "Virginia reduced itemized deductions"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2021/schedule-2021.pdf"
+    reference = (
+        "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2021/schedule-2021.pdf",
+        # 2024 Schedule A instructions, PDF pages 1-2.
+        "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-schedule-a-instructions.pdf#page=1",
+        # 2024 Limited Itemized Deduction Worksheet.
+        "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2024/schedule-2024.pdf#page=2",
+        # 2025 Schedule A instructions, PDF pages 1-2.
+        "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-sch-a-instructions.pdf#page=1",
+        # 2025 Limited Itemized Deduction Worksheet.
+        "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/schedule-2025.pdf#page=2",
+    )
     defined_for = StateCode.VA
 
     def formula(tax_unit, period, parameters):
@@ -53,14 +64,22 @@ class va_reduced_itemized_deductions(Variable):
             if not (entry.value == np.inf or entry.value == -np.inf)
         ]
 
-        excess_ded_fraction = excess_ded * va_itemized_deduction_rate(period)
-        # Line 5 Federal AGI
-        federal_agi = tax_unit("adjusted_gross_income", period)
+        # Line 5: federal AGI adjusted for conformity on the worksheet.
+        worksheet_agi = tax_unit("adjusted_gross_income", period)
+        scale = 1
+        if p_va.worksheet_allows_sales_tax:
+            # Scale the rates first to keep exact half-thousandths on line 11.
+            scale = p_va.reduction.income_tax_fraction_scale
+            excess_ded = excess_ded.astype(np.float64)
+            worksheet_agi = tax_unit("va_conformity_agi", period).astype(np.float64)
+        scaled_deduction_limit = excess_ded * (
+            va_itemized_deduction_rate(period) * scale
+        )
         # Line 6 - applicable amount
         filing_status = tax_unit("filing_status", period)
         applicable_amount = p_va.applicable_amount[filing_status]
         # Line 7 - excess
-        excess = max_(federal_agi - applicable_amount, 0)
+        excess = max_(worksheet_agi - applicable_amount, 0)
         # Line 8 - excess times federal item. ded. AGI rate
 
         # Here again, Virginia follows the IRS, except for TCJA-related policies,
@@ -72,9 +91,10 @@ class va_reduced_itemized_deductions(Variable):
             if not (entry.value == np.inf or entry.value == -np.inf)
         ]
 
-        agi_adjustment = va_agi_rate(period) * excess
+        scaled_agi_adjustment = excess * (va_agi_rate(period) * scale)
         # Line 9 - min of line 4 and line 8
-        va_itm_deds_adjustment = min_(agi_adjustment, excess_ded_fraction)
+        scaled_adjustment = min_(scaled_agi_adjustment, scaled_deduction_limit)
+        va_itm_deds_adjustment = scaled_adjustment / scale
         # Output from Part A (Line 1 - Line 9)
         # Line 17 of the VA Schedule A
         reduced_selected_ded = max_(applicable_ded - va_itm_deds_adjustment, 0)
@@ -83,7 +103,9 @@ class va_reduced_itemized_deductions(Variable):
         # Form Part A - line 11 - Line 9 divided by line 3
         adjustment_fraction = np.zeros_like(excess_ded)
         mask = excess_ded != 0
-        adjustment_fraction[mask] = va_itm_deds_adjustment[mask] / excess_ded[mask]
+        adjustment_fraction[mask] = scaled_adjustment[mask] / excess_ded[mask]
+        if p_va.worksheet_allows_sales_tax:
+            adjustment_fraction = np.floor(adjustment_fraction + 0.5) / scale
         # Part B Line 13 - capped state and local income tax
 
         # Line 14 - Multiply line 11 by line 13
@@ -96,4 +118,17 @@ class va_reduced_itemized_deductions(Variable):
         reduced_state_and_local_tax = max_(
             capped_state_and_local_tax - state_and_local_tax_adj, 0
         )
+        if p_va.worksheet_allows_sales_tax:
+            elects_sales_tax = va_sales_tax_elected(tax_unit, period)
+            # Under the Schedule A instructions, filers enter zero when they
+            # deduct only state and local income tax.
+            return where(
+                elects_sales_tax,
+                reduced_selected_ded,
+                where(
+                    applicable_ded > capped_state_and_local_tax,
+                    max_(reduced_selected_ded - reduced_state_and_local_tax, 0),
+                    0,
+                ),
+            )
         return max_(reduced_selected_ded - reduced_state_and_local_tax, 0)

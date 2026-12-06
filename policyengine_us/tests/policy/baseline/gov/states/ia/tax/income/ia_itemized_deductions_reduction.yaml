@@ -279,3 +279,23 @@
     ia_itemized_deductions_reduction: 0
     ia_itemized_deductions_unit: 10_000
 
+
+- name: 2018 Iowa joint filer explicitly elects the smaller federal sales tax
+  period: 2018
+  input:
+    state_code: IA
+    filing_status: JOINT
+    adjusted_gross_income: 400_000
+    real_estate_taxes: 8_000
+    deductible_mortgage_interest: 14_000
+    charitable_deduction: 6_000
+    medical_expense_deduction: 4_000
+    ia_withheld_income_tax: 20_000
+    state_sales_tax: 3_000
+    local_sales_tax: 0
+    state_and_local_tax_election: SALES_TAX
+  output:
+    # Line 2 = 0 because federal line 5a holds sales tax. Line 5 = 32,000 - 4,000.
+    # Line 11 = min(80% x 28,000, 3% x (400,000 - 320,000)) = 2,400.
+    ia_itemized_deductions_reduction: 2_400
+    ia_itemized_deductions_unit: 29_600
