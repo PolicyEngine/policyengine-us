@@ -755,7 +755,7 @@ class medicaid_ltss_financial_pathway(Variable):
         ky_is_pregnant_month = np.zeros(person.count, dtype=bool)
         if np.any(state == states.KY):
             from policyengine_us.variables.household.demographic.person._parent_links import (
-                has_parent_ids,
+                co_resident_parent_indices,
                 linked_child_count,
             )
 
@@ -812,18 +812,32 @@ class medicaid_ltss_financial_pathway(Variable):
             )
             # Also honor explicit own_children_in_household when the parent has
             # unresolved co-resident children not already accounted for by
-            # parent_1_id / parent_2_id links, matching only unlinked children
-            # in the household so another parent's linked child never qualifies
-            # an applicant whose own linked children are ineligible (42 CFR § 435.4).
+            # co-resident parent_1_id / parent_2_id links, matching only children
+            # not linked to a co-resident parent so an absent/nonresident parent
+            # ID (e.g. parent_1_id=987) never bypasses the adult-offspring guard,
+            # while honoring any co-resident age-qualified child under 42 CFR
+            # § 435.4 regardless of optional tax-unit dependent claiming.
             ky_linked_all = linked_child_count(person, period.this_year)
-            ky_unlinked_mask = ~has_parent_ids(person, period.this_year)
-            ky_unlinked_qual_child = ky_dep_child & ky_unlinked_mask
+            _ky_p1_idx, _ky_p2_idx = co_resident_parent_indices(
+                person, period.this_year
+            )
+            ky_unlinked_mask = (_ky_p1_idx < 0) & (_ky_p2_idx < 0)
+            ky_unlinked_qual_child = ky_child_age_ok & ky_unlinked_mask
             ky_mu_ids = np.asarray(
                 person.marital_unit.reference_entity.members_entity_id
             )
-            ky_qual_child_hhs = set(ky_hh_ids[ky_unlinked_qual_child].tolist())
+            ky_hh_qual_counts = {}
+            for _h_i, _q_i in zip(ky_hh_ids.tolist(), ky_unlinked_qual_child.tolist()):
+                if _q_i:
+                    ky_hh_qual_counts[_h_i] = ky_hh_qual_counts.get(_h_i, 0) + 1
             ky_hh_has_qual_child = np.array(
-                [h_id in ky_qual_child_hhs for h_id in ky_hh_ids.tolist()], dtype=bool
+                [
+                    (ky_hh_qual_counts.get(h_i, 0) - int(q_i)) > 0
+                    for h_i, q_i in zip(
+                        ky_hh_ids.tolist(), ky_unlinked_qual_child.tolist()
+                    )
+                ],
+                dtype=bool,
             )
             # Batch 6 R66 P1 #2: When any other unlinked non-spouse co-resident
             # (such as an adult 27-year-old offspring in a separate tax unit) is

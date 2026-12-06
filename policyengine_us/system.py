@@ -278,6 +278,34 @@ def _install_ltci_multidim_hook():
                 _CSRA_SENTINEL_PERIOD.set(None)
             if sim is not None:
                 sim._ltss_init_done = True
+                # Batch 6 R67 P1 #1: Mark every flat-builder LTCI input period
+                # as explicit so later Holder.set_input / delete_arrays on July
+                # never misclassify an explicit August input as synthetic carry.
+                try:
+                    import numpy as _np_bv
+
+                    _ltci_h_bv = sim.get_holder(
+                        "medicaid_ltss_long_term_care_insurance_income"
+                    )
+                    _mk_h_bv = sim.get_holder(
+                        "medicaid_ltss_ltci_explicit_input_marker"
+                    )
+                    if _ltci_h_bv is not None and _mk_h_bv is not None:
+                        _bn_bv = getattr(sim, "branch_name", "default")
+                        _raw_set_bv = orig_h_set_input
+                        for _p_bv in list(
+                            _ltci_h_bv.get_input_periods(branch_name=_bn_bv)
+                        ):
+                            _arr_bv = _ltci_h_bv.get_array(_p_bv, branch_name=_bn_bv)
+                            if _arr_bv is not None:
+                                _raw_set_bv(
+                                    _mk_h_bv,
+                                    _p_bv,
+                                    _np_bv.ones(_arr_bv.shape, dtype=bool),
+                                    branch_name=_bn_bv,
+                                )
+                except Exception:
+                    pass
             return sim
 
         wrapped_build_from_variables._tracks_ltss_csra_build = True
@@ -629,6 +657,12 @@ def _install_ltci_multidim_hook():
                     _bns_a = {branch_name, getattr(sim_s, "branch_name", "default")}
                     for _dv_a in (
                         "monthly_age",
+                        "is_aged",
+                        "is_ssi_aged",
+                        "is_ssi_disabled",
+                        "is_ssi_aged_blind_disabled",
+                        "is_child_of_medicaid_caretaker",
+                        "is_medicaid_aged_blind_disabled",
                         "medicaid_ltss_financial_pathway",
                         "is_medicaid_ltss_income_eligible",
                         "medicaid_ltss_csra_resource_eligible",

@@ -4340,6 +4340,7 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
             object.__setattr__(self, "_parent", parent)
             object.__setattr__(self, "_key", key)
             object.__setattr__(self, "_cloned", None)
+            object.__setattr__(self, "_child_proxies", {})
 
         def __getattribute__(self, name):
             if name in (
@@ -4347,6 +4348,7 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
                 "_parent",
                 "_key",
                 "_cloned",
+                "_child_proxies",
                 "_materialize",
                 "_child",
                 "_walk",
@@ -4368,6 +4370,7 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
                 "update",
                 "add_child",
                 "add_parameter",
+                "merge",
                 "delete",
                 "neutralize",
                 "update_from_dict",
@@ -4405,7 +4408,18 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
                 if hasattr(c, "values_list"):
                     c.values_list = copy.deepcopy(c.values_list)
                 if hasattr(c, "brackets"):
-                    c.brackets = copy.deepcopy(c.brackets)
+                    for _br_c in c.brackets:
+                        if hasattr(_br_c, "metadata"):
+                            _br_c.metadata = copy.deepcopy(_br_c.metadata)
+                        for _sub_k in ("amount", "threshold", "rate"):
+                            _sub_p = getattr(_br_c, _sub_k, None)
+                            if _sub_p is not None:
+                                if hasattr(_sub_p, "values_list"):
+                                    _sub_p.values_list = copy.deepcopy(
+                                        _sub_p.values_list
+                                    )
+                                if hasattr(_sub_p, "metadata"):
+                                    _sub_p.metadata = copy.deepcopy(_sub_p.metadata)
                 if hasattr(c, "_at_instant_cache"):
                     c._at_instant_cache = {}
             else:
@@ -4429,19 +4443,59 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
                 self, "_orig"
             )
             if isinstance(cur, ParameterNode) and name in cur.children:
-                return _CowParamProxy(cur.children[name], self, name)
+                cps = object.__getattribute__(self, "_child_proxies")
+                cp = cps.get(name)
+                target = cur.children[name]
+                if cp is None or (
+                    object.__getattribute__(cp, "_cloned") is not target
+                    and object.__getattribute__(cp, "_orig") is not target
+                ):
+                    cp = _CowParamProxy(target, self, name)
+                    cps[name] = cp
+                return cp
             return None
 
         def _walk(self, path):
+            import re as _re_cw
+
             node = self
             for part in path.split("."):
-                nxt = node._child(part) if isinstance(node, _CowParamProxy) else None
-                if nxt is None:
-                    cur = object.__getattribute__(
-                        node, "_cloned"
-                    ) or object.__getattribute__(node, "_orig")
-                    return cur.get_child(part)
-                node = nxt
+                m_br = _re_cw.match(r"^([^\[]*)\[(\d+)\]$", part)
+                if m_br:
+                    base_k, idx_i = m_br.group(1), int(m_br.group(2))
+                    if base_k:
+                        if isinstance(node, _CowParamProxy):
+                            nxt = node._child(base_k)
+                            node = (
+                                nxt
+                                if nxt is not None
+                                else node._materialize().get_child(base_k)
+                            )
+                        else:
+                            node = node.get_child(base_k)
+                    node = (
+                        node._materialize()[idx_i]
+                        if isinstance(node, _CowParamProxy)
+                        else node[idx_i]
+                    )
+                else:
+                    if isinstance(node, _CowParamProxy):
+                        nxt = node._child(part)
+                        if nxt is not None:
+                            node = nxt
+                        else:
+                            c_n = node._materialize()
+                            node = (
+                                c_n.get_child(part)
+                                if hasattr(c_n, "get_child")
+                                else getattr(c_n, part)
+                            )
+                    else:
+                        node = (
+                            node.get_child(part)
+                            if hasattr(node, "get_child")
+                            else getattr(node, part)
+                        )
             return node
 
         def get_child(self, name):
@@ -4456,7 +4510,7 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
             )
             if isinstance(cur, ParameterNode):
                 for k, v in list(cur.children.items()):
-                    cp = _CowParamProxy(v, self, k)
+                    cp = self._child(k)
                     yield cp
                     if isinstance(v, ParameterNode):
                         yield from cp.get_descendants()
@@ -4471,10 +4525,7 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
             ch = self._child(key)
             if ch is not None:
                 return ch
-            cur = object.__getattribute__(self, "_cloned") or object.__getattribute__(
-                self, "_orig"
-            )
-            return cur[key]
+            return self._materialize()[key]
 
         def __contains__(self, key):
             cur = object.__getattribute__(self, "_cloned") or object.__getattribute__(
@@ -4573,6 +4624,55 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
             target_tbs.variables = dict(cow_vars)
             mutated_params = object.__getattribute__(cow_root, "_cloned")
             if mutated_params is not None and target_tbs.parameters is cow_root:
+                # Match CountryTaxBenefitSystem._apply_reforms backdating for
+                # newly added/materialized parameters (without walking unchanged
+                # shared subtrees).
+                from policyengine_core import periods as _bd_pe_periods
+                from policyengine_core.periods import instant as _bd_str_to_instant
+                from policyengine_us.system import (
+                    FIRST_MODELED_YEAR,
+                    backdate_parameters,
+                )
+
+                _bd_first_str = f"{FIRST_MODELED_YEAR}-01-01"
+                _bd_first_inst = _bd_str_to_instant(_bd_first_str)
+
+                def _bd_one(p_obj):
+                    if isinstance(p_obj, ParameterNode):
+                        backdate_parameters(p_obj, first_instant=_bd_first_str)
+                    elif hasattr(p_obj, "values_list") and p_obj.values_list:
+                        earliest = p_obj.values_list[-1]
+                        earliest_inst = _bd_str_to_instant(earliest.instant_str)
+                        if _bd_first_inst < earliest_inst:
+                            num_days = (earliest_inst.date - _bd_first_inst.date).days
+                            p_obj.update(
+                                period=_bd_pe_periods.Period(
+                                    ("day", _bd_first_inst, num_days)
+                                ),
+                                value=earliest.value,
+                            )
+
+                def _bd_walk(proxy_n):
+                    cl_n = object.__getattribute__(proxy_n, "_cloned")
+                    if cl_n is None:
+                        return
+                    orig_n = object.__getattribute__(proxy_n, "_orig")
+                    if isinstance(cl_n, ParameterNode):
+                        orig_ch = (
+                            orig_n.children if isinstance(orig_n, ParameterNode) else {}
+                        )
+                        cps_n = object.__getattribute__(proxy_n, "_child_proxies")
+                        for k_c, v_c in list(cl_n.children.items()):
+                            if k_c not in orig_ch or (
+                                k_c not in cps_n and v_c is not orig_ch.get(k_c)
+                            ):
+                                _bd_one(v_c)
+                            elif k_c in cps_n:
+                                _bd_walk(cps_n[k_c])
+                    else:
+                        _bd_one(cl_n)
+
+                _bd_walk(cow_root)
                 target_tbs.parameters = mutated_params
                 target_tbs._parameters_at_instant_cache = {}
             elif target_tbs.parameters is cow_root:
@@ -4587,6 +4687,20 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
     )
     _apply_reforms_cow(tbs, reforms)
     sim_out = Simulation(tax_benefit_system=tbs, situation=situation, **kwargs)
+    # Match production Simulation(reform=...) metadata, current-law comparison,
+    # and baseline branch attachment without paying a full 30k-node tree rebuild.
+    sim_out.reform = reform
+    if hasattr(sim_out, "_current_law"):
+        sim_out._current_law = type(sim_out._current_law)(sim_out, compares=True)
+    if "baseline" not in sim_out.branches:
+        _bl_b6 = sim_out.get_branch("baseline")
+        _bl_b6.tax_benefit_system = system
+        if hasattr(_bl_b6, "_drop_holders_built_for_another_policy"):
+            _bl_b6._drop_holders_built_for_another_policy()
+        if hasattr(_bl_b6, "_rebind_holders"):
+            _bl_b6._rebind_holders()
+        _bl_b6.baseline = None
+        sim_out.baseline = _bl_b6
     orig_sim_apply = sim_out.apply_reform
 
     def _safe_sim_apply_reform(reform_arg):
@@ -16075,6 +16189,218 @@ def test_batch6_round47_regressions():
         _s66_age.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
     )
     del _s66_age
+
+    # Batch 6 R67 regressions (P1 #1 build_from_variables explicit Aug LTCI,
+    # P1 #2 KY nonresident parent_1_id & 8yo non-tax-dependent, P2 #1 direct
+    # Holder.set_input age 64<->65, P2 #2/#3 COW merge/scale/reform parity).
+    from policyengine_core.parameters import Parameter, ParameterNode
+    from policyengine_core.reforms import Reform
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_core.variables import Variable
+
+    def _make_bv_r67():
+        return SimulationBuilder().build_from_variables(
+            system,
+            {
+                "state_code": {YEAR: ["CO"]},
+                "age": {YEAR: [75]},
+                "is_ssi_aged_blind_disabled": {YEAR: [True]},
+                "medicaid_ltss_setting": {
+                    "2026-07": ["INSTITUTIONAL"],
+                    "2026-08": ["INSTITUTIONAL"],
+                },
+                "medicaid_ltss_waiver": {"2026-07": ["NONE"], "2026-08": ["NONE"]},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {
+                    "2026-07": [1],
+                    "2026-08": [1],
+                },
+                "medicaid_ltss_long_term_care_insurance_income": {
+                    "2026-07": [2_000.0],
+                    "2026-08": [1_000.0],
+                },
+            },
+        )
+
+    _s67_bv1 = _make_bv_r67()
+    _s67_bv1.get_holder("medicaid_ltss_long_term_care_insurance_income").set_input(
+        "2026-07", np.array([100.0])
+    )
+    assert (
+        float(
+            _s67_bv1.calculate(
+                "medicaid_ltss_long_term_care_insurance_income", "2026-08"
+            )[0]
+        )
+        == 1_000.0
+    )
+    _s67_bv2 = _make_bv_r67()
+    _s67_bv2.get_holder("medicaid_ltss_long_term_care_insurance_income").delete_arrays(
+        "2026-07"
+    )
+    assert (
+        float(
+            _s67_bv2.calculate(
+                "medicaid_ltss_long_term_care_insurance_income", "2026-08"
+            )[0]
+        )
+        == 1_000.0
+    )
+    del _s67_bv1, _s67_bv2
+
+    _s67_ky_nr = Simulation(
+        situation={
+            "people": {
+                "parent": {
+                    "person_id": {YEAR: 101},
+                    "age": {YEAR: 50},
+                    "own_children_in_household": {YEAR: 1},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_countable_income": {PERIOD: 1_000.0},
+                },
+                "adult_child": {
+                    "person_id": {YEAR: 102},
+                    "parent_1_id": {YEAR: 987},
+                    "age": {YEAR: 27},
+                },
+            },
+            "tax_units": {
+                "t1": {"members": ["parent"]},
+                "t2": {"members": ["adult_child"]},
+            },
+            "marital_units": {
+                "m1": {"members": ["parent"]},
+                "m2": {"members": ["adult_child"]},
+            },
+            "households": {
+                "h": {"members": ["parent", "adult_child"], "state_code": {YEAR: "KY"}}
+            },
+        }
+    )
+    assert (
+        _s67_ky_nr.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[
+            0
+        ]
+        == "UNMODELED"
+    )
+    assert not bool(
+        _s67_ky_nr.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    del _s67_ky_nr
+
+    _s67_ky_8 = Simulation(
+        situation={
+            "people": {
+                "parent": {
+                    "age": {YEAR: 40},
+                    "own_children_in_household": {YEAR: 1},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_countable_income": {PERIOD: 1_000.0},
+                },
+                "child": {"age": {YEAR: 8}, "is_tax_unit_dependent": {YEAR: False}},
+            },
+            "tax_units": {
+                "t1": {"members": ["parent"]},
+                "t2": {"members": ["child"]},
+            },
+            "marital_units": {
+                "m1": {"members": ["parent"]},
+                "m2": {"members": ["child"]},
+            },
+            "households": {
+                "h": {"members": ["parent", "child"], "state_code": {YEAR: "KY"}}
+            },
+        }
+    )
+    assert (
+        _s67_ky_8.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[
+            0
+        ]
+        == "SPECIAL_INCOME"
+    )
+    assert bool(
+        _s67_ky_8.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    del _s67_ky_8
+
+    _s67_age65 = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 64},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_countable_income": {PERIOD: 1_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "KY"}}},
+        }
+    )
+    assert not bool(
+        _s67_age65.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    _s67_age65.get_holder("age").set_input(YEAR, np.array([65]))
+    assert bool(
+        _s67_age65.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    _s67_age65.get_holder("age").set_input(YEAR, np.array([64]))
+    assert not bool(
+        _s67_age65.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    del _s67_age65
+
+    class _CowR67Ref(Reform):
+        def apply(self):
+            self.parameters.gov.merge(
+                ParameterNode(
+                    "extra", data={"r67_probe": {"values": {"2026-01-01": 1}}}
+                )
+            )
+            sc = self.parameters.gov.irs.credits.eitc.max
+            _ = float(sc("2026-01-01").calc(np.array([0]))[0])
+            sc.brackets[0].amount.update(period="2026", value=999)
+            assert float(sc("2026-01-01").calc(np.array([0]))[0]) == pytest.approx(
+                999.0, abs=0.01
+            )
+
+            class medicaid_ltss_long_term_care_insurance_income(Variable):
+                def formula(person, period, parameters):
+                    return np.full(person.count, 1_000.0)
+
+            self.update_variable(medicaid_ltss_long_term_care_insurance_income)
+            abol_p = Parameter(
+                "gov.abolitions.medicaid_ltss_long_term_care_insurance_income",
+                data={"values": {"2026-01-01": True}},
+            )
+            if (
+                "medicaid_ltss_long_term_care_insurance_income"
+                not in self.parameters.gov.abolitions.children
+            ):
+                self.parameters.gov.abolitions.add_child(
+                    "medicaid_ltss_long_term_care_insurance_income", abol_p
+                )
+
+    _s67_cow = _batch6_sim(
+        reform=_CowR67Ref,
+        situation={
+            "people": {"p": {"age": {YEAR: 75}}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AR"}}},
+        },
+    )
+    assert "extra" not in system.parameters.gov.children
+    assert _s67_cow.reform is _CowR67Ref
+    assert "baseline" in _s67_cow.branches
+    _vl67 = [
+        str(x.instant_str)
+        for x in _s67_cow.tax_benefit_system.parameters.gov.abolitions.medicaid_ltss_long_term_care_insurance_income.values_list
+    ]
+    assert "2015-01-01" in _vl67 and "2026-01-01" in _vl67
+    del _s67_cow
 
     del (
         sim_r61_ky_mn,
