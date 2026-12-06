@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nm.hca.premium_assistance.nm_premium_assistance_comparison_fpl_ratio import (
+    fpl_ratio_for_comparison,
+)
 
 
 class nm_premium_assistance_eligible(Variable):
@@ -14,6 +17,12 @@ class nm_premium_assistance_eligible(Variable):
     reference = (
         "https://api.realfile.rtsclients.com/PublicFiles/6c91aefc960e463485b3474662fd7fd2/15a6c1dd-e12b-4ffb-95af-bb54262218f3/FINAL-PY26%20%20MAP%20Policy%20and%20Procedures%20Manual.pdf#page=4",
         "https://api.realfile.rtsclients.com/PublicFiles/6c91aefc960e463485b3474662fd7fd2/15a6c1dd-e12b-4ffb-95af-bb54262218f3/FINAL-PY26%20%20MAP%20Policy%20and%20Procedures%20Manual.pdf#page=6",
+        # 8.401.2.7(G) NMAC defines the FPL. The rule in force is one HTML page;
+        # HCA's proposed amendment repeats the definition on PDF page 1.
+        "https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/45b8668e-460f-45cd-804f-92ee3d442343/8.401.2.html",
+        "https://api.realfile.rtsclients.com/PublicFiles/6c91aefc960e463485b3474662fd7fd2/d3ee1d62-6f0f-4df7-b7fc-96a4c523ea89/08.401.0002_amended.pdf#page=1",
+        # 45 CFR 155.300(a): the Exchange's FPL.
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol2/pdf/CFR-2025-title45-vol2-sec155-300.pdf#page=2",
     )
 
     def formula(tax_unit, period, parameters):
@@ -27,6 +36,6 @@ class nm_premium_assistance_eligible(Variable):
         # (IRC 36B(a); aca_ptc does), so gate it explicitly here, as aca_ptc
         # does.
         is_filer = tax_unit("files_return_for_aca_ptc", period)
-        magi_frac = tax_unit("aca_magi_fraction", period)
-        income_eligible = magi_frac <= p.fpl_limit
+        ratio = fpl_ratio_for_comparison(tax_unit, period)
+        income_eligible = np.isfinite(ratio) & (ratio <= p.fpl_limit)
         return in_effect & aptc_eligible & is_filer & income_eligible
