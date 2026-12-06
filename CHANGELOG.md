@@ -1,3 +1,10 @@
+## [2.169.1] - 2026-12-06
+
+### Fixed
+
+- Apply Arizona's dependent and family tax credits before the charitable contributions credit, as Forms 140 and 301 order them.
+
+
 ## [2.169.0] - 2026-12-06
 
 ### Added
