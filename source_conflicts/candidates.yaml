@@ -11603,6 +11603,60 @@ candidates:
   note: 'PE-US follows the statute: a household below 110% of the poverty guideline is income-eligible even above
     the 60% SMI limit, which the comment finds below that floor from household size 17 in 2025 to 2027 (oh_liheap_eligible.py,
     gov/hhs/liheap/fpg_floor.yaml). Verify the applicable fiscal-year tables and large-household calculations.'
+- id: us-oh:owf-initial-dependent-care-deduction
+  program: ohio-works-first
+  years:
+    from: 2017
+    type: calendar
+  question: Does verified private dependent care reduce income for the initial Ohio Works First gross-income test?
+  sources:
+  - kind: statute
+    citation: Ohio Revised Code 5107.10(D)(1)(a)-(b), PDF page 3
+    url: https://codes.ohio.gov/assets/laws/revised-code/authenticated/51/5107/5107.10/10-3-2023/5107.10-10-3-2023.pdf#page=3
+  - kind: regulation
+    citation: Ohio Administrative Code 5101:1-23-20(H)(1)(a)-(d), PDF page 10
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-20_20220707.pdf#page=10
+  - kind: regulation
+    citation: May 2017 Ohio Administrative Code 5101:1-23-20(H)(1), PDF pages 10-11
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-20_20170501.pdf#page=10
+  readings:
+    statute: The initial test allows only disregards required by federal statutes or regulations or by the two listed Ohio statutes. Those authorities have no identified disregard for privately paid dependent care.
+    other: The administrative rule subtracts verified private dependent care before adding unearned income and comparing income with the initial limit.
+  example: Gross monthly income of $950 and verified private care of $100 yields $950 under the statutory reading and $850 under the rule. The two-person limit is $881.25 in January 2026.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/oh/odjfs/owf/eligibility/oh_owf_initial_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11535
+  state: unreviewed
+- id: us-oh:owf-dependent-care-unearned-income
+  program: ohio-works-first
+  years:
+    from: 2017
+    type: calendar
+  question: Can verified private dependent care exceeding remaining earned income reduce gross unearned income in the Ohio Works First countable-income test?
+  sources:
+  - kind: statute
+    citation: Ohio Revised Code 5107.10(A)(1) and (D)(3), PDF pages 1 and 3
+    url: https://codes.ohio.gov/assets/laws/revised-code/authenticated/51/5107/5107.10/10-3-2023/5107.10-10-3-2023.pdf#page=3
+  - kind: regulation
+    citation: Ohio Administrative Code 5101:1-23-20(H)(2)(a)-(f) and (I)(1), PDF page 11
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-20_20220707.pdf#page=11
+  - kind: regulation
+    citation: May 2017 Ohio Administrative Code 5101:1-23-20(H)(2) and (I)(1), PDF pages 11-12
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-20_20170501.pdf#page=11
+  readings:
+    statute: Limit the care deduction to the earned income remaining after the earned-income disregards. Add gross unearned income in full.
+    other: Subtract verified private care from remaining earned income, then add gross unearned income. The rule gives no explicit floor for the remainder.
+  example: With $521 in gross unearned income, no earned income and $100 in verified private care, countable income is $521 under the statutory reading and $421 under the rule arithmetic.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/oh/odjfs/owf/income/oh_owf_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11535
+  state: unreviewed
 - id: us-oh:rss-couple-income-standard
   program: ssi-state-supplement
   years:
