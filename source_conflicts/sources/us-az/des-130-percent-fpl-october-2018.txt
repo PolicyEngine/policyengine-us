@@ -1,0 +1,9 @@
+Source: https://dbmefaapolicy.azdes.gov/Archived_Policy/baggage/FAA6.J03A.04_130PercentFPL_2018.pdf#page=1
+Retrieved: 2026-12-01
+Source SHA256: 28563779c7dd8a72202ff7b58e3d0b7b8617b7c6638b787b037ed8e4cf2b3166
+PDF page 1, row 3. pdftotext with columns preserved.
+
+Effective October 01, 2018
+
+CA Family Size               Federal Poverty Level
+       3                             $2213

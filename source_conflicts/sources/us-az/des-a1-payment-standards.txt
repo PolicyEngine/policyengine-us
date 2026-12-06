@@ -1,0 +1,8 @@
+Source: https://dbmefaapolicy.azdes.gov/FAA6/A1_Payment_Standards.html
+Retrieved: 2026-12-01
+Source SHA256: d66d8b53a43d49ddc689b68b810b3d1b0baf53169053efa92af97ad719fe2bf2
+FAA6.J02A.01 payment standard column, rows 2 and 12. HTML table to text.
+
+Number of Participants    Payment Standard
+2                         $275
+12                        $988
