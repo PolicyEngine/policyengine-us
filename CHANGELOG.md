@@ -1,3 +1,10 @@
+## [2.168.1] - 2026-12-06
+
+### Fixed
+
+- SSI now counts union strike benefits as unearned income.
+
+
 ## [2.168.0] - 2026-12-04
 
 ### Added
