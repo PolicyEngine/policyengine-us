@@ -529,3 +529,76 @@
         state_code: TX
   output:
     wic_category: [NONE, POSTPARTUM, INFANT]
+
+# 7 CFR 246.2 and 42 U.S.C. 1786(b): infants are under one year, children have
+# had their first birthday but not their fifth, and postpartum women are up to
+# six months after the end of pregnancy. The cases below sit exactly on each
+# boundary.
+- name: Infant aged exactly 0.5 is still an infant, but the mother who is not breastfeeding is no longer postpartum
+  period: 2025
+  input:
+    people:
+      mother:
+        is_mother: true
+        age: 29
+      infant:
+        age: 0.5
+    families:
+      family:
+        members: [mother, infant]
+    spm_units:
+      spm_unit:
+        members: [mother, infant]
+  output:
+    wic_category: [NONE, INFANT]
+
+- name: Breastfeeding mother of an infant aged exactly 0.5 is still breastfeeding
+  period: 2025
+  input:
+    people:
+      mother:
+        is_mother: true
+        is_breastfeeding: true
+        age: 29
+      infant:
+        age: 0.5
+    families:
+      family:
+        members: [mother, infant]
+    spm_units:
+      spm_unit:
+        members: [mother, infant]
+  output:
+    wic_category: [BREASTFEEDING, INFANT]
+
+- name: Breastfeeding mother of a child aged exactly 1 is not breastfeeding for WIC, and the child is a child
+  period: 2025
+  input:
+    people:
+      mother:
+        is_mother: true
+        is_breastfeeding: true
+        age: 29
+      child:
+        age: 1
+    families:
+      family:
+        members: [mother, child]
+    spm_units:
+      spm_unit:
+        members: [mother, child]
+  output:
+    wic_category: [NONE, CHILD]
+
+- name: Children aged exactly 0.5, 1 and 5 are an infant, a child and not eligible
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 0.5
+      person2:
+        age: 1
+      person3:
+        age: 5
+  output:
+    wic_category: [INFANT, CHILD, NONE]
