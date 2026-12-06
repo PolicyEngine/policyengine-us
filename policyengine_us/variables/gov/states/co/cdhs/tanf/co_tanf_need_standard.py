@@ -10,9 +10,9 @@ class co_tanf_need_standard(Variable):
     defined_for = StateCode.CO
 
     def formula(spm_unit, period, parameters):
-        # Get number of children and adults in SPM unit.
+        # Count children and caretakers in the assistance unit.
         children = spm_unit("co_tanf_count_children", period)
-        adults = spm_unit("spm_unit_count_adults", period)
+        adults = spm_unit("co_tanf_count_caretakers", period)
         # Cap them at the maximum specified in the tables.
         capped_children = min_(children, 10).astype(int)
         capped_adults = min_(adults, 2).astype(int)
