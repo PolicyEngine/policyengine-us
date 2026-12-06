@@ -1,1 +1,1 @@
-Remove the contributed reform `gov.contrib.snap.abolish_bbce.in_effect` and its structural reform. To remove broad-based categorical eligibility, set `gov.usda.snap.categorical_eligibility` to `[ssi, tanf]` over the same dates the switch was in effect.
+Remove the contributed reform `gov.contrib.snap.abolish_bbce.in_effect` and its structural reform. To remove broad-based categorical eligibility, drop `is_tanf_non_cash_eligible` from `gov.usda.snap.categorical_eligibility` over the dates the switch was true; for the default list, that leaves `[ssi, tanf]`.
