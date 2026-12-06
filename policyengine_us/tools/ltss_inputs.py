@@ -679,7 +679,16 @@ def install_ltss_input_sync():
                                     )
                     _pre_snap_mut[str(_pid_b)] = _pm_b
                 _ax_b = input_dict.get("axes")
+                _pre_axis_masks = {}
                 if isinstance(_ax_b, (list, tuple)) and _pids_b:
+                    import operator as _op_ax
+
+                    _n_base_ax = len(_pids_b)
+                    _n_tot_ax = (
+                        sim_built.populations["person"].count
+                        if "person" in getattr(sim_built, "populations", {})
+                        else _n_base_ax
+                    )
                     for _dim_b in _ax_b:
                         if not isinstance(_dim_b, (list, tuple)):
                             continue
@@ -689,30 +698,25 @@ def install_ltss_input_sync():
                             _ax_vn = str(_ax_item.get("name", ""))
                             if "1989" not in _ax_vn:
                                 continue
-                            _ax_idx = _ax_item.get("index")
-                            if isinstance(_ax_idx, int) and -len(
-                                _pids_b
-                            ) <= _ax_idx < len(_pids_b):
-                                _t_pid = _pids_b[_ax_idx]
-                            else:
-                                _t_pid = _pids_b[0]
+                            _ax_idx_raw = _ax_item.get("index", 0)
+                            try:
+                                _ax_idx = _op_ax.index(_ax_idx_raw)
+                            except TypeError:
+                                _ax_idx = 0
                             _ax_p_raw = _ax_item.get("period") or _def_p_canon
                             if _ax_p_raw is not None:
                                 try:
                                     _ax_p_s = str(pe_periods.period(_ax_p_raw))
                                 except Exception:
                                     _ax_p_s = str(_ax_p_raw)
-                                _cur_e = _pre_snap_mut[_t_pid].get(_ax_vn)
-                                if _cur_e is not True:
-                                    _s_e = (
-                                        set(_cur_e)
-                                        if isinstance(_cur_e, set)
-                                        else set()
-                                    )
-                                    _s_e.add(_ax_p_s)
-                                    _pre_snap_mut[_t_pid][_ax_vn] = _s_e
                             else:
-                                _pre_snap_mut[_t_pid][_ax_vn] = True
+                                _ax_p_s = None
+                            _am_k = (_ax_vn, _ax_p_s)
+                            _am_arr = _pre_axis_masks.get(_am_k)
+                            if _am_arr is None:
+                                _am_arr = np.zeros(_n_tot_ax, dtype=bool)
+                            _am_arr[_ax_idx::_n_base_ax] = True
+                            _pre_axis_masks[_am_k] = _am_arr
                 _pre_snap = {
                     _k_p: {
                         _k_v: (frozenset(_v_v) if isinstance(_v_v, set) else _v_v)
@@ -724,6 +728,7 @@ def install_ltss_input_sync():
                     tuple(_pids_b),
                     _pre_snap,
                 )
+                sim_built._ltss_builder_pre1989_axis_masks = _pre_axis_masks
         try:
             if (
                 isinstance(input_dict, dict)
@@ -736,9 +741,9 @@ def install_ltss_input_sync():
                 n_base = len(people_dict)
                 axes_spec = input_dict.get("axes")
                 has_ma_axis = False
-                if isinstance(axes_spec, list):
+                if isinstance(axes_spec, (list, tuple)):
                     for dim in axes_spec:
-                        if isinstance(dim, list) and any(
+                        if isinstance(dim, (list, tuple)) and any(
                             isinstance(ax, dict) and ax.get("name") == "monthly_age"
                             for ax in dim
                         ):
@@ -788,9 +793,11 @@ def install_ltss_input_sync():
                             ma_map[(bn_built, po)] = (
                                 np.tile(bmask, rep) if rep > 1 else bmask.copy()
                             )
-                        if has_ma_axis and isinstance(axes_spec, list):
+                        if has_ma_axis and isinstance(axes_spec, (list, tuple)):
+                            import operator as _op_ma
+
                             for dim in axes_spec:
-                                if not isinstance(dim, list):
+                                if not isinstance(dim, (list, tuple)):
                                     continue
                                 for ax in dim:
                                     if (
@@ -805,7 +812,10 @@ def install_ltss_input_sync():
                                             cur_m = np.zeros(n_total, dtype=bool)
                                         else:
                                             cur_m = cur_m.copy()
-                                        ax_idx = int(ax.get("index", 0))
+                                        try:
+                                            ax_idx = _op_ma.index(ax.get("index", 0))
+                                        except TypeError:
+                                            ax_idx = 0
                                         cur_m[ax_idx::n_base] = True
                                         ma_map[(bn_built, ap)] = cur_m
                         ma_mk_h = (

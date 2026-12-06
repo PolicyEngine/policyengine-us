@@ -2185,6 +2185,7 @@ def _resolve_row_carried_pre_1989_flag(person, period, var_name):
     cur_s = sim
     seen_s = set()
     snap_tuple = None
+    axis_masks_map = None
     sit = None
     def_p_str = ""
     while cur_s is not None and id(cur_s) not in seen_s:
@@ -2196,6 +2197,10 @@ def _resolve_row_carried_pre_1989_flag(person, period, var_name):
             cand_snap = getattr(cur_s, "_ltss_builder_pre1989_snap", None)
             if isinstance(cand_snap, tuple) and len(cand_snap) == 2:
                 snap_tuple = cand_snap
+        if axis_masks_map is None:
+            cand_am = getattr(cur_s, "_ltss_builder_pre1989_axis_masks", None)
+            if isinstance(cand_am, dict):
+                axis_masks_map = cand_am
         if sit is None:
             cand_s = getattr(cur_s, "situation_input", None)
             if isinstance(cand_s, dict) and isinstance(cand_s.get("people"), dict):
@@ -2255,13 +2260,25 @@ def _resolve_row_carried_pre_1989_flag(person, period, var_name):
                 else:
                     flags.append(False)
         base_m = np.asarray(flags, dtype=bool)
-        # If Core stored an input array at p_obj yet NO person had a non-null
-        # build-time entry at p_obj (e.g. post-build set_input or axis write),
-        # treat p_obj as explicit for all rows rather than ignoring it.
-        if not np.any(base_m):
-            return np.ones(person.count, dtype=bool)
         # Core tiles people across axis cells ([p0, p1, p0, p1]), never repeats.
-        return np.tile(base_m, rep) if rep > 1 else base_m
+        full_m = np.tile(base_m, rep) if rep > 1 else base_m.copy()
+        if axis_masks_map:
+            for _am_k in (
+                (var_name, ps),
+                (var_name, ys) if p_obj.unit == "year" else None,
+                (var_name, None),
+            ):
+                if _am_k is None:
+                    continue
+                _am_v = axis_masks_map.get(_am_k)
+                if _am_v is not None and len(_am_v) == person.count:
+                    full_m = full_m | np.asarray(_am_v, dtype=bool)
+        # If Core stored an input array at p_obj yet NO person had a non-null
+        # build-time entry at p_obj (e.g. post-build set_input), treat p_obj as
+        # explicit for all rows rather than ignoring it.
+        if not np.any(full_m):
+            return np.ones(person.count, dtype=bool)
+        return full_m
 
     resolved = np.zeros(person.count, dtype=bool)
     needs = np.ones(person.count, dtype=bool)
