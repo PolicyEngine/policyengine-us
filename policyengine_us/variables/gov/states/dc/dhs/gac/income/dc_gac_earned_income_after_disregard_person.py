@@ -7,18 +7,33 @@ class dc_gac_earned_income_after_disregard_person(Variable):
     label = "DC General Assistance for Children (GAC) earned income after disregard per person"
     unit = USD
     definition_period = MONTH
-    reference = "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05a#(e)"
+    reference = (
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05a#(e)",
+        "https://dcregs.dc.gov/Common/DCMR/RuleDetail.aspx?RuleId=R0055900",
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05a#(f)",
+    )
     defined_for = "dc_gac_eligible_child"
 
-    def formula(person, period, parameters):
+    def formula_1991_08_17(person, period, parameters):
         p = parameters(period).gov.states.dc.dhs
-        gross_earnings = person("dc_tanf_gross_earned_income", period)
-        adjusted_income = max_(gross_earnings - p.gac.income_disregard.amount, 0)
-        full_time_student = person("is_full_time_student", period)
-        weekly_hours_worked = person("monthly_hours_worked", period)
-        work_full_time = (
-            weekly_hours_worked
-            >= p.tanf.work_requirement.required_hours.single_parent.higher.amount
+        wages = person("dc_gac_monthly_wages", period)
+        business_income = max_(person("self_employment_income", period), 0) + max_(
+            person("sstb_self_employment_income", period), 0
         )
+        earnings = wages + business_income
 
-        return where(work_full_time & ~full_time_student, adjusted_income, 0)
+        full_time_student = person("is_full_time_student", period)
+        part_time_student = person("dc_gac_is_part_time_student", period)
+        works_full_time = person("dc_gac_is_full_time_employed", period)
+        full_disregard = full_time_student | (part_time_student & ~works_full_time)
+        student_deduction = (
+            p.gac.income_disregard.amount
+            + person("dc_gac_mandatory_payroll_deductions", period)
+            + person("dc_gac_cost_of_producing_income", period)
+        )
+        # The modeled TANF work deduction starts after GAC was established.
+        work_deduction = getattr(
+            p.tanf.income.deductions.work_related_expense, "amount", 0
+        )
+        deduction = where(part_time_student, student_deduction, work_deduction)
+        return where(full_disregard, 0, max_(earnings - deduction, 0))

@@ -60,7 +60,7 @@
     dc_tanf_eligible: false
     dc_tanf: 0
     dc_gac_eligible: true
-    dc_gac: 450
+    dc_gac: 437 # $437 payment - $0 countable income.
 
 - name: Case 3, testing TANF and POWER, applicants is working and has an incapacitated member, take TANF. 
   period: 2024-01
@@ -164,7 +164,7 @@
     dc_power_eligible: true
     dc_gac_eligible: true
     dc_tanf: 0
-    dc_gac: 450
+    dc_gac: 437 # $437 payment - $0 countable income.
     dc_tanf_countable_income: 340
     dc_tanf_standard_payment: 560
     dc_power: 220

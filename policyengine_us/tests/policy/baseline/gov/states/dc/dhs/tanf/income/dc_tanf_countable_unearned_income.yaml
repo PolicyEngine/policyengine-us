@@ -98,3 +98,31 @@
     pension_income: 1_200
   output:
     dc_tanf_countable_unearned_income: 100 # 1_200 / 12; the $500 of child support is disregarded
+
+- name: A GAC child's rental loss does not offset a TANF member's pension
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 40
+        pension_income: 1_200
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        rental_income: -2_400
+    spm_units:
+      unit:
+        members: [caretaker, child]
+    tax_units:
+      unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: DC
+  output:
+    # TANF counts the caretaker's $1,200 / 12 = $100 pension.
+    # The GAC child's $200 monthly rental loss is outside the TANF unit.
+    dc_tanf_countable_unearned_income: 100

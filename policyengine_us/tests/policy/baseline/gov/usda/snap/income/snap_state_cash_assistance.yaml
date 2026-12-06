@@ -37,8 +37,8 @@
         state_code: DC
   output:
     tanf: 0
-    dc_gac: 450
-    snap_unearned_income: 450
+    dc_gac: 437 # $437 payment - $0 countable income.
+    snap_unearned_income: 437 # The GAC payment is counted in full.
 
 - name: District of Columbia POWER counts as unearned income.
   period: 2024-01
