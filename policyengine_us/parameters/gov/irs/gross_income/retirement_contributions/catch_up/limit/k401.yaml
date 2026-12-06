@@ -3,21 +3,27 @@ description: The IRS limits 401(k) catch-up contributions to this amount based o
 brackets:
   - threshold:
       values:
+        1999-01-01: 0
         2004-01-01: 0
         2017-01-01: 0
         2018-01-01: 0
     amount:
       values:
+        1999-01-01: 0
         2004-01-01: 0
         2017-01-01: 0
         2018-01-01: 0
   - threshold:
       values:
+        1999-01-01: 50
         2004-01-01: 50
         2017-01-01: 50
         2018-01-01: 50
     amount:
       values:
+        1999-01-01: 0
+        2002-01-01: 1_000
+        2003-01-01: 2_000
         2004-01-01: 3_000
         2005-01-01: 4_000
         2006-01-01: 5_000
@@ -38,11 +44,15 @@ brackets:
             interval: 500
   - threshold:
       values:
+        1999-01-01: 60
         2004-01-01: 60
         2017-01-01: 60
         2018-01-01: 60
     amount:
       values:
+        1999-01-01: 0
+        2002-01-01: 1_000
+        2003-01-01: 2_000
         2004-01-01: 3_000
         2005-01-01: 4_000
         2006-01-01: 5_000
@@ -65,11 +75,15 @@ brackets:
             interval: 500
   - threshold:
       values:
+        1999-01-01: 64
         2004-01-01: 64
         2017-01-01: 64
         2018-01-01: 64
     amount:
       values:
+        1999-01-01: 0
+        2002-01-01: 1_000
+        2003-01-01: 2_000
         2004-01-01: 3_000
         2005-01-01: 4_000
         2006-01-01: 5_000
@@ -105,5 +119,5 @@ metadata:
       href: https://www.irs.gov/newsroom/401k-limit-increases-to-23500-for-2025-ira-limit-remains-7000
     - title: IRS announcement - 401(k) limit increases for 2026
       href: https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500
-    - title: "Cost-of-Living Adjustments for Retirement Items #page 1,3-6"
+    - title: "Cost-of-Living Adjustments for Retirement Items #page 1,3-7"
       href: https://www.irs.gov/pub/irs-tege/cola-table.pdf#page=1
