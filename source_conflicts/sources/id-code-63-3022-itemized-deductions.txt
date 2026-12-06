@@ -1,0 +1,6 @@
+Source: https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3022/
+Retrieved: 2026-11-30 (America/New_York)
+Source SHA-256: 1f6fdaa0e266102bfeae4e1574192ed185435d6451ae4df6236a383d6634dd27
+Extraction: Text from the official HTML, section 63-3022(j)(2), excerpt.
+
+Itemized deductions as defined in section 63 of the Internal Revenue Code except state or local taxes measured by net income and general sales taxes

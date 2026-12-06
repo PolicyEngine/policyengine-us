@@ -39,11 +39,8 @@ class itemized_taxable_income_deductions_reduction(Variable):
                     "taxable_income_before_itemized_deductions", period
                 )
                 taxable_income_excess = max_(0, taxable_income - top_rate_threshold)
-                total_itemized_deductions = tax_unit(
-                    "total_itemized_taxable_income_deductions", period
-                )
                 lesser_of_deductions_or_excess = min_(
-                    total_itemized_deductions, taxable_income_excess
+                    max_(0, maximum_deductions), taxable_income_excess
                 )
                 return p.obbb.rate * lesser_of_deductions_or_excess
             # Section 68(c) excludes medical expenses, investment interest,
