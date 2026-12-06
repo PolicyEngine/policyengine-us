@@ -221,3 +221,75 @@
   output:
     # WAC 110-15-0023(2)(b): "under" 85% SMI is strict less-than.
     wa_wccc_eligible: false
+
+- name: October homeless applicants at and below 85% SMI
+  period: 2026-10
+  input:
+    people: &homeless_people
+      parent: &homeless_parent
+        age: {"2026": 30}
+        is_tax_unit_head_or_spouse: {"2026": true}
+      spouse:
+        age: {"2026": 31}
+        is_tax_unit_head_or_spouse: {"2026": true}
+        is_full_time_student: {"2026": true}
+      child1: &homeless_child
+        age: {"2026": 2}
+        is_tax_unit_dependent: {"2026": true}
+        wa_wccc_provider_type: CENTER
+      child2: *homeless_child
+    spm_units:
+      unit: &homeless_unit
+        members: &homeless_members [parent, spouse, child1, child2]
+        spm_unit_assets: {"2026": 5_000}
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+        snap: 0
+    tax_units: &homeless_tax_units
+      tax:
+        members: *homeless_members
+    households: &homeless_households
+      home:
+        members: *homeless_members
+        state_code: {"2026": WA}
+        county_str: {"2026": ADAMS_COUNTY_WA}
+        is_homeless: {"2026": true}
+    axes:
+      - - name: employment_income
+          period: "2026"
+          index: 0
+          count: 2
+          min: 124_780
+          max: 124_793.60
+      - - name: is_in_k12_school
+          period: "2026"
+          index: 0
+          count: 2
+          min: 0
+          max: 1
+  output:
+    # Wages below and at $146,816 × 85% = $124,793.60, first for the ordinary
+    # homeless applicants, then for high-school parents with an inclusive limit.
+    wa_wccc_income_eligible: [true, false, true, true]
+    wa_wccc_eligible: [true, false, true, true]
+    # Eligible families have no copay and a $12,000 / 12 = $1,000 monthly bill.
+    wa_wccc: [1_000, 0, 1_000, 1_000]
+
+- name: January homeless applicant at exactly 85% SMI with assets above the standard limit
+  period: 2026-01
+  input:
+    people:
+      <<: *homeless_people
+      parent:
+        <<: *homeless_parent
+        employment_income: 118_416.05
+    spm_units:
+      unit:
+        <<: *homeless_unit
+        spm_unit_assets: 1_500_000
+    tax_units: *homeless_tax_units
+    households: *homeless_households
+  output:
+    # $139,313 × 85% = $118,416.05. Both monthly amounts round to $9,868.00.
+    # Assets above $1 million leave only the strict homeless grace period route.
+    wa_wccc_eligible: false
+    wa_wccc: 0
