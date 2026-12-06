@@ -1,0 +1,220 @@
+- name: Joint return where one spouse contributes the full joint cap in 2025
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 9_000
+      spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 0
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    # HB 845: a joint return subtracts up to $9,000 of the spouses' combined
+    # contributions, so the head's $9,000 counts in full.
+    mt_tuition_subtraction: 9_000
+    # Each spouse's own amount stays capped at $4,500 for a separate return.
+    mt_tuition_subtraction_person: [4_500, 0]
+
+- name: Joint return with contributions split across spouses above the joint cap in 2025
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 6_000
+      spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 5_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    # min(6,000 + 5,000, 9,000) = 9,000.
+    mt_tuition_subtraction: 9_000
+    mt_tuition_subtraction_person: [4_500, 4_500]
+
+- name: Joint return with contributions split across spouses below the joint cap in 2025
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 6_000
+      spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 1_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    # min(6,000 + 1,000, 9,000) = 7,000; per-spouse caps would allow only
+    # 4,500 + 1,000 = 5,500.
+    mt_tuition_subtraction: 7_000
+    mt_tuition_subtraction_person: [4_500, 1_000]
+
+- name: Dependent contributions do not count toward the joint return in 2025
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 2_000
+      spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 1_000
+      child:
+        is_tax_unit_dependent: true
+        investment_in_529_plan_indv: 3_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MT
+  output:
+    # Only the head's and spouse's contributions: 2,000 + 1,000 = 3,000.
+    mt_tuition_subtraction: 3_000
+
+- name: Single filer keeps the individual cap in 2025
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 9_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: MT
+  output:
+    mt_tuition_subtraction: 4_500
+
+- name: Married filing separately keeps the individual cap in 2025
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 9_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [head]
+        state_code: MT
+  output:
+    mt_tuition_subtraction: 4_500
+
+- name: Before HB 845 each spouse is capped on their own contributions in 2024
+  period: 2024
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 9_000
+      spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 0
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    # Former 15-30-2120(5)(a): each spouse up to $3,000 of their contributions.
+    mt_tuition_subtraction: 3_000
+
+- name: Joint return uses the published 2026 joint cap
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 10_000
+      spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 0
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    # 9,000 x 322.561 / 314.175 = 9,240.23, rounded to the nearest $100.
+    mt_tuition_subtraction: 9_200
+    # 4,500 x 322.561 / 314.175 = 4,620.11, rounded to the nearest $100.
+    mt_tuition_subtraction_person: [4_600, 0]
+
+- name: Joint return cap indexed to June 2026 CPI-U in 2027
+  period: 2027
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 10_000
+      spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 0
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    # MCA 15-30-2120(11): 9,000 x CPI-U June 2026 / CPI-U June 2024
+    # = 9,000 x 333.952 / 314.175 = 9,566.54, rounded to the nearest $100.
+    mt_tuition_subtraction: 9_600
+
+- name: Single filer cap indexed to June 2026 CPI-U in 2027
+  period: 2027
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 10_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: MT
+  output:
+    # 4,500 x 333.952 / 314.175 = 4,783.27, rounded to the nearest $100.
+    mt_tuition_subtraction: 4_800
