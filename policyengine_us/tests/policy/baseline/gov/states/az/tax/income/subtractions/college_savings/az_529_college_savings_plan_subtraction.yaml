@@ -47,3 +47,177 @@
         state_code: AZ
   output:
     az_529_college_savings_plan_subtraction: 6_000
+
+- name: Spouses filing separately who each contribute $3,000 for one beneficiary share the $4,000 limit
+  period: 2025
+  input:
+    people:
+      spouse1:
+        age: 40
+        count_529_contribution_beneficiaries: 1
+      spouse2:
+        age: 40
+        count_529_contribution_beneficiaries: 1
+    marital_units:
+      couple:
+        members: [spouse1, spouse2]
+    tax_units:
+      tax_unit1:
+        members: [spouse1]
+        filing_status: SEPARATE
+        investment_in_529_plan: 3_000
+      tax_unit2:
+        members: [spouse2]
+        filing_status: SEPARATE
+        investment_in_529_plan: 3_000
+    households:
+      household:
+        members: [spouse1, spouse2]
+        state_code: AZ
+  output:
+    # $3,000 + $3,000 = $6,000 exceeds $4,000 x 1 beneficiary, so each
+    # return gets $4,000 x $3,000 / $6,000.
+    az_529_college_savings_plan_subtraction: [2_000, 2_000]
+
+- name: Spouses filing separately with unequal contributions divide the $4,000 limit by the amount each can subtract
+  period: 2025
+  input:
+    people:
+      spouse1:
+        age: 40
+        count_529_contribution_beneficiaries: 1
+      spouse2:
+        age: 40
+        count_529_contribution_beneficiaries: 1
+    marital_units:
+      couple:
+        members: [spouse1, spouse2]
+    tax_units:
+      tax_unit1:
+        members: [spouse1]
+        filing_status: SEPARATE
+        investment_in_529_plan: 5_000
+      tax_unit2:
+        members: [spouse2]
+        filing_status: SEPARATE
+        investment_in_529_plan: 1_000
+    households:
+      household:
+        members: [spouse1, spouse2]
+        state_code: AZ
+  output:
+    # Own-return amounts are min($5,000, $4,000) = $4,000 and $1,000.
+    # $5,000 exceeds $4,000, so $4,000 x 4/5 = $3,200 and $4,000 x 1/5 = $800.
+    az_529_college_savings_plan_subtraction: [3_200, 800]
+
+- name: Spouses filing separately within the combined $4,000 limit keep their own amounts
+  period: 2025
+  input:
+    people:
+      spouse1:
+        age: 40
+        count_529_contribution_beneficiaries: 1
+      spouse2:
+        age: 40
+        count_529_contribution_beneficiaries: 1
+    marital_units:
+      couple:
+        members: [spouse1, spouse2]
+    tax_units:
+      tax_unit1:
+        members: [spouse1]
+        filing_status: SEPARATE
+        investment_in_529_plan: 3_000
+      tax_unit2:
+        members: [spouse2]
+        filing_status: SEPARATE
+        investment_in_529_plan: 1_000
+    households:
+      household:
+        members: [spouse1, spouse2]
+        state_code: AZ
+  output:
+    # $3,000 + $1,000 = $4,000 does not exceed $4,000 x 1 beneficiary.
+    az_529_college_savings_plan_subtraction: [3_000, 1_000]
+
+- name: One spouse filing separately may take the full $4,000 per beneficiary when the other contributes nothing
+  period: 2025
+  input:
+    people:
+      spouse1:
+        age: 40
+        count_529_contribution_beneficiaries: 2
+      spouse2:
+        age: 40
+    marital_units:
+      couple:
+        members: [spouse1, spouse2]
+    tax_units:
+      tax_unit1:
+        members: [spouse1]
+        filing_status: SEPARATE
+        investment_in_529_plan: 10_000
+      tax_unit2:
+        members: [spouse2]
+        filing_status: SEPARATE
+        investment_in_529_plan: 0
+    households:
+      household:
+        members: [spouse1, spouse2]
+        state_code: AZ
+  output:
+    # min($10,000, $4,000 x 2 beneficiaries) = $8,000, within the shared
+    # $4,000 x 2 limit.
+    az_529_college_savings_plan_subtraction: [8_000, 0]
+
+- name: Spouses filing separately share the limit across the larger beneficiary count
+  period: 2025
+  input:
+    people:
+      spouse1:
+        age: 40
+        count_529_contribution_beneficiaries: 2
+      spouse2:
+        age: 40
+        count_529_contribution_beneficiaries: 1
+    marital_units:
+      couple:
+        members: [spouse1, spouse2]
+    tax_units:
+      tax_unit1:
+        members: [spouse1]
+        filing_status: SEPARATE
+        investment_in_529_plan: 9_000
+      tax_unit2:
+        members: [spouse2]
+        filing_status: SEPARATE
+        investment_in_529_plan: 4_000
+    households:
+      household:
+        members: [spouse1, spouse2]
+        state_code: AZ
+  output:
+    # Own-return amounts are min($9,000, $8,000) = $8,000 and
+    # min($4,000, $4,000) = $4,000. $12,000 exceeds $4,000 x 2 = $8,000,
+    # so $8,000 x 8/12 = $5,333.33 and $8,000 x 4/12 = $2,666.67.
+    az_529_college_savings_plan_subtraction: [5_333.33, 2_666.67]
+  absolute_error_margin: 0.01
+
+- name: A separate filer whose spouse is not in the simulation keeps $4,000 per beneficiary
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SEPARATE
+        investment_in_529_plan: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    az_529_college_savings_plan_subtraction: 4_000
