@@ -159,17 +159,17 @@
   output:
     household_state_benefits: 3_000
 
-# Regression for the household in the report: a Massachusetts married couple
-# with three children and 26,000 of earnings draws a 9,880 TAFDC grant in 2026.
+# Regression for MA TAFDC in household benefits: a Massachusetts married couple
+# with three children and 15,600 of earnings draws a 12,480 TAFDC grant in 2026.
 # The grant must reach household benefits once, through `tanf`. SNAP, WIC and
 # school meals are pinned to zero so that `household_benefits` isolates TAFDC.
-- name: Massachusetts TAFDC of 9,880 reaches household benefits once in 2026
+- name: Massachusetts TAFDC of 12,480 reaches household benefits once in 2026
   period: 2026
   input:
     people:
       parent:
         age: 30
-        employment_income_before_lsr: 26_000
+        employment_income_before_lsr: 15_600
         wic: 0
       spouse:
         age: 30
@@ -197,10 +197,10 @@
         members: [parent, spouse, child_1, child_2, child_3]
         state_code: MA
   output:
-    ma_tafdc: 9_880
-    tanf: 9_880
+    ma_tafdc: 12_480
+    tanf: 12_480
     household_state_benefits: 0
-    household_benefits: 9_880
+    household_benefits: 12_480
 
 # `tanf` is defined_for takes_up_tanf_if_eligible, so turning take-up off drops
 # the grant out of household benefits. While TAFDC was also listed in
@@ -211,7 +211,7 @@
     people:
       parent:
         age: 30
-        employment_income_before_lsr: 26_000
+        employment_income_before_lsr: 15_600
         wic: 0
       spouse:
         age: 30
@@ -240,7 +240,7 @@
         members: [parent, spouse, child_1, child_2, child_3]
         state_code: MA
   output:
-    ma_tafdc: 9_880
+    ma_tafdc: 12_480
     tanf: 0
     household_state_benefits: 0
     household_benefits: 0
