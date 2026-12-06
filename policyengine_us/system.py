@@ -451,34 +451,35 @@ def _install_ltci_multidim_hook():
         sim_i = getattr(holder_obj, "simulation", None)
         if sim_i is None:
             return
+        # Collect inherited branch names read-only (because a child branch's
+        # cloned Holder._memory_storage may still store derived parent arrays
+        # under ancestor branch keys), while ONLY mutating `sim_i`'s own
+        # caches and holders — NEVER evicting `parent_branch`'s stored results!
         target_bns = {branch_name}
-        anc_sims = []
         cur_s = sim_i
         seen_ids = set()
         while cur_s is not None and id(cur_s) not in seen_ids:
             seen_ids.add(id(cur_s))
-            anc_sims.append(cur_s)
             cur_bn = getattr(cur_s, "branch_name", "default")
             if cur_bn is not None:
                 target_bns.add(cur_bn)
-            rc = getattr(cur_s, "_ltss_csra_resolved_cache", None)
-            if isinstance(rc, dict):
-                rc.clear()
-            fc = getattr(cur_s, "_fast_cache", None)
-            if isinstance(fc, dict):
-                fc.clear()
             cur_s = getattr(cur_s, "parent_branch", None)
+        rc = getattr(sim_i, "_ltss_csra_resolved_cache", None)
+        if isinstance(rc, dict):
+            rc.clear()
+        fc = getattr(sim_i, "_fast_cache", None)
+        if isinstance(fc, dict):
+            fc.clear()
         # Clear any derived-only cached periods across all instantiated LTSS
-        # holders (including intermediate medicaid_ltss_countable_income /
+        # holders ON `sim_i` ONLY (including intermediate countable_income /
         # countable_resources / mmmna / csra / eligibility outputs) using
         # exact-key eviction so overlapping explicit inputs (disk or memory)
-        # and ancestor branch inputs are NEVER touched or rewritten.
+        # and ancestor branch objects are NEVER touched or rewritten.
         dep_holders = {}
-        for s_obj in anc_sims:
-            for pop_obj in getattr(s_obj, "populations", {}).values():
-                for v_k, h_obj in getattr(pop_obj, "_holders", {}).items():
-                    if "medicaid_ltss" in v_k and h_obj is not None:
-                        dep_holders[id(h_obj)] = h_obj
+        for pop_obj in getattr(sim_i, "populations", {}).values():
+            for v_k, h_obj in getattr(pop_obj, "_holders", {}).items():
+                if "medicaid_ltss" in v_k and h_obj is not None:
+                    dep_holders[id(h_obj)] = h_obj
         for dep_v in (
             "medicaid_ltss_csra",
             "medicaid_ltss_csra_resource_eligible",
@@ -3373,7 +3374,11 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                                 upd_arr[synth_rows] = (src_np[synth_rows] * fac).astype(
                                     upd_arr.dtype
                                 )
-                                super_set_input(variable_name, lp, upd_arr)
+                                _tok_synth = _IN_CSRA_BUILD.set(True)
+                                try:
+                                    super_set_input(variable_name, lp, upd_arr)
+                                finally:
+                                    _IN_CSRA_BUILD.reset(_tok_synth)
                         if _core_latest_input_key(lp, "month") > src_key:
                             active_rows = active_rows & (~m_bool)
         except Exception:
@@ -4212,7 +4217,11 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
                 _fast_cache.pop((var_key, kp), None)
         for inp_p, inp_arr in saved_inputs.items():
             if not _branch_owns_period(inp_p):
-                holder_obj.set_input(inp_p, inp_arr, branch_name=branch)
+                _tok_rest = _IN_CSRA_BUILD.set(True)
+                try:
+                    holder_obj.set_input(inp_p, inp_arr, branch_name=branch)
+                finally:
+                    _IN_CSRA_BUILD.reset(_tok_rest)
         for inp_p, cache_arr in saved_raw_caches.items():
             if not _branch_owns_period(inp_p):
                 holder_obj.put_in_cache(cache_arr, inp_p, branch)

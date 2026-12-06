@@ -15339,7 +15339,116 @@ def test_batch6_round47_regressions():
     )
     del _ch64, _s64_br
 
-    # Batch 6 R64 P2 #2: Shadowed CSRA axis preserves fixed scalar & "1900-1" VA $137.
+    # Batch 6 R65 P2 #1: Nested child delete_arrays preserves parent's stored Holder.get_array() result.
+    _s65_p = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 70},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_countable_resources": {PERIOD: 90_000.0},
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        PERIOD: 160_000.0
+                    },
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents": {
+                        PERIOD: 20_000_000
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "OK"}}},
+        }
+    )
+    assert bool(
+        _s65_p.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    _ch65_p = _s65_p.get_branch("child_r65")
+    _ch65_p.delete_arrays(
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents",
+        PERIOD,
+    )
+    _p_cached_arr = _s65_p.get_holder(
+        "is_medicaid_ltss_financial_threshold_eligible"
+    ).get_array(PERIOD)
+    assert _p_cached_arr is not None and bool(_p_cached_arr[0]) is True
+    assert not bool(
+        _ch65_p.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    del _ch65_p, _s65_p
+
+    # Batch 6 R65 P1 #1: Repeated July LTCI updates carry into synthesized August month (never freeze at first update).
+    _s65_co = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 70},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 3_500.0,
+                        "2026-08": 3_500.0,
+                    },
+                    "medicaid_ltss_long_term_care_insurance_income": {
+                        "2026-07": 1_000.0
+                    },
+                },
+                "b": {
+                    "age": {YEAR: 70},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 3_500.0,
+                        "2026-08": 3_500.0,
+                    },
+                    "medicaid_ltss_long_term_care_insurance_income": {
+                        "2026-07": 1_000.0,
+                        "2026-08": 1_000.0,
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "CO"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "CO"}},
+            },
+        }
+    )
+    _s65_co.set_input(
+        "medicaid_ltss_long_term_care_insurance_income", "2026-07", [2_000.0, 2_000.0]
+    )
+    assert bool(_s65_co.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0])
+    _s65_co.set_input(
+        "medicaid_ltss_long_term_care_insurance_income", "2026-07", [100.0, 100.0]
+    )
+    assert float(
+        _s65_co.calculate("medicaid_ltss_countable_income", "2026-08")[0]
+    ) == pytest.approx(3_400.0, abs=0.01)
+    assert not bool(_s65_co.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0])
+    del _s65_co
+
+    # Batch 6 R64/R65 P2 #2: Annual CSRA axis fully shadowed by all 12 fixed months
+    # exercises sentinel selection and preserves fixed scalar & "1900-1" VA $137.
+    _all_12_csra = {f"2026-{m:02d}": 50_000.0 for m in range(1, 13)}
     for _va64 in (137.0, {"1900-1": 137.0}):
         _s64_va = Simulation(
             default_input_period="1900-01",
@@ -15351,7 +15460,7 @@ def test_batch6_round47_regressions():
                         "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
                         "medicaid_ltss_waiver": {PERIOD: "NONE"},
                         "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                        "medicaid_ltss_csra": {PERIOD: 50_000.0},
+                        "medicaid_ltss_csra": _all_12_csra,
                         "medicaid_ltss_va_aid_and_attendance_income": _va64,
                     }
                 },
@@ -15361,7 +15470,7 @@ def test_batch6_round47_regressions():
                     [
                         {
                             "name": "medicaid_ltss_csra",
-                            "period": PERIOD,
+                            "period": YEAR,
                             "min": 10_000,
                             "max": 20_000,
                             "count": 2,
@@ -15369,6 +15478,9 @@ def test_batch6_round47_regressions():
                     ]
                 ],
             },
+        )
+        np.testing.assert_allclose(
+            _s64_va.calculate("medicaid_ltss_csra", PERIOD), [50_000.0, 50_000.0]
         )
         np.testing.assert_allclose(
             _s64_va.calculate("medicaid_ltss_va_aid_and_attendance_income", "1900-01"),
