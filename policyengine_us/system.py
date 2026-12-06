@@ -381,6 +381,72 @@ def _install_ltci_multidim_hook():
         wrapped_get_array._ltss_csra_resolved_cache = True
         Holder.get_array = wrapped_get_array
 
+    _LTSS_SPARSE_MARKER_MAP = {
+        "medicaid_ltss_csra": "medicaid_ltss_csra_explicit_input_marker",
+        "ar_medicaid_ltss_is_month_of_institutional_entry": "ar_medicaid_ltss_entry_month_explicit_marker",
+        "ok_medicaid_ltss_is_month_of_separation_from_parents": "ok_medicaid_ltss_minor_separation_explicit_marker",
+        "ky_medicaid_ltss_is_month_of_separation_from_parents": "ky_medicaid_ltss_minor_separation_explicit_marker",
+        "ky_medicaid_ltss_is_month_of_institutional_separation": "ky_medicaid_ltss_institutional_separation_explicit_marker",
+        "ky_medicaid_ltss_receives_magi_medicaid": "ky_medicaid_ltss_receives_magi_medicaid_explicit_marker",
+        "medicaid_ltss_long_term_care_insurance_income": "medicaid_ltss_ltci_explicit_input_marker",
+        "medicaid_ltss_is_initial_eligibility_determination": "medicaid_ltss_initial_determination_explicit_marker",
+    }
+
+    def _pop_exact_derived_period(dh, p_d, t_bn, all_in_ps):
+        """Evict ONLY the exact derived period `p_d` on `t_bn` without touching
+        overlapping explicit inputs (on disk or in memory), without modifying
+        raw derived=False entries, and without calling `set_input`."""
+        if p_d in all_in_ps:
+            return
+        exact_key = f"{t_bn}:{p_d}"
+        mem = getattr(dh, "_memory_storage", None)
+        if mem is not None and isinstance(getattr(mem, "_arrays", None), dict):
+            if exact_key in mem._arrays:
+                is_der_fn = getattr(mem, "is_derived", None)
+                is_der_val = (
+                    bool(is_der_fn(p_d, t_bn))
+                    if callable(is_der_fn)
+                    else not (
+                        isinstance(getattr(mem, "_inputs", None), set)
+                        and exact_key in mem._inputs
+                    )
+                )
+                if is_der_val:
+                    stop_sh = getattr(mem, "_stop_sharing", None)
+                    if callable(stop_sh):
+                        try:
+                            stop_sh()
+                        except Exception:
+                            pass
+                    mem._arrays.pop(exact_key, None)
+                    for fn_name in (
+                        "_stop_sharing_dropped_keys",
+                        "_unmark_dropped_keys",
+                        "_forget_dropped_numbers",
+                    ):
+                        fn = getattr(mem, fn_name, None)
+                        if callable(fn):
+                            try:
+                                fn()
+                            except Exception:
+                                pass
+        disk = getattr(dh, "_disk_storage", None)
+        if disk is not None and hasattr(disk, "has"):
+            try:
+                is_der_d = getattr(disk, "is_derived", None)
+                if disk.has(p_d, t_bn) and (
+                    not callable(is_der_d) or bool(is_der_d(p_d, t_bn))
+                ):
+                    disk_files = getattr(disk, "_files", None)
+                    exact_disk_key = f"{t_bn}_{p_d}"
+                    if isinstance(disk_files, dict) and exact_disk_key in disk_files:
+                        disk_files.pop(exact_disk_key, None)
+                        fn_forget = getattr(disk, "_forget_dropped_keys", None)
+                        if callable(fn_forget):
+                            fn_forget()
+            except Exception:
+                pass
+
     def _invalidate_csra_sim_caches(holder_obj, branch_name="default"):
         sim_i = getattr(holder_obj, "simulation", None)
         if sim_i is None:
@@ -404,9 +470,9 @@ def _install_ltci_multidim_hook():
             cur_s = getattr(cur_s, "parent_branch", None)
         # Clear any derived-only cached periods across all instantiated LTSS
         # holders (including intermediate medicaid_ltss_countable_income /
-        # countable_resources / mmmna / csra / eligibility outputs) and across
-        # both the active branch and its ancestor chain so nested branches and
-        # direct Holder mutations never read stale inherited derived caches.
+        # countable_resources / mmmna / csra / eligibility outputs) using
+        # exact-key eviction so overlapping explicit inputs (disk or memory)
+        # and ancestor branch inputs are NEVER touched or rewritten.
         dep_holders = {}
         for s_obj in anc_sims:
             for pop_obj in getattr(s_obj, "populations", {}).values():
@@ -432,41 +498,23 @@ def _install_ltci_multidim_hook():
             if dh is not None:
                 dep_holders[id(dh)] = dh
         for dh in dep_holders.values():
+            all_in_ps = set()
+            for t_bn in target_bns:
+                try:
+                    all_in_ps.update(dh.get_input_periods(branch_name=t_bn))
+                except Exception:
+                    pass
             for t_bn in target_bns:
                 try:
                     in_ps = set(dh.get_input_periods(branch_name=t_bn))
                     kn_ps = set(dh.get_known_periods(branch_name=t_bn))
                 except Exception:
                     continue
-                to_del = kn_ps - in_ps
+                to_del = kn_ps - in_ps - all_in_ps
                 if not to_del:
                     continue
-                # Snapshot explicit input arrays owned by t_bn that overlap any
-                # deleted derived period (e.g., deleting derived YEAR 2026 in
-                # Core's delete_arrays also removes child MONTH inputs in 2026)
-                # and restore them immediately afterward.
-                saved_inputs = []
-                for p_in in in_ps:
-                    if any(
-                        p_d.start <= p_in.stop and p_in.start <= p_d.stop
-                        for p_d in to_del
-                    ):
-                        try:
-                            arr_in = dh._get_array_from_storage(p_in, t_bn)
-                        except Exception:
-                            arr_in = None
-                        if arr_in is not None:
-                            saved_inputs.append((p_in, arr_in))
                 for p_d in to_del:
-                    try:
-                        orig_h_del(dh, p_d, branch_name=t_bn)
-                    except Exception:
-                        pass
-                for p_in, arr_in in saved_inputs:
-                    try:
-                        orig_h_set_input(dh, p_in, arr_in, branch_name=t_bn)
-                    except Exception:
-                        pass
+                    _pop_exact_derived_period(dh, p_d, t_bn, all_in_ps)
 
     orig_h_set_input = Holder.set_input
     if not getattr(orig_h_set_input, "_ltss_csra_cache_inv", False):
@@ -508,38 +556,19 @@ def _install_ltci_multidim_hook():
                     "pregnant_months",
                     "medicaid_ltss_pregnancy_months",
                     "is_pregnant",
+                    "monthly_age",
                 ):
-                    fc_s = getattr(sim_s, "_fast_cache", None)
-                    if isinstance(fc_s, dict):
-                        fc_s.clear()
-                    for dep_pw in (
-                        "medicaid_ltss_financial_pathway",
-                        "is_medicaid_ltss_income_eligible",
-                        "medicaid_ltss_csra_resource_eligible",
-                        "is_medicaid_ltss_financial_threshold_eligible",
-                    ):
-                        try:
-                            dh_pw = sim_s.get_holder(dep_pw)
-                            if dh_pw is not None:
-                                in_pw = set(
-                                    dh_pw.get_input_periods(branch_name=branch_name)
-                                )
-                                kn_pw = set(
-                                    dh_pw.get_known_periods(branch_name=branch_name)
-                                )
-                                for p_pw in kn_pw - in_pw:
-                                    orig_h_del(dh_pw, p_pw, branch_name=branch_name)
-                        except Exception:
-                            pass
-            if v_name_s == "medicaid_ltss_csra":
-                # Batch 6 R60 P2 #3: only synthesize all-True explicit marker
-                # on live post-init writes (never during flat dataset or
-                # variable-map loading, regardless of input key order).
+                    _invalidate_csra_sim_caches(self, branch_name=branch_name)
+            marker_v_s = _LTSS_SPARSE_MARKER_MAP.get(v_name_s)
+            if marker_v_s is not None:
+                # Batch 6 R60 P2 #3 & R64 P2 #3: only synthesize all-True
+                # explicit marker on live post-init writes (never during flat
+                # dataset or variable-map loading, regardless of input key
+                # order) for ALL sparse LTSS flags (including CSRA and KY/OK/AR
+                # timing markers).
                 if is_live_rt:
                     try:
-                        exp_h_s = sim_s.get_holder(
-                            "medicaid_ltss_csra_explicit_input_marker"
-                        )
+                        exp_h_s = sim_s.get_holder(marker_v_s)
                         if exp_h_s is not None and not exp_h_s.variable.is_neutralized:
                             import numpy as _np_set
 
@@ -581,20 +610,31 @@ def _install_ltci_multidim_hook():
                 if isinstance(rc_d, dict) and rc_d:
                     rc_d.clear()
             v_name_d = getattr(self.variable, "name", None)
-            if v_name_d == "medicaid_ltss_csra":
+            marker_v_d = _LTSS_SPARSE_MARKER_MAP.get(v_name_d)
+            if marker_v_d is not None:
                 try:
                     exp_h_d = (
-                        sim_d.get_holder("medicaid_ltss_csra_explicit_input_marker")
-                        if sim_d is not None
-                        else None
+                        sim_d.get_holder(marker_v_d) if sim_d is not None else None
                     )
                     if exp_h_d is not None:
                         orig_h_del(exp_h_d, period, branch_name=bn_d)
                 except Exception:
                     pass
                 _invalidate_csra_sim_caches(self, branch_name=bn_d)
-            elif isinstance(v_name_d, str) and (
-                v_name_d.startswith("medicaid_ltss_") or "_medicaid_ltss_" in v_name_d
+            elif v_name_d in (
+                "is_ssi_aged_blind_disabled",
+                "current_pregnancy_month",
+                "pregnant_months",
+                "medicaid_ltss_pregnancy_months",
+                "is_pregnant",
+                "monthly_age",
+                "age",
+            ) or (
+                isinstance(v_name_d, str)
+                and (
+                    v_name_d.startswith("medicaid_ltss_")
+                    or "_medicaid_ltss_" in v_name_d
+                )
             ):
                 _invalidate_csra_sim_caches(self, branch_name=bn_d)
             return res
@@ -2117,6 +2157,38 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                     ax0 = dim_c[0]
                                     ax_const = dict(ax0)
                                     va_used_ps = set()
+
+                                    def _add_va_used(p_raw_u):
+                                        if p_raw_u is None:
+                                            return
+                                        s_u = str(p_raw_u).strip()
+                                        if not s_u:
+                                            return
+                                        va_used_ps.add(s_u)
+                                        try:
+                                            p_u = pe_periods.period(s_u)
+                                            va_used_ps.add(str(p_u))
+                                            cur_d = p_u.start
+                                            stop_d = p_u.stop
+                                            if cur_d is not None and stop_d is not None:
+                                                y_u, m_u = cur_d.year, cur_d.month
+                                                ey_u, em_u = stop_d.year, stop_d.month
+                                                steps_u = 0
+                                                while (y_u, m_u) <= (
+                                                    ey_u,
+                                                    em_u,
+                                                ) and steps_u < 240:
+                                                    va_used_ps.add(
+                                                        f"{y_u:04d}-{m_u:02d}"
+                                                    )
+                                                    m_u += 1
+                                                    if m_u > 12:
+                                                        m_u = 1
+                                                        y_u += 1
+                                                    steps_u += 1
+                                        except Exception:
+                                            pass
+
                                     for _d_chk in axes_list:
                                         if isinstance(_d_chk, list):
                                             for _a_chk in _d_chk:
@@ -2129,17 +2201,17 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                                         _a_chk.get("period")
                                                         or default_period
                                                     )
-                                                    if _ap_chk is not None:
-                                                        va_used_ps.add(str(_ap_chk))
+                                                    _add_va_used(_ap_chk)
                                     for _pd_chk in people.values():
                                         if isinstance(_pd_chk, dict):
                                             _va_v = _pd_chk.get(
                                                 "medicaid_ltss_va_aid_and_attendance_income"
                                             )
                                             if isinstance(_va_v, dict):
-                                                va_used_ps.update(
-                                                    str(_vk) for _vk in _va_v
-                                                )
+                                                for _vk in _va_v:
+                                                    _add_va_used(_vk)
+                                            elif _va_v is not None:
+                                                _add_va_used(default_period)
                                     sent_p = None
                                     for _yr_s in range(1900, 1800, -1):
                                         for _mo_s in range(1, 13):

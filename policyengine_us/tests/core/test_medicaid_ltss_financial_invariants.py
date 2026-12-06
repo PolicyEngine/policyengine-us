@@ -15213,6 +15213,248 @@ def test_batch6_round47_regressions():
         ] == pytest.approx(_va_exp63, abs=0.01)
         del _s63_def
 
+    # Batch 6 R64 P1 #1: Holder invalidation never rewrites disk-backed inputs or
+    # mutates parent branch exports when child_br deletes an input.
+    class _DiskMock64:
+        def __init__(self):
+            self._data = {}
+            self._derived = {}
+            self._files = {}
+
+        def put(
+            self,
+            value,
+            period,
+            branch_name="default",
+            derived=False,
+            sequence_number=None,
+        ):
+            self._data[(branch_name, period)] = value.copy()
+            self._derived[(branch_name, period)] = bool(derived)
+            self._files[f"{branch_name}_{period}"] = True
+
+        def get(self, period, branch_name="default"):
+            return self._data.get((branch_name, period))
+
+        def has(self, period, branch_name="default"):
+            return (branch_name, period) in self._data
+
+        def is_derived(self, period, branch_name="default"):
+            return self._derived.get((branch_name, period), False)
+
+        def get_known_periods(self, branch_name="default"):
+            return [k[1] for k in self._data.keys() if k[0] == branch_name]
+
+        def get_known_branch_periods(self):
+            return list(self._data.keys())
+
+        def _forget_dropped_keys(self):
+            pass
+
+    _s64_disk = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 123.0},
+                    "medicaid_ltss_countable_resources": {PERIOD: 1_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "OK"}}},
+        }
+    )
+    _hu64 = _s64_disk.get_holder("medicaid_ltss_reported_gross_unearned_income")
+    _hu64._disk_storage = _DiskMock64()
+    _hu64._disk_storage.put(
+        np.array([123.0], dtype=np.float32),
+        pe_period(PERIOD),
+        "default",
+        derived=False,
+    )
+    _hu64._user_input_storage = {("default", PERIOD): (pe_period(PERIOD), {"disk"})}
+    _hu64._memory_storage.put(
+        np.array([999.0], dtype=np.float32),
+        pe_period(PERIOD),
+        "default",
+        derived=False,
+    )
+    _hu64.put_in_cache(
+        np.array([1476.0], dtype=np.float32), pe_period(YEAR), derived=True
+    )
+    _s64_disk.get_holder("medicaid_ltss_countable_resources").set_input(
+        PERIOD, np.array([1_500.0], dtype=np.float32)
+    )
+    assert (
+        float(
+            _s64_disk.to_input_dict()["medicaid_ltss_reported_gross_unearned_income"][
+                PERIOD
+            ][0]
+        )
+        == 123.0
+    )
+    del _s64_disk
+
+    _s64_br = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 123.0},
+                    "medicaid_ltss_countable_resources": {PERIOD: 1_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "OK"}}},
+        }
+    )
+    _hub64 = _s64_br.get_holder("medicaid_ltss_reported_gross_unearned_income")
+    _hub64._memory_storage.put(
+        np.array([999.0], dtype=np.float32),
+        pe_period("2026-06"),
+        "default",
+        derived=False,
+    )
+    _hub64.put_in_cache(
+        np.array([1476.0], dtype=np.float32), pe_period(YEAR), derived=True
+    )
+    _ch64 = _s64_br.get_branch("child_br")
+    _ch64.get_holder("medicaid_ltss_countable_resources").set_input(
+        PERIOD, np.array([1_600.0], dtype=np.float32), branch_name="child_br"
+    )
+    _ch64.get_holder("medicaid_ltss_countable_resources").delete_arrays(
+        PERIOD, branch_name="child_br"
+    )
+    assert (
+        "2026-06"
+        not in _s64_br.to_input_dict()["medicaid_ltss_reported_gross_unearned_income"]
+    )
+    del _ch64, _s64_br
+
+    # Batch 6 R64 P2 #2: Shadowed CSRA axis preserves fixed scalar & "1900-1" VA $137.
+    for _va64 in (137.0, {"1900-1": 137.0}):
+        _s64_va = Simulation(
+            default_input_period="1900-01",
+            situation={
+                "people": {
+                    "p": {
+                        "age": {YEAR: 70},
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                        "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                        "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                        "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                        "medicaid_ltss_csra": {PERIOD: 50_000.0},
+                        "medicaid_ltss_va_aid_and_attendance_income": _va64,
+                    }
+                },
+                "marital_units": {"m": {"members": ["p"]}},
+                "households": {"h": {"members": ["p"], "state_code": {YEAR: "OK"}}},
+                "axes": [
+                    [
+                        {
+                            "name": "medicaid_ltss_csra",
+                            "period": PERIOD,
+                            "min": 10_000,
+                            "max": 20_000,
+                            "count": 2,
+                        }
+                    ]
+                ],
+            },
+        )
+        np.testing.assert_allclose(
+            _s64_va.calculate("medicaid_ltss_va_aid_and_attendance_income", "1900-01"),
+            [137.0, 137.0],
+        )
+        del _s64_va
+
+    # Batch 6 R64 P2 #3 & #4: Direct Holder.set_input updates KY sparse separation marker
+    # AND invalidates KY eligibility when monthly_age changes 20 -> 21.
+    _s64_ky = Simulation(
+        situation={
+            "people": {
+                "m1": {
+                    "age": {YEAR: 15},
+                    "is_ssi_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "ky_medicaid_ltss_is_month_of_separation_from_parents": {
+                        PERIOD: True
+                    },
+                },
+                "m2": {
+                    "age": {YEAR: 15},
+                    "is_ssi_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                },
+            },
+            "marital_units": {"mu1": {"members": ["m1"]}, "mu2": {"members": ["m2"]}},
+            "households": {
+                "h1": {"members": ["m1"], "state_code": {YEAR: "KY"}},
+                "h2": {"members": ["m2"], "state_code": {YEAR: "KY"}},
+            },
+        }
+    )
+    _s64_ky.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)
+    _s64_ky.get_holder(
+        "ky_medicaid_ltss_is_month_of_separation_from_parents"
+    ).set_input(PERIOD, np.array([False, False], dtype=bool))
+    assert list(
+        _s64_ky.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)
+    ) == [
+        True,
+        True,
+    ]
+    del _s64_ky
+
+    _s64_ma = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "monthly_age": {PERIOD: 20},
+                    "is_ssi_aged_blind_disabled": {YEAR: False},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "ky_medicaid_ltss_is_month_of_separation_from_parents": {
+                        PERIOD: False
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "KY"}}},
+        }
+    )
+    assert (
+        _s64_ma.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[0]
+        == "SPECIAL_INCOME"
+    )
+    assert bool(
+        _s64_ma.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    _s64_ma.get_holder("monthly_age").set_input(
+        PERIOD, np.array([21.0], dtype=np.float32)
+    )
+    assert (
+        _s64_ma.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[0]
+        == "UNMODELED"
+    )
+    assert not bool(
+        _s64_ma.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    del _s64_ma
+
     del (
         sim_r61_ky_mn,
         sim_r61_del,
