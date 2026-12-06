@@ -4286,3 +4286,92 @@
       h2: {members: [hh2], state_code: {2026: OK}}
   output:
     medicaid_ltss_csra_resource_eligible: [false, false]
+
+- name: Batch 6 Round-57 — Migrated static CSRA mixed-span precedence (order-independent, standalone without sibling monthly input, period alias month:2026-02:1, and null filtering).
+  input:
+    people:
+      p_ord_a:
+        # Narrower 2-month span ($50k) beats annual ($90k) in Feb even without any other person's monthly input; Mar uses $90k.
+        age: {2026: 85}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-03: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-03: 1}
+        medicaid_ltss_has_community_spouse: {2026-02: true, 2026-03: true}
+        medicaid_ltss_countable_resources: {2026-02: 70_000, 2026-03: 70_000}
+        medicaid_ltss_csra: {"2026": 90_000, "month:2026-01:2": 50_000}
+      p_ord_b:
+        # Reversed key order gives identical result ($50k Feb FAIL at $70k, $90k Mar PASS).
+        age: {2026: 85}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-03: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-03: 1}
+        medicaid_ltss_has_community_spouse: {2026-02: true, 2026-03: true}
+        medicaid_ltss_countable_resources: {2026-02: 70_000, 2026-03: 70_000}
+        medicaid_ltss_csra: {"month:2026-01:2": 50_000, "2026": 90_000}
+      p_alias:
+        # P1 #5a: Period alias month:2026-02:1 ($50k) beats annual $90k in Feb.
+        age: {2026: 85}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-03: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-03: 1}
+        medicaid_ltss_has_community_spouse: {2026-02: true, 2026-03: true}
+        medicaid_ltss_countable_resources: {2026-02: 70_000, 2026-03: 70_000}
+        medicaid_ltss_csra: {"2026": 90_000, "month:2026-02:1": 50_000}
+      p_null:
+        # P1 #5b: Null 2026-02 entry does NOT block annual $90k award -> Feb PASS ($70k <= $92k).
+        age: {2026: 85}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-03: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-03: 1}
+        medicaid_ltss_has_community_spouse: {2026-02: true, 2026-03: true}
+        medicaid_ltss_countable_resources: {2026-02: 70_000, 2026-03: 70_000}
+        medicaid_ltss_csra: {"2026": 90_000, "2026-02": null}
+    marital_units:
+      m1: {members: [p_ord_a]}
+      m2: {members: [p_ord_b]}
+      m3: {members: [p_alias]}
+      m4: {members: [p_null]}
+    households:
+      h1: {members: [p_ord_a], state_code: {2026: OK}}
+      h2: {members: [p_ord_b], state_code: {2026: OK}}
+      h3: {members: [p_alias], state_code: {2026: OK}}
+      h4: {members: [p_null], state_code: {2026: OK}}
+  output:
+    medicaid_ltss_csra:
+      2026-02: [50_000, 50_000, 50_000, 90_000]
+      2026-03: [90_000, 90_000, 90_000, 90_000]
+    medicaid_ltss_csra_resource_eligible:
+      2026-02: [false, false, false, true]
+      2026-03: [true, true, true, true]
+
+- name: Batch 6 Round-57 — Migrated annual & standalone 2-month CSRA axes (P1 #4, P2 #5).
+  input:
+    people:
+      p_ax_ann: {age: {2026: 85}, is_ssi_aged_blind_disabled: {2026: true}}
+      p_ax_2m: {age: {2026: 85}, is_ssi_aged_blind_disabled: {2026: true}}
+    marital_units:
+      m1: {members: [p_ax_ann]}
+      m2: {members: [p_ax_2m]}
+    households:
+      h1: {members: [p_ax_ann], state_code: {2026: OK}}
+      h2: {members: [p_ax_2m], state_code: {2026: OK}}
+    axes:
+      - - name: medicaid_ltss_csra
+          period: "2026"
+          index: 0
+          min: 80_000
+          max: 100_000
+          count: 2
+        - name: medicaid_ltss_csra
+          period: "month:2026-01:2"
+          index: 1
+          min: 40_000
+          max: 60_000
+          count: 2
+  output:
+    medicaid_ltss_csra:
+      2026-02: [80_000, 40_000, 100_000, 60_000]

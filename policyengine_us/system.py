@@ -265,7 +265,12 @@ def _install_ltci_multidim_hook():
                 not self.variable.is_neutralized
                 and getattr(self.variable, "name", None) == "medicaid_ltss_csra"
             ):
-                rcache = getattr(self, "_ltss_resolved_cache", None)
+                sim_g = getattr(self, "simulation", None)
+                rcache = (
+                    getattr(sim_g, "_ltss_csra_resolved_cache", None)
+                    if sim_g is not None
+                    else None
+                )
                 if isinstance(rcache, dict) and rcache:
                     from policyengine_core import periods as pe_periods
 
@@ -274,12 +279,12 @@ def _install_ltci_multidim_hook():
                         if not isinstance(period, pe_periods.Period)
                         else period
                     )
-                    entry = rcache.get((branch_name, p_key))
+                    entry = rcache.get((id(self), branch_name, p_key))
                     if entry is not None:
                         cached_epoch, cached_branch, cached_arr = entry
                         cur_epoch = (
-                            getattr(self.simulation, "_input_epoch", None),
-                            getattr(self.simulation, "_inputs_set", None),
+                            getattr(sim_g, "_input_epoch", None),
+                            getattr(sim_g, "_inputs_set", None),
                         )
                         bs_fn = getattr(self, "_branch_storing", None)
                         cur_branch = (
@@ -287,11 +292,51 @@ def _install_ltci_multidim_hook():
                         )
                         if cached_epoch == cur_epoch and cur_branch == cached_branch:
                             return cached_arr
-                        rcache.pop((branch_name, p_key), None)
+                        rcache.pop((id(self), branch_name, p_key), None)
             return orig_get_array(self, period, branch_name=branch_name)
 
         wrapped_get_array._ltss_csra_resolved_cache = True
         Holder.get_array = wrapped_get_array
+
+    orig_h_set_input = Holder.set_input
+    if not getattr(orig_h_set_input, "_ltss_csra_cache_inv", False):
+
+        @wraps(orig_h_set_input)
+        def wrapped_h_set_input(self, period, array, branch_name="default"):
+            res = orig_h_set_input(self, period, array, branch_name=branch_name)
+            if getattr(self.variable, "name", None) == "medicaid_ltss_csra":
+                sim_s = getattr(self, "simulation", None)
+                rc = (
+                    getattr(sim_s, "_ltss_csra_resolved_cache", None)
+                    if sim_s is not None
+                    else None
+                )
+                if isinstance(rc, dict):
+                    rc.clear()
+            return res
+
+        wrapped_h_set_input._ltss_csra_cache_inv = True
+        Holder.set_input = wrapped_h_set_input
+
+    orig_h_del = Holder.delete_arrays
+    if not getattr(orig_h_del, "_ltss_csra_cache_inv", False):
+
+        @wraps(orig_h_del)
+        def wrapped_h_del(self, period=None, *args, **kwargs):
+            res = orig_h_del(self, period, *args, **kwargs)
+            if getattr(self.variable, "name", None) == "medicaid_ltss_csra":
+                sim_d = getattr(self, "simulation", None)
+                rc = (
+                    getattr(sim_d, "_ltss_csra_resolved_cache", None)
+                    if sim_d is not None
+                    else None
+                )
+                if isinstance(rc, dict):
+                    rc.clear()
+            return res
+
+        wrapped_h_del._ltss_csra_cache_inv = True
+        Holder.delete_arrays = wrapped_h_del
 
     orig_expand = SimulationBuilder.expand_axes
     if getattr(orig_expand, "_reconciles_ltci_multidim", False):
@@ -1512,124 +1557,105 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                 parsed_all[cp] = pe_periods.period(cp)
                             except Exception:
                                 pass
+                        # Always expand every non-single-month CSRA span (both in
+                        # people dicts and standalone axes) so per-person span
+                        # precedence never depends on another person's inputs,
+                        # dict key order, period aliases, or null entries.
                         for m_cp, m_po in parsed_all.items():
                             if m_po.unit != "month" or m_po.size > 1:
-                                has_overlap_sub = any(
-                                    o_cp != m_cp
-                                    and (
-                                        m_po.contains(o_po)
-                                        or (
-                                            m_po.start <= o_po.start
-                                            and o_po.stop <= m_po.stop
-                                        )
-                                    )
-                                    for o_cp, o_po in parsed_all.items()
-                                )
-                                if has_overlap_sub:
-                                    ms_c = _ltci_period_months(m_po)
-                                    if len(ms_c) > 1:
-                                        multi_strs_to_drop.add(m_cp)
-                                        for m_obj in ms_c:
-                                            expanded_periods.add(str(m_obj))
+                                ms_c = _ltci_period_months(m_po)
+                                if len(ms_c) > 1:
+                                    multi_strs_to_drop.add(m_cp)
+                                    for m_obj in ms_c:
+                                        expanded_periods.add(str(m_obj))
                         if multi_strs_to_drop:
                             expanded_periods -= multi_strs_to_drop
-                            def_cp_str = None
-                            if default_period is not None:
+                        def_cp_str = None
+                        if default_period is not None:
+                            try:
+                                def_cp_str = str(pe_periods.period(str(default_period)))
+                            except Exception:
+                                def_cp_str = str(default_period)
+                        for pid_c, p_data_c in people.items():
+                            if not isinstance(p_data_c, dict):
+                                continue
+                            if var_key not in p_data_c:
+                                continue
+                            raw_vc = p_data_c.get(var_key)
+                            if raw_vc is None:
+                                p_data_c.pop(var_key, None)
+                                continue
+                            if not isinstance(raw_vc, dict):
+                                if def_cp_str is not None:
+                                    raw_vc = {def_cp_str: raw_vc}
+                                else:
+                                    continue
+                            resolved_items = []
+                            unparsed_vc = {}
+                            for rk_c, rv_c in raw_vc.items():
+                                if rv_c is None:
+                                    continue
                                 try:
-                                    def_cp_str = str(
-                                        pe_periods.period(str(default_period))
-                                    )
+                                    ck_o = pe_periods.period(str(rk_c))
                                 except Exception:
-                                    def_cp_str = str(default_period)
-                            for pid_c, p_data_c in people.items():
-                                if not isinstance(p_data_c, dict):
+                                    unparsed_vc[rk_c] = rv_c
                                     continue
-                                if var_key not in p_data_c:
-                                    continue
-                                raw_vc = p_data_c.get(var_key)
-                                if raw_vc is None:
-                                    continue
-                                if not isinstance(raw_vc, dict):
-                                    if def_cp_str is not None:
-                                        raw_vc = {def_cp_str: raw_vc}
-                                    else:
-                                        continue
-                                new_vc = {}
-                                # Keep explicit non-dropped (narrowest/monthly)
-                                # keys first so a person's own monthly override
-                                # wins over any broader span.
-                                dropped_items = []
-                                for rk_c, rv_c in raw_vc.items():
-                                    try:
-                                        ck_o = pe_periods.period(str(rk_c))
-                                        ck_c = str(ck_o)
-                                    except Exception:
-                                        ck_o = None
-                                        ck_c = str(rk_c)
-                                    if ck_c not in multi_strs_to_drop:
-                                        new_vc[rk_c] = rv_c
-                                    elif rv_c is not None and ck_o is not None:
-                                        dur_days = (
-                                            (ck_o.stop.date - ck_o.start.date).days
-                                            if hasattr(ck_o.stop, "date")
-                                            and hasattr(ck_o.start, "date")
-                                            else 9999
-                                        )
-                                        start_ord = (
-                                            ck_o.start.year * 12 + ck_o.start.month
-                                        )
-                                        dropped_items.append(
-                                            (dur_days, -start_ord, ck_o, rv_c)
-                                        )
-                                # Expand dropped multi-month/annual keys from
-                                # narrowest to widest (latest start first on
-                                # ties) so dict key order never changes results.
-                                dropped_items.sort(key=lambda it: (it[0], it[1]))
-                                for _, _, ck_o, rv_c in dropped_items:
+                                dur_days = (
+                                    (ck_o.stop.date - ck_o.start.date).days
+                                    if hasattr(ck_o.stop, "date")
+                                    and hasattr(ck_o.start, "date")
+                                    else 9999
+                                )
+                                start_ord = ck_o.start.year * 12 + ck_o.start.month
+                                resolved_items.append(
+                                    (dur_days, -start_ord, ck_o, rv_c)
+                                )
+                            # Narrowest span wins (single-month -> multi-month -> annual;
+                            # latest start wins ties); canonical month keys everywhere.
+                            resolved_items.sort(key=lambda it: (it[0], it[1]))
+                            new_vc = dict(unparsed_vc)
+                            for _, _, ck_o, rv_c in resolved_items:
+                                if ck_o.unit == "month" and ck_o.size == 1:
+                                    new_vc.setdefault(str(ck_o), rv_c)
+                                else:
                                     for m_obj in _ltci_period_months(ck_o):
-                                        m_s = str(m_obj)
-                                        if m_s not in new_vc:
-                                            new_vc[m_s] = rv_c
-                                p_data_c[var_key] = new_vc
-                            if axes_list is not None:
-                                new_csra_axes = []
-                                csra_ax_changed = False
-                                for dim_c in axes_list:
-                                    if not isinstance(dim_c, list):
-                                        new_csra_axes.append(dim_c)
-                                        continue
-                                    new_dim_c = []
-                                    for ax_c in dim_c:
+                                        new_vc.setdefault(str(m_obj), rv_c)
+                            p_data_c[var_key] = new_vc
+                        if multi_strs_to_drop and axes_list is not None:
+                            new_csra_axes = []
+                            csra_ax_changed = False
+                            for dim_c in axes_list:
+                                if not isinstance(dim_c, list):
+                                    new_csra_axes.append(dim_c)
+                                    continue
+                                new_dim_c = []
+                                for ax_c in dim_c:
+                                    if (
+                                        isinstance(ax_c, dict)
+                                        and ax_c.get("name") == var_key
+                                    ):
+                                        ax_p_c = ax_c.get("period") or default_period
+                                        try:
+                                            ax_po_c = pe_periods.period(str(ax_p_c))
+                                            ax_cp_c = str(ax_po_c)
+                                        except Exception:
+                                            ax_po_c = None
+                                            ax_cp_c = str(ax_p_c)
                                         if (
-                                            isinstance(ax_c, dict)
-                                            and ax_c.get("name") == var_key
+                                            ax_po_c is not None
+                                            and ax_cp_c in multi_strs_to_drop
                                         ):
-                                            ax_p_c = (
-                                                ax_c.get("period") or default_period
-                                            )
-                                            try:
-                                                ax_po_c = pe_periods.period(str(ax_p_c))
-                                                ax_cp_c = str(ax_po_c)
-                                            except Exception:
-                                                ax_po_c = None
-                                                ax_cp_c = str(ax_p_c)
-                                            if (
-                                                ax_po_c is not None
-                                                and ax_cp_c in multi_strs_to_drop
-                                            ):
-                                                for m_obj in _ltci_period_months(
-                                                    ax_po_c
-                                                ):
-                                                    ax_copy = dict(ax_c)
-                                                    ax_copy["period"] = str(m_obj)
-                                                    new_dim_c.append(ax_copy)
-                                                csra_ax_changed = True
-                                                continue
-                                        new_dim_c.append(ax_c)
-                                    new_csra_axes.append(new_dim_c)
-                                if csra_ax_changed:
-                                    axes_list = new_csra_axes
-                                    axes_changed = True
+                                            for m_obj in _ltci_period_months(ax_po_c):
+                                                ax_copy = dict(ax_c)
+                                                ax_copy["period"] = str(m_obj)
+                                                new_dim_c.append(ax_copy)
+                                            csra_ax_changed = True
+                                            continue
+                                    new_dim_c.append(ax_c)
+                                new_csra_axes.append(new_dim_c)
+                            if csra_ax_changed:
+                                axes_list = new_csra_axes
+                                axes_changed = True
                     for pid, p_data in people.items():
                         if not isinstance(p_data, dict):
                             continue
@@ -2568,6 +2594,10 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                 ro_s.discard((simulation.branch_name, p_obj))
     except Exception:
         pass
+    if variable_name == "medicaid_ltss_csra":
+        rcache_clr = getattr(simulation, "_ltss_csra_resolved_cache", None)
+        if isinstance(rcache_clr, dict):
+            rcache_clr.clear()
     if variable_name in _LTSS_EXPLICIT_MARKERS:
         try:
             import numpy as np
@@ -3361,12 +3391,12 @@ def _install_sparse_initial_flag_hook():
                                 csra_h.put_in_cache(resolved, period, bn, derived=True)
                             except Exception:
                                 pass
-                        rcache = getattr(csra_h, "_ltss_resolved_cache", None)
+                        rcache = getattr(self, "_ltss_csra_resolved_cache", None)
                         if not isinstance(rcache, dict):
                             rcache = {}
-                            csra_h._ltss_resolved_cache = rcache
+                            self._ltss_csra_resolved_cache = rcache
                         bs_fn_c = getattr(csra_h, "_branch_storing", None)
-                        rcache[(bn, period)] = (
+                        rcache[(id(csra_h), bn, period)] = (
                             (
                                 getattr(self, "_input_epoch", None),
                                 getattr(self, "_inputs_set", None),

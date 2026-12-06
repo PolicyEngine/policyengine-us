@@ -2681,3 +2681,94 @@
       2026-06: [false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false]
       2026-07: [true, true, false, true, false, true, false, false, false, false, false, false, true, false, true, false, false, false, true]
       2026-10: [false, false, false, false, false, false, true, true, true, false, false, false, false, false, false, false, false, false, false]
+
+- name: Case 47, Batch 6 Round-57 regressions (KY caretaker linked-22yo vs unrelated 8yo in same HH, KY July-only pregnancy month 9 does not carry into August, KY shared-room guard uses monthly-age ABD, and OK/KY/AR age-65 SGA disability check uses is_ssi_disabled).
+  input:
+    people:
+      ky_r57_linked22_parent_fail:
+        # P1 #1: Applicant's own linked child is 22; unrelated parent's linked 8yo in same HH must NOT qualify applicant -> UNMODELED / false.
+        person_id: {2026: 101}
+        age: {2026: 45}
+        own_children_in_household: {2026: 1}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_countable_resources: {2026-07: 1_500}
+      ky_r57_child22:
+        person_id: {2026: 102}
+        parent_1_id: {2026: 101}
+        age: {2026: 22}
+      ky_r57_other_parent:
+        person_id: {2026: 201}
+        age: {2026: 35}
+      ky_r57_other_child8:
+        person_id: {2026: 202}
+        parent_1_id: {2026: 201}
+        age: {2026: 8}
+      ky_r57_preg_jul_only_aug_fail:
+        # P1 #2: July-only current_pregnancy_month=9 with annual is_pregnant=false -> Jul SPECIAL_INCOME / true, Aug UNMODELED / false.
+        age: {2026: 30}
+        is_pregnant: {2026: false}
+        current_pregnancy_month: {2026-07: 9}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000, 2026-08: 2_000}
+        medicaid_ltss_countable_resources: {2026-07: 1_500, 2026-08: 1_500}
+      ky_r57_sr_sp1_fail:
+        # P1 #6: Ongoing same-room KY spouses with annual age 64 and monthly_age 65 -> both ABD -> fail closed UNMODELED / false.
+        age: {2026: 64}
+        monthly_age: {2026-07: 65}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_countable_resources: {2026-07: 1_500}
+      ky_r57_sr_sp2_fail:
+        age: {2026: 64}
+        monthly_age: {2026-07: 65}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_countable_resources: {2026-07: 1_500}
+      ok_r57_sga_age64_fail:
+        # P1 #7: Annual age 65, monthly_age 64, meets_ssi_disability_criteria=true, is_ssi_disabled=false (SGA) -> UNMODELED / false.
+        age: {2026: 65}
+        monthly_age: {2026-07: 64}
+        meets_ssi_disability_criteria: {2026: true}
+        is_ssi_disabled: {2026: false}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_countable_resources: {2026-07: 1_500}
+    tax_units:
+      t1: {members: [ky_r57_linked22_parent_fail, ky_r57_child22]}
+      t2: {members: [ky_r57_other_parent, ky_r57_other_child8]}
+      t3: {members: [ky_r57_preg_jul_only_aug_fail]}
+      t4: {members: [ky_r57_sr_sp1_fail, ky_r57_sr_sp2_fail]}
+      t5: {members: [ok_r57_sga_age64_fail]}
+    marital_units:
+      m1: {members: [ky_r57_linked22_parent_fail]}
+      m2: {members: [ky_r57_child22]}
+      m3: {members: [ky_r57_other_parent]}
+      m4: {members: [ky_r57_other_child8]}
+      m5: {members: [ky_r57_preg_jul_only_aug_fail]}
+      m6:
+        members: [ky_r57_sr_sp1_fail, ky_r57_sr_sp2_fail]
+        ky_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+      m7: {members: [ok_r57_sga_age64_fail]}
+    households:
+      h_ky1: {members: [ky_r57_linked22_parent_fail, ky_r57_child22, ky_r57_other_parent, ky_r57_other_child8], state_code: {2026: KY}}
+      h_ky2: {members: [ky_r57_preg_jul_only_aug_fail], state_code: {2026: KY}}
+      h_ky3: {members: [ky_r57_sr_sp1_fail, ky_r57_sr_sp2_fail], state_code: {2026: KY}}
+      h_ok: {members: [ok_r57_sga_age64_fail], state_code: {2026: OK}}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-07: [UNMODELED, UNMODELED, UNMODELED, UNMODELED, SPECIAL_INCOME, UNMODELED, UNMODELED, UNMODELED]
+      2026-08: [UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-07: [false, false, false, false, true, false, false, false]
+      2026-08: [false, false, false, false, false, false, false, false]

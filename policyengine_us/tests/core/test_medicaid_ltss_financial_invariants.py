@@ -13623,50 +13623,62 @@ def test_batch6_round47_regressions():
         assert bool(
             sim_r56_sc.calculate("medicaid_ltss_csra_resource_eligible", "2026-02")[0]
         )
+        del sim_r56_sc
+        gc.collect()
 
-    for ord_dict in (
-        {"2026": 90_000.0, "month:2026-01:2": 50_000.0},
-        {"month:2026-01:2": 50_000.0, "2026": 90_000.0},
-    ):
-        sim_r56_ord = Simulation(
-            situation={
-                "people": {
-                    "p1": {
-                        "age": {YEAR: 85},
-                        "is_ssi_aged_blind_disabled": {YEAR: True},
-                        "medicaid_ltss_csra": ord_dict,
-                    },
-                    "p2": {
-                        "age": {YEAR: 85},
-                        "is_ssi_aged_blind_disabled": {YEAR: True},
-                        "medicaid_ltss_csra": {"2026-01": 40_000.0},
-                    },
-                },
-                "marital_units": {
-                    "m1": {"members": ["p1"]},
-                    "m2": {"members": ["p2"]},
-                },
-                "households": {
-                    "h1": {"members": ["p1"], "state_code": {YEAR: "OK"}},
-                    "h2": {"members": ["p2"], "state_code": {YEAR: "OK"}},
-                },
-            }
-        )
-        assert float(
-            sim_r56_ord.calculate("medicaid_ltss_csra", "2026-02")[0]
-        ) == pytest.approx(50_000.0, abs=0.01)
-        assert float(
-            sim_r56_ord.calculate("medicaid_ltss_csra", "2026-03")[0]
-        ) == pytest.approx(90_000.0, abs=0.01)
-
-    sim_r56_ax = Simulation(
+    # R57 P1 #3a: Multi-person runtime set_input("current_pregnancy_month", "2026-07", [9, 0])
+    # clears the second KY applicant even when an initial July input existed.
+    sim_r57_preg2 = Simulation(
         situation={
             "people": {
-                "p1": {"age": {YEAR: 85}, "is_ssi_aged_blind_disabled": {YEAR: True}},
+                "p1": {
+                    "age": {YEAR: 30},
+                    "is_pregnant": {YEAR: True},
+                    "current_pregnancy_month": {"2026-07": 9},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                },
                 "p2": {
-                    "age": {YEAR: 85},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_csra": {"2026-01": 40_000.0},
+                    "age": {YEAR: 30},
+                    "is_pregnant": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                },
+            },
+            "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+            "households": {
+                "h1": {"members": ["p1"], "state_code": {YEAR: "KY"}},
+                "h2": {"members": ["p2"], "state_code": {YEAR: "KY"}},
+            },
+        }
+    )
+    sim_r57_preg2.set_input("current_pregnancy_month", "2026-07", [9, 0])
+    assert list(
+        sim_r57_preg2.calculate(
+            "medicaid_ltss_financial_pathway", "2026-07"
+        ).decode_to_str()
+    ) == ["SPECIAL_INCOME", "UNMODELED"]
+    del sim_r57_preg2
+
+    # R57 P1 #3b: Unrelated earnings axis must NOT disqualify OK applicant turning 65.
+    sim_r57_ax_age = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {YEAR: 64},
+                    "monthly_age": {"2026-07": 65},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                },
+                "p2": {
+                    "age": {YEAR: 64},
+                    "is_ssi_aged_blind_disabled": {YEAR: False},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
                 },
             },
             "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
@@ -13677,11 +13689,11 @@ def test_batch6_round47_regressions():
             "axes": [
                 [
                     {
-                        "name": "medicaid_ltss_csra",
+                        "name": "employment_income",
                         "period": YEAR,
                         "index": 0,
-                        "min": 80_000,
-                        "max": 100_000,
+                        "min": 0,
+                        "max": 1_000,
                         "count": 2,
                     }
                 ]
@@ -13689,8 +13701,50 @@ def test_batch6_round47_regressions():
         }
     )
     assert list(
-        sim_r56_ax.calculate("medicaid_ltss_csra", "2026-02")[::2]
-    ) == pytest.approx([80_000.0, 100_000.0], abs=0.01)
+        sim_r57_ax_age.calculate(
+            "medicaid_ltss_financial_pathway", "2026-07"
+        ).decode_to_str()
+    ) == ["SPECIAL_INCOME", "UNMODELED", "SPECIAL_INCOME", "UNMODELED"]
+    del sim_r57_ax_age
 
-    del sim_r55_mix_nf, sim_r56_preg_rt, sim_r56_sc, sim_r56_ord, sim_r56_ax
+    # R57 P2 #1: Resolved CSRA get_array cache must be simulation-local (no cross-clone leak).
+    sim_r57_orig = Simulation(
+        reform=_CsraR53NoFormula,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {YEAR: 85},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_csra": {"2026-03": 50_000.0},
+                },
+                "p2": {
+                    "age": {YEAR: 85},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_csra": {"2026-01": 100.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+            "households": {
+                "h1": {"members": ["p1"], "state_code": {YEAR: "OK"}},
+                "h2": {"members": ["p2"], "state_code": {YEAR: "OK"}},
+            },
+        },
+    )
+    sim_r57_clone = sim_r57_orig.clone()
+    sim_r57_orig.set_input("medicaid_ltss_csra", "2026-01", [0.0, 200.0])
+    sim_r57_clone.set_input("medicaid_ltss_csra", "2026-01", [0.0, 300.0])
+    assert list(
+        sim_r57_orig.calculate("medicaid_ltss_csra", "2026-03")
+    ) == pytest.approx([50_000.0, 200.0], abs=0.01)
+    assert list(
+        sim_r57_clone.calculate("medicaid_ltss_csra", "2026-03")
+    ) == pytest.approx([50_000.0, 300.0], abs=0.01)
+    assert list(
+        sim_r57_orig.get_holder("medicaid_ltss_csra").get_array("2026-03")
+    ) == pytest.approx([50_000.0, 200.0], abs=0.01)
+    assert list(
+        sim_r57_clone.get_holder("medicaid_ltss_csra").get_array("2026-03")
+    ) == pytest.approx([50_000.0, 300.0], abs=0.01)
+
+    del sim_r55_mix_nf, sim_r56_preg_rt, sim_r57_orig, sim_r57_clone
     gc.collect()

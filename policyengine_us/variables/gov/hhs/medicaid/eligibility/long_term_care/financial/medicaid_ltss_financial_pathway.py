@@ -266,23 +266,44 @@ class medicaid_ltss_financial_pathway(Variable):
                         )
                         b6_pids = list(getattr(person, "ids", ()))
                         b6_rec = getattr(b6_abd_h, "_ltss_set_inputs", None)
-                        b6_has_rt = isinstance(b6_rec, set) and any(
-                            p_r == period.this_year or p_r.contains(period.this_year)
-                            for _, p_r in b6_rec
-                        )
-                        if (
-                            b6_has_rt
-                            or b6_axis_sweeps_abd
-                            or not (
-                                len(b6_pids) == person.count
-                                and b6_ppl
-                                and all(pid in b6_ppl for pid in b6_pids)
+                        b6_anc_bns = {b6_bn, "default"}
+                        _b6_cur_s = b6_sim
+                        while _b6_cur_s is not None:
+                            b6_anc_bns.add(getattr(_b6_cur_s, "branch_name", "default"))
+                            _b6_cur_s = getattr(_b6_cur_s, "parent_branch", None)
+                        b6_has_rt = isinstance(b6_rec, (set, frozenset)) and any(
+                            bn_r in b6_anc_bns
+                            and (
+                                p_r == period.this_year
+                                or p_r.contains(period.this_year)
                             )
-                        ):
+                            for bn_r, p_r in b6_rec
+                        )
+                        b6_bkeys = (
+                            list(b6_ppl.keys()) if isinstance(b6_ppl, dict) else []
+                        )
+                        b6_nb = len(b6_bkeys)
+                        b6_is_ax = (
+                            b6_nb > 0
+                            and len(b6_pids) == person.count
+                            and person.count >= b6_nb
+                            and person.count % b6_nb == 0
+                            and all(
+                                b6_pids[i] == f"{b6_bkeys[i % b6_nb]}{i // b6_nb}"
+                                for i in range(person.count)
+                            )
+                        )
+                        b6_can_map = (
+                            len(b6_pids) == person.count
+                            and b6_ppl
+                            and (b6_is_ax or all(pid in b6_ppl for pid in b6_pids))
+                        )
+                        if b6_has_rt or b6_axis_sweeps_abd or not b6_can_map:
                             b6_abd_exp[:] = True
                         else:
                             for i_b6, pid_b6 in enumerate(b6_pids):
-                                pd_b6 = b6_ppl.get(pid_b6)
+                                opid_b6 = b6_bkeys[i_b6 % b6_nb] if b6_is_ax else pid_b6
+                                pd_b6 = b6_ppl.get(opid_b6)
                                 if not isinstance(pd_b6, dict):
                                     continue
                                 v_b6 = pd_b6.get("is_ssi_aged_blind_disabled")
@@ -321,12 +342,6 @@ class medicaid_ltss_financial_pathway(Variable):
                     & (
                         ~np.asarray(
                             person("is_ssi_disabled", period.this_year), dtype=bool
-                        )
-                    )
-                    & (
-                        ~np.asarray(
-                            person("meets_ssi_disability_criteria", period.this_year),
-                            dtype=bool,
                         )
                     )
                 )
@@ -448,10 +463,7 @@ class medicaid_ltss_financial_pathway(Variable):
             ky_on_magi_flag,
             ky_cat_is_magi,
         )
-        ky_abd_medicaid_participant = (
-            person("is_ssi_aged_blind_disabled", period.this_year)
-            & ~ky_on_magi_medicaid
-        )
+        ky_abd_medicaid_participant = aged_blind_disabled & ~ky_on_magi_medicaid
         same_facility_unmodeled_couple = ky_explicit_sep_unmodeled | (
             ((state == states.NJ) | (state == states.GA) | (state == states.KY))
             & (person.marital_unit.nb_persons() == 2)
@@ -777,15 +789,23 @@ class medicaid_ltss_financial_pathway(Variable):
                     person("is_tax_unit_dependent", period.this_year), dtype=bool
                 )
             )
-            # Also honor explicit own_children_in_household > 0 for a co-resident
-            # parent whose qualifying child is claimed in another tax unit when
-            # no parent IDs were supplied (still checking age eligibility if any
-            # child exists in the household).
-            ky_qual_child_hhs = set(ky_hh_ids[ky_dep_child].tolist())
-            ky_any_child_mask = np.asarray(
-                person("is_child_of_medicaid_caretaker", period.this_year), dtype=bool
-            ) | (ky_eff_age < 26)
-            ky_any_child_hhs = set(ky_hh_ids[ky_any_child_mask].tolist())
+            # Also honor explicit own_children_in_household when the parent has
+            # unresolved co-resident children not already accounted for by
+            # parent_1_id / parent_2_id links, matching only unlinked children
+            # in the household so another parent's linked child never qualifies
+            # an applicant whose own linked children are ineligible (42 CFR § 435.4).
+            ky_linked_all = linked_child_count(person, period.this_year)
+            ky_unlinked_mask = ~has_parent_ids(person, period.this_year)
+            ky_unlinked_qual_child = ky_dep_child & ky_unlinked_mask
+            ky_unlinked_any_child = (
+                np.asarray(
+                    person("is_child_of_medicaid_caretaker", period.this_year),
+                    dtype=bool,
+                )
+                | (ky_eff_age < 26)
+            ) & ky_unlinked_mask
+            ky_qual_child_hhs = set(ky_hh_ids[ky_unlinked_qual_child].tolist())
+            ky_any_child_hhs = set(ky_hh_ids[ky_unlinked_any_child].tolist())
             ky_hh_has_qual_child = np.array(
                 [h_id in ky_qual_child_hhs for h_id in ky_hh_ids.tolist()], dtype=bool
             )
@@ -797,7 +817,7 @@ class medicaid_ltss_financial_pathway(Variable):
                     person("own_children_in_household", period.this_year),
                     dtype=np.int32,
                 )
-                > 0
+                > ky_linked_all
             ) & (ky_hh_has_qual_child | (~ky_hh_has_any_child))
             ky_meets_deprivation = ~ky_p_parent.requires_deprivation[ky_st_str].astype(
                 bool
@@ -823,6 +843,16 @@ class medicaid_ltss_financial_pathway(Variable):
             ky_has_mo_preg = np.zeros(person.count, dtype=bool)
             if sim_mc is not None:
                 pm_h = person.get_holder("current_pregnancy_month")
+                pm_v = (
+                    sim_mc.tax_benefit_system.variables.get("current_pregnancy_month")
+                    if hasattr(sim_mc, "tax_benefit_system")
+                    else None
+                )
+                pm_reformed = pm_v is not None and (
+                    pm_v.get_formula(period) is not None
+                    or bool(getattr(pm_v, "adds", None))
+                    or bool(getattr(pm_v, "subtracts", None))
+                )
                 pm_in_ps = (
                     set(pm_h.get_input_periods(branch_name=b_mc))
                     if pm_h is not None
@@ -831,10 +861,18 @@ class medicaid_ltss_financial_pathway(Variable):
                 cov_pm_ps = [
                     pp for pp in pm_in_ps if pp == period or pp.contains(period)
                 ]
-                if cov_pm_ps:
+                if pm_reformed:
+                    ky_has_mo_preg[:] = True
+                elif cov_pm_ps:
                     pm_rec = getattr(pm_h, "_ltss_set_inputs", None)
-                    pm_has_rt = isinstance(pm_rec, set) and any(
-                        p_r == period or p_r.contains(period) for _, p_r in pm_rec
+                    pm_anc_bns = {b_mc, "default"}
+                    _pm_cur_s = sim_mc
+                    while _pm_cur_s is not None:
+                        pm_anc_bns.add(getattr(_pm_cur_s, "branch_name", "default"))
+                        _pm_cur_s = getattr(_pm_cur_s, "parent_branch", None)
+                    pm_has_rt = isinstance(pm_rec, (set, frozenset)) and any(
+                        bn_r in pm_anc_bns and (p_r == period or p_r.contains(period))
+                        for bn_r, p_r in pm_rec
                     )
                     if pm_has_rt:
                         ky_has_mo_preg[:] = True
@@ -867,15 +905,31 @@ class medicaid_ltss_financial_pathway(Variable):
                             for ax in dim
                         )
                         pids_pm = list(getattr(person, "ids", ()))
-                        if (
+                        pm_bkeys = (
+                            list(ppl_pm.keys()) if isinstance(ppl_pm, dict) else []
+                        )
+                        pm_nb = len(pm_bkeys)
+                        pm_is_ax = (
+                            pm_nb > 0
+                            and len(pids_pm) == person.count
+                            and person.count >= pm_nb
+                            and person.count % pm_nb == 0
+                            and all(
+                                pids_pm[i] == f"{pm_bkeys[i % pm_nb]}{i // pm_nb}"
+                                for i in range(person.count)
+                            )
+                        )
+                        pm_can_map = (
                             not pm_axis_sweeps
                             and len(pids_pm) == person.count
                             and ppl_pm
-                            and all(pid in ppl_pm for pid in pids_pm)
-                        ):
+                            and (pm_is_ax or all(pid in ppl_pm for pid in pids_pm))
+                        )
+                        if pm_can_map:
                             any_pm_key = False
                             for i_pm, pid_pm in enumerate(pids_pm):
-                                pd_pm = ppl_pm.get(pid_pm)
+                                opid_pm = pm_bkeys[i_pm % pm_nb] if pm_is_ax else pid_pm
+                                pd_pm = ppl_pm.get(opid_pm)
                                 if not isinstance(pd_pm, dict):
                                     continue
                                 val_pm = pd_pm.get("current_pregnancy_month")
@@ -903,7 +957,7 @@ class medicaid_ltss_financial_pathway(Variable):
                         else:
                             ky_has_mo_preg[:] = True
             ky_is_pregnant_month = np.where(
-                ky_has_mo_preg | (ky_preg_mo > 0),
+                ky_has_mo_preg,
                 ky_preg_mo > 0,
                 ky_ann_preg,
             )
