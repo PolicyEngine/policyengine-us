@@ -15,7 +15,7 @@ def create_az_dependent_credit() -> Reform:
         definition_period = YEAR
         defined_for = StateCode.AZ
 
-        def formula(tax_unit, period, parameters):
+        def formula_2019(tax_unit, period, parameters):
             person = tax_unit.members
             p_base = parameters(
                 period
@@ -29,8 +29,13 @@ def create_az_dependent_credit() -> Reform:
             filer_is_dependent = tax_unit(
                 "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
             )
-            dependent = person("is_tax_unit_dependent", period) & ~tax_unit.project(
-                filer_is_dependent
+            claims_parent_or_grandparent_exemption = (
+                person("az_parents_grandparents_exemption", period) > 0
+            )
+            dependent = (
+                person("is_tax_unit_dependent", period)
+                & ~tax_unit.project(filer_is_dependent)
+                & ~claims_parent_or_grandparent_exemption
             )
             age = person("age", period)
             if p.age_limit.in_effect:
