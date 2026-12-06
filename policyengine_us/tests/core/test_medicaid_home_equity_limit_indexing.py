@@ -93,19 +93,70 @@ def test_published_limits_are_parameter_values():
 
 @pytest.mark.parametrize("name", ["minimum_limit", "agricultural_limit"])
 def test_indexed_limits_are_projected_year_to_year_on_january_1(name):
+    from decimal import Decimal
+
     parameter = getattr(HOME_EQUITY, name)
+    base_amount = parameter("2026-01-01")
+    cum_multiplier = Decimal(1)
     for year in range(2027, 2041):
+        cum_multiplier *= get_statutory_home_equity_cpi_u_multiplier(CPI, year)
         current = parameter(f"{year}-01-01")
         assert current == adjust_home_equity_limit_by_multiplier(
-            parameter(f"{year - 1}-01-01"),
-            get_statutory_home_equity_cpi_u_multiplier(CPI, year),
+            base_amount,
+            cum_multiplier,
         )
         for month in ["02", "07", "12"]:
             assert parameter(f"{year}-{month}-01") == current
-    if name == "minimum_limit":
-        # Direct unrounded 42 USC 1396p(f)(1)(C) ratio from 2027 ($780k) gives
-        # $792k (2028) and $811k (2029), vs $810k under double-rounded 0.1% CPI.
-        assert HOME_EQUITY.minimum_limit("2029-01-01") == 811_000
+
+
+def test_cumulative_home_equity_indexing_rounds_once_matching_statute():
+    """Two 0.14% CPI-U increases from $500,000 yield $501,000 when compounded
+    cumulatively and rounded once per 42 USC 1396p(f)(1)(C), vs $502,000 under
+    year-by-year intermediate $1,000 rounding."""
+    septembers = {
+        "2025-09-01": 100.0,
+        "2026-09-01": 100.14,
+        "2027-09-01": 100.14 * 1.0014,
+    }
+    parameters = ParameterNode(
+        data={
+            "gov": {
+                "hhs": {
+                    "medicaid": {
+                        "eligibility": {
+                            "long_term_care": {
+                                "home_equity": {
+                                    "minimum_limit": {
+                                        "values": {"2026-01-01": 500_000}
+                                    },
+                                    "agricultural_limit": {
+                                        "values": {"2026-01-01": 500_000}
+                                    },
+                                    "limit": {
+                                        "values": {
+                                            "2026-01-01": 500_000,
+                                            "2028-01-01": 1_000_000,
+                                        }
+                                    },
+                                }
+                            }
+                        }
+                    }
+                },
+                "bls": {
+                    "cpi": {
+                        "cpi_u_nsa_september": {"values": septembers},
+                        "cpi_u": {"values": septembers},
+                    }
+                },
+            }
+        }
+    )
+    extend_medicaid_home_equity_limits(parameters, end_year=2028)
+    he = parameters.gov.hhs.medicaid.eligibility.long_term_care.home_equity
+    assert he.minimum_limit("2027-01-01") == 501_000
+    assert he.minimum_limit("2028-01-01") == 501_000
+    assert he.agricultural_limit("2028-01-01") == 501_000
 
 
 def test_non_agricultural_limit_is_the_indexed_maximum_until_the_2028_cap():
@@ -198,13 +249,23 @@ def test_each_limit_follows_its_own_published_coverage(
     )
     assert home_equity.limit("2027-01-01") > 1_130_000
     assert home_equity.limit("2028-01-01") == 1_000_000
-    assert home_equity.agricultural_limit(
-        "2028-01-01"
-    ) == adjust_home_equity_limit_for_inflation(
-        home_equity.agricultural_limit("2027-01-01"), 3.0
+    from decimal import Decimal
+
+    expected_ag_2028 = (
+        adjust_home_equity_limit_by_multiplier(1_164_000, Decimal("1.03"))
+        if agricultural_published_through == 2027
+        else adjust_home_equity_limit_by_multiplier(
+            1_130_000, Decimal("1.03") * Decimal("1.03")
+        )
     )
+    assert home_equity.agricultural_limit("2028-01-01") == expected_ag_2028
     expected_minimum = 776_000 if minimum_published_through == 2027 else 775_000
     assert home_equity.minimum_limit("2027-01-01") == expected_minimum
-    assert home_equity.minimum_limit(
-        "2028-01-01"
-    ) == adjust_home_equity_limit_for_inflation(expected_minimum, 3.0)
+    expected_min_2028 = (
+        adjust_home_equity_limit_by_multiplier(776_000, Decimal("1.03"))
+        if minimum_published_through == 2027
+        else adjust_home_equity_limit_by_multiplier(
+            752_000, Decimal("1.03") * Decimal("1.03")
+        )
+    )
+    assert home_equity.minimum_limit("2028-01-01") == expected_min_2028

@@ -8,11 +8,11 @@ metadata:
   period: year
   label: Medicaid long-term care agricultural home equity limit
   # Years after the last CMS-published value are projected in
-  # parameters/uprating_extensions.py (extend_medicaid_home_equity_limits) by
-  # CMS's method under 42 USC 1396p(f)(1)(C): the prior year's limit times the
-  # September-to-September CPI-U increase rounded to 0.1%, then rounded to the
-  # nearest $1,000, effective January 1. P.L. 119-21 section 71108 exempts this
-  # limit from the $1,000,000 cap on other homes from 2028.
+  # parameters/uprating_extensions.py (extend_medicaid_home_equity_limits)
+  # under 42 USC 1396p(f)(1)(C) using cumulative unrounded September-to-September
+  # CPI-U ratios from the last published year, rounded once to the nearest $1,000,
+  # effective January 1. P.L. 119-21 section 71108 exempts this limit from the
+  # $1,000,000 cap on other homes from 2028.
   reference:
     - title: Updated 2025 SSI and Spousal Impoverishment Standards, CMCS Informational Bulletin, May 28, 2025
       href: https://www.medicaid.gov/federal-policy-guidance/downloads/cib05282025.pdf#page=2

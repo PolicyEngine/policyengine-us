@@ -74,8 +74,8 @@ class medicaid_ltss_gross_unearned_income(Variable):
             or (
                 rep_u_v.get_formula(period) is None
                 and (
-                    getattr(rep_u_v, "adds", None) is not None
-                    or getattr(rep_u_v, "subtracts", None) is not None
+                    bool(getattr(rep_u_v, "adds", None))
+                    or bool(getattr(rep_u_v, "subtracts", None))
                 )
             )
         )

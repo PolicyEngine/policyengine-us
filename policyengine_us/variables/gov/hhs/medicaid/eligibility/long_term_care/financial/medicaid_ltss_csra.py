@@ -1604,11 +1604,61 @@ def _resolve_snapshot_exact64(
                 retry_pre_seq = post_seq
                 retry_pre_drop = post_drop_gen
                 try:
-                    probe_val = (
-                        snap_fn(person, target_period)
-                        if n_args == 2
-                        else snap_fn(person, target_period, parameters)
-                    )
+                    if getattr(sim, "parent_branch", None) is not None and hasattr(
+                        sim, "clone"
+                    ):
+                        # Batch 4 R78 P2 #1: Child branches still inherit
+                        # ancestor derived caches even after clearing local
+                        # derived entries. Re-evaluate the post-mutation
+                        # snapshot on a detached clone with all derived arrays
+                        # cleared so it reads the mutated source input instead
+                        # of stale parent data.
+                        _r_clone = sim.clone()
+                        _r_bns = {
+                            getattr(_r_clone, "branch_name", "default"),
+                            branch_name,
+                            "default",
+                        }
+                        for _r_pop in getattr(_r_clone, "populations", {}).values():
+                            for _r_vn, _r_h in getattr(_r_pop, "_holders", {}).items():
+                                if _r_vn in (snap_var_name, "medicaid_ltss_csra"):
+                                    continue
+                                for _r_bn in _r_bns:
+                                    try:
+                                        _r_kp = set(
+                                            _r_h.get_known_periods(branch_name=_r_bn)
+                                        )
+                                        _r_ip = set(
+                                            _r_h.get_input_periods(branch_name=_r_bn)
+                                        )
+                                        _r_del = _r_kp - _r_ip
+                                        if _r_del:
+                                            delete_non_input_periods_preserving_inputs(
+                                                _r_h,
+                                                _r_del,
+                                                _r_ip,
+                                                branch_name=_r_bn,
+                                            )
+                                    except Exception:
+                                        pass
+                                if hasattr(_r_h, "_ltss_formula_none_state"):
+                                    _r_h._ltss_formula_none_state = {}
+                        _r_fc = getattr(_r_clone, "_fast_cache", None)
+                        if isinstance(_r_fc, dict):
+                            _r_fc.clear()
+                        _r_person = _r_clone.populations[person.entity.key]
+                        _r_params = _r_clone.tax_benefit_system.parameters
+                        probe_val = (
+                            snap_fn(_r_person, target_period)
+                            if n_args == 2
+                            else snap_fn(_r_person, target_period, _r_params)
+                        )
+                    else:
+                        probe_val = (
+                            snap_fn(person, target_period)
+                            if n_args == 2
+                            else snap_fn(person, target_period, parameters)
+                        )
                 except Exception:
                     probe_val = None
                     probe_errored = True
@@ -2100,6 +2150,9 @@ def _compute_batch4_csra_exact64(person, period, parameters):
     nm_has_prior, nm_prior64 = _resolve_nm_prior_award_exact64(
         person, period, parameters
     )
+    az_pre_1989 = arizona & person(
+        "az_medicaid_ltss_pre_sept_30_1989_institutionalization", period
+    )
     nm_pre_1989 = new_mexico & person(
         "nm_medicaid_ltss_pre_sept_30_1989_institutionalization", period
     )
@@ -2111,6 +2164,7 @@ def _compute_batch4_csra_exact64(person, period, parameters):
         batch4_preserve
         & has_cs
         & (~nm_pre_1989)
+        & (~az_pre_1989)
         & (~is_initial)
         & (~has_prior_override)
     ):
@@ -2158,6 +2212,7 @@ def _compute_batch4_csra_exact64(person, period, parameters):
                     batch4_preserve
                     & has_cs
                     & (~nm_pre_1989)
+                    & (~az_pre_1989)
                     & (~is_initial)
                     & (~has_prior_override)
                 )
@@ -2437,6 +2492,9 @@ class medicaid_ltss_csra(Variable):
         nj_pre_1989 = (state == states.NJ) & person(
             "nj_medicaid_ltss_pre_october_1989_institutionalization", period
         )
+        az_pre_1989 = arizona & person(
+            "az_medicaid_ltss_pre_sept_30_1989_institutionalization", period
+        )
         nm_pre_1989 = (state == states.NM) & person(
             "nm_medicaid_ltss_pre_sept_30_1989_institutionalization", period
         )
@@ -2453,7 +2511,7 @@ class medicaid_ltss_csra(Variable):
         # result.
         batch4_allowance = (
             _compute_batch4_csra_exact64(person, period, parameters)
-            if np.any(batch4_preserve & has_spouse & (~nm_pre_1989))
+            if np.any(batch4_preserve & has_spouse & (~nm_pre_1989) & (~az_pre_1989))
             else np.zeros(person.count, dtype=np.float64)
         )
         need_first_snapshot = has_spouse & ~(
@@ -2653,7 +2711,7 @@ class medicaid_ltss_csra(Variable):
             [
                 washington & (onset < p.wa.csra.maximum_regime_start),
                 washington & (onset < p.wa.csra.snapshot_regime_start),
-                nj_pre_1989 | nm_pre_1989,
+                nj_pre_1989 | nm_pre_1989 | az_pre_1989,
                 florida | georgia,
                 colorado,
                 batch4_preserve,

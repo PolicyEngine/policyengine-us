@@ -69,8 +69,8 @@ class medicaid_ltss_gross_earned_income(Variable):
             or (
                 rep_e_v.get_formula(period) is None
                 and (
-                    getattr(rep_e_v, "adds", None) is not None
-                    or getattr(rep_e_v, "subtracts", None) is not None
+                    bool(getattr(rep_e_v, "adds", None))
+                    or bool(getattr(rep_e_v, "subtracts", None))
                 )
             )
         )
