@@ -22,8 +22,8 @@ class mt_liheap_categorical_eligibility(Variable):
         "https://rules.mt.gov/policy-library-documents/application/pdf/5475239b875d29ebe7cf1f12b38458830f87a4a18c8dd600b7548603204fccd9#page=1",
         "https://rules.mt.gov/policy-library-documents/application/pdf/325b36e5abb6a3bfa036c3802fc997ed50711b5407868ec8f4b61eabc538e3ed#page=3",
         "https://rules.mt.gov/policy-library-documents/application/pdf/fa158b2cdbf766e585e1fbf5811523e0dff4e760111590ae75d0456ee81551ad#page=3",
-        # PDF pages 27-30, 128-131
-        "https://web.archive.org/web/20261015032646/https://dphhs.mt.gov/assets/hcsd/liheap/LIHEAPmanual.pdf#page=27",
+        "https://dphhs.mt.gov/assets/hcsd/liheap/LIHEAPmanual.pdf#page=32",
+        "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF201107012021.pdf#page=1",
         "https://liheapch.acf.gov/docs/2026/state-plans/MT_Plan_2026.pdf#page=5",
     )
 
@@ -43,21 +43,25 @@ class mt_liheap_categorical_eligibility(Variable):
             axis=0,
         )
         snap_categorical = receives_snap & spm_unit.all(in_snap_unit)
-        # SSI or TANF: every member receives SSI or TANF cash assistance, or
-        # had income considered for those grants (ARM 37.70.401(23), numbered
-        # (24) from May 23, 2026): a spouse of an SSI recipient, a parent of an
-        # SSI-recipient child, or a member of the TANF assistance unit.
+        # ARM 37.70.401 covers recipients and people whose income and
+        # resources were considered for their grant.
         receives_ssi = person("mt_liheap_receives_ssi", period)
         receives_tanf = spm_unit("tanf", period) > 0
-        in_tanf_unit = np.any(
-            [
-                person("mt_tanf_payment_eligible_child", month)
-                | person("mt_tanf_payment_eligible_parent", month)
-                for month in months
-            ],
-            axis=0,
-        )
-        tanf_member = spm_unit.project(receives_tanf) & in_tanf_unit
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        tanf_covered = np.zeros_like(receives_ssi)
+        for month in months:
+            tanf_child = person("mt_tanf_payment_eligible_child", month)
+            tanf_parent = person("mt_tanf_payment_eligible_parent", month)
+            # A co-resident parent remains in the TANF filing unit when
+            # excluded from payment on immigration grounds. Tax roles
+            # approximate the relationship between parent and child.
+            excluded_parent_in_filing_unit = (
+                head_or_spouse
+                & ~person("mt_tanf_immigration_status_eligible_person", month)
+                & person.tax_unit.any(tanf_child)
+            )
+            tanf_covered |= tanf_child | tanf_parent | excluded_parent_in_filing_unit
+        tanf_covered &= spm_unit.project(receives_tanf)
         # SSA considers only the co-resident spouse's income, so an unrelated
         # adult left in a default marital unit is not covered.
         spouse_of_ssi_recipient = (
@@ -70,10 +74,9 @@ class mt_liheap_categorical_eligibility(Variable):
         # Appendix A, section 9.8 examples). An unmarried co-resident parent
         # who does not claim the child is also not covered, and a grandparent
         # or other relative who claims the child counts as a parent.
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         parent_of_ssi_child = head_or_spouse & person.tax_unit.any(ssi_recipient_child)
         covered = (
-            receives_ssi | tanf_member | spouse_of_ssi_recipient | parent_of_ssi_child
+            receives_ssi | tanf_covered | spouse_of_ssi_recipient | parent_of_ssi_child
         )
         ssi_tanf_categorical = spm_unit.all(covered) & (
             spm_unit.any(receives_ssi) | receives_tanf
