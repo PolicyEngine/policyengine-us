@@ -225,6 +225,7 @@ class medicaid_ltss_financial_pathway(Variable):
             (state == states.PA) | (state == states.WY) | (state == states.VA)
         )
         _pa_eff_age = np.asarray(person("age", period.this_year), dtype=np.float64)
+        _wy_jan1_dec = np.zeros(person.count, dtype=bool)
         if np.any(b8_age_state):
             _pa_yr = period.this_year
             _pa_bm = person("social_security_birth_month", _pa_yr)
@@ -842,9 +843,13 @@ class medicaid_ltss_financial_pathway(Variable):
         # Plan Attachment 3.1-A Item 16 / S13 applies to ages < 21 (plus age
         # 21 continuing qualifying treatment begun before age 21 until age 22)
         # or >= 65; other ages 21-64 fail closed as UNMODELED.
+        # Under 42 U.S.C. § 1396d(h)(1)(C) and Wyoming's full-month ABD election
+        # (WY State Plan Att. 2.6-A p. 41), a continuing resident born January 1
+        # who attains age 22 on December 31 retains SPECIAL_INCOME for the
+        # qualifying December 1-30 partial month (cutoff applies from attainment).
         wy_imd_age_21_continuation = (
             (_pa_eff_age >= 21)
-            & (_pa_eff_age < 22)
+            & ((_pa_eff_age < 22) | ((_pa_eff_age == 22) & _wy_jan1_dec))
             & person("wy_medicaid_ltss_imd_continuing_from_before_age_21", period)
         )
         wy_state_hosp_imd_bar = (

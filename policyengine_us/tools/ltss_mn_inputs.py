@@ -2138,6 +2138,12 @@ def install_ltss_mn_input_hooks():
                                         st_h.extend(brs_h.values())
 
                             def _reconcile_hosp_branch(br_sim_r, br_nm_r):
+                                if getattr(
+                                    getattr(mask_h_hosp, "simulation", None),
+                                    "read_only",
+                                    False,
+                                ):
+                                    return
                                 if br_nm_r == "default":
                                     par_sim_r = None
                                 else:
@@ -2619,6 +2625,12 @@ def install_ltss_mn_input_hooks():
                                         if br_sim_s is not None
                                         else bm_del_h
                                     )
+                                    if getattr(
+                                        getattr(br_own_bm_h, "simulation", None),
+                                        "read_only",
+                                        False,
+                                    ):
+                                        return
                                     if br_own_set_h is None:
                                         br_own_set_h = holder
                                     if br_own_bm_h is None:

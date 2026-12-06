@@ -7740,3 +7740,85 @@
       2026-07: [false, true, true]
       2026-08: [false, false, false]
       2026-09: [false, false, false]
+
+- name: Case 89k — Batch 8 Round-46 PA overlapping-prior-budget replay (P2 #1), earliest-filing selection (P2 #2), WY Jan 1 age-22 December partial-month IMD continuation (P2 #4), and WY State Hospital inpatient Miller Trust bar (P2 #5)
+  input:
+    people:
+      pa_r46_overlap_jul_qual_sep_oct_fail:
+        # P2 #1: July budget fails resources in Jul-Aug ($5,000), qualifies in Sep ($2,000) using Jul $400 bill;
+        # fresh Oct filing with Aug budget start (offset=2) must NOT reuse Jul $400 bill -> Oct FAIL ($2,880 > $2,550).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL, 2026-10: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE, 2026-09: NONE, 2026-10: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1, 2026-09: 1, 2026-10: 1}
+        medicaid_ltss_countable_resources: {2026-07: 5_000, 2026-08: 5_000, 2026-09: 2_000, 2026-10: 2_000}
+        pa_medicaid_ltss_mno_budget_start_offset: {2026-07: 0, 2026-08: 1, 2026-09: 2, 2026-10: 2}
+        pa_medicaid_ltss_mno_application_month_offset: {2026-07: 0, 2026-10: 0}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000, 2026-08: 3_000, 2026-09: 3_000, 2026-10: 3_000}
+        medicaid_ltss_cost_of_care: {2026-07: 2_500, 2026-08: 2_500, 2026-09: 2_500, 2026-10: 2_500}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 400}
+      pa_r46_earliest_filing_jun_in_aug_sep_fail:
+        # P2 #2: July budget has July filing (ao=0 in Jul -> Apr cutoff, excludes Mar $400 prem -> Jul fails)
+        # AND June filing recorded in Aug (ao=2 in Aug -> Mar cutoff, includes Mar $400 prem + Jun $400 -> Aug qualifies
+        # and consumes Jun $400); Sep fresh budget must NOT reuse Jun $400 -> [False, True, False].
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1, 2026-09: 1}
+        pa_medicaid_ltss_mno_budget_start_offset: {2026-07: 0, 2026-08: 1, 2026-09: 0}
+        pa_medicaid_ltss_mno_application_month_offset: {2026-07: 0, 2026-08: 2, 2026-09: 0}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000, 2026-08: 3_000, 2026-09: 3_000}
+        medicaid_ltss_cost_of_care: {2026-07: 2_450, 2026-08: 2_450, 2026-09: 2_500}
+        pa_medicaid_ltss_mno_health_insurance_premiums: {2026-03: 400}
+        medicaid_ltss_medically_needy_expenses: {2026-06: 400}
+      wy_r46_jan1_turns22_dec_cont_pass:
+        # P2 #4: Born Jan 1, 2005 -> attains age 22 on Dec 31, 2026; continuing IMD resident
+        # retains SPECIAL_INCOME for Dec 1-30 partial month and becomes UNMODELED in Jan 2027.
+        birth_year: {2026: 2005, 2027: 2005}
+        social_security_birth_month: {2026: 1, 2027: 1}
+        social_security_birth_day: {2026: 1, 2027: 1}
+        is_ssi_disabled: {2026: true, 2027: true}
+        wy_medicaid_ltss_is_state_hospital_inpatient: {2026-12: true, 2027-01: true}
+        wy_medicaid_ltss_imd_continuing_from_before_age_21: {2026-12: true, 2027-01: true}
+        medicaid_ltss_setting: {2026-12: INSTITUTIONAL, 2027-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-12: NONE, 2027-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-12: 1, 2027-01: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-12: 2_000, 2027-01: 2_000}
+      wy_r46_state_hosp_qit_barred_fail:
+        # P2 #5: Qualifying 21yo State Hospital continuation resident with $4,000 gross + $1,500 Miller Trust deposit
+        # (State Hospital flag alone, no generic hospital flag): Wyoming ch. 18 § 8(c)(iii) bars Miller Trust -> $4,000 > $2,982 FAIL.
+        age: {2026: 21}
+        is_ssi_disabled: {2026: true}
+        wy_medicaid_ltss_is_state_hospital_inpatient: {2026-07: true}
+        wy_medicaid_ltss_imd_continuing_from_before_age_21: {2026-07: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 4_000}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-07: 1_500}
+    marital_units:
+      m1: {members: [pa_r46_overlap_jul_qual_sep_oct_fail]}
+      m2: {members: [pa_r46_earliest_filing_jun_in_aug_sep_fail]}
+      m3: {members: [wy_r46_jan1_turns22_dec_cont_pass]}
+      m4: {members: [wy_r46_state_hosp_qit_barred_fail]}
+    households:
+      h_pa: {members: [pa_r46_overlap_jul_qual_sep_oct_fail, pa_r46_earliest_filing_jun_in_aug_sep_fail], state_code: {2026: PA}}
+      h_wy: {members: [wy_r46_jan1_turns22_dec_cont_pass, wy_r46_state_hosp_qit_barred_fail], state_code: {2026: WY, 2027: WY}}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-12: [UNMODELED, UNMODELED, SPECIAL_INCOME, UNMODELED]
+      2027-01: [UNMODELED, UNMODELED, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-07: [false, false, false, false]
+      2026-08: [false, true, false, false]
+      2026-09: [true, false, false, false]
+      2026-10: [false, false, false, false]
+    is_medicaid_ltss_income_eligible:
+      2026-07: [true, false, false, false]
+      2026-08: [true, true, false, false]
+      2026-09: [true, false, false, false]
+      2026-10: [false, false, false, false]
+      2026-12: [false, false, true, false]
+      2027-01: [false, false, false, false]

@@ -242,14 +242,22 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
 
         hospital_no_qit = (
-            (state == state.possible_values.TN)
-            | (state == state.possible_values.MS)
-            | (state == state.possible_values.WY)
-            | (
-                (state == state.possible_values.SC)
-                & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
+            (
+                (state == state.possible_values.TN)
+                | (state == state.possible_values.MS)
+                | (state == state.possible_values.WY)
+                | (
+                    (state == state.possible_values.SC)
+                    & person(
+                        "sc_medicaid_ltss_is_acute_care_only_hospital_stay", period
+                    )
+                )
             )
-        ) & ltss_is_hospital_inpatient_at(person, period, parameters)
+            & ltss_is_hospital_inpatient_at(person, period, parameters)
+        ) | (
+            (state == state.possible_values.WY)
+            & person("wy_medicaid_ltss_is_state_hospital_inpatient", period)
+        )
         wy_hospice_no_qit = (state == state.possible_values.WY) & person(
             "wy_medicaid_ltss_is_hospice", period
         )

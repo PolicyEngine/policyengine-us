@@ -13801,7 +13801,90 @@ def test_batch8_round33_regressions():
             _ltss_set_r44(rest_r45_u.populations["person"], _p6_r44).decode_to_str()
         ) == ["UNKNOWN", "HCBS"]
 
+    # Round-46 P2 #3: Dated March-only premium formula reverted by April (at $3,180
+    # July balance requiring BOTH March $400 premium & June $400 bill) -> Jul True, Aug False.
+    class _PaDatedMarOnlyPremR46(Reform):
+        def apply(self):
+            class pa_medicaid_ltss_mno_health_insurance_premiums(Variable):
+                def formula_2026_03_01(person, period, parameters):
+                    return person.empty_array() + 400.0
+
+                def formula_2026_04_01(person, period, parameters):
+                    return person.empty_array()
+
+            self.update_variable(pa_medicaid_ltss_mno_health_insurance_premiums)
+
+    sim_r46_dated_prem = Simulation(
+        reform=_PaDatedMarOnlyPremR46,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "pa_medicaid_ltss_mno_application_month_offset": {
+                        "2026-07": 1,
+                        "2026-08": 0,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 3_000.0,
+                        "2026-08": 3_000.0,
+                    },
+                    "medicaid_ltss_cost_of_care": {
+                        "2026-07": 2_450.0,
+                        "2026-08": 2_500.0,
+                    },
+                    "medicaid_ltss_medically_needy_expenses": {"2026-06": 400.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert bool(
+        sim_r46_dated_prem.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0]
+    )
+    assert not bool(
+        sim_r46_dated_prem.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0]
+    )
+
+    # Round-46 P2 #6: Deleting June settings on mutable parent must NOT fail with
+    # ReadOnlySimulationError when a child branch is read-only.
+    sim_r46_ro_par = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_setting": {"2026-06": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-06": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-06": 1},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        }
+    )
+    ch_r46_ro = sim_r46_ro_par.get_branch("ch_r46_ro")
+    ch_r46_ro.make_read_only()
+    sim_r46_ro_par.get_holder("medicaid_ltss_setting").delete_arrays(
+        "2026-06", branch_name="default"
+    )
+    assert list(
+        _ltss_set_r44(ch_r46_ro.populations["person"], _p6_r44).decode_to_str()
+    ) == ["INSTITUTIONAL"]
+
     del (
+        sim_r46_dated_prem,
+        sim_r46_ro_par,
+        ch_r46_ro,
         sim_r40_span,
         sim_r40_cl,
         sim_r40_end,

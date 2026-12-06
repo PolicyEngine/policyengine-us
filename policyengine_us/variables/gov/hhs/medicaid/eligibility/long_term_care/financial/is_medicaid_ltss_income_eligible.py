@@ -2942,9 +2942,7 @@ class is_medicaid_ltss_income_eligible(Variable):
 
                     _pa_any_exp_reformed = any(
                         pa_tbs is not None
-                        and _is_var_reformed(
-                            pa_tbs, _vn_pa, period_obj=win_start_period
-                        )
+                        and _is_var_reformed(pa_tbs, _vn_pa, period_obj=None)
                         for _vn_pa in (
                             "pa_medicaid_ltss_mno_health_insurance_premiums",
                             "pa_medicaid_ltss_mno_noncovered_medical_expenses",
@@ -3114,11 +3112,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 and _q_cur.start >= period.start
                             ):
                                 break
-                            _q_upper_bound = (
-                                period.start
-                                if _q_cur == win_start_period
-                                else win_start_period.start
-                            )
+                            _q_upper_bound = period.start
                             if _pa_set_has_formula or any(
                                 pp.contains(_q_cur.offset(_sk, "month"))
                                 for _sk in range(6)
@@ -3181,11 +3175,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                             _q_other_start = win_mask & (~_q_is_start)
                             _q_qual_month_for_ac = {}
                             if np.any(_q_other_start):
-                                _q_scan_cap = (
-                                    period.start
-                                    if _q_same_start
-                                    else win_start_period.start
-                                )
+                                _q_scan_cap = period.start
                                 for _ak in range(1, 6):
                                     _ap = _q_p.offset(_ak, "month")
                                     if _ap.start >= _q_scan_cap:
@@ -3507,7 +3497,6 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     _qm_filing_ord = _qm_ord - _qm_a_off
                                     _has_retro_a = (
                                         _q_row_m
-                                        & (~_q_app_locked)
                                         & (_qm_b_off == _qk_a)
                                         & (_qm_a_off >= 0)
                                         & (_qm_filing_ord < _cur_app_ord_pa)
@@ -3515,7 +3504,11 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     if np.any(_has_retro_a):
                                         _q_app_ord = np.where(
                                             _has_retro_a,
-                                            _qm_filing_ord,
+                                            np.where(
+                                                _q_app_locked,
+                                                np.minimum(_q_app_ord, _qm_filing_ord),
+                                                _qm_filing_ord,
+                                            ),
                                             _q_app_ord,
                                         )
                                         _q_app_locked = _q_app_locked | _has_retro_a
