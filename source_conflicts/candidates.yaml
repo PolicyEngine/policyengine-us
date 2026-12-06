@@ -5087,6 +5087,35 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows the state release; verify concurrent applicability during October 2022-September 2023.
+- id: us-il:tanf-october-2026-four-child-payment-level
+  program: tanf
+  years:
+    from: 2026
+    to: 2027
+    type: calendar
+  question: What is the monthly October 2026 TANF payment level for an assistance unit with four children and no adult recipients?
+  sources:
+  - kind: instructions
+    citation: IDHS MR 26.25, New Payment Levels
+    url: https://www.dhs.state.il.us/page.aspx?item=177396
+  - kind: manual
+    citation: IDHS WAG 25-03-02 (3), TANF Payment Levels
+    url: https://www.dhs.state.il.us/page.aspx?item=138862
+  - kind: instructions
+    citation: IDHS Table of Monthly Allowances, Child-only, effective October 1, 2026
+    url: https://www.dhs.state.il.us/page.aspx?item=12673
+  readings:
+    release: MR 26.25 and WAG 25-03-02 (3) publish $722, consistent with 75% of the $963 adult-and-child level rounded to the nearest dollar.
+    allowances: The October 2026 Table of Monthly Allowances lists $702.
+  example: A four-child unit with no countable income receives $722 under the release or $702 under the Table of Monthly Allowances.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/il/dhs/tanf/il_tanf_payment_level_for_grant_calculation.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11389
+  state: unreviewed
+
 - id: us-in:claim-of-right-federal-deduction-eligibility
   program: income-tax
   years:

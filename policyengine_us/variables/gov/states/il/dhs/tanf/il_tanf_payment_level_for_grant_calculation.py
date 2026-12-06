@@ -10,7 +10,11 @@ class il_tanf_payment_level_for_grant_calculation(Variable):
     label = "Illinois Temporary Assistance for Needy Families (TANF) payment level for grant calculation"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.251"
+    reference = (
+        # 89 Ill. Adm. Code 112.251
+        "https://www.dhs.state.il.us/page.aspx?item=177396",
+        "https://www.dhs.state.il.us/page.aspx?item=138862",
+    )
     defined_for = StateCode.IL
 
     def formula(spm_unit, period, parameters):
@@ -49,13 +53,25 @@ class il_tanf_payment_level_for_grant_calculation(Variable):
         base_payment = p.rate * fpg
         parent_only_payment = p.parent_only_rate * base_payment
         child_only_payment = p.child_only_rate * base_payment
+        published_payment = p.initial_eligibility_amount.calc(unit_size)
+        has_published_payment = published_payment > 0
+        enrolled = spm_unit("is_tanf_enrolled", period)
+        adult_and_child_payment = where(
+            enrolled & has_published_payment, published_payment, base_payment
+        )
+        # MR 26.25 publishes child-only levels as 75% of the published
+        # adult-and-child levels, rounded to the nearest dollar.
+        published_child_only = np.floor(p.child_only_rate * published_payment + 0.5)
+        child_only_payment = where(
+            has_published_payment, published_child_only, child_only_payment
+        )
 
         return select(
             [parent_only, child_only, parent_and_child_present],
             [
                 parent_only_payment,
                 child_only_payment,
-                base_payment,
+                adult_and_child_payment,
             ],
             default=0,
         )
