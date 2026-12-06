@@ -1,3 +1,10 @@
+## [2.171.0] - 2026-12-06
+
+### Added
+
+- Maryland EITC tests for childless filers from 2023, when the $530 cap no longer applies.
+
+
 ## [2.170.0] - 2026-12-06
 
 ### Added
