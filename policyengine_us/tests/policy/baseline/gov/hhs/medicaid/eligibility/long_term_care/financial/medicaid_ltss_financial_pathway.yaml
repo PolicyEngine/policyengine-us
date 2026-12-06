@@ -2836,7 +2836,7 @@
       - INSTITUTIONAL_MEDICALLY_NEEDY
       - UNMODELED
 
-- name: Batch 13 Round 3 — MA under-18 parental deeming in separation month (130 CMR 520.002(B)(3)), MO pre-entitlement SSDI gate, and UT/ND July 20 1961 65th-birthday month routing.
+- name: Batch 13 Round 3 — MA under-18 separation month statute-first (M.G.L. c. 118E § 25 overrides 130 CMR 520.002(B)(3)), MO pre-entitlement SSDI gate, and UT/ND July 20 1961 65th-birthday month routing.
   period: 2026-07
   input:
     people:
@@ -2932,7 +2932,7 @@
       h10: {members: [nd_jul20_bday65], state_code: {2026: ND}}
   output:
     medicaid_ltss_financial_pathway:
-      - UNMODELED
+      - INSTITUTIONAL_MEDICALLY_NEEDY
       - INSTITUTIONAL_MEDICALLY_NEEDY
       - UNMODELED
       - INSTITUTIONAL_MEDICALLY_NEEDY

@@ -448,8 +448,27 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
 
     has_sit_monthly_only = np.zeros(n_p, dtype=bool)
     has_sit_cal_this_yr = np.zeros(n_p, dtype=bool)
+    mo_phys_slots_vis = set()
+    sit_year_slots = set()
     pids = list(getattr(person, "ids", ()))
     if ssdi_by_pid and len(pids) == n_p:
+        for pid in pids:
+            ssdi_spec_y = ssdi_by_pid.get(pid)
+            if not isinstance(ssdi_spec_y, dict):
+                continue
+            for ky_raw, vy_raw in ssdi_spec_y.items():
+                if vy_raw is None:
+                    continue
+                try:
+                    py_k = pe_periods.period(str(ky_raw))
+                except Exception:
+                    continue
+                if py_k.unit == pe_periods.YEAR and py_k not in deleted_ssdi_ps:
+                    try:
+                        sit_year_slots.add(ssdi_h._storage_period(py_k))
+                    except Exception:
+                        sit_year_slots.add(py_k)
+        gen_roll_ctor = getattr(sim, "_ltss_ssdi_genuine_rolling", None)
         for i_p, pid in enumerate(pids):
             ssdi_spec = ssdi_by_pid.get(pid)
             if not isinstance(ssdi_spec, dict):
@@ -463,12 +482,13 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
                     continue
                 if p_k.unit == pe_periods.MONTH:
                     has_sit_monthly_only[i_p] = True
-                elif (
-                    p_k.unit == pe_periods.YEAR
-                    and p_k.start == p_k.this_year.start
-                    and p_k.start <= year.start
-                    and p_k.stop >= year.stop
-                ):
+                    p_mo_store = pe_periods.Period((pe_periods.YEAR, p_k.start, 1))
+                    if p_mo_store not in sit_year_slots and not (
+                        isinstance(gen_roll_ctor, set)
+                        and any((rb, p_mo_store) in gen_roll_ctor for rb in vis_bns)
+                    ):
+                        mo_phys_slots_vis.add(p_mo_store)
+                elif p_k.unit == pe_periods.YEAR and p_k.start <= year.stop:
                     has_sit_cal_this_yr[i_p] = True
                 is_del_pk = (
                     p_k in deleted_ssdi_ps
@@ -541,7 +561,6 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
         if getattr(sim, "_ltss_ssdi_fork_initialized", False)
         else list(reversed(anc_chain))
     )
-    mo_phys_slots_vis = set()
     for s_obj in _exact_src_objs:
         # Mark any physical rolling-year slots created by runtime single-month
         # SSDI writes as already classified so step 3 never leaks an October
@@ -758,6 +777,21 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
                                 gen_val64 = gen_val64 * (v_to / v_from)
                         except Exception:
                             pass
+                # Batch 13 R16 P1 #2: When falling back to reported annual SSDI
+                # (social_security_disability_reported), apply the same SSA
+                # benefit-lever factors used by social_security_disability.py
+                # so reforms (e.g. a 0.5 benefit factor in 2027) are honored.
+                if h_gen is _rep_h_fb:
+                    for _bf_name in (
+                        "social_security_disability_joint_cola_factor",
+                        "social_security_disability_pia_ratio_factor",
+                        "social_security_across_the_board_factor",
+                        "social_security_disability_payable_factor",
+                    ):
+                        if _bf_name in sim.tax_benefit_system.variables:
+                            gen_val64 = gen_val64 * np.asarray(
+                                person(_bf_name, year), dtype=np.float64
+                            )
                 ann_fb = np.where(need_fallback, gen_val64 / 12.0, 0.0)
             else:
                 ann_fb = np.zeros(n_p, dtype=np.float64)
@@ -1044,13 +1078,15 @@ def compute_ltss_month_age(
                 next_ma_raw = ma_h.get_array(p_next_ma, branch_name=branch_name)
                 if next_ma_raw is not None:
                     next_ma64 = np.asarray(next_ma_raw, dtype=np.float64)
-                    next_steps_up = next_ma64 == (ma_arr + 1.0)
+                    next_steps_up = np.floor(next_ma64) == (np.floor(ma_arr) + 1.0)
             prev_same_midmonth = np.zeros(n_p, dtype=bool)
             if p_prev_ma in ma_in_ps_set:
                 prev_ma_raw = ma_h.get_array(p_prev_ma, branch_name=branch_name)
                 if prev_ma_raw is not None:
                     prev_ma64 = np.asarray(prev_ma_raw, dtype=np.float64)
-                    prev_same_midmonth = (prev_ma64 == ma_arr) & (bd_arr > 1)
+                    prev_same_midmonth = (np.floor(prev_ma64) == np.floor(ma_arr)) & (
+                        bd_arr > 1
+                    )
             bump_ma = (
                 row_has_ma
                 & (~has_supplied_ann)
@@ -1058,7 +1094,7 @@ def compute_ltss_month_age(
                 & (cur_mo == bm_arr)
                 & (next_steps_up | prev_same_midmonth)
             )
-            ma_cal_arr = np.where(bump_ma, ma_arr + 1.0, ma_arr)
+            ma_cal_arr = np.where(bump_ma, np.floor(ma_arr) + 1.0, ma_arr)
         use_ma_row = row_has_ma & (
             ~(calendar_month_attainment & has_bm & has_supplied_ann)
         )

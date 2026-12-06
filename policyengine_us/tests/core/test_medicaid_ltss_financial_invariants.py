@@ -13691,6 +13691,113 @@ def test_batch13_ma_mn_mo_invariants():
             ) == pytest.approx(_r15_base27, abs=0.02)
         del sim_r15_ann
 
+    # Round-16 P1 #1-#4: Constructor annual+monthly SSDI carryover, reported
+    # SSDI benefit-factor reform with runtime monthly override, and snapshot
+    # export/reload for constructor-only monthly SSDI and independent rolling-
+    # year reported SSDI.
+    sim_r16_ctor = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {2026: 60},
+                    "social_security_disability": {2026: 12_000.0, "2026-10": 2_000.0},
+                }
+            },
+            "marital_units": {"m1": {"members": ["p1"]}},
+            "households": {"h1": {"members": ["p1"], "state_code": {2026: "MN"}}},
+        }
+    )
+    assert float(
+        sim_r16_ctor.calculate("medicaid_ltss_individual_countable_income", "2026-10")[
+            0
+        ]
+    ) == pytest.approx(2_000.0, abs=0.01)
+    for _r16_m in ("2027-01", "2027-09", "2027-10"):
+        assert float(
+            sim_r16_ctor.calculate("medicaid_ltss_individual_countable_income", _r16_m)[
+                0
+            ]
+        ) == pytest.approx(_r15_base27, abs=0.02)
+    del sim_r16_ctor
+
+    ref_r16_bf = Reform.from_dict(
+        {
+            "gov.contrib.ssa.benefit_levers.across_the_board.rate": {
+                "2027-01-01.2100-12-31": -0.5
+            },
+            "gov.contrib.ssa.benefit_levers.across_the_board.start_year": {
+                "2027-01-01.2100-12-31": 2027
+            },
+        },
+        country_id="us",
+    )
+    sim_r16_bf = Simulation(
+        reform=ref_r16_bf,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {2026: 60},
+                    "social_security_disability_reported": {2026: 12_000.0},
+                }
+            },
+            "marital_units": {"m1": {"members": ["p1"]}},
+            "households": {"h1": {"members": ["p1"], "state_code": {2026: "MN"}}},
+        },
+    )
+    sim_r16_bf.set_input("social_security_disability", "2026-10", [2_000.0])
+    assert float(
+        sim_r16_bf.calculate("medicaid_ltss_individual_countable_income", "2027-01")[0]
+    ) == pytest.approx(_r15_base27 * 0.5, abs=0.02)
+    del sim_r16_bf
+
+    from policyengine_us.tools.social_security_inputs import (
+        export_source_inputs,
+        reload_source_inputs,
+    )
+
+    sim_r16_mo = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {2026: 60},
+                    "social_security_disability": {"2026-10": 2_000.0},
+                }
+            },
+            "marital_units": {"m1": {"members": ["p1"]}},
+            "households": {"h1": {"members": ["p1"], "state_code": {2026: "MN"}}},
+        }
+    )
+    sim_r16_mo_rel = reload_source_inputs(export_source_inputs(sim_r16_mo))
+    assert [
+        float(
+            sim_r16_mo_rel.calculate("medicaid_ltss_individual_countable_income", _m)[0]
+        )
+        for _m in ("2026-10", "2026-11", "2027-10")
+    ] == pytest.approx([2_000.0, 0.0, 0.0], abs=0.01)
+    del sim_r16_mo, sim_r16_mo_rel
+
+    sim_r16_roll = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {2026: 60},
+                    "social_security_disability_reported": {"year:2026-10": 12_000.0},
+                }
+            },
+            "marital_units": {"m1": {"members": ["p1"]}},
+            "households": {"h1": {"members": ["p1"], "state_code": {2026: "MN"}}},
+        }
+    )
+    sim_r16_roll.set_input("social_security_disability", "2026-10", [2_000.0])
+    sim_r16_roll_rel = reload_source_inputs(export_source_inputs(sim_r16_roll))
+    for _r16_m in ("2027-01", "2027-09", "2027-10"):
+        assert float(
+            sim_r16_roll_rel.calculate(
+                "medicaid_ltss_individual_countable_income", _r16_m
+            )[0]
+        ) == pytest.approx(_r15_base27, abs=0.02)
+    del sim_r16_roll, sim_r16_roll_rel
+
     del (
         sim_r13_rew,
         sim_r13_mo_old,

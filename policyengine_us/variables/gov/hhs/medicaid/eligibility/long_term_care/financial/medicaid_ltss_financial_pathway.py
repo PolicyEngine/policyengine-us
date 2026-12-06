@@ -1382,23 +1382,28 @@ class medicaid_ltss_financial_pathway(Variable):
             | (person("is_pregnant", period.this_year) & (ltss_month_age < 65))
             | ma_ssi_cat
         )
-        # 130 CMR 520.002(B)(3): unmarried minors under age 18 in the month of
-        # separation from the parental home remain subject to parental income
-        # and asset deeming (modeled fail-closed UNMODELED only when explicitly
-        # flagged as the separation month, never merely for sharing a facility
-        # household with unrelated adults).
+        # M.G.L. c. 118E § 25 (statute-first; conflict
+        # us-ma:medicaid-ltss-separation-month-parental-deeming): for a child
+        # under age 18 who does not live with his or her parents (including in
+        # the calendar month of institutional separation), only income and
+        # assets actually contributed by the parent are counted, overriding
+        # 130 CMR 520.002(B)(3)'s separation-month parental deeming rule.
         ma_unmodeled_entry_month_minor = np.zeros_like(aged_blind_disabled, dtype=bool)
-        if np.any(state == states.MA):
-            ma_minor_lt18 = (
-                (state == states.MA)
-                & (ltss_month_age < 18)
-                & (person.marital_unit.nb_persons() == 1)
+        # MO CMS SHO 25-001 Q16 (p. 24) & Approved § 209(b) SPA MO-23-0030
+        # (p. 10): an active 12-month Continuous Eligibility for Children (CEC)
+        # window preserves Missouri institutional categorical coverage even if
+        # disability status changes mid-window (Batch 13 R16 P1 #10).
+        mo_cec_categorical = np.zeros_like(aged_blind_disabled, dtype=bool)
+        if np.any((state == states.MO) & institutional & (~b9_effective_abd)):
+            from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.is_medicaid_ltss_income_eligible import (
+                mo_child_has_active_cec,
             )
-            ma_sep_flag = np.asarray(
-                person("ma_medicaid_ltss_is_month_of_separation_from_parents", period),
-                dtype=bool,
+
+            mo_cec_categorical = (
+                (state == states.MO)
+                & institutional
+                & mo_child_has_active_cec(person, period, parameters)
             )
-            ma_unmodeled_entry_month_minor = ma_minor_lt18 & ma_sep_flag
         # MO DSS MHABD Manual § 0815.065.00: disabled minors under age 18
         # expected to stay <= 30 days in an NF or ICF/IID are treated as living
         # with their parents and subject to parental income and resource
@@ -1419,7 +1424,7 @@ class medicaid_ltss_financial_pathway(Variable):
             & person.marital_unit("mo_medicaid_ltss_spouses_share_same_room", period)
         )
         medically_needy_modeled_setting = (
-            (b9_effective_abd | ma_non_abd_categorical)
+            (b9_effective_abd | ma_non_abd_categorical | mo_cec_categorical)
             & (
                 (assistance_unit_size == 1)
                 | (

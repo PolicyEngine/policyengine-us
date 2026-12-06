@@ -22845,3 +22845,28 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11808
   state: ruled
   note: CMS-approved Medicaid State Plan Amendment MO-24-0001 section B.1 (p. 8, ending CEC on the last day of the 19th-birthday month) governs over the conflicting sub-regulatory sentence in MO DSS Manual section 1805.070.00 (ending CEC at 11:59 pm the day before the 19th birthday).
+- id: us-ma:medicaid-ltss-separation-month-parental-deeming
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For an institutionalized Massachusetts Medicaid applicant under age 18 who does not live with his or her parents during the calendar month of separation, are only actual parental contributions counted under Mass. Gen. Laws ch. 118E, section 25, or are parental income and assets deemed available through the end of the separation month under 130 CMR 520.002(B)(3)?
+  sources:
+  - kind: statute
+    citation: Mass. Gen. Laws ch. 118E, section 25 (counting only actually contributed parental income and assets for a minor under 18 who does not live with parents)
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter118E/Section25
+  - kind: regulation
+    citation: 130 CMR 520.002(B)(3) (considering parental income and assets available through the end of the calendar month of separation for an institutionalized child under 18)
+    url: https://www.sec.state.ma.us/reg_pub/pdf/100/130520.pdf
+  readings:
+    statute: Mass. Gen. Laws ch. 118E, section 25 provides that the income and assets of any Medicaid applicant or recipient under 18 who does not live with his or her parents shall include only the income and assets actually contributed by the parent, without deeming uncontributed parental income or assets in the separation month.
+    other: 130 CMR 520.002(B)(3) states that when a child under age 18 lives in a medical institution, parental income and assets are considered available through the end of the calendar month of separation.
+  example: An institutionalized 17-year-old MassHealth applicant living away from both parents with $0 parental contributions and ma_medicaid_ltss_is_month_of_separation_from_parents=true enters INSTITUTIONAL_MEDICALLY_NEEDY under Mass. Gen. Laws ch. 118E, section 25, whereas 130 CMR 520.002(B)(3) would deem unmodeled parental income and assets in the separation month.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11808
+  state: ruled
+  note: Massachusetts statute (Mass. Gen. Laws ch. 118E, section 25) governs over 130 CMR 520.002(B)(3); institutionalized minors under 18 living away from parents are not barred or subjected to parental deeming in the separation month beyond actual parental contributions.
