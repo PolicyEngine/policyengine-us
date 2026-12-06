@@ -1,3 +1,10 @@
+## [2.168.2] - 2026-12-06
+
+### Changed
+
+- Move the WIC infant and child age limits and the six-month postpartum period into parameters.
+
+
 ## [2.168.1] - 2026-12-06
 
 ### Fixed
