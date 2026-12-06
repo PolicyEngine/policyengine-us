@@ -124,10 +124,23 @@ def _mo_pre2026_month_qual_and_surplus(person, p_m, parameters, branch_name="def
     ov_e_m = np.asarray(
         person("medicaid_ltss_gross_earned_income_override", p_m), dtype=np.float64
     )
+    from policyengine_us.tools.ltss_mn_inputs import resolve_ssdi_monthly_amount64
+
     ann_u_m = np.maximum(
         np.asarray(person("ssi_unearned_income", p_m.this_year), dtype=np.float64),
         0.0,
     ) / float(MONTHS_IN_YEAR)
+    # Honor monthly SSDI overrides in pre-2026 historical MO months (e.g.,
+    # December 2025 $6,100 monthly SSDI) instead of reading only annual
+    # ssi_unearned_income / 12 (Batch 13 R15 P1 #6).
+    ann_ssdi_m = np.maximum(
+        np.asarray(
+            person("social_security_disability", p_m.this_year), dtype=np.float64
+        ),
+        0.0,
+    ) / float(MONTHS_IN_YEAR)
+    eff_ssdi_m = resolve_ssdi_monthly_amount64(person, p_m, branch_name=branch_name)
+    ann_u_m = np.maximum(ann_u_m - ann_ssdi_m + eff_ssdi_m, 0.0)
     ann_e_m = np.maximum(
         np.asarray(person("ssi_earned_income", p_m.this_year), dtype=np.float64),
         0.0,
@@ -284,8 +297,11 @@ def mo_child_has_active_cec(person, period, parameters):
         calendar_month_attainment=True,
     )
     # Approved SPA MO-24-0001 § B.1 (p. 8): CEC extends through the last day
-    # of the calendar month in which the child turns 19.
-    cec_age_ok = (cur_age < 19) | ((cur_age == 19) & (prev_age_cur < 19))
+    # of the calendar month in which the child turns 19 (including fractional
+    # monthly_age such as 18.95 -> 19.04 -> 19.12 — Batch 13 R15 P1 #8).
+    cec_age_ok = (cur_age < 19) | (
+        (cur_age >= 19) & (cur_age < 20) & (prev_age_cur < 19)
+    )
     cand = (state == states.MO) & (setting == settings.INSTITUTIONAL) & cec_age_ok
     if not np.any(cand):
         return np.zeros(person.count, dtype=bool)
@@ -331,7 +347,12 @@ def mo_child_has_active_cec(person, period, parameters):
         need_q = step_act & (~in_win)
         new_q = np.zeros(person.count, dtype=bool)
         if np.any(need_q):
-            if p_m.start.year < 2026:
+            # Approved SPA MO-24-0001 & 42 U.S.C. § 1396a(e)(12) (CAA 2023
+            # § 5112) took effect January 1, 2024; never open a CEC window in
+            # pre-2024 months (Batch 13 R15 P1 #7).
+            if p_m.start.year < 2024:
+                new_q = np.zeros(person.count, dtype=bool)
+            elif p_m.start.year < 2026:
                 pre_q, _, _ = _mo_pre2026_month_qual_and_surplus(
                     person, p_m, parameters, branch_name=bn
                 )
@@ -4508,7 +4529,7 @@ class is_medicaid_ltss_income_eligible(Variable):
             np.where(
                 ma_wh_in64 >= 0.0,
                 np.minimum(ma_wh_in64, cur_mn_earned64),
-                ma_default_fica64,
+                np.minimum(ma_default_fica64, cur_mn_earned64),
             ),
             0.0,
         )
@@ -4656,11 +4677,23 @@ class is_medicaid_ltss_income_eligible(Variable):
             _mn_va_child = _mn_unmarried & (
                 (_mn_m_age < 18) | ((_mn_m_age < 23) & _mn_enrolled) | _mn_helpless
             )
+            from policyengine_us.variables.household.demographic.person._parent_links import (
+                _parent_indices as _mn_parent_indices,
+                has_parent_ids as _mn_has_parent_ids,
+            )
+
+            # 38 U.S.C. § 101(4)(A): only treat a tax-unit dependent as a VA
+            # child of the tax-unit head/spouse when the child does NOT already
+            # carry explicit parent_1_id/parent_2_id identifying other parents
+            # (e.g., a 12-year-old dependent niece whose parent IDs point to
+            # other people is NOT the veteran's VA child — Batch 13 R15 P1 #5).
+            _mn_child_has_pids = _mn_has_parent_ids(person, period.this_year)
             _mn_tu_dep_child = (
                 np.asarray(
                     person("is_tax_unit_dependent", period.this_year), dtype=bool
                 )
                 & _mn_va_child
+                & (~_mn_child_has_pids)
             )
             _mn_is_tu_parent = np.asarray(
                 person("is_tax_unit_head", period.this_year), dtype=bool
@@ -4674,10 +4707,6 @@ class is_medicaid_ltss_income_eligible(Variable):
             # linked co-resident count when either unenumerated children exist
             # outside the household member array or an unlinked co-resident
             # member satisfies `_mn_va_child`.
-            from policyengine_us.variables.household.demographic.person._parent_links import (
-                _parent_indices as _mn_parent_indices,
-                has_parent_ids as _mn_has_parent_ids,
-            )
 
             _mn_linked_all = linked_child_count(person, period.this_year)
             _mn_own_ch = np.asarray(
@@ -5358,7 +5387,7 @@ class is_medicaid_ltss_income_eligible(Variable):
             calendar_month_attainment=True,
         )
         mo_cec_age_ok = (_mo_cur_age_cal < 19) | (
-            (_mo_cur_age_cal == 19) & (_mo_prev_age_cur < 19)
+            (_mo_cur_age_cal >= 19) & (_mo_cur_age_cal < 20) & (_mo_prev_age_cur < 19)
         )
         mo_cec_child = (
             (state == states.MO)
@@ -5439,6 +5468,10 @@ class is_medicaid_ltss_income_eligible(Variable):
                 if not np.any(_step_active):
                     continue
                 _p_mo = period.offset(-_mo_off, "month")
+                # Approved SPA MO-24-0001 & 42 U.S.C. § 1396a(e)(12) took
+                # effect January 1, 2024; never open a CEC window prior to 2024.
+                if _p_mo.start.year < 2024:
+                    continue
                 _in_existing_win = _step_active & (cec_rem_mo > 0)
                 if _p_mo.start.year < 2026:
                     _pre_q_mo, _p_mo_surplus, _prev_mid = (

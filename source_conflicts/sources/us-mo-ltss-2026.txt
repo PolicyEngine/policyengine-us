@@ -74,3 +74,16 @@ Section D. More Restrictive Requirements with Respect to Income, Item 5 (p. 8):
 
 === MO DSS Family MO HealthNet MAGI Manual § 1805.070.00 (Continuous Eligibility for Children, IM-22 April 11, 2024, verbatim) ===
 "Effective January 1, 2024 all children active on MO HealthNet (MHN) have continuous eligibility at their current level of care (LOC) or better until the household is due for an annual renewal. At the annual renewal, staff will make a new eligibility determination and a new CEC period will begin if the child remains eligible. Children are defined as being under 19 years of age. A child’s CEC period ends at 11:59 pm the day before the child’s 19th birthday."
+
+=== Approved SPA MO-24-0001 § B.1 (p. 8, Approval Date 03/15/2024, Effective Date 1/1/2024, verbatim) ===
+"B. Mandatory Continuous Eligibility for Children
+The state provides continuous eligibility to all children under age 19 and that :
+1. The continuous eligibility period begins on the effective date of the child's most recent determination or redetermination of eligibility, and ends the last day of the earlier of the following periods :
+a. The month that the child turns 19 years old;
+b. 12 months .
+2. Continuous eligibility is provided to children eligible under all mandatory and optional eligibility groups (excluding Medically Needy) who would otherwise lose eligibility because of any change in circumstances, unless :
+a. The child dies;
+b. The child or the child 's representative voluntarily requests a termination of the child's eligibility;
+c. The child ceases to be a resident of the state ;
+d. The Medicaid agency determines that eligibility was determined incorrectly at the most recent determination or redetermination of eligibility because of agency error or fraud, abuse, or perjury attributed to the child or the child's representative ; or
+e. The child attains the maximum age specified in B."

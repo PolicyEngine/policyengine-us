@@ -316,6 +316,17 @@ class medicaid_ltss_individual_countable_income(Variable):
                             )
                     return tot
                 return val
+            if (
+                var_name == "social_security_disability"
+                and getattr(person, "simulation", None) is not None
+            ):
+                from policyengine_us.tools.ltss_mn_inputs import (
+                    resolve_ssdi_monthly_amount64,
+                )
+
+                return resolve_ssdi_monthly_amount64(
+                    person, period, branch_name=branch_name
+                ) * float(MONTHS_IN_YEAR)
             val = recover_fn(person(var_name, year))
             if _has_direct_input(var_name, year) or not _is_unmodified_baseline(
                 var_name, year

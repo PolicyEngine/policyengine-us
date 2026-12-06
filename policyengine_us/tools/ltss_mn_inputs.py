@@ -652,11 +652,11 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
     _latest_non_mo_start = (
         max(p_in.start for p_in in _non_mo_phys_le_yr) if _non_mo_phys_le_yr else None
     )
-    _mo_phys_blocks_fb = bool(_mo_phys_le_yr) and (
+    _mo_phys_shadows_ssdi = bool(_mo_phys_le_yr) and (
         _latest_non_mo_start is None
         or max(mp.start for mp in _mo_phys_le_yr) >= _latest_non_mo_start
     )
-    has_indep_rep_this_yr = np.zeros(n_p, dtype=bool)
+    has_indep_rep_le_yr = np.zeros(n_p, dtype=bool)
     sit_ppl_rep = (
         (getattr(sim, "situation_input", None) or {}).get("people", {})
         if isinstance(getattr(sim, "situation_input", None), dict)
@@ -676,11 +676,11 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
                         pr_k = pe_periods.period(str(kr_raw))
                     except Exception:
                         continue
-                    if pr_k.start <= year.start and pr_k.stop >= year.stop:
-                        has_indep_rep_this_yr[i_r] = True
+                    if pr_k.start <= year.stop:
+                        has_indep_rep_le_yr[i_r] = True
                         break
             elif rep_spec is not None:
-                has_indep_rep_this_yr[i_r] = True
+                has_indep_rep_le_yr[i_r] = True
     for s_obj_r in _exact_src_objs:
         ss_set_r = getattr(s_obj_r, "_ltss_ss_set_inputs", None)
         if isinstance(ss_set_r, set):
@@ -691,26 +691,88 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
                         s_bn_r in vis_bns
                         or getattr(sim, "_ltss_ssdi_fork_initialized", False)
                     )
-                    and s_p_r.start <= year.start
-                    and s_p_r.stop >= year.stop
+                    and s_p_r.start <= year.stop
                 ):
-                    has_indep_rep_this_yr[:] = True
+                    has_indep_rep_le_yr[:] = True
                     break
+    _rep_h_fb = (
+        person.get_holder("social_security_disability_reported")
+        if sim is not None
+        and "social_security_disability_reported" in sim.tax_benefit_system.variables
+        else None
+    )
+    _rep_in_ps_le_yr = (
+        [
+            p_r
+            for p_r in _rep_h_fb.get_input_periods(branch_name=branch_name)
+            if p_r.start <= year.stop
+            and p_r not in mo_phys_slots_vis
+            and p_r not in deleted_ssdi_ps
+        ]
+        if _rep_h_fb is not None
+        else []
+    )
+    # Only suppress fallback when NO genuine non-monthly SSDI input and NO
+    # genuine reported annual SSDI input exists on or before `year`
+    # (Batch 13 R15 P1 #2: adding a one-month override such as October 2026
+    # must NEVER erase genuine 2026 annual SSDI uprating into 2027).
+    _has_gen_non_mo_ann = bool(_non_mo_phys_le_yr) or bool(_rep_in_ps_le_yr)
+    _mo_phys_blocks_fb = _mo_phys_shadows_ssdi and (not _has_gen_non_mo_ann)
     suppress_fb = (
-        has_sit_monthly_only & (~has_sit_cal_this_yr) & (~has_indep_rep_this_yr)
-    ) | (((year in deleted_ssdi_ps) | _mo_phys_blocks_fb) & (~has_indep_rep_this_yr))
+        has_sit_monthly_only & (~has_sit_cal_this_yr) & (~has_indep_rep_le_yr)
+    ) | (((year in deleted_ssdi_ps) | _mo_phys_blocks_fb) & (~has_indep_rep_le_yr))
     need_fallback = ~month_mask & ~roll_mask & ~cal_mask & ~suppress_fb
     if np.any(need_fallback):
-        _fb_var = (
-            "social_security_disability_reported"
-            if _mo_phys_blocks_fb
-            else "social_security_disability"
-        )
-        ann_fb = np.where(
-            need_fallback,
-            _rec_cents(person(_fb_var, year)) / 12.0,
-            0.0,
-        )
+        if _mo_phys_shadows_ssdi and _has_gen_non_mo_ann:
+            # Uprate directly from the latest genuine non-monthly SSDI (or
+            # reported SSDI) input so synthetic year:YYYY-MM monthly slots
+            # copied into ssdi_h / rep_h never shadow 2026->2027 uprating.
+            _cand_gen = [(p_i, ssdi_h) for p_i in _non_mo_phys_le_yr] + [
+                (p_r, _rep_h_fb) for p_r in _rep_in_ps_le_yr
+            ]
+            p_gen, h_gen = max(
+                _cand_gen,
+                key=lambda item: (
+                    item[0].start,
+                    item[1] is ssdi_h,
+                ),
+            )
+            gen_arr = h_gen.get_array(p_gen, branch_name=branch_name)
+            if gen_arr is not None:
+                gen_val64 = _rec_cents(gen_arr)
+                if p_gen != year:
+                    rep_v = sim.tax_benefit_system.variables.get(
+                        "social_security_disability_reported"
+                    )
+                    up_path = (
+                        getattr(h_gen.variable, "uprating", None)
+                        or getattr(ssdi_h.variable, "uprating", None)
+                        or (getattr(rep_v, "uprating", None) if rep_v else None)
+                    )
+                    if up_path:
+                        try:
+                            p_up = sim.tax_benefit_system.parameters.get_child(up_path)
+                            v_to = float(p_up(year.start))
+                            v_from = float(p_up(p_gen.start))
+                            if v_from != 0.0:
+                                gen_val64 = gen_val64 * (v_to / v_from)
+                        except Exception:
+                            pass
+                ann_fb = np.where(need_fallback, gen_val64 / 12.0, 0.0)
+            else:
+                ann_fb = np.zeros(n_p, dtype=np.float64)
+        elif _mo_phys_shadows_ssdi:
+            ann_fb = np.where(
+                need_fallback,
+                _rec_cents(person("social_security_disability_reported", year)) / 12.0,
+                0.0,
+            )
+        else:
+            ann_fb = np.where(
+                need_fallback,
+                _rec_cents(person("social_security_disability", year)) / 12.0,
+                0.0,
+            )
     else:
         ann_fb = np.zeros(n_p, dtype=np.float64)
 
@@ -2718,9 +2780,16 @@ def install_ltss_mn_input_hooks():
                     if isinstance(_fc_mo, dict):
                         _fc_mo.clear()
                 return result_mo
-        # Record genuine runtime rolling-year SSDI inputs so deleting a single
-        # month ("2026-10") never deletes an unrelated genuine year:2026-10:1
-        # input (P1-03).
+        result = set_input(
+            holder,
+            period,
+            norm_scalar_arr if norm_scalar_arr is not None else array,
+            branch_name,
+        )
+        # Record genuine runtime rolling-year SSDI inputs AFTER set_input
+        # succeeds so rejected writes (e.g. NaN) never alter slot
+        # classification or promote a monthly slot to a rolling-year benefit
+        # (Batch 13 R15 P1 #1).
         if (
             var_name == "social_security_disability"
             and not in_builder
@@ -2738,12 +2807,6 @@ def install_ltss_mn_input_hooks():
             _mo_slots_clr = getattr(sim, "_ltss_ssdi_monthly_phys_slots", None)
             if isinstance(_mo_slots_clr, set):
                 _mo_slots_clr.discard((branch_name, _p_mo_ssdi))
-        result = set_input(
-            holder,
-            period,
-            norm_scalar_arr if norm_scalar_arr is not None else array,
-            branch_name,
-        )
         # Record runtime set_input calls on individual countable resources AFTER
         # set_input succeeds so rejected writes (e.g. NaN) never verify a spouse
         # (Batch 13 R12 P1 #11).

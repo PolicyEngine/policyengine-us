@@ -1289,8 +1289,50 @@ def export_source_inputs(simulation):
                 group = sources[entity.plural][names[key][int(group_index)]]
                 group.setdefault("members", []).append(names["person"][person_index])
     overrides = {}
+    _sim_bn_exp = getattr(simulation, "branch_name", "default")
+    _synth_ssdi_slots = set()
+    _gen_roll_slots = set()
+    _indep_rep_slots = set()
+    _cur_exp_s = simulation
+    _seen_exp_s = set()
+    while _cur_exp_s is not None and id(_cur_exp_s) not in _seen_exp_s:
+        _seen_exp_s.add(id(_cur_exp_s))
+        _cbn_e = getattr(_cur_exp_s, "branch_name", "default")
+        _ms_e = getattr(_cur_exp_s, "_ltss_ssdi_monthly_phys_slots", None)
+        if isinstance(_ms_e, set):
+            for _mbn, _mp in _ms_e:
+                if _mbn == _cbn_e:
+                    _synth_ssdi_slots.add(_mp)
+        _gr_e = getattr(_cur_exp_s, "_ltss_ssdi_genuine_rolling", None)
+        if isinstance(_gr_e, set):
+            for _gbn, _gp in _gr_e:
+                if _gbn == _cbn_e:
+                    _gen_roll_slots.add(_gp)
+        _ss_set_e = getattr(_cur_exp_s, "_ltss_ss_set_inputs", None)
+        if isinstance(_ss_set_e, set):
+            for _sbn, _svn, _sp in _ss_set_e:
+                if _sbn == _cbn_e and _svn == "social_security_disability_reported":
+                    _indep_rep_slots.add(_sp)
+        _cur_exp_s = getattr(_cur_exp_s, "parent_branch", None) or getattr(
+            _cur_exp_s, "parent", None
+        )
     for name, variable in simulation.tax_benefit_system.variables.items():
         for period in simulation._get_set_input_periods(name):
+            # Never export synthetic physical year:YYYY-MM slots (or their
+            # auto-copied social_security_disability_reported mirrors) created
+            # solely to back a single-month SSDI override (which is exported
+            # below as YYYY-MM from _ltss_ssdi_exact_inputs — Batch 13 R15 P1 #3).
+            if (
+                name
+                in ("social_security_disability", "social_security_disability_reported")
+                and period in _synth_ssdi_slots
+                and period not in _gen_roll_slots
+                and (
+                    name == "social_security_disability"
+                    or period not in _indep_rep_slots
+                )
+            ):
+                continue
             values = simulation._get_recorded_input_array(name, period)
             if values is None:
                 continue
@@ -1334,13 +1376,47 @@ def export_source_inputs(simulation):
                         overrides.setdefault("social_security_disability", {})[
                             str(rec_p)
                         ] = rec_arr
+    _prov_meta = _automatic_reported_metadata(simulation)
+    if isinstance(_prov_meta, dict) and _synth_ssdi_slots:
+        _synth_strs = {
+            str(p_s) for p_s in _synth_ssdi_slots if p_s not in _gen_roll_slots
+        }
+        if _synth_strs:
+            _prov_meta = dict(_prov_meta)
+            if isinstance(_prov_meta.get("public_sources"), list):
+                _prov_meta["public_sources"] = [
+                    ent
+                    for ent in _prov_meta["public_sources"]
+                    if not (
+                        isinstance(ent, dict)
+                        and ent.get("name") == "social_security_disability"
+                        and str(ent.get("period")) in _synth_strs
+                    )
+                ]
+            if isinstance(_prov_meta.get("projected_reported"), dict):
+                _pr_clean = {}
+                for _rk, _rv in _prov_meta["projected_reported"].items():
+                    if _rk == "social_security_disability_reported" and isinstance(
+                        _rv, list
+                    ):
+                        _rv_f = [
+                            x
+                            for x in _rv
+                            if str(x) not in _synth_strs
+                            or str(x) in {str(p_i) for p_i in _indep_rep_slots}
+                        ]
+                        if _rv_f:
+                            _pr_clean[_rk] = _rv_f
+                    else:
+                        _pr_clean[_rk] = _rv
+                _prov_meta["projected_reported"] = _pr_clean
     return json.loads(
         json.dumps(
             {
                 "version": 1,
                 "sources": sources,
                 "overrides": overrides,
-                _PROVENANCE: _automatic_reported_metadata(simulation),
+                _PROVENANCE: _prov_meta,
                 "default_input_period": str(simulation.default_input_period),
                 "default_calculation_period": str(
                     simulation.default_calculation_period

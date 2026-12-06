@@ -13573,7 +13573,132 @@ def test_batch13_ma_mn_mo_invariants():
     assert float(
         sim_r14_jan.calculate("medicaid_ltss_gross_unearned_income", "2026-01")[0]
     ) == pytest.approx(0.0, abs=0.01)
-    del sim_r13_rew, sim_r13_mo_old, sim_r14_ssdi, sim_r14_jan
+
+    # Batch 13 R15 P1 #1 & #3: Rejected rolling-year NaN write after Oct $2k
+    # must leave Nov 2026 and Oct 2027 at $0 across both gross_unearned and
+    # individual_countable_income, and export/reload must not synthesize a
+    # rolling-year benefit.
+    from policyengine_us.tools.social_security_inputs import (
+        export_source_inputs as _exp_r15,
+        reload_source_inputs as _rel_r15,
+    )
+
+    sim_r15_ssdi = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {2026: 70, 2027: 71},
+                    "is_ssi_aged_blind_disabled": {2026: True, 2027: True},
+                    "medicaid_ltss_setting": {
+                        "2026-10": "INSTITUTIONAL",
+                        "2026-11": "INSTITUTIONAL",
+                        "2027-10": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {
+                        "2026-10": "NONE",
+                        "2026-11": "NONE",
+                        "2027-10": "NONE",
+                    },
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-10": 1,
+                        "2026-11": 1,
+                        "2027-10": 1,
+                    },
+                }
+            },
+            "households": {
+                "h": {"members": ["p"], "state_code": {2026: "MO", 2027: "MO"}}
+            },
+        }
+    )
+    sim_r15_ssdi.set_input("social_security_disability", "2026-10", [2_000.0])
+    with pytest.raises(ValueError):
+        sim_r15_ssdi.set_input(
+            "social_security_disability", "year:2026-10", [float("nan")]
+        )
+    assert float(
+        sim_r15_ssdi.calculate("medicaid_ltss_individual_countable_income", "2026-11")[
+            0
+        ]
+    ) == pytest.approx(0.0, abs=0.01)
+    assert float(
+        sim_r15_ssdi.calculate("medicaid_ltss_individual_countable_income", "2027-10")[
+            0
+        ]
+    ) == pytest.approx(0.0, abs=0.01)
+    sim_r15_rel = _rel_r15(_exp_r15(sim_r15_ssdi))
+    assert float(
+        sim_r15_rel.calculate("medicaid_ltss_individual_countable_income", "2026-10")[0]
+    ) == pytest.approx(2_000.0, abs=0.01)
+    assert float(
+        sim_r15_rel.calculate("medicaid_ltss_individual_countable_income", "2026-11")[0]
+    ) == pytest.approx(0.0, abs=0.01)
+    assert float(
+        sim_r15_rel.calculate("medicaid_ltss_individual_countable_income", "2027-10")[0]
+    ) == pytest.approx(0.0, abs=0.01)
+
+    # Batch 13 R15 P1 #2: One-month Oct 2026 SSDI override preserves genuine
+    # 2026 annual SSDI uprating into Jan/Sep/Oct 2027 (both public & reported).
+    for _r15_v in ("social_security_disability", "social_security_disability_reported"):
+        sim_r15_ann = Simulation(
+            situation={
+                "people": {
+                    "p": {
+                        "age": {2026: 70, 2027: 71},
+                        "is_ssi_aged_blind_disabled": {2026: True, 2027: True},
+                        _r15_v: {2026: 12_000.0},
+                        "medicaid_ltss_setting": {
+                            "2026-10": "INSTITUTIONAL",
+                            "2027-01": "INSTITUTIONAL",
+                            "2027-09": "INSTITUTIONAL",
+                            "2027-10": "INSTITUTIONAL",
+                        },
+                        "medicaid_ltss_waiver": {
+                            "2026-10": "NONE",
+                            "2027-01": "NONE",
+                            "2027-09": "NONE",
+                            "2027-10": "NONE",
+                        },
+                        "medicaid_ltss_non_delaware_assistance_unit_size": {
+                            "2026-10": 1,
+                            "2027-01": 1,
+                            "2027-09": 1,
+                            "2027-10": 1,
+                        },
+                    }
+                },
+                "households": {
+                    "h": {"members": ["p"], "state_code": {2026: "MO", 2027: "MO"}}
+                },
+            }
+        )
+        _r15_base27 = float(
+            sim_r15_ann.calculate(
+                "medicaid_ltss_individual_countable_income", "2027-01"
+            )[0]
+        )
+        sim_r15_ann.set_input("social_security_disability", "2026-10", [2_000.0])
+        assert float(
+            sim_r15_ann.calculate(
+                "medicaid_ltss_individual_countable_income", "2026-10"
+            )[0]
+        ) == pytest.approx(2_000.0, abs=0.01)
+        for _r15_m in ("2027-01", "2027-09", "2027-10"):
+            assert float(
+                sim_r15_ann.calculate(
+                    "medicaid_ltss_individual_countable_income", _r15_m
+                )[0]
+            ) == pytest.approx(_r15_base27, abs=0.02)
+        del sim_r15_ann
+
+    del (
+        sim_r13_rew,
+        sim_r13_mo_old,
+        sim_r14_ssdi,
+        sim_r14_jan,
+        sim_r15_ssdi,
+        sim_r15_rel,
+    )
 
     import gc
 
