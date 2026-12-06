@@ -22195,6 +22195,237 @@ def test_batch10_round24_regressions():
     )
     del _s34_inc, _s34_no
 
+    # Round-35 P1 #1: LA admission-month parental deeming enforces birth_year
+    # via set_input AND simulation axes identically to situation input.
+    _la_r35_base = {
+        "is_ssi_disabled": {YEAR: True},
+        "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+        "medicaid_ltss_waiver": {PERIOD: "NONE"},
+        "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+        "medicaid_ltss_is_initial_eligibility_determination": {PERIOD: True},
+    }
+    _s35_la_set = Simulation(
+        situation={
+            "people": {"p": dict(_la_r35_base)},
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "LA"}}},
+        }
+    )
+    _s35_la_set.set_input("birth_year", YEAR, [2009])
+    _pw35_set = _s35_la_set.calculate("medicaid_ltss_financial_pathway", PERIOD)
+    assert bool((_pw35_set == _pw35_set.possible_values.UNMODELED)[0])
+    assert (
+        bool(
+            _s35_la_set.calculate(
+                "is_medicaid_ltss_financial_threshold_eligible", PERIOD
+            )[0]
+        )
+        is False
+    )
+    _s35_la_ax = Simulation(
+        situation={
+            "people": {"p": dict(_la_r35_base)},
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "LA"}}},
+            "axes": [
+                [
+                    {
+                        "name": "birth_year",
+                        "period": YEAR,
+                        "min": 2009,
+                        "max": 2009,
+                        "count": 2,
+                    }
+                ]
+            ],
+        }
+    )
+    _pw35_ax = _s35_la_ax.calculate("medicaid_ltss_financial_pathway", PERIOD)
+    assert bool(np.all(_pw35_ax == _pw35_ax.possible_values.UNMODELED))
+    assert list(
+        _s35_la_ax.calculate(
+            "is_medicaid_ltss_financial_threshold_eligible", PERIOD
+        ).astype(bool)
+    ) == [False, False]
+    del _s35_la_set, _s35_la_ax
+
+    # Round-35 P1 #2: MD federal interest exclusion is spelling-independent
+    # (module-level constant) AND per-row vectorized.
+    _R35_INT_VAR = "medicaid_ltss_interest_income"
+
+    class _MdRefConstIntR35(Reform):
+        def apply(self):
+            class medicaid_ltss_gross_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                label = "MD reformed gross unearned via constant var name R35"
+
+                def formula(person, period, parameters):
+                    return 2_800.0 + person(_R35_INT_VAR, period)
+
+            self.update_variable(medicaid_ltss_gross_unearned_income)
+
+    class _MdRefVecIntR35(Reform):
+        def apply(self):
+            class medicaid_ltss_gross_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                label = "MD vectorized per-row interest reform R35"
+
+                def formula(person, period, parameters):
+                    return np.where(
+                        person("age", period.this_year) >= 75,
+                        2_800.0 + person("medicaid_ltss_interest_income", period),
+                        3_000.0,
+                    )
+
+            self.update_variable(medicaid_ltss_gross_unearned_income)
+
+    _s35_ci = Simulation(reform=_MdRefConstIntR35, situation=_md_ref_sit_r34)
+    assert (
+        bool(_s35_ci.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]) is True
+    )
+    _s35_vi = Simulation(
+        reform=_MdRefVecIntR35,
+        situation={
+            "people": {
+                "p1": dict(_md_ref_sit_r34["people"]["p"]),
+                "p2": {**_md_ref_sit_r34["people"]["p"], "age": {YEAR: 70}},
+            },
+            "marital_units": {
+                "m1": {"members": ["p1"]},
+                "m2": {"members": ["p2"]},
+            },
+            "households": {
+                "h1": {"members": ["p1"], "state_code": {YEAR: "MD"}},
+                "h2": {"members": ["p2"], "state_code": {YEAR: "MD"}},
+            },
+        },
+    )
+    assert list(
+        _s35_vi.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [True, False]
+    del _s35_ci, _s35_vi
+
+    # Round-35 P2 #1: Sparse Household reads preserve neutralized integer FLOW
+    # defaults (5, not 5/12) AND neutralized Household enums (EnumArray).
+    from policyengine_core.enums import Enum as _PeEnum35
+
+    _StateCode35 = (
+        Simulation(
+            situation={
+                "people": {"p": {"age": {YEAR: 75}}},
+                "households": {"h": {"members": ["p"], "state_code": {YEAR: "MD"}}},
+            }
+        )
+        .tax_benefit_system.variables["state_code"]
+        .possible_values
+    )
+
+    class _MdNeutHhR35(Reform):
+        def apply(self):
+            class test_r35_hh_int_flow(Variable):
+                value_type = int
+                entity = Household
+                definition_period = PE_YEAR
+                quantity_type = QuantityType.FLOW
+                default_value = 5
+                label = "Test R35 HH int flow"
+
+                def formula(household, period, parameters):
+                    return 99
+
+            class test_r35_hh_enum(Variable):
+                value_type = _PeEnum35
+                possible_values = _StateCode35
+                entity = Household
+                definition_period = PE_YEAR
+                default_value = _StateCode35.CA
+                label = "Test R35 HH enum"
+
+                def formula(household, period, parameters):
+                    return _StateCode35.MD
+
+            class test_r35_hh_gate(Variable):
+                value_type = bool
+                entity = Household
+                definition_period = MONTH
+                label = "Test R35 HH gate"
+
+                def formula(household, period, parameters):
+                    return (household("test_r35_hh_int_flow", period) >= 1) & (
+                        household("test_r35_hh_enum", period) == _StateCode35.CA
+                    )
+
+            class medicaid_ltss_medically_needy_expenses(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                defined_for = "test_r35_hh_gate"
+                label = "Test R35 MD MN expenses"
+
+                def formula(person, period, parameters):
+                    return 500.0
+
+            for _vc in (test_r35_hh_int_flow, test_r35_hh_enum, test_r35_hh_gate):
+                if _vc.__name__ not in self.variables:
+                    self.add_variable(_vc)
+            self.update_variable(medicaid_ltss_medically_needy_expenses)
+            self.neutralize_variable("test_r35_hh_int_flow")
+            self.neutralize_variable("test_r35_hh_enum")
+
+    _s35_nh = Simulation(
+        reform=_MdNeutHhR35,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_400.0},
+                    "medicaid_ltss_individual_countable_resources": {PERIOD: 1_000.0},
+                },
+                "p_dir": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_medically_needy_expenses": {PERIOD: 100.0},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_400.0},
+                    "medicaid_ltss_individual_countable_resources": {PERIOD: 1_000.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["p"]},
+                "m2": {"members": ["p_dir"]},
+            },
+            "households": {
+                "h1": {"members": ["p"], "state_code": {YEAR: "MD"}},
+                "h2": {"members": ["p_dir"], "state_code": {YEAR: "MD"}},
+            },
+        },
+    )
+    assert list(_s35_nh.calculate("test_r35_hh_gate", PERIOD).astype(bool)) == [
+        True,
+        True,
+    ]
+    _r35_sp_exp = eval_reformed_sparse_var_core(
+        _s35_nh.populations["person"],
+        PERIOD,
+        _s35_nh.tax_benefit_system.parameters,
+        "medicaid_ltss_medically_needy_expenses",
+        branch_name="default",
+    )
+    assert list(_r35_sp_exp) == pytest.approx([500.0, 100.0], abs=0.01)
+    del _s35_nh
+
     # (b3) Declarative adds-based MD identity reform at $3,000.11 preserves June lookback.
     sim_r34_dec_jun = Simulation(
         reform=_MdDeclIdentityR33,

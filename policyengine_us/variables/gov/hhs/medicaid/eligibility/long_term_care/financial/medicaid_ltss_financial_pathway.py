@@ -1220,60 +1220,27 @@ class medicaid_ltss_financial_pathway(Variable):
             )
             la_by_row_exp = np.zeros(person.count, dtype=bool)
             if period.this_year in la_by_in_ps:
-                _la_rec_by = getattr(la_bh, "_ltss_set_inputs", None)
-                if _la_rec_by and any(
-                    isinstance(bp, tuple) and len(bp) >= 2 and bp[1] == period.this_year
-                    for bp in _la_rec_by
-                ):
-                    la_by_row_exp = np.ones(person.count, dtype=bool)
+                la_by_mk_h = (
+                    person.get_holder("medicaid_ltss_birth_year_explicit_marker")
+                    if "medicaid_ltss_birth_year_explicit_marker" in la_vars
+                    else None
+                )
+                la_by_mk_arr = (
+                    la_by_mk_h.get_array(period.this_year, branch_name=la_bn)
+                    if la_by_mk_h is not None
+                    else None
+                )
+                if la_by_mk_arr is not None:
+                    la_by_row_exp = np.asarray(la_by_mk_arr, dtype=bool)
                 else:
-                    _la_sit = None
-                    _cur_la = la_sim
-                    _seen_la = set()
-                    while _cur_la is not None and id(_cur_la) not in _seen_la:
-                        _seen_la.add(id(_cur_la))
-                        _cand_la = getattr(
-                            _cur_la, "_ltss_builder_input", None
-                        ) or getattr(_cur_la, "situation_input", None)
-                        if isinstance(_cand_la, dict) and isinstance(
-                            _cand_la.get("people"), dict
-                        ):
-                            _la_sit = _cand_la
-                            break
-                        _cur_la = getattr(_cur_la, "parent_branch", None) or getattr(
-                            _cur_la, "default_branch", None
-                        )
-                    if _la_sit is not None:
-                        _la_ppl = _la_sit["people"]
-                        _la_keys = list(_la_ppl.keys())
-                        _la_pids = list(getattr(person, "ids", ()))
-                        _yr_s = str(period.start.year)
-                        for _i_la in range(person.count):
-                            _pid_la = (
-                                str(_la_pids[_i_la]) if _i_la < len(_la_pids) else None
-                            )
-                            _pd_la = (
-                                _la_ppl.get(_pid_la)
-                                if _pid_la in _la_ppl
-                                else (
-                                    _la_ppl[_la_keys[_i_la % len(_la_keys)]]
-                                    if _la_keys
-                                    else None
-                                )
-                            )
-                            if not isinstance(_pd_la, dict):
-                                continue
-                            _bym = _pd_la.get("birth_year")
-                            if isinstance(_bym, dict):
-                                if _yr_s in _bym or period.start.year in _bym:
-                                    la_by_row_exp[_i_la] = True
-                            elif _bym is not None:
-                                _def_p = getattr(
-                                    la_sim, "_ltss_builder_default_period", None
-                                )
-                                if _def_p is None or str(_def_p).startswith(_yr_s):
-                                    la_by_row_exp[_i_la] = True
-                    else:
+                    la_by_row_exp = np.asarray(
+                        person(
+                            "medicaid_ltss_birth_year_explicit_marker",
+                            period.this_year,
+                        ),
+                        dtype=bool,
+                    )
+                    if not np.any(la_by_row_exp):
                         la_by_row_exp = np.ones(person.count, dtype=bool)
             la_by_in = bool(np.any(la_by_row_exp))
             la_ma_explicit = np.asarray(

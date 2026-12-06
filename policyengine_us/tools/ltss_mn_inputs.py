@@ -1301,42 +1301,7 @@ def eval_reformed_sparse_var_core(
                                 parameters, gp, variable_name
                             ) or is_var_abolished(parameters, gp_eff, variable_name)
                             if getattr(gv, "is_neutralized", False):
-                                g_dtype_n = (
-                                    bool
-                                    if getattr(gv, "value_type", None) is bool
-                                    else getattr(gv, "dtype", np.float32)
-                                )
-                                g_arr = np.full(
-                                    self._wrapped.count,
-                                    gv.default_value,
-                                    dtype=g_dtype_n,
-                                )
-                                if (
-                                    gv_dp == pe_periods.YEAR
-                                    and gp.unit == pe_periods.MONTH
-                                    and gp_eff.unit == pe_periods.YEAR
-                                    and g_dtype_n is not bool
-                                ):
-                                    from policyengine_core.model_api import (
-                                        QuantityType as _QT_gn,
-                                    )
-
-                                    if (
-                                        getattr(gv, "quantity_type", None)
-                                        == _QT_gn.FLOW
-                                    ):
-                                        g_flow_dtype_n = (
-                                            np.float64
-                                            if np.issubdtype(
-                                                np.dtype(g_dtype_n), np.integer
-                                            )
-                                            else g_dtype_n
-                                        )
-                                        g_arr = (
-                                            (g_arr.astype(np.float64) * float(gp.size))
-                                            / 12.0
-                                        ).astype(g_flow_dtype_n)
-                                return g_arr
+                                return gh.default_array()
                             if (not g_dir) and (not g_past) and (not g_abol):
                                 g_fn = gv.get_formula(gp_eff)
                                 g_adds = getattr(gv, "adds", None)
