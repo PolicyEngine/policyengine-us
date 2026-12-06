@@ -1,0 +1,6 @@
+Source: https://www.revisor.mn.gov/statutes/cite/142G.17#stat.142G.17.7
+Retrieved: 2026-11-30
+Source response SHA-256: 3ea4f4675ac7a29fd5ec074e86a4e8c239b9aee61c6daccf3441cbd48f9a8fea
+Extraction: Official text excerpt with HTML markup omitted.
+
+The family wage level is 110 percent of the transitional standard under subdivision 5. If there is earned income in the assistance unit, earned income is subtracted from the family wage level to determine the amount of the assistance payment, as specified in section 142G.16 . The assistance payment may not exceed the transitional standard under subdivision 5 for the assistance unit.

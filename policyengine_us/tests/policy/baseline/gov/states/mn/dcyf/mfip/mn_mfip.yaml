@@ -5,6 +5,7 @@
     people:
       person1:
         age: 30
+        own_children_in_household: 1
       person2:
         age: 8
     spm_units:
@@ -30,6 +31,7 @@
     people:
       person1:
         age: 30
+        own_children_in_household: 1
         employment_income_before_lsr: 6_000  # $500/month
       person2:
         age: 8
@@ -58,6 +60,7 @@
     people:
       person1:
         age: 30
+        own_children_in_household: 1
         child_support_received: 3_600  # $300/month
       person2:
         age: 8
@@ -85,6 +88,7 @@
     people:
       person1:
         age: 30
+        own_children_in_household: 1
         employment_income_before_lsr: 6_000  # $500/month
         child_support_received: 2_400  # $200/month
       person2:
@@ -133,6 +137,7 @@
     people:
       person1:
         age: 30
+        own_children_in_household: 2
       person2:
         age: 8
       person3:
@@ -160,6 +165,7 @@
     people:
       person1:
         age: 30
+        own_children_in_household: 1
         child_support_received: 14_400  # $1,200/month
       person2:
         age: 8
@@ -187,6 +193,7 @@
     people:
       person1:
         age: 30
+        own_children_in_household: 1
         child_support_received: 9_600  # $800/month
       person2:
         age: 8
@@ -206,3 +213,98 @@
     # Gross: max(1087-700, 0) = $387
     # Cash benefit: max(387-445, 0) = $0 (food subtraction floor hit)
     mn_mfip: 0
+
+- name: A nonpregnant minor living alone has no caregiver.
+  period: 2026-01
+  input:
+    people:
+      child:
+        age: 17
+        is_pregnant: false
+    spm_units:
+      unit:
+        members: [child]
+    households:
+      household:
+        members: [child]
+        state_code: MN
+  output:
+    # One child and zero caregivers means no eligibility and $0 cash.
+    mn_mfip_eligible: false
+    mn_mfip: 0
+
+- name: Court-ordered support paid leaves one dollar of combined MFIP.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, workers_compensation: 13_368, child_support_expense: 12}
+      child: {age: 8, parent_1_id: 1}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: MN}}
+  output:
+    # Monthly income after support: $1,114 - $1 = $1,113.
+    # $1,114 - $1,113 = $1 combined; subtracting food leaves $0 cash.
+    mn_mfip_countable_income_for_eligibility: 1_113
+    mn_mfip_combined_payment: 1
+    mn_mfip_eligible: true
+    mn_mfip: 0
+
+- name: A support expense applies only to the payer's income.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, child_support_expense: 12}
+      child: {age: 8, parent_1_id: 1, workers_compensation: 13_368}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: MN}}
+  output:
+    # The parent has $0 income to deduct from; $1,114 - $1,114 = $0.
+    mn_mfip_combined_payment: 0
+    mn_mfip_eligible: false
+
+- name: The SSI maximum is excluded from RSDI before the one-dollar test.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, social_security_disability: 25_284}
+      child: {age: 8, parent_1_id: 1}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: MN}}
+  output:
+    # $2,107 SSDI - $994 SSI maximum = $1,113 countable.
+    # $1,114 - $1,113 = $1 combined and $0 cash.
+    mn_mfip_countable_unearned_income: 1_113
+    mn_mfip_combined_payment: 1
+    mn_mfip_eligible: true
+    mn_mfip: 0
+
+- name: An approved allocation for an ineligible child lowers caregiver income.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        person_id: 1
+        workers_compensation: 13_368
+        mn_mfip_allocated_unmet_need: 316
+      child: {age: 8, parent_1_id: 1}
+      ineligible_child: {age: 6, parent_1_id: 1, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit: {members: [parent, child]}
+      excluded: {members: [ineligible_child]}
+    households: {home: {members: [parent, child, ineligible_child], state_code: MN}}
+  output:
+    # The child has no income. $1,430 - $1,114 = $316 allocated.
+    # $1,114 - ($1,114 - $316) = $316 combined and $0 cash.
+    mn_mfip_combined_payment: [316, 678]
+    mn_mfip_eligible: [true, false]
+
+- name: The MFIP RSDI exclusion starts in September 2024.
+  period: 2024-09
+  input:
+    people:
+      parent: {age: {2024: 30}, social_security_disability: {2024: 13_200}}
+    households: {home: {members: [parent], state_code: {2024: MN}}}
+  output:
+    # $1,100 monthly SSDI with a $943 individual SSI maximum after August.
+    mn_mfip_rsdi_income_exclusion: {2024-08: 0, 2024-09: 943}
