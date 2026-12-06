@@ -1273,15 +1273,12 @@ def eval_reformed_sparse_var_core(
                             mem_arr = np.asarray(
                                 p_proxy(variable_name, gp, options=options)
                             )
-                            if (
-                                getattr(gv, "value_type", None) is bool
-                                or mem_arr.dtype == bool
-                            ):
-                                return self._wrapped.any(mem_arr.astype(bool))
                             return self._wrapped.sum(mem_arr)
                         if gv_ek == self._wrapped.entity.key and options is None:
-                            # Batch 10 R30 P2 #2: invoke YEAR-scoped group
-                            # formulas/adds at gp.this_year (matching native Core).
+                            # Batch 10 R30/R31 P2 #2-#4: invoke YEAR-scoped group
+                            # formulas/adds at gp.this_year (converting FLOW to
+                            # monthly and honoring requested-period abolitions
+                            # and all-false defined_for masks, matching native Core).
                             gv_dp = getattr(gv, "definition_period", None)
                             gp_eff = (
                                 gp.this_year
@@ -1299,15 +1296,10 @@ def eval_reformed_sparse_var_core(
                             g_past = g_end is not None and str(g_end) < str(
                                 gp_eff.start
                             )
-                            if (
-                                (not g_dir)
-                                and (not g_past)
-                                and (
-                                    not is_var_abolished(
-                                        parameters, gp_eff, variable_name
-                                    )
-                                )
-                            ):
+                            g_abol = is_var_abolished(
+                                parameters, gp, variable_name
+                            ) or is_var_abolished(parameters, gp_eff, variable_name)
+                            if (not g_dir) and (not g_past) and (not g_abol):
                                 g_fn = gv.get_formula(gp_eff)
                                 g_adds = getattr(gv, "adds", None)
                                 g_subs = getattr(gv, "subtracts", None)
@@ -1319,6 +1311,11 @@ def eval_reformed_sparse_var_core(
                                     g_proxy = _make_sparse_group_proxy(
                                         self._wrapped,
                                         _visiting=_visiting | {variable_name},
+                                    )
+                                    g_dtype = (
+                                        bool
+                                        if getattr(gv, "value_type", None) is bool
+                                        else getattr(gv, "dtype", np.float32)
                                     )
                                     g_df = getattr(gv, "defined_for", None)
                                     g_mask = None
@@ -1347,11 +1344,12 @@ def eval_reformed_sparse_var_core(
                                             if g_m_raw.dtype == bool
                                             else (g_m_raw > 0)
                                         )
-                                    g_dtype = (
-                                        bool
-                                        if getattr(gv, "value_type", None) is bool
-                                        else getattr(gv, "dtype", np.float32)
-                                    )
+                                        if not np.any(g_mask):
+                                            return np.full(
+                                                self._wrapped.count,
+                                                gv.default_value,
+                                                dtype=g_dtype,
+                                            )
                                     if g_fn is not None:
                                         n_pg = len(inspect.signature(g_fn).parameters)
                                         g_out = (
@@ -1364,7 +1362,10 @@ def eval_reformed_sparse_var_core(
                                             (self._wrapped.count,),
                                         ).copy()
                                     else:
-                                        from policyengine_core.model_api import ADD
+                                        from policyengine_core.model_api import (
+                                            ADD,
+                                            QuantityType,
+                                        )
 
                                         def _resolve_g_terms(spec):
                                             if not spec:
@@ -1390,24 +1391,49 @@ def eval_reformed_sparse_var_core(
                                             (-1.0, g_subs),
                                         ):
                                             for tn in _resolve_g_terms(spec):
-                                                tv = tbs.variables.get(tn)
-                                                t_opts = (
-                                                    [ADD]
-                                                    if (
-                                                        tv is not None
-                                                        and getattr(
-                                                            tv,
-                                                            "definition_period",
-                                                            None,
-                                                        )
-                                                        == pe_periods.MONTH
-                                                        and gp_eff.unit
-                                                        == pe_periods.YEAR
-                                                    )
+                                                if isinstance(
+                                                    tn, (int, float, np.number)
+                                                ) and not isinstance(tn, bool):
+                                                    g_tot = g_tot + sgn * float(tn)
+                                                    continue
+                                                tv = (
+                                                    tbs.variables.get(tn)
+                                                    if isinstance(tn, str)
                                                     else None
                                                 )
+                                                if tv is None and isinstance(tn, str):
+                                                    p_node = parameters(gp_eff)
+                                                    for part in tn.split("."):
+                                                        p_node = getattr(p_node, part)
+                                                    g_tot = g_tot + sgn * float(p_node)
+                                                    continue
+                                                t_p = gp_eff
+                                                t_opts = None
+                                                if (
+                                                    tv is not None
+                                                    and getattr(
+                                                        tv,
+                                                        "definition_period",
+                                                        None,
+                                                    )
+                                                    == pe_periods.MONTH
+                                                    and gp_eff.unit == pe_periods.YEAR
+                                                ):
+                                                    if (
+                                                        getattr(
+                                                            tv,
+                                                            "quantity_type",
+                                                            None,
+                                                        )
+                                                        == QuantityType.FLOW
+                                                    ):
+                                                        t_opts = [ADD]
+                                                    else:
+                                                        t_p = pe_periods.period(
+                                                            f"{gp_eff.start.year}-12"
+                                                        )
                                                 g_tot = g_tot + sgn * np.asarray(
-                                                    g_proxy(tn, gp_eff, options=t_opts),
+                                                    g_proxy(tn, t_p, options=t_opts),
                                                     dtype=np.float64,
                                                 )
                                         g_arr = (
@@ -1419,6 +1445,24 @@ def eval_reformed_sparse_var_core(
                                         g_arr = np.where(
                                             g_mask, g_arr, gv.default_value
                                         ).astype(g_dtype)
+                                    if (
+                                        gv_dp == pe_periods.YEAR
+                                        and gp.unit == pe_periods.MONTH
+                                        and gp_eff.unit == pe_periods.YEAR
+                                        and g_dtype is not bool
+                                    ):
+                                        from policyengine_core.model_api import (
+                                            QuantityType as _QT_g,
+                                        )
+
+                                        if (
+                                            getattr(gv, "quantity_type", None)
+                                            == _QT_g.FLOW
+                                        ):
+                                            g_arr = (
+                                                g_arr.astype(np.float64)
+                                                * (float(gp.size) / 12.0)
+                                            ).astype(g_dtype)
                                     return g_arr
                 return self._wrapped(variable_name, period, options, *a_req, **kw_req)
 
@@ -2725,15 +2769,16 @@ def preprocess_ltss_mn_situation(
                             else {}
                         )
                     )
+                    move_c_canon = {_canon_period_str(mk) for mk in move_c}
                     moved_c = False
                     for pk_c, vk_c in raw_csra.items():
-                        if (
-                            _src_ov_v != CSRA_VAR or _is_2026_or_later(str(pk_c))
-                        ) and not _is_var_reformed(
+                        if _is_2026_or_later(str(pk_c)) and not _is_var_reformed(
                             tax_benefit_system, _src_ov_v, period_obj=pk_c
                         ):
-                            if pk_c not in move_c:
-                                move_c[pk_c] = vk_c
+                            ck_c = _canon_period_str(pk_c)
+                            if ck_c not in move_c_canon:
+                                move_c[ck_c] = vk_c
+                                move_c_canon.add(ck_c)
                             moved_c = True
                         else:
                             keep_c[pk_c] = vk_c
@@ -2743,9 +2788,7 @@ def preprocess_ltss_mn_situation(
                         else:
                             p_data_b9.pop(_src_ov_v, None)
                         p_data_b9[_dst_ov_v] = move_c
-                elif (
-                    _src_ov_v != CSRA_VAR or _is_2026_or_later(str(default_period))
-                ) and not _is_var_reformed(
+                elif _is_2026_or_later(str(default_period)) and not _is_var_reformed(
                     tax_benefit_system, _src_ov_v, period_obj=default_period
                 ):
                     p_data_b9.pop(_src_ov_v, None)
@@ -3309,6 +3352,7 @@ def preprocess_ltss_mn_situation(
                         else set()
                     )
                 )
+                dropped_g = False
                 for k, v in raw_val.items():
                     if v is None:
                         continue
@@ -3319,15 +3363,18 @@ def preprocess_ltss_mn_situation(
                             p_idx
                         )
                     elif ck in ex_gov_keys:
-                        kept_g[k] = v
+                        # Explicit companion override already governs ck; drop
+                        # the direct gross entry so the formula reads ex_gov.
+                        dropped_g = True
                     else:
                         redir_g[ck] = v
-                if redir_g:
+                if redir_g or dropped_g:
                     if kept_g:
                         p_data[gross_var] = kept_g
                     else:
                         p_data.pop(gross_var)
-                    _merge_redirected_into_ov(p_data, gross_ov_var, redir_g)
+                    if redir_g:
+                        _merge_redirected_into_ov(p_data, gross_ov_var, redir_g)
             elif raw_val is not None and not _is_reformed_at(gross_var, default_period):
                 p_data.pop(gross_var)
                 if gross_ov_var not in p_data:

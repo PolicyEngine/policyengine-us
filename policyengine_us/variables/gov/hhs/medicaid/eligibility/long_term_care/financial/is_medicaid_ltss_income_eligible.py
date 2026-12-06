@@ -4731,11 +4731,16 @@ class is_medicaid_ltss_income_eligible(Variable):
                 ind_ci_reformed = _reformed_md_ind is not None
                 base_gross_ci = mn_earned + mn_unearned
                 md_used_scalar_ov = np.zeros(person.count, dtype=bool)
-                _ci_is_ind_passthrough = False
+                _ci_row_is_passthrough = np.zeros(person.count, dtype=bool)
                 if _reformed_md_ci is not None:
                     wi_gross_ci = np.where(
                         st_t == st_vals.MD, _reformed_md_ci, base_gross_ci
                     )
+                    # Batch 10 R29/R30/R31: classify pure identity passthrough
+                    # PER ROW so an unchanged MD applicant retains ABD disregards
+                    # even when a peer in the same batch has a reformed value,
+                    # and explicit individual countable inputs/overrides still
+                    # apply on passthrough rows.
                     _ci_v_md = (
                         sim_ci_ref.tax_benefit_system.variables.get(
                             "medicaid_ltss_countable_income"
@@ -4773,27 +4778,27 @@ class is_medicaid_ltss_income_eligible(Variable):
                         if np.any(_md_rows_pt)
                         else None
                     )
-                    _ci_is_ind_passthrough = (
+                    _ci_struct_pt = (
                         (not ind_ci_reformed)
                         and _ci_fn_md is not None
-                        and _ci_var_refs
-                        == ["medicaid_ltss_individual_countable_income"]
-                        and len([c for c in _ci_consts if isinstance(c, (int, float))])
-                        == 0
-                        and (
-                            _ind_ci_pt is None
-                            or bool(
-                                np.allclose(
-                                    _reformed_md_ci[_md_rows_pt],
-                                    _ind_ci_pt[_md_rows_pt],
+                        and "medicaid_ltss_individual_countable_income" in _ci_var_refs
+                    )
+                    if _ci_struct_pt:
+                        if _ind_ci_pt is not None:
+                            _ci_row_is_passthrough = (st_t == st_vals.MD) & (
+                                (~_md_rows_pt)
+                                | np.isclose(
+                                    _reformed_md_ci,
+                                    _ind_ci_pt,
                                     rtol=0.0,
                                     atol=1e-4,
                                 )
                             )
-                        )
+                        else:
+                            _ci_row_is_passthrough = st_t == st_vals.MD
+                    md_used_scalar_ov = md_used_scalar_ov | (
+                        (st_t == st_vals.MD) & (~_ci_row_is_passthrough)
                     )
-                    if not _ci_is_ind_passthrough:
-                        md_used_scalar_ov = md_used_scalar_ov | (st_t == st_vals.MD)
                 elif _reformed_md_ind is not None:
                     wi_gross_ci = np.where(
                         st_t == st_vals.MD, _reformed_md_ind, base_gross_ci
@@ -4832,7 +4837,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                     use_ind_dir = (
                         ind_mk if np.any(ind_mk) else np.ones_like(has_ov, dtype=bool)
-                    ) & ~((st_t == st_vals.MD) & ci_reformed)
+                    ) & ~(
+                        (st_t == st_vals.MD) & ci_reformed & (~_ci_row_is_passthrough)
+                    )
                     wi_gross_ci = np.where(
                         use_ind_dir, np.maximum(ind_dir64, 0.0), wi_gross_ci
                     )
@@ -4845,28 +4852,25 @@ class is_medicaid_ltss_income_eligible(Variable):
                     use_ci_dir = (
                         ci_mk if np.any(ci_mk) else np.ones_like(has_ov, dtype=bool)
                     ) & ~(
-                        (st_t == st_vals.MD)
-                        & ci_reformed
-                        & (not _ci_is_ind_passthrough)
+                        (st_t == st_vals.MD) & ci_reformed & (~_ci_row_is_passthrough)
                     )
                     wi_gross_ci = np.where(
                         use_ci_dir, np.maximum(ci_dir64, 0.0), wi_gross_ci
                     )
                     md_used_scalar_ov = md_used_scalar_ov | use_ci_dir
+                _md_keep_ind_ov = has_ind_ov & ~(
+                    (st_t == st_vals.MD) & ci_reformed & (~_ci_row_is_passthrough)
+                )
                 wi_gross_ci = np.where(
                     has_ci_ov,
                     np.maximum(_with_residual64(ov_t, ov_res_t), 0.0),
                     np.where(
-                        has_ind_ov & ~((st_t == st_vals.MD) & ci_reformed),
+                        _md_keep_ind_ov,
                         np.maximum(ind_ov64, 0.0),
                         wi_gross_ci,
                     ),
                 )
-                md_used_scalar_ov = (
-                    md_used_scalar_ov
-                    | has_ci_ov
-                    | (has_ind_ov & ~((st_t == st_vals.MD) & ci_reformed))
-                )
+                md_used_scalar_ov = md_used_scalar_ov | has_ci_ov | _md_keep_ind_ov
                 if return_md_components:
                     return (
                         wi_gross_ci,
@@ -6133,7 +6137,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                         )
                     )
                     fed_id_excl = np.maximum(raw_i + raw_d - countable_id, 0.0)
-                    fed_i_excl = np.maximum(raw_i - countable_id, 0.0)
+                    fed_i_excl = np.minimum(raw_i, fed_id_excl)
                     extra_bank_i = np.maximum(bank_i - fed_i_excl, 0.0)
                     return fed_id_excl + extra_bank_i
 
