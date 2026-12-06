@@ -1,0 +1,15 @@
+description: Iowa limits the health insurance premium subtraction to taxpayers at or above this age.
+values:
+  2023-01-01: 65
+
+metadata:
+  unit: year
+  period: year
+  label: Iowa health insurance deduction age threshold
+  reference:
+    - title: Iowa Code 422.7(18)(a)
+      href: https://www.legis.iowa.gov/docs/code/422.7.pdf#page=6
+    - title: 2023 IA 1040 Expanded Instructions, Schedule 1, line 15
+      href: https://revenue.iowa.gov/media/2811/download?inline#page=71
+    - title: 2025 IA 1040 Expanded Instructions, Schedule 1, line 15
+      href: https://revenue.iowa.gov/media/4435/download?inline#page=72
