@@ -14459,4 +14459,318 @@ def test_batch6_round47_regressions():
         ).decode_to_str()
     ) == ["UNMODELED", "SPECIAL_INCOME", "UNMODELED"]
     del sim_r60_dir
+
+    # Round-61 regressions (P1 + 5 P2s):
+    # P1: KY ongoing shared-room couple with 1 ABD spouse + 1 non-ABD pregnant
+    # spouse with medicaid_category=MEDICALLY_NEEDY returns SPECIAL_INCOME.
+    sim_r61_ky_mn = Simulation(
+        situation={
+            "people": {
+                "s1": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-03": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-03": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-03": 1},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        "2026-03": False
+                    },
+                },
+                "s2": {
+                    "is_ssi_aged_blind_disabled": {YEAR: False},
+                    "is_pregnant": {YEAR: True},
+                    "medicaid_category": {YEAR: "MEDICALLY_NEEDY"},
+                    "medicaid_ltss_setting": {"2026-03": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-03": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-03": 1},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        "2026-03": False
+                    },
+                },
+            },
+            "marital_units": {"m0": {"members": ["s1", "s2"]}},
+            "households": {"h0": {"members": ["s1", "s2"], "state_code": {YEAR: "KY"}}},
+        }
+    )
+    assert list(
+        sim_r61_ky_mn.calculate(
+            "medicaid_ltss_financial_pathway", "2026-03"
+        ).decode_to_str()
+    ) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
+
+    # P2 #1: Snapshot cents deletion invalidates warmed CSRA, resource, and composite screens.
+    sim_r61_del = Simulation(
+        situation={
+            "people": {
+                "p0": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-03": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-03": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-03": 1},
+                    "medicaid_ltss_has_community_spouse": {"2026-03": True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        "2026-03": True
+                    },
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2026-03": 100_000.0
+                    },
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents": {
+                        "2026-03": 10_000_000
+                    },
+                    "medicaid_ltss_individual_countable_resources": {
+                        "2026-03": 50_000.0
+                    },
+                },
+                "p1": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-03": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-03": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-03": 1},
+                    "medicaid_ltss_has_community_spouse": {"2026-03": True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        "2026-03": True
+                    },
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2026-03": 160_000.0
+                    },
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents": {
+                        "2026-03": 20_000_000
+                    },
+                    "medicaid_ltss_individual_countable_resources": {
+                        "2026-03": 90_000.0
+                    },
+                },
+            },
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"], "state_code": {YEAR: "KY"}},
+                "h1": {"members": ["p1"], "state_code": {YEAR: "KY"}},
+            },
+        }
+    )
+    assert list(
+        sim_r61_del.calculate("medicaid_ltss_csra", "2026-03")
+    ) == pytest.approx([50_000.0, 100_000.0], abs=0.02)
+    assert list(
+        sim_r61_del.calculate("medicaid_ltss_csra_resource_eligible", "2026-03")
+    ) == [True, True]
+    assert list(
+        sim_r61_del.calculate(
+            "is_medicaid_ltss_financial_threshold_eligible", "2026-03"
+        )
+    ) == [True, True]
+    sim_r61_del.get_holder(
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents"
+    ).delete_arrays("2026-03")
+    cl_r61_del = sim_r61_del.clone()
+    for _s_d in (sim_r61_del, cl_r61_del):
+        assert list(_s_d.calculate("medicaid_ltss_csra", "2026-03")) == pytest.approx(
+            [50_000.0, 80_000.0], abs=0.02
+        )
+        assert list(
+            _s_d.calculate("medicaid_ltss_csra_resource_eligible", "2026-03")
+        ) == [True, False]
+        assert list(
+            _s_d.calculate("is_medicaid_ltss_financial_threshold_eligible", "2026-03")
+        ) == [True, False]
+
+    # P2 #2: Core-built SimulationBuilder + reused simulation variable-map load
+    from policyengine_core.simulations.simulation_builder import (
+        SimulationBuilder as _SB61,
+    )
+
+    _tbs61 = sim_r61_ky_mn.tax_benefit_system
+    _sb61 = _SB61()
+    _sb61.set_default_period("2026-07")
+    _csim61 = _sb61.build_from_entities(
+        _tbs61,
+        {
+            "people": {
+                "ky1": {
+                    "age": {YEAR: 30},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "current_pregnancy_month": {"2026-07": 0},
+                    "medicaid_ltss_has_community_spouse": {"2026-07": True},
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2026-07": 200_000.0
+                    },
+                    "medicaid_ltss_csra": {"2026-07": 50_000.0},
+                },
+                "ky2": {
+                    "age": {YEAR: 30},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "medicaid_ltss_has_community_spouse": {"2026-07": True},
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2026-07": 200_000.0
+                    },
+                },
+                "ok1": {
+                    "monthly_age": {"2026-07": 65},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["ky1"]},
+                "m2": {"members": ["ky2"]},
+                "m3": {"members": ["ok1"]},
+            },
+            "households": {
+                "h1": {"members": ["ky1", "ky2"], "state_code": {YEAR: "KY"}},
+                "h2": {"members": ["ok1"], "state_code": {YEAR: "OK"}},
+            },
+        },
+    )
+    assert list(
+        _csim61.calculate("medicaid_ltss_financial_pathway", "2026-07").decode_to_str()
+    ) == ["UNMODELED", "UNMODELED", "SPECIAL_INCOME"]
+    _csim61.get_holder("current_pregnancy_month").set_input(
+        "2026-07", np.array([0, 8, 0], dtype=np.int32)
+    )
+    _csim61.get_holder("is_ssi_aged_blind_disabled").set_input(
+        YEAR, np.array([False, False, False], dtype=bool)
+    )
+    assert list(
+        _csim61.calculate("medicaid_ltss_financial_pathway", "2026-07").decode_to_str()
+    ) == ["UNMODELED", "SPECIAL_INCOME", "UNMODELED"]
+    _csim61.get_holder("medicaid_ltss_csra").set_input(
+        "2026-07", np.array([50_000.0, 400.0, 0.0], dtype=np.float32)
+    )
+    assert list(
+        _csim61.calculate("medicaid_ltss_csra", "2026-07")[:2]
+    ) == pytest.approx([50_000.0, 400.0], abs=0.02)
+    _rsb61 = _SB61()
+    _rsb61.simulation = _csim61
+    _rsim61 = _rsb61.build_from_variables(
+        _tbs61,
+        {
+            "person_id": {YEAR: np.array([0, 1])},
+            "marital_unit_id": {YEAR: np.array([0, 1])},
+            "person_marital_unit_id": {YEAR: np.array([0, 1])},
+            "household_id": {YEAR: np.array([0, 1])},
+            "person_household_id": {YEAR: np.array([0, 1])},
+            "state_code": {YEAR: np.array(["KY", "KY"])},
+            "is_ssi_aged_blind_disabled": {YEAR: np.array([True, True])},
+            "medicaid_ltss_setting": {
+                "2026-03": np.array(["INSTITUTIONAL", "INSTITUTIONAL"])
+            },
+            "medicaid_ltss_waiver": {"2026-03": np.array(["NONE", "NONE"])},
+            "medicaid_ltss_has_community_spouse": {"2026-03": np.array([True, True])},
+            "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                "2026-03": np.array([200_000.0, 200_000.0])
+            },
+            "medicaid_ltss_csra_explicit_input_marker": {
+                "2026-03": np.array([True, False])
+            },
+            "medicaid_ltss_csra": {"2026-03": np.array([50_000.0, 0.0])},
+        },
+    )
+    assert list(_rsim61.calculate("medicaid_ltss_csra", "2026-03")) == pytest.approx(
+        [50_000.0, 100_000.0], abs=0.02
+    )
+
+    # P2 #3 & #4 & #5: scalar/annual False markers, all-False first holder read,
+    # and January 1900 VA axis preserved when no CSRA sentinel was inserted.
+    for _m_in in (False, {YEAR: False}):
+        _sm61 = Simulation(
+            situation={
+                "people": {
+                    "p0": {
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                        "medicaid_ltss_setting": {"2026-03": "INSTITUTIONAL"},
+                        "medicaid_ltss_waiver": {"2026-03": "NONE"},
+                        "medicaid_ltss_has_community_spouse": {"2026-03": True},
+                        "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                            "2026-03": 200_000.0
+                        },
+                        "medicaid_ltss_csra": {"2026-03": 50_000.0},
+                        "medicaid_ltss_csra_explicit_input_marker": (
+                            True if _m_in is False else {YEAR: True}
+                        ),
+                    },
+                    "p1": {
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                        "medicaid_ltss_setting": {"2026-03": "INSTITUTIONAL"},
+                        "medicaid_ltss_waiver": {"2026-03": "NONE"},
+                        "medicaid_ltss_has_community_spouse": {"2026-03": True},
+                        "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                            "2026-03": 200_000.0
+                        },
+                        "medicaid_ltss_csra": {"2026-03": 0.0},
+                        "medicaid_ltss_csra_explicit_input_marker": _m_in,
+                    },
+                },
+                "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+                "households": {
+                    "h0": {"members": ["p0"], "state_code": {YEAR: "KY"}},
+                    "h1": {"members": ["p1"], "state_code": {YEAR: "KY"}},
+                },
+            }
+        )
+        assert list(_sm61.calculate("medicaid_ltss_csra", "2026-03")) == pytest.approx(
+            [50_000.0, 100_000.0], abs=0.02
+        )
+    _saf61 = Simulation(
+        situation={
+            "people": {
+                "p0": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-03": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-03": "NONE"},
+                    "medicaid_ltss_has_community_spouse": {"2026-03": True},
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2026-03": 40_000.0
+                    },
+                    "medicaid_ltss_csra": {"2026-03": 50_000.0},
+                    "medicaid_ltss_csra_explicit_input_marker": {"2026-03": False},
+                },
+                "p1": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-03": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-03": "NONE"},
+                    "medicaid_ltss_has_community_spouse": {"2026-03": True},
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2026-03": 200_000.0
+                    },
+                    "medicaid_ltss_csra": {"2026-03": 0.0},
+                    "medicaid_ltss_csra_explicit_input_marker": {"2026-03": False},
+                },
+            },
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"], "state_code": {YEAR: "KY"}},
+                "h1": {"members": ["p1"], "state_code": {YEAR: "KY"}},
+            },
+        }
+    )
+    assert list(
+        _saf61.get_holder("medicaid_ltss_csra").get_array("2026-03")
+    ) == pytest.approx([32_532.0, 100_000.0], abs=0.02)
+    _sva61 = Simulation(
+        situation={
+            "people": {"p0": {"is_ssi_aged_blind_disabled": {YEAR: True}}},
+            "marital_units": {"m0": {"members": ["p0"]}},
+            "households": {"h0": {"members": ["p0"], "state_code": {YEAR: "KY"}}},
+            "axes": [
+                [
+                    {
+                        "name": "medicaid_ltss_va_aid_and_attendance_income",
+                        "period": "1900-01",
+                        "min": 100,
+                        "max": 200,
+                        "count": 2,
+                    }
+                ]
+            ],
+        }
+    )
+    assert list(
+        _sva61.calculate("medicaid_ltss_va_aid_and_attendance_income", "1900-01")
+    ) == pytest.approx([100.0, 200.0], abs=0.01)
+    del sim_r61_ky_mn, sim_r61_del, cl_r61_del, _csim61, _rsim61, _saf61, _sva61
     gc.collect()

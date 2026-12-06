@@ -138,6 +138,7 @@ class UnreformedBuild:
 
 
 _PENDING_LTCI_MULTIDIM = ContextVar("_pe_us_pending_ltci_multidim", default=None)
+_HAS_CSRA_SENTINEL = ContextVar("_ltss_has_csra_sentinel", default=False)
 
 
 def _core_latest_input_key(p_obj, def_period="month"):
@@ -246,20 +247,63 @@ def _install_ltci_multidim_hook():
             finally:
                 _IN_CSRA_BUILD.reset(tok_b)
                 _PENDING_LTCI_MULTIDIM.set(None)
-            if sim is not None and isinstance(raw_input, dict):
-                try:
-                    import copy
+                _HAS_CSRA_SENTINEL.set(False)
+            if sim is not None:
+                sim._ltss_init_done = True
+                if isinstance(raw_input, dict):
+                    try:
+                        import copy
 
-                    sim._ltss_builder_input = copy.deepcopy(raw_input)
-                    sim._ltss_builder_default_period = getattr(
-                        self, "default_period", None
-                    )
-                except Exception:
-                    pass
+                        sim._ltss_builder_input = copy.deepcopy(raw_input)
+                        sim._ltss_builder_default_period = getattr(
+                            self, "default_period", None
+                        )
+                    except Exception:
+                        pass
             return sim
 
         wrapped_build_from_entities._clears_ltci_multidim = True
         SimulationBuilder.build_from_entities = wrapped_build_from_entities
+
+    orig_build_vars = getattr(SimulationBuilder, "build_from_variables", None)
+    if callable(orig_build_vars) and not getattr(
+        orig_build_vars, "_tracks_ltss_csra_build", False
+    ):
+
+        @wraps(orig_build_vars)
+        def wrapped_build_from_variables(self, *args, **kwargs):
+            tok_bv = _IN_CSRA_BUILD.set(True)
+            try:
+                sim = orig_build_vars(self, *args, **kwargs)
+            finally:
+                _IN_CSRA_BUILD.reset(tok_bv)
+                _HAS_CSRA_SENTINEL.set(False)
+            if sim is not None:
+                sim._ltss_init_done = True
+            return sim
+
+        wrapped_build_from_variables._tracks_ltss_csra_build = True
+        SimulationBuilder.build_from_variables = wrapped_build_from_variables
+
+    orig_build_ds = getattr(SimulationBuilder, "build_from_dataset", None)
+    if callable(orig_build_ds) and not getattr(
+        orig_build_ds, "_tracks_ltss_csra_build", False
+    ):
+
+        @wraps(orig_build_ds)
+        def wrapped_build_from_dataset(self, *args, **kwargs):
+            tok_bd = _IN_CSRA_BUILD.set(True)
+            try:
+                sim = orig_build_ds(self, *args, **kwargs)
+            finally:
+                _IN_CSRA_BUILD.reset(tok_bd)
+                _HAS_CSRA_SENTINEL.set(False)
+            if sim is not None:
+                sim._ltss_init_done = True
+            return sim
+
+        wrapped_build_from_dataset._tracks_ltss_csra_build = True
+        SimulationBuilder.build_from_dataset = wrapped_build_from_dataset
 
     from policyengine_core.holders.holder import Holder
 
@@ -322,7 +366,7 @@ def _install_ltci_multidim_hook():
                                 import numpy as _np_ga
 
                                 exp_b = _np_ga.asarray(exp_arr, dtype=bool)
-                                if _np_ga.any(exp_b) and not _np_ga.all(exp_b):
+                                if not _np_ga.all(exp_b):
                                     tok_g = _IN_CSRA_CALC.set(True)
                                     try:
                                         return sim_g.calculate(
@@ -357,11 +401,7 @@ def _install_ltci_multidim_hook():
             "is_medicaid_ltss_financial_threshold_eligible",
         ):
             try:
-                dh = (
-                    holder_obj
-                    if dep_v == "medicaid_ltss_csra"
-                    else sim_i.get_holder(dep_v)
-                )
+                dh = sim_i.get_holder(dep_v)
             except Exception:
                 dh = None
             if dh is None:
@@ -485,7 +525,8 @@ def _install_ltci_multidim_hook():
                 rc_d = getattr(sim_d, "_ltss_csra_resolved_cache", None)
                 if isinstance(rc_d, dict) and rc_d:
                     rc_d.clear()
-            if getattr(self.variable, "name", None) == "medicaid_ltss_csra":
+            v_name_d = getattr(self.variable, "name", None)
+            if v_name_d == "medicaid_ltss_csra":
                 try:
                     exp_h_d = (
                         sim_d.get_holder("medicaid_ltss_csra_explicit_input_marker")
@@ -496,6 +537,8 @@ def _install_ltci_multidim_hook():
                         orig_h_del(exp_h_d, period, branch_name=bn_d)
                 except Exception:
                     pass
+                _invalidate_csra_sim_caches(self, branch_name=bn_d)
+            elif isinstance(v_name_d, str) and v_name_d.startswith("medicaid_ltss_"):
                 _invalidate_csra_sim_caches(self, branch_name=bn_d)
             return res
 
@@ -586,26 +629,32 @@ def _install_ltci_multidim_hook():
         pending_payload = _PENDING_LTCI_MULTIDIM.get()
         if pending_payload is None:
             result_np = orig_expand(self, *args, **kwargs)
-            _csra_ph = self.input_buffer.get(
-                "medicaid_ltss_va_aid_and_attendance_income"
-            )
-            if isinstance(_csra_ph, dict) and "1900-01" in _csra_ph:
-                _csra_ph.pop("1900-01", None)
-                if not _csra_ph:
-                    self.input_buffer.pop(
-                        "medicaid_ltss_va_aid_and_attendance_income", None
-                    )
+            if _HAS_CSRA_SENTINEL.get():
+                _HAS_CSRA_SENTINEL.set(False)
+                _csra_ph = self.input_buffer.get(
+                    "medicaid_ltss_va_aid_and_attendance_income"
+                )
+                if isinstance(_csra_ph, dict) and "1900-01" in _csra_ph:
+                    _csra_ph.pop("1900-01", None)
+                    if not _csra_ph:
+                        self.input_buffer.pop(
+                            "medicaid_ltss_va_aid_and_attendance_income", None
+                        )
             return result_np
         _PENDING_LTCI_MULTIDIM.set(None)
         expected_sig, pending = pending_payload
         result = orig_expand(self, *args, **kwargs)
-        _csra_ph2 = self.input_buffer.get("medicaid_ltss_va_aid_and_attendance_income")
-        if isinstance(_csra_ph2, dict) and "1900-01" in _csra_ph2:
-            _csra_ph2.pop("1900-01", None)
-            if not _csra_ph2:
-                self.input_buffer.pop(
-                    "medicaid_ltss_va_aid_and_attendance_income", None
-                )
+        if _HAS_CSRA_SENTINEL.get():
+            _HAS_CSRA_SENTINEL.set(False)
+            _csra_ph2 = self.input_buffer.get(
+                "medicaid_ltss_va_aid_and_attendance_income"
+            )
+            if isinstance(_csra_ph2, dict) and "1900-01" in _csra_ph2:
+                _csra_ph2.pop("1900-01", None)
+                if not _csra_ph2:
+                    self.input_buffer.pop(
+                        "medicaid_ltss_va_aid_and_attendance_income", None
+                    )
         import numpy as np
 
         ltci_key = "medicaid_ltss_long_term_care_insurance_income"
@@ -2016,6 +2065,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                     ax_const["min"] = 0.0
                                     ax_const["max"] = 0.0
                                     new_dim_c.append(ax_const)
+                                    _HAS_CSRA_SENTINEL.set(True)
                                 new_csra_axes.append(new_dim_c)
                             if csra_ax_changed:
                                 axes_list = new_csra_axes
@@ -2046,12 +2096,31 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         m_dict = {}
                         explicit_m_keys = set()
                         raw_m_val = p_data.get(marker_key)
-                        if isinstance(raw_m_val, dict):
+                        if isinstance(raw_m_val, (bool, np.bool_)):
+                            for cp in expanded_periods:
+                                m_dict[cp] = bool(raw_m_val)
+                                explicit_m_keys.add(cp)
+                        elif isinstance(raw_m_val, dict):
+                            # Expand annual/multi-month explicit marker keys
+                            # first, then let exact month keys override them.
+                            _exact_m_entries = []
                             for mk_k, mk_v in raw_m_val.items():
                                 try:
-                                    mk_ck = str(pe_periods.period(str(mk_k)))
+                                    mk_p = pe_periods.period(str(mk_k))
+                                    mk_ck = str(mk_p)
                                 except Exception:
+                                    mk_p = None
                                     mk_ck = str(mk_k)
+                                if mk_p is not None and (
+                                    mk_p.unit != pe_periods.MONTH or mk_p.size != 1
+                                ):
+                                    for m_obj in _ltci_period_months(mk_p):
+                                        ms = str(m_obj)
+                                        m_dict[ms] = bool(mk_v)
+                                        explicit_m_keys.add(ms)
+                                else:
+                                    _exact_m_entries.append((mk_ck, mk_v))
+                            for mk_ck, mk_v in _exact_m_entries:
                                 m_dict[mk_ck] = mk_v
                                 explicit_m_keys.add(mk_ck)
                         for cp in expanded_periods:

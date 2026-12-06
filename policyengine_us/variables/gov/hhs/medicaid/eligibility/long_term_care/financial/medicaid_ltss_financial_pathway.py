@@ -475,7 +475,6 @@ class medicaid_ltss_financial_pathway(Variable):
             ky_explicit_abd_cat = (
                 (mc_val == mc_vals.SSI_RECIPIENT)
                 | (mc_val == mc_vals.SENIOR_OR_DISABLED)
-                | (mc_val == mc_vals.MEDICALLY_NEEDY)
                 | (mc_val == mc_vals.WORKING_DISABLED_BUY_IN)
             )
         ky_on_magi_medicaid = np.where(
