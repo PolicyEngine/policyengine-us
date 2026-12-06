@@ -995,11 +995,42 @@ def get_cms_cpi_u_percentage_increase(cpi: ParameterNode, year: int) -> float:
     return float(max(percentage, 0))
 
 
+def get_statutory_home_equity_cpi_u_multiplier(
+    cpi: ParameterNode, year: int
+) -> Decimal:
+    """Direct 42 USC 1396p(f)(1)(C) year-to-year CPI-U multiplier without 0.1% rounding.
+
+    42 USC 1396p(f)(1)(C) increases the home equity limits from year to year
+    based on the percentage increase in CPI-U (all items; U.S. city average),
+    rounded to the nearest $1,000, without intermediate 0.1% rounding. A fall
+    in the index is not an increase, so the multiplier is floored at 1.
+    """
+    september = cpi.cpi_u_nsa_september
+    published = {int(value.instant_str[:4]) for value in september.values_list}
+    if {year - 2, year - 1} <= published:
+        current = september(f"{year - 1}-09-01")
+        prior = september(f"{year - 2}-09-01")
+    else:
+        current = get_projected_cpi_u_for_month(cpi.cpi_u, instant(f"{year - 1}-09-01"))
+        prior = get_projected_cpi_u_for_month(cpi.cpi_u, instant(f"{year - 2}-09-01"))
+    ratio = Decimal(repr(current)) / Decimal(repr(prior))
+    return max(ratio, Decimal(1))
+
+
 def adjust_home_equity_limit_for_inflation(
     prior_amount: float, percentage: float
 ) -> float:
     """Apply a 42 USC 1396p(f)(1)(C) increase, rounded to the nearest $1,000."""
     adjusted = Decimal(str(prior_amount)) * (100 + Decimal(str(percentage))) / 100
+    thousands = (adjusted / 1_000).quantize(Decimal(1), rounding=ROUND_HALF_UP)
+    return float(thousands * 1_000)
+
+
+def adjust_home_equity_limit_by_multiplier(
+    prior_amount: float, multiplier: Decimal
+) -> float:
+    """Apply a direct unrounded 42 USC 1396p(f)(1)(C) CPI-U ratio, rounded to $1,000."""
+    adjusted = Decimal(str(prior_amount)) * multiplier
     thousands = (adjusted / 1_000).quantize(Decimal(1), rounding=ROUND_HALF_UP)
     return float(thousands * 1_000)
 
@@ -1030,18 +1061,20 @@ def extend_medicaid_home_equity_limits(
     home_equity = parameters.gov.hhs.medicaid.eligibility.long_term_care.home_equity
     cpi = parameters.gov.bls.cpi
     agricultural = home_equity.agricultural_limit
-    percentages = {}
+    multipliers = {}
     for parameter in (home_equity.minimum_limit, agricultural):
         first_projected_year = 1 + max(
             int(value.instant_str[:4]) for value in parameter.values_list
         )
         for year in range(first_projected_year, end_year + 1):
-            if year not in percentages:
-                percentages[year] = get_cms_cpi_u_percentage_increase(cpi, year)
+            if year not in multipliers:
+                multipliers[year] = get_statutory_home_equity_cpi_u_multiplier(
+                    cpi, year
+                )
             parameter.update(
                 period=f"year:{year}-01-01:1",
-                value=adjust_home_equity_limit_for_inflation(
-                    parameter(f"{year - 1}-01-01"), percentages[year]
+                value=adjust_home_equity_limit_by_multiplier(
+                    parameter(f"{year - 1}-01-01"), multipliers[year]
                 ),
             )
         parameter.update(

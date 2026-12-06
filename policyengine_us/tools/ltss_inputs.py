@@ -602,6 +602,31 @@ def install_ltss_input_sync():
                     post_seq = getattr(self, "_inputs_set", 0)
                     post_drop_gen = getattr(self, "_ltss_drop_gen", 0)
                     if post_seq != pre_seq or post_drop_gen != pre_drop_gen:
+                        h_mut = population.get_holder(_SNAP_VAR_NAME)
+                        if h_mut is not None:
+                            bn_mut = getattr(self, "branch_name", "default")
+                            mut_map = getattr(h_mut, "_ltss_mutated_root_runs", None)
+                            if not isinstance(mut_map, dict):
+                                mut_map = {}
+                                h_mut._ltss_mutated_root_runs = mut_map
+                            snap_fn_mut = variable.get_formula(period)
+                            cast32_mut = (
+                                None
+                                if res is None
+                                else np.broadcast_to(
+                                    np.asarray(res, dtype=np.float32),
+                                    (population.count,),
+                                ).copy()
+                            )
+                            mut_map[(id(self), bn_mut, period)] = (
+                                post_seq,
+                                post_drop_gen,
+                                id(snap_fn_mut),
+                                cast32_mut,
+                            )
+                            b_map_mut = getattr(h_mut, "_ltss_bound_exact64", None)
+                            if isinstance(b_map_mut, dict):
+                                b_map_mut.pop(period, None)
                         return res
                     from policyengine_core.simulations.simulation import _untraced
 

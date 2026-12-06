@@ -106,8 +106,33 @@ class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
         qit_adjusted_unearned = _recover_cents(
             person("medicaid_ltss_qit_adjusted_unearned_income", period)
         )
+        is_temp_hosp_from_ltss_facility = person(
+            "medicaid_ltss_is_temporary_hospitalization_from_nursing_facility",
+            period,
+        ) | person(
+            "medicaid_ltss_is_temporary_hospitalization_from_icf_iid",
+            period,
+        )
+        tn_hospital_no_qit = (
+            (state == states.TN)
+            & (
+                _month_scoped_batch3(
+                    "medicaid_ltss_is_hospital_inpatient",
+                    person("medicaid_ltss_is_hospital_inpatient", period),
+                )
+                > 0
+            )
+            & (~is_temp_hosp_from_ltss_facility)
+        )
+        invalid_qit = (
+            person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
+            | person("co_medicaid_ltss_income_trust_invalid", period)
+            | person("or_medicaid_ltss_income_trust_invalid", period)
+            | tn_hospital_no_qit
+            | (state == states.WA)
+        )
         return where(
-            state == states.WA,
+            invalid_qit,
             gross_needs_based,
             np.minimum(
                 np.maximum(gross_needs_based - needs_based_deposits, 0.0),

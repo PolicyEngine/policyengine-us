@@ -188,6 +188,35 @@ class medicaid_ltss_couple_countable_income(Variable):
                 b4_c, np.full_like(raw_values, -1.0, dtype=np.float64), raw_values
             )
 
+        batch3_state_c = (
+            (state == states.GA)
+            | (state == states.IN)
+            | (state == states.ID)
+            | (state == states.AZ)
+            | (state == states.TN)
+            | (state == states.NM)
+        )
+
+        def _month_scoped_batch3(var_name, raw_values):
+            sim_c = getattr(person, "simulation", None)
+            if sim_c is not None:
+                v_obj = sim_c.tax_benefit_system.variables.get(var_name)
+                if v_obj is not None and (
+                    v_obj.get_formula(period) is not None
+                    or getattr(v_obj, "adds", None) is not None
+                    or getattr(v_obj, "subtracts", None) is not None
+                ):
+                    return raw_values
+            h_c = person.get_holder(var_name) if sim_c is not None else None
+            in_ps = (
+                h_c.get_input_periods(branch_name=branch_name)
+                if h_c is not None
+                else ()
+            )
+            if period in in_ps or period.this_year in in_ps:
+                return raw_values
+            return where(batch3_state_c, np.zeros_like(raw_values), raw_values)
+
         used_annual_earned = (
             (state != states.DE)
             & (
@@ -417,17 +446,24 @@ class medicaid_ltss_couple_countable_income(Variable):
                 np.maximum(
                     _recover_cents(
                         max_(
-                            person(
-                                "medicaid_ltss_earned_income_deposited_to_qit", period
+                            _month_scoped_batch3(
+                                "medicaid_ltss_earned_income_deposited_to_qit",
+                                person(
+                                    "medicaid_ltss_earned_income_deposited_to_qit",
+                                    period,
+                                ),
                             ),
                             0,
                         )
                     )
                     - _recover_cents(
                         max_(
-                            person(
+                            _month_scoped_batch3(
                                 "medicaid_ltss_exempt_earned_income_deposited_to_qit",
-                                period,
+                                person(
+                                    "medicaid_ltss_exempt_earned_income_deposited_to_qit",
+                                    period,
+                                ),
                             ),
                             0,
                         )
@@ -470,7 +506,13 @@ class medicaid_ltss_couple_countable_income(Variable):
                 | person("or_medicaid_ltss_income_trust_invalid", period)
                 | (
                     (state == states.TN)
-                    & person("medicaid_ltss_is_hospital_inpatient", period)
+                    & (
+                        _month_scoped_batch3(
+                            "medicaid_ltss_is_hospital_inpatient",
+                            person("medicaid_ltss_is_hospital_inpatient", period),
+                        )
+                        > 0
+                    )
                     & (~is_temp_hosp_from_ltss_facility)
                 )
                 | (state == states.WA)
@@ -669,17 +711,24 @@ class medicaid_ltss_couple_countable_income(Variable):
                 np.maximum(
                     _recover_cents(
                         max_(
-                            person(
-                                "medicaid_ltss_unearned_income_deposited_to_qit", period
+                            _month_scoped_batch3(
+                                "medicaid_ltss_unearned_income_deposited_to_qit",
+                                person(
+                                    "medicaid_ltss_unearned_income_deposited_to_qit",
+                                    period,
+                                ),
                             ),
                             0,
                         )
                     )
                     - _recover_cents(
                         max_(
-                            person(
+                            _month_scoped_batch3(
                                 "medicaid_ltss_exempt_unearned_income_deposited_to_qit",
-                                period,
+                                person(
+                                    "medicaid_ltss_exempt_unearned_income_deposited_to_qit",
+                                    period,
+                                ),
                             ),
                             0,
                         )
@@ -724,7 +773,13 @@ class medicaid_ltss_couple_countable_income(Variable):
                 | person("or_medicaid_ltss_income_trust_invalid", period)
                 | (
                     (state == states.TN)
-                    & person("medicaid_ltss_is_hospital_inpatient", period)
+                    & (
+                        _month_scoped_batch3(
+                            "medicaid_ltss_is_hospital_inpatient",
+                            person("medicaid_ltss_is_hospital_inpatient", period),
+                        )
+                        > 0
+                    )
                     & (~is_temp_hosp_from_ltss_u)
                 )
                 | (state == states.WA)

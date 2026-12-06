@@ -1116,7 +1116,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             transfer_window_state,
             np.minimum(
                 np.maximum(raw_awaiting_exact, 0.0),
-                effective_csra64,
+                transfer_cap64,
             ),
             0.0,
         )
@@ -1124,7 +1124,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             transfer_window_state,
             np.minimum(
                 np.maximum(raw_awaiting_f32, 0.0),
-                np.asarray(effective_csra64, dtype=np.float32),
+                np.asarray(transfer_cap64, dtype=np.float32),
             ),
             np.float32(0.0),
         )
@@ -1137,7 +1137,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             await_lo_valid
             | await_has_exact_zero
             | _is_unique_cent(awaiting_b4_f32)
-            | (b4_csra_exact_mask & (raw_awaiting_exact >= effective_csra64))
+            | (raw_awaiting_exact >= transfer_cap64)
         )
         # Preserve exact float64 subtraction when TN's transfer cap was
         # reduced by a declined CSRMA (both Case 42 half-cent and symmetric
@@ -1156,29 +1156,21 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         both_cent_injective = res_cent_exact & await_cent_exact
         continuing_applicant_resources = np.maximum(
             where(
-                is_batch4_state,
-                where(
-                    both_unique_b4
-                    | cap_binds_with_declined
-                    | has_res_cents
-                    | res_lo_valid
-                    | await_lo_valid,
-                    resources_b4 - awaiting_b4,
-                    resources_f32.astype(np.float64)
-                    - awaiting_b4_f32.astype(np.float64),
-                ),
+                both_unique_b4
+                | cap_binds_with_declined
+                | has_res_cents
+                | res_lo_valid
+                | await_lo_valid
+                | (raw_awaiting_exact >= transfer_cap64),
+                resources_b4 - awaiting_b4,
                 where(
                     both_cent_injective,
                     resources64 - awaiting_transfer,
                     where(
-                        has_res_cents,
-                        resources64 - await_u64,
-                        where(
-                            res_unique_cent & await_unique_cent,
-                            res_r2 - await_r2,
-                            resources_f32.astype(np.float64)
-                            - awaiting_f32.astype(np.float64),
-                        ),
+                        res_unique_cent & await_unique_cent,
+                        res_r2 - await_r2,
+                        resources_f32.astype(np.float64)
+                        - awaiting_b4_f32.astype(np.float64),
                     ),
                 ),
             ),

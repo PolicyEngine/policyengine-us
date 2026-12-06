@@ -1107,9 +1107,11 @@ def _resolve_snapshot_exact64(
     # Evaluate defined_for mask at target_period if reformed with defined_for.
     # Match PolicyEngine Core semantics: numeric defined_for checks > 0
     # (excluding negative values such as -1).
-    df_mask = None
     df_spec = getattr(snap_v, "defined_for", None)
-    if df_spec is not None:
+
+    def _eval_df_mask():
+        if df_spec is None:
+            return None
         try:
             df_name = (
                 df_spec if isinstance(df_spec, str) else getattr(df_spec, "name", None)
@@ -1118,11 +1120,13 @@ def _resolve_snapshot_exact64(
                 df_raw = sim.calculate(df_name, target_period, map_to=snap_v.entity.key)
                 df_arr = np.asarray(df_raw)
                 if df_arr.dtype.kind in "iuf":
-                    df_mask = np.broadcast_to(df_arr > 0, shape)
-                else:
-                    df_mask = np.broadcast_to(df_arr.astype(bool), shape)
+                    return np.broadcast_to(df_arr > 0, shape)
+                return np.broadcast_to(df_arr.astype(bool), shape)
         except Exception:
-            df_mask = None
+            return None
+        return None
+
+    df_mask = _eval_df_mask()
     need_calc_mask = (~has_same_month_snap) & (
         df_mask if df_mask is not None else np.ones(shape, dtype=bool)
     )
@@ -1263,7 +1267,38 @@ def _resolve_snapshot_exact64(
                 branch_name=branch_name
             ):
                 inherited_arr = snap_h.get_array(target_period, branch_name=branch_name)
-                if inherited_arr is not None:
+                _mut_runs = getattr(snap_h, "_ltss_mutated_root_runs", None)
+                _mut_entry = (
+                    _mut_runs.get((id(sim), branch_name, target_period))
+                    if isinstance(_mut_runs, dict)
+                    else None
+                )
+                _is_stale_mut_root = False
+                if (
+                    inherited_arr is not None
+                    and isinstance(_mut_entry, tuple)
+                    and len(_mut_entry) == 4
+                ):
+                    _m_seq, _m_drop, _m_fn_id, _m_c32 = _mut_entry
+                    if (
+                        _m_seq == inputs_seq
+                        and _m_drop == drop_gen
+                        and _m_fn_id == id(snap_fn)
+                        and (
+                            _m_c32 is None
+                            or np.array_equal(
+                                np.broadcast_to(
+                                    np.asarray(inherited_arr, dtype=np.float32), shape
+                                ),
+                                np.broadcast_to(
+                                    np.asarray(_m_c32, dtype=np.float32), shape
+                                ),
+                                equal_nan=True,
+                            )
+                        )
+                    ):
+                        _is_stale_mut_root = True
+                if inherited_arr is not None and not _is_stale_mut_root:
                     inherited_f32 = np.broadcast_to(
                         np.asarray(inherited_arr, dtype=np.float32), shape
                     )
@@ -1436,6 +1471,7 @@ def _resolve_snapshot_exact64(
                     or _mk_changed_pre
                 ):
                     wrote_same_period_input_pre = True
+            did_probe_mutate = probe_mutated
             if probe_mutated and not probe_errored and not wrote_same_period_input_pre:
                 retry_pre_seq = post_seq
                 retry_pre_drop = post_drop_gen
@@ -1453,6 +1489,37 @@ def _resolve_snapshot_exact64(
                 probe_mutated = (post_seq != retry_pre_seq) or (
                     post_drop_gen != retry_pre_drop
                 )
+            if did_probe_mutate and df_spec is not None:
+                df_name_m = (
+                    df_spec
+                    if isinstance(df_spec, str)
+                    else getattr(df_spec, "name", None)
+                )
+                if df_name_m is not None:
+                    try:
+                        df_h_m = sim.get_holder(df_name_m)
+                        if df_h_m is not None and target_period not in set(
+                            df_h_m.get_input_periods(branch_name=branch_name)
+                        ):
+                            df_h_m.delete_arrays(target_period, branch_name=branch_name)
+                        fc_m = getattr(sim, "_fast_cache", None)
+                        if isinstance(fc_m, dict):
+                            fc_m.pop((df_name_m, target_period), None)
+                    except Exception:
+                        pass
+                    post_drop_gen = getattr(sim, "_ltss_drop_gen", 0)
+                df_mask = _eval_df_mask()
+                need_calc_mask = (~has_same_month_snap) & (
+                    df_mask if df_mask is not None else np.ones(shape, dtype=bool)
+                )
+                if active_rows is not None:
+                    need_calc_mask = need_calc_mask & np.asarray(
+                        active_rows, dtype=bool
+                    )
+            if snap_h is not None:
+                _mut_clr = getattr(snap_h, "_ltss_mutated_root_runs", None)
+                if isinstance(_mut_clr, dict):
+                    _mut_clr.pop((id(sim), branch_name, target_period), None)
             post_params_at = _untraced(sim.tax_benefit_system.parameters)(target_period)
             if snap_h is not None and not isinstance(
                 getattr(snap_h, "_ltss_probe_cache", None), dict

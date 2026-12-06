@@ -18,9 +18,11 @@ from policyengine_us import Simulation
 from policyengine_core.parameters import ParameterNode
 
 from policyengine_us.parameters.uprating_extensions import (
+    adjust_home_equity_limit_by_multiplier,
     adjust_home_equity_limit_for_inflation,
     extend_medicaid_home_equity_limits,
     get_cms_cpi_u_percentage_increase,
+    get_statutory_home_equity_cpi_u_multiplier,
 )
 from policyengine_us.system import system
 
@@ -94,12 +96,16 @@ def test_indexed_limits_are_projected_year_to_year_on_january_1(name):
     parameter = getattr(HOME_EQUITY, name)
     for year in range(2027, 2041):
         current = parameter(f"{year}-01-01")
-        assert current == adjust_home_equity_limit_for_inflation(
+        assert current == adjust_home_equity_limit_by_multiplier(
             parameter(f"{year - 1}-01-01"),
-            get_cms_cpi_u_percentage_increase(CPI, year),
+            get_statutory_home_equity_cpi_u_multiplier(CPI, year),
         )
         for month in ["02", "07", "12"]:
             assert parameter(f"{year}-{month}-01") == current
+    if name == "minimum_limit":
+        # Direct unrounded 42 USC 1396p(f)(1)(C) ratio from 2027 ($780k) gives
+        # $792k (2028) and $811k (2029), vs $810k under double-rounded 0.1% CPI.
+        assert HOME_EQUITY.minimum_limit("2029-01-01") == 811_000
 
 
 def test_non_agricultural_limit_is_the_indexed_maximum_until_the_2028_cap():

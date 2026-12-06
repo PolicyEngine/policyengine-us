@@ -411,7 +411,7 @@ class medicaid_ltss_financial_pathway(Variable):
             "medicaid_ltss_is_temporary_hospitalization_from_icf_iid",
             period,
         )
-        person_age = person("age", period.this_year)
+        person_age = person("monthly_age", period)
         az_temp_hosp_from_qualifying_ltss_setting = (
             is_temp_hosp_from_ltss_facility
             | person(
