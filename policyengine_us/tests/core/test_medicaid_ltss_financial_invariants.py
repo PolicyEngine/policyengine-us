@@ -4969,6 +4969,10 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
                 "update_from_dict",
                 "uprate_parameter",
                 "uprate_parameters",
+                "metadata",
+                "values",
+                "brackets",
+                "values_list",
             ):
                 return getattr(object.__getattribute__(self, "_materialize")(), name)
             cur = object.__getattribute__(self, "_cloned") or object.__getattribute__(
@@ -4984,12 +4988,16 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
             if isinstance(orig, ParameterNode):
                 c = copy.copy(orig)
                 c.children = dict(orig.children)
+                if hasattr(orig, "metadata"):
+                    c.metadata = copy.deepcopy(orig.metadata)
                 if hasattr(c, "_at_instant_cache"):
                     c._at_instant_cache = {}
                 if hasattr(c, "_change_count"):
                     c._change_count = getattr(orig, "_change_count", 0) + 1
             elif hasattr(orig, "clone"):
                 c = orig.clone()
+                if hasattr(orig, "metadata"):
+                    c.metadata = copy.deepcopy(orig.metadata)
                 if hasattr(c, "_at_instant_cache"):
                     c._at_instant_cache = {}
             else:
@@ -5110,6 +5118,12 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
             object.__getattribute__(self, "_cloned_keys").add(key)
             super().__setitem__(key, value)
 
+        def values(self):
+            return [self[k] for k in self.keys()]
+
+        def items(self):
+            return [(k, self[k]) for k in self.keys()]
+
     def _apply_reforms_cow(target_tbs, reform_seq):
         base_params = target_tbs.parameters
         cow_root = _CowParamProxy(base_params)
@@ -5117,6 +5131,7 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
         cow_vars = _CowVarDict(target_tbs.variables)
         target_tbs.variables = cow_vars
         orig_get_var = getattr(target_tbs, "get_variable", None)
+        orig_get_vars = getattr(target_tbs, "get_variables", None)
 
         def _cow_get_var(variable_name, check_existence=False):
             if variable_name in cow_vars:
@@ -5126,12 +5141,16 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
             return None
 
         target_tbs.get_variable = _cow_get_var
+        if orig_get_vars is not None:
+            target_tbs.get_variables = lambda: cow_vars
         try:
             for r_item in reform_seq:
                 target_tbs.apply_reform_set(r_item)
         finally:
             if orig_get_var is not None:
                 target_tbs.get_variable = orig_get_var
+            if orig_get_vars is not None:
+                target_tbs.get_variables = orig_get_vars
             target_tbs.variables = dict(cow_vars)
             mutated_params = object.__getattribute__(cow_root, "_cloned")
             if mutated_params is not None and target_tbs.parameters is cow_root:
@@ -5208,8 +5227,7 @@ def test_arizona_annual_fallback_respects_neutralized_and_reformed_variables():
             self.update_variable(medicaid_ltss_qit_adjusted_unearned_income)
 
     for reform_cls in (NeutralizePension, ZeroPensionFormula, ZeroMonthlyQitUnearned):
-        reformed_tbs = reform_cls(system)
-        sim = _batch4_sim(tax_benefit_system=reformed_tbs, situation=situation)
+        sim = _batch4_sim(reform=reform_cls, situation=situation)
         assert (
             float(sim.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0])
             == 0.0
@@ -5266,9 +5284,7 @@ def test_arizona_respects_abolition_defined_for_and_unincluded_annual_interest()
             self.update_variable(medicaid_ltss_qit_adjusted_unearned_income)
 
     for reform_cls in (AbolishMonthlyQitUnearned, DefinedForOnlyTN):
-        sim = _batch4_sim(
-            tax_benefit_system=reform_cls(system), situation=pension_situation
-        )
+        sim = _batch4_sim(reform=reform_cls, situation=pension_situation)
         assert (
             float(sim.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0])
             == 0.0
@@ -5286,8 +5302,6 @@ def test_arizona_respects_abolition_defined_for_and_unincluded_annual_interest()
         {"gov.ssa.ssi.income.sources.unearned": {f"{YEAR}-01-01": sources}},
         country_id="us",
     )
-    reformed_tbs = system.clone()
-    no_int_reform.apply(reformed_tbs)
     int_situation = {
         "people": {
             "p": {
@@ -5302,7 +5316,7 @@ def test_arizona_respects_abolition_defined_for_and_unincluded_annual_interest()
         "marital_units": {"m": {"members": ["p"]}},
         "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
     }
-    sim_no_int = _batch4_sim(tax_benefit_system=reformed_tbs, situation=int_situation)
+    sim_no_int = _batch4_sim(reform=no_int_reform, situation=int_situation)
     assert float(
         sim_no_int.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(3_000.0, abs=0.01)
@@ -5319,12 +5333,14 @@ def test_arizona_future_end_date_abolition_param_ssi_reform_dividends_and_rental
     # 1. Future end date (2026-12-31) must NOT suppress AZ interest exclusion in 2026-07.
     import datetime
 
-    tbs_future = system.clone()
-    tbs_future.variables[
-        "medicaid_ltss_qit_adjusted_unearned_income"
-    ].end = datetime.date(2026, 12, 31)
+    class _FutureEndAzR11(Reform):
+        def apply(self):
+            self.get_variable(
+                "medicaid_ltss_qit_adjusted_unearned_income"
+            ).end = datetime.date(2026, 12, 31)
+
     sim_future = _batch4_sim(
-        tax_benefit_system=tbs_future,
+        reform=_FutureEndAzR11,
         situation={
             "people": {
                 "p": {
@@ -5354,10 +5370,8 @@ def test_arizona_future_end_date_abolition_param_ssi_reform_dividends_and_rental
         },
         country_id="us",
     )
-    tbs_abol = system.clone()
-    abol_reform.apply(tbs_abol)
     sim_abol = _batch4_sim(
-        tax_benefit_system=tbs_abol,
+        reform=abol_reform,
         situation={
             "people": {
                 "p": {
@@ -5424,10 +5438,8 @@ def test_arizona_future_end_date_abolition_param_ssi_reform_dividends_and_rental
         {"gov.ssa.ssi.income.sources.unearned": {f"{YEAR}-01-01": swapped_sources}},
         country_id="us",
     )
-    tbs_swap = system.clone()
-    swap_reform.apply(tbs_swap)
     sim_swap = _batch4_sim(
-        tax_benefit_system=tbs_swap,
+        reform=swap_reform,
         situation={
             "people": {
                 "p": {
@@ -15726,7 +15738,7 @@ def test_batch4_round63_regressions():
         "medicaid_ltss_couple_countable_resources_at_first_institutionalization", PERIOD
     )
     ch_r65_2 = sim_r65_2.get_branch("ch_r65_2")
-    cloned_r65_2 = sim_r65_2.clone()
+    cloned_r65_2 = sim_r65_2.clone(clone_tax_benefit_system=False)
     sim_r65_2.drop_computed_arrays()
     assert (
         bool(sim_r65_2.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
@@ -16213,7 +16225,7 @@ def test_batch4_round63_regressions():
         [100_000.0, 90_000.0], abs=0.01
     )
     assert calls_r70_1[0] == 1
-    cl_r70_1 = ch_r70_1.clone()
+    cl_r70_1 = ch_r70_1.clone(clone_tax_benefit_system=False)
     cl_r70_1.calculate("adjusted_gross_income", YEAR)
     cl_r70_1.set_input("adjusted_gross_income", YEAR, [12_345.0])
     cl_r70_1.delete_arrays("medicaid_ltss_csra", PERIOD)
@@ -16480,7 +16492,7 @@ def test_batch4_round74_regressions():
         [80_000.0, 100_000.0, 32_534.22], abs=0.01
     )
     # (1b) Clone immediately after mutating root snapshot -> [$80k, $100k, floor]
-    cl_mut = sim_mut.clone()
+    cl_mut = sim_mut.clone(clone_tax_benefit_system=False)
     assert list(cl_mut.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
         [80_000.0, 100_000.0, 32_534.22], abs=0.01
     )
@@ -16564,7 +16576,7 @@ def test_batch4_round74_regressions():
     assert list(br_r75.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
         [32_534.22, 100_000.0], abs=0.01
     )
-    cl_r75 = sim_df_r75_root.clone()
+    cl_r75 = sim_df_r75_root.clone(clone_tax_benefit_system=False)
     assert list(cl_r75.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
         [32_534.22, 100_000.0], abs=0.01
     )
@@ -16899,7 +16911,7 @@ def test_batch4_round74_regressions():
     sim_r76_mask.calculate(
         "medicaid_ltss_couple_countable_resources_at_first_institutionalization", PERIOD
     )
-    cl_r76_mask = sim_r76_mask.clone()
+    cl_r76_mask = sim_r76_mask.clone(clone_tax_benefit_system=False)
     br_r76_mask = sim_r76_mask.get_branch("br_r76")
     for _s_m in (sim_r76_mask, cl_r76_mask, br_r76_mask):
         assert list(_s_m.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
@@ -17205,7 +17217,7 @@ def test_batch4_round74_regressions():
         "medicaid_ltss_couple_countable_resources_at_first_institutionalization", PERIOD
     )
     br_r77 = sim_r77_mask.get_branch("br_r77")
-    cl_r77 = sim_r77_mask.clone()
+    cl_r77 = sim_r77_mask.clone(clone_tax_benefit_system=False)
     assert list(br_r77.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
         [0.0, 100_000.0], abs=0.02
     )
@@ -17756,8 +17768,13 @@ def test_batch4_round79_regressions():
             self.update_variable(medicaid_ltss_interest_income)
             self.update_variable(medicaid_ltss_dividend_income)
 
-    # Zero-index test modifies cpi_u parameter so uses full Simulation(reform=...).
-    s2 = Simulation(
+            def _zero_cpi_jun(params):
+                params.gov.bls.cpi.cpi_u.update(period="month:2026-06", value=0.0)
+                return params
+
+            self.modify_parameters(_zero_cpi_jun)
+
+    s2 = _batch4_sim(
         reform=_ZeroIdxAndWarmR79,
         situation={
             "people": {
@@ -17784,9 +17801,6 @@ def test_batch4_round79_regressions():
     s2.tax_benefit_system.variables[
         "medicaid_ltss_dividend_income"
     ]._uprating = "gov.bls.cpi.cpi_u"
-    s2.tax_benefit_system.parameters.gov.bls.cpi.cpi_u.update(
-        period="month:2026-06", value=0.0
-    )
     assert s2.calculate("medicaid_ltss_interest_income", "2026-07").tolist() == [
         0.0,
         200.0,
@@ -17993,3 +18007,80 @@ def test_batch4_round79_regressions():
     )
     assert float(s5.calculate("medicaid_ltss_csra", PERIOD)[0]) == 0.0
     assert bool(s5.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+
+    # R82 P2 #1a & #2: equivalent month:2026-02 key keeps applicant's carried
+    # Jan True ($0 / False), and delete_arrays on March override invalidates
+    # cached CSRA & eligibility back to $0 / False.
+    s4_mkey_sit = _copy_r80.deepcopy(s4_sit)
+    s4_mkey_sit["people"]["b"][
+        "az_medicaid_ltss_pre_sept_30_1989_institutionalization"
+    ] = {"month:2026-02": False}
+    s4_mkey = Simulation(situation=s4_mkey_sit)
+    assert float(s4_mkey.calculate("medicaid_ltss_csra", "2026-02")[0]) == 0.0
+    assert not bool(
+        s4_mkey.calculate("medicaid_ltss_csra_resource_eligible", "2026-02")[0]
+    )
+    s4_mkey.set_input(
+        "az_medicaid_ltss_pre_sept_30_1989_institutionalization",
+        "2026-03",
+        [False, False],
+    )
+    assert float(s4_mkey.calculate("medicaid_ltss_csra", "2026-03")[0]) > 30_000.0
+    assert bool(s4_mkey.calculate("medicaid_ltss_csra_resource_eligible", "2026-03")[0])
+    s4_mkey.delete_arrays(
+        "az_medicaid_ltss_pre_sept_30_1989_institutionalization", "2026-03"
+    )
+    assert float(s4_mkey.calculate("medicaid_ltss_csra", "2026-03")[0]) == 0.0
+    assert not bool(
+        s4_mkey.calculate("medicaid_ltss_csra_resource_eligible", "2026-03")[0]
+    )
+
+    # R82 P2 #1b: direct flag axis on household b preserves household a's carried Jan True.
+    s4_dax_sit = _copy_r80.deepcopy(s4_sit)
+    s4_dax_sit["people"]["b"].pop(
+        "az_medicaid_ltss_pre_sept_30_1989_institutionalization", None
+    )
+    s4_dax_sit["axes"] = [
+        [
+            {
+                "name": "az_medicaid_ltss_pre_sept_30_1989_institutionalization",
+                "period": "2026-02",
+                "min": 0,
+                "max": 1,
+                "count": 2,
+                "index": 1,
+            }
+        ]
+    ]
+    s4_dax = Simulation(situation=s4_dax_sit)
+    _csra_dax = s4_dax.calculate("medicaid_ltss_csra", "2026-02")
+    _elig_dax = s4_dax.calculate("medicaid_ltss_csra_resource_eligible", "2026-02")
+    assert float(_csra_dax[0]) == 0.0 and float(_csra_dax[2]) == 0.0
+    assert not bool(_elig_dax[0]) and not bool(_elig_dax[2])
+
+    # R82 P2 #3: _batch4_sim isolates get_variables().items() AND parameter metadata edits.
+    _orig_emp_def = system.variables["employment_income"].default_value
+    _orig_cpi_meta = dict(system.parameters.gov.bls.cpi.cpi_u.metadata)
+
+    class _MutVarsAndMetaR82(Reform):
+        def apply(self):
+            for _k_v, _v_obj in self.get_variables().items():
+                if _k_v == "employment_income":
+                    _v_obj.default_value = 43
+                    break
+
+            def _mod_meta(params):
+                params.gov.bls.cpi.cpi_u.metadata["unit"] = "MUTATED_TEST"
+                return params
+
+            self.modify_parameters(_mod_meta)
+
+    _ = _batch4_sim(
+        reform=_MutVarsAndMetaR82,
+        situation={
+            "people": {"p": {"age": {YEAR: 70}}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert system.variables["employment_income"].default_value == _orig_emp_def
+    assert system.parameters.gov.bls.cpi.cpi_u.metadata == _orig_cpi_meta

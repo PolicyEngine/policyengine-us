@@ -609,28 +609,84 @@ def install_ltss_input_sync():
         finally:
             _IN_BUILDER_LOAD.reset(token)
         if isinstance(input_dict, dict) and sim_built is not None:
+            _def_p_raw = getattr(self, "default_period", None)
+            _def_p_canon = None
+            if _def_p_raw is not None:
+                try:
+                    _def_p_canon = str(pe_periods.period(_def_p_raw))
+                except Exception:
+                    _def_p_canon = str(_def_p_raw)
+                sim_built._ltss_builder_default_period = _def_p_canon
             if isinstance(input_dict.get("people"), dict):
-                _pre_snap = {}
+                _pids_b = [str(k) for k in input_dict["people"].keys()]
+                _pre_snap_mut = {}
                 for _pid_b, _pd_b in input_dict["people"].items():
                     _pm_b = {}
                     if isinstance(_pd_b, dict):
                         for _vk_b, _vv_b in _pd_b.items():
                             if "1989" in str(_vk_b):
                                 if isinstance(_vv_b, dict):
-                                    _pm_b[_vk_b] = frozenset(
-                                        str(_pk_b)
-                                        for _pk_b, _pv_b in _vv_b.items()
-                                        if _pv_b is not None
-                                    )
+                                    _ps_b = set()
+                                    for _pk_b, _pv_b in _vv_b.items():
+                                        if _pv_b is None:
+                                            continue
+                                        try:
+                                            _ps_b.add(str(pe_periods.period(_pk_b)))
+                                        except Exception:
+                                            _ps_b.add(str(_pk_b))
+                                    _pm_b[_vk_b] = _ps_b
                                 elif _vv_b is not None:
                                     _pm_b[_vk_b] = True
-                    _pre_snap[str(_pid_b)] = _pm_b
+                    _pre_snap_mut[str(_pid_b)] = _pm_b
+                _ax_b = input_dict.get("axes")
+                if isinstance(_ax_b, list) and _pids_b:
+                    for _dim_b in _ax_b:
+                        if not isinstance(_dim_b, list):
+                            continue
+                        for _ax_item in _dim_b:
+                            if not isinstance(_ax_item, dict):
+                                continue
+                            _ax_vn = str(_ax_item.get("name", ""))
+                            if "1989" not in _ax_vn:
+                                continue
+                            _ax_idx = _ax_item.get("index")
+                            if isinstance(_ax_idx, int) and 0 <= _ax_idx < len(_pids_b):
+                                _t_pid = _pids_b[_ax_idx]
+                            elif (
+                                isinstance(_ax_item.get("target"), str)
+                                and _ax_item["target"] in _pre_snap_mut
+                            ):
+                                _t_pid = _ax_item["target"]
+                            else:
+                                _t_pid = _pids_b[0]
+                            _ax_p_raw = _ax_item.get("period") or _def_p_canon
+                            if _ax_p_raw is not None:
+                                try:
+                                    _ax_p_s = str(pe_periods.period(_ax_p_raw))
+                                except Exception:
+                                    _ax_p_s = str(_ax_p_raw)
+                                _cur_e = _pre_snap_mut[_t_pid].get(_ax_vn)
+                                if _cur_e is not True:
+                                    _s_e = (
+                                        set(_cur_e)
+                                        if isinstance(_cur_e, set)
+                                        else set()
+                                    )
+                                    _s_e.add(_ax_p_s)
+                                    _pre_snap_mut[_t_pid][_ax_vn] = _s_e
+                            else:
+                                _pre_snap_mut[_t_pid][_ax_vn] = True
+                _pre_snap = {
+                    _k_p: {
+                        _k_v: (frozenset(_v_v) if isinstance(_v_v, set) else _v_v)
+                        for _k_v, _v_v in _v_p.items()
+                    }
+                    for _k_p, _v_p in _pre_snap_mut.items()
+                }
                 sim_built._ltss_builder_pre1989_snap = (
-                    tuple(str(k) for k in input_dict["people"].keys()),
+                    tuple(_pids_b),
                     _pre_snap,
                 )
-            if getattr(self, "default_period", None) is not None:
-                sim_built._ltss_builder_default_period = str(self.default_period)
         try:
             if (
                 isinstance(input_dict, dict)
@@ -1673,6 +1729,85 @@ def install_ltss_input_sync():
         drop_holder_with_ltss_bound._clears_ltss_bound_exact64 = True
         CoreHolder._drop_computed = drop_holder_with_ltss_bound
 
+    def _invalidate_pre1989_on_delete(holder_obj, period=None, branch_name="default"):
+        _vn_del = str(getattr(getattr(holder_obj, "variable", None), "name", ""))
+        if "1989" not in _vn_del:
+            return
+        _sim_del = getattr(holder_obj, "simulation", None)
+        if _sim_del is None:
+            return
+        _fc_del = getattr(_sim_del, "_fast_cache", None)
+        _dep_vars_1989 = (
+            "medicaid_ltss_csra",
+            "medicaid_ltss_csra_resource_eligible",
+            "medicaid_ltss_home_equity_eligible",
+            "is_medicaid_ltss_financial_threshold_eligible",
+        )
+        for _dv in _dep_vars_1989:
+            try:
+                _dh = _sim_del.get_holder(_dv)
+            except Exception:
+                _dh = None
+            if _dh is None:
+                continue
+            try:
+                _in_ps = set(_dh.get_input_periods(branch_name=branch_name))
+                _kn_ps = list(_dh.get_known_periods(branch_name=branch_name))
+                _to_drop = [kp for kp in _kn_ps if kp not in _in_ps]
+                if _to_drop:
+                    _mem = getattr(_dh, "_memory_storage", None)
+                    _arrs = getattr(_mem, "_arrays", None) if _mem is not None else None
+                    if isinstance(_arrs, dict):
+                        _stop_sh = getattr(_mem, "_stop_sharing", None)
+                        if callable(_stop_sh):
+                            try:
+                                _stop_sh()
+                            except Exception:
+                                pass
+                        for kp in _to_drop:
+                            _arrs.pop(f"{branch_name}:{kp}", None)
+                        for _fn_n in (
+                            "_stop_sharing_dropped_keys",
+                            "_unmark_dropped_keys",
+                            "_forget_dropped_numbers",
+                        ):
+                            _fn = getattr(_mem, _fn_n, None)
+                            if callable(_fn):
+                                try:
+                                    _fn()
+                                except Exception:
+                                    pass
+                if isinstance(_fc_del, dict):
+                    for _ck in [
+                        ck
+                        for ck in list(_fc_del.keys())
+                        if isinstance(ck, tuple)
+                        and len(ck) >= 2
+                        and ck[0] == _dv
+                        and ck[1] not in _in_ps
+                    ]:
+                        _fc_del.pop(_ck, None)
+            except Exception:
+                pass
+
+    def _post_holder_del_pre1989(holder_obj, period=None, branch_name="default"):
+        _rec_del = getattr(holder_obj, "_ltss_set_inputs", None)
+        if _rec_del:
+            _p_del = pe_periods.period(period) if period is not None else None
+            holder_obj._ltss_set_inputs = frozenset(
+                bp
+                for bp in _rec_del
+                if not (
+                    isinstance(bp, tuple)
+                    and len(bp) >= 2
+                    and bp[0] == branch_name
+                    and (_p_del is None or bp[1] == _p_del)
+                )
+            )
+        _invalidate_pre1989_on_delete(
+            holder_obj, period=period, branch_name=branch_name
+        )
+
     orig_holder_del = getattr(CoreHolder, "_delete_arrays", None)
     if callable(orig_holder_del) and not getattr(
         orig_holder_del, "_clears_ltss_bound_exact64", False
@@ -1684,36 +1819,25 @@ def install_ltss_input_sync():
         ):
             res = orig_holder_del(self, period, branch_name, *args, **kwargs)
             _evict_ltss_on_delete(self, period=period, branch_name=branch_name)
-            _rec_del = getattr(self, "_ltss_set_inputs", None)
-            if _rec_del:
-                _p_del = pe_periods.period(period) if period is not None else None
-                self._ltss_set_inputs = frozenset(
-                    bp
-                    for bp in _rec_del
-                    if not (
-                        isinstance(bp, tuple)
-                        and len(bp) >= 2
-                        and bp[0] == branch_name
-                        and (_p_del is None or bp[1] == _p_del)
-                    )
-                )
+            _post_holder_del_pre1989(self, period=period, branch_name=branch_name)
             return res
 
         del_holder_with_ltss_bound._clears_ltss_bound_exact64 = True
         CoreHolder._delete_arrays = del_holder_with_ltss_bound
-    elif orig_holder_del is None:
-        orig_holder_pub_del = getattr(CoreHolder, "delete_arrays", None)
-        if callable(orig_holder_pub_del) and not getattr(
-            orig_holder_pub_del, "_clears_ltss_bound_exact64", False
+
+    orig_holder_pub_del = getattr(CoreHolder, "delete_arrays", None)
+    if callable(orig_holder_pub_del) and not getattr(
+        orig_holder_pub_del, "_clears_ltss_bound_exact64", False
+    ):
+
+        @wraps(orig_holder_pub_del)
+        def del_pub_holder_with_ltss_bound(
+            self, period=None, branch_name="default", *args, **kwargs
         ):
+            res = orig_holder_pub_del(self, period, branch_name, *args, **kwargs)
+            _evict_ltss_on_delete(self, period=period, branch_name=branch_name)
+            _post_holder_del_pre1989(self, period=period, branch_name=branch_name)
+            return res
 
-            @wraps(orig_holder_pub_del)
-            def del_pub_holder_with_ltss_bound(
-                self, period=None, branch_name="default", *args, **kwargs
-            ):
-                res = orig_holder_pub_del(self, period, branch_name, *args, **kwargs)
-                _evict_ltss_on_delete(self, period=period, branch_name=branch_name)
-                return res
-
-            del_pub_holder_with_ltss_bound._clears_ltss_bound_exact64 = True
-            CoreHolder.delete_arrays = del_pub_holder_with_ltss_bound
+        del_pub_holder_with_ltss_bound._clears_ltss_bound_exact64 = True
+        CoreHolder.delete_arrays = del_pub_holder_with_ltss_bound
