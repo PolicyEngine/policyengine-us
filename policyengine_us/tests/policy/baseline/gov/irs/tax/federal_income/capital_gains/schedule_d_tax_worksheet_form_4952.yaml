@@ -347,3 +347,41 @@
     # path uses person-level lines 15 and 7, rather than supplied line 16.
     net_capital_gain: 1_000
     adjusted_net_capital_gain: 1_000
+
+- name: The Schedule D Tax Worksheet respects a supplied line 16
+  period: 2025
+  input:
+    long_term_capital_gains: 20_000
+    net_capital_gains: 5_000
+    investment_income_elected_form_4952: 2_000
+  output:
+    # Form 4952 line 4e uses the investment gain of 20,000.
+    # Worksheet line 9 = min(20,000, 5,000) - min(2,000, 20,000) = 3,000.
+    form_4952_net_capital_gain: 20_000
+    dwks09: 3_000
+
+- name: Dependent specialty gains stay off the filer tax worksheet
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        long_term_capital_gains: 20_000
+        investment_income_elected_form_4952: 2_000
+        collectibles_gain_or_loss: 3_000
+      child:
+        age: 12
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 60_000
+        collectibles_gain_or_loss: 10_000
+        short_term_capital_gains: -20_000
+    tax_units:
+      unit:
+        members: [head, child]
+        unrecaptured_section_1250_gain_before_losses: 4_000
+  output:
+    # The filer's Schedule D lines 18 and 19 are 3,000 and 4,000.
+    # Worksheet line 13 = (20,000 - 2,000) - (3,000 + 4,000) = 11,000.
+    capital_gains_28_percent_rate_gain: 3_000
+    schedule_d_unrecaptured_section_1250_gain: 4_000
+    dwks13: 11_000

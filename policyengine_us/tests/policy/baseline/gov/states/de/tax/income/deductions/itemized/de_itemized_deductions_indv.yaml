@@ -398,3 +398,59 @@
     # The head's 6,000 and the spouse's 2,000; the child's 8,000 is on the
     # child's own return.
     de_itemized_deductions_indv: [6_000, 2_000, 0]
+
+- name: Delaware allocates allowed investment interest to the investment payer
+  period: 2023
+  input:
+    people:
+      head:
+        age: 40
+        adjusted_gross_income_person: 48_000
+        deductible_mortgage_interest: 10_000
+      spouse:
+        age: 40
+        adjusted_gross_income_person: 32_000
+        investment_interest_expense: 10_000
+        taxable_interest_income: 2_000
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 80_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: DE
+  output:
+    # PIT-RSA lines 8e and 9: head paid 10,000 mortgage interest and
+    # spouse gets min(10,000 paid, 2,000 income) from Form 4952.
+    de_itemized_deductions_unit: 12_000
+    de_itemized_deductions_indv: [10_000, 2_000]
+
+- name: Delaware prorates the allowed interest from prior-year debt with no payer
+  period: 2023
+  input:
+    people:
+      head:
+        age: 40
+        adjusted_gross_income_person: 48_000
+        deductible_mortgage_interest: 10_000
+      spouse:
+        age: 40
+        adjusted_gross_income_person: 32_000
+        taxable_interest_income: 5_000
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 80_000
+        form_4952_disallowed_investment_interest_expense_prior_year: 2_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: DE
+  output:
+    # Head gets all 10,000 of mortgage interest. Form 4952 line 8 allows
+    # 2,000 of carryover, split 60%/40% by income: 1,200 and 800.
+    de_itemized_deductions_unit: 12_000
+    de_itemized_deductions_indv: [11_200, 800]

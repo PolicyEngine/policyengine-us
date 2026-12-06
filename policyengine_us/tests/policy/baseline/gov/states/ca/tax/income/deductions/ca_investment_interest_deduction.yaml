@@ -1,4 +1,4 @@
-- name: Form 4952 amount more than the difference between investment interest and investment expense
+- name: Federal Form 4952 above regular California interest does not create a California AMT adjustment
   period: 2021
   input:
     investment_interest_expense: 25_000
@@ -6,9 +6,10 @@
     investment_income_form_4952: 20_000
     state_code: CA
   output:
-    ca_investment_interest_deduction: 5_000
+    # With no separate AMT amount, both state Forms 3526 allow $15,000.
+    ca_investment_interest_deduction: 0
 
-- name: Form 4952 amount less than the difference between investment interest and investment expense
+- name: Federal Form 4952 below regular California interest does not create a California AMT adjustment
   period: 2021
   input:
     investment_interest_expense: 25_000
@@ -16,4 +17,16 @@
     investment_income_form_4952: 10_000
     state_code: CA
   output:
-    ca_investment_interest_deduction: 5_000
+    # With no separate AMT amount, both state Forms 3526 allow $15,000.
+    ca_investment_interest_deduction: 0
+
+- name: California AMT compares the two state Forms 3526
+  period: 2022
+  input:
+    state_code: CA
+    ca_investment_interest_expense_deduction: 1_200
+    ca_amti_investment_interest_expense_deduction: 900
+    investment_income_form_4952: 2_000
+  output:
+    # Schedule P line 7 = 1,200 regular - 900 AMT.
+    ca_investment_interest_deduction: 300

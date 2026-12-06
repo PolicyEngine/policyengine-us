@@ -204,3 +204,19 @@
   output:
     # Itemized deductions: 10,000 gift + 0 other deductions.
     ar_itemized_deductions_joint: 10_000
+
+- name: Arkansas investment interest reflects state allowed fees
+  period: 2025
+  input:
+    state_code: AR
+    employment_income: 95_000
+    taxable_interest_income: 5_000
+    investment_interest_expense: 5_000
+    investment_expenses: 3_000
+  output:
+    ar_agi_joint: 100_000
+    # AR3 line 25 = 3,000 fees - 2% x 100,000 AGI.
+    ar_misc_deduction_joint: 1_000
+    investment_interest_expense_deduction: 5_000
+    # AR3 lines 11 and 25 = min(5,000 interest, 5,000 - 1,000) + 1,000.
+    ar_itemized_deductions_joint: 5_000

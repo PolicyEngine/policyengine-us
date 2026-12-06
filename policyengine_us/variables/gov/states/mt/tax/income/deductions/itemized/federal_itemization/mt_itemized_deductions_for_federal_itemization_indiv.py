@@ -17,6 +17,7 @@ class mt_itemized_deductions_for_federal_itemization_indiv(Variable):
         "https://mca.legmt.gov/bills/2019/mca/title_0150/chapter_0300/part_0210/section_0010/0150-0300-0210-0010.html",
         # MCA 15-30-2101: "Internal Revenue Code" means the IRC as amended
         "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2023_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=38",
+        "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=7",
         # 2023 Form 2 instructions, itemized deductions line 9: home mortgage
         # interest "allowed by federal law", limited to the first $750,000 of
         # acquisition debt incurred after Dec. 15, 2017
@@ -31,8 +32,9 @@ class mt_itemized_deductions_for_federal_itemization_indiv(Variable):
             person.tax_unit("charitable_deduction", period) * p.spouse_allocation_rate
         )
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        # The interest deduction is the sum of mortagage and investment interest expenses
-        investment_interest = person("investment_interest_expense", period)
+        investment_interest = person(
+            "mt_investment_interest_expense_deduction_indiv", period
+        )
         # Montana allows the mortgage interest federal law allows, so interest
         # on acquisition debt above the IRC 163(h)(3) caps is not deductible
         # (MCA 15-30-2131(1)(a); Form 2 instructions, itemized line 9).
