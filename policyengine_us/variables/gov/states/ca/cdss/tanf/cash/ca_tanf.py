@@ -10,7 +10,13 @@ class ca_tanf(Variable):
     defined_for = "ca_tanf_eligible"
 
     def formula(spm_unit, period, parameters):
-        maximum_payment = spm_unit("ca_tanf_maximum_payment", period)
+        # Income is deducted from the maximum aid payment plus the pregnancy
+        # special need (WIC 11450(a)(1); MPP 44-315.46).
+        maximum_payment = add(
+            spm_unit,
+            period,
+            ["ca_tanf_maximum_payment", "ca_tanf_pregnancy_special_need"],
+        )
         countable_income = spm_unit("ca_tanf_countable_income_recipient", period)
         person = spm_unit.members
         eligible_people_based_on_immigration_status = spm_unit.sum(
