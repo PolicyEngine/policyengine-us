@@ -15058,5 +15058,148 @@ def test_batch8_round33_regressions():
         ).decode_to_str()
     ) == ["UNMODELED", "UNMODELED", "SPECIAL_INCOME", "UNMODELED"]
     del sim_wy_r54_tup
+
+    # Round-56 regressions (all 4 Round-55 model P2s):
+    # (1) VA mixed "2026-01" vs "month:2026-01:1" receives_ssi under monthly all-False reform -> [False, False].
+    class _VaRecSsiMonthlyFalseR56(Reform):
+        def apply(self):
+            class receives_ssi(Variable):
+                value_type = bool
+                entity = Person
+                definition_period = MONTH
+                default_value = False
+
+                def formula(person, period, parameters):
+                    return np.zeros(person.count, dtype=bool)
+
+            self.update_variable(receives_ssi)
+
+    def _va_stu_person_r56(ssi_map):
+        return {
+            "birth_year": {"2026": 2004},
+            "social_security_birth_month": {"2026": 7},
+            "social_security_birth_day": {"2026": 15},
+            "is_ssi_aged_blind_disabled": {"2026": True},
+            "is_full_time_student": {"2026": True},
+            "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+            "medicaid_ltss_waiver": {"2026-07": "NONE"},
+            "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+            "medicaid_ltss_reported_gross_earned_income": {
+                "2026-01": 2_410.0,
+                "2026-02": 2_410.0,
+                "2026-03": 2_410.0,
+                "2026-04": 2_410.0,
+                "2026-05": 100.0,
+                "2026-07": 3_000.0,
+            },
+            "receives_ssi": {
+                "2026-02": True,
+                "2026-03": True,
+                "2026-04": True,
+                "2026-05": True,
+                "2026-07": False,
+                **ssi_map,
+            },
+        }
+
+    sim_va_r56_mix = Simulation(
+        reform=_VaRecSsiMonthlyFalseR56,
+        situation={
+            "people": {
+                "a": _va_stu_person_r56({"2026-01": True}),
+                "b": _va_stu_person_r56({"month:2026-01:1": True}),
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {"2026": "VA"}},
+                "h2": {"members": ["b"], "state_code": {"2026": "VA"}},
+            },
+        },
+    )
+    assert list(
+        sim_va_r56_mix.calculate("is_medicaid_ltss_income_eligible", "2026-07").astype(
+            bool
+        )
+    ) == [False, False]
+    del sim_va_r56_mix
+
+    # (2) VA annual 2026: True fallback alongside peer 2026-01: False under monthly reform -> [False, True].
+    sim_va_r56_ann = Simulation(
+        reform=_VaRecSsiMonthlyFalseR56,
+        situation={
+            "people": {
+                "a": _va_stu_person_r56({"2026": True}),
+                "b": _va_stu_person_r56({"2026-01": False}),
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {"2026": "VA"}},
+                "h2": {"members": ["b"], "state_code": {"2026": "VA"}},
+            },
+        },
+    )
+    assert list(
+        sim_va_r56_ann.calculate("is_medicaid_ltss_income_eligible", "2026-07").astype(
+            bool
+        )
+    ) == [False, True]
+    del sim_va_r56_ann
+
+    # (3) PA Boolean index=False expense axis preserves explicit $0 under June reform -> [False, True, True, True].
+    _pa_r56_bool_ax = {
+        **_pa_r55_sit,
+        "axes": [
+            [
+                {
+                    "name": "medicaid_ltss_medically_needy_expenses",
+                    "period": "2026-06",
+                    "index": False,
+                    "min": 0,
+                    "max": 440,
+                    "count": 2,
+                }
+            ]
+        ],
+    }
+    sim_pa_r56_bool = Simulation(reform=_PaJuneRefR54, situation=_pa_r56_bool_ax)
+    assert list(
+        sim_pa_r56_bool.calculate("is_medicaid_ltss_income_eligible", "2026-07").astype(
+            bool
+        )
+    ) == [False, True, True, True]
+    del sim_pa_r56_bool
+
+    # (4) PA 1-point multidimensional expense axis (count=1, index=-2, min=max=0) + 2nd axis count=2 constructs cleanly.
+    _pa_r56_1pt_ax = {
+        **_pa_r55_sit,
+        "axes": [
+            [
+                {
+                    "name": "medicaid_ltss_medically_needy_expenses",
+                    "period": "2026-06",
+                    "index": -2,
+                    "min": 0,
+                    "max": 0,
+                    "count": 1,
+                }
+            ],
+            [
+                {
+                    "name": "medicaid_ltss_cost_of_care",
+                    "period": "2026-07",
+                    "index": 0,
+                    "min": 3_000,
+                    "max": 3_100,
+                    "count": 2,
+                }
+            ],
+        ],
+    }
+    sim_pa_r56_1pt = Simulation(situation=_pa_r56_1pt_ax)
+    assert (
+        sim_pa_r56_1pt.calculate("is_medicaid_ltss_income_eligible", "2026-07").size
+        == 4
+    )
+    del sim_pa_r56_1pt
     system.simulation = None
     gc.collect()

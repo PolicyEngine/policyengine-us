@@ -521,7 +521,7 @@ def preprocess_ltss_mn_situation(
                 if isinstance(ax, dict) and ax.get("name") == MN_EXPENSES_VAR:
                     ax_p = ax.get("period") or default_period
                     ax_idx = ax.get("index", 0)
-                    if ax_p is not None and not isinstance(ax_idx, bool):
+                    if ax_p is not None:
                         try:
                             _idx_i = _op_exp_ax.index(ax_idx)
                         except TypeError:
@@ -1404,9 +1404,22 @@ def install_ltss_mn_input_hooks():
             def _apply_axis_precision_and_carry(
                 ax_name, res_name, ax_idx, ax_p, step, vals64, total_cells
             ):
-                res_vals = (
-                    vals64 - vals64.astype(np.float32).astype(np.float64)
-                ).astype(np.float32)
+                import operator as _op_ap
+
+                try:
+                    ax_idx = _op_ap.index(ax_idx)
+                except TypeError:
+                    pass
+                if np.ndim(vals64) == 0:
+                    _v64_s = float(vals64)
+                    _v32_s = np.float32(_v64_s)
+                    res_vals = np.float32(_v64_s - float(_v32_s))
+                    vals32_s = _v32_s
+                else:
+                    res_vals = (
+                        vals64 - vals64.astype(np.float32).astype(np.float64)
+                    ).astype(np.float32)
+                    vals32_s = vals64.astype(np.float32)
                 if res_name is not None and res_name in self.variable_entities:
                     res_arr = self.get_input(res_name, ax_p)
                     if res_arr is None:
@@ -1423,7 +1436,7 @@ def install_ltss_mn_input_hooks():
                     except Exception:
                         ax_p_obj = None
                     if ax_p_obj is not None:
-                        vals32 = vals64.astype(np.float32)
+                        vals32 = vals32_s
                         for t_var, t_idx, t_target, t_src in swept_targets:
                             if (
                                 t_var == ax_name
@@ -1509,9 +1522,7 @@ def install_ltss_mn_input_hooks():
                             axis.get("period") or self.default_period
                         )
                         if axis_count == 1:
-                            vals64 = np.full(
-                                cell_count, float(axis["min"]), dtype=np.float64
-                            )
+                            vals64 = np.float64(float(axis["min"]))
                         else:
                             vals64 = float(axis["min"]) + mesh.reshape(cell_count) * (
                                 float(axis["max"]) - float(axis["min"])

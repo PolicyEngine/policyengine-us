@@ -2410,21 +2410,129 @@ class is_medicaid_ltss_income_eligible(Variable):
                             _rec_ssi_raw = np.asarray(
                                 person("receives_ssi", prev_p), dtype=bool
                             )
-                            if prev_p in rec_ssi_input_ps:
-                                _rec_dir_m = (
-                                    _b8_row_explicit_at(
-                                        person,
-                                        prev_p,
-                                        "receives_ssi",
-                                        branch_name=branch_name,
+                            _has_any_rec_in = (
+                                prev_p in rec_ssi_input_ps
+                                or prev_p.this_year in rec_ssi_input_ps
+                            )
+                            if _has_any_rec_in:
+                                _rec_dir_m = None
+                                if (
+                                    not _post_build_touched
+                                    and not _axis_rec_ssi_all
+                                    and _raw_b_in is not None
+                                ):
+                                    from policyengine_core import periods as _pe_va_r
+
+                                    _raw_people_r = _raw_b_in["people"]
+                                    _raw_keys_r = list(_raw_people_r.keys())
+                                    _p_ids_r = list(getattr(person, "ids", ()))
+                                    _p_str_r = str(prev_p)
+                                    _yr_str_r = str(prev_p.this_year)
+                                    _row_m_has = np.zeros(person.count, dtype=bool)
+                                    _row_m_val = np.zeros(person.count, dtype=bool)
+                                    _row_y_has = np.zeros(person.count, dtype=bool)
+                                    _row_y_val = np.zeros(person.count, dtype=bool)
+                                    for _idx_rr in range(person.count):
+                                        if _axis_rec_ssi_mask[_idx_rr]:
+                                            continue
+                                        _pid_rr = (
+                                            str(_p_ids_r[_idx_rr])
+                                            if _idx_rr < len(_p_ids_r)
+                                            else None
+                                        )
+                                        _bkey_rr = (
+                                            _pid_rr
+                                            if _pid_rr in _raw_people_r
+                                            else (
+                                                _raw_keys_r[_idx_rr % len(_raw_keys_r)]
+                                                if _raw_keys_r
+                                                else None
+                                            )
+                                        )
+                                        _pobj_rr = (
+                                            _raw_people_r.get(_bkey_rr)
+                                            if _bkey_rr is not None
+                                            else None
+                                        )
+                                        if not isinstance(_pobj_rr, dict):
+                                            continue
+                                        _rm_rr = _pobj_rr.get("receives_ssi")
+                                        if not isinstance(_rm_rr, dict):
+                                            continue
+                                        for _rk_rr, _rv_rr in _rm_rr.items():
+                                            if _rv_rr is None:
+                                                continue
+                                            try:
+                                                _rk_can_rr = str(
+                                                    _pe_va_r.period(str(_rk_rr))
+                                                )
+                                            except Exception:
+                                                _rk_can_rr = str(_rk_rr)
+                                            if _rk_can_rr == _p_str_r:
+                                                _row_m_has[_idx_rr] = True
+                                                _row_m_val[_idx_rr] = bool(_rv_rr)
+                                            elif (
+                                                _rk_can_rr == _yr_str_r
+                                                and not _row_y_has[_idx_rr]
+                                            ):
+                                                _row_y_has[_idx_rr] = True
+                                                _row_y_val[_idx_rr] = bool(_rv_rr)
+                                    _rec_ssi_raw = np.where(
+                                        _row_m_has,
+                                        _row_m_val,
+                                        np.where(
+                                            (~_axis_rec_ssi_mask) & _row_y_has,
+                                            _row_y_val,
+                                            _rec_ssi_raw,
+                                        ),
                                     )
-                                    | _axis_rec_ssi_mask
-                                    | (
-                                        np.ones(person.count, dtype=bool)
-                                        if (_axis_rec_ssi_all or _post_build_touched)
-                                        else False
+                                    _rec_dir_m = (
+                                        _axis_rec_ssi_mask | _row_m_has | _row_y_has
                                     )
-                                )
+                                else:
+                                    _rec_dir_m = (
+                                        (
+                                            _b8_row_explicit_at(
+                                                person,
+                                                prev_p,
+                                                "receives_ssi",
+                                                branch_name=branch_name,
+                                            )
+                                            if prev_p in rec_ssi_input_ps
+                                            else np.zeros(person.count, dtype=bool)
+                                        )
+                                        | _axis_rec_ssi_mask
+                                        | (
+                                            np.ones(person.count, dtype=bool)
+                                            if (
+                                                _axis_rec_ssi_all or _post_build_touched
+                                            )
+                                            else False
+                                        )
+                                    )
+                                    if (
+                                        prev_p.this_year in rec_ssi_input_ps
+                                        and not np.all(_rec_dir_m)
+                                    ):
+                                        _rec_yr_m = _b8_row_explicit_at(
+                                            person,
+                                            prev_p.this_year,
+                                            "receives_ssi",
+                                            branch_name=branch_name,
+                                        ) & (~_rec_dir_m)
+                                        if np.any(_rec_yr_m):
+                                            _rec_yr_vals = np.asarray(
+                                                person(
+                                                    "receives_ssi", prev_p.this_year
+                                                ),
+                                                dtype=bool,
+                                            )
+                                            _rec_ssi_raw = np.where(
+                                                _rec_yr_m,
+                                                _rec_yr_vals,
+                                                _rec_ssi_raw,
+                                            )
+                                            _rec_dir_m = _rec_dir_m | _rec_yr_m
                                 if not np.all(_rec_dir_m):
                                     _rec_v_obj = sim_s.tax_benefit_system.variables.get(
                                         "receives_ssi"
