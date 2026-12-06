@@ -23,19 +23,17 @@ class tx_tanf_caretaker_type(Variable):
 
         person = spm_unit.members
         eligible_parent = person("tx_tanf_eligible_parent", period)
-        eligible_child = person("tx_tanf_eligible_child", period)
 
-        # Count payment-eligible parents and children
         parent_count = spm_unit.sum(eligible_parent)
-        has_eligible_child = spm_unit.any(eligible_child)
+        has_qualifying_child = spm_unit("tx_tanf_has_qualifying_child", period)
 
         # Determine caretaker type
         # Non-caretaker: No parents in certified group (child-only cases)
         # Caretaker without second: One parent in certified group
         # Caretaker with second: Two or more parents in certified group
-        non_caretaker = has_eligible_child & (parent_count == 0)
-        caretaker_without_second = has_eligible_child & (parent_count == 1)
-        caretaker_with_second = has_eligible_child & (parent_count >= 2)
+        non_caretaker = has_qualifying_child & (parent_count == 0)
+        caretaker_without_second = has_qualifying_child & (parent_count == 1)
+        caretaker_with_second = has_qualifying_child & (parent_count >= 2)
 
         return select(
             [non_caretaker, caretaker_without_second, caretaker_with_second],
