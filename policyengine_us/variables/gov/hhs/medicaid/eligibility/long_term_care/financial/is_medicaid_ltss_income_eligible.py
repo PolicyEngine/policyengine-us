@@ -138,9 +138,10 @@ def _resolve_couple_ind_and_joint_resources64(person, period, branch_name="defau
                         if _ax_p_r is not None:
                             try:
                                 _ax_p_obj = _pe_vt_hi.period(str(_ax_p_r))
-                                if _ax_p_obj != period and not _ax_p_obj.contains(
-                                    period
-                                ):
+                                # Batch 15 R11 P1 #5: Core carries earlier-period
+                                # axis sweeps forward (e.g. July -> August), so
+                                # only skip axes starting strictly after `period`.
+                                if _ax_p_obj.start > period.start:
                                     continue
                             except Exception:
                                 pass
@@ -754,25 +755,59 @@ def compute_hi_ltss_net_and_ocn64(
         hi_explicit_ssi_elig = hi_explicit_ssi_elig | np.asarray(
             person("is_ssi_eligible", period.this_year), dtype=bool
         )
-    # HAR § 17-1719-11.1(a)(1) (Batch 15 R10 P1 #8): Mandatory Categorically
-    # Needy covers aged, blind, or disabled applicants receiving OR eligible
-    # for SSI/SSP.
-    hi_is_ssi_recip = (
+    # HAR §§ 17-1719-11(d), 17-1719-11.1(a)(1), 42 C.F.R. § 435.121(e)(5), (f)
+    # (Batch 15 R10/R11 P1 #6 & #7): Mandatory Categorically Needy covers aged,
+    # blind, or disabled applicants receiving OR eligible for SSI/SSP (including
+    # calculated is_ssi_eligible without requiring SSI application/receipt),
+    # and SSI beneficiaries additionally qualify for a categorical spenddown to
+    # the SSI FBR standard ($994 ind / $1,491 couple) after incurred medical
+    # expenses / facility care.
+    hi_aged_or_disabled = (age_hi >= 65) | is_dis_hi
+    hi_calc_ssi_elig = np.zeros(person.count, dtype=bool)
+    hi_explicit_ssi_elig_false = np.zeros(person.count, dtype=bool)
+    if period in hi_ssi_elig_in_ps:
+        hi_explicit_ssi_elig_false |= ~np.asarray(
+            person("is_ssi_eligible", period), dtype=bool
+        )
+    if period.this_year in hi_ssi_elig_in_ps:
+        hi_explicit_ssi_elig_false |= ~np.asarray(
+            person("is_ssi_eligible", period.this_year), dtype=bool
+        )
+    if hi_sim is not None and "is_ssi_eligible" in hi_sim.tax_benefit_system.variables:
+        hi_calc_ssi_elig = np.asarray(person("is_ssi_eligible", period), dtype=bool)
+        if not hi_ssi_elig_in_ps:
+            _hi_imm_v = person("immigration_status", period)
+            _hi_meets_imm = np.asarray(
+                person("is_ssi_qualified_noncitizen", period), dtype=bool
+            ) | (_hi_imm_v == _hi_imm_v.possible_values.CITIZEN)
+            _hi_ssi_res_ok = np.asarray(
+                person("meets_ssi_resource_test", period), dtype=bool
+            )
+            hi_calc_ssi_elig = hi_calc_ssi_elig | (
+                (hi_aged_or_disabled | is_blind_hi) & _hi_ssi_res_ok & _hi_meets_imm
+            )
+        hi_calc_ssi_elig = hi_calc_ssi_elig & (~hi_explicit_ssi_elig_false)
+    hi_is_ssi_beneficiary = (
         receives_ssi_for_period(person, period, branch_name=hi_bn)
         | (person("medicaid_ltss_ssi_income", period) > 0)
         | hi_ssi_cash
-        | hi_explicit_ssi_elig
     )
+    hi_is_ssi_recip = hi_is_ssi_beneficiary | hi_explicit_ssi_elig | hi_calc_ssi_elig
     hi_ssi_fbr_ind = float(parameters(period).gov.ssa.ssi.amount.individual)
     hi_ssi_fbr_cpl = float(parameters(period).gov.ssa.ssi.amount.couple)
-    hi_aged_or_disabled = (age_hi >= 65) | is_dis_hi
     hi_mcn_qual_sep = hi_is_ssi_recip & (hi_aged_or_disabled | is_blind_hi)
+    hi_cat_sd_qual_sep = hi_is_ssi_beneficiary & (hi_aged_or_disabled | is_blind_hi)
+    hi_cat_sd_qual_cpl = np.asarray(
+        person.marital_unit.all(hi_cat_sd_qual_sep), dtype=bool
+    )
     hi_mcn_ok_sep = hi_mcn_qual_sep & (
         np.round(hi_net_sep64, 6) <= np.round(hi_ssi_fbr_ind, 6)
     )
     hi_mcn_ok_cpl = np.asarray(person.marital_unit.all(hi_mcn_qual_sep), dtype=bool) & (
         np.round(hi_net_cpl64, 6) <= np.round(hi_ssi_fbr_cpl, 6)
     )
+    hi_eff_sd_lim_sep = np.where(hi_cat_sd_qual_sep, hi_ssi_fbr_ind, hi_mnil_ind)
+    hi_eff_sd_lim_cpl = np.where(hi_cat_sd_qual_cpl, hi_ssi_fbr_cpl, hi_mnil_cpl)
     hi_ocn_ok_sep = (
         hi_aged_or_disabled & (np.round(hi_net_sep64, 6) <= np.round(hi_ocn_ind, 6))
     ) | hi_mcn_ok_sep
@@ -790,7 +825,7 @@ def compute_hi_ltss_net_and_ocn64(
     hi_use_sep = np.zeros(person.count, dtype=bool)
     hi_own_res64_out = np.zeros(person.count, dtype=np.float64)
     hi_joint_res64_out = np.zeros(person.count, dtype=np.float64)
-    if np.any(is_cpl):
+    if np.any(is_cpl | hi_cat_sd_qual_sep):
         hi_hosp = np.asarray(
             person("medicaid_ltss_is_hospital_inpatient", period), dtype=bool
         )
@@ -816,54 +851,68 @@ def compute_hi_ltss_net_and_ocn64(
         )
         hi_off_own = hi_coc_own + hi_exp_own
         hi_off_cpl = np.asarray(person.marital_unit.sum(hi_off_own), dtype=np.float64)
-        hi_mn_ok_sep = np.round(
-            np.maximum(hi_net_sep64 - hi_mnil_ind, 0.0), 6
-        ) <= np.round(hi_off_own, 6)
-        hi_mn_ok_cpl = np.round(
-            np.maximum(hi_net_cpl64 - hi_mnil_cpl, 0.0), 6
-        ) <= np.round(hi_off_cpl, 6)
-        hi_inc_ok_sep = hi_ocn_ok_sep | hi_mn_ok_sep
-        hi_inc_ok_cpl = hi_ocn_ok_cpl | hi_mn_ok_cpl
+        hi_mcn_sd_ok_sep = hi_cat_sd_qual_sep & (
+            np.round(np.maximum(hi_net_sep64 - hi_ssi_fbr_ind, 0.0), 6)
+            <= np.round(hi_off_own, 6)
+        )
+        hi_mcn_sd_ok_cpl = hi_cat_sd_qual_cpl & (
+            np.round(np.maximum(hi_net_cpl64 - hi_ssi_fbr_cpl, 0.0), 6)
+            <= np.round(hi_off_cpl, 6)
+        )
+        hi_ocn_ok_sep = hi_ocn_ok_sep | hi_mcn_sd_ok_sep
+        hi_ocn_ok_cpl = hi_ocn_ok_cpl | hi_mcn_sd_ok_cpl
+        if np.any(is_cpl):
+            hi_mn_ok_sep = np.round(
+                np.maximum(hi_net_sep64 - hi_eff_sd_lim_sep, 0.0), 6
+            ) <= np.round(hi_off_own, 6)
+            hi_mn_ok_cpl = np.round(
+                np.maximum(hi_net_cpl64 - hi_eff_sd_lim_cpl, 0.0), 6
+            ) <= np.round(hi_off_cpl, 6)
+            hi_inc_ok_sep = hi_ocn_ok_sep | hi_mn_ok_sep
+            hi_inc_ok_cpl = hi_ocn_ok_cpl | hi_mn_ok_cpl
 
-        own_res64, joint_res64 = _resolve_couple_ind_and_joint_resources64(
-            person, period, branch_name=hi_bn
-        )
-        hi_own_res64_out = own_res64
-        hi_joint_res64_out = joint_res64
-        hi_res_lim_ind = float(p_hi_fin.resources.individual)
-        hi_res_lim_cpl = float(p_hi_fin.resources.couple)
-        hi_res_ok_sep = np.round(own_res64, 6) <= np.round(hi_res_lim_ind, 6)
-        hi_res_ok_cpl = np.round(joint_res64, 6) <= np.round(hi_res_lim_cpl, 6)
+            own_res64, joint_res64 = _resolve_couple_ind_and_joint_resources64(
+                person, period, branch_name=hi_bn
+            )
+            hi_own_res64_out = own_res64
+            hi_joint_res64_out = joint_res64
+            hi_res_lim_ind = float(p_hi_fin.resources.individual)
+            hi_res_lim_cpl = float(p_hi_fin.resources.couple)
+            hi_res_ok_sep = np.round(own_res64, 6) <= np.round(hi_res_lim_ind, 6)
+            hi_res_ok_cpl = np.round(joint_res64, 6) <= np.round(hi_res_lim_cpl, 6)
 
-        joint_full_ok = hi_inc_ok_cpl & hi_res_ok_cpl
-        sep_full_ok = hi_inc_ok_sep & hi_res_ok_sep
-        joint_elig_cnt = np.asarray(
-            person.marital_unit.sum(joint_full_ok.astype(np.int64)), dtype=np.int64
-        )
-        sep_elig_cnt = np.asarray(
-            person.marital_unit.sum(sep_full_ok.astype(np.int64)), dtype=np.int64
-        )
-        hi_sep_sd_own = np.where(
-            hi_ocn_ok_sep, 0.0, np.maximum(hi_net_sep64 - hi_mnil_ind, 0.0)
-        )
-        hi_cpl_sd_own = np.where(
-            hi_ocn_ok_cpl, 0.0, np.maximum(hi_net_cpl64 - hi_mnil_cpl, 0.0)
-        )
-        sep_tot_sd = np.asarray(
-            person.marital_unit.sum(hi_sep_sd_own), dtype=np.float64
-        )
-        joint_tot_sd = np.asarray(
-            person.marital_unit.max(hi_cpl_sd_own), dtype=np.float64
-        )
-        hi_use_sep = is_cpl & (
-            (sep_elig_cnt > joint_elig_cnt)
-            | ((sep_elig_cnt == joint_elig_cnt) & (sep_tot_sd < joint_tot_sd - 1e-6))
-        )
+            joint_full_ok = hi_inc_ok_cpl & hi_res_ok_cpl
+            sep_full_ok = hi_inc_ok_sep & hi_res_ok_sep
+            joint_elig_cnt = np.asarray(
+                person.marital_unit.sum(joint_full_ok.astype(np.int64)), dtype=np.int64
+            )
+            sep_elig_cnt = np.asarray(
+                person.marital_unit.sum(sep_full_ok.astype(np.int64)), dtype=np.int64
+            )
+            hi_sep_sd_own = np.where(
+                hi_ocn_ok_sep, 0.0, np.maximum(hi_net_sep64 - hi_eff_sd_lim_sep, 0.0)
+            )
+            hi_cpl_sd_own = np.where(
+                hi_ocn_ok_cpl, 0.0, np.maximum(hi_net_cpl64 - hi_eff_sd_lim_cpl, 0.0)
+            )
+            sep_tot_sd = np.asarray(
+                person.marital_unit.sum(hi_sep_sd_own), dtype=np.float64
+            )
+            joint_tot_sd = np.asarray(
+                person.marital_unit.max(hi_cpl_sd_own), dtype=np.float64
+            )
+            hi_use_sep = is_cpl & (
+                (sep_elig_cnt > joint_elig_cnt)
+                | (
+                    (sep_elig_cnt == joint_elig_cnt)
+                    & (sep_tot_sd < joint_tot_sd - 1e-6)
+                )
+            )
 
     eff_cpl = is_cpl & (~hi_use_sep)
     hi_net64 = np.where(eff_cpl, hi_net_cpl64, hi_net_sep64)
     hi_ocn_lim = np.where(eff_cpl, hi_ocn_cpl, hi_ocn_ind)
-    hi_mnil_lim = np.where(eff_cpl, hi_mnil_cpl, hi_mnil_ind)
+    hi_mnil_lim = np.where(eff_cpl, hi_eff_sd_lim_cpl, hi_eff_sd_lim_sep)
     hi_ocn_ok = np.where(eff_cpl, hi_ocn_ok_cpl, hi_ocn_ok_sep)
     return {
         "hi_net64": hi_net64,
@@ -1099,8 +1148,16 @@ def compute_vt_couple_budgets64(person, period, parameters, include_mmmna=True):
     )
     vt_u_base = np.maximum(gross_u64 - vt_va_aa - vt_fed_ni, 0.0)
 
+    # Batch 15 R11 P1 #4: Detect identifiable own annual/excluded income even
+    # when exclusions (e.g. VA Aid & Attendance) reduce vt_u_base to $0 so
+    # Spouse 1 receives $0 own countable income rather than the shared total.
     vt_row_has_own_inc = (
-        ind_ov_mask | vt_has_rep_stream | (vt_u_base > 0.0) | (gross_e64 > 0.0)
+        ind_ov_mask
+        | vt_has_rep_stream
+        | (gross_u64 > 0.0)
+        | (vt_va_aa > 0.0)
+        | (vt_fed_ni > 0.0)
+        | (gross_e64 > 0.0)
     )
     vt_ind_gross_own = np.where(
         ind_ov_mask,
@@ -1198,20 +1255,28 @@ def compute_vt_couple_budgets64(person, period, parameters, include_mmmna=True):
     vt_cur_infreq_u_cand = _hi_recover_cents64(
         max_(person("medicaid_ltss_infrequent_or_irregular_unearned_income", period), 0)
     )
+    vt_cur_cash_gifts = _hi_recover_cents64(
+        max_(person("vt_medicaid_ltss_infrequent_cash_gifts", period), 0)
+    )
     vt_cur_infreq_e_cand = _hi_recover_cents64(
         max_(person("medicaid_ltss_infrequent_or_irregular_earned_income", period), 0)
     )
-    # Batch 15 R10 P1 #5 (CMS-approved SPA VT-24-0010 p. 52, 42 U.S.C.
-    # § 1396a(r)(2)): Vermont's approved less-restrictive methodology excludes
-    # infrequent/irregular cash contributions or gifts IN FULL (no federal $60
-    # quarterly cap), while infrequent/irregular earned income keeps the
-    # federal quarterly $30 cap.
-    vt_infreq_u_i = np.minimum(vt_cur_infreq_u_cand, vt_u_after_sl)
+    # Batch 15 R11 P1 #3 (CMS-approved SPA VT-24-0010 p. 52 & HBEE § 29.13):
+    # Vermont excludes infrequent/irregular cash contributions or gifts IN FULL
+    # (vt_medicaid_ltss_infrequent_cash_gifts, no $60 cap), while other
+    # infrequent/irregular unearned income (e.g. royalties) remains subject to
+    # the federal SSI $60 quarterly cap (and earned keeps the $30 cap).
+    vt_cash_gift_i = np.minimum(vt_cur_cash_gifts, vt_u_after_sl)
+    vt_u_after_cg = np.maximum(vt_u_after_sl - vt_cash_gift_i, 0.0)
+    vt_infreq_u_i = np.minimum(
+        np.minimum(vt_cur_infreq_u_cand, vt_u_after_cg),
+        np.maximum(vt_infreq_u_cap - vt_qu_used, 0.0),
+    )
     vt_infreq_e_i = np.minimum(
         np.minimum(vt_cur_infreq_e_cand, gross_e64),
         np.maximum(vt_infreq_e_cap - vt_qe_used, 0.0),
     )
-    vt_u_excl = np.maximum(vt_u_after_sl - vt_infreq_u_i, 0.0)
+    vt_u_excl = np.maximum(vt_u_after_cg - vt_infreq_u_i, 0.0)
     vt_e_excl = np.maximum(gross_e64 - vt_infreq_e_i, 0.0)
 
     age_vt, _ = compute_ltss_month_age(person, period, branch_name=vt_bn)
@@ -1305,9 +1370,17 @@ def compute_vt_couple_budgets64(person, period, parameters, include_mmmna=True):
     # halving, sum of own-capped BWE after halving):
     cpl_u_raw = np.asarray(person.marital_unit.sum(vt_u_after_sl), dtype=np.float64)
     cpl_e_raw = np.asarray(person.marital_unit.sum(gross_e64), dtype=np.float64)
-    cpl_infreq_u = np.minimum(
-        np.asarray(person.marital_unit.sum(vt_cur_infreq_u_cand), dtype=np.float64),
+    cpl_cash_gifts = np.minimum(
+        np.asarray(person.marital_unit.sum(vt_cur_cash_gifts), dtype=np.float64),
         cpl_u_raw,
+    )
+    cpl_u_after_cg = np.maximum(cpl_u_raw - cpl_cash_gifts, 0.0)
+    cpl_infreq_u = np.minimum(
+        np.minimum(
+            np.asarray(person.marital_unit.sum(vt_cur_infreq_u_cand), dtype=np.float64),
+            cpl_u_after_cg,
+        ),
+        np.maximum(vt_infreq_u_cap - vt_cqu_used, 0.0),
     )
     cpl_infreq_e = np.minimum(
         np.minimum(
@@ -1316,7 +1389,7 @@ def compute_vt_couple_budgets64(person, period, parameters, include_mmmna=True):
         ),
         np.maximum(vt_infreq_e_cap - vt_cqe_used, 0.0),
     )
-    cpl_u = np.maximum(cpl_u_raw - cpl_infreq_u, 0.0)
+    cpl_u = np.maximum(cpl_u_after_cg - cpl_infreq_u, 0.0)
     cpl_nb_bar = np.asarray(person.marital_unit.sum(vt_nb_bar), dtype=np.float64)
     cpl_e = np.maximum(cpl_e_raw - cpl_infreq_e, 0.0)
     cpl_irwe = np.asarray(person.marital_unit.sum(own_irwe_vt), dtype=np.float64)
@@ -6133,7 +6206,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                         >= 0.0
                     )
                 )
-                return has_u, has_e
+                return has_u, has_e, has_agg
 
             def _nh_month_vals(tp, use_cur=False, carry_income=None):
                 if use_cur:
@@ -6163,7 +6236,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                 t_excl_u_tp = t_excl_ni + _recover_cents(
                     max_(person("medicaid_ltss_va_aid_and_attendance_income", tp), 0)
                 )
-                t_gross_u = t_net_u + t_excl_u_tp
+                has_exp_u_tp, has_exp_e_tp, has_agg_tp = _nh_explicit_income_streams(tp)
+                # Batch 15 R11 P1 #1: Only reconstruct pre-exclusion gross when
+                # tp did NOT supply an aggregate countable-income override;
+                # aggregate countable totals must carry net without reapplying
+                # later-month exclusions.
+                t_gross_u = np.where(has_agg_tp, t_net_u, t_net_u + t_excl_u_tp)
                 t_nb_raw = _recover_cents(
                     max_(person("medicaid_ltss_qit_adjusted_needs_based_income", tp), 0)
                 )
@@ -6194,22 +6272,28 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 if _nb_rm is not None
                                 else np.ones(person.count, dtype=bool)
                             )
+                carried_earned_by_ym = None
                 if carry_income is not None:
-                    c_u, c_has_u, c_e, c_has_e, c_nb = carry_income
-                    has_exp_u, has_exp_e = _nh_explicit_income_streams(tp)
-                    carry_u_m = (~has_exp_u) & c_has_u
-                    # Batch 15 R9 P1 #2: Carry pre-exclusion gross unearned
-                    # income (`c_u`) and subtract `tp`'s OWN exclusions so an
-                    # explicit $0 exclusion in month 2 supersedes month 1's
-                    # exclusion instead of carrying stale net income.
+                    (
+                        c_u,
+                        c_has_u,
+                        c_u_is_agg,
+                        c_e,
+                        c_has_e,
+                        c_nb,
+                        carried_earned_by_ym,
+                    ) = carry_income
+                    carry_u_m = (~has_exp_u_tp) & c_has_u
                     t_gross_u = np.where(carry_u_m, c_u, t_gross_u)
                     t_net_u = np.where(
-                        carry_u_m, np.maximum(c_u - t_excl_u_tp, 0.0), t_net_u
+                        carry_u_m,
+                        np.maximum(c_u - np.where(c_u_is_agg, 0.0, t_excl_u_tp), 0.0),
+                        t_net_u,
                     )
                     t_nb_cnt = np.where(
                         carry_u_m & (~_nb_exp_tp) & (t_nb_raw == 0.0), c_nb, t_nb_cnt
                     )
-                    t_earned = np.where((~has_exp_e) & c_has_e, c_e, t_earned)
+                    t_earned = np.where((~has_exp_e_tp) & c_has_e, c_e, t_earned)
                 t_blind = np.asarray(person("is_blind", tp.this_year), dtype=bool)
                 tp_ssi_ex = parameters(tp).gov.ssa.ssi.income.exclusions
                 t_gen_ex = float(tp_ssi_ex.general)
@@ -6340,6 +6424,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 0,
                             )
                         )
+                        if carried_earned_by_ym is not None:
+                            _ce_p = carried_earned_by_ym.get(
+                                (prev_p.start.year, prev_p.start.month)
+                            )
+                            if _ce_p is not None:
+                                p_e = _ce_p
                         p_ex = np.where(
                             p_ok,
                             np.minimum(
@@ -6535,10 +6625,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                     sd_6m = np.zeros(person.count, dtype=np.float64)
                     exp_6m = np.zeros(person.count, dtype=np.float64)
                     last_u = np.zeros(person.count, dtype=np.float64)
+                    last_u_is_agg = np.zeros(person.count, dtype=bool)
                     last_nb = np.zeros(person.count, dtype=np.float64)
                     has_prior_u = np.zeros(person.count, dtype=bool)
                     last_earned = np.zeros(person.count, dtype=np.float64)
                     has_prior_e = np.zeros(person.count, dtype=bool)
+                    carried_earned_by_ym = {}
                     for k in range(6):
                         kp = w_start.offset(k, "month")
                         (
@@ -6559,13 +6651,21 @@ class is_medicaid_ltss_income_eligible(Variable):
                             carry_income=(
                                 last_u,
                                 has_prior_u,
+                                last_u_is_agg,
                                 last_earned,
                                 has_prior_e,
                                 last_nb,
+                                carried_earned_by_ym,
                             ),
                         )
-                        k_has_u, k_has_e = _nh_explicit_income_streams(kp)
+                        carried_earned_by_ym[(kp.start.year, kp.start.month)] = k_earned
+                        k_has_u, k_has_e, k_has_agg = _nh_explicit_income_streams(kp)
                         last_u = np.where(k_has_u, k_u, last_u)
+                        last_u_is_agg = np.where(
+                            k_has_agg,
+                            True,
+                            np.where(k_has_u, False, last_u_is_agg),
+                        )
                         last_nb = np.where(k_has_u | k_nb_exp, k_nb_cnt, last_nb)
                         has_prior_u = has_prior_u | k_has_u
                         last_earned = np.where(k_has_e, k_earned, last_earned)
@@ -6606,16 +6706,21 @@ class is_medicaid_ltss_income_eligible(Variable):
                 & (setting == settings.INSTITUTIONAL)
                 & _vt_b["vt_mn_ok"]
             )
-        # Hawaii (Haw. Code R. §§ 17-1719-10, 17-1719-11.1(a)(3), 17-1724.1-53,
-        # 17-1724.1-56(1)-(8), 17-1730.1-11 to -13; 42 U.S.C. §§ 1382a(b)(4)(A),
-        # 1396a(r)(2)(A); HI-19-0001 p. 12):
-        # Optional Categorically Needy (100% HI FPL: $1,500 Jan 1-12 / $1,530
-        # eff. Jan 13, 2026 ind; $2,027 / $2,075 couple) for aged >= 65 (in the
-        # eligibility month) or disabled (NOT blind-only) routes to
-        # SPECIAL_INCOME; Medically Needy spenddown over $469 ind / $632 couple
-        # MNIL with federal post-halving BWE capped per blind spouse and
-        # mandatory whole-dollar flooring routes to INSTITUTIONAL_MEDICALLY_NEEDY.
-        # Same-room couples use the more advantageous of joint vs. separate.
+        # Hawaii (Haw. Code R. §§ 17-1719-10, 17-1719-11(d), 17-1719-11.1(a)(1),
+        # 17-1719-11.1(a)(3), 17-1724.1-53, 17-1724.1-56(1)-(8), 17-1730.1-11 to
+        # -13; 42 U.S.C. §§ 1382a(b)(4)(A), 1396a(r)(2)(A); 42 C.F.R.
+        # § 435.121(e)(5), (f); SPA HI-19-0001 pp. 12, 20):
+        # Mandatory Categorically Needy (HAR § 17-1719-11.1(a)(1): aged, blind,
+        # or disabled SSI/SSP recipients or SSI-eligible applicants at the SSI
+        # FBR excluding SSI cash, with categorical spenddown for SSI
+        # beneficiaries) and Optional Categorically Needy (HAR § 17-1719-11.1(a)(3),
+        # 100% HI FPL: $1,500 Jan 1-12 / $1,530 eff. Jan 13, 2026 ind; $2,027 /
+        # $2,075 couple for aged >= 65 in the eligibility month or disabled, NOT
+        # non-SSI blind-only) route to SPECIAL_INCOME; Medically Needy spenddown
+        # over $469 ind / $632 couple MNIL with federal post-halving BWE capped
+        # per blind spouse and mandatory whole-dollar flooring routes to
+        # INSTITUTIONAL_MEDICALLY_NEEDY. Same-room couples use the more
+        # advantageous of joint vs. separate.
         hi_institutional_mn_eligible = np.zeros(person.count, dtype=bool)
         hi_ocn_ok = np.zeros(person.count, dtype=bool)
         if np.any((state == states.HI) & (setting == settings.INSTITUTIONAL)):
