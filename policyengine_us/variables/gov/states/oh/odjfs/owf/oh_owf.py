@@ -18,5 +18,7 @@ class oh_owf(Variable):
         countable_income = spm_unit("oh_owf_countable_income", period)
 
         # Per OAC 5101:1-23-40: benefit = payment standard - countable income
-        benefit = max_(payment_standard - countable_income, 0)
-        return min_(benefit, payment_standard)
+        benefit = min_(max_(payment_standard - countable_income, 0), payment_standard)
+        minimum_payment = parameters(period).gov.states.oh.odjfs.owf.minimum_payment
+        # OAC 5101:1-23-40 bars grants of at least $1 below the minimum.
+        return where((benefit < 1) | (benefit >= minimum_payment), benefit, 0)
