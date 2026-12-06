@@ -128,6 +128,7 @@
     people:
       person1:
         age: 30
+        employment_income: 15_080  # 40 x 52 x $7.25.
         self_employment_income: -60_000  # -$5,000/month.
         weekly_hours_worked_before_lsr: 40
       person2:
@@ -142,7 +143,8 @@
         members: [person1, person2]
         state_code: LA
   output:
-    # Copay income floors at zero: $0 band; subsidy stays at the $910 cap.
+    # The business loss contributes $0. Wages of $15,080 / 12 fall in the
+    # $0 copay band, so the subsidy is $42 x (5 x 52 / 12) = $910.
     la_ccap: 910
 
 - name: Case 7, household outside Louisiana receives nothing.
