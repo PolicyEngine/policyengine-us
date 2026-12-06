@@ -281,9 +281,13 @@ class medicaid_ltss_financial_pathway(Variable):
 
                             _pa_has_abd_in = np.zeros(person.count, dtype=bool)
                             _pa_any_key = False
-                            _pa_raw_def = getattr(
-                                _pa_sim, "default_input_period", None
-                            ) or getattr(_pa_sim, "default_calculation_period", None)
+                            _pa_raw_def = (
+                                getattr(_pa_sim, "default_input_period", None)
+                                or getattr(
+                                    _pa_sim, "_ltss_builder_default_period", None
+                                )
+                                or getattr(_pa_sim, "default_calculation_period", None)
+                            )
                             try:
                                 _pa_def_p = (
                                     pe_periods.period(str(_pa_raw_def))
@@ -292,8 +296,19 @@ class medicaid_ltss_financial_pathway(Variable):
                                 )
                             except Exception:
                                 _pa_def_p = None
+                            _pa_nb = int(
+                                getattr(_pa_sim, "_ltss_base_person_count", 0) or 0
+                            )
+                            _pa_sit_vals = list(_pa_sit_ppl.values())
+                            _pa_use_mod = (
+                                _pa_nb > 0
+                                and _pa_nb == len(_pa_sit_vals)
+                                and person.count % _pa_nb == 0
+                            )
                             for _i_p, _pid_p in enumerate(_pa_pids):
                                 _pd_p = _pa_sit_ppl.get(_pid_p)
+                                if _pd_p is None and _pa_use_mod:
+                                    _pd_p = _pa_sit_vals[_i_p % _pa_nb]
                                 if (
                                     not isinstance(_pd_p, dict)
                                     or "is_ssi_aged_blind_disabled" not in _pd_p
@@ -318,7 +333,7 @@ class medicaid_ltss_financial_pathway(Variable):
                                             _pa_has_abd_in[_i_p] = True
                                             _pa_any_key = True
                                             break
-                                elif _pa_def_p is not None and (
+                                elif _pa_def_p is None or (
                                     _pa_def_p == _pa_yr
                                     or _pa_def_p.contains(_pa_yr)
                                     or _pa_yr.contains(_pa_def_p)
@@ -329,9 +344,6 @@ class medicaid_ltss_financial_pathway(Variable):
                                 _pa_sit.get("axes")
                                 if isinstance(_pa_sit, dict)
                                 else None
-                            )
-                            _pa_nb = int(
-                                getattr(_pa_sim, "_ltss_base_person_count", 0) or 0
                             )
                             if isinstance(_pa_axes, (list, tuple)) and _pa_nb > 0:
                                 for _ax_g in _pa_axes:
@@ -360,6 +372,37 @@ class medicaid_ltss_financial_pathway(Variable):
                                                 if 0 <= _ai < _pa_nb:
                                                     _pa_has_abd_in[_ai::_pa_nb] = True
                                                     _pa_any_key = True
+                            # Any post-build set_input on is_ssi_aged_blind_disabled
+                            # covering _pa_yr explicitly sets all rows.
+                            _pa_pb_anc = _pa_sim
+                            _pa_pb_seen = set()
+                            _pa_pb_bns = []
+                            while (
+                                _pa_pb_anc is not None
+                                and id(_pa_pb_anc) not in _pa_pb_seen
+                            ):
+                                _pa_pb_seen.add(id(_pa_pb_anc))
+                                _pa_pb_bns.append(
+                                    getattr(_pa_pb_anc, "branch_name", "default")
+                                )
+                                _pa_pb_anc = getattr(
+                                    _pa_pb_anc, "parent_branch", None
+                                ) or getattr(_pa_pb_anc, "parent_simulation", None)
+                            if "default" not in _pa_pb_bns:
+                                _pa_pb_bns.append("default")
+                            _pa_pb_rec = getattr(
+                                _pa_abd_h, "_ltss_post_build_inputs", None
+                            )
+                            if isinstance(_pa_pb_rec, set):
+                                for _pb_bn, _pb_p in _pa_pb_rec:
+                                    if _pb_bn in _pa_pb_bns and (
+                                        _pb_p == _pa_yr
+                                        or _pb_p.contains(_pa_yr)
+                                        or _pa_yr.contains(_pb_p)
+                                    ):
+                                        _pa_has_abd_in[:] = True
+                                        _pa_any_key = True
+                                        break
                             _pa_abd_exp_false = (
                                 _pa_has_abd_in & (~aged_blind_disabled)
                                 if _pa_any_key

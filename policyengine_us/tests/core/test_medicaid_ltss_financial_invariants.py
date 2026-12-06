@@ -13105,49 +13105,75 @@ def test_batch8_round33_regressions():
         sim_r40_end.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
 
-    # R41 P2 #1: April + May $400 bills; July replay sees April ($400) + May ($400) >= $650,
-    # consumes $400 Apr + $250 May, leaving only $150 of May for August ($2,880 - $150 = $2,730 > $2,550 FAIL).
-    sim_r41_am = Simulation(
+    # R42 P2 #3 (Python API / axes / SimulationBuilder / post-build set_input):
+    # PA per-person ABD input provenance across unrelated axis expansion,
+    # direct SimulationBuilder default-period scalar False, and later set_input.
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_us.system import system as _pe_us_sys
+
+    sim_r42_ax = Simulation(
         situation={
             "people": {
+                "p0": {
+                    "birth_year": {YEAR: 1960},
+                    "is_ssi_aged_blind_disabled": {YEAR: False},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                },
+                "p1": {
+                    "birth_year": {YEAR: 1960},
+                    "is_ssi_aged_blind_disabled": {"2025": False},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                },
+            },
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"], "state_code": {YEAR: "PA"}},
+                "h1": {"members": ["p1"], "state_code": {YEAR: "PA"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "employment_income",
+                        "min": 0,
+                        "max": 100,
+                        "count": 2,
+                        "period": YEAR,
+                    }
+                ]
+            ],
+        }
+    )
+    assert [
+        bool(x)
+        for x in sim_r42_ax.calculate("is_medicaid_ltss_income_eligible", PERIOD)
+    ] == [False, True, False, True]
+    sb_r42 = SimulationBuilder()
+    sb_r42.set_default_period(YEAR)
+    sim_r42_db = sb_r42.build_from_entities(
+        _pe_us_sys,
+        {
+            "people": {
                 "p": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {
-                        "2026-07": "INSTITUTIONAL",
-                        "2026-08": "INSTITUTIONAL",
-                    },
-                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {
-                        "2026-07": 1,
-                        "2026-08": 1,
-                    },
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-07": 3_000.0,
-                        "2026-08": 3_000.0,
-                    },
-                    "medicaid_ltss_cost_of_care": {
-                        "2026-07": 2_180.0,
-                        "2026-08": 2_500.0,
-                    },
-                    "medicaid_ltss_medically_needy_expenses": {
-                        "2026-04": 400.0,
-                        "2026-05": 400.0,
-                    },
+                    "birth_year": 1960,
+                    "is_ssi_aged_blind_disabled": False,
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
                 }
             },
             "marital_units": {"m": {"members": ["p"]}},
-            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
-        }
+            "households": {"h": {"members": ["p"], "state_code": "PA"}},
+        },
     )
-    assert bool(sim_r41_am.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0])
-    assert not bool(
-        sim_r41_am.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0]
-    )
-
-    # R41 P2 #2: Two-person PA sim where Person 0 has explicit 2026 False (stays UNMODELED/False)
-    # and Person 1 has ONLY 2025 False + birth_year 1960 (gets 2026 aged inference -> SPECIAL_INCOME/True).
-    sim_r41_abd2 = Simulation(
+    assert not bool(sim_r42_db.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    sim_r42_si = Simulation(
         situation={
             "people": {
                 "p0": {
@@ -13174,19 +13200,17 @@ def test_batch8_round33_regressions():
             },
         }
     )
-    assert list(
-        sim_r41_abd2.calculate(
-            "medicaid_ltss_financial_pathway", PERIOD
-        ).decode_to_str()
-    ) == ["UNMODELED", "SPECIAL_INCOME"]
+    sim_r42_si.set_input("is_ssi_aged_blind_disabled", YEAR, [False, False])
     assert [
         bool(x)
-        for x in sim_r41_abd2.calculate("is_medicaid_ltss_income_eligible", PERIOD)
-    ] == [False, True]
+        for x in sim_r42_si.calculate("is_medicaid_ltss_income_eligible", PERIOD)
+    ] == [False, False]
 
-    # R41 P2 #4: Parent sets explicit June UNKNOWN over a 2-month span; child overrides
-    # both June setting and hospital_inpatient, then deletes its June setting override.
-    # Both live child AND dump_simulation(child) -> restore_simulation must preserve [UNKNOWN, INSTITUTIONAL].
+    # R41/R42 P2 #4 (Python API branch dump/restore):
+    # (a) Parent edits June setting after fork; child deletes its June override ->
+    #     must preserve child's pre-fork [UNKNOWN, INSTITUTIONAL] snapshot on live & restore.
+    # (b) Writing ancestor-tagged setting directly through child's holder after hospital input ->
+    #     must round-trip [UNKNOWN, UNKNOWN] on dump/restore.
     import tempfile
     from policyengine_core.tools.simulation_dumper import (
         dump_simulation,
@@ -13218,6 +13242,7 @@ def test_batch8_round33_regressions():
     child_r41 = sim_r41_br.get_branch("child_r41")
     child_r41.set_input("medicaid_ltss_setting", "2026-06", ["HCBS", "HCBS"])
     child_r41.set_input("medicaid_ltss_is_hospital_inpatient", "2026-06", [True, False])
+    sim_r41_br.set_input("medicaid_ltss_setting", "2026-06", ["UNKNOWN", "UNKNOWN"])
     child_r41.get_holder("medicaid_ltss_setting").delete_arrays(
         "2026-06", branch_name="child_r41"
     )
@@ -13234,6 +13259,40 @@ def test_batch8_round33_regressions():
                 rest_r41.populations["person"], periods.period("2026-06")
             ).decode_to_str()
         ) == ["UNKNOWN", "INSTITUTIONAL"]
+    sim_r42_br2 = Simulation(
+        situation={
+            "people": {
+                "p0": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_setting": {"month:2026-06:2": "INSTITUTIONAL"},
+                },
+                "p1": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_setting": {"month:2026-06:2": "INSTITUTIONAL"},
+                },
+            },
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"], "state_code": {YEAR: "PA"}},
+                "h1": {"members": ["p1"], "state_code": {YEAR: "PA"}},
+            },
+        }
+    )
+    child_r42_b = sim_r42_br2.get_branch("child_r42_b")
+    child_r42_b.set_input(
+        "medicaid_ltss_is_hospital_inpatient", "2026-06", [True, False]
+    )
+    child_r42_b.get_holder("medicaid_ltss_setting").set_input(
+        "2026-06", ["UNKNOWN", "UNKNOWN"], branch_name="default"
+    )
+    with tempfile.TemporaryDirectory() as td_r42:
+        dump_simulation(child_r42_b, td_r42)
+        rest_r42 = restore_simulation(td_r42, sim_r42_br2.tax_benefit_system)
+        assert list(
+            ltss_setting_at(
+                rest_r42.populations["person"], periods.period("2026-06")
+            ).decode_to_str()
+        ) == ["UNKNOWN", "UNKNOWN"]
 
     del (
         sim_r40_2b,
@@ -13241,10 +13300,14 @@ def test_batch8_round33_regressions():
         sim_r40_span,
         sim_r40_cl,
         sim_r40_end,
-        sim_r41_am,
-        sim_r41_abd2,
+        sim_r42_ax,
+        sim_r42_db,
+        sim_r42_si,
         sim_r41_br,
         child_r41,
         rest_r41,
+        sim_r42_br2,
+        child_r42_b,
+        rest_r42,
     )
     gc.collect()

@@ -7178,3 +7178,122 @@
   output:
     medicaid_ltss_financial_pathway: [INSTITUTIONAL_MEDICALLY_NEEDY]
     is_medicaid_ltss_income_eligible: [true]
+
+- name: Case 89f — PA Round-41/42 April+May cutoff boundary, self-pay July / prior-retro / prior-discharge non-consumption, 55 Pa. Code 181.14(d)-(e) incurred-before-projected-care priority, and mixed-year explicit ABD provenance (migrated from Python)
+  input:
+    people:
+      pa_apr_may_july_auth_aug_fail:
+        # Authorized July budget consumes $400 Apr + $400 May ahead of projected care -> August ($2,880 > $2,550) FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000, 2026-08: 3_000}
+        medicaid_ltss_cost_of_care: {2026-07: 2_180, 2026-08: 2_500}
+        medicaid_ltss_medically_needy_expenses: {2026-04: 400, 2026-05: 400}
+      pa_selfpay_jul_over_res_aug_pass:
+        # P2 #1a: Self-pay July ($5,000 > $2,400 MNO resource limit) never qualified; August credits full $400 May ($2,480 <= $2,550) -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_individual_countable_resources: {2026-07: 5_000, 2026-08: 2_000}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000, 2026-08: 3_000}
+        medicaid_ltss_cost_of_care: {2026-07: 2_180, 2026-08: 2_500}
+        medicaid_ltss_medically_needy_expenses: {2026-04: 400, 2026-05: 400}
+      pa_selfpay_jul_fresh_aug_app_pass:
+        # P2 #1a: First-time August application (application_month_offset=0) after self-pay July credits full $400 May ($2,480 <= $2,550) -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        pa_medicaid_ltss_mno_application_month_offset: {2026-08: 0}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000, 2026-08: 3_000}
+        medicaid_ltss_cost_of_care: {2026-07: 2_180, 2026-08: 2_500}
+        medicaid_ltss_medically_needy_expenses: {2026-04: 400, 2026-05: 400}
+      pa_prior_retro_unqual_jul_pass:
+        # P2 #1b: Prior Jan-Jun budget via retro April application (offset=3, app_offset=0 -> Jan cutoff bars Dec $400 bill) fails -> May $300 unused -> July ($2,760 - $300 = $2,460 <= $2,550) PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        pa_medicaid_ltss_mno_budget_start_offset: {2026-04: 3}
+        pa_medicaid_ltss_mno_application_month_offset: {2026-04: 0}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 3_000, 2026-07: 3_000}
+        medicaid_ltss_cost_of_care: {2026-01: 2_450, 2026-07: 2_520}
+        medicaid_ltss_medically_needy_expenses: {2025-12: 400, 2026-05: 300}
+      pa_prior_discharged_unqual_jul_pass:
+        # P2 #1c: Prior Jan-Jun budget discharged in Feb (NONE) loses Mar-Jun projection -> never qualified -> May $300 unused -> July ($2,760 - $300 = $2,460 <= $2,550) PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: NONE, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 3_000, 2026-07: 3_000}
+        medicaid_ltss_cost_of_care: {2026-01: 2_450, 2026-07: 2_520}
+        medicaid_ltss_medically_needy_expenses: {2025-12: 400, 2026-05: 300}
+      pa_jan_jun_dec_and_may_used_jul_fail:
+        # P2 #2: Qualified Jan-Jun budget ($3,180 net + $400 Dec + $300 May) consumes May ahead of projected care (55 Pa. Code 181.14(d)-(e)) -> July ($2,760 > $2,550) FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 3_000, 2026-07: 3_000}
+        medicaid_ltss_cost_of_care: {2026-01: 2_450, 2026-07: 2_520}
+        medicaid_ltss_medically_needy_expenses: {2025-12: 400, 2026-05: 300}
+      pa_abd_2026_false_unmodeled:
+        # R41 P2 #2 (migrated from Python): explicit 2026 False overrides birth_year=1960 -> UNMODELED / False.
+        birth_year: {2026: 1960}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+      pa_abd_2025_only_false_pass:
+        # R41 P2 #2 (migrated from Python): 2025-only False preserves 2026 birth_year=1960 aged inference -> SPECIAL_INCOME / True.
+        birth_year: {2026: 1960}
+        is_ssi_aged_blind_disabled: {2025: false}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+    marital_units:
+      m1: {members: [pa_apr_may_july_auth_aug_fail]}
+      m2: {members: [pa_selfpay_jul_over_res_aug_pass]}
+      m3: {members: [pa_selfpay_jul_fresh_aug_app_pass]}
+      m4: {members: [pa_prior_retro_unqual_jul_pass]}
+      m5: {members: [pa_prior_discharged_unqual_jul_pass]}
+      m6: {members: [pa_jan_jun_dec_and_may_used_jul_fail]}
+      m7: {members: [pa_abd_2026_false_unmodeled]}
+      m8: {members: [pa_abd_2025_only_false_pass]}
+    households:
+      h_pa:
+        members:
+          - pa_apr_may_july_auth_aug_fail
+          - pa_selfpay_jul_over_res_aug_pass
+          - pa_selfpay_jul_fresh_aug_app_pass
+          - pa_prior_retro_unqual_jul_pass
+          - pa_prior_discharged_unqual_jul_pass
+          - pa_jan_jun_dec_and_may_used_jul_fail
+          - pa_abd_2026_false_unmodeled
+          - pa_abd_2025_only_false_pass
+        state_code: {2025: PA, 2026: PA}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-07:
+        - INSTITUTIONAL_MEDICALLY_NEEDY
+        - INSTITUTIONAL_MEDICALLY_NEEDY
+        - INSTITUTIONAL_MEDICALLY_NEEDY
+        - INSTITUTIONAL_MEDICALLY_NEEDY
+        - INSTITUTIONAL_MEDICALLY_NEEDY
+        - INSTITUTIONAL_MEDICALLY_NEEDY
+        - UNMODELED
+        - SPECIAL_INCOME
+    is_medicaid_ltss_income_eligible:
+      2026-07: [true, true, true, true, true, false, false, true]
+      2026-08: [false, true, true, false, false, false, false, false]

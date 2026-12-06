@@ -1552,13 +1552,22 @@ def install_ltss_mn_input_hooks():
                 src_sim, src_holder, bm_holder, p_tgt, src_bn, bit_flag
             ):
                 """Propagate SETTING_EXPLICIT_BIT / HOSP_EXPLICIT_BIT to descendant
-                branches that already store their own bitmask array at ``p_tgt``
-                without owning ``src_holder`` at ``p_tgt``, so ``dump_simulation``
-                on a child branch never drops an ancestor's explicitness bit."""
+                branches (including src_sim itself when writing an ancestor tag
+                through a child holder) that already store their own bitmask array
+                at ``p_tgt`` without owning ``src_holder`` at ``p_tgt``, while
+                never mutating branches that hold an isolated pre-fork snapshot."""
                 if src_sim is None or bm_holder is None:
                     return
-                desc_q_b = list((getattr(src_sim, "branches", None) or {}).values())
-                seen_b = {id(src_sim)}
+                src_var_nm = getattr(
+                    getattr(src_holder, "variable", None), "name", None
+                )
+                src_ref_arr = (
+                    src_holder._get_array_from_storage(p_tgt, src_bn)
+                    if src_holder is not None
+                    else None
+                )
+                desc_q_b = [src_sim]
+                seen_b = set()
                 while desc_q_b:
                     d_sim = desc_q_b.pop(0)
                     if id(d_sim) in seen_b:
@@ -1570,22 +1579,47 @@ def install_ltss_mn_input_hooks():
                         desc_q_b.extend(d_brs.values())
                     if d_bn == src_bn:
                         continue
-                    if _branch_owns_stored_array(src_holder, p_tgt, d_bn):
+                    d_src_h = (
+                        d_sim.get_holder(src_var_nm)
+                        if (d_sim is not src_sim and src_var_nm is not None)
+                        else src_holder
+                    )
+                    d_bm_h = (
+                        d_sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
+                        if d_sim is not src_sim
+                        else bm_holder
+                    )
+                    if d_src_h is None or d_bm_h is None:
                         continue
-                    if not _branch_owns_stored_array(bm_holder, p_tgt, d_bn):
+                    # Do not leak post-fork parent edits into a child that holds
+                    # an isolated pre-fork copy of src_holder's ancestor array.
+                    if d_sim is not src_sim and src_ref_arr is not None:
+                        d_anc_arr = d_src_h._get_array_from_storage(p_tgt, src_bn)
+                        if d_anc_arr is not src_ref_arr:
+                            continue
+                    if _branch_owns_stored_array(d_src_h, p_tgt, d_bn):
                         continue
-                    d_cur = bm_holder._get_array_from_storage(p_tgt, d_bn)
+                    if not _branch_owns_stored_array(d_bm_h, p_tgt, d_bn):
+                        continue
+                    d_cur = d_bm_h._get_array_from_storage(p_tgt, d_bn)
                     if d_cur is None:
                         continue
                     d_arr = np.asarray(d_cur, dtype=np.int64)
                     if np.all((d_arr & bit_flag) != 0):
                         continue
                     set_input(
-                        bm_holder,
+                        d_bm_h,
                         p_tgt,
-                        (d_arr | bit_flag).astype(bm_holder.variable.dtype),
+                        (d_arr | bit_flag).astype(d_bm_h.variable.dtype),
                         d_bn,
                     )
+
+            if var_name == "is_ssi_aged_blind_disabled":
+                pb_s = getattr(holder, "_ltss_post_build_inputs", None)
+                if not isinstance(pb_s, set):
+                    pb_s = set()
+                    holder._ltss_post_build_inputs = pb_s
+                pb_s.add((branch_name, period_obj))
 
             if (
                 var_name == "medicaid_ltss_is_hospital_inpatient"
@@ -2487,6 +2521,14 @@ def install_ltss_mn_input_hooks():
                                     _invalidate_ltss_dependents(
                                         sim, e_target, branch_name=eff_bn
                                     )
+                    if var_name == "is_ssi_aged_blind_disabled":
+                        pb_del = getattr(holder, "_ltss_post_build_inputs", None)
+                        if isinstance(pb_del, set):
+                            for k_pb in list(pb_del):
+                                if k_pb[0] == eff_bn and _period_matches_delete(
+                                    k_pb[1], p_obj
+                                ):
+                                    pb_del.discard(k_pb)
                     if var_name == "medicaid_ltss_setting":
                         rec_del = getattr(holder, "_ltss_set_inputs", None)
                         if isinstance(rec_del, set):
@@ -2539,10 +2581,46 @@ def install_ltss_mn_input_hooks():
                                         anc_as = [(br_sim_s, br_bn_s)]
                                     if all(bn_x != "default" for _, bn_x in anc_as):
                                         anc_as.append((br_sim_s, "default"))
+                                    br_own_set_h = (
+                                        br_sim_s.get_holder("medicaid_ltss_setting")
+                                        if br_sim_s is not None
+                                        else holder
+                                    )
+                                    br_own_bm_h = (
+                                        br_sim_s.get_holder(CARRY_SYNTH_BITMASK_VAR)
+                                        if br_sim_s is not None
+                                        else bm_del_h
+                                    )
+                                    if br_own_set_h is None:
+                                        br_own_set_h = holder
+                                    if br_own_bm_h is None:
+                                        br_own_bm_h = bm_del_h
                                     anc_set_bits = np.zeros(
                                         np.asarray(bm_cur_s).shape, dtype=np.int64
                                     )
                                     for a_sim_s, ab_s in anc_as:
+                                        # First check br_sim_s's own snapshotted holders
+                                        # at ancestor branch tag ab_s so post-fork edits
+                                        # on a live parent never corrupt the child's
+                                        # older pre-fork snapshot.
+                                        if _branch_owns_stored_array(
+                                            br_own_set_h, bm_p_s, ab_s
+                                        ):
+                                            ab_bm = br_own_bm_h._get_array_from_storage(
+                                                bm_p_s, ab_s
+                                            )
+                                            if ab_bm is None:
+                                                ab_bm = (
+                                                    bm_del_h._get_array_from_storage(
+                                                        bm_p_s, ab_s
+                                                    )
+                                                )
+                                            if ab_bm is not None:
+                                                anc_set_bits = (
+                                                    np.asarray(ab_bm, dtype=np.int64)
+                                                    & SETTING_EXPLICIT_BIT
+                                                )
+                                            break
                                         a_set_h = (
                                             a_sim_s.get_holder("medicaid_ltss_setting")
                                             if a_sim_s is not None
@@ -2679,6 +2757,18 @@ def install_ltss_mn_input_hooks():
                 src_rec = getattr(src_sh, "_ltss_set_inputs", None)
                 if isinstance(src_rec, set) and dst_sh is not None:
                     dst_sh._ltss_set_inputs = set(src_rec)
+            except Exception:
+                pass
+        if (
+            force
+            and "is_ssi_aged_blind_disabled" in src_sim.tax_benefit_system.variables
+        ):
+            try:
+                src_ah = src_sim.get_holder("is_ssi_aged_blind_disabled")
+                dst_ah = dst_sim.get_holder("is_ssi_aged_blind_disabled")
+                src_pb = getattr(src_ah, "_ltss_post_build_inputs", None)
+                if isinstance(src_pb, set) and dst_ah is not None:
+                    dst_ah._ltss_post_build_inputs = set(src_pb)
             except Exception:
                 pass
         dst_sim._ltss_meta_initialized = True
