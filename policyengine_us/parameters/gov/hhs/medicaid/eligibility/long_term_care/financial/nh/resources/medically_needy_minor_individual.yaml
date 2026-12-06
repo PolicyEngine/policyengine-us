@@ -1,0 +1,10 @@
+description: New Hampshire individual countable resource limit for medically needy nursing facility applicants under age 18 (He-W 856.06(d) $2,500 base limit without the He-W 856.07 $5,000 adult resource disregard, which applies only to individuals age 18 or older).
+values:
+  2026-01-01: 2_500
+metadata:
+  unit: currency-USD
+  period: month
+  label: New Hampshire Medicaid LTSS medically needy minor individual resource limit
+  reference:
+    - title: N.H. Code Admin. R. He-W 856.06(d) and He-W 856.07
+      href: https://gc.nh.gov/rules/state_agencies/he-w800.html

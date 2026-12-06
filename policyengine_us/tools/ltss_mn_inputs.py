@@ -1892,6 +1892,7 @@ def install_ltss_mn_input_hooks():
             not in_builder
             and not _IN_INVALIDATION.get()
             and var_name == "nh_medicaid_ltss_monthly_facility_rate"
+            and sim is not None
         ):
             try:
                 _p_rt = (
@@ -1899,11 +1900,13 @@ def install_ltss_mn_input_hooks():
                     if isinstance(period, pe_periods.Period)
                     else pe_periods.period(period)
                 )
-                _rt_set = getattr(holder, "_ltss_runtime_input_periods", None)
-                if not isinstance(_rt_set, set):
-                    _rt_set = set()
-                    holder._ltss_runtime_input_periods = _rt_set
-                _rt_set.add((branch_name, _p_rt))
+                # Store copy-on-write on the simulation (not shared across
+                # cloned holders) keyed by (branch_name, period) so parent
+                # runtime writes never leak into pre-existing branches/clones.
+                _prev_rt = getattr(sim, "_ltss_runtime_rate_periods", None)
+                sim._ltss_runtime_rate_periods = (
+                    frozenset(_prev_rt) if _prev_rt else frozenset()
+                ) | {(branch_name, _p_rt)}
             except Exception:
                 pass
         ltss_active = (

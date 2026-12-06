@@ -138,6 +138,8 @@ class medicaid_ltss_csra_resource_eligible(Variable):
     )
 
     def formula_2026_01_01(person, period, parameters):
+        from policyengine_us.tools.ltss_mn_inputs import compute_ltss_month_age
+
         p = parameters(period).gov.hhs.medicaid.eligibility.long_term_care.financial
         state = person.household("state_code", period)
         states = state.possible_values
@@ -379,6 +381,21 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     )
                     == 2
                 ),
+                (state == states.NH)
+                & (assistance_unit_size == 1)
+                & (pathway == pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
+                & (
+                    compute_ltss_month_age(
+                        person,
+                        period,
+                        branch_name=getattr(
+                            getattr(person, "simulation", None),
+                            "branch_name",
+                            "default",
+                        ),
+                    )[0]
+                    < 18
+                ),
                 (state == states.NH) & (assistance_unit_size == 1),
                 (state == states.VT) & (assistance_unit_size == 1),
                 (state == states.VT) & (assistance_unit_size == 2),
@@ -431,6 +448,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     ),
                     p.me.resources.savings_exclusion_couple,
                 ),
+                p.nh.resources.medically_needy_minor_individual,
                 p.nh.resources.individual,
                 p.vt.resources.individual,
                 p.vt.resources.couple,
@@ -1954,42 +1972,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 & _vt_res_dec["vt_choose_ind"]
             )
             if np.any(_vt_use_ind_r):
-                _vt_ind_h = (
-                    person.get_holder("medicaid_ltss_individual_countable_resources")
-                    if res_sim is not None
-                    else None
-                )
-                _vt_has_ind = _vt_ind_h is not None and (
-                    len(_vt_ind_h.get_input_periods(branch_name=res_branch)) > 0
-                )
-                _vt_ind_val64 = _recover_cents(
-                    max_(
-                        person("medicaid_ltss_individual_countable_resources", period),
-                        0,
-                    )
-                )
-                _vt_cr_mk_h = (
-                    person.get_holder(
-                        "medicaid_ltss_countable_resources_explicit_marker"
-                    )
-                    if res_sim is not None
-                    and "medicaid_ltss_countable_resources_explicit_marker"
-                    in res_sim.tax_benefit_system.variables
-                    else None
-                )
-                _vt_cr_exp = (
-                    np.asarray(
-                        person(
-                            "medicaid_ltss_countable_resources_explicit_marker", period
-                        ),
-                        dtype=bool,
-                    )
-                    if _vt_cr_mk_h is not None
-                    and period in _vt_cr_mk_h.get_input_periods(branch_name=res_branch)
-                    else np.zeros(person.count, dtype=bool)
-                )
-                _vt_row_use_ind = _vt_has_ind & ((~_vt_cr_exp) | (_vt_ind_val64 > 0.0))
-                _vt_own_r64 = np.where(_vt_row_use_ind, _vt_ind_val64, resources64)
+                _vt_own_r64 = _vt_res_dec["vt_own_res64"]
                 _vt_ind_ok = np.round(_vt_own_r64, 6) <= np.round(
                     float(p.vt.resources.individual), 6
                 )
@@ -2013,46 +1996,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 & _hi_res_dec["hi_use_sep"]
             )
             if np.any(_hi_use_sep_r):
-                _hi_ind_h = (
-                    person.get_holder("medicaid_ltss_individual_countable_resources")
-                    if res_sim is not None
-                    else None
-                )
-                _hi_has_ind = _hi_ind_h is not None and (
-                    len(_hi_ind_h.get_input_periods(branch_name=res_branch)) > 0
-                )
-                _hi_ind_val64 = _recover_cents(
-                    max_(
-                        person("medicaid_ltss_individual_countable_resources", period),
-                        0,
-                    )
-                )
-                _hi_cr_mk_h = (
-                    person.get_holder(
-                        "medicaid_ltss_countable_resources_explicit_marker"
-                    )
-                    if res_sim is not None
-                    and "medicaid_ltss_countable_resources_explicit_marker"
-                    in res_sim.tax_benefit_system.variables
-                    else None
-                )
-                _hi_cr_exp = (
-                    np.asarray(
-                        person(
-                            "medicaid_ltss_countable_resources_explicit_marker", period
-                        ),
-                        dtype=bool,
-                    )
-                    if _hi_cr_mk_h is not None
-                    and period in _hi_cr_mk_h.get_input_periods(branch_name=res_branch)
-                    else np.zeros(person.count, dtype=bool)
-                )
-                _hi_row_use_ind = _hi_has_ind & ((~_hi_cr_exp) | (_hi_ind_val64 > 0.0))
-                _hi_own_r64 = np.where(
-                    _hi_row_use_ind,
-                    _hi_ind_val64,
-                    resources64,
-                )
+                _hi_own_r64 = _hi_res_dec["hi_own_res64"]
                 _hi_ind_ok = np.round(_hi_own_r64, 6) <= np.round(
                     float(p.hi.resources.individual), 6
                 )

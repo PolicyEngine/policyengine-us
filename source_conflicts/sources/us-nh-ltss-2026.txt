@@ -16,11 +16,28 @@ Spousal impoverishment resource disregard: For married individuals, disregard al
 === N.H. Rev. Stat. Ann. § 167:27-a & Adopted He-W 854.17(b) (Doc. #14587, eff. 5-19-26) vs. Prior He-W 854.17(b) (verbatim) ===
 "RSA 167:27-a, I: The commissioner of health and human services shall permit each medical assistance recipient approved for nursing home payments to retain from the recipient's monthly income a certain amount a month for personal needs. Such amount shall be established by the commissioner pursuant to RSA 541-A and in accordance with federal regulations, but in no event shall the amount be less than $56. ... II. Every year, the commissioner shall make the adjustment for cost of living increases in the personal needs allowance to reflect social security increases. Source. ... 2025, 295:1, eff. Jan. 1, 2026."
 "Adopted He-W 854.17(b) (#14587, eff. 5-19-26): The personal needs allowance (PNA) shall be equal to the minimum amount mandated by RSA 167:27-a, I and, pursuant to RSA 167:27-a, II, updated annually by: (1) Multiplying the current year's PNA by the cost of living adjustment as described in 20 CFR 416.405; (2) Rounding up the product derived in (b)(1) above to the next whole dollar; and (3) Adding the rounded up product in (b)(2) above to the current year's PNA."
-"Prior He-W 854.17(b) (gc.nh.gov/rules/state_agencies/he-w800.html, superseded 5-19-26): The personal needs allowance (PNA) shall be equal to the minimum amount mandated by RSA 167:27-a, I and, pursuant to RSA 167:27-a, II, updated every 5 years by: (1) Multiplying the current years PNA by the sum of the previous 5 years cost of living adjustments as described in 20 CFR 416.405; (2) Rounding up the product derived in (b)(1) above to the next whole dollar; and (3) Adding the rounded up product in (b)(2) above to the current years PNA."
+"Prior He-W 854.17(b) (gc.nh.gov/rules/state_agencies/he-w800.html, superseded 5-19-26): The personal needs allowance (PNA) shall be equal to the minimum amount mandated by RSA 167:27-a, I and, pursuant to RSA 167:27-a, II, updated every 5 years by: (1) Multiplying the current year's PNA by the sum of the previous 5 years' cost of living adjustments as described in 20 CFR 416.405; (2) Rounding up the product derived in (b)(1) above to the next whole dollar; and (3) Adding the rounded up product in (b)(2) above to the current year's PNA."
 
-=== CMS-Approved SPA NH-25-0019, p. 7 (eff. 7/1/2025) & Adopted He-W 858.04 (Doc. #14567, eff. 4-24-26) ($939 -> $966 July 1, 2026 PIL, verbatim) ===
-"NH-25-0019 (Effective Date 7/1/2025, Approval Date 08/11/2025): Medically Needy Income Level — Household size 1: $939.00; Household size 2: $1093.00."
-"Adopted He-W 858.04 (#14567, eff. 4-24-26): (b) The maximum monthly PIL shall be as listed in Table 800, protected income levels, below: Assistance Group Size 1: $939; 2: $1,093. (c) Table 800 above shall be adjusted annually on July 1 in accordance with the Social Security Administration's annual cost of living adjustment effective on January 1 of the same respective calendar year."
+=== Adopted He-W 858.04 (Doc. #14567, eff. 4-24-26, p. 1, verbatim via pypdf) & SPA NH-25-0019 Summary ===
+He-W 858.04 Protected Income Level.
+(a) The department shall use a set of standards called the protected income levels (PIL) to determine eligibility for all categories of medically needy medical assistance, with the exception of individuals eligible for nursing facility care, whose eligibility for medically needy medical assistance shall be determined pursuant to He-W 858.05.
+(b) The maximum monthly PIL shall be as listed in Table 800, protected income levels, below:
+Table 800, Protected Income Levels
+Assistance Group Size | Protected Income Levels
+1 | $939
+2 | $1,093
+3 | $1,246
+4 | $1,387
+5 | $1,528
+6 | $1,705
+7 | $1,845
+8 | $2,057
+9 | $2,175
+10 | $2,351
+11 | $2,551
+12 | $2,715
+(c) Table 800 above shall be adjusted annually on July 1 in accordance with the Social Security Administration's annual cost of living adjustment effective on January 1 of the same respective calendar year.
+[Summary of CMS-Approved SPA NH-25-0019 p. 7 (eff. July 1, 2025, approved Aug. 11, 2025): sets the July 1, 2025 Medically Needy Income Level at $939.00 for household size 1 and $1,093.00 for household size 2, matching Table 800 above.]
 
 === Adopted N.H. Code Admin. R. He-W 854.02(f) (Doc. #14413, eff. 10-21-25, p. 2), Adopted He-W 854.16(a) (Doc. #14587, eff. 5-19-26, p. 1), He-W 858.05(a)-(c), He-W 876.01(b)-(c),(f), & He-W 878.01 (verbatim from official NH Adopted Rule PDFs & gc.nh.gov/rules/state_agencies/he-w800.html) ===
 "He-W 858.05(a): The nursing facility cap shall be 300% of the maximum SSI benefit for an eligible individual as determined in accordance with 20 CFR 416.410, adjusted by cost-of-living increases pursuant to 20 CFR 416.405.

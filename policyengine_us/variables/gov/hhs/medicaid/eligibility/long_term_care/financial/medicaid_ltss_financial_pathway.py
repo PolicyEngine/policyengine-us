@@ -804,7 +804,8 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.NE)
             | (state == states.UT)
             | (state == states.ND)
-            | (state == states.MN),
+            | (state == states.MN)
+            | (state == states.HI),
             mi_wi_cal_age,
             ltss_month_age,
         )
@@ -2778,7 +2779,51 @@ class medicaid_ltss_financial_pathway(Variable):
                         _le = np.where(_ke, _ge, _le)
                         _he = _he | _ke
                     _nh_eff_gross = np.where(_hu, _lu, 0.0) + np.where(_he, _le, 0.0)
-                    _nh_missing_cur = (~_ku & _hu) | (~_ke & _he)
+                    # Batch 15 R5 P1 #2: never overwrite an explicit current-month
+                    # aggregate countable-income update/override with carried
+                    # prior-month gross income when a peer supplies August income.
+                    _nh_has_cur_agg = (
+                        np.asarray(
+                            person("medicaid_ltss_countable_income_override", period),
+                            dtype=np.float64,
+                        )
+                        >= 0.0
+                    ) | (
+                        np.asarray(
+                            person(
+                                "medicaid_ltss_individual_countable_income_override",
+                                period,
+                            ),
+                            dtype=np.float64,
+                        )
+                        >= 0.0
+                    )
+                    _nh_sim_pw = getattr(person, "simulation", None)
+                    _nh_bn_pw = getattr(_nh_sim_pw, "branch_name", "default")
+                    if _nh_sim_pw is not None:
+                        for _v_ag, _mk_ag in (
+                            (
+                                "medicaid_ltss_countable_income",
+                                "medicaid_ltss_countable_income_explicit_marker",
+                            ),
+                            (
+                                "medicaid_ltss_individual_countable_income",
+                                "medicaid_ltss_individual_countable_income_explicit_marker",
+                            ),
+                        ):
+                            _vh_ag = person.get_holder(_v_ag)
+                            if (
+                                _vh_ag is not None
+                                and period
+                                in _vh_ag.get_input_periods(branch_name=_nh_bn_pw)
+                            ):
+                                _mka = np.asarray(person(_mk_ag, period), dtype=bool)
+                                _nh_has_cur_agg = _nh_has_cur_agg | (
+                                    _mka
+                                    if np.any(_mka)
+                                    else np.ones(person.count, dtype=bool)
+                                )
+                    _nh_missing_cur = (~_nh_has_cur_agg) & ((~_ku & _hu) | (~_ke & _he))
                     pathway_income64 = np.where(
                         _nh_om & _nh_missing_cur, _nh_eff_gross, pathway_income64
                     )

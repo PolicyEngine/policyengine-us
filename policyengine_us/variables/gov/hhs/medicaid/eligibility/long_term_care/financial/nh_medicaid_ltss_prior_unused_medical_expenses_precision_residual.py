@@ -13,3 +13,6 @@ class nh_medicaid_ltss_prior_unused_medical_expenses_precision_residual(Variable
         "prior medical debt boundaries above $131,072 are preserved."
     )
     default_value = 0
+
+    def formula(person, period, parameters):
+        return np.zeros(person.count, dtype=np.float32)
