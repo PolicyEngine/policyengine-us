@@ -2906,8 +2906,8 @@ class medicaid_ltss_financial_pathway(Variable):
                                 _agg_k_val,
                             )
                             _agg_k_has = _agg_k_has | (_ci_ov_k >= 0.0)
-                        _ku = (_ru != -1.0) | (_gu_ov >= 0.0)
-                        _ke = (_re != -1.0) | (_ge_ov >= 0.0)
+                        _ku = (_ru != -1.0) | (_gu_ov >= 0.0) | (_gu > 0.0)
+                        _ke = (_re != -1.0) | (_ge_ov >= 0.0) | (_ge > 0.0)
                         # Batch 15 R7/R8 P1 #2: When an aggregate override and
                         # explicit stream(s) coexist in the same month, split
                         # the aggregate across unearned and earned: if earned is

@@ -23277,11 +23277,14 @@ candidates:
   question: In Hawaii 209(b) institutional medically needy budgeting, is an ordinary Veterans Affairs Aid and Attendance allowance countable income under CMS-approved State Plan Attachment 2.6-A Supplement 4 p. 122, or excluded under Haw. Code R. section 17-1724.1-39(a)(1)(B) and 20 C.F.R. section 416.1103(b)(1)?
   sources:
   - kind: plan
-    citation: Hawaii Approved Medicaid State Plan Attachment 2.6-A Supplement 4 p. 122 (Rev. 06/2026; 209(b) exception counting VA Aid and Attendance while leaving VA Housebound exempt)
-    url: https://medquest.hawaii.gov/api/media/file/Attachment_2_Rev.%2006.2026je06.30.26.pdf#page=122
+    citation: CMS-Approved Hawaii SPA HI-19-0001 p. 18 (More Restrictive Requirements than SSI under 1902(f), Section D.2.a -- "VA aid and attendance payments are not disregarded") & Attachment 2.6-A Supplement 4 p. 122 (Rev. 06/2026; 209(b) exception counting ordinary VA Aid and Attendance while leaving VA Housebound exempt)
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/HI/HI-19-0001.pdf#page=18
   - kind: regulation
     citation: Haw. Code R. section 17-1724.1-39(a)(1)(B) (exempting VA Aid and Attendance and Housebound allowances)
     url: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1724.1-INCOME-FOR-MAGI-EXCEPTED-Final-10-31-16-1.pdf#page=18
+  - kind: regulation
+    citation: 20 C.F.R. section 416.1103(b)(1) (federal SSI non-income treatment of VA Aid and Attendance and Housebound payments)
+    url: https://www.ecfr.gov/current/title-20/chapter-III/part-416/subpart-K/section-416.1103
   - kind: statute
     citation: 42 U.S.C. section 1396a(f) (section 209(b) authority for more-restrictive approved State Plan income standards)
     url: https://uscode.house.gov/us/usc/119-136/t42/s1396a/

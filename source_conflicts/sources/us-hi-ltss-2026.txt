@@ -29,3 +29,18 @@ Extraction: verbatim PDF text extracted via pypdf from official Hawaii DHS HAR c
 "§17-1725.1-59(a): An individual shall not be eligible for coverage of long-term care services if the individual's home equity interest exceeds $750,000.
 (c) The provisions of this subsection do not apply if the individual's spouse, a child under age twenty-one years, a blind child, or a disabled child is residing in the individual's home.
 (f) Effective 2011, the amount of the equity interest shall be subject to increase each calendar year based on the percentage increase in the consumer price index for all urban consumers, rounded to the nearest $1,000."
+
+=== CMS-Approved SPA HI-19-0001, p. 18 (More Restrictive Requirements than SSI under 1902(f) - 209(b) States, Section D.2.a, verbatim) vs. Haw. Code R. § 17-1724.1-39(a)(1)(B) (verbatim) ===
+"D. More Restrictive Requirements with Respect to Income
+The following more restrictive requirements are used with respect to income:
+2. The state uses more restrictive income disregards or exclusions.
+a. The state uses more restrictive disregards or exclusions with respect to VA Benefits.
+Description: VA aid and attendance payments are not disregarded."
+"§17-1724.1-39 Exempt unearned income. (a) All non-work related income that is exempt as unearned income include, but are not limited to:
+(1) VA benefits that are:
+(A) Reduced to $90 for a veteran with no spouse or child and residing in a nursing facility or receiving domiciliary care services furnished by the VA for which the VA makes per diem payments pursuant to 38 U.S.C. §1741(a);
+(B) For aid and attendance allowance, housebound allowance; and
+(C) Increased or an extra VA payment resulting from unusual medical expenses."
+
+=== Haw. Code R. § 17-1719-11.1(a)(1) (Mandatory Categorically Needy SSI Standard, verbatim) ===
+"(1) Mandatory Categorically Needy (MCN) for an individual or couple, as applicable, eligible for or in receipt of SSI payments or SSP payments, or both, and the standard of assistance shall be equal to the SSI standard."
