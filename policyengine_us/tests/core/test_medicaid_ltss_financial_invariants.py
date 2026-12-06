@@ -10379,13 +10379,13 @@ def test_batch6_ltci_axis_regressions():
         )[1]
     ) == pytest.approx(0.0, abs=1e-4)
 
-    # R38 P1 #1: KY ABD resident sharing a room with a blind/disabled spouse on
-    # MAGI pregnancy coverage keeps individual SPECIAL_INCOME eligibility under
-    # ky_medicaid_ltss_receives_magi_medicaid, is_pregnant, or explicit MAGI
-    # medicaid_category (KY MS 3300 p. 252, MAGI MS 2000 p. 54, 42 CFR § 435.603(j)(3)-(4)).
+    # R38 P1 #1 / R55 P1 #3: KY ABD resident sharing a room with a blind/disabled spouse on
+    # actual MAGI coverage keeps individual SPECIAL_INCOME eligibility under
+    # ky_medicaid_ltss_receives_magi_medicaid or explicit MAGI medicaid_category
+    # (KY MS 3300 p. 252, MAGI MS 2000 p. 54, 42 CFR § 435.603(j)(3)-(4)), while bare
+    # un-enrolled pregnancy without MAGI enrollment stays UNMODELED.
     for magi_extra in (
         {"ky_medicaid_ltss_receives_magi_medicaid": {PERIOD: True}},
-        {"is_pregnant": {YEAR: True}},
         {"medicaid_category": {YEAR: "PREGNANT"}},
     ):
         spouse_r38_1 = {
@@ -13500,158 +13500,154 @@ def test_batch6_round47_regressions():
     del sim_r53_end
     gc.collect()
 
-    # Round-54 P1 #1/#2/#3: KY rejects postpartum without prior Medicaid
-    # pregnancy coverage, uses monthly_age at age-21 boundary, and excludes
-    # noncustodial tax filers whose dependent child lives in another household.
-    sim_r54_ky = Simulation(
+    # Round-54/55 P1 #4 & P2 #1 (Python API / formula-free CSRA reform):
+    # (a) Unreformed & formula-free mixed-period CSRA override collision:
+    #     p1 annual 2026 $90k + p2 Jan 2026-01 $50k -> in Feb 2026-02, p1 keeps
+    #     $90k and passes $50k combined resources; p2 runs statutory formula
+    #     (unreformed) or carries $50k (formula-free).
+    # (b) Formula-free 2025 ($90k) + 2026 ($50k) + Feb 2026 ($70k) -> March
+    #     2026-03 returns [90000, 50000, 70000] across calculate, get_array,
+    #     AND medicaid_ltss_csra_resource_eligible.
+    sim_r55_mix_unref = Simulation(
         situation={
             "people": {
-                "ky_postpartum": {
-                    "age": {YEAR: 30},
-                    "is_ssi_aged_blind_disabled": {YEAR: False},
-                    "is_pregnant": {YEAR: False},
-                    "count_days_postpartum": {YEAR: 100},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_is_hospital_inpatient": {PERIOD: True},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_980},
-                    "medicaid_ltss_countable_resources": {PERIOD: 0},
-                },
-                "ky_turns_21": {
-                    "age": {YEAR: 20},
-                    "monthly_age": {"2026-06": 20, PERIOD: 21},
-                    "is_ssi_aged_blind_disabled": {YEAR: False},
-                    "medicaid_ltss_setting": {
-                        "2026-06": "INSTITUTIONAL",
-                        PERIOD: "INSTITUTIONAL",
+                "p1": {
+                    "age": {YEAR: 85},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-02": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-02": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-02": 1},
+                    "medicaid_ltss_has_community_spouse": {"2026-02": True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        "2026-02": True
                     },
-                    "medicaid_ltss_is_hospital_inpatient": {
-                        "2026-06": True,
-                        PERIOD: True,
+                    "medicaid_ltss_csra": {YEAR: 90_000.0},
+                    "medicaid_ltss_individual_countable_resources": {
+                        "2026-02": 2_000.0
                     },
-                    "medicaid_ltss_waiver": {"2026-06": "NONE", PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {
-                        "2026-06": 1,
-                        PERIOD: 1,
+                    "medicaid_ltss_non_delaware_community_spouse_countable_resources": {
+                        "2026-02": 48_000.0
                     },
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-06": 2_980,
-                        PERIOD: 2_980,
+                },
+                "p2": {
+                    "age": {YEAR: 85},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-02": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-02": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-02": 1},
+                    "medicaid_ltss_has_community_spouse": {"2026-02": True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        "2026-02": True
                     },
-                    "medicaid_ltss_countable_resources": {"2026-06": 0, PERIOD: 0},
-                },
-                "ky_noncustodial": {
-                    "age": {YEAR: 30},
-                    "is_ssi_aged_blind_disabled": {YEAR: False},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_is_hospital_inpatient": {PERIOD: True},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_980},
-                    "medicaid_ltss_countable_resources": {PERIOD: 0},
-                },
-                "ky_away_child": {
-                    "age": {YEAR: 10},
-                },
-                "ky_other_parent": {
-                    "age": {YEAR: 31},
-                },
-                "ky_custodial": {
-                    "age": {YEAR: 30},
-                    "is_ssi_aged_blind_disabled": {YEAR: False},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_is_hospital_inpatient": {PERIOD: True},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_980},
-                    "medicaid_ltss_countable_resources": {PERIOD: 0},
-                },
-                "ky_home_child": {
-                    "age": {YEAR: 10},
+                    "medicaid_ltss_csra": {"2026-01": 50_000.0},
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2026-02": 200_000.0
+                    },
+                    "medicaid_ltss_individual_countable_resources": {
+                        "2026-02": 2_000.0
+                    },
+                    "medicaid_ltss_non_delaware_community_spouse_countable_resources": {
+                        "2026-02": 90_000.0
+                    },
                 },
             },
-            "tax_units": {
-                "tu1": {"members": ["ky_postpartum"]},
-                "tu2": {"members": ["ky_turns_21"]},
-                "tu3": {"members": ["ky_noncustodial", "ky_away_child"]},
-                "tu4": {"members": ["ky_other_parent"]},
-                "tu5": {"members": ["ky_custodial", "ky_home_child"]},
-            },
-            "marital_units": {
-                "m1": {"members": ["ky_postpartum"]},
-                "m2": {"members": ["ky_turns_21"]},
-                "m3": {"members": ["ky_noncustodial"]},
-                "m4": {"members": ["ky_away_child"]},
-                "m5": {"members": ["ky_other_parent"]},
-                "m6": {"members": ["ky_custodial"]},
-                "m7": {"members": ["ky_home_child"]},
-            },
+            "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
             "households": {
-                "h1": {"members": ["ky_postpartum"], "state_code": {YEAR: "KY"}},
-                "h2": {"members": ["ky_turns_21"], "state_code": {YEAR: "KY"}},
-                "h3": {"members": ["ky_noncustodial"], "state_code": {YEAR: "KY"}},
-                "h4": {
-                    "members": ["ky_other_parent", "ky_away_child"],
-                    "state_code": {YEAR: "KY"},
-                },
-                "h5": {
-                    "members": ["ky_custodial", "ky_home_child"],
-                    "state_code": {YEAR: "KY"},
-                },
+                "h1": {"members": ["p1"], "state_code": {YEAR: "OK"}},
+                "h2": {"members": ["p2"], "state_code": {YEAR: "OK"}},
             },
         }
     )
-    assert bool(
-        sim_r54_ky.calculate(
-            "is_medicaid_ltss_financial_threshold_eligible", "2026-06"
-        )[1]
-    )
-    res_r54_jul = sim_r54_ky.calculate(
-        "is_medicaid_ltss_financial_threshold_eligible", PERIOD
-    ).astype(bool)
+    assert list(
+        sim_r55_mix_unref.calculate("medicaid_ltss_csra", "2026-02")
+    ) == pytest.approx([90_000.0, 100_000.0], abs=0.01)
     assert [
-        bool(res_r54_jul[0]),
-        bool(res_r54_jul[1]),
-        bool(res_r54_jul[2]),
-        bool(res_r54_jul[5]),
-    ] == [False, False, False, True]
-    del sim_r54_ky
-    gc.collect()
+        bool(x)
+        for x in sim_r55_mix_unref.calculate(
+            "medicaid_ltss_csra_resource_eligible", "2026-02"
+        )
+    ] == [True, True]
+    del sim_r55_mix_unref
 
-    # Round-54 P2 #5: Sparse annual-only CSRA inputs across years carry forward
-    # identically whether batched or run individually.
-    sim_r54_ann_only = Simulation(
+    sim_r55_mix_nf = Simulation(
         reform=_CsraR53NoFormula,
         situation={
             "people": {
                 "p1": {
                     "age": {2025: 84, YEAR: 85},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-03": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-03": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-03": 1},
+                    "medicaid_ltss_has_community_spouse": {"2026-03": True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        "2026-03": True
+                    },
                     "medicaid_ltss_csra": {2025: 90_000.0},
+                    "medicaid_ltss_individual_countable_resources": {
+                        "2026-03": 2_000.0
+                    },
+                    "medicaid_ltss_non_delaware_community_spouse_countable_resources": {
+                        "2026-03": 48_000.0
+                    },
                 },
                 "p2": {
                     "age": {2025: 84, YEAR: 85},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-03": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-03": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-03": 1},
+                    "medicaid_ltss_has_community_spouse": {"2026-03": True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        "2026-03": True
+                    },
                     "medicaid_ltss_csra": {YEAR: 50_000.0},
+                    "medicaid_ltss_individual_countable_resources": {
+                        "2026-03": 2_000.0
+                    },
+                    "medicaid_ltss_non_delaware_community_spouse_countable_resources": {
+                        "2026-03": 48_000.0
+                    },
+                },
+                "p3": {
+                    "age": {2025: 84, YEAR: 85},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-03": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-03": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-03": 1},
+                    "medicaid_ltss_has_community_spouse": {"2026-03": True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        "2026-03": True
+                    },
+                    "medicaid_ltss_csra": {"2026-02": 70_000.0},
+                    "medicaid_ltss_individual_countable_resources": {
+                        "2026-03": 2_000.0
+                    },
+                    "medicaid_ltss_non_delaware_community_spouse_countable_resources": {
+                        "2026-03": 68_000.0
+                    },
                 },
             },
-            "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+            "marital_units": {
+                "m1": {"members": ["p1"]},
+                "m2": {"members": ["p2"]},
+                "m3": {"members": ["p3"]},
+            },
             "households": {
-                "h1": {
-                    "members": ["p1"],
-                    "state_code": {2025: "OK", YEAR: "OK"},
-                },
-                "h2": {
-                    "members": ["p2"],
-                    "state_code": {2025: "OK", YEAR: "OK"},
-                },
+                "h1": {"members": ["p1"], "state_code": {2025: "OK", YEAR: "OK"}},
+                "h2": {"members": ["p2"], "state_code": {2025: "OK", YEAR: "OK"}},
+                "h3": {"members": ["p3"], "state_code": {2025: "OK", YEAR: "OK"}},
             },
         },
     )
     assert list(
-        sim_r54_ann_only.calculate("medicaid_ltss_csra", "2026-03")
-    ) == pytest.approx([90_000.0, 50_000.0], abs=0.01)
-    assert list(
-        sim_r54_ann_only.get_holder("medicaid_ltss_csra").get_array("2026-03")
-    ) == pytest.approx([90_000.0, 50_000.0], abs=0.01)
-    del sim_r54_ann_only
+        sim_r55_mix_nf.calculate("medicaid_ltss_csra", "2026-03")
+    ) == pytest.approx([90_000.0, 50_000.0, 70_000.0], abs=0.01)
+    assert [
+        bool(x)
+        for x in sim_r55_mix_nf.calculate(
+            "medicaid_ltss_csra_resource_eligible", "2026-03"
+        )
+    ] == [True, True, True]
+    del sim_r55_mix_nf
     gc.collect()

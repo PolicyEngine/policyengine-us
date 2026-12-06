@@ -16,9 +16,11 @@ class medicaid_ltss_financial_pathway(Variable):
     definition_period = MONTH
     documentation = (
         "Identifies the modeled financial pathway for the opt-in Medicaid "
-        "long-term services and supports threshold screen. Except in Ohio and "
-        "Kentucky, modeled routes are SSI-related, so a person who is not "
-        "aged, blind, or disabled is unmodeled (42 CFR 435.236; 42 CFR "
+        "long-term services and supports threshold screen. Except in Ohio, "
+        "Arizona (CMS § 1115 ALTCS demonstration, approval letter p. 13), and "
+        "Kentucky (42 U.S.C. §§ 1396a(a)(10)(A)(ii)(V) and 1396d(a); SPA "
+        "KY-25-0001 p. 69), modeled routes are SSI-related, so a person who is "
+        "not aged, blind, or disabled is unmodeled (42 CFR 435.236; 42 CFR "
         "435.1005); Ohio's "
         "special income level pathway covers institutional applicants "
         "regardless of age, blindness, or disability status when excess "
@@ -320,15 +322,10 @@ class medicaid_ltss_financial_pathway(Variable):
                 | (mc_val == mc_vals.MEDICALLY_NEEDY)
                 | (mc_val == mc_vals.WORKING_DISABLED_BUY_IN)
             )
-        ky_preg_magi = (
-            person("is_pregnant_for_medicaid", period.this_year)
-            if np.any(state == states.KY)
-            else np.zeros(len(state), dtype=bool)
-        )
-        ky_on_magi_medicaid = ky_cat_is_magi | np.where(
+        ky_on_magi_medicaid = np.where(
             ky_magi_explicit_row,
             ky_on_magi_flag,
-            ky_preg_magi & ~ky_explicit_abd_cat,
+            ky_cat_is_magi,
         )
         ky_abd_medicaid_participant = (
             person("is_ssi_aged_blind_disabled", period.this_year)
@@ -601,62 +598,121 @@ class medicaid_ltss_financial_pathway(Variable):
         )
         ky_eff_age = np.zeros(person.count, dtype=np.float32)
         ky_parent_qualifies = np.zeros(person.count, dtype=bool)
+        ky_is_pregnant_month = np.zeros(person.count, dtype=bool)
         if np.any(state == states.KY):
+            from policyengine_us.variables.household.demographic.person._parent_links import (
+                has_parent_ids,
+                linked_child_count,
+            )
+
             ky_raw_ma = person("monthly_age", period)
             ky_ann_age = person("age", period.this_year)
             ky_eff_age = where(
                 (ky_raw_ma == 0) & (ky_ann_age > 0), ky_ann_age, ky_raw_ma
             )
-            ky_parent_base = np.asarray(
-                person("is_parent_for_medicaid_nfc", period.this_year), dtype=bool
+            # 42 U.S.C. § 1396d(a)(ii) & 42 CFR § 435.4: caretaker/parent
+            # eligibility looks to living with a dependent child (using monthly
+            # age when supplied) regardless of which tax unit claims the child.
+            ky_p_parent = parameters(
+                period.this_year
+            ).gov.hhs.medicaid.eligibility.categories.parent
+            ky_dc = ky_p_parent.dependent_child
+            ky_st_str = person.household("state_code_str", period.this_year)
+            ky_child_age = ky_eff_age
+            ky_child_age_ok = (ky_child_age < ky_dc.age_limit[ky_st_str]) | (
+                ky_dc.student_option[ky_st_str].astype(bool)
+                & person("is_full_time_student", period.this_year)
+                & (ky_child_age < ky_dc.student_age_limit)
             )
-            if np.any(ky_parent_base):
-                ky_p_parent = parameters(
-                    period.this_year
-                ).gov.hhs.medicaid.eligibility.categories.parent
-                ky_dc = ky_p_parent.dependent_child
-                ky_st_str = person.household("state_code_str", period.this_year)
-                ky_child_age = ky_eff_age
-                ky_child_age_ok = (ky_child_age < ky_dc.age_limit[ky_st_str]) | (
-                    ky_dc.student_option[ky_st_str].astype(bool)
-                    & person("is_full_time_student", period.this_year)
-                    & (ky_child_age < ky_dc.student_age_limit)
-                )
-                ky_dep_child = (
-                    np.asarray(
-                        person("is_child_of_medicaid_caretaker", period.this_year),
-                        dtype=bool,
-                    )
-                    & ky_child_age_ok
-                )
-                ky_hh_ids = np.asarray(
-                    person.household.reference_entity.members_entity_id
-                )
-                ky_tu_ids = np.asarray(
-                    person.tax_unit.reference_entity.members_entity_id
-                )
-                ky_child_pairs = set(
-                    zip(
-                        ky_hh_ids[ky_dep_child].tolist(),
-                        ky_tu_ids[ky_dep_child].tolist(),
-                    )
-                )
-                ky_lives_with_child = np.array(
-                    [
-                        (h_id, t_id) in ky_child_pairs
-                        for h_id, t_id in zip(ky_hh_ids.tolist(), ky_tu_ids.tolist())
-                    ],
+            ky_linked_parent = (
+                linked_child_count(person, period.this_year, ky_child_age_ok) > 0
+            )
+            ky_unlinked_dep_child = (
+                np.asarray(
+                    person("is_child_of_medicaid_caretaker", period.this_year),
                     dtype=bool,
                 )
-                ky_parent_qualifies = ky_parent_base & ky_lives_with_child
+                & ky_child_age_ok
+                & (~has_parent_ids(person, period.this_year))
+            )
+            ky_hh_ids = np.asarray(person.household.reference_entity.members_entity_id)
+            ky_tu_ids = np.asarray(person.tax_unit.reference_entity.members_entity_id)
+            ky_child_pairs = set(
+                zip(
+                    ky_hh_ids[ky_unlinked_dep_child].tolist(),
+                    ky_tu_ids[ky_unlinked_dep_child].tolist(),
+                )
+            )
+            ky_lives_with_unlinked_child = np.array(
+                [
+                    (h_id, t_id) in ky_child_pairs
+                    for h_id, t_id in zip(ky_hh_ids.tolist(), ky_tu_ids.tolist())
+                ],
+                dtype=bool,
+            )
+            ky_is_tu_caretaker = np.asarray(
+                person("is_tax_unit_head_or_spouse", period.this_year), dtype=bool
+            ) & (
+                ~np.asarray(
+                    person("is_tax_unit_dependent", period.this_year), dtype=bool
+                )
+            )
+            ky_meets_deprivation = ~ky_p_parent.requires_deprivation[ky_st_str].astype(
+                bool
+            ) | np.asarray(
+                person("is_single_parent_household", period.this_year), dtype=bool
+            )
+            ky_parent_qualifies = (
+                ky_linked_parent | (ky_is_tu_caretaker & ky_lives_with_unlinked_child)
+            ) & ky_meets_deprivation
+
+            # 42 U.S.C. § 1396d(a)(viii): honor monthly pregnancy progression
+            # (current_pregnancy_month) per person when supplied so a pregnancy
+            # ending before the queried month does not carry annual is_pregnant.
+            ky_ann_preg = np.asarray(
+                person("is_pregnant", period.this_year), dtype=bool
+            )
+            ky_preg_mo = np.asarray(
+                person("current_pregnancy_month", period), dtype=np.int32
+            )
+            ky_has_mo_preg = np.zeros(person.count, dtype=bool)
+            if sim_mc is not None:
+                pm_h = person.get_holder("current_pregnancy_month")
+                pm_in_ps = (
+                    set(pm_h.get_input_periods(branch_name=b_mc))
+                    if pm_h is not None
+                    else set()
+                )
+                if pm_in_ps:
+                    sit_pm = getattr(sim_mc, "situation_input", None)
+                    ppl_pm = (
+                        sit_pm.get("people", {}) if isinstance(sit_pm, dict) else {}
+                    )
+                    pids_pm = list(getattr(person, "ids", ()))
+                    if len(pids_pm) == person.count and ppl_pm:
+                        any_pm_key = False
+                        for i_pm, pid_pm in enumerate(pids_pm):
+                            pd_pm = ppl_pm.get(pid_pm)
+                            if (
+                                isinstance(pd_pm, dict)
+                                and "current_pregnancy_month" in pd_pm
+                                and pd_pm.get("current_pregnancy_month") is not None
+                            ):
+                                ky_has_mo_preg[i_pm] = True
+                                any_pm_key = True
+                        if not any_pm_key:
+                            ky_has_mo_preg[:] = True
+                    else:
+                        ky_has_mo_preg[:] = True
+            ky_is_pregnant_month = np.where(
+                ky_has_mo_preg | (ky_preg_mo > 0),
+                ky_preg_mo > 0,
+                ky_ann_preg,
+            )
         ky_section_1905a_category = (
             aged_blind_disabled
             | ((ky_eff_age < 21) if np.any(state == states.KY) else False)
-            | (
-                person("is_pregnant", period.this_year)
-                if np.any(state == states.KY)
-                else False
-            )
+            | ky_is_pregnant_month
             | ky_parent_qualifies
         )
         individual_income_cap_institutional = (

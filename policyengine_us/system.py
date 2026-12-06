@@ -1454,22 +1454,88 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                         for m_obj in ms_c:
                                             expanded_periods.add(str(m_obj))
                             expanded_periods -= multi_strs_to_drop
+                    elif var_key == "medicaid_ltss_csra":
+                        parsed_all = {}
+                        for cp in all_periods:
+                            try:
+                                parsed_all[cp] = pe_periods.period(cp)
+                            except Exception:
+                                pass
+                        for m_cp, m_po in parsed_all.items():
+                            if m_po.unit != "month" or m_po.size > 1:
+                                has_overlap_sub = any(
+                                    o_cp != m_cp
+                                    and (
+                                        m_po.contains(o_po)
+                                        or (
+                                            m_po.start <= o_po.start
+                                            and o_po.stop <= m_po.stop
+                                        )
+                                    )
+                                    for o_cp, o_po in parsed_all.items()
+                                )
+                                if has_overlap_sub:
+                                    ms_c = _ltci_period_months(m_po)
+                                    if len(ms_c) > 1:
+                                        multi_strs_to_drop.add(m_cp)
+                                        for m_obj in ms_c:
+                                            expanded_periods.add(str(m_obj))
+                        if multi_strs_to_drop:
+                            expanded_periods -= multi_strs_to_drop
+                            csra_res_key = "medicaid_ltss_csra_precision_residual"
+                            for pid_c, p_data_c in people.items():
+                                if not isinstance(p_data_c, dict):
+                                    continue
+                                for v_exp_k in (var_key, csra_res_key):
+                                    raw_vc = p_data_c.get(v_exp_k)
+                                    if not isinstance(raw_vc, dict):
+                                        continue
+                                    new_vc = {}
+                                    # Keep explicit monthly/non-dropped keys first
+                                    # so a person's own monthly override wins over
+                                    # their own annual value.
+                                    for rk_c, rv_c in raw_vc.items():
+                                        try:
+                                            ck_c = str(pe_periods.period(str(rk_c)))
+                                        except Exception:
+                                            ck_c = str(rk_c)
+                                        if ck_c not in multi_strs_to_drop:
+                                            new_vc[rk_c] = rv_c
+                                    for rk_c, rv_c in raw_vc.items():
+                                        if rv_c is None:
+                                            continue
+                                        try:
+                                            ck_o = pe_periods.period(str(rk_c))
+                                            ck_c = str(ck_o)
+                                        except Exception:
+                                            continue
+                                        if ck_c in multi_strs_to_drop:
+                                            for m_obj in _ltci_period_months(ck_o):
+                                                m_s = str(m_obj)
+                                                if m_s not in new_vc:
+                                                    new_vc[m_s] = rv_c
+                                    p_data_c[v_exp_k] = new_vc
                     for pid, p_data in people.items():
                         if not isinstance(p_data, dict):
                             continue
                         supplied = person_periods.get(pid, set())
-                        if var_key == ltci_key and multi_strs_to_drop:
-                            supplied_expanded = set(supplied)
+                        if (
+                            var_key in (ltci_key, "medicaid_ltss_csra")
+                            and multi_strs_to_drop
+                        ):
+                            supplied_expanded = {
+                                sp_s
+                                for sp_s in supplied
+                                if sp_s not in multi_strs_to_drop
+                            }
                             for sp_s in supplied:
-                                try:
-                                    sp_o = pe_periods.period(sp_s)
-                                    if sp_o.unit != "month":
-                                        ms_sp = _ltci_period_months(sp_o)
-                                        if len(ms_sp) > 1:
-                                            for m_obj in ms_sp:
-                                                supplied_expanded.add(str(m_obj))
-                                except Exception:
-                                    pass
+                                if sp_s in multi_strs_to_drop:
+                                    try:
+                                        sp_o = pe_periods.period(sp_s)
+                                        for m_obj in _ltci_period_months(sp_o):
+                                            supplied_expanded.add(str(m_obj))
+                                    except Exception:
+                                        pass
                         else:
                             supplied_expanded = supplied
                         m_dict = {}

@@ -458,6 +458,16 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                                 csra_m_h.get_array(kp, branch_name=branch_name),
                                 dtype=bool,
                             )
+                        elif (
+                            getattr(kp, "unit", None) == "year"
+                            and kp.first_month in csra_m_ps
+                        ):
+                            kp_exp = np.asarray(
+                                csra_m_h.get_array(
+                                    kp.first_month, branch_name=branch_name
+                                ),
+                                dtype=bool,
+                            )
                         else:
                             kp_exp = np.ones(fb_arr.shape, dtype=bool)
                         take = (~resolved) & kp_exp
