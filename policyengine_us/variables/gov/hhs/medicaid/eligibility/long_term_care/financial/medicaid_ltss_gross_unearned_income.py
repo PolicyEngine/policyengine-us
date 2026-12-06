@@ -67,11 +67,16 @@ class medicaid_ltss_gross_unearned_income(Variable):
             else None
         )
         rep_u_reformed = rep_u_v is not None and (
-            getattr(rep_u_v, "adds", None) is not None
-            or getattr(rep_u_v, "subtracts", None) is not None
-            or (
+            (
                 rep_u_v.get_formula(period) is not None
                 and not _ltss_formula_returned_none(sim_u, rep_u_h, period)
+            )
+            or (
+                rep_u_v.get_formula(period) is None
+                and (
+                    getattr(rep_u_v, "adds", None) is not None
+                    or getattr(rep_u_v, "subtracts", None) is not None
+                )
             )
         )
         if not rep_u_reformed and sim_u is not None:
