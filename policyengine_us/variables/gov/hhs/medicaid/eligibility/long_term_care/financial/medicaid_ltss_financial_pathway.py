@@ -2519,7 +2519,12 @@ class medicaid_ltss_financial_pathway(Variable):
                         _mcfn_m = (
                             _mcv_m.get_formula(period) if _mcv_m is not None else None
                         )
-                        if _mcfn_m is not None:
+                        _mc_has_calc = _mcv_m is not None and (
+                            _mcfn_m is not None
+                            or getattr(_mcv_m, "adds", None) is not None
+                            or getattr(_mcv_m, "subtracts", None) is not None
+                        )
+                        if _mc_has_calc:
                             _mc_def = getattr(_mcv_m, "default_value", 0.0)
                             _mc_inact = (
                                 getattr(_mcv_m, "is_neutralized", False)
@@ -2554,9 +2559,15 @@ class medicaid_ltss_financial_pathway(Variable):
                                         person.count, _mc_def, dtype=np.float32
                                     )
                                 else:
-                                    _mc_calc = np.asarray(
-                                        _mcfn_m(person, period, parameters),
-                                        dtype=np.float32,
+                                    _mc_raw = md_csra_sim._run_formula(
+                                        _mcv_m, person, period
+                                    )
+                                    _mc_calc = np.broadcast_to(
+                                        np.asarray(
+                                            _mc_def if _mc_raw is None else _mc_raw,
+                                            dtype=np.float32,
+                                        ),
+                                        (person.count,),
                                     )
                                     if _mc_df_m is not None:
                                         _mc_calc = np.where(

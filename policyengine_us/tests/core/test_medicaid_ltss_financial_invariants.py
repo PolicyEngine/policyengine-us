@@ -23292,3 +23292,267 @@ def test_batch10_round24_regressions():
     )
     assert list(out_r37_hh2) == pytest.approx([500.0, 100.0], abs=0.01)
     del sim_r37_hh
+
+    # Round-38 regressions (all 7 Round-37 findings — 4 P1 / 3 P2):
+    # (1) P1 #1: Mixed direct + reformed CSRA with 2-arg (person, period) formula AND declarative adds.
+    class _Csra2ArgRefR38(Reform):
+        def apply(self):
+            class medicaid_ltss_csra(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+
+                def formula(person, period):
+                    return np.full(person.count, 50_000.0, dtype=np.float32)
+
+            self.update_variable(medicaid_ltss_csra)
+
+    class _CsraAddsRefR38(Reform):
+        def apply(self):
+            class csra_add_src_r38(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                label = "CSRA adds source R38"
+
+                def formula(person, period, parameters):
+                    return np.full(person.count, 50_000.0, dtype=np.float32)
+
+            class medicaid_ltss_csra(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                adds = ["csra_add_src_r38"]
+                formula = None
+
+            if "csra_add_src_r38" not in self.variables:
+                self.add_variable(csra_add_src_r38)
+            self.update_variable(medicaid_ltss_csra)
+
+    _sit_csra_r38 = {
+        "people": {
+            "a": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                "medicaid_ltss_is_initial_eligibility_determination": {PERIOD: True},
+                "medicaid_ltss_csra": {PERIOD: 50_000.0},
+                "medicaid_ltss_individual_countable_resources": {PERIOD: 2_000.0},
+                "medicaid_ltss_non_delaware_community_spouse_countable_resources": {
+                    PERIOD: 50_000.0
+                },
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+            },
+            "b": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                "medicaid_ltss_is_initial_eligibility_determination": {PERIOD: True},
+                "medicaid_ltss_individual_countable_resources": {PERIOD: 2_000.0},
+                "medicaid_ltss_non_delaware_community_spouse_countable_resources": {
+                    PERIOD: 50_000.0
+                },
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+            },
+        },
+        "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+        "households": {
+            "h1": {"members": ["a"], "state_code": {YEAR: "MD"}},
+            "h2": {"members": ["b"], "state_code": {YEAR: "MD"}},
+        },
+    }
+    for _ref_c38 in (_Csra2ArgRefR38, _CsraAddsRefR38):
+        _s38_c = Simulation(reform=_ref_c38, situation=_sit_csra_r38)
+        assert list(
+            _s38_c.calculate("medicaid_ltss_csra_resource_eligible", PERIOD).astype(
+                bool
+            )
+        ) == [True, True]
+        assert list(
+            _s38_c.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+        ) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
+        del _s38_c
+
+    # (2) P1 #2 & P1 #4: MD Jan-only pension-only SSI source reform omits interest AND full-year pension-only omits rental deduction.
+    from policyengine_core.periods import instant
+
+    class _MdJanOnlyPensionRefR38(Reform):
+        def apply(self):
+            def _mod(parameters):
+                parameters.gov.ssa.ssi.income.sources.unearned.update(
+                    start=instant("2026-01-01"),
+                    stop=instant("2026-01-31"),
+                    value=["pension_income"],
+                )
+                return parameters
+
+            self.modify_parameters(_mod)
+
+    class _MdFullYrPensionRefR38(Reform):
+        def apply(self):
+            def _mod(parameters):
+                parameters.gov.ssa.ssi.income.sources.unearned.update(
+                    period="2026", value=["pension_income"]
+                )
+                return parameters
+
+            self.modify_parameters(_mod)
+
+    _s38_jan_i = Simulation(
+        reform=_MdJanOnlyPensionRefR38,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "pension_income": {YEAR: 36_000.0},
+                    "taxable_interest_income": {YEAR: 1_200.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_800.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "MD"}}},
+        },
+    )
+    assert not bool(_s38_jan_i.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del _s38_jan_i
+
+    _s38_rent = Simulation(
+        reform=_MdFullYrPensionRefR38,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "pension_income": {YEAR: 36_000.0},
+                    "rental_income": {YEAR: 2_400.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_800.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "MD"}}},
+        },
+    )
+    assert not bool(_s38_rent.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del _s38_rent
+
+    # (3) P1 #3: MD jointly capped interest + dividends ($2,900 + min(int + div, $100)) credits full $100 -> True.
+    class _MdJointCapIdRefR38(Reform):
+        def apply(self):
+            class medicaid_ltss_gross_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+
+                def formula(person, period, parameters):
+                    i_v = person("medicaid_ltss_interest_income", period)
+                    d_v = person("medicaid_ltss_dividend_income", period)
+                    return (2_900.0 + np.minimum(i_v + d_v, 100.0)).astype(np.float32)
+
+            self.update_variable(medicaid_ltss_gross_unearned_income)
+
+    _s38_jcap = Simulation(
+        reform=_MdJointCapIdRefR38,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_interest_income": {YEAR: 1_200.0},
+                    "ordinary_dividend_income": {YEAR: 1_200.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_800.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "MD"}}},
+        },
+    )
+    assert bool(_s38_jcap.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del _s38_jcap
+
+    # (4) P2 #1, #2, #3: Sparse Household proxy keyword period=, nested tax_unit.household(...) on 3 people/2 TUs,
+    #     and annual Boolean Household FLOW summing 12 true months to 12.
+    class _SparseHhP2RefR38(Reform):
+        def apply(self):
+            from policyengine_core.variables import QuantityType as _QT38
+            from policyengine_us.entities import TaxUnit
+
+            class hh_bool_flow_r38(Variable):
+                value_type = bool
+                entity = Household
+                definition_period = MONTH
+                quantity_type = _QT38.FLOW
+                label = "HH bool flow R38"
+
+                def formula(hh, period, parameters):
+                    return np.ones(hh.count, dtype=bool)
+
+            class tu_from_hh_r38(Variable):
+                value_type = float
+                entity = TaxUnit
+                definition_period = MONTH
+                label = "TU from HH R38"
+
+                def formula(tu, period, parameters):
+                    return (
+                        tu.household("hh_bool_flow_r38", period.this_year).astype(
+                            np.float32
+                        )
+                        * 500.0
+                    )
+
+            class medicaid_ltss_mmmna(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+
+                def formula(person, period, parameters):
+                    kw_ok = person.household("hh_bool_flow_r38", period=period)
+                    tu_v = person.tax_unit("tu_from_hh_r38", period)
+                    return np.where(kw_ok, tu_v, 0.0).astype(np.float32)
+
+            for cls in (hh_bool_flow_r38, tu_from_hh_r38):
+                if cls.__name__ not in self.variables:
+                    self.add_variable(cls)
+            self.update_variable(medicaid_ltss_mmmna)
+
+    _s38_hh = Simulation(
+        reform=_SparseHhP2RefR38,
+        situation={
+            "people": {
+                "a": {"age": {YEAR: 75}},
+                "b": {"age": {YEAR: 75}},
+                "c": {"age": {YEAR: 75}, "medicaid_ltss_mmmna": {PERIOD: 100.0}},
+            },
+            "tax_units": {
+                "t1": {"members": ["a", "b"]},
+                "t2": {"members": ["c"]},
+            },
+            "households": {
+                "h1": {"members": ["a", "b", "c"], "state_code": {YEAR: "MD"}}
+            },
+        },
+    )
+    _out38_hh = eval_reformed_sparse_var_core(
+        _s38_hh.populations["person"],
+        periods.period(PERIOD),
+        _s38_hh.tax_benefit_system.parameters,
+        "medicaid_ltss_mmmna",
+    )
+    assert list(_out38_hh) == pytest.approx([6_000.0, 6_000.0, 100.0], abs=0.01)
+    del _s38_hh

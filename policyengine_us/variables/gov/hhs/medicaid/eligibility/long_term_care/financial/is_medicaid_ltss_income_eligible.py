@@ -6143,16 +6143,23 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 system as _md_ssi_base_sys,
                             )
 
-                            _cur_ssi_u = tuple(
-                                parameters(mp).gov.ssa.ssi.income.sources.unearned
-                            )
-                            _base_ssi_u = tuple(
-                                _md_ssi_base_sys.parameters(
-                                    mp
-                                ).gov.ssa.ssi.income.sources.unearned
-                            )
-                            if _cur_ssi_u != _base_ssi_u:
-                                gu_ref_mp = True
+                            # Check BOTH `mp` and `mp.this_year` (Jan 1) because
+                            # gross unearned income reads annual SSI sources at
+                            # `this_year` (Batch 10 R38 P1 #2).
+                            for _chk_ssi_p in (mp, mp.this_year):
+                                _cur_ssi_u = tuple(
+                                    parameters(
+                                        _chk_ssi_p
+                                    ).gov.ssa.ssi.income.sources.unearned
+                                )
+                                _base_ssi_u = tuple(
+                                    _md_ssi_base_sys.parameters(
+                                        _chk_ssi_p
+                                    ).gov.ssa.ssi.income.sources.unearned
+                                )
+                                if _cur_ssi_u != _base_ssi_u:
+                                    gu_ref_mp = True
+                                    break
                         except Exception:
                             pass
                     if (
@@ -6240,29 +6247,46 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 rep_arr,
                             )
 
+                        _int_probe_vars = (
+                            "medicaid_ltss_reported_interest_income",
+                            "medicaid_ltss_interest_income",
+                            "taxable_interest_income",
+                            "tax_exempt_interest_income",
+                            "interest_income",
+                        )
+                        _div_probe_vars = (
+                            "medicaid_ltss_reported_dividend_income",
+                            "medicaid_ltss_dividend_income",
+                            "ordinary_dividend_income",
+                            "qualified_dividend_income",
+                            "non_qualified_dividend_income",
+                            "dividend_income",
+                        )
                         raw_i = _probe_zero_vars(
-                            (
-                                "medicaid_ltss_reported_interest_income",
-                                "medicaid_ltss_interest_income",
-                                "taxable_interest_income",
-                                "tax_exempt_interest_income",
-                                "interest_income",
-                            ),
+                            _int_probe_vars,
                             raw_i_full,
                             raw_i_rep,
                         )
                         raw_d = _probe_zero_vars(
-                            (
-                                "medicaid_ltss_reported_dividend_income",
-                                "medicaid_ltss_dividend_income",
-                                "ordinary_dividend_income",
-                                "qualified_dividend_income",
-                                "non_qualified_dividend_income",
-                                "dividend_income",
-                            ),
+                            _div_probe_vars,
                             raw_d_full,
                             raw_d_rep,
                         )
+                        # Batch 10 R38 P1 #3: When a reform caps interest and
+                        # dividends jointly (e.g. min(interest + dividends, $100)),
+                        # zeroing either alone can leave gross unchanged; probe
+                        # zeroing BOTH together so the full jointly included
+                        # amount receives the 42 U.S.C. § 1382a(b)(23) exclusion.
+                        if np.any((raw_i_full > 0.0) & (raw_d_full > 0.0)):
+                            raw_id_joint = _probe_zero_vars(
+                                _int_probe_vars + _div_probe_vars,
+                                raw_i_full + raw_d_full,
+                                raw_i_rep + raw_d_rep,
+                            )
+                            raw_id_rem = np.maximum(
+                                np.round(raw_id_joint - (raw_i + raw_d), 6), 0.0
+                            )
+                            raw_i = raw_i + raw_id_rem
                     elif gu_ref_mp:
                         raw_i = _recover_cents(
                             max_(
@@ -6734,14 +6758,88 @@ class is_medicaid_ltss_income_eligible(Variable):
                 md_ov_u_k3 = person(
                     "medicaid_ltss_gross_unearned_income_override", period
                 )
+                md_rent_mo_full = np.maximum(
+                    _recover_cents(person("rental_income", period.this_year))
+                    / MONTHS_IN_YEAR,
+                    0.0,
+                )
+                md_rent_included = md_rent_mo_full
+                _md_sim_k3 = getattr(person, "simulation", None)
+                _md_tbs_k3 = (
+                    _md_sim_k3.tax_benefit_system if _md_sim_k3 is not None else None
+                )
+                if (
+                    np.any(
+                        (md_rep_u_k3 == -1) & (md_ov_u_k3 < 0) & (md_rent_mo_full > 0.0)
+                    )
+                    and _md_sim_k3 is not None
+                    and not getattr(_md_sim_k3, "_in_md_ref_rent_probe", False)
+                ):
+                    from policyengine_us.tools.ltss_mn_inputs import (
+                        _is_var_reformed as _is_var_reformed_k3,
+                    )
+
+                    _rent_gu_ref = any(
+                        _is_var_reformed_k3(_md_tbs_k3, vn, period_obj=period)
+                        for vn in (
+                            "medicaid_ltss_gross_unearned_income",
+                            "ssi_unearned_income",
+                            "rental_income",
+                        )
+                    )
+                    if not _rent_gu_ref:
+                        try:
+                            from policyengine_us.system import (
+                                system as _md_r_base_sys,
+                            )
+
+                            for _rp_chk in (period, period.this_year):
+                                if tuple(
+                                    parameters(
+                                        _rp_chk
+                                    ).gov.ssa.ssi.income.sources.unearned
+                                ) != tuple(
+                                    _md_r_base_sys.parameters(
+                                        _rp_chk
+                                    ).gov.ssa.ssi.income.sources.unearned
+                                ):
+                                    _rent_gu_ref = True
+                                    break
+                        except Exception:
+                            pass
+                    if _rent_gu_ref:
+                        try:
+                            _cl_rent = _md_sim_k3.clone(clone_tax_benefit_system=False)
+                        except TypeError:
+                            _cl_rent = _md_sim_k3.clone()
+                        _cl_rent._in_md_ref_rent_probe = True
+                        try:
+                            _cl_rent.set_input(
+                                "rental_income",
+                                period.this_year,
+                                np.zeros(person.count, dtype=np.float32),
+                            )
+                        except Exception:
+                            pass
+                        if hasattr(_cl_rent, "drop_computed_arrays"):
+                            try:
+                                _cl_rent.drop_computed_arrays()
+                            except Exception:
+                                pass
+                        _gu_with_r = _recover_cents(
+                            person("medicaid_ltss_gross_unearned_income", period)
+                        )
+                        _gu_no_r = _recover_cents(
+                            _cl_rent.calculate(
+                                "medicaid_ltss_gross_unearned_income", period
+                            )
+                        )
+                        md_rent_included = np.clip(
+                            np.round(_gu_with_r - _gu_no_r, 6), 0.0, md_rent_mo_full
+                        )
                 md_rent_ded = np.where(
                     (md_rep_u_k3 == -1) & (md_ov_u_k3 < 0),
-                    0.5
-                    * np.maximum(
-                        _recover_cents(person("rental_income", period.this_year))
-                        / MONTHS_IN_YEAR,
-                        0.0,
-                    ),
+                    0.5 * md_rent_included,
                     0.0,
                 )
                 md_rep_e_k3 = person(

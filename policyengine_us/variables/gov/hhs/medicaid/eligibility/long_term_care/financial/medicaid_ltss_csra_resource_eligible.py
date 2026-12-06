@@ -585,7 +585,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     _csra_fn = (
                         _csra_v.get_formula(period) if _csra_v is not None else None
                     )
-                    if _csra_fn is not None:
+                    _csra_has_calc = _csra_v is not None and (
+                        _csra_fn is not None
+                        or getattr(_csra_v, "adds", None) is not None
+                        or getattr(_csra_v, "subtracts", None) is not None
+                    )
+                    if _csra_has_calc:
                         _csra_def_v = getattr(_csra_v, "default_value", 0.0)
                         _csra_inact = getattr(_csra_v, "is_neutralized", False) or (
                             getattr(_csra_v, "end", None) is not None
@@ -623,9 +628,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                                     person.count, _csra_def_v, dtype=np.float32
                                 )
                             else:
-                                _csra_calc = np.asarray(
-                                    _csra_fn(person, period, parameters),
-                                    dtype=np.float32,
+                                _csra_raw = person.simulation._run_formula(
+                                    _csra_v, person, period
+                                )
+                                _csra_calc = np.broadcast_to(
+                                    np.asarray(
+                                        _csra_def_v if _csra_raw is None else _csra_raw,
+                                        dtype=np.float32,
+                                    ),
+                                    (person.count,),
                                 )
                                 if _csra_df_m is not None:
                                     _csra_calc = np.where(

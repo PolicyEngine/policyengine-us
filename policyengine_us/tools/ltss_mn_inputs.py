@@ -1251,7 +1251,10 @@ def eval_reformed_sparse_var_core(
                 if (
                     attr in sim.populations
                     and callable(val)
-                    and hasattr(val, "project")
+                    and (
+                        hasattr(val, "project")
+                        or hasattr(val, "transform_and_bubble_up")
+                    )
                 ):
                     grp_p = _make_sparse_group_proxy(
                         sim.populations[attr], _visiting=_visiting
@@ -1266,11 +1269,19 @@ def eval_reformed_sparse_var_core(
                             return getattr(self._proj, a_name)
 
                         def __call__(
-                            self, v_name, p_arg=None, options=None, *a_p, **kw_p
+                            self,
+                            variable_name,
+                            period=None,
+                            options=None,
+                            *a_p,
+                            **kw_p,
                         ):
-                            return self._proj.project(
-                                self._g_prx(v_name, p_arg, options, *a_p, **kw_p)
+                            _res_g = self._g_prx(
+                                variable_name, period, options, *a_p, **kw_p
                             )
+                            if hasattr(self._proj, "transform_and_bubble_up"):
+                                return self._proj.transform_and_bubble_up(_res_g)
+                            return self._proj.project(_res_g)
 
                     return _SparseProjectorProxy(val, grp_p)
                 return val
@@ -1329,6 +1340,8 @@ def eval_reformed_sparse_var_core(
                                 _g_flow_acc = None
                                 for _mp_g in gp.get_subperiods(pe_periods.MONTH):
                                     _m_v = np.asarray(self(variable_name, _mp_g))
+                                    if _m_v.dtype == bool:
+                                        _m_v = _m_v.astype(np.int64)
                                     _g_flow_acc = (
                                         _m_v
                                         if _g_flow_acc is None
@@ -1749,7 +1762,10 @@ def eval_reformed_sparse_var_core(
                 if (
                     attr in sim.populations
                     and callable(val)
-                    and hasattr(val, "project")
+                    and (
+                        hasattr(val, "project")
+                        or hasattr(val, "transform_and_bubble_up")
+                    )
                 ):
                     grp_p = _make_sparse_group_proxy(
                         sim.populations[attr], _visiting=_visiting
@@ -1764,11 +1780,19 @@ def eval_reformed_sparse_var_core(
                             return getattr(self._proj, a_name)
 
                         def __call__(
-                            self, v_name, p_arg=None, options=None, *a_p, **kw_p
+                            self,
+                            variable_name,
+                            period=None,
+                            options=None,
+                            *a_p,
+                            **kw_p,
                         ):
-                            return self._proj.project(
-                                self._g_prx(v_name, p_arg, options, *a_p, **kw_p)
+                            _res_g = self._g_prx(
+                                variable_name, period, options, *a_p, **kw_p
                             )
+                            if hasattr(self._proj, "transform_and_bubble_up"):
+                                return self._proj.transform_and_bubble_up(_res_g)
+                            return self._proj.project(_res_g)
 
                     return _SparseProjectorProxy(val, grp_p)
                 return val
