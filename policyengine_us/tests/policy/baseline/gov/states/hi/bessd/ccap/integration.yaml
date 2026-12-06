@@ -1,4 +1,4 @@
-# HI CCAP integration tests (HAR Title 17 Chapter 798.2).
+# HI CCAP integration tests (HAR Title 17 Chapter 798.3).
 # Rates from Exhibit I (HAR 17-798.3, eff. 2020-01-02); copay scale from
 # Exhibit II (eff. 2020-01-02). All cases use 2025 values.
 #
@@ -98,8 +98,9 @@
     hi_ccap_copay_rate: 0.09
     # copay = 5,000 x 0.09 = 450.00
     hi_ccap_copay: 450
-    # capped = min(1,000 expenses, 795 rate) = 795; subsidy = 795 - 450.00
-    hi_ccap: 345
+    # Capped charge = min(1,000, 795). Net copay = 450 - 100.
+    # Subsidy = 795 - 350 = 445.
+    hi_ccap: 445
 
 - name: Case 3, protective-services child with income test waived.
   period: 2025-01
@@ -142,7 +143,8 @@
     # copay = 16,666.67 x 0.09 = 1,500.00 (scales with income, so the
     # high-income family owes more than the capped rate)
     hi_ccap_copay: 1_500
-    # capped = min(1,000, 980) = 980; subsidy = max(980 - 1,500, 0) = 0
+    # Capped charge = min(1,000, 980). Net copay = 1,500 - 100.
+    # Subsidy = max(980 - 1,400, 0) = 0.
     hi_ccap: 0
 
 - name: Case 4, disabled teenager in before-after-school care.
@@ -187,8 +189,9 @@
     hi_ccap_copay_rate: 0.02
     # copay = 2,500 x 0.02 = 50.00
     hi_ccap_copay: 50
-    # capped = min(250 expenses, 155 rate) = 155; subsidy = 155 - 50.00
-    hi_ccap: 105
+    # Capped charge = min(250, 155). Net copay = max(50 - 100, 0).
+    # Subsidy = 155 - 0 = 155.
+    hi_ccap: 155
 
 - name: Case 5, two children at different provider types.
   period: 2025-01
@@ -239,8 +242,10 @@
     # copay = 3,000 x 0.02 = 60.00, assessed once per family unit
     # regardless of the number of children in care
     hi_ccap_copay: 60
-    # capped = min(750 expenses, 486 rates) = 486; subsidy = 486 - 60.00
-    hi_ccap: 426
+    # Each child has a 750 / 2 = 375 charge. Capped charges total
+    # min(375, 400) + min(375, 86) = 461. The licensed provider waives
+    # the copay down to max(60 - 100, 0). Subsidy = 461 - 0 = 461.
+    hi_ccap: 461
 
 - name: Case 6, two-parent family with one idle parent is ineligible.
   period: 2025-01
