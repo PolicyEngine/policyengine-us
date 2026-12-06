@@ -68,3 +68,20 @@
     or_tanf_child_support_disregard: 50
   output:
     or_tanf_countable_income: 0
+
+- name: Negative support does not offset pension income
+  # Support = max(-$120 / 12, $0) = $0, so the disregard is $0.
+  # Countable and adjusted income = $1,200 pension / 12 = $100/month.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, pension_income: 1200}
+      student: {age: 18, is_in_secondary_school: true, is_full_time_student: true, child_support_received: -120}
+    spm_units:
+      unit: {members: [parent, student], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, student], state_code: OR}
+  output:
+    or_tanf_child_support_disregard: {2026-08: 0}
+    or_tanf_countable_income: {2026-08: 100}
+    or_tanf_adjusted_income: {2026-08: 100}
