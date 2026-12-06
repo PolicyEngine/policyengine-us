@@ -154,3 +154,67 @@
     # Net countable income $200.75 is rounded down to $200.
     # Benefit = $727 - $200 = $527
     md_tca: 527
+
+- name: Case 9, cooperating recipient receives the full grant.
+  period: 2024-01
+  input:
+    people:
+      person1:
+        age: 30
+    spm_units:
+      spm_unit:
+        members: [person1]
+        is_tanf_enrolled: true
+        md_tca_child_support_noncooperation: false
+        md_tca_eligible: true
+        md_tca_maximum_benefit: 727
+        md_tca_countable_income: 200
+    households:
+      household:
+        state_code: MD
+  output:
+    # Benefit = $727 - $200 = $527
+    md_tca: 527
+
+- name: Case 10, noncooperating recipient has the entire grant reduced by 25%.
+  period: 2024-01
+  input:
+    people:
+      person1:
+        age: 30
+    spm_units:
+      spm_unit:
+        members: [person1]
+        is_tanf_enrolled: true
+        md_tca_child_support_noncooperation: true
+        md_tca_eligible: true
+        md_tca_maximum_benefit: 727
+        md_tca_countable_income: 200
+    households:
+      household:
+        state_code: MD
+  output:
+    # Grant = $727 - $200 = $527
+    # Benefit = $527 * (1 - 0.25) = $395.25
+    md_tca: 395.25
+
+- name: Case 11, noncooperating applicant receives no grant.
+  period: 2024-01
+  input:
+    people:
+      person1:
+        age: 30
+    spm_units:
+      spm_unit:
+        members: [person1]
+        is_tanf_enrolled: false
+        md_tca_child_support_noncooperation: true
+        md_tca_eligible: true
+        md_tca_maximum_benefit: 727
+        md_tca_countable_income: 200
+    households:
+      household:
+        state_code: MD
+  output:
+    # The application is denied (COMAR 07.03.03.10 A).
+    md_tca: 0
