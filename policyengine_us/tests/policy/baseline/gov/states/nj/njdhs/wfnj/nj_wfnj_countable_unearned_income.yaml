@@ -134,3 +134,40 @@
     # Gross: $300, 3 children -> max $200 disregard (same as 2+)
     # Disregard: min(300, 200) = $200, Countable: $300 - $200 = $100
     nj_wfnj_countable_unearned_income: 100
+
+- name: Temporary workers' compensation is countable unearned income
+  period: 2026-08
+  input:
+    state_code: {2026: NJ}
+    workers_compensation: {2026: 1_200}
+  output:
+    # $1,200 / 12 = $100 in unearned income, with no child support to disregard.
+    nj_wfnj_countable_unearned_income: 100
+
+- name: A negative compensation entry representing no payment cannot offset pension income
+  period: 2026-01
+  input: {state_code: NJ, workers_compensation: -1_200, pension_income: 1_200}
+  output:
+    # $0 compensation + $1,200 / 12 = $100 pension income.
+    nj_wfnj_gross_income: 100
+    nj_wfnj_countable_unearned_income: 100
+
+- name: A monthly compensation input replaces the annual proxy only for that person
+  period: 2026
+  input:
+    people:
+      p1:
+        age: {2026: 30}
+        workers_compensation: {2026: 600}
+        nj_wfnj_monthly_workers_compensation: {2026-08: 120, 2026-09: 0}
+        child_support_received: {2026: 1_800}
+      p2: {age: {2026: 31}, workers_compensation: {2026: 1_800}}
+      child: {age: {2026: 5}}
+    households:
+      home: {members: [p1, p2, child], state_code: {2026: NJ}}
+  output:
+    # $120 monthly + $1,800 / 12 + $1,800 / 12 support = $420 gross.
+    # $420 - $100 child support disregard = $320 countable.
+    # With an explicit $0 in September, $420 - $120 = $300 gross and $200 countable.
+    nj_wfnj_gross_income: {2026-08: 420, 2026-09: 300}
+    nj_wfnj_countable_unearned_income: {2026-08: 320, 2026-09: 200}

@@ -1,0 +1,10 @@
+description: New Jersey sets the Work First New Jersey Schedule VI lump sum income limit at this multiple of the maximum benefit payment level.
+metadata:
+  unit: /1
+  period: month
+  label: New Jersey WFNJ Schedule VI payment level multiplier
+  reference:
+    - title: N.J.A.C. 10:90-3.18(d), WFNJ/TANF Schedule VI
+      href: https://www.nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=125
+values:
+  2015-01-01: 2
