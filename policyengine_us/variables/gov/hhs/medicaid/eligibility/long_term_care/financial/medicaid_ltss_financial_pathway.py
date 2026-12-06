@@ -2672,19 +2672,23 @@ class medicaid_ltss_financial_pathway(Variable):
         # .1320; ABD 013), and North Dakota (N.D. Admin. Code §§ 75-02-02.1-38.1,
         # -40, -41.1) have no 300% special income cap; all modeled institutional
         # applicants route directly to INSTITUTIONAL_MEDICALLY_NEEDY.
-        # Hawaii Mandatory Categorically Needy (HAR § 17-1719-11.1(a)(1)) &
-        # Optional Categorically Needy (100% HI FPL, HAR § 17-1719-11.1(a)(3),
-        # HAR §§ 17-1724.1-53, -56(6)-(8), 42 U.S.C. §§ 1382a(b)(4)(A) &
-        # 1396a(r)(2)(A), HI-19-0001 pp. 12, 20): aged >= 65 (in the
-        # eligibility month) or disabled applicants whose whole-dollar floored
-        # net income is <= the OCN standard ($1,500 Jan 1-12 / $1,530 eff. Jan
-        # 13, 2026 ind; $2,027 / $2,075 couple, using the more advantageous of
-        # joint vs. separate treatment for same-room couples), AND aged, blind,
-        # or disabled individuals receiving or eligible for SSI/SSP whose net
-        # income (excluding SSI cash per 42 C.F.R. § 435.121(f)) is <= the SSI
-        # FBR, qualify under Categorically Needy (SPECIAL_INCOME) with zero
-        # spenddown; over-standard or non-SSI blind-only applicants route to
-        # INSTITUTIONAL_MEDICALLY_NEEDY.
+        # Hawaii Mandatory Categorically Needy (HAR § 17-1719-11.1(a)(1),
+        # 42 C.F.R. § 435.121(e)(5), (f)) & Optional Categorically Needy
+        # (100% HI FPL, HAR § 17-1719-11.1(a)(3), HAR §§ 17-1724.1-53,
+        # -56(6)-(8), 42 U.S.C. §§ 1382a(b)(4)(A) & 1396a(r)(2)(A),
+        # HI-19-0001 pp. 12, 20): aged >= 65 (in the eligibility month) or
+        # disabled applicants whose whole-dollar floored net income is <= the
+        # OCN standard ($1,500 Jan 1-12 / $1,530 eff. Jan 13, 2026 ind;
+        # $2,027 / $2,075 couple, using the more advantageous of joint vs.
+        # separate treatment for same-room couples), AND aged, blind, or
+        # disabled individuals receiving or eligible for SSI/SSP (excluding
+        # SSI/SSP cash per 42 C.F.R. § 435.121(f)) whose net income is <= the
+        # SSI FBR — or whose net income exceeds the SSI FBR ($994 ind / $1,491
+        # couple) but is met through a positive 42 C.F.R. § 435.121(e)(5), (f)
+        # categorical spenddown via incurred care/medical expenses for SSI/SSP
+        # beneficiaries and their eligible ABD spouses — qualify under
+        # Categorically Needy (SPECIAL_INCOME); remaining over-standard or
+        # non-SSI/SSP blind-only applicants route to INSTITUTIONAL_MEDICALLY_NEEDY.
         hi_ocn_qualifies_pw = np.zeros(person.count, dtype=bool)
         if np.any((state == states.HI) & institutional):
             from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.is_medicaid_ltss_income_eligible import (

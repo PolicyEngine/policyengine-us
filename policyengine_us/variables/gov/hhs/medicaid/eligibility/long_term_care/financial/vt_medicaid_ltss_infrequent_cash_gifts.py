@@ -22,3 +22,7 @@ class vt_medicaid_ltss_infrequent_cash_gifts(Variable):
         "https://www.medicaid.gov/medicaid/spa/downloads/VT-24-0010.pdf#page=52",
         "https://humanservices.vermont.gov/sites/ahsnew/files/documents/HBEE-Part-5-Financial-Methodologies.pdf#page=48",
     )
+
+    def formula(person, period, parameters):
+        # Prevent one-time monthly cash gifts from carrying forward into later months.
+        return 0

@@ -13395,3 +13395,258 @@
       2026-07: [false, false, false, false, true, true, true, true]
       2026-08: [false, true, false, false, false, false, false, false]
       2026-12: [false, false, false, false, false, false, false, false]
+
+- name: Batch 15 Round-12 — NH dual blind+disabled lawful single-category budget, NH $30 quarterly irregular earned exclusion, NH explicit countable total vs gross wages, VT one-time cash gift no-carryover, VT/HI future August individual resources ignored in July, HI per-person calculated SSI alongside explicit peer, HI eligible spouse & SSP categorical spenddown.
+  input:
+    people:
+      nh_r12_dual_bd_stu:
+        age: {2026: 21}
+        is_blind: {2026: true}
+        is_ssi_disabled: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        is_full_time_student: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 2_500}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_000}
+        nh_medicaid_ltss_monthly_facility_rate: {2026-07: 1_010}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_000}
+      nh_r12_irreg_earned:
+        age: {2026: 50}
+        is_ssi_disabled: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 3_000}
+        medicaid_ltss_infrequent_or_irregular_earned_income: {2026-07: 30}
+        nh_medicaid_ltss_monthly_facility_rate: {2026-07: 1_450}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_000}
+      nh_r12_agg_vs_wages:
+        age: {2026: 50}
+        is_ssi_disabled: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        nh_medicaid_ltss_elects_six_month_in_and_out: {2026-07: true, 2026-08: true}
+        nh_medicaid_ltss_in_and_out_budget_start_offset: {2026-07: 0, 2026-08: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 8_000}
+        medicaid_ltss_individual_countable_income: {2026-07: 3_100}
+        nh_medicaid_ltss_monthly_facility_rate: {2026-07: 2_000, 2026-08: 2_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_000, 2026-08: 1_000}
+      vt_r12_gift_no_carry:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 5_000, 2026-08: 5_000}
+        vt_medicaid_ltss_infrequent_cash_gifts: {2026-07: 100}
+        medicaid_ltss_cost_of_care: {2026-07: 3_440, 2026-08: 3_440}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_000, 2026-08: 1_000}
+      vt_r12_fut_res_s1:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2, 2026-08: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_000, 2026-08: 1_000}
+        medicaid_ltss_countable_resources: {2026-07: 4_500, 2026-08: 4_500}
+        medicaid_ltss_individual_countable_resources: {2026-08: 0}
+      vt_r12_fut_res_s2:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2, 2026-08: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_000, 2026-08: 1_000}
+        medicaid_ltss_countable_resources: {2026-07: 4_500, 2026-08: 4_500}
+      hi_r12_fut_res_s1:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2, 2026-08: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_000, 2026-08: 1_000}
+        medicaid_ltss_countable_resources: {2026-07: 4_500, 2026-08: 4_500}
+        medicaid_ltss_individual_countable_resources: {2026-08: 0}
+      hi_r12_fut_res_s2:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2, 2026-08: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_000, 2026-08: 1_000}
+        medicaid_ltss_countable_resources: {2026-07: 4_500, 2026-08: 4_500}
+      hi_r12_calc_ssi_blind:
+        age: {2026: 55}
+        is_blind: {2026: true}
+        pension_income: {2026: 9_840}
+        ssi: {2026: 0}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+      hi_r12_peer_exp_ssi:
+        age: {2026: 55}
+        is_blind: {2026: true}
+        is_ssi_eligible: {2026-07: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 820}
+      hi_r12_cat_sd_ssi_sp1:
+        age: {2026: 55}
+        is_blind: {2026: true}
+        receives_ssi: {2026-07: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_020}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 10}
+        medicaid_ltss_individual_countable_resources: {2026-07: 3_500}
+      hi_r12_cat_sd_elig_sp2:
+        age: {2026: 55}
+        is_blind: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_200}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 190}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_000}
+      hi_r12_ssp_cat_sd:
+        age: {2026: 55}
+        is_blind: {2026: true}
+        hi_oss: {2026-07: 400}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_514}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 100}
+    marital_units:
+      m1: {members: [nh_r12_dual_bd_stu]}
+      m2: {members: [nh_r12_irreg_earned]}
+      m3: {members: [nh_r12_agg_vs_wages]}
+      m4: {members: [vt_r12_gift_no_carry]}
+      m5: {members: [vt_r12_fut_res_s1, vt_r12_fut_res_s2]}
+      m6: {members: [hi_r12_fut_res_s1, hi_r12_fut_res_s2]}
+      m7: {members: [hi_r12_calc_ssi_blind]}
+      m8: {members: [hi_r12_peer_exp_ssi]}
+      m9: {members: [hi_r12_cat_sd_ssi_sp1, hi_r12_cat_sd_elig_sp2]}
+      m10: {members: [hi_r12_ssp_cat_sd]}
+    households:
+      h_nh: {members: [nh_r12_dual_bd_stu, nh_r12_irreg_earned, nh_r12_agg_vs_wages], state_code: {2026: NH}}
+      h_vt: {members: [vt_r12_gift_no_carry, vt_r12_fut_res_s1, vt_r12_fut_res_s2], state_code: {2026: VT}}
+      h_hi1: {members: [hi_r12_fut_res_s1, hi_r12_fut_res_s2], state_code: {2026: HI}}
+      h_hi2: {members: [hi_r12_calc_ssi_blind], state_code: {2026: HI}}
+      h_hi3: {members: [hi_r12_peer_exp_ssi], state_code: {2026: HI}}
+      h_hi4: {members: [hi_r12_cat_sd_ssi_sp1, hi_r12_cat_sd_elig_sp2], state_code: {2026: HI}}
+      h_hi5: {members: [hi_r12_ssp_cat_sd], state_code: {2026: HI}}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-07: [INSTITUTIONAL_MEDICALLY_NEEDY, INSTITUTIONAL_MEDICALLY_NEEDY, INSTITUTIONAL_MEDICALLY_NEEDY, INSTITUTIONAL_MEDICALLY_NEEDY, SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME]
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-07: [false, true, true, true, false, false, false, false, true, true, false, true, true]
+      2026-08: [false, false, true, false, true, false, true, false, false, false, false, false, false]
+
+- name: Batch 15 Round-12 — NH explicit $0 August facility rate stays $0 under an unrelated employment_income axis.
+  input:
+    people:
+      p:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7_500, 2026-08: 7_500}
+        nh_medicaid_ltss_monthly_facility_rate: {2026-07: 8_000, 2026-08: 0}
+    marital_units:
+      m: {members: [p]}
+    households:
+      h: {members: [p], state_code: {2026: NH}}
+    axes:
+      - - name: employment_income
+          count: 2
+          min: 0
+          max: 100
+          period: 2026
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-08: [false, false]
+
+- name: Batch 15 Round-12 — NH explicit $0 August facility-rate axis does not fall back to $8,000 projected cost of care.
+  input:
+    people:
+      p:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7_500, 2026-08: 7_500}
+        nh_medicaid_ltss_elects_six_month_in_and_out: {2026-08: true}
+        medicaid_ltss_cost_of_care: {2026-08: 8_000}
+        nh_medicaid_ltss_monthly_facility_rate: {2026-07: 8_000}
+    marital_units:
+      m: {members: [p]}
+    households:
+      h: {members: [p], state_code: {2026: NH}}
+    axes:
+      - - name: nh_medicaid_ltss_monthly_facility_rate
+          count: 2
+          min: 0
+          max: 0
+          period: 2026-08
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-08: [false, false]
+
+- name: Batch 15 Round-12 — VT and HI explicit $0 individual resources tile across unrelated employment_income axis cells.
+  input:
+    people:
+      vt1:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_countable_resources_cents: {2026-07: 450_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 0}
+      vt2:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_countable_resources_cents: {2026-07: 450_000}
+      hi1:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_countable_resources_cents: {2026-07: 450_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 0}
+      hi2:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_countable_resources_cents: {2026-07: 450_000}
+    marital_units:
+      m1: {members: [vt1, vt2]}
+      m2: {members: [hi1, hi2]}
+    households:
+      h1: {members: [vt1, vt2], state_code: {2026: VT}}
+      h2: {members: [hi1, hi2], state_code: {2026: HI}}
+    axes:
+      - - name: employment_income
+          count: 2
+          min: 0
+          max: 100
+          period: 2026
+  output:
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-07: [true, false, true, false, true, false, true, false]
