@@ -8,8 +8,9 @@
 # Parents are identified with own_children_in_household (is_parent); when
 # no parent lives in the household, the tax-unit head or spouse proxies
 # the nonparent caretaker client (specified relative or court-appointed
-# guardian, R986-700-702(2)) and faces the same hour minimums. Hours
-# use weekly_hours_worked_before_lsr (default 40). meets_ccdf_activity_test
+# guardian, R986-700-702(2)) and faces the same hour minimums. Each client
+# must earn at least minimum wage for their hours to count. Hours use
+# weekly_hours_worked_before_lsr. meets_ccdf_activity_test
 # covers approved activities the model does not individually track (e.g.,
 # the education and training pathway under R986-700-711).
 
@@ -20,6 +21,7 @@
       person1:
         age: 30
         weekly_hours_worked_before_lsr: 15
+        employment_income: 5_655  # 15 x 52 x $7.25
         own_children_in_household: 1
       person2:
         age: 5
@@ -40,6 +42,7 @@
       person1:
         age: 30
         weekly_hours_worked_before_lsr: 14
+        employment_income: 5_278  # 14 x 52 x $7.25
         own_children_in_household: 1
       person2:
         age: 5
@@ -60,10 +63,14 @@
       person1:
         age: 30
         weekly_hours_worked_before_lsr: 30
+        employment_income: 6_032
+        self_employment_income: 5_310
+        ut_ccap_weekly_self_employment_hours: 14
         own_children_in_household: 1
       person2:
         age: 28
         weekly_hours_worked_before_lsr: 15
+        employment_income: 5_655
         own_children_in_household: 1
       person3:
         age: 5
@@ -75,6 +82,9 @@
         members: [person1, person2, person3]
         state_code: UT
   output:
+    # The first parent earns at least 16 x 52 x $7.25 = $6,032 in wages
+    # and 14 x 52 x $7.25 = $5,278 in business profit. The other parent
+    # earns 15 x 52 x $7.25 = $5,655.
     ut_ccap_activity_eligible: true
 
 - name: Case 4, second parent below 15 hours fails the requirement.
@@ -84,10 +94,12 @@
       person1:
         age: 30
         weekly_hours_worked_before_lsr: 40
+        employment_income: 15_080
         own_children_in_household: 1
       person2:
         age: 28
         weekly_hours_worked_before_lsr: 14
+        employment_income: 5_278
         own_children_in_household: 1
       person3:
         age: 5
@@ -109,10 +121,12 @@
       person1:
         age: 30
         weekly_hours_worked_before_lsr: 29
+        employment_income: 10_933  # 29 x 52 x $7.25
         own_children_in_household: 1
       person2:
         age: 28
         weekly_hours_worked_before_lsr: 29
+        employment_income: 10_933
         own_children_in_household: 1
       person3:
         age: 5
@@ -159,6 +173,7 @@
         age: 17
         own_children_in_household: 1
         weekly_hours_worked_before_lsr: 40
+        employment_income: 15_080  # 40 x 52 x $7.25
       person2:
         age: 1
     spm_units:
@@ -182,6 +197,7 @@
       person1:
         age: 30
         weekly_hours_worked_before_lsr: 20
+        employment_income: 7_540  # 20 x 52 x $7.25
         own_children_in_household: 1
       person2:
         age: 28
@@ -198,10 +214,8 @@
         members: [person1, person2, person3]
         state_code: UT
   output:
-    # One parent is employed 20 hours (above the 15-hour single-parent
-    # bar) and the other parent cannot provide care because of an
-    # incapacity (R986-700-709(2)(b)(i)(B)), so the household qualifies
-    # even though the disabled parent works no hours.
+    # The modeled incapacity route accepts 20 qualifying hours from the
+    # working parent and a disability flag for the other parent.
     ut_ccap_activity_eligible: true
 
 - name: Case 9, incapacitated parent with a non-working able parent fails the requirement.
@@ -239,6 +253,7 @@
       person1:
         age: 30
         weekly_hours_worked_before_lsr: 20
+        employment_income: 7_540
         is_disabled: true
         own_children_in_household: 1
       person2:
@@ -260,13 +275,14 @@
     # household does not qualify through the incapacity pathway.
     ut_ccap_activity_eligible: false
 
-- name: Case 11, both parents disabled with one working 15 hours meets the requirement.
+- name: Case 11, both parents disabled with one working 20 hours meets the requirement.
   period: 2026-01
   input:
     people:
       person1:
         age: 30
         weekly_hours_worked_before_lsr: 20
+        employment_income: 7_540
         is_disabled: true
         own_children_in_household: 1
       person2:
@@ -284,11 +300,8 @@
         members: [person1, person2, person3]
         state_code: UT
   output:
-    # R986-700-709(2)(b)(i)(B) requires employment to both parents' full
-    # capacities where one or both parents have a disability: with both
-    # parents disabled, the idle parent cannot provide care
-    # (R986-700-709(4)(a)(iii)) and the working parent clears the 15-hour
-    # bar, so the household qualifies.
+    # The modeled incapacity route accepts this 20/0 split with both
+    # disability flags. The inputs provide no verified capacity.
     ut_ccap_activity_eligible: true
 
 - name: Case 12, single parent with an idle non-parent adult relative meets the requirement.
@@ -298,6 +311,7 @@
       person1:
         age: 30
         weekly_hours_worked_before_lsr: 15
+        employment_income: 5_655
         own_children_in_household: 1
       person2:
         age: 5
@@ -328,6 +342,7 @@
         age: 40
         own_children_in_household: 0
         weekly_hours_worked_before_lsr: 20
+        self_employment_income: 7_540
       person2:
         age: 5
     spm_units:
@@ -352,6 +367,7 @@
         age: 40
         own_children_in_household: 0
         weekly_hours_worked_before_lsr: 10
+        employment_income: 3_770  # 10 x 52 x $7.25
       person2:
         age: 5
     spm_units:
@@ -365,3 +381,271 @@
     # The caretaker client faces the same hour minimums as a parent
     # (R986-700-709): 10 hours fall short of the 15-hour bar.
     ut_ccap_activity_eligible: false
+
+- name: Case 15, both working parents must earn minimum wage.
+  period: 2026-10
+  input:
+    people:
+      parent1:
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 30}
+        employment_income: {2026: 22_620}
+        own_children_in_household: {2026: 1}
+      parent2:
+        age: {2026: 28}
+        weekly_hours_worked_before_lsr: {2026: 15}
+        self_employment_income: {2026: 5_654}
+        own_children_in_household: {2026: 1}
+      child:
+        age: {2026: 3}
+    spm_units:
+      family:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: {2026: UT}
+  output:
+    # The 30-hour parent earns 22,620 / (30 x 52) = $14.50 an hour.
+    # The 15-hour parent earns 5,654, below 15 x 52 x $7.25 = 5,655.
+    ut_ccap_activity_eligible: false
+
+- name: Case 16, the working parent must earn minimum wage on the incapacity route.
+  period: 2026-10
+  input:
+    people:
+      parent1:
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        employment_income: {2026: 7_539}
+        own_children_in_household: {2026: 1}
+      parent2:
+        age: {2026: 28}
+        weekly_hours_worked_before_lsr: {2026: 0}
+        is_disabled: {2026: true}
+        own_children_in_household: {2026: 1}
+      child:
+        age: {2026: 3}
+    spm_units:
+      family:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: {2026: UT}
+  output:
+    # The working parent earns 7,539, below 20 x 52 x $7.25 = 7,540.
+    ut_ccap_activity_eligible: false
+
+- name: Case 17, the single-parent wage floor includes exact equality.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        own_children_in_household: {2026: 1}
+      child:
+        age: {2026: 3}
+    spm_units:
+      family:
+        members: [parent, child]
+        meets_ccdf_activity_test: {2026: false}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: UT}
+    axes:
+      - - name: employment_income
+          period: "2026"
+          count: 2
+          min: 15_079
+          max: 15_080
+  output:
+    # 40 x 52 x $7.25 = $15,080, so $15,079 falls short and $15,080 qualifies.
+    ut_ccap_activity_eligible: [false, true]
+
+- name: Seasonal wages cover 13 weeks of work at minimum wage.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        weeks_worked: {2026: 13}
+        weekly_hours_worked_before_lsr: {2026: 15}
+        employment_income: {2026: 1_413.75}
+      child:
+        age: {2026: 3}
+        ut_ccap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 15}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 10_800}
+    households: &single_work_household
+      home: {members: [parent, child], state_code: {2026: UT}}
+  output:
+    # 15 x 13 x $7.25 = $1,413.75. The $900 bill equals the cap and copay is $0.
+    ut_ccap_activity_eligible: true
+    ut_ccap_eligible: true
+    ut_ccap: 900
+
+- name: Employee wages cannot qualify below-floor business hours.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 22_620}
+        self_employment_income: {2026: 1_000}
+      other:
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        weekly_hours_worked_before_lsr: {2026: 15}
+        employment_income: {2026: 5_655}
+      child: &work_route_child
+        age: {2026: 3}
+    spm_units:
+      family: {members: [parent, other, child]}
+    households:
+      home: {members: [parent, other, child], state_code: {2026: UT}}
+    axes:
+      - - name: ut_ccap_weekly_self_employment_hours
+          period: "2026"
+          count: 2
+          min: -1
+          max: 20
+  output:
+    # Without the split, the mixed schedule cannot establish either wage.
+    # With it, $22,620 covers 20 x 52 x $7.25 = $7,540 and $1,000 does not.
+    # Qualifying hours of 20 and 15 fail 30/15.
+    ut_ccap_activity_eligible: [false, false]
+
+- name: A business loss does not disqualify employee hours.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        ut_ccap_weekly_self_employment_hours: {2026: 5}
+        employment_income: {2026: 5_655}
+        self_employment_income: {2026: -1_000}
+      child: *work_route_child
+    spm_units: &single_work_spm_unit
+      family: {members: [parent, child]}
+    households: *single_work_household
+  output:
+    # $5,655 = 15 x 52 x $7.25. The $1,000 loss adds zero qualifying hours.
+    ut_ccap_activity_eligible: true
+
+- name: Specified-service business profit qualifies at the wage floor.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        weekly_hours_worked_before_lsr: {2026: 15}
+        sstb_self_employment_income: {2026: 5_655}
+      child: *work_route_child
+    spm_units: *single_work_spm_unit
+    households: *single_work_household
+  output:
+    # $5,655 in SSTB profit = 15 x 52 x $7.25.
+    ut_ccap_activity_eligible: true
+
+- name: Fractional hours qualify at exact cents and fail one cent below.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        weekly_hours_worked_before_lsr: {2026: 15.13}
+      child: *work_route_child
+    spm_units: *single_work_spm_unit
+    households: *single_work_household
+    axes:
+      - - name: employment_income
+          period: "2026"
+          count: 2
+          min: 5704.00
+          max: 5704.01
+  output:
+    # 15.13 x 52 x $7.25 = $5,704.01. $5,704.00 falls short.
+    ut_ccap_activity_eligible: [false, true]
+
+- name: A labor response keeps pre-response hours and pay aligned.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income_before_lsr: {2026: 15_080}
+        labor_supply_behavioral_response: {2026: -1}
+        weekly_hours_worked_behavioural_response: {2026: -0.0026525199}
+      child: *work_route_child
+    spm_units: *single_work_spm_unit
+    households: *single_work_household
+  output:
+    # At $7.25 per hour, $1 less pay corresponds to 1 / (52 x 7.25) fewer
+    # weekly hours. $15,080 / (40 x 52) = $7.25 before the response.
+    employment_income: {2026: [15_079, 0]}
+    weekly_hours_worked: {2026: [39.99734748, 0]}
+    ut_ccap_activity_eligible: true
+
+- name: Current employee records establish the wage for the current month.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 15_080}
+        ut_ccap_employment_hours: {2026-10: 93}
+      child: *work_route_child
+    spm_units: *single_work_spm_unit
+    households: *single_work_household
+    axes:
+      - - name: ut_ccap_employment_pay
+          period: "2026-10"
+          count: 2
+          min: 674.24
+          max: 674.25
+  output:
+    # 93 x $7.25 = $674.25. In October, 93 x 7 / 31 = 21 hours per week.
+    # $674.24 falls short even though the annual wages meet the annual floor.
+    ut_ccap_activity_eligible: [false, true]
+
+- name: Monthly business records establish the floor in each of the last three months.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        weekly_hours_worked_before_lsr: {2026: 21}
+        self_employment_income: {2026: 10_000}
+        ut_ccap_self_employment_hours: {2026-07: 93, 2026-08: 93, 2026-09: 90}
+        ut_ccap_self_employment_profit: {2026-07: 1_000, 2026-08: 674.24, 2026-09: 652.50}
+      child: *work_route_child
+    spm_units: *single_work_spm_unit
+    households: *single_work_household
+    axes:
+      - - name: ut_ccap_self_employment_profit
+          period: "2026-08"
+          count: 2
+          min: 674.24
+          max: 674.25
+  output:
+    # 93 x $7.25 = $674.25 in July and August. 90 x $7.25 = $652.50 in
+    # September. August is one cent short or exact. 276 x 7 / 92 = 21 hours/week.
+    ut_ccap_activity_eligible: [false, true]
