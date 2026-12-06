@@ -1265,7 +1265,7 @@
   # Mirrors the reproduction in the issue:
   #   additional_senior_deduction -> 6000 (federal computed)
   #   az_subtractions -> includes the 6000 via MCTCP wiring
-  #   az_income_tax -> 653.75 (was 803.75 pre-fix; delta = $6,000 × 2.5% AZ flat rate)
+  #   az_income_tax decreases by $150 ($6,000 × 2.5% AZ flat rate)
   period: 2025
   input:
     people:
@@ -1283,5 +1283,7 @@
         state_code: AZ
   output:
     additional_senior_deduction: 6_000
-    az_subtractions: 31_000  # $25,000 az_long_term_capital_gains_subtraction + $6,000 MCTCP senior
-    az_income_tax: 653.75
+    # 25% of ($100,000 - $25,000) plus the $6,000 senior deduction.
+    az_subtractions: 24_750
+    # ($75,000 - $24,750 - $2,100 - $15,750) × 2.5% = $810.
+    az_income_tax: 810
