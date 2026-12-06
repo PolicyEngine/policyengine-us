@@ -89,3 +89,41 @@
         members: [person1, person2]
   output:
     is_ssi_recipient_for_medicaid: [true, false]
+
+- name: Pennsylvania personal care home resident qualifies with SSP alone in January.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 65
+    employment_income:
+      2026: 39_900
+    pa_ssp_care_home: PERSONAL_CARE
+  output:
+    # Countable income is (39,900 / 12 - 20 - 65) / 2 = 1,620.
+    # The federal rate is 994. The PA payment is 994 + 639.30 - 1,620 = 13.30.
+    ssi: 0
+    pa_ssp: 13.30
+    is_ssi_recipient_for_medicaid:
+      2026: true
+    medicaid_category:
+      2026: SSI_RECIPIENT
+    is_medicaid_eligible:
+      2026: true
+
+- name: Pennsylvania personal care home resident qualifies with SSP alone for the year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 65
+    employment_income: 39_900
+    pa_ssp_care_home: PERSONAL_CARE
+  output:
+    # Countable income is (39,900 / 12 - 20 - 65) / 2 = 1,620 each month.
+    # Federal SSI is 0. The PA payment is (994 + 639.30 - 1,620) * 12 = 159.60.
+    ssi: 0
+    pa_ssp: 159.60
+    is_ssi_recipient_for_medicaid: true
+    medicaid_category: SSI_RECIPIENT
+    is_medicaid_eligible: true
