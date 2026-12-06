@@ -27,3 +27,32 @@
     state_code: IL
   output:
     il_aabd_financial_eligible_person: false
+
+- name: Excess income from an applying spouse can make both spouses ineligible.
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: 70
+        immigration_status: CITIZEN
+        social_security: 24_000
+        ssi: 0
+      second:
+        age: 70
+        immigration_status: CITIZEN
+        ssi: 0
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # PM 11-02-07-e. The first spouse has 24,000 / 12 - 25 = 1,975.
+    # With the modeled 788.90 + 57.25 need standard, the excess is
+    # 1,975 - 846.15 = 1,128.85, above the second spouse's needs.
+    il_aabd_countable_income: [1_975, 0]
+    il_aabd_financial_eligible_person: [false, false]
+    il_aabd: 0

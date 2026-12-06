@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_spouse_index,
+)
 
 
 class il_aabd_financial_eligible_person(Variable):
@@ -7,10 +10,29 @@ class il_aabd_financial_eligible_person(Variable):
     label = "Illinois Aid to the Aged, Blind or Disabled (AABD) eligible person due to financial criteria"
     definition_period = MONTH
     defined_for = StateCode.IL
+    reference = (
+        "https://www.dhs.state.il.us/page.aspx?item=56693",
+        "https://www.dhs.state.il.us/page.aspx?item=15961",
+    )
 
     def formula(person, period, parameters):
         asset_eligible = person.spm_unit("il_aabd_asset_value_eligible", period)
         total_needs = person("il_aabd_need_standard_person", period)
-        countable_income = person("il_aabd_countable_income", period)
-        income_eligible = countable_income <= total_needs
-        return income_eligible & asset_eligible
+        own_income = person("il_aabd_countable_income", period)
+        budgeted_income = person("il_aabd_budgeted_income", period)
+        shortfall = total_needs - budgeted_income
+        receives_diversion = budgeted_income > own_income
+        income_eligible = shortfall >= where(receives_diversion, 1, 0)
+
+        # An applicant who diverts excess to a spouse eligible for a grant
+        # qualifies for a zero-grant case.
+        spouse_index = _ssi_spouse_index(person, period.this_year)
+        spouse = max_(spouse_index, 0)
+        zero_grant_eligible = (
+            (spouse_index >= 0)
+            & (shortfall < 0)
+            & receives_diversion[spouse]
+            & income_eligible[spouse]
+            & asset_eligible[spouse]
+        )
+        return asset_eligible & (income_eligible | zero_grant_eligible)
