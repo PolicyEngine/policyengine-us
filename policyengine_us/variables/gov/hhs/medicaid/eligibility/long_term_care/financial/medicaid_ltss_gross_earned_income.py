@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.ltss_inputs import (
+    ltss_formula_returned_none as _ltss_formula_returned_none,
+)
 
 
 class medicaid_ltss_gross_earned_income(Variable):
@@ -27,24 +30,69 @@ class medicaid_ltss_gross_earned_income(Variable):
             arr32 = np.asarray(values, dtype=np.float32)
             arr64 = arr32.astype(np.float64)
             rounded = np.round(arr64, 2)
-            half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
-            return np.where(
-                (half_ulp < 0.005) & (np.abs(arr64 - rounded) <= half_ulp * 1.01),
-                rounded,
-                arr64,
+            unique_cent = (
+                (rounded.astype(np.float32) == arr32)
+                & (np.round(rounded - 0.01, 2).astype(np.float32) != arr32)
+                & (np.round(rounded + 0.01, 2).astype(np.float32) != arr32)
             )
+            return np.where(unique_cent, rounded, arr64)
 
         reported = _recover_cents(
             person("medicaid_ltss_reported_gross_earned_income", period)
         )
+        state = person.household("state_code", period)
+        states = state.possible_values
+        batch4_state = (
+            (state == states.AZ) | (state == states.TN) | (state == states.NM)
+        )
+        sim_e = getattr(person, "simulation", None)
+        bn_e = (
+            getattr(sim_e, "branch_name", "default") if sim_e is not None else "default"
+        )
+        rep_e_v = (
+            sim_e.tax_benefit_system.variables.get(
+                "medicaid_ltss_reported_gross_earned_income"
+            )
+            if sim_e is not None
+            else None
+        )
+        rep_e_h = (
+            person.get_holder("medicaid_ltss_reported_gross_earned_income")
+            if sim_e is not None
+            else None
+        )
+        rep_e_reformed = rep_e_v is not None and (
+            (
+                rep_e_v.get_formula(period) is not None
+                and not _ltss_formula_returned_none(sim_e, rep_e_h, period)
+            )
+            or (
+                rep_e_v.get_formula(period) is None
+                and (
+                    bool(getattr(rep_e_v, "adds", None))
+                    or bool(getattr(rep_e_v, "subtracts", None))
+                )
+            )
+        )
+        if not rep_e_reformed and sim_e is not None:
+            rep_e_in = (
+                rep_e_h.get_input_periods(branch_name=bn_e)
+                if rep_e_h is not None
+                else ()
+            )
+            if period not in rep_e_in and period.this_year not in rep_e_in:
+                reported = where(batch4_state, -1.0, reported)
         use_annual = reported == -1
         if not use_annual.any():
             return np.maximum(reported, 0.0)
         year = period.this_year
-        state = person.household("state_code", period)
-        states = state.possible_values
         batch3_nese_state = (
-            (state == states.GA) | (state == states.IN) | (state == states.ID)
+            (state == states.GA)
+            | (state == states.IN)
+            | (state == states.ID)
+            | (state == states.AZ)
+            | (state == states.TN)
+            | (state == states.NM)
         )
         sources = parameters(year).gov.ssa.ssi.income.sources.earned
         p_se = parameters(year).gov.irs.self_employment
@@ -400,4 +448,32 @@ class medicaid_ltss_gross_earned_income(Variable):
             ssi_override_mask, ssi_earned_value, selected_component_total
         )
         annual_default = np.maximum(annual_total / float(MONTHS_IN_YEAR), 0.0)
-        return where(use_annual, annual_default, np.maximum(reported, 0.0))
+        res64 = np.asarray(
+            where(use_annual, annual_default, np.maximum(reported, 0.0)),
+            dtype=np.float64,
+        )
+        sim_ge = getattr(person, "simulation", None)
+        if sim_ge is not None:
+            ge_h = person.get_holder("medicaid_ltss_gross_earned_income")
+            if ge_h is not None:
+                c64 = getattr(ge_h, "_ltss_exact64_cache", None)
+                if not isinstance(c64, dict):
+                    c64 = {}
+                    ge_h._ltss_exact64_cache = c64
+                if len(c64) > 64:
+                    c64.clear()
+                c64[
+                    (
+                        id(sim_ge),
+                        branch_name,
+                        period,
+                        getattr(sim_ge, "_inputs_set", 0),
+                        getattr(sim_ge, "_ltss_drop_gen", 0),
+                    )
+                ] = (res64.astype(np.float32), res64.copy())
+                b64 = getattr(ge_h, "_ltss_bound_exact64", None)
+                if not isinstance(b64, dict):
+                    b64 = {}
+                    ge_h._ltss_bound_exact64 = b64
+                b64[period] = (res64.astype(np.float32), res64.copy())
+        return res64

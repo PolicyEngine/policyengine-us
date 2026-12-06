@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.ltss_inputs import (
+    ltss_formula_returned_none as _ltss_formula_returned_none,
+)
 
 
 class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
@@ -46,21 +49,34 @@ class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
         state = person.household("state_code", period)
         states = state.possible_values
         batch3_state = (
-            (state == states.GA) | (state == states.IN) | (state == states.ID)
+            (state == states.GA)
+            | (state == states.IN)
+            | (state == states.ID)
+            | (state == states.AZ)
+            | (state == states.TN)
+            | (state == states.NM)
         )
         branch_name = getattr(person.simulation, "branch_name", "default")
 
         def _month_scoped_batch3(var_name, raw_values):
             sim = getattr(person, "simulation", None)
+            holder = person.get_holder(var_name) if sim is not None else None
             if sim is not None:
                 v_obj = sim.tax_benefit_system.variables.get(var_name)
                 if v_obj is not None and (
-                    v_obj.get_formula(period) is not None
-                    or getattr(v_obj, "adds", None) is not None
-                    or getattr(v_obj, "subtracts", None) is not None
+                    (
+                        v_obj.get_formula(period) is not None
+                        and not _ltss_formula_returned_none(sim, holder, period)
+                    )
+                    or (
+                        v_obj.get_formula(period) is None
+                        and (
+                            getattr(v_obj, "adds", None) is not None
+                            or getattr(v_obj, "subtracts", None) is not None
+                        )
+                    )
                 ):
                     return raw_values
-            holder = person.get_holder(var_name) if sim is not None else None
             input_periods = (
                 holder.get_input_periods(branch_name=branch_name)
                 if holder is not None
@@ -101,8 +117,33 @@ class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
         qit_adjusted_unearned = _recover_cents(
             person("medicaid_ltss_qit_adjusted_unearned_income", period)
         )
+        is_temp_hosp_from_ltss_facility = person(
+            "medicaid_ltss_is_temporary_hospitalization_from_nursing_facility",
+            period,
+        ) | person(
+            "medicaid_ltss_is_temporary_hospitalization_from_icf_iid",
+            period,
+        )
+        tn_hospital_no_qit = (
+            (state == states.TN)
+            & (
+                _month_scoped_batch3(
+                    "medicaid_ltss_is_hospital_inpatient",
+                    person("medicaid_ltss_is_hospital_inpatient", period),
+                )
+                > 0
+            )
+            & (~is_temp_hosp_from_ltss_facility)
+        )
+        invalid_qit = (
+            person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
+            | person("co_medicaid_ltss_income_trust_invalid", period)
+            | person("or_medicaid_ltss_income_trust_invalid", period)
+            | tn_hospital_no_qit
+            | (state == states.WA)
+        )
         return where(
-            state == states.WA,
+            invalid_qit,
             gross_needs_based,
             np.minimum(
                 np.maximum(gross_needs_based - needs_based_deposits, 0.0),

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.ltss_inputs import (
+    ltss_formula_returned_none as _ltss_formula_returned_none,
+)
 
 
 class medicaid_ltss_couple_countable_income(Variable):
@@ -164,14 +167,95 @@ class medicaid_ltss_couple_countable_income(Variable):
                 "medicaid_ltss_qit_adjusted_unearned_income", period
             )
         )
+
+        def _b4_rep_scoped(var_name, raw_values):
+            sim_c = getattr(person, "simulation", None)
+            h_c = person.get_holder(var_name) if sim_c is not None else None
+            if sim_c is not None:
+                v_obj = sim_c.tax_benefit_system.variables.get(var_name)
+                if v_obj is not None and (
+                    (
+                        v_obj.get_formula(period) is not None
+                        and not _ltss_formula_returned_none(sim_c, h_c, period)
+                    )
+                    or (
+                        v_obj.get_formula(period) is None
+                        and (
+                            getattr(v_obj, "adds", None) is not None
+                            or getattr(v_obj, "subtracts", None) is not None
+                        )
+                    )
+                ):
+                    return raw_values
+            in_ps = (
+                h_c.get_input_periods(branch_name=branch_name)
+                if h_c is not None
+                else ()
+            )
+            if period in in_ps or period.this_year in in_ps:
+                return raw_values
+            b4_c = (state == states.AZ) | (state == states.TN) | (state == states.NM)
+            return where(
+                b4_c, np.full_like(raw_values, -1.0, dtype=np.float64), raw_values
+            )
+
+        batch3_state_c = (
+            (state == states.GA)
+            | (state == states.IN)
+            | (state == states.ID)
+            | (state == states.AZ)
+            | (state == states.TN)
+            | (state == states.NM)
+        )
+
+        def _month_scoped_batch3(var_name, raw_values):
+            sim_c = getattr(person, "simulation", None)
+            h_c = person.get_holder(var_name) if sim_c is not None else None
+            if sim_c is not None:
+                v_obj = sim_c.tax_benefit_system.variables.get(var_name)
+                if v_obj is not None and (
+                    (
+                        v_obj.get_formula(period) is not None
+                        and not _ltss_formula_returned_none(sim_c, h_c, period)
+                    )
+                    or (
+                        v_obj.get_formula(period) is None
+                        and (
+                            getattr(v_obj, "adds", None) is not None
+                            or getattr(v_obj, "subtracts", None) is not None
+                        )
+                    )
+                ):
+                    return raw_values
+            in_ps = (
+                h_c.get_input_periods(branch_name=branch_name)
+                if h_c is not None
+                else ()
+            )
+            if period in in_ps or period.this_year in in_ps:
+                return raw_values
+            return where(batch3_state_c, np.zeros_like(raw_values), raw_values)
+
         used_annual_earned = (
             (state != states.DE)
-            & (person("medicaid_ltss_reported_gross_earned_income", period) == -1)
+            & (
+                _b4_rep_scoped(
+                    "medicaid_ltss_reported_gross_earned_income",
+                    person("medicaid_ltss_reported_gross_earned_income", period),
+                )
+                == -1
+            )
             & (not direct_earned_override)
         )
         used_annual_unearned = (
             (state != states.DE)
-            & (person("medicaid_ltss_reported_gross_unearned_income", period) == -1)
+            & (
+                _b4_rep_scoped(
+                    "medicaid_ltss_reported_gross_unearned_income",
+                    person("medicaid_ltss_reported_gross_unearned_income", period),
+                )
+                == -1
+            )
             & (not direct_unearned_override)
         )
         if np.any(used_annual_earned):
@@ -382,17 +466,24 @@ class medicaid_ltss_couple_countable_income(Variable):
                 np.maximum(
                     _recover_cents(
                         max_(
-                            person(
-                                "medicaid_ltss_earned_income_deposited_to_qit", period
+                            _month_scoped_batch3(
+                                "medicaid_ltss_earned_income_deposited_to_qit",
+                                person(
+                                    "medicaid_ltss_earned_income_deposited_to_qit",
+                                    period,
+                                ),
                             ),
                             0,
                         )
                     )
                     - _recover_cents(
                         max_(
-                            person(
+                            _month_scoped_batch3(
                                 "medicaid_ltss_exempt_earned_income_deposited_to_qit",
-                                period,
+                                person(
+                                    "medicaid_ltss_exempt_earned_income_deposited_to_qit",
+                                    period,
+                                ),
                             ),
                             0,
                         )
@@ -423,9 +514,27 @@ class medicaid_ltss_couple_countable_income(Variable):
                 e_cov - e_cov_dep,
                 0.0,
             )
+            is_temp_hosp_from_ltss_facility = person(
+                "medicaid_ltss_is_temporary_hospitalization_from_nursing_facility",
+                period,
+            ) | person(
+                "medicaid_ltss_is_temporary_hospitalization_from_icf_iid",
+                period,
+            )
             e_no_qit = (
                 person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
                 | person("or_medicaid_ltss_income_trust_invalid", period)
+                | (
+                    (state == states.TN)
+                    & (
+                        _month_scoped_batch3(
+                            "medicaid_ltss_is_hospital_inpatient",
+                            person("medicaid_ltss_is_hospital_inpatient", period),
+                        )
+                        > 0
+                    )
+                    & (~is_temp_hosp_from_ltss_facility)
+                )
                 | (state == states.WA)
                 | (state == states.CO)
             )
@@ -435,23 +544,7 @@ class medicaid_ltss_couple_countable_income(Variable):
                 own_earned,
             )
         if np.any(used_annual_unearned):
-            unearned_sources = parameters(year).gov.ssa.ssi.income.sources.unearned
             raw_u_sum = np.zeros_like(own_unearned, dtype=np.float64)
-            for source in unearned_sources:
-                val = (
-                    _exact_annual_64(source)
-                    if source in tbs_vars
-                    else np.full_like(
-                        own_unearned,
-                        float(
-                            person.simulation.tax_benefit_system.parameters.get_child(
-                                source
-                            )(year)
-                        ),
-                        dtype=np.float64,
-                    )
-                )
-                raw_u_sum = raw_u_sum + np.maximum(val, 0.0)
             n_people_u = len(own_unearned)
             if not _is_unmodified_baseline("ssi_unearned_income", year):
                 ssi_u_override_mask = np.ones(n_people_u, dtype=bool)
@@ -609,6 +702,25 @@ class medicaid_ltss_couple_countable_income(Variable):
                             ssi_u_override_mask = (arr_u_f32 != 0.0) | (
                                 ~np.signbit(arr_u_f32)
                             )
+                if np.any(used_annual_unearned & (~ssi_u_override_mask)):
+                    unearned_sources = parameters(
+                        year
+                    ).gov.ssa.ssi.income.sources.unearned
+                    for source in unearned_sources:
+                        val = (
+                            _exact_annual_64(source)
+                            if source in tbs_vars
+                            else np.full_like(
+                                own_unearned,
+                                float(
+                                    person.simulation.tax_benefit_system.parameters.get_child(
+                                        source
+                                    )(year)
+                                ),
+                                dtype=np.float64,
+                            )
+                        )
+                        raw_u_sum = raw_u_sum + np.maximum(val, 0.0)
             ssi_u_val = _recover_cents(person("ssi_unearned_income", year))
             g_u = np.maximum(
                 where(ssi_u_override_mask, ssi_u_val, raw_u_sum)
@@ -619,17 +731,24 @@ class medicaid_ltss_couple_countable_income(Variable):
                 np.maximum(
                     _recover_cents(
                         max_(
-                            person(
-                                "medicaid_ltss_unearned_income_deposited_to_qit", period
+                            _month_scoped_batch3(
+                                "medicaid_ltss_unearned_income_deposited_to_qit",
+                                person(
+                                    "medicaid_ltss_unearned_income_deposited_to_qit",
+                                    period,
+                                ),
                             ),
                             0,
                         )
                     )
                     - _recover_cents(
                         max_(
-                            person(
+                            _month_scoped_batch3(
                                 "medicaid_ltss_exempt_unearned_income_deposited_to_qit",
-                                period,
+                                person(
+                                    "medicaid_ltss_exempt_unearned_income_deposited_to_qit",
+                                    period,
+                                ),
                             ),
                             0,
                         )
@@ -661,10 +780,28 @@ class medicaid_ltss_couple_countable_income(Variable):
                 u_cov - u_cov_dep,
                 0.0,
             )
+            is_temp_hosp_from_ltss_u = person(
+                "medicaid_ltss_is_temporary_hospitalization_from_nursing_facility",
+                period,
+            ) | person(
+                "medicaid_ltss_is_temporary_hospitalization_from_icf_iid",
+                period,
+            )
             u_no_qit = (
                 person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
                 | person("co_medicaid_ltss_income_trust_invalid", period)
                 | person("or_medicaid_ltss_income_trust_invalid", period)
+                | (
+                    (state == states.TN)
+                    & (
+                        _month_scoped_batch3(
+                            "medicaid_ltss_is_hospital_inpatient",
+                            person("medicaid_ltss_is_hospital_inpatient", period),
+                        )
+                        > 0
+                    )
+                    & (~is_temp_hosp_from_ltss_u)
+                )
                 | (state == states.WA)
             )
             own_unearned = where(
