@@ -1212,12 +1212,17 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 except Exception:
                                     pass
                                 _ch_end = getattr(_ch_v, "end", None)
+                                _ch_is_decl = bool(
+                                    getattr(_ch_v, "adds", None)
+                                    or getattr(_ch_v, "subtracts", None)
+                                )
                                 if (
                                     _ch_ab
                                     or getattr(_ch_v, "is_neutralized", False)
                                     or getattr(_ch_v, "is_deleted", False)
                                     or (
-                                        _ch_end is not None
+                                        (not _ch_is_decl)
+                                        and _ch_end is not None
                                         and str(_ch_end) < str(yr_p.start)
                                     )
                                 ):
@@ -2808,7 +2813,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                 # regardless of prior care setting (including acute hospital stays),
                 # provided they were NOT previously deducted to establish MNO
                 # eligibility in an earlier non-acute institutional budget period.
-                if pa_sim is not None and start_off < 3:
+                if pa_sim is not None:
                     _pa_exp_h = person.get_holder(
                         "medicaid_ltss_medically_needy_expenses"
                     )
@@ -2830,12 +2835,25 @@ class is_medicaid_ltss_income_eligible(Variable):
                         if _pa_exp_mk_h is not None
                         else set()
                     )
-                    _app_cutoff = period.offset(-3, "month")
+                    _raw_app_off = np.asarray(
+                        person("pa_medicaid_ltss_mno_application_month_offset", period),
+                        dtype=np.int32,
+                    )
+                    _eff_app_off = np.where(
+                        _raw_app_off >= 0,
+                        np.clip(_raw_app_off, 0, start_off),
+                        start_off,
+                    )
+                    _app_off_vals = sorted(
+                        {int(_eff_app_off[i]) for i in np.flatnonzero(win_mask)}
+                    )
+                    _max_app_off = max(_app_off_vals) if _app_off_vals else start_off
+                    _earliest_cutoff = period.offset(-(_max_app_off + 3), "month")
                     _pre_candidates = []
-                    for _k_app in (3, 2, 1):
-                        _pre_p = period.offset(-_k_app, "month")
-                        if _pre_p.start >= win_start_period.start:
-                            continue
+                    _scan_p = _earliest_cutoff
+                    while _scan_p.start < win_start_period.start:
+                        _pre_p = _scan_p
+                        _scan_p = _scan_p.offset(1, "month")
                         if _pre_p not in _pa_exp_in_ps and _pre_p not in _pa_exp_mk_ps:
                             continue
                         if _pre_p in _pa_exp_mk_ps:
@@ -2869,7 +2887,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                     if _pre_candidates:
                         # Check whether any earlier non-acute institutional MNO
                         # budget period starting before win_start_period already
-                        # needed each pre-budget expense to establish eligibility.
+                        # needed each pre-budget expense (partially or in full)
+                        # to establish eligibility (55 Pa. Code § 181.14(d)(1)(iv)).
                         _pre_rem = [val.copy() for _, val in _pre_candidates]
                         _earliest_pre = _pre_candidates[0][0]
                         _scan_start = _earliest_pre.offset(-5, "month")
@@ -2952,13 +2971,13 @@ class is_medicaid_ltss_income_eligible(Variable):
                                             _q_p.offset(_qk6, "month")
                                         ).gov.hhs.medicaid.eligibility.long_term_care.financial.pa.medically_needy.income_level
                                     )
-                                _q_running_bal = _q_core_bal.copy()
+                                # First mark bills incurred inside a completed eligible prior budget.
+                                _q_pre_idxs = []
                                 for _ci_idx, (_cp_p, _) in enumerate(_pre_candidates):
                                     if (
                                         _q_p.start <= _cp_p.start < _q_end_p.start
                                         and _q_end_p.start <= win_start_period.start
                                     ):
-                                        # Expense occurred inside completed eligible prior budget _q_p.
                                         _used_in = _q_row_m & (
                                             np.round(np.maximum(_q_core_bal, 0.0), 6)
                                             <= np.round(_q_lim, 6)
@@ -2967,30 +2986,64 @@ class is_medicaid_ltss_income_eligible(Variable):
                                             _used_in, 0.0, _pre_rem[_ci_idx]
                                         )
                                     elif _q_cut_p.start <= _cp_p.start < _q_p.start:
-                                        _avail_c = _pre_rem[_ci_idx]
-                                        _bal_after = _q_running_bal - _avail_c
-                                        _needed = (
-                                            _q_row_m
-                                            & (_avail_c > 0.0)
-                                            & (
-                                                np.round(
-                                                    np.maximum(_q_running_bal, 0.0), 6
-                                                )
-                                                > np.round(_q_lim, 6)
+                                        _q_pre_idxs.append(_ci_idx)
+                                # Consume exact excess needed across all eligible pre-budget bills
+                                # in chronological order so multi-bill spenddowns never double-credit.
+                                if _q_pre_idxs:
+                                    _q_tot_avail = np.zeros(
+                                        person.count, dtype=np.float64
+                                    )
+                                    for _ci_idx in _q_pre_idxs:
+                                        _q_tot_avail = _q_tot_avail + _pre_rem[_ci_idx]
+                                    _q_qual_with_pre = (
+                                        _q_row_m
+                                        & (
+                                            np.round(np.maximum(_q_core_bal, 0.0), 6)
+                                            > np.round(_q_lim, 6)
+                                        )
+                                        & (
+                                            np.round(
+                                                np.maximum(
+                                                    _q_core_bal - _q_tot_avail, 0.0
+                                                ),
+                                                6,
                                             )
-                                            & (
-                                                np.round(np.maximum(_bal_after, 0.0), 6)
-                                                <= np.round(_q_lim, 6)
+                                            <= np.round(_q_lim, 6)
+                                        )
+                                    )
+                                    if np.any(_q_qual_with_pre):
+                                        _q_rem_need = np.where(
+                                            _q_qual_with_pre,
+                                            np.maximum(_q_core_bal - _q_lim, 0.0),
+                                            0.0,
+                                        )
+                                        for _ci_idx in _q_pre_idxs:
+                                            _used_i = np.where(
+                                                _q_qual_with_pre,
+                                                np.minimum(
+                                                    _pre_rem[_ci_idx], _q_rem_need
+                                                ),
+                                                0.0,
                                             )
-                                        )
-                                        _q_running_bal = np.where(
-                                            _q_row_m, _bal_after, _q_running_bal
-                                        )
-                                        _pre_rem[_ci_idx] = np.where(
-                                            _needed, 0.0, _avail_c
-                                        )
-                        for _rem_v in _pre_rem:
-                            win_bal = win_bal - _rem_v
+                                            _pre_rem[_ci_idx] = (
+                                                _pre_rem[_ci_idx] - _used_i
+                                            )
+                                            _q_rem_need = np.maximum(
+                                                _q_rem_need - _used_i, 0.0
+                                            )
+                        # Apply each remaining pre-budget bill only to rows whose
+                        # 3-month pre-application cutoff (62 P.S. § 441.3) includes it.
+                        for _ci_idx, (_cp_p, _) in enumerate(_pre_candidates):
+                            _row_in_cutoff = np.zeros(person.count, dtype=bool)
+                            for _ao in _app_off_vals:
+                                _cut_ao = period.offset(-(_ao + 3), "month")
+                                if _cp_p.start >= _cut_ao.start:
+                                    _row_in_cutoff = _row_in_cutoff | (
+                                        _eff_app_off == _ao
+                                    )
+                            win_bal = win_bal - np.where(
+                                _row_in_cutoff, _pre_rem[_ci_idx], 0.0
+                            )
                 # 55 Pa. Code § 181.1(b) & § 181.12(c): even when a deceased
                 # applicant's retroactive MNO income period is shortened below
                 # 6 months, the full 6-month MNIL ($2,550 per CMS-approved State

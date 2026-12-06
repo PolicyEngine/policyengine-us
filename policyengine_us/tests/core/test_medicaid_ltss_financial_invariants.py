@@ -12937,3 +12937,172 @@ def test_batch8_round33_regressions():
     assert bool(sim_r39_nest.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
     del sim_r39_nest
     gc.collect()
+
+    # R40 P2 #1: Two-bill partial consumption (May $400 + Jun $400 vs July $3,200/$2,550 -> $150 left for Aug -> $2,730 FAIL)
+    sim_r40_2b = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 3_000.0,
+                        "2026-08": 3_000.0,
+                    },
+                    # July 6-mo bal before pre-bills = (3000-20-2180) + 5*(3000-20-2500) = 3200;
+                    # July consumes $650 (May $400 + Jun $250), leaving $150 for Aug -> 2880 - 150 = 2730 > 2550 FAIL
+                    "medicaid_ltss_cost_of_care": {
+                        "2026-07": 2_180.0,
+                        "2026-08": 2_500.0,
+                    },
+                    "medicaid_ltss_medically_needy_expenses": {
+                        "2026-05": 400.0,
+                        "2026-06": 400.0,
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        }
+    )
+    assert bool(sim_r40_2b.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0])
+    assert not bool(
+        sim_r40_2b.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0]
+    )
+
+    # R40 P2 #2: Explicit is_ssi_aged_blind_disabled=False overrides birth_year=1960 inference
+    sim_r40_abd = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "birth_year": {YEAR: 1960},
+                    "is_ssi_aged_blind_disabled": {YEAR: False},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        }
+    )
+    assert (
+        sim_r40_abd.calculate(
+            "medicaid_ltss_financial_pathway", PERIOD
+        ).decode_to_str()[0]
+        == "UNMODELED"
+    )
+    assert not bool(
+        sim_r40_abd.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )
+
+    # R40 P2 #3, #5, #6: Leaf delete on ancestor branch_name="mid", clone isolation, and latest-start span precedence
+    sim_r40_span = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_setting": {
+                        "month:2026-02:2": "INSTITUTIONAL",
+                        "month:2026-03:2": "UNKNOWN",
+                    },
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_setting": {"month:2026-06:2": "INSTITUTIONAL"},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {"h": {"members": ["a", "b"], "state_code": {YEAR: "PA"}}},
+        }
+    )
+    assert (
+        ltss_setting_at(
+            sim_r40_span.populations["person"], periods.period("2026-03")
+        ).decode_to_str()[0]
+        == "UNKNOWN"
+    )
+    sim_r40_cl = sim_r40_span.clone()
+    sim_r40_cl.set_input("medicaid_ltss_setting", "2026-06", ["UNKNOWN", "HCBS"])
+    assert (
+        ltss_setting_at(
+            sim_r40_span.populations["person"], periods.period("2026-06")
+        ).decode_to_str()[1]
+        == "INSTITUTIONAL"
+    )
+
+    # R40 P2 #7: Ended declarative monthly alias inside nested annual wrapper still contributes $1,440 -> $37,440 -> FAIL
+    class _R40EndedDeclAlias(Reform):
+        def apply(self):
+            from policyengine_core.periods import YEAR as PE_YEAR
+
+            class r40_ended_mo(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = "currency-USD"
+                label = "Ended declarative monthly alias"
+                end = "2025-12-31"
+                adds = ["pension_income"]
+
+            class r40_ann_w(Variable):
+                value_type = float
+                entity = Person
+                definition_period = PE_YEAR
+                unit = "currency-USD"
+                label = "Annual wrapper"
+                adds = ["r40_ended_mo"]
+
+            class r40_outer_m(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = "currency-USD"
+                label = "Outer monthly wrapper"
+                adds = ["r40_ann_w"]
+
+            class ssi_unearned_income(Variable):
+                adds = ["alimony_income", "r40_outer_m"]
+
+            for vc in (r40_ended_mo, r40_ann_w, r40_outer_m):
+                if vc.__name__ not in self.variables:
+                    self.add_variable(vc)
+            self.update_variable(ssi_unearned_income)
+
+    sim_r40_end = Simulation(
+        reform=_R40EndedDeclAlias,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "alimony_income": {YEAR: 36_000.0},
+                    "pension_income": {YEAR: 1_440.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_555.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert float(
+        sim_r40_end.calculate("ssi_unearned_income", YEAR)[0]
+    ) == pytest.approx(37_440.0, abs=0.01)
+    assert not bool(
+        sim_r40_end.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )
+    del sim_r40_2b, sim_r40_abd, sim_r40_span, sim_r40_cl, sim_r40_end
+    gc.collect()

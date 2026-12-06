@@ -7101,12 +7101,24 @@
     medicaid_ltss_financial_pathway: [INSTITUTIONAL_MEDICALLY_NEEDY, SPECIAL_INCOME]
     is_medicaid_ltss_income_eligible: [true, true]
 
-- name: Case 89c — PA Round-39 62 P.S. 441.3 October application 3-month cutoff excludes June bill
+- name: Case 89c — PA Round-39/40 62 P.S. 441.3 October fresh application excludes June bill while ongoing July application reevaluated in October preserves June bill
   period: 2026-10
   input:
     people:
       pa_oct_app_jun_bill_fail:
-        # 62 P.S. 441.3: Oct application with Jul-Dec budget (offset=3) has July cutoff; $400 June bill barred -> $2,880 > $2,550 FAIL.
+        # 62 P.S. 441.3: Fresh Oct application (application_month_offset=0) with Jul-Dec budget (offset=3) has July cutoff; $400 June bill barred -> $2,880 > $2,550 FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        pa_medicaid_ltss_mno_budget_start_offset: {2026-10: 3}
+        pa_medicaid_ltss_mno_application_month_offset: {2026-10: 0}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-10: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-10: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-10: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000, 2026-10: 3_000}
+        medicaid_ltss_cost_of_care: {2026-07: 2_500, 2026-10: 2_500}
+        medicaid_ltss_medically_needy_expenses: {2026-06: 400}
+      pa_jul_app_reeval_oct_pass:
+        # 62 P.S. 441.3: Ongoing July application reevaluated in Oct (offset=3, default app month=July) keeps April cutoff; $400 June bill applies -> $2,480 <= $2,550 PASS.
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         pa_medicaid_ltss_mno_budget_start_offset: {2026-10: 3}
@@ -7118,10 +7130,11 @@
         medicaid_ltss_medically_needy_expenses: {2026-06: 400}
     marital_units:
       m1: {members: [pa_oct_app_jun_bill_fail]}
+      m2: {members: [pa_jul_app_reeval_oct_pass]}
     households:
-      h1: {members: [pa_oct_app_jun_bill_fail], state_code: {2026: PA}}
+      h1: {members: [pa_oct_app_jun_bill_fail, pa_jul_app_reeval_oct_pass], state_code: {2026: PA}}
   output:
-    is_medicaid_ltss_income_eligible: [false]
+    is_medicaid_ltss_income_eligible: [false, true]
 
 - name: Case 89d — PA Round-39 two-budget probe bars double-crediting June bill in August budget
   period: 2026-08

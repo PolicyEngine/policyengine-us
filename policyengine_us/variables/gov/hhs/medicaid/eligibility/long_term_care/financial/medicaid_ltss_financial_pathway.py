@@ -258,8 +258,47 @@ class medicaid_ltss_financial_pathway(Variable):
             )
             aged_blind_disabled = where(_pa_not_yet_65, False, aged_blind_disabled)
             if np.any((state == states.PA) & _pa_only_by & (_pa_eff_age >= 65)):
+                _pa_abd_exp_false = np.zeros(person.count, dtype=bool)
+                _pa_sim = getattr(person, "simulation", None)
+                if _pa_sim is not None:
+                    _pa_bn = getattr(_pa_sim, "branch_name", "default")
+                    _pa_abd_h = person.get_holder("is_ssi_aged_blind_disabled")
+                    if _pa_abd_h is not None and _pa_yr in (
+                        set(_pa_abd_h.get_input_periods(branch_name=_pa_bn))
+                        & set(_pa_abd_h.get_known_periods(branch_name=_pa_bn))
+                    ):
+                        _pa_sit = getattr(_pa_sim, "situation_input", None)
+                        if not isinstance(_pa_sit, dict):
+                            _pa_sit = getattr(_pa_sim, "_ltss_builder_input", None)
+                        _pa_sit_ppl = (
+                            _pa_sit.get("people", {})
+                            if isinstance(_pa_sit, dict)
+                            else {}
+                        )
+                        _pa_pids = list(getattr(person, "ids", ()))
+                        if len(_pa_pids) == person.count and _pa_sit_ppl:
+                            _pa_has_abd_in = np.zeros(person.count, dtype=bool)
+                            _pa_any_key = False
+                            for _i_p, _pid_p in enumerate(_pa_pids):
+                                _pd_p = _pa_sit_ppl.get(_pid_p)
+                                if (
+                                    isinstance(_pd_p, dict)
+                                    and "is_ssi_aged_blind_disabled" in _pd_p
+                                ):
+                                    _pa_has_abd_in[_i_p] = True
+                                    _pa_any_key = True
+                            _pa_abd_exp_false = (
+                                _pa_has_abd_in & (~aged_blind_disabled)
+                                if _pa_any_key
+                                else (~aged_blind_disabled)
+                            )
+                        else:
+                            _pa_abd_exp_false = ~aged_blind_disabled
                 aged_blind_disabled = where(
-                    (state == states.PA) & _pa_only_by & (_pa_eff_age >= 65),
+                    (state == states.PA)
+                    & _pa_only_by
+                    & (_pa_eff_age >= 65)
+                    & (~_pa_abd_exp_false),
                     True,
                     aged_blind_disabled,
                 )

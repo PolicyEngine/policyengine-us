@@ -2436,7 +2436,7 @@ def install_ltss_mn_input_hooks():
                         rec_del = getattr(holder, "_ltss_set_inputs", None)
                         if isinstance(rec_del, set):
                             for k_rec in list(rec_del):
-                                if k_rec[0] == sim_bn and _period_matches_delete(
+                                if k_rec[0] == eff_bn and _period_matches_delete(
                                     k_rec[1], p_obj
                                 ):
                                     rec_del.discard(k_rec)
@@ -2444,16 +2444,16 @@ def install_ltss_mn_input_hooks():
                             bm_del_h = sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
                             if bm_del_h is not None:
                                 for bm_p in list(
-                                    bm_del_h.get_input_periods(branch_name=sim_bn)
+                                    bm_del_h.get_input_periods(branch_name=eff_bn)
                                 ):
                                     if not _period_matches_delete(bm_p, p_obj):
                                         continue
                                     if not _branch_owns_stored_array(
-                                        bm_del_h, bm_p, sim_bn
+                                        bm_del_h, bm_p, eff_bn
                                     ):
                                         continue
                                     bm_cur = bm_del_h._get_array_from_storage(
-                                        bm_p, sim_bn
+                                        bm_p, eff_bn
                                     )
                                     if bm_cur is None:
                                         continue
@@ -2466,14 +2466,14 @@ def install_ltss_mn_input_hooks():
                                             bm_del_h,
                                             bm_p,
                                             bm_clr.astype(bm_del_h.variable.dtype),
-                                            sim_bn,
+                                            eff_bn,
                                         )
                                     else:
                                         orig_delete_arrays(
-                                            bm_del_h, bm_p, branch_name=sim_bn
+                                            bm_del_h, bm_p, branch_name=eff_bn
                                         )
                     if _should_invalidate_ltss(var_name, sim):
-                        _invalidate_ltss_dependents(sim, p_obj, branch_name=sim_bn)
+                        _invalidate_ltss_dependents(sim, p_obj, branch_name=eff_bn)
                 finally:
                     _IN_INVALIDATION.reset(inv_tok)
             return res
@@ -2506,6 +2506,15 @@ def install_ltss_mn_input_hooks():
             dst_sim._ltss_base_person_count = base_n
         if getattr(src_sim, "_ltss_ever_computed", False):
             dst_sim._ltss_ever_computed = True
+        if force and "medicaid_ltss_setting" in src_sim.tax_benefit_system.variables:
+            try:
+                src_sh = src_sim.get_holder("medicaid_ltss_setting")
+                dst_sh = dst_sim.get_holder("medicaid_ltss_setting")
+                src_rec = getattr(src_sh, "_ltss_set_inputs", None)
+                if isinstance(src_rec, set) and dst_sh is not None:
+                    dst_sh._ltss_set_inputs = set(src_rec)
+            except Exception:
+                pass
         dst_sim._ltss_meta_initialized = True
 
     orig_get_branch = CoreSimulation.get_branch
@@ -2830,11 +2839,14 @@ def ltss_setting_at(person, period):
         return setting
     set_in_ps.sort(
         key=lambda pp: (
-            (pp.stop.date - pp.start.date).days
-            if hasattr(pp.stop, "date") and hasattr(pp.start, "date")
-            else 0
+            pp.start,
+            -(
+                (pp.stop.date - pp.start.date).days
+                if hasattr(pp.stop, "date") and hasattr(pp.start, "date")
+                else 0
+            ),
+            str(pp),
         ),
-        reverse=True,
     )
     out_sc = np.array(setting, copy=True)
     n_p = person.count
@@ -2927,7 +2939,19 @@ def ltss_setting_at(person, period):
         else:
             non_unk = np.asarray(arr_pp) != settings.UNKNOWN.index
             if bm_h is not None:
-                bm_arr = bm_h.get_array(pp, branch_name=bn)
+                owner_ab = next(
+                    (
+                        ab
+                        for ab in anc_b
+                        if set_h._get_array_from_storage(pp, ab) is not None
+                    ),
+                    None,
+                )
+                bm_arr = (
+                    bm_h._get_array_from_storage(pp, owner_ab)
+                    if owner_ab is not None
+                    else bm_h.get_array(pp, branch_name=bn)
+                )
                 if bm_arr is not None:
                     exp_pp = non_unk | (
                         (np.asarray(bm_arr, dtype=np.int64) & SETTING_EXPLICIT_BIT) != 0
