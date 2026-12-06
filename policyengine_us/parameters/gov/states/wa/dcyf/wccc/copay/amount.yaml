@@ -8,33 +8,49 @@ metadata:
   reference:
     - title: WAC 110-15-0075(2)
       href: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0075
-    - title: DCYF Copay Calculation Table (effective October 1, 2025)
+    - title: WSR 23-12-038, WAC 110-15-0075(2) (effective July 1, 2023)
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2023/12/23-12-038.htm
+    - title: DCYF Working Connections Child Care copayments (October 2025 table)
+      href: https://www.dcyf.wa.gov/services/earlylearning-childcare/getting-help/wccc
+    - title: ESSB 5752, sections 6–7 (printed pages 7–9)
+      href: https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Session%20Laws/Senate/5752-S.SL.pdf
+    - title: WSR 26-20-064, WAC 110-15-0075(2)
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2026/20/26-20-064.htm
+    - title: DCYF Copay Calculation Table (effective October 1, 2026)
       href: https://www.dcyf.wa.gov/sites/default/files/pdf/copay_calculation_table.pdf#page=1
 
+# The nonzero thresholds are upper edges from July 2023 through September 2026.
+# They are lower edges starting in October 2026.
 brackets:
-  # At or below 20% SMI: waived
   - threshold:
       2018-07-01: 0
     amount:
       2018-07-01: 0
-  # Above 20% and at or below 36% SMI
   - threshold:
       2018-07-01: 0.2001
+      2023-07-01: 0.20
+      2026-10-01: 0.25
     amount:
       2018-07-01: 65
-  # Above 36% and at or below 50% SMI
+      2026-10-01: 104
   - threshold:
       2018-07-01: 0.3601
+      2023-07-01: 0.36
+      2026-10-01: 0.35
     amount:
       2018-07-01: 90
-  # Above 50% and at or below 60% SMI
+      2026-10-01: 160
   - threshold:
       2018-07-01: 0.5001
+      2023-07-01: 0.50
+      2026-10-01: 0.45
     amount:
       2018-07-01: 165
-  # Above 60% and at or below 65% SMI (reapplication)
-  # or above 60% and at or below 75% SMI (state-registered apprenticeship)
+      2026-10-01: 225
   - threshold:
       2018-07-01: 0.6001
+      2023-07-01: 0.60
+      2026-10-01: 0.55
     amount:
       2018-07-01: 215
+      2026-10-01: 297
