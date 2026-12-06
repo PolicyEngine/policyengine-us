@@ -1,6 +1,6 @@
 # Tests for oh_ccap_eligible_child (Person, MONTH).
-# Regular children are eligible while under age 13 (age < 13). A special-needs
-# child (modeled via has_developmental_delay) is eligible while under age 18.
+# At application, the ordinary age limit is under 13 and the special-needs
+# age limit is under 18.
 # Only the child's immigration status is tested; the parent's is not.
 # Rate/income parameters start in late 2025, so age-only cases use period 2026
 # for consistency with the integration tests.
@@ -135,3 +135,113 @@
         state_code: OH
   output:
     oh_ccap_eligible_child: true
+
+- name: Case 10, child who turns 13 can continue care while enrolled.
+  period: 2026-01
+  input:
+    people:
+      enrolled_parent: &parent
+        age: 30
+        is_full_time_student: true
+      enrolled_child: &child
+        age: 13
+        immigration_status: CITIZEN
+        is_in_k12_school: true
+        oh_ccap_provider_type: CENTER
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 12_000
+      applicant_parent: *parent
+      applicant_child: *child
+      older_child:
+        age: 14
+        immigration_status: CITIZEN
+      undocumented_child:
+        age: 13
+        immigration_status: UNDOCUMENTED
+    tax_units:
+      enrolled:
+        members: [enrolled_parent, enrolled_child]
+      applicant:
+        members: [applicant_parent, applicant_child]
+      boundary:
+        members: [older_child, undocumented_child]
+    spm_units:
+      enrolled:
+        members: [enrolled_parent, enrolled_child]
+        oh_ccap_enrolled: true
+      applicant:
+        members: [applicant_parent, applicant_child]
+        oh_ccap_enrolled: false
+      boundary:
+        members: [older_child, undocumented_child]
+        oh_ccap_enrolled: true
+    households:
+      enrolled:
+        members: [enrolled_parent, enrolled_child]
+        state_code: OH
+        county_str: FRANKLIN_COUNTY_OH
+      applicant:
+        members: [applicant_parent, applicant_child]
+        state_code: OH
+        county_str: FRANKLIN_COUNTY_OH
+      boundary:
+        members: [older_child, undocumented_child]
+        state_code: OH
+  output:
+    # The enrolled child is under 14. Applicants must be under 13, and
+    # enrollment cannot satisfy the child's immigration requirement.
+    oh_ccap_eligible_child: [false, true, false, false, false, false]
+    spm_units:
+      enrolled:
+        oh_ccap_activity_eligible: true
+        oh_ccap_countable_income: 0
+        # Income at or below 100% FPL yields a $0 copay.
+        oh_ccap_copay: 0
+        # Franklin County full-time school-age center care is $165/week.
+        # min($165 * 52 / 12, $12,000 / 12) - $0 = $715/month.
+        oh_ccap: 715
+      applicant:
+        # No eligible child means no payment.
+        oh_ccap: 0
+
+- name: Case 11, child with special needs who turns 18 can continue care while enrolled.
+  period: 2026-01
+  input:
+    people:
+      turning_18:
+        age:
+          2026: 18
+        has_developmental_delay:
+          2026: true
+        immigration_status:
+          2026: CITIZEN
+      older_child:
+        age:
+          2025: 18
+          2026: 19
+        has_developmental_delay:
+          2025: true
+          2026: true
+        immigration_status:
+          2025: CITIZEN
+          2026: CITIZEN
+    spm_units:
+      enrolled:
+        members: [turning_18, older_child]
+        oh_ccap_enrolled:
+          2025-10: true
+          2026-01: true
+    households:
+      household:
+        members: [turning_18, older_child]
+        state_code:
+          2025: OH
+          2026: OH
+  output:
+    # The continuing limit is under 19 after the rule takes effect.
+    oh_ccap_eligible_child: [true, false]
+    people:
+      older_child:
+        # The model uses its existing under-18 limit before November 2025.
+        oh_ccap_eligible_child:
+          2025-10: false
