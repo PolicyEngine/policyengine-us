@@ -1,3 +1,10 @@
+## [2.175.0] - 2026-12-06
+
+### Added
+
+- Extended the opt-in monthly Medicaid LTSS financial-threshold screen to institutional applicants in Georgia, Indiana, and Idaho.
+
+
 ## [2.174.0] - 2026-12-06
 
 ### Removed
