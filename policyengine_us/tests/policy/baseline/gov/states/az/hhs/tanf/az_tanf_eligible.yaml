@@ -109,7 +109,7 @@
     # $3,000 > $2,000 resource limit
     az_tanf_eligible: false
 
-- name: Case 5, eligible pregnant woman.
+- name: Case 5, ineligible pregnant woman without a dependent child.
   period: 2024-01
   input:
     people:
@@ -131,8 +131,8 @@
         members: [person1]
         state_code: AZ
   output:
-    # Pregnant woman is demographically eligible
-    az_tanf_eligible: true
+    # One pregnant adult and zero dependent children. A.R.S. 46-292(A).
+    az_tanf_eligible: false
 
 - name: Case 6, eligible family at income threshold.
   period: 2024-01
@@ -195,32 +195,34 @@
     # Both members undocumented - fails immigration eligibility
     az_tanf_eligible: false
 
-- name: Case 8, eligible legal permanent resident.
-  period: 2024-01
-  input:
+- name: Case 8, lawful permanent residents past the five-year wait.
+  period: 2026-10
+  input: &lpr_family
     people:
-      person1:
-        age: 30
-        employment_income_before_lsr: 0
-        is_tax_unit_head: true
-        own_children_in_household: 1
-        immigration_status: LEGAL_PERMANENT_RESIDENT
-        pre_subsidy_rent: 6_000
-      person2:
-        age: 5
+      parent: &lpr_parent
+        age: {2026: 30}
+        is_tax_unit_head: {2026: true}
+        own_children_in_household: {2026: 1}
+        pre_subsidy_rent: {2026: 7_200}
+        bank_account_assets: {2026: 2_000}
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 6}
+      child: &lpr_child
+        age: {2026: 7}
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 6}
     spm_units:
-      spm_unit:
-        members: [person1, person2]
-        spm_unit_cash_assets: 1_000
+      family:
+        members: &lpr_members [parent, child]
     tax_units:
-      tax_unit:
-        members: [person1, person2]
+      family:
+        members: *lpr_members
     households:
-      household:
-        members: [person1, person2]
-        state_code: AZ
+      home:
+        members: *lpr_members
+        state_code: {2026: AZ}
   output:
-    # LPR is qualified alien - eligible
+    # Both members have 6 years of lawful residence, which exceeds 5 years.
     az_tanf_eligible: true
 
 - name: Case 9, resources exactly at limit.
@@ -275,4 +277,297 @@
         state_code: AZ
   output:
     # Resources $1 over limit - ineligible
+    az_tanf_eligible: false
+
+- name: Lawful permanent residents within the five-year wait.
+  period: 2026-10
+  input:
+    <<: *lpr_family
+    people:
+      parent:
+        <<: *lpr_parent
+        years_since_us_entry: {2026: 1}
+      child:
+        <<: *lpr_child
+        years_since_us_entry: {2026: 1}
+  output:
+    # Both members have 1 year of lawful residence, below 5 years.
+    az_tanf_eligible: false
+    az_tanf: 0
+
+- name: A pregnant adult lives with another adult and no dependent child.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_tax_unit_head: {2026: true}
+        own_children_in_household: {2026: 0}
+        is_pregnant: {"2026-01": true}
+        pre_subsidy_rent: {2026: 7_200}
+        bank_account_assets: {2026: 2_000}
+        years_since_us_entry: {2026: 0}
+      adult:
+        age: {2026: 25}
+        years_since_us_entry: {2026: 0}
+    spm_units:
+      family:
+        members: &adults [parent, adult]
+    tax_units:
+      family:
+        members: *adults
+    households:
+      home:
+        members: *adults
+        state_code: {2026: AZ}
+  output:
+    # Both adults are at least 19, so there are zero dependent children.
+    az_tanf_eligible: false
+    az_tanf: 0
+
+- name: Ordinary parole at one year is still barred.
+  period: 2026-10
+  input: &ordinary_parole
+    <<: *lpr_family
+    people:
+      parent: &paroled_parent
+        <<: *lpr_parent
+        immigration_status: {2026: PAROLED_ONE_YEAR}
+        years_since_us_entry: {2026: 1}
+      child: &paroled_child
+        <<: *lpr_child
+        age: {2026: 5}
+        immigration_status: {2026: PAROLED_ONE_YEAR}
+        years_since_us_entry: {2026: 1}
+    spm_units:
+      family:
+        members: *lpr_members
+        takes_up_tanf_if_eligible: {2026: true}
+        takes_up_snap_if_eligible: {2026: false}
+  output:
+    # One year is less than five. No TANF or SNAP qualifies the unit for LIHEAP.
+    az_tanf_eligible: false
+    az_tanf: 0
+    az_liheap_categorically_eligible: {2026: false}
+    az_liheap_countable_income: {2026: 0}
+
+- name: A verified humanitarian parole exception applies only while in effect.
+  period: 2026-10
+  input:
+    <<: *ordinary_parole
+    people:
+      parent:
+        <<: *paroled_parent
+        az_tanf_immigration_bar_exception: {"2026-10": true}
+      child:
+        <<: *paroled_child
+        az_tanf_immigration_bar_exception: {"2026-10": true}
+  output:
+    # Two qualifying exceptions in October. In November 1 < 5 again.
+    az_tanf_eligible: {"2026-10": true, "2026-11": false}
+
+- name: A citizen parent has no immigration-eligible child.
+  period: 2026-10
+  input: &mixed_family
+    <<: *lpr_family
+    people:
+      parent: &citizen_parent
+        <<: *lpr_parent
+        immigration_status: {2026: CITIZEN}
+      child:
+        age: {2026: 5}
+        immigration_status: {2026: UNDOCUMENTED}
+  output:
+    # One eligible adult and zero eligible children.
+    az_tanf_eligible: false
+    az_tanf: 0
+
+- name: A citizen child with a recently admitted LPR parent receives one-person A1.
+  period: 2026-10
+  input: &citizen_child_family
+    <<: *lpr_family
+    people:
+      parent: &recent_lpr
+        <<: *lpr_parent
+        years_since_us_entry: {2026: 1}
+      child:
+        age: {2026: 5}
+        immigration_status: {2026: CITIZEN}
+  output:
+    # One participant. Floor($6,810 / 12 × 36% − $0) = $204.
+    az_tanf_eligible: true
+    az_tanf: 204
+
+- name: The excluded parent's countable earnings still reduce the child's grant.
+  period: 2026-10
+  input:
+    <<: *citizen_child_family
+    people:
+      parent:
+        <<: *recent_lpr
+        employment_income_before_lsr: {2026: 3_600}
+      child:
+        age: {2026: 5}
+        immigration_status: {2026: CITIZEN}
+  output:
+    # ($3,600 / 12 − $90) × 70% = $147. Floor($204.30 − $147) = $57.
+    az_tanf: 57
+
+- name: A child alone has no qualifying caretaker or placement.
+  period: 2026-10
+  input:
+    people:
+      child: {age: {2026: 5}}
+    households:
+      home: {members: [child], state_code: {2026: AZ}}
+  output:
+    # Age 5 < 18, but there are zero caretakers.
+    az_tanf_eligible: false
+
+- name: A young child with no parental deprivation does not qualify.
+  period: 2026-10
+  input:
+    <<: *mixed_family
+    people:
+      parent: *citizen_parent
+      child:
+        age: {2026: 5}
+        az_tanf_child_has_parental_deprivation: {"2026-10": false}
+  output:
+    # Age 5 < 18 and one caretaker. There are zero qualifying deprivation grounds.
+    az_tanf_eligible: false
+
+- name: A qualifying full-time student turns 18 and graduates in the same year.
+  period: 2026-10
+  input:
+    <<: *mixed_family
+    people:
+      parent:
+        <<: *citizen_parent
+        monthly_age: {"2026-10": 30, "2026-11": 30}
+      child:
+        age: {2026: 17}
+        monthly_age: {"2026-10": 18, "2026-11": 18}
+        az_tanf_student_meets_requirements: {"2026-10": true}
+  output:
+    # 17 < 18 in September. 18 < 19 with full-time school in October only.
+    az_tanf_eligible: {"2026-09": true, "2026-10": true, "2026-11": false}
+
+- name: Part-time secondary enrollment is insufficient at age 18.
+  period: 2026-10
+  input:
+    <<: *mixed_family
+    people:
+      parent: *citizen_parent
+      child: {age: {2026: 18}, is_in_secondary_school: {2026: true}}
+  output:
+    # 18 is not below 18, and part-time enrollment does not raise the limit to 19.
+    az_tanf_eligible: false
+
+- name: Completion after the 19th birthday in the birthday month is too late.
+  period: 2026-10
+  input:
+    <<: *mixed_family
+    people:
+      parent: *citizen_parent
+      child:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        az_tanf_student_meets_requirements: {"2026-10": false}
+  output:
+    # A student turning 19 on November 5 and graduating November 20 misses the deadline.
+    az_tanf_eligible: false
+
+- name: A 19-year-old student and a negative age do not qualify.
+  period: 2026-10
+  input:
+    <<: *mixed_family
+    people:
+      parent:
+        <<: *citizen_parent
+        monthly_age: {"2026-11": 30}
+      child:
+        age: {2026: 19}
+        monthly_age: {"2026-11": -1}
+        az_tanf_student_meets_requirements: {"2026-10": true, "2026-11": true}
+  output:
+    # 19 is not below 19, and -1 is below zero.
+    az_tanf_eligible: {"2026-10": false, "2026-11": false}
+
+- name: A qualified family with exactly five years meets the annual-clock test.
+  period: 2026-10
+  input:
+    <<: *lpr_family
+    people:
+      parent: {<<: *lpr_parent, years_since_us_entry: {2026: 5}}
+      child: {<<: *lpr_child, years_since_us_entry: {2026: 5}}
+  output:
+    # Five years equals the statutory waiting period.
+    az_tanf_eligible: true
+
+- name: A qualified family just below five years remains ineligible.
+  period: 2026-10
+  input:
+    <<: *lpr_family
+    people:
+      parent: {<<: *lpr_parent, years_since_us_entry: {2026: 4.99}}
+      child: {<<: *lpr_child, years_since_us_entry: {2026: 4.99}}
+  output:
+    # 4.99 is below five years.
+    az_tanf_eligible: false
+
+- name: The five-year wait ends at the beginning of the anniversary month.
+  period: 2026-10
+  input:
+    <<: *lpr_family
+    people:
+      parent:
+        <<: *lpr_parent
+        az_tanf_qualified_entry_date: {2026: "2021-10-19"}
+        years_since_us_entry: {2026: 4.99}
+      child:
+        <<: *lpr_child
+        az_tanf_qualified_entry_date: {2026: "2021-10-19"}
+        years_since_us_entry: {2026: 4.99}
+  output:
+    # October 2021 plus 60 months is October 2026. September is month 59.
+    az_tanf_eligible: {"2026-09": false, "2026-10": true}
+
+- name: Qualified entry before the August 1996 cutoff is grandfathered.
+  period: 1997-10
+  input: &historical_family
+    people:
+      parent: &historical_parent
+        age: {1997: 30}
+        own_children_in_household: {1997: 1}
+        pre_subsidy_rent: {1997: 7_200}
+        employment_income_before_lsr: {1997: 3_600}
+        child_support_received: {1997: 240}
+        immigration_status: {1997: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {1997: 2}
+      child: &historical_child
+        age: {1997: 5}
+        immigration_status: {1997: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {1997: 2}
+    spm_units: {family: {members: *lpr_members}}
+    tax_units: {family: {members: *lpr_members}}
+    households: {home: {members: *lpr_members, state_code: {1997: AZ}}}
+  output:
+    # October 1997 minus two years is October 1995. $147 in earnings + $20 support = $167.
+    az_tanf_countable_income: 167
+    az_tanf_eligible: true
+
+- name: Qualified entry on August 22, 1996 starts the five-year clock.
+  period: 1997-10
+  input:
+    <<: *historical_family
+    people:
+      parent:
+        <<: *historical_parent
+        az_tanf_qualified_entry_date: {1997: "1996-08-22"}
+      child:
+        <<: *historical_child
+        az_tanf_qualified_entry_date: {1997: "1996-08-22"}
+  output:
+    # August 1996 plus 60 months is August 2001, after October 1997.
     az_tanf_eligible: false

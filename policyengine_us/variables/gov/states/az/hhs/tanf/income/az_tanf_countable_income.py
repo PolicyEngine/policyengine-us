@@ -10,4 +10,12 @@ class az_tanf_countable_income(Variable):
     reference = "https://www.azleg.gov/ars/46/00292.htm"
     defined_for = StateCode.AZ
 
-    adds = ["az_tanf_countable_earned_income", "tanf_gross_unearned_income"]
+    def formula(spm_unit, period, parameters):
+        sources = parameters(period).gov.hhs.tanf.cash.income.sources
+        if getattr(sources, "unearned", None) is None:
+            # R6-12-501 counts available unearned income.
+            sources = parameters("2010-07-01").gov.hhs.tanf.cash.income.sources
+            unearned = add(spm_unit, period, sources.unearned)
+        else:
+            unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
+        return spm_unit("az_tanf_countable_earned_income", period) + unearned

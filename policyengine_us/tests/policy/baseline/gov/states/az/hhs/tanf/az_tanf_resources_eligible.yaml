@@ -1,6 +1,6 @@
 # Unit tests for Arizona TANF resources eligibility
 # Resource limit: $2,000
-# Reference: https://az.db101.org/az/programs/income_support/tanf/program2.htm
+# Reference: https://dbmefaapolicy.azdes.gov/FAA6/Maximum_CA_Resource_Limit.html
 
 - name: Case 1, no assets.
   period: 2024-01
@@ -100,3 +100,116 @@
   output:
     # $5,000 > $2,000 limit
     az_tanf_resources_eligible: false
+
+- name: Non-home real estate equity alone exceeds the resource limit.
+  period: 2026-01
+  input: &equity_family
+    people: &equity_family_people
+      parent: &equity_parent
+        age: {2026: 30}
+        is_tax_unit_head: {2026: true}
+        own_children_in_household: {2026: 1}
+        pre_subsidy_rent: {2026: 7_200}
+        bank_account_assets: {2026: 0}
+        years_since_us_entry: {2026: 0}
+      child:
+        age: {2026: 5}
+        years_since_us_entry: {2026: 0}
+    spm_units:
+      family:
+        members: &equity_members [parent, child]
+    tax_units:
+      family:
+        members: *equity_members
+    households:
+      home: &equity_home
+        members: *equity_members
+        state_code: {2026: AZ}
+        household_other_real_estate_equity: {2026: 5_000}
+  output:
+    # $0 cash + $5,000 in equity exceeds the $2,000 limit.
+    az_tanf_resources_eligible: false
+    az_tanf: 0
+
+- name: Cash and real estate equity together exceed the resource limit.
+  period: 2026-01
+  input:
+    <<: *equity_family
+    people:
+      <<: *equity_family_people
+      parent:
+        <<: *equity_parent
+        bank_account_assets: {2026: 1_157.81}
+        stock_assets: {2026: 285.17}
+    households:
+      home:
+        <<: *equity_home
+        household_other_real_estate_equity: {2026: 557.03}
+  output:
+    # $1,157.81 + $285.17 + $557.03 = $2,000.01, one cent over the limit.
+    az_tanf_resources_eligible: false
+    az_tanf: 0
+
+- name: A parcel within the good-faith sale exclusion contributes no equity.
+  period: 2026-01
+  input:
+    <<: *equity_family
+    spm_units:
+      family:
+        members: *equity_members
+        az_tanf_excluded_real_estate_equity: {"2026-01": 5_000}
+  output:
+    # $0 cash + ($5,000 − $5,000) = $0 in January. After the exclusion ends
+    # the still-owned parcel counts $5,000 > $2,000.
+    az_tanf_resources_eligible: {"2026-01": true, "2026-02": false}
+
+- name: An unrelated renter does not inherit the owner's property.
+  period: 2026-01
+  input:
+    people:
+      owner: {age: {2026: 40}}
+      renter: {age: {2026: 30}}
+    spm_units:
+      owner_unit:
+        members: [owner]
+        az_tanf_real_estate_equity: {"2026-01": 5_000}
+      renter_unit:
+        members: [renter]
+    households:
+      home:
+        members: [owner, renter]
+        state_code: {2026: AZ}
+        household_other_real_estate_equity: {2026: 5_000}
+  output:
+    # Owner $5,000 > $2,000. Renter $0 <= $2,000.
+    az_tanf_resources_eligible: [false, true]
+
+- name: Underwater property cannot offset cash.
+  period: 2026-01
+  input:
+    <<: *equity_family
+    people:
+      <<: *equity_family_people
+      parent:
+        <<: *equity_parent
+        bank_account_assets: {2026: 2_001}
+    households:
+      home:
+        <<: *equity_home
+        household_other_real_estate_equity: {2026: -100}
+  output:
+    # $2,001 + max(-$100, $0) = $2,001 > $2,000.
+    az_tanf_resources_eligible: false
+
+- name: Use monthly cash proceeds and equity after a sale.
+  period: 2026-01
+  input:
+    <<: *equity_family
+    spm_units:
+      family:
+        members: *equity_members
+        az_tanf_real_estate_equity: {"2026-01": 0, "2026-02": 0}
+        az_tanf_cash_assets: {"2026-01": 0, "2026-02": 5_000}
+  output:
+    # $0 in January during the exclusion. $5,000 cash after sale in February.
+    az_tanf_resources_eligible: {"2026-01": true, "2026-02": false}
