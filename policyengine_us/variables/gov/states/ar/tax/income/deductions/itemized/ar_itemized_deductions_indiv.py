@@ -9,6 +9,9 @@ class ar_itemized_deductions_indiv(Variable):
     definition_period = YEAR
     reference = (
         "https://www.dfa.arkansas.gov/wp-content/uploads/2022_AR3_ItemizedDeduction.pdf",
+        "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR3_ItemizedDeduction.pdf#page=1",
+        "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=22",
+        "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=12",
         "https://www.dfa.arkansas.gov/wp-content/uploads/2021_AR1000F_and_AR1000NR_Instructions.pdf#page=20",
     )
     defined_for = StateCode.AR
@@ -25,15 +28,19 @@ class ar_itemized_deductions_indiv(Variable):
         if disallowed_interest:
             unit_deds = unit_deds - add(person.tax_unit, period, disallowed_interest)
         person_agi = person("ar_agi_indiv", period)
-        total_agi = person.tax_unit.sum(person_agi)
+        is_head = person("is_tax_unit_head", period)
+        is_spouse = person("is_tax_unit_spouse", period)
+        head_agi = person.tax_unit.sum(where(is_head, person_agi, 0))
+        spouse_agi = person.tax_unit.sum(where(is_spouse, person_agi, 0))
+        total_agi = head_agi + spouse_agi
 
-        prorate = np.zeros_like(total_agi)
-        mask = total_agi > 0
-        prorate[mask] = person_agi[mask] / total_agi[mask]
-
-        # Round prorate to the nearest percent and then divide by 100
-        prorate = np.round(prorate * 100) / 100
-
-        # Dependents should always return 0 as ar_agi_indiv puts their
-        # income on a spouse's column
-        return unit_deds * prorate
+        # AR3 rounds the primary filer's AGI share to the nearest whole percent.
+        # Infer half-up ties from DFA's dollar-rounding example (instructions p. 12).
+        has_agi = total_agi > 0
+        head_share = np.zeros_like(total_agi)
+        head_percent = 100 * head_agi[has_agi] / total_agi[has_agi]
+        head_share[has_agi] = np.floor(head_percent + 0.5) / 100
+        head_deds = unit_deds * head_share
+        return where(
+            is_head, head_deds, where(is_spouse & has_agi, unit_deds - head_deds, 0)
+        )
