@@ -1,3 +1,10 @@
+## [2.172.0] - 2026-12-06
+
+### Added
+
+- Add New Jersey, Florida, and Colorado institutional pathways to the Medicaid LTSS financial-threshold eligibility screen.
+
+
 ## [2.171.3] - 2026-12-06
 
 ### Fixed
