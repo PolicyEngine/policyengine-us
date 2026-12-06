@@ -133,6 +133,9 @@ class medicaid_ltss_csra(Variable):
         connecticut = state == states.CT
         illinois = state == states.IL
         maine = state == states.ME
+        new_hampshire = state == states.NH
+        vermont = state == states.VT
+        hawaii = state == states.HI
         floor = select(
             [
                 (state == states.TX)
@@ -162,7 +165,8 @@ class medicaid_ltss_csra(Variable):
                 | utah
                 | montana
                 | north_dakota
-                | missouri,
+                | missouri
+                | new_hampshire,
                 state == states.DE,
                 washington,
                 south_carolina,
@@ -356,6 +360,15 @@ class medicaid_ltss_csra(Variable):
         me_pre_1989 = maine & person(
             "me_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
         )
+        nh_pre_1989 = new_hampshire & person(
+            "nh_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        vt_pre_1989 = vermont & person(
+            "vt_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        hi_pre_1989 = hawaii & person(
+            "hi_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
         start_year = person(
             "wa_medicaid_ltss_most_recent_institutionalization_start_year", period
         )
@@ -521,12 +534,23 @@ class medicaid_ltss_csra(Variable):
                 | mo_pre_1989
                 | ct_pre_1989
                 | il_pre_1989
-                | me_pre_1989,
-                # Minn. Stat. § 256B.059 subd. 3; 10-144 C.M.R. ch. 332 § 14-4.3:
+                | me_pre_1989
+                | nh_pre_1989
+                | vt_pre_1989
+                | hi_pre_1989,
+                # Minn. Stat. § 256B.059 subd. 3; 10-144 C.M.R. ch. 332 § 14-4.3;
+                # VT HBEE § 29.04; HAR § 17-1725.1-31:
                 # flat federal maximum CSRA ($162,660 in 2026)
-                florida | georgia | alaska | mississippi | wyoming | minnesota | maine,
+                florida
+                | georgia
+                | alaska
+                | mississippi
+                | wyoming
+                | minnesota
+                | maine
+                | vermont
+                | hawaii,
                 # Candidate: us-ma:medicaid-ltss-csra-unindexed-regulation
-                # 130 CMR 520.016(B)(2): Massachusetts CSRA is the lesser of
                 # Massachusetts (130 CMR 520.016(B)(2)(a) & 42 U.S.C.
                 # § 1396r-5(f)(2)(A)(i)): CSRA equals 100% of combined
                 # snapshot assets clamped between the federal statutory
@@ -605,6 +629,9 @@ class medicaid_ltss_csra(Variable):
             | connecticut
             | illinois
             | maine
+            | new_hampshire
+            | vermont
+            | hawaii
         )
         valid_onset = (
             (start_year >= 1)

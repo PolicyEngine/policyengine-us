@@ -11,6 +11,7 @@ from policyengine_core.simulations.simulation_builder import SimulationBuilder
 
 _IN_BUILDER_LOAD = ContextVar("ltss_mn_in_builder_load", default=False)
 _IN_INVALIDATION = ContextVar("ltss_mn_in_invalidation", default=False)
+_LTSS_RATE_SEQ = 0
 
 PRECISION_RESIDUAL_MAP = {
     "medicaid_ltss_reported_gross_unearned_income": (
@@ -40,6 +41,9 @@ PRECISION_RESIDUAL_MAP = {
     ),
     "medicaid_ltss_incurred_facility_care_expenses": (
         "medicaid_ltss_incurred_facility_care_expenses_precision_residual"
+    ),
+    "nh_medicaid_ltss_prior_unused_medical_expenses": (
+        "nh_medicaid_ltss_prior_unused_medical_expenses_precision_residual"
     ),
     "medicaid_ltss_excluded_non_income": (
         "medicaid_ltss_excluded_non_income_precision_residual"
@@ -1637,6 +1641,26 @@ def preprocess_ltss_mn_situation(
 
 def install_ltss_mn_input_hooks():
     """Capture float64-minus-float32 precision residuals on post-build set_input calls."""
+    from policyengine_core.simulations import Simulation as _CoreSimBr
+
+    _orig_get_branch = getattr(_CoreSimBr, "get_branch", None)
+    if callable(_orig_get_branch) and not getattr(
+        _orig_get_branch, "_stamps_ltss_rate_seq", False
+    ):
+
+        @wraps(_orig_get_branch)
+        def _wrapped_get_branch(self, *args, **kwargs):
+            br = _orig_get_branch(self, *args, **kwargs)
+            if br is not None:
+                _br_nm = getattr(br, "branch_name", None)
+                if getattr(br, "_ltss_rate_branch_owner", None) != _br_nm:
+                    br._ltss_rate_branch_seq = _LTSS_RATE_SEQ
+                    br._ltss_rate_branch_owner = _br_nm
+            return br
+
+        _wrapped_get_branch._stamps_ltss_rate_seq = True
+        _CoreSimBr.get_branch = _wrapped_get_branch
+
     build_from_entities = SimulationBuilder.build_from_entities
     if not getattr(build_from_entities, "_tracks_ltss_mn_builder_load", False):
 
@@ -1885,6 +1909,37 @@ def install_ltss_mn_input_hooks():
         m_var = _ALL_MARKER_MAP.get(var_name)
         in_builder = _IN_BUILDER_LOAD.get()
         sim = getattr(holder, "simulation", None)
+        if (
+            not in_builder
+            and not _IN_INVALIDATION.get()
+            and var_name == "nh_medicaid_ltss_monthly_facility_rate"
+            and sim is not None
+        ):
+            try:
+                _p_rt = (
+                    period
+                    if isinstance(period, pe_periods.Period)
+                    else pe_periods.period(period)
+                )
+                # Store copy-on-write on the simulation keyed by (branch_name, period)
+                # mapped to a tuple of monotonic write sequences so parent runtime writes
+                # made AFTER a branch was created never leak into pre-existing branches,
+                # while a second parent write never erases an earlier pre-branch write
+                # that the branch already inherited.
+                global _LTSS_RATE_SEQ
+                _LTSS_RATE_SEQ += 1
+                _prev_rt = getattr(sim, "_ltss_runtime_rate_periods", None)
+                _new_rt = dict(_prev_rt) if isinstance(_prev_rt, dict) else {}
+                _existing_seqs = _new_rt.get((branch_name, _p_rt))
+                if isinstance(_existing_seqs, tuple):
+                    _new_rt[(branch_name, _p_rt)] = _existing_seqs + (_LTSS_RATE_SEQ,)
+                elif _existing_seqs is not None:
+                    _new_rt[(branch_name, _p_rt)] = (_existing_seqs, _LTSS_RATE_SEQ)
+                else:
+                    _new_rt[(branch_name, _p_rt)] = (_LTSS_RATE_SEQ,)
+                sim._ltss_runtime_rate_periods = _new_rt
+            except Exception:
+                pass
         ltss_active = (
             sim is not None
             and not in_builder

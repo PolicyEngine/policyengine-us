@@ -804,7 +804,8 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.NE)
             | (state == states.UT)
             | (state == states.ND)
-            | (state == states.MN),
+            | (state == states.MN)
+            | (state == states.HI),
             mi_wi_cal_age,
             ltss_month_age,
         )
@@ -897,6 +898,9 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.CT)
             | (state == states.IL)
             | (state == states.ME)
+            | (state == states.NH)
+            | (state == states.VT)
+            | (state == states.HI)
         )
         ssi_aged_thr_top = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
         b9_monthly_elder_ok = ltss_age_supplied & (b9_elder_age >= ssi_aged_thr_top)
@@ -1163,6 +1167,9 @@ class medicaid_ltss_financial_pathway(Variable):
                 | (state == states.CT)
                 | (state == states.IL)
                 | (state == states.ME)
+                | (state == states.NH)
+                | (state == states.VT)
+                | (state == states.HI)
             ) & ssdi_active_in_period(person, period)
             b9_computed_disabled = (
                 b9_meets_dis & ~b9_engaged_in_sga
@@ -1427,6 +1434,8 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.CT)
                         | (state == states.IL)
                         | (state == states.ME)
+                        | (state == states.VT)
+                        | (state == states.HI)
                     )
                     & (assistance_unit_size == 2)
                     & (~mo_has_cs)
@@ -1464,6 +1473,9 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.CT)
                         | (state == states.IL)
                         | (state == states.ME)
+                        | (state == states.NH)
+                        | (state == states.VT)
+                        | (state == states.HI)
                     )
                     & institutional
                 )
@@ -2660,6 +2672,323 @@ class medicaid_ltss_financial_pathway(Variable):
         # .1320; ABD 013), and North Dakota (N.D. Admin. Code §§ 75-02-02.1-38.1,
         # -40, -41.1) have no 300% special income cap; all modeled institutional
         # applicants route directly to INSTITUTIONAL_MEDICALLY_NEEDY.
+        # Hawaii Mandatory Categorically Needy (HAR § 17-1719-11.1(a)(1),
+        # 42 C.F.R. § 435.121(e)(5), (f)) & Optional Categorically Needy
+        # (100% HI FPL, HAR § 17-1719-11.1(a)(3), HAR §§ 17-1724.1-53,
+        # -56(6)-(8), 42 U.S.C. §§ 1382a(b)(4)(A) & 1396a(r)(2)(A),
+        # HI-19-0001 pp. 12, 20): aged >= 65 (in the eligibility month) or
+        # disabled applicants whose whole-dollar floored net income is <= the
+        # OCN standard ($1,500 Jan 1-12 / $1,530 eff. Jan 13, 2026 ind;
+        # $2,027 / $2,075 couple, using the more advantageous of joint vs.
+        # separate treatment for same-room couples), AND aged, blind, or
+        # disabled individuals receiving or eligible for SSI/SSP (excluding
+        # SSI/SSP cash per 42 C.F.R. § 435.121(f)) whose net income is <= the
+        # SSI FBR — or whose net income exceeds the SSI FBR ($994 ind / $1,491
+        # couple) but is met through a positive 42 C.F.R. § 435.121(e)(5), (f)
+        # categorical spenddown via incurred care/medical expenses for SSI/SSP
+        # beneficiaries and their eligible ABD spouses — qualify under
+        # Categorically Needy (SPECIAL_INCOME); remaining over-standard or
+        # non-SSI/SSP blind-only applicants route to INSTITUTIONAL_MEDICALLY_NEEDY.
+        hi_ocn_qualifies_pw = np.zeros(person.count, dtype=bool)
+        if np.any((state == states.HI) & institutional):
+            from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.is_medicaid_ltss_income_eligible import (
+                compute_hi_ltss_net_and_ocn64,
+            )
+
+            _hi_pw_res = compute_hi_ltss_net_and_ocn64(person, period, parameters)
+            hi_ocn_qualifies_pw = (
+                (state == states.HI) & institutional & _hi_pw_res["hi_ocn_ok"]
+            )
+        # Vermont HBEE § 29.04(d)(4): group-of-2 couple budget is OPTIONAL
+        # ("if it works to their advantage"); use coherent couple-level helper
+        # so pathway, income, and resources agree without double-counting
+        # aggregate medicaid_ltss_countable_income.
+        vt_eff_pw_inc64 = pathway_income64
+        vt_eff_sp_lim64 = special_limit64
+        if np.any((state == states.VT) & institutional):
+            from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.is_medicaid_ltss_income_eligible import (
+                compute_vt_couple_budgets64,
+            )
+
+            _vt_pw_b = compute_vt_couple_budgets64(
+                person, period, parameters, include_mmmna=False
+            )
+            vt_eff_pw_inc64 = np.where(
+                state == states.VT, _vt_pw_b["vt_eff_gross64"], pathway_income64
+            )
+            vt_eff_sp_lim64 = np.where(
+                state == states.VT,
+                _vt_pw_b["vt_eff_special_limit64"],
+                special_limit64,
+            )
+        pathway_income64 = vt_eff_pw_inc64
+        special_limit64 = vt_eff_sp_lim64
+        # New Hampshire 6-month in-and-out continuation (offset > 0): carry
+        # prior unearned and earned streams separately into `period` when a
+        # peer in the same simulation populates only one stream at `period`,
+        # so pathway routing stays coherent with the 6-month MN budget.
+        if np.any((state == states.NH) & institutional):
+            _nh_pw_6m = (
+                (state == states.NH)
+                & institutional
+                & np.asarray(
+                    person("nh_medicaid_ltss_elects_six_month_in_and_out", period),
+                    dtype=bool,
+                )
+            )
+            if np.any(_nh_pw_6m):
+                _nh_pw_off = np.clip(
+                    np.asarray(
+                        person(
+                            "nh_medicaid_ltss_in_and_out_budget_start_offset", period
+                        ),
+                        dtype=int,
+                    ),
+                    0,
+                    5,
+                )
+                for _nh_ov in sorted({int(o) for o in _nh_pw_off[_nh_pw_6m] if o > 0}):
+                    _nh_om = _nh_pw_6m & (_nh_pw_off == _nh_ov)
+                    _nh_ws = period.offset(-_nh_ov, "month")
+                    _lu = np.zeros(person.count, dtype=np.float64)
+                    _hu = np.zeros(person.count, dtype=bool)
+                    _hu_exp = np.zeros(person.count, dtype=bool)
+                    _lu_is_agg = np.zeros(person.count, dtype=bool)
+                    _le = np.zeros(person.count, dtype=np.float64)
+                    _he = np.zeros(person.count, dtype=bool)
+                    _he_exp = np.zeros(person.count, dtype=bool)
+                    _nh_sim_pw = getattr(person, "simulation", None)
+                    _nh_bn_pw = getattr(_nh_sim_pw, "branch_name", "default")
+
+                    def _nh_pw_rec_cents(arr_in):
+                        a32 = np.asarray(arr_in, dtype=np.float32)
+                        a64 = a32.astype(np.float64)
+                        r2 = np.round(a64, 2)
+                        hulp = 0.5 * np.spacing(np.abs(a32)).astype(np.float64)
+                        return np.where(
+                            (hulp < 0.005) & (np.abs(a64 - r2) <= hulp * 1.01),
+                            r2,
+                            a64,
+                        )
+
+                    def _nh_pw_with_res(v_n, r_n, p_o):
+                        raw_v = np.asarray(person(v_n, p_o), dtype=np.float32)
+                        raw_r = np.asarray(person(r_n, p_o), dtype=np.float32)
+                        return np.where(
+                            raw_r != 0.0,
+                            raw_v.astype(np.float64) + raw_r.astype(np.float64),
+                            _nh_pw_rec_cents(raw_v),
+                        )
+
+                    for _k in range(_nh_ov + 1):
+                        _kp = _nh_ws.offset(_k, "month")
+                        _ru = np.asarray(
+                            person("medicaid_ltss_reported_gross_unearned_income", _kp),
+                            dtype=np.float64,
+                        )
+                        _re = np.asarray(
+                            person("medicaid_ltss_reported_gross_earned_income", _kp),
+                            dtype=np.float64,
+                        )
+                        _gu_ov = np.asarray(
+                            person("medicaid_ltss_gross_unearned_income_override", _kp),
+                            dtype=np.float64,
+                        )
+                        _ge_ov = np.asarray(
+                            person("medicaid_ltss_gross_earned_income_override", _kp),
+                            dtype=np.float64,
+                        )
+                        _gu = np.maximum(
+                            _nh_pw_rec_cents(
+                                person("medicaid_ltss_gross_unearned_income", _kp)
+                            ),
+                            0.0,
+                        )
+                        _ge = np.maximum(
+                            _nh_pw_rec_cents(
+                                person("medicaid_ltss_gross_earned_income", _kp)
+                            ),
+                            0.0,
+                        )
+                        if np.any(_gu_ov >= 0.0):
+                            _gu_ov_64 = _nh_pw_with_res(
+                                "medicaid_ltss_gross_unearned_income_override",
+                                "medicaid_ltss_gross_unearned_income_override_precision_residual",
+                                _kp,
+                            )
+                            _gu = np.where(
+                                _gu_ov >= 0.0, np.maximum(_gu_ov_64, 0.0), _gu
+                            )
+                        elif np.any(_ru != -1.0):
+                            _ru_64 = _nh_pw_with_res(
+                                "medicaid_ltss_reported_gross_unearned_income",
+                                "medicaid_ltss_reported_gross_unearned_income_precision_residual",
+                                _kp,
+                            )
+                            _gu = np.where(_ru != -1.0, np.maximum(_ru_64, 0.0), _gu)
+                        if np.any(_ge_ov >= 0.0):
+                            _ge_ov_64 = _nh_pw_with_res(
+                                "medicaid_ltss_gross_earned_income_override",
+                                "medicaid_ltss_gross_earned_income_override_precision_residual",
+                                _kp,
+                            )
+                            _ge = np.where(
+                                _ge_ov >= 0.0, np.maximum(_ge_ov_64, 0.0), _ge
+                            )
+                        elif np.any(_re != -1.0):
+                            _re_64 = _nh_pw_with_res(
+                                "medicaid_ltss_reported_gross_earned_income",
+                                "medicaid_ltss_reported_gross_earned_income_precision_residual",
+                                _kp,
+                            )
+                            _ge = np.where(_re != -1.0, np.maximum(_re_64, 0.0), _ge)
+                        # Batch 15 R6 P1 #2: Track aggregate countable-income
+                        # inputs and overrides at every month `_kp` in the
+                        # 6-month window so an August $2,500 aggregate update
+                        # carries forward into September instead of reverting
+                        # to July's $8,000 when a peer reports September income.
+                        _agg_k_has = np.zeros(person.count, dtype=bool)
+                        _agg_k_val = np.zeros(person.count, dtype=np.float64)
+                        _ind_ov_k = np.asarray(
+                            person(
+                                "medicaid_ltss_individual_countable_income_override",
+                                _kp,
+                            ),
+                            dtype=np.float64,
+                        )
+                        _ci_ov_k = np.asarray(
+                            person("medicaid_ltss_countable_income_override", _kp),
+                            dtype=np.float64,
+                        )
+                        if _nh_sim_pw is not None:
+                            for _v_agk, _r_agk, _mk_agk in (
+                                (
+                                    "medicaid_ltss_individual_countable_income",
+                                    "medicaid_ltss_individual_countable_income_precision_residual",
+                                    "medicaid_ltss_individual_countable_income_explicit_marker",
+                                ),
+                                (
+                                    "medicaid_ltss_countable_income",
+                                    "medicaid_ltss_countable_income_precision_residual",
+                                    "medicaid_ltss_countable_income_explicit_marker",
+                                ),
+                            ):
+                                _vh_agk = person.get_holder(_v_agk)
+                                if (
+                                    _vh_agk is not None
+                                    and _kp
+                                    in _vh_agk.get_input_periods(branch_name=_nh_bn_pw)
+                                ):
+                                    _mkak = np.asarray(person(_mk_agk, _kp), dtype=bool)
+                                    _use_agk = (
+                                        _mkak
+                                        if np.any(_mkak)
+                                        else np.ones(person.count, dtype=bool)
+                                    )
+                                    _v_agk_arr = np.maximum(
+                                        _nh_pw_with_res(_v_agk, _r_agk, _kp),
+                                        0.0,
+                                    )
+                                    _agg_k_val = np.where(
+                                        _use_agk, _v_agk_arr, _agg_k_val
+                                    )
+                                    _agg_k_has = _agg_k_has | _use_agk
+                        if np.any(_ind_ov_k >= 0.0):
+                            _ind_ov_64 = _nh_pw_with_res(
+                                "medicaid_ltss_individual_countable_income_override",
+                                "medicaid_ltss_individual_countable_income_precision_residual",
+                                _kp,
+                            )
+                            _agg_k_val = np.where(
+                                _ind_ov_k >= 0.0,
+                                np.maximum(_ind_ov_64, 0.0),
+                                _agg_k_val,
+                            )
+                            _agg_k_has = _agg_k_has | (_ind_ov_k >= 0.0)
+                        if np.any(_ci_ov_k >= 0.0):
+                            _ci_ov_64 = _nh_pw_with_res(
+                                "medicaid_ltss_countable_income_override",
+                                "medicaid_ltss_countable_income_override_precision_residual",
+                                _kp,
+                            )
+                            _agg_k_val = np.where(
+                                _ci_ov_k >= 0.0,
+                                np.maximum(_ci_ov_64, 0.0),
+                                _agg_k_val,
+                            )
+                            _agg_k_has = _agg_k_has | (_ci_ov_k >= 0.0)
+                        # Batch 15 R10 P1 #1: Distinguish explicit monthly
+                        # reported/override streams from passive/annual
+                        # fallbacks so an earlier explicit monthly wage or
+                        # unearned report is never overwritten by the annual
+                        # fallback when a peer updates the later month.
+                        _ku_exp = (_ru != -1.0) | (_gu_ov >= 0.0)
+                        _ke_exp = (_re != -1.0) | (_ge_ov >= 0.0)
+                        _ku = _ku_exp | ((~_hu_exp) & (_gu > 0.0))
+                        _ke = _ke_exp | ((~_he_exp) & (_ge > 0.0))
+                        # Batch 15 R7/R8 P1 #2: When an aggregate override and
+                        # explicit stream(s) coexist in the same month, split
+                        # the aggregate across unearned and earned: if earned is
+                        # explicit, keep min(_ge, agg) as earned; else if
+                        # unearned is explicit, keep min(_gu, agg) as unearned
+                        # and carry the residual (e.g. annual wages) as earned.
+                        _agg_u = np.where(
+                            _ke,
+                            np.maximum(_agg_k_val - _ge, 0.0),
+                            np.where(
+                                _ku,
+                                np.minimum(_gu, _agg_k_val),
+                                _agg_k_val,
+                            ),
+                        )
+                        _agg_e = np.where(
+                            _ke,
+                            np.minimum(_ge, _agg_k_val),
+                            np.where(
+                                _ku,
+                                np.maximum(_agg_k_val - _gu, 0.0),
+                                0.0,
+                            ),
+                        )
+                        _lu = np.where(_agg_k_has, _agg_u, np.where(_ku, _gu, _lu))
+                        _lu_is_agg = np.where(
+                            _agg_k_has, True, np.where(_ku, False, _lu_is_agg)
+                        )
+                        _hu = _hu | _ku | _agg_k_has
+                        _hu_exp = _hu_exp | _ku_exp | _agg_k_has
+                        _le = np.where(_agg_k_has, _agg_e, np.where(_ke, _ge, _le))
+                        _he = _he | _ke | _agg_k_has
+                        _he_exp = _he_exp | _ke_exp | _agg_k_has
+                    # Batch 15 R8/R10 P1 #2: Deduct federally excluded
+                    # non-income receipts (Pub. L. 103-286, 38 U.S.C. § 5503(d))
+                    # and VA Aid & Attendance in the projected month ONLY when
+                    # carrying raw gross unearned income — never deduct a
+                    # second time from a carried aggregate countable total.
+                    _nh_cur_excl_u = _nh_pw_rec_cents(
+                        max_(person("medicaid_ltss_excluded_non_income", period), 0)
+                    ) + _nh_pw_rec_cents(
+                        max_(
+                            person(
+                                "medicaid_ltss_va_aid_and_attendance_income", period
+                            ),
+                            0,
+                        )
+                    )
+                    _nh_eff_u = np.where(
+                        _hu,
+                        np.maximum(
+                            _lu - np.where(_lu_is_agg, 0.0, _nh_cur_excl_u), 0.0
+                        ),
+                        0.0,
+                    )
+                    _nh_eff_gross = _nh_eff_u + np.where(_he, _le, 0.0)
+                    _nh_has_cur_agg = _agg_k_has
+                    _nh_missing_cur = (~_nh_has_cur_agg) & (
+                        ((~_ku_exp) & _hu) | ((~_ke_exp) & _he)
+                    )
+                    pathway_income64 = np.where(
+                        _nh_om & _nh_missing_cur, _nh_eff_gross, pathway_income64
+                    )
         pure_mn_only_state = (
             (state == states.NC)
             | (state == states.NE)
@@ -2670,6 +2999,7 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.MN)
             | (state == states.MO)
             | (state == states.IL)
+            | ((state == states.HI) & (~hi_ocn_qualifies_pw))
         )
         # Maine Part 17 exclusions (me_medicaid_ltss_excluded_income and
         # single-month medicaid_ltss_state_local_needs_based_assistance) apply
@@ -2792,11 +3122,12 @@ class medicaid_ltss_financial_pathway(Variable):
             & ~wi_under21_unmodeled_mn
             & ~pure_mn_only_state
             & ~md_exceeds_cn_res
-            & (ri_ssi_protected | under_special_cap)
+            & (ri_ssi_protected | hi_ocn_qualifies_pw | under_special_cap)
         )
         mn_medically_needy = (
             medically_needy_modeled_setting
             & ~ri_ssi_protected
+            & ~hi_ocn_qualifies_pw
             & ~wi_under21_unmodeled_mn
             & ~la_unmodeled_mn
             & (pure_mn_only_state | (~under_special_cap) | md_exceeds_cn_res)
