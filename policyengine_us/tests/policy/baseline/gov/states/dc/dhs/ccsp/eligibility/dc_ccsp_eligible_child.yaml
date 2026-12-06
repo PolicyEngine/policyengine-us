@@ -52,3 +52,73 @@
     state_code: DC
   output:
     dc_ccsp_eligible_child: false
+
+- name: An approved 13-year-old qualifies in the first modeled year.
+  period: 2020-01
+  input:
+    state_code: {2020: DC}
+    monthly_age: 13
+    is_tax_unit_dependent: {2020: true}
+    dc_ccsp_immigration_status_eligible_person: true
+    dc_ccsp_child_in_approved_period: true
+  output:
+    # The FFY 2019–2021 plan protects this child, who is below 13 + 1.
+    dc_ccsp_eligible_child: true
+
+- name: A child aged 13.5 stays eligible in September and October 2024.
+  period: 2024-10
+  input:
+    state_code:
+      2024: DC
+    monthly_age: {2024-09: 13.5, 2024-10: 13.5}
+    is_tax_unit_dependent:
+      2024: true
+    dc_ccsp_immigration_status_eligible_person:
+      2024-09: true
+      2024-10: true
+    dc_ccsp_child_in_approved_period: {2024-09: true, 2024-10: true}
+  output:
+    # An enrolled child aged 13.5 is above the initial limit of 13
+    # and below the continued eligibility limit of 14.
+    dc_ccsp_eligible_child:
+      2024-09: true
+      2024-10: true
+
+- name: Children reach the published DC termination cutoffs at age 14 or 20.
+  period: 2026-02
+  input:
+    people:
+      parent:
+        monthly_age: {2026-01: 30, 2026-02: 30}
+        is_tax_unit_dependent: {2026: false}
+      ordinary:
+        monthly_age: {2026-01: 13.99, 2026-02: 14}
+        is_tax_unit_dependent: {2026: true}
+        dc_ccsp_child_in_approved_period: {2026-01: true, 2026-02: true}
+      disabled:
+        monthly_age: {2026-01: 19.5, 2026-02: 20}
+        is_tax_unit_dependent: {2026: true}
+        is_disabled: {2026: true}
+        dc_ccsp_child_in_approved_period: {2026-01: true, 2026-02: true}
+    households:
+      household: {members: [parent, ordinary, disabled], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [parent, ordinary, disabled]}
+  output:
+    # The manual continues care below 13 + 1 and 19 + 1, respectively.
+    dc_ccsp_eligible_child:
+      2026-01: [false, true, true]
+      2026-02: [false, false, false]
+
+- name: Redetermination applies the initial age limit even while the family is enrolled.
+  period: 2026-02
+  input:
+    state_code: {2026: DC}
+    monthly_age: {2026-01: 13, 2026-02: 13}
+    is_tax_unit_dependent: {2026: true}
+    dc_ccsp_immigration_status_eligible_person: {2026-01: true, 2026-02: true}
+    dc_ccsp_enrolled: {2026-01: true, 2026-02: true}
+    dc_ccsp_child_in_approved_period: {2026-01: true, 2026-02: false}
+  output:
+    # At age 13 the child passes 13 < 14 in January and fails 13 < 13 in February.
+    dc_ccsp_eligible_child: {2026-01: true, 2026-02: false}
