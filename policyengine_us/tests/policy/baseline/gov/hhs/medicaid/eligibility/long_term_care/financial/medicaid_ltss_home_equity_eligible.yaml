@@ -613,3 +613,45 @@
           2026: WA
   output:
     medicaid_ltss_home_equity_eligible: [true, true, false]
+
+- name: Case 17, New Jersey and Colorado elect the $1,130,000 federal maximum home-equity cap and Florida elects the $752,000 federal minimum.
+  period: 2026-07
+  input:
+    people:
+      nj_at:
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_home_market_value: 1_130_000
+        medicaid_ltss_home_ownership_share: 1
+      nj_over:
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_home_market_value: 1_130_001
+        medicaid_ltss_home_ownership_share: 1
+      fl_at:
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      fl_over:
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      co_at:
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_home_market_value: 1_130_000
+        medicaid_ltss_home_ownership_share: 1
+      co_over:
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_home_market_value: 1_130_001
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [nj_at]}
+      m2: {members: [nj_over]}
+      m3: {members: [fl_at]}
+      m4: {members: [fl_over]}
+      m5: {members: [co_at]}
+      m6: {members: [co_over]}
+    households:
+      h_nj: {members: [nj_at, nj_over], state_code: {2026: NJ}}
+      h_fl: {members: [fl_at, fl_over], state_code: {2026: FL}}
+      h_co: {members: [co_at, co_over], state_code: {2026: CO}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, false, true, false]

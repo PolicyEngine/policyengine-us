@@ -22,7 +22,10 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         "Washington covers nursing facility services for the medically "
         "needy, so 42 USC 1396p(d)(4)(B)(iii) gives it no qualified income "
         "trust exception. WAC 182-513-1340 lists no trust deposit among "
-        "its exclusions, so deposits leave Washington income unchanged."
+        "its exclusions, so deposits leave Washington income unchanged. "
+        "Colorado restricts Income Trust funding to monthly unearned "
+        "income under C.R.S. § 15-14-412.7(3), so purported earned-income "
+        "deposits leave Colorado earned income unchanged."
     )
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/f-6800-qualified-income-trust",
@@ -30,14 +33,18 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         "https://www.law.cornell.edu/uscode/text/42/1396p#d_4_B",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1395",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1340",
+        "https://olls.info/crs/crs2026-title-15.htm",
     )
 
     def formula(person, period, parameters):
         income = max_(person("medicaid_ltss_gross_earned_income", period), 0)
-        deposits = min_(
-            max_(person("medicaid_ltss_earned_income_deposited_to_qit", period), 0),
-            income,
+        raw_deposits = max_(
+            person("medicaid_ltss_earned_income_deposited_to_qit", period), 0
         )
+        exempt_deposits = max_(
+            person("medicaid_ltss_exempt_earned_income_deposited_to_qit", period), 0
+        )
+        deposits = min_(max_(raw_deposits - exempt_deposits, 0), income)
         covered = min_(
             max_(person("medicaid_ltss_qit_covered_earned_income", period), 0),
             income,
@@ -56,8 +63,9 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
             "tx_medicaid_ltss_qit_opening_month_deposit_invalid", period
         )
         state = person.household("state_code", period)
+        states = state.possible_values
         return where(
-            invalid_opening_deposit | (state == state.possible_values.WA),
+            invalid_opening_deposit | (state == states.WA) | (state == states.CO),
             income,
             max_(income - deposits - additional_exclusion, 0),
         )

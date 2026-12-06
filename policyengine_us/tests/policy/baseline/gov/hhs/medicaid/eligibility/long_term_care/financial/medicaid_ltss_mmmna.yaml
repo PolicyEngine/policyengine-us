@@ -387,3 +387,77 @@
   output:
     # 2_643.75 + (1_000 - 793.125) = 2_850.625; Case 6 gives 2_893.5 for July.
     medicaid_ltss_mmmna: 2_850.625
+
+- name: Case 10, New Jersey, Florida, and Colorado use the federal MMMNA statutory arithmetic in January 2026 and July 2026.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      nj_jan_base:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+      fl_jan_shelter:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+      co_jan_cap:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 3_000
+    marital_units:
+      m1: {members: [nj_jan_base]}
+      m2: {members: [fl_jan_shelter]}
+      m3: {members: [co_jan_cap]}
+    households:
+      h_nj: {members: [nj_jan_base], state_code: {2026: NJ}}
+      h_fl: {members: [fl_jan_shelter], state_code: {2026: FL}}
+      h_co: {members: [co_jan_cap], state_code: {2026: CO}}
+  output:
+    medicaid_ltss_mmmna: [2_643.75, 2_850.625, 4_066.5]
+
+- name: Case 11, New Jersey, Florida, and Colorado use the July 2026 federal MMMNA minimum and shelter threshold.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      nj_jul_base:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+      fl_jul_shelter:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+      co_jul_cap:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 3_000
+    marital_units:
+      m1: {members: [nj_jul_base]}
+      m2: {members: [fl_jul_shelter]}
+      m3: {members: [co_jul_cap]}
+    households:
+      h_nj: {members: [nj_jul_base], state_code: {2026: NJ}}
+      h_fl: {members: [fl_jul_shelter], state_code: {2026: FL}}
+      h_co: {members: [co_jul_cap], state_code: {2026: CO}}
+  output:
+    medicaid_ltss_mmmna: [2_705, 2_893.5, 4_066.5]
