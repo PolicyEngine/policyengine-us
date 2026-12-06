@@ -14,6 +14,11 @@ class fl_sr_smi(Variable):
         "https://flrules.elaws.us/fac/6m-4.200",
     )
 
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Keep the precision of the size-adjusted SMI for the eligibility limit.
+        self.dtype = np.dtype(np.float64)
+
     def formula(spm_unit, period, parameters):
         # The October 2025 sliding fee schedule uses the federal fiscal year 2026
         # state median income estimates. Pin the SMI to the federal fiscal year
