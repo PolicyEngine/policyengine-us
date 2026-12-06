@@ -21611,4 +21611,4 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
-  note: Pennsylvania statute 62 P.S. section 441.3 (enacted 2005 with explicit 'Notwithstanding any other provision of law' clause) governs over older unamended 55 Pa. Code section 181.14(d)(1); PolicyEngine US credits unused pre-budget unpaid bills only when incurred on or after the third month before the application/determination period.
+  note: Pennsylvania statute 62 P.S. section 441.3 (enacted 2005 with explicit 'Notwithstanding any other provision of law' clause) governs over older unamended 55 Pa. Code section 181.14(d)(1); PolicyEngine US credits unused pre-budget unpaid bills only when incurred on or after the first day of the third month before the month of application.

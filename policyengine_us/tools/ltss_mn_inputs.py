@@ -163,6 +163,7 @@ INVALIDATION_TRIGGER_VARS = (
         "pa_medicaid_ltss_mno_budget_months",
         "pa_medicaid_ltss_mno_budget_start_offset",
         "pa_medicaid_ltss_mno_shortened_budget_permitted",
+        "pa_medicaid_ltss_mno_health_insurance_premiums",
     }
 )
 
@@ -264,6 +265,8 @@ AGE_VAR = "age"
 AGE_MARKER_VAR = "medicaid_ltss_age_explicit_marker"
 BIRTH_YEAR_VAR = "birth_year"
 BIRTH_YEAR_MARKER_VAR = "medicaid_ltss_birth_year_explicit_marker"
+ABD_VAR = "is_ssi_aged_blind_disabled"
+ABD_MARKER_VAR = "medicaid_ltss_abd_explicit_marker"
 
 
 def _canon_period_str(p_val):
@@ -436,6 +439,7 @@ def preprocess_ltss_mn_situation(
                         PRIOR_ELIG_VAR,
                         AGE_VAR,
                         BIRTH_YEAR_VAR,
+                        ABD_VAR,
                     )
                     or (isinstance(ax_name, str) and "medicaid_ltss" in ax_name)
                 ):
@@ -451,6 +455,7 @@ def preprocess_ltss_mn_situation(
             PRIOR_ELIG_VAR,
             AGE_VAR,
             BIRTH_YEAR_VAR,
+            ABD_VAR,
         }
     )
     needs_copy = has_relevant_axis
@@ -684,6 +689,7 @@ def preprocess_ltss_mn_situation(
     for src_yr_var, mk_yr_var in (
         (AGE_VAR, AGE_MARKER_VAR),
         (BIRTH_YEAR_VAR, BIRTH_YEAR_MARKER_VAR),
+        (ABD_VAR, ABD_MARKER_VAR),
     ):
         yr_all_periods = set()
         yr_person_periods = {}
@@ -1879,6 +1885,21 @@ def install_ltss_mn_input_hooks():
                     )
                     set_input(bmk_holder, yr_by, np.ones(n_p, dtype=bool), branch_name)
             if (
+                var_name == ABD_VAR
+                and ABD_MARKER_VAR in sim.tax_benefit_system.variables
+            ):
+                abmk_holder = sim.get_holder(ABD_MARKER_VAR)
+                if not abmk_holder.variable.is_neutralized:
+                    n_p = sim.populations["person"].count
+                    yr_abd = (
+                        period_obj.this_year
+                        if hasattr(period_obj, "this_year")
+                        else period
+                    )
+                    set_input(
+                        abmk_holder, yr_abd, np.ones(n_p, dtype=bool), branch_name
+                    )
+            if (
                 var_name == COUNTABLE_INCOME_VAR
                 and arr64 is not None
                 and _is_2026_or_later(str(period_obj))
@@ -2035,6 +2056,8 @@ def install_ltss_mn_input_hooks():
                     companions.append(AGE_MARKER_VAR)
                 elif var_name == BIRTH_YEAR_VAR:
                     companions.append(BIRTH_YEAR_MARKER_VAR)
+                elif var_name == ABD_VAR:
+                    companions.append(ABD_MARKER_VAR)
                 sparse_comp = SPARSE_EXPLICIT_MARKER_MAP.get(var_name)
                 if sparse_comp is not None:
                     companions.append(sparse_comp)
@@ -2598,11 +2621,13 @@ def install_ltss_mn_input_hooks():
                                     anc_set_bits = np.zeros(
                                         np.asarray(bm_cur_s).shape, dtype=np.int64
                                     )
-                                    for a_sim_s, ab_s in anc_as:
-                                        # First check br_sim_s's own snapshotted holders
-                                        # at ancestor branch tag ab_s so post-fork edits
-                                        # on a live parent never corrupt the child's
-                                        # older pre-fork snapshot.
+                                    # Pass 1 (Batch 8 R43 P2 #9): exhaust br_sim_s's own
+                                    # snapshotted holders across ALL ancestor tags ab_s
+                                    # before consulting any live parent/middle branch, so
+                                    # nested branches always honor their own pre-fork
+                                    # snapshot rather than post-fork live edits.
+                                    _found_own_snap = False
+                                    for _a_sim_s, ab_s in anc_as:
                                         if _branch_owns_stored_array(
                                             br_own_set_h, bm_p_s, ab_s
                                         ):
@@ -2620,41 +2645,48 @@ def install_ltss_mn_input_hooks():
                                                     np.asarray(ab_bm, dtype=np.int64)
                                                     & SETTING_EXPLICIT_BIT
                                                 )
+                                            _found_own_snap = True
                                             break
-                                        a_set_h = (
-                                            a_sim_s.get_holder("medicaid_ltss_setting")
-                                            if a_sim_s is not None
-                                            else holder
-                                        )
-                                        a_bm_h = (
-                                            a_sim_s.get_holder(CARRY_SYNTH_BITMASK_VAR)
-                                            if a_sim_s is not None
-                                            else bm_del_h
-                                        )
-                                        if a_set_h is None:
-                                            a_set_h = holder
-                                        if a_bm_h is None:
-                                            a_bm_h = bm_del_h
-                                        if _branch_owns_stored_array(
-                                            a_set_h, bm_p_s, ab_s
-                                        ) or _branch_owns_stored_array(
-                                            holder, bm_p_s, ab_s
-                                        ):
-                                            ab_bm = a_bm_h._get_array_from_storage(
-                                                bm_p_s, ab_s
+                                    if not _found_own_snap:
+                                        for a_sim_s, ab_s in anc_as:
+                                            a_set_h = (
+                                                a_sim_s.get_holder(
+                                                    "medicaid_ltss_setting"
+                                                )
+                                                if a_sim_s is not None
+                                                else holder
                                             )
-                                            if ab_bm is None:
-                                                ab_bm = (
-                                                    bm_del_h._get_array_from_storage(
+                                            a_bm_h = (
+                                                a_sim_s.get_holder(
+                                                    CARRY_SYNTH_BITMASK_VAR
+                                                )
+                                                if a_sim_s is not None
+                                                else bm_del_h
+                                            )
+                                            if a_set_h is None:
+                                                a_set_h = holder
+                                            if a_bm_h is None:
+                                                a_bm_h = bm_del_h
+                                            if _branch_owns_stored_array(
+                                                a_set_h, bm_p_s, ab_s
+                                            ) or _branch_owns_stored_array(
+                                                holder, bm_p_s, ab_s
+                                            ):
+                                                ab_bm = a_bm_h._get_array_from_storage(
+                                                    bm_p_s, ab_s
+                                                )
+                                                if ab_bm is None:
+                                                    ab_bm = bm_del_h._get_array_from_storage(
                                                         bm_p_s, ab_s
                                                     )
-                                                )
-                                            if ab_bm is not None:
-                                                anc_set_bits = (
-                                                    np.asarray(ab_bm, dtype=np.int64)
-                                                    & SETTING_EXPLICIT_BIT
-                                                )
-                                            break
+                                                if ab_bm is not None:
+                                                    anc_set_bits = (
+                                                        np.asarray(
+                                                            ab_bm, dtype=np.int64
+                                                        )
+                                                        & SETTING_EXPLICIT_BIT
+                                                    )
+                                                break
                                     bm_new_s = (
                                         np.asarray(bm_cur_s, dtype=np.int64)
                                         & ~SETTING_EXPLICIT_BIT
