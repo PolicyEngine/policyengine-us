@@ -9,7 +9,13 @@ class il_ccap_table_b_applies(Variable):
     entity = SPMUnit
     definition_period = MONTH
     label = "Illinois CCAP Table B copayment applies"
-    documentation = "Whether the family copayment is assessed under Table B, which applies from September through May when every child in care is school age and approved for part-day care."
+    documentation = (
+        "Table B applies from September through May when every child in care "
+        "is school age and approved for part-day care. From September through "
+        "December, the school-age test uses September age. From January through "
+        "May, it uses age in the service month because prior-year age data may "
+        "be unavailable."
+    )
     defined_for = StateCode.IL
     reference = (
         "https://www.dhs.state.il.us/page.aspx?item=54862",
@@ -26,10 +32,8 @@ class il_ccap_table_b_applies(Variable):
         eligible_child = person("il_ccap_eligible_child", period)
         duration = person("il_ccap_care_duration", period)
         in_care = eligible_child & (duration != ILCCAPCareDuration.NONE)
-        # A school age child is age 5 to 13 and enrolled in school; the policy
-        # anchors the age at September of the school year, which the model
-        # approximates with the annual age.
-        age = person("monthly_age", period)
+        age_period = period.offset(int(min_(p.start_month - month, 0)), MONTH)
+        age = person("monthly_age", age_period)
         enrolled_in_school = person("is_in_k12_school", period.this_year)
         school_age = (
             (age >= p.school_age.minimum)
