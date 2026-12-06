@@ -4270,683 +4270,9 @@ def test_batch5_reformed_csra_not_bypassed_by_exact_snapshot():
 
 
 def _batch6_sim(situation=None, reform=None, **kwargs):
-    """Build a Simulation for Batch 4 tests using a shallow variable dict +
-    copy-on-write ParameterNode proxy during reform application so neither
-    variable-only nor parameter reforms repeat full 8,000-node parameter-tree
-    deep-cloning (cutting ~3.0s/reform to ~6ms with 100% isolation of global
-    `system`)."""
-    if reform is None or "tax_benefit_system" in kwargs or "dataset" in kwargs:
-        return Simulation(situation=situation, reform=reform, **kwargs)
-    import copy
-    from collections.abc import MutableMapping
-    from policyengine_core.parameters import ParameterNode
-    from policyengine_core.reforms import Reform as _CoreReform
-
-    reforms = reform if isinstance(reform, (tuple, list)) else (reform,)
-    if not all(isinstance(r, type) and issubclass(r, _CoreReform) for r in reforms):
-        return Simulation(situation=situation, reform=reform, **kwargs)
-
-    def _invalidate_cow_caches(node):
-        seen = set()
-        cur = node
-        while cur is not None and id(cur) not in seen:
-            seen.add(id(cur))
-            if hasattr(cur, "_at_instant_cache"):
-                cur._at_instant_cache = {}
-            if hasattr(cur, "_change_count"):
-                cur._change_count = getattr(cur, "_change_count", 0) + 1
-            if hasattr(cur, "set_modified"):
-                cur.set_modified()
-            cur = getattr(cur, "parent", None)
-
-    class _CowChildrenDict(MutableMapping):
-        __slots__ = ("_owner",)
-
-        def __init__(self, owner):
-            object.__setattr__(self, "_owner", owner)
-
-        def _cur_map(self):
-            owner = object.__getattribute__(self, "_owner")
-            cur = object.__getattribute__(owner, "_cloned") or object.__getattribute__(
-                owner, "_orig"
-            )
-            return cur.children
-
-        def __getitem__(self, key):
-            if key not in self._cur_map():
-                raise KeyError(key)
-            return object.__getattribute__(self, "_owner")._child(key)
-
-        def __iter__(self):
-            return iter(self._cur_map())
-
-        def __len__(self):
-            return len(self._cur_map())
-
-        def __contains__(self, key):
-            return key in self._cur_map()
-
-        def copy(self):
-            return {k: self[k] for k in self}
-
-        def __repr__(self):
-            return repr(dict(self.items()))
-
-        def __setitem__(self, key, value):
-            owner = object.__getattribute__(self, "_owner")
-            owner._install_child(key, value, "setitem")
-
-        def __delitem__(self, key):
-            if key not in self._cur_map():
-                raise KeyError(key)
-            owner = object.__getattribute__(self, "_owner")
-            c = owner._materialize()
-            c.children.pop(key, None)
-            old_p = object.__getattribute__(owner, "_child_proxies").pop(key, None)
-            if isinstance(old_p, _CowParamProxy):
-                object.__setattr__(old_p, "_parent", None)
-                object.__setattr__(old_p, "_key", None)
-                _cl_rm = object.__getattribute__(old_p, "_cloned")
-                if (
-                    _cl_rm is not None
-                    and hasattr(_cl_rm, "parent")
-                    and not any(_v is _cl_rm for _v in c.children.values())
-                ):
-                    _cl_rm.parent = None
-            if hasattr(c, "__dict__") and key in c.__dict__:
-                delattr(c, key)
-            _invalidate_cow_caches(c)
-
-        def pop(self, key, *args):
-            if len(args) > 1:
-                raise TypeError(
-                    f"pop expected at most 2 arguments, got {1 + len(args)}"
-                )
-            if key not in self:
-                if args:
-                    return args[0]
-                raise KeyError(key)
-            res = self[key]
-            del self[key]
-            return res
-
-        def popitem(self):
-            cur_m = self._cur_map()
-            if not cur_m:
-                raise KeyError("popitem(): dictionary is empty")
-            last_k = next(reversed(cur_m))
-            return last_k, self.pop(last_k)
-
-        def clear(self):
-            for k in list(self):
-                del self[k]
-
-    def _cow_clone_detached(orig):
-        if isinstance(orig, ParameterNode):
-            c = copy.copy(orig)
-            c.children = dict(orig.children)
-            if hasattr(orig, "metadata"):
-                c.metadata = copy.deepcopy(orig.metadata)
-            if hasattr(c, "_at_instant_cache"):
-                c._at_instant_cache = {}
-            if hasattr(c, "_change_count"):
-                c._change_count = getattr(orig, "_change_count", 0) + 1
-        elif hasattr(orig, "clone"):
-            c = orig.clone()
-            if hasattr(orig, "metadata"):
-                c.metadata = copy.deepcopy(orig.metadata)
-            if hasattr(c, "values_list"):
-                c.values_list = copy.deepcopy(c.values_list)
-            if hasattr(c, "brackets"):
-                for _br_c in c.brackets:
-                    if hasattr(_br_c, "metadata"):
-                        _br_c.metadata = copy.deepcopy(_br_c.metadata)
-                    _seen_sub = set()
-                    for _sub_k in (
-                        "amount",
-                        "threshold",
-                        "rate",
-                        "base",
-                        "average_rate",
-                    ):
-                        _sub_p = getattr(_br_c, _sub_k, None)
-                        if _sub_p is not None and id(_sub_p) not in _seen_sub:
-                            _seen_sub.add(id(_sub_p))
-                            if hasattr(_sub_p, "values_list"):
-                                _sub_p.values_list = copy.deepcopy(_sub_p.values_list)
-                            if hasattr(_sub_p, "metadata"):
-                                _sub_p.metadata = copy.deepcopy(_sub_p.metadata)
-                    for _sub_k, _sub_p in getattr(_br_c, "__dict__", {}).items():
-                        if (
-                            _sub_k == "parent"
-                            or _sub_p is None
-                            or id(_sub_p) in _seen_sub
-                        ):
-                            continue
-                        if hasattr(_sub_p, "values_list") or hasattr(
-                            _sub_p, "metadata"
-                        ):
-                            _seen_sub.add(id(_sub_p))
-                            if hasattr(_sub_p, "values_list"):
-                                _sub_p.values_list = copy.deepcopy(_sub_p.values_list)
-                            if hasattr(_sub_p, "metadata"):
-                                _sub_p.metadata = copy.deepcopy(_sub_p.metadata)
-            if hasattr(c, "_at_instant_cache"):
-                c._at_instant_cache = {}
-        else:
-            c = copy.deepcopy(orig)
-            if hasattr(c, "_at_instant_cache"):
-                c._at_instant_cache = {}
-        if hasattr(c, "parent"):
-            c.parent = None
-        return c
-
-    class _CowParamProxy(ParameterNode):
-        __slots__ = ("_orig", "_parent", "_key", "_cloned")
-
-        def __init__(self, orig, parent=None, key=None):
-            object.__setattr__(self, "_orig", orig)
-            object.__setattr__(self, "_parent", parent)
-            object.__setattr__(self, "_key", key)
-            object.__setattr__(self, "_cloned", None)
-            object.__setattr__(self, "_child_proxies", {})
-
-        def __getattribute__(self, name):
-            if name in (
-                "_orig",
-                "_parent",
-                "_key",
-                "_cloned",
-                "_child_proxies",
-                "_materialize",
-                "_install_child",
-                "_child",
-                "_walk",
-                "_replace_child",
-                "_link_child",
-                "add_child",
-                "attach_to_parent",
-                "get_child",
-                "get_descendant",
-                "get_descendants",
-                "__class__",
-                "__dict__",
-            ):
-                return object.__getattribute__(self, name)
-            if name == "parent":
-                return object.__getattribute__(self, "_parent")
-            if name == "children":
-                return _CowChildrenDict(self)
-            ch = object.__getattribute__(self, "_child")(name)
-            if ch is not None:
-                return ch
-            if name in (
-                "update",
-                "merge",
-                "delete",
-                "neutralize",
-                "update_from_dict",
-                "uprate_parameter",
-                "uprate_parameters",
-                "mark_as_modified",
-                "clear_parent_cache",
-                "propagate_units",
-                "propagate_uprating",
-                "metadata",
-                "values",
-                "brackets",
-                "values_list",
-            ):
-                return getattr(object.__getattribute__(self, "_materialize")(), name)
-            cur = object.__getattribute__(self, "_cloned") or object.__getattribute__(
-                self, "_orig"
-            )
-            return getattr(cur, name)
-
-        def _install_child(self, name, child, op):
-            c = self._materialize()
-            if isinstance(child, _CowParamProxy):
-                _anc = self
-                _is_anc = False
-                if op == "_replace_child":
-                    while _anc is not None:
-                        if _anc is child:
-                            _is_anc = True
-                            break
-                        _anc = (
-                            object.__getattribute__(_anc, "_parent")
-                            if isinstance(_anc, _CowParamProxy)
-                            else getattr(_anc, "parent", None)
-                        )
-                if _is_anc:
-                    raw = child._materialize()
-                    reuse_proxy = False
-                else:
-                    _cp = object.__getattribute__(child, "_parent")
-                    _ck = object.__getattribute__(child, "_key")
-                    if _cp is None or (_cp is self and _ck == name):
-                        raw = child._materialize()
-                        reuse_proxy = True
-                    elif _cp is self:
-                        raw = child._materialize()
-                        reuse_proxy = False
-                    else:
-                        raw = _cow_clone_detached(child._materialize())
-                        reuse_proxy = False
-            else:
-                if getattr(child, "parent", None) is not None:
-                    raw = _cow_clone_detached(child)
-                else:
-                    raw = child
-                reuse_proxy = False
-
-            if op == "setitem":
-                c.children[name] = raw
-                if hasattr(c, "__dict__") and name in c.__dict__:
-                    c.__dict__[name] = raw
-                if hasattr(raw, "parent") and getattr(raw, "parent", None) is None:
-                    raw.parent = c
-                res = None
-            elif op == "add_child":
-                res = c.add_child(name, raw)
-            elif op == "_replace_child":
-                res = c._replace_child(name, raw)
-            elif op == "_link_child":
-                res = c._link_child(name, raw)
-            else:
-                raise ValueError(f"Unsupported _install_child op: {op!r}")
-
-            cps = object.__getattribute__(self, "_child_proxies")
-            old_p = cps.get(name)
-            keep_p = child if reuse_proxy else None
-            if isinstance(old_p, _CowParamProxy) and old_p is not keep_p:
-                object.__setattr__(old_p, "_parent", None)
-                object.__setattr__(old_p, "_key", None)
-                _cl_old = object.__getattribute__(old_p, "_cloned")
-                if (
-                    _cl_old is not None
-                    and hasattr(_cl_old, "parent")
-                    and not any(_v is _cl_old for _v in c.children.values())
-                ):
-                    _cl_old.parent = None
-            if reuse_proxy:
-                object.__setattr__(child, "_parent", self)
-                object.__setattr__(child, "_key", name)
-                if hasattr(raw, "parent"):
-                    raw.parent = c
-                cps[name] = child
-            else:
-                proxy = _CowParamProxy(raw, self, name)
-                object.__setattr__(proxy, "_cloned", raw)
-                cps[name] = proxy
-            _invalidate_cow_caches(c)
-            return res
-
-        def _replace_child(self, name, new_child):
-            return self._install_child(name, new_child, "_replace_child")
-
-        def _link_child(self, name, child):
-            return self._install_child(name, child, "_link_child")
-
-        def add_child(self, name, child):
-            return self._install_child(name, child, "add_child")
-
-        def attach_to_parent(self, parent):
-            c = self._materialize()
-            raw_p = (
-                parent._materialize() if isinstance(parent, _CowParamProxy) else parent
-            )
-            res = c.attach_to_parent(raw_p)
-            object.__setattr__(self, "_parent", parent)
-            if isinstance(parent, _CowParamProxy):
-                _found_k = None
-                for _k_p, _v_p in getattr(raw_p, "children", {}).items():
-                    if _v_p is c:
-                        _found_k = _k_p
-                        break
-                object.__setattr__(self, "_key", _found_k)
-            else:
-                object.__setattr__(self, "_key", None)
-            _invalidate_cow_caches(c)
-            return res
-
-        def _materialize(self):
-            c = object.__getattribute__(self, "_cloned")
-            if c is not None:
-                return c
-            orig = object.__getattribute__(self, "_orig")
-            c = _cow_clone_detached(orig)
-            object.__setattr__(self, "_cloned", c)
-            parent = object.__getattribute__(self, "_parent")
-            key = object.__getattribute__(self, "_key")
-            if isinstance(parent, _CowParamProxy):
-                pc = parent._materialize()
-                if key is not None:
-                    pc.children[key] = c
-                    if hasattr(pc, "__dict__") and key in pc.__dict__:
-                        pc.__dict__[key] = c
-                if hasattr(c, "parent"):
-                    c.parent = pc
-            elif parent is not None:
-                if hasattr(c, "parent"):
-                    c.parent = parent
-            elif hasattr(c, "parent"):
-                c.parent = None
-            return c
-
-        def _child(self, name):
-            cur = object.__getattribute__(self, "_cloned") or object.__getattribute__(
-                self, "_orig"
-            )
-            if isinstance(cur, ParameterNode) and name in cur.children:
-                cps = object.__getattribute__(self, "_child_proxies")
-                cp = cps.get(name)
-                target = cur.children[name]
-                if cp is None or (
-                    object.__getattribute__(cp, "_cloned") is not target
-                    and object.__getattribute__(cp, "_orig") is not target
-                ):
-                    cp = _CowParamProxy(target, self, name)
-                    cps[name] = cp
-                return cp
-            return None
-
-        def _walk(self, path):
-            node = self
-            for part in path.split("."):
-                if "[" in part:
-                    _lb = part.find("[")
-                    base_k = part[:_lb]
-                    if isinstance(node, _CowParamProxy):
-                        nxt = node._child(base_k)
-                        if nxt is not None:
-                            nxt._materialize()
-                    c_n = (
-                        node._materialize()
-                        if isinstance(node, _CowParamProxy)
-                        else node
-                    )
-                    node = c_n.get_child(part)
-                else:
-                    if isinstance(node, _CowParamProxy):
-                        nxt = node._child(part)
-                        if nxt is not None:
-                            node = nxt
-                        else:
-                            c_n = node._materialize()
-                            node = (
-                                c_n.get_child(part)
-                                if hasattr(c_n, "get_child")
-                                else getattr(c_n, part)
-                            )
-                    else:
-                        node = (
-                            node.get_child(part)
-                            if hasattr(node, "get_child")
-                            else getattr(node, part)
-                        )
-            return node
-
-        def get_child(self, name):
-            return self._walk(name)
-
-        def get_descendant(self, path):
-            return self._walk(path)
-
-        def get_descendants(self):
-            cur = object.__getattribute__(self, "_cloned") or object.__getattribute__(
-                self, "_orig"
-            )
-            if isinstance(cur, ParameterNode):
-                for k, v in list(cur.children.items()):
-                    cp = self._child(k)
-                    yield cp
-                    if isinstance(v, ParameterNode):
-                        yield from cp.get_descendants()
-
-        def __call__(self, *args, **kwargs):
-            cur = object.__getattribute__(self, "_cloned") or object.__getattribute__(
-                self, "_orig"
-            )
-            return cur(*args, **kwargs)
-
-        def __getitem__(self, key):
-            ch = self._child(key)
-            if ch is not None:
-                return ch
-            return self._materialize()[key]
-
-        def __contains__(self, key):
-            cur = object.__getattribute__(self, "_cloned") or object.__getattribute__(
-                self, "_orig"
-            )
-            return isinstance(cur, ParameterNode) and key in cur.children
-
-        def __setattr__(self, name, value):
-            c = self._materialize()
-            raw = value._materialize() if isinstance(value, _CowParamProxy) else value
-            if isinstance(c, ParameterNode) and name in c.children:
-                c.children[name] = raw
-                old_p = object.__getattribute__(self, "_child_proxies").pop(name, None)
-                if isinstance(old_p, _CowParamProxy) and old_p is not value:
-                    object.__setattr__(old_p, "_parent", None)
-                    object.__setattr__(old_p, "_key", None)
-            setattr(c, name, raw)
-            _invalidate_cow_caches(c)
-
-        def __delattr__(self, name):
-            c = self._materialize()
-            if isinstance(c, ParameterNode):
-                c.children.pop(name, None)
-            old_p = object.__getattribute__(self, "_child_proxies").pop(name, None)
-            if isinstance(old_p, _CowParamProxy):
-                object.__setattr__(old_p, "_parent", None)
-                object.__setattr__(old_p, "_key", None)
-            if hasattr(c, name):
-                delattr(c, name)
-            _invalidate_cow_caches(c)
-
-    class _CowVarDict(dict):
-        __slots__ = ("_cloned_keys",)
-
-        def __init__(self, base):
-            super().__init__(base)
-            object.__setattr__(self, "_cloned_keys", set())
-
-        def __getitem__(self, key):
-            v = super().__getitem__(key)
-            ck = object.__getattribute__(self, "_cloned_keys")
-            if key not in ck and hasattr(v, "clone"):
-                v = v.clone()
-                super().__setitem__(key, v)
-                ck.add(key)
-            return v
-
-        def get(self, key, default=None):
-            if key in self:
-                return self[key]
-            return default
-
-        def __setitem__(self, key, value):
-            object.__getattribute__(self, "_cloned_keys").add(key)
-            super().__setitem__(key, value)
-
-        def values(self):
-            return [self[k] for k in self.keys()]
-
-        def items(self):
-            return [(k, self[k]) for k in self.keys()]
-
-    def _apply_reforms_cow(target_tbs, reform_seq):
-        base_params = target_tbs.parameters
-        cow_root = _CowParamProxy(base_params)
-        target_tbs.parameters = cow_root
-        cow_vars = _CowVarDict(target_tbs.variables)
-        target_tbs.variables = cow_vars
-        orig_get_var = getattr(target_tbs, "get_variable", None)
-        orig_get_vars = getattr(target_tbs, "get_variables", None)
-
-        def _cow_get_var(variable_name, check_existence=False):
-            if variable_name in cow_vars:
-                return cow_vars[variable_name]
-            if check_existence:
-                raise ValueError(f"Variable {variable_name} not found")
-            return None
-
-        target_tbs.get_variable = _cow_get_var
-        if orig_get_vars is not None:
-
-            def _cow_get_vars(entity=None):
-                if not entity:
-                    return cow_vars
-                ek = getattr(entity, "key", entity)
-                return {
-                    k: cow_vars[k]
-                    for k in cow_vars.keys()
-                    if getattr(getattr(cow_vars[k], "entity", None), "key", None) == ek
-                }
-
-            target_tbs.get_variables = _cow_get_vars
-        try:
-            for r_item in reform_seq:
-                target_tbs.apply_reform_set(r_item)
-        finally:
-            if orig_get_var is not None:
-                target_tbs.get_variable = orig_get_var
-            if orig_get_vars is not None:
-                target_tbs.get_variables = orig_get_vars
-            target_tbs.variables = dict(cow_vars)
-            mutated_params = object.__getattribute__(cow_root, "_cloned")
-            if mutated_params is not None and target_tbs.parameters is cow_root:
-                # Match CountryTaxBenefitSystem._apply_reforms backdating for
-                # newly added/materialized parameters (without walking unchanged
-                # shared subtrees).
-                from policyengine_core import periods as _bd_pe_periods
-                from policyengine_core.periods import instant as _bd_str_to_instant
-                from policyengine_us.system import (
-                    FIRST_MODELED_YEAR,
-                    backdate_parameters,
-                )
-
-                _bd_first_str = f"{FIRST_MODELED_YEAR}-01-01"
-                _bd_first_inst = _bd_str_to_instant(_bd_first_str)
-
-                def _bd_one(p_obj):
-                    if isinstance(p_obj, ParameterNode):
-                        backdate_parameters(p_obj, first_instant=_bd_first_str)
-                    elif hasattr(p_obj, "brackets"):
-                        for _br_bd in p_obj.brackets:
-                            _seen_bd = set()
-                            for _bk_bd in (
-                                "amount",
-                                "threshold",
-                                "rate",
-                                "base",
-                                "average_rate",
-                            ):
-                                _sp_bd = getattr(_br_bd, _bk_bd, None)
-                                if _sp_bd is not None and id(_sp_bd) not in _seen_bd:
-                                    _seen_bd.add(id(_sp_bd))
-                                    _bd_one(_sp_bd)
-                            for _bk_bd, _sp_bd in getattr(
-                                _br_bd, "__dict__", {}
-                            ).items():
-                                if (
-                                    _bk_bd == "parent"
-                                    or _sp_bd is None
-                                    or id(_sp_bd) in _seen_bd
-                                ):
-                                    continue
-                                if hasattr(_sp_bd, "values_list"):
-                                    _seen_bd.add(id(_sp_bd))
-                                    _bd_one(_sp_bd)
-                    elif hasattr(p_obj, "values_list") and p_obj.values_list:
-                        earliest = p_obj.values_list[-1]
-                        earliest_inst = _bd_str_to_instant(earliest.instant_str)
-                        if _bd_first_inst < earliest_inst:
-                            num_days = (earliest_inst.date - _bd_first_inst.date).days
-                            p_obj.update(
-                                period=_bd_pe_periods.Period(
-                                    ("day", _bd_first_inst, num_days)
-                                ),
-                                value=earliest.value,
-                            )
-
-                def _bd_walk(proxy_n):
-                    cl_n = object.__getattribute__(proxy_n, "_cloned")
-                    if cl_n is None:
-                        return
-                    orig_n = object.__getattribute__(proxy_n, "_orig")
-                    if isinstance(cl_n, ParameterNode):
-                        orig_ch = (
-                            orig_n.children if isinstance(orig_n, ParameterNode) else {}
-                        )
-                        cps_n = object.__getattribute__(proxy_n, "_child_proxies")
-                        for k_c, v_c in list(cl_n.children.items()):
-                            _cp_c = cps_n.get(k_c)
-                            if k_c not in orig_ch:
-                                _bd_one(v_c)
-                            elif _cp_c is not None and object.__getattribute__(
-                                _cp_c, "_orig"
-                            ) is not orig_ch.get(k_c):
-                                _bd_one(v_c)
-                            elif (
-                                _cp_c is not None
-                                and object.__getattribute__(_cp_c, "_cloned")
-                                is not None
-                            ):
-                                _bd_walk(_cp_c)
-                            elif v_c is not orig_ch.get(k_c):
-                                _bd_one(v_c)
-                    else:
-                        _bd_one(cl_n)
-
-                _bd_walk(cow_root)
-                target_tbs.parameters = mutated_params
-                target_tbs._parameters_at_instant_cache = {}
-            elif target_tbs.parameters is cow_root:
-                target_tbs.parameters = base_params
-            else:
-                target_tbs._parameters_at_instant_cache = {}
-
-    tbs = copy.copy(system)
-    tbs.variables = dict(system.variables)
-    tbs._parameters_at_instant_cache = dict(
-        getattr(system, "_parameters_at_instant_cache", {})
-    )
-    _apply_reforms_cow(tbs, reforms)
-    sim_out = Simulation(tax_benefit_system=tbs, situation=situation, **kwargs)
-    # Match production Simulation(reform=...) metadata, current-law comparison,
-    # and baseline branch attachment without paying a full 30k-node tree rebuild.
-    sim_out.reform = reform
-    if hasattr(sim_out, "_current_law"):
-        sim_out._current_law = type(sim_out._current_law)(sim_out, compares=True)
-    if "baseline" not in sim_out.branches:
-        _bl_b6 = sim_out.get_branch("baseline")
-        _bl_b6.tax_benefit_system = system
-        if hasattr(_bl_b6, "_drop_holders_built_for_another_policy"):
-            _bl_b6._drop_holders_built_for_another_policy()
-        if hasattr(_bl_b6, "_rebind_holders"):
-            _bl_b6._rebind_holders()
-        _bl_b6.baseline = None
-        sim_out.baseline = _bl_b6
-    orig_sim_apply = sim_out.apply_reform
-
-    def _safe_sim_apply_reform(reform_arg):
-        seq = reform_arg if isinstance(reform_arg, (tuple, list)) else (reform_arg,)
-        if all(isinstance(r_i, type) and issubclass(r_i, _CoreReform) for r_i in seq):
-            _apply_reforms_cow(sim_out.tax_benefit_system, seq)
-            if hasattr(sim_out, "_bind_to_tax_benefit_system"):
-                sim_out._bind_to_tax_benefit_system()
-            if hasattr(sim_out, "_invalidate_all_caches"):
-                sim_out._invalidate_all_caches()
-            else:
-                sim_out.drop_computed_arrays()
-            return sim_out
-        return orig_sim_apply(reform_arg)
-
-    sim_out.apply_reform = _safe_sim_apply_reform
-    return sim_out
+    """Build a Simulation for Batch 6 tests using PolicyEngine US's native
+    isolated reform machinery (no custom test-only parameter proxy)."""
+    return Simulation(situation=situation, reform=reform, **kwargs)
 
 
 def test_batch6_round8_per_person_direct_csra_override_isolation():
@@ -16599,116 +15925,6 @@ def test_batch6_round47_regressions():
 
     from policyengine_core.parameters import ParameterScale as _PeScale68
 
-    class _CowR67Ref(Reform):
-        def apply(self):
-            self.parameters.gov.merge(
-                ParameterNode(
-                    "extra", data={"r67_probe": {"values": {"2026-01-01": 1}}}
-                )
-            )
-            # Round-68 P2 #4: parameters.gov and parameters.children["gov"] share one proxy.
-            assert self.parameters.gov is self.parameters.children["gov"]
-            sc = self.parameters.gov.irs.credits.eitc.max
-            _ = float(sc("2026-01-01").calc(np.array([0]))[0])
-            sc.brackets[0].amount.update(period="2026", value=999)
-            assert float(sc("2026-01-01").calc(np.array([0]))[0]) == pytest.approx(
-                999.0, abs=0.01
-            )
-            # Round-68 P2 #5: Standalone added ParameterScale backdates to FIRST_MODELED_YEAR.
-            new_sc = _PeScale68(
-                name="r68_added_scale",
-                file_path="r68_added_scale.yaml",
-                data={
-                    "brackets": [
-                        {
-                            "threshold": {"2026-01-01": 0},
-                            "rate": {"2026-01-01": 0.25},
-                        }
-                    ]
-                },
-            )
-            self.parameters.gov.add_child("r68_added_scale", new_sc)
-            # Round-69 P2 #4: Replacing an existing scale through children[key]
-            # must backdate the replacement scale to FIRST_MODELED_YEAR.
-            rep_sc = _PeScale68(
-                name="max",
-                file_path="r69_replaced_scale.yaml",
-                data={
-                    "brackets": [
-                        {
-                            "threshold": {"2026-01-01": 0},
-                            "rate": {"2026-01-01": 0.25},
-                        }
-                    ]
-                },
-            )
-            self.parameters.gov.irs.credits.eitc.children["max"] = rep_sc
-            # Round-69 P2 #5: Deleting a child key while holding a proxy handle
-            # must not restore the deleted key when the held handle is edited.
-            _eitc_ch = self.parameters.gov.irs.credits.eitc.children
-            _held_sc = _eitc_ch["phase_in_rate"]
-            del _eitc_ch["phase_in_rate"]
-            _held_sc.brackets[0].amount.update(period="2026", value=0.99)
-
-            class medicaid_ltss_long_term_care_insurance_income(Variable):
-                def formula(person, period, parameters):
-                    return np.full(person.count, 1_000.0)
-
-            self.update_variable(medicaid_ltss_long_term_care_insurance_income)
-            abol_p = Parameter(
-                "gov.abolitions.medicaid_ltss_long_term_care_insurance_income",
-                data={"values": {"2026-01-01": True}},
-            )
-            if (
-                "medicaid_ltss_long_term_care_insurance_income"
-                not in self.parameters.gov.abolitions.children
-            ):
-                self.parameters.gov.abolitions.add_child(
-                    "medicaid_ltss_long_term_care_insurance_income", abol_p
-                )
-
-    _s67_cow = _batch6_sim(
-        reform=_CowR67Ref,
-        situation={
-            "people": {"p": {"age": {YEAR: 75}}},
-            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AR"}}},
-        },
-    )
-    assert "extra" not in system.parameters.gov.children
-    assert "r68_added_scale" not in system.parameters.gov.children
-    assert _s67_cow.reform is _CowR67Ref
-    assert "baseline" in _s67_cow.branches
-    _vl67 = [
-        str(x.instant_str)
-        for x in _s67_cow.tax_benefit_system.parameters.gov.abolitions.medicaid_ltss_long_term_care_insurance_income.values_list
-    ]
-    assert "2015-01-01" in _vl67 and "2026-01-01" in _vl67
-    _vl68_sc = [
-        str(x.instant_str)
-        for x in _s67_cow.tax_benefit_system.parameters.gov.r68_added_scale.brackets[
-            0
-        ].rate.values_list
-    ]
-    assert "2015-01-01" in _vl68_sc and "2026-01-01" in _vl68_sc
-    _vl69_rep = [
-        str(x.instant_str)
-        for x in _s67_cow.tax_benefit_system.parameters.gov.irs.credits.eitc.max.brackets[
-            0
-        ].rate.values_list
-    ]
-    assert "2015-01-01" in _vl69_rep and "2026-01-01" in _vl69_rep
-    assert float(
-        _s67_cow.tax_benefit_system.parameters.gov.irs.credits.eitc.max.brackets[
-            0
-        ].rate("2015-01-01")
-    ) == pytest.approx(0.25, abs=1e-6)
-    assert (
-        "phase_in_rate"
-        not in _s67_cow.tax_benefit_system.parameters.gov.irs.credits.eitc.children
-    )
-    assert "phase_in_rate" in system.parameters.gov.irs.credits.eitc.children
-    del _s67_cow
-
     # Batch 6 Round-70 regressions (all Round-69 P1/P2 dynamic findings):
     # (1) P1 #1: Flat builder preserves annual 2026 LTCI marker mask [True, False]
     #     instead of shadowing with synthesized all-True monthly masks.
@@ -16866,78 +16082,65 @@ def test_batch6_round47_regressions():
     ) == [False, True]
     del _br70, _s70_abd
 
-    # (4) P2 #3: Replacing a scale after warming the enclosing node invalidates
-    #     dated parent snapshots (_at_instant_cache) on both Cores.
-    class _CowWarmReplaceScaleR70(Reform):
-        def apply(self):
-            eitc = self.parameters.gov.irs.credits.eitc
-            _ = eitc.metadata
-            _ = eitc("2026-01-01")
-            rep_sc = _PeScale68(
-                name="max",
-                file_path="r70_replaced_scale.yaml",
-                data={
-                    "brackets": [
-                        {
-                            "threshold": {"2026-01-01": 0},
-                            "rate": {"2026-01-01": 0.33},
-                        }
-                    ]
-                },
-            )
-            eitc.children["max"] = rep_sc
-            assert float(
-                eitc("2026-01-01").max.calc(np.array([100.0]))[0]
-            ) == pytest.approx(33.0, abs=0.01)
-
-    _s70_cow = _batch6_sim(
-        reform=_CowWarmReplaceScaleR70,
-        situation={
-            "people": {"p": {"age": {YEAR: 75}}},
-            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AR"}}},
-        },
-    )
-    assert float(
-        _s70_cow.tax_benefit_system.parameters.gov.irs.credits.eitc(
-            "2026-01-01"
-        ).max.calc(np.array([100.0]))[0]
-    ) == pytest.approx(33.0, abs=0.01)
-    del _s70_cow
-
     # Batch 6 Round-71 regressions covering all 5 Round-70 findings (1 P1 / 4 P2):
-    # (1) P1: Covering two-month LTCI marker (month:2026-07:2) preserves explicit August reimbursement ($1,000) after July write [100, 50].
-    _s71_ltci = _batch6_sim(
-        situation={
+    # (1) P1 & P2 #2: Genuine flat-input covering two-month LTCI marker (month:2026-07:2)
+    #     preserves raw span without preprocessing expansion: Simulation.set_input of July
+    #     [100, 50] preserves explicit August [1000, 50], AND Arkansas $3,500 gross drops
+    #     to $2,500 countable income and passes the income screen.
+    from policyengine_core.simulations import SimulationBuilder as _Sb72
+
+    _s72_ltci = _Sb72().build_from_dict(
+        system,
+        {
             "people": {
                 "p1": {
                     "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-08": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-08": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-08": 3_500.0
+                    },
                     "medicaid_ltss_long_term_care_insurance_income": {
                         "2026-08": 1_000.0
-                    },
-                    "medicaid_ltss_ltci_explicit_input_marker": {
-                        "month:2026-07:2": True
                     },
                 },
                 "p2": {
                     "age": {YEAR: 75},
-                    "medicaid_ltss_ltci_explicit_input_marker": {
-                        "month:2026-07:2": False
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-08": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-08": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-08": 3_500.0
                     },
                 },
             },
+            "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
             "households": {
                 "h1": {"members": ["p1"], "state_code": {YEAR: "AR"}},
                 "h2": {"members": ["p2"], "state_code": {YEAR: "AR"}},
             },
-        }
+        },
     )
-    _s71_ltci.get_holder("medicaid_ltss_long_term_care_insurance_income").set_input(
-        "2026-07", np.array([100.0, 50.0])
+    _mk72_h = _s72_ltci.get_holder("medicaid_ltss_ltci_explicit_input_marker")
+    _mk72_h.delete_arrays()
+    _mk72_h.set_input("month:2026-07:2", np.array([True, False]))
+    assert any(str(kp) == "month:2026-07:2" for kp in _mk72_h.get_input_periods())
+    _s72_ltci.set_input(
+        "medicaid_ltss_long_term_care_insurance_income",
+        "2026-07",
+        np.array([100.0, 50.0]),
     )
     assert list(
-        _s71_ltci.calculate("medicaid_ltss_long_term_care_insurance_income", "2026-08")
+        _s72_ltci.calculate("medicaid_ltss_long_term_care_insurance_income", "2026-08")
     ) == pytest.approx([1_000.0, 50.0], abs=0.01)
-    del _s71_ltci
+    assert float(
+        _s72_ltci.calculate("medicaid_ltss_individual_countable_income", "2026-08")[0]
+    ) == pytest.approx(2_500.0, abs=0.01)
+    assert bool(_s72_ltci.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0])
+    del _s72_ltci
 
     # (2) P2 #1: Covering-period deletion ("year:2026:2") clears named-branch ABD _ltss_set_inputs entry.
     _s71_abd = _batch6_sim(
@@ -17072,37 +16275,35 @@ def test_batch6_round47_regressions():
     )
     del _s71_ab
 
-    # (4) P2 #4: Assigning an attached raw baseline scale through children[...] clones it without mutating baseline.
-    _orig_rate_sc_val = float(
-        system.parameters.gov.irs.credits.eitc.max("2026-01-01").calc(np.array([0]))[0]
-    )
+    # Round-72 P2 #1: Explicit annual is_child_of_medicaid_caretaker=True still yields to August abolition.
+    import copy as _cp72
 
-    class _CowAttachedBaselineScaleR71(Reform):
-        def apply(self):
-            eitc = self.parameters.gov.irs.credits.eitc
-            eitc.children["max"] = system.parameters.gov.irs.credits.eitc.max
-            eitc.children["max"].brackets[0].amount.update(period="2026", value=555)
-
-    _s71_cow = _batch6_sim(
-        reform=_CowAttachedBaselineScaleR71,
-        situation={
-            "people": {"p": {"age": {YEAR: 75}}},
-            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AR"}}},
-        },
-    )
-    assert float(
-        _s71_cow.tax_benefit_system.parameters.gov.irs.credits.eitc(
-            "2026-01-01"
-        ).max.calc(np.array([0]))[0]
-    ) == pytest.approx(555.0, abs=0.01)
-    assert float(
-        system.parameters.gov.irs.credits.eitc.max("2026-01-01").calc(np.array([0]))[0]
-    ) == pytest.approx(_orig_rate_sc_val, abs=0.01)
+    _sit_ky_r72_exp = _cp72.deepcopy(_sit_ky_r71)
+    _sit_ky_r72_exp["people"]["child"]["is_child_of_medicaid_caretaker"] = {YEAR: True}
+    _s72_ab_exp = _batch6_sim(reform=_KyAugCaretakerAbolR71, situation=_sit_ky_r72_exp)
     assert (
-        system.parameters.gov.irs.credits.eitc.max.parent
-        is system.parameters.gov.irs.credits.eitc
+        _s72_ab_exp.calculate(
+            "medicaid_ltss_financial_pathway", "2026-07"
+        ).decode_to_str()[0]
+        == "SPECIAL_INCOME"
     )
-    del _s71_cow
+    assert bool(
+        _s72_ab_exp.calculate(
+            "is_medicaid_ltss_financial_threshold_eligible", "2026-07"
+        )[0]
+    )
+    assert (
+        _s72_ab_exp.calculate(
+            "medicaid_ltss_financial_pathway", "2026-08"
+        ).decode_to_str()[0]
+        == "UNMODELED"
+    )
+    assert not bool(
+        _s72_ab_exp.calculate(
+            "is_medicaid_ltss_financial_threshold_eligible", "2026-08"
+        )[0]
+    )
+    del _s72_ab_exp
 
     del (
         sim_r61_ky_mn,

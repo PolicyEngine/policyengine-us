@@ -813,41 +813,36 @@ class medicaid_ltss_financial_pathway(Variable):
                     _ky_bn = getattr(_ky_sim, "branch_name", "default")
                     _ky_cm_v = _ky_cm_h.variable
                     _ky_cm_in = set(_ky_cm_h.get_input_periods(branch_name=_ky_bn))
-                    if any(
+                    _ky_abol_node = getattr(parameters(period).gov, "abolitions", None)
+                    if _ky_abol_node is not None and bool(
+                        getattr(
+                            _ky_abol_node,
+                            "is_child_of_medicaid_caretaker",
+                            False,
+                        )
+                    ):
+                        _ky_abolished_in_period = True
+                    elif getattr(_ky_cm_v, "is_neutralized", False):
+                        _ky_use_annual_caretaker = True
+                    elif any(
                         p_in.start <= period.start and p_in.stop >= period.stop
                         for p_in in _ky_cm_in
                     ):
                         _ky_use_annual_caretaker = True
-                    elif getattr(_ky_cm_v, "is_neutralized", False):
-                        _ky_use_annual_caretaker = True
                     else:
-                        _ky_abol_node = getattr(
-                            parameters(period).gov, "abolitions", None
+                        from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.parent.is_child_of_medicaid_caretaker import (
+                            is_child_of_medicaid_caretaker as _base_ky_cm_cls,
                         )
-                        if _ky_abol_node is not None and bool(
-                            getattr(
-                                _ky_abol_node,
-                                "is_child_of_medicaid_caretaker",
-                                False,
-                            )
-                        ):
-                            _ky_abolished_in_period = True
-                        else:
-                            from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.parent.is_child_of_medicaid_caretaker import (
-                                is_child_of_medicaid_caretaker as _base_ky_cm_cls,
-                            )
 
-                            _cm_fs = list(getattr(_ky_cm_v, "formulas", {}).values())
-                            _cm_codes = [getattr(f, "__code__", None) for f in _cm_fs]
-                            _base_code = getattr(
-                                _base_ky_cm_cls.formula, "__code__", None
-                            )
-                            if (
-                                _cm_codes != [_base_code]
-                                or getattr(_ky_cm_v, "defined_for", None) is not None
-                                or getattr(_ky_cm_v, "end", None) is not None
-                            ):
-                                _ky_use_annual_caretaker = True
+                        _cm_fs = list(getattr(_ky_cm_v, "formulas", {}).values())
+                        _cm_codes = [getattr(f, "__code__", None) for f in _cm_fs]
+                        _base_code = getattr(_base_ky_cm_cls.formula, "__code__", None)
+                        if (
+                            _cm_codes != [_base_code]
+                            or getattr(_ky_cm_v, "defined_for", None) is not None
+                            or getattr(_ky_cm_v, "end", None) is not None
+                        ):
+                            _ky_use_annual_caretaker = True
             except Exception:
                 _ky_use_annual_caretaker = True
             if _ky_abolished_in_period:

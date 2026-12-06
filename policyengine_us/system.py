@@ -3527,8 +3527,7 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                         ):
                             for mp_item in mk_in_ps:
                                 if (
-                                    mp_item.unit != "month"
-                                    and mp_item.start <= op_item.start
+                                    mp_item.start <= op_item.start
                                     and mp_item.stop >= op_item.stop
                                 ):
                                     mp_arr = mk_h.get_array(mp_item, branch_name=bn)

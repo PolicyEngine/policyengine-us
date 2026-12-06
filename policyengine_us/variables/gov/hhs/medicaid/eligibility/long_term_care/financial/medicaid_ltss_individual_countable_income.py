@@ -1225,7 +1225,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                             ar_ltci_resolved_val,
                         )
                         ar_ltci_exp_mask = ar_ltci_exp_mask | sp_take
-                elif sp_m.unit != "month" and period in ar_ltci_periods:
+                elif period in ar_ltci_periods:
                     ar_ltci_exp_mask = ar_ltci_exp_mask | sp_take
             ar_ltci_val = ar_ltci_resolved_val
             if np.any(~ar_ltci_exp_mask):
