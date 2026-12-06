@@ -34,8 +34,12 @@ metadata:
     href: https://www.cms.gov/oact/tr/2026#page=109
   - title: 42 U.S.C. § 1395w-113(c)(4) - Collection of monthly adjustment amount
     href: https://www.law.cornell.edu/uscode/text/42/1395w-113#c_4
+  - title: 2015 Medicare Trustees Report, Table V.B4 (2013 and 2014 Part D enrollment)
+    href: https://www.cms.gov/Research-Statistics-Data-and-Systems/Statistics-Trends-and-Reports/ReportsTrustFunds/downloads/tr2015.pdf#page=190
 values:
   # Historical.
+  2013-01-01: 240.39  # ($9.9B - $0.5B) / 39.103M
+  2014-01-01: 264.3   # ($11.4B - $0.7B) / 40.484M
   2015-01-01: 277.6
   2016-01-01: 300.94
   2017-01-01: 321.53
