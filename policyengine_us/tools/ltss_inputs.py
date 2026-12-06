@@ -622,6 +622,8 @@ def install_ltss_input_sync():
                     if _needs_norm:
                         _norm_v = {}
                         for _pk_c, _pv_c in _vv_c.items():
+                            if _pv_c is None:
+                                continue
                             try:
                                 _ck_c = str(pe_periods.period(_pk_c))
                             except Exception:
@@ -677,9 +679,9 @@ def install_ltss_input_sync():
                                     )
                     _pre_snap_mut[str(_pid_b)] = _pm_b
                 _ax_b = input_dict.get("axes")
-                if isinstance(_ax_b, list) and _pids_b:
+                if isinstance(_ax_b, (list, tuple)) and _pids_b:
                     for _dim_b in _ax_b:
-                        if not isinstance(_dim_b, list):
+                        if not isinstance(_dim_b, (list, tuple)):
                             continue
                         for _ax_item in _dim_b:
                             if not isinstance(_ax_item, dict):
@@ -688,7 +690,9 @@ def install_ltss_input_sync():
                             if "1989" not in _ax_vn:
                                 continue
                             _ax_idx = _ax_item.get("index")
-                            if isinstance(_ax_idx, int) and 0 <= _ax_idx < len(_pids_b):
+                            if isinstance(_ax_idx, int) and -len(
+                                _pids_b
+                            ) <= _ax_idx < len(_pids_b):
                                 _t_pid = _pids_b[_ax_idx]
                             else:
                                 _t_pid = _pids_b[0]
