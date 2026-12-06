@@ -10,6 +10,7 @@ class nj_ccap_eligible_child(Variable):
     reference = (
         "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-15-5-2",
         "https://www.childcarenj.gov/ChildCareNJ/media/media_library/CCDF_State_Plan_for_New_Jersey_FFY25-27.pdf#page=20",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol1/pdf/CFR-2025-title45-vol1-sec98-21.pdf#page=2",
     )
 
     def formula(person, period, parameters):
@@ -27,10 +28,14 @@ class nj_ccap_eligible_child(Variable):
             person("is_under_court_supervision", period.this_year)
             & p.eligibility.court_supervision_extension
         )
+        enrolled = person.spm_unit("nj_ccap_enrolled", period)
+        ordinary_age_threshold = where(
+            enrolled, p.age_threshold.continuing_child, p.age_threshold.child
+        )
         age_eligible = where(
             is_disabled | court_supervision,
             age < p.age_threshold.special_needs,
-            age < p.age_threshold.child,
+            age < ordinary_age_threshold,
         )
         is_dependent = person("is_tax_unit_dependent", period.this_year)
         immigration_eligible = person(
