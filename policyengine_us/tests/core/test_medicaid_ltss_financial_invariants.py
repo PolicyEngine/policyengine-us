@@ -3345,7 +3345,10 @@ def test_arizona_respects_abolition_defined_for_and_unincluded_annual_interest()
             class medicaid_ltss_qit_adjusted_unearned_income(Variable):
                 defined_for = "is_tn_only"
 
-            self.add_variable(is_tn_only)
+            if self.get_variable(is_tn_only.__name__) is None:
+                self.add_variable(is_tn_only)
+            else:
+                self.update_variable(is_tn_only)
             self.update_variable(medicaid_ltss_qit_adjusted_unearned_income)
 
     for reform_cls in (AbolishMonthlyQitUnearned, DefinedForOnlyTN):
@@ -4839,7 +4842,10 @@ def test_batch6_round13_set_input_cents_invalidation():
             if "is_ky_csra_resident" in self.variables:
                 self.update_variable(is_ky_csra_resident)
             else:
-                self.add_variable(is_ky_csra_resident)
+                if self.get_variable(is_ky_csra_resident.__name__) is None:
+                    self.add_variable(is_ky_csra_resident)
+                else:
+                    self.update_variable(is_ky_csra_resident)
             self.update_variable(medicaid_ltss_csra)
 
     sim_ref = _batch6_sim(
@@ -8563,7 +8569,10 @@ def test_batch6_round28_regressions():
                 uprating = "gov.hhs.medicaid.eligibility.long_term_care.financial.federal.mmmna.minimum"
 
             self.variables.pop("medicaid_ltss_csra", None)
-            self.add_variable(medicaid_ltss_csra)
+            if self.get_variable(medicaid_ltss_csra.__name__) is None:
+                self.add_variable(medicaid_ltss_csra)
+            else:
+                self.update_variable(medicaid_ltss_csra)
 
     sim_ky_up = _batch6_sim(
         reform=_KyCsraUprateReform,
@@ -9498,7 +9507,10 @@ def test_batch6_ltci_axis_regressions():
     class _PlainCoreTBS(_CoreTBS):
         def __init__(self):
             super().__init__([_CorePerson])
-            self.add_variable(age)
+            if self.get_variable(age.__name__) is None:
+                self.add_variable(age)
+            else:
+                self.update_variable(age)
 
     with pytest.raises(SituationParsingError):
         Simulation(
