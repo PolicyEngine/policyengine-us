@@ -1,12 +1,6 @@
-description: New Hampshire uses these income sources as countable income under the Child Care Scholarship Program.
+description: New Hampshire uses these unearned income sources as countable income under the Child Care Scholarship Program.
 values:
   2024-01-01:
-    # Earned income
-    - employment_income
-    - self_employment_income
-    - sstb_self_employment_income
-    - farm_operations_income
-    # Unearned income
     - social_security
     - pension_income
     - retirement_distributions
@@ -24,9 +18,9 @@ values:
 metadata:
   unit: list
   period: year
-  label: New Hampshire CCAP countable income sources
+  label: New Hampshire CCAP countable unearned income sources
   reference:
     - title: He-C 6910.06(b)-(c),(e)
-      href: https://www.law.cornell.edu/regulations/new-hampshire/N-H-Admin-Code-SS-He-C-6910.06
+      href: https://gc.nh.gov/rules/state_agencies/he-c6900.html
     - title: New Hampshire CCDF State Plan 2025-2027, Section 2.2.4
       href: https://www.dhhs.nh.gov/sites/g/files/ehbemt476/files/documents2/ccdf-state-plan-2025-2027.pdf#page=25
