@@ -108,8 +108,38 @@ class ny_supplemental_tax(Variable):
                 ],
             )
 
-            supplemental_tax_general = (
+            supplemental_tax_table = (
                 recapture_base + phase_in_fraction * incremental_benefit
+            )
+
+            # Below the first table row (taxable income under the lower
+            # bound of the rate-schedule bracket that holds the $107,650
+            # AGI floor), the statute replaces the fixed incremental benefit
+            # with the difference between that bracket's rate times taxable
+            # income and the tax table computation, times the phase-in
+            # fraction. Tax Law 601(d-4)(1)(A)(iv), (2)(A)(iv) and
+            # (3)(A)(iv) "Provided, however"; IT-201-I worksheets 1, 7, 12.
+            # The statute's first row starts "greater than" the bracket
+            # boundary, so look just above the $107,650 AGI floor.
+            floor_income = np.array([p.min_agi + 1])
+            first_row_threshold = select(
+                in_each_status,
+                [
+                    get_previous_threshold(floor_income, scale.thresholds)[0]
+                    for scale in scales
+                ],
+            )
+            first_row_rate = select(
+                in_each_status,
+                [scale.marginal_rates(floor_income)[0] for scale in scales],
+            )
+            supplemental_tax_below_table = phase_in_fraction * max_(
+                0, ny_taxable_income * first_row_rate - ny_main_income_tax
+            )
+            supplemental_tax_general = where(
+                ny_taxable_income < first_row_threshold,
+                supplemental_tax_below_table,
+                supplemental_tax_table,
             )
 
             return where(
