@@ -7,7 +7,7 @@ class ok_tanf_countable_earned_income(Variable):
     label = "Oklahoma TANF countable earned income"
     unit = USD
     definition_period = MONTH
-    reference = "https://web.archive.org/web/20250808211623/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-10/subchapter-3/parts-3/earned-income-disregard.html"
+    reference = "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2022-perms/22-10%20Circulation.pdf#page=35"
     defined_for = StateCode.OK
 
     def formula(spm_unit, period, parameters):
@@ -18,13 +18,11 @@ class ok_tanf_countable_earned_income(Variable):
 
         p = parameters(period).gov.states.ok.dhs.tanf.income
 
-        # Sum person-level earned income after work expense
-        # Per OAC 340:10-3-33(a): $120 for <30 hrs/week, $240 for 30+ hrs/week
-        after_work_expense = add(
-            spm_unit,
-            period,
-            ["ok_tanf_earned_income_after_work_expense_person"],
-        )
+        # Sum earnings after the work expense for people not receiving SSI.
+        members = spm_unit.members
+        receives_ssi = members("ok_tanf_receives_ssi", period)
+        earnings = members("ok_tanf_earned_income_after_work_expense_person", period)
+        after_work_expense = spm_unit.sum(where(receives_ssi, 0, earnings))
 
         # Apply 50% EID if eligible (gross earned <= $2,064)
         eid_eligible = spm_unit("ok_tanf_eid_eligible", period)

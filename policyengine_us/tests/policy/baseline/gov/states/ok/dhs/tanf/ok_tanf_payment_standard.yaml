@@ -6,7 +6,8 @@
 - name: Family size 1
   period: 2024-01
   input:
-    spm_unit_size: 1
+    ok_tanf_is_payable_adult: true
+    ok_tanf_assistance_unit_size: 1
     state_code: OK
   output:
     ok_tanf_payment_standard: 180
@@ -14,7 +15,8 @@
 - name: Family size 2
   period: 2024-01
   input:
-    spm_unit_size: 2
+    ok_tanf_is_payable_adult: true
+    ok_tanf_assistance_unit_size: 2
     state_code: OK
   output:
     ok_tanf_payment_standard: 225
@@ -22,7 +24,8 @@
 - name: Family size 3
   period: 2024-01
   input:
-    spm_unit_size: 3
+    ok_tanf_is_payable_adult: true
+    ok_tanf_assistance_unit_size: 3
     state_code: OK
   output:
     ok_tanf_payment_standard: 292
@@ -30,7 +33,8 @@
 - name: Family size 4
   period: 2024-01
   input:
-    spm_unit_size: 4
+    ok_tanf_is_payable_adult: true
+    ok_tanf_assistance_unit_size: 4
     state_code: OK
   output:
     ok_tanf_payment_standard: 361
@@ -38,7 +42,8 @@
 - name: Family size 5
   period: 2024-01
   input:
-    spm_unit_size: 5
+    ok_tanf_is_payable_adult: true
+    ok_tanf_assistance_unit_size: 5
     state_code: OK
   output:
     ok_tanf_payment_standard: 422
@@ -46,7 +51,8 @@
 - name: Family size 6
   period: 2024-01
   input:
-    spm_unit_size: 6
+    ok_tanf_is_payable_adult: true
+    ok_tanf_assistance_unit_size: 6
     state_code: OK
   output:
     ok_tanf_payment_standard: 483
@@ -54,7 +60,8 @@
 - name: Family size 7
   period: 2024-01
   input:
-    spm_unit_size: 7
+    ok_tanf_is_payable_adult: true
+    ok_tanf_assistance_unit_size: 7
     state_code: OK
   output:
     ok_tanf_payment_standard: 544
@@ -62,7 +69,8 @@
 - name: Family size 8
   period: 2024-01
   input:
-    spm_unit_size: 8
+    ok_tanf_is_payable_adult: true
+    ok_tanf_assistance_unit_size: 8
     state_code: OK
   output:
     ok_tanf_payment_standard: 598
@@ -70,7 +78,8 @@
 - name: Family size 9 - maximum
   period: 2024-01
   input:
-    spm_unit_size: 9
+    ok_tanf_is_payable_adult: true
+    ok_tanf_assistance_unit_size: 9
     state_code: OK
   output:
     ok_tanf_payment_standard: 650
@@ -78,7 +87,208 @@
 - name: Family size 10 - caps at 9+ rate
   period: 2024-01
   input:
-    spm_unit_size: 10
+    ok_tanf_is_payable_adult: true
+    ok_tanf_assistance_unit_size: 10
     state_code: OK
   output:
     ok_tanf_payment_standard: 650
+
+- name: Use the child-only standard when the parent receives SSI
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        ssi:
+          2026-07: 800
+      child:
+        age:
+          2026: 8
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: OK
+  output:
+    # 2 people - 1 SSI recipient = 1 child. Schedule IX.B pays $104.
+    ok_tanf_payment_standard: 104
+
+- name: Use a zero standard when every member receives SSI
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        receives_ssi:
+          2026-07: true
+      child:
+        age:
+          2026: 8
+        receives_ssi:
+          2026-07: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: OK
+  output:
+    # 2 people - 2 SSI recipients = 0 members and a $0 standard.
+    ok_tanf_payment_standard: 0
+
+- name: July 2023 Schedule IX.B already excludes the SSI parent
+  period: 2023-07
+  input:
+    people:
+      parent: {age: {2023: 35}, ssi: {2023-07: 800}}
+      child: {age: {2023: 8}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2023: OK}}}
+  output:
+    # 2 household members - 1 SSI parent = 1 child; IX.B pays $104 - $0.
+    ok_tanf_payment_standard: 104
+    ok_tanf: 104
+
+- name: SSI exclusion applies before and after the September 2025 amendment
+  period: 2025-08
+  input:
+    people:
+      parent: {age: {2025: 35}, ssi: {2025-08: 800, 2025-09: 800, 2025-10: 800}}
+      child: {age: {2025: 8}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2025: OK}}}
+  output:
+    # 2 - 1 SSI parent = 1 child in all three months; $104 - $0 = $104.
+    ok_tanf_payment_standard: {2025-08: 104, 2025-09: 104, 2025-10: 104}
+    ok_tanf: {2025-08: 104, 2025-09: 104, 2025-10: 104}
+
+- name: An older nonstudent sibling is outside the assistance unit
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}, receives_ssi: {2026-07: true}}
+      older: {age: {2026: 18.5}, is_in_secondary_school: {2026: false}}
+      child: {age: {2026: 8}}
+    spm_units: {unit: {members: [parent, older, child]}}
+    households: {home: {members: [parent, older, child], state_code: {2026: OK}}}
+  output:
+    # 3 - 1 SSI parent - 1 sibling past cutoff = 1 child; $104 - $0 = $104.
+    ok_tanf_payment_standard: 104
+    ok_tanf: 104
+
+- name: An ineligible noncitizen parent is outside the assistance unit
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}, is_citizen_or_legal_immigrant: {2026: false}}
+      child: {age: {2026: 8}, is_citizen_or_legal_immigrant: {2026: true}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2026: OK}}}
+  output:
+    # 2 - 1 ineligible parent = 1 child; $104 - $0 = $104.
+    ok_tanf_payment_standard: 104
+    ok_tanf: 104
+
+- name: A pregnant applicant with a spouse and no children uses IX.A
+  period: 2026-07
+  input:
+    people:
+      applicant: {age: {2026: 26}, is_pregnant: {2026: true}}
+      spouse: {age: {2026: 29}}
+    spm_units: {unit: {members: [applicant, spouse]}}
+    households: {home: {members: [applicant, spouse], state_code: {2026: OK}}}
+  output:
+    # One pregnant recipient and zero eligible children: IX.A $180 - $0.
+    ok_tanf_payment_standard: 180
+    ok_tanf: 180
+
+- name: A pregnant applicant and second parent have only an SSI child
+  period: 2026-07
+  input:
+    people:
+      applicant: {age: {2026: 26}, is_pregnant: {2026: true}, is_parent: {2026: true}}
+      spouse: {age: {2026: 29}, is_parent: {2026: true}}
+      child: {age: {2026: 5}, receives_ssi: {2026-07: true}}
+    spm_units: {unit: {members: [applicant, spouse, child]}}
+    households: {home: {members: [applicant, spouse, child], state_code: {2026: OK}}}
+  output:
+    # No other child is payable; the pregnancy rule sets IX.A size to 1, $180.
+    ok_tanf_payment_standard: 180
+
+- name: A pregnant minor alone uses IX.A
+  period: 2026-07
+  input:
+    people: {applicant: {age: {2026: 17}, is_pregnant: {2026: true}}}
+    spm_units: {unit: {members: [applicant]}}
+    households: {home: {members: [applicant], state_code: {2026: OK}}}
+  output:
+    # Count the applicant once; one-person IX.A is $180 - $0 = $180.
+    ok_tanf_payment_standard: 180
+    ok_tanf: 180
+
+- name: An eligible minor parent is an adult for Schedule IX.A
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 17}, is_parent: {2026: true}}
+      child: {age: {2026: 1}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2026: OK}}}
+  output:
+    # 1 minor parent acting as an adult + 1 child = 2 people; IX.A pays $225.
+    ok_tanf_payment_standard: 225
+
+- name: A nonstudent qualifies through the month of the 18th birthday
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}, receives_ssi: {2026-07: true, 2026-08: true}}
+      older: {age: {2026: 18}, ok_tanf_birth_month: {2026: 7}}
+      child: {age: {2026: 8}}
+    spm_units: {unit: {members: [parent, older, child]}}
+    households: {home: {members: [parent, older, child], state_code: {2026: OK}}}
+  output:
+    # July has 2 eligible children ($205). August has 1 ($104).
+    ok_tanf_payment_standard: {2026-07: 205, 2026-08: 104}
+
+- name: An eligible student qualifies through the month of the 19th birthday
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}, receives_ssi: {2026-07: true, 2026-08: true}}
+      older: {age: {2026: 19}, ok_tanf_birth_month: {2026: 7}, is_in_secondary_school: {2026: true}}
+      child: {age: {2026: 8}}
+    spm_units: {unit: {members: [parent, older, child]}}
+    households: {home: {members: [parent, older, child], state_code: {2026: OK}}}
+  output:
+    # July has 2 eligible children ($205). August has 1 ($104).
+    ok_tanf_payment_standard: {2026-07: 205, 2026-08: 104}
+
+- name: Exclude an older student who expects to graduate after the age limit
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}, receives_ssi: {2026-07: true}}
+      older:
+        age: {2026: 18.5}
+        is_in_secondary_school: {2026: true}
+        ok_tanf_child_meets_school_requirement: {2026-07: false}
+      child: {age: {2026: 8}}
+    spm_units: {unit: {members: [parent, older, child]}}
+    households: {home: {members: [parent, older, child], state_code: {2026: OK}}}
+  output:
+    # 2 children - 1 past the ordinary cutoff without an extension = 1; $104.
+    ok_tanf_payment_standard: 104

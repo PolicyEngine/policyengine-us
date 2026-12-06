@@ -1,5 +1,5 @@
 # Unit tests for Oklahoma TANF eligibility determination
-# OAC 340:10-3: Eligibility requires eligible child, income under limit, resources under $1,000
+# OAC 340:10-3: Eligibility requires eligible child, income under limit, resources within the limit
 # https://www.law.cornell.edu/regulations/oklahoma/title-340/chapter-10
 
 - name: Eligible - has eligible child, income below limit, resources below limit
@@ -7,9 +7,9 @@
   input:
     people:
       adult:
-        is_person_demographic_tanf_eligible: false
+        age: 30
       child:
-        is_person_demographic_tanf_eligible: true
+        age: 8
     spm_units:
       spm_unit:
         members: [adult, child]
@@ -27,7 +27,7 @@
   input:
     people:
       adult:
-        is_person_demographic_tanf_eligible: false
+        age: 30
     spm_units:
       spm_unit:
         members: [adult]
@@ -45,9 +45,9 @@
   input:
     people:
       adult:
-        is_person_demographic_tanf_eligible: false
+        age: 30
       child:
-        is_person_demographic_tanf_eligible: true
+        age: 8
     spm_units:
       spm_unit:
         members: [adult, child]
@@ -65,9 +65,9 @@
   input:
     people:
       adult:
-        is_person_demographic_tanf_eligible: false
+        age: 30
       child:
-        is_person_demographic_tanf_eligible: true
+        age: 8
     spm_units:
       spm_unit:
         members: [adult, child]
@@ -85,7 +85,7 @@
   input:
     people:
       adult:
-        is_person_demographic_tanf_eligible: false
+        age: 30
     spm_units:
       spm_unit:
         members: [adult]
@@ -103,9 +103,9 @@
   input:
     people:
       adult:
-        is_person_demographic_tanf_eligible: false
+        age: 30
       child:
-        is_person_demographic_tanf_eligible: true
+        age: 8
     spm_units:
       spm_unit:
         members: [adult, child]
@@ -117,3 +117,33 @@
         state_code: OK
   output:
     ok_tanf_eligible: false
+
+- name: An all-SSI family has no eligible assistance unit
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}, receives_ssi: {2026-07: true}}
+      child: {age: {2026: 8}, receives_ssi: {2026-07: true}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        ok_tanf_income_eligible: {2026-07: true}
+    households: {home: {members: [parent, child], state_code: {2026: OK}}}
+  output:
+    # 2 people - 2 SSI recipients = 0 members and no grant.
+    ok_tanf_eligible: false
+    ok_tanf_payment_standard: 0
+    ok_tanf: 0
+
+- name: Eligible parent can receive an adult-only grant when the child receives SSI
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}}
+      child: {age: {2026: 8}, receives_ssi: {2026-07: true}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2026: OK}}}
+  output:
+    # 2 people - 1 SSI child = 1 adult recipient; $180 - $0 = $180.
+    ok_tanf_eligible: true
+    ok_tanf: 180
