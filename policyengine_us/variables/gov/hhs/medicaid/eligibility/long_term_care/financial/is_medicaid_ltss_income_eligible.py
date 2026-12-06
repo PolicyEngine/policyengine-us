@@ -2097,6 +2097,17 @@ class is_medicaid_ltss_income_eligible(Variable):
                         if ssi_h_s is not None
                         else set()
                     )
+                    rec_ssi_h_s = (
+                        person.get_holder("receives_ssi")
+                        if sim_s is not None
+                        and "receives_ssi" in sim_s.tax_benefit_system.variables
+                        else None
+                    )
+                    rec_ssi_input_ps = (
+                        set(rec_ssi_h_s.get_input_periods(branch_name=branch_name))
+                        if rec_ssi_h_s is not None
+                        else set()
+                    )
                     prior_elig_h = (
                         person.get_holder(
                             "medicaid_ltss_prior_month_student_exclusion_eligible"
@@ -2158,6 +2169,14 @@ class is_medicaid_ltss_income_eligible(Variable):
                             prev_fed_ssi = person("ssi", prev_p) > 0
                         elif prev_p.this_year in ssi_input_ps:
                             prev_fed_ssi = person("ssi", prev_p.this_year) > 0
+                        if prev_p in rec_ssi_input_ps:
+                            prev_fed_ssi = prev_fed_ssi | np.asarray(
+                                person("receives_ssi", prev_p), dtype=bool
+                            )
+                        elif prev_p.this_year in rec_ssi_input_ps:
+                            prev_fed_ssi = prev_fed_ssi | np.asarray(
+                                person("receives_ssi", prev_p.this_year), dtype=bool
+                            )
                         prev_in_elig = prev_in_elig | prev_fed_ssi
                         if (
                             in_budget_mask is not None
@@ -2366,6 +2385,14 @@ class is_medicaid_ltss_income_eligible(Variable):
             # from carrying across months while preserving WA carry-forward).
             exp_explicit = np.ones(person.count, dtype=bool)
             if getattr(person, "simulation", None) is not None:
+                from policyengine_us.tools.ltss_mn_inputs import _is_var_reformed
+
+                _exp_tbs = person.simulation.tax_benefit_system
+                _exp_is_reformed_tp = _is_var_reformed(
+                    _exp_tbs,
+                    "medicaid_ltss_medically_needy_expenses",
+                    period_obj=target_period,
+                )
                 exp_mk_h = person.get_holder(
                     "medicaid_ltss_medically_needy_expenses_explicit_marker"
                 )
@@ -2384,14 +2411,19 @@ class is_medicaid_ltss_income_eligible(Variable):
                             if mk_arr is not None
                             else np.zeros(person.count, dtype=bool)
                         )
+                        if _exp_is_reformed_tp:
+                            exp_explicit = np.ones(person.count, dtype=bool)
+                    elif _exp_is_reformed_tp:
+                        exp_explicit = np.ones(person.count, dtype=bool)
                     else:
                         exp_explicit = np.zeros(person.count, dtype=bool)
                 elif exp_h is not None and exp_h.get_input_periods(
                     branch_name=branch_name
                 ):
-                    has_tp = target_period in exp_h.get_input_periods(
-                        branch_name=branch_name
-                    )
+                    has_tp = (
+                        target_period
+                        in exp_h.get_input_periods(branch_name=branch_name)
+                    ) or _exp_is_reformed_tp
                     exp_explicit = np.full(person.count, has_tp, dtype=bool)
             coc_t = person("medicaid_ltss_cost_of_care", target_period)
             coc_res_t = person(

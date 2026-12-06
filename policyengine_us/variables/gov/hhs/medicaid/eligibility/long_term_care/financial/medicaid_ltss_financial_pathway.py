@@ -874,14 +874,36 @@ class medicaid_ltss_financial_pathway(Variable):
             )
             & person("wy_medicaid_ltss_imd_continuing_from_before_age_21", period)
         )
-        # Batch 8 R49 P2 #5: Under 42 U.S.C. § 1396d(h)(1)(C) and Wyoming's
-        # full-month ABD election (WY State Plan Att. 2.6-A p. 41), a patient
-        # who attains age 21 mid-month (or on the last day of the prior month
-        # for a 1st-of-month birthday) still has qualifying under-21 service
-        # days during that month even if discharged before turning 21
-        # (continuation=False).
-        wy_imd_under_21_partial_month = (_pa_eff_age == 21) & (
-            _wy_day1_prev_mo | _wy_attains_mid_month
+        # Batch 8 R49 P2 #5 & R50 P2 #4: Under 42 U.S.C. § 1396d(h)(1)(C) and
+        # Wyoming's full-month ABD election (WY State Plan Att. 2.6-A p. 41),
+        # a patient who attains age 21 mid-month (or on the last day of the
+        # prior month for a 1st-of-month birthday) qualifies for SPECIAL_INCOME
+        # in that birthday month when continuation=False ONLY if the stay
+        # actually included qualifying pre-age-21 service days (either carried
+        # in from an active prior-month under-21 State Hospital inpatient stay
+        # or explicitly flagged via wy_medicaid_ltss_imd_has_pre_age_21_service_days).
+        # A first admission AFTER turning 21 (e.g. born July 15, admitted July 20)
+        # has no pre-age-21 service days and fails closed as UNMODELED.
+        _wy_pre21_flag = np.asarray(
+            person("wy_medicaid_ltss_imd_has_pre_age_21_service_days", period),
+            dtype=bool,
+        )
+        _wy_prev_mo_imd = np.zeros_like(aged_blind_disabled, dtype=bool)
+        if np.any(
+            (state == states.WY)
+            & (_pa_eff_age == 21)
+            & (_wy_day1_prev_mo | _wy_attains_mid_month)
+            & (~_wy_pre21_flag)
+        ):
+            _wy_p_prev = period.offset(-1, "month")
+            _wy_prev_mo_imd = np.asarray(
+                person("wy_medicaid_ltss_is_state_hospital_inpatient", _wy_p_prev),
+                dtype=bool,
+            )
+        wy_imd_under_21_partial_month = (
+            (_pa_eff_age == 21)
+            & (_wy_day1_prev_mo | _wy_attains_mid_month)
+            & (_wy_pre21_flag | _wy_prev_mo_imd)
         )
         wy_state_hosp_imd_bar = (
             (state == states.WY)

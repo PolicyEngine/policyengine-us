@@ -13959,6 +13959,92 @@ def test_batch8_round33_regressions():
         sim_r48_pa.calculate("is_medicaid_ltss_income_eligible", "2026-10")[0]
     )
 
+    # Round-50 P2 #1: Consistent dated-formula expense handling between August
+    # budget calculation and October replay (direct July $400 bill + dated Jan
+    # 2027 $440 formula -> August qualifies at $2,460 -> True, consuming July's
+    # $400 bill so October fails at $2,880 > $2,550 -> False).
+    class _PaDatedJanBillR50(Reform):
+        def apply(self):
+            class medicaid_ltss_medically_needy_expenses(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "PA dated Jan 2027 medical expense R50"
+
+                def formula_2027_01_01(person, period, parameters):
+                    return np.full(person.count, 440.0, dtype=np.float32)
+
+            self.update_variable(medicaid_ltss_medically_needy_expenses)
+
+    sim_r50_pa = Simulation(
+        reform=_PaDatedJanBillR50,
+        situation={
+            "people": {
+                "p": {
+                    "age": {"2026": 75, "2027": 75},
+                    "is_ssi_aged_blind_disabled": {"2026": True, "2027": True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                        "2026-10": "INSTITUTIONAL",
+                        "2027-01": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {
+                        "2026-07": "NONE",
+                        "2026-08": "NONE",
+                        "2026-10": "NONE",
+                        "2027-01": "NONE",
+                    },
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                        "2026-10": 1,
+                        "2027-01": 1,
+                    },
+                    "medicaid_ltss_countable_resources": {
+                        "2026-07": 5_000.0,
+                        "2026-08": 2_000.0,
+                        "2026-10": 2_000.0,
+                    },
+                    "pa_medicaid_ltss_mno_application_month_offset": {
+                        "2026-08": 0,
+                        "2026-10": 0,
+                    },
+                    "pa_medicaid_ltss_mno_budget_start_offset": {
+                        "2026-08": 0,
+                        "2026-10": 3,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 3_500.0,
+                        "2026-08": 3_500.0,
+                        "2026-10": 3_500.0,
+                        "2027-01": 3_500.0,
+                    },
+                    "medicaid_ltss_cost_of_care": {
+                        "2026-07": 3_000.0,
+                        "2026-08": 3_000.0,
+                        "2026-09": 3_000.0,
+                        "2026-10": 3_000.0,
+                        "2026-11": 3_000.0,
+                        "2026-12": 3_000.0,
+                        "2027-01": 2_580.0,
+                    },
+                    "medicaid_ltss_medically_needy_expenses": {"2026-07": 400.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {
+                "h": {"members": ["p"], "state_code": {"2026": "PA", "2027": "PA"}}
+            },
+        },
+    )
+    assert bool(sim_r50_pa.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0])
+    assert not bool(
+        sim_r50_pa.calculate("is_medicaid_ltss_income_eligible", "2026-10")[0]
+    )
+    del sim_r50_pa
+
     del (
         sim_r48_pa,
         sim_r46_dated_prem,

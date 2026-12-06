@@ -7992,6 +7992,33 @@
           2026-05: 100
           2026-07: 3_000
         medicaid_ltss_cost_of_care: {2026-07: 500}
+      va_r50_turns19_jul1_receives_ssi_cap_used_fail:
+        # Round-50 P2 #3: Same July 1 birthday case with receives_ssi=true (no cash amount)
+        # in Jan-May -> exhausts $9,730 federal SSI cap -> July fails at $957.50 > $421.94.
+        birth_year: {2026: 2007}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 1}
+        is_ssi_disabled: {2026: true}
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true}
+        medicaid_ltss_is_ssi_regularly_attending_student:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-07: true
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        va_medicaid_ltss_locality_group: {2026-07: GROUP_I}
+        medicaid_ltss_reported_gross_earned_income:
+          2026-01: 2_410
+          2026-02: 2_410
+          2026-03: 2_410
+          2026-04: 2_410
+          2026-05: 100
+          2026-07: 3_000
+        medicaid_ltss_cost_of_care: {2026-07: 500}
       pa_r49_jan2027_reeval_feb_same_app_pass:
         # Round-49 P2 #1: Jan 2027 filing (Nov-Apr budget, $400 Oct bill -> $2,480 <= $2,550)
         # reevaluated in Feb 2027 (app_offset=1, start_offset=3) stays eligible without phantom replay.
@@ -8058,9 +8085,12 @@
           2027-01: 3_500
         medicaid_ltss_cost_of_care:
           2026-07: 3_000
-          2026-08: 2_930
+          2026-08: 3_000
+          2026-09: 3_000
           2026-10: 3_000
-          2027-01: 2_930
+          2026-11: 3_000
+          2026-12: 3_000
+          2027-01: 2_580
         medicaid_ltss_medically_needy_expenses: {2026-07: 400, 2027-01: 440}
     marital_units:
       m1: {members: [va_r48_18_ssi_dis_pass]}
@@ -8068,6 +8098,7 @@
       m3: {members: [va_r48_aug2_pass_aug_fail_sep]}
       m4: {members: [va_r48_aug1_fail_both]}
       m5: {members: [va_r49_turns19_jul1_fed_ssi_cap_used_fail]}
+      m5b: {members: [va_r50_turns19_jul1_receives_ssi_cap_used_fail]}
       m6: {members: [pa_r49_jan2027_reeval_feb_same_app_pass]}
       m7: {members: [pa_r49_aug_jan_replay_includes_jan_bill_oct_fail]}
     households:
@@ -8078,6 +8109,7 @@
           - va_r48_aug2_pass_aug_fail_sep
           - va_r48_aug1_fail_both
           - va_r49_turns19_jul1_fed_ssi_cap_used_fail
+          - va_r50_turns19_jul1_receives_ssi_cap_used_fail
         state_code: {2026: VA}
       h_pa:
         members:
@@ -8086,9 +8118,9 @@
         state_code: {2026: PA, 2027: PA}
   output:
     is_medicaid_ltss_income_eligible:
-      2026-07: [true, true, false, false, false, false, false]
-      2026-08: [false, false, true, false, false, false, true]
-      2026-09: [false, false, false, false, false, false, false]
-      2026-10: [false, false, false, false, false, true, false]
-      2027-01: [false, false, false, false, false, true, false]
-      2027-02: [false, false, false, false, false, true, false]
+      2026-07: [true, true, false, false, false, false, false, true]
+      2026-08: [false, false, true, false, false, false, false, true]
+      2026-09: [false, false, false, false, false, false, false, false]
+      2026-10: [false, false, false, false, false, false, true, false]
+      2027-01: [false, false, false, false, false, false, true, false]
+      2027-02: [false, false, false, false, false, false, true, false]
