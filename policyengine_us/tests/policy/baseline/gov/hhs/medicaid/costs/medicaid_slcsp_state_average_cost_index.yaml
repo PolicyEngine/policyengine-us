@@ -1,4 +1,4 @@
-- name: State average is weighted, excludes missing premiums, and is per state.
+- name: Keep each singleton household's index and use 1 when premiums are missing.
   period: 2026
   absolute_error_margin: 0.1
   input:
@@ -38,6 +38,141 @@
         slcsp_age_0:
           2026-01: 1_000
   output:
-    # TX average of the two positive indices, weighted 1 and 3, broadcast to all
-    # TX residents (including the missing-premium person); NY is separate.
-    medicaid_slcsp_state_average_cost_index: [2_923.55, 2_923.55, 2_923.55, 1_000]
+    # TX singletons retain 1,000 * 1.6706 = 1,670.6 and 2,000 * 1.6706 = 3,341.2.
+    # The missing-premium household has no positive-index weight, so use 1.
+    # The NY singleton retains its index of 1,000.
+    medicaid_slcsp_state_average_cost_index: [1_670.6, 3_341.2, 1, 1_000]
+
+- name: Weight positive household indices and exclude unrelated households.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        medicaid_slcsp_cost_index: 100
+        person_weight: 1
+      person2:
+        medicaid_slcsp_cost_index: 300
+        person_weight: 3
+      person3:
+        medicaid_slcsp_cost_index: 0
+        person_weight: 5
+      person4:
+        medicaid_slcsp_cost_index: 900
+        person_weight: 2
+      person5:
+        medicaid_slcsp_cost_index: 200
+        person_weight: 0
+      person6:
+        medicaid_slcsp_cost_index: 0
+        person_weight: 5
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: TX
+      household2:
+        members: [person4]
+        state_code: TX
+      household3:
+        members: [person5, person6]
+        state_code: TX
+  output:
+    # Household1: (1 * 100 + 3 * 300) / (1 + 3) = 250; exclude the zero index.
+    # Household2: 2 * 900 / 2 = 900.
+    # Household3: positive-index weight = 0 * 1 + 5 * 0 = 0, so use 1.
+    medicaid_slcsp_state_average_cost_index: [250, 250, 250, 900, 1, 1]
+    # Retain positive indices and replace zero indices with the household mean.
+    medicaid_slcsp_cost_index_filled: [100, 300, 250, 900, 200, 1]
+
+- name: Value separate Texas and California households using state spending per enrollee.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    calibration.gov.hhs.medicaid.totals.spending.TX: 100_000
+    calibration.gov.hhs.medicaid.totals.enrollment.TX: 1_000
+    calibration.gov.hhs.medicaid.totals.spending.CA: 200_000
+    calibration.gov.hhs.medicaid.totals.enrollment.CA: 500
+    people:
+      texan1:
+        medicaid_slcsp_cost_index: 100
+      texan2:
+        medicaid_slcsp_cost_index: 300
+      californian1:
+        medicaid_slcsp_cost_index: 100
+      californian2:
+        medicaid_slcsp_cost_index: 200
+    households:
+      tx1:
+        members: [texan1]
+        state_code: TX
+      tx2:
+        members: [texan2]
+        state_code: TX
+      ca1:
+        members: [californian1]
+        state_code: CA
+      ca2:
+        members: [californian2]
+        state_code: CA
+  output:
+    # Each singleton uses its own index, which cancels in S * index / (E * index).
+    # TX: 100,000 / 1,000 = 100 each. CA: 200,000 / 500 = 400 each.
+    medicaid_slcsp_state_average_cost_index: [100, 300, 100, 200]
+    medicaid_cost_if_enrolled: [100, 100, 400, 400]
+
+- name: Exclude negative and zero indices across tax units in the same household.
+  period: 2026
+  absolute_error_margin: 0.002
+  input:
+    calibration.gov.hhs.medicaid.totals.spending.TX: 100_000
+    calibration.gov.hhs.medicaid.totals.enrollment.TX: 1_000
+    people:
+      a: {medicaid_slcsp_cost_index: 100, person_weight: 1, medicaid_enrolled: true}
+      e: {medicaid_slcsp_cost_index: 900, person_weight: 2, medicaid_enrolled: true}
+      b: {medicaid_slcsp_cost_index: 300, person_weight: 3, medicaid_enrolled: false}
+      c: {medicaid_slcsp_cost_index: -200, person_weight: 9, medicaid_enrolled: true}
+      d: {medicaid_slcsp_cost_index: 0, person_weight: 5, medicaid_enrolled: true}
+    tax_units:
+      ab: {members: [a, b]}
+      c_unit: {members: [c]}
+      d_unit: {members: [d]}
+      e_unit: {members: [e]}
+    households:
+      first: {members: [a, b, c, d], state_code: TX}
+      peer: {members: [e], state_code: TX}
+  output:
+    # The first household's mean is (1 * 100 + 3 * 300) / (1 + 3) = 250, including b.
+    # The peer household's mean is (2 * 900) / 2 = 900.
+    medicaid_slcsp_state_average_cost_index: [250, 900, 250, 250, 250]
+    medicaid_slcsp_cost_index_filled: [100, 900, 300, 250, 250]
+    # Multiply each household mean by 1,000.
+    medicaid_slcsp_state_denominator: [250_000, 900_000, 250_000, 250_000, 250_000]
+    # 100,000 * filled index / denominator gives 40, 100, 120, 100, 100.
+    # Enrollment gates Medicaid cost, so b's actual cost is 0.
+    medicaid_cost_if_enrolled: [40, 100, 120, 100, 100]
+    medicaid_cost: [40, 100, 0, 100, 100]
+
+- name: Keep Medicaid premium averages inside each axis point.
+  period: 2026
+  absolute_error_margin: 0.002
+  input:
+    calibration.gov.hhs.medicaid.totals.spending.TX: 100_000
+    calibration.gov.hhs.medicaid.totals.enrollment.TX: 1_000
+    people:
+      adult: {medicaid_slcsp_cost_index: 100, person_weight: 1}
+      child: {medicaid_slcsp_cost_index: 0, person_weight: 1}
+    households:
+      family: {members: [adult, child], state_code: TX}
+    axes:
+      - - name: medicaid_slcsp_cost_index
+          count: 2
+          min: 100
+          max: 300
+          period: 2026
+          index: 0
+  output:
+    # Only the adult contributes. The means are (1 * 100) / 1 and (1 * 300) / 1.
+    medicaid_slcsp_state_average_cost_index: [100, 100, 300, 300]
+    medicaid_slcsp_cost_index_filled: [100, 100, 300, 300]
+    # The filled index cancels against the mean, leaving 100,000 / 1,000 = 100.
+    medicaid_cost_if_enrolled: [100, 100, 100, 100]
