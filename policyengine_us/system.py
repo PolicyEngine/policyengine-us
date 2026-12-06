@@ -293,9 +293,16 @@ def _install_ltci_multidim_hook():
                     if _ltci_h_bv is not None and _mk_h_bv is not None:
                         _bn_bv = getattr(sim, "branch_name", "default")
                         _raw_set_bv = orig_h_set_input
+                        _mk_in_ps_bv = set(
+                            _mk_h_bv.get_input_periods(branch_name=_bn_bv)
+                        )
                         for _p_bv in list(
                             _ltci_h_bv.get_input_periods(branch_name=_bn_bv)
                         ):
+                            # Preserve caller-supplied explicit marker masks (e.g.
+                            # [True, False]) rather than overwriting them with all-True.
+                            if _p_bv in _mk_in_ps_bv:
+                                continue
                             _arr_bv = _ltci_h_bv.get_array(_p_bv, branch_name=_bn_bv)
                             if _arr_bv is not None:
                                 _raw_set_bv(
@@ -762,6 +769,9 @@ def _install_ltci_multidim_hook():
                 "is_pregnant",
                 "monthly_age",
                 "age",
+                "birth_year",
+                "social_security_birth_month",
+                "social_security_birth_day",
             ) or (
                 isinstance(v_name_d, str)
                 and (
@@ -769,6 +779,49 @@ def _install_ltci_multidim_hook():
                     or "_medicaid_ltss_" in v_name_d
                 )
             ):
+                if (
+                    v_name_d
+                    in (
+                        "age",
+                        "birth_year",
+                        "social_security_birth_month",
+                        "social_security_birth_day",
+                    )
+                    and sim_d is not None
+                ):
+                    _bns_da = {bn_d, getattr(sim_d, "branch_name", "default")}
+                    for _dv_da in (
+                        "monthly_age",
+                        "is_aged",
+                        "is_ssi_aged",
+                        "is_ssi_disabled",
+                        "is_ssi_aged_blind_disabled",
+                        "is_child_of_medicaid_caretaker",
+                        "is_medicaid_aged_blind_disabled",
+                    ):
+                        try:
+                            _dh_da = sim_d.get_holder(_dv_da)
+                        except Exception:
+                            _dh_da = None
+                        if _dh_da is None:
+                            continue
+                        _in_da = set()
+                        for _bn_i in _bns_da:
+                            try:
+                                _in_da.update(
+                                    _dh_da.get_input_periods(branch_name=_bn_i)
+                                )
+                            except Exception:
+                                pass
+                        for _bn_i in _bns_da:
+                            try:
+                                _kn_da = set(
+                                    _dh_da.get_known_periods(branch_name=_bn_i)
+                                )
+                            except Exception:
+                                continue
+                            for _pd_da in _kn_da - _in_da:
+                                _pop_exact_derived_period(_dh_da, _pd_da, _bn_i, _in_da)
                 _invalidate_csra_sim_caches(self, branch_name=bn_d)
             return res
 

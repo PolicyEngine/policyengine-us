@@ -756,6 +756,7 @@ class medicaid_ltss_financial_pathway(Variable):
         if np.any(state == states.KY):
             from policyengine_us.variables.household.demographic.person._parent_links import (
                 co_resident_parent_indices,
+                has_parent_ids,
                 linked_child_count,
             )
 
@@ -822,7 +823,14 @@ class medicaid_ltss_financial_pathway(Variable):
                 person, period.this_year
             )
             ky_unlinked_mask = (_ky_p1_idx < 0) & (_ky_p2_idx < 0)
-            ky_unlinked_qual_child = ky_child_age_ok & ky_unlinked_mask
+            # Exclude children whose explicit parent_1_id / parent_2_id already
+            # identify other (nonresident) parents (e.g. an unrelated foster
+            # child with two identified nonresident parents cannot serve as
+            # qualifying child evidence for an applicant whose own child is 27;
+            # 42 CFR § 435.4, KY State Plan S25 — Batch 6 R68 P1 #2).
+            ky_unlinked_qual_child = ky_child_age_ok & (
+                ~has_parent_ids(person, period.this_year)
+            )
             ky_mu_ids = np.asarray(
                 person.marital_unit.reference_entity.members_entity_id
             )

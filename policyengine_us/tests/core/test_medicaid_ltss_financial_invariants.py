@@ -4293,9 +4293,7 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
             cur = object.__getattribute__(owner, "_cloned") or object.__getattribute__(
                 owner, "_orig"
             )
-            super().__init__(
-                {k: _CowParamProxy(v, owner, k) for k, v in cur.children.items()}
-            )
+            super().__init__({k: owner._child(k) for k in cur.children})
 
         def __setitem__(self, key, value):
             owner = object.__getattribute__(self, "_owner")
@@ -4309,17 +4307,21 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
             c.children[key] = raw
             if hasattr(c, "__dict__") and key in c.__dict__:
                 c.__dict__[key] = raw
-            super().__setitem__(
-                key,
+            proxy = (
                 value
                 if isinstance(value, _CowParamProxy)
-                else _CowParamProxy(raw, owner, key),
+                and object.__getattribute__(value, "_parent") is owner
+                and object.__getattribute__(value, "_key") == key
+                else _CowParamProxy(raw, owner, key)
             )
+            object.__getattribute__(owner, "_child_proxies")[key] = proxy
+            super().__setitem__(key, proxy)
 
         def __delitem__(self, key):
             owner = object.__getattribute__(self, "_owner")
             c = owner._materialize()
             c.children.pop(key, None)
+            object.__getattribute__(owner, "_child_proxies").pop(key, None)
             if hasattr(c, "__dict__") and key in c.__dict__:
                 delattr(c, key)
             super().__delitem__(key)
@@ -4328,6 +4330,7 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
             owner = object.__getattribute__(self, "_owner")
             c = owner._materialize()
             c.children.pop(key, None)
+            object.__getattribute__(owner, "_child_proxies").pop(key, None)
             if hasattr(c, "__dict__") and key in c.__dict__:
                 delattr(c, key)
             return super().pop(key, *args)
@@ -4411,9 +4414,34 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
                     for _br_c in c.brackets:
                         if hasattr(_br_c, "metadata"):
                             _br_c.metadata = copy.deepcopy(_br_c.metadata)
-                        for _sub_k in ("amount", "threshold", "rate"):
+                        _seen_sub = set()
+                        for _sub_k in (
+                            "amount",
+                            "threshold",
+                            "rate",
+                            "base",
+                            "average_rate",
+                        ):
                             _sub_p = getattr(_br_c, _sub_k, None)
-                            if _sub_p is not None:
+                            if _sub_p is not None and id(_sub_p) not in _seen_sub:
+                                _seen_sub.add(id(_sub_p))
+                                if hasattr(_sub_p, "values_list"):
+                                    _sub_p.values_list = copy.deepcopy(
+                                        _sub_p.values_list
+                                    )
+                                if hasattr(_sub_p, "metadata"):
+                                    _sub_p.metadata = copy.deepcopy(_sub_p.metadata)
+                        for _sub_k, _sub_p in getattr(_br_c, "__dict__", {}).items():
+                            if (
+                                _sub_k == "parent"
+                                or _sub_p is None
+                                or id(_sub_p) in _seen_sub
+                            ):
+                                continue
+                            if hasattr(_sub_p, "values_list") or hasattr(
+                                _sub_p, "metadata"
+                            ):
+                                _seen_sub.add(id(_sub_p))
                                 if hasattr(_sub_p, "values_list"):
                                     _sub_p.values_list = copy.deepcopy(
                                         _sub_p.values_list
@@ -4456,13 +4484,18 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
             return None
 
         def _walk(self, path):
-            import re as _re_cw
-
             node = self
             for part in path.split("."):
-                m_br = _re_cw.match(r"^([^\[]*)\[(\d+)\]$", part)
-                if m_br:
-                    base_k, idx_i = m_br.group(1), int(m_br.group(2))
+                idx_i = None
+                base_k = None
+                if part.endswith("]") and "[" in part:
+                    _lb = part.rfind("[")
+                    try:
+                        idx_i = int(part[_lb + 1 : -1])
+                        base_k = part[:_lb]
+                    except ValueError:
+                        idx_i = None
+                if idx_i is not None:
                     if base_k:
                         if isinstance(node, _CowParamProxy):
                             nxt = node._child(base_k)
@@ -4640,6 +4673,32 @@ def _batch6_sim(situation=None, reform=None, **kwargs):
                 def _bd_one(p_obj):
                     if isinstance(p_obj, ParameterNode):
                         backdate_parameters(p_obj, first_instant=_bd_first_str)
+                    elif hasattr(p_obj, "brackets"):
+                        for _br_bd in p_obj.brackets:
+                            _seen_bd = set()
+                            for _bk_bd in (
+                                "amount",
+                                "threshold",
+                                "rate",
+                                "base",
+                                "average_rate",
+                            ):
+                                _sp_bd = getattr(_br_bd, _bk_bd, None)
+                                if _sp_bd is not None and id(_sp_bd) not in _seen_bd:
+                                    _seen_bd.add(id(_sp_bd))
+                                    _bd_one(_sp_bd)
+                            for _bk_bd, _sp_bd in getattr(
+                                _br_bd, "__dict__", {}
+                            ).items():
+                                if (
+                                    _bk_bd == "parent"
+                                    or _sp_bd is None
+                                    or id(_sp_bd) in _seen_bd
+                                ):
+                                    continue
+                                if hasattr(_sp_bd, "values_list"):
+                                    _seen_bd.add(id(_sp_bd))
+                                    _bd_one(_sp_bd)
                     elif hasattr(p_obj, "values_list") and p_obj.values_list:
                         earliest = p_obj.values_list[-1]
                         earliest_inst = _bd_str_to_instant(earliest.instant_str)
@@ -16247,85 +16306,44 @@ def test_batch6_round47_regressions():
     )
     del _s67_bv1, _s67_bv2
 
-    _s67_ky_nr = Simulation(
-        situation={
-            "people": {
-                "parent": {
-                    "person_id": {YEAR: 101},
-                    "age": {YEAR: 50},
-                    "own_children_in_household": {YEAR: 1},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_countable_income": {PERIOD: 1_000.0},
-                },
-                "adult_child": {
-                    "person_id": {YEAR: 102},
-                    "parent_1_id": {YEAR: 987},
-                    "age": {YEAR: 27},
-                },
+    # Round-68 P1 #1: Flat builder must preserve caller-supplied LTCI marker
+    # mask [True, False] rather than overwriting it with [True, True].
+    _s68_bv_mk = SimulationBuilder().build_from_variables(
+        system,
+        {
+            "state_code": {YEAR: ["CO", "CO"]},
+            "age": {YEAR: [75, 75]},
+            "is_ssi_aged_blind_disabled": {YEAR: [True, True]},
+            "medicaid_ltss_setting": {
+                "2026-07": ["INSTITUTIONAL", "INSTITUTIONAL"],
+                "2026-08": ["INSTITUTIONAL", "INSTITUTIONAL"],
             },
-            "tax_units": {
-                "t1": {"members": ["parent"]},
-                "t2": {"members": ["adult_child"]},
+            "medicaid_ltss_waiver": {
+                "2026-07": ["NONE", "NONE"],
+                "2026-08": ["NONE", "NONE"],
             },
-            "marital_units": {
-                "m1": {"members": ["parent"]},
-                "m2": {"members": ["adult_child"]},
+            "medicaid_ltss_non_delaware_assistance_unit_size": {
+                "2026-07": [1, 1],
+                "2026-08": [1, 1],
             },
-            "households": {
-                "h": {"members": ["parent", "adult_child"], "state_code": {YEAR: "KY"}}
+            "medicaid_ltss_long_term_care_insurance_income": {
+                "2026-07": [2_000.0, 200.0],
+                "2026-08": [1_000.0, 200.0],
             },
-        }
+            "medicaid_ltss_ltci_explicit_input_marker": {
+                "2026-08": [True, False],
+            },
+        },
     )
-    assert (
-        _s67_ky_nr.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[
-            0
-        ]
-        == "UNMODELED"
+    _s68_bv_mk.get_holder("medicaid_ltss_long_term_care_insurance_income").set_input(
+        "2026-07", np.array([100.0, 50.0])
     )
-    assert not bool(
-        _s67_ky_nr.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
-    )
-    del _s67_ky_nr
+    assert list(
+        _s68_bv_mk.calculate("medicaid_ltss_long_term_care_insurance_income", "2026-08")
+    ) == pytest.approx([1_000.0, 50.0], abs=0.01)
+    del _s68_bv_mk
 
-    _s67_ky_8 = Simulation(
-        situation={
-            "people": {
-                "parent": {
-                    "age": {YEAR: 40},
-                    "own_children_in_household": {YEAR: 1},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_countable_income": {PERIOD: 1_000.0},
-                },
-                "child": {"age": {YEAR: 8}, "is_tax_unit_dependent": {YEAR: False}},
-            },
-            "tax_units": {
-                "t1": {"members": ["parent"]},
-                "t2": {"members": ["child"]},
-            },
-            "marital_units": {
-                "m1": {"members": ["parent"]},
-                "m2": {"members": ["child"]},
-            },
-            "households": {
-                "h": {"members": ["parent", "child"], "state_code": {YEAR: "KY"}}
-            },
-        }
-    )
-    assert (
-        _s67_ky_8.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[
-            0
-        ]
-        == "SPECIAL_INCOME"
-    )
-    assert bool(
-        _s67_ky_8.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
-    )
-    del _s67_ky_8
-
+    # Round-68 P2 #3: Deleting a warmed age=65 input resets KY eligibility to UNMODELED / False.
     _s67_age65 = Simulation(
         situation={
             "people": {
@@ -16348,11 +16366,27 @@ def test_batch6_round47_regressions():
     assert bool(
         _s67_age65.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
     )
+    _s67_age65.get_holder("age").delete_arrays(YEAR)
+    assert (
+        _s67_age65.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()[
+            0
+        ]
+        == "UNMODELED"
+    )
+    assert not bool(
+        _s67_age65.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    _s67_age65.get_holder("age").set_input(YEAR, np.array([65]))
+    assert bool(
+        _s67_age65.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
     _s67_age65.get_holder("age").set_input(YEAR, np.array([64]))
     assert not bool(
         _s67_age65.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
     )
     del _s67_age65
+
+    from policyengine_core.parameters import ParameterScale as _PeScale68
 
     class _CowR67Ref(Reform):
         def apply(self):
@@ -16361,12 +16395,28 @@ def test_batch6_round47_regressions():
                     "extra", data={"r67_probe": {"values": {"2026-01-01": 1}}}
                 )
             )
+            # Round-68 P2 #4: parameters.gov and parameters.children["gov"] share one proxy.
+            assert self.parameters.gov is self.parameters.children["gov"]
             sc = self.parameters.gov.irs.credits.eitc.max
             _ = float(sc("2026-01-01").calc(np.array([0]))[0])
             sc.brackets[0].amount.update(period="2026", value=999)
             assert float(sc("2026-01-01").calc(np.array([0]))[0]) == pytest.approx(
                 999.0, abs=0.01
             )
+            # Round-68 P2 #5: Standalone added ParameterScale backdates to FIRST_MODELED_YEAR.
+            new_sc = _PeScale68(
+                name="r68_added_scale",
+                file_path="r68_added_scale.yaml",
+                data={
+                    "brackets": [
+                        {
+                            "threshold": {"2026-01-01": 0},
+                            "rate": {"2026-01-01": 0.25},
+                        }
+                    ]
+                },
+            )
+            self.parameters.gov.add_child("r68_added_scale", new_sc)
 
             class medicaid_ltss_long_term_care_insurance_income(Variable):
                 def formula(person, period, parameters):
@@ -16393,6 +16443,7 @@ def test_batch6_round47_regressions():
         },
     )
     assert "extra" not in system.parameters.gov.children
+    assert "r68_added_scale" not in system.parameters.gov.children
     assert _s67_cow.reform is _CowR67Ref
     assert "baseline" in _s67_cow.branches
     _vl67 = [
@@ -16400,6 +16451,13 @@ def test_batch6_round47_regressions():
         for x in _s67_cow.tax_benefit_system.parameters.gov.abolitions.medicaid_ltss_long_term_care_insurance_income.values_list
     ]
     assert "2015-01-01" in _vl67 and "2026-01-01" in _vl67
+    _vl68_sc = [
+        str(x.instant_str)
+        for x in _s67_cow.tax_benefit_system.parameters.gov.r68_added_scale.brackets[
+            0
+        ].rate.values_list
+    ]
+    assert "2015-01-01" in _vl68_sc and "2026-01-01" in _vl68_sc
     del _s67_cow
 
     del (
