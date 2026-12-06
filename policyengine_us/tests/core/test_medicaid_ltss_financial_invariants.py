@@ -4914,6 +4914,8 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
             proxy = (
                 value
                 if isinstance(value, _CowParamProxy)
+                and object.__getattribute__(value, "_parent") is owner
+                and object.__getattribute__(value, "_key") == key
                 else _CowParamProxy(raw, owner, key)
             )
             object.__getattribute__(owner, "_child_proxies")[key] = proxy
@@ -5086,13 +5088,18 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
             return None
 
         def _walk(self, path):
-            import re as _re_cw
-
             node = self
             for part in path.split("."):
-                m_br = _re_cw.match(r"^([^\[]*)\[(-?\d+)\]$", part)
-                if m_br:
-                    base_k, idx_i = m_br.group(1), int(m_br.group(2))
+                idx_i = None
+                base_k = None
+                if part.endswith("]") and "[" in part:
+                    _lb = part.rfind("[")
+                    try:
+                        idx_i = int(part[_lb + 1 : -1])
+                        base_k = part[:_lb]
+                    except ValueError:
+                        idx_i = None
+                if idx_i is not None:
                     if base_k:
                         if isinstance(node, _CowParamProxy):
                             nxt = node._child(base_k)
@@ -18681,3 +18688,58 @@ def test_batch4_round79_regressions():
         assert _synth_scale.brackets[0].base.metadata["uprating"]["interval"] == 1
     finally:
         system.parameters.gov.children.pop("_ltss_r86_synth_scale", None)
+
+    # Round-87 regressions:
+    # (1) Core-accepted int() bracket forms ("max[+3].amount", "max[ -1 ].amount")
+    #     materialize the cloned scale without mutating global parameters.
+    for _bp87 in (
+        "gov.irs.credits.eitc.max[+3].amount",
+        "gov.irs.credits.eitc.max[ -1 ].amount",
+    ):
+        _r87_bp = Reform.from_dict(
+            {_bp87: {"2026-01-01.2026-12-31": 555}}, country_id="us"
+        )
+        _s87_bp = _batch4_sim(
+            reform=_r87_bp,
+            situation={
+                "people": {"p": {"age": {YEAR: 70}}},
+                "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+            },
+        )
+        assert float(
+            _s87_bp.tax_benefit_system.parameters.gov.irs.credits.eitc.max(
+                "2026-01-01"
+            ).calc(np.array([3]))[0]
+        ) == pytest.approx(555.0, abs=0.01)
+        assert float(
+            system.parameters.gov.irs.credits.eitc.max("2026-01-01").calc(
+                np.array([3])
+            )[0]
+        ) == pytest.approx(_orig_2026_last, abs=0.01)
+
+    # (2) Renaming a child via children.pop("max") -> children["moved_max"] must
+    #     not restore "max" when updating through a fresh children["moved_max"] lookup.
+    class _CowMoveChildR87(Reform):
+        def apply(self):
+            eitc_ch = self.parameters.gov.irs.credits.eitc.children
+            moved = eitc_ch.pop("max")
+            eitc_ch["moved_max"] = moved
+            self.parameters.gov.irs.credits.eitc.children["moved_max"].brackets[
+                0
+            ].amount.update(period="2026", value=777)
+
+    _s87_mv = _batch4_sim(
+        reform=_CowMoveChildR87,
+        situation={
+            "people": {"p": {"age": {YEAR: 70}}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    _eitc87 = _s87_mv.tax_benefit_system.parameters.gov.irs.credits.eitc
+    assert "max" not in _eitc87.children
+    assert float(
+        _eitc87.children["moved_max"]("2026-01-01").calc(np.array([0]))[0]
+    ) == pytest.approx(777.0, abs=0.01)
+    assert float(
+        system.parameters.gov.irs.credits.eitc.max("2026-01-01").calc(np.array([0]))[0]
+    ) == pytest.approx(_orig_2026_b0, abs=0.01)
