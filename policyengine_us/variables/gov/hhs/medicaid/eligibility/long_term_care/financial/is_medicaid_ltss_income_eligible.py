@@ -158,12 +158,25 @@ def _mo_pre2026_month_qual_and_surplus(person, p_m, parameters, branch_name="def
         np.clip(hshr_raw, 0.0, 1.0),
     )
     he_lim_m = float(p_ltc_m.home_equity.minimum_limit)
-    # Batch 13 R18 P1 #5: Use exact rational Fraction arithmetic matching the
-    # live home-equity gate so values just above $730,000 (e.g. 73_000_001 cents
-    # * 73_000_001 / 73_000_002) never slip past with float slack.
+    # Batch 13 R18/R19 P1 #6: Mirror medicaid_ltss_home_equity_eligible's exact
+    # Fraction + float32 decimal-share + NaN/Inf semantics so $912,500 * 0.8 =
+    # $730,000 passes, $1,042,857.15 * 0.7 = $730,000.005 fails, exact rational
+    # fractions work with zero slack, and infinite market values never raise.
     from fractions import Fraction as _MoFrac
 
-    _he_lim_f = _MoFrac(str(he_lim_m))
+    def _mo_cur_frac(raw_val32):
+        val32 = np.float32(raw_val32)
+        val64 = float(val32)
+        rounded2 = round(val64, 2)
+        if (
+            float(0.5 * np.spacing(abs(val32))) < 0.005
+            and np.float32(rounded2) == val32
+            and np.float32(round(rounded2 - 0.01, 2)) != val32
+            and np.float32(round(rounded2 + 0.01, 2)) != val32
+        ):
+            return _MoFrac(f"{rounded2:.2f}")
+        return _MoFrac(val64)
+
     _he_exact_ok = np.zeros(person.count, dtype=bool)
     for _ih in range(person.count):
         if he_exc_m[_ih]:
@@ -171,25 +184,42 @@ def _mo_pre2026_month_qual_and_surplus(person, p_m, parameters, branch_name="def
             continue
         if not valid_sh[_ih]:
             continue
+        _sh_f = (
+            _MoFrac(int(hshr_num[_ih]), int(hshr_den[_ih]))
+            if has_rat_sh[_ih]
+            else _MoFrac(str(np.float32(hshr_raw[_ih])))
+        )
+        _hv_v = float(hmv_c[_ih]) / 100.0 if hmv_c[_ih] >= 0 else float(hmv[_ih])
+        _en_v = float(henc_c[_ih]) / 100.0 if henc_c[_ih] >= 0 else float(henc[_ih])
+        if np.isnan(he_lim_m) or np.isnan(_hv_v) or np.isnan(_en_v):
+            continue
+        if np.isinf(_hv_v) or np.isinf(_en_v):
+            _net_inf = _hv_v - _en_v
+            if np.isnan(_net_inf):
+                continue
+            elif _net_inf <= 0.0:
+                _he_exact_ok[_ih] = he_lim_m >= 0.0
+            else:
+                _he_exact_ok[_ih] = (_sh_f == 0 and he_lim_m >= 0.0) or (
+                    np.isinf(he_lim_m) and he_lim_m > 0
+                )
+            continue
+        if np.isinf(he_lim_m):
+            _he_exact_ok[_ih] = he_lim_m > 0
+            continue
         _mv_f = (
-            _MoFrac(int(hmv_c[_ih]), 100)
-            if hmv_c[_ih] >= 0
-            else _MoFrac(str(float(hmv[_ih])))
+            _MoFrac(int(hmv_c[_ih]), 100) if hmv_c[_ih] >= 0 else _mo_cur_frac(hmv[_ih])
         )
         _en_f = (
             _MoFrac(int(henc_c[_ih]), 100)
             if henc_c[_ih] >= 0
-            else _MoFrac(str(float(henc[_ih])))
+            else _mo_cur_frac(henc[_ih])
         )
         _net_f = _mv_f - _en_f
         if _net_f <= 0:
             _he_exact_ok[_ih] = True
             continue
-        _sh_f = (
-            _MoFrac(int(hshr_num[_ih]), int(hshr_den[_ih]))
-            if has_rat_sh[_ih]
-            else _MoFrac(str(float(hshr[_ih])))
-        )
+        _he_lim_f = _MoFrac(str(he_lim_m))
         _he_exact_ok[_ih] = (_net_f * _sh_f) <= _he_lim_f
     he_ok_m = _he_exact_ok
     # Assistance-unit size & non-acute institutional setting (acute hospital
@@ -470,7 +500,17 @@ def _mo_cec_age_eligible(person, period, branch_name="default"):
         _sit_ma = (
             getattr(sim_ma, "situation_input", None) if sim_ma is not None else None
         )
-        if _sit_ma is None and sim_ma is not None:
+        _b_ma = (
+            getattr(sim_ma, "_ltss_builder_monthly_age_input", None)
+            if sim_ma is not None
+            else None
+        )
+        _b_ord_ma = (
+            getattr(sim_ma, "_ltss_builder_people_order", None)
+            if sim_ma is not None
+            else None
+        )
+        if _sit_ma is None and _b_ma is None and sim_ma is not None:
             _anc_ma = getattr(sim_ma, "parent_branch", None)
             _seen_ma = {id(sim_ma)}
             while _anc_ma is not None and id(_anc_ma) not in _seen_ma:
@@ -479,40 +519,68 @@ def _mo_cec_age_eligible(person, period, branch_name="default"):
                 if isinstance(_cs_m, dict):
                     _sit_ma = _cs_m
                     break
+                _cb_m = getattr(_anc_ma, "_ltss_builder_monthly_age_input", None)
+                if isinstance(_cb_m, dict):
+                    _b_ma = _cb_m
+                    _b_ord_ma = getattr(_anc_ma, "_ltss_builder_people_order", None)
+                    break
                 _anc_ma = getattr(_anc_ma, "parent_branch", None)
         if isinstance(_sit_ma, dict) and isinstance(_sit_ma.get("people"), dict):
             _pk_ma = list(_sit_ma["people"].keys())
-            if _pk_ma and (person.count % len(_pk_ma)) == 0:
-                _fl_ma = []
-                for _pid_m in _pk_ma:
-                    _pd_m = _sit_ma["people"].get(_pid_m)
-                    _mm_m = (
-                        _pd_m.get("monthly_age") if isinstance(_pd_m, dict) else None
-                    )
-                    _hit_m = False
-                    if isinstance(_mm_m, dict):
-                        for _mk_m, _mv_m in _mm_m.items():
-                            if _mv_m is None:
-                                continue
-                            try:
-                                if _pe_mo_ma.period(str(_mk_m)).contains(tp_m):
-                                    _hit_m = True
-                                    break
-                            except Exception:
-                                pass
-                    elif _mm_m is not None:
-                        _hit_m = True
-                    _fl_ma.append(_hit_m)
-                _bm_ma = np.asarray(_fl_ma, dtype=bool)
-                if np.any(_bm_ma):
-                    _rep_ma = person.count // len(_pk_ma)
-                    return np.tile(_bm_ma, _rep_ma) if _rep_ma > 1 else _bm_ma
+
+            def _get_mm_m(_k):
+                _pd = _sit_ma["people"].get(_k)
+                return _pd.get("monthly_age") if isinstance(_pd, dict) else None
+
+        elif isinstance(_b_ma, dict) and _b_ord_ma:
+            _pk_ma = list(_b_ord_ma)
+
+            def _get_mm_m(_k):
+                return _b_ma.get(_k)
+
+        else:
+            _pk_ma = None
+        if _pk_ma and (person.count % len(_pk_ma)) == 0:
+            _fl_ma = []
+            for _pid_m in _pk_ma:
+                _mm_m = _get_mm_m(_pid_m)
+                _hit_m = False
+                if isinstance(_mm_m, dict):
+                    for _mk_m, _mv_m in _mm_m.items():
+                        if _mv_m is None:
+                            continue
+                        try:
+                            if _pe_mo_ma.period(str(_mk_m)).contains(tp_m):
+                                _hit_m = True
+                                break
+                        except Exception:
+                            pass
+                elif _mm_m is not None:
+                    _hit_m = True
+                _fl_ma.append(_hit_m)
+            _bm_ma = np.asarray(_fl_ma, dtype=bool)
+            if np.any(_bm_ma):
+                _rep_ma = person.count // len(_pk_ma)
+                return np.tile(_bm_ma, _rep_ma) if _rep_ma > 1 else _bm_ma
         return np.ones(person.count, dtype=bool)
 
     cur_ma_exp = _ma_row_explicit(period)
     prev_ma_exp = _ma_row_explicit(prev_p)
+    # Batch 13 R19 P1 #7 (Approved SPA MO-24-0001 § B.1): Once a person has
+    # explicitly attained age 19 in an earlier month (e.g. monthly_age:
+    # {"2026-07": 19.0} with annual age: {2026: 18} and omitted August
+    # monthly_age), omitting monthly_age in a later month cannot revert them
+    # below 19 and restore continuous eligibility.
+    already_19_prior = np.zeros(person.count, dtype=bool)
+    for _mp_prev in ma_in_ps:
+        if _mp_prev.stop < period.start:
+            _mp_exp = _ma_row_explicit(_mp_prev)
+            if np.any(_mp_exp):
+                _mp_arr = np.asarray(person("monthly_age", _mp_prev), dtype=np.float64)
+                already_19_prior |= _mp_exp & (_mp_arr >= 19.0)
     turned_19_this_mo = (
-        (cur_age >= 19.0)
+        (~already_19_prior)
+        & (cur_age >= 19.0)
         & (cur_age < 20.0)
         & (
             (prev_age < 19.0)
@@ -524,7 +592,7 @@ def _mo_cec_age_eligible(person, period, branch_name="default"):
             )
         )
     )
-    return (cur_age < 19.0) | turned_19_this_mo
+    return ((cur_age < 19.0) & (~already_19_prior)) | turned_19_this_mo
 
 
 def mo_child_has_active_cec(person, period, parameters):
@@ -4895,11 +4963,60 @@ class is_medicaid_ltss_income_eligible(Variable):
                 period,
             )
             if _ma_ded_in_ps or _ma_ded_ref:
-                # Batch 13 R18 P1 #4 (130 CMR 520.029-.035): Anchor the 6-month
-                # deductible period to the start of the continuous MA
-                # institutional stay (modulo `ma_ded_mos`) so bills arriving in
-                # month 2 (e.g. Feb of a Jan-Jun period) do NOT extend
-                # eligibility into month 7 (July).
+                # Batch 13 R18/R19 P1 #4 (130 CMR 520.029-.035): Anchor the
+                # 6-month deductible period to an explicit initial eligibility
+                # determination month when supplied (e.g. April -> April-Sept),
+                # falling back to the start of the continuous MA institutional
+                # stay when no explicit initial determination anchor is given.
+                _ma_init_h = (
+                    person.get_holder(
+                        "medicaid_ltss_is_initial_eligibility_determination"
+                    )
+                    if _ma_sim_d is not None
+                    else None
+                )
+                _ma_init_mk_h = (
+                    person.get_holder(
+                        "medicaid_ltss_is_initial_eligibility_determination_explicit_marker"
+                    )
+                    if _ma_sim_d is not None
+                    and "medicaid_ltss_is_initial_eligibility_determination_explicit_marker"
+                    in _ma_sim_d.tax_benefit_system.variables
+                    else None
+                )
+                _ma_init_in_ps = (
+                    set(_ma_init_h.get_input_periods(branch_name=branch_name))
+                    if _ma_init_h is not None
+                    else set()
+                )
+                _ma_init_mk_in_ps = (
+                    set(_ma_init_mk_h.get_input_periods(branch_name=branch_name))
+                    if _ma_init_mk_h is not None
+                    else set()
+                )
+
+                def _ma_explicit_init_true(_p_chk):
+                    if _p_chk not in _ma_init_in_ps:
+                        return np.zeros(person.count, dtype=bool)
+                    _v_i = np.asarray(
+                        person(
+                            "medicaid_ltss_is_initial_eligibility_determination",
+                            _p_chk,
+                        ),
+                        dtype=bool,
+                    )
+                    if _p_chk in _ma_init_mk_in_ps:
+                        _m_i = np.asarray(
+                            person(
+                                "medicaid_ltss_is_initial_eligibility_determination_explicit_marker",
+                                _p_chk,
+                            ),
+                            dtype=bool,
+                        )
+                        return _v_i & _m_i
+                    return _v_i
+
+                _ma_is_init_cur = _ma_explicit_init_true(period)
                 _ma_set_h = (
                     person.get_holder("medicaid_ltss_setting")
                     if _ma_sim_d is not None
@@ -4923,7 +5040,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                         ),
                     )
                 _ma_stay_elapsed = np.zeros(person.count, dtype=np.int64)
-                _ma_walk_act = ma_need_prior_ded.copy()
+                _ma_walk_act = ma_need_prior_ded & (~_ma_is_init_cur)
                 for _mw_k in range(1, _ma_max_walk + 1):
                     if not np.any(_ma_walk_act):
                         break
@@ -4939,9 +5056,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                         )
                     )
                     _ma_stay_elapsed = np.where(_mw_in, _mw_k, _ma_stay_elapsed)
-                    _ma_walk_act = _mw_in
-                _ma_max_back = _ma_stay_elapsed % int(ma_ded_mos)
-                _still_ma_ded = ma_need_prior_ded.copy()
+                    _mw_hit_init = _mw_in & _ma_explicit_init_true(_mw_p)
+                    _ma_walk_act = _mw_in & (~_mw_hit_init)
+                _ma_max_back = np.where(
+                    _ma_is_init_cur, 0, _ma_stay_elapsed % int(ma_ded_mos)
+                )
+                _still_ma_ded = ma_need_prior_ded & (~_ma_is_init_cur)
                 for _ma_back in range(1, int(ma_ded_mos)):
                     _still_ma_ded = _still_ma_ded & (_ma_back <= _ma_max_back)
                     if not np.any(_still_ma_ded):
@@ -4977,17 +5097,17 @@ class is_medicaid_ltss_income_eligible(Variable):
                         ),
                         _recover_cents(_pm_b32),
                     )
+                    # Batch 13 R19 P1 #5 (130 CMR 520.032-.035): Verified bills
+                    # from an earlier month in the SAME 6-month deductible
+                    # period remain valid toward a revised lower deductible when
+                    # income drops later in the same period, even if they did
+                    # not yet satisfy the earlier higher deductible.
                     _pm_cand = (
                         _still_ma_ded
                         & (_pm_b64 > 0.0)
                         & (np.round(_pm_b64, 6) >= np.round(ma_6mo_ded64, 6))
                     )
-                    if np.any(_pm_cand):
-                        _pm_elig = np.asarray(
-                            person("is_medicaid_ltss_income_eligible", _pm_ma),
-                            dtype=bool,
-                        )
-                        ma_ded_met_prior |= _pm_cand & _pm_elig
+                    ma_ded_met_prior |= _pm_cand
         ma_institutional_mn_eligible = (
             (state == states.MA)
             & (setting == settings.INSTITUTIONAL)
@@ -5067,15 +5187,22 @@ class is_medicaid_ltss_income_eligible(Variable):
             # 38 U.S.C. § 101(4)(A): only treat a tax-unit dependent as a VA
             # child of the tax-unit head/spouse when the child does NOT already
             # carry explicit parent_1_id/parent_2_id identifying other parents
-            # (e.g., a 12-year-old dependent niece whose parent IDs point to
-            # other people is NOT the veteran's VA child — Batch 13 R15 P1 #5).
+            # AND is not marked non-child via is_child_of_tax_head=False (e.g.,
+            # a 12-year-old dependent niece with unknown parent IDs and
+            # own_children_in_household=0 is NOT the veteran's VA child — Batch
+            # 13 R15 P1 #5 & R19 P1 #9).
             _mn_child_has_pids = _mn_has_parent_ids(person, period.this_year)
+            _mn_is_child_th = np.asarray(
+                person("is_child_of_tax_head", period.this_year), dtype=bool
+            )
+            _mn_not_th_child = (_mn_m_age < 18) & (~_mn_is_child_th)
             _mn_tu_dep_child = (
                 np.asarray(
                     person("is_tax_unit_dependent", period.this_year), dtype=bool
                 )
                 & _mn_va_child
                 & (~_mn_child_has_pids)
+                & (~_mn_not_th_child)
             )
             _mn_is_tu_parent = np.asarray(
                 person("is_tax_unit_head", period.this_year), dtype=bool
@@ -5855,9 +5982,11 @@ class is_medicaid_ltss_income_eligible(Variable):
                         dtype=bool,
                     )
                     _keep_pre = _in_existing_win & (_pre_q_mo | _unw_pre_mo)
-                    _open_pre = (
-                        _step_active & (~_in_existing_win) & (_pre_q_mo | _unw_pre_mo)
-                    )
+                    # Batch 13 R19 P1 #8 (CMS SHO 25-001 p. 8): Pre-2024
+                    # unwinding enrollment keeps an existing eligibility window
+                    # alive, but never opens a new 12-month CEC period without a
+                    # qualifying determination/renewal (`_pre_q_mo`).
+                    _open_pre = _step_active & (~_in_existing_win) & _pre_q_mo
                     _in_win_update = (
                         _keep_pre & (~_prev_mid) & np.isfinite(_p_mo_surplus)
                     )

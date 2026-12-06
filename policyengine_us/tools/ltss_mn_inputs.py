@@ -450,12 +450,14 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
     has_sit_cal_this_yr = np.zeros(n_p, dtype=bool)
     mo_phys_slots_vis = set()
     sit_year_slots = set()
+    person_year_slots = {}
     pids = list(getattr(person, "ids", ()))
     if ssdi_by_pid and len(pids) == n_p:
         for pid in pids:
             ssdi_spec_y = ssdi_by_pid.get(pid)
             if not isinstance(ssdi_spec_y, dict):
                 continue
+            _py_set = set()
             for ky_raw, vy_raw in ssdi_spec_y.items():
                 if vy_raw is None:
                     continue
@@ -465,14 +467,19 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
                     continue
                 if py_k.unit == pe_periods.YEAR and py_k not in deleted_ssdi_ps:
                     try:
-                        sit_year_slots.add(ssdi_h._storage_period(py_k))
+                        _py_st = ssdi_h._storage_period(py_k)
                     except Exception:
-                        sit_year_slots.add(py_k)
+                        _py_st = py_k
+                    sit_year_slots.add(_py_st)
+                    _py_set.add(_py_st)
+            if _py_set:
+                person_year_slots[pid] = _py_set
         gen_roll_ctor = getattr(sim, "_ltss_ssdi_genuine_rolling", None)
         for i_p, pid in enumerate(pids):
             ssdi_spec = ssdi_by_pid.get(pid)
             if not isinstance(ssdi_spec, dict):
                 continue
+            _p_yr_sl = person_year_slots.get(pid, ())
             for k_raw, v_raw in ssdi_spec.items():
                 if v_raw is None:
                     continue
@@ -481,8 +488,13 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
                 except Exception:
                     continue
                 if p_k.unit == pe_periods.MONTH:
-                    has_sit_monthly_only[i_p] = True
                     p_mo_store = pe_periods.Period((pe_periods.YEAR, p_k.start, 1))
+                    # Core writes MONTH before YEAR, so a same-person YEAR input
+                    # on the identical physical slot overwrites the MONTH input
+                    # regardless of dictionary key order (Batch 13 R19 P1 #1).
+                    if p_mo_store in _p_yr_sl:
+                        continue
+                    has_sit_monthly_only[i_p] = True
                     if p_mo_store not in sit_year_slots and not (
                         isinstance(gen_roll_ctor, set)
                         and any((rb, p_mo_store) in gen_roll_ctor for rb in vis_bns)
@@ -785,7 +797,9 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
                 _rr_exp_m = np.ones(person.count, dtype=bool)
             else:
                 _sit_rr = getattr(sim, "situation_input", None)
-                if _sit_rr is None:
+                _b_rep_rr = getattr(sim, "_ltss_builder_ssdi_reported_input", None)
+                _b_ord_rr = getattr(sim, "_ltss_builder_people_order", None)
+                if _sit_rr is None and _b_rep_rr is None:
                     _cur_sr = getattr(sim, "parent_branch", None)
                     _seen_sr = {id(sim)}
                     while _cur_sr is not None and id(_cur_sr) not in _seen_sr:
@@ -794,38 +808,57 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
                         if isinstance(_cs_r, dict):
                             _sit_rr = _cs_r
                             break
+                        _cb_r = getattr(
+                            _cur_sr, "_ltss_builder_ssdi_reported_input", None
+                        )
+                        if isinstance(_cb_r, dict):
+                            _b_rep_rr = _cb_r
+                            _b_ord_rr = getattr(
+                                _cur_sr, "_ltss_builder_people_order", None
+                            )
+                            break
                         _cur_sr = getattr(_cur_sr, "parent_branch", None)
                 if isinstance(_sit_rr, dict) and isinstance(
                     _sit_rr.get("people"), dict
                 ):
                     _p_keys_rr = list(_sit_rr["people"].keys())
-                    if _p_keys_rr and (person.count % len(_p_keys_rr)) == 0:
-                        _fl_rr = []
-                        for _pk_rr in _p_keys_rr:
-                            _pd_rr = _sit_rr["people"].get(_pk_rr)
-                            _rm_rr = (
-                                _pd_rr.get("social_security_disability_reported")
-                                if isinstance(_pd_rr, dict)
-                                else None
-                            )
-                            _hit_rr = False
-                            if isinstance(_rm_rr, dict):
-                                for _rk_rr, _rv_rr in _rm_rr.items():
-                                    if _rv_rr is None:
-                                        continue
-                                    try:
-                                        if pe_periods.period(str(_rk_rr)) == p_rr:
-                                            _hit_rr = True
-                                            break
-                                    except Exception:
-                                        pass
-                            _fl_rr.append(_hit_rr)
-                        _bm_rr = np.asarray(_fl_rr, dtype=bool)
-                        if np.any(_bm_rr):
-                            _rep_rr = person.count // len(_p_keys_rr)
-                            _rr_exp_m = (
-                                np.tile(_bm_rr, _rep_rr) if _rep_rr > 1 else _bm_rr
-                            )
+
+                    def _get_rm_rr(_k):
+                        _pd = _sit_rr["people"].get(_k)
+                        return (
+                            _pd.get("social_security_disability_reported")
+                            if isinstance(_pd, dict)
+                            else None
+                        )
+
+                elif isinstance(_b_rep_rr, dict) and _b_ord_rr:
+                    _p_keys_rr = list(_b_ord_rr)
+
+                    def _get_rm_rr(_k):
+                        return _b_rep_rr.get(_k)
+
+                else:
+                    _p_keys_rr = None
+                if _p_keys_rr and (person.count % len(_p_keys_rr)) == 0:
+                    _fl_rr = []
+                    for _pk_rr in _p_keys_rr:
+                        _rm_rr = _get_rm_rr(_pk_rr)
+                        _hit_rr = False
+                        if isinstance(_rm_rr, dict):
+                            for _rk_rr, _rv_rr in _rm_rr.items():
+                                if _rv_rr is None:
+                                    continue
+                                try:
+                                    if pe_periods.period(str(_rk_rr)) == p_rr:
+                                        _hit_rr = True
+                                        break
+                                except Exception:
+                                    pass
+                        _fl_rr.append(_hit_rr)
+                    _bm_rr = np.asarray(_fl_rr, dtype=bool)
+                    if np.any(_bm_rr):
+                        _rep_rr = person.count // len(_p_keys_rr)
+                        _rr_exp_m = np.tile(_bm_rr, _rep_rr) if _rep_rr > 1 else _bm_rr
             if _rr_exp_m is None:
                 _rr_exp_m = rr_val64 != 0.0
             unm_rr = ~month_mask & ~roll_mask & ~cal_mask & _rr_exp_m
@@ -2327,6 +2360,7 @@ def install_ltss_mn_input_hooks():
                 if isinstance(ent_dict, dict):
                     p_ent = ent_dict.get("people") or ent_dict.get("persons")
                     if isinstance(p_ent, dict):
+                        sim_res._ltss_builder_people_order = tuple(p_ent.keys())
                         ssdi_map = {
                             pid: dict(pdata["social_security_disability"])
                             for pid, pdata in p_ent.items()
@@ -2337,6 +2371,28 @@ def install_ltss_mn_input_hooks():
                         }
                         if ssdi_map:
                             sim_res._ltss_builder_ssdi_input = ssdi_map
+                        ssdi_rep_map = {
+                            pid: dict(pdata["social_security_disability_reported"])
+                            for pid, pdata in p_ent.items()
+                            if isinstance(pdata, dict)
+                            and isinstance(
+                                pdata.get("social_security_disability_reported"), dict
+                            )
+                        }
+                        if ssdi_rep_map:
+                            sim_res._ltss_builder_ssdi_reported_input = ssdi_rep_map
+                        ma_map = {
+                            pid: (
+                                dict(pdata["monthly_age"])
+                                if isinstance(pdata.get("monthly_age"), dict)
+                                else pdata["monthly_age"]
+                            )
+                            for pid, pdata in p_ent.items()
+                            if isinstance(pdata, dict)
+                            and pdata.get("monthly_age") is not None
+                        }
+                        if ma_map:
+                            sim_res._ltss_builder_monthly_age_input = ma_map
                         ind_res_map = {
                             pid: (
                                 dict(
@@ -3706,7 +3762,7 @@ def install_ltss_mn_input_hooks():
         def get_branch_with_ltss_ssdi_snapshot(self, name, *args, **kwargs):
             existed = name in getattr(self, "branches", {})
             child = orig_get_branch_ssdi(self, name, *args, **kwargs)
-            if not existed and not getattr(child, "_ltss_ssdi_fork_initialized", False):
+            if not existed:
                 child_bn = getattr(child, "branch_name", name)
                 # Snapshot parent's active exact SSDI inputs and deletion sets at
                 # fork time so later parent mutations never bleed into this child.

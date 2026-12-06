@@ -2196,3 +2196,92 @@
       2026-06: [false, false, false, false, false, true, false]
       2026-07: [false, true, false, false, false, true, true]
       2026-08: [false, false, false, false, false, false, false]
+
+- name: Batch 13 Round-18 & Round-19 — MO historical 2025 home-equity exact decimal/rational boundaries ($912,500 * 0.8 = $730,000 passes; $1,042,857.15 * 0.7 = $730,000.005 & rational > $730,000 fail) and MO 19th-birthday calendar-month CEC with per-person monthly_age & omitted August non-reversion (SPA MO-24-0001 § B.1).
+  input:
+    people:
+      mo_he_rat_fail:
+        age: {2025: 15, 2026: 16}
+        is_ssi_disabled: {2025: true, 2026: true}
+        medicaid_ltss_setting: {2025-12: INSTITUTIONAL, 2026-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2025-12: NONE, 2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2025-12: 1, 2026-01: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2025-12: 500, 2026-01: 500}
+        medicaid_ltss_cost_of_care: {2025-12: 2_000, 2026-01: 2_000}
+        medicaid_ltss_individual_countable_resources: {2025-12: 1_000, 2026-01: 10_000}
+        medicaid_ltss_home_market_value_cents: {2025-12: 73_000_001, 2026-01: 0}
+        medicaid_ltss_home_ownership_share_numerator: {2025-12: 73_000_001}
+        medicaid_ltss_home_ownership_share_denominator: {2025-12: 73_000_002}
+      mo_he_dec_at_pass:
+        age: {2025: 15, 2026: 16}
+        is_ssi_disabled: {2025: true, 2026: true}
+        medicaid_ltss_setting: {2025-12: INSTITUTIONAL, 2026-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2025-12: NONE, 2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2025-12: 1, 2026-01: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2025-12: 500, 2026-01: 500}
+        medicaid_ltss_cost_of_care: {2025-12: 2_000, 2026-01: 2_000}
+        medicaid_ltss_individual_countable_resources: {2025-12: 1_000, 2026-01: 10_000}
+        medicaid_ltss_home_market_value: {2025-12: 912_500, 2026-01: 0}
+        medicaid_ltss_home_ownership_share: {2025-12: 0.8}
+      mo_he_dec_over_fail:
+        age: {2025: 15, 2026: 16}
+        is_ssi_disabled: {2025: true, 2026: true}
+        medicaid_ltss_setting: {2025-12: INSTITUTIONAL, 2026-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2025-12: NONE, 2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2025-12: 1, 2026-01: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2025-12: 500, 2026-01: 500}
+        medicaid_ltss_cost_of_care: {2025-12: 2_000, 2026-01: 2_000}
+        medicaid_ltss_individual_countable_resources: {2025-12: 1_000, 2026-01: 10_000}
+        medicaid_ltss_home_market_value_cents: {2025-12: 104_285_715, 2026-01: 0}
+        medicaid_ltss_home_ownership_share: {2025-12: 0.7}
+      mo_ma_1904:
+        is_ssi_disabled: {2026: true}
+        monthly_age: {2026-05: 18.88, 2026-07: 19.04, 2026-08: 19.12}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL, 2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE, 2026-06: NONE, 2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1, 2026-06: 1, 2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500}
+        medicaid_ltss_cost_of_care: {2026-05: 2_000, 2026-06: 2_000, 2026-07: 2_000, 2026-08: 2_000}
+        medicaid_ltss_individual_countable_resources: {2026-05: 1_000, 2026-06: 1_000, 2026-07: 8_000, 2026-08: 8_000}
+      mo_ma_1900_omit_aug:
+        age: {2026: 18}
+        is_ssi_disabled: {2026: true}
+        monthly_age: {2026-05: 18.84, 2026-07: 19.0}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL, 2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE, 2026-06: NONE, 2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1, 2026-06: 1, 2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500}
+        medicaid_ltss_cost_of_care: {2026-05: 2_000, 2026-06: 2_000, 2026-07: 2_000, 2026-08: 2_000}
+        medicaid_ltss_individual_countable_resources: {2026-05: 1_000, 2026-06: 1_000, 2026-07: 8_000, 2026-08: 8_000}
+      mo_ma_other:
+        monthly_age: {2026-06: 70.0}
+    tax_units:
+      t1: {members: [mo_he_rat_fail]}
+      t2: {members: [mo_he_dec_at_pass]}
+      t3: {members: [mo_he_dec_over_fail]}
+      t4: {members: [mo_ma_1904]}
+      t5: {members: [mo_ma_1900_omit_aug]}
+      t6: {members: [mo_ma_other]}
+    marital_units:
+      m1: {members: [mo_he_rat_fail]}
+      m2: {members: [mo_he_dec_at_pass]}
+      m3: {members: [mo_he_dec_over_fail]}
+      m4: {members: [mo_ma_1904]}
+      m5: {members: [mo_ma_1900_omit_aug]}
+      m6: {members: [mo_ma_other]}
+    households:
+      h1: {members: [mo_he_rat_fail], state_code: {2025: MO, 2026: MO}}
+      h2: {members: [mo_he_dec_at_pass], state_code: {2025: MO, 2026: MO}}
+      h3: {members: [mo_he_dec_over_fail], state_code: {2025: MO, 2026: MO}}
+      h4: {members: [mo_ma_1904], state_code: {2026: MO}}
+      h5: {members: [mo_ma_1900_omit_aug], state_code: {2026: MO}}
+      h6: {members: [mo_ma_other], state_code: {2026: MO}}
+  output:
+    medicaid_ltss_csra_resource_eligible:
+      2026-01: [false, true, false, false, false, false]
+      2026-07: [false, false, false, true, true, false]
+      2026-08: [false, false, false, false, false, false]
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-01: [false, true, false, false, false, false]
+      2026-07: [false, false, false, true, true, false]
+      2026-08: [false, false, false, false, false, false]

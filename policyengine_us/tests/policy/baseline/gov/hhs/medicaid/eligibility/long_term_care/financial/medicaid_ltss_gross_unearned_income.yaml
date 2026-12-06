@@ -1,0 +1,24 @@
+- name: Batch 13 Round-18 — Explicit $0 rolling social_security_disability_reported for person 0 does not zero out person 1's prior rolling report in November.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: {2026: 50}
+        is_ssi_aged_blind_disabled: {2026: true}
+        social_security_disability_reported:
+          year:2026-10: 12_000
+          year:2026-11: 0
+      p1:
+        age: {2026: 50}
+        is_ssi_aged_blind_disabled: {2026: true}
+        social_security_disability_reported:
+          year:2026-10: 12_000
+    marital_units:
+      m0: {members: [p0]}
+      m1: {members: [p1]}
+    households:
+      h0: {members: [p0], state_code: {2026: MN}}
+      h1: {members: [p1], state_code: {2026: MN}}
+  output:
+    medicaid_ltss_gross_unearned_income: [0, 1_000]

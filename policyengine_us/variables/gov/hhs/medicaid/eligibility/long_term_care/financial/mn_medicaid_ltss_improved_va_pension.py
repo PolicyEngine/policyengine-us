@@ -26,6 +26,7 @@ class mn_medicaid_ltss_improved_va_pension(Variable):
         "https://www.revisor.mn.gov/statutes/cite/256B.0575",
         "https://www.govinfo.gov/content/pkg/CFR-2025-title38-vol1/xhtml/CFR-2025-title38-vol1-sec3-551.html",
         "https://www.govinfo.gov/content/pkg/CFR-2025-title38-vol1/xhtml/CFR-2025-title38-vol1-sec3-501.html",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title38-vol1/xhtml/CFR-2025-title38-vol1-sec3-502.html",
     )
 
     def formula(person, period, parameters):

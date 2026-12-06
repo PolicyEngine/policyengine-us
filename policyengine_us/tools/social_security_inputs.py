@@ -1298,6 +1298,7 @@ def export_source_inputs(simulation):
     _synth_ssdi_slots = set()
     _gen_roll_slots = set()
     _indep_rep_slots = set()
+    _runtime_rep_set_periods = set()
     _runtime_ssdi_set_periods = set()
     _cur_exp_s = simulation
     _seen_exp_s = set()
@@ -1319,6 +1320,7 @@ def export_source_inputs(simulation):
             for _sbn, _svn, _sp in _ss_set_e:
                 if _sbn == _cbn_e and _svn == "social_security_disability_reported":
                     _indep_rep_slots.add(_sp)
+                    _runtime_rep_set_periods.add(_sp)
                 elif _sbn == _cbn_e and _svn == "social_security_disability":
                     _runtime_ssdi_set_periods.add(_sp)
         if getattr(_cur_exp_s, "_ltss_ssdi_fork_initialized", False):
@@ -1350,6 +1352,8 @@ def export_source_inputs(simulation):
     #     (e.g. "year:2026-10": 12000) are preserved even after a runtime
     #     public "2026-10" SSDI override.
     _sit_ctor_winning_ssdi = {}  # person_name -> {phys_slot_str: (orig_p_str, val, is_mo)}
+    _ctor_rep_by_period = {}  # period_obj -> set(person_name)
+    _ctor_pub_by_period = {}  # period_obj -> set(person_name)
     _sit_exp_in = getattr(simulation, "situation_input", None)
     if _sit_exp_in is None:
         _anc_sit = getattr(simulation, "parent_branch", None) or getattr(
@@ -1379,6 +1383,7 @@ def export_source_inputs(simulation):
                     try:
                         _rp = _ss_exp_periods.period(str(_rk))
                         _indep_rep_slots.add(_rp)
+                        _ctor_rep_by_period.setdefault(_rp, set()).add(_ep_name)
                     except Exception:
                         pass
             _pub_sp = _ep_data.get("social_security_disability")
@@ -1396,8 +1401,15 @@ def export_source_inputs(simulation):
                         _p_syn = _ss_exp_periods.Period(
                             (_ss_exp_periods.YEAR, _pp.start, 1)
                         )
-                        _win_p[str(_p_syn)] = (str(_pp), _ev_pv, True, _p_syn)
+                        _ctor_pub_by_period.setdefault(_p_syn, set()).add(_ep_name)
+                        # Core writes MONTH before YEAR, so a YEAR key sharing
+                        # the same physical slot always wins regardless of dict
+                        # key order (Batch 13 R19 P1 #1).
+                        _prev_w = _win_p.get(str(_p_syn))
+                        if _prev_w is None or _prev_w[2]:
+                            _win_p[str(_p_syn)] = (str(_pp), _ev_pv, True, _p_syn)
                     elif _pp.unit == _ss_exp_periods.YEAR:
+                        _ctor_pub_by_period.setdefault(_pp, set()).add(_ep_name)
                         _win_p[str(_pp)] = (str(_pp), _ev_pv, False, _pp)
                         if _pp.start != _pp.this_year.start or int(_pp.size) > 1:
                             _gen_roll_slots.add(_pp)
@@ -1460,7 +1472,35 @@ def export_source_inputs(simulation):
             if hasattr(values, "decode_to_str"):
                 values = values.decode_to_str()
             if variable.is_input_variable():
+                _allowed_ctor_names = None
+                if (
+                    variable.entity.key == "person"
+                    and isinstance(_sit_exp_in, dict)
+                    and isinstance(_sit_exp_in.get("people"), dict)
+                    and len(names["person"]) == len(_sit_exp_in["people"])
+                    and set(names["person"]) == set(_sit_exp_in["people"].keys())
+                ):
+                    if (
+                        name == "social_security_disability_reported"
+                        and period not in _runtime_rep_set_periods
+                        and period not in _runtime_ssdi_set_periods
+                        and period in _ctor_rep_by_period
+                    ):
+                        _allowed_ctor_names = _ctor_rep_by_period[
+                            period
+                        ] | _ctor_pub_by_period.get(period, set())
+                    elif (
+                        name == "social_security_disability"
+                        and period not in _runtime_ssdi_set_periods
+                        and period in _ctor_pub_by_period
+                    ):
+                        _allowed_ctor_names = _ctor_pub_by_period[period]
                 for index, entity_name in enumerate(names[variable.entity.key]):
+                    if (
+                        _allowed_ctor_names is not None
+                        and entity_name not in _allowed_ctor_names
+                    ):
+                        continue
                     source = sources[variable.entity.plural][entity_name]
                     source.setdefault(name, {})[str(period)] = values[index]
             else:

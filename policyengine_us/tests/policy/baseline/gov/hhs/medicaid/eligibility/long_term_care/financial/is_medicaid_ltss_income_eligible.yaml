@@ -13029,3 +13029,308 @@
       2026-06: [true, false, false, false, false, false, false]
       2026-07: [false, false, false, false, true, false, false]
       2026-08: [false, false, false, false, false, false, false]
+
+- name: Batch 13 Round-18 & Round-19 — MA deductible anchor (admission fallback vs explicit April initial determination), MA revised deductible on income drop (130 CMR 520.029-.035), MO pre-2024 unwinding flag public income screen (CMS SHO 25-001 p. 8), and MN improved VA pension with tax-dependent niece vs linked child (38 U.S.C. § 101(4)(A)).
+  input:
+    people:
+      ma_r18_jan_anchor:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting:
+          2026-01: INSTITUTIONAL
+          2026-02: INSTITUTIONAL
+          2026-03: INSTITUTIONAL
+          2026-04: INSTITUTIONAL
+          2026-05: INSTITUTIONAL
+          2026-06: INSTITUTIONAL
+          2026-07: INSTITUTIONAL
+        medicaid_ltss_waiver:
+          2026-01: NONE
+          2026-02: NONE
+          2026-03: NONE
+          2026-04: NONE
+          2026-05: NONE
+          2026-06: NONE
+          2026-07: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size:
+          2026-01: 1
+          2026-02: 1
+          2026-03: 1
+          2026-04: 1
+          2026-05: 1
+          2026-06: 1
+          2026-07: 1
+        medicaid_ltss_reported_gross_unearned_income:
+          2026-01: 8_000
+          2026-02: 8_000
+          2026-03: 8_000
+          2026-04: 8_000
+          2026-05: 8_000
+          2026-06: 8_000
+          2026-07: 8_000
+        medicaid_ltss_cost_of_care:
+          2026-01: 1_000
+          2026-02: 1_000
+          2026-03: 1_000
+          2026-04: 1_000
+          2026-05: 1_000
+          2026-06: 1_000
+          2026-07: 1_000
+        ma_medicaid_ltss_six_month_deductible_bills: {2026-01: 0, 2026-02: 50_000, 2026-07: 0}
+        medicaid_ltss_individual_countable_resources:
+          2026-01: 1_000
+          2026-02: 1_000
+          2026-03: 1_000
+          2026-04: 1_000
+          2026-05: 1_000
+          2026-06: 1_000
+          2026-07: 1_000
+      ma_r19_apr_anchor:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting:
+          2026-01: INSTITUTIONAL
+          2026-02: INSTITUTIONAL
+          2026-03: INSTITUTIONAL
+          2026-04: INSTITUTIONAL
+          2026-05: INSTITUTIONAL
+          2026-06: INSTITUTIONAL
+          2026-07: INSTITUTIONAL
+        medicaid_ltss_waiver:
+          2026-01: NONE
+          2026-02: NONE
+          2026-03: NONE
+          2026-04: NONE
+          2026-05: NONE
+          2026-06: NONE
+          2026-07: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size:
+          2026-01: 1
+          2026-02: 1
+          2026-03: 1
+          2026-04: 1
+          2026-05: 1
+          2026-06: 1
+          2026-07: 1
+        medicaid_ltss_reported_gross_unearned_income:
+          2026-01: 8_000
+          2026-02: 8_000
+          2026-03: 8_000
+          2026-04: 8_000
+          2026-05: 8_000
+          2026-06: 8_000
+          2026-07: 8_000
+        medicaid_ltss_cost_of_care:
+          2026-01: 1_000
+          2026-02: 1_000
+          2026-03: 1_000
+          2026-04: 1_000
+          2026-05: 1_000
+          2026-06: 1_000
+          2026-07: 1_000
+        medicaid_ltss_is_initial_eligibility_determination:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: true
+          2026-05: false
+          2026-06: false
+          2026-07: false
+        ma_medicaid_ltss_six_month_deductible_bills: {2026-05: 50_000}
+        medicaid_ltss_individual_countable_resources:
+          2026-01: 1_000
+          2026-02: 1_000
+          2026-03: 1_000
+          2026-04: 1_000
+          2026-05: 1_000
+          2026-06: 1_000
+          2026-07: 1_000
+      ma_r19_income_drop:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-02: NONE, 2026-03: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1, 2026-03: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 8_000, 2026-02: 8_000, 2026-03: 4_000}
+        medicaid_ltss_cost_of_care: {2026-01: 1_000, 2026-02: 1_000, 2026-03: 1_000}
+        ma_medicaid_ltss_six_month_deductible_bills: {2026-02: 30_000}
+        medicaid_ltss_individual_countable_resources: {2026-01: 1_000, 2026-02: 1_000, 2026-03: 1_000}
+      mo_r19_unw_flag_on:
+        age: {2023: 12, 2024: 13, 2025: 14, 2026: 15}
+        is_ssi_disabled: {2023: true, 2024: true, 2025: true, 2026: true}
+        medicaid_ltss_setting:
+          2023-12: INSTITUTIONAL
+          2024-01: INSTITUTIONAL
+          2024-02: INSTITUTIONAL
+          2024-03: INSTITUTIONAL
+          2024-04: INSTITUTIONAL
+          2024-05: INSTITUTIONAL
+          2024-06: INSTITUTIONAL
+          2024-07: INSTITUTIONAL
+          2024-08: INSTITUTIONAL
+          2024-09: INSTITUTIONAL
+          2024-10: INSTITUTIONAL
+          2024-11: INSTITUTIONAL
+          2024-12: INSTITUTIONAL
+          2025-01: INSTITUTIONAL
+          2025-02: INSTITUTIONAL
+          2025-03: INSTITUTIONAL
+          2025-04: INSTITUTIONAL
+          2025-05: INSTITUTIONAL
+          2025-06: INSTITUTIONAL
+          2025-07: INSTITUTIONAL
+          2025-08: INSTITUTIONAL
+          2025-09: INSTITUTIONAL
+          2025-10: INSTITUTIONAL
+          2025-11: INSTITUTIONAL
+          2025-12: INSTITUTIONAL
+          2026-01: INSTITUTIONAL
+        medicaid_ltss_waiver: {2023-12: NONE, 2024-03: NONE, 2025-02: NONE, 2025-03: NONE, 2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2023-12: 1, 2024-03: 1, 2025-02: 1, 2025-03: 1, 2026-01: 1}
+        medicaid_ltss_reported_gross_unearned_income:
+          2023-12: 500
+          2024-01: 1_500
+          2024-02: 1_500
+          2024-03: 1_500
+          2024-04: 1_500
+          2024-05: 1_500
+          2024-06: 1_500
+          2024-07: 1_500
+          2024-08: 1_500
+          2024-09: 1_500
+          2024-10: 1_500
+          2024-11: 1_500
+          2024-12: 1_500
+          2025-01: 1_500
+          2025-02: 500
+          2025-03: 1_500
+          2025-04: 1_500
+          2025-05: 1_500
+          2025-06: 1_500
+          2025-07: 1_500
+          2025-08: 1_500
+          2025-09: 1_500
+          2025-10: 1_500
+          2025-11: 1_500
+          2025-12: 1_500
+          2026-01: 5_000
+        medicaid_ltss_cost_of_care:
+          2023-12: 2_000
+          2024-01: 2_000
+          2024-02: 2_000
+          2024-03: 2_000
+          2024-04: 2_000
+          2024-05: 2_000
+          2024-06: 2_000
+          2024-07: 2_000
+          2024-08: 2_000
+          2024-09: 2_000
+          2024-10: 2_000
+          2024-11: 2_000
+          2024-12: 2_000
+          2025-01: 2_000
+          2025-02: 2_000
+          2025-03: 2_000
+          2025-04: 2_000
+          2025-05: 2_000
+          2025-06: 2_000
+          2025-07: 2_000
+          2025-08: 2_000
+          2025-09: 2_000
+          2025-10: 2_000
+          2025-11: 2_000
+          2025-12: 2_000
+          2026-01: 1_000
+        medicaid_ltss_individual_countable_resources:
+          2023-12: 10_000
+          2024-01: 10_000
+          2024-02: 10_000
+          2024-03: 1_000
+          2024-04: 10_000
+          2024-05: 10_000
+          2024-06: 10_000
+          2024-07: 10_000
+          2024-08: 10_000
+          2024-09: 10_000
+          2024-10: 10_000
+          2024-11: 10_000
+          2024-12: 10_000
+          2025-01: 10_000
+          2025-02: 1_000
+          2025-03: 1_000
+          2025-04: 10_000
+          2025-05: 10_000
+          2025-06: 10_000
+          2025-07: 10_000
+          2025-08: 10_000
+          2025-09: 10_000
+          2025-10: 10_000
+          2025-11: 10_000
+          2025-12: 10_000
+          2026-01: 1_000
+        mo_medicaid_ltss_pre_2024_unwinding_enrolled: {2023-12: true}
+      mn_r19_vet_niece_pass:
+        age: {2026: 70}
+        is_ssi_aged_blind_disabled: {2026: true}
+        own_children_in_household: {2026: 0}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_450}
+        mn_medicaid_ltss_improved_va_pension: {2026-07: 850}
+        medicaid_ltss_cost_of_care: {2026-07: 1_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_000}
+      mn_r19_niece:
+        age: {2026: 12}
+        is_tax_unit_dependent: {2026: true}
+        is_child_of_tax_head: {2026: false}
+      mn_r19_vet_child_fail:
+        person_id: {2026: 501}
+        age: {2026: 70}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_450}
+        mn_medicaid_ltss_improved_va_pension: {2026-07: 850}
+        medicaid_ltss_cost_of_care: {2026-07: 1_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_000}
+      mn_r19_linked_child:
+        person_id: {2026: 502}
+        parent_1_id: {2026: 501}
+        age: {2026: 12}
+        is_tax_unit_dependent: {2026: true}
+    tax_units:
+      tu1: {members: [ma_r18_jan_anchor]}
+      tu2: {members: [ma_r19_apr_anchor]}
+      tu3: {members: [ma_r19_income_drop]}
+      tu4: {members: [mo_r19_unw_flag_on]}
+      tu5: {members: [mn_r19_vet_niece_pass, mn_r19_niece]}
+      tu6: {members: [mn_r19_vet_child_fail, mn_r19_linked_child]}
+    marital_units:
+      m1: {members: [ma_r18_jan_anchor]}
+      m2: {members: [ma_r19_apr_anchor]}
+      m3: {members: [ma_r19_income_drop]}
+      m4: {members: [mo_r19_unw_flag_on]}
+      m5: {members: [mn_r19_vet_niece_pass]}
+      m6: {members: [mn_r19_niece]}
+      m7: {members: [mn_r19_vet_child_fail]}
+      m8: {members: [mn_r19_linked_child]}
+    households:
+      h_ma1: {members: [ma_r18_jan_anchor], state_code: {2026: MA}}
+      h_ma2: {members: [ma_r19_apr_anchor], state_code: {2026: MA}}
+      h_ma3: {members: [ma_r19_income_drop], state_code: {2026: MA}}
+      h_mo: {members: [mo_r19_unw_flag_on], state_code: {2023: MO, 2024: MO, 2025: MO, 2026: MO}}
+      h_mn1: {members: [mn_r19_vet_niece_pass, mn_r19_niece], state_code: {2026: MN}}
+      h_mn2: {members: [mn_r19_vet_child_fail, mn_r19_linked_child], state_code: {2026: MN}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-01: [false, false, false, false, false, false, false, false]
+      2026-02: [true, false, false, false, false, false, false, false]
+      2026-03: [true, false, true, false, false, false, false, false]
+      2026-05: [true, true, false, false, false, false, false, false]
+      2026-06: [true, true, false, false, false, false, false, false]
+      2026-07: [false, true, false, false, true, false, false, false]
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-01: [false, false, false, false, false, false, false, false]
+      2026-07: [false, true, false, false, true, false, false, false]
