@@ -8,6 +8,14 @@ class ca_tanf_earned_income_person(Variable):
     label = "California CalWORKs gross earned income per person"
     unit = USD
     defined_for = StateCode.CA
-    reference = "https://my.dpss.lacounty.gov/public/en/home/epolicy/program/calworks/income/income-definitions.html"
+    reference = (
+        "https://my.dpss.lacounty.gov/public/en/home/epolicy/program/calworks/income/income-definitions.html",
+        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=48",
+    )
 
-    adds = "gov.states.ca.cdss.tanf.cash.income.sources.earned"
+    def formula(person, period, parameters):
+        p = parameters(period).gov.states.ca.cdss.tanf.cash.income.sources
+        # Per MPP 44-133.21, the income of an SSI/SSP recipient, who is
+        # excluded from the AU (MPP 82-832.1(d)), is not counted.
+        is_member = person("ca_tanf_is_assistance_unit_member", period.this_year)
+        return add(person, period, p.earned) * is_member
