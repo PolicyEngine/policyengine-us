@@ -9,6 +9,11 @@ class medicaid_ltss_earned_income_deposited_to_qit(Variable):
     definition_period = MONTH
     default_value = 0
     documentation = (
+        "Report only non-exempt earned income deposited to a qualified income "
+        "trust, or report any already-exempt earned portion (such as Florida "
+        "irregular earned income under 65A-1.713(2)(b)) in "
+        "medicaid_ltss_exempt_earned_income_deposited_to_qit so it is not "
+        "deducted twice. "
         "Each person's own monthly earned income validly deposited into "
         "a qualified income trust. Defaults to no deposits. Outside "
         "Washington, which has no qualified income trust exception under "

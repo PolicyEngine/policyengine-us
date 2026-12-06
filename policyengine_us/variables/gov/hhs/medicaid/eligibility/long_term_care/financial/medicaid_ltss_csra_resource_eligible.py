@@ -8,15 +8,22 @@ class medicaid_ltss_csra_resource_eligible(Variable):
     definition_period = MONTH
     documentation = (
         "Tests comprehensive LTSS resources derived from each person's "
-        "own countable-resource inventory. Texas "
-        "and Delaware use the SSI resource limits (1 TAC 358.323 and "
-        "358.437; DSSM 20100.2.2 and 20300); Washington uses its own "
+        "own countable-resource inventory. Texas, Delaware, New Jersey, "
+        "Florida, and Colorado use the SSI resource limits (1 TAC 358.323 "
+        "and 358.437; DSSM 20100.2.2 and 20300; N.J.A.C. 10:71-4.5(c)-(d); "
+        "Fla. Admin. Code Ann. R. 65A-1.712(1) and 65A-1.716(5)(a)1; "
+        "10 CCR 2505-10 § 8.100.7.C.2.a); Washington uses its own "
         "resource standard (WAC 182-513-1350). For an applicant with a "
-        "community spouse, the initial CSRA is the greater of the applicable "
-        "floor or the fixed statutory one-half of the couple's snapshot "
-        "resources under 42 USC 1396r-5(c)(1)(A)(ii) and (f)(2)(A), capped "
-        "at the federal maximum. Texas and Delaware use the first-period "
-        "snapshot; Washington uses the first day of the beginning month "
+        "community spouse, Texas, Delaware, New Jersey, and post-July 2003 "
+        "Washington calculate the initial CSRA as the greater of the "
+        "applicable floor or the fixed statutory one-half of the couple's "
+        "snapshot resources under 42 USC 1396r-5(c)(1)(A)(ii) and (f)(2)(A), "
+        "capped at the federal maximum. Florida allocates the flat federal "
+        "maximum (Fla. Admin. Code Ann. R. 65A-1.712(4)(c) and "
+        "65A-1.716(5)(c)1), and Colorado allocates the couple's total "
+        "countable resources up to the federal maximum at intake (10 CCR "
+        "2505-10 § 8.100.7.M.1.a). Texas, Delaware, and New Jersey use the "
+        "first-period snapshot; Washington uses the first day of the beginning month "
         "of the most recent continuous period under WAC 182-513-1355(2)-(4). "
         "Washington instead allocates the federal maximum for continuous "
         "periods starting October 1989 through July 2003. For pre-October "
@@ -29,18 +36,23 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         "their minus-one defaults mark omitted facts and fail this historical "
         "resource screen closed. Explicit zero balances remain valid. "
         "There is a new determination after a break of at least 30 consecutive "
-        "days under WAC 182-513-1350(3)(b)(vi)(A). Texas uses the federal minimum as its "
-        "floor; Delaware's $25,000 state spousal share (DSSM 20910.10) sits "
-        "below the federal minimum, which therefore governs; Washington's "
-        "state spousal resource standard sits above it. Initial eligibility "
-        "tests both spouses' current resources against the CSRA plus the "
-        "applicant's resource limit. For periods starting on or after October "
-        "1989, after the eligibility month in the same "
+        "days under WAC 182-513-1350(3)(b)(vi)(A). Texas and New Jersey use "
+        "the federal minimum as their floor; Delaware's $25,000 state spousal "
+        "share (DSSM 20910.10) sits below the federal minimum, which therefore "
+        "governs; Washington's state spousal resource standard sits above it. "
+        "Initial eligibility tests both spouses' current resources against "
+        "the CSRA plus the applicant's resource limit. For periods starting "
+        "on or after October 1989, after the eligibility month in the same "
         "continuous LTSS period, set "
-        "medicaid_ltss_is_initial_eligibility_determination to false: only "
-        "the applicant's resources count against the individual limit, "
-        "without community spouse resources or a CSRA, under 42 USC "
-        "1396r-5(c)(4) and DSSM 20980. Court and "
+        "medicaid_ltss_is_initial_eligibility_determination to false: community "
+        "spouse resources are excluded under 42 USC 1396r-5(c)(4), DSSM 20980, "
+        "N.J.A.C. 10:71-4.8(a)3, FL ESS §1640.0315, and 10 CCR 2505-10 "
+        "§ 8.100.7.M.1. In New Jersey, Florida, and Colorado, applicant-held "
+        "protected CSRA resources awaiting transfer within an active transfer "
+        "window (medicaid_ltss_csra_resources_awaiting_transfer, capped at "
+        "the modeled CSRA) are disregarded during continuing eligibility "
+        "before testing the remaining applicant resources against the "
+        "individual limit. Court and "
         "fair-hearing adjustments, resource-hardship overrides, and "
         "detailed state asset exclusions are not modeled."
     )
@@ -56,6 +68,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1350",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1355",
         "https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20260101.pdf#page=3",
+        "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-71-4-5",
+        "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-71-4-8",
+        "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-712",
+        "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-716",
+        "https://ffic.myflfamilies.com/manual/1630.pdf#page=16",
+        "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -69,9 +87,11 @@ class medicaid_ltss_csra_resource_eligible(Variable):
 
         ssi_resource_limit = parameters(period).gov.ssa.ssi.eligibility.resources.limit
         texas_or_delaware = (state == states.TX) | (state == states.DE)
+        nj_fl_or_co = (state == states.NJ) | (state == states.FL) | (state == states.CO)
+        individual_ssi_resource_state = texas_or_delaware | nj_fl_or_co
         resource_limit = select(
             [
-                texas_or_delaware & (assistance_unit_size == 1),
+                individual_ssi_resource_state & (assistance_unit_size == 1),
                 texas_or_delaware & (assistance_unit_size == 2),
                 (state == states.WA) & (assistance_unit_size == 1),
             ],
@@ -93,10 +113,28 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         is_initial_determination = person(
             "medicaid_ltss_is_initial_eligibility_determination", period
         )
+        co_prior_award = person("co_medicaid_ltss_prior_csra_award", period)
+        transfer_cap = where(
+            state == states.CO,
+            where(co_prior_award >= 0, co_prior_award, p.federal.csra.maximum),
+            csra,
+        )
+        awaiting_transfer = where(
+            nj_fl_or_co,
+            min_(
+                max_(
+                    person("medicaid_ltss_csra_resources_awaiting_transfer", period),
+                    0,
+                ),
+                transfer_cap,
+            ),
+            0,
+        )
+        continuing_applicant_resources = max_(resources - awaiting_transfer, 0)
         community_spouse_eligible = (assistance_unit_size == 1) & where(
             is_initial_determination,
             current_couple_resources <= csra + resource_limit,
-            resources <= resource_limit,
+            continuing_applicant_resources <= resource_limit,
         )
         start_year = person(
             "wa_medicaid_ltss_most_recent_institutionalization_start_year", period

@@ -19595,3 +19595,117 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11736
   state: ruled
   note: Statute-first rule applies. Both 30 Del. C. section 1109(a) / 26 U.S.C. section 213(a) and Form PIT-RSA line 3 apply 7.5 percent.
+- id: us-fl:medicaid-ltss-special-income-limit-boundary
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does a Florida Institutional Care Program applicant whose monthly gross income equals exactly 300 percent of the individual SSI federal benefit rate ($2,982 in 2026) satisfy the income cap?
+  sources:
+  - kind: statute
+    citation: Fla. Stat. section 409.904(3)
+    url: https://www.flsenate.gov/Laws/Statutes/2025/409.904
+  - kind: regulation
+    citation: Fla. Admin. Code Ann. R. 65A-1.713(1)(d) and (5)(b)1
+    url: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-713
+  readings:
+    statute: Fla. Stat. section 409.904(3) and 42 U.S.C. section 1396b(f)(4)(C) cover individuals whose income does not exceed 300 percent of the SSI federal benefit rate (inclusive <= $2,982 in 2026), matching Rule 65A-1.713(1)(d).
+    other: Rule 65A-1.713(5)(b)1 states that total gross income must be "less than" the institutional care income standard (strict < $2,982).
+  example: In July 2026, a single Florida institutional applicant with $2,982 of countable monthly income passes under the inclusive statutory reading and fails under the strict-inequality reading of subsection (5)(b)1.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/fl/special_income_limit/rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11731
+  state: ruled
+  note: Statute-first rule applies. Fla. Stat. section 409.904(3), 42 U.S.C. section 1396b(f)(4)(C), and Rule 65A-1.713(1)(d) all specify an inclusive 300-percent cap (<= $2,982).
+- id: us-nj:medicaid-ltss-qit-exclusion
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does New Jersey exclude income deposited into a Qualified Income Trust (Miller Trust) for institutional Medicaid eligibility despite unrevised trust text in N.J.A.C. 10:71-4.11(h)?
+  sources:
+  - kind: plan
+    citation: New Jersey Medicaid State Plan Amendment approved under 42 U.S.C. section 1396p(d)(4)(B)
+    url: https://www.medicaid.gov/medicaid-spa/2019-12-09/32286
+  - kind: guidance
+    citation: New Jersey DMAHS Medicaid Communication No. 14-15, Qualified Income Trusts (page 1)
+    url: https://www.nj.gov/humanservices/dmahs/documents/providers-stakeholders/resources/medicaid/2014/14-15_Qualified_Income_Trust.pdf#page=1
+  - kind: regulation
+    citation: N.J.A.C. 10:71-4.11(h)
+    url: https://www.nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_71%20%20MEDICAID%20ONLY.PDF
+  readings:
+    statute: Under 42 U.S.C. section 1396p(d)(4)(B), New Jersey's approved State Plan Amendment, and Medicaid Communication No. 14-15, entire income sources deposited into a qualifying QIT are excluded from countable eligibility income.
+    other: Unrevised N.J.A.C. 10:71-4.11(h) predates New Jersey's 2014 income-cap transition and states that QIT provisions do not apply in New Jersey.
+  example: In July 2026, a New Jersey nursing-facility applicant with $2,000 in Social Security and a $1,500 pension who deposits the entire $1,500 pension into a QIT has $2,000 of countable income and passes under the approved State Plan Amendment, versus $3,500 and fails under unrevised N.J.A.C. 10:71-4.11(h).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_qit_adjusted_unearned_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11731
+  state: ruled
+  note: Approved federal Medicaid State Plan Amendment and Medicaid Communication No. 14-15 govern active New Jersey MLTSS eligibility; unrevised N.J.A.C. 10:71-4.11(h) reflects pre-2014 medically needy administration.
+- id: us-nj:medicaid-ltss-csra-snapshot-period
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a New Jersey nursing-facility applicant readmitted after a prior continuous period of institutionalization, does the CSRA snapshot date use the first continuous period of institutionalization or the current period?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(1)(A)
+    url: https://uscode.house.gov/us/usc/t42/s1396r-5/
+  - kind: regulation
+    citation: N.J.A.C. 10:71-4.8(a) and (a)1
+    url: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-71-4-8
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A) and N.J.A.C. 10:71-4.8(a) establish the spousal share as of the beginning of the first continuous period of institutionalization beginning on or after September 30, 1989.
+    other: N.J.A.C. 10:71-4.8(a)1 refers to the first moment of the first day of the month of the current period of institutionalization.
+  example: In July 2026, a readmitted New Jersey applicant whose couple held $200,000 at their first continuous institutionalization and $120,000 at readmission receives a $100,000 CSRA under the first-period federal statute, versus $60,000 under the current-period reading of (a)1.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11731
+  state: ruled
+  note: Statute-first rule applies. Federal law at 42 U.S.C. section 1396r-5(c)(1)(A) and the opening clause of N.J.A.C. 10:71-4.8(a) both specify the first continuous period of institutionalization.
+- id: us-fl:medicaid-ltss-mmmna-shelter-threshold-rounding
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Do Florida, New Jersey, and Colorado compute the MMMNA base, excess shelter threshold, and maximum using exact statutory arithmetic or agency-published rounded dollar standards?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)(A)-(C) and (d)(4)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#d
+  - kind: regulation
+    citation: Fla. Admin. Code Ann. R. 65A-1.716(5)(c)2-3 and 10 CCR 2505-10 section 8.100.7.Q.1
+    url: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-716
+  - kind: guidance
+    citation: Florida DCF Transmittal P-26-05-0003
+    url: https://library.floridahealthjustice.org/wp-content/uploads/2026/08/P-26-05-0003-re-Spousal-Impoverishment-Standards-SSI-Related-Programs-%E2%80%93-Updated-2026.pdf#page=1
+  - kind: guidance
+    citation: New Jersey MedCom 26-05
+    url: https://www.nj.gov/humanservices/dmahs/documents/providers-stakeholders/resources/medicaid/2026/26-05_Community_Spousal_Maintenance_Updates.pdf#page=1
+  - kind: guidance
+    citation: Colorado HCPF OM 25-073
+    url: https://hcpf.colorado.gov/sites/hcpf/files/HCPF%20OM%2025-073%202026%20Social%20Security%20Cost%20of%20Living%20Adjustments.pdf#page=5
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(3)(A) and (d)(4), Fla. Admin. Code Ann. R. 65A-1.716(5)(c)2-3, and 10 CCR 2505-10 section 8.100.7.Q.1 define the minimum as 150 percent of two-person FPL ($2,643.75 Jan-Jun 2026; $2,705.00 Jul-Dec 2026), the excess shelter threshold as 30 percent of that minimum ($793.125 Jan-Jun 2026; $811.50 Jul-Dec 2026), and the maximum as $4,066.50 in 2026.
+    other: Florida DCF Transmittal P-26-05-0003 rounds the Jan-Jun 2026 base to $2,644, the shelter threshold to $794 (Jan-Jun) and $812 (Jul-Dec), and the 2026 maximum to $4,067; New Jersey and Colorado agency notices round the Jan-Jun shelter threshold to $793.13.
+  example: In July 2026, a Florida community spouse with $1,000 in shelter expenses receives an MMMNA of $2,893.50 under exact statutory arithmetic, versus $2,893.00 under Florida's rounded $812 shelter threshold.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11731
+  state: ruled
+  note: Statute-first rule applies. Exact 42 U.S.C. section 1396r-5(d)(3)-(4) arithmetic matches the text of both federal statute and state regulations.
