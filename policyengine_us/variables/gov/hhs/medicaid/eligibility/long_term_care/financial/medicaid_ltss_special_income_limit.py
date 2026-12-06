@@ -15,8 +15,10 @@ class medicaid_ltss_special_income_limit(Variable):
         "and twice that for a couple (1 TAC 358.433). Delaware applies 250% "
         "of the individual or couple rate (DSSM 20100.2.2). Washington "
         "(WAC 182-513-1100), New Jersey (N.J.A.C. 10:71-5.6(c)5 Table B "
-        "Row V), Florida (Fla. Admin. Code Ann. R. 65A-1.716(5)(b)), and "
-        "Colorado (10 CCR 2505-10 § 8.100.7.A) apply 300% of the individual "
+        "Row V), Florida (Fla. Admin. Code Ann. R. 65A-1.716(5)(b)), "
+        "Colorado (10 CCR 2505-10 § 8.100.7.A), Ohio (Ohio Admin. Code "
+        "5160:1-6-03.1(B)), Oregon (OAR 461-155-0250(2)), and Alabama "
+        "(Ala. Admin. Code r. 560-X-25-.10(1)) apply 300% of the individual "
         "rate; couples in those states and all other states are unmodeled "
         "and receive zero."
     )
@@ -28,6 +30,9 @@ class medicaid_ltss_special_income_limit(Variable):
         "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-71-5-6",
         "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-716",
         "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
+        "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-03.1",
+        "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-155-0250",
+        "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.10",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -48,6 +53,9 @@ class medicaid_ltss_special_income_limit(Variable):
                 (state == states.NJ) & (assistance_unit_size == 1),
                 (state == states.FL) & (assistance_unit_size == 1),
                 (state == states.CO) & (assistance_unit_size == 1),
+                (state == states.OH) & (assistance_unit_size == 1),
+                (state == states.OR) & (assistance_unit_size == 1),
+                (state == states.AL) & (assistance_unit_size == 1),
             ],
             [
                 texas_individual_limit,
@@ -58,6 +66,9 @@ class medicaid_ltss_special_income_limit(Variable):
                 p.nj.special_income_limit.rate * fbr.individual,
                 p.fl.special_income_limit.rate * fbr.individual,
                 p.co.special_income_limit.rate * fbr.individual,
+                p.oh.special_income_limit.rate * fbr.individual,
+                getattr(p, "or").special_income_limit.rate * fbr.individual,
+                p.al.special_income_limit.rate * fbr.individual,
             ],
             default=0,
         )

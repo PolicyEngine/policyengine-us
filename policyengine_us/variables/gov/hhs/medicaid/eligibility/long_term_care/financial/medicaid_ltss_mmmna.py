@@ -14,9 +14,14 @@ class medicaid_ltss_mmmna(Variable):
         "maximum as a flat spousal allowance (TX Appendix XXXI; MEPD "
         "J-7200). Delaware, New Jersey (N.J.A.C. 10:71-5.7(c); DMAHS "
         "Medicaid Communication No. 26-05), Florida (Fla. Admin. Code Ann. "
-        "R. 65A-1.716(5)(c)2-5), and Colorado (10 CCR 2505-10 § 8.100.7.Q) "
+        "R. 65A-1.716(5)(c)2-5), Colorado (10 CCR 2505-10 § 8.100.7.Q), "
+        "Ohio (Ohio Admin. Code 5160:1-6-01.1 and 5160:1-6-07(I)(4)), "
+        "Oregon (OAR 461-160-0620(3)(d)(A)), and Alabama (42 USC "
+        "1396r-5(d)(3)-(4); Ala. Admin. Code r. 560-X-25-.16(7)) "
         "use the federal statutory arithmetic (150% FPL minimum and 30% "
-        "shelter threshold under 42 USC 1396r-5(d)(3)), "
+        "shelter threshold under 42 USC 1396r-5(d)(3)-(4); Ohio follows the "
+        "federal statutory minimum on actual qualifying shelter expenses "
+        "rather than rounding shelter down to whole dollars), "
         "while Washington uses its published state standards under WAC "
         "182-513-1385(2). The allowance adds allowable community-spouse "
         "shelter expenses above the shelter threshold to the minimum in "
@@ -53,6 +58,9 @@ class medicaid_ltss_mmmna(Variable):
         "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-716",
         "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
         "https://hcpf.colorado.gov/sites/hcpf/files/HCPF%20OM%2025-073%202026%20Social%20Security%20Cost%20of%20Living%20Adjustments.pdf#page=5",
+        "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-07",
+        "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-160-0620",
+        "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.16",
     )
 
     def formula_2026_01_01(person, period, parameters):
