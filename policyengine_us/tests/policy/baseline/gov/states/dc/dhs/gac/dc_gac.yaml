@@ -84,3 +84,89 @@
     dc_gac_countable_income: 292.5
     dc_gac_eligible: true
     dc_gac: 157.5
+
+- name: Disabled children at and above the October 2026 GAC resource limit
+  period: 2026-10
+  input:
+    people:
+      caretaker_at_limit:
+        age:
+          2026: 40
+      child_at_limit:
+        age:
+          2026: 10
+        is_disabled:
+          2026: true
+        is_related_to_head_or_spouse:
+          2026: false
+        bank_account_assets:
+          2026: 4_750
+      caretaker_over_limit:
+        age:
+          2026: 40
+      child_over_limit:
+        age:
+          2026: 10
+        is_disabled:
+          2026: true
+        is_related_to_head_or_spouse:
+          2026: false
+        bank_account_assets:
+          2026: 4_751
+    spm_units:
+      at_limit:
+        members: [caretaker_at_limit, child_at_limit]
+      over_limit:
+        members: [caretaker_over_limit, child_over_limit]
+    households:
+      at_limit:
+        members: [caretaker_at_limit, child_at_limit]
+        state_code:
+          2026: DC
+      over_limit:
+        members: [caretaker_over_limit, child_over_limit]
+        state_code:
+          2026: DC
+  output:
+    # $4,750 meets the limit and pays $504 - $0 = $504.
+    # $4,751 exceeds $4,750 by $1 and pays $0.
+    dc_tanf_resources_eligible: [true, false]
+    dc_gac_eligible: [true, false]
+    dc_gac: [504, 0]
+
+- name: Disabled child with $4,501 in savings across the October 2026 increase
+  period: 2026-10
+  input:
+    people:
+      caretaker:
+        age:
+          2026: 40
+      child:
+        age:
+          2026: 10
+        is_disabled:
+          2026: true
+        is_related_to_head_or_spouse:
+          2026: false
+        bank_account_assets:
+          2026: 4_501
+    spm_units:
+      unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code:
+          2026: DC
+  output:
+    # $4,501 exceeds September's $4,500 limit and pays $0.
+    # $4,501 is within October's $4,750 limit and pays $504 - $0 = $504.
+    dc_tanf_resources_eligible:
+      2026-09: false
+      2026-10: true
+    dc_gac_eligible:
+      2026-09: false
+      2026-10: true
+    dc_gac:
+      2026-09: 0
+      2026-10: 504

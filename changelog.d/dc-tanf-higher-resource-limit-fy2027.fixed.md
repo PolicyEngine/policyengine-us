@@ -1,0 +1,1 @@
+Raise the higher DC TANF and General Assistance for Children resource limit to $4,750 starting October 1, 2026. Exclude GAC-only children from the higher-limit test for TANF and POWER and compare resource balances to the limit in cents.

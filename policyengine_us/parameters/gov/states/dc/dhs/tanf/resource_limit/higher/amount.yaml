@@ -10,8 +10,17 @@ metadata:
       href: https://dhs.dc.gov/sites/default/files/dc/sites/dhs/service_content/attachments/DC%20TANF%20State%20Plan_Oct-2023.pdf#page=40
     - title: Code of the District of Columbia § 4-205.37
       href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.37
+    - title: Code of the District of Columbia § 4-217.05(a)(2)
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/4-217.05#(a)(2)
+    - title: 29 DCMR § 5815.1 (Resources), page 1
+      href: https://dcregs.dc.gov/Common/DCMR/SectionList.aspx?SectionNumber=29-5815
+    - title: 7 CFR § 273.8(b) (Maximum allowable financial resources)
+      href: https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-C/part-273/subpart-D/section-273.8#p-273.8(b)
+    - title: USDA SNAP FY 2027 Cost-of-Living Adjustments
+      href: https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf#page=7
 
 values:
   2001-07-01: 3_000
   2022-10-01: 4_250
   2024-10-01: 4_500
+  2026-10-01: 4_750
