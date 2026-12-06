@@ -4881,7 +4881,54 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
     if not all(isinstance(r, type) and issubclass(r, _CoreReform) for r in reforms):
         return Simulation(situation=situation, reform=reform, **kwargs)
 
-    class _CowParamProxy:
+    class _CowChildrenDict(dict):
+        __slots__ = ("_owner",)
+
+        def __init__(self, owner):
+            object.__setattr__(self, "_owner", owner)
+            cur = object.__getattribute__(owner, "_cloned") or object.__getattribute__(
+                owner, "_orig"
+            )
+            super().__init__(
+                {k: _CowParamProxy(v, owner, k) for k, v in cur.children.items()}
+            )
+
+        def __setitem__(self, key, value):
+            owner = object.__getattribute__(self, "_owner")
+            c = owner._materialize()
+            raw = (
+                object.__getattribute__(value, "_cloned")
+                or object.__getattribute__(value, "_orig")
+                if isinstance(value, _CowParamProxy)
+                else value
+            )
+            c.children[key] = raw
+            if hasattr(c, "__dict__") and key in c.__dict__:
+                c.__dict__[key] = raw
+            super().__setitem__(
+                key,
+                value
+                if isinstance(value, _CowParamProxy)
+                else _CowParamProxy(raw, owner, key),
+            )
+
+        def __delitem__(self, key):
+            owner = object.__getattribute__(self, "_owner")
+            c = owner._materialize()
+            c.children.pop(key, None)
+            if hasattr(c, "__dict__") and key in c.__dict__:
+                delattr(c, key)
+            super().__delitem__(key)
+
+        def pop(self, key, *args):
+            owner = object.__getattribute__(self, "_owner")
+            c = owner._materialize()
+            c.children.pop(key, None)
+            if hasattr(c, "__dict__") and key in c.__dict__:
+                delattr(c, key)
+            return super().pop(key, *args)
+
+    class _CowParamProxy(ParameterNode):
         __slots__ = ("_orig", "_parent", "_key", "_cloned")
 
         def __init__(self, orig, parent=None, key=None):
@@ -4889,6 +4936,45 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
             object.__setattr__(self, "_parent", parent)
             object.__setattr__(self, "_key", key)
             object.__setattr__(self, "_cloned", None)
+
+        def __getattribute__(self, name):
+            if name in (
+                "_orig",
+                "_parent",
+                "_key",
+                "_cloned",
+                "_materialize",
+                "_child",
+                "_walk",
+                "get_child",
+                "get_descendant",
+                "get_descendants",
+                "__class__",
+                "__dict__",
+            ):
+                return object.__getattribute__(self, name)
+            if name == "parent":
+                return object.__getattribute__(self, "_parent")
+            if name == "children":
+                return _CowChildrenDict(self)
+            ch = object.__getattribute__(self, "_child")(name)
+            if ch is not None:
+                return ch
+            if name in (
+                "update",
+                "add_child",
+                "add_parameter",
+                "delete",
+                "neutralize",
+                "update_from_dict",
+                "uprate_parameter",
+                "uprate_parameters",
+            ):
+                return getattr(object.__getattribute__(self, "_materialize")(), name)
+            cur = object.__getattribute__(self, "_cloned") or object.__getattribute__(
+                self, "_orig"
+            )
+            return getattr(cur, name)
 
         def _materialize(self):
             c = object.__getattribute__(self, "_cloned")
@@ -4948,25 +5034,22 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
         def get_descendant(self, path):
             return self._walk(path)
 
-        def __getattr__(self, name):
-            if name == "children":
-                return self._materialize().children
-            ch = self._child(name)
-            if ch is not None:
-                return ch
-            if name in (
-                "update",
-                "add_child",
-                "add_parameter",
-                "delete",
-                "neutralize",
-                "update_from_dict",
-            ):
-                return getattr(self._materialize(), name)
+        def get_descendants(self):
             cur = object.__getattribute__(self, "_cloned") or object.__getattribute__(
                 self, "_orig"
             )
-            return getattr(cur, name)
+            if isinstance(cur, ParameterNode):
+                for k, v in list(cur.children.items()):
+                    cp = _CowParamProxy(v, self, k)
+                    yield cp
+                    if isinstance(v, ParameterNode):
+                        yield from cp.get_descendants()
+
+        def __call__(self, *args, **kwargs):
+            cur = object.__getattribute__(self, "_cloned") or object.__getattribute__(
+                self, "_orig"
+            )
+            return cur(*args, **kwargs)
 
         def __getitem__(self, key):
             ch = self._child(key)
@@ -4985,9 +5068,15 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
 
         def __setattr__(self, name, value):
             c = self._materialize()
+            raw = (
+                object.__getattribute__(value, "_cloned")
+                or object.__getattribute__(value, "_orig")
+                if isinstance(value, _CowParamProxy)
+                else value
+            )
             if isinstance(c, ParameterNode) and name in c.children:
-                c.children[name] = value
-            setattr(c, name, value)
+                c.children[name] = raw
+            setattr(c, name, raw)
 
         def __delattr__(self, name):
             c = self._materialize()
@@ -4996,30 +5085,87 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
             if hasattr(c, name):
                 delattr(c, name)
 
+    class _CowVarDict(dict):
+        __slots__ = ("_cloned_keys",)
+
+        def __init__(self, base):
+            super().__init__(base)
+            object.__setattr__(self, "_cloned_keys", set())
+
+        def __getitem__(self, key):
+            v = super().__getitem__(key)
+            ck = object.__getattribute__(self, "_cloned_keys")
+            if key not in ck and hasattr(v, "clone"):
+                v = v.clone()
+                super().__setitem__(key, v)
+                ck.add(key)
+            return v
+
+        def get(self, key, default=None):
+            if key in self:
+                return self[key]
+            return default
+
+        def __setitem__(self, key, value):
+            object.__getattribute__(self, "_cloned_keys").add(key)
+            super().__setitem__(key, value)
+
+    def _apply_reforms_cow(target_tbs, reform_seq):
+        base_params = target_tbs.parameters
+        cow_root = _CowParamProxy(base_params)
+        target_tbs.parameters = cow_root
+        cow_vars = _CowVarDict(target_tbs.variables)
+        target_tbs.variables = cow_vars
+        orig_get_var = getattr(target_tbs, "get_variable", None)
+
+        def _cow_get_var(variable_name, check_existence=False):
+            if variable_name in cow_vars:
+                return cow_vars[variable_name]
+            if check_existence:
+                raise ValueError(f"Variable {variable_name} not found")
+            return None
+
+        target_tbs.get_variable = _cow_get_var
+        try:
+            for r_item in reform_seq:
+                target_tbs.apply_reform_set(r_item)
+        finally:
+            if orig_get_var is not None:
+                target_tbs.get_variable = orig_get_var
+            target_tbs.variables = dict(cow_vars)
+            mutated_params = object.__getattribute__(cow_root, "_cloned")
+            if mutated_params is not None and target_tbs.parameters is cow_root:
+                target_tbs.parameters = mutated_params
+                target_tbs._parameters_at_instant_cache = {}
+            elif target_tbs.parameters is cow_root:
+                target_tbs.parameters = base_params
+            else:
+                target_tbs._parameters_at_instant_cache = {}
+
     tbs = copy.copy(system)
     tbs.variables = dict(system.variables)
-    cow_root = _CowParamProxy(system.parameters)
-    tbs.parameters = cow_root
     tbs._parameters_at_instant_cache = dict(
         getattr(system, "_parameters_at_instant_cache", {})
     )
-    orig_neutralize = tbs.neutralize_variable
+    _apply_reforms_cow(tbs, reforms)
+    sim_out = Simulation(tax_benefit_system=tbs, situation=situation, **kwargs)
+    orig_sim_apply = sim_out.apply_reform
 
-    def _safe_neutralize(variable_name):
-        if variable_name in tbs.variables:
-            tbs.variables[variable_name] = tbs.variables[variable_name].clone()
-        return orig_neutralize(variable_name)
+    def _safe_sim_apply_reform(reform_arg):
+        seq = reform_arg if isinstance(reform_arg, (tuple, list)) else (reform_arg,)
+        if all(isinstance(r_i, type) and issubclass(r_i, _CoreReform) for r_i in seq):
+            _apply_reforms_cow(sim_out.tax_benefit_system, seq)
+            if hasattr(sim_out, "_bind_to_tax_benefit_system"):
+                sim_out._bind_to_tax_benefit_system()
+            if hasattr(sim_out, "_invalidate_all_caches"):
+                sim_out._invalidate_all_caches()
+            else:
+                sim_out.drop_computed_arrays()
+            return sim_out
+        return orig_sim_apply(reform_arg)
 
-    tbs.neutralize_variable = _safe_neutralize
-    for r in reforms:
-        tbs.apply_reform_set(r)
-    mutated_params = object.__getattribute__(cow_root, "_cloned")
-    if mutated_params is not None:
-        tbs.parameters = mutated_params
-        tbs._parameters_at_instant_cache = {}
-    else:
-        tbs.parameters = system.parameters
-    return Simulation(tax_benefit_system=tbs, situation=situation, **kwargs)
+    sim_out.apply_reform = _safe_sim_apply_reform
+    return sim_out
 
 
 def test_arizona_annual_fallback_respects_neutralized_and_reformed_variables():
@@ -17770,10 +17916,41 @@ def test_batch4_round79_regressions():
     assert list(
         s4_ax.calculate("medicaid_ltss_csra_resource_eligible", "2026-02")[::2]
     ) == [False, False]
-    s4_sb = SimulationBuilder().build_from_dict(system, s4_sit)
+    import copy as _copy_r80
+
+    s4_sb_dict = _copy_r80.deepcopy(s4_sit)
+    s4_sb = SimulationBuilder().build_from_dict(system, s4_sb_dict)
+    # R81 P2 #1c: Editing caller's dict after build must not change a cold March read.
+    s4_sb_dict["people"]["a"]["az_medicaid_ltss_pre_sept_30_1989_institutionalization"][
+        "2026-03"
+    ] = False
     assert float(s4_sb.calculate("medicaid_ltss_csra", "2026-02")[0]) == 0.0
     assert not bool(
         s4_sb.calculate("medicaid_ltss_csra_resource_eligible", "2026-02")[0]
+    )
+    assert float(s4_sb.calculate("medicaid_ltss_csra", "2026-03")[0]) == 0.0
+    assert not bool(
+        s4_sb.calculate("medicaid_ltss_csra_resource_eligible", "2026-03")[0]
+    )
+    # R81 P2 #1a: Post-build March set_input(False) overrides carried January True -> $32,534.22 / True.
+    s4_sb.set_input(
+        "az_medicaid_ltss_pre_sept_30_1989_institutionalization",
+        "2026-03",
+        [False, False],
+    )
+    assert float(s4_sb.calculate("medicaid_ltss_csra", "2026-03")[0]) == pytest.approx(
+        32_534.22, abs=0.01
+    )
+    assert bool(s4_sb.calculate("medicaid_ltss_csra_resource_eligible", "2026-03")[0])
+    # R81 P2 #1b: Explicit None in February for applicant must NOT erase carried January True.
+    s4_null_sit = _copy_r80.deepcopy(s4_sit)
+    s4_null_sit["people"]["a"][
+        "az_medicaid_ltss_pre_sept_30_1989_institutionalization"
+    ]["2026-02"] = None
+    s4_null = Simulation(situation=s4_null_sit)
+    assert float(s4_null.calculate("medicaid_ltss_csra", "2026-02")[0]) == 0.0
+    assert not bool(
+        s4_null.calculate("medicaid_ltss_csra_resource_eligible", "2026-02")[0]
     )
 
     # 5 (P2 #5). AZ pre-1989 applicant skips unavailable reformed snapshot.
