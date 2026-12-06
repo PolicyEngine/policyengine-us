@@ -30,3 +30,57 @@
     state_code: IA
   output:  # from hand calculation following IA 6251 form
     ia_income_tax_consolidated: 12_000
+
+- name: Separate filers compare regular tax using signed federal starting income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 66, employment_income: 32_000}
+      spouse: {age: 66, employment_income: 3_000}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE}
+      return2:
+        members: [spouse]
+        filing_status: SEPARATE
+        ia_taxable_income_modifications_consolidated: 11_000
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # Regular tax: ($32,000 - $17,350) × 3.8% = $556.70.
+    # The spouse has $3,000 - $17,350 + $11,000 = -$3,350, so owes $0.
+    # $556.70 < ($32,000 + $14,000 - $32,000) × 4.3% = $602.
+    ia_regular_tax_consolidated: [556.70, 0]
+    ia_income_tax_consolidated: [556.70, 0]
+
+- name: Separate filers include an out-of-state spouse's regular tax in the comparison
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 66, employment_income: 20_000}
+      spouse: {age: 66, employment_income: 15_000}
+    tax_units:
+      return1:
+        members: [filer]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 18_000
+      return2:
+        members: [spouse]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 1_500
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      iowa: {members: [filer], state_code: IA}
+      illinois: {members: [spouse], state_code: IL}
+  output:
+    # Regular tax is $2,000 × 3.8% + $13,500 × 3.8% = $76 + $513 = $589.
+    # Both itemized deductions are added back. ($35,000 - $32,000) × 4.3% = $129.
+    # $76 < $129 < $589. Use the Iowa share, 57.1% × $129 = $73.66.
+    ia_regular_tax_consolidated: [76, 513]
+    ia_income_tax_consolidated: [73.66, 0]
