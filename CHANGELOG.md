@@ -1,3 +1,10 @@
+## [2.169.0] - 2026-12-06
+
+### Added
+
+- Add state average home energy use from the Department of Energy's HOMES measured-path calculator, so the Home Efficiency Rebates measured-savings tier no longer pays $0.
+
+
 ## [2.168.3] - 2026-12-06
 
 ### Changed
