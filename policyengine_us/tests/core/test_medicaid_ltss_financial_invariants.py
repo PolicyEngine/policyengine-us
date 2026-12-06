@@ -16781,15 +16781,69 @@ def test_batch4_round63_regressions():
             )
 
     sim_r72_b = Simulation(reform=_RootFirstMutateR72, situation=r70_clone_sit)
+    # R73 P2 #1a: Root-first snapshot call WITHOUT delete_arrays must NOT return stale $100,000!
     sim_r72_b.calculate(
         "medicaid_ltss_couple_countable_resources_at_first_institutionalization", PERIOD
     )
-    sim_r72_b.delete_arrays(
-        "medicaid_ltss_couple_countable_resources_at_first_institutionalization", PERIOD
-    )
     assert list(sim_r72_b.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
-        [80_000.0, 100_000.0], abs=0.01
+        [80_000.0, 90_000.0], abs=0.01
     )
     assert calls_r72_b[0] == 2
     del sim_r72_b
+
+    # R73 P2 #1b: Retry that flips a reformed defined_for mask must recompute df_mask on both root and branch.
+    calls_r73_df = [0]
+
+    class _FlipDefinedForR73(Reform):
+        def apply(self):
+            class r73_snap_df(Variable):
+                value_type = bool
+                entity = Person
+                definition_period = MONTH
+                label = "R73 dynamic defined_for"
+
+                def formula(person, period, parameters):
+                    return person("employment_income", period.this_year) == 0
+
+            class medicaid_ltss_couple_countable_resources_at_first_institutionalization(
+                Variable
+            ):
+                defined_for = "r73_snap_df"
+
+                def formula(person, period, parameters):
+                    calls_r73_df[0] += 1
+                    emp = person("employment_income", period.this_year)
+                    if np.all(emp == np.array([0.0, 100.0])):
+                        person.simulation.set_input(
+                            "employment_income", period.this_year, [100.0, 0.0]
+                        )
+                    return np.where(emp == 0, 160_000.0, 180_000.0)
+
+            if "r73_snap_df" not in self.variables:
+                self.add_variable(r73_snap_df)
+            self.update_variable(
+                medicaid_ltss_couple_countable_resources_at_first_institutionalization
+            )
+
+    from copy import deepcopy
+
+    r73_df_sit = deepcopy(r70_clone_sit)
+    r73_df_sit["people"]["p1"]["employment_income"] = {YEAR: 0.0}
+    r73_df_sit["people"]["p2"]["employment_income"] = {YEAR: 100.0}
+    r73_df_sit["people"]["p2"].pop(
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization", None
+    )
+    r73_df_sit["people"]["p1"].pop(
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization", None
+    )
+    sim_r73_df_root = Simulation(reform=_FlipDefinedForR73, situation=r73_df_sit)
+    assert list(
+        sim_r73_df_root.calculate("medicaid_ltss_csra", PERIOD)
+    ) == pytest.approx([32_534.22, 80_000.0], abs=0.01)
+    sim_r73_df_br_base = Simulation(reform=_FlipDefinedForR73, situation=r73_df_sit)
+    br_r73_df = sim_r73_df_br_base.get_branch("r73_df")
+    assert list(br_r73_df.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
+        [32_534.22, 80_000.0], abs=0.01
+    )
+    del sim_r73_df_root, sim_r73_df_br_base, br_r73_df
     gc.collect()

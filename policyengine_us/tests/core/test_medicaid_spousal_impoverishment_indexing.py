@@ -27,7 +27,7 @@ STATUTORY_STANDARDS = {
     # year: (prior_sept_cpi_u, CSRA minimum, CSRA maximum, MMMNA maximum)
     2020: ("256.759", 25_718.76, 128_593.82, 3_214.85),
     2021: ("260.280", 26_071.45, 130_357.26, 3_258.93),
-    2022: ("274.310", 27_476.80, 137_383.97, 3_434.60),
+    2022: ("274.310", 27_476.79, 137_383.97, 3_434.60),
     2025: ("315.301", 31_582.74, 157_913.69, 3_947.84),
     2026: ("324.800", 32_534.22, 162_671.12, 4_066.78),
     2027: ("336.940", 33_750.25, 168_751.25, 4_218.78),
@@ -39,33 +39,51 @@ def test_cumulative_indexing_reproduces_statute(year, expected):
     cpi_str, minimum, maximum, mmmna = expected
     multiplier = get_cms_spousal_impoverishment_multiplier(system.parameters, year)
     expected_ratio = float(Decimal(cpi_str) / Decimal("119.8"))
-    assert multiplier == pytest.approx(expected_ratio)
+    assert multiplier == pytest.approx(expected_ratio, rel=0.0, abs=1e-12)
     date = f"{year}-01-01"
-    assert FEDERAL.csra.minimum(date) == pytest.approx(minimum)
-    assert FEDERAL.csra.maximum(date) == pytest.approx(maximum)
-    assert FEDERAL.mmmna.maximum(date) == pytest.approx(mmmna)
+    assert FEDERAL.csra.minimum(date) == pytest.approx(minimum, rel=0.0, abs=1e-9)
+    assert FEDERAL.csra.maximum(date) == pytest.approx(maximum, rel=0.0, abs=1e-9)
+    assert FEDERAL.mmmna.maximum(date) == pytest.approx(mmmna, rel=0.0, abs=1e-9)
     assert round(FEDERAL.csra.minimum_base(date) * multiplier, 2) == pytest.approx(
-        minimum
+        minimum, rel=0.0, abs=1e-9
     )
     assert round(FEDERAL.csra.maximum_base(date) * multiplier, 2) == pytest.approx(
-        maximum
+        maximum, rel=0.0, abs=1e-9
     )
     assert round(FEDERAL.mmmna.maximum_base(date) * multiplier, 2) == pytest.approx(
-        mmmna
+        mmmna, rel=0.0, abs=1e-9
     )
 
 
 def test_published_and_projected_standards_are_january_parameters():
-    assert FEDERAL.csra.minimum("2026-01-01") == pytest.approx(32_534.22)
-    assert FEDERAL.csra.maximum("2026-01-01") == pytest.approx(162_671.12)
-    assert FEDERAL.mmmna.maximum("2026-01-01") == pytest.approx(4_066.78)
-    assert FEDERAL.csra.minimum("2027-01-01") == pytest.approx(33_750.25)
-    assert FEDERAL.csra.maximum("2027-01-01") == pytest.approx(168_751.25)
-    assert FEDERAL.mmmna.maximum("2027-01-01") == pytest.approx(4_218.78)
+    assert FEDERAL.csra.minimum("2026-01-01") == pytest.approx(
+        32_534.22, rel=0.0, abs=1e-9
+    )
+    assert FEDERAL.csra.maximum("2026-01-01") == pytest.approx(
+        162_671.12, rel=0.0, abs=1e-9
+    )
+    assert FEDERAL.mmmna.maximum("2026-01-01") == pytest.approx(
+        4_066.78, rel=0.0, abs=1e-9
+    )
+    assert FEDERAL.csra.minimum("2027-01-01") == pytest.approx(
+        33_750.25, rel=0.0, abs=1e-9
+    )
+    assert FEDERAL.csra.maximum("2027-01-01") == pytest.approx(
+        168_751.25, rel=0.0, abs=1e-9
+    )
+    assert FEDERAL.mmmna.maximum("2027-01-01") == pytest.approx(
+        4_218.78, rel=0.0, abs=1e-9
+    )
     for month in ("02", "07", "12"):
-        assert FEDERAL.csra.minimum(f"2027-{month}-01") == pytest.approx(33_750.25)
-        assert FEDERAL.csra.maximum(f"2027-{month}-01") == pytest.approx(168_751.25)
-        assert FEDERAL.mmmna.maximum(f"2027-{month}-01") == pytest.approx(4_218.78)
+        assert FEDERAL.csra.minimum(f"2027-{month}-01") == pytest.approx(
+            33_750.25, rel=0.0, abs=1e-9
+        )
+        assert FEDERAL.csra.maximum(f"2027-{month}-01") == pytest.approx(
+            168_751.25, rel=0.0, abs=1e-9
+        )
+        assert FEDERAL.mmmna.maximum(f"2027-{month}-01") == pytest.approx(
+            4_218.78, rel=0.0, abs=1e-9
+        )
     for year in range(2028, 2041):
         multiplier = get_cms_spousal_impoverishment_multiplier(system.parameters, year)
         for parameter, statutory_base in (
@@ -80,7 +98,7 @@ def test_published_and_projected_standards_are_january_parameters():
                     * Decimal(str(multiplier))
                 ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
             )
-            assert current == pytest.approx(expected)
+            assert current == pytest.approx(expected, rel=0.0, abs=1e-9)
             for month in ("02", "07", "12"):
                 assert parameter(f"{year}-{month}-01") == current
     assert FEDERAL.csra.minimum("2027-01-01") > FEDERAL.csra.minimum("2026-01-01")

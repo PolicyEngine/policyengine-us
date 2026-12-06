@@ -2150,23 +2150,55 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     # Policy 606.KK) excludes interest and dividends from gross income and
     # adds back countable Income-Only Trust disbursements paid to the
     # beneficiary or for food/shelter (A.R.S. § 36-2934.01(D)).
+    # Month-scope reported monthly interest/dividend inputs in AZ so a
+    # prior-month (e.g. June) investment receipt never carries forward to
+    # reduce a later month's (e.g. July) pension budget.
+    az_rep_interest = _b4_month_scoped_reported(
+        "medicaid_ltss_reported_interest_income",
+        person("medicaid_ltss_reported_interest_income", period),
+    )
+    az_rep_dividend = _b4_month_scoped_reported(
+        "medicaid_ltss_reported_dividend_income",
+        person("medicaid_ltss_reported_dividend_income", period),
+    )
     az_interest_raw = _recover_cents_az(
         max_(person("medicaid_ltss_interest_income", period), 0)
     )
     az_dividend_raw = _recover_cents_az(
         max_(person("medicaid_ltss_dividend_income", period), 0)
     )
+    if np.any(state == states.AZ):
+        if not direct_interest_override:
+            az_ann_int = _recover_cents_az(
+                max_(person("interest_income", period.this_year) / MONTHS_IN_YEAR, 0)
+            )
+            az_scoped_int = where(
+                az_rep_interest == -1,
+                where(reported_unearned_eff == -1, az_ann_int, 0.0),
+                _recover_cents_az(np.maximum(az_rep_interest, 0.0)),
+            )
+            az_interest_raw = where(state == states.AZ, az_scoped_int, az_interest_raw)
+        if not direct_dividend_override:
+            az_ann_div = _recover_cents_az(
+                max_(person("dividend_income", period.this_year) / MONTHS_IN_YEAR, 0)
+            )
+            az_scoped_div = where(
+                az_rep_dividend == -1,
+                where(reported_unearned_eff == -1, az_ann_div, 0.0),
+                _recover_cents_az(np.maximum(az_rep_dividend, 0.0)),
+            )
+            az_dividend_raw = where(state == states.AZ, az_scoped_div, az_dividend_raw)
     # If gross unearned income was directly overridden (without an explicit
     # monthly interest/dividend report or override) or the annual stream was
     # removed from SSI unearned sources, do not deduct annual interest or
     # dividends that were never included in gross unearned income.
     az_skip_annual_interest = (
-        (person("medicaid_ltss_reported_interest_income", period) == -1)
+        (az_rep_interest == -1)
         & (not direct_interest_override)
         & (direct_unearned_override | ssi_u_opaque_row | (not interest_in_ssi_sources))
     )
     az_skip_annual_dividend = (
-        (person("medicaid_ltss_reported_dividend_income", period) == -1)
+        (az_rep_dividend == -1)
         & (not direct_dividend_override)
         & (direct_unearned_override | ssi_u_opaque_row | (not dividend_in_ssi_sources))
     )

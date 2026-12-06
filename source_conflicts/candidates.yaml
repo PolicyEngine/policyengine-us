@@ -20189,7 +20189,7 @@ candidates:
     citation: AHCCCS EPM Example E1201A (Community Spouse Share of Cost)
     url: https://epm.azahcccs.gov/epmplus/Examples/E1201_ALTCS_Share_of_Cost_%28SOC%29_Examples%29/A_Community_Spouse_SOC_Examples.htm
   readings:
-    statute: 42 U.S.C. section 1396r-5(d)(3)-(4) compute the minimum MMMNA as 150% of FPL for 2 plus qualifying shelter expenses above 30% of that base, capped at the federal maximum ($4,066.50 in 2026).
+    statute: 42 U.S.C. section 1396r-5(d)(3)-(4) and (g) compute the minimum MMMNA as 150% of FPL for 2 plus qualifying shelter expenses above 30% of that base, capped at the statutory CPI-U federal maximum ($4,066.78 in 2026; CMS bulletin prints $4,066.50).
     other: AHCCCS manual examples round the shelter threshold to whole dollars.
   example: In July 2026, an Arizona community spouse with $1,000 in qualifying shelter expenses receives $2,893.50 under exact federal arithmetic versus $2,893.00 under a whole-dollar rounded $812 shelter threshold.
   pe_us:
@@ -20317,7 +20317,7 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: For a New Mexico couple whose continuous institutionalization began in a prior calendar year (e.g., 2025), does the CSRA cap use the service/application-year indexed federal maximum ($162,660 in 2026 under 42 U.S.C. section 1396r-5(f)(2)(A) and (g)) or the onset-year frozen cap ($157,920 for 2025 under N.M. Admin. Code sections 8.281.500.15(B) and 8.200.510.11(KK)-(LL))?
+  question: For a New Mexico couple whose continuous institutionalization began in a prior calendar year (e.g., 2025), does the CSRA cap use the service/application-year indexed federal statutory maximum ($162,671.12 in 2026 under 42 U.S.C. section 1396r-5(f)(2)(A) and (g)) or the onset-year frozen cap ($157,920 for 2025 under N.M. Admin. Code sections 8.281.500.15(B) and 8.200.510.11(KK)-(LL))?
   sources:
   - kind: statute
     citation: 42 U.S.C. section 1396r-5(c), (f)(2)(A), and (g)
@@ -20326,9 +20326,9 @@ candidates:
     citation: N.M. Admin. Code sections 8.281.500.15(B) and 8.200.510.11(KK)-(LL) (effective Sept. 1, 2026)
     url: https://www.srca.nm.gov/nmac-home/new-mexico-register/volume-xxxvii-issue-16/adopted-rules-issue-16/
   readings:
-    statute: 42 U.S.C. section 1396r-5(f)(2)(A) and (g) index the CSRA floor and ceiling for the calendar year of the eligibility determination ($32,532 to $162,660 in 2026).
+    statute: 42 U.S.C. section 1396r-5(f)(2)(A) and (g) index the CSRA floor and ceiling for the calendar year of the eligibility determination ($32,534.22 to $162,671.12 in 2026 under direct BLS CPI-U indexing; CMS bulletin prints $32,532 to $162,660).
     other: N.M. Admin. Code sections 8.281.500.15(B) and 8.200.510.11(KK)-(LL) freeze the CSRA floor and cap to the calendar year institutionalization began ($31,584 to $157,920 for 2025 onsets).
-  example: For a $400,000 snapshot from a 2025 institutionalization onset with $162,000 in current combined resources at a 2026 initial application, the couple passes under the 2026 federal cap ($162,660 + $2,000 = $164,660) versus failing under New Mexico's 2025-onset cap ($157,920 + $2,000 = $159,920).
+  example: For a $400,000 snapshot from a 2025 institutionalization onset with $162,000 in current combined resources at a 2026 initial application, the couple passes under the 2026 federal statutory cap ($162,671.12 + $2,000 = $164,671.12) versus failing under New Mexico's 2025-onset cap ($157,920 + $2,000 = $159,920).
   pe_us:
     follows: statute
     code:
@@ -20368,10 +20368,10 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Does New Mexico's community spouse MMMNA follow the CMS-approved State Plan election of the 42 U.S.C. section 1396r-5(d)(3)(C) flat federal maximum ($4,066.50 in 2026 regardless of shelter expenses, Attachment 2.6-A Page 4b, TN 00-10) or the shelter-allowance formula in N.M. Admin. Code section 8.200.510.12 ($2,643.75 July 2025 base / $2,705 July 2026 federal minimum plus excess shelter capped at $4,066.50)?
+  question: Does New Mexico's community spouse MMMNA follow the CMS-approved State Plan election of the 42 U.S.C. section 1396r-5(d)(3)(C) and (g) flat federal statutory maximum ($4,066.78 in 2026 regardless of shelter expenses, Attachment 2.6-A Page 4b, TN 00-10) or the shelter-allowance formula in N.M. Admin. Code section 8.200.510.12 ($2,643.75 July 2025 base / $2,705 July 2026 federal minimum plus excess shelter capped at $4,066.50)?
   sources:
   - kind: statute
-    citation: 42 U.S.C. sections 1396r-5(d)(3)(A), (C) and 1396a(a)(1); 42 C.F.R. section 430.10
+    citation: 42 U.S.C. sections 1396r-5(d)(3)(A), (C), (g) and 1396a(a)(1); 42 C.F.R. section 430.10
     url: https://www.law.cornell.edu/uscode/text/42/1396r-5#d
   - kind: plan
     citation: Approved New Mexico Medicaid State Plan, Attachment 2.6-A, Page 4b (TN 00-10, approved Dec. 14, 2000, eff. July 1, 2000; PDF page 102)
@@ -20380,9 +20380,9 @@ candidates:
     citation: N.M. Admin. Code section 8.200.510.12 (amended effective Sept. 1, 2026)
     url: https://www.srca.nm.gov/nmac-home/new-mexico-register/volume-xxxvii-issue-16/adopted-rules-issue-16/
   readings:
-    statute: 42 U.S.C. section 1396r-5(d)(3)(A) and (C) expressly permit a state to elect the flat federal maximum for all community spouses, and New Mexico's CMS-approved State Plan Attachment 2.6-A Page 4b (TN 00-10, with no superseding approved SPA published) checks that flat-maximum election ($4,066.50 in 2026 regardless of shelter expenses).
+    statute: 42 U.S.C. section 1396r-5(d)(3)(A), (C), and (g) expressly permit a state to elect the flat federal statutory maximum for all community spouses, and New Mexico's CMS-approved State Plan Attachment 2.6-A Page 4b (TN 00-10, with no superseding approved SPA published) checks that flat-maximum election ($4,066.78 in 2026 regardless of shelter expenses).
     other: N.M. Admin. Code section 8.200.510.12 applies the minimum plus excess shelter allowance formula ($2,643.75 stale July 2025 base or $2,705.00 July 2026 federal minimum plus excess shelter above 30%, capped at $4,066.50).
-  example: In July 2026, a New Mexico community spouse with $0 shelter expenses receives $4,066.50 under the CMS-approved State Plan flat-maximum election versus $2,705.00 under the 2026 federal shelter formula or $2,643.75 under the un-updated July 2025 base printed in N.M. Admin. Code section 8.200.510.12.
+  example: In July 2026, a New Mexico community spouse with $0 shelter expenses receives $4,066.78 under the CMS-approved State Plan flat-maximum election versus $2,705.00 under the 2026 federal shelter formula or $2,643.75 under the un-updated July 2025 base printed in N.M. Admin. Code section 8.200.510.12.
   pe_us:
     follows: statute
     code:
@@ -20390,7 +20390,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11754
   state: ruled
-  note: Controlling federal-state State Plan rule applies. Because 42 U.S.C. section 1396r-5(d)(3)(A) and (C) authorize a flat federal-maximum MMMNA election and no superseding CMS-approved SPA amends Attachment 2.6-A Page 4b (TN 00-10), the screen follows the approved State Plan flat federal maximum ($4,066.50 in 2026).
+  note: Controlling federal-state State Plan rule applies. Because 42 U.S.C. section 1396r-5(d)(3)(A), (C), and (g) authorize a flat federal-maximum MMMNA election and no superseding CMS-approved SPA amends Attachment 2.6-A Page 4b (TN 00-10), the screen follows the approved State Plan flat federal statutory maximum ($4,066.78 in 2026).
 - id: us-nm:medicaid-ltss-initial-resource-attribution-order
   program: medicaid-ltss
   years:
@@ -20475,7 +20475,7 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: For a Tennessee Institutional Medicaid applicant whose first continuous period of institutionalization began in a prior calendar year, do the CSRMA minimum and maximum bounds follow the service/application-year indexed federal standards under 42 U.S.C. section 1396r-5(f)(2)(A) and (g) ($32,532 to $162,660 in 2026) or the snapshot-year bounds in TennCare Policy Manual 125.015 ($31,584 to $157,920 for a 2025 snapshot)?
+  question: For a Tennessee Institutional Medicaid applicant whose first continuous period of institutionalization began in a prior calendar year, do the CSRMA minimum and maximum bounds follow the service/application-year indexed federal statutory standards under 42 U.S.C. section 1396r-5(f)(2)(A) and (g) ($32,534.22 to $162,671.12 in 2026) or the snapshot-year bounds in TennCare Policy Manual 125.015 ($31,584 to $157,920 for a 2025 snapshot)?
   sources:
   - kind: statute
     citation: 42 U.S.C. section 1396r-5(f)(2)(A) and (g)
@@ -20484,9 +20484,9 @@ candidates:
     citation: TennCare Aged, Blind and Disabled Manual Policy 125.015 (Resource Assessment, Jan. 5, 2026), p. 4
     url: https://www.tn.gov/content/dam/tn/tenncare/documents/ResourceAssessment.pdf#page=4
   readings:
-    statute: 42 U.S.C. section 1396r-5(f)(2)(A) and (g) index the federal CSRA floor and ceiling annually on January 1 for initial eligibility determinations in that year ($32,532 to $162,660 in 2026).
+    statute: 42 U.S.C. section 1396r-5(f)(2)(A) and (g) index the federal CSRA floor and ceiling annually on January 1 for initial eligibility determinations in that year ($32,534.22 to $162,671.12 in 2026 under direct BLS CPI-U indexing; CMS bulletin prints $32,532 to $162,660).
     other: TennCare Policy Manual 125.015 (p. 4) pins the CSRMA floor and ceiling to the calendar year of the resource-assessment snapshot date ($31,584 to $157,920 for a 2025 snapshot).
-  example: For a $400,000 snapshot from 2025 and $162,000 of combined countable resources at a 2026 initial determination, the couple passes under the 2026 federal limit ($162,660 + $2,000 = $164,660) versus failing under the manual's 2025-snapshot limit ($157,920 + $2,000 = $159,920).
+  example: For a $400,000 snapshot from 2025 and $162,000 of combined countable resources at a 2026 initial determination, the couple passes under the 2026 federal statutory limit ($162,671.12 + $2,000 = $164,671.12) versus failing under the manual's 2025-snapshot limit ($157,920 + $2,000 = $159,920).
   pe_us:
     follows: statute
     code:
@@ -20728,3 +20728,32 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11754
   state: ruled
   note: Direct statutory 42 U.S.C. section 1396r-5(g) BLS September CPI-U indexing from September 1988 (119.8) without extra-statutory 0.1% intermediate percentage rounding governs uniformly across all post-1989 service years (1990-2027+, including 2020 $25,718.76/$128,593.82, 2026 $32,534.22/$162,671.12/$4,066.78, and 2027 $33,750.25/$168,751.25/$4,218.78) over CMS Informational Bulletins' 0.1%-rounded schedules.
+- id: us-az:medicaid-ltss-imd-age-21-continuation-exception
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For an Arizona ALTCS member admitted to an Institution for Mental Diseases (IMD) before turning 21 who turns 21 during the continuous inpatient psychiatric stay and temporarily transfers to an acute hospital, does institutional coverage continue until age 22 under 42 U.S.C. section 1396d(h)(1)(C) and AHCCCS ACOM Policy 109 section D.1, or terminate at age 21 under the narrower wording of A.A.C. R9-28-406(A)(1)(b)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396d(h)(1)(C) (continuing inpatient psychiatric services for individuals receiving them immediately before age 21 until no longer needed or age 22)
+    url: https://www.law.cornell.edu/uscode/text/42/1396d
+  - kind: manual
+    citation: AHCCCS Contractor Operations Manual (ACOM) Policy 109, section D.1, p. 3
+    url: https://www.azahcccs.gov/Shared/Downloads/ACOM/PolicyFiles/100/109InstitutionMentalDisease15DayLimit.pdf#page=3
+  - kind: regulation
+    citation: Ariz. Admin. Code section R9-28-406(A)(1)(b)
+    url: https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R9-28-406
+  readings:
+    statute: 42 U.S.C. section 1396d(h)(1)(C)(ii) (implemented in AHCCCS ACOM Policy 109 section D.1) extends covered under-21 inpatient psychiatric IMD services to an individual receiving them immediately before age 21 until the individual no longer requires the services or attains age 22.
+    other: Ariz. Admin. Code section R9-28-406(A)(1)(b) lists an IMD as an ALTCS institutional setting only "for a person who is either under age 21 or age 65 or older", omitting the statutory age-21-to-22 continuation exception.
+  example: A 21-year-old Arizona ALTCS member with az_medicaid_ltss_imd_continuing_from_before_age_21=true temporarily hospitalized from an IMD retains SPECIAL_INCOME under 42 U.S.C. section 1396d(h)(1)(C) (while age 22 or flag=false returns UNMODELED), whereas literal A.A.C. R9-28-406(A)(1)(b) would cut off coverage at age 21.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/az_medicaid_ltss_imd_continuing_from_before_age_21.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11754
+  state: ruled
+  note: Federal statute-first rule applies. 42 U.S.C. section 1396d(h)(1)(C)(ii) and AHCCCS ACOM Policy 109 section D.1 govern over the narrower "under age 21" wording in A.A.C. R9-28-406(A)(1)(b), evaluated against monthly_age at the queried month.
