@@ -142,7 +142,7 @@
     # regardless of parent status: $18,000 / 12 = $1,500.
     ks_ccap_countable_income: 1_500
 
-- name: Case 6, child support received is excluded.
+- name: Case 6, child support assigned to DCF is excluded.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -246,3 +246,217 @@
         state_code: KS
   output:
     ks_ccap_countable_income: 0
+
+- name: Case 10, current child support paid directly to the household counts.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        employment_income: {2026: 63_600}
+      person2:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        ks_ccap_countable_child_support: {2026-04: 200}
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: KS}
+  output:
+    # KEESM 6220(4). $63,600 / 12 + $200 direct support = $5,500.
+    ks_ccap_countable_income: 5_500
+
+- name: Direct support counts in July 2021.
+  period: 2021-07
+  input:
+    people:
+      adult: {age: {2021: 30}, employment_income: {2021: 24_000}}
+      child: {age: {2021: 1}, ks_ccap_countable_child_support: 200}
+    spm_units:
+      family: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: {2021: KS}}
+  output:
+    # $24,000 / 12 + $200 direct support = $2,200 (KEESM 6220(4)).
+    ks_ccap_countable_income: 2_200
+
+- name: Direct support counts in March 2026.
+  period: 2026-03
+  input: &two_person_household
+    people:
+      adult: &working_adult {age: {2026: 30}, employment_income_before_lsr: {2026: 63_600}}
+      child: &child {age: {2026: 1}, ks_ccap_countable_child_support: 200}
+    spm_units:
+      family: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: {2026: KS}}
+  output:
+    # $63,600 / 12 + $200 direct support = $5,500.
+    ks_ccap_countable_income: 5_500
+
+- name: Exempt DCF-assigned support does not enter the May budget.
+  period: 2026-05
+  input:
+    <<: *two_person_household
+    people:
+      adult: {age: {2026: 30}, employment_income_before_lsr: {2026: 24_000}}
+      child: {age: {2026: 1}, child_support_received: {2026: 6_000}, ks_ccap_countable_child_support: 0}
+  output:
+    # $24,000 / 12 = $2,000. The $6,000 of assigned support is exempt.
+    ks_ccap_countable_income: 2_000
+
+- name: Countable support from two recipients is added once.
+  period: 2026-05
+  input:
+    people:
+      adult: {age: {2026: 30}, employment_income_before_lsr: {2026: 24_000}, ks_ccap_countable_child_support: 0}
+      child1: {age: {2026: 1}, child_support_received: {2026: 1_200}, ks_ccap_countable_child_support: 100}
+      child2: {age: {2026: 5}, ks_ccap_countable_child_support: 200}
+    spm_units:
+      family: {members: [adult, child1, child2]}
+    households:
+      home: {members: [adult, child1, child2], state_code: {2026: KS}}
+  output:
+    # $24,000 / 12 + $0 + $100 + $200 = $2,300. The $100 is also in the annual receipt.
+    ks_ccap_countable_income: 2_300
+
+- name: A November order contributes zero to the June budget.
+  period: 2026-06
+  input: &november_order
+    <<: *two_person_household
+    people:
+      adult: *working_adult
+      child:
+        age: {2026: 1}
+        child_support_received: {2026: 400}
+        ks_ccap_countable_child_support: {2026-11: 200, 2026-12: 200}
+  output:
+    # $63,600 / 12 + $0 = $5,300 before payments start.
+    ks_ccap_countable_income: 5_300
+
+- name: A verified new order contributes $200 to the November budget.
+  period: 2026-11
+  input: *november_order
+  output:
+    # $63,600 / 12 + $200 = $5,500 in the first month of the order.
+    ks_ccap_countable_income: 5_500
+
+- name: A negative support amount contributes zero to May income.
+  period: 2026-05
+  input:
+    <<: *two_person_household
+    people:
+      adult: {age: {2026: 30}, employment_income_before_lsr: {2026: 66_000}}
+      child: {<<: *child, ks_ccap_countable_child_support: -200}
+  output:
+    # $66,000 / 12 + $0 = $5,500, which is above the $5,439 May limit.
+    ks_ccap_countable_income: 5_500
+    ks_ccap_income_eligible: false
+
+- name: Direct support brings May income to the exact two-person limit.
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_person_household
+    people:
+      adult: *working_adult
+      child: {<<: *child, ks_ccap_countable_child_support: 139}
+  output:
+    # $63,600 / 12 + $139 = $5,439, the inclusive limit.
+    ks_ccap_countable_income: 5_439
+    ks_ccap_income_eligible: true
+
+- name: Direct support brings May income one cent above the two-person limit.
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_person_household
+    people:
+      adult: *working_adult
+      child: {<<: *child, ks_ccap_countable_child_support: 139.01}
+  output:
+    # $63,600 / 12 + $139.01 = $5,439.01, which exceeds $5,439.
+    ks_ccap_countable_income: 5_439.01
+    ks_ccap_income_eligible: false
+
+- name: May direct child support brings the family above the income limit.
+  period: 2026-05
+  absolute_error_margin: 0.01
+  input: &direct_support_household
+    people:
+      person1: &direct_support_adult
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 63_600}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      person2: &direct_support_child
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        ks_ccap_provider_type: {2026-05: CENTER}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 9_000}
+        ks_ccap_countable_child_support: {2026-05: 200}
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit: &direct_support_spm_unit
+        members: [person1, person2]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9_000}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: KS}
+        county: {2026: FINNEY_COUNTY_KS}
+  output:
+    # $63,600 / 12 + $200 = $5,500. The May F-1 limit is $5,439
+    # for two people, so the family is ineligible and receives $0.
+    ks_ccap_countable_income: 5_500
+    ks_ccap_activity_eligible: true
+    ks_ccap_income_eligible: false
+    ks_ccap_eligible: false
+    ks_ccap: 0
+
+- name: A May TANF family receiving direct child support owes no family share.
+  period: 2026-05
+  absolute_error_margin: 0.01
+  input:
+    <<: *direct_support_household
+    spm_units:
+      spm_unit:
+        <<: *direct_support_spm_unit
+        is_tanf_enrolled: {2026-05: true}
+  output:
+    # $63,600 / 12 + $200 = $5,500. Under KEESM 7540 and 7541,
+    # TANF enrollment exempts the family from the income test and family share.
+    ks_ccap_countable_income: 5_500
+    ks_ccap_income_eligible: true
+    ks_ccap_eligible: true
+    ks_ccap_family_share: 0
+
+- name: Lower direct support leaves the working May family eligible.
+  period: 2026-05
+  absolute_error_margin: 0.01
+  input:
+    <<: *direct_support_household
+    people:
+      person1: *direct_support_adult
+      person2:
+        <<: *direct_support_child
+        ks_ccap_countable_child_support: {2026-05: 100}
+  output:
+    # $63,600 / 12 + $100 = $5,400, within the $5,439 limit. F-1 sets a $167
+    # share. The $750 care cost is below the C-18 cap, so $750 - $167 = $583.
+    ks_ccap_countable_income: 5_400
+    ks_ccap_activity_eligible: true
+    ks_ccap_income_eligible: true
+    ks_ccap_eligible: true
+    ks_ccap_family_share: 167
+    ks_ccap: 583
