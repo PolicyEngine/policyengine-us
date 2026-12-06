@@ -48,21 +48,17 @@ class nd_ccap_tanf_copay_exception(Variable):
             person("is_disabled", period.this_year)
             & (person("age", period.this_year) < p.disabled_child_age_limit)
         )
-        # North Dakota charges the co-pay for "child care for an SSI child"
-        # (400-28-45-05), so the waiver holds when the SSI child attends no
-        # care. When an SSI child attends care, the model charges the whole
-        # family co-payment, including for a sibling whose care stays waived.
+        # An SSI child triggers the family co-payment only if they attend care.
         in_care = person("nd_ccap_child_in_care", period)
         child_receives_ssi = spm_unit.any(child & in_care & (person("ssi", period) > 0))
-        alien = spm_unit("nd_ccap_has_disqualified_alien_caretaker", period)
-        non_legally_responsible = spm_unit(
-            "nd_ccap_has_ineligible_non_legally_responsible_caretaker", period
-        )
-        kinship = spm_unit("nd_ccap_has_ineligible_kinship_caretaker", period)
-        tanf_child = spm_unit("nd_ccap_has_tanf_eligible_child", period)
-        return (
-            child_receives_ssi
-            | alien
-            | non_legally_responsible
-            | (kinship & ~tanf_child)
-        )
+        return child_receives_ssi | has_tanf_caretaker_copay_exception(spm_unit, period)
+
+
+def has_tanf_caretaker_copay_exception(spm_unit, period):
+    alien = spm_unit("nd_ccap_has_disqualified_alien_caretaker", period)
+    non_legally_responsible = spm_unit(
+        "nd_ccap_has_ineligible_non_legally_responsible_caretaker", period
+    )
+    kinship = spm_unit("nd_ccap_has_ineligible_kinship_caretaker", period)
+    tanf_child = spm_unit("nd_ccap_has_tanf_eligible_child", period)
+    return alien | non_legally_responsible | (kinship & ~tanf_child)
