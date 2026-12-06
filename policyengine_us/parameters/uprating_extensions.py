@@ -54,6 +54,13 @@ HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH = MappingProxyType(
     {2050: 0.043, 2100: 0.041}
 )
 
+# Long-range annual excess of per capita health spending growth over per capita
+# GDP growth from the 2026 Medicare Trustees Report: GDP plus 0.7 percent in
+# 2050, declining gradually to GDP plus 0.4 percent by 2100 (file page 173).
+# Used after CMS's NHE projections end (2034, indexing tax year 2035) to glide
+# the 26 U.S.C. 36B(b)(3)(A)(ii) ACA applicable percentage indexing ratio.
+ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH = MappingProxyType({2050: 0.007, 2100: 0.004})
+
 # The Trustees' Medicare cost growth rates exclude the effects of the aging of
 # the population and of changes in the sex and time-to-death mix of
 # enrollees (file page 172, footnote 81). Spending per enrollee includes
@@ -1788,6 +1795,123 @@ def extend_social_security_wage_indexed_parameters(
         )
 
 
+def extend_aca_required_contribution_percentage(
+    parameters: ParameterNode, end_year: int = 2100
+) -> None:
+    """Project ACA applicable percentage tables after the last IRS-published year.
+
+    Under 26 U.S.C. 36B(b)(3)(A)(ii), Rev. Proc. 2014-37 sections 3-4,
+    90 FR 27074 (June 25, 2025), and Rev. Proc. 2026-26 section 2, each tax
+    year's applicable percentages are indexed by the excess of private health
+    insurance spending per enrollee (excluding Medigap) growth over per-capita
+    GDP growth for the preceding calendar year, rounded to the nearest 0.01
+    percentage point (0.0001) half-up. The 0.504 percent of GDP failsafe
+    additional adjustment under 36B(b)(3)(A)(ii)(II)-(III) does not apply in
+    baseline current law (Rev. Proc. 2025-25 and Rev. Proc. 2026-26 section 1).
+
+    All IRS-published tables encoded in initial.yaml and final.yaml take
+    precedence for their own years. For each year after the last published
+    year through ``last_cms_year + 1`` (2035 under CMS NHE Projections
+    2025-2034), each bracket rate is spliced cumulatively from the last
+    published year using the CMS NHE Table 17 (PHI excluding Medigap) and
+    Table 1 (GDP per capita) ratios. For subsequent years through ``end_year``,
+    the annual excess health-over-GDP growth rate glides linearly from the
+    last CMS NHE projected excess rate (2033-2034) to the 2026 Medicare
+    Trustees' long-range excess cost growth rates (+0.70% in 2050, +0.40% in
+    2100), applied to the unrounded cumulative ratio before rounding half-up
+    to 0.0001. Years after ``end_year`` hold ``end_year``'s values.
+    """
+    rcp = parameters.gov.aca.required_contribution_percentage
+    cms = parameters.calibration.gov.hhs.cms
+    phi = cms.phi_excluding_medigap_per_enrollee
+    gdp = cms.gdp_per_capita
+
+    def last_year_of(parameter: Parameter) -> int:
+        if not parameter.values_list:
+            raise ValueError(f"{parameter.name} holds no dated values.")
+        return max(int(value.instant_str[:4]) for value in parameter.values_list)
+
+    def positive_decimal(parameter: Parameter, year: int) -> Decimal:
+        period = f"{year}-01-01"
+        raw = parameter(period)
+        if raw is None or not math.isfinite(raw) or raw <= 0:
+            raise ValueError(
+                f"{parameter.name} on {period} must be positive and finite; "
+                f"got {raw!r}."
+            )
+        return Decimal(repr(raw))
+
+    targets = (rcp.initial, rcp.final)
+    target_last_years = [(param, last_year_of(param)) for param in targets]
+    active_last_years = [
+        last_year for _, last_year in target_last_years if last_year < end_year
+    ]
+    if not active_last_years:
+        return
+
+    last_cms_year = min(last_year_of(phi), last_year_of(gdp))
+    min_ref_year = min(last_year - 1 for last_year in active_last_years)
+    max_ref_year = end_year - 1
+    needs_glide = max_ref_year > last_cms_year
+
+    cms_start = min(min_ref_year, last_cms_year - 1) if needs_glide else min_ref_year
+    cms_end = last_cms_year if needs_glide else max_ref_year
+
+    excess_index: Dict[int, Decimal] = {}
+    for ref_year in range(cms_start, cms_end + 1):
+        excess_index[ref_year] = positive_decimal(phi, ref_year) / positive_decimal(
+            gdp, ref_year
+        )
+
+    if needs_glide:
+        short_excess_growth = float(
+            excess_index[last_cms_year] / excess_index[last_cms_year - 1] - 1
+        )
+        for ref_year in range(last_cms_year + 1, max_ref_year + 1):
+            excess_growth = long_range_growth_rate(
+                ref_year,
+                last_cms_year,
+                short_excess_growth,
+                ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH,
+            )
+            excess_index[ref_year] = excess_index[ref_year - 1] * (
+                Decimal(1) + Decimal(repr(excess_growth))
+            )
+
+    for parameter, last_year in target_last_years:
+        if last_year >= end_year:
+            continue
+        raw_base_rates = parameter(f"{last_year}-01-01")
+        if not isinstance(raw_base_rates, (list, tuple)) or not raw_base_rates:
+            raise ValueError(
+                f"{parameter.name} on {last_year}-01-01 must be a non-empty "
+                f"sequence of rates; got {raw_base_rates!r}."
+            )
+        base_rates = []
+        for rate in raw_base_rates:
+            if not math.isfinite(rate) or rate < 0:
+                raise ValueError(
+                    f"{parameter.name} on {last_year}-01-01 contains an invalid "
+                    f"rate: {rate!r}."
+                )
+            base_rates.append(Decimal(repr(rate)))
+
+        base_index = excess_index[last_year - 1]
+        for year in range(last_year + 1, end_year + 1):
+            ratio = excess_index[year - 1] / base_index
+            projected = [
+                float(
+                    (rate * ratio).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+                )
+                for rate in base_rates
+            ]
+            parameter.update(period=f"year:{year}-01-01:1", value=projected)
+        parameter.update(
+            start=instant(f"{end_year}-01-01"),
+            value=parameter(f"{end_year}-01-01"),
+        )
+
+
 def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     """
     Extend all uprating parameters through 2100.
@@ -1994,6 +2118,14 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
         period_day=1,
         long_range_growth=HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH,
     )
+
+    # ACA applicable percentage tables (26 U.S.C. 36B(b)(3)(A)(ii), Rev. Proc.
+    # 2014-37 sections 3-4, 90 FR 27074, Rev. Proc. 2026-26 section 2). Years
+    # after the last IRS-published table (2027) are indexed by CMS NHE Table 17
+    # (PHI excluding Medigap per enrollee) over Table 1 (GDP per capita)
+    # through 2035, then glide to the 2026 Medicare Trustees' long-range excess
+    # health cost growth through 2100.
+    extend_aca_required_contribution_percentage(parameters, end_year=END_YEAR)
 
     # Medicare Part B standard monthly premium (January values, last Trustees
     # projection year 2035). Reported Part B premium inputs use this as their
