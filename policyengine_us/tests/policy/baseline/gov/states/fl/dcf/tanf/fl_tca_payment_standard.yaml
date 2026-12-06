@@ -1,6 +1,6 @@
-# Tests Florida TCA payment standard based on shelter tier and family size
-# Three shelter tiers: $0, $1-$50, >$50
-# Source: Florida Statutes 414.095(10), FAC 65A-4.220
+# Tests the Florida TCA payment standard by shelter tier and family size.
+# Florida Statutes 414.095(10) and DCF ESS Program Policy Manual
+# section 2420.0340 and Appendix A-5.
 
 - name: Case 1, size 1 zero shelter.
   period: 2024-01
@@ -144,3 +144,153 @@
   output:
     fl_tca_payment_standard: 726
     # Appendix A-5 size 14 Tier III (0 shelter) = $726.
+
+- name: Homeless parent and child with no rent receive Tier I.
+  period: "2026"
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+    households:
+      household:
+        members: [parent, child]
+        state_code: FL
+        is_homeless: true
+  output:
+    # Appendix A-5 size 2 Tier I: $241 standard - $0 income = $241 grant.
+    fl_tca_payment_standard:
+      2026-04: 241
+    fl_tca:
+      2026-04: 241
+
+- name: Homeless parent and child with $50 of rent receive Tier I.
+  period: "2026"
+  input:
+    people:
+      parent:
+        age: 30
+        pre_subsidy_rent: 600
+      child:
+        age: 8
+    households:
+      household:
+        members: [parent, child]
+        state_code: FL
+        is_homeless: true
+  output:
+    # $600 / 12 = $50 rent. Homelessness qualifies for Tier I at any rent.
+    # Appendix A-5 size 2 Tier I: $241 standard - $0 income = $241 grant.
+    fl_tca_payment_standard:
+      2026-04: 241
+    fl_tca:
+      2026-04: 241
+
+- name: Parent and child paying only property tax receive Tier III.
+  period: "2026"
+  input:
+    people:
+      parent:
+        age: 30
+        real_estate_taxes: 1_200
+      child:
+        age: 8
+    households:
+      household:
+        members: [parent, child]
+        state_code: FL
+  output:
+    # $1,200 / 12 = $100 in property tax and $0 in purchased shelter.
+    # Appendix A-5 size 2 Tier III: $158 standard - $0 income = $158 grant.
+    fl_tca_payment_standard:
+      2026-04: 158
+    fl_tca:
+      2026-04: 158
+
+- name: Parent and child paying only association fees and insurance receive Tier III.
+  period: "2026"
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+    spm_units:
+      family:
+        members: [parent, child]
+        homeowners_association_fees: 360
+        homeowners_insurance: 360
+    households:
+      household:
+        members: [parent, child]
+        state_code: FL
+  output:
+    # ($360 + $360) / 12 = $60 in related costs and $0 in purchased shelter.
+    # Appendix A-5 size 2 Tier III: $158 standard - $0 income = $158 grant.
+    fl_tca_payment_standard:
+      2026-04: 158
+    fl_tca:
+      2026-04: 158
+
+- name: A family in a free shelter receives Tier I until it moves into housing.
+  period: "2026"
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 8}
+      other_parent: {age: 32}
+      other_child: {age: 9}
+    spm_units:
+      family:
+        members: [parent, child]
+        fl_tca_shelter_status: {2026-04: HOMELESS_OR_IN_SHELTER, 2026-05: HOUSED}
+      other_family:
+        members: [other_parent, other_child]
+        fl_tca_shelter_status: {2026-05: HOUSED}
+    households:
+      home: {members: [parent, child], state_code: FL, is_homeless: false}
+      other_home:
+        members: [other_parent, other_child]
+        state_code: FL
+        is_homeless: true
+  output:
+    # April: free shelter and the annual fallback each give size-2 Tier I ($241).
+    # May: both families are housed and owe $0, so size-2 Tier III pays $158.
+    fl_tca_payment_standard: {2026-04: [241, 241], 2026-05: [158, 158]}
+
+- name: Public housing with zero actual rent obligation uses Tier III.
+  period: "2026"
+  input:
+    state_code: FL
+    spm_unit_size: 2
+    receives_housing_assistance: true
+    pre_subsidy_rent: 1_200
+    housing_assistance: 1_200
+  output:
+    # ($1,200 gross - $1,200 subsidy) / 12 = $0, so size-2 Tier III pays $158.
+    rent: {2026-04: 0}
+    fl_tca_payment_standard: {2026-04: 158}
+
+- name: A reported tenant rent obligation of $50 uses Tier II.
+  period: "2026"
+  input:
+    state_code: FL
+    spm_unit_size: 2
+    pre_subsidy_rent: 1_200
+    rent: 600
+  output:
+    # $600 tenant rent / 12 = $50, so size-2 Tier II pays $205.
+    fl_tca_payment_standard: {2026-04: 205}
+
+- name: Rent split across two people totals exactly $50 monthly.
+  period: "2026"
+  input:
+    people:
+      adult1: {age: 32, pre_subsidy_rent: 0.48}
+      adult2: {age: 34, pre_subsidy_rent: 599.52}
+    households:
+      home: {members: [adult1, adult2], state_code: FL}
+  output:
+    # $0.48 / 12 + $599.52 / 12 = $0.04 + $49.96 = $50, so Tier II pays $205.
+    fl_tca_payment_standard: {2026-04: 205}
