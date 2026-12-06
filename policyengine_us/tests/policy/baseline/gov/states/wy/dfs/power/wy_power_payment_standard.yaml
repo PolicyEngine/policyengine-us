@@ -879,3 +879,30 @@
     wy_power_shelter_qualified: false
   output:
     wy_power_payment_standard: 742
+
+# DFS Table II, July 2026: match each row by eligible unit size, from 1 to 12.
+- name: July 2026 qualified shelter schedule for sizes one through twelve.
+  period: 2026-07
+  input: &july_2026
+    people: {person: {}}
+    households:
+      home: {members: [person], state_code: {2026: WY}}
+    axes:
+      - - name: spm_unit_size
+          period: 2026
+          min: 1
+          max: 12
+          count: 12
+  output:
+    wy_power_payment_standard: [533, 882, 939, 939, 999, 999, 1057, 1057, 1057, 1057, 1057, 1057]
+
+- name: July 2026 supplied shelter schedule for sizes one through twelve.
+  period: 2026-07
+  input:
+    <<: *july_2026
+    spm_units:
+      unit:
+        members: [person]
+        receives_housing_assistance: {2026: true}
+  output:
+    wy_power_payment_standard: [310, 563, 646, 646, 731, 731, 815, 815, 815, 815, 815, 815]
