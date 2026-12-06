@@ -1,0 +1,1 @@
+Apply Tennessee Families First's earned income disregard to each earner and use the published gross income limits. Require a deficit of at least $1 for income eligibility and round grants down to whole dollars when the deficit is below the payment standard.
