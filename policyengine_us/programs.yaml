@@ -406,7 +406,8 @@ programs:
       countable-resource inventory; asset classification remains caller-supplied.
       The screen does not feed Medicaid eligibility, enrollment, or benefit
       values, and states other than Texas, Delaware, Washington, New Jersey,
-      Florida, Colorado, Ohio, Oregon, and Alabama are unmodeled.
+      Florida, Colorado, Ohio, Oregon, Alabama, Georgia, Indiana, and Idaho
+      are unmodeled.
     state_implementations:
       - state: TX
         status: partial
@@ -480,6 +481,30 @@ programs:
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.al
         verified_years: "2026"
         notes: Institutional (nursing-home and hospital) 300% special income limit with QIT and VA Aid and Attendance exclusion, federal-range 50%-snapshot CSRA with spousal-refusal/undue-hardship exception and 12-month CSRA transfer-window protection, federal-formula MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers are unmodeled.
+      - state: GA
+        status: partial
+        name: Georgia Medicaid LTSS financial screen
+        full_name: Georgia Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ga
+        verified_years: "2026"
+        notes: Institutional (nursing-home and institutionalized-hospice LA-D; acute-only Hospital COA, admission-month dual-institutional couples, and post-admission same-facility couples where either spouse fails the individual cap fail closed) strict less-than-300% Medicaid CAP (federal statute-first 42 USC 1396b(f)(4)(C) gross ceiling) with QIT and VA Aid and Attendance exclusion, flat federal-maximum CSRA with first-annual-review transfer-window protection and federal support-assignment exception, flat federal-maximum MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers are unmodeled.
+      - state: IN
+        status: partial
+        name: Indiana Medicaid LTSS financial screen
+        full_name: Indiana Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.in
+        verified_years: "2026"
+        notes: Institutional (nursing-facility, hospital, and ICF/IID >= 30 days) 300% special income level with QIT (405 IAC 2-3-29), reported SSI exclusion (405 IAC 2-1.1-5(g)), Nazi persecution restitution and reduced $90 VA pension exclusion (medicaid_ltss_excluded_non_income), and VA Aid and Attendance/Housebound exclusion, $2,000 individual resource limit (405 IAC 2-3-14(c)(1)), federal-range 50%-snapshot CSRA with 90-day transfer-window protection and federal support-assignment exception, federal-formula MMMNA, and federal statute-first $752,000 home-equity limit (42 USC 1396p(f), CMS SMDL LTCEnclosure p. 4, SPA IN-10-014) for individual budgets; HCBS waivers are unmodeled.
+      - state: ID
+        status: partial
+        name: Idaho Medicaid LTSS financial screen
+        full_name: Idaho Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.id
+        verified_years: "2026"
+        notes: Institutional (nursing-facility and ICF/IID >= 30 days; hospitals fail closed) 300% special income limit following federal statute-first 42 USC 1396b(f)(4)(C) gross ceiling with Miller Trust (IDAPA 16.03.05.872.02), VA Aid and Attendance exclusion, and IDAPA 16.03.05.761 and .763-.764 initial-eligibility community-property 50% income fallback on community income (retaining applicant legally separate income via medicaid_ltss_applicant_separate_income) for married individual-budget applicants with a community spouse or a spouse institutionalized elsewhere (shared CP election when both spouses are institutionalized), $2,000 individual resource limit, federal-range 50%-snapshot CSRA (approved SPAs ID-20-0001 and ID-21-0010) with 60-day RTA transfer-window protection and federal support-assignment exception, federal-formula MMMNA, and federal-minimum fail-closed home-equity floor for individual budgets; HCBS waivers, PAARR disability deeming, and 6-month same-room couple election are unmodeled.
 
   - id: chip
     name: CHIP

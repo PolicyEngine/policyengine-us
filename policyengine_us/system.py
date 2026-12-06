@@ -52,6 +52,7 @@ from .tools.social_security_inputs import (
     migrate_social_security_inputs,
 )
 from .tools.section_911 import validate_section_911_batch_inputs
+from .tools.ltss_home_share_inputs import install_ltss_home_share_sync
 from .tools.unemployment_compensation_inputs import install_start_month_validation
 from .tools.per_capita_uprating import (
     add_per_capita_parameters_for_parameter_uprating,
@@ -84,6 +85,7 @@ from policyengine_us.spm import (
 
 install_social_security_input_compatibility()
 install_start_month_validation()
+install_ltss_home_share_sync()
 
 COUNTRY_DIR = Path(__file__).parent
 
@@ -156,6 +158,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
 
     variables_dir = COUNTRY_DIR / "variables"
     _social_security_input_compatibility = True
+    _ltss_home_share_sync = True
     auto_carry_over_input_variables = True
     basic_inputs = [
         "state_name",
@@ -165,7 +168,278 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     modelled_policies = COUNTRY_DIR / "programs.yaml"
 
     def preprocess_situation(self, situation, default_period=None):
-        return infer_missing_marital_units(situation, default_period, self)
+        situation = infer_missing_marital_units(situation, default_period, self)
+        people = situation.get("people")
+        if isinstance(people, dict):
+            from policyengine_core import periods as pe_periods
+
+            def _parse_period(raw_p):
+                if raw_p is None:
+                    return None
+                try:
+                    return pe_periods.period(str(raw_p))
+                except Exception:
+                    return None
+
+            default_period_obj = _parse_period(default_period)
+            if default_period_obj is not None and str(default_period_obj) != str(
+                default_period
+            ):
+                from policyengine_core.periods import ETERNITY as _PE_ETERNITY
+
+                canon_dp = str(default_period_obj)
+                for ent_plural in (
+                    "people",
+                    "households",
+                    "families",
+                    "tax_units",
+                    "marital_units",
+                    "spm_units",
+                ):
+                    ent_dict = situation.get(ent_plural)
+                    if not isinstance(ent_dict, dict):
+                        continue
+                    for inst_data in ent_dict.values():
+                        if not isinstance(inst_data, dict):
+                            continue
+                        for k_var, raw_v in list(inst_data.items()):
+                            if (
+                                k_var == "members"
+                                or raw_v is None
+                                or isinstance(raw_v, dict)
+                            ):
+                                continue
+                            v_obj = self.variables.get(k_var)
+                            if (
+                                v_obj is not None
+                                and getattr(v_obj, "definition_period", None)
+                                != _PE_ETERNITY
+                            ):
+                                inst_data[k_var] = {canon_dp: raw_v}
+            num_key = "medicaid_ltss_home_ownership_share_numerator"
+            den_key = "medicaid_ltss_home_ownership_share_denominator"
+            ord_key = "medicaid_ltss_home_ownership_share"
+            if any(
+                isinstance(p_data, dict) and num_key in p_data
+                for p_data in people.values()
+            ):
+                from policyengine_core import tools as pe_tools
+
+                def _as_period_dict(raw_val):
+                    if isinstance(raw_val, dict):
+                        return raw_val
+                    if raw_val is not None and default_period is not None:
+                        return {str(default_period): raw_val}
+                    return None
+
+                def _try_float(val):
+                    if val is None or isinstance(val, bool):
+                        return None
+                    if isinstance(val, str):
+                        try:
+                            return float(pe_tools.eval_expression(val))
+                        except Exception:
+                            pass
+                    try:
+                        return float(val)
+                    except (TypeError, ValueError):
+                        return None
+
+                for p_data in people.values():
+                    if not isinstance(p_data, dict):
+                        continue
+                    for k_var in (num_key, den_key, ord_key):
+                        raw_d = p_data.get(k_var)
+                        if isinstance(raw_d, dict):
+                            canon_d = {}
+                            needs_canon = False
+                            for k, v in raw_d.items():
+                                pk = _parse_period(k)
+                                ck = str(pk) if pk is not None else str(k)
+                                if ck != str(k):
+                                    needs_canon = True
+                                canon_d[ck] = v
+                            if needs_canon:
+                                p_data[k_var] = canon_d
+
+            axes_raw = situation.get("axes")
+            if isinstance(axes_raw, (list, tuple)):
+                norm_axes = []
+                for ax_group in axes_raw:
+                    if isinstance(ax_group, (list, tuple)):
+                        norm_group = []
+                        for ax in ax_group:
+                            if isinstance(ax, dict):
+                                ax_copy = dict(ax)
+                                raw_ax_p = ax_copy.get("period")
+                                if raw_ax_p is None and default_period is not None:
+                                    pk = _parse_period(default_period)
+                                    if pk is not None:
+                                        ax_copy["period"] = str(pk)
+                                elif raw_ax_p is not None:
+                                    pk = _parse_period(raw_ax_p)
+                                    if pk is not None and str(pk) != str(raw_ax_p):
+                                        ax_copy["period"] = str(pk)
+                                norm_group.append(ax_copy)
+                            else:
+                                norm_group.append(ax)
+                        norm_axes.append(norm_group)
+                    else:
+                        norm_axes.append(ax_group)
+                situation["axes"] = norm_axes
+
+            def _tag_omitted_sparse_zero_default_inputs(
+                var_name, omitted_sentinel=-0.0
+            ):
+                per_person_periods = {}
+                all_periods = set()
+                person_keys = list(people.keys())
+                for pid, p_data in people.items():
+                    if not isinstance(p_data, dict) or var_name not in p_data:
+                        per_person_periods[pid] = set()
+                        continue
+                    raw_val = p_data[var_name]
+                    if raw_val is None:
+                        per_person_periods[pid] = set()
+                        continue
+                    if isinstance(raw_val, dict):
+                        ps = set()
+                        for k, v in list(raw_val.items()):
+                            if v is None:
+                                continue
+                            pk = _parse_period(k)
+                            if pk is not None:
+                                canon = str(pk)
+                                ps.add(canon)
+                                if canon != str(k):
+                                    raw_val[canon] = raw_val.pop(k)
+                        per_person_periods[pid] = ps
+                        all_periods.update(ps)
+                    elif default_period_obj is not None:
+                        canon = str(default_period_obj)
+                        per_person_periods[pid] = {canon}
+                        all_periods.add(canon)
+                    else:
+                        per_person_periods[pid] = set()
+                axes = situation.get("axes")
+                if isinstance(axes, (list, tuple)):
+                    import numpy as np
+
+                    for ax_group in axes:
+                        if not isinstance(ax_group, (list, tuple)):
+                            continue
+                        for ax in ax_group:
+                            if isinstance(ax, dict) and ax.get("name") == var_name:
+                                ax_p = _parse_period(ax.get("period") or default_period)
+                                ax_idx = ax.get("index", 0)
+                                if (
+                                    ax_p is not None
+                                    and isinstance(ax_idx, (int, np.integer))
+                                    and not isinstance(ax_idx, bool)
+                                    and 0 <= int(ax_idx) < len(person_keys)
+                                ):
+                                    canon = str(ax_p)
+                                    all_periods.add(canon)
+                                    per_person_periods.setdefault(
+                                        person_keys[int(ax_idx)], set()
+                                    ).add(canon)
+                if not all_periods:
+                    return
+                for pid, p_data in people.items():
+                    if not isinstance(p_data, dict):
+                        continue
+                    missing = all_periods - per_person_periods.get(pid, set())
+                    if not missing:
+                        continue
+                    raw_val = p_data.get(var_name)
+                    if isinstance(raw_val, dict):
+                        target_d = raw_val
+                    elif raw_val is not None and default_period_obj is not None:
+                        target_d = {str(default_period_obj): raw_val}
+                    else:
+                        target_d = {}
+                    for p_str in missing:
+                        target_d[p_str] = omitted_sentinel
+                    p_data[var_name] = target_d
+
+            def _mark_explicit_sparse_inputs(var_name, marker_name):
+                import numpy as np
+
+                per_person_periods = {}
+                all_periods = set()
+                person_keys = list(people.keys())
+                for pid, p_data in people.items():
+                    if not isinstance(p_data, dict) or var_name not in p_data:
+                        per_person_periods[pid] = set()
+                        continue
+                    raw_val = p_data[var_name]
+                    if raw_val is None:
+                        per_person_periods[pid] = set()
+                        continue
+                    if isinstance(raw_val, dict):
+                        ps = set()
+                        for k, v in list(raw_val.items()):
+                            if v is None:
+                                continue
+                            pk = _parse_period(k)
+                            if pk is not None:
+                                canon = str(pk)
+                                ps.add(canon)
+                                if canon != str(k):
+                                    raw_val[canon] = raw_val.pop(k)
+                        per_person_periods[pid] = ps
+                        all_periods.update(ps)
+                    elif default_period_obj is not None:
+                        canon = str(default_period_obj)
+                        per_person_periods[pid] = {canon}
+                        all_periods.add(canon)
+                    else:
+                        per_person_periods[pid] = set()
+                axes = situation.get("axes")
+                if isinstance(axes, (list, tuple)):
+                    for ax_group in axes:
+                        if not isinstance(ax_group, (list, tuple)):
+                            continue
+                        for ax in ax_group:
+                            if isinstance(ax, dict) and ax.get("name") == var_name:
+                                ax_p = _parse_period(ax.get("period") or default_period)
+                                ax_idx = ax.get("index", 0)
+                                if (
+                                    ax_p is not None
+                                    and isinstance(ax_idx, (int, np.integer))
+                                    and not isinstance(ax_idx, bool)
+                                    and 0 <= int(ax_idx) < len(person_keys)
+                                ):
+                                    canon = str(ax_p)
+                                    all_periods.add(canon)
+                                    per_person_periods.setdefault(
+                                        person_keys[int(ax_idx)], set()
+                                    ).add(canon)
+                if not all_periods:
+                    return
+                for pid, p_data in people.items():
+                    if not isinstance(p_data, dict) or marker_name in p_data:
+                        continue
+                    supplied = per_person_periods.get(pid, set())
+                    p_data[marker_name] = {
+                        p_str: (1 if p_str in supplied else 0) for p_str in all_periods
+                    }
+
+            _mark_explicit_sparse_inputs(
+                "medicaid_ltss_home_ownership_share",
+                "medicaid_ltss_home_ownership_share_explicit_marker",
+            )
+            _mark_explicit_sparse_inputs(
+                "medicaid_ltss_home_ownership_share_numerator",
+                "medicaid_ltss_home_ownership_share_numerator_explicit_marker",
+            )
+            _mark_explicit_sparse_inputs(
+                "medicaid_ltss_home_ownership_share_denominator",
+                "medicaid_ltss_home_ownership_share_denominator_explicit_marker",
+            )
+            for ssi_key in ("ssi_earned_income", "ssi_unearned_income"):
+                _tag_omitted_sparse_zero_default_inputs(ssi_key, omitted_sentinel=-0.0)
+        return situation
 
     def __init__(
         self,
@@ -621,6 +895,24 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         _backfill_state_code_from_str(self)
         _sync_input_variables(self)
         _rebuild_baseline_branch(self)
+        self._ltss_init_done = True
+
+    def set_input(self, variable_name, period, value):
+        super().set_input(variable_name, period, value)
+        if getattr(self, "_ltss_init_done", False) or (
+            getattr(self, "parent_branch", None) is not None
+        ):
+            from policyengine_core import periods as pe_periods
+
+            try:
+                holder = self.get_holder(variable_name)
+                if holder is not None:
+                    rec = getattr(holder, "_ltss_set_inputs", None)
+                    holder._ltss_set_inputs = (
+                        frozenset(rec) if rec is not None else frozenset()
+                    ) | {(self.branch_name, pe_periods.period(period))}
+            except Exception:
+                pass
 
 
 def _download_or_explain(dataset_str, download):
@@ -851,6 +1143,24 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         _backfill_state_code_from_str(self)
         _sync_input_variables(self)
         _rebuild_baseline_branch(self)
+        self._ltss_init_done = True
+
+    def set_input(self, variable_name, period, value):
+        super().set_input(variable_name, period, value)
+        if getattr(self, "_ltss_init_done", False) or (
+            getattr(self, "parent_branch", None) is not None
+        ):
+            from policyengine_core import periods as pe_periods
+
+            try:
+                holder = self.get_holder(variable_name)
+                if holder is not None:
+                    rec = getattr(holder, "_ltss_set_inputs", None)
+                    holder._ltss_set_inputs = (
+                        frozenset(rec) if rec is not None else frozenset()
+                    ) | {(self.branch_name, pe_periods.period(period))}
+            except Exception:
+                pass
 
 
 class IndividualSim(CoreIndividualSim):  # Deprecated

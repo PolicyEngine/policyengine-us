@@ -19891,3 +19891,484 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11740
   state: ruled
   note: Statute-first rule applies. The screen consumes the caller-supplied first-period snapshot under 42 U.S.C. section 1396r-5(c)(1)(A) without reconstructing daily intra-month balance changes.
+- id: us-ga:medicaid-ltss-interest-dividend-above-federal-cap
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Can Georgia's manual exclusion of interest and dividends earned on countable resources (GA DHS Medicaid Policy Manual §§ 2499 and 2504) pass an institutional Medicaid CAP applicant whose gross income exceeds the 300% SSI federal statutory ceiling under 42 U.S.C. section 1396b(f)(4)(C) and section 1382a(a)(2)(F)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. sections 1396a(a)(10)(A)(ii)(V), 1396b(f)(4)(C), and 1382a(a)(2)(F)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396b.htm
+  - kind: manual
+    citation: GA DHS Medicaid Policy Manual sections 2499 and 2504
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/2499/
+  - kind: guidance
+    citation: CMS MACPro Implementation Guide, Individuals in Institutions Eligible Under a Special Income Level, page 3
+    url: https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-individuals-in-institutions-eligible-under-a-special-income-level.pdf#page=3
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) caps federal financial participation for the special-income-level group at 300% of the individual SSI FBR without section 1382a(b) disregards, and section 1382a(a)(2)(F) classifies interest and dividends as unearned income.
+    other: GA DHS Medicaid Policy Manual §§ 2499 and 2504 exclude interest and dividends earned on countable resources when testing the Medicaid CAP.
+  example: In 2026, a Georgia nursing-facility applicant with $3,000 gross unearned income including $25 of bank interest fails the 300% federal gross cap ($2,982) under 42 U.S.C. section 1396b(f)(4)(C) without a QIT, whereas GA § 2499 would exclude the $25 and pass at $2,975.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first rule applies. Georgia's institutional special-income screen follows the 42 U.S.C. section 1396b(f)(4)(C) gross income ceiling without countable-resource interest/dividend exclusions.
+- id: us-in:medicaid-ltss-home-equity-child-dependency
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Indiana's resident-child exemption from the substantial home-equity payment bar apply to any lawfully residing child under age 21 (42 U.S.C. section 1396p(f)(2)(B)) or only a dependent child under age 21 (405 IAC 2-3-14(d)(1))?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(2)(B)
+    url: https://www.law.cornell.edu/uscode/text/42/1396p#f
+  - kind: regulation
+    citation: 405 IAC 2-3-14(d)(1)
+    url: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-14
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(2)(B) exempts the home from the substantial equity bar whenever the applicant's child who is under age 21 lawfully resides in the home, without requiring tax or financial dependency.
+    other: 405 IAC 2-3-14(d)(1) limits the under-21 child exemption to a "dependent child under twenty-one (21) years of age."
+  example: In 2026, an Indiana nursing-facility applicant with $800,000 in home equity and a non-dependent 19-year-old child residing in the home passes under 42 U.S.C. section 1396p(f)(2)(B) versus failing under 405 IAC 2-3-14(d)(1).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first rule applies. The screen applies the broader federal statutory exemption in 42 U.S.C. section 1396p(f)(2)(B).
+- id: us-in:medicaid-ltss-mmmna-rounded-standards
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Indiana's community spouse MMMNA use the exact federal statutory arithmetic under 42 U.S.C. section 1396r-5(d)(3)-(4) and CMS CIBs ($2,705.00 base, $811.50 shelter standard, $4,066.50 max in July 2026) or FSSA's whole-dollar rounded manual table figures ($812 shelter standard, $4,067 max in Medicaid PM 3000 p. 10)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)-(4)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#d
+  - kind: guidance
+    citation: CMS CIB April 27, 2026, page 2
+    url: https://www.medicaid.gov/sites/default/files/2026-04/cib04272026.pdf#page=2
+  - kind: manual
+    citation: Indiana Medicaid Policy Manual 3000, page 10
+    url: https://www.in.gov/dA/a7e1fb7d7d/Medicaid_PM_3000.pdf?language_id=1#page=10
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(3)-(4) compute the minimum MMMNA as 150% of FPL for 2 plus qualifying shelter expenses above 30% of that base, capped at the CPI-indexed federal maximum ($4,066.50 in 2026).
+    other: Indiana Medicaid PM 3000 publishes whole-dollar rounded shelter threshold ($812) and maximum MMMNA ($4,067) figures.
+  example: In July 2026, an Indiana community spouse with $1,000 in qualifying shelter expenses receives $2,893.50 under exact federal arithmetic versus $2,893.00 under FSSA's rounded $812 shelter threshold.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first rule applies. The screen computes Indiana's MMMNA using exact federal statutory arithmetic.
+- id: us-in:medicaid-ltss-partnership-home-equity-disregard
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Can Indiana's Long-Term Care Partnership resource disregard (405 IAC 2-3-14(d)(3); Indiana Medicaid PM § 2640.10.15.06, p. 78) reduce an applicant's home equity below the 42 U.S.C. section 1396p(f) substantial home-equity payment bar?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. sections 1396p(b)(1)(C) and 1396p(f)
+    url: https://www.law.cornell.edu/uscode/text/42/1396p#f
+  - kind: guidance
+    citation: CMS State Medicaid Director Letter Partnership Guidance Enclosure, page 4
+    url: https://downloads.cms.gov/cmsgov/archived-downloads/SMDL/downloads/LTCEnclosure.pdf#page=4
+  - kind: plan
+    citation: Approved Indiana Medicaid State Plan Amendment IN-10-014, Attachment, page 8
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IN/IN-10-014-Att.pdf#page=8
+  - kind: regulation
+    citation: 405 IAC 2-3-14(d)(3) and Indiana Medicaid Policy Manual § 2640.10.15.06 (PM 2600, page 78)
+    url: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-14
+  readings:
+    statute: 42 U.S.C. section 1396p(f), CMS Partnership guidance (LTCEnclosure.pdf, page 4), and Indiana's approved SPA IN-10-014 establish that a Long-Term Care Partnership resource disregard does not waive the separate section 1396p(f) home-equity payment bar ($752,000 federal minimum in 2026).
+    other: 405 IAC 2-3-14(d)(3) and Indiana Medicaid PM § 2640.10.15.06 subtract qualified Partnership policy protection from home equity when testing against the home-equity cap.
+  example: In 2026, an Indiana nursing-facility applicant with $800,000 in home equity, no exempt resident or hardship waiver, and $50,000 of LTC Partnership protection fails under 42 U.S.C. section 1396p(f) and CMS Partnership guidance versus passing at $750,000 under 405 IAC 2-3-14(d)(3).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first rule applies. Long-Term Care Partnership asset disregards do not bypass the separate federal home-equity payment bar under 42 U.S.C. section 1396p(f).
+- id: us-in:medicaid-ltss-30-day-early-death-and-expected-stay
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Do Indiana's expected-stay and early-death deeming rules (405 IAC 2-1.1-5(g); Indiana Medicaid PM 3400, page 31) relax the federal 30-consecutive-day institutionalization requirement in 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm
+  - kind: regulation
+    citation: 42 C.F.R. sections 435.236 and 435.622(c)
+    url: https://www.law.cornell.edu/cfr/text/42/435.622
+  - kind: guidance
+    citation: CMS MACPro Implementation Guide, Individuals in Institutions Eligible Under a Special Income Level, page 2
+    url: https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-individuals-in-institutions-eligible-under-a-special-income-level.pdf#page=2
+  - kind: manual
+    citation: Indiana Medicaid Policy Manual 3400, page 31 (and 405 IAC 2-1.1-5(g))
+    url: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3400.pdf#page=31
+  readings:
+    statute: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c) require institutionalization for at least 30 consecutive days for the special-income-level group without creating a general early-death waiver in section 435.236 or CMS MACPro IG page 2.
+    other: Indiana's 405 IAC 2-1.1-5(g) and Medicaid PM 3400 page 31 deem the 30-day requirement met when an applicant dies before day 30 or is certified as expected to remain 30 consecutive days.
+  example: An Indiana nursing-facility applicant who dies before day 30 or discharges before day 30 after an expected-stay certification fails the strict 30-consecutive-day requirement in 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c) versus being deemed compliant under Indiana Medicaid PM 3400 page 31.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_setting.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first caller contract. Supplying medicaid_ltss_setting = INSTITUTIONAL asserts that the federal 30-consecutive-day institutionalization requirement in 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c) is met; callers must not supply INSTITUTIONAL for stays under 30 consecutive days.
+- id: us-in:medicaid-ltss-self-employment-loss-offset
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does an Indiana institutional Medicaid applicant's net self-employment loss offset wages under 405 IAC 2-1.1-5(a), 42 U.S.C. section 1382a(a)(1)(B), and 20 C.F.R. section 416.1111(b), or is the loss floored at $0 under Indiana Medicaid Policy Manual PM 3400 page 14?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1382a(a)(1)(B)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXVI-partA-sec1382a.htm
+  - kind: regulation
+    citation: 405 IAC 2-1.1-5(a)
+    url: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5
+  - kind: regulation
+    citation: 20 C.F.R. section 416.1111(b)
+    url: https://www.law.cornell.edu/cfr/text/20/416.1111
+  - kind: manual
+    citation: Indiana Medicaid Policy Manual PM 3400, page 14 (MED 1 self-employment loss example)
+    url: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3400.pdf#page=14
+  readings:
+    statute: 405 IAC 2-1.1-5(a) incorporates 42 U.S.C. section 1382a and 20 C.F.R. Part 416, Subpart K for aged, blind, and disabled Medicaid income; 20 C.F.R. section 416.1111(b) deducts net losses from self-employment from other earned income (wages).
+    other: Indiana Medicaid Policy Manual PM 3400 page 14 floors a MED 1 applicant's self-employment loss at $0 so it does not offset separate wages.
+  example: In 2026, an Indiana nursing-facility applicant with $3,400/month in wages and a $500/month net self-employment loss has $2,900 countable earned income and passes the $2,982 special income limit under 405 IAC 2-1.1-5(a) and 20 C.F.R. section 416.1111(b), versus $3,400 and failing under Indiana Medicaid PM 3400 page 14.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_gross_earned_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first rule applies. Indiana's binding regulation (405 IAC 2-1.1-5(a)) incorporates 42 U.S.C. section 1382a and 20 C.F.R. Part 416 Subpart K, so net self-employment losses offset wages rather than being floored at $0 under PM 3400 page 14. See us-in:medicaid-ltss-positive-self-employment-nese-floor and us-ga:medicaid-ltss-positive-self-employment-nese-floor for the separate positive-SE 0.9235 NESE $400-threshold conflict.
+- id: us-in:medicaid-ltss-positive-self-employment-nese-floor
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Do positive net earnings from self-employment below $400 receive the 0.9235 NESE deduction for an Indiana institutional Medicaid applicant under 405 IAC 2-1.1-5(a), 42 U.S.C. section 1382a(a)(1)(B), and 42 U.S.C. section 411(a)(11), or does SSA POMS SI 00820.210 withhold the 0.9235 deduction unless adjusted NESE is at least $400 under 42 U.S.C. section 411(b)(2)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1382a(a)(1)(B)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXVI-partA-sec1382a.htm
+  - kind: statute
+    citation: 42 U.S.C. section 411(a)(11) and (b)(2)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapII-sec411.htm
+  - kind: regulation
+    citation: 405 IAC 2-1.1-5(a)
+    url: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5
+  - kind: manual
+    citation: SSA POMS SI 00820.210 (Net Earnings from Self-Employment)
+    url: https://secure.ssa.gov/poms.nsf/lnx/0500820210
+  readings:
+    statute: 405 IAC 2-1.1-5(a) incorporates 42 U.S.C. section 1382a(a)(1)(B), which defines SSI earned income as net earnings from self-employment as defined in 42 U.S.C. section 411(a) (which includes paragraph (a)(11)'s 0.9235 deduction for all positive net earnings) without importing section 411(b)(2)'s $400 taxable-income floor.
+    other: SSA POMS SI 00820.210 applies the 0.9235 deduction only when net earnings multiplied by 0.9235 are at least $400 (mirroring section 411(b)(2)'s self-employment tax threshold).
+  example: In 2026, an Indiana nursing-facility applicant with $35,376/year in wages and $425/year in positive self-employment income has $2,980.71/month countable earned income and passes the $2,982 special income limit under 42 U.S.C. section 1382a(a)(1)(B) and section 411(a)(11), versus $2,983.42/month and failing under SSA POMS SI 00820.210.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_gross_earned_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first rule applies. Indiana's 405 IAC 2-1.1-5(a) incorporates 42 U.S.C. section 1382a(a)(1)(B) and section 411(a)(11)'s 0.9235 deduction for all positive net self-employment earnings without SSA POMS SI 00820.210's $400 floor.
+- id: us-ga:medicaid-ltss-positive-self-employment-nese-floor
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Do positive net earnings from self-employment receive the 0.9235 NESE deduction (including below $400) for a Georgia institutional Medicaid applicant under 42 U.S.C. section 1396a(r)(2), section 1382a(a)(1)(B), and section 411(a)(11), or does SSA POMS SI 00820.210 (importing the $400 self-employment tax threshold from 42 U.S.C. section 411(b)(2) / IRS Schedule SE) withhold the 0.9235 deduction below $400?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(r)(2)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm
+  - kind: statute
+    citation: 42 U.S.C. section 1382a(a)(1)(B)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXVI-partA-sec1382a.htm
+  - kind: statute
+    citation: 42 U.S.C. section 411(a)(11) and (b)(2)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapII-sec411.htm
+  - kind: manual
+    citation: SSA POMS SI 01715.020 (Georgia section 1634 classification) and SI 00820.210 (Net Earnings from Self-Employment)
+    url: https://secure.ssa.gov/poms.nsf/lnx/0500820210
+  - kind: manual
+    citation: Georgia DHS Medicaid Policy Manual section 2415 (Self-Employment — ABD Medicaid procedures)
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/2415/
+  readings:
+    statute: Georgia is a section 1634 state under SSA POMS SI 01715.020 subject to 42 U.S.C. section 1396a(r)(2). Under 42 U.S.C. section 1382a(a)(1)(B), SSI earned income includes net earnings from self-employment as defined in 42 U.S.C. section 411(a), which incorporates paragraph (a)(11)'s 0.9235 deduction for all positive net earnings without importing section 411(b)(2)'s $400 taxable-income floor.
+    other: SSA POMS SI 00820.210 withholds the 0.9235 deduction unless net earnings multiplied by 0.9235 are at least $400 (mirroring the $400 self-employment tax filing threshold on IRS Form 1040 Schedule SE); Georgia PAMMS section 2415's ABD Medicaid procedures deduct IRS business expenses without specifying the 0.9235 multiplier or a $400 threshold (its separate Family Medicaid section addresses Form 1040 Schedule 1 for Family Medicaid only).
+  example: In 2026, a Georgia nursing-facility applicant with $35,376/year in wages and $425/year in positive self-employment income has $2,980.71/month countable earned income and passes the $2,982 special income limit under 42 U.S.C. section 1382a(a)(1)(B) and section 411(a)(11), versus $2,983.42/month and failing under SSA POMS SI 00820.210's $400 floor.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_gross_earned_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first rule applies. Georgia is a section 1634 state (SSA POMS SI 01715.020) bound by federal SSI earned-income methodology under 42 U.S.C. section 1396a(r)(2), section 1382a(a)(1)(B), and section 411(a)(11) (0.9235 NESE deduction on all positive net earnings) over SSA POMS SI 00820.210's $400 floor (IRS Schedule SE threshold).
+- id: us-id:medicaid-ltss-self-employment-nese-tax-paid-gate
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: May Idaho restrict the 7.65% (0.9235) self-employment net-earnings deduction to applicants with more than $400 of net self-employment income who pay Social Security self-employment tax under IDAPA 16.03.05.401.04, or does 42 U.S.C. section 1396a(r)(2), section 1382a(a)(1)(B), and section 411(a)(11) require granting the 0.9235 deduction to all positive net self-employment earnings in an SSI-criteria state?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(r)(2)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm
+  - kind: statute
+    citation: 42 U.S.C. section 1382a(a)(1)(B)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXVI-partA-sec1382a.htm
+  - kind: statute
+    citation: 42 U.S.C. section 411(a)(11)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapII-sec411.htm
+  - kind: manual
+    citation: SSA POMS SI 01715.020 (List of State Medicaid Programs for the Aged, Blind and Disabled — Idaho SSI-criteria classification)
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501715020%21opendocument
+  - kind: regulation
+    citation: IDAPA 16.03.05.401.04 (Net Self-Employment Income Seven and Sixty-Five Hundredths Percent Deduction)
+    url: https://files.dfm.idaho.gov/dfm-admin-website/rules/current/16/160305.pdf#page=34
+  readings:
+    statute: Idaho is an SSI-criteria state under 42 U.S.C. section 1396a(r)(2), which prohibits income methodologies more restrictive than SSI. Federal SSI earned income under 42 U.S.C. section 1382a(a)(1)(B) incorporates 42 U.S.C. section 411(a)(11)'s 0.9235 NESE deduction for all positive net self-employment earnings without a $400 floor or Social Security tax-paid condition.
+    other: IDAPA 16.03.05.401.04 allows the 7.65% deduction only if net self-employment income exceeds $400/year and self-employment Social Security tax is paid (disallowing the deduction below $400 or at/above the OASDI wage base).
+  example: In 2026, an Idaho nursing-facility applicant with $2,948/month in unearned income and $425/year in positive self-employment income has $2,980.71/month countable income and passes the $2,982 special income limit under 42 U.S.C. sections 1396a(r)(2), 1382a(a)(1)(B), and 411(a)(11), versus $2,983.42/month and failing under IDAPA 16.03.05.401.04.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_gross_earned_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first rule applies. As an SSI-criteria state barred by 42 U.S.C. section 1396a(r)(2) from using a more restrictive income methodology than SSI, Idaho follows 42 U.S.C. section 1382a(a)(1)(B) and section 411(a)(11) (0.9235 NESE deduction on all positive net self-employment earnings) over IDAPA 16.03.05.401.04's $400 / Social Security tax-paid gate.
+- id: us-ga:medicaid-ltss-30-day-early-death
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Georgia's early-death deeming rule (GA DHS Medicaid Policy Manual section 2235) relax the federal 30-consecutive-day institutionalization requirement in 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm
+  - kind: regulation
+    citation: 42 C.F.R. sections 435.236 and 435.622(c)
+    url: https://www.law.cornell.edu/cfr/text/42/435.622
+  - kind: manual
+    citation: Georgia DHS Medicaid Policy Manual section 2235 (Length of Stay)
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/2235/
+  readings:
+    statute: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c) require at least 30 consecutive days in a medical institution for the special-income-level group.
+    other: Georgia PAMMS section 2235 deems the 30-day LOS requirement met when an applicant dies before completing 30 consecutive days after admission.
+  example: A Georgia nursing-facility applicant who dies on day 15 of an institutional stay fails the strict 30-consecutive-day rule in 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c) versus being deemed compliant under Georgia PAMMS section 2235.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_setting.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first caller contract. Callers must only supply medicaid_ltss_setting = INSTITUTIONAL when the federal 30-consecutive-day requirement in 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c) is satisfied.
+- id: us-id:medicaid-ltss-30-day-expected-stay
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Idaho's expected-stay institutionalization rule (IDAPA 16.03.05.720.02 and .735.03) relax the federal 30-consecutive-day requirement in 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm
+  - kind: regulation
+    citation: 42 C.F.R. sections 435.236 and 435.622(c)
+    url: https://www.law.cornell.edu/cfr/text/42/435.622
+  - kind: regulation
+    citation: IDAPA 16.03.05.720.02 and 16.03.05.735.03
+    url: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=47
+  readings:
+    statute: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c) require at least 30 consecutive days of institutionalization for special-income-level coverage.
+    other: IDAPA 16.03.05.720.02 and .735.03 allow eligibility based on a stay expected to last at least 30 consecutive days, including early discharge or death before day 30.
+  example: An Idaho nursing-facility applicant certified for a 30-day stay who discharges on day 20 fails the strict 30-consecutive-day requirement in 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c) versus qualifying under IDAPA 16.03.05.720.02.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_setting.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first caller contract. Callers must only supply medicaid_ltss_setting = INSTITUTIONAL when the federal 30-consecutive-day requirement in 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c) is satisfied.
+- id: us-id:medicaid-ltss-aabd-disregards-above-federal-cap
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Can Idaho's AABD cash income disregards ($20 standard disregard, $65 earned disregard, IRWE, and half of remaining earned income under IDAPA 16.03.05.720.04.a and §§ 540-544) pass an institutional applicant whose gross income exceeds the 300% SSI federal statutory ceiling under 42 U.S.C. section 1396b(f)(4)(C)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. sections 1396a(a)(10)(A)(ii)(V) and 1396b(f)(4)(C)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396b.htm
+  - kind: regulation
+    citation: IDAPA 16.03.05.720.04.a-.d and sections 540-544
+    url: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=47
+  - kind: guidance
+    citation: CMS MACPro Implementation Guide, Individuals in Institutions Eligible Under a Special Income Level, page 3
+    url: https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-individuals-in-institutions-eligible-under-a-special-income-level.pdf#page=3
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) fixes the special-income-level FFP ceiling at 300% of the individual SSI FBR without section 1382a(b) income disregards. Separate federal statutes (Pub. L. 92-603 § 249E for 1972 RSDI increases and Pub. L. 94-566 § 503 Pickle Amendment for post-April 1977 RSDI COLAs, mirrored in IDAPA 16.03.05.720.04.b and .d) govern distinct protected eligibility groups rather than general 300% SIL disregards.
+    other: IDAPA 16.03.05.720.04.a applies AABD cash disregards (§§ 540-544) before testing against 300% of the SSI FBR, passing $3,002 in unearned income or $6,049 in earned income without a Miller Trust.
+  example: In 2026, an Idaho nursing-facility applicant with $3,002 in gross unearned income (or $6,049 in gross earned income) and no Miller Trust fails the 300% federal gross cap ($2,982) under 42 U.S.C. section 1396b(f)(4)(C) versus passing after AABD disregards under IDAPA 16.03.05.720.04.a.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first rule applies. Idaho's institutional special-income screen follows the federal 42 U.S.C. section 1396b(f)(4)(C) gross income ceiling without section 1382a(b) disregards; separate 1972 RSDI and Pickle COLA groups (IDAPA 16.03.05.720.04.b and .d) are unmodeled outside the 300% SIL screen.
+- id: us-id:medicaid-ltss-csra-hundred-dollar-rounding
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Do Idaho's CSRA floor and ceiling round up to the next even $100 under IDAPA 16.03.05.743 or follow the exact CMS-published federal amounts ($32,532 and $162,660 in 2026) under 42 U.S.C. section 1396r-5(f)(2) and Idaho's approved State Plan Amendments ID-20-0001 and ID-21-0010?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(f)(2)(A) and (g)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#f_2
+  - kind: plan
+    citation: Approved Idaho Medicaid State Plan Amendments ID-20-0001 and ID-21-0010, page 4
+    url: https://www.medicaid.gov/Medicaid/spa/downloads/ID-21-0010.pdf#page=4
+  - kind: regulation
+    citation: IDAPA 16.03.05.743
+    url: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=54
+  readings:
+    statute: 42 U.S.C. section 1396r-5(f)(2)(A) and (g) and Idaho's approved SPAs set the CSRA floor and maximum to the exact CMS-indexed federal amounts ($32,532 and $162,660 in 2026).
+    other: IDAPA 16.03.05.743 instructs the Department to round the CPI-indexed minimum and maximum CSRA up to the next even $100 ($32,600 and $162,700).
+  example: In 2026, an Idaho couple with a $50,000 snapshot receives a $32,532 CSRA under federal statute and Idaho's approved State Plan versus $32,600 under IDAPA 16.03.05.743's next-$100 rounding text.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first and approved State Plan rule applies. Exact CMS-published federal CSRA bounds ($32,532 and $162,660 in 2026) govern.
+- id: us-id:medicaid-ltss-home-equity-federal-minimum
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is Idaho's 2026 substantial home-equity limit given unindexed $750,000 text in IDAPA 16.03.05.238.02, Idaho's 2006 rulemaking electing the then-federal maximum ($750,000 -> $1,130,000 indexed in 2026), and the CPI-indexed federal statutory floor ($752,000 in 2026 under 42 U.S.C. section 1396p(f))?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(1)(B)-(C)
+    url: https://www.law.cornell.edu/uscode/text/42/1396p#f
+  - kind: guidance
+    citation: CMS CIB December 9, 2025, page 3 (2026 Home Equity Limits)
+    url: https://www.medicaid.gov/federal-policy-guidance/downloads/cib12092025.pdf#page=3
+  - kind: regulation
+    citation: IDAPA 16.03.05.238.02 and 2006 Idaho Administrative Bulletin Vol. 06-11, page 31
+    url: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=21
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(1)(B)-(C) sets an indexed federal floor ($752,000 in 2026 per CMS CIB 12/9/2025) below which no state may bar Medicaid LTSS payment based on home equity, while allowing states to elect up to the indexed federal maximum ($1,130,000 in 2026).
+    other: IDAPA 16.03.05.238.02 (effective 7-1-24) prints an unindexed $750,000 figure originally adopted in 2006 as the then-federal maximum (2006/11.pdf#page=31); Idaho's current State Plan election between the indexed floor ($752,000) and indexed maximum ($1,130,000) is unverified online.
+  example: In 2026, an Idaho nursing-facility applicant with $752,000 in home equity passes under the federal statutory floor (42 U.S.C. section 1396p(f)) versus failing under static $750,000; equity above $752,000 fails closed until Idaho's State Plan election is verified.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first fail-closed rule applies. No state may bar payment at or below the $752,000 federal floor, and higher equity fails closed while Idaho's current State Plan election between floor and $1,130,000 maximum remains unverified.
+- id: us-id:medicaid-ltss-hospital-to-nf-30-day-period
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does a continuous inpatient hospital stay immediately preceding direct transfer to a nursing facility count toward Idaho's 30-consecutive-day special-income-level institutionalization period under 42 U.S.C. section 1396a(a)(10)(A)(ii)(V), 42 C.F.R. section 435.236, and CMS MACPro IG page 2, or must the 30-day period not begin on a hospitalized day under IDAPA 16.03.05.735.03 and 16.03.05.720.02-.03?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm
+  - kind: regulation
+    citation: 42 C.F.R. section 435.236
+    url: https://www.law.cornell.edu/cfr/text/42/435.236
+  - kind: guidance
+    citation: CMS MACPro Implementation Guide, Individuals in Institutions Eligible Under a Special Income Level, page 2
+    url: https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-individuals-in-institutions-eligible-under-a-special-income-level.pdf#page=2
+  - kind: regulation
+    citation: IDAPA 16.03.05.735.03 (and 16.03.05.720.02-.03)
+    url: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=53
+  readings:
+    statute: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V), 42 C.F.R. section 435.236, and CMS MACPro IG page 2 allow a continuous 30-day stay across consecutive medical institutions (e.g., 7 days in a hospital followed directly by 23 days in a skilled nursing facility) to satisfy the 30-day requirement.
+    other: IDAPA 16.03.05.735.03 expressly provides that the 30 consecutive days of long-term care must not begin on a day the participant is hospitalized (and IDAPA 16.03.05.720 defines an LTC facility as a nursing facility or ICF/IID and states that pre-LTC living situations do not include hospital stays).
+  example: An Idaho applicant hospitalized for 7 consecutive days and transferred directly to a nursing facility for 23 consecutive days meets the 30-consecutive-day institutionalization requirement under federal statute and CMS MACPro IG page 2 (with medicaid_ltss_is_hospital_inpatient = false once in the nursing facility), whereas an acute-hospital-only stay (medicaid_ltss_is_hospital_inpatient = true) stays UNMODELED under IDAPA 16.03.05.720.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_is_hospital_inpatient.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first rule applies for continuous hospital-to-nursing-facility stays (callers pass medicaid_ltss_setting = INSTITUTIONAL and medicaid_ltss_is_hospital_inpatient = false once the applicant is in the nursing facility), while acute-hospital-only stays (medicaid_ltss_is_hospital_inpatient = true) remain UNMODELED.
+- id: us-in:medicaid-ltss-ltci-unrestricted-advance
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Are unrestricted direct cash payments from a long-term care insurance policy later spent on medical expenses countable unearned income under 42 U.S.C. section 1382a and 20 C.F.R. section 416.1103(a)(3), (5), or excluded as medical reimbursement under Indiana Medicaid Policy Manual 2800 section 2840.50.00 (page 38)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1382a(a)(2)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXVI-partA-sec1382a.htm
+  - kind: regulation
+    citation: 405 IAC 2-1.1-5(a)
+    url: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5
+  - kind: regulation
+    citation: 20 C.F.R. section 416.1103(a)(3) and (5)
+    url: https://www.ssa.gov/OP_Home/cfr20/416/416-1103.htm
+  - kind: manual
+    citation: Indiana Medicaid Policy Manual 2800, section 2840.50.00, page 38 (Long-Term Care Insurance Payments)
+    url: https://secure.in.gov/fssa/ompp/files/Medicaid_PM_2800.pdf#page=38
+  readings:
+    statute: Under 42 U.S.C. section 1382a (incorporated via 405 IAC 2-1.1-5(a)) and 20 C.F.R. section 416.1103(a)(3) and (5), only medical-care reimbursements or payments restricted to future medical care (not unrestricted cash advances paid directly to the policyholder) are excluded as non-income.
+    other: Indiana Medicaid Policy Manual section 2840.50.00 (page 38) excludes long-term care insurance payments paid directly to the individual whenever the worker verifies that the recipient used the funds to pay medical expenses, even if the policy did not restrict the payment's use in advance.
+  example: In 2026, an Indiana nursing-facility applicant with a $2,600 monthly pension and a $500 unrestricted direct cash LTCI indemnity advance later spent on nursing-home bills counts $3,100 and fails the $2,982 cap under 20 C.F.R. section 416.1103(a)(5), versus $2,600 and passing under Indiana Medicaid Policy Manual section 2840.50.00.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_long_term_care_insurance_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first caller contract. Only qualifying reimbursements or restricted future medical-care payments under 20 C.F.R. section 416.1103(a)(3) and (5) belong in medicaid_ltss_long_term_care_insurance_income for Indiana; unrestricted direct cash advances belong solely in gross unearned income and remain countable.

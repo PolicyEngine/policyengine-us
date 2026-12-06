@@ -11,20 +11,25 @@ class medicaid_ltss_csra(Variable):
     documentation = (
         "Modeled community spouse resource allowance before court or "
         "fair-hearing adjustments. Texas, Delaware, New Jersey, Ohio, "
-        "Oregon, and Alabama apply their floor, half of the first-period "
-        "snapshot, and federal cap (42 USC 1396r-5(c)(1)(A) and (f)(2); "
-        "N.J.A.C. 10:71-4.8(a)1, modeling post-September 30, 1989 "
-        "institutionalizations; N.J.A.C. 10:71-4.8(a) excludes stays begun "
-        "before September 30, 1989, which return zero when flagged via "
+        "Oregon, Alabama, Indiana, and Idaho apply their floor, half of "
+        "the first-period snapshot, and federal cap (42 USC "
+        "1396r-5(c)(1)(A) and (f)(2); N.J.A.C. 10:71-4.8(a)1, modeling "
+        "post-September 30, 1989 institutionalizations; N.J.A.C. "
+        "10:71-4.8(a) excludes stays begun before September 30, 1989, "
+        "which return zero when flagged via "
         "nj_medicaid_ltss_pre_october_1989_institutionalization; Ohio Admin. "
         "Code 5160:1-6-04(E)(4)(a)(i)-(ii); OAR 461-160-0580(2); Ala. Admin. Code r. "
-        "560-X-25-.16(2)(h) and (9)). Under 42 USC 1396r-5(e)(2)(C) and "
+        "560-X-25-.16(2)(h) and (9); 405 IAC 2-3-14, 2-3-17, and 2-3-26; IDAPA "
+        "16.03.05.736 and .742-.743, following the exact federal bounds in "
+        "Idaho's approved State Plan SPAs ID-20-0001 and ID-21-0010). "
+        "Under 42 USC 1396r-5(e)(2)(C) and "
         "(f)(2)(A) and Oregon's State Plan, upward annuity-based CSRA "
         "revisions for a community-spouse income shortfall remain post-"
         "initial fair-hearing or court adjustments and are unmodeled. "
-        "Florida allocates the flat federal maximum regardless of "
-        "snapshot (Fla. Admin. Code Ann. R. 65A-1.712(4)(c) and "
-        "65A-1.716(5)(c)1). Colorado establishes the CSRA at initial "
+        "Florida (Fla. Admin. Code Ann. R. 65A-1.712(4)(c) and "
+        "65A-1.716(5)(c)1) and Georgia (GA DHS Medicaid Policy Manual "
+        "§ 2502 and Appendix A1) allocate the flat federal maximum "
+        "regardless of snapshot. Colorado establishes the CSRA at initial "
         "eligibility from application-date countable resources up to the "
         "federal maximum (10 CCR 2505-10 § 8.100.7.L and M.1.a); continuing "
         "months return any explicit prior intake award "
@@ -54,6 +59,13 @@ class medicaid_ltss_csra(Variable):
         "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-04",
         "https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=329896",
         "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.16",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2502/",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a1/2026-abd-limits/",
+        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-14",
+        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-26",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=54",
+        "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ID/ID-20-0001.pdf#page=4",
+        "https://www.medicaid.gov/Medicaid/spa/downloads/ID-21-0010.pdf#page=4",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -66,9 +78,18 @@ class medicaid_ltss_csra(Variable):
         oregon = state == states.OR
         ohio = state == states.OH
         alabama = state == states.AL
+        georgia = state == states.GA
+        indiana = state == states.IN
+        idaho = state == states.ID
         floor = select(
             [
-                (state == states.TX) | (state == states.NJ) | ohio | oregon | alabama,
+                (state == states.TX)
+                | (state == states.NJ)
+                | ohio
+                | oregon
+                | alabama
+                | indiana
+                | idaho,
                 state == states.DE,
                 washington,
             ],
@@ -131,7 +152,7 @@ class medicaid_ltss_csra(Variable):
                 washington & (onset < p.wa.csra.maximum_regime_start),
                 washington & (onset < p.wa.csra.snapshot_regime_start),
                 nj_pre_1989,
-                florida,
+                florida | georgia,
                 colorado,
             ],
             [
@@ -154,6 +175,9 @@ class medicaid_ltss_csra(Variable):
             | ohio
             | oregon
             | alabama
+            | georgia
+            | indiana
+            | idaho
         )
         valid_onset = (
             (start_year >= 1)

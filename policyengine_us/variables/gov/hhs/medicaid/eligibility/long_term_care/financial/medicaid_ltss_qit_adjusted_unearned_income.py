@@ -37,7 +37,15 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         "assumed when aggregate monthly deposits are supplied. Oregon "
         "requires an Income Cap Trust to contain all of the individual's "
         "monthly income under OAR 461-145-0540(9)(c) and ODHS IM-26-010; "
-        "partial deposits invalidate the trust."
+        "partial deposits invalidate the trust. Georgia (GA DHS Medicaid "
+        "Policy Manual § 2407, which requires full-dollar overage funding "
+        "not deposited directly from the income source and sets distinct "
+        "application and ongoing funding deadlines), Indiana (405 IAC "
+        "2-3-29 and 2-1.1-5(g)(4), whose cross-reference to 2-3-22(i)(2) "
+        "was renumbered to 2-3-22(i)(3) and superseded by 2-3-29), and Idaho (IDAPA "
+        "16.03.05.872.02, requiring direct same-calendar-month funding and "
+        "permitting partial deposits) exclude valid QIT/Miller Trust "
+        "deposits."
     )
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/f-6800-qualified-income-trust",
@@ -52,43 +60,126 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0540",
         "https://www.oregon.gov/odhs/transmittals/oeptransmittals/im26010.pdf#page=2",
         "https://www.medicaid.alabama.gov/documents/9.0_Resources/9.4_Forms_Library/9.4.1_Applicant-Recipient_Forms/9.4.1_Form_262_QIT_Packet.pdf#page=2",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2407/",
+        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5",
+        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-29",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=71",
     )
 
     def formula(person, period, parameters):
-        income = max_(person("medicaid_ltss_gross_unearned_income", period), 0)
-        raw_deposits = max_(
-            person("medicaid_ltss_unearned_income_deposited_to_qit", period), 0
+        def _recover_cents(values):
+            arr32 = np.asarray(values, dtype=np.float32)
+            arr64 = arr32.astype(np.float64)
+            rounded = np.round(arr64, 2)
+            half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
+            return np.where(
+                (half_ulp < 0.005) & (np.abs(arr64 - rounded) <= half_ulp * 1.01),
+                rounded,
+                arr64,
+            )
+
+        state = person.household("state_code", period)
+        states = state.possible_values
+        batch3_state = (
+            (state == states.GA) | (state == states.IN) | (state == states.ID)
         )
-        exempt_deposits = max_(
-            person("medicaid_ltss_exempt_unearned_income_deposited_to_qit", period), 0
+        branch_name = getattr(person.simulation, "branch_name", "default")
+
+        def _month_scoped_batch3(var_name, raw_values):
+            sim = getattr(person, "simulation", None)
+            if sim is not None:
+                v_obj = sim.tax_benefit_system.variables.get(var_name)
+                if v_obj is not None and (
+                    v_obj.get_formula(period) is not None
+                    or getattr(v_obj, "adds", None) is not None
+                    or getattr(v_obj, "subtracts", None) is not None
+                ):
+                    return raw_values
+            holder = person.get_holder(var_name) if sim is not None else None
+            input_periods = (
+                holder.get_input_periods(branch_name=branch_name)
+                if holder is not None
+                else ()
+            )
+            if period in input_periods or period.this_year in input_periods:
+                return raw_values
+            return where(batch3_state, 0.0, raw_values)
+
+        raw_income_f32 = np.asarray(
+            max_(person("medicaid_ltss_gross_unearned_income", period), 0),
+            dtype=np.float32,
         )
-        deposits = min_(max_(raw_deposits - exempt_deposits, 0), income)
-        covered = min_(
-            max_(person("medicaid_ltss_qit_covered_unearned_income", period), 0),
-            income,
-        )
-        covered_deposits = min_(
+        raw_dep_f32 = np.asarray(
             max_(
-                person("medicaid_ltss_qit_covered_unearned_income_deposited", period),
+                _month_scoped_batch3(
+                    "medicaid_ltss_unearned_income_deposited_to_qit",
+                    person("medicaid_ltss_unearned_income_deposited_to_qit", period),
+                ),
                 0,
             ),
-            min_(covered, deposits),
+            dtype=np.float32,
+        )
+        exempt_dep_f32 = np.asarray(
+            max_(
+                _month_scoped_batch3(
+                    "medicaid_ltss_exempt_unearned_income_deposited_to_qit",
+                    person(
+                        "medicaid_ltss_exempt_unearned_income_deposited_to_qit", period
+                    ),
+                ),
+                0,
+            ),
+            dtype=np.float32,
+        )
+
+        def _recover_unique_cent(arr32):
+            arr64 = arr32.astype(np.float64)
+            rounded = np.round(arr64, 2)
+            unique_cent = (
+                (rounded.astype(np.float32) == arr32)
+                & (np.round(rounded - 0.01, 2).astype(np.float32) != arr32)
+                & (np.round(rounded + 0.01, 2).astype(np.float32) != arr32)
+            )
+            return np.where(unique_cent, rounded, arr64)
+
+        income = _recover_unique_cent(raw_income_f32)
+        raw_deposits = _recover_unique_cent(raw_dep_f32)
+        exempt_deposits = _recover_unique_cent(exempt_dep_f32)
+        deposits = np.minimum(np.maximum(raw_deposits - exempt_deposits, 0.0), income)
+        covered = np.minimum(
+            _recover_cents(
+                max_(person("medicaid_ltss_qit_covered_unearned_income", period), 0)
+            ),
+            income,
+        )
+        covered_deposits = np.minimum(
+            _recover_cents(
+                max_(
+                    person(
+                        "medicaid_ltss_qit_covered_unearned_income_deposited",
+                        period,
+                    ),
+                    0,
+                )
+            ),
+            np.minimum(covered, deposits),
         )
         opening_month = person(
             "tx_medicaid_ltss_qit_opening_month_exclusion_applies", period
         )
-        additional_exclusion = where(opening_month, covered - covered_deposits, 0)
+        additional_exclusion = where(opening_month, covered - covered_deposits, 0.0)
         invalid_opening_deposit = person(
             "tx_medicaid_ltss_qit_opening_month_deposit_invalid", period
         )
         co_invalid_trust = person("co_medicaid_ltss_income_trust_invalid", period)
         or_invalid_trust = person("or_medicaid_ltss_income_trust_invalid", period)
         state = person.household("state_code", period)
+        base_net = income - deposits
         return where(
             invalid_opening_deposit
             | co_invalid_trust
             | or_invalid_trust
             | (state == state.possible_values.WA),
             income,
-            max_(income - deposits - additional_exclusion, 0),
+            np.maximum(base_net - additional_exclusion, 0.0),
         )
