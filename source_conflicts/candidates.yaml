@@ -20963,25 +20963,26 @@ candidates:
   years:
     from: 2027
     type: calendar
-  question: For projected Medicaid LTSS home equity limits indexed under 42 U.S.C. section 1396p(f)(1)(C), do unrounded cumulative CPI-U ratios from the last published year rounded once to the nearest $1,000 govern (matching RuleSpec's statutory formula), or does CMS's bulletin convention of 0.1% intermediate percentage rounding and year-by-year intermediate $1,000 rounding govern?
+  question: For Medicaid LTSS home equity limits indexed under 42 U.S.C. section 1396p(f)(1)(C) from 2027 onward, does one common cumulative unrounded CPI-U factor from September 2009 applied to the statutory $500,000 and $750,000 bases and rounded once to the nearest $1,000 govern (matching RuleSpec us/statutes/42/1396p/f.yaml at $780,000 / $1,170,000 in 2027), or does CMS's bulletin convention of 0.1% intermediate percentage rounding and year-by-year intermediate $1,000 rounding govern ($780,000 / $1,172,000 in CMCS CIB Nov. 24, 2026)?
   sources:
   - kind: statute
-    citation: 42 U.S.C. section 1396p(f)(1)(C) (annual CPI-U increase rounded to the nearest $1,000 without intermediate percentage or intermediate dollar-rounding drift)
+    citation: 42 U.S.C. section 1396p(f)(1)(A)-(C) (statutory $500,000 and $750,000 bases increased by cumulative CPI-U from September 2009 and rounded once to the nearest $1,000 without intermediate percentage or intermediate dollar-rounding drift)
     url: https://www.law.cornell.edu/uscode/text/42/1396p#f_1
   - kind: guidance
-    citation: CMS Informational Bulletins, Updated SSI and Spousal Impoverishment Standards (June 4, 2021, p. 2; April 27, 2026, p. 2)
-    url: https://www.medicaid.gov/sites/default/files/2026-04/cib04272026.pdf#page=2
+    citation: CMS Informational Bulletins, Updated SSI and Spousal Impoverishment Standards (April 27, 2026, p. 2; November 24, 2026, p. 3 — 2027 limits $780,000 min / $1,172,000 max)
+    url: https://www.medicaid.gov/federal-policy-guidance/downloads/cib11242026.pdf#page=3
   readings:
-    statute: 42 U.S.C. section 1396p(f)(1)(C) increases the statutory home equity limits based on the cumulative percentage increase in CPI-U (all items; U.S. city average) and rounds the resulting amount once to the nearest $1,000, without intermediate 0.1% percentage rounding or year-by-year intermediate $1,000 rounding.
-    other: CMS Informational Bulletins round each year's September-to-September CPI-U percentage increase to the nearest 0.1% and multiply the prior year's already-$1,000-rounded bulletin figure, compounding intermediate rounding across years.
-  example: Starting from $500,000 across two consecutive 0.14% CPI-U increases, cumulative unrounded indexing rounded once yields $501,000 ($500,000 * 1.0014^2 = $501,400.98 -> $501,000), whereas chaining year-by-year $1,000-rounded figures yields $502,000 ($500,700 -> $501,000; $501,000 * 1.0014 = $501,701.40 -> $502,000).
+    statute: 42 U.S.C. section 1396p(f)(1)(A)-(C) applies one common cumulative percentage increase in CPI-U (all items; U.S. city average, from September 2009) to the statutory $500,000 and $750,000 bases and rounds each result once to the nearest $1,000, yielding $780,000 minimum and $1,170,000 maximum for 2027 (matching RuleSpec us/statutes/42/1396p/f.yaml).
+    other: CMS Informational Bulletins (including November 24, 2026 CIB p. 3) round each year's September-to-September CPI-U percentage increase to the nearest 0.1% and multiply the prior year's already-$1,000-rounded bulletin figure, compounding intermediate rounding across years to $780,000 minimum and $1,172,000 maximum for 2027.
+  example: For 2027 (September 2026 CPI-U 336.940 / September 2009 CPI-U 215.969 = 1.5601313...), applying one common factor to statutory $500,000 and $750,000 yields $780,000 and $1,170,000 (so $1,171,500 home equity in Colorado is ineligible), whereas CMS's November 24, 2026 bulletin chains prior rounded figures to $780,000 and $1,172,000.
   pe_us:
     follows: statute
     code:
     - policyengine_us/parameters/uprating_extensions.py
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/home_equity/minimum_limit.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/home_equity/agricultural_limit.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/home_equity/limit.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11754
   state: ruled
-  note: Federal statute-first rule applies for projected years (2027+). extend_medicaid_home_equity_limits compounds exact Decimal September-to-September CPI-U ratios from the last published year's limit and rounds once to the nearest $1,000, matching 42 U.S.C. section 1396p(f)(1)(C) and RuleSpec while preserving already-published historical CMS YAML entries (2020-2026).
+  note: Federal statute-first rule applies for 2027+. extend_medicaid_home_equity_limits applies one common cumulative Decimal CPI-U ratio from September 2009 (215.969) to the statutory $500,000 and $750,000 bases and rounds once to the nearest $1,000 ($780,000 / $1,170,000 in 2027, $792,000 / $1,188,000 in 2028, $810,000 / $1,215,000 in 2029), matching 42 U.S.C. section 1396p(f)(1)(C) and RuleSpec while preserving already-encoded 2020-2026 historical YAML entries.

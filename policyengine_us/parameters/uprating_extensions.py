@@ -1035,9 +1035,45 @@ def adjust_home_equity_limit_by_multiplier(
     return float(thousands * 1_000)
 
 
+# 42 U.S.C. § 1396p(f)(1)(A)-(C): statutory home equity bases ($500,000 minimum,
+# $750,000 state-option maximum / agricultural) indexed from September 2009
+# CPI-U beginning in 2011, rounded once to the nearest $1,000.
+STATUTORY_HOME_EQUITY_MINIMUM_BASE = Decimal(500_000)
+STATUTORY_HOME_EQUITY_MAXIMUM_BASE = Decimal(750_000)
+STATUTORY_HOME_EQUITY_CPI_BASE_YEAR = 2009
+
 # P.L. 119-21 section 71108(c): the $1,000,000 cap on non-agricultural homes
 # applies beginning January 1, 2028.
 HOME_EQUITY_NON_AGRICULTURAL_CAP_START_YEAR = 2028
+
+
+def get_statutory_home_equity_cumulative_cpi_u_multiplier(
+    cpi: ParameterNode, year: int
+) -> Decimal:
+    """Cumulative 42 USC 1396p(f)(1)(C) CPI-U multiplier from September 2009.
+
+    Matches RuleSpec (``us/statutes/42/1396p/f.yaml``) by applying one common
+    cumulative CPI-U factor to the statutory $500,000 and $750,000 bases,
+    using published BLS September NSA CPI-U where available and chaining
+    projected CPI-U growth from the last published September thereafter.
+    """
+    september = cpi.cpi_u_nsa_september
+    published = {int(value.instant_str[:4]) for value in september.values_list}
+    base_val = Decimal(repr(september(f"{STATUTORY_HOME_EQUITY_CPI_BASE_YEAR}-09-01")))
+    ref_year = year - 1
+    if ref_year in published:
+        current = Decimal(repr(september(f"{ref_year}-09-01")))
+    else:
+        last_pub = max(published)
+        last_pub_val = Decimal(repr(september(f"{last_pub}-09-01")))
+        proj_ref = Decimal(
+            repr(get_projected_cpi_u_for_month(cpi.cpi_u, instant(f"{ref_year}-09-01")))
+        )
+        proj_last = Decimal(
+            repr(get_projected_cpi_u_for_month(cpi.cpi_u, instant(f"{last_pub}-09-01")))
+        )
+        current = last_pub_val * (proj_ref / proj_last)
+    return max(current / base_val, Decimal(1))
 
 
 def extend_medicaid_home_equity_limits(
@@ -1045,19 +1081,20 @@ def extend_medicaid_home_equity_limits(
 ) -> None:
     """Project the CPI-indexed Medicaid long-term care home equity limits.
 
-    Each year after their last CMS-published values, the minimum and
-    agricultural home equity limits compound cumulatively from the last
-    published year's limit using exact unrounded statutory 42 U.S.C. section
-    1396p(f)(1)(C) September-to-September CPI-U ratios (see
-    ``get_statutory_home_equity_cpi_u_multiplier``), rounded once to the
-    nearest $1,000, effective January 1 (no intermediate 0.1% CPI rounding and
+    Under 42 U.S.C. section 1396p(f)(1)(A)-(C) and RuleSpec
+    (``us/statutes/42/1396p/f.yaml``), years after each limit's encoded
+    historical values apply one common cumulative CPI-U multiplier from the
+    September 2009 statutory base directly to the $500,000 (minimum) and
+    $750,000 (maximum / agricultural) statutory bases, rounded once to the
+    nearest $1,000 effective January 1 (no intermediate 0.1% CPI rounding and
     no year-by-year intermediate $1,000 rounding; conflict
-    us:medicaid-ltss-home-equity-indexing-cms-vs-statute). Before P.L. 119-21
-    section 71108 caps other homes at $1,000,000 beginning in 2028, the
-    agricultural and non-agricultural limits are the same indexed maximum, so
-    each year before the cap with no non-agricultural value in the YAML takes
-    the agricultural projection. Amounts encoded in the YAML take precedence
-    for their own years.
+    ``us:medicaid-ltss-home-equity-indexing-cms-vs-statute``). When a synthetic
+    parameter tree omits September 2009 CPI-U, falls back to cumulative
+    unrounded compounding from the last encoded year's limit. Before P.L.
+    119-21 section 71108 caps non-agricultural homes at $1,000,000 beginning in
+    2028, each year before the cap with no non-agricultural value in the YAML
+    takes the agricultural projection. Amounts encoded in the YAML take
+    precedence for their own years.
 
     Like the other projections in this module, the values are fixed when the
     parameter tree is built.
@@ -1065,22 +1102,39 @@ def extend_medicaid_home_equity_limits(
     home_equity = parameters.gov.hhs.medicaid.eligibility.long_term_care.home_equity
     cpi = parameters.gov.bls.cpi
     agricultural = home_equity.agricultural_limit
+    september = cpi.cpi_u_nsa_september
+    published_years = {int(value.instant_str[:4]) for value in september.values_list}
+    use_statutory_base = STATUTORY_HOME_EQUITY_CPI_BASE_YEAR in published_years
     multipliers = {}
-    for parameter in (home_equity.minimum_limit, agricultural):
+    cum_multipliers = {}
+    for parameter, statutory_base in (
+        (home_equity.minimum_limit, STATUTORY_HOME_EQUITY_MINIMUM_BASE),
+        (agricultural, STATUTORY_HOME_EQUITY_MAXIMUM_BASE),
+    ):
         base_year = max(int(value.instant_str[:4]) for value in parameter.values_list)
         base_amount = parameter(f"{base_year}-01-01")
         cum_multiplier = Decimal(1)
         for year in range(base_year + 1, end_year + 1):
-            if year not in multipliers:
-                multipliers[year] = get_statutory_home_equity_cpi_u_multiplier(
-                    cpi, year
+            if use_statutory_base:
+                if year not in cum_multipliers:
+                    cum_multipliers[year] = (
+                        get_statutory_home_equity_cumulative_cpi_u_multiplier(cpi, year)
+                    )
+                projected = adjust_home_equity_limit_by_multiplier(
+                    statutory_base, cum_multipliers[year]
                 )
-            cum_multiplier *= multipliers[year]
+            else:
+                if year not in multipliers:
+                    multipliers[year] = get_statutory_home_equity_cpi_u_multiplier(
+                        cpi, year
+                    )
+                cum_multiplier *= multipliers[year]
+                projected = adjust_home_equity_limit_by_multiplier(
+                    base_amount, cum_multiplier
+                )
             parameter.update(
                 period=f"year:{year}-01-01:1",
-                value=adjust_home_equity_limit_by_multiplier(
-                    base_amount, cum_multiplier
-                ),
+                value=projected,
             )
         parameter.update(
             start=instant(f"{end_year}-01-01"),
