@@ -5657,6 +5657,63 @@ candidates:
   state: unreviewed
   note: The statute-first rule requires adding the statutory qualifying conditions; first identify the section and
     verify the 2022 form treatment.
+- id: us-la:ccap-income-limit-rounding
+  program: ccap
+  years:
+    from: 2024
+    type: calendar
+  question: Does Louisiana CCAP compare monthly income with exactly 85% of state median income or with the rounded dollar ceiling in the agency's fee scale?
+  sources:
+  - kind: regulation
+    citation: LAC 28:CLXV.509.A.3 (Bulletin 139, PDF page 22)
+    url: https://doe.louisiana.gov/docs/default-source/academics/bulletin-139.pdf#page=22
+  - kind: regulation
+    citation: 45 CFR 98.20(a)(2)(i)
+    url: https://www.ecfr.gov/on/2026-02-01/title-45/subtitle-A/subchapter-A/part-98/subpart-C/section-98.20
+  - kind: instructions
+    citation: LDOE February 2025 Early Childhood Provider Updates, PDF page 8
+    url: https://doe.louisiana.gov/docs/default-source/early-childhood/early-childhood-provider-updates-(february-2025).pdf#page=8
+  - kind: instructions
+    citation: LDOE March 2026 Early Childhood Provider Updates, PDF page 11
+    url: https://doe.louisiana.gov/docs/default-source/early-childhood/early-childhood-provider-updates-(march-2026).pdf#page=11
+  readings:
+    statute: The state and federal regulations compare household income with 85% of state median income for the family size, with no rounding instruction.
+    other: The department publishes rounded dollar ceilings in the grids it tells providers to use.
+  example: In February 2026 two people at $4,727 exceed exact 85% SMI ($4,726.93217) but meet the printed ceiling. Four people at $6,951.25 meet exact 85% SMI ($6,951.37083) but exceed the printed $6,951.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/la/ldoe/ccap/eligibility/la_ccap_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11562
+  state: ruled
+- id: us-la:ccap-zero-copay-2026
+  program: ccap
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Does the 2026 Louisiana CCAP zero-copay band end at the printed dollar amount or at the standalone scale footnote's 65% of state median income?
+  sources:
+  - kind: instructions
+    citation: LDOE 2026 Sliding Fee Scale, PDF page 1, table and first footnote
+    url: https://doe.louisiana.gov/docs/default-source/early-childhood/ccap-sliding-fee-scale.pdf#page=1
+  - kind: instructions
+    citation: LDOE March 2026 Early Childhood Provider Updates, PDF pages 10–11
+    url: https://doe.louisiana.gov/docs/default-source/early-childhood/early-childhood-provider-updates-(march-2026).pdf#page=11
+  readings:
+    statute: The regulations delegate the sliding-fee scale to the agency and supply no zero-fee threshold.
+    other: The March provider update reproduces the fee table without the 65% footnote, and directs providers to adjust payments to the scale. The standalone footnote gives a zero fee for income strictly below 65% SMI.
+  example: In February 2026 the two-person $2 band starts at $3,560. The standalone footnote would charge zero at $3,560 because 65% SMI is $3,614.71.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/la/ldoe/ccap/copay/daily_amount.yaml
+    - policyengine_us/variables/gov/states/la/ldoe/ccap/la_ccap_daily_copay.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11562
+  state: ruled
+  note: The model uses the provider table and starts each higher copay at its first published whole dollar. The sources omit instructions for cents between rows.
 - id: us-la:claim-of-right-schedule-e-subtraction
   program: income-tax
   years:
