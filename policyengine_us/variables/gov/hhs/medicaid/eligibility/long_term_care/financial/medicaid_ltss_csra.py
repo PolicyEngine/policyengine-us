@@ -1172,7 +1172,7 @@ def _resolve_snapshot_exact64(
         # branches when calculating on a child branch; only clear the active
         # simulation's own branch.
         for _pop_m in getattr(sim, "populations", {}).values():
-            for _vn_m, _h_m in getattr(_pop_m, "_holders", {}).items():
+            for _vn_m, _h_m in list(getattr(_pop_m, "_holders", {}).items()):
                 if _vn_m in (snap_var_name, "medicaid_ltss_csra"):
                     continue
                 try:
