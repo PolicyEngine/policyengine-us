@@ -22,8 +22,11 @@ class medicaid_ltss_special_income_limit(Variable):
         "Policy Manual § 2510 and Appendix A1 Chart A1.2), Indiana "
         "(405 IAC 2-1.1-5(g)), Idaho (IDAPA 16.03.05.720.02), Arizona "
         "(A.R.S. § 36-2934(A)(4); A.A.C. R9-28-408(D)), Tennessee (Tenn. "
-        "Comp. R. & Regs. 1200-13-20-.08(5)(c) and (e)), and New Mexico "
-        "(N.M. Admin. Code § 8.281.500.17; Approved State Plan p. 152) "
+        "Comp. R. & Regs. 1200-13-20-.08(5)(c) and (e)), New Mexico "
+        "(N.M. Admin. Code § 8.281.500.17; Approved State Plan p. 152), "
+        "South Dakota (S.D. Admin. R. 67:46:04:14), Alaska (Alaska Stat. "
+        "§ 47.07.020(b)(6); 7 AAC 100.502(a)(4)), and Mississippi (23 "
+        "Miss. Admin. Code Pt. 105, R. 7.4) "
         "apply 300% of the individual rate; couples in those states and "
         "all other states are unmodeled and receive zero."
     )
@@ -44,6 +47,9 @@ class medicaid_ltss_special_income_limit(Variable):
         "https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R9-28-408",
         "https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.08",
         "https://www.srca.nm.gov/parts/title08/08.281.0500.html",
+        "https://sdlegislature.gov/Rules/Administrative/67:46:04:14",
+        "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=47.07.020&secEnd=47.07.020",
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=26",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -73,6 +79,9 @@ class medicaid_ltss_special_income_limit(Variable):
                 (state == states.AZ) & (assistance_unit_size == 1),
                 (state == states.TN) & (assistance_unit_size == 1),
                 (state == states.NM) & (assistance_unit_size == 1),
+                (state == states.SD) & (assistance_unit_size == 1),
+                (state == states.AK) & (assistance_unit_size == 1),
+                (state == states.MS) & (assistance_unit_size == 1),
             ],
             [
                 texas_individual_limit,
@@ -92,6 +101,9 @@ class medicaid_ltss_special_income_limit(Variable):
                 p.az.special_income_limit.rate * fbr.individual,
                 p.tn.special_income_limit.rate * fbr.individual,
                 p.nm.special_income_limit.rate * fbr.individual,
+                p.sd.special_income_limit.rate * fbr.individual,
+                p.ak.special_income_limit.rate * fbr.individual,
+                p.ms.special_income_limit.rate * fbr.individual,
             ],
             default=0,
         )

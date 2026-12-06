@@ -597,3 +597,67 @@
         state_code: {2026: NM}
   output:
     medicaid_ltss_mmmna: [3_093.5, 2_893.5, 4_066.78, 4_066.78]
+- name: Case 15, South Dakota federal-formula MMMNA and Alaska and Mississippi flat-maximum MMMNA in July 2026.
+  period: 2026-07
+  input:
+    people:
+      sd_formula:
+        # ARSD 67:46:07:12: $2,705 + ($1,000 - $811.50) = $2,893.50.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+      sd_capped:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 3_000
+      ak_flat_max:
+        # 7 AAC 100.560(a): flat federal maximum $4,066.50 even at $0 shelter.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+      ms_flat_max:
+        # 23 Miss. Admin. Code Pt. 105, R. 8.3(B)(2)(a): flat federal maximum $4,066.50.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+    marital_units:
+      m1: {members: [sd_formula]}
+      m2: {members: [sd_capped]}
+      m3: {members: [ak_flat_max]}
+      m4: {members: [ms_flat_max]}
+    households:
+      h_sd: {members: [sd_formula, sd_capped], state_code: {2026: SD}}
+      h_ak: {members: [ak_flat_max], state_code: {2026: AK}}
+      h_ms: {members: [ms_flat_max], state_code: {2026: MS}}
+  output:
+    medicaid_ltss_mmmna: [2_893.5, 4_066.78, 4_066.78, 4_066.78]
+
+- name: Case 16, South Dakota June 2026 federal $4,066.50 MMMNA maximum overrides archived $3,948 cap prior to 52 SDR 125.
+  period: 2026-06
+  input:
+    people:
+      sd_june_capped:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 3_000
+    marital_units:
+      m1: {members: [sd_june_capped]}
+    households:
+      h_sd: {members: [sd_june_capped], state_code: {2026: SD}}
+  output:
+    medicaid_ltss_mmmna: [4_066.78]

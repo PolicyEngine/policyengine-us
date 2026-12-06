@@ -37,9 +37,22 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "2026), Tennessee (Tenn. Comp. R. & Regs. "
         "1200-13-20-.06(3)(c); acute-care Institutional Medicaid Hospital "
         "inpatients under TennCare Policy 115.015 receive no LTSS and are "
-        "exempt from the 42 USC 1396p(f)(1)(A) home-equity bar), and New "
-        "Mexico (N.M. Admin. Code "
-        "§§ 8.281.500.13(E)-(F) and 8.200.510.15) apply the "
+        "exempt from the 42 USC 1396p(f)(1)(A) home-equity bar), New "
+        "Mexico (N.M. Admin. Code §§ 8.281.500.13(E)-(F) and "
+        "8.200.510.15), South Dakota (S.D. Admin. R. 67:46:05:15, "
+        "$752,000 effective July 1, 2026 under 52 SDR 125 and 42 USC "
+        "1396p(f) CPI-indexed federal floor from January 1, 2026; "
+        "pre-January 1, 2006 grandfathering unmodeled), Alaska (42 USC "
+        "1396p(f) CPI-indexed $752,000 federal floor governing over "
+        "unindexed $500,000 text in 7 AAC 100.502(a)(3)), and "
+        "Mississippi (23 Miss. Admin. Code Pt. 103, R. 4.22, inapplicable "
+        "to acute-care-only long-term hospitalization under Pt. 105, R. "
+        "6.3(A)(2) and 42 USC 1396p(f) when both "
+        "medicaid_ltss_is_hospital_inpatient and "
+        "ms_medicaid_ltss_is_acute_care_only_hospital_stay are true; "
+        "hospital swing-bed LTSS stays under MS DOM Eligibility Manual "
+        "Ch. 500 § 500.12 (Revised July 2025, p. 101) remain subject to the "
+        "$752,000 home-equity bar) apply the "
         "CPI-indexed federal minimum, which from 2028 cannot exceed the "
         "$1,000,000 non-agricultural maximum set by P.L. 119-21 section "
         "71108. Federal DRA 2005 section 6014(b) pre-January 1, 2006 "
@@ -114,6 +127,10 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "https://www.tn.gov/content/dam/tn/tenncare/documents/InstitutionalMedicaid.pdf#page=3",
         "https://www.srca.nm.gov/parts/title08/08.281.0500.html",
         "https://www.srca.nm.gov/nmac-home/new-mexico-register/volume-xxxvii-issue-16/adopted-rules-issue-16/",
+        "https://sdlegislature.gov/Rules/Administrative/67:46:05:15",
+        "https://www.law.cornell.edu/regulations/alaska/7-AAC-100.502",
+        "https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-103-4.22",
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=20",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -925,15 +942,17 @@ class medicaid_ltss_home_equity_eligible(Variable):
         # 42 USC 1396p(f)(1)(A) & CMS DRA enclosure (p. 23) limit the
         # substantial home-equity payment bar to nursing-facility and other
         # long-term care services; acute-only hospital stays in Indiana,
-        # Tennessee (TennCare Policy 115.015), and New Mexico (8.281.400.10
-        # NMAC) provide no LTSS and are exempt from § 1396p(f), whereas
-        # temporary hospitalizations of NF or ICF/IID residents / bed-hold stays
-        # (medicaid_ltss_is_temporary_hospitalization_from_nursing_facility=True
-        # or medicaid_ltss_is_temporary_hospitalization_from_icf_iid=True)
-        # remain subject to the LTSS home-equity bar (TennCare MCO Contract
-        # p. 91; NM 8.312.2.16 and 8.313.2.20 NMAC). Scope Indiana's hospital
-        # flag to the input month so a June hospital stay resets in a July NF
-        # month without altering Batch 2 carry-forward in prior states.
+        # Tennessee (TennCare Policy 115.015), New Mexico (8.281.400.10
+        # NMAC), South Dakota (State Plan Attachment 2.6-A Supplement 17,
+        # requiring sd_medicaid_ltss_is_acute_care_only_hospital_stay=True so
+        # hospital swing-bed LTSS stays remain subject to § 1396p(f) per the
+        # SD Swing Bed Manual p. 2), and Mississippi (23 Miss. Admin. Code
+        # Pt. 105, R. 6.3(A)(2), requiring
+        # ms_medicaid_ltss_is_acute_care_only_hospital_stay=True so hospital
+        # swing-bed LTSS stays under MS DOM Eligibility Manual Ch. 500
+        # § 500.12 (p. 101) remain subject to § 1396p(f)) provide no LTSS and
+        # are exempt from § 1396p(f), whereas temporary hospitalizations of NF
+        # or ICF/IID residents / bed-hold stays remain subject to § 1396p(f).
         raw_hosp = person("medicaid_ltss_is_hospital_inpatient", period)
         branch_name = getattr(person.simulation, "branch_name", "default")
         hosp_holder = (
@@ -962,10 +981,23 @@ class medicaid_ltss_home_equity_eligible(Variable):
             "medicaid_ltss_is_temporary_hospitalization_from_icf_iid",
             period,
         )
-        acute_hospital_only_exempt = ((state == states.IN) & in_hosp_flag) | (
-            ((state == states.TN) | (state == states.NM))
-            & (~is_temp_hosp_from_ltss_facility)
-            & in_hosp_flag
+        acute_hospital_only_exempt = (
+            ((state == states.IN) & in_hosp_flag)
+            | (
+                ((state == states.TN) | (state == states.NM))
+                & (~is_temp_hosp_from_ltss_facility)
+                & in_hosp_flag
+            )
+            | (
+                (state == states.SD)
+                & person("sd_medicaid_ltss_is_acute_care_only_hospital_stay", period)
+                & raw_hosp
+            )
+            | (
+                (state == states.MS)
+                & person("ms_medicaid_ltss_is_acute_care_only_hospital_stay", period)
+                & raw_hosp
+            )
         )
         # Deficit Reduction Act of 2005 § 6014(b) (P.L. 109-171, 120 Stat. 65):
         # nationally, beneficiaries whose eligibility for LTSS is based on an

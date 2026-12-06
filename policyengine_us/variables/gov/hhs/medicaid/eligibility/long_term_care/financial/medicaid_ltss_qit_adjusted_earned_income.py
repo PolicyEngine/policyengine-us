@@ -34,8 +34,10 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         "deposits invalidate both streams. Tennessee does not permit "
         "Qualified Income Trusts for standalone Institutional Medicaid Hospital "
         "(acute-care hospital inpatient) applicants under TennCare Policy "
-        "115.015 (p. 3), so earned-income deposits leave standalone Tennessee "
-        "hospital inpatient income unchanged unless "
+        "115.015 (p. 3), and Mississippi (23 Miss. Admin. Code Pt. 103, "
+        "R. 5.17(B) and Pt. 105, R. 6.3(A)(2)) disallows QIT/Income Trust "
+        "deductions for acute-care hospital inpatients, so earned-income "
+        "deposits leave standalone hospital inpatient income unchanged unless "
         "medicaid_ltss_is_temporary_hospitalization_from_nursing_facility or "
         "medicaid_ltss_is_temporary_hospitalization_from_icf_iid is true "
         "(TennCare MCO Contract p. 91)."
@@ -51,6 +53,8 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0540",
         "https://www.oregon.gov/odhs/transmittals/oeptransmittals/im26010.pdf#page=2",
         "https://www.tn.gov/content/dam/tn/tenncare/documents/InstitutionalMedicaid.pdf#page=3",
+        "https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-103-5.17",
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=20",
     )
 
     def formula(person, period, parameters):
@@ -74,6 +78,9 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
             | (state == states.AZ)
             | (state == states.TN)
             | (state == states.NM)
+            | (state == states.SD)
+            | (state == states.AK)
+            | (state == states.MS)
         )
         branch_name = getattr(person.simulation, "branch_name", "default")
 
@@ -179,7 +186,7 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
             "medicaid_ltss_is_temporary_hospitalization_from_icf_iid",
             period,
         )
-        tn_hospital_no_qit = (
+        hospital_no_qit = (
             (state == states.TN)
             & (
                 _month_scoped_batch3(
@@ -189,11 +196,15 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
                 > 0
             )
             & (~is_temp_hosp_from_ltss_facility)
+        ) | (
+            (state == states.MS)
+            & person("ms_medicaid_ltss_is_acute_care_only_hospital_stay", period)
+            & person("medicaid_ltss_is_hospital_inpatient", period)
         )
         return where(
             invalid_opening_deposit
             | or_invalid_trust
-            | tn_hospital_no_qit
+            | hospital_no_qit
             | (state == states.WA)
             | (state == states.CO),
             income,
