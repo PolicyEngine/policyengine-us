@@ -4,19 +4,19 @@
 # monthly child care expenses.
 
 - name: Case 1, eligible family receives the rate-vs-expense benefit minus family share.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
       person1:
         age: 30
-        employment_income: 24_000  # $2,000/month
+        employment_income_before_lsr: 24_000  # $2,000/month
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 1  # center Toddler
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
-        ks_ccap_provider_type: CENTER
+        ks_ccap_provider_type: {2026-05: CENTER}
         childcare_hours_per_week: 40
         pre_subsidy_childcare_expenses: 9_000  # $750/month
     tax_units:
@@ -34,7 +34,7 @@
   output:
     # Per-child = min($750, $5.26 * 173.3333) = $750; FSD = $60.
     # Benefit = max($750 - $60, 0) = $690.
-    ks_ccap: 690
+    ks_ccap: {2026-05: 690}
 
 - name: Case 2, ineligible family receives zero benefit.
   period: 2026-01
@@ -43,7 +43,7 @@
     people:
       person1:
         age: 35
-        employment_income: 84_000  # above the size-2 income limit
+        employment_income_before_lsr: 84_000  # above the size-2 income limit
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 4
@@ -70,19 +70,19 @@
 # Guards against an expense cap that under-pays: when the family share exceeds
 # total reimbursement, the benefit floors at zero rather than going negative.
 - name: Case 3, family share exceeding reimbursement floors the benefit at zero.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
       person1:
         age: 30
-        employment_income: 42_000  # $3,500/month -> size-2 FSD = $167
+        employment_income_before_lsr: 42_000  # $3,500/month -> size-2 FSD = $167
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
-        ks_ccap_provider_type: OUT_OF_HOME_RELATIVE
+        ks_ccap_provider_type: {2026-05: OUT_OF_HOME_RELATIVE}
         childcare_hours_per_week: 4  # very low hours -> tiny reimbursement
         pre_subsidy_childcare_expenses: 1_200  # $100/month
     tax_units:
@@ -101,7 +101,7 @@
     # OOH relative Group 3 over-18mo = $1.77; monthly hours = 4 * 52/12 = 17.33.
     # max rate = 1.77 * 17.3333 = $30.68; per-child = min($100, $30.68) = $30.68.
     # FSD ($167) > reimbursement ($30.68) -> benefit floored at $0.
-    ks_ccap: 0
+    ks_ccap: {2026-05: 0}
 
 # Edge case: negative countable income must not inflate the benefit. The family
 # share floors at $0 (first F-1 bracket) rather than going negative, so the
@@ -128,6 +128,7 @@
         members: [person1, person2]
     spm_units:
       spm_unit:
+        ks_ccap_activity_eligible: true  # Isolate the income-based calculation.
         members: [person1, person2]
         spm_unit_pre_subsidy_childcare_expenses: 9_000
     households:
@@ -149,8 +150,8 @@
     people:
       person1:
         age: 30
-        employment_income: 12_000  # $1,000/month, below the FSD floor -> FSD $0
-        weekly_hours_worked_before_lsr: 40
+        employment_income_before_lsr: 12_000  # $1,000/month, below the FSD floor -> FSD $0
+        weekly_hours_worked_before_lsr: 20
       person2:
         age: 0  # center Infant Group 3 = $6.28/hr
         is_tax_unit_dependent: true
@@ -183,7 +184,7 @@
     people:
       person1:
         age: 30
-        employment_income: 24_000
+        employment_income_before_lsr: 24_000
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 1
@@ -211,19 +212,19 @@
 # Edge case: standard hours cap binds the reimbursement. Weekly hours convert to
 # above 240, so monthly hours clamp to 240 and expenses exceed the rate cap.
 - name: Case 7, standard hours cap binds with high expenses.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
       person1:
         age: 30
-        employment_income: 24_000  # $2,000/month -> size-2 FSD $60
+        employment_income_before_lsr: 24_000  # $2,000/month -> size-2 FSD $60
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 0  # center Infant Group 3 = $6.28/hr
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
-        ks_ccap_provider_type: CENTER
+        ks_ccap_provider_type: {2026-05: CENTER}
         childcare_hours_per_week: 60  # -> 260, capped at 240 monthly hours
         pre_subsidy_childcare_expenses: 24_000  # $2,000/month, above the rate cap
     tax_units:
@@ -241,4 +242,4 @@
   output:
     # max rate = 6.28 * 240 = $1,507.20; per-child = min($2,000, $1,507.20) = $1,507.20.
     # FSD (size 2, $2,000/mo) = $60; benefit = max($1,507.20 - $60, 0) = $1,447.20.
-    ks_ccap: 1_447.20
+    ks_ccap: {2026-05: 1_447.20}
