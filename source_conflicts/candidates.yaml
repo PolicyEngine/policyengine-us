@@ -21612,3 +21612,29 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
   note: Pennsylvania statute 62 P.S. section 441.3 (enacted 2005 with explicit 'Notwithstanding any other provision of law' clause) governs over older unamended 55 Pa. Code section 181.14(d)(1); PolicyEngine US credits unused pre-budget unpaid bills only when incurred on or after the first day of the third month before the month of application.
+- id: us-pa:medicaid-ltss-retroactive-coverage-months-2027
+  program: medicaid-ltss
+  years:
+    from: 2027
+    type: calendar
+  question: For Pennsylvania non-expansion institutional MNO-MA applications filed on or after January 1, 2027, does federal statute P.L. 119-21 section 71112 (amending 42 U.S.C. sections 1396a(a)(34) and 1396d(a)) cap retroactive Medicaid coverage at 2 months preceding the month of application, or does unamended 55 Pa. Code section 181.12(a) still allow a 3-month retroactive coverage start?
+  sources:
+  - kind: statute
+    citation: P.L. 119-21 section 71112 (139 Stat. 299), amending 42 U.S.C. sections 1396a(a)(34)(B) and 1396d(a)
+    url: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
+  - kind: regulation
+    citation: 55 Pa. Code section 181.12(a) (Retroactive eligibility)
+    url: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.12.html
+  readings:
+    statute: Effective for applications made on or after January 1, 2027, P.L. 119-21 section 71112 amends 42 U.S.C. sections 1396a(a)(34)(B) and 1396d(a) to limit retroactive Medicaid coverage for non-expansion groups (including aged, blind, and disabled institutional applicants) to care furnished in or after the second month before the month of application (2 months maximum).
+    other: Unamended 55 Pa. Code section 181.12(a) states that the earliest possible date for retroactive MA benefits to begin is the first day of the third month preceding the month of application (3 months).
+  example: For an April 2027 institutional MNO-MA application requesting a 3-month retroactive budget start (January 2027), the 2-month federal statutory cap under P.L. 119-21 section 71112 clamps the budget start to February 2027 (Feb-Jul 2027), excluding January 2027 projected care and failing spend-down at $2,880 > $2,550 MNIL where a 3-month January-June 2027 budget under 55 Pa. Code section 181.12(a) would have passed.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/pa/medically_needy/retroactive_coverage_months.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute P.L. 119-21 section 71112 (effective January 1, 2027) supersedes unamended 55 Pa. Code section 181.12(a); PolicyEngine US encodes the dated 3 -> 2 month transition in pa.medically_needy.retroactive_coverage_months.

@@ -2649,6 +2649,16 @@ def install_ltss_mn_input_hooks():
                                             break
                                     if not _found_own_snap:
                                         for a_sim_s, ab_s in anc_as:
+                                            if (
+                                                eff_bn != sim_bn
+                                                and br_sim_s is sim
+                                                and ab_s == eff_bn
+                                            ):
+                                                # This branch's own private holder just
+                                                # deleted `eff_bn`; never reload the
+                                                # untouched ancestor simulation's holder
+                                                # for `eff_bn`.
+                                                continue
                                             a_set_h = (
                                                 a_sim_s.get_holder(
                                                     "medicaid_ltss_setting"
@@ -2703,25 +2713,17 @@ def install_ltss_mn_input_hooks():
                                             bm_del_h, bm_p_s, branch_name=br_bn_s
                                         )
 
-                                # Collect eff_sim_h + all descendants for setting-bit sync.
-                                eff_sim_s = sim
+                                # Reconcile the private holder that actually changed:
+                                # when `eff_bn != sim_bn`, `delete_arrays` ran on
+                                # `sim`'s private holder for ancestor tag `eff_bn`, so
+                                # reconcile `(sim, eff_bn)` + `(sim, sim_bn)` + `sim`'s
+                                # descendants rather than the untouched ancestor sim.
                                 if eff_bn != sim_bn:
-                                    cur_rs = sim
-                                    seen_rs = set()
-                                    while (
-                                        cur_rs is not None and id(cur_rs) not in seen_rs
-                                    ):
-                                        seen_rs.add(id(cur_rs))
-                                        if (
-                                            getattr(cur_rs, "branch_name", "default")
-                                            == eff_bn
-                                        ):
-                                            eff_sim_s = cur_rs
-                                            break
-                                        cur_rs = getattr(
-                                            cur_rs, "parent_branch", None
-                                        ) or getattr(cur_rs, "parent_simulation", None)
-                                targets_s = [(eff_sim_s, eff_bn)]
+                                    targets_s = [(sim, eff_bn), (sim, sim_bn)]
+                                    eff_sim_s = sim
+                                else:
+                                    eff_sim_s = sim
+                                    targets_s = [(eff_sim_s, eff_bn)]
                                 q_s = list(
                                     (
                                         getattr(eff_sim_s, "branches", None) or {}

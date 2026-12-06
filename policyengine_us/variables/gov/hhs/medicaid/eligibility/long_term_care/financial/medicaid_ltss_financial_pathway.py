@@ -224,9 +224,11 @@ class medicaid_ltss_financial_pathway(Variable):
         b8_age_state = (
             (state == states.PA) | (state == states.WY) | (state == states.VA)
         )
+        _pa_eff_age = np.asarray(person("age", period.this_year), dtype=np.float64)
         if np.any(b8_age_state):
             _pa_yr = period.this_year
             _pa_bm = person("social_security_birth_month", _pa_yr)
+            _pa_bd = person("social_security_birth_day", _pa_yr)
             _pa_age_yr = person("age", _pa_yr)
             _pa_by_exp = np.asarray(
                 person("medicaid_ltss_birth_year_explicit_marker", _pa_yr), dtype=bool
@@ -235,55 +237,99 @@ class medicaid_ltss_financial_pathway(Variable):
                 person("medicaid_ltss_age_explicit_marker", _pa_yr), dtype=bool
             )
             _pa_eff_age = np.asarray(_pa_age_yr, dtype=np.float64)
+            _pa_ann_eff_age = np.asarray(_pa_age_yr, dtype=np.float64)
             _pa_cm = period.start.month
             _pa_only_by = _pa_by_exp & ~_pa_age_exp
+            # 20 C.F.R. § 416.120(c)(4) & WY State Plan Att. 2.6-A p. 41:
+            # in Wyoming, a birthday on the 1st of a month attains age 65 on
+            # the last day of the prior calendar month (qualifying for the full
+            # prior calendar month under WY's full-month election).
+            _wy_day1_shift = (state == states.WY) & (_pa_bm > 0) & (_pa_bd == 1)
+            _pa_att_bm = np.where(_wy_day1_shift, _pa_bm - 1, _pa_bm)
             if np.any(_pa_only_by):
                 _pa_by = person("birth_year", _pa_yr)
                 _pa_use_by = _pa_only_by & (_pa_by > 0)
                 _pa_raw = np.where(_pa_use_by, period.start.year - _pa_by, _pa_eff_age)
-                _pa_ebm = np.where(_pa_bm > 0, _pa_bm, 7)
+                _pa_ann_eff_age = np.where(_pa_use_by, _pa_raw, _pa_ann_eff_age)
+                _pa_ebm = np.where(_pa_bm > 0, _pa_att_bm, 7)
                 _pa_bef = _pa_cm < _pa_ebm
                 _pa_eff_age = np.where(_pa_use_by & _pa_bef, _pa_raw - 1, _pa_raw)
             if np.any(_pa_bm > 0):
                 _pa_has_bm = (_pa_bm > 0) & ~_pa_only_by
-                _pa_bef_a = _pa_cm < _pa_bm
+                _pa_bef_a = _pa_cm < _pa_att_bm
                 _pa_eff_age = np.where(
                     _pa_has_bm & _pa_bef_a, _pa_eff_age - 1, _pa_eff_age
                 )
-            _pa_abd_exp_mk = np.asarray(
-                person("medicaid_ltss_abd_explicit_marker", _pa_yr), dtype=bool
+            _pa_sim = getattr(person, "simulation", None)
+            _pa_bn = (
+                getattr(_pa_sim, "branch_name", "default")
+                if _pa_sim is not None
+                else "default"
             )
+            _pa_abd_h = (
+                person.get_holder("is_ssi_aged_blind_disabled")
+                if _pa_sim is not None
+                else None
+            )
+            _pa_abd_neutralized = bool(
+                _pa_abd_h is not None
+                and getattr(_pa_abd_h.variable, "is_neutralized", False)
+            )
+            _pa_abd_has_in = (
+                (not _pa_abd_neutralized)
+                and _pa_abd_h is not None
+                and _pa_yr
+                in (
+                    set(_pa_abd_h.get_input_periods(branch_name=_pa_bn))
+                    & set(_pa_abd_h.get_known_periods(branch_name=_pa_bn))
+                )
+            )
+            _pa_mk_h = (
+                person.get_holder("medicaid_ltss_abd_explicit_marker")
+                if _pa_sim is not None
+                else None
+            )
+            _pa_has_mk_in = (
+                _pa_abd_has_in
+                and _pa_mk_h is not None
+                and _pa_yr
+                in (
+                    set(_pa_mk_h.get_input_periods(branch_name=_pa_bn))
+                    & set(_pa_mk_h.get_known_periods(branch_name=_pa_bn))
+                )
+            )
+            _pa_abd_exp_mk = (
+                np.asarray(
+                    person("medicaid_ltss_abd_explicit_marker", _pa_yr), dtype=bool
+                )
+                if _pa_has_mk_in
+                else np.zeros(person.count, dtype=bool)
+            )
+            _pa_is_blind = np.asarray(person("is_blind", _pa_yr), dtype=bool)
+            _pa_is_ssi_dis = np.asarray(person("is_ssi_disabled", _pa_yr), dtype=bool)
             _pa_not_yet_65 = (
                 b8_age_state
                 & ((_pa_bm > 0) | _pa_only_by)
                 & (_pa_eff_age < 65)
-                & ((_pa_age_yr >= 65) | _pa_only_by)
-                & (~(_pa_abd_exp_mk & aged_blind_disabled & (_pa_age_yr < 65)))
-                & (~person("is_blind", _pa_yr))
-                & (~person("is_ssi_disabled", _pa_yr))
-                & (~person("meets_ssi_disability_criteria", _pa_yr))
+                & ((_pa_ann_eff_age >= 65) | _pa_only_by)
+                & (~(_pa_abd_exp_mk & aged_blind_disabled & (_pa_ann_eff_age < 65)))
+                & (~_pa_is_blind)
+                & (~_pa_is_ssi_dis)
             )
             aged_blind_disabled = where(_pa_not_yet_65, False, aged_blind_disabled)
-            if np.any(b8_age_state & (_pa_only_by | _pa_age_exp) & (_pa_eff_age >= 65)):
-                _pa_abd_exp_false = np.zeros(person.count, dtype=bool)
-                _pa_abd_is_input = False
-                _pa_sim = getattr(person, "simulation", None)
-                if _pa_sim is not None:
-                    _pa_bn = getattr(_pa_sim, "branch_name", "default")
-                    _pa_abd_h = person.get_holder("is_ssi_aged_blind_disabled")
-                    _pa_mk_h = person.get_holder("medicaid_ltss_abd_explicit_marker")
-                    _pa_has_mk_in = _pa_mk_h is not None and _pa_yr in (
-                        set(_pa_mk_h.get_input_periods(branch_name=_pa_bn))
-                        & set(_pa_mk_h.get_known_periods(branch_name=_pa_bn))
-                    )
+            _pa_need_restore = b8_age_state & (
+                (_pa_only_by & (_pa_eff_age >= 65))
+                | (
+                    _pa_abd_has_in
+                    & ((_pa_eff_age >= 65) | _pa_is_blind | _pa_is_ssi_dis)
+                )
+            )
+            if np.any(_pa_need_restore):
+                _pa_abd_row_exp = np.zeros(person.count, dtype=bool)
+                if _pa_abd_has_in:
                     if _pa_has_mk_in:
-                        _pa_abd_is_input = True
-                        _pa_abd_exp_false = _pa_abd_exp_mk & (~aged_blind_disabled)
-                    elif _pa_abd_h is not None and _pa_yr in (
-                        set(_pa_abd_h.get_input_periods(branch_name=_pa_bn))
-                        & set(_pa_abd_h.get_known_periods(branch_name=_pa_bn))
-                    ):
-                        _pa_abd_is_input = True
+                        _pa_abd_row_exp = _pa_abd_exp_mk
+                    else:
                         _pa_sit = getattr(_pa_sim, "situation_input", None)
                         if not isinstance(_pa_sit, dict):
                             _pa_sit = getattr(_pa_sim, "_ltss_builder_input", None)
@@ -317,13 +363,24 @@ class medicaid_ltss_financial_pathway(Variable):
                                 getattr(_pa_sim, "_ltss_base_person_count", 0) or 0
                             )
                             _pa_sit_vals = list(_pa_sit_ppl.values())
+                            _pa_axes = (
+                                _pa_sit.get("axes")
+                                if isinstance(_pa_sit, dict)
+                                else None
+                            )
+                            _pa_has_axes = bool(
+                                isinstance(_pa_axes, (list, tuple))
+                                and len(_pa_axes) > 0
+                            )
                             _pa_use_mod = (
                                 _pa_nb > 0
                                 and _pa_nb == len(_pa_sit_vals)
                                 and person.count % _pa_nb == 0
                             )
                             for _i_p, _pid_p in enumerate(_pa_pids):
-                                if _pa_use_mod and person.count > _pa_nb:
+                                if _pa_use_mod and (
+                                    person.count > _pa_nb or _pa_has_axes
+                                ):
                                     _pd_p = _pa_sit_vals[_i_p % _pa_nb]
                                 else:
                                     _pd_p = _pa_sit_ppl.get(_pid_p)
@@ -360,11 +417,6 @@ class medicaid_ltss_financial_pathway(Variable):
                                 ):
                                     _pa_has_abd_in[_i_p] = True
                                     _pa_any_key = True
-                            _pa_axes = (
-                                _pa_sit.get("axes")
-                                if isinstance(_pa_sit, dict)
-                                else None
-                            )
                             if isinstance(_pa_axes, (list, tuple)) and _pa_nb > 0:
                                 for _ax_g in _pa_axes:
                                     if not isinstance(_ax_g, (list, tuple)):
@@ -392,8 +444,6 @@ class medicaid_ltss_financial_pathway(Variable):
                                                 if 0 <= _ai < _pa_nb:
                                                     _pa_has_abd_in[_ai::_pa_nb] = True
                                                     _pa_any_key = True
-                            # Any post-build set_input on is_ssi_aged_blind_disabled
-                            # covering _pa_yr explicitly sets all rows.
                             _pa_pb_anc = _pa_sim
                             _pa_pb_seen = set()
                             _pa_pb_bns = []
@@ -423,18 +473,16 @@ class medicaid_ltss_financial_pathway(Variable):
                                         _pa_has_abd_in[:] = True
                                         _pa_any_key = True
                                         break
-                            _pa_abd_exp_false = (
-                                _pa_has_abd_in & (~aged_blind_disabled)
+                            _pa_abd_row_exp = (
+                                _pa_has_abd_in
                                 if _pa_any_key
-                                else (~aged_blind_disabled)
+                                else np.ones(person.count, dtype=bool)
                             )
                         else:
-                            _pa_abd_exp_false = ~aged_blind_disabled
+                            _pa_abd_row_exp = np.ones(person.count, dtype=bool)
+                _pa_abd_exp_false = _pa_abd_row_exp & (~aged_blind_disabled)
                 aged_blind_disabled = where(
-                    b8_age_state
-                    & (_pa_only_by | (_pa_age_exp & _pa_abd_is_input))
-                    & (_pa_eff_age >= 65)
-                    & (~_pa_abd_exp_false),
+                    _pa_need_restore & (~_pa_abd_exp_false),
                     True,
                     aged_blind_disabled,
                 )
@@ -793,7 +841,18 @@ class medicaid_ltss_financial_pathway(Variable):
         # WY State Plan Section 2) requires eligibility through a principal
         # group (ABD) if institutionalized; hospice election alone is not a
         # standalone non-ABD category.
-        wy_institutional_category = (state == states.WY) & aged_blind_disabled
+        # Wyoming State Hospital (IMD) inpatient psychiatric coverage under
+        # 42 U.S.C. § 1396d(a)(14), (16), (B) and WY S13 applies only to ages
+        # < 21 or >= 65; ages 21-64 fail closed as UNMODELED.
+        wy_state_hosp_imd_bar = (
+            (state == states.WY)
+            & person("wy_medicaid_ltss_is_state_hospital_inpatient", period)
+            & (_pa_eff_age >= 21)
+            & (_pa_eff_age < 65)
+        )
+        wy_institutional_category = (
+            (state == states.WY) & aged_blind_disabled & (~wy_state_hosp_imd_bar)
+        )
         individual_income_cap_institutional = (
             institutional
             & (

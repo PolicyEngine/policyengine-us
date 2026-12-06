@@ -7478,7 +7478,7 @@
     people:
       pa_r43_fresh_apr2027_off3_clamped_fail:
         # Fresh April 2027 filing (app_offset=0) clamps start_offset=3 to 2 (Feb-Jul 2027):
-        # Jan $2,980 care is excluded; Feb-Jul = 6 * ($3,000 - $20 - $2,500) = $2,880 > $2,550 -> FAIL.
+        # Jan $2,980 care is excluded; Feb-Jul = 6 * ($3,500 - $20 - $3,000) = $2,880 > $2,550 -> FAIL.
         age: {2027: 75}
         is_ssi_aged_blind_disabled: {2027: true}
         pa_medicaid_ltss_mno_application_month_offset: {2027-04: 0}
@@ -7488,11 +7488,193 @@
         medicaid_ltss_non_delaware_assistance_unit_size: {2027-01: 1, 2027-02: 1, 2027-04: 1}
         medicaid_ltss_reported_gross_unearned_income: {2027-01: 3_500, 2027-02: 3_500, 2027-04: 3_500}
         medicaid_ltss_cost_of_care: {2027-01: 3_480, 2027-02: 3_000, 2027-04: 3_000}
+      pa_r44_fresh_apr2027_jan_selfpay_bill_pass:
+        # R43 P2 #2b: Same fresh Apr 2027 filing with $400 Jan self-pay bill (no prior Jan filing):
+        # Jan self-pay stay is skipped, so $400 Jan bill reduces Feb-Jul balance to $2,480 <= $2,550 -> PASS.
+        age: {2027: 75}
+        is_ssi_aged_blind_disabled: {2027: true}
+        pa_medicaid_ltss_mno_application_month_offset: {2027-04: 0}
+        pa_medicaid_ltss_mno_budget_start_offset: {2027-04: 3}
+        medicaid_ltss_setting: {2027-01: INSTITUTIONAL, 2027-02: INSTITUTIONAL, 2027-04: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2027-01: NONE, 2027-02: NONE, 2027-04: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2027-01: 1, 2027-02: 1, 2027-04: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2027-01: 3_500, 2027-02: 3_500, 2027-04: 3_500}
+        medicaid_ltss_cost_of_care: {2027-01: 3_480, 2027-02: 3_000, 2027-04: 3_000}
+        medicaid_ltss_medically_needy_expenses: {2027-01: 400}
     marital_units:
       m1: {members: [pa_r43_fresh_apr2027_off3_clamped_fail]}
+      m2: {members: [pa_r44_fresh_apr2027_jan_selfpay_bill_pass]}
     households:
       h_pa:
-        members: [pa_r43_fresh_apr2027_off3_clamped_fail]
+        members:
+          - pa_r43_fresh_apr2027_off3_clamped_fail
+          - pa_r44_fresh_apr2027_jan_selfpay_bill_pass
         state_code: {2027: PA}
   output:
-    is_medicaid_ltss_income_eligible: [false]
+    is_medicaid_ltss_income_eligible: [false, true]
+
+- name: Case 89i — Batch 8 Round-44 PA replay resource selection, dual-filing overlap, pre-budget filing cutoff, overlapping premium tracking, 55 Pa. Code § 181.14(e) noncovered-before-covered priority, sparse blind restoration, birth_year/SGA age-65 consistency, WY 1st-of-month attainment, and WY State Hospital IMD age gate
+  input:
+    people:
+      pa_r44_acute_apr5k_may2k_sep_fail:
+        # R43 P2 #1: March acute start, April resources $5,000 (fails), May resources $2,000 (passes):
+        # May qualifies the Mar-Aug budget and consumes June's $400 bill -> Sep fails ($2,880 > $2,550).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-03: INSTITUTIONAL, 2026-04: INSTITUTIONAL, 2026-05: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-03: NONE, 2026-04: NONE, 2026-05: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-03: 1, 2026-04: 1, 2026-05: 1, 2026-09: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-03: true, 2026-04: false, 2026-05: false, 2026-09: false}
+        medicaid_ltss_countable_resources: {2026-03: 5_000, 2026-04: 5_000, 2026-05: 2_000, 2026-09: 2_000}
+        pa_medicaid_ltss_mno_budget_start_offset: {2026-04: 1, 2026-05: 2, 2026-09: 0}
+        medicaid_ltss_reported_gross_unearned_income: {2026-03: 3_000, 2026-04: 3_000, 2026-05: 3_000, 2026-09: 3_000}
+        medicaid_ltss_cost_of_care: {2026-04: 2_986, 2026-05: 2_986, 2026-09: 2_500}
+        medicaid_ltss_medically_needy_expenses: {2026-06: 400}
+      pa_r44_dual_jul_aug_filing_aug_fail:
+        # R43 P2 #2a: Declaring BOTH authorized July filing (ao=0) and fresh August filing (ao=0):
+        # July's authorized budget consumes June's $400 bill -> August fails ($2,880 > $2,550).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        pa_medicaid_ltss_mno_application_month_offset: {2026-07: 0, 2026-08: 0}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000, 2026-08: 3_000}
+        medicaid_ltss_cost_of_care: {2026-07: 2_500, 2026-08: 2_500}
+        medicaid_ltss_medically_needy_expenses: {2026-06: 400}
+      pa_r44_jun_filing_jul_budget_mar_bill_pass:
+        # R43 P2 #3: June filing (ao=1) with July budget (start_off=0): 3-month cutoff from June is March,
+        # so $300 March bill reduces balance from $2,760 to $2,460 <= $2,550 -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        pa_medicaid_ltss_mno_application_month_offset: {2026-07: 1}
+        pa_medicaid_ltss_mno_budget_start_offset: {2026-07: 0}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000}
+        medicaid_ltss_cost_of_care: {2026-07: 2_520}
+        medicaid_ltss_medically_needy_expenses: {2026-03: 300}
+      pa_r44_overlap_aug_prem_no_double_deduct_fail:
+        # R43 P2 #4: $500 health insurance premium in August (overlapping Jul-Dec and Aug-Jan budgets):
+        # July consumes $500 August premium -> August cannot deduct it again -> August fails ($2,880 > $2,550).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000, 2026-08: 3_000}
+        medicaid_ltss_cost_of_care: {2026-07: 2_500, 2026-08: 2_500}
+        pa_medicaid_ltss_mno_health_insurance_premiums: {2026-08: 500}
+      pa_r44_noncov_may_before_cov_apr_aug_fail:
+        # R43 P2 #6: $15,000 covered Apr services + $500 noncovered May services (55 Pa. Code § 181.14(e)(4)-(6)):
+        # July needs $15,330 ($17,880 - $2,550): uses May $500 noncovered FIRST, then $14,830 of Apr covered,
+        # leaving $170 in April (outside Aug's May cutoff) -> Aug fails ($2,700 > $2,550).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000, 2026-08: 3_000, 2027-01: 3_000}
+        medicaid_ltss_cost_of_care: {2026-07: 0, 2026-08: 2_530, 2027-01: 2_530}
+        medicaid_ltss_medically_needy_expenses: {2026-04: 15_000}
+        pa_medicaid_ltss_mno_noncovered_medical_expenses: {2026-05: 500}
+      pa_r44_age50_exp_abd_false:
+        # R43 P2 #8 control: explicit ABD=false in same simulation as unmarked blind 50yo.
+        age: {2026: 50}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+      pa_r44_age50_blind_unmarked_pass:
+        # R43 P2 #8: unmarked blind 50yo must NOT be suppressed by sibling explicit ABD=false -> PASS.
+        age: {2026: 50}
+        is_blind: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+      pa_r44_by1961_nov15_abd_true_jul_fail:
+        # R43 P2 #9a: birth_year=1961 + birth_month=11 + explicit ABD=true (aged-only) -> UNMODELED in Jul.
+        birth_year: {2026: 1961}
+        social_security_birth_month: {2026: 11}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+      wy_r44_sga_dis_fail_jul:
+        # R43 P2 #9b: meets_ssi_disability_criteria=true but SGA makes is_ssi_disabled=false -> UNMODELED in Jul.
+        age: {2026: 65}
+        social_security_birth_month: {2026: 11}
+        meets_ssi_disability_criteria: {2026: true}
+        is_ssi_disabled: {2026: false}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+      wy_r44_nov1_bday_oct_pass:
+        # R43 P2 #10: Nov 1, 1961 birthday attains 65 on Oct 31 -> eligible in October under WY full-month election.
+        birth_year: {2026: 1961}
+        social_security_birth_month: {2026: 11}
+        social_security_birth_day: {2026: 1}
+        medicaid_ltss_setting: {2026-10: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-10: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-10: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-10: 2_000}
+      wy_r44_state_hosp_age50_imd_fail:
+        # R43 P2 #11: Disabled 50yo Wyoming State Hospital (IMD) inpatient fails closed (ages 21-64 barred).
+        age: {2026: 50}
+        is_ssi_disabled: {2026: true}
+        wy_medicaid_ltss_is_state_hospital_inpatient: {2026-07: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+      wy_r44_state_hosp_age70_pass:
+        # R43 P2 #11 control: 70yo Wyoming State Hospital (IMD) inpatient qualifies under WY S13 (age >= 65).
+        age: {2026: 70}
+        wy_medicaid_ltss_is_state_hospital_inpatient: {2026-07: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+    marital_units:
+      m1: {members: [pa_r44_acute_apr5k_may2k_sep_fail]}
+      m2: {members: [pa_r44_dual_jul_aug_filing_aug_fail]}
+      m3: {members: [pa_r44_jun_filing_jul_budget_mar_bill_pass]}
+      m4: {members: [pa_r44_overlap_aug_prem_no_double_deduct_fail]}
+      m5: {members: [pa_r44_noncov_may_before_cov_apr_aug_fail]}
+      m6: {members: [pa_r44_age50_exp_abd_false]}
+      m7: {members: [pa_r44_age50_blind_unmarked_pass]}
+      m8: {members: [pa_r44_by1961_nov15_abd_true_jul_fail]}
+      m9: {members: [wy_r44_sga_dis_fail_jul]}
+      m10: {members: [wy_r44_nov1_bday_oct_pass]}
+      m11: {members: [wy_r44_state_hosp_age50_imd_fail]}
+      m12: {members: [wy_r44_state_hosp_age70_pass]}
+    households:
+      h_pa:
+        members:
+          - pa_r44_acute_apr5k_may2k_sep_fail
+          - pa_r44_dual_jul_aug_filing_aug_fail
+          - pa_r44_jun_filing_jul_budget_mar_bill_pass
+          - pa_r44_overlap_aug_prem_no_double_deduct_fail
+          - pa_r44_noncov_may_before_cov_apr_aug_fail
+          - pa_r44_age50_exp_abd_false
+          - pa_r44_age50_blind_unmarked_pass
+          - pa_r44_by1961_nov15_abd_true_jul_fail
+        state_code: {2026: PA}
+      h_wy:
+        members:
+          - wy_r44_sga_dis_fail_jul
+          - wy_r44_nov1_bday_oct_pass
+          - wy_r44_state_hosp_age50_imd_fail
+          - wy_r44_state_hosp_age70_pass
+        state_code: {2026: WY}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-07: [false, true, true, true, true, false, true, false, false, false, false, true]
+      2026-08: [false, false, false, false, false, false, false, false, false, false, false, false]
+      2026-09: [false, false, false, false, false, false, false, false, false, false, false, false]
+      2026-10: [false, false, false, false, false, false, false, false, false, true, false, false]
