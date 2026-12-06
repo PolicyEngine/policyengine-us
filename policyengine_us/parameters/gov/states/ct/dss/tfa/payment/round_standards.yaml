@@ -1,0 +1,15 @@
+description: Connecticut uses this indicator to apply whole-dollar rounding to its Temporary Family Assistance standards.
+
+values:
+  1997-01-01: false
+  2025-03-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Connecticut TFA whole-dollar standards in effect
+  reference:
+    - title: Connecticut DSS Program Standards Chart, TFA standards effective March 1, 2025 (p. 1)
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart.pdf#page=1
+    - title: Connecticut DSS Program Standards Chart, TFA standards effective March 1, 2026 (p. 1)
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart-effective-030126.pdf#page=1

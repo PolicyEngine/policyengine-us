@@ -1,0 +1,1 @@
+Apply Connecticut's March 1 Temporary Family Assistance schedule and match the published whole-dollar amounts. Require applicant income below the standard of need. Use the statewide maximum TANF benefit benchmark from July 2022, including the published October 2023 payment amounts.
