@@ -1,0 +1,14 @@
+description: Delaware uses this published payment standard for a ten-person Temporary Assistance for Needy Families budget group when the schedule is in effect.
+
+values:
+  2002-10-01: 0
+  2026-10-01: 982
+  2027-10-01: 0
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Delaware TANF published ten-person payment standard
+  reference:
+    - title: Delaware DHSS TANF Income Limits and Payment Amounts, October 2026 through September 2027
+      href: https://dhss.delaware.gov/dss/division-of-social-services/temporary-assistance-for-needy-families-tanf/
