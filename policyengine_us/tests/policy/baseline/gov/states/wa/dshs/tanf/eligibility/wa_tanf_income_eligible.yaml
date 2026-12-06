@@ -27,7 +27,7 @@
     spm_unit_size: 3
     tanf_gross_earned_income: 1_912
   output:
-    # Gross earned ($1,912) at WAC 388-478-0035 limit → passes
+    # Gross earned ($1,912) at WAC 388-478-0035 limit → fails
     # Countable earned = max($1,912 - $500, 0) x 0.5 = $706 = PS → fails WAC 388-450-0162
     wa_tanf_income_eligible: false
 
@@ -137,3 +137,29 @@
     tanf_gross_earned_income: 1_309
   output:
     wa_tanf_income_eligible: false
+
+- name: Case 15, a care deduction cannot make earnings at the gross limit eligible.
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income_before_lsr: {2026: 19_680}}
+      child:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        wa_cash_assistance_care_recipient: {2026-11: true}
+        wa_cash_assistance_care_paid_before_approval: {2026-11: 200}
+        wa_cash_assistance_care_provider_eligible: {2026-11: true}
+        wa_cash_assistance_care_expense_verified: {2026-11: true}
+    spm_units:
+      family:
+        members: [parent, child]
+        wa_cash_assistance_care_work_hours: {2026-11: 80}
+        wa_cash_assistance_care_share: {2026-11: 1}
+    households:
+      home: {members: [parent, child], state_code: {2026: WA}}
+  output:
+    # ($1,640 - $500) / 2 - min($200, $100) = $470.
+    wa_tanf_countable_earned_income: 470
+    # $1,640 equals the two-person gross limit, so there is no grant.
+    wa_tanf_income_eligible: false
+    wa_tanf: 0
