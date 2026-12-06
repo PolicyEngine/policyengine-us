@@ -1,0 +1,10 @@
+description: New York Medicaid SSI-related / non-MAGI couple countable resource limit for 2026 ($44,796 under N.Y. SSL § 366(2)(a)(1)(iii) and NYS DOH GIS 26 MA/05; restricted to non-permanent-absence community/entry couple budgets).
+values:
+  2026-01-01: 44_796
+metadata:
+  unit: currency-USD
+  period: month
+  label: New York Medicaid LTSS couple resource limit
+  reference:
+    - title: N.Y. Soc. Serv. Law § 366(2)(a)(1)(iii); NYS DOH GIS 26 MA/05 Attachment 1
+      href: https://www.health.ny.gov/health_care/medicaid/publications/docs/gis/26ma05_att1.pdf#page=1

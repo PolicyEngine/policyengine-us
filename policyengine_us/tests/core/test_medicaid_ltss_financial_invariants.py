@@ -12862,3 +12862,121 @@ def test_batch15_nh_vt_hi_invariants():
         sim_r9_g0.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
     ) == [False, False]
     del sim_r9_g0
+
+def test_batch16_ca_ny_dc_reform_invariants():
+    """Verify Batch 16 reform-only invariants (NY temporary SSI continuation
+    exclusion unaffected by unrelated other-state countable-income reform;
+    parameter-reformed CA therapeutic wages/MNL and NY reduced VA pension cap).
+    All static CA/NY/DC policy vectors live in variable-named YAML test suites.
+    """
+    from policyengine_core.reforms import Reform
+    from policyengine_us.model_api import Variable
+
+    YEAR = "2026"
+    PERIOD = "2026-07"
+
+    class _OtherStateCiReform(Reform):
+        def apply(self):
+            class medicaid_ltss_countable_income(Variable):
+                def formula(person, period, parameters):
+                    st = person.household("state_code", period)
+                    base = person("medicaid_ltss_individual_countable_income", period)
+                    return np.where(st == st.possible_values.TX, 9_999.0, base)
+
+            self.update_variable(medicaid_ltss_countable_income)
+
+    sim_ny = Simulation(
+        reform=_OtherStateCiReform,
+        situation={
+            "people": {
+                "ny_temp_ssi_ref": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 8_080.0},
+                    "ny_medicaid_ltss_temporary_ssi_continuation_income": {
+                        PERIOD: 30.0
+                    },
+                    "medicaid_ltss_cost_of_care": {PERIOD: 8_000.0},
+                },
+                "ny_ord_ssi_ref": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 8_080.0},
+                    "medicaid_ltss_ssi_income": {PERIOD: 30.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 8_000.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["ny_temp_ssi_ref"]},
+                "m2": {"members": ["ny_ord_ssi_ref"]},
+            },
+            "households": {
+                "h1": {"members": ["ny_temp_ssi_ref"], "state_code": {YEAR: "NY"}},
+                "h2": {"members": ["ny_ord_ssi_ref"], "state_code": {YEAR: "NY"}},
+            },
+        },
+    )
+    # Protected temporary SSI continuation ($30) is excluded -> $8,080 - $30 - $50 = $8,000 <= $8,000 (True).
+    # Ordinary SSI ($30) grants $55 PNA but is NOT excluded -> $8,080 - $55 = $8,025 > $8,000 (False).
+    assert list(
+        sim_ny.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [True, False]
+
+    # Parameterized CA therapeutic wage rate & NY reduced VA pension cap respond to parameter reforms.
+    param_ref = Reform.from_dict(
+        {
+            "gov.hhs.medicaid.eligibility.long_term_care.financial.ca.medically_needy.therapeutic_wages_rate": {
+                "2026-01-01.2100-12-31": 0.50
+            },
+            "gov.hhs.medicaid.eligibility.long_term_care.financial.ny.medically_needy.reduced_va_pension_cap": {
+                "2026-01-01.2100-12-31": 120.0
+            },
+        },
+        country_id="us",
+    )
+    sim_param = Simulation(
+        reform=param_ref,
+        situation={
+            "people": {
+                "ca_p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 900.0},
+                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 100.0},
+                    "ca_medicaid_ltss_therapeutic_wages": {PERIOD: 100.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 900.0},
+                },
+                "ny_p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 8_120.0},
+                    "ny_medicaid_ltss_reduced_va_pension_income": {PERIOD: 120.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 8_000.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["ca_p"]},
+                "m2": {"members": ["ny_p"]},
+            },
+            "households": {
+                "h1": {"members": ["ca_p"], "state_code": {YEAR: "CA"}},
+                "h2": {"members": ["ny_p"], "state_code": {YEAR: "NY"}},
+            },
+        },
+    )
+    # CA: 50% of $100 = $50 -> PNA $85 -> SOC $915 > $900 (False); NY: $120 cap -> NAMI $8,000 <= $8,000 (True).
+    assert list(
+        sim_param.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [False, True]

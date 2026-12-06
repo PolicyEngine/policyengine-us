@@ -5826,3 +5826,424 @@
       h9: {members: [hi_flat_csra_fail], state_code: {2026: HI}}
   output:
     medicaid_ltss_csra_resource_eligible: [true, false, true, true, false, true, false, true, false]
+
+- name: Batch 16 (CA, NY, DC) resource limits and CSRA boundaries (CA $130k / snapshot-capped CSRA; NY $33,038 / $74,820 floor; DC $4,000 / federal 50% CSRA)
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ca_ind_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_resources: 130_000
+      ca_ind_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_resources: 130_000.01
+      ca_csra_pass:
+        # Snapshot $200k -> CSRA = min($200k, $162,660) = $162,660; combined limit = $130,000 + $162,660 = $292,660.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_countable_resources: 130_000
+        medicaid_ltss_community_spouse_countable_resources: 162_660
+      ca_csra_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_countable_resources: 130_000
+        medicaid_ltss_community_spouse_countable_resources: 162_661
+      ny_ind_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_resources: 33_038
+      ny_ind_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_resources: 33_039
+      ny_csra_floor_pass:
+        # Snapshot $100k -> 50% = $50k < NY $74,820 floor -> CSRA = $74,820; combined limit = $33,038 + $74,820 = $107,858.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 100_000
+        medicaid_ltss_countable_resources: 33_038
+        medicaid_ltss_community_spouse_countable_resources: 74_820
+      ny_csra_floor_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 100_000
+        medicaid_ltss_countable_resources: 33_038
+        medicaid_ltss_community_spouse_countable_resources: 74_821
+      dc_ind_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_resources: 4_000
+      dc_ind_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_resources: 4_001
+      dc_csra_pass:
+        # Snapshot $200k -> federal 50% CSRA = $100k; combined limit = $4,000 + $100,000 = $104,000.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_countable_resources: 4_000
+        medicaid_ltss_community_spouse_countable_resources: 100_000
+      dc_csra_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_countable_resources: 4_000
+        medicaid_ltss_community_spouse_countable_resources: 100_001
+    marital_units:
+      m1: {members: [ca_ind_pass]}
+      m2: {members: [ca_ind_fail]}
+      m3: {members: [ca_csra_pass]}
+      m4: {members: [ca_csra_fail]}
+      m5: {members: [ny_ind_pass]}
+      m6: {members: [ny_ind_fail]}
+      m7: {members: [ny_csra_floor_pass]}
+      m8: {members: [ny_csra_floor_fail]}
+      m9: {members: [dc_ind_pass]}
+      m10: {members: [dc_ind_fail]}
+      m11: {members: [dc_csra_pass]}
+      m12: {members: [dc_csra_fail]}
+    households:
+      h1: {members: [ca_ind_pass], state_code: {2026: CA}}
+      h2: {members: [ca_ind_fail], state_code: {2026: CA}}
+      h3: {members: [ca_csra_pass], state_code: {2026: CA}}
+      h4: {members: [ca_csra_fail], state_code: {2026: CA}}
+      h5: {members: [ny_ind_pass], state_code: {2026: NY}}
+      h6: {members: [ny_ind_fail], state_code: {2026: NY}}
+      h7: {members: [ny_csra_floor_pass], state_code: {2026: NY}}
+      h8: {members: [ny_csra_floor_fail], state_code: {2026: NY}}
+      h9: {members: [dc_ind_pass], state_code: {2026: DC}}
+      h10: {members: [dc_ind_fail], state_code: {2026: DC}}
+      h11: {members: [dc_csra_pass], state_code: {2026: DC}}
+      h12: {members: [dc_csra_fail], state_code: {2026: DC}}
+  output:
+    medicaid_ltss_csra_resource_eligible: [true, false, true, false, true, false, true, false, true, false, true, false]
+
+- name: Batch 16 Round-2/3 CA/NY/DC CSRA exact float64 boundaries, CA deferral/snapshot/hardship, NY refusal/facility-bill/couple, and DC same-room/cutoff
+  input:
+    people:
+      ca_exact_csra_pass:
+        # Exact float64 boundary ($150,000.05 CA) passes.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        ca_medicaid_ltss_couple_countable_resources_at_application: {2026-07: 150_000.05}
+        medicaid_ltss_countable_resources: {2026-07: 130_000}
+        medicaid_ltss_community_spouse_countable_resources: {2026-07: 150_000.05}
+      ny_exact_csra_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 300_000.10}
+        medicaid_ltss_countable_resources: {2026-07: 33_038}
+        medicaid_ltss_community_spouse_countable_resources: {2026-07: 150_000.05}
+      dc_exact_csra_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 300_000.10}
+        medicaid_ltss_countable_resources: {2026-07: 4_000}
+        medicaid_ltss_community_spouse_countable_resources: {2026-07: 150_000.05}
+      ca_app_snap_220k_pass:
+        # Application-date snapshot ($220k -> $162,660) overrides $30k onset.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 30_000}
+        ca_medicaid_ltss_couple_countable_resources_at_application: {2026-07: 220_000}
+        medicaid_ltss_countable_resources: {2026-07: 130_000}
+        medicaid_ltss_community_spouse_countable_resources: {2026-07: 162_660}
+      ca_same_month_fallback_150k_pass:
+        # R3 P1 #4: Initial applicant with no snapshot field falls back to combined application-month resources ($150k).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        medicaid_ltss_countable_resources: {2026-07: 50_000}
+        medicaid_ltss_community_spouse_countable_resources: {2026-07: 100_000}
+      ca_cont_missing_snap_fail:
+        # R3 P1 #4: Continuing applicant claiming awaiting-transfer without explicit snapshot fails closed.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false}
+        medicaid_ltss_countable_resources: {2026-07: 150_000}
+        medicaid_ltss_csra_resources_awaiting_transfer: {2026-07: 25_000}
+      ca_pre2026_awaiting_renewal_pass:
+        # R3 P1 #3 (ACWDL 25-14): Dec 2025 enrollee awaiting first 2026 renewal with $150k passes in Jun, fails in Jul once flag resets.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_countable_resources: {2026-06: 150_000, 2026-07: 150_000}
+        ca_medicaid_ltss_pre_2026_enrollee_awaiting_renewal: {2026-06: true}
+      ca_init_hardship_pass:
+        # R3 P1 #5 & #1: Approved initial undue hardship passes in Jul (inaccessible $300k joint) and resets to false in Aug.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true, 2026-08: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true, 2026-08: true}
+        medicaid_ltss_countable_resources: {2026-07: 300_000, 2026-08: 300_000}
+        medicaid_ltss_community_spouse_countable_resources: {2026-07: 200_000, 2026-08: 200_000}
+        ca_medicaid_ltss_transfer_hardship_exception: {2026-07: true}
+      ca_ren_xfer_window_pass:
+        # ACWDL 26-02 p. 3: Pre-2026 renewal uncapped transfer window ($330k - $200k = $130k <= $130k -> true).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false}
+        ca_medicaid_ltss_is_pre_2026_renewal_transfer_window: {2026-07: true}
+        medicaid_ltss_countable_resources: {2026-07: 330_000}
+        medicaid_ltss_csra_resources_awaiting_transfer: {2026-07: 200_000}
+      ny_fac_bill_res_offset_pass:
+        # R3 P1 #9 (91 ADM-17 p. 9): $200 excess resources ($33,238) offset by incurred $8,000 facility bill (medicaid_ltss_cost_of_care) -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_countable_resources: {2026-07: 33_238}
+        medicaid_ltss_cost_of_care: {2026-07: 8_000}
+      dc_sameroom_sp1_pass:
+        # R3 P1 #15 (SPA DC-22-0014 p. 10): Two same-room spouses with $3,500 each exceed $6,000 couple limit but qualify under $4,000 separate test -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_countable_resources: {2026-07: 3_500}
+      dc_sameroom_sp2_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_countable_resources: {2026-07: 3_500}
+      dc_sep30_1989_mcca_pass:
+        # R3 P2 #1 (us-dc:medicaid-ltss-pre-mcca-effective-date): Stay beginning Sept. 30, 1989 gets MCCA CSRA (false pre-MCCA flag) -> $4,000 own + $100k CS ($200k snap -> $100k CSRA) -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        dc_medicaid_ltss_first_institutionalized_before_sept_30_1989: {2026-07: false}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 200_000}
+        medicaid_ltss_countable_resources: {2026-07: 4_000}
+        medicaid_ltss_community_spouse_countable_resources: {2026-07: 100_000}
+      dc_pre_sep30_1989_ind_pass:
+        # Pre-Sept. 30, 1989 stay tests only applicant's own $4,000 (CSRA = $0, ignores $500k CS assets) -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        dc_medicaid_ltss_first_institutionalized_before_sept_30_1989: {2026-07: true}
+        medicaid_ltss_countable_resources: {2026-07: 4_000}
+        medicaid_ltss_community_spouse_countable_resources: {2026-07: 500_000}
+    marital_units:
+      m1: {members: [ca_exact_csra_pass]}
+      m2: {members: [ny_exact_csra_pass]}
+      m3: {members: [dc_exact_csra_pass]}
+      m4: {members: [ca_app_snap_220k_pass]}
+      m5: {members: [ca_same_month_fallback_150k_pass]}
+      m6: {members: [ca_cont_missing_snap_fail]}
+      m7: {members: [ca_pre2026_awaiting_renewal_pass]}
+      m8: {members: [ca_init_hardship_pass]}
+      m9: {members: [ca_ren_xfer_window_pass]}
+      m10: {members: [ny_fac_bill_res_offset_pass]}
+      m11: {members: [dc_sameroom_sp1_pass, dc_sameroom_sp2_pass]}
+      m12: {members: [dc_sep30_1989_mcca_pass]}
+      m13: {members: [dc_pre_sep30_1989_ind_pass]}
+    households:
+      h1: {members: [ca_exact_csra_pass], state_code: {2026: CA}}
+      h2: {members: [ny_exact_csra_pass], state_code: {2026: NY}}
+      h3: {members: [dc_exact_csra_pass], state_code: {2026: DC}}
+      h4: {members: [ca_app_snap_220k_pass], state_code: {2026: CA}}
+      h5: {members: [ca_same_month_fallback_150k_pass], state_code: {2026: CA}}
+      h6: {members: [ca_cont_missing_snap_fail], state_code: {2026: CA}}
+      h7: {members: [ca_pre2026_awaiting_renewal_pass], state_code: {2026: CA}}
+      h8: {members: [ca_init_hardship_pass], state_code: {2026: CA}}
+      h9: {members: [ca_ren_xfer_window_pass], state_code: {2026: CA}}
+      h10: {members: [ny_fac_bill_res_offset_pass], state_code: {2026: NY}}
+      h11: {members: [dc_sameroom_sp1_pass, dc_sameroom_sp2_pass], state_code: {2026: DC}}
+      h12: {members: [dc_sep30_1989_mcca_pass], state_code: {2026: DC}}
+      h13: {members: [dc_pre_sep30_1989_ind_pass], state_code: {2026: DC}}
+  output:
+    medicaid_ltss_csra:
+      2026-07: [150_000.05, 150_000.05, 150_000.05, 162_660, 150_000, 0, 0, 162_660, 0, 0, 0, 0, 100_000, 0]
+    medicaid_ltss_csra_resource_eligible:
+      2026-06: [false, false, false, false, false, false, true, false, false, false, false, false, false, false]
+      2026-07: [true, true, true, true, true, false, false, true, true, true, true, true, true, true]
+      2026-08: [false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+
+- name: Batch 16 Round-4 CA continuing first-stay-only fail & continuing hardship pass, plus NY and DC documented individual resource couple aggregation
+  input:
+    people:
+      ca_cont_first_stay_only_fail:
+        # R4 P1 #4 (ACWDL 90-01 p. 102): Continuing CA applicant with $140k own + $10k awaiting transfer
+        # and ONLY a $150k first-stay snapshot fails closed (not evidence of application-date CSRA).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 150_000}
+        medicaid_ltss_countable_resources: {2026-07: 140_000}
+        medicaid_ltss_csra_resources_awaiting_transfer: {2026-07: 10_000}
+      ca_cont_hardship_pass:
+        # R4 P2 #5: Continuing CA undue-hardship exception passes despite $200k resources.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false}
+        medicaid_ltss_countable_resources: {2026-07: 200_000}
+        ca_medicaid_ltss_transfer_hardship_exception: {2026-07: true}
+      ny_ind_res_couple_sp1_pass:
+        # R4 P1 #7: Documented individual resource inputs ($15k each -> $30k <= $44,796, never doubled to $60k).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        ny_medicaid_ltss_is_entry_or_temporary_stay: {2026-07: true}
+        medicaid_ltss_individual_countable_resources: {2026-07: 15_000}
+      ny_ind_res_couple_sp2_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        ny_medicaid_ltss_is_entry_or_temporary_stay: {2026-07: true}
+        medicaid_ltss_individual_countable_resources: {2026-07: 15_000}
+      dc_ind_res_low_sp1_pass:
+        # R4 P1 #13: Documented individual resource inputs ($2,500 each -> $5,000 <= $6,000, SPECIAL_INCOME).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_individual_countable_resources: {2026-07: 2_500}
+      dc_ind_res_low_sp2_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_individual_countable_resources: {2026-07: 2_500}
+      dc_ind_res_sep_sp1_pass:
+        # R4 P1 #15: Documented individual resource inputs ($3,500 each -> $7,000 > $6,000 combined, but $3,500 <= $4,000 separate).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_individual_countable_resources: {2026-07: 3_500}
+      dc_ind_res_sep_sp2_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_individual_countable_resources: {2026-07: 3_500}
+    marital_units:
+      m1: {members: [ca_cont_first_stay_only_fail]}
+      m2: {members: [ca_cont_hardship_pass]}
+      m3: {members: [ny_ind_res_couple_sp1_pass, ny_ind_res_couple_sp2_pass]}
+      m4: {members: [dc_ind_res_low_sp1_pass, dc_ind_res_low_sp2_pass]}
+      m5: {members: [dc_ind_res_sep_sp1_pass, dc_ind_res_sep_sp2_pass]}
+    households:
+      h1: {members: [ca_cont_first_stay_only_fail], state_code: {2026: CA}}
+      h2: {members: [ca_cont_hardship_pass], state_code: {2026: CA}}
+      h3: {members: [ny_ind_res_couple_sp1_pass, ny_ind_res_couple_sp2_pass], state_code: {2026: NY}}
+      h4: {members: [dc_ind_res_low_sp1_pass, dc_ind_res_low_sp2_pass], state_code: {2026: DC}}
+      h5: {members: [dc_ind_res_sep_sp1_pass, dc_ind_res_sep_sp2_pass], state_code: {2026: DC}}
+  output:
+    medicaid_ltss_csra_resource_eligible:
+      2026-07: [false, true, true, true, true, true, true, true]
+    medicaid_ltss_financial_pathway:
+      2026-07: [INSTITUTIONAL_MEDICALLY_NEEDY, INSTITUTIONAL_MEDICALLY_NEEDY, INSTITUTIONAL_MEDICALLY_NEEDY, INSTITUTIONAL_MEDICALLY_NEEDY, SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME]

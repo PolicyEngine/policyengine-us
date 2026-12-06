@@ -1,0 +1,33 @@
+Source: CMS-approved SPA DC-22-0014 pp. 18-19 — https://www.medicaid.gov/sites/default/files/2023-04/DC-22-0014.pdf#page=18 ; DC DHCF Transmittal #26-02 (Jan. 6, 2026, eff. Jan. 1, 2026) — https://dhcf.dc.gov/sites/default/files/dc/sites/dhcf/publication/attachments/Transmittal_26-02_Personal_Needs_Allowance_Increase.pdf#page=2 ; 29 DCMR §§ 9516, 9800-9804, 9899 — https://dcregs.dc.gov/Common/DCMR/RuleList.aspx?ChapterNum=29-98 ; 42 U.S.C. §§ 1396p(f), 1396r-5 — https://www.law.cornell.edu/uscode/text/42/1396r-5
+Extraction: Verbatim text extracted via pdftotext from official CMS-approved SPA DC-22-0014 (pp. 18-19) and DC DHCF Transmittal #26-02 (pp. 1-2), plus 42 U.S.C. § 1396p(f)(1)(B)-(C) verbatim from Cornell LII on 2026-12-05. No editorial commentary.
+
+=== CMS-Approved SPA DC-22-0014, Handling of Excess Income (Spenddown), pp. 18-19 (verbatim) ===
+A. Budget Periods
+Income in excess of the appropriate income standard is considered available for payment of medical or remedial care expenses in budget periods that do not exceed six months.
+1. In determining income eligibility, countable income is reduced by the amount of incurred medical or remedial care expenses during the budget period specified below:
+LTCSS Eligibility Group
+(1) 6 months
+Six (6) month budget period applies to individuals applying for or receiving LTCSS.
+
+=== DC DHCF Transmittal #26-02 (January 6, 2026), pp. 1-2 (verbatim) ===
+Effective January 1, 2026, the monthly PNA for institutionalized long-term care residents will increase to $109.
+This transmittal serves as notice to facilities of the $3 increase in payment by District Medicaid to non-SSI beneficiaries. Facilities are responsible for ensuring affected residents in their facilities receive the correct PNA of $109 for individuals and $218 for couples.
+
+=== 42 U.S.C. § 1396p(f)(1)(B)-(C) (Federal Maximum Home Equity Option, verbatim) ===
+(B) A State may elect, without regard to the requirements of section 1396a(a)(1) of this title (relating to statewideness) and section 1396a(a)(10)(B) of this title (relating to comparability), to apply subparagraph (A) by substituting for '$500,000', an amount that exceeds such amount, but does not exceed $750,000.
+(C) The dollar amounts specified in this paragraph shall be increased, beginning with 2011, from year to year based on the percentage increase in the consumer price index for all urban consumers (all items; United States city average), rounded to the nearest $1,000.
+
+=== 29 DCMR § 9899 (Definitions — Spousal Impoverishment Protections October 1, 1989 Cutoff, verbatim) ===
+Spousal Impoverishment Protections: Allowances and deductions to a couple's income and resources, defined in Section 1924 of the Social Security Act, that are designed to protect the income and resources of the community spouse. Spousal impoverishment protections apply to HCBS Waiver individuals and institutionalized individuals who were institutionalized in a long-term care facility on or after October 1, 1989.
+
+=== 42 U.S.C. § 1396r-5(c)(1)(A) (September 30, 1989 Statutory Effective Date, verbatim from Cornell LII) ===
+(c) Rules for treatment of resources
+(1) Computation of spousal share at time of institutionalization
+(A) Total joint resources
+There shall be computed (as of the beginning of the first continuous period of institutionalization (beginning on or after September 30, 1989) of the institutionalized spouse)—
+(i) the total value of the resources to the extent either the institutionalized spouse or the community spouse has an ownership interest, and
+(ii) a spousal share which is equal to ½ of such total value.
+
+=== CMS-Approved SPA DC-22-0014, Non-MAGI Methodologies, C.1.a.i, p. 10 (verbatim) ===
+i. In the case of spouses who are age 65 or older or who have blindness or disability and who share the same room in a Medicaid institution, the state:
+(1) Considers these couples either as living together or as living separately for the purpose of counting income and resources, whichever is more advantageous to the couple.

@@ -1,0 +1,12 @@
+description: District of Columbia Medicaid institutional long-term-care monthly personal needs allowance effective January 1, 2026 ($109 under DHCF Transmittal 26-02 and 29 DCMR § 9804).
+values:
+  2026-01-01: 109
+metadata:
+  unit: currency-USD
+  period: month
+  label: District of Columbia Medicaid LTSS personal needs allowance
+  reference:
+    - title: DC DHCF Transmittal 26-02 (Personal Needs Allowance Increase, p. 2)
+      href: https://dhcf.dc.gov/sites/default/files/dc/sites/dhcf/publication/attachments/Transmittal_26-02_Personal_Needs_Allowance_Increase.pdf#page=2
+    - title: 29 DCMR § 9804
+      href: https://dcregs.dc.gov/Common/DCMR/SectionList.aspx?SectionNumber=29-9804

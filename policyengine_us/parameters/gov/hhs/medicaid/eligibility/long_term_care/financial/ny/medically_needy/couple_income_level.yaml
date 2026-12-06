@@ -1,0 +1,12 @@
+description: New York State Department of Health monthly medically needy income level for a two-person temporary-stay / community-budget institutional household ($2,489/month in 2026 under NYS DOH GIS 26 MA/05 Attachment 1 p. 2 and NY Medicaid Reference Guide Income p. 192).
+values:
+  2026-01-01: 2_489
+metadata:
+  unit: currency-USD
+  period: month
+  label: New York Medicaid LTSS two-person medically needy monthly income level
+  reference:
+    - title: NYS DOH GIS 26 MA/05 Attachment 1 (2026 Medicaid Income and Resource Levels, p. 2)
+      href: https://www.health.ny.gov/health_care/medicaid/publications/docs/gis/26ma05_att1.pdf#page=2
+    - title: NY Medicaid Reference Guide, Income (p. 192)
+      href: https://www.health.ny.gov/health_care/medicaid/reference/mrg/income.pdf#page=192

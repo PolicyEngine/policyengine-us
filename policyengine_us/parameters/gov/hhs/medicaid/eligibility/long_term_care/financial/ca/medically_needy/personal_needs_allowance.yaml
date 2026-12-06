@@ -1,0 +1,10 @@
+description: California Medi-Cal long-term-care monthly personal and incidental needs allowance for a full calendar month in an institution ($35).
+values:
+  2026-01-01: 35
+metadata:
+  unit: currency-USD
+  period: month
+  label: California Medicaid LTSS personal needs allowance
+  reference:
+    - title: Cal. Code Regs. tit. 22, § 50605(a)(1); Cal. Welf. & Inst. Code § 14005.12(d)(1)
+      href: https://www.law.cornell.edu/regulations/california/22-CCR-50605

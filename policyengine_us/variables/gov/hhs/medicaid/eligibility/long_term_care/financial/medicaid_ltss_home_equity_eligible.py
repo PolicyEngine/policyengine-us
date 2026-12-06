@@ -160,6 +160,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | (state == states.CT)
             | (state == states.ME)
             | (state == states.HI)
+            | (state == states.CA)
+            | (state == states.NY)
+            | (state == states.DC)
             | nm_grandfathered_max
         )
         # CMS-approved SPA WY-26-0004 (approved June 12, 2026) increases
@@ -190,18 +193,67 @@ class medicaid_ltss_home_equity_eligible(Variable):
             ),
         )
         home_market_value = person("medicaid_ltss_home_market_value", period)
+        home_value_cents = person("medicaid_ltss_home_market_value_cents", period)
         va_tax_assessed = person("va_medicaid_ltss_home_tax_assessed_value", period)
         va_tax_res = person(
             "va_medicaid_ltss_home_tax_assessed_value_precision_residual", period
         )
         use_va_tax = (state == states.VA) & (va_tax_assessed >= 0)
-        home_value = where(use_va_tax, va_tax_assessed, home_market_value)
-        home_value_cents = person("medicaid_ltss_home_market_value_cents", period)
+        # Cal. Welf. & Inst. Code § 14006.15(a) (AB 116 § 65): California uses
+        # the lesser of the latest county tax-assessed value and a qualified
+        # market appraisal (including explicit $0 appraisals and exact-cent
+        # overrides/residuals), net of encumbrances.
+        ca_assessed = person("ca_medicaid_ltss_home_assessed_value", period)
+        ca_assessed_res = person(
+            "ca_medicaid_ltss_home_assessed_value_precision_residual", period
+        )
+        ca_assessed_exact64 = np.asarray(ca_assessed, dtype=np.float32).astype(
+            np.float64
+        ) + np.asarray(ca_assessed_res, dtype=np.float32).astype(np.float64)
+        ca_appraisal_val64 = where(
+            home_value_cents >= 0,
+            home_value_cents.astype(np.float64) / 100.0,
+            np.asarray(home_market_value, dtype=np.float64),
+        )
+        hv_explicit_mk = np.asarray(
+            person("medicaid_ltss_home_market_value_explicit_marker", period),
+            dtype=bool,
+        )
+        hv_sim_ca = getattr(person, "simulation", None)
+        if hv_sim_ca is not None and not np.any(hv_explicit_mk):
+            hv_bn_ca = getattr(hv_sim_ca, "branch_name", "default")
+            hv_h_ca = person.get_holder("medicaid_ltss_home_market_value")
+            hv_mk_h_ca = person.get_holder(
+                "medicaid_ltss_home_market_value_explicit_marker"
+            )
+            if (
+                hv_h_ca is not None
+                and period in hv_h_ca.get_input_periods(branch_name=hv_bn_ca)
+                and (
+                    hv_mk_h_ca is None
+                    or period not in hv_mk_h_ca.get_input_periods(branch_name=hv_bn_ca)
+                )
+            ):
+                hv_explicit_mk = np.ones(person.count, dtype=bool)
+        ca_has_appraisal = (
+            (home_value_cents >= 0) | hv_explicit_mk | (ca_appraisal_val64 > 0.0)
+        )
+        use_ca_assessed = (
+            (state == states.CA)
+            & (ca_assessed >= 0)
+            & ((~ca_has_appraisal) | (ca_assessed_exact64 < ca_appraisal_val64))
+        )
+        home_value = where(
+            use_va_tax,
+            va_tax_assessed,
+            where(use_ca_assessed, ca_assessed, home_market_value),
+        )
         encumbrances = person("medicaid_ltss_home_encumbrances", period)
         encumbrances_cents = person("medicaid_ltss_home_encumbrances_cents", period)
-        has_hv_cents = home_value_cents >= 0
+        has_hv_cents = (home_value_cents >= 0) & (~use_ca_assessed)
         has_enc_cents = encumbrances_cents >= 0
         has_va_tax_res = use_va_tax & (va_tax_res != 0)
+        has_ca_assessed_res = use_ca_assessed & (ca_assessed_res != 0)
         ownership_share = person("medicaid_ltss_home_ownership_share", period)
         share_num = person("medicaid_ltss_home_ownership_share_numerator", period)
         share_den = person("medicaid_ltss_home_ownership_share_denominator", period)
@@ -262,6 +314,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | has_hv_cents
             | has_enc_cents
             | has_va_tax_res
+            | has_ca_assessed_res
         )
         if np.any(use_exact_fraction):
             from fractions import Fraction
@@ -270,6 +323,8 @@ class medicaid_ltss_home_equity_eligible(Variable):
             hv_arr = np.asarray(home_value, dtype=np.float32)
             va_tax_res_arr = np.asarray(va_tax_res, dtype=np.float32)
             has_va_tax_res_arr = np.asarray(has_va_tax_res, dtype=bool)
+            ca_assessed_res_arr = np.asarray(ca_assessed_res, dtype=np.float32)
+            has_ca_assessed_res_arr = np.asarray(has_ca_assessed_res, dtype=bool)
             enc_arr = np.asarray(encumbrances, dtype=np.float32)
             share_num_arr = np.asarray(share_num, dtype=np.int64)
             share_den_arr = np.asarray(share_den, dtype=np.int64)
@@ -349,7 +404,13 @@ class medicaid_ltss_home_equity_eligible(Variable):
                             f"{float(hv_arr[idx]) + float(va_tax_res_arr[idx]):.2f}"
                         )
                         if has_va_tax_res_arr[idx]
-                        else _currency_to_exact_fraction(hv_arr[idx])
+                        else (
+                            Fraction(
+                                f"{float(hv_arr[idx]) + float(ca_assessed_res_arr[idx]):.2f}"
+                            )
+                            if has_ca_assessed_res_arr[idx]
+                            else _currency_to_exact_fraction(hv_arr[idx])
+                        )
                     )
                 )
                 enc_frac = (
@@ -410,6 +471,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | (state == states.NH)
             | (state == states.VT)
             | (state == states.HI)
+            | (state == states.CA)
+            | (state == states.NY)
+            | (state == states.DC)
             | (
                 (state == states.SC)
                 & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
@@ -431,6 +495,11 @@ class medicaid_ltss_home_equity_eligible(Variable):
         # 42 U.S.C. § 1396p(f)(1)-(3) enumerated statutory home-equity
         # exceptions govern over Connecticut OPM Partnership home-equity
         # offset guidance and CT UPM § 4030.20(E)(4).
+        # Cal. Welf. & Inst. Code § 14006.15 (AB 116 § 65): pre-certification
+        # and statutory exceptions to California's home-equity ceiling.
+        ca_pre_cert_exempt = (state == states.CA) & person(
+            "ca_medicaid_ltss_home_equity_pre_certification_exempt", period
+        )
         exception = (
             (
                 add(
@@ -449,6 +518,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | acute_hospital_only_exempt
             | la_snf_coinsurance_exempt
             | pre_2006_grandfathered
+            | ca_pre_cert_exempt
         )
 
         return exception | within_limit

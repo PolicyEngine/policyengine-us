@@ -13650,3 +13650,933 @@
   output:
     is_medicaid_ltss_financial_threshold_eligible:
       2026-07: [true, false, true, false, true, false, true, false]
+
+- name: Batch 16 (CA, NY, DC) income eligibility (CA SOC half-up rounding & $35 PNA; NY Art 28 $50 vs Art 31 $35 PNA & SSI exclusion; DC $2,982 cap & 6-month MN spenddown)
+  period: 2026-07
+  input:
+    people:
+      ca_round_down_pass:
+        # 22 CCR § 50653(a)(2)(D): net $8,035.49 rounds down to $8,035 - $35 PNA = $8,000 <= $8,000 cost -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 8_035.49
+        medicaid_ltss_cost_of_care: 8_000
+      ca_round_up_fail:
+        # 22 CCR § 50653(a)(2)(D): net $8,035.50 rounds half-up to $8,036 - $35 PNA = $8,001 > $8,000 cost -> false.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 8_035.50
+        medicaid_ltss_cost_of_care: 8_000
+      ny_art28_pass:
+        # 18 NYCRR § 360-4.9(a)(1): Art 28 NF $50 PNA -> $8,050 - $50 = $8,000 <= $8,000 -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 8_050
+        medicaid_ltss_cost_of_care: 8_000
+      ny_art31_fail:
+        # 18 NYCRR § 360-4.9(a)(1): Art 31 facility $35 PNA -> $8,050 - $35 = $8,015 > $8,000 -> false.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ny_medicaid_ltss_is_article_31_facility: true
+        medicaid_ltss_reported_gross_unearned_income: 8_050
+        medicaid_ltss_cost_of_care: 8_000
+      ny_ssi_excl_pass:
+        # 18 NYCRR § 360-4.9(a)(5)(iii) & 42 U.S.C. § 1382(e)(1)(E): $30 protected temporary SSI continuation excluded -> $8,050 - $50 PNA = $8,000 <= $8,000 -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 8_080
+        ny_medicaid_ltss_temporary_ssi_continuation_income: 30
+        medicaid_ltss_cost_of_care: 8_000
+      dc_300_pass:
+        # 29 DCMR § 9801: $2,982 <= 300% SSI cap -> true without cost of care.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      dc_mn_6mo_pass:
+        # 6-month spenddown: monthly countable ($3,020 - $20) = $3,000; 6-mo excess = 6 * ($3,000 - $856.90) = $12,858.60;
+        # offset = 6 * $2,000 cost + $858.60 one-time bill (counted once) = $12,858.60 -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_020
+        medicaid_ltss_cost_of_care: 2_000
+        medicaid_ltss_medically_needy_expenses: 858.60
+      dc_mn_6mo_fail:
+        # One cent short on one-time bill ($858.59 -> $12,858.59 < $12,858.60) -> false.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_020
+        medicaid_ltss_cost_of_care: 2_000
+        medicaid_ltss_medically_needy_expenses: 858.59
+    marital_units:
+      m1: {members: [ca_round_down_pass]}
+      m2: {members: [ca_round_up_fail]}
+      m3: {members: [ny_art28_pass]}
+      m4: {members: [ny_art31_fail]}
+      m5: {members: [ny_ssi_excl_pass]}
+      m6: {members: [dc_300_pass]}
+      m7: {members: [dc_mn_6mo_pass]}
+      m8: {members: [dc_mn_6mo_fail]}
+    households:
+      h1: {members: [ca_round_down_pass], state_code: {2026: CA}}
+      h2: {members: [ca_round_up_fail], state_code: {2026: CA}}
+      h3: {members: [ny_art28_pass], state_code: {2026: NY}}
+      h4: {members: [ny_art31_fail], state_code: {2026: NY}}
+      h5: {members: [ny_ssi_excl_pass], state_code: {2026: NY}}
+      h6: {members: [dc_300_pass], state_code: {2026: DC}}
+      h7: {members: [dc_mn_6mo_pass], state_code: {2026: DC}}
+      h8: {members: [dc_mn_6mo_fail], state_code: {2026: DC}}
+  output:
+    is_medicaid_ltss_income_eligible: [true, false, true, false, true, true, true, false]
+
+- name: Batch 16 Round-2/3 CA SOC, VA A&A $90 cap, premiums/maintenance override, month-scoped resets, and NY temporary-couple/acute-6mo/unified-bill/PNA/SSI regressions
+  input:
+    people:
+      ca_csma_flat_pass:
+        # Flat federal max MMMNA ($4,066.50) governs default CSMA -> $933.50 -> $934 - $35 = $899 <= $1,000 -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_community_spouse_countable_income: {2026-07: 0}
+        medicaid_ltss_income_made_available_to_spouse: {2026-07: 4_066.50}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 5_000}
+        medicaid_ltss_cost_of_care: {2026-07: 1_000}
+      ca_ther_wages_pass:
+        # 22 CCR § 50605(a)(2): $100 therapeutic wages -> $70 add + $35 PNA = $105 -> $895 <= $925 -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 900}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 100}
+        ca_medicaid_ltss_therapeutic_wages: {2026-07: 100}
+        medicaid_ltss_cost_of_care: {2026-07: 925}
+      ca_pre_round_prem_pass:
+        # 22 CCR § 50555.2 vs § 50657: $0.50 health premium deducted BEFORE rounding ($1,035.50 - $0.50 = $1,035 - $35 = $1,000 <= $1,000 -> true).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_035.50}
+        ca_medicaid_ltss_health_insurance_premiums: {2026-07: 0.50}
+        medicaid_ltss_cost_of_care: {2026-07: 1_000}
+      ca_post_round_bill_fail:
+        # 22 CCR § 50657: $0.50 incurred medical bill applies AFTER rounding ($1,035.50 -> $1,036 - $35 = $1,001 > $1,000.50 -> false).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_035.50}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 0.50}
+        medicaid_ltss_cost_of_care: {2026-07: 1_000}
+      ca_maint_ov_resets_aug:
+        # R3 P1 #1 & P2 #5: July-only $600 maintenance-need override passes July ($1,500 - $600 = $900 <= $1,000) and resets in August ($1,500 - $35 = $1,465 > $1,000 -> false).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_500, 2026-08: 1_500}
+        ca_medicaid_ltss_maintenance_need_allowance: {2026-07: 600}
+        medicaid_ltss_cost_of_care: {2026-07: 1_000, 2026-08: 1_000}
+      ca_temp_ssi_pass:
+        # Temporary SSI exclusion (§ 1611(e)(1)(E)): $1,065 gross incl. $30 SSI -> $1,035 - $35 = $1,000 <= $1,000 -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_065}
+        medicaid_ltss_ssi_income: {2026-07: 30}
+        medicaid_ltss_cost_of_care: {2026-07: 1_000}
+      ca_va_aa_single_90cap_fail:
+        # R3 P1 #6 (DHCS Art. 10J p. 6): Single veteran without spouse/minor child with $1,000 other + $200 VA A&A ($1,200 gross) caps A&A exclusion at $90 -> $1,110 - $35 = $1,075 SOC > $1,000 care -> false.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_200}
+        medicaid_ltss_va_aid_and_attendance_income: {2026-07: 200}
+        medicaid_ltss_cost_of_care: {2026-07: 1_000}
+      ny_entry_resets_aug:
+        # R3 P1 #1: July-only entry flag passes July ($1,000 <= $1,836 MNIL) and resets in August (chronic NAMI $950 > $500 -> false).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true, 2026-08: true}
+        ny_medicaid_ltss_is_entry_or_temporary_stay: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_000, 2026-08: 1_000}
+        medicaid_ltss_cost_of_care: {2026-07: 500, 2026-08: 500}
+      ny_temp_couple_sp1_pass:
+        # R3 P1 #7 (GIS 26 MA/05): Temporary community-budget couple with $2,400 combined income and $30k assets passes $2,489 MNIL & $44,796 resources -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        ny_medicaid_ltss_is_entry_or_temporary_stay: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_200}
+        medicaid_ltss_countable_resources: {2026-07: 15_000}
+      ny_temp_couple_sp2_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        ny_medicaid_ltss_is_entry_or_temporary_stay: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_200}
+        medicaid_ltss_countable_resources: {2026-07: 15_000}
+      ny_acute_6mo_120_fail:
+        # R3 P1 #8 (18 NYCRR § 360-4.8(c)(2)(i)): Acute inpatient entry with $100/mo excess requires $600 over 6 months -> $120 bill fails.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true}
+        ny_medicaid_ltss_is_entry_or_temporary_stay: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_956}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 120}
+      ny_acute_6mo_600_pass:
+        # Same acute inpatient entry with $600 bill satisfies 6-month $600 spenddown -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true}
+        ny_medicaid_ltss_is_entry_or_temporary_stay: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_956}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 600}
+      ny_refusal_bill_avail_pass:
+        # R3 P1 #9 (03 OMM/ADM-1 p. 10): Verified spousal refusal excludes $200k CS assets -> $0 excess resources -> $50 bill stays available for NAMI ($8,100 - $50 PNA = $8,050 <= $8,000 + $50 -> true).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        medicaid_ltss_community_spouse_refusal_exception: {2026-07: true}
+        medicaid_ltss_countable_resources: {2026-07: 0}
+        medicaid_ltss_community_spouse_countable_resources: {2026-07: 200_000}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 8_100}
+        medicaid_ltss_cost_of_care: {2026-07: 8_000}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 50}
+      ny_fac_bill_both_pass:
+        # R3 P1 #9 (91 ADM-17 p. 9): $200 excess resources + $950 NAMI satisfied by single $8,000 facility care bill -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_countable_resources: {2026-07: 33_238}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_000}
+        medicaid_ltss_cost_of_care: {2026-07: 8_000}
+      ny_ssi_elig_55_pna_pass:
+        # R3 P1 #10 (N.Y. SSL § 366(2)(a)(10)): Eligible for SSI/SSP before payment -> $55 PNA -> $8,055 - $55 = $8,000 <= $8,000 -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        ny_medicaid_ltss_is_ssi_or_ssp_eligible: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 8_055}
+        medicaid_ltss_cost_of_care: {2026-07: 8_000}
+      ny_va_red_30_no_floor_fail:
+        # R3 P1 #10 (18 NYCRR § 360-4.9(a)(1)): $30 reduced VA pension sets PNA to $30 (NOT floored at $50) -> $8,040 - $30 = $8,010 > $8,000 -> false.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 8_040}
+        ny_medicaid_ltss_reduced_va_pension_income: {2026-07: 30}
+        medicaid_ltss_cost_of_care: {2026-07: 8_000}
+      ny_ord_ssi_not_excl_fail:
+        # R3 P1 #11: Ordinary medicaid_ltss_ssi_income ($30) gives $55 PNA but is NOT excluded as temporary continuation -> $8,080 - $55 = $8,025 > $8,000 -> false.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 8_080}
+        medicaid_ltss_ssi_income: {2026-07: 30}
+        medicaid_ltss_cost_of_care: {2026-07: 8_000}
+    marital_units:
+      m1: {members: [ca_csma_flat_pass]}
+      m2: {members: [ca_ther_wages_pass]}
+      m3: {members: [ca_pre_round_prem_pass]}
+      m4: {members: [ca_post_round_bill_fail]}
+      m5: {members: [ca_maint_ov_resets_aug]}
+      m6: {members: [ca_temp_ssi_pass]}
+      m7: {members: [ca_va_aa_single_90cap_fail]}
+      m8: {members: [ny_entry_resets_aug]}
+      m9: {members: [ny_temp_couple_sp1_pass, ny_temp_couple_sp2_pass]}
+      m10: {members: [ny_acute_6mo_120_fail]}
+      m11: {members: [ny_acute_6mo_600_pass]}
+      m12: {members: [ny_refusal_bill_avail_pass]}
+      m13: {members: [ny_fac_bill_both_pass]}
+      m14: {members: [ny_ssi_elig_55_pna_pass]}
+      m15: {members: [ny_va_red_30_no_floor_fail]}
+      m16: {members: [ny_ord_ssi_not_excl_fail]}
+    households:
+      h1: {members: [ca_csma_flat_pass], state_code: {2026: CA}}
+      h2: {members: [ca_ther_wages_pass], state_code: {2026: CA}}
+      h3: {members: [ca_pre_round_prem_pass], state_code: {2026: CA}}
+      h4: {members: [ca_post_round_bill_fail], state_code: {2026: CA}}
+      h5: {members: [ca_maint_ov_resets_aug], state_code: {2026: CA}}
+      h6: {members: [ca_temp_ssi_pass], state_code: {2026: CA}}
+      h7: {members: [ca_va_aa_single_90cap_fail], state_code: {2026: CA}}
+      h8: {members: [ny_entry_resets_aug], state_code: {2026: NY}}
+      h9: {members: [ny_temp_couple_sp1_pass, ny_temp_couple_sp2_pass], state_code: {2026: NY}}
+      h10: {members: [ny_acute_6mo_120_fail], state_code: {2026: NY}}
+      h11: {members: [ny_acute_6mo_600_pass], state_code: {2026: NY}}
+      h12: {members: [ny_refusal_bill_avail_pass], state_code: {2026: NY}}
+      h13: {members: [ny_fac_bill_both_pass], state_code: {2026: NY}}
+      h14: {members: [ny_ssi_elig_55_pna_pass], state_code: {2026: NY}}
+      h15: {members: [ny_va_red_30_no_floor_fail], state_code: {2026: NY}}
+      h16: {members: [ny_ord_ssi_not_excl_fail], state_code: {2026: NY}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-07: [true, true, true, false, true, true, false, true, true, true, false, true, true, true, true, false, false]
+      2026-08: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+
+- name: Batch 16 Round-2/3 DC fixed 6-month cycles, explicit anchor carry, couple special-income, single couple disregards, interest/state-aid exclusions, and section 1619(b) exemption
+  input:
+    people:
+      dc_no_roll_jul_fail:
+        # R3 P1 #12: Jan-Jun cycle satisfied by $12,858.60 paid bill in Jun; Jul starts fresh 6-month cycle (6 % 6 = 0) and must NOT reuse Jun bill -> Jun true, Jul false.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting:
+          2026-01: INSTITUTIONAL
+          2026-02: INSTITUTIONAL
+          2026-03: INSTITUTIONAL
+          2026-04: INSTITUTIONAL
+          2026-05: INSTITUTIONAL
+          2026-06: INSTITUTIONAL
+          2026-07: INSTITUTIONAL
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-02: NONE, 2026-03: NONE, 2026-04: NONE, 2026-05: NONE, 2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1, 2026-03: 1, 2026-04: 1, 2026-05: 1, 2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 3_020, 2026-02: 3_020, 2026-03: 3_020, 2026-04: 3_020, 2026-05: 3_020, 2026-06: 3_020, 2026-07: 3_020}
+        medicaid_ltss_medically_needy_expenses: {2026-06: 12_858.60}
+      dc_anchor_jul_carries_aug_pass:
+        # R3 P1 #12: Explicit Jul start offset=0 carries into Aug as offset=1 so Jul's $858.60 bill stays in the Jul-Dec budget -> Jul true, Aug true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1, 2026-08: 1}
+        dc_medicaid_ltss_spenddown_budget_start_offset: {2026-07: 0}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_020, 2026-07: 3_020, 2026-08: 3_020}
+        medicaid_ltss_cost_of_care: {2026-06: 2_000, 2026-07: 2_000, 2026-08: 2_000}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 858.60}
+      dc_couple_sil_sp1_pass:
+        # R3 P1 #13: Two institutionalized spouses with $1,200 gross each and $2,500 assets each qualify under SPECIAL_INCOME ($1,200 <= $2,982; $5,000 <= $6,000) without spenddown bills -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_200}
+        medicaid_ltss_countable_resources: {2026-07: 2_500}
+      dc_couple_sil_sp2_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_200}
+        medicaid_ltss_countable_resources: {2026-07: 2_500}
+      dc_couple_one_20_sp1_fail:
+        # R3 P1 #14 / R4 P1 #15: Couple with $6,380 + $20 unearned owes ($6,400 - $20 - $902) * 6 = $32,868 combined
+        # (ONE $20 disregard; separate sp1 owes $33,018.60) -> $32,800 bill fails sp1 (sp2 passes separately at $20 <= $856.90).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 6_380}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 32_800}
+      dc_couple_one_20_sp2_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 20}
+      dc_int_excl_pass:
+        # R3 P1 #16: $3,020 gross incl. $10 qualifying bank interest -> $2,990 countable -> $12,798.60 6-mo excess <= $12,000 care + $800 bill -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_020}
+        medicaid_ltss_interest_income: {2026-07: 10}
+        medicaid_ltss_countable_interest_and_dividend_income: {2026-07: 0}
+        medicaid_ltss_cost_of_care: {2026-07: 2_000}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 800}
+      dc_state_nb_excl_pass:
+        # R3 P1 #16: $3,020 gross incl. $10 state-funded needs-based assistance -> $12,798.60 <= $12,800 -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_020}
+        medicaid_ltss_state_local_needs_based_assistance: {2026-07: 10}
+        medicaid_ltss_cost_of_care: {2026-07: 2_000}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 800}
+      dc_1619b_exempt_pass:
+        # R3 P1 #17 (42 U.S.C. § 1382h(b)): Blind worker with $3,300 pay, $2,000 resources, and SSA-confirmed § 1619(b) status is categorically exempt without spenddown bill -> true.
+        age: {2026: 45}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 3_300}
+        medicaid_ltss_countable_resources: {2026-07: 2_000}
+        medicaid_ltss_has_section_1619b_ssi_status: {2026-07: true}
+      dc_fed_ni_pass:
+        # Federal non-income exclusion ($3,082 - $100 = $2,982 -> SPECIAL_INCOME true).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_082}
+        medicaid_ltss_excluded_non_income: {2026-07: 100}
+      dc_irreg_pass:
+        # Quarterly irregular unearned exclusion ($3,020 - $10 -> $12,798.60 <= $12,800 -> true).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_020}
+        medicaid_ltss_infrequent_or_irregular_unearned_income: {2026-07: 10}
+        medicaid_ltss_cost_of_care: {2026-07: 2_000}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 800}
+      dc_cash_ssi_exempt_pass:
+        # Cash SSI categorical exemption (29 DCMR §§ 9801.2, 9802.2).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 5_000}
+        medicaid_ltss_ssi_income: {2026-07: 50}
+        medicaid_ltss_countable_resources: {2026-07: 10_000}
+    marital_units:
+      m1: {members: [dc_no_roll_jul_fail]}
+      m2: {members: [dc_anchor_jul_carries_aug_pass]}
+      m3: {members: [dc_couple_sil_sp1_pass, dc_couple_sil_sp2_pass]}
+      m4: {members: [dc_couple_one_20_sp1_fail, dc_couple_one_20_sp2_fail]}
+      m5: {members: [dc_int_excl_pass]}
+      m6: {members: [dc_state_nb_excl_pass]}
+      m7: {members: [dc_1619b_exempt_pass]}
+      m8: {members: [dc_fed_ni_pass]}
+      m9: {members: [dc_irreg_pass]}
+      m10: {members: [dc_cash_ssi_exempt_pass]}
+    households:
+      h1: {members: [dc_no_roll_jul_fail], state_code: {2026: DC}}
+      h2: {members: [dc_anchor_jul_carries_aug_pass], state_code: {2026: DC}}
+      h3: {members: [dc_couple_sil_sp1_pass, dc_couple_sil_sp2_pass], state_code: {2026: DC}}
+      h4: {members: [dc_couple_one_20_sp1_fail, dc_couple_one_20_sp2_fail], state_code: {2026: DC}}
+      h5: {members: [dc_int_excl_pass], state_code: {2026: DC}}
+      h6: {members: [dc_state_nb_excl_pass], state_code: {2026: DC}}
+      h7: {members: [dc_1619b_exempt_pass], state_code: {2026: DC}}
+      h8: {members: [dc_fed_ni_pass], state_code: {2026: DC}}
+      h9: {members: [dc_irreg_pass], state_code: {2026: DC}}
+      h10: {members: [dc_cash_ssi_exempt_pass], state_code: {2026: DC}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-06: [true, false, false, false, false, false, false, false, false, false, false, false]
+      2026-07: [false, true, true, true, false, true, true, true, true, true, true, true]
+      2026-08: [false, true, false, false, false, false, false, false, false, false, false, false]
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-07: [false, true, true, true, false, true, true, true, true, true, true, true]
+
+- name: Batch 16 Round-4 CA admission-month VA A&A, NY refusal/cent-CSRA/bill-exhaustion/temp-SSI PNA, and DC cross-year/same-room/nonblind-1619(b)
+  input:
+    people:
+      ca_adm_va_aa_pass:
+        # R4 P1 #6 (DHCS Art. 10J): Admission-month $600 maintenance need exempts $200 VA A&A in full -> $400 SOC <= $450 care -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_200}
+        medicaid_ltss_va_aid_and_attendance_income: {2026-07: 200}
+        ca_medicaid_ltss_is_admission_month: {2026-07: true}
+        ca_medicaid_ltss_maintenance_need_allowance: {2026-07: 600}
+        medicaid_ltss_cost_of_care: {2026-07: 450}
+      ny_refusal_zero_ord_excess_pass:
+        # R4 P1 #9a: $33,088 own + $74,770 CS - $74,820 CSRA - $33,038 limit = $0 ordinary excess -> flagging refusal consumes $0 bills -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        medicaid_ltss_community_spouse_refusal_exception: {2026-07: true}
+        medicaid_ltss_countable_resources: {2026-07: 33_088}
+        medicaid_ltss_community_spouse_countable_resources: {2026-07: 74_770}
+        medicaid_ltss_csra: {2026-07: 74_820}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 8_050}
+        medicaid_ltss_cost_of_care: {2026-07: 8_000}
+      ny_cent_csra_nami_pass:
+        # R4 P1 #9b: Exact-cent $150,000.05 CSRA preserved in NAMI -> $0 excess -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 300_000.10}
+        medicaid_ltss_countable_resources: {2026-07: 33_038}
+        medicaid_ltss_community_spouse_countable_resources: {2026-07: 150_000.05}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 8_050}
+        medicaid_ltss_cost_of_care: {2026-07: 8_000}
+      ny_bill_exhaust_short_1_fail:
+        # R4 P2 #5: $1,000 bill clears $1,000 excess resources ($34,038 -> $33,038 pass) leaving NAMI $8,001 > $8,000 care -> income false.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_countable_resources: {2026-07: 34_038}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 1_000}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 8_051}
+        medicaid_ltss_cost_of_care: {2026-07: 8_000}
+      ny_temp_ssi_55_pna_pass:
+        # R4 P1 #11 (N.Y. SSL § 366(2)(a)(10)): $30 temporary SSI triggers $55 Article 28 PNA -> $8,085 - $30 - $55 = $8,000 <= $8,000 -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 8_085}
+        ny_medicaid_ltss_temporary_ssi_continuation_income: {2026-07: 30}
+        medicaid_ltss_cost_of_care: {2026-07: 8_000}
+      dc_xyear_2025_mnil_fail:
+        # R4 P1 #12: Dec 2025-May 2026 uses Dec 2025 MNIL $837.43 ($2,162.57) + 5 * $2,143.10 = $12,878.07 -> $12,858.60 fails.
+        age: {2025: 75, 2026: 75}
+        is_ssi_aged_blind_disabled: {2025: true, 2026: true}
+        medicaid_ltss_setting: {2025-12: INSTITUTIONAL, 2026-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2025-12: NONE, 2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2025-12: 1, 2026-01: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2025-12: 3_020, 2026-01: 3_020}
+        medicaid_ltss_medically_needy_expenses: {2026-01: 12_858.60}
+      dc_xyear_2025_mnil_pass:
+        # R4 P1 #12: Period-exact $12,878.07 passes.
+        age: {2025: 75, 2026: 75}
+        is_ssi_aged_blind_disabled: {2025: true, 2026: true}
+        medicaid_ltss_setting: {2025-12: INSTITUTIONAL, 2026-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2025-12: NONE, 2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2025-12: 1, 2026-01: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2025-12: 3_020, 2026-01: 3_020}
+        medicaid_ltss_medically_needy_expenses: {2026-01: 12_878.07}
+      dc_sameroom_inc_sp1_pass:
+        # R4 P1 #15 (SPA DC-22-0014 p. 10): Separate spenddown $13,938.60 <= $15,600 care beats combined $32,868 > $31,200 -> true.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 3_200}
+        medicaid_ltss_cost_of_care: {2026-01: 2_600}
+      dc_sameroom_inc_sp2_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 3_200}
+        medicaid_ltss_cost_of_care: {2026-01: 2_600}
+      dc_nonblind_1619b_pass:
+        # R4 P1 #17 (42 U.S.C. § 1382h(b)): 45yo nonblind disabled worker with $3,300 earnings and confirmed § 1619(b) -> true.
+        age: {2026: 45}
+        is_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-01: 3_300}
+        medicaid_ltss_countable_resources: {2026-01: 2_000}
+        medicaid_ltss_has_section_1619b_ssi_status: {2026-01: true}
+    marital_units:
+      m1: {members: [ca_adm_va_aa_pass]}
+      m2: {members: [ny_refusal_zero_ord_excess_pass]}
+      m3: {members: [ny_cent_csra_nami_pass]}
+      m4: {members: [ny_bill_exhaust_short_1_fail]}
+      m5: {members: [ny_temp_ssi_55_pna_pass]}
+      m6: {members: [dc_xyear_2025_mnil_fail]}
+      m7: {members: [dc_xyear_2025_mnil_pass]}
+      m8: {members: [dc_sameroom_inc_sp1_pass, dc_sameroom_inc_sp2_pass]}
+      m9: {members: [dc_nonblind_1619b_pass]}
+    households:
+      h1: {members: [ca_adm_va_aa_pass], state_code: {2026: CA}}
+      h2: {members: [ny_refusal_zero_ord_excess_pass], state_code: {2026: NY}}
+      h3: {members: [ny_cent_csra_nami_pass], state_code: {2026: NY}}
+      h4: {members: [ny_bill_exhaust_short_1_fail], state_code: {2026: NY}}
+      h5: {members: [ny_temp_ssi_55_pna_pass], state_code: {2026: NY}}
+      h6: {members: [dc_xyear_2025_mnil_fail], state_code: {2025: DC, 2026: DC}}
+      h7: {members: [dc_xyear_2025_mnil_pass], state_code: {2025: DC, 2026: DC}}
+      h8: {members: [dc_sameroom_inc_sp1_pass, dc_sameroom_inc_sp2_pass], state_code: {2026: DC}}
+      h9: {members: [dc_nonblind_1619b_pass], state_code: {2026: DC}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-01: [false, false, false, false, false, false, true, true, true, true]
+      2026-07: [true, true, true, false, true, false, false, false, false, false]
+    medicaid_ltss_csra_resource_eligible:
+      2026-07: [true, true, true, true, true, false, false, false, false, false]
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-01: [false, false, false, false, false, false, true, true, true, true]
+      2026-07: [true, true, true, false, true, false, false, false, false, false]
+
+- name: Batch 16 Round-5 CA application-date CSRA & admission-month VA A&A, NY whole-unit couple/ext-spouse cents/pre-MCCA bills/acute 6-mo & $50 PNA, and DC coherent couple election
+  input:
+    people:
+      ca_r5_cont_csra_0_fail:
+        # CA #4 cont: first-stay snapshot alone gives $0 CSRA and fails continuing resource test.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 150_000}
+        medicaid_ltss_countable_resources: {2026-07: 140_000}
+        medicaid_ltss_csra_resources_awaiting_transfer: {2026-07: 20_000}
+      ca_r5_init_app_csra_pass:
+        # CA #4 init: $150k first-stay snapshot does NOT override $130k+$160k application-month resources -> CSRA $162,660 -> $127,340 <= $130k PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 150_000}
+        medicaid_ltss_countable_resources: {2026-07: 130_000}
+        medicaid_ltss_community_spouse_countable_resources: {2026-07: 160_000}
+      ca_r5_adm_day1_pass:
+        # CA #6a: First-day admission with $35 PNA exempts $200 A&A in full -> $965 SOC <= $1,000 care PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_200}
+        medicaid_ltss_va_aid_and_attendance_income: {2026-07: 200}
+        ca_medicaid_ltss_is_admission_month: {2026-07: true}
+        medicaid_ltss_cost_of_care: {2026-07: 1_000}
+      ca_r5_cont_home_upkeep_fail:
+        # CA #6b: Continuing veteran with $35 + $209 home upkeep remains subject to $90 A&A cap -> $866 SOC > $800 care FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_200}
+        medicaid_ltss_va_aid_and_attendance_income: {2026-07: 200}
+        ca_medicaid_ltss_maintenance_need_allowance: {2026-07: 244}
+        medicaid_ltss_cost_of_care: {2026-07: 800}
+      ny_r5_whole_unit_40k_s1:
+        # NY whole-unit couple resources $40,000 on both rows -> $40,000 <= $44,796 BOTH PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        ny_medicaid_ltss_is_entry_or_temporary_stay: {2026-07: true}
+        medicaid_ltss_countable_resources: {2026-07: 40_000}
+      ny_r5_whole_unit_40k_s2:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        ny_medicaid_ltss_is_entry_or_temporary_stay: {2026-07: true}
+        medicaid_ltss_countable_resources: {2026-07: 40_000}
+      ny_r5_ext_sp_cents_pass:
+        # NY #9: External spouse $150,000.01 vs $300,000.02 snapshot preserves exact cents in both resource gate and NAMI -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        medicaid_ltss_countable_resources: {2026-07: 33_038}
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: {2026-07: 150_000.01}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 300_000.02}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 8_050}
+        medicaid_ltss_cost_of_care: {2026-07: 8_000}
+      ny_r5_pre_mcca_bills_pass:
+        # NY pre-MCCA resource gate applies $1,000 qualifying bills ($34,038 - $1,000 = $33,038) -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        ny_medicaid_ltss_first_institutionalized_before_sept_30_1989: {2026-07: true}
+        medicaid_ltss_countable_resources: {2026-07: 34_038}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 1_000}
+      ny_r5_acute_6m_pass:
+        # NY acute inpatient 6-month spenddown: $100/mo excess cleared by $600 July bill covers both July and August.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true, 2026-08: true}
+        ny_medicaid_ltss_is_entry_or_temporary_stay: {2026-07: true, 2026-08: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_956, 2026-08: 1_956}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 600}
+      ny_r5_acute_hosp_50pna_fail:
+        # NY acute hospital permanent absence receives $50 PNA (not $55): $30 ordinary SSI + $25 wages -> $5 NAMI -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true}
+        medicaid_ltss_ssi_income: {2026-07: 30}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 30}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 25}
+      dc_r5_coherent_s1_fail:
+        # DC #15 (SPA DC-22-0014 p. 10): coherent election never mixes combined income with separate resources -> s1 FAIL, s2 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 6_380}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 32_868}
+        medicaid_ltss_individual_countable_resources: {2026-07: 3_500}
+      dc_r5_coherent_s2_pass:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 20}
+        medicaid_ltss_individual_countable_resources: {2026-07: 3_500}
+    marital_units:
+      m1: {members: [ca_r5_cont_csra_0_fail]}
+      m2: {members: [ca_r5_init_app_csra_pass]}
+      m3: {members: [ca_r5_adm_day1_pass]}
+      m4: {members: [ca_r5_cont_home_upkeep_fail]}
+      m5: {members: [ny_r5_whole_unit_40k_s1, ny_r5_whole_unit_40k_s2]}
+      m6: {members: [ny_r5_ext_sp_cents_pass]}
+      m7: {members: [ny_r5_pre_mcca_bills_pass]}
+      m8: {members: [ny_r5_acute_6m_pass]}
+      m9: {members: [ny_r5_acute_hosp_50pna_fail]}
+      m10: {members: [dc_r5_coherent_s1_fail, dc_r5_coherent_s2_pass]}
+    households:
+      h_ca:
+        members: [ca_r5_cont_csra_0_fail, ca_r5_init_app_csra_pass, ca_r5_adm_day1_pass, ca_r5_cont_home_upkeep_fail]
+        state_code: {2026: CA}
+      h_ny:
+        members: [ny_r5_whole_unit_40k_s1, ny_r5_whole_unit_40k_s2, ny_r5_ext_sp_cents_pass, ny_r5_pre_mcca_bills_pass, ny_r5_acute_6m_pass, ny_r5_acute_hosp_50pna_fail]
+        state_code: {2026: NY}
+      h_dc:
+        members: [dc_r5_coherent_s1_fail, dc_r5_coherent_s2_pass]
+        state_code: {2026: DC}
+  output:
+    medicaid_ltss_csra:
+      2026-07: [0, 162_660, 0, 0, 0, 0, 150_000.01, 0, 0, 0, 0, 0]
+    medicaid_ltss_csra_resource_eligible:
+      2026-07: [false, true, true, true, true, true, true, true, true, true, true, true]
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-07: [false, true, true, false, true, true, true, true, true, false, false, true]
+      2026-08: [false, false, false, false, false, false, false, false, true, false, false, false]
+
+- name: Batch 16 Round-6 NY mixed whole-unit/external-spouse isolation, NY acute resource-bill and couple prior-month spenddown, DC coherent MN/Special-Income election, and CA temporary-stay A&A disregard
+  period: 2026
+  input:
+    people:
+      ny_r6_mixed_45k_s1_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        ny_medicaid_ltss_is_entry_or_temporary_stay: {2026-07: true}
+        medicaid_ltss_countable_resources: {2026-07: 45_000}
+      ny_r6_mixed_45k_s2_fail:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        ny_medicaid_ltss_is_entry_or_temporary_stay: {2026-07: true}
+        medicaid_ltss_countable_resources: {2026-07: 45_000}
+      ny_r6_mixed_ext_sp_150000_02_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 300_000.02}
+        medicaid_ltss_countable_resources: {2026-07: 33_038}
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: {2026-07: 150_000.02}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 8_050}
+        medicaid_ltss_cost_of_care: {2026-07: 8_000}
+      ny_r6_acute_res_bill_reuse_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true, 2026-08: true}
+        ny_medicaid_ltss_is_entry_or_temporary_stay: {2026-07: true, 2026-08: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_956, 2026-08: 1_956}
+        medicaid_ltss_individual_countable_resources: {2026-07: 33_538, 2026-08: 33_038}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 600}
+      ny_r6_acute_cpl_s1_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2, 2026-08: 2}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true, 2026-08: true}
+        ny_medicaid_ltss_is_entry_or_temporary_stay: {2026-07: true, 2026-08: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_304.50, 2026-08: 1_304.50}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 500}
+      ny_r6_acute_cpl_s2_fail:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2, 2026-08: 2}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true, 2026-08: true}
+        ny_medicaid_ltss_is_entry_or_temporary_stay: {2026-07: true, 2026-08: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_304.50, 2026-08: 1_304.50}
+      dc_r6_mn_both_fail_s1:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 4_500}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 12_739}
+      dc_r6_mn_both_fail_s2:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 5_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_500}
+      dc_r6_si_coherent_s1_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 4_500}
+      dc_r6_si_coherent_s2_pass:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_500}
+      ca_r6_direct_sp_override_and_temp_aa_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true, 2026-08: false}
+        medicaid_ltss_community_spouse_countable_resources: {2026-07: 10_000}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 1_200}
+        medicaid_ltss_va_aid_and_attendance_income: {2026-08: 200}
+        ca_medicaid_ltss_maintenance_need_allowance: {2026-08: 244}
+        ca_medicaid_ltss_is_temporary_stay_without_full_calendar_month: {2026-08: true}
+        medicaid_ltss_cost_of_care: {2026-08: 756}
+      ca_r6_perm_aa_cap_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 1_200}
+        medicaid_ltss_va_aid_and_attendance_income: {2026-08: 200}
+        ca_medicaid_ltss_maintenance_need_allowance: {2026-08: 244}
+        medicaid_ltss_cost_of_care: {2026-08: 756}
+    marital_units:
+      m1: {members: [ny_r6_mixed_45k_s1_fail, ny_r6_mixed_45k_s2_fail]}
+      m2: {members: [ny_r6_mixed_ext_sp_150000_02_fail]}
+      m3: {members: [ny_r6_acute_res_bill_reuse_fail]}
+      m4: {members: [ny_r6_acute_cpl_s1_fail, ny_r6_acute_cpl_s2_fail]}
+      m5: {members: [dc_r6_mn_both_fail_s1, dc_r6_mn_both_fail_s2]}
+      m6: {members: [dc_r6_si_coherent_s1_fail, dc_r6_si_coherent_s2_pass]}
+      m7: {members: [ca_r6_direct_sp_override_and_temp_aa_pass]}
+      m8: {members: [ca_r6_perm_aa_cap_fail]}
+    households:
+      h_ny:
+        members: [ny_r6_mixed_45k_s1_fail, ny_r6_mixed_45k_s2_fail, ny_r6_mixed_ext_sp_150000_02_fail, ny_r6_acute_res_bill_reuse_fail, ny_r6_acute_cpl_s1_fail, ny_r6_acute_cpl_s2_fail]
+        state_code: {2026: NY}
+      h_dc:
+        members: [dc_r6_mn_both_fail_s1, dc_r6_mn_both_fail_s2, dc_r6_si_coherent_s1_fail, dc_r6_si_coherent_s2_pass]
+        state_code: {2026: DC}
+      h_ca:
+        members: [ca_r6_direct_sp_override_and_temp_aa_pass, ca_r6_perm_aa_cap_fail]
+        state_code: {2026: CA}
+  output:
+    medicaid_ltss_csra_resource_eligible:
+      2026-07: [false, false, true, true, true, true, false, true, false, true, true, false]
+    is_medicaid_ltss_income_eligible:
+      2026-07: [true, true, false, false, false, false, true, false, true, true, true, false]
+      2026-08: [false, false, false, false, false, false, false, false, false, false, true, false]
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-07: [false, false, false, false, false, false, false, false, false, true, true, false]
+      2026-08: [false, false, false, false, false, false, false, false, false, false, true, false]

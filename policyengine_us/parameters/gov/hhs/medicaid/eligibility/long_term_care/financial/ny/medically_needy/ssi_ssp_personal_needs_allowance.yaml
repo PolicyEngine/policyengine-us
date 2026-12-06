@@ -1,0 +1,10 @@
+description: New York statutory monthly personal needs allowance for SSI/SSP-category residents in Article 28 residential health care facilities.
+values:
+  2026-01-01: 55
+metadata:
+  unit: currency-USD
+  period: month
+  label: New York Medicaid LTSS Article 28 SSI/SSP personal needs allowance
+  reference:
+    - title: N.Y. Soc. Serv. Law § 366(2)(a)(10)
+      href: https://www.nysenate.gov/legislation/laws/SOS/366
