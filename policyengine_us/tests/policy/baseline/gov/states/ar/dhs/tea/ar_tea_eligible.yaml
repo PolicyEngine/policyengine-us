@@ -98,3 +98,34 @@
         is_demographic_tanf_eligible: true
   output:
     ar_tea_eligible: false
+
+- name: A family whose only child receives SSI is ineligible for TEA.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 35, own_children_in_household: 1}
+      child: {age: 10, receives_ssi: true}
+    spm_units: &parent_child_unit
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households: &parent_child_home
+      home: {members: [parent, child], state_code: AR}
+  output:
+    # One child minus one SSI child leaves zero qualifying children and a $0 grant.
+    ar_tea_eligible: false
+    ar_tea: 0
+
+- name: A family whose members all receive SSI is ineligible for TEA.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 35, receives_ssi: true, tanf_gross_unearned_income: 600}
+      child: {age: 10, receives_ssi: true}
+    spm_units: *parent_child_unit
+    households: *parent_child_home
+  output:
+    # Two members minus two SSI recipients leaves zero members and a $0 grant.
+    # Disregard the parent's $600, leaving $0 of countable income.
+    ar_tea_eligible: false
+    ar_tea_countable_income: 0
+    ar_tea_maximum_benefit: 0
+    ar_tea: 0
