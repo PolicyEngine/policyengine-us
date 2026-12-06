@@ -229,15 +229,22 @@ def _is_valid_ltci_axis(ax, n_people):
 def _install_ltci_multidim_hook():
     from policyengine_core.simulations.simulation_builder import SimulationBuilder
 
+    from contextvars import ContextVar as _CSRA_CV
+
+    _IN_CSRA_BUILD = _CSRA_CV("_ltss_in_csra_build", default=False)
+    _IN_CSRA_CALC = _CSRA_CV("_ltss_in_csra_calc", default=False)
+
     orig_build = SimulationBuilder.build_from_entities
     if not getattr(orig_build, "_clears_ltci_multidim", False):
 
         @wraps(orig_build)
         def wrapped_build_from_entities(self, *args, **kwargs):
             raw_input = args[1] if len(args) > 1 else kwargs.get("input_dict")
+            tok_b = _IN_CSRA_BUILD.set(True)
             try:
                 sim = orig_build(self, *args, **kwargs)
             finally:
+                _IN_CSRA_BUILD.reset(tok_b)
                 _PENDING_LTCI_MULTIDIM.set(None)
             if sim is not None and isinstance(raw_input, dict):
                 try:
@@ -266,19 +273,19 @@ def _install_ltci_multidim_hook():
                 and getattr(self.variable, "name", None) == "medicaid_ltss_csra"
             ):
                 sim_g = getattr(self, "simulation", None)
+                from policyengine_core import periods as pe_periods
+
+                p_key = (
+                    pe_periods.period(period)
+                    if not isinstance(period, pe_periods.Period)
+                    else period
+                )
                 rcache = (
                     getattr(sim_g, "_ltss_csra_resolved_cache", None)
                     if sim_g is not None
                     else None
                 )
                 if isinstance(rcache, dict) and rcache:
-                    from policyengine_core import periods as pe_periods
-
-                    p_key = (
-                        pe_periods.period(period)
-                        if not isinstance(period, pe_periods.Period)
-                        else period
-                    )
                     entry = rcache.get((id(self), branch_name, p_key))
                     if entry is not None:
                         cached_epoch, cached_branch, cached_arr = entry
@@ -293,6 +300,38 @@ def _install_ltci_multidim_hook():
                         if cached_epoch == cur_epoch and cur_branch == cached_branch:
                             return cached_arr
                         rcache.pop((id(self), branch_name, p_key), None)
+                if (
+                    not _IN_CSRA_CALC.get()
+                    and not _IN_CSRA_BUILD.get()
+                    and sim_g is not None
+                    and getattr(sim_g, "branch_name", "default") == branch_name
+                ):
+                    raw_arr = orig_get_array(self, p_key, branch_name=branch_name)
+                    if raw_arr is not None:
+                        try:
+                            exp_h = sim_g.get_holder(
+                                "medicaid_ltss_csra_explicit_input_marker"
+                            )
+                            exp_arr = (
+                                orig_get_array(exp_h, p_key, branch_name=branch_name)
+                                if exp_h is not None
+                                else None
+                            )
+                            if exp_arr is not None:
+                                import numpy as _np_ga
+
+                                exp_b = _np_ga.asarray(exp_arr, dtype=bool)
+                                if _np_ga.any(exp_b) and not _np_ga.all(exp_b):
+                                    tok_g = _IN_CSRA_CALC.set(True)
+                                    try:
+                                        return sim_g.calculate(
+                                            "medicaid_ltss_csra", p_key
+                                        )
+                                    finally:
+                                        _IN_CSRA_CALC.reset(tok_g)
+                        except Exception:
+                            pass
+                    return raw_arr
             return orig_get_array(self, period, branch_name=branch_name)
 
         wrapped_get_array._ltss_csra_resolved_cache = True
@@ -344,6 +383,25 @@ def _install_ltci_multidim_hook():
         def wrapped_h_set_input(self, period, array, branch_name="default"):
             res = orig_h_set_input(self, period, array, branch_name=branch_name)
             if getattr(self.variable, "name", None) == "medicaid_ltss_csra":
+                if not _IN_CSRA_BUILD.get():
+                    try:
+                        sim_s = getattr(self, "simulation", None)
+                        exp_h_s = (
+                            sim_s.get_holder("medicaid_ltss_csra_explicit_input_marker")
+                            if sim_s is not None
+                            else None
+                        )
+                        if exp_h_s is not None and not exp_h_s.variable.is_neutralized:
+                            import numpy as _np_set
+
+                            orig_h_set_input(
+                                exp_h_s,
+                                period,
+                                _np_set.ones(self.population.count, dtype=bool),
+                                branch_name=branch_name,
+                            )
+                    except Exception:
+                        pass
                 _invalidate_csra_sim_caches(self, branch_name=branch_name)
             return res
 
@@ -357,7 +415,20 @@ def _install_ltci_multidim_hook():
         def wrapped_h_del(self, period=None, *args, **kwargs):
             res = orig_h_del(self, period, *args, **kwargs)
             if getattr(self.variable, "name", None) == "medicaid_ltss_csra":
-                bn_d = kwargs.get("branch_name", "default")
+                bn_d = (
+                    args[0] if len(args) >= 1 else kwargs.get("branch_name", "default")
+                )
+                try:
+                    sim_d = getattr(self, "simulation", None)
+                    exp_h_d = (
+                        sim_d.get_holder("medicaid_ltss_csra_explicit_input_marker")
+                        if sim_d is not None
+                        else None
+                    )
+                    if exp_h_d is not None:
+                        orig_h_del(exp_h_d, period, branch_name=bn_d)
+                except Exception:
+                    pass
                 _invalidate_csra_sim_caches(self, branch_name=bn_d)
             return res
 
@@ -365,6 +436,22 @@ def _install_ltci_multidim_hook():
         Holder.delete_arrays = wrapped_h_del
 
     from policyengine_core.simulations.simulation import Simulation as CoreSimClone
+
+    orig_sim_calc_priv = getattr(CoreSimClone, "_calculate", None)
+    if callable(orig_sim_calc_priv) and not getattr(
+        orig_sim_calc_priv, "_tracks_ltss_csra_calc", False
+    ):
+
+        @wraps(orig_sim_calc_priv)
+        def wrapped_sim_calc_priv(self, *args, **kwargs):
+            tok_c = _IN_CSRA_CALC.set(True)
+            try:
+                return orig_sim_calc_priv(self, *args, **kwargs)
+            finally:
+                _IN_CSRA_CALC.reset(tok_c)
+
+        wrapped_sim_calc_priv._tracks_ltss_csra_calc = True
+        CoreSimClone._calculate = wrapped_sim_calc_priv
 
     orig_sim_clone = CoreSimClone.clone
     if not getattr(orig_sim_clone, "_clones_ltss_csra_resolved_cache", False):
@@ -385,22 +472,36 @@ def _install_ltci_multidim_hook():
                 if src_h is not None and dst_h is not None:
                     src_hid = id(src_h)
                     dst_hid = id(dst_h)
+                    src_epoch = (
+                        getattr(self, "_input_epoch", None),
+                        getattr(self, "_inputs_set", None),
+                    )
                     dst_epoch = (
                         getattr(cloned, "_input_epoch", None),
                         getattr(cloned, "_inputs_set", None),
                     )
+                    bs_src = getattr(src_h, "_branch_storing", None)
                     bs_dst = getattr(dst_h, "_branch_storing", None)
-                    for (hid, bn_c, pk_c), (_, _, arr_c) in src_rc.items():
-                        if hid == src_hid:
-                            import numpy as _np_csra
+                    for (hid, bn_c, pk_c), (
+                        entry_epoch,
+                        entry_bs,
+                        arr_c,
+                    ) in src_rc.items():
+                        if hid != src_hid:
+                            continue
+                        if entry_epoch != src_epoch:
+                            continue
+                        if callable(bs_src) and bs_src(pk_c, bn_c) != entry_bs:
+                            continue
+                        import numpy as _np_csra
 
-                            arr_cp = _np_csra.array(arr_c, copy=True)
-                            arr_cp.setflags(write=False)
-                            new_rc[(dst_hid, bn_c, pk_c)] = (
-                                dst_epoch,
-                                bs_dst(pk_c, bn_c) if callable(bs_dst) else None,
-                                arr_cp,
-                            )
+                        arr_cp = _np_csra.array(arr_c, copy=True)
+                        arr_cp.setflags(write=False)
+                        new_rc[(dst_hid, bn_c, pk_c)] = (
+                            dst_epoch,
+                            bs_dst(pk_c, bn_c) if callable(bs_dst) else None,
+                            arr_cp,
+                        )
             cloned._ltss_csra_resolved_cache = new_rc
             return cloned
 
@@ -1810,6 +1911,37 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                             csra_ax_changed = True
                                             continue
                                     new_dim_c.append(ax_c)
+                                if not new_dim_c and dim_c:
+                                    # Every month in this CSRA axis dimension
+                                    # was shadowed by narrower fixed awards;
+                                    # keep a constant axis matching the first
+                                    # shadowed month's fixed value so Core
+                                    # preserves the requested dimension count
+                                    # without emitting an empty axes=[[]].
+                                    ax0 = dim_c[0]
+                                    ax0_idx = int(ax0.get("index", 0))
+                                    ax0_p = ax0.get("period") or default_period
+                                    try:
+                                        ax0_po = pe_periods.period(str(ax0_p))
+                                        m0_s = str(_ltci_period_months(ax0_po)[0])
+                                    except Exception:
+                                        m0_s = str(ax0_p)
+                                    pids_list = list(people.keys())
+                                    fix_v = 0.0
+                                    if 0 <= ax0_idx < len(pids_list):
+                                        p0_d = people[pids_list[ax0_idx]]
+                                        if isinstance(p0_d, dict):
+                                            vk_d = p0_d.get(var_key)
+                                            if isinstance(vk_d, dict) and m0_s in vk_d:
+                                                try:
+                                                    fix_v = float(vk_d[m0_s])
+                                                except Exception:
+                                                    fix_v = 0.0
+                                    ax_const = dict(ax0)
+                                    ax_const["period"] = m0_s
+                                    ax_const["min"] = fix_v
+                                    ax_const["max"] = fix_v
+                                    new_dim_c.append(ax_const)
                                 new_csra_axes.append(new_dim_c)
                             if csra_ax_changed:
                                 axes_list = new_csra_axes

@@ -13979,5 +13979,119 @@ def test_batch6_round47_regressions():
         sim_r58_warm.get_holder("medicaid_ltss_csra").get_array("2026-03")
     ) == pytest.approx([50_000.0, 250.0], abs=0.01)
 
-    del sim_r56_preg_rt, sim_r58_warm, sim_r58_wclone
+    # Round-59 P1 #1: Fully shadowed CSRA axis preserves count without IndexError.
+    sim_r59_shad = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {YEAR: 85},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_csra": {
+                        "2026-01": 45_000.0,
+                        "2026-02": 50_000.0,
+                    },
+                }
+            },
+            "marital_units": {"m1": {"members": ["p1"]}},
+            "households": {"h1": {"members": ["p1"], "state_code": {YEAR: "OK"}}},
+            "axes": [
+                [
+                    {
+                        "name": "medicaid_ltss_csra",
+                        "count": 2,
+                        "min": 10_000.0,
+                        "max": 90_000.0,
+                        "period": "month:2026-01:2",
+                    }
+                ]
+            ],
+        }
+    )
+    assert list(
+        sim_r59_shad.calculate("medicaid_ltss_csra", "2026-01")
+    ) == pytest.approx([45_000.0, 45_000.0], abs=0.01)
+    assert list(
+        sim_r59_shad.calculate("medicaid_ltss_csra", "2026-02")
+    ) == pytest.approx([50_000.0, 50_000.0], abs=0.01)
+    del sim_r59_shad
+
+    # Round-59 P2 #2 (get_array BEFORE calculate after direct Jan write),
+    # P1 #2 (direct March write overrides sparse mask), P2 #1 (clone after
+    # cents override never revives stale cache), and positional delete_arrays(p, bn).
+    sim_r58_warm.get_holder("medicaid_ltss_csra").set_input(
+        "2026-01", np.array([0.0, 275.0], dtype=np.float32)
+    )
+    assert list(
+        sim_r58_warm.get_holder("medicaid_ltss_csra").get_array("2026-03")
+    ) == pytest.approx([50_000.0, 275.0], abs=0.01)
+    assert list(
+        sim_r58_warm.calculate("medicaid_ltss_csra", "2026-03")
+    ) == pytest.approx([50_000.0, 275.0], abs=0.01)
+    # P2 #1: Change a formula-backed CSRA input and immediately clone -> clone's
+    # first get_array and calculate must both see fresh $80,000 (not stale $100,000).
+    sim_r59_f = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {YEAR: 85},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_csra": {"2026-03": 50_000.0},
+                },
+                "p2": {
+                    "age": {YEAR: 85},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_has_community_spouse": {"2026-03": True},
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents": {
+                        "2026-03": 20_000_000
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+            "households": {
+                "h1": {"members": ["p1"], "state_code": {YEAR: "OK"}},
+                "h2": {"members": ["p2"], "state_code": {YEAR: "OK"}},
+            },
+        }
+    )
+    assert list(sim_r59_f.calculate("medicaid_ltss_csra", "2026-03")) == pytest.approx(
+        [50_000.0, 100_000.0], abs=0.01
+    )
+    sim_r59_f.set_input(
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents",
+        "2026-03",
+        [-1, 16_000_000],
+    )
+    sim_r59_fcl = sim_r59_f.clone()
+    assert list(
+        sim_r59_fcl.get_holder("medicaid_ltss_csra").get_array("2026-03")
+    ) == pytest.approx([50_000.0, 80_000.0], abs=0.01)
+    assert list(
+        sim_r59_fcl.calculate("medicaid_ltss_csra", "2026-03")
+    ) == pytest.approx([50_000.0, 80_000.0], abs=0.01)
+    del sim_r59_f, sim_r59_fcl
+    sim_r59_cl = sim_r58_warm.clone()
+    # P1 #2: Direct March holder write overrides sparse explicit mask -> [50000, 350] on both APIs.
+    sim_r59_cl.get_holder("medicaid_ltss_csra").set_input(
+        "2026-03", np.array([50_000.0, 350.0], dtype=np.float32)
+    )
+    assert list(sim_r59_cl.calculate("medicaid_ltss_csra", "2026-03")) == pytest.approx(
+        [50_000.0, 350.0], abs=0.01
+    )
+    assert list(
+        sim_r59_cl.get_holder("medicaid_ltss_csra").get_array("2026-03")
+    ) == pytest.approx([50_000.0, 350.0], abs=0.01)
+    # P2 #2 positional delete_arrays(period, branch_name)
+    br_r59 = sim_r59_cl.get_branch("br_r59")
+    br_r59.get_holder("medicaid_ltss_csra").set_input(
+        "2026-03", np.array([50_000.0, 400.0], dtype=np.float32), branch_name="br_r59"
+    )
+    assert list(br_r59.calculate("medicaid_ltss_csra", "2026-03")) == pytest.approx(
+        [50_000.0, 400.0], abs=0.01
+    )
+    br_r59.get_holder("medicaid_ltss_csra").delete_arrays("2026-03", "br_r59")
+    assert list(br_r59.calculate("medicaid_ltss_csra", "2026-03")) == pytest.approx(
+        [50_000.0, 350.0], abs=0.01
+    )
+
+    del sim_r56_preg_rt, sim_r58_warm, sim_r58_wclone, sim_r59_cl, br_r59
     gc.collect()
