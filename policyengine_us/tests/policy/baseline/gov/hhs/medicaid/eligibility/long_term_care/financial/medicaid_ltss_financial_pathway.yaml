@@ -2071,3 +2071,72 @@
       h1: {members: [va_by25_age18_nf], state_code: {2025: VA, 2026: VA}}
   output:
     medicaid_ltss_financial_pathway: [UNMODELED]
+
+- name: Batch 8 Round-45 — Wyoming Jan 1 birthday December age-65 attainment and State Hospital IMD age-21 continuation until age 22
+  input:
+    people:
+      wy_jan1_1962_by:
+        # 20 C.F.R. § 416.120(c)(4) & WY full-month election: born 1962-01-01 attains 65 on Dec 31, 2026.
+        birth_year: {2026: 1962}
+        social_security_birth_month: {2026: 1}
+        social_security_birth_day: {2026: 1}
+        medicaid_ltss_setting: {2026-11: INSTITUTIONAL, 2026-12: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-11: NONE, 2026-12: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-11: 1, 2026-12: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-11: 2_000, 2026-12: 2_000}
+      wy_jan1_1962_age64:
+        age: {2026: 64}
+        social_security_birth_month: {2026: 1}
+        social_security_birth_day: {2026: 1}
+        medicaid_ltss_setting: {2026-11: INSTITUTIONAL, 2026-12: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-11: NONE, 2026-12: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-11: 1, 2026-12: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-11: 2_000, 2026-12: 2_000}
+      wy_imd_age21_cont_pass:
+        # 42 U.S.C. § 1396d(h)(1)(C) & WY State Plan Item 16: age 21 continuing before-21 IMD treatment qualifies.
+        age: {2026: 21}
+        is_ssi_disabled: {2026: true}
+        wy_medicaid_ltss_is_state_hospital_inpatient: {2026-11: true, 2026-12: true}
+        wy_medicaid_ltss_imd_continuing_from_before_age_21: {2026-11: true, 2026-12: true}
+        medicaid_ltss_setting: {2026-11: INSTITUTIONAL, 2026-12: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-11: NONE, 2026-12: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-11: 1, 2026-12: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-11: 2_000, 2026-12: 2_000}
+      wy_imd_age21_no_cont_unmodeled:
+        age: {2026: 21}
+        is_ssi_disabled: {2026: true}
+        wy_medicaid_ltss_is_state_hospital_inpatient: {2026-11: true, 2026-12: true}
+        wy_medicaid_ltss_imd_continuing_from_before_age_21: {2026-11: false, 2026-12: false}
+        medicaid_ltss_setting: {2026-11: INSTITUTIONAL, 2026-12: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-11: NONE, 2026-12: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-11: 1, 2026-12: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-11: 2_000, 2026-12: 2_000}
+      wy_imd_age22_cont_unmodeled:
+        # Continuation ends at age 22 per 42 U.S.C. § 1396d(h)(1)(C).
+        age: {2026: 22}
+        is_ssi_disabled: {2026: true}
+        wy_medicaid_ltss_is_state_hospital_inpatient: {2026-11: true, 2026-12: true}
+        wy_medicaid_ltss_imd_continuing_from_before_age_21: {2026-11: true, 2026-12: true}
+        medicaid_ltss_setting: {2026-11: INSTITUTIONAL, 2026-12: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-11: NONE, 2026-12: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-11: 1, 2026-12: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-11: 2_000, 2026-12: 2_000}
+    marital_units:
+      m1: {members: [wy_jan1_1962_by]}
+      m2: {members: [wy_jan1_1962_age64]}
+      m3: {members: [wy_imd_age21_cont_pass]}
+      m4: {members: [wy_imd_age21_no_cont_unmodeled]}
+      m5: {members: [wy_imd_age22_cont_unmodeled]}
+    households:
+      h_wy:
+        members:
+          - wy_jan1_1962_by
+          - wy_jan1_1962_age64
+          - wy_imd_age21_cont_pass
+          - wy_imd_age21_no_cont_unmodeled
+          - wy_imd_age22_cont_unmodeled
+        state_code: {2026: WY}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-11: [UNMODELED, UNMODELED, SPECIAL_INCOME, UNMODELED, UNMODELED]
+      2026-12: [SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED, UNMODELED]

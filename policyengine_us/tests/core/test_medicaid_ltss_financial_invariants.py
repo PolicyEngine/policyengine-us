@@ -13519,11 +13519,28 @@ def test_batch8_round33_regressions():
                     "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
                     "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
                 },
+                "p_u65_exp_abd": {
+                    # R44 P2 #7: explicit ABD=True on under-65 row with birth_year=1976
+                    # and birth_month=6 must remain SPECIAL_INCOME even when
+                    # medicaid_ltss_abd_explicit_marker is neutralized.
+                    "birth_year": {YEAR: 1976},
+                    "social_security_birth_month": {YEAR: 6},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                },
             },
-            "marital_units": {"m0": {"members": ["p"]}, "m1": {"members": ["p0"]}},
+            "marital_units": {
+                "m0": {"members": ["p"]},
+                "m1": {"members": ["p0"]},
+                "m2": {"members": ["p_u65_exp_abd"]},
+            },
             "households": {
                 "h0": {"members": ["p"], "state_code": {YEAR: "PA"}},
                 "h1": {"members": ["p0"], "state_code": {YEAR: "PA"}},
+                "h2": {"members": ["p_u65_exp_abd"], "state_code": {YEAR: "PA"}},
             },
             "axes": [
                 [
@@ -13540,7 +13557,70 @@ def test_batch8_round33_regressions():
     )
     assert list(
         sim_r44_ax1.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
-    ) == [False, True]
+    ) == [False, True, True]
+    assert list(
+        sim_r44_ax1.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+    ) == ["UNMODELED", "SPECIAL_INCOME", "SPECIAL_INCOME"]
+
+    # R44 P2 #4: Formula-backed March $400 premium allowed by a June-filed
+    # July budget (ao=1 at July) must be discovered during August replay so
+    # July qualifies and consumes June's $400 covered bill -> August fails.
+    class _PaFormulaMarPremR45(Reform):
+        def apply(self):
+            from policyengine_us.model_api import Variable
+
+            class pa_medicaid_ltss_mno_health_insurance_premiums(Variable):
+                def formula(person, period, parameters):
+                    if str(period) == "2026-03":
+                        return np.full(person.count, 400.0, dtype=np.float32)
+                    return np.zeros(person.count, dtype=np.float32)
+
+            self.update_variable(pa_medicaid_ltss_mno_health_insurance_premiums)
+
+    sim_r45_mar_prem = Simulation(
+        reform=_PaFormulaMarPremR45,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "pa_medicaid_ltss_mno_application_month_offset": {
+                        "2026-07": 1,
+                        "2026-08": 0,
+                    },
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {
+                        "2026-07": "NONE",
+                        "2026-08": "NONE",
+                    },
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 3_000.0,
+                        "2026-08": 3_000.0,
+                    },
+                    "medicaid_ltss_cost_of_care": {
+                        "2026-07": 2_446.67,
+                        "2026-08": 2_500.0,
+                    },
+                    "medicaid_ltss_medically_needy_expenses": {"2026-06": 400.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        },
+    )
+    assert bool(
+        sim_r45_mar_prem.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0]
+    )
+    assert not bool(
+        sim_r45_mar_prem.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0]
+    )
 
     # R43 P2 #14: Deleting ancestor tag `mid` through `leaf`'s private setting holder
     # restores `["UNKNOWN", "INSTITUTIONAL"]` via ltss_setting_at (and pathway
@@ -13603,6 +13683,124 @@ def test_batch8_round33_regressions():
         leaf_r44.calculate("medicaid_ltss_financial_pathway", "2026-06").decode_to_str()
     ) == ["UNMODELED", "SPECIAL_INCOME"]
 
+    # R44 P2 #8: Deleting `mid`'s June-July setting span through `leaf`'s holder
+    # must NOT wipe `mid`'s untouched exact June hospital override `[False, False]`.
+    from policyengine_us.tools.ltss_mn_inputs import (
+        ltss_is_hospital_inpatient_at as _ltss_hosp_r45,
+    )
+
+    sim_r45_span_hosp = Simulation(
+        situation={
+            "people": {
+                "p0": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_setting": {"month:2026-06:2": "INSTITUTIONAL"},
+                    "medicaid_ltss_is_hospital_inpatient": {"month:2026-06:2": False},
+                    "medicaid_ltss_waiver": {"2026-06": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-06": 1},
+                },
+                "p1": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_setting": {"month:2026-06:2": "INSTITUTIONAL"},
+                    "medicaid_ltss_is_hospital_inpatient": {"month:2026-06:2": True},
+                    "medicaid_ltss_waiver": {"2026-06": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-06": 1},
+                },
+            },
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"], "state_code": {YEAR: "PA"}},
+                "h1": {"members": ["p1"], "state_code": {YEAR: "PA"}},
+            },
+        }
+    )
+    mid_r45 = sim_r45_span_hosp.get_branch("mid_r45")
+    mid_r45.set_input(
+        "medicaid_ltss_setting", "month:2026-06:2", ["INSTITUTIONAL", "INSTITUTIONAL"]
+    )
+    mid_r45.set_input("medicaid_ltss_is_hospital_inpatient", "2026-06", [False, False])
+    leaf_r45 = mid_r45.get_branch("leaf_r45")
+    leaf_r45.get_holder("medicaid_ltss_setting").delete_arrays(
+        "month:2026-06:2", branch_name="mid_r45"
+    )
+    assert list(
+        _ltss_hosp_r45(
+            leaf_r45.populations["person"],
+            _p6_r44,
+            leaf_r45.tax_benefit_system.parameters,
+        ).astype(bool)
+    ) == [False, False]
+    with tempfile.TemporaryDirectory() as td_r45_h:
+        dump_simulation(leaf_r45, td_r45_h)
+        rest_r45_h = restore_simulation(td_r45_h, leaf_r45.tax_benefit_system)
+        assert list(
+            _ltss_hosp_r45(
+                rest_r45_h.populations["person"],
+                _p6_r44,
+                rest_r45_h.tax_benefit_system.parameters,
+            ).astype(bool)
+        ) == [False, False]
+        assert list(
+            rest_r45_h.calculate(
+                "medicaid_ltss_financial_pathway", "2026-06"
+            ).decode_to_str()
+        ) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
+    assert list(
+        leaf_r45.calculate("medicaid_ltss_financial_pathway", "2026-06").decode_to_str()
+    ) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
+
+    # R44 P2 #9: Deleting default-tagged June hospital and setting inputs through
+    # child's private holders must keep child's own explicit `["UNKNOWN", "HCBS"]`
+    # June setting both live AND after dump/restore.
+    sim_r45_ch_unk = Simulation(
+        situation={
+            "people": {
+                "p0": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_setting": {
+                        "month:2026-06:2": "INSTITUTIONAL",
+                        "2026-06": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_is_hospital_inpatient": {"2026-06": False},
+                    "medicaid_ltss_waiver": {"2026-06": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-06": 1},
+                },
+                "p1": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_setting": {
+                        "month:2026-06:2": "INSTITUTIONAL",
+                        "2026-06": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_is_hospital_inpatient": {"2026-06": False},
+                    "medicaid_ltss_waiver": {"2026-06": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-06": 1},
+                },
+            },
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"], "state_code": {YEAR: "PA"}},
+                "h1": {"members": ["p1"], "state_code": {YEAR: "PA"}},
+            },
+        }
+    )
+    ch_r45 = sim_r45_ch_unk.get_branch("ch_r45")
+    ch_r45.set_input("medicaid_ltss_setting", "2026-06", ["UNKNOWN", "HCBS"])
+    ch_r45.get_holder("medicaid_ltss_is_hospital_inpatient").delete_arrays(
+        "2026-06", branch_name="default"
+    )
+    ch_r45.get_holder("medicaid_ltss_setting").delete_arrays(
+        "2026-06", branch_name="default"
+    )
+    assert list(
+        _ltss_set_r44(ch_r45.populations["person"], _p6_r44).decode_to_str()
+    ) == ["UNKNOWN", "HCBS"]
+    with tempfile.TemporaryDirectory() as td_r45_u:
+        dump_simulation(ch_r45, td_r45_u)
+        rest_r45_u = restore_simulation(td_r45_u, ch_r45.tax_benefit_system)
+        assert list(
+            _ltss_set_r44(rest_r45_u.populations["person"], _p6_r44).decode_to_str()
+        ) == ["UNKNOWN", "HCBS"]
+
     del (
         sim_r40_span,
         sim_r40_cl,
@@ -13627,9 +13825,17 @@ def test_batch8_round33_regressions():
         sim_r44_fprem,
         sim_r44_neut,
         sim_r44_ax1,
+        sim_r45_mar_prem,
         sim_r44_leaf_del,
         mid_r44,
         leaf_r44,
         rest_r44_leaf,
+        sim_r45_span_hosp,
+        mid_r45,
+        leaf_r45,
+        rest_r45_h,
+        sim_r45_ch_unk,
+        ch_r45,
+        rest_r45_u,
     )
     gc.collect()

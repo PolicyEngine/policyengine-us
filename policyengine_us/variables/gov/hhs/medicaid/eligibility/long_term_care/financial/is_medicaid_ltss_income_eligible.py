@@ -2957,15 +2957,47 @@ class is_medicaid_ltss_income_eligible(Variable):
                             if _earliest_cutoff.start >= _min_scan_floor.start
                             else _min_scan_floor
                         )
-                        if pa_set_input_periods:
-                            _min_set_rf = min(
-                                pa_set_input_periods, key=lambda _p: _p.start
-                            ).first_month.offset(-3, "month")
-                            if (
-                                _min_set_rf.start < _m_rf.start
-                                and _min_set_rf.start >= _min_scan_floor.start
-                            ):
-                                _m_rf = _min_set_rf
+                        _pa_ao_h = person.get_holder(
+                            "pa_medicaid_ltss_mno_application_month_offset"
+                        )
+                        _pa_ao_in_ps = (
+                            set(_pa_ao_h.get_input_periods(branch_name=branch_name))
+                            if _pa_ao_h is not None
+                            else set()
+                        )
+                        _pa_ao_reformed = bool(
+                            pa_tbs is not None
+                            and _is_var_reformed(
+                                pa_tbs,
+                                "pa_medicaid_ltss_mno_application_month_offset",
+                                period_obj=win_start_period,
+                            )
+                        )
+                        _pa_rf_anchor_ps = set(pa_set_input_periods) | _pa_ao_in_ps
+                        if _pa_ao_reformed or not _pa_rf_anchor_ps:
+                            _m_rf = _min_scan_floor
+                        else:
+                            for _rf_ap in _pa_rf_anchor_ps:
+                                _rf_fm = _rf_ap.first_month
+                                _rf_ao_vals = np.asarray(
+                                    person(
+                                        "pa_medicaid_ltss_mno_application_month_offset",
+                                        _rf_fm,
+                                    ),
+                                    dtype=np.int32,
+                                )
+                                _rf_max_ao = (
+                                    int(np.max(_rf_ao_vals))
+                                    if _rf_ao_vals.size > 0 and np.any(_rf_ao_vals > 0)
+                                    else 0
+                                )
+                                _rf_cand_cut = _rf_fm.offset(-(_rf_max_ao + 3), "month")
+                                if _rf_cand_cut.start < _m_rf.start:
+                                    _m_rf = (
+                                        _rf_cand_cut
+                                        if _rf_cand_cut.start >= _min_scan_floor.start
+                                        else _min_scan_floor
+                                    )
                         while _m_rf.start < win_start_period.start:
                             _cand_month_set.add(_m_rf)
                             _m_rf = _m_rf.offset(1, "month")
@@ -3076,17 +3108,31 @@ class is_medicaid_ltss_income_eligible(Variable):
                         )
                         _q_months = []
                         _q_cur = _scan_start
-                        while _q_cur.start < win_start_period.start:
+                        while _q_cur.start <= win_start_period.start:
+                            if (
+                                _q_cur == win_start_period
+                                and _q_cur.start >= period.start
+                            ):
+                                break
+                            _q_upper_bound = (
+                                period.start
+                                if _q_cur == win_start_period
+                                else win_start_period.start
+                            )
                             if _pa_set_has_formula or any(
                                 pp.contains(_q_cur.offset(_sk, "month"))
                                 for _sk in range(6)
-                                if _q_cur.offset(_sk, "month").start
-                                < win_start_period.start
+                                if _q_cur.offset(_sk, "month").start < _q_upper_bound
                                 for pp in pa_set_input_periods
                             ):
                                 _q_months.append(_q_cur)
                             _q_cur = _q_cur.offset(1, "month")
+                        _cur_ord_pa_all = period.start.year * 12 + (
+                            period.start.month - 1
+                        )
+                        _cur_app_ord_pa = _cur_ord_pa_all - _eff_app_off
                         for _q_p in _q_months:
+                            _q_same_start = _q_p == win_start_period
                             _q_set = _pa_setting_at(_q_p)
                             _q_is_ac = _pa_is_acute_at(_q_p)
                             _q_non_acute = (
@@ -3107,17 +3153,42 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 0,
                                 5,
                             )
-                            _q_is_start = _q_non_acute & win_mask & (_q_off == 0)
-                            # Batch 8 R43 P2 #1: also discover prior budgets
-                            # that began in acute hospital care (or pre-admission)
-                            # at _q_p and qualified in a subsequent non-acute MNO
-                            # month _q_p + k whose effective budget_start_offset == k.
+                            # Batch 8 R45 P2 #1: verify financial eligibility at
+                            # _q_p BEFORE selecting _q_p as the qualifying month
+                            # so a non-acute budget starting in March (failing
+                            # resources) still discovers a later qualifying
+                            # month (e.g. May) inside the same 6-month budget.
+                            _q_start_cand = _q_non_acute & win_mask & (_q_off == 0)
+                            if np.any(_q_start_cand):
+                                _q_p_fin_ok = np.asarray(
+                                    person(
+                                        "medicaid_ltss_csra_resource_eligible", _q_p
+                                    ),
+                                    dtype=bool,
+                                ) & np.asarray(
+                                    person("medicaid_ltss_home_equity_eligible", _q_p),
+                                    dtype=bool,
+                                )
+                                _q_is_start = _q_start_cand & _q_p_fin_ok
+                            else:
+                                _q_is_start = _q_start_cand
+                            # Batch 8 R43 P2 #1 / R45 P2 #1: also discover prior
+                            # budgets that began in acute hospital care,
+                            # pre-admission, or resource-ineligible non-acute
+                            # care at _q_p and qualified in a subsequent
+                            # non-acute MNO month _q_p + k whose effective
+                            # budget_start_offset == k.
                             _q_other_start = win_mask & (~_q_is_start)
                             _q_qual_month_for_ac = {}
                             if np.any(_q_other_start):
+                                _q_scan_cap = (
+                                    period.start
+                                    if _q_same_start
+                                    else win_start_period.start
+                                )
                                 for _ak in range(1, 6):
                                     _ap = _q_p.offset(_ak, "month")
-                                    if _ap.start >= win_start_period.start:
+                                    if _ap.start >= _q_scan_cap:
                                         break
                                     _ap_set = _pa_setting_at(_ap)
                                     _ap_na = (
@@ -3257,17 +3328,16 @@ class is_medicaid_ltss_income_eligible(Variable):
                             }:
                                 _q_row_m = _q_is_start & (_q_lens == _q_len)
                                 _q_end_p = _q_p.offset(_q_len, "month")
-                                # Batch 8 R44 P2 #2: when the current month
-                                # declares a fresh application (_raw_app_off == 0,
-                                # whether start_off == 0 or retroactive start_off > 0),
-                                # skip any earlier self-pay stay (overlapping or
-                                # non-overlapping) UNLESS that earlier stay itself
-                                # had a prior Medicaid application filed before
-                                # `period` whose own budget started at `_q_p`.
-                                if np.any(_raw_app_off == 0):
-                                    _cur_ord_pa = period.start.year * 12 + (
-                                        period.start.month - 1
-                                    )
+                                # Batch 8 R44 P2 #2 / R45 P2 #3: when the
+                                # current month declares a fresh application
+                                # (_raw_app_off == 0) OR when _q_p ==
+                                # win_start_period (distinct earlier filing
+                                # sharing the same budget start month), require
+                                # a strictly earlier prior Medicaid application
+                                # filed before the current budget's application
+                                # month (_cur_app_ord_pa) whose budget started
+                                # at _q_p.
+                                if _q_same_start or np.any(_raw_app_off == 0):
                                     _q_had_prior_app = np.zeros(
                                         person.count, dtype=bool
                                     )
@@ -3286,7 +3356,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                                             _qm_pa.start.month - 1
                                         )
                                         _qm_pa_prior_filing = (_qm_pa_ao >= 0) & (
-                                            (_qm_pa_ord - _qm_pa_ao) < _cur_ord_pa
+                                            (_qm_pa_ord - _qm_pa_ao) < _cur_app_ord_pa
                                         )
                                         if np.any(_qm_pa_prior_filing):
                                             _qm_pa_sh = np.asarray(
@@ -3342,9 +3412,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                                                 _qm_pa_prior_filing
                                                 & (_qm_pa_so == _qk_pa)
                                             )
-                                    _q_row_m = _q_row_m & (
-                                        (_raw_app_off != 0) | _q_had_prior_app
-                                    )
+                                    if _q_same_start:
+                                        _q_row_m = _q_row_m & _q_had_prior_app
+                                    else:
+                                        _q_row_m = _q_row_m & (
+                                            (_raw_app_off != 0) | _q_had_prior_app
+                                        )
                                 if not np.any(_q_row_m):
                                     continue
                                 # A prior budget could only have been authorized
@@ -3378,18 +3451,23 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 if not np.any(_q_row_m):
                                     continue
                                 # Determine per-row prior-budget application month
-                                # (62 P.S. § 441.3): honor explicit
+                                # (62 P.S. § 441.3): honor the earliest explicit
                                 # pa_medicaid_ltss_mno_application_month_offset at
-                                # _q_p or at any later month inside [_q_p, _q_end_p)
-                                # whose budget_start_offset anchors to _q_p (e.g., a
-                                # retroactive application filed later in the window).
+                                # _q_p or at a strictly pre-period month inside
+                                # [_q_p, _q_end_p) whose filing precedes the
+                                # current application month (_cur_app_ord_pa) so
+                                # a future filing never rewrites an already-
+                                # authorized prior budget's cutoff.
                                 _q_app_ord = np.full(
                                     person.count,
                                     _q_p.start.year * 12 + (_q_p.start.month - 1),
                                     dtype=np.int32,
                                 )
+                                _q_app_locked = np.zeros(person.count, dtype=bool)
                                 for _qk_a in range(_q_len):
                                     _qm_a = _q_p.offset(_qk_a, "month")
+                                    if _qm_a.start >= period.start:
+                                        break
                                     _qm_b_off = np.clip(
                                         np.asarray(
                                             person(
@@ -3423,20 +3501,24 @@ class is_medicaid_ltss_income_eligible(Variable):
                                                 np.minimum(_qm_b_off, _qav + _qam),
                                                 _qm_b_off,
                                             )
+                                    _qm_ord = _qm_a.start.year * 12 + (
+                                        _qm_a.start.month - 1
+                                    )
+                                    _qm_filing_ord = _qm_ord - _qm_a_off
                                     _has_retro_a = (
                                         _q_row_m
+                                        & (~_q_app_locked)
                                         & (_qm_b_off == _qk_a)
                                         & (_qm_a_off >= 0)
+                                        & (_qm_filing_ord < _cur_app_ord_pa)
                                     )
                                     if np.any(_has_retro_a):
-                                        _qm_ord = _qm_a.start.year * 12 + (
-                                            _qm_a.start.month - 1
-                                        )
                                         _q_app_ord = np.where(
                                             _has_retro_a,
-                                            _qm_ord - _qm_a_off,
+                                            _qm_filing_ord,
                                             _q_app_ord,
                                         )
+                                        _q_app_locked = _q_app_locked | _has_retro_a
                                 # Compute monotonic pre-window and in-window
                                 # discharge state identically to the main PA
                                 # calculation so discharged prior budgets never

@@ -260,6 +260,12 @@ class medicaid_ltss_financial_pathway(Variable):
                 _pa_eff_age = np.where(
                     _pa_has_bm & _pa_bef_a, _pa_eff_age - 1, _pa_eff_age
                 )
+            # 20 C.F.R. § 416.120(c)(4) & WY full-month election: a January 1
+            # birthday attains the next year's age on December 31 of the prior
+            # calendar year (qualifying for all of December).
+            _wy_jan1_dec = _wy_day1_shift & (_pa_bm == 1) & (_pa_cm == 12)
+            if np.any(_wy_jan1_dec):
+                _pa_eff_age = np.where(_wy_jan1_dec, _pa_eff_age + 1, _pa_eff_age)
             _pa_sim = getattr(person, "simulation", None)
             _pa_bn = (
                 getattr(_pa_sim, "branch_name", "default")
@@ -307,179 +313,169 @@ class medicaid_ltss_financial_pathway(Variable):
             )
             _pa_is_blind = np.asarray(person("is_blind", _pa_yr), dtype=bool)
             _pa_is_ssi_dis = np.asarray(person("is_ssi_disabled", _pa_yr), dtype=bool)
+            # Resolve per-row explicit ABD provenance BEFORE the pre-65 age
+            # gate so neutralizing medicaid_ltss_abd_explicit_marker never
+            # strips an explicit under-65 is_ssi_aged_blind_disabled=True row.
+            _pa_abd_row_exp = np.zeros(person.count, dtype=bool)
+            if _pa_abd_has_in:
+                if _pa_has_mk_in:
+                    _pa_abd_row_exp = _pa_abd_exp_mk
+                else:
+                    _pa_sit = getattr(_pa_sim, "situation_input", None)
+                    if not isinstance(_pa_sit, dict):
+                        _pa_sit = getattr(_pa_sim, "_ltss_builder_input", None)
+                    _pa_sit_ppl = (
+                        _pa_sit.get("people", {}) if isinstance(_pa_sit, dict) else {}
+                    )
+                    _pa_pids = list(getattr(person, "ids", ()))
+                    if len(_pa_pids) == person.count and _pa_sit_ppl:
+                        from policyengine_core import periods as pe_periods
+
+                        _pa_has_abd_in = np.zeros(person.count, dtype=bool)
+                        _pa_any_key = False
+                        _pa_raw_def = (
+                            getattr(_pa_sim, "default_input_period", None)
+                            or getattr(_pa_sim, "_ltss_builder_default_period", None)
+                            or getattr(_pa_sim, "default_calculation_period", None)
+                        )
+                        try:
+                            _pa_def_p = (
+                                pe_periods.period(str(_pa_raw_def))
+                                if _pa_raw_def is not None
+                                else None
+                            )
+                        except Exception:
+                            _pa_def_p = None
+                        _pa_nb = int(
+                            getattr(_pa_sim, "_ltss_base_person_count", 0) or 0
+                        )
+                        _pa_sit_vals = list(_pa_sit_ppl.values())
+                        _pa_axes = (
+                            _pa_sit.get("axes") if isinstance(_pa_sit, dict) else None
+                        )
+                        _pa_has_axes = bool(
+                            isinstance(_pa_axes, (list, tuple)) and len(_pa_axes) > 0
+                        )
+                        _pa_use_mod = (
+                            _pa_nb > 0
+                            and _pa_nb == len(_pa_sit_vals)
+                            and person.count % _pa_nb == 0
+                        )
+                        for _i_p, _pid_p in enumerate(_pa_pids):
+                            if _pa_use_mod and (person.count > _pa_nb or _pa_has_axes):
+                                _pd_p = _pa_sit_vals[_i_p % _pa_nb]
+                            else:
+                                _pd_p = _pa_sit_ppl.get(_pid_p)
+                                if _pd_p is None and _pa_use_mod:
+                                    _pd_p = _pa_sit_vals[_i_p % _pa_nb]
+                            if (
+                                not isinstance(_pd_p, dict)
+                                or "is_ssi_aged_blind_disabled" not in _pd_p
+                            ):
+                                continue
+                            _raw_abd = _pd_p.get("is_ssi_aged_blind_disabled")
+                            if _raw_abd is None:
+                                continue
+                            if isinstance(_raw_abd, dict):
+                                for _ka, _va in _raw_abd.items():
+                                    if _va is None:
+                                        continue
+                                    try:
+                                        _kp = pe_periods.period(str(_ka))
+                                    except Exception:
+                                        continue
+                                    if (
+                                        _kp == _pa_yr
+                                        or _kp.contains(_pa_yr)
+                                        or _pa_yr.contains(_kp)
+                                    ):
+                                        _pa_has_abd_in[_i_p] = True
+                                        _pa_any_key = True
+                                        break
+                            elif _pa_def_p is None or (
+                                _pa_def_p == _pa_yr
+                                or _pa_def_p.contains(_pa_yr)
+                                or _pa_yr.contains(_pa_def_p)
+                            ):
+                                _pa_has_abd_in[_i_p] = True
+                                _pa_any_key = True
+                        if isinstance(_pa_axes, (list, tuple)) and _pa_nb > 0:
+                            for _ax_g in _pa_axes:
+                                if not isinstance(_ax_g, (list, tuple)):
+                                    continue
+                                for _ax in _ax_g:
+                                    if (
+                                        isinstance(_ax, dict)
+                                        and _ax.get("name")
+                                        == "is_ssi_aged_blind_disabled"
+                                    ):
+                                        try:
+                                            _ax_p = pe_periods.period(
+                                                str(_ax.get("period") or _pa_raw_def)
+                                            )
+                                        except Exception:
+                                            _ax_p = None
+                                        if _ax_p is not None and (
+                                            _ax_p == _pa_yr
+                                            or _ax_p.contains(_pa_yr)
+                                            or _pa_yr.contains(_ax_p)
+                                        ):
+                                            _ai = int(_ax.get("index", 0))
+                                            if 0 <= _ai < _pa_nb:
+                                                _pa_has_abd_in[_ai::_pa_nb] = True
+                                                _pa_any_key = True
+                        _pa_pb_anc = _pa_sim
+                        _pa_pb_seen = set()
+                        _pa_pb_bns = []
+                        while (
+                            _pa_pb_anc is not None and id(_pa_pb_anc) not in _pa_pb_seen
+                        ):
+                            _pa_pb_seen.add(id(_pa_pb_anc))
+                            _pa_pb_bns.append(
+                                getattr(_pa_pb_anc, "branch_name", "default")
+                            )
+                            _pa_pb_anc = getattr(
+                                _pa_pb_anc, "parent_branch", None
+                            ) or getattr(_pa_pb_anc, "parent_simulation", None)
+                        if "default" not in _pa_pb_bns:
+                            _pa_pb_bns.append("default")
+                        _pa_pb_rec = getattr(_pa_abd_h, "_ltss_post_build_inputs", None)
+                        if isinstance(_pa_pb_rec, set):
+                            for _pb_bn, _pb_p in _pa_pb_rec:
+                                if _pb_bn in _pa_pb_bns and (
+                                    _pb_p == _pa_yr
+                                    or _pb_p.contains(_pa_yr)
+                                    or _pa_yr.contains(_pb_p)
+                                ):
+                                    _pa_has_abd_in[:] = True
+                                    _pa_any_key = True
+                                    break
+                        _pa_abd_row_exp = (
+                            _pa_has_abd_in
+                            if _pa_any_key
+                            else np.ones(person.count, dtype=bool)
+                        )
+                    else:
+                        _pa_abd_row_exp = np.ones(person.count, dtype=bool)
             _pa_not_yet_65 = (
                 b8_age_state
                 & ((_pa_bm > 0) | _pa_only_by)
                 & (_pa_eff_age < 65)
                 & ((_pa_ann_eff_age >= 65) | _pa_only_by)
-                & (~(_pa_abd_exp_mk & aged_blind_disabled & (_pa_ann_eff_age < 65)))
+                & (~(_pa_abd_row_exp & aged_blind_disabled & (_pa_ann_eff_age < 65)))
                 & (~_pa_is_blind)
                 & (~_pa_is_ssi_dis)
             )
             aged_blind_disabled = where(_pa_not_yet_65, False, aged_blind_disabled)
             _pa_need_restore = b8_age_state & (
                 (_pa_only_by & (_pa_eff_age >= 65))
+                | (_wy_jan1_dec & (_pa_eff_age >= 65))
                 | (
                     _pa_abd_has_in
                     & ((_pa_eff_age >= 65) | _pa_is_blind | _pa_is_ssi_dis)
                 )
             )
             if np.any(_pa_need_restore):
-                _pa_abd_row_exp = np.zeros(person.count, dtype=bool)
-                if _pa_abd_has_in:
-                    if _pa_has_mk_in:
-                        _pa_abd_row_exp = _pa_abd_exp_mk
-                    else:
-                        _pa_sit = getattr(_pa_sim, "situation_input", None)
-                        if not isinstance(_pa_sit, dict):
-                            _pa_sit = getattr(_pa_sim, "_ltss_builder_input", None)
-                        _pa_sit_ppl = (
-                            _pa_sit.get("people", {})
-                            if isinstance(_pa_sit, dict)
-                            else {}
-                        )
-                        _pa_pids = list(getattr(person, "ids", ()))
-                        if len(_pa_pids) == person.count and _pa_sit_ppl:
-                            from policyengine_core import periods as pe_periods
-
-                            _pa_has_abd_in = np.zeros(person.count, dtype=bool)
-                            _pa_any_key = False
-                            _pa_raw_def = (
-                                getattr(_pa_sim, "default_input_period", None)
-                                or getattr(
-                                    _pa_sim, "_ltss_builder_default_period", None
-                                )
-                                or getattr(_pa_sim, "default_calculation_period", None)
-                            )
-                            try:
-                                _pa_def_p = (
-                                    pe_periods.period(str(_pa_raw_def))
-                                    if _pa_raw_def is not None
-                                    else None
-                                )
-                            except Exception:
-                                _pa_def_p = None
-                            _pa_nb = int(
-                                getattr(_pa_sim, "_ltss_base_person_count", 0) or 0
-                            )
-                            _pa_sit_vals = list(_pa_sit_ppl.values())
-                            _pa_axes = (
-                                _pa_sit.get("axes")
-                                if isinstance(_pa_sit, dict)
-                                else None
-                            )
-                            _pa_has_axes = bool(
-                                isinstance(_pa_axes, (list, tuple))
-                                and len(_pa_axes) > 0
-                            )
-                            _pa_use_mod = (
-                                _pa_nb > 0
-                                and _pa_nb == len(_pa_sit_vals)
-                                and person.count % _pa_nb == 0
-                            )
-                            for _i_p, _pid_p in enumerate(_pa_pids):
-                                if _pa_use_mod and (
-                                    person.count > _pa_nb or _pa_has_axes
-                                ):
-                                    _pd_p = _pa_sit_vals[_i_p % _pa_nb]
-                                else:
-                                    _pd_p = _pa_sit_ppl.get(_pid_p)
-                                    if _pd_p is None and _pa_use_mod:
-                                        _pd_p = _pa_sit_vals[_i_p % _pa_nb]
-                                if (
-                                    not isinstance(_pd_p, dict)
-                                    or "is_ssi_aged_blind_disabled" not in _pd_p
-                                ):
-                                    continue
-                                _raw_abd = _pd_p.get("is_ssi_aged_blind_disabled")
-                                if _raw_abd is None:
-                                    continue
-                                if isinstance(_raw_abd, dict):
-                                    for _ka, _va in _raw_abd.items():
-                                        if _va is None:
-                                            continue
-                                        try:
-                                            _kp = pe_periods.period(str(_ka))
-                                        except Exception:
-                                            continue
-                                        if (
-                                            _kp == _pa_yr
-                                            or _kp.contains(_pa_yr)
-                                            or _pa_yr.contains(_kp)
-                                        ):
-                                            _pa_has_abd_in[_i_p] = True
-                                            _pa_any_key = True
-                                            break
-                                elif _pa_def_p is None or (
-                                    _pa_def_p == _pa_yr
-                                    or _pa_def_p.contains(_pa_yr)
-                                    or _pa_yr.contains(_pa_def_p)
-                                ):
-                                    _pa_has_abd_in[_i_p] = True
-                                    _pa_any_key = True
-                            if isinstance(_pa_axes, (list, tuple)) and _pa_nb > 0:
-                                for _ax_g in _pa_axes:
-                                    if not isinstance(_ax_g, (list, tuple)):
-                                        continue
-                                    for _ax in _ax_g:
-                                        if (
-                                            isinstance(_ax, dict)
-                                            and _ax.get("name")
-                                            == "is_ssi_aged_blind_disabled"
-                                        ):
-                                            try:
-                                                _ax_p = pe_periods.period(
-                                                    str(
-                                                        _ax.get("period") or _pa_raw_def
-                                                    )
-                                                )
-                                            except Exception:
-                                                _ax_p = None
-                                            if _ax_p is not None and (
-                                                _ax_p == _pa_yr
-                                                or _ax_p.contains(_pa_yr)
-                                                or _pa_yr.contains(_ax_p)
-                                            ):
-                                                _ai = int(_ax.get("index", 0))
-                                                if 0 <= _ai < _pa_nb:
-                                                    _pa_has_abd_in[_ai::_pa_nb] = True
-                                                    _pa_any_key = True
-                            _pa_pb_anc = _pa_sim
-                            _pa_pb_seen = set()
-                            _pa_pb_bns = []
-                            while (
-                                _pa_pb_anc is not None
-                                and id(_pa_pb_anc) not in _pa_pb_seen
-                            ):
-                                _pa_pb_seen.add(id(_pa_pb_anc))
-                                _pa_pb_bns.append(
-                                    getattr(_pa_pb_anc, "branch_name", "default")
-                                )
-                                _pa_pb_anc = getattr(
-                                    _pa_pb_anc, "parent_branch", None
-                                ) or getattr(_pa_pb_anc, "parent_simulation", None)
-                            if "default" not in _pa_pb_bns:
-                                _pa_pb_bns.append("default")
-                            _pa_pb_rec = getattr(
-                                _pa_abd_h, "_ltss_post_build_inputs", None
-                            )
-                            if isinstance(_pa_pb_rec, set):
-                                for _pb_bn, _pb_p in _pa_pb_rec:
-                                    if _pb_bn in _pa_pb_bns and (
-                                        _pb_p == _pa_yr
-                                        or _pb_p.contains(_pa_yr)
-                                        or _pa_yr.contains(_pb_p)
-                                    ):
-                                        _pa_has_abd_in[:] = True
-                                        _pa_any_key = True
-                                        break
-                            _pa_abd_row_exp = (
-                                _pa_has_abd_in
-                                if _pa_any_key
-                                else np.ones(person.count, dtype=bool)
-                            )
-                        else:
-                            _pa_abd_row_exp = np.ones(person.count, dtype=bool)
                 _pa_abd_exp_false = _pa_abd_row_exp & (~aged_blind_disabled)
                 aged_blind_disabled = where(
                     _pa_need_restore & (~_pa_abd_exp_false),
@@ -842,13 +838,21 @@ class medicaid_ltss_financial_pathway(Variable):
         # group (ABD) if institutionalized; hospice election alone is not a
         # standalone non-ABD category.
         # Wyoming State Hospital (IMD) inpatient psychiatric coverage under
-        # 42 U.S.C. § 1396d(a)(14), (16), (B) and WY S13 applies only to ages
-        # < 21 or >= 65; ages 21-64 fail closed as UNMODELED.
+        # 42 U.S.C. § 1396d(a)(14), (16), (B), (h)(1)(C) and Wyoming State
+        # Plan Attachment 3.1-A Item 16 / S13 applies to ages < 21 (plus age
+        # 21 continuing qualifying treatment begun before age 21 until age 22)
+        # or >= 65; other ages 21-64 fail closed as UNMODELED.
+        wy_imd_age_21_continuation = (
+            (_pa_eff_age >= 21)
+            & (_pa_eff_age < 22)
+            & person("wy_medicaid_ltss_imd_continuing_from_before_age_21", period)
+        )
         wy_state_hosp_imd_bar = (
             (state == states.WY)
             & person("wy_medicaid_ltss_is_state_hospital_inpatient", period)
             & (_pa_eff_age >= 21)
             & (_pa_eff_age < 65)
+            & (~wy_imd_age_21_continuation)
         )
         wy_institutional_category = (
             (state == states.WY) & aged_blind_disabled & (~wy_state_hosp_imd_bar)

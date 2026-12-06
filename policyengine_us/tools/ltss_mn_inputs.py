@@ -2198,16 +2198,31 @@ def install_ltss_mn_input_hooks():
                                         if par_hm is not None
                                         else 0
                                     )
-                                    rest_hm = (ch_hi & ~HOSP_EXPLICIT_BIT) | par_hbits
-                                    is_redundant_child = br_nm_r != "default" and (
-                                        (
-                                            par_hm is not None
-                                            and np.array_equal(
-                                                rest_hm,
-                                                np.asarray(par_hm, dtype=np.int64),
-                                            )
+                                    br_set_h_chk = (
+                                        br_sim_r.get_holder("medicaid_ltss_setting")
+                                        if br_sim_r is not None
+                                        else None
+                                    )
+                                    br_owns_set_h = bool(
+                                        br_set_h_chk is not None
+                                        and _branch_owns_stored_array(
+                                            br_set_h_chk, cp_h, br_nm_r
                                         )
-                                        or (par_hm is None and np.all(rest_hm == 0))
+                                    )
+                                    rest_hm = (ch_hi & ~HOSP_EXPLICIT_BIT) | par_hbits
+                                    is_redundant_child = (
+                                        br_nm_r != "default"
+                                        and not br_owns_set_h
+                                        and (
+                                            (
+                                                par_hm is not None
+                                                and np.array_equal(
+                                                    rest_hm,
+                                                    np.asarray(par_hm, dtype=np.int64),
+                                                )
+                                            )
+                                            or (par_hm is None and np.all(rest_hm == 0))
+                                        )
                                     )
                                     if is_redundant_child:
                                         orig_delete_arrays(
@@ -2564,14 +2579,97 @@ def install_ltss_mn_input_hooks():
                             bm_del_h = sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
                             if bm_del_h is not None:
 
+                                def _delete_exact_bm_period(h_bm, exact_p, bn_bm):
+                                    """Delete ONLY exact_p from h_bm on bn_bm without
+                                    wiping narrower stored periods (such as an exact
+                                    month holding HOSP_EXPLICIT_BIT inside a deleted
+                                    multi-month setting span)."""
+                                    preserved = []
+                                    for op in list(
+                                        h_bm.get_input_periods(branch_name=bn_bm)
+                                    ):
+                                        if op == exact_p:
+                                            continue
+                                        if _period_matches_delete(
+                                            op, exact_p
+                                        ) and _branch_owns_stored_array(
+                                            h_bm, op, bn_bm
+                                        ):
+                                            o_arr = h_bm._get_array_from_storage(
+                                                op, bn_bm
+                                            )
+                                            if o_arr is not None:
+                                                preserved.append(
+                                                    (op, np.array(o_arr, copy=True))
+                                                )
+                                    orig_delete_arrays(h_bm, exact_p, branch_name=bn_bm)
+                                    for op, o_arr in preserved:
+                                        set_input(h_bm, op, o_arr, bn_bm)
+
                                 def _reconcile_setting_bit_branch(
                                     br_sim_s, br_bn_s, bm_p_s
                                 ):
-                                    if not _branch_owns_stored_array(
-                                        bm_del_h, bm_p_s, br_bn_s
-                                    ):
+                                    br_own_set_h = (
+                                        br_sim_s.get_holder("medicaid_ltss_setting")
+                                        if br_sim_s is not None
+                                        else holder
+                                    )
+                                    br_own_bm_h = (
+                                        br_sim_s.get_holder(CARRY_SYNTH_BITMASK_VAR)
+                                        if br_sim_s is not None
+                                        else bm_del_h
+                                    )
+                                    if br_own_set_h is None:
+                                        br_own_set_h = holder
+                                    if br_own_bm_h is None:
+                                        br_own_bm_h = bm_del_h
+                                    owns_bm = _branch_owns_stored_array(
+                                        br_own_bm_h, bm_p_s, br_bn_s
+                                    )
+                                    owns_set = _branch_owns_stored_array(
+                                        br_own_set_h, bm_p_s, br_bn_s
+                                    )
+                                    if not owns_bm:
+                                        # Batch 8 R45 P2 #9: if a descendant branch
+                                        # owns its own setting array at bm_p_s but
+                                        # previously relied on an inherited bitmap
+                                        # from eff_bn, materialize SETTING_EXPLICIT_BIT
+                                        # on (bm_p_s, br_bn_s) before eff_bn is cleared.
+                                        if owns_set and br_bn_s != eff_bn:
+                                            inh_bm = br_own_bm_h.get_array(
+                                                bm_p_s, branch_name=br_bn_s
+                                            )
+                                            if inh_bm is not None:
+                                                mat_bm = (
+                                                    np.asarray(inh_bm, dtype=np.int64)
+                                                    | SETTING_EXPLICIT_BIT
+                                                )
+                                            else:
+                                                own_st_arr = br_own_set_h._get_array_from_storage(
+                                                    bm_p_s, br_bn_s
+                                                )
+                                                n_st = (
+                                                    len(own_st_arr)
+                                                    if own_st_arr is not None
+                                                    else 0
+                                                )
+                                                if n_st == 0:
+                                                    return
+                                                mat_bm = np.full(
+                                                    n_st,
+                                                    SETTING_EXPLICIT_BIT,
+                                                    dtype=np.int64,
+                                                )
+                                            set_input(
+                                                br_own_bm_h,
+                                                bm_p_s,
+                                                mat_bm.astype(
+                                                    br_own_bm_h.variable.dtype
+                                                ),
+                                                br_bn_s,
+                                            )
                                         return
-                                    bm_cur_s = bm_del_h._get_array_from_storage(
+                                    bm_cur_s = br_own_bm_h._get_array_from_storage(
                                         bm_p_s, br_bn_s
                                     )
                                     if bm_cur_s is None:
@@ -2604,20 +2702,14 @@ def install_ltss_mn_input_hooks():
                                         anc_as = [(br_sim_s, br_bn_s)]
                                     if all(bn_x != "default" for _, bn_x in anc_as):
                                         anc_as.append((br_sim_s, "default"))
-                                    br_own_set_h = (
-                                        br_sim_s.get_holder("medicaid_ltss_setting")
-                                        if br_sim_s is not None
-                                        else holder
-                                    )
-                                    br_own_bm_h = (
-                                        br_sim_s.get_holder(CARRY_SYNTH_BITMASK_VAR)
-                                        if br_sim_s is not None
-                                        else bm_del_h
-                                    )
-                                    if br_own_set_h is None:
-                                        br_own_set_h = holder
-                                    if br_own_bm_h is None:
-                                        br_own_bm_h = bm_del_h
+                                    # When reconciling an ancestor tag `eff_bn != sim_bn`
+                                    # on `sim`'s private holder, start the ancestor walk
+                                    # at `br_bn_s` so descendant tags (like `sim_bn`) are
+                                    # never mistaken for ancestors of `br_bn_s`.
+                                    for _idx_a, (_, _bn_a) in enumerate(anc_as):
+                                        if _bn_a == br_bn_s:
+                                            anc_as = anc_as[_idx_a:]
+                                            break
                                     anc_set_bits = np.zeros(
                                         np.asarray(bm_cur_s).shape, dtype=np.int64
                                     )
@@ -2644,6 +2736,12 @@ def install_ltss_mn_input_hooks():
                                                 anc_set_bits = (
                                                     np.asarray(ab_bm, dtype=np.int64)
                                                     & SETTING_EXPLICIT_BIT
+                                                )
+                                            else:
+                                                anc_set_bits = np.full(
+                                                    np.asarray(bm_cur_s).shape,
+                                                    SETTING_EXPLICIT_BIT,
+                                                    dtype=np.int64,
                                                 )
                                             _found_own_snap = True
                                             break
@@ -2696,6 +2794,12 @@ def install_ltss_mn_input_hooks():
                                                         )
                                                         & SETTING_EXPLICIT_BIT
                                                     )
+                                                else:
+                                                    anc_set_bits = np.full(
+                                                        np.asarray(bm_cur_s).shape,
+                                                        SETTING_EXPLICIT_BIT,
+                                                        dtype=np.int64,
+                                                    )
                                                 break
                                     bm_new_s = (
                                         np.asarray(bm_cur_s, dtype=np.int64)
@@ -2703,27 +2807,24 @@ def install_ltss_mn_input_hooks():
                                     ) | anc_set_bits
                                     if np.any(bm_new_s != 0):
                                         set_input(
-                                            bm_del_h,
+                                            br_own_bm_h,
                                             bm_p_s,
-                                            bm_new_s.astype(bm_del_h.variable.dtype),
+                                            bm_new_s.astype(br_own_bm_h.variable.dtype),
                                             br_bn_s,
                                         )
                                     else:
-                                        orig_delete_arrays(
-                                            bm_del_h, bm_p_s, branch_name=br_bn_s
+                                        _delete_exact_bm_period(
+                                            br_own_bm_h, bm_p_s, br_bn_s
                                         )
 
-                                # Reconcile the private holder that actually changed:
-                                # when `eff_bn != sim_bn`, `delete_arrays` ran on
-                                # `sim`'s private holder for ancestor tag `eff_bn`, so
-                                # reconcile `(sim, eff_bn)` + `(sim, sim_bn)` + `sim`'s
-                                # descendants rather than the untouched ancestor sim.
+                                # Reconcile descendants/child BEFORE clearing
+                                # `(sim, eff_bn)` so any descendant owning its
+                                # own setting array can preserve/materialize its
+                                # SETTING_EXPLICIT_BIT before eff_bn is removed.
+                                eff_sim_s = sim
+                                desc_targets_s = []
                                 if eff_bn != sim_bn:
-                                    targets_s = [(sim, eff_bn), (sim, sim_bn)]
-                                    eff_sim_s = sim
-                                else:
-                                    eff_sim_s = sim
-                                    targets_s = [(eff_sim_s, eff_bn)]
+                                    desc_targets_s.append((sim, sim_bn))
                                 q_s = list(
                                     (
                                         getattr(eff_sim_s, "branches", None) or {}
@@ -2735,16 +2836,34 @@ def install_ltss_mn_input_hooks():
                                     if id(ds) in seen_ts:
                                         continue
                                     seen_ts.add(id(ds))
-                                    targets_s.append(
+                                    desc_targets_s.append(
                                         (ds, getattr(ds, "branch_name", "default"))
                                     )
                                     dbrs = getattr(ds, "branches", None)
                                     if isinstance(dbrs, dict):
                                         q_s.extend(dbrs.values())
+                                targets_s = desc_targets_s + [(eff_sim_s, eff_bn)]
                                 for t_sim_s, t_bn_s in targets_s:
-                                    for bm_p in list(
-                                        bm_del_h.get_input_periods(branch_name=t_bn_s)
-                                    ):
+                                    t_bm_h = (
+                                        t_sim_s.get_holder(CARRY_SYNTH_BITMASK_VAR)
+                                        if t_sim_s is not None
+                                        else bm_del_h
+                                    ) or bm_del_h
+                                    t_set_h = (
+                                        t_sim_s.get_holder("medicaid_ltss_setting")
+                                        if t_sim_s is not None
+                                        else holder
+                                    ) or holder
+                                    cand_bm_ps = set(
+                                        t_bm_h.get_input_periods(branch_name=t_bn_s)
+                                    )
+                                    if t_bn_s != eff_bn:
+                                        cand_bm_ps |= set(
+                                            t_set_h.get_input_periods(
+                                                branch_name=t_bn_s
+                                            )
+                                        )
+                                    for bm_p in list(cand_bm_ps):
                                         if not _period_matches_delete(bm_p, p_obj):
                                             continue
                                         _reconcile_setting_bit_branch(

@@ -7678,3 +7678,65 @@
       2026-08: [false, false, false, false, false, false, false, false, false, false, false, false]
       2026-09: [false, false, false, false, false, false, false, false, false, false, false, false]
       2026-10: [false, false, false, false, false, false, false, false, false, true, false, false]
+
+- name: Case 89j — Batch 8 Round-45 PA non-acute resource-delayed replay, future October filing isolation, and same-start dual-filing replay
+  input:
+    people:
+      pa_r45_nonacute_mar_apr5k_may2k_sep_fail:
+        # R44 P2 #1: March non-acute start with $5,000 resources in Mar-Apr and $2,000 in May:
+        # replay must test finances before locking March, discover May as qualifying month,
+        # consume June's $400 bill, and fail September ($2,880 > $2,550).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-03: INSTITUTIONAL, 2026-04: INSTITUTIONAL, 2026-05: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-03: NONE, 2026-04: NONE, 2026-05: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-03: 1, 2026-04: 1, 2026-05: 1, 2026-09: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-03: false, 2026-04: false, 2026-05: false, 2026-09: false}
+        medicaid_ltss_countable_resources: {2026-03: 5_000, 2026-04: 5_000, 2026-05: 2_000, 2026-09: 2_000}
+        pa_medicaid_ltss_mno_budget_start_offset: {2026-04: 1, 2026-05: 2, 2026-09: 0}
+        medicaid_ltss_reported_gross_unearned_income: {2026-03: 3_000, 2026-04: 3_000, 2026-05: 3_000, 2026-09: 3_000}
+        medicaid_ltss_cost_of_care: {2026-03: 2_500, 2026-04: 2_500, 2026-05: 2_500, 2026-09: 2_500}
+        medicaid_ltss_medically_needy_expenses: {2026-06: 400}
+      pa_r45_future_oct_filing_no_rewrite_aug_fail:
+        # R44 P2 #2: July/August dual filing plus a later October filing (ao=0, start_off=3):
+        # October must NOT rewrite July's filing cutoff from April to July -> August still fails.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        pa_medicaid_ltss_mno_application_month_offset: {2026-07: 0, 2026-08: 0, 2026-10: 0}
+        pa_medicaid_ltss_mno_budget_start_offset: {2026-07: 0, 2026-08: 0, 2026-10: 3}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL, 2026-10: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE, 2026-10: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1, 2026-10: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000, 2026-08: 3_000, 2026-10: 3_000}
+        medicaid_ltss_cost_of_care: {2026-07: 2_500, 2026-08: 2_500, 2026-10: 2_500}
+        medicaid_ltss_medically_needy_expenses: {2026-06: 400}
+      pa_r45_same_start_jul_aug_dual_filing_aug_fail:
+        # R44 P2 #3: July authorization (ao=0, start_off=0) + fresh August retroactive application
+        # (ao=0, start_off=1, same July budget start): July's earlier authorization still consumes
+        # June's $400 bill -> August fails ($2,880 > $2,550).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        pa_medicaid_ltss_mno_application_month_offset: {2026-07: 0, 2026-08: 0}
+        pa_medicaid_ltss_mno_budget_start_offset: {2026-07: 0, 2026-08: 1}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000, 2026-08: 3_000}
+        medicaid_ltss_cost_of_care: {2026-07: 2_500, 2026-08: 2_500}
+        medicaid_ltss_medically_needy_expenses: {2026-06: 400}
+    marital_units:
+      m1: {members: [pa_r45_nonacute_mar_apr5k_may2k_sep_fail]}
+      m2: {members: [pa_r45_future_oct_filing_no_rewrite_aug_fail]}
+      m3: {members: [pa_r45_same_start_jul_aug_dual_filing_aug_fail]}
+    households:
+      h_pa:
+        members:
+          - pa_r45_nonacute_mar_apr5k_may2k_sep_fail
+          - pa_r45_future_oct_filing_no_rewrite_aug_fail
+          - pa_r45_same_start_jul_aug_dual_filing_aug_fail
+        state_code: {2026: PA}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-07: [false, true, true]
+      2026-08: [false, false, false]
+      2026-09: [false, false, false]
