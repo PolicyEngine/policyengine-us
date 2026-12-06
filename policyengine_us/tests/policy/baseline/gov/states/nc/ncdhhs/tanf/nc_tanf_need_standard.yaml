@@ -45,3 +45,17 @@
     nc_tanf_household_size: 3
   output:
     nc_tanf_need_standard: 544 * 12
+
+- name: Zero eligible members have no need standard or payment.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, immigration_status: UNDOCUMENTED}
+      child: {age: 8, immigration_status: UNDOCUMENTED}
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # The table begins at one member. Zero members have $0 need and $0 payment.
+    nc_tanf_household_size: 0
+    nc_tanf_need_standard: 0
+    nc_tanf: 0

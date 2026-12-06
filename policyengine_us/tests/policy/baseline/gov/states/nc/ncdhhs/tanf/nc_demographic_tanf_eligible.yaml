@@ -73,3 +73,158 @@
         state_code: NC
   output:
     nc_demographic_tanf_eligible: true
+
+- name: An enrolled 18-year-old high school student qualifies as a child.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+      student:
+        age: 18
+        is_in_secondary_school: true
+    spm_units:
+      spm_unit:
+        members: [parent, student]
+        is_tanf_enrolled:
+          2026-10: true
+    households:
+      household:
+        members: [parent, student]
+        state_code: NC
+  output:
+    nc_demographic_tanf_eligible: true
+    nc_tanf_eligible: true
+    # Only October qualifies: $472 * 0.5 = $236 for the year.
+    nc_tanf: {2026: 236, 2026-01: 0, 2026-10: 236}
+
+- name: The 2009 law applies in September but not July.
+  period: 2009
+  input:
+    people:
+      parent: {age: 40}
+      student: {age: 18, is_in_secondary_school: true}
+    spm_units:
+      family:
+        members: [parent, student]
+        is_tanf_enrolled: {2009-07: true, 2009-09: true}
+    households:
+      home: {members: [parent, student], state_code: NC}
+  output:
+    # September follows the August 26 effective date. July precedes it.
+    nc_demographic_tanf_eligible: true
+    nc_tanf_is_dependent_child: {2009-07: [false, false], 2009-09: [false, true]}
+
+- name: An 18-year-old high school student cannot start a new case.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      student: {age: 18, is_in_secondary_school: true}
+    households:
+      home: {members: [parent, student], state_code: NC}
+  output:
+    # Neither family member is under 18, and there is no ongoing case.
+    nc_demographic_tanf_eligible: false
+    nc_tanf: 0
+
+- name: Payment ends after the month of graduation.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      student:
+        age: 18
+        is_in_secondary_school: true
+        nc_tanf_graduation_date: "2026-10-23"
+    spm_units:
+      family:
+        members: [parent, student]
+        is_tanf_enrolled: true
+    households:
+      home: {members: [parent, student], state_code: NC}
+  output:
+    # October is the last payable month at $472 * 0.5 = $236.
+    nc_tanf: {2026-10: 236, 2026-11: 0}
+
+- name: Graduation by the 19th birthday qualifies through the birthday month.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      student:
+        age: 19
+        is_in_secondary_school: true
+        nc_tanf_19th_birthday: "2026-05-10"
+        nc_tanf_expected_graduation_date: "2026-05-10"
+        nc_tanf_graduation_date: "2026-05-08"
+    spm_units:
+      family:
+        members: [parent, student]
+        is_tanf_enrolled: true
+    households:
+      home: {members: [parent, student], state_code: NC}
+  output:
+    # May remains payable at $472 * 0.5 = $236. June is after both events.
+    nc_tanf: {2026-04: 236, 2026-05: 236, 2026-06: 0}
+
+- name: Expected graduation after the birthday fails even within the same month.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      student:
+        age: 18
+        is_in_secondary_school: true
+        nc_tanf_19th_birthday: "2026-05-10"
+        nc_tanf_expected_graduation_date: "2026-05-25"
+    spm_units:
+      family:
+        members: [parent, student]
+        is_tanf_enrolled: true
+    households:
+      home: {members: [parent, student], state_code: NC}
+  output:
+    # May 25 follows May 10, so no student extension applies in April.
+    nc_tanf: {2026-04: 0, 2026-05: 0}
+
+- name: Dropping out ends the extension even while the family reports enrollment.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      student:
+        age: 18
+        is_in_secondary_school: true
+        nc_tanf_in_high_school: {2026-11: false}
+    spm_units:
+      family:
+        members: [parent, student]
+        is_tanf_enrolled: true
+    households:
+      home: {members: [parent, student], state_code: NC}
+  output:
+    # $472 * 0.5 = $236 in October. The school condition fails in November.
+    nc_tanf: {2026-10: 236, 2026-11: 0}
+
+- name: A younger sibling stays eligible after the older student graduates.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      sibling: {age: 12}
+      student:
+        age: 18
+        is_in_secondary_school: true
+        nc_tanf_graduation_date: "2026-10-23"
+    spm_units:
+      family:
+        members: [parent, sibling, student]
+        is_tanf_enrolled: true
+    households:
+      home: {members: [parent, sibling, student], state_code: NC}
+  output:
+    # In October, three eligible members receive $544 * 0.5 = $272.
+    # In November, the two remaining members receive $472 * 0.5 = $236.
+    nc_tanf_household_size: {2026-10: 3, 2026-11: 2}
+    nc_tanf: {2026-10: 272, 2026-11: 236}
