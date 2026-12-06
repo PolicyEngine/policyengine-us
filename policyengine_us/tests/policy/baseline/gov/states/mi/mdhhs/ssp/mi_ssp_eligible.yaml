@@ -88,3 +88,150 @@
         state_code: MI
   output:
     mi_ssp_eligible: true
+
+- name: May personal care recipient at the combined cutoff is ineligible.
+  period: 2026-05
+  input:
+    people:
+      person1:
+        age:
+          2026: 70
+        employment_income_before_lsr:
+          2026: 28_656
+        mi_ssp_living_arrangement: PERSONAL_CARE
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: MI
+  output:
+    # ($28,656 / 12 - $85) / 2 = $1,151.50 = $994 + $157.50.
+    mi_ssp_eligible: false
+    mi_ssp: 0
+
+- name: May personal care recipient above the combined cutoff is ineligible.
+  period: 2026-05
+  input:
+    people:
+      person1:
+        age:
+          2026: 70
+        employment_income_before_lsr:
+          2026: 28_680
+        mi_ssp_living_arrangement: PERSONAL_CARE
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: MI
+  output:
+    # ($28,680 / 12 - $85) / 2 = $1,152.50 > $994 + $157.50.
+    mi_ssp_eligible: false
+
+- name: May domiciliary care recipient at the combined cutoff is ineligible.
+  period: 2026-05
+  input:
+    people:
+      person1:
+        age:
+          2026: 70
+        employment_income_before_lsr:
+          2026: 26_964
+        mi_ssp_living_arrangement: DOMICILIARY_CARE
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: MI
+  output:
+    # ($26,964 / 12 - $85) / 2 = $1,081 = $994 + $87.
+    mi_ssp_eligible: false
+
+- name: May domiciliary care couple at the combined cutoff is ineligible.
+  period: 2026-05
+  input:
+    people:
+      person1:
+        age:
+          2026: 70
+        employment_income_before_lsr:
+          2026: 52_908
+        mi_ssp_living_arrangement: DOMICILIARY_CARE
+      person2:
+        age:
+          2026: 70
+        mi_ssp_living_arrangement: DOMICILIARY_CARE
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2026: MI
+  output:
+    # ($52,908 / 12 - $85) / 2 = $2,162 = $1,491 + $671.
+    mi_ssp_eligible: [false, false]
+
+- name: May home for the aged recipients on either side of the cutoff.
+  period: 2026-05
+  input:
+    people:
+      at_cutoff:
+        age:
+          2026: 70
+        employment_income_before_lsr:
+          2026: 29_179.20
+        mi_ssp_living_arrangement: HOME_FOR_AGED
+      below_cutoff:
+        age:
+          2026: 70
+        employment_income_before_lsr:
+          2026: 29_179.08
+        mi_ssp_living_arrangement: HOME_FOR_AGED
+    marital_units:
+      first:
+        members: [at_cutoff]
+      second:
+        members: [below_cutoff]
+    tax_units:
+      first:
+        members: [at_cutoff]
+      second:
+        members: [below_cutoff]
+    households:
+      household:
+        members: [at_cutoff, below_cutoff]
+        state_code:
+          2026: MI
+  output:
+    # ($29,179.20 / 12 - $85) / 2 = $1,173.30 = $994 + $179.30.
+    # ($29,179.08 / 12 - $85) / 2 = $1,173.295, below the same cutoff.
+    mi_ssp_eligible: [false, true]
+
+- name: May home for the aged couple at the combined cutoff is ineligible.
+  period: 2026-05
+  input:
+    people:
+      person1:
+        age:
+          2026: 70
+        employment_income_before_lsr:
+          2026: 57_338.40
+        mi_ssp_living_arrangement: HOME_FOR_AGED
+      person2:
+        age:
+          2026: 70
+        mi_ssp_living_arrangement: HOME_FOR_AGED
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2026: MI
+  output:
+    # ($57,338.40 / 12 - $85) / 2 = $2,346.60 = $1,491 + $855.60.
+    mi_ssp_eligible: [false, false]
+    mi_ssp: 0
