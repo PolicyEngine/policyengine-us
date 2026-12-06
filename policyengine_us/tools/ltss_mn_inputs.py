@@ -41,6 +41,9 @@ PRECISION_RESIDUAL_MAP = {
     "medicaid_ltss_incurred_facility_care_expenses": (
         "medicaid_ltss_incurred_facility_care_expenses_precision_residual"
     ),
+    "nh_medicaid_ltss_prior_unused_medical_expenses": (
+        "nh_medicaid_ltss_prior_unused_medical_expenses_precision_residual"
+    ),
     "medicaid_ltss_excluded_non_income": (
         "medicaid_ltss_excluded_non_income_precision_residual"
     ),
@@ -1885,6 +1888,24 @@ def install_ltss_mn_input_hooks():
         m_var = _ALL_MARKER_MAP.get(var_name)
         in_builder = _IN_BUILDER_LOAD.get()
         sim = getattr(holder, "simulation", None)
+        if (
+            not in_builder
+            and not _IN_INVALIDATION.get()
+            and var_name == "nh_medicaid_ltss_monthly_facility_rate"
+        ):
+            try:
+                _p_rt = (
+                    period
+                    if isinstance(period, pe_periods.Period)
+                    else pe_periods.period(period)
+                )
+                _rt_set = getattr(holder, "_ltss_runtime_input_periods", None)
+                if not isinstance(_rt_set, set):
+                    _rt_set = set()
+                    holder._ltss_runtime_input_periods = _rt_set
+                _rt_set.add((branch_name, _p_rt))
+            except Exception:
+                pass
         ltss_active = (
             sim is not None
             and not in_builder

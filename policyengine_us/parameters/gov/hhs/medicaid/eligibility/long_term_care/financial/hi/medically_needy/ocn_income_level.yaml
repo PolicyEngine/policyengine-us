@@ -1,0 +1,13 @@
+description: Hawaii Optional Categorically Needy (OCN) ABD monthly income standard equal to 100% of the Hawaii Federal Poverty Level for a household of one (Med-QUEST 2026 Income Standards Chart eff. January 13, 2026).
+values:
+  2025-01-01: 1_500
+  2026-01-13: 1_530
+metadata:
+  unit: currency-USD
+  period: month
+  label: Hawaii Medicaid LTSS OCN 100% HI FPL income standard (1 person)
+  reference:
+    - title: Haw. Code R. § 17-1719-11.1(a)(3)
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2016/11/HAR-17-1719-AGED-BLIND-AND-DISABLED-GROUP-Final-10-31-16.pdf#page=7
+    - title: Hawaii Med-QUEST 2026 MAGI and MAGI-Excepted Income Standards Chart p. 2
+      href: https://medquest.hawaii.gov/api/media/file/2026%20PPDO%20MAGI%20and%20MAGI-Excepted%20Income%20Standards%20CHART.pdf#page=2

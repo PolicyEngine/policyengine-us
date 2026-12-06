@@ -224,6 +224,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.CT)
             | (state == states.IL)
             | (state == states.ME)
+            | (state == states.NH)
+            | (state == states.VT)
+            | (state == states.HI)
         )
         individual_ssi_resource_state = texas_or_delaware | (
             transfer_window_state
@@ -244,6 +247,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & (state != states.CT)
             & (state != states.IL)
             & (state != states.ME)
+            & (state != states.NH)
+            & (state != states.VT)
+            & (state != states.HI)
         )
         # Rhode Island 210-RICR-50-00-1 § 1.9(A)(1)(a)-(b): SSI-eligible
         # beneficiaries (cash SSI recipients and confirmed § 1619(b)
@@ -373,6 +379,11 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     )
                     == 2
                 ),
+                (state == states.NH) & (assistance_unit_size == 1),
+                (state == states.VT) & (assistance_unit_size == 1),
+                (state == states.VT) & (assistance_unit_size == 2),
+                (state == states.HI) & (assistance_unit_size == 1),
+                (state == states.HI) & (assistance_unit_size == 2),
             ],
             [
                 ssi_resource_limit.individual,
@@ -420,6 +431,11 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     ),
                     p.me.resources.savings_exclusion_couple,
                 ),
+                p.nh.resources.individual,
+                p.vt.resources.individual,
+                p.vt.resources.couple,
+                p.hi.resources.individual,
+                p.hi.resources.couple,
             ],
             default=0,
         )
@@ -783,6 +799,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.MO)
             | (state == states.CT)
             | (state == states.IL)
+            | (state == states.NH)
         )
         csra_floor64 = select(
             [
@@ -907,6 +924,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         me_pre_1989 = (state == states.ME) & person(
             "me_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
         )
+        nh_pre_1989 = (state == states.NH) & person(
+            "nh_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        vt_pre_1989 = (state == states.VT) & person(
+            "vt_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        hi_pre_1989 = (state == states.HI) & person(
+            "hi_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
         exact_snapshot_active = (
             has_exact_snapshot
             & (federal_range_snapshot_state | (state == states.MA))
@@ -939,6 +965,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & ~ct_pre_1989
             & ~il_pre_1989
             & ~me_pre_1989
+            & ~nh_pre_1989
+            & ~vt_pre_1989
+            & ~hi_pre_1989
             & ~csra_row_explicit
             & (not csra_reformed)
         )
@@ -1260,6 +1289,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.CT)
             | (state == states.IL)
             | (state == states.ME)
+            | (state == states.NH)
+            | (state == states.VT)
+            | (state == states.HI)
         )
         continuing_applicant_resources = where(
             any_continuing_cents,
@@ -1306,6 +1338,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.CT)
             | (state == states.IL)
             | (state == states.ME)
+            | (state == states.NH)
+            | (state == states.VT)
+            | (state == states.HI)
         )
         raw_refusal = np.asarray(
             person("medicaid_ltss_community_spouse_refusal_exception", period),
@@ -1336,6 +1371,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.CT)
             | (state == states.IL)
             | (state == states.ME)
+            | (state == states.NH)
+            | (state == states.VT)
+            | (state == states.HI)
         )
         if np.any(no_carryforward_refusal_state & raw_refusal):
             sim_ref = getattr(person, "simulation", None)
@@ -1449,6 +1487,24 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & (pre_1989_resources <= resource_limit),
             community_spouse_eligible,
         ) & ((state != states.WA) | valid_onset)
+        # CMS-approved SPA NH-24-0006 § C (p. 53): on the New Hampshire
+        # 300% special-income institutional category, disregard all separately
+        # owned community-spouse resources and test only the applicant's own
+        # countable resources against the $7,500 effective individual limit.
+        # Gate strictly on pathway == SPECIAL_INCOME so direct countable_income
+        # overrides routing to INSTITUTIONAL_MEDICALLY_NEEDY never disregard
+        # spousal assets.
+        nh_special_disregard_spousal = (
+            (state == states.NH)
+            & has_community_spouse
+            & (assistance_unit_size == 1)
+            & (pathway == pathways.SPECIAL_INCOME)
+        )
+        community_spouse_eligible = where(
+            nh_special_disregard_spousal,
+            no_community_spouse_eligible,
+            community_spouse_eligible,
+        )
         # ARSD 67:46:05:42(4), OK/KY/AR pre-1989 rules & 42 USC 1396r-5
         # effective-date note: continuous stays beginning before September 30,
         # 1989 test only the applicant's own countable resources against the
@@ -1481,7 +1537,10 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | mo_pre_1989
             | ct_pre_1989
             | il_pre_1989
-            | me_pre_1989,
+            | me_pre_1989
+            | nh_pre_1989
+            | vt_pre_1989
+            | hi_pre_1989,
             (assistance_unit_size == 1) & no_community_spouse_eligible,
             community_spouse_eligible,
         )
@@ -1881,6 +1940,127 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 | (np.round(il_res_ex_cs, 6) <= np.round(il_rem_exp_r, 6)),
                 community_spouse_eligible,
             )
+        # Vermont HBEE § 29.04(d)(4): optional group-of-2 couple budget reverts
+        # to group-of-1 individual $2,000 resource limit when more advantageous.
+        if np.any((state == states.VT) & (assistance_unit_size == 2)):
+            from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.is_medicaid_ltss_income_eligible import (
+                compute_vt_couple_budgets64,
+            )
+
+            _vt_res_dec = compute_vt_couple_budgets64(person, period, parameters)
+            _vt_use_ind_r = (
+                (state == states.VT)
+                & (assistance_unit_size == 2)
+                & _vt_res_dec["vt_choose_ind"]
+            )
+            if np.any(_vt_use_ind_r):
+                _vt_ind_h = (
+                    person.get_holder("medicaid_ltss_individual_countable_resources")
+                    if res_sim is not None
+                    else None
+                )
+                _vt_has_ind = _vt_ind_h is not None and (
+                    len(_vt_ind_h.get_input_periods(branch_name=res_branch)) > 0
+                )
+                _vt_ind_val64 = _recover_cents(
+                    max_(
+                        person("medicaid_ltss_individual_countable_resources", period),
+                        0,
+                    )
+                )
+                _vt_cr_mk_h = (
+                    person.get_holder(
+                        "medicaid_ltss_countable_resources_explicit_marker"
+                    )
+                    if res_sim is not None
+                    and "medicaid_ltss_countable_resources_explicit_marker"
+                    in res_sim.tax_benefit_system.variables
+                    else None
+                )
+                _vt_cr_exp = (
+                    np.asarray(
+                        person(
+                            "medicaid_ltss_countable_resources_explicit_marker", period
+                        ),
+                        dtype=bool,
+                    )
+                    if _vt_cr_mk_h is not None
+                    and period in _vt_cr_mk_h.get_input_periods(branch_name=res_branch)
+                    else np.zeros(person.count, dtype=bool)
+                )
+                _vt_row_use_ind = _vt_has_ind & ((~_vt_cr_exp) | (_vt_ind_val64 > 0.0))
+                _vt_own_r64 = np.where(_vt_row_use_ind, _vt_ind_val64, resources64)
+                _vt_ind_ok = np.round(_vt_own_r64, 6) <= np.round(
+                    float(p.vt.resources.individual), 6
+                )
+                no_community_spouse_eligible = where(
+                    _vt_use_ind_r,
+                    _vt_ind_ok,
+                    no_community_spouse_eligible,
+                )
+        # Approved SPA HI-19-0001 p. 12: for a Hawaii same-room couple
+        # (assistance_unit_size == 2), apply the MORE ADVANTAGEOUS of joint
+        # ($3,000 couple) vs. separate ($2,000 individual per spouse) treatment.
+        if np.any((state == states.HI) & (assistance_unit_size == 2)):
+            from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.is_medicaid_ltss_income_eligible import (
+                compute_hi_ltss_net_and_ocn64,
+            )
+
+            _hi_res_dec = compute_hi_ltss_net_and_ocn64(person, period, parameters)
+            _hi_use_sep_r = (
+                (state == states.HI)
+                & (assistance_unit_size == 2)
+                & _hi_res_dec["hi_use_sep"]
+            )
+            if np.any(_hi_use_sep_r):
+                _hi_ind_h = (
+                    person.get_holder("medicaid_ltss_individual_countable_resources")
+                    if res_sim is not None
+                    else None
+                )
+                _hi_has_ind = _hi_ind_h is not None and (
+                    len(_hi_ind_h.get_input_periods(branch_name=res_branch)) > 0
+                )
+                _hi_ind_val64 = _recover_cents(
+                    max_(
+                        person("medicaid_ltss_individual_countable_resources", period),
+                        0,
+                    )
+                )
+                _hi_cr_mk_h = (
+                    person.get_holder(
+                        "medicaid_ltss_countable_resources_explicit_marker"
+                    )
+                    if res_sim is not None
+                    and "medicaid_ltss_countable_resources_explicit_marker"
+                    in res_sim.tax_benefit_system.variables
+                    else None
+                )
+                _hi_cr_exp = (
+                    np.asarray(
+                        person(
+                            "medicaid_ltss_countable_resources_explicit_marker", period
+                        ),
+                        dtype=bool,
+                    )
+                    if _hi_cr_mk_h is not None
+                    and period in _hi_cr_mk_h.get_input_periods(branch_name=res_branch)
+                    else np.zeros(person.count, dtype=bool)
+                )
+                _hi_row_use_ind = _hi_has_ind & ((~_hi_cr_exp) | (_hi_ind_val64 > 0.0))
+                _hi_own_r64 = np.where(
+                    _hi_row_use_ind,
+                    _hi_ind_val64,
+                    resources64,
+                )
+                _hi_ind_ok = np.round(_hi_own_r64, 6) <= np.round(
+                    float(p.hi.resources.individual), 6
+                )
+                no_community_spouse_eligible = where(
+                    _hi_use_sep_r,
+                    _hi_ind_ok,
+                    no_community_spouse_eligible,
+                )
         modeled_pathway = pathway != pathways.UNMODELED
         return modeled_pathway & where(
             has_community_spouse,

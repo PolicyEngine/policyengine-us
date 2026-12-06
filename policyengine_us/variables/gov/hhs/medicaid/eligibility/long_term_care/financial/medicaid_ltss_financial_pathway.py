@@ -897,6 +897,9 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.CT)
             | (state == states.IL)
             | (state == states.ME)
+            | (state == states.NH)
+            | (state == states.VT)
+            | (state == states.HI)
         )
         ssi_aged_thr_top = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
         b9_monthly_elder_ok = ltss_age_supplied & (b9_elder_age >= ssi_aged_thr_top)
@@ -1163,6 +1166,9 @@ class medicaid_ltss_financial_pathway(Variable):
                 | (state == states.CT)
                 | (state == states.IL)
                 | (state == states.ME)
+                | (state == states.NH)
+                | (state == states.VT)
+                | (state == states.HI)
             ) & ssdi_active_in_period(person, period)
             b9_computed_disabled = (
                 b9_meets_dis & ~b9_engaged_in_sga
@@ -1427,6 +1433,8 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.CT)
                         | (state == states.IL)
                         | (state == states.ME)
+                        | (state == states.VT)
+                        | (state == states.HI)
                     )
                     & (assistance_unit_size == 2)
                     & (~mo_has_cs)
@@ -1464,6 +1472,9 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.CT)
                         | (state == states.IL)
                         | (state == states.ME)
+                        | (state == states.NH)
+                        | (state == states.VT)
+                        | (state == states.HI)
                     )
                     & institutional
                 )
@@ -2660,6 +2671,117 @@ class medicaid_ltss_financial_pathway(Variable):
         # .1320; ABD 013), and North Dakota (N.D. Admin. Code §§ 75-02-02.1-38.1,
         # -40, -41.1) have no 300% special income cap; all modeled institutional
         # applicants route directly to INSTITUTIONAL_MEDICALLY_NEEDY.
+        # Hawaii OCN (100% HI FPL, HAR § 17-1719-11.1(a)(3), HAR §§ 17-1724.1-53,
+        # -56(6)-(8), 42 U.S.C. §§ 1382a(b)(4)(A) & 1396a(r)(2)(A), HI-19-0001 p. 12):
+        # aged >= 65 (in the eligibility month) or disabled (NOT blind-only)
+        # applicants whose whole-dollar floored net income is <= the OCN standard
+        # ($1,500 Jan 1-12 / $1,530 eff. Jan 13, 2026 ind; $2,027 / $2,075 couple,
+        # using the more advantageous of joint vs. separate treatment for same-room
+        # couples) qualify under Optional Categorically Needy (SPECIAL_INCOME) with
+        # zero spenddown, while over-OCN or blind-only applicants route to
+        # INSTITUTIONAL_MEDICALLY_NEEDY.
+        hi_ocn_qualifies_pw = np.zeros(person.count, dtype=bool)
+        if np.any((state == states.HI) & institutional):
+            from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.is_medicaid_ltss_income_eligible import (
+                compute_hi_ltss_net_and_ocn64,
+            )
+
+            _hi_pw_res = compute_hi_ltss_net_and_ocn64(person, period, parameters)
+            hi_ocn_qualifies_pw = (
+                (state == states.HI) & institutional & _hi_pw_res["hi_ocn_ok"]
+            )
+        # Vermont HBEE § 29.04(d)(4): group-of-2 couple budget is OPTIONAL
+        # ("if it works to their advantage"); use coherent couple-level helper
+        # so pathway, income, and resources agree without double-counting
+        # aggregate medicaid_ltss_countable_income.
+        vt_eff_pw_inc64 = pathway_income64
+        vt_eff_sp_lim64 = special_limit64
+        if np.any((state == states.VT) & institutional):
+            from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.is_medicaid_ltss_income_eligible import (
+                compute_vt_couple_budgets64,
+            )
+
+            _vt_pw_b = compute_vt_couple_budgets64(
+                person, period, parameters, include_mmmna=False
+            )
+            vt_eff_pw_inc64 = np.where(
+                state == states.VT, _vt_pw_b["vt_eff_gross64"], pathway_income64
+            )
+            vt_eff_sp_lim64 = np.where(
+                state == states.VT,
+                _vt_pw_b["vt_eff_special_limit64"],
+                special_limit64,
+            )
+        pathway_income64 = vt_eff_pw_inc64
+        special_limit64 = vt_eff_sp_lim64
+        # New Hampshire 6-month in-and-out continuation (offset > 0): carry
+        # prior unearned and earned streams separately into `period` when a
+        # peer in the same simulation populates only one stream at `period`,
+        # so pathway routing stays coherent with the 6-month MN budget.
+        if np.any((state == states.NH) & institutional):
+            _nh_pw_6m = (
+                (state == states.NH)
+                & institutional
+                & np.asarray(
+                    person("nh_medicaid_ltss_elects_six_month_in_and_out", period),
+                    dtype=bool,
+                )
+            )
+            if np.any(_nh_pw_6m):
+                _nh_pw_off = np.clip(
+                    np.asarray(
+                        person(
+                            "nh_medicaid_ltss_in_and_out_budget_start_offset", period
+                        ),
+                        dtype=int,
+                    ),
+                    0,
+                    5,
+                )
+                for _nh_ov in sorted({int(o) for o in _nh_pw_off[_nh_pw_6m] if o > 0}):
+                    _nh_om = _nh_pw_6m & (_nh_pw_off == _nh_ov)
+                    _nh_ws = period.offset(-_nh_ov, "month")
+                    _lu = np.zeros(person.count, dtype=np.float64)
+                    _hu = np.zeros(person.count, dtype=bool)
+                    _le = np.zeros(person.count, dtype=np.float64)
+                    _he = np.zeros(person.count, dtype=bool)
+                    for _k in range(_nh_ov + 1):
+                        _kp = _nh_ws.offset(_k, "month")
+                        _ru = np.asarray(
+                            person("medicaid_ltss_reported_gross_unearned_income", _kp),
+                            dtype=np.float64,
+                        )
+                        _re = np.asarray(
+                            person("medicaid_ltss_reported_gross_earned_income", _kp),
+                            dtype=np.float64,
+                        )
+                        _gu_ov = np.asarray(
+                            person("medicaid_ltss_gross_unearned_income_override", _kp),
+                            dtype=np.float64,
+                        )
+                        _ge_ov = np.asarray(
+                            person("medicaid_ltss_gross_earned_income_override", _kp),
+                            dtype=np.float64,
+                        )
+                        _gu = np.asarray(
+                            person("medicaid_ltss_gross_unearned_income", _kp),
+                            dtype=np.float64,
+                        )
+                        _ge = np.asarray(
+                            person("medicaid_ltss_gross_earned_income", _kp),
+                            dtype=np.float64,
+                        )
+                        _ku = (_ru != -1.0) | (_gu_ov >= 0.0)
+                        _ke = (_re != -1.0) | (_ge_ov >= 0.0)
+                        _lu = np.where(_ku, _gu, _lu)
+                        _hu = _hu | _ku
+                        _le = np.where(_ke, _ge, _le)
+                        _he = _he | _ke
+                    _nh_eff_gross = np.where(_hu, _lu, 0.0) + np.where(_he, _le, 0.0)
+                    _nh_missing_cur = (~_ku & _hu) | (~_ke & _he)
+                    pathway_income64 = np.where(
+                        _nh_om & _nh_missing_cur, _nh_eff_gross, pathway_income64
+                    )
         pure_mn_only_state = (
             (state == states.NC)
             | (state == states.NE)
@@ -2670,6 +2792,7 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.MN)
             | (state == states.MO)
             | (state == states.IL)
+            | ((state == states.HI) & (~hi_ocn_qualifies_pw))
         )
         # Maine Part 17 exclusions (me_medicaid_ltss_excluded_income and
         # single-month medicaid_ltss_state_local_needs_based_assistance) apply
@@ -2792,11 +2915,12 @@ class medicaid_ltss_financial_pathway(Variable):
             & ~wi_under21_unmodeled_mn
             & ~pure_mn_only_state
             & ~md_exceeds_cn_res
-            & (ri_ssi_protected | under_special_cap)
+            & (ri_ssi_protected | hi_ocn_qualifies_pw | under_special_cap)
         )
         mn_medically_needy = (
             medically_needy_modeled_setting
             & ~ri_ssi_protected
+            & ~hi_ocn_qualifies_pw
             & ~wi_under21_unmodeled_mn
             & ~la_unmodeled_mn
             & (pure_mn_only_state | (~under_special_cap) | md_exceeds_cn_res)

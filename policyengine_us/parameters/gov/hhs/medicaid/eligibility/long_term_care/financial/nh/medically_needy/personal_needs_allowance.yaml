@@ -1,0 +1,13 @@
+description: New Hampshire monthly Personal Needs Allowance (PNA) for Medicaid nursing facility residents, adjusted annually for Social Security COLA effective January 1, 2026.
+values:
+  2025-01-01: 90
+  2026-01-01: 93
+metadata:
+  unit: currency-USD
+  period: month
+  label: New Hampshire Medicaid LTSS personal needs allowance
+  reference:
+    - title: N.H. Rev. Stat. Ann. § 167:27-a (as amended by 2025, 295:1, eff. Jan. 1, 2026)
+      href: https://gc.nh.gov/rsa/html/XII/167/167-27-a.htm
+    - title: N.H. Code Admin. R. He-W 854.17(b)
+      href: https://www.law.cornell.edu/regulations/new-hampshire/N-H-Admin-Code-SS-He-W-854.17

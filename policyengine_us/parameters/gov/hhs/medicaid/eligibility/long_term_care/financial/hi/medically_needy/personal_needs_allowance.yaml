@@ -1,0 +1,12 @@
+description: Hawaii monthly Personal Needs Allowance (PNA) for nursing facility Medicaid residents ($75 individual / $150 couple effective October 1, 2024 under SLH 2024 Act 18 [HRS § 346D-4.5] and CMS-approved SPA HI-24-0012 p. 4, superseding unamended $50 in HAR § 17-1724.1-63(b)(1)(A)).
+values:
+  2024-10-01: 75
+metadata:
+  unit: currency-USD
+  period: month
+  label: Hawaii Medicaid LTSS personal needs allowance
+  reference:
+    - title: Hawaii Session Laws 2024, Act 18 (H.B. 1974, amending HRS § 346D-4.5, eff. Oct. 1, 2024)
+      href: https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2024/SLH2024_Act18.pdf
+    - title: CMS-Approved Hawaii State Plan Amendment HI-24-0012 p. 4 (Attachment 2.6-A p. 4a, eff. Oct. 1, 2024)
+      href: https://www.medicaid.gov/medicaid/spa/downloads/HI-24-0012.pdf#page=4

@@ -11566,3 +11566,430 @@
     is_medicaid_ltss_income_eligible:
       2026-01: [true]
       2026-02: [false]
+
+- name: Batch 15 — New Hampshire 300% cap + NF Medicaid-rate / allowable deductions / $966 July 2026 PIL spenddown, Vermont 300% cap + 1-month spenddown with $79.93 PNA ($1,375/$1,483 Chittenden PIL), and Hawaii OCN 100% HI FPL (whole-dollar flooring, federal post-halving BWE, aged/disabled-only) + $469 MNIL spenddown.
+  period: 2026-07
+  input:
+    people:
+      nh_300_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      nh_mn_pil_pass:
+        # $8,966 net - $966 PIL (Adopted He-W 858.04(c) 2.8% SSA COLA / SR 26-16 eff. 7/1/2026) = $8,000 <= $8,000 NF rate -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 8_966
+        medicaid_ltss_cost_of_care: 8_000
+      nh_mn_pil_fail:
+        # $8,966.01 net - $966 PIL = $8,000.01 > $8,000 NF rate -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 8_966.01
+        medicaid_ltss_cost_of_care: 8_000
+      nh_mn_ded_pass:
+        # He-W 854.02(f)(3) & 854.20: $11,000 unearned - $3,000 court-ordered deduction = $8,000 <= $8,000 NF rate -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 11_000
+        nh_medicaid_ltss_allowable_income_deductions: 3_000
+        nh_medicaid_ltss_monthly_facility_rate: 8_000
+      vt_non_chitt_pass:
+        # HBEE § 29.14(g): $9,474.93 gross - $20 SSI - $79.93 PNA - $1,375 PIL = $8,000.00 <= $8,000 care -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 9_474.93
+        medicaid_ltss_cost_of_care: 8_000
+      vt_non_chitt_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 9_474.94
+        medicaid_ltss_cost_of_care: 8_000
+      vt_chitt_pass:
+        # $9,582.93 gross - $20 SSI - $79.93 PNA - $1,483 Chittenden PIL = $8,000.00 <= $8,000 care -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        vt_medicaid_ltss_in_chittenden_county: true
+        medicaid_ltss_reported_gross_unearned_income: 9_582.93
+        medicaid_ltss_cost_of_care: 8_000
+      vt_chitt_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        vt_medicaid_ltss_in_chittenden_county: true
+        medicaid_ltss_reported_gross_unearned_income: 9_582.94
+        medicaid_ltss_cost_of_care: 8_000
+      hi_ocn_floor_pass:
+        # HAR §§ 17-1724.1-53, -56(8): $1,550.01 - $20 = $1,530.01 -> floor = $1,530 <= $1,530 OCN -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_550.01
+      hi_ocn_fail_no_care:
+        # $1,551 - $20 = $1,531 > $1,530 OCN and > $469 MNIL with $0 care -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_551
+      hi_blind_bwe_ocn_pass:
+        # 42 U.S.C. §§ 1396a(r)(2)(A), 1382a(b)(4)(A) & 20 C.F.R. § 416.1112(c)(8) (overriding more-restrictive HAR § 17-1724.1-56(6)-(7)):
+        # aged 66 + blind with $3,485 earned & $200 BWE -> ($3,485-$20-$65)/2 - $200 = $1,500 <= $1,530 OCN -> PASS (HAR pre-halving would give $1,600 FAIL).
+        age: {2026: 66}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_received_blind_payments_before_age_65: true
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 3_485
+        medicaid_ltss_blind_work_expenses: 200
+      hi_blind_only_60_fail:
+        # HAR § 17-1719-11.1(a)(3): blind-only age 60 ineligible for OCN; $1,300 > $469 MNIL with $0 care -> FAIL.
+        age: {2026: 60}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_320
+      hi_mn_spenddown_floor_pass:
+        # HAR § 17-1724.1-56(8): $8,489.01 - $20 = $8,469.01 -> floor = $8,469 - $469 MNIL = $8,000 <= $8,000 care -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 8_489.01
+        medicaid_ltss_cost_of_care: 8_000
+      hi_mn_spenddown_fail:
+        # $8,490 - $20 = $8,470 - $469 MNIL = $8,001 > $8,000 care -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 8_490
+        medicaid_ltss_cost_of_care: 8_000
+    marital_units:
+      m1: {members: [nh_300_pass]}
+      m2: {members: [nh_mn_pil_pass]}
+      m3: {members: [nh_mn_pil_fail]}
+      m4: {members: [nh_mn_ded_pass]}
+      m5: {members: [vt_non_chitt_pass]}
+      m6: {members: [vt_non_chitt_fail]}
+      m7: {members: [vt_chitt_pass]}
+      m8: {members: [vt_chitt_fail]}
+      m9: {members: [hi_ocn_floor_pass]}
+      m10: {members: [hi_ocn_fail_no_care]}
+      m11: {members: [hi_blind_bwe_ocn_pass]}
+      m12: {members: [hi_blind_only_60_fail]}
+      m13: {members: [hi_mn_spenddown_floor_pass]}
+      m14: {members: [hi_mn_spenddown_fail]}
+    households:
+      h1: {members: [nh_300_pass], state_code: {2026: NH}}
+      h2: {members: [nh_mn_pil_pass], state_code: {2026: NH}}
+      h3: {members: [nh_mn_pil_fail], state_code: {2026: NH}}
+      h4: {members: [nh_mn_ded_pass], state_code: {2026: NH}}
+      h5: {members: [vt_non_chitt_pass], state_code: {2026: VT}}
+      h6: {members: [vt_non_chitt_fail], state_code: {2026: VT}}
+      h7: {members: [vt_chitt_pass], state_code: {2026: VT}}
+      h8: {members: [vt_chitt_fail], state_code: {2026: VT}}
+      h9: {members: [hi_ocn_floor_pass], state_code: {2026: HI}}
+      h10: {members: [hi_ocn_fail_no_care], state_code: {2026: HI}}
+      h11: {members: [hi_blind_bwe_ocn_pass], state_code: {2026: HI}}
+      h12: {members: [hi_blind_only_60_fail], state_code: {2026: HI}}
+      h13: {members: [hi_mn_spenddown_floor_pass], state_code: {2026: HI}}
+      h14: {members: [hi_mn_spenddown_fail], state_code: {2026: HI}}
+  output:
+    is_medicaid_ltss_income_eligible: [true, true, false, true, true, false, true, false, true, false, true, false, true, false]
+
+- name: Batch 15 Round-4 — NH IRWE, prior-debt exact-cent precision, and 6-month projection with $0 wage update; VT optional couple budget, IRWE/BWE, and CSMA $0 allocation; HI birth-date age and coherent same-room couple selection.
+  period: 2026-07
+  input:
+    people:
+      nh_irwe_pass:
+        # P1 #4 (Adopted He-W 854.02(f) / 20 CFR 416.1112): $3,200 unearned + 0.5*($1,000 - $65 - $600) = $3,367.50 <= $3,500 rate -> PASS.
+        age: {2026: 55}
+        is_disabled: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_200}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 1_000}
+        medicaid_ltss_impairment_related_work_expenses: {2026-07: 600}
+        nh_medicaid_ltss_monthly_facility_rate: {2026-07: 3_500}
+        medicaid_ltss_cost_of_care: {2026-07: 1_000}
+      nh_debt_exact_pass:
+        # P2 #1: $200,966.02 - $966 PIL = $200,000.02 spenddown <= $200,000.02 prior unused medical debt -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 200_966.02}
+        nh_medicaid_ltss_prior_unused_medical_expenses: {2026-07: 200_000.02}
+      nh_debt_1c_short_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 200_966.02}
+        nh_medicaid_ltss_prior_unused_medical_expenses: {2026-07: 200_000.01}
+      vt_zero_alloc_fail:
+        # Migrated from Python (P2 #6): HBEE §§ 24.04(e), 29.14(g) actual $0 CSMA allocation -> $9,525.07 > $8,000 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_community_spouse_countable_income: {2026-07: 0}
+        medicaid_ltss_income_made_available_to_spouse: {2026-07: 0}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 11_000}
+        medicaid_ltss_cost_of_care: {2026-07: 8_000}
+      vt_opt_res_s1:
+        # P1 #5 (HBEE § 29.04(d)(4)): optional couple budget falls back to group-of-1 ($1,600 <= $2,000 each vs $3,200 > $3,000 joint) -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_600}
+      vt_opt_res_s2:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_600}
+      vt_opt_mn_s1:
+        # P1 #5: $4,780 each + $4,000 care each -> individual spenddown $3,305.07 <= $4,000 beats joint $8,005.15 > $8,000 -> BOTH PASS!
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 4_780}
+        medicaid_ltss_cost_of_care: {2026-07: 4_000}
+      vt_opt_mn_s2:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 4_780}
+        medicaid_ltss_cost_of_care: {2026-07: 4_000}
+      vt_ind_bwe_pass:
+        # P1 #6 (HBEE §§ 29.14(b),(g)): $10,000 earned, $1,000 BWE, $3,000 care -> $2,502.57 <= $3,000 -> PASS.
+        age: {2026: 60}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 10_000}
+        medicaid_ltss_blind_work_expenses: {2026-07: 1_000}
+        medicaid_ltss_cost_of_care: {2026-07: 3_000}
+      vt_cpl_irwe_s1:
+        # P1 #6: couple combined $10,000 earned, $1,000 IRWE, $3,000 combined care -> $2,922.65 <= $3,000 -> PASS.
+        age: {2026: 55}
+        is_disabled: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 6_000}
+        medicaid_ltss_impairment_related_work_expenses: {2026-07: 1_000}
+        medicaid_ltss_cost_of_care: {2026-07: 1_500}
+      vt_cpl_irwe_s2:
+        age: {2026: 55}
+        is_disabled: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 4_000}
+        medicaid_ltss_cost_of_care: {2026-07: 1_500}
+      hi_bdate_64_blind_fail:
+        # P1 #7: age=65 + Aug 15, 1961 birthday -> effective age 64 in July 2026 -> blind-only routes to MN & FAILS.
+        age: {2026: 65}
+        birth_year: {2026: 1961}
+        social_security_birth_month: {2026: 8}
+        social_security_birth_day: {2026: 15}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_320}
+      hi_sep_ocn_s1:
+        # P1 #8: $1,100 unearned, $1,000 resources, $800 care each -> separate OCN ($0 spenddown) beats joint MN ($1,548) -> SPECIAL_INCOME.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_100}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_000}
+        medicaid_ltss_cost_of_care: {2026-07: 800}
+      hi_sep_ocn_s2:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_100}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_000}
+        medicaid_ltss_cost_of_care: {2026-07: 800}
+      hi_exact_cent_s1:
+        # P1 #8: $8,490 unearned ($8,001 separate spenddown), $8,000.01 care + $0.99 medical expenses = $8,001.00 -> PASS!
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 8_490}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_600}
+        medicaid_ltss_cost_of_care: {2026-07: 8_000.01}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 0.99}
+      hi_exact_cent_s2:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 8_490}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_600}
+        medicaid_ltss_cost_of_care: {2026-07: 8_000.01}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 0.99}
+    marital_units:
+      m1: {members: [nh_irwe_pass]}
+      m2: {members: [nh_debt_exact_pass]}
+      m3: {members: [nh_debt_1c_short_fail]}
+      m4: {members: [vt_zero_alloc_fail]}
+      m5: {members: [vt_opt_res_s1, vt_opt_res_s2]}
+      m6: {members: [vt_opt_mn_s1, vt_opt_mn_s2]}
+      m7: {members: [vt_ind_bwe_pass]}
+      m8: {members: [vt_cpl_irwe_s1, vt_cpl_irwe_s2]}
+      m9: {members: [hi_bdate_64_blind_fail]}
+      m10: {members: [hi_sep_ocn_s1, hi_sep_ocn_s2]}
+      m11: {members: [hi_exact_cent_s1, hi_exact_cent_s2]}
+    households:
+      h_nh: {members: [nh_irwe_pass, nh_debt_exact_pass, nh_debt_1c_short_fail], state_code: {2026: NH}}
+      h_vt: {members: [vt_zero_alloc_fail, vt_opt_res_s1, vt_opt_res_s2, vt_opt_mn_s1, vt_opt_mn_s2, vt_ind_bwe_pass, vt_cpl_irwe_s1, vt_cpl_irwe_s2], state_code: {2026: VT}}
+      h_hi: {members: [hi_bdate_64_blind_fail, hi_sep_ocn_s1, hi_sep_ocn_s2, hi_exact_cent_s1, hi_exact_cent_s2], state_code: {2026: HI}}
+  output:
+    medicaid_ltss_financial_pathway:
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+    is_medicaid_ltss_financial_threshold_eligible: [true, true, false, false, true, true, true, true, true, true, true, false, true, true, true, true]
+
+- name: Batch 15 Round-4 — VT identical aggregate medicaid_ltss_countable_income on couple rows ($5,000 <= $5,964 SPECIAL_INCOME) and NH 6-month projection with offset=1 & $0 wage update ($48,204 vs $48,203.99).
+  input:
+    people:
+      vt_agg_s1:
+        # P2 #2: identical $5,000 aggregate countable_income on both VT couple rows must NOT double-count to $10,000 -> SPECIAL_INCOME & PASS at $0 care.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_countable_income: {2026-07: 5_000}
+      vt_agg_s2:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_countable_income: {2026-07: 5_000}
+      nh_6m_zero_wage_fail:
+        # P1 #3: $9,000 July unearned + $0 August wage update + offset=1 (Aug eval) -> 6*($9,000 - $966) = $48,204 > $48,203.99 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        nh_medicaid_ltss_elects_six_month_in_and_out: {2026-08: true}
+        nh_medicaid_ltss_in_and_out_budget_start_offset: {2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 9_000}
+        medicaid_ltss_reported_gross_earned_income: {2026-08: 0}
+        medicaid_ltss_cost_of_care: {2026-07: 8_000, 2026-08: 8_000}
+        nh_medicaid_ltss_prior_unused_medical_expenses: {2026-07: 32_203.99}
+      nh_6m_zero_wage_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        nh_medicaid_ltss_elects_six_month_in_and_out: {2026-08: true}
+        nh_medicaid_ltss_in_and_out_budget_start_offset: {2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 9_000}
+        medicaid_ltss_reported_gross_earned_income: {2026-08: 0}
+        medicaid_ltss_cost_of_care: {2026-07: 8_000, 2026-08: 8_000}
+        nh_medicaid_ltss_prior_unused_medical_expenses: {2026-07: 32_204.00}
+      nh_6m_peer_aug:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 1_000}
+    marital_units:
+      m_vt: {members: [vt_agg_s1, vt_agg_s2]}
+      m_nh1: {members: [nh_6m_zero_wage_fail]}
+      m_nh2: {members: [nh_6m_zero_wage_pass]}
+      m_nh3: {members: [nh_6m_peer_aug]}
+    households:
+      h_vt: {members: [vt_agg_s1, vt_agg_s2], state_code: {2026: VT}}
+      h_nh: {members: [nh_6m_zero_wage_fail, nh_6m_zero_wage_pass, nh_6m_peer_aug], state_code: {2026: NH}}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-07: [SPECIAL_INCOME, SPECIAL_INCOME, INSTITUTIONAL_MEDICALLY_NEEDY, INSTITUTIONAL_MEDICALLY_NEEDY, UNMODELED]
+    is_medicaid_ltss_income_eligible:
+      2026-07: [true, true, true, true, false]
+      2026-08: [false, false, false, true, true]

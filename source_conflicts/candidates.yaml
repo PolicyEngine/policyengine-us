@@ -23046,3 +23046,196 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11809
   state: ruled
   note: Controlling federal 42 C.F.R. section 435.831(g)(1) (Medicaid reimbursement rate for prospective projections) governs over MaineCare section 14-5.2.2(K)(2)'s private-rate projection wording while preserving the private-pay rate as the section 14-5.2 gross-income ceiling; actually or deemed-incurred monthly facility charges replace projected care for that month via medicaid_ltss_incurred_facility_care_expenses under 42 C.F.R. section 435.831(i)(2).
+- id: us-nh:medicaid-ltss-resource-limit-7500-vs-2500
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is New Hampshire's single-individual nursing facility countable resource limit in 2026 — $7,500 effective limit under RSA 167:4-f, He-W 856.07 gap-to-limit disregard, and approved SPA NH-24-0006 p. 53, or the unamended $1,000 disregard / $2,500 limit printed in He-W 858.05(d) and He-W 856.06(d)?
+  sources:
+  - kind: statute
+    citation: N.H. Rev. Stat. Ann. section 167:4-f (2023, 79:575, eff. July 1, 2023; implemented via He-W 856.07 and SPA NH-24-0006 p. 53)
+    url: https://gc.nh.gov/rsa/html/XII/167/167-4-f.htm
+  - kind: regulation
+    citation: N.H. Code Admin. R. He-W 856.06(d) ($2,500 limit) and He-W 858.05(d) ($1,000 disregard)
+    url: https://www.law.cornell.edu/regulations/new-hampshire/N-H-Admin-Code-SS-He-W-858.05
+  readings:
+    statute: RSA 167:4-f authorizes increasing the resource disregard to a maximum of $6,000, and He-W 856.07 together with CMS-approved SPA NH-24-0006 p. 53 applies a gap-to-limit disregard yielding an effective $7,500 individual resource limit.
+    other: Unamended He-W 858.05(d) prints only a $1,000 categorically needy nursing-facility resource disregard (yielding $2,500 over He-W 856.06(b)'s $1,500 base) and He-W 856.06(d) prints a $2,500 LTC limit.
+  example: A single New Hampshire nursing facility applicant in July 2026 with $7,500 countable resources passes under RSA 167:4-f, He-W 856.07, and SPA NH-24-0006 ($7,500 <= $7,500), whereas unamended He-W 858.05(d) and He-W 856.06(d) ($2,500) would deny.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/nh/resources/individual.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11810
+  state: ruled
+  note: Statutory RSA 167:4-f ($6,000 maximum disregard) implemented by He-W 856.07 and SPA NH-24-0006 p. 53 ($7,500 effective individual limit) governs over unamended $1,000 disregard / $2,500 limit text in He-W 858.05(d) and He-W 856.06(d).
+- id: us-nh:medicaid-ltss-pna-annual-vs-five-year-update
+  program: medicaid-ltss
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+    note: Conflict ran from 2026-01-01 (effective date of 2025, 295:1) until 2026-05-19, when Adopted Rule #14587 amended He-W 854.17(b) to adopt annual Social Security COLA adjustments.
+  question: How often is New Hampshire's nursing facility Personal Needs Allowance adjusted in 2026 — annually for Social Security COLA under RSA 167:27-a, II (2025, 295:1, eff. Jan. 1, 2026; codified in Adopted He-W 854.17(b) eff. May 19, 2026), or every 5 years under prior He-W 854.17(b)?
+  sources:
+  - kind: statute
+    citation: N.H. Rev. Stat. Ann. section 167:27-a, II (as amended by 2025, 295:1, eff. Jan. 1, 2026; implemented by Adopted He-W 854.17(b), Doc. #14587, eff. May 19, 2026)
+    url: https://gc.nh.gov/rsa/html/XII/167/167-27-a.htm
+  - kind: regulation
+    citation: Prior N.H. Code Admin. R. He-W 854.17(b) (superseded May 19, 2026)
+    url: https://www.law.cornell.edu/regulations/new-hampshire/N-H-Admin-Code-SS-He-W-854.17
+  readings:
+    statute: RSA 167:27-a, II mandates annual cost-of-living adjustments to the nursing facility PNA reflecting Social Security increases beginning January 1, 2026 ($93/mo under the prescribed COLA formula, codified in Adopted He-W 854.17(b) effective May 19, 2026).
+    other: Prior He-W 854.17(b) (in force until May 19, 2026) stated that the personal needs allowance was updated every 5 years.
+  example: A New Hampshire nursing facility resident in January-May 2026 retains $93/month PNA under RSA 167:27-a, II (annual COLA), rather than a frozen 5-year figure under prior He-W 854.17(b).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/nh/medically_needy/personal_needs_allowance.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11810
+  state: ruled
+  note: Statutory RSA 167:27-a, II annual Social Security COLA update ($93 in 2026) governed over prior He-W 854.17(b)'s 5-year schedule from 2026-01-01 until 2026-05-19, when Adopted Rule #14587 aligned He-W 854.17(b) with annual COLAs.
+- id: us-vt:medicaid-ltss-mmmna-shelter-threshold-omits-30-percent
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is Vermont's excess shelter allowance threshold and base MMMNA — exact federal 42 U.S.C. section 1396r-5(d)(3)-(4) values ($2,705.00 base / $811.50 30% shelter threshold eff. July 1, 2026; $2,643.75 / $793.125 Jan-Jun 2026), adopted HBEE section 24.04(e)(1)(iv)'s literal omission of "30 percent of", or DVHA's published rounded figures ($2,707 base / $813 shelter standard)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)-(4) (basic MMMNA and excess shelter allowance defined over 30% of basic MMMNA)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: regulation
+    citation: Adopted 2026 Vermont HBEE Part 4 section 24.04(e)(1)(iv) (formerly 13-001-004 Code Vt. R. section 24.04(e)(1)(i)(D))
+    url: https://humanservices.vermont.gov/sites/ahsnew/files/documents/HBEE-Part-4-Special-Rules-for-Medicaid-LTC.pdf#page=7
+  - kind: guidance
+    citation: Vermont DVHA 2026 Standards Change for Healthcare (p. 5, publishing $2,707 base MMMNA and $813 shelter standard)
+    url: https://dvha.vermont.gov/sites/dvha/files/documents/Standards-Change-for-Healthcare-20261001.pdf#page=5
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(3)-(4) sets exact federal MMMNA base ($2,705.00 eff. July 1, 2026; $2,643.75 Jan-Jun 2026) and excess shelter threshold at exactly 30% of the basic MMMNA ($811.50 eff. July 1, 2026; $793.125 Jan-Jun 2026).
+    other: Adopted HBEE section 24.04(e)(1)(iv) (formerly section 24.04(e)(1)(i)(D)) omits the words "30 percent of" (literally referencing shelter costs exceeding the basic MMMNA itself), while DVHA's 2026 Standards Change for Healthcare separately publishes rounded figures of $2,707 base and $813 shelter standard.
+  example: A Vermont community spouse with $1,000 monthly shelter expenses in July 2026 receives $2,893.50 MMMNA under federal statute ($2,705.00 + $188.50), whereas literal HBEE section 24.04(e)(1)(iv) yields $2,705.00 and DVHA's $2,707/$813 guidance yields $2,894.00.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11810
+  state: ruled
+  note: Exact federal statutory 42 U.S.C. section 1396r-5(d)(3)-(4) basic MMMNA and 30% excess shelter threshold govern over both the drafting omission in adopted HBEE section 24.04(e)(1)(iv) and DVHA's rounded $2,707/$813 guidance.
+- id: us-hi:medicaid-ltss-pna-75-vs-unamended-50
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is Hawaii's institutional nursing facility Personal Needs Allowance in 2026 — $75/month individual ($150/month couple) under Act 18 (SLH 2024) and CMS-approved SPA HI-24-0012 (eff. Oct. 1, 2024), or the unamended $50/month printed in Haw. Code R. section 17-1724.1-63(b)(1)(A)?
+  sources:
+  - kind: statute
+    citation: Hawaii Act 18, Session Laws of Hawaii 2024 (eff. Oct. 1, 2024) and CMS-approved SPA HI-24-0012 p. 4 ($75 individual / $150 couple institutional PNA)
+    url: https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2024/SLH2024_Act18.pdf
+  - kind: guidance
+    citation: CMS-approved Hawaii Medicaid State Plan Amendment HI-24-0012, Attachment 2.6-A p. 4a (eff. Oct. 1, 2024)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/HI-24-0012.pdf#page=4
+  - kind: regulation
+    citation: Haw. Code R. section 17-1724.1-63(b)(1)(A) (2016 compiled text)
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1724.1-INCOME-FOR-MAGI-EXCEPTED-Final-10-31-16-1.pdf
+  readings:
+    statute: Act 18 (SLH 2024) and CMS-approved SPA HI-24-0012 p. 4 establish Hawaii's institutional PNA at $75/month for individuals and $150/month for couples effective October 1, 2024 under 42 U.S.C. section 1396a(q).
+    other: Unamended 2016 Haw. Code R. section 17-1724.1-63(b)(1)(A) still prints $50/month.
+  example: A Hawaii nursing facility resident in 2026 retains $75/month PNA ($150/month couple) under Act 18 and SPA HI-24-0012, rather than $50/month under unamended HAR section 17-1724.1-63(b)(1)(A).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/hi/medically_needy/personal_needs_allowance.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11810
+  state: ruled
+  note: Act 18 (SLH 2024) and CMS-approved SPA HI-24-0012 p. 4 ($75 individual / $150 couple PNA eff. Oct. 1, 2024) govern over unamended $50 text in 2016 HAR section 17-1724.1-63(b)(1)(A).
+- id: us-hi:medicaid-ltss-home-equity-indexed-vs-text-750k
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is Hawaii's Medicaid LTSS home equity limit in 2026 — the annually CPI-U indexed federal maximum ($1,130,000 in 2026 under 42 U.S.C. section 1396p(f)(1)(C) and Haw. Code R. section 17-1725.1-59(f)), or the static $750,000 base figure printed in Haw. Code R. section 17-1725.1-59(a)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(1)(C) (annual CPI-U indexing of federal maximum home equity limit)
+    url: https://www.law.cornell.edu/uscode/text/42/1396p
+  - kind: regulation
+    citation: Haw. Code R. section 17-1725.1-59(a), (c), and (f) ($750,000 base, protected-relative exception in (c), and annual CPI-U indexing clause in (f))
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2013/10/HAR-17-1725.1-ASSETS-FOR-MAGI-EXCEPTED-Final-Standard-LB090913-2.pdf#page=47
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(1)(C) and HAR section 17-1725.1-59(f) require annual CPI-U indexing of the $750,000 federal maximum base, producing $1,130,000 in 2026 (while subsection (c) supplies the protected-relative exception).
+    other: HAR section 17-1725.1-59(a) prints only the original 2006 $750,000 base figure without updating the literal dollar amount in subsection (a).
+  example: A Hawaii institutional applicant in 2026 with $1,130,000 home equity passes under the indexed federal maximum ($1,130,000 <= $1,130,000), whereas $1,130,001 fails and a literal $750,000 reading would deny at $800,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11810
+  state: ruled
+  note: Federal statutory CPI-U indexing under 42 U.S.C. section 1396p(f)(1)(C) and HAR section 17-1725.1-59(f) ($1,130,000 in 2026; subsection (c) provides the protected-relative exception) governs over the unindexed $750,000 base printed in subsection (a).
+- id: us-nh:medicaid-ltss-pil-july-2026-cola
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+    note: Applies effective July 1, 2026 following the January 1, 2026 2.8% SSA COLA under Laws of 2024, Ch. 95 (HB 1236), RSA 167:3-c, I, and Adopted He-W 858.04(c) (Doc. #14567, eff. Apr. 24, 2026).
+  question: What is New Hampshire's single-person medically needy Protected Income Level (PIL) effective July 1, 2026 — $966/month after applying the mandated July 1 annual SSA COLA (2.8% on $939 rounded up to the next whole dollar under Laws of 2024, Ch. 95 [HB 1236], Adopted He-W 858.04(c), and SSA's Oct. 24, 2025 COLA), or the fixed $939/month July 2025 figure in CMS-approved SPA NH-25-0019 p. 7?
+  sources:
+  - kind: statute
+    citation: Laws of 2024, Ch. 95 (HB 1236), N.H. Rev. Stat. Ann. section 167:3-c, I, and Adopted N.H. Code Admin. R. He-W 858.04(b)-(c) (Doc. #14567, eff. Apr. 24, 2026)
+    url: https://gc.nh.gov/rules/adoptions/adoptions/Effective%20Adopted%20Rules%20as%20Filed%20-%20Awaiting%20Certification/14567%20%28NN%202026-35%29%20Protected%20Income%20Level%20He-W%20858.04%20eff%204-24-26.pdf#page=1
+  - kind: guidance
+    citation: CMS-Approved New Hampshire State Plan Amendment NH-25-0019 p. 7 (eff. Jul. 1, 2025; fixed $939 table)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/NH-25-0019.pdf#page=7
+  - kind: guidance
+    citation: Social Security Administration 2026 2.8% COLA announcement (Oct. 24, 2025)
+    url: https://www.ssa.gov/news/en/press/releases/2025-10-24.html
+  readings:
+    statute: Laws of 2024, Ch. 95 (HB 1236) and Adopted He-W 858.04(c) mandate an annual July 1 adjustment to Table 800 ($939 base eff. Jul. 1, 2025) equal to the January 1 SSA COLA (2.8% in 2026; ceil($939 * 1.028) = $966 effective July 1, 2026, consistent with prior 2024 [$887 * 1.032 -> $916] and 2025 [$916 * 1.025 -> $939] whole-dollar ceiling adjustments).
+    other: CMS-approved SPA NH-25-0019 p. 7 prints only the fixed July 1, 2025 $939 table without an embedded 2026 COLA row.
+  example: A New Hampshire nursing facility applicant in July 2026 with $8,950 net income and $8,000 care passes 1-month in-and-out spenddown under the $966 PIL ($8,950 - $966 = $7,984 <= $8,000), whereas the static $939 SPA table would deny ($8,950 - $939 = $8,011 > $8,000).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/nh/medically_needy/income_level.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11810
+  state: ruled
+  note: Enacted NH statutory/adopted-rule July 1 SSA COLA adjustment (Laws of 2024 Ch. 95 / Adopted He-W 858.04(c) + SSA 2.8% 2026 COLA -> $966 eff. July 1, 2026) governs over the fixed July 2025 $939 table in SPA NH-25-0019 p. 7 (which remains active through June 30, 2026).
+- id: us-hi:medicaid-ltss-bwe-deduction-order
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Hawaii MAGI-excepted ABD Medicaid budgeting (both Optional Categorically Needy and Medically Needy), are Blind Work Expenses (BWE) deducted AFTER the 1/2 earned-income disregard under CMS-approved SPA HI-19-0001 (electing federal SSI income methodologies without a more-restrictive 209(b) BWE rule), 42 U.S.C. sections 1396a(f), 1396a(r)(2)(A), 1382a(b)(4)(A), and 20 C.F.R. section 416.1112(c)(8), or BEFORE the 1/2 disregard as ordered in Haw. Code R. section 17-1724.1-56(6)-(7)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. sections 1396a(f), 1396a(r)(2)(A), and 1382a(b)(4)(A) (SSI blind work expense exclusion after $65 and 1/2 earned-income exclusions)
+    url: https://uscode.house.gov/us/usc/119-136/t42/s1396a/
+  - kind: plan
+    citation: CMS-Approved Hawaii Medicaid State Plan Amendment HI-19-0001, pp. 17-18 (209(b) state electing SSI income methodologies for both Optional Categorically Needy and Medically Needy without a more-restrictive BWE order)
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/HI/HI-19-0001.pdf#page=17
+  - kind: regulation
+    citation: 20 C.F.R. section 416.1112(c)(8) (federal SSI post-halving BWE order capped at the blind individual's own earned income)
+    url: https://www.ssa.gov/OP_Home/cfr20/416/416-1112.htm
+  - kind: regulation
+    citation: Haw. Code R. section 17-1724.1-56(6)-(7) (places BWE at step (6) before 1/2 earned disregard at step (7))
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1724.1-INCOME-FOR-MAGI-EXCEPTED-Final-10-31-16-1.pdf#page=37
+  readings:
+    statute: Although Hawaii is a section 209(b) state (42 U.S.C. section 1396a(f)), CMS-approved SPA HI-19-0001 (pp. 17-18) explicitly elects federal SSI income methodologies for both the 100% FPL Optional Categorically Needy group and the Medically Needy group without any more-restrictive 209(b) BWE exception on record. Under federal SSI methodology (42 U.S.C. section 1382a(b)(4)(A), 20 C.F.R. section 416.1112(c)(8), and 42 U.S.C. section 1396a(r)(2)(A)), BWE is deducted AFTER halving remaining earned income (capped at the blind recipient's own post-halving earned income), giving full dollar-for-dollar relief rather than half-dollar relief.
+    other: Haw. Code R. section 17-1724.1-56(6)-(7) lists BWE at step (6) before the 1/2 earned-income deduction at step (7), which reduces countable income by only $0.50 per $1.00 of BWE and is more restrictive than both SSI and Hawaii's approved State Plan.
+  example: A blind disabled Hawaii institutional applicant (age 60) with $3,485 monthly earned income, $0 unearned income, and $200 BWE has $1,500 net income under federal post-halving order (0.5 * ($3,485 - $20 - $65) - $200 = $1,500 <= $1,530 OCN -> PASS), whereas HAR pre-halving order yields $1,600 (0.5 * ($3,485 - $20 - $65 - $200) = $1,600 > $1,530 -> FAIL).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11810
+  state: ruled
+  note: Hawaii's approved 209(b) State Plan (HI-19-0001 pp. 17-18) elects SSI income methodologies across both Optional Categorically Needy and Medically Needy without a more-restrictive BWE rule; therefore federal statutory post-halving BWE order (42 U.S.C. sections 1382a(b)(4)(A), 1396a(r)(2)(A); 20 C.F.R. section 416.1112(c)(8), capped per blind spouse at that spouse's own post-halving earned income) governs over Haw. Code R. section 17-1724.1-56(6)-(7).

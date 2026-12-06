@@ -1,0 +1,10 @@
+description: Vermont monthly Personal Needs Allowance (PNA) for institutional Medicaid LTSS residents.
+values:
+  2026-01-01: 79.93
+metadata:
+  unit: currency-USD
+  period: month
+  label: Vermont Medicaid LTSS personal needs allowance
+  reference:
+    - title: 13-001-004 Code Vt. R. § 24.04(c)(1) (HBEE Part 4)
+      href: https://www.law.cornell.edu/regulations/vermont/13-004-Code-Vt-R-13-001-004-X

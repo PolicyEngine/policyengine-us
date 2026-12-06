@@ -1,0 +1,62 @@
+Source: https://www.law.cornell.edu/regulations/vermont/13-002-Code-Vt-R-13-001-002-X ; https://www.law.cornell.edu/regulations/vermont/13-004-Code-Vt-R-13-001-004-X ; https://www.law.cornell.edu/regulations/vermont/13-005-Code-Vt-R-13-001-005-X ; https://humanservices.vermont.gov/sites/ahsnew/files/documents/HBEE-Part-4-Special-Rules-for-Medicaid-LTC.pdf#page=7 ; https://humanservices.vermont.gov/sites/ahsnew/files/documents/HBEE-Part-5-Financial-Methodologies.pdf#page=54 ; https://dvha.vermont.gov/sites/dvha/files/documents/Standards-Change-for-Healthcare-20261001.pdf#page=5
+Extraction: verbatim text extracted from Vermont HBEE Parts 2, 4, and 5 (13-001-002/004/005 Code Vt. R.) on 2026-12-05, cross-checked against adopted 2026 HBEE Part 4 § 24.04(e)(1)(iv), Part 5 §§ 29.04 & 29.14(g), and DVHA 2026 Healthcare Standards.
+
+=== 13-001-002 Code Vt. R. § 8.05(k)(3) (HBEE Part 2: Institutional Income Standard & Resources, verbatim) ===
+"(3) Individual living in a medical institution eligible under a special income level. An aged, blind or disabled individual who is living in a medical institution and who:
+(i) Has lived in an institution for at least 30 consecutive days;
+(ii) Has MABD income for the individual's financial responsibility group (as defined in § 29.03) that does not exceed 300 percent of the maximum SSI federal payment to an individual living independently in the community (institutional income standard (IIS));
+(iii) Has MABD resources for the individual's financial responsibility group that is at or below the SSI/AABD maximum for the individual's Medicaid group (as defined in § 29.04), except that if an individual's resources are in excess of the SSI/AABD maximum and the individual has a spouse, a resource evaluation process of assessment and allocation must be performed at the beginning of the individual's first continuous period of long-term care, as set forth in § 29.10(e); and
+(iv) Meets the MABD non-financial criteria."
+
+=== 13-001-005 Code Vt. R. § 29.04(d)(4) (HBEE Part 5: Qualifying 2-Person Institutional Couple Budget, verbatim) ===
+"(4) When both spouses have been admitted to the same institution for long-term care in the same month and have lived there at least six months beginning with the first month following the month of their admission, for purposes of determining each spouse's eligibility for Medicaid coverage of long-term care services and supports under MABD, each spouse is considered a Medicaid group of one for the determination of their initial and ongoing income eligibility and resource reviews of their eligibility. However, if it works to their advantage, they may be considered a Medicaid group of two."
+
+=== 13-001-005 Code Vt. R. § 29.14(g) (HBEE Part 5: Institutional PNA & Allocations in Spenddown, verbatim) ===
+"(g) Long-term care individuals in an institution
+(1) Countable income for an individual seeking Medicaid coverage of long-term care services and supports under MABD in an institution is determined according to the rules under paragraph (b) above, except AHS:
+(i) Allocates income to the individual's community spouse, other family members and for home upkeep, according to the rules in §24.04;
+(ii) Allocates a personal needs allowance to the individual; and
+(iii) Compares the countable income of the Medicaid group to the IIS beginning with the date of admission to longterm care.
+(2) For an individual whose gross income exceeds the IIS, AHS determines whether they may spend down their excess income to the PIL to establish their financial eligibility as medically needy, according to the rules at §30.00. AHS determines whether the individual has incurred eligible medical expenses that equal the difference between their countable income and the PIL."
+
+=== 13-001-005 Code Vt. R. § 29.10(e)(2)(i) (HBEE Part 5: Flat Maximum CSRA, verbatim) ===
+"(2) Allocation of resources for individuals with community spouses
+(i) An allocation of resources is completed at the time of the IS's application for Medicaid coverage of long-term care services and supports under MABD, as follows:
+(A) The total countable resources of the couple are determined at the time of the application for Medicaid coverage of long-term care services and supports under MABD, regardless of which spouse has an ownership interest in the resource;
+(B) The greatest of the following is deducted:
+(I) CSRA maximum;
+(II) Amount set by a fair hearing, or
+(III) Amount transferred from the IS to the CS under a court order.
+(ii) The remaining resources allocated to the IS are compared to the resource maximum for one to determine whether or not the IS passes the MABD resource test."
+
+=== 13-001-005 Code Vt. R. § 30.02(c)(1) (HBEE Part 5: 1-Month LTC Spenddown, verbatim) ===
+"(c) One-month accounting period for long-term care living arrangement
+(1) A one-month accounting period is used to determine spenddown requirements for an individual in a long-term care living arrangement."
+
+=== 13-001-004 Code Vt. R. § 24.04(e)(1)(iv) (Adopted HBEE Part 4, p. 7, verbatim) ===
+"(iv) The standard community spouse income allocation equals 150 percent of the FPL for two. The actual community spouse income allocation equals the standard allocation plus any amount by which actual shelter expenses of the community spouse exceed the standard allocation, up to a maximum amount. The maximum community spouse income allocation equals a maximum provided by the federal government each year by November 1st."
+
+=== Vermont DVHA Standards Change for Healthcare (Version 5 Updated 10/01/2026, pp. 3 & 5, verbatim) ===
+"Institutional Income Standard for Long-Term Care (§ 29.14(f)(2))
+Effective 1/1/26     Effective 1/1/25 – 12/31/25
+Individual  $2,982    Individual  $2,901
+Couple   $5,964    Couple   $5,802"
+"Personal Needs Allowance for Long-Term Care (§ 24.04(c))
+Effective   01/01/24   Effective          1/1/21 – 12/31/23
+Individual   $79.93    Individual  $72.66
+Couple   $159.85   Couple   $145.33"
+"Resource Maximums  MABD-related (§ 29.07)
+Household Maximums
+Group Size
+                1  $2,000
+                      2  $3,000"
+"Allocation to Community Spouse - Long-Term Care (§ 24.04(e)(1)(i))
+a. Maximum income allocation. If actual verified housing costs excluding fuel and utilities are greater than the base housing cost, allow up to the maximum allocation.
+   Effective 1/1/26  Effective 1/1/25 – 12/31/2
+        $4,066.50    $3,948.00
+b. Standard income allocation. (Maintenance income standard) This is 150 percent of the current poverty level for 2 people.
+   Effective 1/1/26    Effective 1/1/25 – 12/31/25
+               $2,707               $2,644
+c.  Shelter standard.  This is 30 percent of the maintenance income standard in paragraph b, above.
+ Effective 1/1/26  Effective 1/1/25 – 12/31/25
+         $813        $ 794"
