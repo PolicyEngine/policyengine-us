@@ -888,17 +888,95 @@ class medicaid_ltss_financial_pathway(Variable):
             person("wy_medicaid_ltss_imd_has_pre_age_21_service_days", period),
             dtype=bool,
         )
+        # Batch 8 R51 P2 #6: Do NOT infer pre-age-21 service days from a
+        # separate prior-month (e.g. June) stay if the caller explicitly set
+        # wy_medicaid_ltss_imd_has_pre_age_21_service_days at `period` (e.g.
+        # False) OR explicitly marked `period` as an initial determination
+        # (a new July admission rather than a continuation of the June stay).
+        _wy_pre21_explicit = np.zeros_like(aged_blind_disabled, dtype=bool)
+        _wy_new_init_explicit = np.zeros_like(aged_blind_disabled, dtype=bool)
+        _wy_sim = getattr(person, "simulation", None)
+        _wy_bn = (
+            getattr(_wy_sim, "branch_name", "default")
+            if _wy_sim is not None
+            else "default"
+        )
+        if _wy_sim is not None:
+            _wy_sit = getattr(_wy_sim, "situation_input", None) or getattr(
+                _wy_sim, "_ltss_builder_input", None
+            )
+            if _wy_sit is None:
+                _wy_anc = getattr(_wy_sim, "parent_branch", None)
+                while _wy_anc is not None and _wy_sit is None:
+                    _wy_sit = getattr(_wy_anc, "situation_input", None) or getattr(
+                        _wy_anc, "_ltss_builder_input", None
+                    )
+                    _wy_anc = getattr(_wy_anc, "parent_branch", None)
+
+            def _wy_row_exp_at(vn):
+                h_w = person.get_holder(vn)
+                if h_w is None or period not in h_w.get_input_periods(
+                    branch_name=_wy_bn
+                ):
+                    return np.zeros(person.count, dtype=bool)
+                rec_w = getattr(h_w, "_ltss_set_inputs", None)
+                if rec_w and any(
+                    isinstance(bp, tuple) and len(bp) >= 2 and bp[1] == period
+                    for bp in rec_w
+                ):
+                    return np.ones(person.count, dtype=bool)
+                if isinstance(_wy_sit, dict) and isinstance(
+                    _wy_sit.get("people"), dict
+                ):
+                    pids_w = list(_wy_sit["people"].keys())
+                    if pids_w and (person.count % len(pids_w)) == 0:
+                        ps_w = str(period)
+                        ys_w = str(period.start.year)
+                        fl_w = []
+                        for pid_w in pids_w:
+                            pd_w = _wy_sit["people"].get(pid_w)
+                            vm_w = pd_w.get(vn) if isinstance(pd_w, dict) else None
+                            if isinstance(vm_w, dict):
+                                fl_w.append(
+                                    ps_w in vm_w
+                                    or (
+                                        period.unit == "year"
+                                        and (ys_w in vm_w or period.start.year in vm_w)
+                                    )
+                                )
+                            else:
+                                fl_w.append(False)
+                        bm_w = np.asarray(fl_w, dtype=bool)
+                        rep_w = person.count // len(pids_w)
+                        return np.repeat(bm_w, rep_w) if rep_w > 1 else bm_w
+                return np.ones(person.count, dtype=bool)
+
+            _wy_pre21_explicit = _wy_row_exp_at(
+                "wy_medicaid_ltss_imd_has_pre_age_21_service_days"
+            )
+            _wy_new_init_explicit = _wy_row_exp_at(
+                "medicaid_ltss_is_initial_eligibility_determination"
+            ) & np.asarray(
+                person("medicaid_ltss_is_initial_eligibility_determination", period),
+                dtype=bool,
+            )
         _wy_prev_mo_imd = np.zeros_like(aged_blind_disabled, dtype=bool)
         if np.any(
             (state == states.WY)
             & (_pa_eff_age == 21)
             & (_wy_day1_prev_mo | _wy_attains_mid_month)
             & (~_wy_pre21_flag)
+            & (~_wy_pre21_explicit)
+            & (~_wy_new_init_explicit)
         ):
             _wy_p_prev = period.offset(-1, "month")
-            _wy_prev_mo_imd = np.asarray(
-                person("wy_medicaid_ltss_is_state_hospital_inpatient", _wy_p_prev),
-                dtype=bool,
+            _wy_prev_mo_imd = (
+                np.asarray(
+                    person("wy_medicaid_ltss_is_state_hospital_inpatient", _wy_p_prev),
+                    dtype=bool,
+                )
+                & (~_wy_pre21_explicit)
+                & (~_wy_new_init_explicit)
             )
         wy_imd_under_21_partial_month = (
             (_pa_eff_age == 21)

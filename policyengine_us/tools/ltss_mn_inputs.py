@@ -1553,6 +1553,16 @@ def install_ltss_mn_input_hooks():
                 period_obj = pe_periods.period(period)
             except Exception:
                 period_obj = period
+            if var_name == "receives_ssi":
+                pb_rec = getattr(sim, "_ltss_post_build_rec_ssi", None)
+                if pb_rec is None:
+                    pb_rec = set()
+                    sim._ltss_post_build_rec_ssi = pb_rec
+                pb_rec.add((branch_name, str(period_obj)))
+                if getattr(period_obj, "unit", None) == "year":
+                    yr_i = period_obj.start.year
+                    for m_i in range(1, 13):
+                        pb_rec.add((branch_name, f"{yr_i}-{m_i:02d}"))
 
             def _sync_descendant_bitmask_bit(
                 src_sim, src_holder, bm_holder, p_tgt, src_bn, bit_flag
