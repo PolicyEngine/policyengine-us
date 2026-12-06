@@ -2,7 +2,7 @@
 # Each bill stands for what the program charges a CCFAP family.
 
 - name: Tuition of 350 under a 439 state rate with a 300 family share leaves the family 211 a week.
-  # Department memo of January 13, 2026, separate tuition example 1 (PDF page 6):
+  # Department memo of August 14, 2026, separate tuition example 1 (PDF page 10):
   # the state pays 439 - 300 = 139 and the invoice shows 350 - 139 = 211 due.
   period: 2026
   absolute_error_margin: 0.01
@@ -32,7 +32,7 @@
     childcare_expenses: 10_972 # 211 x 52
 
 - name: Tuition equal to the 439 state rate leaves the family its whole 300 share.
-  # Department memo of January 13, 2026, blended tuition example 1 (PDF page 2),
+  # Department memo of August 14, 2026, blended tuition example 1 (PDF page 4),
   # with the prekindergarten payment left out: 439 - 139 = 300 due.
   period: 2026
   absolute_error_margin: 0.01
