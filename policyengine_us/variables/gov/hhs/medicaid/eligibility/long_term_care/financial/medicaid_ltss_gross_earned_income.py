@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.ltss_inputs import (
+    ltss_formula_returned_none as _ltss_formula_returned_none,
+)
 
 
 class medicaid_ltss_gross_earned_income(Variable):
@@ -53,13 +56,20 @@ class medicaid_ltss_gross_earned_income(Variable):
             if sim_e is not None
             else None
         )
+        rep_e_h = (
+            person.get_holder("medicaid_ltss_reported_gross_earned_income")
+            if sim_e is not None
+            else None
+        )
         rep_e_reformed = rep_e_v is not None and (
-            rep_e_v.get_formula(period) is not None
-            or getattr(rep_e_v, "adds", None) is not None
+            getattr(rep_e_v, "adds", None) is not None
             or getattr(rep_e_v, "subtracts", None) is not None
+            or (
+                rep_e_v.get_formula(period) is not None
+                and not _ltss_formula_returned_none(sim_e, rep_e_h, period)
+            )
         )
         if not rep_e_reformed and sim_e is not None:
-            rep_e_h = person.get_holder("medicaid_ltss_reported_gross_earned_income")
             rep_e_in = (
                 rep_e_h.get_input_periods(branch_name=bn_e)
                 if rep_e_h is not None

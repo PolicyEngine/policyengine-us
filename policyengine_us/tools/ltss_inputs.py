@@ -11,6 +11,29 @@ from policyengine_core.simulations import Simulation as CoreSimulation
 from policyengine_core.simulations.simulation_builder import SimulationBuilder
 from policyengine_core.tools import simulation_dumper
 
+
+def ltss_formula_returned_none(sim, holder, period) -> bool:
+    """Return True if a reformed LTSS variable formula ran for ``period`` and returned None."""
+    if sim is None or holder is None:
+        return False
+    none_state = getattr(holder, "_ltss_formula_none_state", None)
+    if not isinstance(none_state, dict) or not none_state:
+        return False
+    bn = getattr(sim, "branch_name", "default")
+    if period in holder.get_input_periods(branch_name=bn):
+        return False
+    cur = sim
+    seen = set()
+    while cur is not None:
+        cur_bn = getattr(cur, "branch_name", "default")
+        if cur_bn not in seen:
+            seen.add(cur_bn)
+            if (cur_bn, period) in none_state:
+                return bool(none_state[(cur_bn, period)])
+        cur = getattr(cur, "parent_branch", None)
+    return False
+
+
 LTSS_PRECISION_PAIRS = (
     (
         "medicaid_ltss_home_market_value",
@@ -591,12 +614,35 @@ def install_ltss_input_sync():
 
         @wraps(orig_run_formula)
         def run_formula_with_ltss_snap_record(self, variable, population, period):
-            is_snap = getattr(
-                variable, "name", None
-            ) == _SNAP_VAR_NAME and _ltss_enabled(self)
+            var_name = getattr(variable, "name", "")
+            is_snap = var_name == _SNAP_VAR_NAME and _ltss_enabled(self)
             pre_seq = getattr(self, "_inputs_set", 0) if is_snap else 0
             pre_drop_gen = getattr(self, "_ltss_drop_gen", 0) if is_snap else 0
             res = orig_run_formula(self, variable, population, period)
+            if var_name.startswith(
+                (
+                    "medicaid_ltss_",
+                    "az_medicaid_ltss_",
+                    "tn_medicaid_ltss_",
+                    "nm_medicaid_ltss_",
+                )
+            ):
+                try:
+                    if (
+                        variable.get_formula(period) is not None
+                        and not getattr(variable, "adds", None)
+                        and not getattr(variable, "subtracts", None)
+                    ):
+                        h_ns = population.get_holder(var_name)
+                        if h_ns is not None:
+                            bn_ns = getattr(self, "branch_name", "default")
+                            ns_map = getattr(h_ns, "_ltss_formula_none_state", None)
+                            if not isinstance(ns_map, dict):
+                                ns_map = {}
+                                h_ns._ltss_formula_none_state = ns_map
+                            ns_map[(bn_ns, period)] = res is None
+                except Exception:
+                    pass
             if is_snap:
                 try:
                     post_seq = getattr(self, "_inputs_set", 0)
@@ -605,22 +651,43 @@ def install_ltss_input_sync():
                         h_mut = population.get_holder(_SNAP_VAR_NAME)
                         if h_mut is not None:
                             bn_mut = getattr(self, "branch_name", "default")
-                            mut_map = getattr(h_mut, "_ltss_mutated_root_runs", None)
+                            mut_map = getattr(h_mut, "_ltss_mutated_periods", None)
                             if not isinstance(mut_map, dict):
                                 mut_map = {}
-                                h_mut._ltss_mutated_root_runs = mut_map
+                                h_mut._ltss_mutated_periods = mut_map
+                            pend_map = getattr(h_mut, "_ltss_pending_mut_snap", None)
+                            if not isinstance(pend_map, dict):
+                                pend_map = {}
+                                h_mut._ltss_pending_mut_snap = pend_map
                             snap_fn_mut = variable.get_formula(period)
-                            cast32_mut = (
-                                None
-                                if res is None
-                                else np.broadcast_to(
+                            pend_map[(bn_mut, period)] = id(snap_fn_mut)
+                            if res is None:
+                                cast32_mut = None
+                            else:
+                                cast32_mut = np.broadcast_to(
                                     np.asarray(res, dtype=np.float32),
                                     (population.count,),
                                 ).copy()
-                            )
-                            mut_map[(id(self), bn_mut, period)] = (
-                                post_seq,
-                                post_drop_gen,
+                                if getattr(variable, "defined_for", None) is not None:
+                                    try:
+                                        df_mask_m = (
+                                            np.asarray(
+                                                self.calculate(
+                                                    variable.defined_for,
+                                                    period,
+                                                    map_to=variable.entity.key,
+                                                )
+                                            )
+                                            > 0
+                                        )
+                                        cast32_mut = np.where(
+                                            df_mask_m,
+                                            cast32_mut,
+                                            np.float32(variable.default_value),
+                                        )
+                                    except Exception:
+                                        pass
+                            mut_map[(bn_mut, period)] = (
                                 id(snap_fn_mut),
                                 cast32_mut,
                             )
@@ -724,6 +791,28 @@ def install_ltss_input_sync():
         CoreSimulation._run_formula = run_formula_with_ltss_snap_record
 
     def _prune_ltss_bound_after_drop(holder, since, branch_name=None, sim=None):
+        bn = (
+            branch_name
+            if branch_name is not None
+            else getattr(getattr(holder, "simulation", None), "branch_name", "default")
+        )
+        known = set(holder.get_known_periods(branch_name=bn))
+        mut_map = getattr(holder, "_ltss_mutated_periods", None)
+        if isinstance(mut_map, dict) and mut_map:
+            if since is None:
+                mut_map.clear()
+            else:
+                for mk in list(mut_map.keys()):
+                    if mk[0] == bn and mk[1] not in known:
+                        mut_map.pop(mk, None)
+        ns_map = getattr(holder, "_ltss_formula_none_state", None)
+        if isinstance(ns_map, dict) and ns_map:
+            if since is None:
+                ns_map.clear()
+            else:
+                for nk in list(ns_map.keys()):
+                    if nk[0] == bn and nk[1] not in known:
+                        ns_map.pop(nk, None)
         b_map = getattr(holder, "_ltss_bound_exact64", None)
         if not isinstance(b_map, dict) or not b_map:
             return
@@ -733,12 +822,6 @@ def install_ltss_input_sync():
             if isinstance(seq_map, dict):
                 seq_map.clear()
             return
-        bn = (
-            branch_name
-            if branch_name is not None
-            else getattr(getattr(holder, "simulation", None), "branch_name", "default")
-        )
-        known = set(holder.get_known_periods(branch_name=bn))
         in_periods = set(holder.get_input_periods(branch_name=bn))
         allowed_hist_ids = set()
         _cur_s = sim
@@ -857,6 +940,24 @@ def install_ltss_input_sync():
                         k[2], period, p_obj
                     ):
                         ec.pop(k, None)
+        mm = getattr(holder, "_ltss_mutated_periods", None)
+        if isinstance(mm, dict) and mm:
+            if period is None:
+                for k in [k for k in mm if k[0] == branch_name]:
+                    mm.pop(k, None)
+            else:
+                for k in list(mm.keys()):
+                    if k[0] == branch_name and _period_matches(k[1], period, p_obj):
+                        mm.pop(k, None)
+        ns = getattr(holder, "_ltss_formula_none_state", None)
+        if isinstance(ns, dict) and ns:
+            if period is None:
+                for k in [k for k in ns if k[0] == branch_name]:
+                    ns.pop(k, None)
+            else:
+                for k in list(ns.keys()):
+                    if k[0] == branch_name and _period_matches(k[1], period, p_obj):
+                        ns.pop(k, None)
 
     orig_drop_computed = getattr(CoreSimulation, "_drop_computed", None)
     if callable(orig_drop_computed) and not getattr(
@@ -908,6 +1009,16 @@ def install_ltss_input_sync():
                 bm = getattr(h, "_ltss_bound_exact64", None) if h is not None else None
                 if isinstance(bm, dict):
                     bm.clear()
+                mm = (
+                    getattr(h, "_ltss_mutated_periods", None) if h is not None else None
+                )
+                if isinstance(mm, dict):
+                    mm.clear()
+                for pop in getattr(self, "populations", {}).values():
+                    for hh in getattr(pop, "_holders", {}).values():
+                        ns_h = getattr(hh, "_ltss_formula_none_state", None)
+                        if isinstance(ns_h, dict):
+                            ns_h.clear()
             except Exception:
                 pass
             return res
@@ -978,10 +1089,61 @@ def install_ltss_input_sync():
             ec = getattr(self, "_ltss_exact64_cache", None)
             if isinstance(ec, dict):
                 new._ltss_exact64_cache = dict(ec)
+            mm = getattr(self, "_ltss_mutated_periods", None)
+            if isinstance(mm, dict):
+                new._ltss_mutated_periods = {
+                    mk: (
+                        mv[0],
+                        mv[1].copy() if hasattr(mv[1], "copy") else mv[1],
+                    )
+                    for mk, mv in mm.items()
+                }
+            ns = getattr(self, "_ltss_formula_none_state", None)
+            if isinstance(ns, dict):
+                new._ltss_formula_none_state = dict(ns)
             return new
 
         clone_holder_with_ltss_bound._clones_ltss_bound_exact64 = True
         CoreHolder.clone = clone_holder_with_ltss_bound
+
+    orig_holder_put = getattr(CoreHolder, "put_in_cache", None)
+    if callable(orig_holder_put) and not getattr(
+        orig_holder_put, "_tracks_ltss_mut_snap", False
+    ):
+
+        @wraps(orig_holder_put)
+        def put_in_cache_with_ltss_mut(self, value, period, *args, **kwargs):
+            res = orig_holder_put(self, value, period, *args, **kwargs)
+            try:
+                bn = args[0] if len(args) >= 1 else kwargs.get("branch_name", "default")
+                key = (bn, period)
+                pend = getattr(self, "_ltss_pending_mut_snap", None)
+                mut_map = getattr(self, "_ltss_mutated_periods", None)
+                if isinstance(pend, dict) and key in pend:
+                    fn_id = pend.pop(key)
+                    if value is not None:
+                        if not isinstance(mut_map, dict):
+                            mut_map = {}
+                            self._ltss_mutated_periods = mut_map
+                        mut_map[key] = (
+                            fn_id,
+                            np.asarray(value, dtype=np.float32).copy(),
+                        )
+                elif isinstance(mut_map, dict) and key in mut_map:
+                    mut_map.pop(key, None)
+                ns = getattr(self, "_ltss_formula_none_state", None)
+                if (
+                    isinstance(ns, dict)
+                    and key in ns
+                    and period in self.get_input_periods(branch_name=bn)
+                ):
+                    ns.pop(key, None)
+            except Exception:
+                pass
+            return res
+
+        put_in_cache_with_ltss_mut._tracks_ltss_mut_snap = True
+        CoreHolder.put_in_cache = put_in_cache_with_ltss_mut
 
     orig_holder_drop = getattr(CoreHolder, "_drop_computed", None)
     if callable(orig_holder_drop) and not getattr(

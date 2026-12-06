@@ -19497,7 +19497,7 @@ candidates:
     citation: Colorado HCPF OM 25-073
     url: https://hcpf.colorado.gov/sites/hcpf/files/HCPF%20OM%2025-073%202026%20Social%20Security%20Cost%20of%20Living%20Adjustments.pdf#page=5
   readings:
-    statute: 42 U.S.C. section 1396r-5(d)(3)(A) and (d)(4), Fla. Admin. Code Ann. R. 65A-1.716(5)(c)2-3, and 10 CCR 2505-10 section 8.100.7.Q.1 define the minimum as 150 percent of two-person FPL ($2,643.75 Jan-Jun 2026; $2,705.00 Jul-Dec 2026), the excess shelter threshold as 30 percent of that minimum ($793.125 Jan-Jun 2026; $811.50 Jul-Dec 2026), and the maximum as $4,066.50 in 2026.
+    statute: 42 U.S.C. section 1396r-5(d)(3)(A), (d)(4), and (g), Fla. Admin. Code Ann. R. 65A-1.716(5)(c)2-3, and 10 CCR 2505-10 section 8.100.7.Q.1 define the minimum as 150 percent of two-person FPL ($2,643.75 Jan-Jun 2026; $2,705.00 Jul-Dec 2026), the excess shelter threshold as 30 percent of that minimum ($793.125 Jan-Jun 2026; $811.50 Jul-Dec 2026), and the CPI-indexed statutory maximum as $4,066.78 in 2026 (CMS bulletin prints $4,066.50).
     other: Florida DCF Transmittal P-26-05-0003 rounds the Jan-Jun 2026 base to $2,644, the shelter threshold to $794 (Jan-Jun) and $812 (Jul-Dec), and the 2026 maximum to $4,067; New Jersey and Colorado agency notices round the Jan-Jun shelter threshold to $793.13.
   example: In July 2026, a Florida community spouse with $1,000 in shelter expenses receives an MMMNA of $2,893.50 under exact statutory arithmetic, versus $2,893.00 under Florida's rounded $812 shelter threshold.
   pe_us:
@@ -19538,7 +19538,7 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Does Alabama's community spouse resource allowance enforce the federal minimum floor ($32,532 in 2026) and first-period snapshot under 42 U.S.C. section 1396r-5(c) and (f)(2), or apply Ala. Admin. Code r. 560-X-25-.16(9)(c) literally without the floor and allow later-period assessments under .16(3)(i)-(j) and (9)(c)7?
+  question: Does Alabama's community spouse resource allowance enforce the federal minimum floor ($32,534.22 in 2026 under direct 42 U.S.C. section 1396r-5(g) CPI-U indexing; CMS bulletin prints $32,532) and first-period snapshot under 42 U.S.C. section 1396r-5(c) and (f)(2), or apply Ala. Admin. Code r. 560-X-25-.16(9)(c) literally without the floor and allow later-period assessments under .16(3)(i)-(j) and (9)(c)7?
   sources:
   - kind: statute
     citation: 42 U.S.C. section 1396r-5(c)(1)(A) and (f)(2)(A)(i)-(ii)
@@ -19547,9 +19547,9 @@ candidates:
     citation: Ala. Admin. Code r. 560-X-25-.16(2)(h), (3)(i)-(j), and (9)(c)2-7
     url: https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.16
   readings:
-    statute: 42 U.S.C. section 1396r-5(c)(1)(A) and (f)(2) anchor the CSRA snapshot at the beginning of the first continuous period of institutionalization and set the CSRA floor at the indexed federal minimum ($32,532 in 2026). Ala. Admin. Code r. 560-X-25-.16(2)(h) also defines Spousal Share as the greater of the Minimum Protected Resource Amount or half of combined countable resources.
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A), (f)(2), and (g) anchor the CSRA snapshot at the beginning of the first continuous period of institutionalization and set the CSRA floor at the indexed federal minimum ($32,534.22 in 2026 under direct BLS CPI-U indexing; CMS bulletin prints $32,532). Ala. Admin. Code r. 560-X-25-.16(2)(h) also defines Spousal Share as the greater of the Minimum Protected Resource Amount or half of combined countable resources.
     other: Ala. Admin. Code r. 560-X-25-.16(9)(c)2-4 prints calculation steps that omit the federal minimum floor (yielding $20,000 on a $40,000 snapshot), and .16(3)(i)-(j) and (9)(c)7 provide for later-period assessments upon readmission after a 30-day discharge, separately from first marriage occurring during an ongoing stay where no prior community spouse existed.
-  example: In 2026, an Alabama couple with $40,000 at first institutionalization receives a $32,532 CSRA under federal statute and .16(2)(h) versus $20,000 under the literal calculation steps in .16(9)(c)2-4; a readmitted couple with $200,000 at first institutionalization retains its $100,000 spousal share under federal statute.
+  example: In 2026, an Alabama couple with $40,000 at first institutionalization receives a $32,534.22 CSRA under federal statute and .16(2)(h) versus $20,000 under the literal calculation steps in .16(9)(c)2-4; a readmitted couple with $200,000 at first institutionalization retains its $100,000 spousal share under federal statute.
   pe_us:
     follows: statute
     code:
@@ -19628,9 +19628,9 @@ candidates:
     citation: Oregon Medicaid State Plan, page 307
     url: https://www.oregon.gov/oha/HSD/Medicaid-Policy/StatePlans/Medicaid-State-Plan.pdf#page=307
   readings:
-    statute: 42 U.S.C. section 1396r-5(f)(2)(A) sets the initial pre-hearing CSRA at the greater of the state-elected minimum ($32,532 in 2026) or half the first-period snapshot capped at $162,660, and permits an upward resource revision to bridge a community-spouse MMMNA income shortfall only via a fair-hearing decision under section 1396r-5(e)(2)(C) or a court order under section 1396r-5(f)(3).
-    other: OAR 461-160-0580(2)(c)(D) and (2)(f)(D) list the single-premium immediate annuity cost to bridge an MMMNA shortfall directly in the administrative CSRA calculation without requiring a fair hearing or applying the $162,660 cap.
-  example: In 2026, an Oregon couple with a $50,000 snapshot and $50,000 in current combined resources receives a $32,532 initial pre-hearing CSRA under 42 U.S.C. section 1396r-5 and Oregon's State Plan (leaving $17,468 countable against the $2,000 limit and failing initial eligibility before any fair hearing), whereas an administrative $60,000 annuity allowance would pass.
+    statute: 42 U.S.C. section 1396r-5(f)(2)(A) and (g) set the initial pre-hearing CSRA at the greater of the state-elected minimum ($32,534.22 in 2026 under direct BLS CPI-U indexing; CMS bulletin prints $32,532) or half the first-period snapshot capped at $162,671.12 (CMS bulletin prints $162,660), and permit an upward resource revision to bridge a community-spouse MMMNA income shortfall only via a fair-hearing decision under section 1396r-5(e)(2)(C) or a court order under section 1396r-5(f)(3).
+    other: OAR 461-160-0580(2)(c)(D) and (2)(f)(D) list the single-premium immediate annuity cost to bridge an MMMNA shortfall directly in the administrative CSRA calculation without requiring a fair hearing or applying the statutory cap.
+  example: In 2026, an Oregon couple with a $50,000 snapshot and $50,000 in current combined resources receives a $32,534.22 initial pre-hearing CSRA under 42 U.S.C. section 1396r-5 and Oregon's State Plan (leaving $17,465.78 countable against the $2,000 limit and failing initial eligibility before any fair hearing), whereas an administrative $60,000 annuity allowance would pass.
   pe_us:
     follows: statute
     code:
@@ -19748,7 +19748,7 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Does Indiana's community spouse MMMNA use the exact federal statutory arithmetic under 42 U.S.C. section 1396r-5(d)(3)-(4) and CMS CIBs ($2,705.00 base, $811.50 shelter standard, $4,066.50 max in July 2026) or FSSA's whole-dollar rounded manual table figures ($812 shelter standard, $4,067 max in Medicaid PM 3000 p. 10)?
+  question: Does Indiana's community spouse MMMNA use the exact federal statutory arithmetic under 42 U.S.C. section 1396r-5(d)(3)-(4) and (g) ($2,705.00 base, $811.50 shelter standard, $4,066.78 statutory max in July 2026; CMS bulletin prints $4,066.50) or FSSA's whole-dollar rounded manual table figures ($812 shelter standard, $4,067 max in Medicaid PM 3000 p. 10)?
   sources:
   - kind: statute
     citation: 42 U.S.C. section 1396r-5(d)(3)-(4)
@@ -19760,7 +19760,7 @@ candidates:
     citation: Indiana Medicaid Policy Manual 3000, page 10
     url: https://www.in.gov/dA/a7e1fb7d7d/Medicaid_PM_3000.pdf?language_id=1#page=10
   readings:
-    statute: 42 U.S.C. section 1396r-5(d)(3)-(4) compute the minimum MMMNA as 150% of FPL for 2 plus qualifying shelter expenses above 30% of that base, capped at the CPI-indexed federal maximum ($4,066.50 in 2026).
+    statute: 42 U.S.C. section 1396r-5(d)(3)-(4) and (g) compute the minimum MMMNA as 150% of FPL for 2 plus qualifying shelter expenses above 30% of that base, capped at the CPI-indexed federal statutory maximum ($4,066.78 in 2026; CMS bulletin prints $4,066.50).
     other: Indiana Medicaid PM 3000 publishes whole-dollar rounded shelter threshold ($812) and maximum MMMNA ($4,067) figures.
   example: In July 2026, an Indiana community spouse with $1,000 in qualifying shelter expenses receives $2,893.50 under exact federal arithmetic versus $2,893.00 under FSSA's rounded $812 shelter threshold.
   pe_us:
@@ -20056,7 +20056,7 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Do Idaho's CSRA floor and ceiling round up to the next even $100 under IDAPA 16.03.05.743 or follow the exact CMS-published federal amounts ($32,532 and $162,660 in 2026) under 42 U.S.C. section 1396r-5(f)(2) and Idaho's approved State Plan Amendments ID-20-0001 and ID-21-0010?
+  question: Do Idaho's CSRA floor and ceiling round up to the next even $100 under IDAPA 16.03.05.743 or follow the federal statutory CPI-indexed amounts ($32,534.22 and $162,671.12 in 2026 under direct 42 U.S.C. section 1396r-5(g) indexing; CMS bulletin prints $32,532 and $162,660) under 42 U.S.C. section 1396r-5(f)(2) and Idaho's approved State Plan Amendments ID-20-0001 and ID-21-0010?
   sources:
   - kind: statute
     citation: 42 U.S.C. section 1396r-5(f)(2)(A) and (g)
@@ -20068,9 +20068,9 @@ candidates:
     citation: IDAPA 16.03.05.743
     url: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=54
   readings:
-    statute: 42 U.S.C. section 1396r-5(f)(2)(A) and (g) and Idaho's approved SPAs set the CSRA floor and maximum to the exact CMS-indexed federal amounts ($32,532 and $162,660 in 2026).
+    statute: 42 U.S.C. section 1396r-5(f)(2)(A) and (g) and Idaho's approved SPAs set the CSRA floor and maximum to the federal CPI-indexed amounts ($32,534.22 and $162,671.12 in 2026 under direct BLS CPI-U indexing; CMS bulletin prints $32,532 and $162,660).
     other: IDAPA 16.03.05.743 instructs the Department to round the CPI-indexed minimum and maximum CSRA up to the next even $100 ($32,600 and $162,700).
-  example: In 2026, an Idaho couple with a $50,000 snapshot receives a $32,532 CSRA under federal statute and Idaho's approved State Plan versus $32,600 under IDAPA 16.03.05.743's next-$100 rounding text.
+  example: In 2026, an Idaho couple with a $50,000 snapshot receives a $32,534.22 CSRA under federal statute and Idaho's approved State Plan versus $32,600 under IDAPA 16.03.05.743's next-$100 rounding text.
   pe_us:
     follows: statute
     code:
@@ -20078,7 +20078,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11745
   state: ruled
-  note: Statute-first and approved State Plan rule applies. Exact CMS-published federal CSRA bounds ($32,532 and $162,660 in 2026) govern.
+  note: Statute-first and approved State Plan rule applies. Federal statutory CPI-indexed CSRA bounds ($32,534.22 and $162,671.12 in 2026; CMS bulletin prints $32,532 and $162,660) govern over IDAPA 16.03.05.743's next-$100 rounding.
 - id: us-id:medicaid-ltss-home-equity-federal-minimum
   program: medicaid-ltss
   years:

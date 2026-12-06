@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.ltss_inputs import (
+    ltss_formula_returned_none as _ltss_formula_returned_none,
+)
 
 
 class medicaid_ltss_individual_countable_income(Variable):
@@ -364,15 +367,18 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
 
     def _b4_month_scoped_reported(var_name, raw_values):
         sim = getattr(person, "simulation", None)
+        holder = person.get_holder(var_name) if sim is not None else None
         if sim is not None:
             v_obj = sim.tax_benefit_system.variables.get(var_name)
             if v_obj is not None and (
-                v_obj.get_formula(period) is not None
-                or getattr(v_obj, "adds", None) is not None
+                getattr(v_obj, "adds", None) is not None
                 or getattr(v_obj, "subtracts", None) is not None
+                or (
+                    v_obj.get_formula(period) is not None
+                    and not _ltss_formula_returned_none(sim, holder, period)
+                )
             ):
                 return raw_values
-        holder = person.get_holder(var_name) if sim is not None else None
         input_periods = (
             holder.get_input_periods(branch_name=branch_name)
             if holder is not None
@@ -922,15 +928,23 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             "non_qualified_dividend_income",
         )
     )
+    reported_interest_eff = _b4_month_scoped_reported(
+        "medicaid_ltss_reported_interest_income",
+        person("medicaid_ltss_reported_interest_income", period),
+    )
+    reported_dividend_eff = _b4_month_scoped_reported(
+        "medicaid_ltss_reported_dividend_income",
+        person("medicaid_ltss_reported_dividend_income", period),
+    )
     used_annual_interest = (
-        (person("medicaid_ltss_reported_interest_income", period) == -1)
+        (reported_interest_eff == -1)
         & (reported_unearned_eff == -1)
         & (not direct_interest_override)
         & (not direct_unearned_override)
         & (~ssi_u_opaque_row)
     )
     used_annual_dividend = (
-        (person("medicaid_ltss_reported_dividend_income", period) == -1)
+        (reported_dividend_eff == -1)
         & (reported_unearned_eff == -1)
         & (not direct_dividend_override)
         & (not direct_unearned_override)
@@ -1063,15 +1077,18 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
 
     def _month_scoped_batch3(var_name, raw_values):
         sim = getattr(person, "simulation", None)
+        holder = person.get_holder(var_name) if sim is not None else None
         if sim is not None:
             v_obj = sim.tax_benefit_system.variables.get(var_name)
             if v_obj is not None and (
-                v_obj.get_formula(period) is not None
-                or getattr(v_obj, "adds", None) is not None
+                getattr(v_obj, "adds", None) is not None
                 or getattr(v_obj, "subtracts", None) is not None
+                or (
+                    v_obj.get_formula(period) is not None
+                    and not _ltss_formula_returned_none(sim, holder, period)
+                )
             ):
                 return raw_values
-        holder = person.get_holder(var_name) if sim is not None else None
         input_periods = (
             holder.get_input_periods(branch_name=branch_name)
             if holder is not None

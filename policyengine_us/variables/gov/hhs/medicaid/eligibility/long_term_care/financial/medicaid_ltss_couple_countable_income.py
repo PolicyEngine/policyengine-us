@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.ltss_inputs import (
+    ltss_formula_returned_none as _ltss_formula_returned_none,
+)
 
 
 class medicaid_ltss_couple_countable_income(Variable):
@@ -167,15 +170,18 @@ class medicaid_ltss_couple_countable_income(Variable):
 
         def _b4_rep_scoped(var_name, raw_values):
             sim_c = getattr(person, "simulation", None)
+            h_c = person.get_holder(var_name) if sim_c is not None else None
             if sim_c is not None:
                 v_obj = sim_c.tax_benefit_system.variables.get(var_name)
                 if v_obj is not None and (
-                    v_obj.get_formula(period) is not None
-                    or getattr(v_obj, "adds", None) is not None
+                    getattr(v_obj, "adds", None) is not None
                     or getattr(v_obj, "subtracts", None) is not None
+                    or (
+                        v_obj.get_formula(period) is not None
+                        and not _ltss_formula_returned_none(sim_c, h_c, period)
+                    )
                 ):
                     return raw_values
-            h_c = person.get_holder(var_name) if sim_c is not None else None
             in_ps = (
                 h_c.get_input_periods(branch_name=branch_name)
                 if h_c is not None
@@ -199,15 +205,18 @@ class medicaid_ltss_couple_countable_income(Variable):
 
         def _month_scoped_batch3(var_name, raw_values):
             sim_c = getattr(person, "simulation", None)
+            h_c = person.get_holder(var_name) if sim_c is not None else None
             if sim_c is not None:
                 v_obj = sim_c.tax_benefit_system.variables.get(var_name)
                 if v_obj is not None and (
-                    v_obj.get_formula(period) is not None
-                    or getattr(v_obj, "adds", None) is not None
+                    getattr(v_obj, "adds", None) is not None
                     or getattr(v_obj, "subtracts", None) is not None
+                    or (
+                        v_obj.get_formula(period) is not None
+                        and not _ltss_formula_returned_none(sim_c, h_c, period)
+                    )
                 ):
                     return raw_values
-            h_c = person.get_holder(var_name) if sim_c is not None else None
             in_ps = (
                 h_c.get_input_periods(branch_name=branch_name)
                 if h_c is not None

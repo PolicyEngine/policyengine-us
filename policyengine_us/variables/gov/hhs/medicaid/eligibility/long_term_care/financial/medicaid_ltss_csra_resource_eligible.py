@@ -990,7 +990,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             where(
                 co_prior_award >= 0,
                 _recover_cents(co_prior_award),
-                _recover_cents(p.federal.csra.maximum),
+                float(p.federal.csra.maximum),
             ),
             effective_csra64,
         )

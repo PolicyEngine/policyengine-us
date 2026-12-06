@@ -1029,7 +1029,8 @@ def extend_medicaid_home_equity_limits(
 
     Each year after their last CMS-published values, the minimum and
     agricultural home equity limits become their prior year's limit increased
-    by that year's CPI-U percentage (see ``get_cms_cpi_u_percentage_increase``), rounded to
+    by that year's direct statutory 42 U.S.C. section 1396p(f)(1)(C) unrounded
+    CPI-U ratio (see ``get_statutory_home_equity_cpi_u_multiplier``), rounded to
     the nearest $1,000, effective January 1. Before P.L. 119-21 section 71108
     caps other homes at $1,000,000 beginning in 2028, the agricultural and
     non-agricultural limits are the same indexed maximum, so each year before
