@@ -45,3 +45,211 @@
     spm_unit_cash_assets: 10_000
   output:
     mi_fip_resources_eligible: 0
+
+# $199,999 < $200,000, $200,000 = $200,000, and $200,001 > $200,000.
+# Equity of $199,999 does not change the assessed value test.
+# With $0 cash and $0 countable income, eligible families receive $478 - $0.
+- name: Assessed value determines eligibility and benefits at the property limit
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+      child:
+        age: {2026: 5}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MI}
+        household_other_real_estate_equity: {2026: 199_999}
+    axes:
+      - - name: mi_fip_countable_real_property
+          min: 199_999
+          max: 200_001
+          count: 3
+          period: 2026-11
+  output:
+    mi_fip_resources_eligible: [true, true, false]
+    mi_fip_eligible: [true, true, false]
+    mi_fip: [478, 478, 0]
+
+# $0 cash passes in all months. $200,000 equals the inclusive limit.
+- name: The $200000 assessed property limit includes the exact limit
+  period: 2017-01
+  input:
+    state_code: {2016: MI, 2017: MI, 2019: MI, 2020: MI}
+    spm_unit_cash_assets: {2016: 0, 2017: 0, 2019: 0, 2020: 0}
+    mi_fip_countable_real_property:
+      2016-12: 200_000
+      2017-01: 200_000
+      2019-12: 200_000
+      2020-01: 200_000
+  output:
+    mi_fip_resources_eligible:
+      2016-12: true
+      2017-01: true
+      2019-12: true
+      2020-01: true
+
+# In December 2016, $200,001 > $200,000 while $0 cash passes.
+- name: December 2016 already tests for assessed property above $200000
+  period: 2016-12
+  input:
+    state_code: {2016: MI}
+    mi_fip_countable_real_property: {2016-12: 200_001}
+  output:
+    mi_fip_resources_eligible: false
+
+# $500,001 > $500,000. $250,001 <= $500,000 but > $250,000.
+# $250,000 equals the September 2014 limit and exceeds October's $200,000.
+- name: Property limits change in October 2011, 2013, and 2014
+  period: 2014-10
+  input:
+    state_code: {2011: MI, 2013: MI, 2014: MI}
+    mi_fip_countable_real_property:
+      2011-09: 500_001
+      2011-10: 500_001
+      2013-09: 250_001
+      2013-10: 250_001
+      2014-09: 250_000
+      2014-10: 250_000
+  output:
+    mi_fip_resources_eligible:
+      2011-09: true
+      2011-10: false
+      2013-09: true
+      2013-10: false
+      2014-09: true
+      2014-10: false
+
+# A $300,000 market value estimates a $150,000 assessment at 50%.
+# $150,000 <= $200,000 and $478 - $0 income = $478.
+- name: Market value alone estimates the statutory assessment
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 5}}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      shared:
+        members: [parent, child]
+        state_code: {2026: MI}
+        household_other_real_estate_value: {2026: 300_000}
+  output:
+    mi_fip_countable_real_property: 150_000
+    mi_fip_resources_eligible: true
+    mi_fip_eligible: true
+    mi_fip: 478
+
+# The parent's assessed home value is $250,000 > $200,000. The grant is $0.
+- name: An occupied primary home above the assessed limit is countable
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        primary_residence_value: {2026: 500_000}
+        assessed_property_value: {2026: 250_000}
+      child:
+        age: {2026: 5}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      shared: {members: [parent, child], state_code: {2026: MI}}
+  output:
+    mi_fip_resources_eligible: false
+    mi_fip_eligible: false
+    mi_fip: 0
+
+# The family's property is $0 and its grant is $478 - $0 = $478.
+# The roommate's assessed property is $500,000 * 50% = $250,000 > $200,000.
+- name: Only the owning SPM unit counts the second residence
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 5}}
+      roommate: {age: {2026: 33}, second_residence_value: {2026: 500_000}}
+    tax_units:
+      family: {members: [parent, child]}
+      roommate: {members: [roommate]}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+      roommate: {members: [roommate]}
+    households:
+      shared:
+        members: [parent, child, roommate]
+        state_code: {2026: MI}
+        household_other_real_estate_value: {2026: 500_000}
+  output:
+    spm_units:
+      family:
+        mi_fip_resources_eligible: true
+        mi_fip_eligible: true
+        mi_fip: 478
+      roommate:
+        mi_fip_resources_eligible: false
+
+# The $500,000 separately reported rental estimates $250,000 assessed at 50%.
+- name: A separately reported rental above the assessed limit is countable
+  period: 2026-11
+  input:
+    state_code: {2026: MI}
+    household_rental_property_value: {2026: 500_000}
+  output:
+    mi_fip_resources_eligible: false
+
+# The reported $400,000 total includes the $200,000 rental and the $200,000
+# second home. At 50%, count $200,000 once. Cash independently tests $15,000.
+- name: Overlapping property reports count once and cash has a separate limit
+  period: 2026-11
+  input:
+    people:
+      owner: {second_residence_value: {2026: 200_000}}
+    spm_units:
+      family: {members: [owner]}
+    households:
+      home:
+        members: [owner]
+        state_code: {2026: MI}
+        household_other_real_estate_value: {2026: 400_000}
+        household_rental_property_value: {2026: 200_000}
+    axes:
+      - - name: spm_unit_cash_assets
+          min: 15_000
+          max: 15_001
+          count: 2
+          period: 2026
+  output:
+    mi_fip_resources_eligible: [true, false]
+
+# $200,001 > $200,000 in October. $199,999 and $0 are below the cap.
+# The annual fallback of 50% * $500,000 = $250,000 applies only in January.
+- name: Monthly assessments override the annual fallback, including zero
+  period: 2026-10
+  input:
+    state_code: {2026: MI, 2027: MI}
+    household_other_real_estate_value: {2026: 500_000, 2027: 500_000}
+    mi_fip_countable_real_property:
+      2026-10: 200_001
+      2026-11: 199_999
+      2026-12: 0
+  output:
+    mi_fip_resources_eligible:
+      2026-10: false
+      2026-11: true
+      2026-12: true
+      2027-01: false
