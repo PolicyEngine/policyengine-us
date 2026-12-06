@@ -8,11 +8,13 @@ class nj_wfnj_gross_income(Variable):
     unit = USD
     definition_period = MONTH
     defined_for = StateCode.NJ
-    reference = (
-        "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-90-3-3",
-    )
+    reference = "https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=109"  # N.J.A.C. 10:90-3.12(d)
 
-    adds = [
-        "tanf_gross_earned_income",
-        "tanf_gross_unearned_income",
-    ]
+    def formula(spm_unit, period, parameters):
+        person = spm_unit.members
+        deeming_parent = person("nj_wfnj_deeming_parent", period)
+        gross = add(
+            person, period, ["tanf_gross_earned_income", "tanf_gross_unearned_income"]
+        )
+        deemed = spm_unit("nj_wfnj_deemed_income", period)
+        return spm_unit.sum(where(deeming_parent, 0, gross)) + deemed

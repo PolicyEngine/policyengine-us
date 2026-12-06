@@ -5,12 +5,16 @@ metadata:
   period: month
   label: New Jersey WFNJ monthly maximum benefit per additional person
   reference:
-    - title: N.J.A.C. 10:90-3.3(a)(2) Schedule II - Each Additional Person
-      href: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-90-3-3
+    - title: N.J.A.C. 10:90-3.3(b) Schedule II - Each Additional Person
+      href: https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=86
+    - title: "FY 2020 Appropriations Act, P.L. 2019, c. 150 #page 114,253"
+      href: https://pub.njleg.gov/bills/2018/AL19/150_.pdf#page=114
+    - title: Murphy Administration Boosts Payments for Families & Individuals in Need (September 4, 2019)
+      href: https://nj.gov/humanservices/news/pressreleases/2019/approved/20190904.shtml
     - title: New Jersey State Plan for TANF FFY 2024-2026
       href: https://www.nj.gov/humanservices/notices/documents/public-notices/Draft%20New%20Jersey%20State%20Plan%20for%20Temporary%20Assistance%20for%20Needy%20Families%20(TANF)%20FFY%202024%20-%20FFY%202026.pdf#page=64
 
 values:
   2015-01-01: 50
   2018-07-01: 55
-  2019-08-01: 66
+  2019-07-01: 66

@@ -36,3 +36,106 @@
   output:
     # Gross income $321 <= $321
     nj_wfnj_gross_income_eligible: true
+
+- name: Pass the January 2026 three-person Schedule I limit at equality
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child1: {age: 5}
+      child2: {age: 7}
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: false
+        nj_wfnj_gross_income: 839
+        nj_wfnj_countable_income: 100
+    households:
+      home: {members: [parent, child1, child2], state_code: NJ}
+  output:
+    # $839 meets Schedule I. $559 - $100 = $459.
+    nj_wfnj_gross_income_eligible: true
+    nj_wfnj: 459
+
+- name: Pass the July 2019 three-person Schedule I limit at equality
+  period: 2019
+  input:
+    people:
+      parent: {age: 30}
+      child1: {age: 5}
+      child2: {age: 7}
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: {2019-07: false}
+        nj_wfnj_gross_income: {2019-07: 839}
+        nj_wfnj_countable_income: {2019-07: 100}
+    households:
+      home: {members: [parent, child1, child2], state_code: NJ}
+  output:
+    # July Schedule I is $839. $559 - $100 = $459.
+    nj_wfnj_gross_income_eligible: {2019-07: true}
+    nj_wfnj: {2019-07: 459}
+
+- name: Pass the July 2019 nine-person Schedule I limit at equality
+  period: 2019
+  input:
+    people:
+      parent: {age: 30}
+      child1: {age: 5}
+      child2: {age: 6}
+      child3: {age: 7}
+      child4: {age: 8}
+      child5: {age: 9}
+      child6: {age: 10}
+      child7: {age: 11}
+      child8: {age: 12}
+    spm_units:
+      family:
+        members: &nine [parent, child1, child2, child3, child4, child5, child6, child7, child8]
+        nj_wfnj_gross_income: {2019-07: 1541}
+    households:
+      home: {members: *nine, state_code: NJ}
+  output:
+    # Nine people: $961 + $66 = $1,027. Schedule I: $1,442 + $99 = $1,541.
+    nj_wfnj_payment_levels: {2019-07: 1027}
+    nj_wfnj_gross_income_eligible: {2019-07: true}
+
+- name: Apply the one-person Schedule I limit to an eligible child with an excluded parent
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status_str: UNDOCUMENTED}
+      child: {age: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: false
+        nj_wfnj_gross_income: 400
+        nj_wfnj_countable_income: 100
+    households:
+      home: {members: [parent, child], state_code: NJ}
+  output:
+    # $400 exceeds the one-person limit of $321, so there is no grant.
+    nj_wfnj_payment_levels: 214
+    nj_wfnj_gross_income_eligible: false
+    nj_wfnj: 0
+
+- name: Reject a three-person applicant one cent above Schedule I
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child1: {age: 5}
+      child2: {age: 7}
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+        nj_wfnj_gross_income: 839.01
+        nj_wfnj_countable_income: 100
+    households:
+      home: {members: [parent, child1, child2], state_code: NJ}
+  output:
+    # $839.01 exceeds the $839 Schedule I limit by $0.01.
+    nj_wfnj_gross_income_eligible: false
+    nj_wfnj: 0
