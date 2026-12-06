@@ -3627,3 +3627,137 @@
     medicaid_parent_income_limit:
     - 0.433455344
     - 1.14
+
+# Issue #4565: 2021 parent limits for NC, SD, TN, TX, WY and FL follow KFF's
+# January 2021 Table 4 (family of three, 5-point disregard included, as a
+# truncated percentage of the $21,960 2021 guideline). Where the state's
+# dollar standard is in the model, the entry converts it exactly.
+- name: Case 49, North Carolina parent limit is 0.41 FPL in 2021.
+  period: 2021
+  input:
+    people:
+      person1:
+        age: 30
+        medicaid_household_size: 3
+    households:
+      household:
+        members: [person1]
+        state_code: NC
+  output:
+    medicaid_parent_income_limit: 0.41
+  absolute_error_margin: 0.0001
+
+- name: Case 50, South Dakota parent limit is 0.48 FPL in 2021.
+  period: 2021
+  input:
+    people:
+      person1:
+        age: 30
+        medicaid_household_size: 3
+    households:
+      household:
+        members: [person1]
+        state_code: SD
+  output:
+    medicaid_parent_income_limit: 0.48
+  absolute_error_margin: 0.0001
+
+# $1,611 x 12 = $19,332; $19,332 / $21,960 + 0.05 = 0.930. The Tennessee
+# dollar route is off in 2021, so the national entry applies.
+- name: Case 51, Tennessee parent limit is 0.93 FPL in 2021.
+  period: 2021
+  input:
+    people:
+      person1:
+        age: 30
+        medicaid_household_size: 3
+    households:
+      household:
+        members: [person1]
+        state_code: TN
+  output:
+    medicaid_parent_income_limit: 0.93
+  absolute_error_margin: 0.0001
+
+# $230 x 12 = $2,760; $2,760 / $21,960 = 0.125683 + 0.05 = 0.175683.
+- name: Case 52, Texas one-parent size-3 dollar standard with one MAGI disregard in 2021.
+  period: 2021
+  input:
+    people:
+      person1:
+        age: 30
+        own_children_in_household: 2
+        medicaid_household_size: 3
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    medicaid_parent_income_limit: 0.175683
+  absolute_error_margin: 0.000001
+
+# Two parents keep the national entry: $2,760 / $21,960 + 0.05 = 0.176.
+- name: Case 53, Texas two-parent household uses the national 0.176 entry in 2021.
+  period: 2021
+  input:
+    people:
+      parent1:
+        age: 30
+        own_children_in_household: 1
+      parent2:
+        age: 29
+        own_children_in_household: 1
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: TX
+  output:
+    is_parent: [true, true, false]
+    medicaid_parent_income_limit: [0.176, 0.176, 0.176]
+  absolute_error_margin: 0.0001
+
+# Size 3: $873 x 12 = $10,476; $10,476 / $21,960 + 0.05 = 0.527049.
+# Size 5 is outside the verified sizes 1-4, so the national 0.527 applies.
+- name: Case 54, Wyoming size-three standard and size-five national entry in 2021.
+  period: 2021
+  absolute_error_margin: 0.000001
+  input:
+    age:
+    - 30
+    - 30
+    state_code:
+    - WY
+    - WY
+    medicaid_household_size:
+    - 3
+    - 5
+  output:
+    medicaid_parent_income_limit:
+    - 0.527049
+    - 0.527
+
+# $486 MNIL + 5% of the $1,830 monthly guideline ($91.50) = $577.50, rounded
+# up to $578; $578 / $1,830 = 0.315847 (KFF January 2021 Table 4: 31%).
+- name: Case 55, Florida uses the size-three 2021 monthly dollar ceiling.
+  period: 2021
+  input:
+    people:
+      person1:
+        age: 30
+        medicaid_household_size: 3
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    medicaid_parent_income_limit: 0.315847
+  absolute_error_margin: 0.000001
