@@ -588,10 +588,11 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     if _csra_fn is not None:
                         _csra_calc = _csra_fn(person, period, parameters)
                         csra = where(csra_row_explicit, csra, _csra_calc)
-                        csra64 = where(
+                        csra_f32 = np.asarray(csra, dtype=np.float32)
+                        csra_res = where(
                             csra_row_explicit,
-                            csra64,
-                            _recover_cents_legacy(_csra_calc),
+                            csra_res,
+                            np.zeros_like(csra_res),
                         )
         csra_reformed = False
         csra_abolished = False
@@ -954,7 +955,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         la_prior_res_ok = (
             (state == states.LA)
             & (~is_initial_determination)
-            & (not direct_csra_override)
+            & (~csra_row_explicit)
             & (not csra_reformed)
             & (la_prior_award >= 0)
             & (la_prior_res != 0.0)

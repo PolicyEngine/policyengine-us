@@ -22686,3 +22686,358 @@ def test_batch10_round24_regressions():
     )
     assert list(out_r32_ab) == pytest.approx([2.0], abs=0.01)
     del sim_r32_ab
+
+    # Round-36 regressions (7 P1 / 3 P2): mixed direct+reformed CSRA, LA
+    # historical 2025 birth_year/bm/bd + explicit CSRA vs prior_award residual,
+    # MD ordinary dividends / exact cents / missing -1 / upstream ssi_unearned
+    # reform, and sparse HH computed Enum, Dec STOCK, and negative bool adds.
+    class _MdCsraRefR36(Reform):
+        def apply(self):
+            class medicaid_ltss_csra(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+
+                def formula(person, period, parameters):
+                    return np.full(person.count, 50_000.0, dtype=np.float32)
+
+            self.update_variable(medicaid_ltss_csra)
+
+    sim_r36_csra = Simulation(
+        reform=_MdCsraRefR36,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_csra": {PERIOD: 20_000.0},
+                    "medicaid_ltss_countable_resources": {PERIOD: 2_000.0},
+                    "medicaid_ltss_community_spouse_countable_resources": {
+                        PERIOD: 20_000.0
+                    },
+                },
+                "p2": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_countable_resources": {PERIOD: 2_000.0},
+                    "medicaid_ltss_community_spouse_countable_resources": {
+                        PERIOD: 50_000.0
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+            "households": {
+                "h1": {"members": ["p1"], "state_code": {YEAR: "MD"}},
+                "h2": {"members": ["p2"], "state_code": {YEAR: "MD"}},
+            },
+        },
+    )
+    assert list(
+        sim_r36_csra.calculate("medicaid_ltss_csra_resource_eligible", PERIOD).astype(
+            bool
+        )
+    ) == [True, True]
+    del sim_r36_csra
+
+    sim_r36_la = Simulation(
+        situation={
+            "people": {
+                "m2009": {
+                    "birth_year": {"2025": 2009},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "la_medicaid_ltss_is_month_of_separation_from_parents": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_countable_income": {PERIOD: 1_000.0},
+                },
+                "a2008": {
+                    "birth_year": {"2025": 2008},
+                    "social_security_birth_month": {"2025": 6},
+                    "social_security_birth_day": {"2025": 30},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "la_medicaid_ltss_is_month_of_separation_from_parents": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_countable_income": {PERIOD: 1_000.0},
+                },
+                "la_ov_csra": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: False
+                    },
+                    "medicaid_ltss_csra_override": {PERIOD: 10_000.0},
+                    "la_medicaid_ltss_prior_csra_award": {PERIOD: 157_920.01},
+                    "medicaid_ltss_individual_countable_resources": {PERIOD: 13_000.0},
+                    "medicaid_ltss_csra_resources_awaiting_transfer": {
+                        PERIOD: 13_000.0
+                    },
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["m2009"]},
+                "m2": {"members": ["a2008"]},
+                "m3": {"members": ["la_ov_csra"]},
+            },
+            "households": {
+                "h": {
+                    "members": ["m2009", "a2008", "la_ov_csra"],
+                    "state_code": {YEAR: "LA"},
+                }
+            },
+        }
+    )
+    assert list(
+        sim_r36_la.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+    )[:2] == ["UNMODELED", "SPECIAL_INCOME"]
+    assert not bool(
+        sim_r36_la.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[2]
+    )
+    del sim_r36_la
+
+    class _MdDivRefR36(Reform):
+        def apply(self):
+            class medicaid_ltss_gross_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+
+                def formula(person, period, parameters):
+                    return (
+                        2_900.0
+                        + person("ordinary_dividend_income", period.this_year) / 12.0
+                    )
+
+            self.update_variable(medicaid_ltss_gross_unearned_income)
+
+    sim_r36_div = Simulation(
+        reform=_MdDivRefR36,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "ordinary_dividend_income": {YEAR: 1_200.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_800.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "MD"}}},
+        },
+    )
+    assert bool(sim_r36_div.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_r36_div
+
+    class _MdCentsRefR36(Reform):
+        def apply(self):
+            class medicaid_ltss_gross_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+
+                def formula(person, period, parameters):
+                    return 2_900.10 + person("medicaid_ltss_interest_income", period)
+
+            self.update_variable(medicaid_ltss_gross_unearned_income)
+
+    sim_r36_cts = Simulation(
+        reform=_MdCentsRefR36,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_interest_income": {YEAR: 1_201.56},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_771.10},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "MD"}}},
+        },
+    )
+    assert bool(sim_r36_cts.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_r36_cts
+
+    class _MdMissRepRefR36(Reform):
+        def apply(self):
+            class medicaid_ltss_gross_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+
+                def formula(person, period, parameters):
+                    r = person("medicaid_ltss_reported_interest_income", period)
+                    return np.where(r >= 0, 2_800.0 + r, 3_000.0)
+
+            self.update_variable(medicaid_ltss_gross_unearned_income)
+
+    sim_r36_mr = Simulation(
+        reform=_MdMissRepRefR36,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_interest_income": {YEAR: 1_200.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_800.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "MD"}}},
+        },
+    )
+    assert not bool(sim_r36_mr.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_r36_mr
+
+    class _MdUpRefR36(Reform):
+        def apply(self):
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = PE_YEAR
+
+                def formula(person, period, parameters):
+                    return np.full(person.count, 36_000.0, dtype=np.float32)
+
+            self.update_variable(ssi_unearned_income)
+
+    sim_r36_up = Simulation(
+        reform=_MdUpRefR36,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_interest_income": {YEAR: 1_200.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_800.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "MD"}}},
+        },
+    )
+    assert not bool(sim_r36_up.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_r36_up
+
+    from policyengine_core.enums import Enum as _EnumR36
+
+    class _TierEnumR36(_EnumR36):
+        NONE = "None"
+        HIGH = "High"
+
+    class _SparseHhRefR36(Reform):
+        def apply(self):
+            class hh_enum_r36(Variable):
+                value_type = _EnumR36
+                possible_values = _TierEnumR36
+                default_value = _TierEnumR36.NONE
+                entity = Household
+                definition_period = MONTH
+                label = "HH enum R36"
+
+                def formula(hh, period, parameters):
+                    return np.full(hh.count, _TierEnumR36.HIGH)
+
+            class hh_dec_stock_r36(Variable):
+                value_type = bool
+                entity = Household
+                definition_period = MONTH
+                quantity_type = QuantityType.STOCK
+                label = "HH Dec stock R36"
+
+                def formula(hh, period, parameters):
+                    return np.full(hh.count, period.start.month == 12, dtype=bool)
+
+            class hh_neg_src_r36(Variable):
+                value_type = float
+                entity = Household
+                definition_period = MONTH
+                label = "HH neg src R36"
+
+                def formula(hh, period, parameters):
+                    return np.full(hh.count, -1.0, dtype=np.float32)
+
+            class hh_neg_bool_r36(Variable):
+                value_type = bool
+                entity = Household
+                definition_period = MONTH
+                label = "HH neg bool R36"
+                adds = ["hh_neg_src_r36"]
+
+            class medicaid_ltss_medically_needy_expenses(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+
+                def formula(person, period, parameters):
+                    ok = (
+                        (person.household("hh_enum_r36", period) == _TierEnumR36.HIGH)
+                        & person.household("hh_dec_stock_r36", period.this_year)
+                        & person.household("hh_neg_bool_r36", period)
+                    )
+                    return np.where(ok, 500.0, 0.0).astype(np.float32)
+
+            for cls in (
+                hh_enum_r36,
+                hh_dec_stock_r36,
+                hh_neg_src_r36,
+                hh_neg_bool_r36,
+            ):
+                if cls.__name__ not in self.variables:
+                    self.add_variable(cls)
+            self.update_variable(medicaid_ltss_medically_needy_expenses)
+
+    sim_r36_hh = Simulation(
+        reform=_SparseHhRefR36,
+        situation={
+            "people": {
+                "p1": {"age": {YEAR: 75}},
+                "p2": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_medically_needy_expenses": {PERIOD: 100.0},
+                },
+            },
+            "households": {
+                "h1": {"members": ["p1"], "state_code": {YEAR: "MD"}},
+                "h2": {"members": ["p2"], "state_code": {YEAR: "MD"}},
+            },
+        },
+    )
+    out_r36_hh = eval_reformed_sparse_var_core(
+        sim_r36_hh.populations["person"],
+        periods.period(PERIOD),
+        sim_r36_hh.tax_benefit_system.parameters,
+        "medicaid_ltss_medically_needy_expenses",
+    )
+    assert list(out_r36_hh) == pytest.approx([500.0, 100.0], abs=0.01)
+    del sim_r36_hh

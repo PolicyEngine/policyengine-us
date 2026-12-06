@@ -6117,8 +6117,22 @@ class is_medicaid_ltss_income_eligible(Variable):
                     # the federal exclusion applies per applicant regardless of
                     # formula spelling or vectorized conditionals.
                     gu_ref_mp = (
-                        _is_reformed_in_tbs(
-                            md_tbs, "medicaid_ltss_gross_unearned_income", mp
+                        any(
+                            _is_reformed_in_tbs(md_tbs, _un_vn, mp)
+                            or _is_reformed_in_tbs(md_tbs, _un_vn, mp.this_year)
+                            for _un_vn in (
+                                "medicaid_ltss_gross_unearned_income",
+                                "ssi_unearned_income",
+                                "medicaid_ltss_interest_income",
+                                "medicaid_ltss_dividend_income",
+                                "taxable_interest_income",
+                                "tax_exempt_interest_income",
+                                "interest_income",
+                                "ordinary_dividend_income",
+                                "qualified_dividend_income",
+                                "non_qualified_dividend_income",
+                                "dividend_income",
+                            )
                         )
                         if md_tbs is not None
                         else False
@@ -6144,9 +6158,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 person("medicaid_ltss_reported_dividend_income", mp), 0
                             )
                         )
-                        gu_base_mp = np.asarray(
-                            person("medicaid_ltss_gross_unearned_income", mp),
-                            dtype=np.float64,
+                        gu_base_mp = _recover_cents(
+                            person("medicaid_ltss_gross_unearned_income", mp)
                         )
                         raw_i = raw_i_rep
                         raw_d = raw_d_rep
@@ -6171,7 +6184,25 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     else mp.this_year
                                 )
                                 try:
-                                    cl_p.set_input(vn, vp, z_arr)
+                                    # Batch 10 R36 P1 #6: Preserve missing (-1)
+                                    # sentinel on reported_* inputs so zeroing
+                                    # never flips a formula's `reported >= 0`
+                                    # branch from missing to explicit $0.
+                                    if vn in (
+                                        "medicaid_ltss_reported_interest_income",
+                                        "medicaid_ltss_reported_dividend_income",
+                                    ):
+                                        cur_r_v = np.asarray(
+                                            person(vn, vp), dtype=np.float32
+                                        )
+                                        if not np.any(cur_r_v > 0.0):
+                                            continue
+                                        set_v = np.where(
+                                            cur_r_v >= 0.0, 0.0, cur_r_v
+                                        ).astype(np.float32)
+                                        cl_p.set_input(vn, vp, set_v)
+                                    else:
+                                        cl_p.set_input(vn, vp, z_arr)
                                 except Exception:
                                     pass
                             if hasattr(cl_p, "drop_computed_arrays"):
@@ -6179,14 +6210,15 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     cl_p.drop_computed_arrays()
                                 except Exception:
                                     pass
-                            gu_zero = np.asarray(
+                            gu_zero = _recover_cents(
                                 cl_p.calculate(
                                     "medicaid_ltss_gross_unearned_income", mp
-                                ),
-                                dtype=np.float64,
+                                )
                             )
                             return np.maximum(
-                                np.clip(gu_base_mp - gu_zero, 0.0, full_arr),
+                                np.clip(
+                                    np.round(gu_base_mp - gu_zero, 6), 0.0, full_arr
+                                ),
                                 rep_arr,
                             )
 
@@ -6205,6 +6237,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                             (
                                 "medicaid_ltss_reported_dividend_income",
                                 "medicaid_ltss_dividend_income",
+                                "ordinary_dividend_income",
                                 "qualified_dividend_income",
                                 "non_qualified_dividend_income",
                                 "dividend_income",

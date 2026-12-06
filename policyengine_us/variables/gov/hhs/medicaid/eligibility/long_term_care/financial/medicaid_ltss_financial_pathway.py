@@ -140,7 +140,20 @@ class medicaid_ltss_financial_pathway(Variable):
         "and Pennsylvania aged, blind, or disabled NF/ICF-IID residents "
         "(55 Pa. Code §§ 181.71, 181.14, 181.281; hybrid 300% special income "
         "cap and 6-month MNO spenddown; acute hospital inpatient stays fail "
-        "closed) route to SPECIAL_INCOME (or INSTITUTIONAL_MEDICALLY_NEEDY "
+        "closed), Michigan, Wisconsin, and Rhode Island aged, blind, or "
+        "disabled institutional residents, Louisiana aged, blind, or disabled "
+        "NF/ICF-IID and qualifying acute-hospital residents (La. Admin. Code "
+        "tit. 50, pt. III § 2313; LDH H-831.4, H-850, H-851.4, H-1041; "
+        "hybrid 300% special income cap and LTC Spend-Down MNP; entry-month "
+        "unmarried minors under 18 with parental deeming fail closed), West "
+        "Virginia aged, blind, or disabled NF/ICF-IID and qualifying "
+        "acute-hospital residents (W. Va. IMM §§ 24.7.2, 24.8; SPA WV-25-0003; "
+        "hybrid 300% special income cap and 6-month medically needy spenddown "
+        "with $200 MNIL), and Maryland aged, blind, or disabled institutional "
+        "residents (COMAR 10.09.24.07, .10, .10-1; SPA MD-16-0003; hybrid "
+        "300% categorically needy route and 6-month medically needy spenddown, "
+        "with Maryland's available-income test applying to both institutional "
+        "routes) route to SPECIAL_INCOME (or INSTITUTIONAL_MEDICALLY_NEEDY "
         "for over-cap medically needy states) for individual budgets. For New "
         "Jersey and Colorado, "
         "setting models nursing-facility residents only: acute general and "
@@ -158,10 +171,11 @@ class medicaid_ltss_financial_pathway(Variable):
         "branch is reform-only-reachable. All other states, settings, "
         "waivers, and unsupported assistance-unit sizes are unmodeled. "
         "Aged, blind, or disabled status uses annual inputs as a baseline, "
-        "while MI, WI, and RI also evaluate monthly age attainment (turning "
-        "65 within the calendar month in MI/WI or under SSA's day-before "
-        "rule in RI), monthly SGA/IRWE, and monthly SSI status on this "
-        "screen. The setting input is "
+        "while MI, WI, RI, LA, WV, and MD also evaluate monthly age "
+        "attainment (turning 65 within the calendar month in MI/WI or under "
+        "SSA's day-before rule in RI/LA/WV/MD, plus LA's admission-month "
+        "minor deeming age-18 check), monthly SGA/IRWE, and monthly SSI "
+        "status on this screen. The setting input is "
         "independent of is_in_medicaid_facility; populating only that "
         "variable leaves the setting UNKNOWN and the pathway unmodeled. "
         "Washington applies represented WAC 182-513-1340 source "
@@ -1213,35 +1227,55 @@ class medicaid_ltss_financial_pathway(Variable):
             la_bn = getattr(la_sim, "branch_name", "default")
             la_vars = la_sim.tax_benefit_system.variables if la_sim is not None else {}
             la_bh = person.get_holder("birth_year") if "birth_year" in la_vars else None
-            la_by_in_ps = (
-                set(la_bh.get_input_periods(branch_name=la_bn))
-                if la_bh is not None
-                else set()
+            la_by_in_ps = sorted(
+                (
+                    kp
+                    for kp in (
+                        la_bh.get_input_periods(branch_name=la_bn)
+                        if la_bh is not None
+                        else ()
+                    )
+                    if kp.start <= period.this_year.start
+                ),
+                key=lambda kp: kp.start,
+                reverse=True,
+            )
+            la_by_mk_h = (
+                person.get_holder("medicaid_ltss_birth_year_explicit_marker")
+                if "medicaid_ltss_birth_year_explicit_marker" in la_vars
+                else None
             )
             la_by_row_exp = np.zeros(person.count, dtype=bool)
-            if period.this_year in la_by_in_ps:
-                la_by_mk_h = (
-                    person.get_holder("medicaid_ltss_birth_year_explicit_marker")
-                    if "medicaid_ltss_birth_year_explicit_marker" in la_vars
+            la_by_val = np.zeros(person.count, dtype=np.int64)
+            for _kp_by in la_by_in_ps:
+                _arr_by = (
+                    la_bh.get_array(_kp_by, branch_name=la_bn)
+                    if la_bh is not None
                     else None
                 )
-                la_by_mk_arr = (
-                    la_by_mk_h.get_array(period.this_year, branch_name=la_bn)
+                if _arr_by is None:
+                    continue
+                _arr_by_i = np.asarray(_arr_by, dtype=np.int64)
+                _mk_by = (
+                    la_by_mk_h.get_array(_kp_by, branch_name=la_bn)
                     if la_by_mk_h is not None
                     else None
                 )
-                if la_by_mk_arr is not None:
-                    la_by_row_exp = np.asarray(la_by_mk_arr, dtype=bool)
-                else:
-                    la_by_row_exp = np.asarray(
-                        person(
-                            "medicaid_ltss_birth_year_explicit_marker",
-                            period.this_year,
-                        ),
+                if _mk_by is not None:
+                    _row_m = np.asarray(_mk_by, dtype=bool)
+                elif _kp_by == period.this_year:
+                    _row_m = np.asarray(
+                        person("medicaid_ltss_birth_year_explicit_marker", _kp_by),
                         dtype=bool,
                     )
-                    if not np.any(la_by_row_exp):
-                        la_by_row_exp = np.ones(person.count, dtype=bool)
+                    if not np.any(_row_m):
+                        _row_m = _arr_by_i > 0
+                else:
+                    _row_m = _arr_by_i > 0
+                _take_by = (~la_by_row_exp) & _row_m & (_arr_by_i > 0)
+                if np.any(_take_by):
+                    la_by_val = np.where(_take_by, _arr_by_i, la_by_val)
+                    la_by_row_exp = la_by_row_exp | _take_by
             la_by_in = bool(np.any(la_by_row_exp))
             la_ma_explicit = np.asarray(
                 person("medicaid_ltss_monthly_age_explicit_marker", period),
@@ -1276,14 +1310,58 @@ class medicaid_ltss_financial_pathway(Variable):
                 )
             )
             if la_by_in:
-                la_by = person("birth_year", period.this_year)
-                la_bm = birth_month
+                la_by = la_by_val
+                la_bm = np.asarray(birth_month, dtype=np.int64)
+                la_bd = np.asarray(birth_day, dtype=np.int64)
                 if "birth_month" in la_vars:
-                    la_bm_raw = person("birth_month", period.this_year)
+                    la_bm_raw = np.asarray(
+                        person("birth_month", period.this_year), dtype=np.int64
+                    )
                     la_bm = np.where(la_bm_raw > 0, la_bm_raw, la_bm)
+                # Batch 10 R36 P1 #2: Reuse historical birth_month / birth_day
+                # inputs (e.g. stored in 2025) when 2026 has no explicit value.
+                for _bm_vn in ("social_security_birth_month", "birth_month"):
+                    if np.all(la_bm > 0):
+                        break
+                    _bm_h = person.get_holder(_bm_vn) if _bm_vn in la_vars else None
+                    if _bm_h is None:
+                        continue
+                    for _kp_bm in sorted(
+                        (
+                            kp
+                            for kp in _bm_h.get_input_periods(branch_name=la_bn)
+                            if kp.start <= period.this_year.start
+                        ),
+                        key=lambda kp: kp.start,
+                        reverse=True,
+                    ):
+                        _a_bm = _bm_h.get_array(_kp_bm, branch_name=la_bn)
+                        if _a_bm is not None:
+                            _a_bm_i = np.asarray(_a_bm, dtype=np.int64)
+                            la_bm = np.where(
+                                (la_bm == 0) & (_a_bm_i > 0), _a_bm_i, la_bm
+                            )
+                if not np.all(la_bd > 0) and "social_security_birth_day" in la_vars:
+                    _bd_h = person.get_holder("social_security_birth_day")
+                    if _bd_h is not None:
+                        for _kp_bd in sorted(
+                            (
+                                kp
+                                for kp in _bd_h.get_input_periods(branch_name=la_bn)
+                                if kp.start <= period.this_year.start
+                            ),
+                            key=lambda kp: kp.start,
+                            reverse=True,
+                        ):
+                            _a_bd = _bd_h.get_array(_kp_bd, branch_name=la_bn)
+                            if _a_bd is not None:
+                                _a_bd_i = np.asarray(_a_bd, dtype=np.int64)
+                                la_bd = np.where(
+                                    (la_bd == 0) & (_a_bd_i > 0), _a_bd_i, la_bd
+                                )
                 la_yr_age = period.start.year - la_by
                 la_by_in_18 = la_yr_age == 18
-                la_by_first = (la_bm == cur_month) & (birth_day == 1)
+                la_by_first = (la_bm == cur_month) & (la_bd == 1)
                 la_by_minor = (la_yr_age < 18) | (
                     la_by_in_18
                     & (
@@ -1293,7 +1371,9 @@ class medicaid_ltss_financial_pathway(Variable):
                     )
                 )
                 la_minor_age = np.where(
-                    la_by_row_exp & (la_by > 0), la_by_minor, la_minor_age
+                    (~la_ma_explicit) & la_by_row_exp & (la_by > 0),
+                    la_by_minor,
+                    la_minor_age,
                 )
             la_hosp_minor_exempt = ltss_is_hospital_inpatient_at(
                 person, period, parameters

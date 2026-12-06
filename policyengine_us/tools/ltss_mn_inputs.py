@@ -1276,19 +1276,25 @@ def eval_reformed_sparse_var_core(
                             )
                             return self._wrapped.sum(mem_arr)
                         if gv_ek == self._wrapped.entity.key and options is None:
-                            # Batch 10 R30/R31 P2 #2-#4: invoke YEAR-scoped group
-                            # formulas/adds at gp.this_year (converting FLOW to
-                            # monthly and honoring requested-period abolitions
-                            # and all-false defined_for masks, matching native Core).
-                            gv_dp = getattr(gv, "definition_period", None)
-                            gp_eff = (
-                                gp.this_year
-                                if (
-                                    gv_dp == pe_periods.YEAR
-                                    and gp.unit != pe_periods.YEAR
-                                )
-                                else gp
+                            # Batch 10 R30/R31/R36 P2 #2: normalize period
+                            # between YEAR and MONTH matching native Core
+                            # (YEAR var on MONTH -> this_year; MONTH STOCK/non-
+                            # FLOW var on YEAR -> December subperiod).
+                            from policyengine_core.model_api import (
+                                QuantityType as _QT_gp,
                             )
+
+                            gv_dp = getattr(gv, "definition_period", None)
+                            if gv_dp == pe_periods.YEAR and gp.unit != pe_periods.YEAR:
+                                gp_eff = gp.this_year
+                            elif (
+                                gv_dp == pe_periods.MONTH
+                                and gp.unit == pe_periods.YEAR
+                                and getattr(gv, "quantity_type", None) != _QT_gp.FLOW
+                            ):
+                                gp_eff = gp.get_subperiods(pe_periods.MONTH)[-1]
+                            else:
+                                gp_eff = gp
                             gh = self._wrapped.get_holder(variable_name)
                             g_dir = gh is not None and gp_eff in set(
                                 gh.get_input_periods(branch_name=branch_name)
@@ -1345,13 +1351,25 @@ def eval_reformed_sparse_var_core(
                                         g_mask = (
                                             g_m_raw.astype(bool)
                                             if g_m_raw.dtype == bool
-                                            else (g_m_raw > 0)
+                                            else (g_m_raw != 0)
                                         )
+                                    from policyengine_core.enums import (
+                                        Enum as _PEEnum_g,
+                                        EnumArray as _PEEnumArray_g,
+                                    )
+
+                                    g_is_enum = (
+                                        getattr(gv, "value_type", None) is _PEEnum_g
+                                    )
                                     if g_mask is not None and not np.any(g_mask):
-                                        g_arr = np.full(
-                                            self._wrapped.count,
-                                            gv.default_value,
-                                            dtype=g_dtype,
+                                        g_arr = (
+                                            gh.default_array()
+                                            if g_is_enum and gh is not None
+                                            else np.full(
+                                                self._wrapped.count,
+                                                gv.default_value,
+                                                dtype=g_dtype,
+                                            )
                                         )
                                     elif g_fn is not None:
                                         n_pg = len(inspect.signature(g_fn).parameters)
@@ -1360,10 +1378,18 @@ def eval_reformed_sparse_var_core(
                                             if n_pg == 2
                                             else g_fn(g_proxy, gp_eff, parameters)
                                         )
-                                        g_arr = np.broadcast_to(
-                                            np.asarray(g_out, dtype=g_dtype),
-                                            (self._wrapped.count,),
-                                        ).copy()
+                                        if g_is_enum:
+                                            if isinstance(g_out, _PEEnumArray_g):
+                                                g_arr = g_out
+                                            else:
+                                                g_arr = sim._cast_formula_result(
+                                                    g_out, gv
+                                                )
+                                        else:
+                                            g_arr = np.broadcast_to(
+                                                np.asarray(g_out, dtype=g_dtype),
+                                                (self._wrapped.count,),
+                                            ).copy()
                                     else:
                                         from policyengine_core.model_api import (
                                             ADD,
@@ -1555,14 +1581,34 @@ def eval_reformed_sparse_var_core(
                                                         dtype=np.float64,
                                                     )
                                         g_arr = (
-                                            (g_tot > 0).astype(bool)
+                                            (g_tot != 0).astype(bool)
                                             if g_dtype is bool
                                             else g_tot.astype(g_dtype)
                                         )
                                     if g_mask is not None:
-                                        g_arr = np.where(
-                                            g_mask, g_arr, gv.default_value
-                                        ).astype(g_dtype)
+                                        if g_is_enum and isinstance(
+                                            g_arr, _PEEnumArray_g
+                                        ):
+                                            _def_ea = (
+                                                gh.default_array()
+                                                if gh is not None
+                                                else gv.possible_values.encode(
+                                                    np.full(
+                                                        self._wrapped.count,
+                                                        gv.default_value,
+                                                    )
+                                                )
+                                            )
+                                            g_arr = _PEEnumArray_g(
+                                                np.where(
+                                                    g_mask, g_arr.codes, _def_ea.codes
+                                                ),
+                                                gv.possible_values,
+                                            )
+                                        else:
+                                            g_arr = np.where(
+                                                g_mask, g_arr, gv.default_value
+                                            ).astype(g_dtype)
                                     if (
                                         gv_dp == pe_periods.YEAR
                                         and gp.unit == pe_periods.MONTH
