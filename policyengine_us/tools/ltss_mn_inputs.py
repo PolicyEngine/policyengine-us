@@ -1548,6 +1548,45 @@ def install_ltss_mn_input_hooks():
             except Exception:
                 period_obj = period
 
+            def _sync_descendant_bitmask_bit(
+                src_sim, src_holder, bm_holder, p_tgt, src_bn, bit_flag
+            ):
+                """Propagate SETTING_EXPLICIT_BIT / HOSP_EXPLICIT_BIT to descendant
+                branches that already store their own bitmask array at ``p_tgt``
+                without owning ``src_holder`` at ``p_tgt``, so ``dump_simulation``
+                on a child branch never drops an ancestor's explicitness bit."""
+                if src_sim is None or bm_holder is None:
+                    return
+                desc_q_b = list((getattr(src_sim, "branches", None) or {}).values())
+                seen_b = {id(src_sim)}
+                while desc_q_b:
+                    d_sim = desc_q_b.pop(0)
+                    if id(d_sim) in seen_b:
+                        continue
+                    seen_b.add(id(d_sim))
+                    d_bn = getattr(d_sim, "branch_name", "default")
+                    d_brs = getattr(d_sim, "branches", None)
+                    if isinstance(d_brs, dict):
+                        desc_q_b.extend(d_brs.values())
+                    if d_bn == src_bn:
+                        continue
+                    if _branch_owns_stored_array(src_holder, p_tgt, d_bn):
+                        continue
+                    if not _branch_owns_stored_array(bm_holder, p_tgt, d_bn):
+                        continue
+                    d_cur = bm_holder._get_array_from_storage(p_tgt, d_bn)
+                    if d_cur is None:
+                        continue
+                    d_arr = np.asarray(d_cur, dtype=np.int64)
+                    if np.all((d_arr & bit_flag) != 0):
+                        continue
+                    set_input(
+                        bm_holder,
+                        p_tgt,
+                        (d_arr | bit_flag).astype(bm_holder.variable.dtype),
+                        d_bn,
+                    )
+
             if (
                 var_name == "medicaid_ltss_is_hospital_inpatient"
                 and getattr(period_obj, "unit", None) == pe_periods.MONTH
@@ -1570,6 +1609,14 @@ def install_ltss_mn_input_hooks():
                             mask_h_hp.variable.dtype
                         ),
                         branch_name,
+                    )
+                    _sync_descendant_bitmask_bit(
+                        sim,
+                        holder,
+                        mask_h_hp,
+                        period_obj,
+                        branch_name,
+                        HOSP_EXPLICIT_BIT,
                     )
             if var_name == "medicaid_ltss_setting":
                 rec_s = getattr(holder, "_ltss_set_inputs", None)
@@ -1594,6 +1641,14 @@ def install_ltss_mn_input_hooks():
                                 mask_h_st.variable.dtype
                             ),
                             branch_name,
+                        )
+                        _sync_descendant_bitmask_bit(
+                            sim,
+                            holder,
+                            mask_h_st,
+                            period_obj,
+                            branch_name,
+                            SETTING_EXPLICIT_BIT,
                         )
 
             # Propagate post-build updates from a source month to any Holder-
@@ -2443,34 +2498,145 @@ def install_ltss_mn_input_hooks():
                         if CARRY_SYNTH_BITMASK_VAR in sim.tax_benefit_system.variables:
                             bm_del_h = sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
                             if bm_del_h is not None:
-                                for bm_p in list(
-                                    bm_del_h.get_input_periods(branch_name=eff_bn)
+
+                                def _reconcile_setting_bit_branch(
+                                    br_sim_s, br_bn_s, bm_p_s
                                 ):
-                                    if not _period_matches_delete(bm_p, p_obj):
-                                        continue
                                     if not _branch_owns_stored_array(
-                                        bm_del_h, bm_p, eff_bn
+                                        bm_del_h, bm_p_s, br_bn_s
                                     ):
-                                        continue
-                                    bm_cur = bm_del_h._get_array_from_storage(
-                                        bm_p, eff_bn
+                                        return
+                                    bm_cur_s = bm_del_h._get_array_from_storage(
+                                        bm_p_s, br_bn_s
                                     )
-                                    if bm_cur is None:
-                                        continue
-                                    bm_clr = (
-                                        np.asarray(bm_cur, dtype=np.int64)
+                                    if bm_cur_s is None:
+                                        return
+                                    # Preserve the exact per-row SETTING_EXPLICIT_BIT
+                                    # from the nearest remaining ancestor (or self)
+                                    # that still owns medicaid_ltss_setting at bm_p_s,
+                                    # so deleting a child's setting override while
+                                    # keeping a child hospital flag never drops the
+                                    # parent's SETTING_EXPLICIT_BIT on dump/restore.
+                                    cur_as = br_sim_s
+                                    seen_as = set()
+                                    anc_as = []
+                                    while (
+                                        cur_as is not None and id(cur_as) not in seen_as
+                                    ):
+                                        seen_as.add(id(cur_as))
+                                        anc_as.append(
+                                            (
+                                                cur_as,
+                                                getattr(
+                                                    cur_as, "branch_name", "default"
+                                                ),
+                                            )
+                                        )
+                                        cur_as = getattr(
+                                            cur_as, "parent_branch", None
+                                        ) or getattr(cur_as, "parent_simulation", None)
+                                    if not anc_as:
+                                        anc_as = [(br_sim_s, br_bn_s)]
+                                    if all(bn_x != "default" for _, bn_x in anc_as):
+                                        anc_as.append((br_sim_s, "default"))
+                                    anc_set_bits = np.zeros(
+                                        np.asarray(bm_cur_s).shape, dtype=np.int64
+                                    )
+                                    for a_sim_s, ab_s in anc_as:
+                                        a_set_h = (
+                                            a_sim_s.get_holder("medicaid_ltss_setting")
+                                            if a_sim_s is not None
+                                            else holder
+                                        )
+                                        a_bm_h = (
+                                            a_sim_s.get_holder(CARRY_SYNTH_BITMASK_VAR)
+                                            if a_sim_s is not None
+                                            else bm_del_h
+                                        )
+                                        if a_set_h is None:
+                                            a_set_h = holder
+                                        if a_bm_h is None:
+                                            a_bm_h = bm_del_h
+                                        if _branch_owns_stored_array(
+                                            a_set_h, bm_p_s, ab_s
+                                        ) or _branch_owns_stored_array(
+                                            holder, bm_p_s, ab_s
+                                        ):
+                                            ab_bm = a_bm_h._get_array_from_storage(
+                                                bm_p_s, ab_s
+                                            )
+                                            if ab_bm is None:
+                                                ab_bm = (
+                                                    bm_del_h._get_array_from_storage(
+                                                        bm_p_s, ab_s
+                                                    )
+                                                )
+                                            if ab_bm is not None:
+                                                anc_set_bits = (
+                                                    np.asarray(ab_bm, dtype=np.int64)
+                                                    & SETTING_EXPLICIT_BIT
+                                                )
+                                            break
+                                    bm_new_s = (
+                                        np.asarray(bm_cur_s, dtype=np.int64)
                                         & ~SETTING_EXPLICIT_BIT
-                                    )
-                                    if np.any(bm_clr != 0):
+                                    ) | anc_set_bits
+                                    if np.any(bm_new_s != 0):
                                         set_input(
                                             bm_del_h,
-                                            bm_p,
-                                            bm_clr.astype(bm_del_h.variable.dtype),
-                                            eff_bn,
+                                            bm_p_s,
+                                            bm_new_s.astype(bm_del_h.variable.dtype),
+                                            br_bn_s,
                                         )
                                     else:
                                         orig_delete_arrays(
-                                            bm_del_h, bm_p, branch_name=eff_bn
+                                            bm_del_h, bm_p_s, branch_name=br_bn_s
+                                        )
+
+                                # Collect eff_sim_h + all descendants for setting-bit sync.
+                                eff_sim_s = sim
+                                if eff_bn != sim_bn:
+                                    cur_rs = sim
+                                    seen_rs = set()
+                                    while (
+                                        cur_rs is not None and id(cur_rs) not in seen_rs
+                                    ):
+                                        seen_rs.add(id(cur_rs))
+                                        if (
+                                            getattr(cur_rs, "branch_name", "default")
+                                            == eff_bn
+                                        ):
+                                            eff_sim_s = cur_rs
+                                            break
+                                        cur_rs = getattr(
+                                            cur_rs, "parent_branch", None
+                                        ) or getattr(cur_rs, "parent_simulation", None)
+                                targets_s = [(eff_sim_s, eff_bn)]
+                                q_s = list(
+                                    (
+                                        getattr(eff_sim_s, "branches", None) or {}
+                                    ).values()
+                                )
+                                seen_ts = {id(eff_sim_s)}
+                                while q_s:
+                                    ds = q_s.pop(0)
+                                    if id(ds) in seen_ts:
+                                        continue
+                                    seen_ts.add(id(ds))
+                                    targets_s.append(
+                                        (ds, getattr(ds, "branch_name", "default"))
+                                    )
+                                    dbrs = getattr(ds, "branches", None)
+                                    if isinstance(dbrs, dict):
+                                        q_s.extend(dbrs.values())
+                                for t_sim_s, t_bn_s in targets_s:
+                                    for bm_p in list(
+                                        bm_del_h.get_input_periods(branch_name=t_bn_s)
+                                    ):
+                                        if not _period_matches_delete(bm_p, p_obj):
+                                            continue
+                                        _reconcile_setting_bit_branch(
+                                            t_sim_s, t_bn_s, bm_p
                                         )
                     if _should_invalidate_ltss(var_name, sim):
                         _invalidate_ltss_dependents(sim, p_obj, branch_name=eff_bn)

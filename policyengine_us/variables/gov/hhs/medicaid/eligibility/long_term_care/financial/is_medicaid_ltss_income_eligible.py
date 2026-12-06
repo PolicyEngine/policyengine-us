@@ -2849,13 +2849,32 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                     _max_app_off = max(_app_off_vals) if _app_off_vals else start_off
                     _earliest_cutoff = period.offset(-(_max_app_off + 3), "month")
-                    _pre_candidates = []
-                    _scan_p = _earliest_cutoff
-                    while _scan_p.start < win_start_period.start:
-                        _pre_p = _scan_p
-                        _scan_p = _scan_p.offset(1, "month")
-                        if _pre_p not in _pa_exp_in_ps and _pre_p not in _pa_exp_mk_ps:
+                    # Collect ALL pre-budget expense months before win_start_period
+                    # (not just those >= _earliest_cutoff) so prior-budget replay
+                    # sees earlier bills (e.g. an April bill consumed by a July
+                    # budget alongside a May bill, reducing May's remainder for
+                    # an August budget whose own 3-month cutoff is May).
+                    _cand_month_set = set()
+                    _min_scan_floor = win_start_period.offset(-24, "month")
+                    for _raw_ep in _pa_exp_in_ps | _pa_exp_mk_ps:
+                        if _raw_ep.start >= win_start_period.start:
                             continue
+                        if _raw_ep.unit == MONTH and _raw_ep.size == 1:
+                            if _raw_ep.start >= _min_scan_floor.start:
+                                _cand_month_set.add(_raw_ep)
+                        else:
+                            _m_it = _raw_ep.first_month
+                            _m_end = _raw_ep.last_month
+                            if _m_it.start < _min_scan_floor.start:
+                                _m_it = _min_scan_floor
+                            while (
+                                _m_it.start <= _m_end.start
+                                and _m_it.start < win_start_period.start
+                            ):
+                                _cand_month_set.add(_m_it)
+                                _m_it = _m_it.offset(1, "month")
+                    _pre_candidates = []
+                    for _pre_p in sorted(_cand_month_set, key=lambda _p: _p.start):
                         if _pre_p in _pa_exp_mk_ps:
                             _pre_exp_m = np.asarray(
                                 person(

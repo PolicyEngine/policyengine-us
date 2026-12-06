@@ -277,16 +277,89 @@ class medicaid_ltss_financial_pathway(Variable):
                         )
                         _pa_pids = list(getattr(person, "ids", ()))
                         if len(_pa_pids) == person.count and _pa_sit_ppl:
+                            from policyengine_core import periods as pe_periods
+
                             _pa_has_abd_in = np.zeros(person.count, dtype=bool)
                             _pa_any_key = False
+                            _pa_raw_def = getattr(
+                                _pa_sim, "default_input_period", None
+                            ) or getattr(_pa_sim, "default_calculation_period", None)
+                            try:
+                                _pa_def_p = (
+                                    pe_periods.period(str(_pa_raw_def))
+                                    if _pa_raw_def is not None
+                                    else None
+                                )
+                            except Exception:
+                                _pa_def_p = None
                             for _i_p, _pid_p in enumerate(_pa_pids):
                                 _pd_p = _pa_sit_ppl.get(_pid_p)
                                 if (
-                                    isinstance(_pd_p, dict)
-                                    and "is_ssi_aged_blind_disabled" in _pd_p
+                                    not isinstance(_pd_p, dict)
+                                    or "is_ssi_aged_blind_disabled" not in _pd_p
+                                ):
+                                    continue
+                                _raw_abd = _pd_p.get("is_ssi_aged_blind_disabled")
+                                if _raw_abd is None:
+                                    continue
+                                if isinstance(_raw_abd, dict):
+                                    for _ka, _va in _raw_abd.items():
+                                        if _va is None:
+                                            continue
+                                        try:
+                                            _kp = pe_periods.period(str(_ka))
+                                        except Exception:
+                                            continue
+                                        if (
+                                            _kp == _pa_yr
+                                            or _kp.contains(_pa_yr)
+                                            or _pa_yr.contains(_kp)
+                                        ):
+                                            _pa_has_abd_in[_i_p] = True
+                                            _pa_any_key = True
+                                            break
+                                elif _pa_def_p is not None and (
+                                    _pa_def_p == _pa_yr
+                                    or _pa_def_p.contains(_pa_yr)
+                                    or _pa_yr.contains(_pa_def_p)
                                 ):
                                     _pa_has_abd_in[_i_p] = True
                                     _pa_any_key = True
+                            _pa_axes = (
+                                _pa_sit.get("axes")
+                                if isinstance(_pa_sit, dict)
+                                else None
+                            )
+                            _pa_nb = int(
+                                getattr(_pa_sim, "_ltss_base_person_count", 0) or 0
+                            )
+                            if isinstance(_pa_axes, (list, tuple)) and _pa_nb > 0:
+                                for _ax_g in _pa_axes:
+                                    if not isinstance(_ax_g, (list, tuple)):
+                                        continue
+                                    for _ax in _ax_g:
+                                        if (
+                                            isinstance(_ax, dict)
+                                            and _ax.get("name")
+                                            == "is_ssi_aged_blind_disabled"
+                                        ):
+                                            try:
+                                                _ax_p = pe_periods.period(
+                                                    str(
+                                                        _ax.get("period") or _pa_raw_def
+                                                    )
+                                                )
+                                            except Exception:
+                                                _ax_p = None
+                                            if _ax_p is not None and (
+                                                _ax_p == _pa_yr
+                                                or _ax_p.contains(_pa_yr)
+                                                or _pa_yr.contains(_ax_p)
+                                            ):
+                                                _ai = int(_ax.get("index", 0))
+                                                if 0 <= _ai < _pa_nb:
+                                                    _pa_has_abd_in[_ai::_pa_nb] = True
+                                                    _pa_any_key = True
                             _pa_abd_exp_false = (
                                 _pa_has_abd_in & (~aged_blind_disabled)
                                 if _pa_any_key

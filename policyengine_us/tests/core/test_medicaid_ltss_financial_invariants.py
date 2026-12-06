@@ -13104,5 +13104,147 @@ def test_batch8_round33_regressions():
     assert not bool(
         sim_r40_end.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
-    del sim_r40_2b, sim_r40_abd, sim_r40_span, sim_r40_cl, sim_r40_end
+
+    # R41 P2 #1: April + May $400 bills; July replay sees April ($400) + May ($400) >= $650,
+    # consumes $400 Apr + $250 May, leaving only $150 of May for August ($2,880 - $150 = $2,730 > $2,550 FAIL).
+    sim_r41_am = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 3_000.0,
+                        "2026-08": 3_000.0,
+                    },
+                    "medicaid_ltss_cost_of_care": {
+                        "2026-07": 2_180.0,
+                        "2026-08": 2_500.0,
+                    },
+                    "medicaid_ltss_medically_needy_expenses": {
+                        "2026-04": 400.0,
+                        "2026-05": 400.0,
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
+        }
+    )
+    assert bool(sim_r41_am.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0])
+    assert not bool(
+        sim_r41_am.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0]
+    )
+
+    # R41 P2 #2: Two-person PA sim where Person 0 has explicit 2026 False (stays UNMODELED/False)
+    # and Person 1 has ONLY 2025 False + birth_year 1960 (gets 2026 aged inference -> SPECIAL_INCOME/True).
+    sim_r41_abd2 = Simulation(
+        situation={
+            "people": {
+                "p0": {
+                    "birth_year": {YEAR: 1960},
+                    "is_ssi_aged_blind_disabled": {YEAR: False},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                },
+                "p1": {
+                    "birth_year": {YEAR: 1960},
+                    "is_ssi_aged_blind_disabled": {"2025": False},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                },
+            },
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"], "state_code": {YEAR: "PA"}},
+                "h1": {"members": ["p1"], "state_code": {YEAR: "PA"}},
+            },
+        }
+    )
+    assert list(
+        sim_r41_abd2.calculate(
+            "medicaid_ltss_financial_pathway", PERIOD
+        ).decode_to_str()
+    ) == ["UNMODELED", "SPECIAL_INCOME"]
+    assert [
+        bool(x)
+        for x in sim_r41_abd2.calculate("is_medicaid_ltss_income_eligible", PERIOD)
+    ] == [False, True]
+
+    # R41 P2 #4: Parent sets explicit June UNKNOWN over a 2-month span; child overrides
+    # both June setting and hospital_inpatient, then deletes its June setting override.
+    # Both live child AND dump_simulation(child) -> restore_simulation must preserve [UNKNOWN, INSTITUTIONAL].
+    import tempfile
+    from policyengine_core.tools.simulation_dumper import (
+        dump_simulation,
+        restore_simulation,
+    )
+
+    sim_r41_br = Simulation(
+        situation={
+            "people": {
+                "p0": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_setting": {
+                        "month:2026-06:2": "INSTITUTIONAL",
+                        "2026-06": "UNKNOWN",
+                    },
+                },
+                "p1": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_setting": {"month:2026-06:2": "INSTITUTIONAL"},
+                },
+            },
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"], "state_code": {YEAR: "PA"}},
+                "h1": {"members": ["p1"], "state_code": {YEAR: "PA"}},
+            },
+        }
+    )
+    child_r41 = sim_r41_br.get_branch("child_r41")
+    child_r41.set_input("medicaid_ltss_setting", "2026-06", ["HCBS", "HCBS"])
+    child_r41.set_input("medicaid_ltss_is_hospital_inpatient", "2026-06", [True, False])
+    child_r41.get_holder("medicaid_ltss_setting").delete_arrays(
+        "2026-06", branch_name="child_r41"
+    )
+    assert list(
+        ltss_setting_at(
+            child_r41.populations["person"], periods.period("2026-06")
+        ).decode_to_str()
+    ) == ["UNKNOWN", "INSTITUTIONAL"]
+    with tempfile.TemporaryDirectory() as td_r41:
+        dump_simulation(child_r41, td_r41)
+        rest_r41 = restore_simulation(td_r41, sim_r41_br.tax_benefit_system)
+        assert list(
+            ltss_setting_at(
+                rest_r41.populations["person"], periods.period("2026-06")
+            ).decode_to_str()
+        ) == ["UNKNOWN", "INSTITUTIONAL"]
+
+    del (
+        sim_r40_2b,
+        sim_r40_abd,
+        sim_r40_span,
+        sim_r40_cl,
+        sim_r40_end,
+        sim_r41_am,
+        sim_r41_abd2,
+        sim_r41_br,
+        child_r41,
+        rest_r41,
+    )
     gc.collect()
