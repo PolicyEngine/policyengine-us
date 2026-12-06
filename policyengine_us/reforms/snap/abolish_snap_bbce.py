@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
+from policyengine_us.variables.gov.usda.snap.eligibility.meets_snap_categorical_eligibility import (
+    meets_snap_categorical_eligibility as baseline_categorical_eligibility,
+)
 
 
 def create_abolish_snap_bbce() -> Reform:
@@ -17,8 +20,9 @@ def create_abolish_snap_bbce() -> Reform:
             "qualifying the unit as in the baseline. As in the baseline, the test "
             "that every member receives TANF assistance or SSI and the general "
             "assistance routes are not modeled. The proposed rule's change from "
-            "cash to assistance as defined at 45 CFR 260.31(a) and its removal of "
-            "the authorized to receive language are not modeled either. Keeping "
+            "cash to assistance as defined at 45 CFR 260.31(a) is not modeled. "
+            "Pennsylvania's TANF authorization route applies while the reform "
+            "is inactive. Keeping "
             "units in which only some members receive TANF cash overstates the "
             "eligibility that remains, and counting only cash understates it for "
             "units that receive other assistance under 45 CFR 260.31(a)."
@@ -31,17 +35,18 @@ def create_abolish_snap_bbce() -> Reform:
 
         def formula(spm_unit, period, parameters):
             p = parameters(period).gov
-            programs = p.usda.snap.categorical_eligibility
-            # The switch is read for each month, so the baseline list applies
-            # in every period before the reform takes effect.
-            if p.contrib.snap.abolish_bbce.in_effect:
-                # Proposed 7 CFR 273.2(j)(2)(i) keeps only the TANF assistance
-                # and SSI routes; (ii)-(iv) are reserved.
-                programs = [
-                    program
-                    for program in programs
-                    if program != "is_tanf_non_cash_eligible"
-                ]
+            if not p.contrib.snap.abolish_bbce.in_effect:
+                return baseline_categorical_eligibility.formula(
+                    spm_unit, period, parameters
+                )
+
+            # Proposed 7 CFR 273.2(j)(2)(i) keeps only the TANF assistance
+            # and SSI routes; (ii)-(iv) are reserved.
+            programs = [
+                program
+                for program in p.usda.snap.categorical_eligibility
+                if program != "is_tanf_non_cash_eligible"
+            ]
             spm_level_programs = [program for program in programs if program != "ssi"]
             person = spm_unit.members
             receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)

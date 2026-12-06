@@ -281,3 +281,30 @@
     # the family receives without the reform.
     snap_allotment_before_eligibility: 245
     snap: 0
+
+- name: An inactive SNAP reform preserves the Pennsylvania TANF authorization route.
+  period: 2026-11
+  reforms: policyengine_us.reforms.snap.abolish_snap_bbce.abolish_snap_bbce
+  input:
+    gov.contrib.snap.abolish_bbce.in_effect: false
+    people:
+      parent: {age: {2026: 30}, employment_income_before_lsr: {2026: 12_156}, ssi: 0}
+      child: {age: {2026: 4}, ssi: 0}
+    spm_units:
+      enrolled:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        receives_tanf: false
+        is_tanf_non_cash_eligible: false
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: PA}
+        county: {2026: PHILADELPHIA_COUNTY_PA}
+  output:
+    # $12,156 / 12 / 2 - $200 = $306.50 in countable income.
+    # The $316 allowance leaves $9.50. Enrollment confers SNAP
+    # categorical eligibility even though the cash grant is withheld.
+    pa_tanf_eligible: true
+    pa_tanf: 0
+    meets_snap_categorical_eligibility: true
