@@ -13,3 +13,87 @@
     spm_unit_spm_threshold: 10_001
   output:
     spm_unit_is_in_spm_poverty: false
+
+- name: A household falls back to included in a new year and keeps its positive monthly indicators.
+  period: 2027
+  input:
+    age: 40
+    spm_unit_spm_universe_status:
+      2026: OUTSIDE
+    spm_unit_net_income: 9_999
+    spm_unit_spm_threshold: 20_000
+  output:
+    # The 2026 declaration does not carry forward. 9,999 < 20,000 / 2 < 20,000.
+    spm_unit_is_in_spm_poverty:
+      2027-02: 1
+    spm_unit_is_in_deep_spm_poverty:
+      2027-02: 1
+    in_poverty:
+      2027-02: 1
+    in_deep_poverty:
+      2027-02: 1
+    person_in_poverty:
+      2027-02: 1
+
+- name: Income at half the poverty threshold is poor and outside deep poverty.
+  period: 2027
+  input:
+    spm_unit_spm_universe_status: INCLUDED
+    spm_unit_net_income: 10_000
+    spm_unit_spm_threshold: 20_000
+  output:
+    # 10,000 equals 20,000 / 2 and is strictly below 20,000.
+    spm_unit_is_in_spm_poverty: 1
+    spm_unit_is_in_deep_spm_poverty: 0
+
+- name: An omitted household unit defaults to included beside an outside unit.
+  period: 2024
+  input:
+    people:
+      a: {age: 40}
+      b: {age: 40}
+    households:
+      home: {members: [a, b]}
+    spm_units:
+      outside:
+        members: [a]
+        spm_unit_spm_universe_status: OUTSIDE
+      included:
+        members: [b]
+        spm_unit_spm_universe_status: {2025: OUTSIDE}
+        spm_unit_net_income: 9_999
+        spm_unit_spm_threshold: 20_000
+  output:
+    spm_unit_spm_universe_status:
+      2024: [OUTSIDE, INCLUDED]
+      2025: [INCLUDED, OUTSIDE]
+    spm_units:
+      included:
+        # 9,999 < 20,000, so the included unit is poor in 2024.
+        spm_unit_is_in_spm_poverty: 1
+
+- name: Negative and zero resources are poor across all five filing statuses.
+  period: 2024
+  input:
+    people:
+      a: {age: 40}
+      b: {age: 40}
+      c: {age: 40}
+      d: {age: 40}
+      e: {age: 40}
+    tax_units:
+      ta: {members: [a], filing_status: SINGLE}
+      tb: {members: [b], filing_status: SEPARATE}
+      tc: {members: [c], filing_status: SURVIVING_SPOUSE}
+      td: {members: [d], filing_status: HEAD_OF_HOUSEHOLD}
+      te: {members: [e], filing_status: JOINT}
+    spm_units:
+      sa: {members: [a], spm_unit_net_income: -10, spm_unit_spm_threshold: 20_000}
+      sb: {members: [b], spm_unit_net_income: 0, spm_unit_spm_threshold: 20_000}
+      sc: {members: [c], spm_unit_net_income: 0, spm_unit_spm_threshold: 20_000}
+      sd: {members: [d], spm_unit_net_income: 0, spm_unit_spm_threshold: 20_000}
+      se: {members: [e], spm_unit_net_income: 0, spm_unit_spm_threshold: 20_000}
+  output:
+    # Both -10 and 0 are below 20,000 / 2 = 10,000 and the full 20,000 threshold.
+    person_in_poverty: [1, 1, 1, 1, 1]
+    spm_unit_is_in_deep_spm_poverty: [1, 1, 1, 1, 1]

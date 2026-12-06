@@ -144,3 +144,41 @@
     # https://www.govinfo.gov/content/pkg/USCODE-2024-title7/html/USCODE-2024-title7-chap51-sec2017.htm
     ca_cpuc_countable_income: 43_280
     ca_care_income_eligible: true
+
+- name: Outside SPM scope leaves the California annual housing rule intact.
+  period: 2014
+  input:
+    age: {2014: 40, 2015: 41}
+    state_code: {2014: CA, 2015: CA}
+    spm_unit_spm_universe_status: {2014: OUTSIDE, 2015: OUTSIDE}
+    employment_income: {2014: 10_000, 2015: 10_000}
+    housing_assistance: {2014: 500, 2015: 500}
+    tanf: &zero_both {2014: 0, 2015: 0}
+    ssi: *zero_both
+    wic: *zero_both
+    self_employment_income: *zero_both
+    sstb_self_employment_income: *zero_both
+    partnership_s_corp_income: *zero_both
+    farm_operations_income: *zero_both
+    interest_income: *zero_both
+    dividend_income: *zero_both
+    alimony_income: *zero_both
+    child_support_received: *zero_both
+    social_security: *zero_both
+    pension_income: *zero_both
+    retirement_distributions: *zero_both
+    veterans_benefits: *zero_both
+    military_service_income: *zero_both
+    rental_income: *zero_both
+    farm_rent_income: *zero_both
+    capital_gains: *zero_both
+    total_unemployment_compensation: *zero_both
+    miscellaneous_income: *zero_both
+    gi_cash_assistance: *zero_both
+    debt_relief: *zero_both
+    illicit_income: *zero_both
+  output:
+    ca_cpuc_countable_income:
+      # The January 1 lookup includes the 500 award in 2014 and excludes it in 2015.
+      2014: 10_500
+      2015: 10_000
