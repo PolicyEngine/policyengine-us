@@ -13,3 +13,66 @@
     co_ccap_smi: 1
   output:
     co_ccap_re_determination_income_eligible: false
+
+- name: CO5 October redetermination at 85 percent SMI
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income: {2026: 83_912.28}
+      child:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 20}
+        pre_subsidy_childcare_expenses: {2026: 12_000}
+    spm_units:
+      unit:
+        members: [parent, child]
+        co_ccap_is_in_entry_process: false
+        co_ccap_is_in_re_determination_process: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: CO}
+        county_str: {2026: DENVER_COUNTY_CO}
+  output:
+    # $83,912.28 / 12 = $6,992.69, the two-person ceiling in 3.111(H)(3).
+    co_ccap_countable_income: 6_992.69
+    co_ccap_re_determination_income_eligible: true
+    # 1% × $6,992.69 + 14% × ($6,992.69 - $1,803.33) = $796.44.
+    # Drop the cents under 3.124(A), so $1,000 - $796 = $204.
+    co_ccap_parent_fee: 796
+    co_ccap_subsidy: 204
+
+- name: The October 2022 four-person ceiling follows the rule in effect
+  period: 2022-10
+  input:
+    state_code: {2022: [CO, CO, CO]}
+    spm_unit_size: {2022: [4, 4, 4]}
+    co_ccap_countable_income: [7_848.33, 7_848.34, 7_848.35]
+  output:
+    # The October 2022 rule lists $7,848.34. Only $7,848.35 exceeds it.
+    co_ccap_re_determination_income_eligible: [true, true, false]
+
+- name: The January 2023 edition uses the lower four-person ceiling
+  period: 2023-02
+  input:
+    state_code: {2023: [CO, CO]}
+    spm_unit_size: {2023: [4, 4]}
+    co_ccap_countable_income: [7_847.34, 7_847.35]
+  output:
+    # The January 14 edition lists $7,847.34. $7,847.35 is one cent above it.
+    co_ccap_re_determination_income_eligible: [true, false]
+
+- name: The October 2025 one-person ceiling follows the published table
+  period: 2025-10
+  input:
+    state_code: {2025: [CO, CO, CO]}
+    spm_unit_size: {2025: [1, 1, 1]}
+    co_ccap_countable_income: [5_100.98, 5_100.99, 5_101.00]
+  output:
+    # The rule lists $5,100.99. $5,101.00 is one cent above it.
+    co_ccap_re_determination_income_eligible: [true, true, false]
