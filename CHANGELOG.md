@@ -1,3 +1,10 @@
+## [2.169.4] - 2026-12-06
+
+### Fixed
+
+- Exclude SSI/SSP recipients, and their income, from the California CalWORKs assistance unit.
+
+
 ## [2.169.3] - 2026-12-06
 
 ### Fixed
