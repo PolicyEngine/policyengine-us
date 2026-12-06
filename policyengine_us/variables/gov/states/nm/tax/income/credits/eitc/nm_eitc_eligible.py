@@ -15,4 +15,23 @@ class nm_eitc_eligible(Variable):
         investment_income_eligible = tax_unit("eitc_investment_income_eligible", period)
         demographic_eligible = tax_unit("nm_eitc_demographic_eligible", period)
         marital_eligible = tax_unit("eitc_marital_eligible", period)
-        return demographic_eligible & investment_income_eligible & marital_eligible
+        eligible = demographic_eligible & investment_income_eligible & marital_eligible
+        p = parameters(period).gov.states.nm.tax.income.credits.eitc.eligibility
+        if p.filer_ssn_required:
+            # The card check assumes timely issuance and inclusion on the return.
+            person = tax_unit.members
+            is_filer = person("is_tax_unit_head_or_spouse", period)
+            unrestricted_filer = is_filer & person(
+                "nm_eitc_has_unrestricted_ssn", period
+            )
+            has_valid_ssn = (
+                person("meets_eitc_identification_requirements", period)
+                | unrestricted_filer
+            )
+            filer_identification_eligible = where(
+                tax_unit.any(unrestricted_filer),
+                ~tax_unit.any(is_filer & ~has_valid_ssn),
+                tax_unit("filer_meets_eitc_identification_requirements", period),
+            )
+            return eligible & filer_identification_eligible
+        return eligible
