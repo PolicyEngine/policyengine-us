@@ -904,15 +904,26 @@ class medicaid_ltss_financial_pathway(Variable):
             _wy_sit = getattr(_wy_sim, "situation_input", None) or getattr(
                 _wy_sim, "_ltss_builder_input", None
             )
-            if _wy_sit is None:
-                _wy_anc = getattr(_wy_sim, "parent_branch", None)
-                while _wy_anc is not None and _wy_sit is None:
+            _wy_vis_bns = {_wy_bn}
+            _wy_def_p = str(getattr(_wy_sim, "_ltss_builder_default_period", "") or "")
+            _wy_anc = getattr(_wy_sim, "parent_branch", None)
+            _wy_seen = {id(_wy_sim)}
+            while _wy_anc is not None and id(_wy_anc) not in _wy_seen:
+                _wy_seen.add(id(_wy_anc))
+                _wy_vis_bns.add(getattr(_wy_anc, "branch_name", "default"))
+                if not _wy_def_p:
+                    _wy_def_p = str(
+                        getattr(_wy_anc, "_ltss_builder_default_period", "") or ""
+                    )
+                if _wy_sit is None:
                     _wy_sit = getattr(_wy_anc, "situation_input", None) or getattr(
                         _wy_anc, "_ltss_builder_input", None
                     )
-                    _wy_anc = getattr(_wy_anc, "parent_branch", None)
+                _wy_anc = getattr(_wy_anc, "parent_branch", None)
 
             def _wy_row_exp_at(vn):
+                from policyengine_core import periods as _pe_wy
+
                 h_w = person.get_holder(vn)
                 if h_w is None or period not in h_w.get_input_periods(
                     branch_name=_wy_bn
@@ -922,7 +933,7 @@ class medicaid_ltss_financial_pathway(Variable):
                 if rec_w and any(
                     isinstance(bp, tuple)
                     and len(bp) >= 2
-                    and bp[0] == _wy_bn
+                    and bp[0] in _wy_vis_bns
                     and bp[1] == period
                     for bp in rec_w
                 ):
@@ -934,17 +945,68 @@ class medicaid_ltss_financial_pathway(Variable):
                     if pids_w and (person.count % len(pids_w)) == 0:
                         ps_w = str(period)
                         ys_w = str(period.start.year)
+                        def_p_canon = ""
+                        if _wy_def_p:
+                            try:
+                                def_p_canon = str(_pe_wy.period(_wy_def_p))
+                            except Exception:
+                                def_p_canon = _wy_def_p
+                        ax_exp_pids = set()
+                        _ax_w = _wy_sit.get("axes")
+                        if isinstance(_ax_w, list):
+                            for _dg in _ax_w:
+                                if not isinstance(_dg, list):
+                                    continue
+                                for _ai in _dg:
+                                    if (
+                                        not isinstance(_ai, dict)
+                                        or _ai.get("name") != vn
+                                    ):
+                                        continue
+                                    _ap_raw = _ai.get("period") or def_p_canon
+                                    try:
+                                        _ap_s = (
+                                            str(_pe_wy.period(_ap_raw))
+                                            if _ap_raw
+                                            else ""
+                                        )
+                                    except Exception:
+                                        _ap_s = str(_ap_raw)
+                                    if _ap_s in ("", ps_w, ys_w):
+                                        _a_idx = _ai.get("index")
+                                        if isinstance(
+                                            _a_idx, int
+                                        ) and 0 <= _a_idx < len(pids_w):
+                                            ax_exp_pids.add(pids_w[_a_idx])
+                                        else:
+                                            ax_exp_pids.add(pids_w[0])
                         fl_w = []
                         for pid_w in pids_w:
+                            if pid_w in ax_exp_pids:
+                                fl_w.append(True)
+                                continue
                             pd_w = _wy_sit["people"].get(pid_w)
                             vm_w = pd_w.get(vn) if isinstance(pd_w, dict) else None
                             if isinstance(vm_w, dict):
+                                _hit_w = False
+                                for _k_w, _v_w in vm_w.items():
+                                    if _v_w is None:
+                                        continue
+                                    try:
+                                        _kp_w = str(_pe_wy.period(_k_w))
+                                    except Exception:
+                                        _kp_w = str(_k_w)
+                                    if _kp_w == ps_w or (
+                                        period.unit == "year" and _kp_w == ys_w
+                                    ):
+                                        _hit_w = True
+                                        break
+                                fl_w.append(_hit_w)
+                            elif vm_w is not None:
                                 fl_w.append(
-                                    ps_w in vm_w
-                                    or (
-                                        period.unit == "year"
-                                        and (ys_w in vm_w or period.start.year in vm_w)
-                                    )
+                                    not def_p_canon
+                                    or def_p_canon == ps_w
+                                    or def_p_canon == ys_w
                                 )
                             else:
                                 fl_w.append(False)

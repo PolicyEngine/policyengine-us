@@ -2946,15 +2946,19 @@ def install_ltss_mn_input_hooks():
             dst_sim._ltss_base_person_count = base_n
         if getattr(src_sim, "_ltss_ever_computed", False):
             dst_sim._ltss_ever_computed = True
-        if force and "medicaid_ltss_setting" in src_sim.tax_benefit_system.variables:
-            try:
-                src_sh = src_sim.get_holder("medicaid_ltss_setting")
-                dst_sh = dst_sim.get_holder("medicaid_ltss_setting")
-                src_rec = getattr(src_sh, "_ltss_set_inputs", None)
-                if isinstance(src_rec, set) and dst_sh is not None:
-                    dst_sh._ltss_set_inputs = set(src_rec)
-            except Exception:
-                pass
+        for _si_v in (
+            "medicaid_ltss_setting",
+            "wy_medicaid_ltss_imd_has_pre_age_21_service_days",
+        ):
+            if _si_v in src_sim.tax_benefit_system.variables:
+                try:
+                    src_sh = src_sim.get_holder(_si_v)
+                    dst_sh = dst_sim.get_holder(_si_v)
+                    src_rec = getattr(src_sh, "_ltss_set_inputs", None)
+                    if isinstance(src_rec, (set, frozenset)) and dst_sh is not None:
+                        dst_sh._ltss_set_inputs = set(src_rec)
+                except Exception:
+                    pass
         if (
             force
             and "is_ssi_aged_blind_disabled" in src_sim.tax_benefit_system.variables

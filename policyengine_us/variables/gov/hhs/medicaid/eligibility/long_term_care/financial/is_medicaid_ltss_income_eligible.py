@@ -61,7 +61,7 @@ def _b8_run_formula_gated(sim, v_obj, person, tp, dtype=np.float64):
     ``v_obj.end`` and ``v_obj.defined_for`` (matching Core's ``calculate``)."""
     end_d = getattr(v_obj, "end", None)
     def_v = getattr(v_obj, "default_value", 0)
-    if end_d is not None and tp.start > end_d:
+    if end_d is not None and str(tp.start) > str(end_d):
         return np.full(person.count, def_v, dtype=dtype)
     df_name = getattr(v_obj, "defined_for", None)
     df_mask = None
@@ -2383,6 +2383,11 @@ class is_medicaid_ltss_income_eligible(Variable):
                             ):
                                 _p_str_ax = str(prev_p)
                                 _yr_str_ax = str(prev_p.this_year)
+                                _raw_p_keys_ax = (
+                                    list(_raw_b_in["people"].keys())
+                                    if isinstance(_raw_b_in.get("people"), dict)
+                                    else []
+                                )
                                 for _ax_grp in _raw_b_in["axes"]:
                                     if not isinstance(_ax_grp, list):
                                         continue
@@ -2393,11 +2398,19 @@ class is_medicaid_ltss_income_eligible(Variable):
                                             continue
                                         _ax_p = str(_ax_item.get("period", ""))
                                         if _ax_p in ("", _p_str_ax, _yr_str_ax):
-                                            _ax_tgt = _ax_item.get("target")
-                                            if _ax_tgt is None:
-                                                _axis_rec_ssi_all = True
+                                            _ax_idx = _ax_item.get("index")
+                                            if isinstance(
+                                                _ax_idx, int
+                                            ) and 0 <= _ax_idx < len(_raw_p_keys_ax):
+                                                _axis_rec_ssi_targets.add(
+                                                    str(_raw_p_keys_ax[_ax_idx])
+                                                )
+                                            elif _raw_p_keys_ax:
+                                                _axis_rec_ssi_targets.add(
+                                                    str(_raw_p_keys_ax[0])
+                                                )
                                             else:
-                                                _axis_rec_ssi_targets.add(str(_ax_tgt))
+                                                _axis_rec_ssi_all = True
                             if (
                                 _has_prev_rec_in
                                 and not _post_build_touched
@@ -3843,9 +3856,17 @@ class is_medicaid_ltss_income_eligible(Variable):
                                             _q_had_prior_app.copy(),
                                         )
                                     )
-                        _any_explicit_prior_app_row = np.zeros(person.count, dtype=bool)
+                        _exp_prior_spans = []
                         for _rq_it in _q_replay_queue:
-                            _any_explicit_prior_app_row |= _rq_it[4] & _rq_it[6]
+                            _rq_exp_m = _rq_it[4] & _rq_it[6]
+                            if np.any(_rq_exp_m):
+                                _exp_prior_spans.append(
+                                    (
+                                        _rq_it[2],
+                                        _rq_it[2].offset(_rq_it[3], "month"),
+                                        _rq_exp_m,
+                                    )
+                                )
                         for (
                             _,
                             _,
@@ -3855,9 +3876,21 @@ class is_medicaid_ltss_income_eligible(Variable):
                             _q_qual_month_for_ac,
                             _q_had_app_m,
                         ) in sorted(_q_replay_queue, key=lambda _it: (_it[0], _it[1])):
-                            _q_row_m = _q_row_m & (
-                                (~_any_explicit_prior_app_row) | _q_had_app_m
-                            )
+                            # An unapplied synthetic default start (_q_had_app_m == False)
+                            # is superseded ONLY for rows where an explicit prior filing's
+                            # budget span overlaps this synthetic budget (e.g. Aug default
+                            # overlapping an explicit Sep filing); non-overlapping earlier
+                            # default budgets (e.g. Jul-Dec before a failed Feb filing)
+                            # still replay and consume bills they authorized.
+                            _q_span_end = _q_p.offset(_q_len, "month")
+                            _q_superseded = np.zeros(person.count, dtype=bool)
+                            for _es_st, _es_end, _es_m in _exp_prior_spans:
+                                if (
+                                    _q_p.start < _es_end.start
+                                    and _es_st.start < _q_span_end.start
+                                ):
+                                    _q_superseded |= _es_m
+                            _q_row_m = _q_row_m & ((~_q_superseded) | _q_had_app_m)
                             if np.any(_q_row_m):
                                 _q_end_p = _q_p.offset(_q_len, "month")
                                 # A prior budget could only have been authorized
