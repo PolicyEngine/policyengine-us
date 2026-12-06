@@ -188,3 +188,187 @@
         state_code: TX
   output:
     ky_ktap_incapacitated_adult_care_disregard: 0
+
+- name: An incapacitated adult receiving SSI is excluded from the care disregard.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 7_200
+      child:
+        age: 5
+      adult:
+        age: 50
+        is_incapable_of_self_care: true
+        care_expenses: 3_600
+        ssi: 1_000
+    spm_units:
+      spm_unit:
+        members: [parent, child, adult]
+    households:
+      household:
+        members: [parent, child, adult]
+        state_code: KY
+  output:
+    # 921 KAR 2:006 Section 8(1) excludes the adult receiving SSI.
+    # None of the $3,600 / 12 = $300 monthly care expense counts.
+    ky_ktap_incapacitated_adult_care_disregard: 0
+
+- name: Reported SSI receipt excludes an incapacitated adult from the care disregard.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 7_200
+      child:
+        age: 5
+      adult:
+        age: 50
+        is_incapable_of_self_care: true
+        care_expenses: 3_600
+        receives_ssi: true
+    spm_units:
+      spm_unit:
+        members: [parent, child, adult]
+    households:
+      household:
+        members: [parent, child, adult]
+        state_code: KY
+  output:
+    # Reported receipt excludes the full $3,600 / 12 = $300 monthly cost.
+    ky_ktap_incapacitated_adult_care_disregard: 0
+
+- name: Apply the SSI payment threshold and care cap per adult.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 7_200
+        weekly_hours_worked: 40
+      child:
+        age: 5
+      zero_ssi:
+        age: 50
+        is_incapable_of_self_care: true
+        ssi: 0
+        care_expenses: 2_100
+      positive_ssi:
+        age: 51
+        is_incapable_of_self_care: true
+        ssi: 0.01
+        care_expenses: 3_600
+      negative_ssi:
+        age: 52
+        is_incapable_of_self_care: true
+        ssi: -1
+        care_expenses: 1_200
+      no_cost:
+        age: 53
+        is_incapable_of_self_care: true
+        ssi: 0
+        care_expenses: 0
+    spm_units:
+      spm_unit:
+        members: [parent, child, zero_ssi, positive_ssi, negative_ssi, no_cost]
+    households:
+      household:
+        members: [parent, child, zero_ssi, positive_ssi, negative_ssi, no_cost]
+        state_code: KY
+  output:
+    # The $0.01 SSI payment makes that adult's $3,600 / 12 = $300 ineligible.
+    # min(2,100 / 12, 175) + 0 + min(1,200 / 12, 175) + 0 = 275.
+    ky_ktap_incapacitated_adult_care_disregard: 275
+
+- name: Restore the adult care disregard when SSI receipt ends.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 7_200
+        weekly_hours_worked: 40
+      child:
+        age: 5
+      adult:
+        age: 50
+        is_incapable_of_self_care: true
+        care_expenses: 3_600
+        ssi:
+          2026-01: 700
+          2026-02: 0
+        receives_ssi:
+          2026-01: true
+          2026-02: false
+    spm_units:
+      spm_unit:
+        members: [parent, child, adult]
+    households:
+      household:
+        members: [parent, child, adult]
+        state_code: KY
+  output:
+    # SSI receipt excludes the entire $3,600 / 12 = $300 in January.
+    # February's eligible cost is capped at min(300, 175) = 175.
+    ky_ktap_incapacitated_adult_care_disregard:
+      2026-01: 0
+      2026-02: 175
+
+- name: Exclude SSI recipients under the April 2011 regulations.
+  period: 2011
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 7_200
+        weekly_hours_worked: 40
+      child:
+        age: 5
+      adult:
+        age: 50
+        is_incapable_of_self_care: true
+        care_expenses: 3_600
+        receives_ssi:
+          2011-04: true
+    spm_units:
+      spm_unit:
+        members: [parent, child, adult]
+    households:
+      household:
+        members: [parent, child, adult]
+        state_code: KY
+  output:
+    # 37 Ky.R. 1889 and 2206. SSI receipt excludes all $3,600 / 12 = $300.
+    ky_ktap_incapacitated_adult_care_disregard:
+      2011-04: 0
+
+- name: Exclude SSI recipients in the first full month of the March 2009 technical rule.
+  period: 2009
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 7_200
+        weekly_hours_worked: 40
+      child:
+        age: 5
+      adult:
+        age: 50
+        is_incapable_of_self_care: true
+        care_expenses: 3_600
+        ssi:
+          2009-04: 700
+    spm_units:
+      spm_unit:
+        members: [parent, child, adult]
+    households:
+      household:
+        members: [parent, child, adult]
+        state_code: KY
+  output:
+    # 35 Ky.R. 1337 and 2067. The $700 SSI payment excludes all
+    # $3,600 / 12 = $300 in monthly adult care.
+    ky_ktap_incapacitated_adult_care_disregard:
+      2009-04: 0
