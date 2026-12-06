@@ -67,3 +67,97 @@
         state_code: TX
   output:
     snap_unearned_income: 1_000
+
+- name: SNAP counts Refugee Cash Assistance for a Washington Cuban-Haitian entrant.
+  period: 2026-11
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        immigration_status: {2026: CUBAN_HAITIAN_ENTRANT}
+        years_since_us_entry: {2026: 0}
+        employment_income_before_lsr: {2026: 0}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: WA}
+  output:
+    # The $450 payment standard minus $0 countable income gives $450 RCA.
+    wa_rca: 450
+    # $450 RCA plus $0 other unearned income gives $450.
+    snap_unearned_income: 450
+
+- name: SNAP counts the reduced Refugee Cash Assistance grant for a Washington refugee.
+  period: 2026-11
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        immigration_status: {2026: REFUGEE}
+        years_since_us_entry: {2026: 0}
+        employment_income_before_lsr: {2026: 8_400}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: WA}
+  output:
+    # Wages are $8,400 / 12 = $700 monthly. RCA counts ($700 - $500) / 2 = $100.
+    # The $450 payment standard minus $100 gives $350 RCA.
+    wa_rca: 350
+    # $350 RCA plus $0 other unearned income gives $350.
+    snap_unearned_income: 350
+
+- name: SNAP prorates RCA paid solely to an ineligible Washington refugee.
+  period: 2026-11
+  input:
+    people:
+      recipient:
+        age: {2026: 40}
+        immigration_status: {2026: REFUGEE}
+        years_since_us_entry: {2026: 0}
+        weekly_snap_work_program_hours: {2026: 20}
+      other:
+        age: {2026: 42}
+        immigration_status: {2026: CITIZEN}
+        weekly_snap_work_program_hours: {2026: 20}
+    spm_units:
+      unit:
+        members: [recipient, other]
+        wa_rca: 450
+    households:
+      home:
+        members: [recipient, other]
+        state_code: {2026: WA}
+  output:
+    is_snap_immigration_status_eligible: [false, true]
+    snap_income_counted_share: [0.5, 1]
+    # One of two SNAP household members is eligible. Count $450 × 1/2 = $225.
+    snap_unearned_income: 225
+    snap_gross_test_income: 225
+
+- name: SNAP counts one RCA grant for two eligible Washington adults.
+  period: 2026-11
+  input:
+    people:
+      adult1:
+        age: {2026: 40}
+        immigration_status: {2026: CUBAN_HAITIAN_ENTRANT}
+        years_since_us_entry: {2026: 0}
+        weekly_snap_work_program_hours: {2026: 20}
+      adult2:
+        age: {2026: 42}
+        immigration_status: {2026: CUBAN_HAITIAN_ENTRANT}
+        years_since_us_entry: {2026: 0}
+        weekly_snap_work_program_hours: {2026: 20}
+    spm_units:
+      unit:
+        members: [adult1, adult2]
+    households:
+      home:
+        members: [adult1, adult2]
+        state_code: {2026: WA}
+  output:
+    # One two-person grant is $570 - $0 countable income. Both shares count.
+    wa_rca: 570
+    snap_unearned_income: 570
+    snap_gross_test_income: 570
