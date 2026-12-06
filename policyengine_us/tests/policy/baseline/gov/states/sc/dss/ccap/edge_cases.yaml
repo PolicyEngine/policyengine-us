@@ -5,7 +5,7 @@
 #   SC SMI base (4-person, 2024-10-01): $98,172
 #   SMI adj: first=0.52, 2nd-6th=+0.16, 7th+=+0.03
 #   85% SMI size 2: 98,172 * 0.68 * 0.85 = $56,743.416
-#   Fee scale family_size_2 thresholds (monthly):
+#   October 2025 fee scale, family size 2 thresholds (monthly):
 #     $0 -> $0, $2,645 -> $6, $3,104 -> $11,
 #     $3,563 -> $14, $4,022 -> $17, $4,481 -> $20
 #   Activity hours: >= 15 hrs/wk
@@ -140,7 +140,7 @@
     people:
       person1:
         age: 30
-        # Monthly income exactly at $2,645 (first non-zero tier)
+        # $2,645 is in the first paid tier of both 2025 schedules.
         employment_income: 31_740
         immigration_status: CITIZEN
         weekly_hours_worked: 20
@@ -177,14 +177,14 @@
     sc_ccap_eligible: true
     sc_ccap: 6_292
 
-- name: Case 5, income one dollar below first copay threshold family size 2.
+- name: Case 5, the October 2025 fee scale exempts a family of two.
   period: 2025
   absolute_error_margin: 0.01
   input:
     people:
       person1:
         age: 30
-        # Monthly income $2,644 -> just below $2,645 -> $0 copay
+        # Monthly income of $2,644 is the October 2025 exemption cutoff.
         employment_income: 31_728
         immigration_status: CITIZEN
         weekly_hours_worked: 20
@@ -209,8 +209,10 @@
         state_code: SC
   output:
     # Monthly income = 31,728 / 12 = $2,644.00
-    # Family size 2: below $2,645 threshold -> $0/wk
-    sc_ccap_copay: 0
+    # January to September: $2,644 is in the $2,556 to $2,990 tier.
+    # October to December: $2,644 is exempt.
+    # Annual copay = 9 * ($6 * 52 / 12) = $234.
+    sc_ccap_copay: 234
     sc_ccap_eligible: true
 
 - name: Case 6, income at highest copay bracket family size 2.
