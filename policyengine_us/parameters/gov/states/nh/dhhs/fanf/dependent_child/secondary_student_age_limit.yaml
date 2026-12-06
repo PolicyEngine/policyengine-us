@@ -1,0 +1,9 @@
+description: New Hampshire FANF defines a dependent child as younger than this age for a full-time secondary school student.
+values:
+  1996-08-02: 20
+metadata:
+  unit: year
+  label: New Hampshire FANF dependent child secondary student age limit
+  reference:
+    - title: RSA 167:78 VI - Dependent child
+      href: https://gc.nh.gov/rsa/html/xii/167/167-78.htm

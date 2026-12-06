@@ -11,3 +11,61 @@
   output:
     # 640 + 200 = 840
     nh_fanf_countable_income_for_eligibility: 840
+
+- name: SSI counts for a parent and is excluded for a dependent child.
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        ssi:
+          2026-03: 600
+      child:
+        age:
+          2026: 16
+        ssi:
+          2026-04: 600
+    spm_units:
+      unit:
+        members: [parent, child]
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: NH
+  output:
+    # He-W 654.04(c)-(d): $600 of parent SSI counts in March. April has $0
+    # countable income because the only income is the child's $600 SSI.
+    nh_fanf_countable_income_for_eligibility:
+      2026-03: 600
+      2026-04: 0
+    nh_fanf_countable_income:
+      2026-03: 600
+      2026-04: 0
+
+- name: Child support paid reduces countable income with a floor of zero.
+  period: 2026-03
+  input:
+    state_code:
+      2026: NH
+    age:
+      2026: 30
+    child_support_expense:
+      2026: 1_200
+    tanf_gross_earned_income:
+      2026-03: 1_000
+      2026-04: 100
+  output:
+    # He-W 654.02(a), (b)(6) and 654.20(b)(1): monthly support paid is
+    # $1,200 / 12 = $100. March: $800 - $100 = $700, $500 - $100 = $400.
+    # April: $80 - $100 and $50 - $100 are both floored at $0.
+    nh_fanf_countable_income_for_eligibility:
+      2026-03: 700
+      2026-04: 0
+    nh_fanf_countable_income:
+      2026-03: 400
+      2026-04: 0
