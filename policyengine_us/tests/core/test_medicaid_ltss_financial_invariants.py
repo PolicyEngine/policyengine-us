@@ -12980,3 +12980,114 @@ def test_batch16_ca_ny_dc_reform_invariants():
     assert list(
         sim_param.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
     ) == [False, True]
+    del sim_param, sim_ny
+
+    # Batch 16 R7 P1 #1: NY whole-unit $45,000 resources fail in BOTH cells of a 2-point DC age axis (np.tile).
+    sim_ny_ax = Simulation(
+        situation={
+            "people": {
+                "ny1": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 2},
+                    "medicaid_ltss_countable_resources": {PERIOD: 45_000.0},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 8_000.0},
+                },
+                "ny2": {
+                    "age": {YEAR: 74},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 2},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 8_000.0},
+                },
+                "dc1": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_individual_countable_resources": {PERIOD: 3_000.0},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                },
+            },
+            "marital_units": {
+                "m_ny": {"members": ["ny1", "ny2"]},
+                "m_dc": {"members": ["dc1"]},
+            },
+            "households": {
+                "h_ny": {"members": ["ny1", "ny2"], "state_code": {YEAR: "NY"}},
+                "h_dc": {"members": ["dc1"], "state_code": {YEAR: "DC"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "age",
+                        "count": 2,
+                        "min": 75,
+                        "max": 76,
+                        "period": YEAR,
+                        "target": "dc1",
+                    }
+                ]
+            ],
+        }
+    )
+    assert list(
+        sim_ny_ax.calculate("medicaid_ltss_csra_resource_eligible", PERIOD).astype(bool)
+    ) == [False, False, True, False, False, True]
+    assert list(
+        sim_ny_ax.calculate(
+            "is_medicaid_ltss_financial_threshold_eligible", PERIOD
+        ).astype(bool)
+    ) == [False, False, True, False, False, True]
+    del sim_ny_ax
+
+    # Batch 16 R7 P1 #3: DC Case B couple election stays coherent after get_branch() fork (even if parent mutates).
+    sim_dc_fk = Simulation(
+        situation={
+            "people": {
+                "s1": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 2},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                    "medicaid_ltss_individual_countable_resources": {PERIOD: 4_500.0},
+                },
+                "s2": {
+                    "age": {YEAR: 74},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 2},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                    "medicaid_ltss_individual_countable_resources": {PERIOD: 1_500.0},
+                },
+            },
+            "marital_units": {"m": {"members": ["s1", "s2"]}},
+            "households": {"h": {"members": ["s1", "s2"], "state_code": {YEAR: "DC"}}},
+        }
+    )
+    _ = sim_dc_fk.calculate("is_medicaid_ltss_income_eligible", PERIOD)
+    ch_dc_fk = sim_dc_fk.get_branch("dc_r7_fork")
+    sim_dc_fk.set_input(
+        "medicaid_ltss_medically_needy_expenses", PERIOD, [40_000.0, 0.0]
+    )
+    assert list(
+        sim_dc_fk.calculate("medicaid_ltss_csra_resource_eligible", PERIOD).astype(bool)
+    ) == [True, True]
+    assert list(
+        ch_dc_fk.calculate("medicaid_ltss_csra_resource_eligible", PERIOD).astype(bool)
+    ) == [False, True]
+    assert list(
+        ch_dc_fk.calculate(
+            "is_medicaid_ltss_financial_threshold_eligible", PERIOD
+        ).astype(bool)
+    ) == [False, True]
+    del ch_dc_fk, sim_dc_fk

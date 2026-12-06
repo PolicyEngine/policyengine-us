@@ -1729,7 +1729,7 @@ def _row_explicit_input_in_sim(person, period, var_name, branch_name="default"):
                     flags.append(False)
             base_m = np.asarray(flags, dtype=bool)
             rep = person.count // len(pids)
-            return np.repeat(base_m, rep) if rep > 1 else base_m
+            return np.tile(base_m, rep) if rep > 1 else base_m
     return np.ones(person.count, dtype=bool)
 
 
@@ -8462,16 +8462,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                 dc_si_sep_ok = dc_ssi_ex | (
                     np.round(dc_ind_ci_si64, 6) <= np.round(dc_si_lim64, 6)
                 )
-                dc_eff_comb_inc_ok = np.where(
-                    pathway == pathways.SPECIAL_INCOME,
-                    dc_si_comb_ok,
-                    dc_combined_ok | dc_ssi_ex,
-                )
-                dc_eff_sep_inc_ok = np.where(
-                    pathway == pathways.SPECIAL_INCOME,
-                    dc_si_sep_ok,
-                    dc_separate_ok | dc_ssi_ex,
-                )
+                dc_eff_comb_inc_ok = dc_si_comb_ok | dc_combined_ok | dc_ssi_ex
+                dc_eff_sep_inc_ok = dc_si_sep_ok | dc_separate_ok | dc_ssi_ex
                 dc_comb_both_ok = dc_eff_comb_inc_ok & dc_comb_res_ok
                 dc_sep_both_ok = dc_eff_sep_inc_ok & dc_sep_res_ok
                 dc_comb_cnt = np.asarray(
@@ -8493,12 +8485,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                     ] = dc_elect_comb.copy()
                 dc_final_couple_ok = np.where(
                     dc_mu_couple,
-                    np.where(dc_elect_comb, dc_combined_ok, dc_separate_ok),
+                    np.where(dc_elect_comb, dc_eff_comb_inc_ok, dc_eff_sep_inc_ok),
                     dc_final_couple_ok,
                 )
                 dc_special_income_couple_override_mask = dc_mu_couple
                 dc_special_income_couple_ok = np.where(
-                    dc_elect_comb, dc_si_comb_ok, dc_si_sep_ok
+                    dc_elect_comb, dc_eff_comb_inc_ok, dc_eff_sep_inc_ok
                 )
             dc_institutional_mn_eligible = (
                 (state == states.DC)
