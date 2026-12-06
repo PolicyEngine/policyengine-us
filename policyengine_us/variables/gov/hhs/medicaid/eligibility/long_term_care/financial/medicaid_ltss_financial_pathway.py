@@ -378,11 +378,41 @@ class medicaid_ltss_financial_pathway(Variable):
         # remains institutionalized/hospitalized in the following month.
         _raw_monthly_age = person("monthly_age", period)
         _annual_age = person("age", period.this_year)
-        monthly_age = where(
-            (_raw_monthly_age == 0) & (_annual_age > 0),
-            _annual_age,
-            _raw_monthly_age,
+        _sim_ma = getattr(person, "simulation", None)
+        _ma_h = person.get_holder("monthly_age") if _sim_ma is not None else None
+        _ma_bn = getattr(_sim_ma, "branch_name", "default")
+        _ma_has_in = _ma_h is not None and bool(
+            _ma_h.get_input_periods(branch_name=_ma_bn)
         )
+        if _ma_has_in:
+            from policyengine_us.tools.ltss_inputs import (
+                ltss_monthly_age_explicit_mask,
+            )
+
+            _ma_row_exp = ltss_monthly_age_explicit_mask(_sim_ma, _ma_h, period)
+            if _ma_row_exp is not None and _ma_row_exp.shape == _raw_monthly_age.shape:
+                monthly_age = where(_ma_row_exp, _raw_monthly_age, _annual_age)
+            else:
+                _age_h = person.get_holder("age")
+                _by_h = person.get_holder("birth_year")
+                _has_explicit_annual = (
+                    _age_h is not None
+                    and bool(_age_h.get_input_periods(branch_name=_ma_bn))
+                ) or (
+                    _by_h is not None
+                    and bool(_by_h.get_input_periods(branch_name=_ma_bn))
+                )
+                monthly_age = (
+                    where(
+                        (_raw_monthly_age == 0) & (_annual_age > 0),
+                        _annual_age,
+                        _raw_monthly_age,
+                    )
+                    if _has_explicit_annual
+                    else _raw_monthly_age
+                )
+        else:
+            monthly_age = _raw_monthly_age
         in_birth_month_exempt = (
             (state == states.IN)
             & (monthly_age == 0)
