@@ -101,3 +101,127 @@
   output:
     id_tafi_resources_eligible: false
     # $100,000 > $5,000 -> ineligible
+
+- name: Saleable second condo equity counts toward the resource limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 10
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ID
+    axes:
+      - - name: id_tafi_countable_real_estate_equity
+          min: 5_000
+          max: 5_001
+          count: 2
+          period: 2026-01
+  output:
+    # The second condo produces no income. With $0 cash, $5,000 passes
+    # and $5,001 exceeds the limit. The passing grant is $309 - $0.
+    id_tafi_resources_eligible: [true, false]
+    id_tafi: [309, 0]
+
+- name: The combined cash and real estate total is compared in whole cents
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        bank_account_assets: 4_211.74
+        stock_assets: 769.20
+      child:
+        age: 10
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ID
+    axes:
+      - - name: id_tafi_countable_real_estate_equity
+          min: 19.06
+          max: 19.07
+          count: 2
+          period: 2026-01
+  output:
+    # $4,211.74 + $769.20 + $19.06 = $5,000, so the grant is $309 - $0.
+    # One more cent puts the household above the limit and the grant is $0.
+    id_tafi_resources_eligible: [true, false]
+    id_tafi: [309, 0]
+
+- name: July 2021 saleable idle real estate equity counts
+  period: 2021-07
+  input: {state_code: {2021: ID}, household_other_real_estate_equity: {2021: 5_001}, id_tafi_countable_real_estate_equity: 5_001}
+  output: {id_tafi_resources_eligible: false}  # $0 cash + $5,001 equity > $5,000.
+
+- name: Unavailable and exempt real estate equity is outside countable resources
+  period: 2025-01
+  input:
+    state_code: {2025: ID}
+    # $6,000 total in unavailable property, a fair-market rental, a qualifying
+    # building lot, and a temporarily unoccupied home.
+    household_other_real_estate_equity: {2025: 6_000}
+  output: {id_tafi_resources_eligible: true}  # $0 cash + $0 countable equity <= $5,000.
+
+- name: An unrelated property owner does not affect the other assistance unit
+  period: 2025-01
+  input:
+    people: {parent: {age: 40}, child: {age: 10}, owner: {age: 40}}
+    spm_units:
+      family: {members: [parent, child], id_tafi_countable_real_estate_equity: 0}
+      owner: {members: [owner], id_tafi_countable_real_estate_equity: 6_000}
+    households: {home: {members: [parent, child, owner], state_code: ID, household_other_real_estate_equity: 6_000}}
+  output:
+    # $0 + $0 passes for the family. $0 + $6,000 fails for the owner.
+    id_tafi_resources_eligible: [true, false]
+    id_tafi: [309, 0]
+
+- name: A child-only application excludes the caretaker relative's property
+  period: 2025-01
+  input:
+    people: {aunt: {age: 40}, child: {age: 10, id_tafi_caretaker_status: PRESENT}}
+    spm_units: {unit: {members: [aunt, child], id_tafi_countable_real_estate_equity: 500}}
+    households: {home: {members: [aunt, child], state_code: ID, household_other_real_estate_equity: 6_500}}
+  output:
+    # The child owns $500, so $0 + $500 <= $5,000. The aunt's $6,000 is excluded.
+    id_tafi_resources_eligible: true
+    id_tafi: 309
+
+- name: Underwater real estate cannot offset cash
+  period: 2025-01
+  input: {state_code: {2025: ID}, spm_unit_cash_assets: {2025: 5_001}, household_other_real_estate_equity: {2025: -100}, id_tafi_countable_real_estate_equity: -100}
+  output: {id_tafi_resources_eligible: false}  # $5,001 + max($0, -$100) > $5,000.
+
+- name: Cash crosses the resource limit from June to July
+  period: 2026-06
+  input:
+    state_code: {2026: ID}
+    spm_unit_cash_assets: {2026: 4_999}
+    id_tafi_cash_assets: {2026-07: 5_001}
+  output:
+    # The June annual snapshot of $4,999 passes. July's $5,001 fails.
+    id_tafi_resources_eligible: {2026-06: true, 2026-07: false}
+
+- name: July 2026 retains the $5,000 limit on countable resources
+  period: 2026-07
+  input: {state_code: {2026: ID}, id_tafi_countable_real_estate_equity: 5_001}
+  output: {id_tafi_resources_eligible: false}  # $0 cash + $5,001 countable equity > $5,000.
+
+- name: Monthly cash can be zero without erasing another unit's annual cash
+  period: 2026-07
+  input:
+    people: {first: {}, second: {}}
+    spm_units:
+      first: {members: [first], spm_unit_cash_assets: {2026: 5_001}, id_tafi_cash_assets: {2026-07: 0}}
+      second: {members: [second], spm_unit_cash_assets: {2026: 5_001}}
+    households: {home: {members: [first, second], state_code: {2026: ID}}}
+  output: {id_tafi_resources_eligible: [true, false]}  # $0 passes and $5,001 fails.
