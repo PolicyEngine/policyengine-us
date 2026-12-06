@@ -1,8 +1,6 @@
-# Income-eligible group. Applicants (not enrolled) must have
-# monthly gross program-group income at or below the ENTRY limit (RFT 270
-# column 2); ongoing recipients (enrolled) at or below the EXIT limit
-# (column 7). Thresholds by program-group size, eff 2025-09-21 (RFT 270 p.3).
-# Family of 2: entry 3,526/mo, exit 5,638/mo.
+# RFT 270 p.3 uses the entry limit for applicants and the exit limit for
+# enrolled families. The verified temporary excess exception is in BEM 505 p.2.
+# The model's January 2026 limits for a family of two are 3,526 and 5,638.
 
 - name: Case 1, applicant income just below entry limit is income eligible.
   period: 2026-01
@@ -203,3 +201,63 @@
   output:
     # Income at exactly the entry limit passes the <= test -> eligible
     mi_ccap_income_eligible: true
+
+- name: An enrolled family remains eligible during verified temporary excess income.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        mi_ccap_provider_type: { 2026-09: CENTER, 2026-10: CENTER, 2026-11: CENTER }
+        mi_ccap_star_rating: { 2026-09: STAR_1, 2026-10: STAR_1, 2026-11: STAR_1 }
+        pre_subsidy_childcare_expenses: 30_000
+    tax_units:
+      tax_unit:
+        members: [parent, infant]
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        mi_ccap_countable_income: { 2026-09: 5_500, 2026-10: 5_638, 2026-11: 5_500 }
+        mi_ccap_enrolled: { 2026-09: true, 2026-10: true, 2026-11: true }
+        mi_ccap_verified_temporary_excess_income: { 2026-10: true }
+    households:
+      household:
+        members: [parent, infant]
+        state_code: MI
+  output:
+    # 5,500 <= 5,638 in September and <= 5,637 in November. In October,
+    # 5,638 - 5,637 = 1 is verified temporary excess (BEM 505 p.2).
+    mi_ccap_income_eligible: { 2026-09: true, 2026-10: true, 2026-11: true }
+    mi_ccap_eligible: { 2026-09: true, 2026-10: true, 2026-11: true }
+    # Income exceeds the 69 band ceiling in all three months.
+    mi_ccap_family_contribution: { 2026-09: 78, 2026-10: 78, 2026-11: 78 }
+    # One infant, 90 hours, 1-star center: (643.50 - 78) x 26 / 12 = 1,225.25.
+    mi_ccap: { 2026-09: 1_225.25, 2026-10: 1_225.25, 2026-11: 1_225.25 }
+
+- name: An applicant above the entry limit cannot use the temporary excess exception.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: 30
+      infant:
+        age: 1
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        mi_ccap_countable_income: 3_606.01
+        mi_ccap_enrolled: false
+        mi_ccap_verified_temporary_excess_income: true
+    households:
+      household:
+        members: [parent, infant]
+        state_code: MI
+  output:
+    # 3,606.01 exceeds the 3,606 entry limit by one cent (RFT 270 p.3).
+    mi_ccap_income_eligible: false

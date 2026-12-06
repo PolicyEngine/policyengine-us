@@ -7082,6 +7082,47 @@ candidates:
   note: 'PE-US follows the rule: the deduction also covers each incapacitated adult needing care, at the $175 tier
     (me_tanf_child_care_deduction.py). The formula cites 22 M.R.S. §3762(3)(B)(7-D) for the per-child amounts; if
     that statute''s child-only scope is verified, the statute-first rule requires removing the adult-care deduction.'
+- id: us-mi:cdc-2026-income-scale-effective-date
+  program: child-care-assistance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: When did Michigan begin applying the 2026 Child Development and Care income scale to eligibility and family contributions?
+  sources:
+  - kind: manual
+    citation: MDHHS RFT 270, CDC Income Eligibility Scale and Provider Rates, p. 3
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFT/270.pdf#page=3
+  - kind: instructions
+    citation: MDHHS RFB 2026-009, CDC Income Eligibility Scale Update, p. 1
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFB/2026-009.pdf#page=1
+  - kind: instructions
+    citation: MiLEAP CDC Income Eligibility Scale and Family Contribution chart, August 2026, p. 1
+    url: https://www.michigan.gov/mileap/-/media/Project/Websites/mileap/Documents/Early-Childhood-Education/Child-Development-and-Care/2024-docs/parent-files/CDC-Income-Eligibility-Scale-and-Family-Contribution-FCADA.pdf?hash=219BCCED3F0B90BF9722BCE4C72382D0&rev=1b4f6408d63b4272872f054c653cd711#page=1
+  readings:
+    bulletin: Apply the new scale on October 1, 2026, the effective date of the bulletin announcing the update.
+    table: Apply the new scale from January 13, 2026, the date printed above the table.
+    bridges: Apply the new scale when Bridges adopted the amounts in August 2026. The bulletin supplies no day and the August parent chart already lists the new amounts.
+  example: A size-two September applicant with $3,606 in monthly countable income is over the model's $3,526 entry limit. Under the earlier scale transition, $3,606 is the entry limit and the same household qualifies at that limit.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/entry_limit.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/exit_limit.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_1.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_2.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_3.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_4.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_5.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_6.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_7.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_8.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_9.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_10.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11465
+  state: open
+  note: The model follows the bulletin's October effective date. The date the new limits governed eligibility determinations is unresolved.
 - id: us-mi:claim-of-right-credit-amount-and-threshold
   program: income-tax
   years:

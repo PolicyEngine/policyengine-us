@@ -10,26 +10,32 @@ metadata:
   breakdown_labels:
     - Program group size
   reference:
-    - title: RFT 270, CDC Income Eligibility Scale (effective September 21, 2025)
+    - title: RFT 270, CDC Income Eligibility Scale and Provider Rates
       href: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFT/270.pdf#page=3
+    - title: RFB 2026-009, Child Development and Care (CDC) Income Eligibility Scale
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFB/2026-009.pdf#page=1
 
 1:
   2025-09-21: 4_311
 2:
   2025-09-21: 5_638
+  2026-10-01: 5_637
 3:
   2025-09-21: 6_964
 4:
   2025-09-21: 8_291
+  2026-10-01: 8_290
 5:
   2025-09-21: 9_617
 6:
   2025-09-21: 10_944
+  2026-10-01: 10_943
 7:
   2025-09-21: 11_192
 8:
   2025-09-21: 11_441
 9:
   2025-09-21: 11_690
+  2026-10-01: 11_689
 10:
   2025-09-21: 11_938
