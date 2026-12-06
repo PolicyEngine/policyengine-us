@@ -1,0 +1,19 @@
+description: Iowa subtracts this share of an employee-owner's net capital gain from the sale or exchange of elected capital stock of a qualified corporation from federal taxable income.
+values:
+  2000-01-01: 0
+  2023-01-01: 0.33
+  2024-01-01: 0.66
+  2025-01-01: 1
+metadata:
+  unit: /1
+  period: year
+  label: Iowa employee-owner capital stock capital gain deduction rate
+  reference:
+    - title: Iowa Code § 422.7(42)(a)
+      href: https://www.legis.iowa.gov/docs/code/422.7.pdf#page=11
+    - title: Iowa Administrative Code 701—302.41(1)
+      href: https://www.legis.iowa.gov/docs/iac/rule/701.302.41.pdf#page=1
+    - title: 2023 IA 100J Iowa Capital Gain Deduction, line 16
+      href: https://revenue.iowa.gov/media/2767/download?inline=#page=2
+    - title: 2024 IA 100J Iowa Capital Gain Deduction, line 16
+      href: https://revenue.iowa.gov/media/4108/download?inline=#page=2
