@@ -227,6 +227,7 @@ class medicaid_ltss_financial_pathway(Variable):
         _pa_eff_age = np.asarray(person("age", period.this_year), dtype=np.float64)
         _wy_jan1_dec = np.zeros(person.count, dtype=bool)
         _wy_day1_prev_mo = np.zeros(person.count, dtype=bool)
+        _wy_attains_mid_month = np.zeros(person.count, dtype=bool)
         if np.any(b8_age_state):
             _pa_yr = period.this_year
             _pa_bm = person("social_security_birth_month", _pa_yr)
@@ -271,6 +272,17 @@ class medicaid_ltss_financial_pathway(Variable):
             _wy_day1_prev_mo = _wy_day1_shift & (
                 ((_pa_bm == 1) & (_pa_cm == 12))
                 | ((_pa_bm > 1) & (_pa_cm == _pa_bm - 1))
+            )
+            # 42 U.S.C. § 1396d(h)(1)(C) & WY full-month ABD election (State
+            # Plan Att. 2.6-A p. 41): a continuing IMD resident born on day >= 3
+            # of the queried month attains age 22 on day (bd - 1) >= 2 and has
+            # qualifying under-22 service days 1..(bd - 2) in that month.
+            _wy_eff_bd = np.where(_pa_bd > 0, _pa_bd, 15)
+            _wy_attains_mid_month = (
+                (state == states.WY)
+                & (_pa_bm > 0)
+                & (_pa_cm == _pa_bm)
+                & (_wy_eff_bd >= 3)
             )
             if np.any(_wy_jan1_dec):
                 _pa_eff_age = np.where(_wy_jan1_dec, _pa_eff_age + 1, _pa_eff_age)
@@ -856,7 +868,10 @@ class medicaid_ltss_financial_pathway(Variable):
         # qualifying December 1-30 partial month (cutoff applies from attainment).
         wy_imd_age_21_continuation = (
             (_pa_eff_age >= 21)
-            & ((_pa_eff_age < 22) | ((_pa_eff_age == 22) & _wy_day1_prev_mo))
+            & (
+                (_pa_eff_age < 22)
+                | ((_pa_eff_age == 22) & (_wy_day1_prev_mo | _wy_attains_mid_month))
+            )
             & person("wy_medicaid_ltss_imd_continuing_from_before_age_21", period)
         )
         wy_state_hosp_imd_bar = (

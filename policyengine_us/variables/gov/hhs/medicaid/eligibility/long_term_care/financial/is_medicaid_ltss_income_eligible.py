@@ -207,15 +207,21 @@ class is_medicaid_ltss_income_eligible(Variable):
         #   ($2,550 for 6 months / $425/month in 2026 under PA State Plan TN 90-01).
         branch_name = getattr(person.simulation, "branch_name", "default")
 
-        def _ssa_month_age(p_target, day_before_rule=True):
-            """Compute birthday-month-aware age for p_target.
+        def _ssa_month_age(
+            p_target, day_before_rule=True, through_attainment_month=False
+        ):
+            """Compute birthday-month-aware age at p_target.
 
             With day_before_rule=True (default), applies SSA's 20 CFR
             § 416.120(c)(4) / POMS GN 00302.400 day-before attainment rule
-            (a 2nd-of-month birthday attains age on the 1st). With
-            day_before_rule=False (e.g. Virginia DMAS M0310.105), age is
-            attained on the birthday itself so a 2nd-of-month birthday is still
-            one year younger on the 1st of that month."""
+            (a 2nd-of-month birthday attains age on the 1st, e.g. age-65 BWE
+            cutoff). When through_attainment_month=True (SSA student earned
+            income exclusion, POMS SI 00820.510), eligibility continues through
+            the calendar month of attainment so a 2nd-of-month birthday (attaining
+            on the 1st) retains eligibility through that month while a 1st-of-month
+            birthday (attaining on the last day of the prior month) does not
+            (day_cutoff=1). With day_before_rule=False (VA DMAS M0310.105),
+            calendar-birthday attainment likewise uses day_cutoff=1."""
             yr_t = p_target.this_year
             base_age = person("age", yr_t)
             by_exp_t = np.asarray(
@@ -232,7 +238,7 @@ class is_medicaid_ltss_income_eligible(Variable):
             eff_bm = np.where(bm_v > 0, bm_v, 7)
             eff_bd = np.where(bm_v > 0, np.where(bd_v > 0, bd_v, 15), 1)
             cm = p_target.start.month
-            day_cutoff = 2 if day_before_rule else 1
+            day_cutoff = 2 if (day_before_rule and not through_attainment_month) else 1
             before_attained = (cm < eff_bm) | ((cm == eff_bm) & (eff_bd > day_cutoff))
             return np.where(has_bm & before_attained, base_age - 1, base_age)
 
@@ -1993,7 +1999,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                     or target_period.start >= budget_start_period.start
                 ):
                     in_elig_cur = in_elig_cur | in_budget_mask
-                cur_stu_age = _ssa_month_age(target_period)
+                cur_stu_age = _ssa_month_age(
+                    target_period, through_attainment_month=True
+                )
                 cur_va_age = _ssa_month_age(target_period, day_before_rule=False)
                 # Under 20 CFR § 416.1861(a)(2) and VA DMAS M05 p. 60, ordinary
                 # school attendance for the federal SSI student earned-income
@@ -2062,6 +2070,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                 is_stu_bd = stu_state_mask & (
                     person("is_blind", tp_yr)
                     | person("meets_ssi_disability_criteria", tp_yr)
+                    | person("is_ssi_disabled", tp_yr)
                 )
                 # Approved SPA VA-24-0004 (ABD medically needy § C, p. 50) &
                 # VA DMAS M0310.105: Virginia's state under-19 full earned-income
@@ -2155,7 +2164,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                             and prev_p.start >= budget_start_period.start
                         ):
                             prev_in_elig = prev_in_elig | in_budget_mask
-                        prev_stu_age = _ssa_month_age(prev_p)
+                        prev_stu_age = _ssa_month_age(
+                            prev_p, through_attainment_month=True
+                        )
                         prev_va_age = _ssa_month_age(prev_p, day_before_rule=False)
                         prev_ft = (
                             person("is_full_time_student", prev_p.this_year)
@@ -3108,11 +3119,22 @@ class is_medicaid_ltss_income_eligible(Variable):
                         _q_cur = _scan_start
                         while _q_cur.start < period.start:
                             _q_upper_bound = period.start
-                            if _pa_set_has_formula or any(
-                                pp.contains(_q_cur.offset(_sk, "month"))
+                            _q_has_dated_formula = pa_set_var is not None and any(
+                                pa_set_var.get_formula(_q_cur.offset(_sk, "month"))
+                                is not None
                                 for _sk in range(6)
                                 if _q_cur.offset(_sk, "month").start < _q_upper_bound
-                                for pp in pa_set_input_periods
+                            )
+                            if (
+                                _pa_set_has_formula
+                                or _q_has_dated_formula
+                                or any(
+                                    pp.contains(_q_cur.offset(_sk, "month"))
+                                    for _sk in range(6)
+                                    if _q_cur.offset(_sk, "month").start
+                                    < _q_upper_bound
+                                    for pp in pa_set_input_periods
+                                )
                             ):
                                 _q_months.append(_q_cur)
                             _q_cur = _q_cur.offset(1, "month")
