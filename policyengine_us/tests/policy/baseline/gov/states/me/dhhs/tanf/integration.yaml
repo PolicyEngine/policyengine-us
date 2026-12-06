@@ -275,6 +275,7 @@
       person1:
         age: 22
         is_pregnant: true
+        me_tanf_expected_delivery_date: "2025-04-01"
         is_tax_unit_head_or_spouse: true
         immigration_status: CITIZEN
     spm_units:
