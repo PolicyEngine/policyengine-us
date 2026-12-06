@@ -38,13 +38,16 @@ metadata:
       href: https://ecom.wyo.gov/m1200-family-and-childrens-programs/m1204-family-care/m1204a-family-care
 # Sourced elections only. States marked false without a comment are not
 # verified non-elections: they apply the federal under-18 floor pending a
-# source. In Medicaid-expansion states the impact is limited to category
-# assignment, since parents there qualify for the adult group regardless.
+# source. In Medicaid-expansion states a parent outside the option moves
+# to the adult group, which requires the 18-year-old to have coverage
+# (42 CFR 435.119(c)): with coverage only the category changes, and
+# without it the parent is not eligible.
 # The option reaches only an 18-year-old full-time student in secondary
 # school or equivalent vocational or technical training (42 CFR 435.4),
-# so the formula excludes college students. Until the dataset imputes
-# is_in_secondary_school, microsimulation applies the option only where
-# that input is set.
+# so the formula requires is_full_time_student and excludes students who
+# are only in college. The dataset marks only college enrollment at 18,
+# so microsimulation applies the option only where a caller sets
+# is_full_time_student for a student who is not in college.
 AK:
   2014-01-01: false
 # Moot: Alabama's S25 leaves the option unchecked, and its current

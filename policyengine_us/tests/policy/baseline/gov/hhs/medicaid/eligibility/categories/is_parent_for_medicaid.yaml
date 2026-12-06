@@ -593,7 +593,7 @@
   output:
     is_parent_for_medicaid: [false, false]
 
-- name: An 18-year-old secondary-school student qualifies the parent in Texas
+- name: An 18-year-old full-time secondary-school student qualifies the parent in Texas
   period: 2025
   input:
     people:
@@ -605,6 +605,7 @@
         age: 18
         is_tax_unit_dependent: true
         is_in_secondary_school: true
+        is_full_time_student: true
         medicaid_income_level: 0.1
     tax_units:
       tax_unit:
@@ -615,6 +616,33 @@
         state_code: TX
   output:
     is_parent_for_medicaid: [true, false]
+
+# 42 CFR 435.4 and Texas Works Handbook A-521 require a full-time student,
+# so an 18-year-old who attends secondary school part time is not a
+# dependent child.
+- name: An 18-year-old part-time secondary-school student does not qualify the parent in Texas
+  period: 2025
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+        medicaid_income_level: 0.1
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: false
+        medicaid_income_level: 0.1
+    tax_units:
+      tax_unit:
+        members: [head, student]
+    households:
+      household:
+        members: [head, student]
+        state_code: TX
+  output:
+    is_parent_for_medicaid: [false, false]
 
 # Missouri finds income at or below the published Appendix A dollar maximum
 # eligible; the MHF/MPW MHF row for a household of 2 is $241 per month.
