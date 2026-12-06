@@ -136,3 +136,44 @@
     # The known annual total is $21,000 + $1,702 = $22,702.
     irs_gross_income: 22_702
     medicaid_household_income: 22_702
+
+- name: November 2027 Alaska assessment omits regular PFD with no energy relief
+  period: 2027
+  input:
+    age: 35
+    state_code: AK
+    employment_income: 27_000
+    medicaid_ak_pfd_income_month: 11
+  output:
+    ak_permanent_fund_dividend: 1_000
+    ak_energy_relief: 0
+    irs_gross_income: 28_000
+    medicaid_irs_gross_income: 28_000
+    medicaid_household_income: 27_000
+
+- name: October 2027 Alaska assessment counts regular PFD as monthly lump sum
+  period: 2027
+  input:
+    age: 35
+    state_code: AK
+    employment_income: 27_000
+    medicaid_ak_pfd_income_month: 10
+  output:
+    ak_permanent_fund_dividend: 1_000
+    ak_energy_relief: 0
+    irs_gross_income: 28_000
+    # $27,000 / 12 + $1,000 = $3,250/mo -> $39,000 annualized.
+    medicaid_household_income: 39_000
+
+- name: Explicit OTHER_MONTH excludes regular 2025 PFD from Medicaid MAGI while keeping annual AGI
+  period: 2025
+  input:
+    age: 35
+    state_code: AK
+    employment_income: 25_000
+    medicaid_ak_pfd_payment_timing: OTHER_MONTH
+  output:
+    ak_permanent_fund_dividend: 1_000
+    ak_energy_relief: 0
+    irs_gross_income: 26_000
+    medicaid_household_income: 25_000

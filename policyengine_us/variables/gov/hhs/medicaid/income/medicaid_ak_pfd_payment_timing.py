@@ -28,7 +28,11 @@ class medicaid_ak_pfd_payment_timing(Variable):
 
     def formula(person, period, parameters):
         income_month = person("medicaid_ak_pfd_income_month", period)
-        payment_month = parameters(period).gov.states.ak.dor.combined_pfd_payment_month
+        dor = parameters(period).gov.states.ak.dor
+        has_relief = max_(0, person("taxable_ak_energy_relief", period)) > 0
+        payment_month = where(
+            has_relief, dor.combined_pfd_payment_month, dor.pfd_payment_month
+        )
         known_months = (
             (income_month >= 1) & (income_month <= MONTHS_IN_YEAR) & (payment_month > 0)
         )
