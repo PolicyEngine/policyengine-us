@@ -664,15 +664,79 @@ def install_ltss_input_sync():
 
     SimulationBuilder.build_from_entities = wrapped_build_from_entities
 
+    orig_dump_simulation = simulation_dumper.dump_simulation
+
+    @wraps(orig_dump_simulation)
+    def wrapped_dump_simulation(simulation, directory, *args, **kwargs):
+        res = orig_dump_simulation(simulation, directory, *args, **kwargs)
+        try:
+            if simulation is not None and _ltss_enabled(simulation):
+                ma_h = simulation.get_holder("monthly_age")
+                bn_d = getattr(simulation, "branch_name", "default")
+                if ma_h is not None:
+                    in_ps = list(ma_h.get_input_periods(branch_name=bn_d))
+                    serialized = {}
+                    for ip in in_ps:
+                        mask = ltss_monthly_age_explicit_mask(simulation, ma_h, ip)
+                        if mask is not None:
+                            serialized[str(ip)] = [bool(x) for x in mask]
+                    if serialized:
+                        import json
+
+                        sd_os = getattr(simulation_dumper, "os", None)
+                        sd_open = getattr(simulation_dumper, "open", open)
+                        if sd_os is not None:
+                            meta_path = sd_os.path.join(
+                                directory,
+                                "__entities__",
+                                "ltss_monthly_age_explicit.json",
+                            )
+                            with sd_open(meta_path, "w") as mf:
+                                mf.write(json.dumps(serialized))
+        except Exception:
+            pass
+        return res
+
+    simulation_dumper.dump_simulation = wrapped_dump_simulation
+
     orig_restore_simulation = simulation_dumper.restore_simulation
 
     @wraps(orig_restore_simulation)
-    def wrapped_restore_simulation(*args, **kwargs):
+    def wrapped_restore_simulation(directory, *args, **kwargs):
         token = _IN_BUILDER_LOAD.set(True)
         try:
-            return orig_restore_simulation(*args, **kwargs)
+            sim_restored = orig_restore_simulation(directory, *args, **kwargs)
         finally:
             _IN_BUILDER_LOAD.reset(token)
+        try:
+            if sim_restored is not None and _ltss_enabled(sim_restored):
+                sd_os = getattr(simulation_dumper, "os", None)
+                sd_open = getattr(simulation_dumper, "open", open)
+                if sd_os is not None:
+                    meta_path = sd_os.path.join(
+                        directory,
+                        "__entities__",
+                        "ltss_monthly_age_explicit.json",
+                    )
+                    if sd_os.path.exists(meta_path):
+                        import json
+
+                        with sd_open(meta_path) as mf:
+                            raw_map = json.loads(mf.read())
+                        ma_h = sim_restored.get_holder("monthly_age")
+                        bn_r = getattr(sim_restored, "branch_name", "default")
+                        if ma_h is not None and isinstance(raw_map, dict):
+                            ma_map = getattr(ma_h, "_ltss_monthly_age_explicit", None)
+                            if not isinstance(ma_map, dict):
+                                ma_map = {}
+                                ma_h._ltss_monthly_age_explicit = ma_map
+                            for pk, mv in raw_map.items():
+                                ma_map[(bn_r, pe_periods.period(pk))] = np.asarray(
+                                    mv, dtype=bool
+                                )
+        except Exception:
+            pass
+        return sim_restored
 
     simulation_dumper.restore_simulation = wrapped_restore_simulation
 
@@ -874,6 +938,39 @@ def install_ltss_input_sync():
                                 )
                                 if np.all(is_b4):
                                     return np.zeros(population.count, dtype=np.float32)
+                                if np.any(is_b4) and getattr(
+                                    self.tax_benefit_system,
+                                    "auto_carry_over_input_variables",
+                                    True,
+                                ):
+                                    if getattr(variable, "uprating", None) is None:
+                                        prior_in = [
+                                            ip
+                                            for ip in h_ns.get_input_periods(
+                                                branch_name=bn_ns
+                                            )
+                                            if ip.start <= period.start
+                                        ]
+                                        if prior_in:
+                                            last_in = max(
+                                                prior_in,
+                                                key=lambda p: (p.start, p.stop),
+                                            )
+                                            carried = h_ns.get_array(
+                                                last_in, branch_name=bn_ns
+                                            )
+                                            if carried is not None:
+                                                carried_f32 = np.broadcast_to(
+                                                    np.asarray(
+                                                        carried, dtype=np.float32
+                                                    ),
+                                                    (population.count,),
+                                                )
+                                                return np.where(
+                                                    is_b4,
+                                                    np.float32(0.0),
+                                                    carried_f32,
+                                                )
                 except Exception:
                     pass
             if is_snap:

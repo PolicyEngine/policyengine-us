@@ -368,10 +368,20 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         if getattr(person, "simulation", None) is not None
         else None
     )
+    _int_unmod = _is_unmodified_baseline("medicaid_ltss_interest_income", period)
+    _div_unmod = _is_unmodified_baseline("medicaid_ltss_dividend_income", period)
+    if (not _has_direct_input("medicaid_ltss_interest_income", period)) and (
+        not _int_unmod
+    ):
+        person("medicaid_ltss_interest_income", period)
+    if (not _has_direct_input("medicaid_ltss_dividend_income", period)) and (
+        not _div_unmod
+    ):
+        person("medicaid_ltss_dividend_income", period)
     direct_interest_override = _has_direct_input(
         "medicaid_ltss_interest_income", period
     ) or (
-        not _is_unmodified_baseline("medicaid_ltss_interest_income", period)
+        not _int_unmod
         and not _ltss_formula_returned_none(
             getattr(person, "simulation", None), _int_h_b4, period
         )
@@ -379,7 +389,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     direct_dividend_override = _has_direct_input(
         "medicaid_ltss_dividend_income", period
     ) or (
-        not _is_unmodified_baseline("medicaid_ltss_dividend_income", period)
+        not _div_unmod
         and not _ltss_formula_returned_none(
             getattr(person, "simulation", None), _div_h_b4, period
         )
@@ -2258,12 +2268,18 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     # dividends that were never included in gross unearned income.
     az_skip_annual_interest = (
         (az_rep_interest == -1)
-        & (not direct_interest_override)
+        & (
+            (not direct_interest_override)
+            or (np.any(state == states.AZ) and _int_ret_none)
+        )
         & (direct_unearned_override | ssi_u_opaque_row | (not interest_in_ssi_sources))
     )
     az_skip_annual_dividend = (
         (az_rep_dividend == -1)
-        & (not direct_dividend_override)
+        & (
+            (not direct_dividend_override)
+            or (np.any(state == states.AZ) and _div_ret_none)
+        )
         & (direct_unearned_override | ssi_u_opaque_row | (not dividend_in_ssi_sources))
     )
     az_interest_raw = where(

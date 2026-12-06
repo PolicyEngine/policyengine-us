@@ -2675,7 +2675,8 @@
         medicaid_ltss_individual_countable_resources: 132_000.03
         medicaid_ltss_csra_resources_awaiting_transfer: 130_000.03
       fl_initial_above_131k_exact_passes:
-        # Symmetric float32 initial sum above $131,072: $160,000.03 + $4,659.97 = $164,660 -> passes.
+        # Symmetric float32 initial sum above $131,072: $160,000.03 + $4,671.09 = $164,671.12
+        # (exact statutory 2026 max CSRA $162,671.12 + $2,000 applicant limit) -> passes.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
@@ -2683,7 +2684,7 @@
         medicaid_ltss_has_community_spouse: true
         medicaid_ltss_is_initial_eligibility_determination: true
         medicaid_ltss_individual_countable_resources: 160_000.03
-        medicaid_ltss_non_delaware_community_spouse_countable_resources: 4_659.97
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: 4_671.09
     marital_units:
       m1: {members: [ga_flat_max_csra]}
       m2: {members: [ga_continuing_transfer]}
@@ -3141,7 +3142,7 @@
         medicaid_ltss_non_delaware_community_spouse_countable_resources: 200_000
       tn_declined_continuing_exact_cent_passes:
         # Continuing exact cent: $32,534.22 statutory floor - $2,903.51 = $29,630.71 transfer cap;
-        # $31,628.49 applicant - $29,630.71 = $1,997.78 <= $2,000.00 -> passes.
+        # $31,630.71 applicant - $29,630.71 = $2,000.00 <= $2,000.00 -> passes (one cent below $31,630.72 failure).
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
@@ -3150,7 +3151,7 @@
         medicaid_ltss_is_initial_eligibility_determination: false
         medicaid_ltss_couple_countable_resources_at_first_institutionalization: 40_000
         tn_medicaid_ltss_declined_csrma: 2_903.51
-        medicaid_ltss_individual_countable_resources: 31_628.49
+        medicaid_ltss_individual_countable_resources: 31_630.71
         medicaid_ltss_csra_resources_awaiting_transfer: 32_534.22
       tn_max_exact_passes:
         # Exact statutory boundary: $2,000.00 + $162,671.12 = $164,671.12 <= $164,671.12 -> passes.

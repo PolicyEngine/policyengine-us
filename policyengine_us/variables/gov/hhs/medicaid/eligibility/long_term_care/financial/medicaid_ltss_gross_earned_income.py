@@ -62,11 +62,16 @@ class medicaid_ltss_gross_earned_income(Variable):
             else None
         )
         rep_e_reformed = rep_e_v is not None and (
-            getattr(rep_e_v, "adds", None) is not None
-            or getattr(rep_e_v, "subtracts", None) is not None
-            or (
+            (
                 rep_e_v.get_formula(period) is not None
                 and not _ltss_formula_returned_none(sim_e, rep_e_h, period)
+            )
+            or (
+                rep_e_v.get_formula(period) is None
+                and (
+                    getattr(rep_e_v, "adds", None) is not None
+                    or getattr(rep_e_v, "subtracts", None) is not None
+                )
             )
         )
         if not rep_e_reformed and sim_e is not None:

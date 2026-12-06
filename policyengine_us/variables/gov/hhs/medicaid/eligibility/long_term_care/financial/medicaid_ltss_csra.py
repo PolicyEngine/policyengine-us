@@ -920,8 +920,8 @@ def _resolve_snapshot_exact64(
             person, target_period, raw, snap_var_name, parameters=parameters
         )
     snap_fn = snap_v.get_formula(target_period)
-    snap_has_calc = bool(getattr(snap_v, "adds", None)) or bool(
-        getattr(snap_v, "subtracts", None)
+    snap_has_calc = snap_fn is None and (
+        bool(getattr(snap_v, "adds", None)) or bool(getattr(snap_v, "subtracts", None))
     )
     snap_default = float(getattr(snap_v, "default_value", 0.0))
     shape = (person.count,)
@@ -1109,7 +1109,7 @@ def _resolve_snapshot_exact64(
     # (excluding negative values such as -1).
     df_spec = getattr(snap_v, "defined_for", None)
 
-    def _eval_df_mask():
+    def _eval_df_mask(use_isolated_clone=False):
         if df_spec is None:
             return None
         try:
@@ -1117,7 +1117,41 @@ def _resolve_snapshot_exact64(
                 df_spec if isinstance(df_spec, str) else getattr(df_spec, "name", None)
             )
             if df_name is not None:
-                df_raw = sim.calculate(df_name, target_period, map_to=snap_v.entity.key)
+                eval_sim = sim
+                if (
+                    use_isolated_clone
+                    and getattr(sim, "parent_branch", None) is not None
+                ):
+                    eval_sim = sim.clone()
+                    eval_bns = {getattr(eval_sim, "branch_name", "default"), "default"}
+                    for _pop_c in getattr(eval_sim, "populations", {}).values():
+                        for _vn_c, _h_c in getattr(_pop_c, "_holders", {}).items():
+                            if _vn_c in (snap_var_name, "medicaid_ltss_csra"):
+                                continue
+                            for _ebn_c in eval_bns:
+                                try:
+                                    _kp_c = set(
+                                        _h_c.get_known_periods(branch_name=_ebn_c)
+                                    )
+                                    _ip_c = set(
+                                        _h_c.get_input_periods(branch_name=_ebn_c)
+                                    )
+                                    _to_del_c = _kp_c - _ip_c
+                                    if _to_del_c:
+                                        delete_non_input_periods_preserving_inputs(
+                                            _h_c,
+                                            _to_del_c,
+                                            _ip_c,
+                                            branch_name=_ebn_c,
+                                        )
+                                except Exception:
+                                    pass
+                    fc_c = getattr(eval_sim, "_fast_cache", None)
+                    if isinstance(fc_c, dict):
+                        fc_c.clear()
+                df_raw = eval_sim.calculate(
+                    df_name, target_period, map_to=snap_v.entity.key
+                )
                 df_arr = np.asarray(df_raw)
                 if df_arr.dtype.kind in "iuf":
                     return np.broadcast_to(df_arr > 0, shape)
@@ -1131,41 +1165,29 @@ def _resolve_snapshot_exact64(
     )
 
     def _evict_derived_preserving_inputs():
-        anc_sims = []
-        anc_bns = []
-        cur_ev = sim
-        seen_ev = set()
-        while cur_ev is not None:
-            anc_sims.append(cur_ev)
-            ev_bn = getattr(cur_ev, "branch_name", "default")
-            if ev_bn not in seen_ev:
-                seen_ev.add(ev_bn)
-                anc_bns.append(ev_bn)
-            cur_ev = getattr(cur_ev, "parent_branch", None)
-        if "default" not in seen_ev:
-            anc_bns.append("default")
-        for ev_sim in anc_sims:
-            for _pop_m in getattr(ev_sim, "populations", {}).values():
-                for _vn_m, _h_m in getattr(_pop_m, "_holders", {}).items():
-                    if _vn_m in (snap_var_name, "medicaid_ltss_csra"):
-                        continue
-                    for ev_bn in anc_bns:
-                        try:
-                            _kp_m = set(_h_m.get_known_periods(branch_name=ev_bn))
-                            _ip_m = set(_h_m.get_input_periods(branch_name=ev_bn))
-                            _to_del_m = _kp_m - _ip_m
-                            if _to_del_m:
-                                delete_non_input_periods_preserving_inputs(
-                                    _h_m,
-                                    _to_del_m,
-                                    _ip_m,
-                                    branch_name=ev_bn,
-                                )
-                        except Exception:
-                            pass
-            fc_m = getattr(ev_sim, "_fast_cache", None)
-            if isinstance(fc_m, dict):
-                fc_m.clear()
+        # Batch 4 R77 P2 #5: Never evict cached periods from parent/ancestor
+        # branches when calculating on a child branch; only clear the active
+        # simulation's own branch.
+        for _pop_m in getattr(sim, "populations", {}).values():
+            for _vn_m, _h_m in getattr(_pop_m, "_holders", {}).items():
+                if _vn_m in (snap_var_name, "medicaid_ltss_csra"):
+                    continue
+                try:
+                    _kp_m = set(_h_m.get_known_periods(branch_name=branch_name))
+                    _ip_m = set(_h_m.get_input_periods(branch_name=branch_name))
+                    _to_del_m = _kp_m - _ip_m
+                    if _to_del_m:
+                        delete_non_input_periods_preserving_inputs(
+                            _h_m,
+                            _to_del_m,
+                            _ip_m,
+                            branch_name=branch_name,
+                        )
+                except Exception:
+                    pass
+        fc_m = getattr(sim, "_fast_cache", None)
+        if isinstance(fc_m, dict):
+            fc_m.clear()
 
     # Batch 4 R76 P2 #1: Check BEFORE evaluating `df_mask` whether a prior
     # mutating snapshot formula left stale derived caches on `snap_h` / `df_spec`.
@@ -1211,7 +1233,7 @@ def _resolve_snapshot_exact64(
     if _pre_is_stale_mut:
         _evict_derived_preserving_inputs()
 
-    df_mask = _eval_df_mask()
+    df_mask = _eval_df_mask(use_isolated_clone=_pre_is_stale_mut)
     need_calc_mask = (~has_same_month_snap) & (
         df_mask if df_mask is not None else np.ones(shape, dtype=bool)
     )
@@ -1483,7 +1505,7 @@ def _resolve_snapshot_exact64(
             if _is_stale_mut_root and not _pre_is_stale_mut:
                 _evict_derived_preserving_inputs()
                 if df_spec is not None:
-                    df_mask = _eval_df_mask()
+                    df_mask = _eval_df_mask(use_isolated_clone=True)
                     need_calc_mask = (~has_same_month_snap) & (
                         df_mask if df_mask is not None else np.ones(shape, dtype=bool)
                     )
@@ -1600,7 +1622,9 @@ def _resolve_snapshot_exact64(
                     post_seq = getattr(sim, "_inputs_set", 0)
                     post_drop_gen = getattr(sim, "_ltss_drop_gen", 0)
             if (did_probe_mutate or _is_stale_mut_root) and df_spec is not None:
-                df_mask = _eval_df_mask()
+                df_mask = _eval_df_mask(
+                    use_isolated_clone=(_is_stale_mut_root or _pre_is_stale_mut)
+                )
                 need_calc_mask = (~has_same_month_snap) & (
                     df_mask if df_mask is not None else np.ones(shape, dtype=bool)
                 )
