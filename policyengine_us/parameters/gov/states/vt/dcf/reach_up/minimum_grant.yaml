@@ -1,0 +1,14 @@
+description: Vermont withholds monthly Reach Up grants below this amount for households without parent share payments.
+
+values:
+  2020-02-01: 10
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Vermont Reach Up minimum grant
+  reference:
+    - title: "Vermont DCF Reach Up Eligibility Rules, Rule 2242(b) #page 56-57"
+      href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/2200-Reach-Up.pdf#page=56
+    - title: "Vermont DCF Bulletin 20-02, Procedure P-2230C #page 1,47"
+      href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules-Adopted/B20-02.pdf#page=1
