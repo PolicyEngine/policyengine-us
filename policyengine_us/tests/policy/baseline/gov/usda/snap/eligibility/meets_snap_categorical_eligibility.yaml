@@ -135,7 +135,8 @@
 # (91 FR 72454, November 10, 2026) would, leaves [ssi, tanf] in the list.
 # January 2026 uses FY2026 standards: the federal gross limit for three people
 # is $2,888 (130% of the guideline). Texas confers broad-based categorical
-# eligibility up to 165% of the guideline ($3,664.38 for three people).
+# eligibility up to 165% of the guideline ($3,664.38 a month for three people,
+# unrounded).
 - name: Family eligible only through broad-based categorical eligibility keeps SNAP under current law.
   period: 2026-01
   absolute_error_margin: 0.01
@@ -196,7 +197,8 @@
 # January 2027 uses FY2027 standards: for three people, a $2,960 federal gross
 # limit, a $2,277 net limit, an $808 maximum allotment, a $217 standard
 # deduction and a $769 shelter cap. Washington confers broad-based
-# categorical eligibility up to 200% of the guideline ($4,553.33 a month).
+# categorical eligibility up to 200% of the guideline ($4,553.33 a month,
+# unrounded).
 - name: Family over the federal gross limit but under the net limit loses SNAP when the list drops non-cash TANF.
   period: 2027-01
   absolute_error_margin: 0.01
