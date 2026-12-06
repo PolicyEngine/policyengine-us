@@ -98,3 +98,27 @@
     # Two-thirds of $270 = $180; the $90 left exactly equals the work
     # exemption, deducting all $270.
     mo_tanf_earned_income_deductions_person: 270
+
+- name: The work exemption remains after twelve months of the two-thirds disregard
+  period: 2025-12
+  input:
+    state_code: {2025: MO, 2026: MO}
+    tanf_gross_earned_income: {2025-12: 600, 2026-01: 600}
+    is_tanf_enrolled: {2025-12: true, 2026-01: true}
+    mo_tanf_two_thirds_disregard_months_used: {2025-12: 11, 2026-01: 12}
+  output:
+    # Month 12: $600 x 2/3 + $90 = $490. Month 13: $90 alone.
+    mo_tanf_earned_income_deductions_person: {2025-12: 490, 2026-01: 90}
+
+- name: Reapplication after twelve months of the two-thirds disregard
+  period: 2026-01
+  input:
+    state_code: MO
+    tanf_gross_earned_income: 600
+    is_tanf_enrolled: false
+    mo_tanf_two_thirds_disregard_months_used: 12
+  output:
+    # DSS Manual 0210.015.30.10 excludes the $30 plus one-third
+    # disregard until the person has been off assistance for 12 months.
+    # Only the $90 work exemption applies.
+    mo_tanf_earned_income_deductions_person: 90
