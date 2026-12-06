@@ -1,36 +1,40 @@
 # Unit tests for wv_works_eligible
 # Tests combined eligibility determination
-# Requires: income eligible + demographic eligible + resource eligible + immigration eligible
-# Source: WV DHHR WV WORKS Program Page; WV Income Maintenance Manual Chapters 15, 11, 18
+# Requires passing the gross and net income tests and meeting the child,
+# resource, and immigration requirements.
 
 - name: Case 1, all eligibility criteria met.
   period: 2025-01
   input:
-    state_code: WV
-    wv_works_income_eligible: true
-    is_demographic_tanf_eligible: true
-    wv_works_resources_eligible: true
-    is_citizen_or_legal_immigrant: true
+    people: &family {parent: {age: 25}, child: {age: 5}}
+    households: &home {home: {members: [parent, child], state_code: WV}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        wv_works_income_eligible: true
+        wv_works_resources_eligible: true
   output:
     wv_works_eligible: true
 
 - name: Case 2, income ineligible.
   period: 2025-01
   input:
-    state_code: WV
-    wv_works_income_eligible: false
-    is_demographic_tanf_eligible: true
-    wv_works_resources_eligible: true
-    is_citizen_or_legal_immigrant: true
+    people: *family
+    households: *home
+    spm_units:
+      unit:
+        members: [parent, child]
+        wv_works_income_eligible: false
+        wv_works_resources_eligible: true
   output:
     wv_works_eligible: false
 
-- name: Case 3, no eligible child or pregnant woman.
+- name: Case 3, no eligible child.
   period: 2025-01
   input:
     state_code: WV
     wv_works_income_eligible: true
-    is_demographic_tanf_eligible: false
+    age: 25
     wv_works_resources_eligible: true
     is_citizen_or_legal_immigrant: true
   output:
@@ -39,22 +43,26 @@
 - name: Case 4, resources over limit.
   period: 2025-01
   input:
-    state_code: WV
-    wv_works_income_eligible: true
-    is_demographic_tanf_eligible: true
-    wv_works_resources_eligible: false
-    is_citizen_or_legal_immigrant: true
+    people: *family
+    households: *home
+    spm_units:
+      unit:
+        members: [parent, child]
+        wv_works_income_eligible: true
+        wv_works_resources_eligible: false
   output:
     wv_works_eligible: false
 
 - name: Case 5, not a citizen or legal immigrant.
   period: 2025-01
   input:
-    state_code: WV
-    wv_works_income_eligible: true
-    is_demographic_tanf_eligible: true
-    wv_works_resources_eligible: true
-    is_citizen_or_legal_immigrant: false
+    people: {parent: {age: 25, is_citizen_or_legal_immigrant: false}, child: {age: 5, is_citizen_or_legal_immigrant: false}}
+    households: *home
+    spm_units:
+      unit:
+        members: [parent, child]
+        wv_works_income_eligible: true
+        wv_works_resources_eligible: true
   output:
     wv_works_eligible: false
 
@@ -63,8 +71,146 @@
   input:
     state_code: WV
     wv_works_income_eligible: false
-    is_demographic_tanf_eligible: false
+    age: 25
     wv_works_resources_eligible: false
     is_citizen_or_legal_immigrant: false
   output:
     wv_works_eligible: false
+
+- name: Case 7, pension income at and above the payment standard.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 25
+      child:
+        age: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WV
+    axes:
+      - - name: taxable_pension_income
+          min: 5_760
+          max: 5_772
+          count: 2
+          period: 2026
+  output:
+    # $5,760 / 12 = $480 and $5,772 / 12 = $481. Both pass the $786 gross test.
+    wv_works_income_eligible: [true, true]
+    wv_works_countable_income: [480, 481]
+    # The model treats $480 as eligible at equality. Step 9 leaves equality unstated.
+    # $481 exceeds the $480 standard by $1 and fails the net test.
+    wv_works_eligible: [true, false]
+    # $480 - $480 = $0. The ineligible unit also receives $0.
+    wv_works: [0, 0]
+
+- name: Case 8, pregnancy alone does not meet the dependent child requirement.
+  period: 2026-01
+  input:
+    state_code: WV
+    age: 25
+    is_pregnant: true
+  output:
+    # With no dependent child, $0 in countable income still yields a $0 grant.
+    wv_works_income_eligible: true
+    wv_works_countable_income: 0
+    wv_works_eligible: false
+    wv_works: 0
+
+- name: Full-time secondary school extends the age limit to 19
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 17, is_in_secondary_school: true, is_full_time_student: true}
+    spm_units: &unit {unit: {members: [parent, child]}}
+    households: *home
+    axes:
+      - - {name: age, index: 1, min: 17, max: 19, count: 3, period: 2026}
+  output:
+    # Ages 17 and 18 qualify. Each grant is $480 - $0 = $480.
+    wv_works_eligible: [true, true, false]
+    wv_works: [480, 480, 0]
+
+- name: Part-time secondary school does not extend the age limit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 18, is_in_secondary_school: true, is_full_time_student: false}
+    spm_units: *unit
+    households: *home
+  output:
+    # At age 18 without full-time enrollment, $0 income still yields $0.
+    wv_works_eligible: false
+    wv_works: 0
+
+- name: A child living alone has no specified relative
+  period: 2026-01
+  input: {state_code: WV, age: 5}
+  output:
+    # The dependent-child test fails, so there is no grant despite $0 income.
+    wv_works_eligible: false
+    wv_works: 0
+
+- name: A co-resident minor parent is a specified relative
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, person_id: 1}
+      child: {age: 1, person_id: 2, parent_1_id: 1}
+    spm_units: *unit
+    households: *home
+  output:
+    # The linked parent and child qualify for $480 - $0 = $480.
+    wv_works_eligible: true
+    wv_works: 480
+
+- name: A married minor is emancipated
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 25, is_tax_unit_head: true}
+      child: {age: 17, is_tax_unit_spouse: true}
+    spm_units: *unit
+    households: *home
+  output:
+    # Neither spouse is a dependent child, so $0 income still yields $0.
+    wv_works_eligible: false
+    wv_works: 0
+
+- name: A nonstudent who turns 18 on July 1 ages out in July
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, monthly_age: {2026-06: 40, 2026-07: 40}}
+      child: {age: 17, monthly_age: {2026-06: 17, 2026-07: 18}}
+    spm_units: *unit
+    households: *home
+  output:
+    # At age 17 in June, $480 - $0 = $480. At 18 in July, the grant is $0.
+    wv_works_eligible: {2026-06: true, 2026-07: false}
+    wv_works: {2026-06: 480, 2026-07: 0}
+
+- name: Exclude the adult SSI recipient from both standards
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, ssi: 900}
+      child: {age: 5}
+    spm_units: *unit
+    households: *home
+    axes:
+      - - {name: social_security, index: 1, min: 3816, max: 6984, count: 3, period: 2026}
+  output:
+    # $3,816, $5,400 and $6,984 / 12 give $318, $450 and $582.
+    # The size-one SON is $581 and the payment standard is $417.
+    wv_works_income_eligible: [true, true, false]
+    wv_works_countable_income: [318, 450, 582]
+    wv_works_eligible: [true, false, false]
+    # $417 - $318 = $99. $450 and $582 both exceed $417.
+    wv_works: [99, 0, 0]
