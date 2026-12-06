@@ -24,17 +24,17 @@ class ut_ccap_eligible_child(Variable):
         # rule (4)(b); State Plan FFY 2025-2027 2.2.1(b)-(c) also covers it.
         is_disabled = person("is_disabled", period.this_year)
         under_court_supervision = person("is_under_court_supervision", period.this_year)
+        special_needs_approved = person("ut_ccap_special_needs_approved", period)
         age_limit = where(
-            is_disabled | under_court_supervision,
+            is_disabled | under_court_supervision | special_needs_approved,
             p.disabled_child_age_limit,
             p.child_age_limit,
         )
         age_eligible = age < age_limit
         # The child must be a U.S. citizen, authorized non-citizen, refugee,
         # or permanent resident (R986-700-702); this matches the federal CCDF
-        # immigration test, and the parent's immigration status is not
-        # considered. The requirement that the child need at least eight
-        # hours of care per month (R986-700-702) is not modeled.
+        # immigration test. ut_ccap_market_rate applies the minimum care
+        # hours requirement when weekly hours are known.
         immigration_eligible = person(
             "is_ccdf_immigration_eligible_child", period.this_year
         )
