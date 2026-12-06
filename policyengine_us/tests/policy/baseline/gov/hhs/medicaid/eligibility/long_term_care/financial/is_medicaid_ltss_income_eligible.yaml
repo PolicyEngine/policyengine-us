@@ -12425,3 +12425,108 @@
     is_medicaid_ltss_financial_threshold_eligible:
       2026-07: [false, false, false, false, true, false, false, true, false, true, false, false, false, true, false, true, true, true]
       2026-09: [true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+
+- name: Batch 15 Round-7 NH split-stream aggregate routing and needs-based carry, VT/HI cents + separate resources, HI shared-only couple non-zero OCN, and HI VA Housebound exemption
+  input:
+    people:
+      nh_r7_split_agg_sep_special:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1, 2026-09: 1}
+        nh_medicaid_ltss_elects_six_month_in_and_out: {2026-08: true, 2026-09: true}
+        nh_medicaid_ltss_in_and_out_budget_start_offset: {2026-08: 0, 2026-09: 1}
+        medicaid_ltss_countable_income: {2026-08: 2_500}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 1_500}
+        medicaid_ltss_reported_gross_earned_income: {2026-08: 1_000, 2026-09: 1_100}
+      nh_r7_nb_carry_aug_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        nh_medicaid_ltss_elects_six_month_in_and_out: {2026-07: true, 2026-08: true}
+        nh_medicaid_ltss_in_and_out_budget_start_offset: {2026-07: 0, 2026-08: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 4_000}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 20}
+        medicaid_ltss_needs_based_income: {2026-07: 20}
+        nh_medicaid_ltss_monthly_facility_rate: {2026-07: 1_980}
+      vt_r7_cents_s1_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_countable_resources_cents: {2026-07: 450_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 0}
+      vt_r7_cents_s2_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_countable_resources_cents: {2026-07: 450_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 4_500}
+      hi_r7_cents_s1_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_countable_resources_cents: {2026-07: 450_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 0}
+      hi_r7_cents_s2_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_countable_resources_cents: {2026-07: 450_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 4_500}
+      hi_r7_shared4k_s1_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_countable_income: {2026-07: 4_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_500}
+      hi_r7_shared4k_s2_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_countable_income: {2026-07: 4_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_500}
+      hi_r7_va_housebound_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        hi_medicaid_ltss_va_housebound_allowance_income: {2026-07: 300}
+        medicaid_ltss_cost_of_care: {2026-07: 1_300}
+    marital_units:
+      m1: {members: [nh_r7_split_agg_sep_special]}
+      m2: {members: [nh_r7_nb_carry_aug_pass]}
+      m3: {members: [vt_r7_cents_s1_pass, vt_r7_cents_s2_fail]}
+      m4: {members: [hi_r7_cents_s1_pass, hi_r7_cents_s2_fail]}
+      m5: {members: [hi_r7_shared4k_s1_fail, hi_r7_shared4k_s2_fail]}
+      m6: {members: [hi_r7_va_housebound_pass]}
+    households:
+      h_nh: {members: [nh_r7_split_agg_sep_special, nh_r7_nb_carry_aug_pass], state_code: {2026: NH}}
+      h_vt: {members: [vt_r7_cents_s1_pass, vt_r7_cents_s2_fail], state_code: {2026: VT}}
+      h_hi: {members: [hi_r7_cents_s1_pass, hi_r7_cents_s2_fail, hi_r7_shared4k_s1_fail, hi_r7_shared4k_s2_fail, hi_r7_va_housebound_pass], state_code: {2026: HI}}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-07: [UNMODELED, INSTITUTIONAL_MEDICALLY_NEEDY, SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, INSTITUTIONAL_MEDICALLY_NEEDY, INSTITUTIONAL_MEDICALLY_NEEDY, INSTITUTIONAL_MEDICALLY_NEEDY]
+      2026-09: [SPECIAL_INCOME, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED]
+    medicaid_ltss_csra_resource_eligible:
+      2026-07: [false, true, true, false, true, false, true, true, true]
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-07: [false, true, true, false, true, false, false, false, true]
+      2026-08: [true, true, false, false, false, false, false, false, false]
+      2026-09: [true, false, false, false, false, false, false, false, false]

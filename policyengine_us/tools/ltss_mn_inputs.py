@@ -1919,13 +1919,21 @@ def install_ltss_mn_input_hooks():
                     else pe_periods.period(period)
                 )
                 # Store copy-on-write on the simulation keyed by (branch_name, period)
-                # mapped to a monotonic write sequence so parent runtime writes made
-                # AFTER a branch was created never leak into pre-existing branches.
+                # mapped to a tuple of monotonic write sequences so parent runtime writes
+                # made AFTER a branch was created never leak into pre-existing branches,
+                # while a second parent write never erases an earlier pre-branch write
+                # that the branch already inherited.
                 global _LTSS_RATE_SEQ
                 _LTSS_RATE_SEQ += 1
                 _prev_rt = getattr(sim, "_ltss_runtime_rate_periods", None)
                 _new_rt = dict(_prev_rt) if isinstance(_prev_rt, dict) else {}
-                _new_rt[(branch_name, _p_rt)] = _LTSS_RATE_SEQ
+                _existing_seqs = _new_rt.get((branch_name, _p_rt))
+                if isinstance(_existing_seqs, tuple):
+                    _new_rt[(branch_name, _p_rt)] = _existing_seqs + (_LTSS_RATE_SEQ,)
+                elif _existing_seqs is not None:
+                    _new_rt[(branch_name, _p_rt)] = (_existing_seqs, _LTSS_RATE_SEQ)
+                else:
+                    _new_rt[(branch_name, _p_rt)] = (_LTSS_RATE_SEQ,)
                 sim._ltss_runtime_rate_periods = _new_rt
             except Exception:
                 pass

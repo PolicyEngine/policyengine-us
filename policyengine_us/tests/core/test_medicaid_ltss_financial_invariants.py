@@ -13254,3 +13254,65 @@ def test_batch15_nh_vt_hi_invariants():
         sim_nh_ax0.calculate("is_medicaid_ltss_income_eligible", "2026-08").astype(bool)
     ) == [False, False]
     del sim_nh_ax0
+
+    # 7. NH R7 P1 #1: Branch and nested branch preserve saved $0 facility-rate
+    # override even after a second parent write overwrites [0, 8000] -> [8000, 8000].
+    sim_nh_r7 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-08": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-08": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-08": 7_500.0
+                    },
+                    "medicaid_ltss_cost_of_care": {"2026-08": 8_000.0},
+                    "nh_medicaid_ltss_elects_six_month_in_and_out": {"2026-08": True},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-08": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-08": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-08": 7_500.0
+                    },
+                    "medicaid_ltss_cost_of_care": {"2026-08": 8_000.0},
+                    "nh_medicaid_ltss_elects_six_month_in_and_out": {"2026-08": True},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "NH"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "NH"}},
+            },
+        }
+    )
+    sim_nh_r7.set_input(
+        "nh_medicaid_ltss_monthly_facility_rate",
+        "2026-08",
+        np.array([0.0, 8_000.0], dtype=np.float32),
+    )
+    br_nh_r7 = sim_nh_r7.get_branch("br_nh_r7")
+    br_nh_r7_nest = br_nh_r7.get_branch("br_nh_r7_nest")
+    sim_nh_r7.set_input(
+        "nh_medicaid_ltss_monthly_facility_rate",
+        "2026-08",
+        np.array([8_000.0, 8_000.0], dtype=np.float32),
+    )
+    assert list(
+        br_nh_r7.calculate("is_medicaid_ltss_income_eligible", "2026-08").astype(bool)
+    ) == [False, True]
+    assert list(
+        br_nh_r7_nest.calculate("is_medicaid_ltss_income_eligible", "2026-08").astype(
+            bool
+        )
+    ) == [False, True]
+    assert list(
+        sim_nh_r7.calculate("is_medicaid_ltss_income_eligible", "2026-08").astype(bool)
+    ) == [True, True]
+    del br_nh_r7_nest, br_nh_r7, sim_nh_r7

@@ -2837,9 +2837,24 @@ class medicaid_ltss_financial_pathway(Variable):
                             _agg_k_has = _agg_k_has | (_ci_ov_k >= 0.0)
                         _ku = (_ru != -1.0) | (_gu_ov >= 0.0)
                         _ke = (_re != -1.0) | (_ge_ov >= 0.0)
-                        _lu = np.where(_agg_k_has, _agg_k_val, np.where(_ku, _gu, _lu))
+                        # Batch 15 R7 P1 #2: When an aggregate override and
+                        # explicit stream(s) coexist in the same month, split
+                        # the aggregate across unearned and earned instead of
+                        # collapsing both into _lu so a later month updating
+                        # one stream never double-counts earnings.
+                        _agg_u = np.where(
+                            _ke,
+                            np.maximum(_agg_k_val - _ge, 0.0),
+                            _agg_k_val,
+                        )
+                        _agg_e = np.where(
+                            _ke,
+                            np.minimum(_ge, _agg_k_val),
+                            0.0,
+                        )
+                        _lu = np.where(_agg_k_has, _agg_u, np.where(_ku, _gu, _lu))
                         _hu = _hu | _ku | _agg_k_has
-                        _le = np.where(_agg_k_has, 0.0, np.where(_ke, _ge, _le))
+                        _le = np.where(_agg_k_has, _agg_e, np.where(_ke, _ge, _le))
                         _he = _he | _ke | _agg_k_has
                     _nh_eff_gross = np.where(_hu, _lu, 0.0) + np.where(_he, _le, 0.0)
                     _nh_has_cur_agg = _agg_k_has

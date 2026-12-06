@@ -108,21 +108,17 @@ def _resolve_couple_ind_and_joint_resources64(person, period, branch_name="defau
                     dtype=bool,
                 )
                 ind_exp_sit = np.repeat(base_e, person.count // len(pids_r))
-    # If either spouse in the marital unit supplied individual resources (and
-    # the couple did NOT supply aggregate exact-cents resources), honor
-    # individual resources for BOTH spouses (preserving explicit $0 own assets).
+    # If either spouse in the marital unit supplied individual resources, honor
+    # individual resources for BOTH spouses (preserving explicit $0 own assets)
+    # even when the joint/aggregate couple total was supplied in exact cents.
     # Never let an unrelated applicant's individual resource input overwrite a
     # couple's aggregate exact-cents or explicit aggregate input, and broadcast
     # one-sided aggregate inputs symmetrically to both spouses in the couple.
     mu_has_agg_cents = np.asarray(person.marital_unit.any(has_cr_cents), dtype=bool)
     mu_has_agg_exp = np.asarray(person.marital_unit.any(cr_row_exp), dtype=bool)
-    mu_has_ind = (
-        has_ind_res
-        & (~mu_has_agg_cents)
-        & np.asarray(
-            person.marital_unit.any(ind_exp_sit | (ind_res64 > 0.0)),
-            dtype=bool,
-        )
+    mu_has_ind = has_ind_res & np.asarray(
+        person.marital_unit.any(ind_exp_sit | (ind_res64 > 0.0)),
+        dtype=bool,
     )
     joint_from_ind = np.asarray(person.marital_unit.sum(ind_res64), dtype=np.float64)
     joint_agg_cents = np.asarray(
@@ -430,14 +426,21 @@ def compute_hi_ltss_net_and_ocn64(
     else:
         bwe64 = np.maximum(_hi_recover_cents64(bwe64), 0.0)
 
-    # Pub. L. 103-286 § 1(a) & HI Approved State Plan Supplement 4 p. 122:
+    # Pub. L. 103-286 § 1(a), HAR § 17-1724.1-39(a)(1)(B), & HI Approved State
+    # Plan Supplement 4 p. 122 (conflict us-hi:medicaid-ltss-va-aid-and-attendance-countable):
     # exclude federally excluded non-income receipts (e.g. Nazi persecution
-    # payments) before the $20 disregard, while counting ordinary VA Aid &
-    # Attendance in Hawaii's 209(b) medically needy income determination.
+    # payments) and VA Housebound allowances (hi_medicaid_ltss_va_housebound_allowance_income)
+    # before the $20 disregard, while counting ordinary VA Aid & Attendance in
+    # Hawaii's 209(b) medically needy income determination.
     hi_fed_non_inc = _hi_recover_cents64(
         max_(person("medicaid_ltss_excluded_non_income", period), 0)
     )
-    gross_unearned_eff64 = np.maximum(gross_unearned64 - hi_fed_non_inc, 0.0)
+    hi_va_housebound = _hi_recover_cents64(
+        max_(person("hi_medicaid_ltss_va_housebound_allowance_income", period), 0)
+    )
+    gross_unearned_eff64 = np.maximum(
+        gross_unearned64 - hi_fed_non_inc - hi_va_housebound, 0.0
+    )
 
     # Cap IRWE and BWE per individual against that person's own monthly earned
     # income per 20 C.F.R. § 416.1112(c)(6),(8) and HAR § 17-1724.1-56(6).
@@ -487,6 +490,17 @@ def compute_hi_ltss_net_and_ocn64(
         dtype=np.float64,
     )
     cpl_any_sep_dir = np.asarray(person.marital_unit.any(direct_sep_mask), dtype=bool)
+    # Batch 15 R7 P1 #5: When a same-room couple supplies ONLY a whole-couple
+    # countable income total without separate individual income or gross
+    # streams, never evaluate separate budgets at inferred $0 income.
+    cpl_shared_only_no_sep = (
+        is_cpl & cpl_any_shared & (~cpl_any_sep_dir) & (cpl_u == 0.0) & (cpl_e == 0.0)
+    )
+    hi_net_sep64 = np.where(
+        cpl_shared_only_no_sep,
+        np.floor(np.round(cpl_shared_val, 6)),
+        hi_net_sep64,
+    )
     cpl_dir_sum = np.asarray(
         person.marital_unit.sum(
             np.where(direct_sep_mask, direct_sep_ci64, hi_net_sep_calc)
@@ -5643,26 +5657,39 @@ class is_medicaid_ltss_income_eligible(Variable):
             def _nh_is_runtime_rate_period(rh_obj, p_i):
                 cur_s = _nh_sim
                 seen_b = set()
-                br_seq = getattr(_nh_sim, "_ltss_rate_branch_seq", None)
+                # Track the tightest branch-creation sequence along the walk up
+                # to each ancestor so nested branches ignore any ancestor write
+                # made after the intervening branch forked, while preserving
+                # earlier pre-branch writes even after a later ancestor overwrite.
+                max_allowed_seq = None
                 while cur_s is not None:
                     b_c = getattr(cur_s, "branch_name", "default")
                     if b_c not in seen_b:
                         seen_b.add(b_c)
                         rt_map = getattr(cur_s, "_ltss_runtime_rate_periods", None)
                         if isinstance(rt_map, dict) and (b_c, p_i) in rt_map:
-                            write_seq = rt_map[(b_c, p_i)]
-                            # Ignore parent runtime writes made AFTER this branch
-                            # was created so parent updates never leak into
-                            # pre-existing branches.
+                            raw_seqs = rt_map[(b_c, p_i)]
+                            seq_list = (
+                                raw_seqs if isinstance(raw_seqs, tuple) else (raw_seqs,)
+                            )
+                            valid_write = (
+                                True
+                                if max_allowed_seq is None
+                                else any(ws <= max_allowed_seq for ws in seq_list)
+                            )
                             if (
-                                cur_s is not _nh_sim
-                                and br_seq is not None
-                                and write_seq > br_seq
+                                valid_write
+                                and rh_obj.get_array(p_i, branch_name=_nh_bn)
+                                is not None
                             ):
-                                cur_s = getattr(cur_s, "parent_branch", None)
-                                continue
-                            if rh_obj._get_array_from_storage(p_i, b_c) is not None:
                                 return True
+                    cur_br_seq = getattr(cur_s, "_ltss_rate_branch_seq", None)
+                    if cur_br_seq is not None:
+                        max_allowed_seq = (
+                            cur_br_seq
+                            if max_allowed_seq is None
+                            else min(max_allowed_seq, cur_br_seq)
+                        )
                     cur_s = getattr(cur_s, "parent_branch", None)
                 return False
 
@@ -5812,18 +5839,6 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                     t_coc = np.where(t_is_hosp, 0.0, t_coc_raw)
                 t_net_u = np.maximum(t_gross_ci - t_earned, 0.0)
-                if carry_income is not None:
-                    c_u, c_has_u, c_e, c_has_e = carry_income
-                    has_exp_u, has_exp_e = _nh_explicit_income_streams(tp)
-                    t_net_u = np.where((~has_exp_u) & c_has_u, c_u, t_net_u)
-                    t_earned = np.where((~has_exp_e) & c_has_e, c_e, t_earned)
-                t_blind = np.asarray(person("is_blind", tp.this_year), dtype=bool)
-                t_ebase = np.where(t_blind, 85.0, 65.0)
-                # He-W 854.15(b), 20 C.F.R. § 416.1112(c)(4)-(7), & POMS SI
-                # 00810.420: countable needs-based unearned income (such as a
-                # VA needs-based pension) does NOT consume the $20 general
-                # exclusion, so the full unused portion spills over to earned
-                # income before the $65 exclusion, IRWE, and 1/2 disregard.
                 t_nb_raw = _recover_cents(
                     max_(person("medicaid_ltss_qit_adjusted_needs_based_income", tp), 0)
                 )
@@ -5834,6 +5849,20 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                 )
                 t_nb_cnt = np.maximum(t_nb_raw - t_sl_nb, 0.0)
+                if carry_income is not None:
+                    c_u, c_has_u, c_e, c_has_e, c_nb = carry_income
+                    has_exp_u, has_exp_e = _nh_explicit_income_streams(tp)
+                    carry_u_m = (~has_exp_u) & c_has_u
+                    t_net_u = np.where(carry_u_m, c_u, t_net_u)
+                    t_nb_cnt = np.where(carry_u_m & (t_nb_raw == 0.0), c_nb, t_nb_cnt)
+                    t_earned = np.where((~has_exp_e) & c_has_e, c_e, t_earned)
+                t_blind = np.asarray(person("is_blind", tp.this_year), dtype=bool)
+                t_ebase = np.where(t_blind, 85.0, 65.0)
+                # He-W 854.15(b), 20 C.F.R. § 416.1112(c)(4)-(7), & POMS SI
+                # 00810.420: countable needs-based unearned income (such as a
+                # VA needs-based pension) does NOT consume the $20 general
+                # exclusion, so the full unused portion spills over to earned
+                # income before the $65 exclusion, IRWE, and 1/2 disregard.
                 t_non_nb_u = np.maximum(t_net_u - t_nb_cnt, 0.0)
                 t_un20 = np.where(~t_blind, np.maximum(20.0 - t_non_nb_u, 0.0), 0.0)
                 # Adopted He-W 854.02(f) & 20 C.F.R. § 416.1112(c)(6): deduct
@@ -5947,6 +5976,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                     t_is_hosp,
                     t_net_u,
                     t_earned,
+                    t_nb_cnt,
                 )
 
             (
@@ -5959,6 +5989,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                 nh_is_hosp,
                 nh_cur_u64,
                 nh_cur_earned64,
+                _,
             ) = _nh_month_vals(period, use_cur=True)
             _nh_rate_raw, _nh_rate_res = _nh_sparse_carry_rate64(period)
             nh_rate_in64 = np.where(nh_is_hosp, 0.0, _nh_rate_raw)
@@ -6002,6 +6033,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                     sd_6m = np.zeros(person.count, dtype=np.float64)
                     exp_6m = np.zeros(person.count, dtype=np.float64)
                     last_u = np.zeros(person.count, dtype=np.float64)
+                    last_nb = np.zeros(person.count, dtype=np.float64)
                     has_prior_u = np.zeros(person.count, dtype=bool)
                     last_earned = np.zeros(person.count, dtype=np.float64)
                     has_prior_e = np.zeros(person.count, dtype=bool)
@@ -6017,6 +6049,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                             _,
                             k_u,
                             k_earned,
+                            k_nb_cnt,
                         ) = _nh_month_vals(
                             kp,
                             use_cur=(kp == period),
@@ -6025,10 +6058,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 has_prior_u,
                                 last_earned,
                                 has_prior_e,
+                                last_nb,
                             ),
                         )
                         k_has_u, k_has_e = _nh_explicit_income_streams(kp)
                         last_u = np.where(k_has_u, k_u, last_u)
+                        last_nb = np.where(k_has_u, k_nb_cnt, last_nb)
                         has_prior_u = has_prior_u | k_has_u
                         last_earned = np.where(k_has_e, k_earned, last_earned)
                         has_prior_e = has_prior_e | k_has_e

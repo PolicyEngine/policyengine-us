@@ -23268,4 +23268,33 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11810
   state: ruled
-  note: Hawaii's approved 209(b) State Plan (HI-19-0001 p. 11 SSI default; pp. 17-18 209(b) exceptions with no BWE rule) leaves federal statutory post-halving BWE order (42 U.S.C. sections 1382a(b)(4)(A), 1396a(r)(2)(A); 20 C.F.R. section 416.1112(c)(8), capped per blind spouse at that spouse's own post-halving earned income) governing over Haw. Code R. section 17-1724.1-56(6)-(7).
+  note: CMS-approved SPA VT-24-0010 pp. 51-52 elects federal SSI methodologies for Vermont MABD medically needy coverage without any less-restrictive exception expanding the $20 general exclusion to needs-based income; 42 U.S.C. section 1382a(b)(2)(A) and 20 C.F.R. section 416.1124(c)(12) therefore govern over literal 13-001-005 Code Vt. R. section 29.13(b)(4) wording.
+- id: us-hi:medicaid-ltss-va-aid-and-attendance-countable
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Hawaii 209(b) institutional medically needy budgeting, is an ordinary Veterans Affairs Aid and Attendance allowance countable income under CMS-approved State Plan Attachment 2.6-A Supplement 4 p. 122, or excluded under Haw. Code R. section 17-1724.1-39(a)(1)(B) and 20 C.F.R. section 416.1103(b)(1)?
+  sources:
+  - kind: plan
+    citation: Hawaii Approved Medicaid State Plan Attachment 2.6-A Supplement 4 p. 122 (Rev. 06/2026; 209(b) exception counting VA Aid and Attendance while leaving VA Housebound exempt)
+    url: https://medquest.hawaii.gov/api/media/file/Attachment_2_Rev.%2006.2026je06.30.26.pdf#page=122
+  - kind: regulation
+    citation: Haw. Code R. section 17-1724.1-39(a)(1)(B) (exempting VA Aid and Attendance and Housebound allowances)
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1724.1-INCOME-FOR-MAGI-EXCEPTED-Final-10-31-16-1.pdf#page=18
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(f) (section 209(b) authority for more-restrictive approved State Plan income standards)
+    url: https://uscode.house.gov/us/usc/119-136/t42/s1396a/
+  readings:
+    statute: Under 42 U.S.C. section 1396a(f), Hawaii's CMS-approved 209(b) State Plan Attachment 2.6-A Supplement 4 p. 122 authorizes counting ordinary VA Aid and Attendance allowances in Hawaii's medically needy income determination while leaving VA Housebound allowances excluded.
+    other: Haw. Code R. section 17-1724.1-39(a)(1)(B) expressly exempts both VA Aid and Attendance and VA Housebound allowances from countable income.
+  example: A Hawaii institutional medically needy applicant with $2,000 gross unearned income including $300 ordinary VA Aid and Attendance has a $1,511 monthly spenddown ($2,000 - $20 - $469; fails at $1,300 care) under the approved 209(b) State Plan, whereas Haw. Code R. section 17-1724.1-39(a)(1)(B) would exclude the $300 and yield a $1,211 spenddown (passing at $1,300 care); VA Housebound allowances remain excluded via hi_medicaid_ltss_va_housebound_allowance_income.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/hi_medicaid_ltss_va_housebound_allowance_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11810
+  state: ruled
+  note: Approved 209(b) State Plan Attachment 2.6-A Supplement 4 p. 122 (authorized under 42 U.S.C. section 1396a(f)) governs for ordinary VA Aid and Attendance (countable in Hawaii), while VA Housebound allowances remain excluded under Haw. Code R. section 17-1724.1-39(a)(1)(B) via hi_medicaid_ltss_va_housebound_allowance_income.
