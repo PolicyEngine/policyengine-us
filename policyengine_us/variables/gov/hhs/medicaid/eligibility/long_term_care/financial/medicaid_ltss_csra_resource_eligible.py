@@ -396,6 +396,55 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 )
                 b4_csra_exact_mask = is_batch4_state
                 csra_u64 = np.where(is_batch4_state, csra_ref64, csra_u64)
+        if np.any((~is_batch4_state) & has_community_spouse):
+            sim_cur_o = getattr(person, "simulation", None)
+            csra_h_o = person.get_holder("medicaid_ltss_csra")
+            csra_bn_o = getattr(sim_cur_o, "branch_name", "default")
+            csra_dir_o = csra_h_o is not None and period in csra_h_o.get_input_periods(
+                branch_name=csra_bn_o
+            )
+            csra_ref_o = False
+            if sim_cur_o is not None and not csra_dir_o:
+                from policyengine_us.system import system as _baseline_system_o
+
+                _cv_o = sim_cur_o.tax_benefit_system.variables.get("medicaid_ltss_csra")
+                _bv_o = _baseline_system_o.variables.get("medicaid_ltss_csra")
+                if _cv_o is None or _bv_o is None:
+                    csra_ref_o = True
+                else:
+                    _cfn_o = _cv_o.get_formula(period)
+                    _bfn_o = _bv_o.get_formula(period)
+                    csra_ref_o = (
+                        getattr(_cv_o, "is_neutralized", False)
+                        or getattr(_cv_o, "is_deleted", False)
+                        or getattr(_cv_o, "adds", None) is not None
+                        or getattr(_cv_o, "subtracts", None) is not None
+                        or getattr(_cv_o, "defined_for", None) is not None
+                        or (
+                            _cfn_o is not _bfn_o
+                            and (
+                                _cfn_o is None
+                                or _bfn_o is None
+                                or getattr(_cfn_o, "__code__", None)
+                                != getattr(_bfn_o, "__code__", None)
+                            )
+                        )
+                    )
+            if not csra_dir_o and not csra_ref_o:
+                fed_csra_max64 = float(p.federal.csra.maximum)
+                fed_csra_min64 = float(p.federal.csra.minimum)
+                at_fed_max = (~is_batch4_state) & (
+                    csra_f32 == np.float32(fed_csra_max64)
+                )
+                at_fed_min = (~is_batch4_state) & (
+                    csra_f32 == np.float32(fed_csra_min64)
+                )
+                csra_u64 = np.where(
+                    at_fed_max,
+                    fed_csra_max64,
+                    np.where(at_fed_min, fed_csra_min64, csra_u64),
+                )
+                b4_csra_exact_mask = b4_csra_exact_mask | at_fed_max | at_fed_min
         raw_tn_declined_f32 = np.asarray(
             person("tn_medicaid_ltss_declined_csrma", period), dtype=np.float32
         )
@@ -1152,10 +1201,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         oh_solely_owned = person(
             "oh_medicaid_ltss_solely_owned_countable_resources", period
         )
+        b4_refusal_res64 = where(
+            has_res_cents,
+            resources_cents / 100.0,
+            exact_ind_resources64,
+        )
         refusal_tested_resources = where(
             (state == states.OH) & (oh_solely_owned >= 0),
             _recover_cents(oh_solely_owned),
-            where(is_batch4_state, exact_ind_resources64, resources64),
+            where(is_batch4_state, b4_refusal_res64, resources64),
         )
         # Under 42 USC 1396r-5(c)(2)(B), only combined resources exceeding the
         # statutory CSRA computed under § (f)(2)(A) are attributable to the
@@ -1223,7 +1277,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     "nm_medicaid_ltss_pre_sept_30_1989_institutionalization",
                     period,
                 )
-        csra_initial64 = where(is_batch4_state, csra_u64, csra64)
+        csra_initial64 = where(is_batch4_state | b4_csra_exact_mask, csra_u64, csra64)
         initial_limit64 = csra_initial64 + resource_limit64
         ordinary_initial_eligible = np.where(
             nm_pre_mcca,

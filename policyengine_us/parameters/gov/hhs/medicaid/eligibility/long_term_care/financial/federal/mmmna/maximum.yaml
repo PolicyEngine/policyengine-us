@@ -1,6 +1,43 @@
 description: The Department of Health and Human Services limits the community spouse monthly maintenance needs allowance to this amount under the Medicaid long-term services and supports program.
 values:
-  2026-01-01: 4_066.5
+  1989-09-30: 1_500
+  1990-01-01: 1_565.11
+  1991-01-01: 1_661.52
+  1992-01-01: 1_717.86
+  1993-01-01: 1_769.2
+  1994-01-01: 1_816.78
+  1995-01-01: 1_870.62
+  1996-01-01: 1_918.2
+  1997-01-01: 1_975.79
+  1998-01-01: 2_018.36
+  1999-01-01: 2_048.41
+  2000-01-01: 2_102.25
+  2001-01-01: 2_174.87
+  2002-01-01: 2_232.47
+  2003-01-01: 2_266.28
+  2004-01-01: 2_318.86
+  2005-01-01: 2_377.71
+  2006-01-01: 2_489.15
+  2007-01-01: 2_540.48
+  2008-01-01: 2_610.48
+  2009-01-01: 2_739.35
+  2010-01-01: 2_704.12
+  2011-01-01: 2_735.05
+  2012-01-01: 2_840.85
+  2013-01-01: 2_897.42
+  2014-01-01: 2_931.75
+  2015-01-01: 2_980.35
+  2016-01-01: 2_979.28
+  2017-01-01: 3_022.89
+  2018-01-01: 3_090.39
+  2019-01-01: 3_160.76
+  2020-01-01: 3_214.85
+  2021-01-01: 3_258.93
+  2022-01-01: 3_434.6
+  2023-01-01: 3_716.29
+  2024-01-01: 3_853.79
+  2025-01-01: 3_947.84
+  2026-01-01: 4_066.78
   2027-01-01: 4_218.78
 
 metadata:
@@ -8,9 +45,9 @@ metadata:
   period: month
   label: Federal maximum Medicaid LTSS monthly maintenance needs allowance
   reference:
-    - title: Updated 2026 SSI and Spousal Impoverishment Standards, CMCS Informational Bulletin, April 27, 2026
-      href: https://www.medicaid.gov/sites/default/files/2026-04/cib04272026.pdf#page=2
+    - title: 42 USC 1396r-5(d)(3)(C) and (g) - Cap on minimum monthly maintenance needs allowance and direct CPI-U indexing (initial $1,500 cap eff. September 30, 1989)
+      href: https://www.law.cornell.edu/uscode/text/42/1396r-5#d_3
+    - title: BLS | CPI-U, U.S. city average, all items, not seasonally adjusted (CUUR0000SA0)
+      href: https://data.bls.gov/timeseries/CUUR0000SA0
     - title: 2027 SSI and Spousal Impoverishment Standards, CMCS Informational Bulletin, November 24, 2026
       href: https://www.medicaid.gov/federal-policy-guidance/downloads/cib11242026.pdf#page=3
-    - title: 42 USC 1396r-5(d)(3)(C) and (g) - Cap on minimum monthly maintenance needs allowance and indexing
-      href: https://www.law.cornell.edu/uscode/text/42/1396r-5#d_3

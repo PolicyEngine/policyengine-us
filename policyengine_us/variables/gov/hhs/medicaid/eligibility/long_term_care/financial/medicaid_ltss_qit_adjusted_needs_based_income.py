@@ -46,7 +46,12 @@ class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
         state = person.household("state_code", period)
         states = state.possible_values
         batch3_state = (
-            (state == states.GA) | (state == states.IN) | (state == states.ID)
+            (state == states.GA)
+            | (state == states.IN)
+            | (state == states.ID)
+            | (state == states.AZ)
+            | (state == states.TN)
+            | (state == states.NM)
         )
         branch_name = getattr(person.simulation, "branch_name", "default")
 

@@ -20702,27 +20702,29 @@ candidates:
 - id: us:medicaid-ltss-historical-csra-cpi-u-vs-cms-cib
   program: medicaid-ltss
   years:
-    from: 2010
+    from: 1990
     type: calendar
-  question: For spousal impoverishment standards indexed under 42 U.S.C. section 1396r-5(g) in years where September BLS CPI-U indexing diverges from CMS Informational Bulletins (2010, 2011, 2016, 2020, 2023, 2027), do the direct statutory BLS September CPI-U formula values ($25,716/$128,580 in 2020; $29,736/$148,680 in 2023; $33,750.25/$168,751.25 CSRA and $4,218.78 MMMNA maximum in 2027 from 336.940 / 119.8 without extra-statutory 0.1% intermediate rounding) or CMS's published bulletin figures ($25,728/$128,640 in 2020; $29,724/$148,620 in 2023; $33,744/$168,720 CSRA and $4,218.00 MMMNA maximum in 2027) govern?
+  question: For federal spousal impoverishment standards indexed under 42 U.S.C. section 1396r-5(g) for service years after 1989 (including 2020, 2026, and 2027), do the direct statutory BLS September-to-September CPI-U formula values without extra-statutory 0.1% intermediate percentage rounding ($25,718.76/$128,593.82/$3,214.85 in 2020; $32,534.22/$162,671.12/$4,066.78 in 2026; $33,750.25/$168,751.25/$4,218.78 in 2027) or CMS Informational Bulletin figures applying 0.1% intermediate rounding ($25,728/$128,640/$3,216.00 in 2020; $32,532/$162,660/$4,066.50 in 2026; $33,744/$168,720/$4,218.00 in 2027) govern?
   sources:
   - kind: statute
-    citation: 42 U.S.C. section 1396r-5(g) (indexing CSRA minimum/maximum and MMMNA maximum by CPI-U percentage increase from Sept. 1988 to Sept. of preceding year)
+    citation: 42 U.S.C. section 1396r-5(g) (indexing CSRA minimum/maximum and MMMNA maximum by direct BLS CPI-U percentage increase from Sept. 1988 to Sept. of preceding year without intermediate rounding)
     url: https://uscode.house.gov/us/usc/119-120/t42/s1396r-5/
   - kind: guidance
-    citation: CMS Informational Bulletins, SSI and Spousal Impoverishment Standards (June 24, 2020, p. 2; November 24, 2026, p. 3)
+    citation: CMS Informational Bulletins, SSI and Spousal Impoverishment Standards (June 24, 2020, p. 2; April 27, 2026, p. 2; November 24, 2026, p. 3)
     url: https://www.medicaid.gov/federal-policy-guidance/downloads/cib11242026.pdf#page=3
   readings:
-    statute: 42 U.S.C. section 1396r-5(g) increases the $12,000 minimum CSRA, $60,000 maximum CSRA, and $1,500 maximum MMMNA by the exact percentage increase in BLS CPI-U (CUUR0000SA0) between September 1988 (119.8) and September of the preceding year without extra-statutory intermediate percentage rounding; for 2027 (Sept. 2026 CPI-U 336.940 / 119.8 = 2.8125208681...), direct application yields $33,750.25 minimum CSRA, $168,751.25 maximum CSRA, and $4,218.78 maximum MMMNA (and in historical years 2010, 2011, 2016, 2020, 2023 yields $21,636/$108,180, $21,876/$109,380, $23,832/$119,160, $25,716/$128,580, and $29,736/$148,680).
-    other: CMS Informational Bulletins round the cumulative CPI-U increase to 0.1% (and published 181.2% for 2027 despite 181.252...%), yielding $21,912/$109,560 (2010-2011), $23,844/$119,220 (2016), $25,728/$128,640 (2020), $29,724/$148,620 (2023), and in 2027 $33,744.00/$168,720.00 CSRA and $4,218.00 MMMNA maximum.
-  example: For a January 2027 initial institutional spouse in Arizona, Tennessee, or New Mexico with a $400,000 onset snapshot and $170,730 combined countable resources ($2,000 own + $168,730 community spouse), direct 42 U.S.C. section 1396r-5(g) yields a $168,751.25 CSRA cap (limit $170,751.25 -> eligible, while $170,760 fails) and $4,218.78 maximum MMMNA, whereas CMS's November 24, 2026 bulletin yields $168,720 (limit $170,720 -> $170,730 ineligible) and $4,218.00 maximum MMMNA; similarly, for a continuing 2020 onset with a $300,000 snapshot, statute yields $128,580 vs CMS $128,640.
+    statute: 42 U.S.C. section 1396r-5(g) increases the $12,000 minimum CSRA, $60,000 maximum CSRA, and $1,500 maximum MMMNA by the exact BLS CPI-U (CUUR0000SA0) ratio between September 1988 (119.8) and September of the preceding year without extra-statutory intermediate percentage rounding; rounding final dollar amounts to cents yields $25,718.76/$128,593.82/$3,214.85 in 2020 (256.759 / 119.8), $32,534.22/$162,671.12/$4,066.78 in 2026 (324.800 / 119.8), and $33,750.25/$168,751.25/$4,218.78 in 2027 (336.940 / 119.8), and the same direct unrounded ratio applies to projected years 2028+.
+    other: CMS Informational Bulletins round the cumulative CPI-U percentage increase to one-tenth of a percentage point (0.1%) before multiplying statutory bases (and published 181.2% for 2027 despite 181.252...%), yielding $25,728/$128,640/$3,216.00 (2020), $32,532/$162,660/$4,066.50 (2026), and $33,744.00/$168,720.00/$4,218.00 (2027).
+  example: For a 2026 initial couple in Arizona, Tennessee, or New Mexico with a $400,000 onset snapshot and $164,665 combined countable resources ($2,000 own + $162,665 community spouse), direct 42 U.S.C. section 1396r-5(g) yields a $162,671.12 CSRA cap (limit $164,671.12 -> eligible, while $164,675 fails), whereas CMS's 0.1%-rounded bulletin yields $162,660 (limit $164,660 -> ineligible); similarly, in 2027 direct statute yields $33,750.25/$168,751.25/$4,218.78 vs CMS $33,744/$168,720/$4,218.00, and in 2020 direct statute yields $25,718.76/$128,593.82 vs CMS $25,728/$128,640.
   pe_us:
     follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/federal/csra/minimum.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/federal/csra/maximum.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/federal/mmmna/maximum.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/federal/indexing/percentage_rounding_interval.yaml
+    - policyengine_us/parameters/uprating_extensions.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11754
   state: ruled
-  note: Direct statutory 42 U.S.C. section 1396r-5(g) CPI-U indexing from September 1988 (336.940 / 119.8 -> $33,750.25/$168,751.25 CSRA and $4,218.78 MMMNA maximum in 2027, without extra-statutory 0.1% intermediate rounding) governs over CMS CIB $33,744/$168,720/$4,218.00; 2024-2026 match CMS identically.
+  note: Direct statutory 42 U.S.C. section 1396r-5(g) BLS September CPI-U indexing from September 1988 (119.8) without extra-statutory 0.1% intermediate percentage rounding governs uniformly across all post-1989 service years (1990-2027+, including 2020 $25,718.76/$128,593.82, 2026 $32,534.22/$162,671.12/$4,066.78, and 2027 $33,750.25/$168,751.25/$4,218.78) over CMS Informational Bulletins' 0.1%-rounded schedules.

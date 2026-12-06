@@ -361,12 +361,42 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     direct_dividend_override = _has_direct_input(
         "medicaid_ltss_dividend_income", period
     ) or not _is_unmodified_baseline("medicaid_ltss_dividend_income", period)
-    used_annual_earned = (
-        person("medicaid_ltss_reported_gross_earned_income", period) == -1
-    ) & (not direct_earned_override)
-    used_annual_unearned = (
-        person("medicaid_ltss_reported_gross_unearned_income", period) == -1
-    ) & (not direct_unearned_override)
+
+    def _b4_month_scoped_reported(var_name, raw_values):
+        sim = getattr(person, "simulation", None)
+        if sim is not None:
+            v_obj = sim.tax_benefit_system.variables.get(var_name)
+            if v_obj is not None and (
+                v_obj.get_formula(period) is not None
+                or getattr(v_obj, "adds", None) is not None
+                or getattr(v_obj, "subtracts", None) is not None
+            ):
+                return raw_values
+        holder = person.get_holder(var_name) if sim is not None else None
+        input_periods = (
+            holder.get_input_periods(branch_name=branch_name)
+            if holder is not None
+            else ()
+        )
+        if period in input_periods or period.this_year in input_periods:
+            return raw_values
+        b4_mask = (state == states.AZ) | (state == states.TN) | (state == states.NM)
+        return where(
+            b4_mask, np.full_like(raw_values, -1.0, dtype=np.float64), raw_values
+        )
+
+    reported_earned_eff = _b4_month_scoped_reported(
+        "medicaid_ltss_reported_gross_earned_income",
+        person("medicaid_ltss_reported_gross_earned_income", period),
+    )
+    reported_unearned_eff = _b4_month_scoped_reported(
+        "medicaid_ltss_reported_gross_unearned_income",
+        person("medicaid_ltss_reported_gross_unearned_income", period),
+    )
+    used_annual_earned = (reported_earned_eff == -1) & (not direct_earned_override)
+    used_annual_unearned = (reported_unearned_eff == -1) & (
+        not direct_unearned_override
+    )
 
     ssi_u_obj = tbs_vars.get("ssi_unearned_income")
 
@@ -894,14 +924,14 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     )
     used_annual_interest = (
         (person("medicaid_ltss_reported_interest_income", period) == -1)
-        & (person("medicaid_ltss_reported_gross_unearned_income", period) == -1)
+        & (reported_unearned_eff == -1)
         & (not direct_interest_override)
         & (not direct_unearned_override)
         & (~ssi_u_opaque_row)
     )
     used_annual_dividend = (
         (person("medicaid_ltss_reported_dividend_income", period) == -1)
-        & (person("medicaid_ltss_reported_gross_unearned_income", period) == -1)
+        & (reported_unearned_eff == -1)
         & (not direct_dividend_override)
         & (not direct_unearned_override)
         & (~ssi_u_opaque_row)
@@ -1021,13 +1051,11 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     )
     f64_annual_state = (state != states.DE) & (state != states.AZ)
     in_used_annual_earned = (
-        f64_annual_state
-        & (person("medicaid_ltss_reported_gross_earned_income", period) == -1)
-        & (not in_direct_earned_override)
+        f64_annual_state & (reported_earned_eff == -1) & (not in_direct_earned_override)
     )
     in_used_annual_unearned = (
         f64_annual_state
-        & (person("medicaid_ltss_reported_gross_unearned_income", period) == -1)
+        & (reported_unearned_eff == -1)
         & (not in_direct_unearned_override)
     )
     batch3_state = (state == states.GA) | (state == states.IN) | (state == states.ID)
@@ -1400,7 +1428,10 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         )
         hospital_no_qit = (
             (state == states.TN)
-            & person("medicaid_ltss_is_hospital_inpatient", period)
+            & _month_scoped_batch3(
+                "medicaid_ltss_is_hospital_inpatient",
+                person("medicaid_ltss_is_hospital_inpatient", period),
+            )
             & (~is_temp_hosp_from_ltss_facility)
         )
         e_no_qit = (
@@ -1570,7 +1601,10 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             | person("or_medicaid_ltss_income_trust_invalid", period)
             | (
                 (state == states.TN)
-                & person("medicaid_ltss_is_hospital_inpatient", period)
+                & _month_scoped_batch3(
+                    "medicaid_ltss_is_hospital_inpatient",
+                    person("medicaid_ltss_is_hospital_inpatient", period),
+                )
                 & (~is_temp_hosp_from_ltss_u)
             )
             | (state == states.WA)
@@ -1685,15 +1719,23 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             np.maximum(
                 _recover_cents_az(
                     max_(
-                        person("medicaid_ltss_earned_income_deposited_to_qit", period),
+                        _month_scoped_batch3(
+                            "medicaid_ltss_earned_income_deposited_to_qit",
+                            person(
+                                "medicaid_ltss_earned_income_deposited_to_qit", period
+                            ),
+                        ),
                         0,
                     )
                 )
                 - _recover_cents_az(
                     max_(
-                        person(
+                        _month_scoped_batch3(
                             "medicaid_ltss_exempt_earned_income_deposited_to_qit",
-                            period,
+                            person(
+                                "medicaid_ltss_exempt_earned_income_deposited_to_qit",
+                                period,
+                            ),
                         ),
                         0,
                     )
@@ -1947,17 +1989,23 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             np.maximum(
                 _recover_cents_az(
                     max_(
-                        person(
-                            "medicaid_ltss_unearned_income_deposited_to_qit", period
+                        _month_scoped_batch3(
+                            "medicaid_ltss_unearned_income_deposited_to_qit",
+                            person(
+                                "medicaid_ltss_unearned_income_deposited_to_qit", period
+                            ),
                         ),
                         0,
                     )
                 )
                 - _recover_cents_az(
                     max_(
-                        person(
+                        _month_scoped_batch3(
                             "medicaid_ltss_exempt_unearned_income_deposited_to_qit",
-                            period,
+                            person(
+                                "medicaid_ltss_exempt_unearned_income_deposited_to_qit",
+                                period,
+                            ),
                         ),
                         0,
                     )

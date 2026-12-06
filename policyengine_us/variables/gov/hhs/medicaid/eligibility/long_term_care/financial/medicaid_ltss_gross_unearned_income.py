@@ -40,6 +40,38 @@ class medicaid_ltss_gross_unearned_income(Variable):
         reported = _recover_cents(
             person("medicaid_ltss_reported_gross_unearned_income", period)
         )
+        state_u = person.household("state_code", period)
+        states_u = state_u.possible_values
+        batch4_state_u = (
+            (state_u == states_u.AZ)
+            | (state_u == states_u.TN)
+            | (state_u == states_u.NM)
+        )
+        sim_u = getattr(person, "simulation", None)
+        bn_u = (
+            getattr(sim_u, "branch_name", "default") if sim_u is not None else "default"
+        )
+        rep_u_v = (
+            sim_u.tax_benefit_system.variables.get(
+                "medicaid_ltss_reported_gross_unearned_income"
+            )
+            if sim_u is not None
+            else None
+        )
+        rep_u_reformed = rep_u_v is not None and (
+            rep_u_v.get_formula(period) is not None
+            or getattr(rep_u_v, "adds", None) is not None
+            or getattr(rep_u_v, "subtracts", None) is not None
+        )
+        if not rep_u_reformed and sim_u is not None:
+            rep_u_h = person.get_holder("medicaid_ltss_reported_gross_unearned_income")
+            rep_u_in = (
+                rep_u_h.get_input_periods(branch_name=bn_u)
+                if rep_u_h is not None
+                else ()
+            )
+            if period not in rep_u_in and period.this_year not in rep_u_in:
+                reported = where(batch4_state_u, -1.0, reported)
         use_annual = reported == -1
         if not use_annual.any():
             return np.maximum(reported, 0.0)

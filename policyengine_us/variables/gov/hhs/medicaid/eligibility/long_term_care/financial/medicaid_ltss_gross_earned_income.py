@@ -37,12 +37,40 @@ class medicaid_ltss_gross_earned_income(Variable):
         reported = _recover_cents(
             person("medicaid_ltss_reported_gross_earned_income", period)
         )
+        state = person.household("state_code", period)
+        states = state.possible_values
+        batch4_state = (
+            (state == states.AZ) | (state == states.TN) | (state == states.NM)
+        )
+        sim_e = getattr(person, "simulation", None)
+        bn_e = (
+            getattr(sim_e, "branch_name", "default") if sim_e is not None else "default"
+        )
+        rep_e_v = (
+            sim_e.tax_benefit_system.variables.get(
+                "medicaid_ltss_reported_gross_earned_income"
+            )
+            if sim_e is not None
+            else None
+        )
+        rep_e_reformed = rep_e_v is not None and (
+            rep_e_v.get_formula(period) is not None
+            or getattr(rep_e_v, "adds", None) is not None
+            or getattr(rep_e_v, "subtracts", None) is not None
+        )
+        if not rep_e_reformed and sim_e is not None:
+            rep_e_h = person.get_holder("medicaid_ltss_reported_gross_earned_income")
+            rep_e_in = (
+                rep_e_h.get_input_periods(branch_name=bn_e)
+                if rep_e_h is not None
+                else ()
+            )
+            if period not in rep_e_in and period.this_year not in rep_e_in:
+                reported = where(batch4_state, -1.0, reported)
         use_annual = reported == -1
         if not use_annual.any():
             return np.maximum(reported, 0.0)
         year = period.this_year
-        state = person.household("state_code", period)
-        states = state.possible_values
         batch3_nese_state = (
             (state == states.GA)
             | (state == states.IN)
