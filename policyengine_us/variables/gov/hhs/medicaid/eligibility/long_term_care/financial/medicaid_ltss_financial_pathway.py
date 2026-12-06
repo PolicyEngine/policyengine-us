@@ -874,12 +874,22 @@ class medicaid_ltss_financial_pathway(Variable):
             )
             & person("wy_medicaid_ltss_imd_continuing_from_before_age_21", period)
         )
+        # Batch 8 R49 P2 #5: Under 42 U.S.C. § 1396d(h)(1)(C) and Wyoming's
+        # full-month ABD election (WY State Plan Att. 2.6-A p. 41), a patient
+        # who attains age 21 mid-month (or on the last day of the prior month
+        # for a 1st-of-month birthday) still has qualifying under-21 service
+        # days during that month even if discharged before turning 21
+        # (continuation=False).
+        wy_imd_under_21_partial_month = (_pa_eff_age == 21) & (
+            _wy_day1_prev_mo | _wy_attains_mid_month
+        )
         wy_state_hosp_imd_bar = (
             (state == states.WY)
             & person("wy_medicaid_ltss_is_state_hospital_inpatient", period)
             & (_pa_eff_age >= 21)
             & (_pa_eff_age < 65)
             & (~wy_imd_age_21_continuation)
+            & (~wy_imd_under_21_partial_month)
         )
         wy_institutional_category = (
             (state == states.WY) & aged_blind_disabled & (~wy_state_hosp_imd_bar)

@@ -7918,3 +7918,177 @@
       2026-08: [true, true, false, false, false]
       2026-09: [false, true, false, false, false]
       2026-10: [false, false, false, false, false]
+
+- name: Batch 8 Round-48/49 VA under-19 student disregard (is_ssi_disabled + aggregate is_ssi_aged_blind_disabled), federal student age-22 boundary, federal SSI under-19 cap exhaustion, and PA replay boundaries
+  input:
+    people:
+      va_r48_18_ssi_dis_pass:
+        age: {2026: 18}
+        is_ssi_disabled: {2026: true}
+        is_full_time_college_student: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        va_medicaid_ltss_locality_group: {2026-07: GROUP_I}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 5_000}
+      va_r49_18_agg_abd_pass:
+        # Round-49 P2 #3: Aggregate is_ssi_aged_blind_disabled=True at age 18 gets full VA under-19 disregard.
+        age: {2026: 18}
+        is_ssi_aged_blind_disabled: {2026: true}
+        is_full_time_college_student: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        va_medicaid_ltss_locality_group: {2026-07: GROUP_I}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 5_000}
+      va_r48_aug2_pass_aug_fail_sep:
+        birth_year: {2026: 2004}
+        social_security_birth_month: {2026: 8}
+        social_security_birth_day: {2026: 2}
+        is_ssi_disabled: {2026: true}
+        medicaid_ltss_is_ssi_regularly_attending_student: {2026-08: true, 2026-09: true}
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1, 2026-09: 1}
+        va_medicaid_ltss_locality_group: {2026-08: GROUP_I, 2026-09: GROUP_I}
+        medicaid_ltss_reported_gross_earned_income: {2026-08: 3_000, 2026-09: 3_000}
+        medicaid_ltss_cost_of_care: {2026-08: 500, 2026-09: 500}
+      va_r48_aug1_fail_both:
+        birth_year: {2026: 2004}
+        social_security_birth_month: {2026: 8}
+        social_security_birth_day: {2026: 1}
+        is_ssi_disabled: {2026: true}
+        medicaid_ltss_is_ssi_regularly_attending_student: {2026-08: true, 2026-09: true}
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1, 2026-09: 1}
+        va_medicaid_ltss_locality_group: {2026-08: GROUP_I, 2026-09: GROUP_I}
+        medicaid_ltss_reported_gross_earned_income: {2026-08: 3_000, 2026-09: 3_000}
+        medicaid_ltss_cost_of_care: {2026-08: 500, 2026-09: 500}
+      va_r49_turns19_jul1_fed_ssi_cap_used_fail:
+        # Round-49 P2 #4: Turns 19 on July 1, used full $9,730 federal SSI student exclusion Jan-May
+        # (explicit monthly ssi > 0) -> no second $2,410 exclusion in July ($3,000 wages, $500 care -> $957.50 > $421.94 -> FAIL).
+        birth_year: {2026: 2007}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 1}
+        is_ssi_disabled: {2026: true}
+        ssi: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100}
+        medicaid_ltss_is_ssi_regularly_attending_student:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-07: true
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        va_medicaid_ltss_locality_group: {2026-07: GROUP_I}
+        medicaid_ltss_reported_gross_earned_income:
+          2026-01: 2_410
+          2026-02: 2_410
+          2026-03: 2_410
+          2026-04: 2_410
+          2026-05: 100
+          2026-07: 3_000
+        medicaid_ltss_cost_of_care: {2026-07: 500}
+      pa_r49_jan2027_reeval_feb_same_app_pass:
+        # Round-49 P2 #1: Jan 2027 filing (Nov-Apr budget, $400 Oct bill -> $2,480 <= $2,550)
+        # reevaluated in Feb 2027 (app_offset=1, start_offset=3) stays eligible without phantom replay.
+        age: {2026: 75, 2027: 75}
+        is_ssi_aged_blind_disabled: {2026: true, 2027: true}
+        medicaid_ltss_setting:
+          2026-10: INSTITUTIONAL
+          2026-11: INSTITUTIONAL
+          2026-12: INSTITUTIONAL
+          2027-01: INSTITUTIONAL
+          2027-02: INSTITUTIONAL
+        medicaid_ltss_waiver:
+          2026-10: NONE
+          2026-11: NONE
+          2026-12: NONE
+          2027-01: NONE
+          2027-02: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size:
+          2026-10: 1
+          2026-11: 1
+          2026-12: 1
+          2027-01: 1
+          2027-02: 1
+        pa_medicaid_ltss_mno_application_month_offset: {2027-01: 0, 2027-02: 1}
+        pa_medicaid_ltss_mno_budget_start_offset: {2027-01: 2, 2027-02: 3}
+        medicaid_ltss_reported_gross_unearned_income:
+          2026-11: 3_500
+          2026-12: 3_500
+          2027-01: 3_500
+          2027-02: 3_500
+        medicaid_ltss_cost_of_care:
+          2026-11: 3_000
+          2026-12: 3_000
+          2027-01: 3_000
+          2027-02: 3_000
+        medicaid_ltss_medically_needy_expenses: {2026-10: 400}
+      pa_r49_aug_jan_replay_includes_jan_bill_oct_fail:
+        # Round-49 P2 #2: Aug-Jan budget qualifies at $2,460 using $400 Jul + $440 Jan bills;
+        # Oct filing (Jul-Dec) cannot reuse the July $400 bill and fails at $2,880 > $2,550.
+        age: {2026: 75, 2027: 75}
+        is_ssi_aged_blind_disabled: {2026: true, 2027: true}
+        medicaid_ltss_setting:
+          2026-07: INSTITUTIONAL
+          2026-08: INSTITUTIONAL
+          2026-10: INSTITUTIONAL
+          2027-01: INSTITUTIONAL
+        medicaid_ltss_waiver:
+          2026-07: NONE
+          2026-08: NONE
+          2026-10: NONE
+          2027-01: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size:
+          2026-07: 1
+          2026-08: 1
+          2026-10: 1
+          2027-01: 1
+        medicaid_ltss_countable_resources: {2026-07: 5_000, 2026-08: 2_000, 2026-10: 2_000}
+        pa_medicaid_ltss_mno_application_month_offset: {2026-08: 0, 2026-10: 0}
+        pa_medicaid_ltss_mno_budget_start_offset: {2026-08: 0, 2026-10: 3}
+        medicaid_ltss_reported_gross_unearned_income:
+          2026-07: 3_500
+          2026-08: 3_500
+          2026-10: 3_500
+          2027-01: 3_500
+        medicaid_ltss_cost_of_care:
+          2026-07: 3_000
+          2026-08: 2_930
+          2026-10: 3_000
+          2027-01: 2_930
+        medicaid_ltss_medically_needy_expenses: {2026-07: 400, 2027-01: 440}
+    marital_units:
+      m1: {members: [va_r48_18_ssi_dis_pass]}
+      m2: {members: [va_r49_18_agg_abd_pass]}
+      m3: {members: [va_r48_aug2_pass_aug_fail_sep]}
+      m4: {members: [va_r48_aug1_fail_both]}
+      m5: {members: [va_r49_turns19_jul1_fed_ssi_cap_used_fail]}
+      m6: {members: [pa_r49_jan2027_reeval_feb_same_app_pass]}
+      m7: {members: [pa_r49_aug_jan_replay_includes_jan_bill_oct_fail]}
+    households:
+      h_va:
+        members:
+          - va_r48_18_ssi_dis_pass
+          - va_r49_18_agg_abd_pass
+          - va_r48_aug2_pass_aug_fail_sep
+          - va_r48_aug1_fail_both
+          - va_r49_turns19_jul1_fed_ssi_cap_used_fail
+        state_code: {2026: VA}
+      h_pa:
+        members:
+          - pa_r49_jan2027_reeval_feb_same_app_pass
+          - pa_r49_aug_jan_replay_includes_jan_bill_oct_fail
+        state_code: {2026: PA, 2027: PA}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-07: [true, true, false, false, false, false, false]
+      2026-08: [false, false, true, false, false, false, true]
+      2026-09: [false, false, false, false, false, false, false]
+      2026-10: [false, false, false, false, false, true, false]
+      2027-01: [false, false, false, false, false, true, false]
+      2027-02: [false, false, false, false, false, true, false]

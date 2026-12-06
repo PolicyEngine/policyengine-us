@@ -2071,6 +2071,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                     person("is_blind", tp_yr)
                     | person("meets_ssi_disability_criteria", tp_yr)
                     | person("is_ssi_disabled", tp_yr)
+                    | (person("is_ssi_aged_blind_disabled", tp_yr) & (cur_stu_age < 65))
                 )
                 # Approved SPA VA-24-0004 (ABD medically needy § C, p. 50) &
                 # VA DMAS M0310.105: Virginia's state under-19 full earned-income
@@ -2152,12 +2153,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                         prev_in_elig = prev_in_elig | (
                             ~prev_elig_exp & prev_reg_exp & prev_reg
                         )
+                        prev_fed_ssi = np.zeros(person.count, dtype=bool)
                         if prev_p in ssi_input_ps:
-                            prev_in_elig = prev_in_elig | (person("ssi", prev_p) > 0)
+                            prev_fed_ssi = person("ssi", prev_p) > 0
                         elif prev_p.this_year in ssi_input_ps:
-                            prev_in_elig = prev_in_elig | (
-                                person("ssi", prev_p.this_year) > 0
-                            )
+                            prev_fed_ssi = person("ssi", prev_p.this_year) > 0
+                        prev_in_elig = prev_in_elig | prev_fed_ssi
                         if (
                             in_budget_mask is not None
                             and budget_start_period is not None
@@ -2174,10 +2175,20 @@ class is_medicaid_ltss_income_eligible(Variable):
                             & prev_in_elig
                         )
                         prev_att = np.where(prev_reg_exp, prev_reg, prev_reg | prev_ft)
+                        # Batch 8 R49 P2 #4: Earlier Virginia under-19 months
+                        # skip the federal $9,730 annual student cap ONLY when
+                        # they were Virginia Medicaid-only months (using VA's
+                        # separate state under-19 disregard). Documented
+                        # federal SSI months (explicit ssi > 0) consume the
+                        # annual federal SSI student cap under POMS SI 00820.510
+                        # even when the student was under 19.
+                        prev_va_state_under19 = (
+                            (st_t == st_vals.VA) & (prev_va_age < 19) & (~prev_fed_ssi)
+                        )
                         prev_qual = (
                             is_stu_bd
                             & (prev_stu_age < stu_p.age_limit)
-                            & (~((st_t == st_vals.VA) & (prev_va_age < 19)))
+                            & (~prev_va_state_under19)
                             & prev_att
                             & prev_in_elig
                         )
@@ -3094,6 +3105,18 @@ class is_medicaid_ltss_income_eligible(Variable):
                         _win_prem_rem = [val.copy() for _, val in _win_prem_list]
                         _win_nc_rem = [val.copy() for _, val in _win_noncov_list]
                         _win_exp_rem = [val.copy() for _, val in _win_exp_list]
+                        _tracked_prem_ps = {p for p, _ in _pre_prem_candidates} | {
+                            p for p, _ in _win_prem_list
+                        }
+                        _tracked_nc_ps = {p for p, _ in _pre_noncov_candidates} | {
+                            p for p, _ in _win_noncov_list
+                        }
+                        _tracked_exp_ps = {p for p, _ in _pre_candidates} | {
+                            p for p, _ in _win_exp_list
+                        }
+                        _ext_prem_rem_map = {}
+                        _ext_nc_rem_map = {}
+                        _ext_exp_rem_map = {}
                         _all_pre_ps = (
                             [p for p, _ in _pre_candidates]
                             + [p for p, _ in _pre_noncov_candidates]
@@ -3335,16 +3358,17 @@ class is_medicaid_ltss_income_eligible(Variable):
                             }:
                                 _q_row_m = _q_is_start & (_q_lens == _q_len)
                                 _q_end_p = _q_p.offset(_q_len, "month")
-                                # Batch 8 R44 P2 #2 / R45 P2 #3: when the
-                                # current month declares a fresh application
-                                # (_raw_app_off == 0) OR when _q_p ==
-                                # win_start_period (distinct earlier filing
-                                # sharing the same budget start month), require
-                                # a strictly earlier prior Medicaid application
-                                # filed before the current budget's application
-                                # month (_cur_app_ord_pa) whose budget started
-                                # at _q_p.
-                                if _q_same_start or np.any(_raw_app_off == 0):
+                                # Batch 8 R44 P2 #2 / R45 P2 #3 / R49 P2 #1:
+                                # Whenever the current application month is
+                                # declared (_raw_app_off >= 0, including
+                                # reevaluations at offset >= 1) OR when
+                                # _q_p == win_start_period (distinct earlier
+                                # filing sharing the same budget start month),
+                                # require a strictly earlier prior Medicaid
+                                # application filed before the current budget's
+                                # application month (_cur_app_ord_pa) whose
+                                # budget started at _q_p.
+                                if _q_same_start or np.any(_raw_app_off >= 0):
                                     _q_had_prior_app = np.zeros(
                                         person.count, dtype=bool
                                     )
@@ -3423,7 +3447,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                                         _q_row_m = _q_row_m & _q_had_prior_app
                                     else:
                                         _q_row_m = _q_row_m & (
-                                            (_raw_app_off != 0) | _q_had_prior_app
+                                            (_raw_app_off < 0) | _q_had_prior_app
                                         )
                                 if not np.any(_q_row_m):
                                     continue
@@ -3692,7 +3716,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     _in_cut_p = _q_row_m & (_pp_ord >= _q_cut_ord)
                                     if np.any(_in_cut_p):
                                         _q_elig_prem.append(
-                                            (_pre_prem_rem, _pi_idx, _in_cut_p)
+                                            (
+                                                _pp_ord,
+                                                _pre_prem_rem,
+                                                _pi_idx,
+                                                _in_cut_p,
+                                            )
                                         )
                                         _q_tot_incurred = _q_tot_incurred + np.where(
                                             _in_cut_p, _pre_prem_rem[_pi_idx], 0.0
@@ -3708,7 +3737,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                                         _win_prem_rem[_wi_idx] > 0.0
                                     ):
                                         _q_elig_prem.append(
-                                            (_win_prem_rem, _wi_idx, _in_cut_wp)
+                                            (
+                                                _wp_ord,
+                                                _win_prem_rem,
+                                                _wi_idx,
+                                                _in_cut_wp,
+                                            )
                                         )
                                         _q_tot_incurred = _q_tot_incurred + np.where(
                                             _in_cut_wp, _win_prem_rem[_wi_idx], 0.0
@@ -3724,7 +3758,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     _in_cut_n = _q_row_m & (_np_ord >= _q_cut_ord)
                                     if np.any(_in_cut_n):
                                         _q_elig_nc.append(
-                                            (_pre_nc_rem, _ni_idx, _in_cut_n)
+                                            (_np_ord, _pre_nc_rem, _ni_idx, _in_cut_n)
                                         )
                                         _q_tot_incurred = _q_tot_incurred + np.where(
                                             _in_cut_n, _pre_nc_rem[_ni_idx], 0.0
@@ -3740,7 +3774,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                                         _win_nc_rem[_wn_idx] > 0.0
                                     ):
                                         _q_elig_nc.append(
-                                            (_win_nc_rem, _wn_idx, _in_cut_wn)
+                                            (_wnp_ord, _win_nc_rem, _wn_idx, _in_cut_wn)
                                         )
                                         _q_tot_incurred = _q_tot_incurred + np.where(
                                             _in_cut_wn, _win_nc_rem[_wn_idx], 0.0
@@ -3754,7 +3788,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     _in_cut_i = _q_row_m & (_cp_ord >= _q_cut_ord)
                                     if np.any(_in_cut_i):
                                         _q_elig_incurred.append(
-                                            (_pre_rem, _ci_idx, _in_cut_i)
+                                            (_cp_ord, _pre_rem, _ci_idx, _in_cut_i)
                                         )
                                         _q_tot_incurred = _q_tot_incurred + np.where(
                                             _in_cut_i, _pre_rem[_ci_idx], 0.0
@@ -3770,11 +3804,154 @@ class is_medicaid_ltss_income_eligible(Variable):
                                         _win_exp_rem[_we_idx] > 0.0
                                     ):
                                         _q_elig_incurred.append(
-                                            (_win_exp_rem, _we_idx, _in_cut_we)
+                                            (
+                                                _wep_ord,
+                                                _win_exp_rem,
+                                                _we_idx,
+                                                _in_cut_we,
+                                            )
                                         )
                                         _q_tot_incurred = _q_tot_incurred + np.where(
                                             _in_cut_we, _win_exp_rem[_we_idx], 0.0
                                         )
+                                # Batch 8 R49 P2 #2: Include expenses from any
+                                # month in the replayed prior budget's own
+                                # pre-budget or in-window history that falls
+                                # outside the current budget's tracked lists
+                                # (e.g. a January bill in an Aug-Jan budget
+                                # replayed during a Jul-Dec Oct filing).
+                                _q_hist_months = [
+                                    _q_p.offset(-_qo, "month")
+                                    for _qo in range(3, 0, -1)
+                                ] + [_q_p.offset(_qk, "month") for _qk in range(_q_len)]
+                                for _xh_p in _q_hist_months:
+                                    _xh_ord = _xh_p.start.year * 12 + (
+                                        _xh_p.start.month - 1
+                                    )
+                                    if _xh_ord >= _q_end_ord:
+                                        continue
+                                    _in_cut_xh = _q_row_m & (_xh_ord >= _q_cut_ord)
+                                    if not np.any(_in_cut_xh):
+                                        continue
+                                    if _xh_p not in _tracked_prem_ps:
+                                        if _xh_p not in _ext_prem_rem_map:
+                                            _ext_prem_rem_map[_xh_p] = _recover_cents(
+                                                max_(
+                                                    person(
+                                                        "pa_medicaid_ltss_mno_health_insurance_premiums",
+                                                        _xh_p,
+                                                    ),
+                                                    0,
+                                                )
+                                            )
+                                        if np.any(_ext_prem_rem_map[_xh_p] > 0.0):
+                                            _q_elig_prem.append(
+                                                (
+                                                    _xh_ord,
+                                                    _ext_prem_rem_map,
+                                                    _xh_p,
+                                                    _in_cut_xh,
+                                                )
+                                            )
+                                            _q_tot_incurred = (
+                                                _q_tot_incurred
+                                                + np.where(
+                                                    _in_cut_xh,
+                                                    _ext_prem_rem_map[_xh_p],
+                                                    0.0,
+                                                )
+                                            )
+                                    if _xh_p not in _tracked_nc_ps:
+                                        if _xh_p not in _ext_nc_rem_map:
+                                            _ext_nc_rem_map[_xh_p] = _recover_cents(
+                                                max_(
+                                                    person(
+                                                        "pa_medicaid_ltss_mno_noncovered_medical_expenses",
+                                                        _xh_p,
+                                                    ),
+                                                    0,
+                                                )
+                                            )
+                                        if np.any(_ext_nc_rem_map[_xh_p] > 0.0):
+                                            _q_elig_nc.append(
+                                                (
+                                                    _xh_ord,
+                                                    _ext_nc_rem_map,
+                                                    _xh_p,
+                                                    _in_cut_xh,
+                                                )
+                                            )
+                                            _q_tot_incurred = (
+                                                _q_tot_incurred
+                                                + np.where(
+                                                    _in_cut_xh,
+                                                    _ext_nc_rem_map[_xh_p],
+                                                    0.0,
+                                                )
+                                            )
+                                    if _xh_p not in _tracked_exp_ps:
+                                        if _xh_p not in _ext_exp_rem_map:
+                                            if _xh_p in _pa_exp_in_ps:
+                                                _xh_exp_m = _pa_row_explicit_for_period(
+                                                    "medicaid_ltss_medically_needy_expenses",
+                                                    _pa_exp_h,
+                                                    _xh_p,
+                                                )
+                                            elif (
+                                                pa_tbs is not None
+                                                and _is_var_reformed(
+                                                    pa_tbs,
+                                                    "medicaid_ltss_medically_needy_expenses",
+                                                    period_obj=_xh_p,
+                                                )
+                                            ) or any(
+                                                _ep.contains(_xh_p)
+                                                for _ep in _pa_exp_in_ps
+                                            ):
+                                                _xh_exp_m = np.ones(
+                                                    person.count, dtype=bool
+                                                )
+                                            else:
+                                                _xh_exp_m = np.zeros(
+                                                    person.count, dtype=bool
+                                                )
+                                            _ext_exp_rem_map[_xh_p] = np.where(
+                                                _xh_exp_m,
+                                                _with_residual64(
+                                                    max_(
+                                                        person(
+                                                            "medicaid_ltss_medically_needy_expenses",
+                                                            _xh_p,
+                                                        ),
+                                                        0,
+                                                    ),
+                                                    person(
+                                                        "medicaid_ltss_medically_needy_expenses_precision_residual",
+                                                        _xh_p,
+                                                    ),
+                                                ),
+                                                0.0,
+                                            )
+                                        if np.any(_ext_exp_rem_map[_xh_p] > 0.0):
+                                            _q_elig_incurred.append(
+                                                (
+                                                    _xh_ord,
+                                                    _ext_exp_rem_map,
+                                                    _xh_p,
+                                                    _in_cut_xh,
+                                                )
+                                            )
+                                            _q_tot_incurred = (
+                                                _q_tot_incurred
+                                                + np.where(
+                                                    _in_cut_xh,
+                                                    _ext_exp_rem_map[_xh_p],
+                                                    0.0,
+                                                )
+                                            )
+                                _q_elig_prem.sort(key=lambda _t: _t[0])
+                                _q_elig_nc.sort(key=lambda _t: _t[0])
+                                _q_elig_incurred.sort(key=lambda _t: _t[0])
                                 _q_qual = _q_row_m & (
                                     np.round(
                                         np.maximum(
@@ -3796,7 +3973,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                                         0.0,
                                     )
                                     # Priority 1: § 181.14(e)(1) health insurance premiums
-                                    for _rem_lst, _b_idx, _in_cut_b in _q_elig_prem:
+                                    for _, _rem_lst, _b_idx, _in_cut_b in _q_elig_prem:
                                         _use_mask_b = _q_qual & _in_cut_b
                                         _used_b = np.where(
                                             _use_mask_b,
@@ -3808,7 +3985,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                                             _q_rem_need - _used_b, 0.0
                                         )
                                     # Priority 2: § 181.14(e)(4) non-covered medical services
-                                    for _rem_lst, _b_idx, _in_cut_b in _q_elig_nc:
+                                    for _, _rem_lst, _b_idx, _in_cut_b in _q_elig_nc:
                                         _use_mask_b = _q_qual & _in_cut_b
                                         _used_b = np.where(
                                             _use_mask_b,
@@ -3820,7 +3997,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                                             _q_rem_need - _used_b, 0.0
                                         )
                                     # Priority 3: § 181.14(e)(5)-(6) covered medical services
-                                    for _rem_lst, _b_idx, _in_cut_b in _q_elig_incurred:
+                                    for (
+                                        _,
+                                        _rem_lst,
+                                        _b_idx,
+                                        _in_cut_b,
+                                    ) in _q_elig_incurred:
                                         _use_mask_b = _q_qual & _in_cut_b
                                         _used_b = np.where(
                                             _use_mask_b,

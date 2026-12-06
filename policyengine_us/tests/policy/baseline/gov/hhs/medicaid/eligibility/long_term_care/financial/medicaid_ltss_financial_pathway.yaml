@@ -2140,3 +2140,57 @@
     medicaid_ltss_financial_pathway:
       2026-11: [UNMODELED, UNMODELED, SPECIAL_INCOME, UNMODELED, UNMODELED]
       2026-12: [SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED, UNMODELED]
+
+- name: Batch 8 Round-48/49 WY State Hospital mid-month age-22 continuation and under-21 partial-month qualifying days
+  input:
+    people:
+      wy_jul15_2004_age22_cont:
+        # Born July 15, 2004 (turns 22 mid-month July 2026): qualifying days July 1-13 -> SPECIAL_INCOME July, UNMODELED Aug.
+        birth_year: {2026: 2004}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 15}
+        is_ssi_disabled: {2026: true}
+        wy_medicaid_ltss_is_state_hospital_inpatient: {2026-07: true, 2026-08: true}
+        wy_medicaid_ltss_imd_continuing_from_before_age_21: {2026-07: true, 2026-08: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+      wy_jul1_2004_age22_cont:
+        # Born July 1, 2004 (attains 22 June 30 under SSA day-before rule): SPECIAL_INCOME June, UNMODELED July.
+        birth_year: {2026: 2004}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 1}
+        is_ssi_disabled: {2026: true}
+        wy_medicaid_ltss_is_state_hospital_inpatient: {2026-06: true, 2026-07: true}
+        wy_medicaid_ltss_imd_continuing_from_before_age_21: {2026-06: true, 2026-07: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+      wy_jul15_2005_under21_partial_month_no_cont:
+        # Round-49 P2 #5: Born July 15, 2005, treated June 1 - July 12 (continuation=False):
+        # July still has qualifying under-21 service days -> SPECIAL_INCOME July, UNMODELED Aug.
+        birth_year: {2026: 2005}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 15}
+        is_ssi_disabled: {2026: true}
+        wy_medicaid_ltss_is_state_hospital_inpatient: {2026-06: true, 2026-07: true, 2026-08: true}
+        wy_medicaid_ltss_imd_continuing_from_before_age_21: {2026-06: false, 2026-07: false, 2026-08: false}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1, 2026-08: 1}
+    marital_units:
+      m1: {members: [wy_jul15_2004_age22_cont]}
+      m2: {members: [wy_jul1_2004_age22_cont]}
+      m3: {members: [wy_jul15_2005_under21_partial_month_no_cont]}
+    households:
+      h_wy:
+        members:
+          - wy_jul15_2004_age22_cont
+          - wy_jul1_2004_age22_cont
+          - wy_jul15_2005_under21_partial_month_no_cont
+        state_code: {2026: WY}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-06: [UNMODELED, SPECIAL_INCOME, SPECIAL_INCOME]
+      2026-07: [SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME]
+      2026-08: [UNMODELED, UNMODELED, UNMODELED]
