@@ -23301,3 +23301,34 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11810
   state: ruled
   note: Approved 209(b) State Plan Attachment 2.6-A Supplement 4 p. 122 (authorized under 42 U.S.C. section 1396a(f)) governs for ordinary VA Aid and Attendance (countable in Hawaii), while VA Housebound allowances remain excluded under Haw. Code R. section 17-1724.1-39(a)(1)(B) via hi_medicaid_ltss_va_housebound_allowance_income.
+- id: us-hi:medicaid-ltss-needs-based-income-general-exclusion
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Hawaii institutional ABD budgeting under CMS-approved SPA HI-19-0001, is the $20 SSI general income exclusion restricted to non-needs-based unearned income under 42 U.S.C. section 1382a(b)(2)(A) and 20 C.F.R. section 416.1124(c)(12), or deducted from needs-based unearned income under the unqualified text of Haw. Code R. section 17-1724.1-56(3)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1382a(b)(2)(A) (federal SSI $20 general income exclusion applies only to income not based on need)
+    url: https://uscode.house.gov/us/usc/119-136/t42/s1382a/
+  - kind: plan
+    citation: CMS-Approved Hawaii SPA HI-19-0001 pp. 11, 17-18 (elects federal SSI methodologies with no less-restrictive exception extending the $20 general exclusion to needs-based income)
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/HI/HI-19-0001.pdf#page=11
+  - kind: regulation
+    citation: 20 C.F.R. section 416.1124(c)(12) (SSI $20 general exclusion does not apply to income based on need)
+    url: https://www.ssa.gov/OP_Home/cfr20/416/416-1124.htm
+  - kind: regulation
+    citation: Haw. Code R. section 17-1724.1-56(3) (directs subtracting $20 from unearned income without reciting the federal needs-based exclusion bar)
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1724.1-INCOME-FOR-MAGI-EXCEPTED-Final-10-31-16-1.pdf#page=37
+  readings:
+    statute: CMS-approved SPA HI-19-0001 p. 11 elects federal SSI income methodologies as the baseline and lists no 42 U.S.C. section 1396a(r)(2) less-restrictive exception granting the $20 general exclusion against needs-based income; 42 U.S.C. section 1382a(b)(2)(A) and 20 C.F.R. section 416.1124(c)(12) therefore bar the $20 exclusion against countable needs-based unearned income.
+    other: Haw. Code R. section 17-1724.1-56(3) lists a $20 deduction from unearned income without stating the federal needs-based restriction.
+  example: A single Hawaii institutional aged applicant with $1,540 countable needs-based unearned income has $1,540 net income under federal SSI methodology (> $1,530 OCN -> INSTITUTIONAL_MEDICALLY_NEEDY / FAIL without care offset), whereas deducting $20 from needs-based income would yield $1,520 (<= $1,530 OCN -> SPECIAL_INCOME / PASS).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11810
+  state: ruled
+  note: CMS-approved SPA HI-19-0001 elects federal SSI methodologies without a less-restrictive needs-based $20 general-exclusion exception, so 42 U.S.C. section 1382a(b)(2)(A) and 20 C.F.R. section 416.1124(c)(12) govern over the unqualified wording of Haw. Code R. section 17-1724.1-56(3).

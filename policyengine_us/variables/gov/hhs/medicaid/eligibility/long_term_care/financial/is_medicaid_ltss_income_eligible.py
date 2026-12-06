@@ -113,6 +113,42 @@ def _resolve_couple_ind_and_joint_resources64(person, period, branch_name="defau
                     dtype=bool,
                 )
                 ind_exp_sit = np.tile(base_e, person.count // len(pids_r))
+            # Batch 15 R10 P1 #7: Also recognize axes that sweep
+            # medicaid_ltss_individual_countable_resources directly (e.g.
+            # min=0, max=1, count=2, index=0) using Core's exact slice
+            # mask[ax_idx::len(pids_r)] = True so $0 axis cells stay explicit.
+            axes_r = sit_r.get("axes") if isinstance(sit_r, dict) else None
+            if isinstance(axes_r, (list, tuple)):
+                import operator as _op_vt_hi
+                from policyengine_core import periods as _pe_vt_hi
+
+                _n_base_r = len(pids_r)
+                for _dim_r in axes_r:
+                    if not isinstance(_dim_r, (list, tuple)):
+                        continue
+                    for _ax_r in _dim_r:
+                        if not isinstance(_ax_r, dict):
+                            continue
+                        if (
+                            str(_ax_r.get("name", ""))
+                            != "medicaid_ltss_individual_countable_resources"
+                        ):
+                            continue
+                        _ax_p_r = _ax_r.get("period")
+                        if _ax_p_r is not None:
+                            try:
+                                _ax_p_obj = _pe_vt_hi.period(str(_ax_p_r))
+                                if _ax_p_obj != period and not _ax_p_obj.contains(
+                                    period
+                                ):
+                                    continue
+                            except Exception:
+                                pass
+                        try:
+                            _ax_idx_r = _op_vt_hi.index(_ax_r.get("index", 0))
+                        except TypeError:
+                            _ax_idx_r = 0
+                        ind_exp_sit[_ax_idx_r::_n_base_r] = True
     # If either spouse in the marital unit supplied individual resources, honor
     # individual resources for the reporting spouse (preserving explicit $0 own
     # assets); if the other spouse omitted individual resources while an
@@ -503,7 +539,16 @@ def compute_hi_ltss_net_and_ocn64(
         "medicaid_ltss_state_local_needs_based_assistance_precision_residual",
         "medicaid_ltss_state_local_needs_based_assistance_explicit_marker",
     )
-    hi_u_base64 = np.maximum(gross_unearned64 - hi_fed_non_inc - hi_va_housebound, 0.0)
+    # Batch 15 R10 P1 #9 (42 C.F.R. § 435.121(f); SPA HI-19-0001 p. 20):
+    # Exclude identified SSI cash benefits (medicaid_ltss_ssi_income) from
+    # countable unearned income alongside federal non-income exclusions and VA
+    # Housebound allowances before applying Hawaii's $20 general exclusion.
+    hi_ssi_inc = _hi_recover_cents64(
+        max_(person("medicaid_ltss_ssi_income", period), 0)
+    )
+    hi_u_base64 = np.maximum(
+        gross_unearned64 - hi_fed_non_inc - hi_va_housebound - hi_ssi_inc, 0.0
+    )
     hi_sl_nb = np.minimum(hi_sl_nb_raw, hi_u_base64)
     gross_unearned_eff64 = np.maximum(hi_u_base64 - hi_sl_nb, 0.0)
     hi_nb_raw = _hi_recover_cents64(
@@ -688,10 +733,35 @@ def compute_hi_ltss_net_and_ocn64(
         hi_ssi_cash = hi_ssi_cash | (person("ssi", period) > 0)
     if period.this_year in hi_ssi_in_ps:
         hi_ssi_cash = hi_ssi_cash | (person("ssi", period.this_year) > 0)
+    hi_ssi_elig_h = (
+        person.get_holder("is_ssi_eligible")
+        if hi_sim is not None
+        and "is_ssi_eligible" in hi_sim.tax_benefit_system.variables
+        else None
+    )
+    hi_ssi_elig_in_ps = (
+        set(hi_ssi_elig_h.get_input_periods(branch_name=hi_bn))
+        & set(hi_ssi_elig_h.get_known_periods(branch_name=hi_bn))
+        if hi_ssi_elig_h is not None
+        else set()
+    )
+    hi_explicit_ssi_elig = np.zeros(person.count, dtype=bool)
+    if period in hi_ssi_elig_in_ps:
+        hi_explicit_ssi_elig = hi_explicit_ssi_elig | np.asarray(
+            person("is_ssi_eligible", period), dtype=bool
+        )
+    if period.this_year in hi_ssi_elig_in_ps:
+        hi_explicit_ssi_elig = hi_explicit_ssi_elig | np.asarray(
+            person("is_ssi_eligible", period.this_year), dtype=bool
+        )
+    # HAR § 17-1719-11.1(a)(1) (Batch 15 R10 P1 #8): Mandatory Categorically
+    # Needy covers aged, blind, or disabled applicants receiving OR eligible
+    # for SSI/SSP.
     hi_is_ssi_recip = (
         receives_ssi_for_period(person, period, branch_name=hi_bn)
         | (person("medicaid_ltss_ssi_income", period) > 0)
         | hi_ssi_cash
+        | hi_explicit_ssi_elig
     )
     hi_ssi_fbr_ind = float(parameters(period).gov.ssa.ssi.amount.individual)
     hi_ssi_fbr_cpl = float(parameters(period).gov.ssa.ssi.amount.couple)
@@ -1046,7 +1116,7 @@ def compute_vt_couple_budgets64(person, period, parameters, include_mmmna=True):
         cpl_same_agg & ind_ov_mask,
         ind_ov64,
         np.where(
-            cpl_same_agg & vt_has_rep_stream,
+            cpl_same_agg & vt_row_has_own_inc,
             vt_u_base + gross_e64,
             np.where(
                 cpl_same_agg & (~vt_row_has_own_inc),
@@ -1131,10 +1201,12 @@ def compute_vt_couple_budgets64(person, period, parameters, include_mmmna=True):
     vt_cur_infreq_e_cand = _hi_recover_cents64(
         max_(person("medicaid_ltss_infrequent_or_irregular_earned_income", period), 0)
     )
-    vt_infreq_u_i = np.minimum(
-        np.minimum(vt_cur_infreq_u_cand, vt_u_after_sl),
-        np.maximum(vt_infreq_u_cap - vt_qu_used, 0.0),
-    )
+    # Batch 15 R10 P1 #5 (CMS-approved SPA VT-24-0010 p. 52, 42 U.S.C.
+    # § 1396a(r)(2)): Vermont's approved less-restrictive methodology excludes
+    # infrequent/irregular cash contributions or gifts IN FULL (no federal $60
+    # quarterly cap), while infrequent/irregular earned income keeps the
+    # federal quarterly $30 cap.
+    vt_infreq_u_i = np.minimum(vt_cur_infreq_u_cand, vt_u_after_sl)
     vt_infreq_e_i = np.minimum(
         np.minimum(vt_cur_infreq_e_cand, gross_e64),
         np.maximum(vt_infreq_e_cap - vt_qe_used, 0.0),
@@ -1213,7 +1285,7 @@ def compute_vt_couple_budgets64(person, period, parameters, include_mmmna=True):
         cpl_same_agg & ind_ov_mask,
         ind_ov64,
         np.where(
-            cpl_same_agg & vt_has_rep_stream,
+            cpl_same_agg & vt_row_has_own_inc,
             u_rem_i + e_rem_i,
             np.where(
                 cpl_same_agg & (~vt_row_has_own_inc),
@@ -1227,17 +1299,15 @@ def compute_vt_couple_budgets64(person, period, parameters, include_mmmna=True):
         ),
     )
 
-    # Couple MN net income (ONE general exclusion, ONE earned exclusion, ONE
-    # quarterly infrequent/irregular cap, sum of own-capped IRWE before halving,
-    # sum of own-capped BWE after halving):
+    # Couple MN net income (ONE general exclusion, ONE earned exclusion, full
+    # VT SPA VT-24-0010 p. 52 infrequent/irregular cash-gift exclusion, ONE
+    # quarterly earned infrequent/irregular cap, sum of own-capped IRWE before
+    # halving, sum of own-capped BWE after halving):
     cpl_u_raw = np.asarray(person.marital_unit.sum(vt_u_after_sl), dtype=np.float64)
     cpl_e_raw = np.asarray(person.marital_unit.sum(gross_e64), dtype=np.float64)
     cpl_infreq_u = np.minimum(
-        np.minimum(
-            np.asarray(person.marital_unit.sum(vt_cur_infreq_u_cand), dtype=np.float64),
-            cpl_u_raw,
-        ),
-        np.maximum(vt_infreq_u_cap - vt_cqu_used, 0.0),
+        np.asarray(person.marital_unit.sum(vt_cur_infreq_u_cand), dtype=np.float64),
+        cpl_u_raw,
     )
     cpl_infreq_e = np.minimum(
         np.minimum(
@@ -6185,16 +6255,30 @@ class is_medicaid_ltss_income_eligible(Variable):
                     person("is_full_time_student", tp.this_year), dtype=bool
                 )
                 t_stu_att = np.where(t_reg_stu_exp, t_reg_stu, t_reg_stu | t_ft_stu)
+                # Batch 15 R10 P1 #3 (He-W 854.15(b)-(d)): The SSI student
+                # earned-income exclusion applies to APTD (disabled) applicants;
+                # blind-only ANB applicants receive the He-W 854.15(c)-(d)
+                # $85 + 1/2 disregard absent an approved employment plan.
                 t_stu_elig = (
-                    t_stu_att
-                    & (t_age_nh < float(t_stu_p.age_limit))
-                    & (t_blind | t_dis_nh)
+                    t_stu_att & (t_age_nh < float(t_stu_p.age_limit)) & t_dis_nh
                 )
                 t_stu_excl = np.zeros(person.count, dtype=np.float64)
                 if np.any(t_stu_elig):
                     nh_stu_mo = float(t_stu_p.amount)
                     nh_stu_cap = float(t_stu_p.cap)
                     nh_stu_used = np.zeros(person.count, dtype=np.float64)
+                    _nh_ssi_h = (
+                        person.get_holder("ssi")
+                        if _nh_sim is not None
+                        and "ssi" in _nh_sim.tax_benefit_system.variables
+                        else None
+                    )
+                    _nh_ssi_in_ps = (
+                        set(_nh_ssi_h.get_input_periods(branch_name=_nh_bn))
+                        & set(_nh_ssi_h.get_known_periods(branch_name=_nh_bn))
+                        if _nh_ssi_h is not None
+                        else set()
+                    )
                     for prev_m in range(1, tp.start.month):
                         prev_p = tp.offset(prev_m - tp.start.month, "month")
                         p_reg = np.asarray(
@@ -6219,16 +6303,35 @@ class is_medicaid_ltss_income_eligible(Variable):
                         p_age, _ = compute_ltss_month_age(
                             person, prev_p, branch_name=_nh_bn
                         )
+                        # Batch 15 R10 P1 #4 (SSA POMS SI 00820.510): Track
+                        # prior-month annual student exclusion usage whenever
+                        # prior SSI receipt OR the auxiliary prior-month
+                        # student-exclusion flag is present.
+                        p_ssi_cash = np.zeros(person.count, dtype=bool)
+                        if prev_p in _nh_ssi_in_ps:
+                            p_ssi_cash = p_ssi_cash | (person("ssi", prev_p) > 0)
+                        if prev_p.this_year in _nh_ssi_in_ps:
+                            p_ssi_cash = p_ssi_cash | (
+                                person("ssi", prev_p.this_year) > 0
+                            )
+                        p_prior_ssi = (
+                            receives_ssi_for_period(person, prev_p, branch_name=_nh_bn)
+                            | (person("medicaid_ltss_ssi_income", prev_p) > 0)
+                            | p_ssi_cash
+                        )
                         p_ok = (
                             t_stu_elig
                             & p_att
                             & (p_age < float(t_stu_p.age_limit))
-                            & np.asarray(
-                                person(
-                                    "medicaid_ltss_prior_month_student_exclusion_eligible",
-                                    prev_p,
-                                ),
-                                dtype=bool,
+                            & (
+                                p_prior_ssi
+                                | np.asarray(
+                                    person(
+                                        "medicaid_ltss_prior_month_student_exclusion_eligible",
+                                        prev_p,
+                                    ),
+                                    dtype=bool,
+                                )
                             )
                         )
                         p_e = _recover_cents(

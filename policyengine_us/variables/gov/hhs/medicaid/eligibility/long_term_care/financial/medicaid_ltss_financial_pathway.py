@@ -2672,14 +2672,18 @@ class medicaid_ltss_financial_pathway(Variable):
         # .1320; ABD 013), and North Dakota (N.D. Admin. Code §§ 75-02-02.1-38.1,
         # -40, -41.1) have no 300% special income cap; all modeled institutional
         # applicants route directly to INSTITUTIONAL_MEDICALLY_NEEDY.
-        # Hawaii OCN (100% HI FPL, HAR § 17-1719-11.1(a)(3), HAR §§ 17-1724.1-53,
-        # -56(6)-(8), 42 U.S.C. §§ 1382a(b)(4)(A) & 1396a(r)(2)(A), HI-19-0001 p. 12):
-        # aged >= 65 (in the eligibility month) or disabled (NOT blind-only)
-        # applicants whose whole-dollar floored net income is <= the OCN standard
-        # ($1,500 Jan 1-12 / $1,530 eff. Jan 13, 2026 ind; $2,027 / $2,075 couple,
-        # using the more advantageous of joint vs. separate treatment for same-room
-        # couples) qualify under Optional Categorically Needy (SPECIAL_INCOME) with
-        # zero spenddown, while over-OCN or blind-only applicants route to
+        # Hawaii Mandatory Categorically Needy (HAR § 17-1719-11.1(a)(1)) &
+        # Optional Categorically Needy (100% HI FPL, HAR § 17-1719-11.1(a)(3),
+        # HAR §§ 17-1724.1-53, -56(6)-(8), 42 U.S.C. §§ 1382a(b)(4)(A) &
+        # 1396a(r)(2)(A), HI-19-0001 pp. 12, 20): aged >= 65 (in the
+        # eligibility month) or disabled applicants whose whole-dollar floored
+        # net income is <= the OCN standard ($1,500 Jan 1-12 / $1,530 eff. Jan
+        # 13, 2026 ind; $2,027 / $2,075 couple, using the more advantageous of
+        # joint vs. separate treatment for same-room couples), AND aged, blind,
+        # or disabled individuals receiving or eligible for SSI/SSP whose net
+        # income (excluding SSI cash per 42 C.F.R. § 435.121(f)) is <= the SSI
+        # FBR, qualify under Categorically Needy (SPECIAL_INCOME) with zero
+        # spenddown; over-standard or non-SSI blind-only applicants route to
         # INSTITUTIONAL_MEDICALLY_NEEDY.
         hi_ocn_qualifies_pw = np.zeros(person.count, dtype=bool)
         if np.any((state == states.HI) & institutional):
@@ -2744,8 +2748,11 @@ class medicaid_ltss_financial_pathway(Variable):
                     _nh_ws = period.offset(-_nh_ov, "month")
                     _lu = np.zeros(person.count, dtype=np.float64)
                     _hu = np.zeros(person.count, dtype=bool)
+                    _hu_exp = np.zeros(person.count, dtype=bool)
+                    _lu_is_agg = np.zeros(person.count, dtype=bool)
                     _le = np.zeros(person.count, dtype=np.float64)
                     _he = np.zeros(person.count, dtype=bool)
+                    _he_exp = np.zeros(person.count, dtype=bool)
                     _nh_sim_pw = getattr(person, "simulation", None)
                     _nh_bn_pw = getattr(_nh_sim_pw, "branch_name", "default")
 
@@ -2906,8 +2913,15 @@ class medicaid_ltss_financial_pathway(Variable):
                                 _agg_k_val,
                             )
                             _agg_k_has = _agg_k_has | (_ci_ov_k >= 0.0)
-                        _ku = (_ru != -1.0) | (_gu_ov >= 0.0) | (_gu > 0.0)
-                        _ke = (_re != -1.0) | (_ge_ov >= 0.0) | (_ge > 0.0)
+                        # Batch 15 R10 P1 #1: Distinguish explicit monthly
+                        # reported/override streams from passive/annual
+                        # fallbacks so an earlier explicit monthly wage or
+                        # unearned report is never overwritten by the annual
+                        # fallback when a peer updates the later month.
+                        _ku_exp = (_ru != -1.0) | (_gu_ov >= 0.0)
+                        _ke_exp = (_re != -1.0) | (_ge_ov >= 0.0)
+                        _ku = _ku_exp | ((~_hu_exp) & (_gu > 0.0))
+                        _ke = _ke_exp | ((~_he_exp) & (_ge > 0.0))
                         # Batch 15 R7/R8 P1 #2: When an aggregate override and
                         # explicit stream(s) coexist in the same month, split
                         # the aggregate across unearned and earned: if earned is
@@ -2933,13 +2947,19 @@ class medicaid_ltss_financial_pathway(Variable):
                             ),
                         )
                         _lu = np.where(_agg_k_has, _agg_u, np.where(_ku, _gu, _lu))
+                        _lu_is_agg = np.where(
+                            _agg_k_has, True, np.where(_ku, False, _lu_is_agg)
+                        )
                         _hu = _hu | _ku | _agg_k_has
+                        _hu_exp = _hu_exp | _ku_exp | _agg_k_has
                         _le = np.where(_agg_k_has, _agg_e, np.where(_ke, _ge, _le))
                         _he = _he | _ke | _agg_k_has
-                    # Batch 15 R8 P1 #4: Deduct federally excluded non-income
-                    # receipts (Pub. L. 103-286, 38 U.S.C. § 5503(d)) and VA
-                    # Aid & Attendance in the projected month when carrying
-                    # prior gross unearned income.
+                        _he_exp = _he_exp | _ke_exp | _agg_k_has
+                    # Batch 15 R8/R10 P1 #2: Deduct federally excluded
+                    # non-income receipts (Pub. L. 103-286, 38 U.S.C. § 5503(d))
+                    # and VA Aid & Attendance in the projected month ONLY when
+                    # carrying raw gross unearned income — never deduct a
+                    # second time from a carried aggregate countable total.
                     _nh_cur_excl_u = _nh_pw_rec_cents(
                         max_(person("medicaid_ltss_excluded_non_income", period), 0)
                     ) + _nh_pw_rec_cents(
@@ -2953,13 +2973,15 @@ class medicaid_ltss_financial_pathway(Variable):
                     _nh_eff_u = np.where(
                         _hu,
                         np.maximum(
-                            _lu - np.where(_agg_k_has, 0.0, _nh_cur_excl_u), 0.0
+                            _lu - np.where(_lu_is_agg, 0.0, _nh_cur_excl_u), 0.0
                         ),
                         0.0,
                     )
                     _nh_eff_gross = _nh_eff_u + np.where(_he, _le, 0.0)
                     _nh_has_cur_agg = _agg_k_has
-                    _nh_missing_cur = (~_nh_has_cur_agg) & ((~_ku & _hu) | (~_ke & _he))
+                    _nh_missing_cur = (~_nh_has_cur_agg) & (
+                        ((~_ku_exp) & _hu) | ((~_ke_exp) & _he)
+                    )
                     pathway_income64 = np.where(
                         _nh_om & _nh_missing_cur, _nh_eff_gross, pathway_income64
                     )
