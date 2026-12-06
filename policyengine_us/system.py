@@ -385,23 +385,43 @@ def _install_ltci_multidim_hook():
         sim_i = getattr(holder_obj, "simulation", None)
         if sim_i is None:
             return
-        rc = getattr(sim_i, "_ltss_csra_resolved_cache", None)
-        if isinstance(rc, dict):
-            rc.clear()
-        fc = getattr(sim_i, "_fast_cache", None)
-        if isinstance(fc, dict):
-            fc.clear()
-        sim_bn = getattr(sim_i, "branch_name", "default")
-        target_bns = {branch_name, sim_bn}
-        # Clear any derived-only cached periods on medicaid_ltss_csra and its
-        # direct LTSS dependents across both the explicit and active branch
-        # names so direct holder writes/deletes never leave stale derived
-        # results on warmed default or named branches.
+        target_bns = {branch_name}
+        anc_sims = []
+        cur_s = sim_i
+        seen_ids = set()
+        while cur_s is not None and id(cur_s) not in seen_ids:
+            seen_ids.add(id(cur_s))
+            anc_sims.append(cur_s)
+            cur_bn = getattr(cur_s, "branch_name", "default")
+            if cur_bn is not None:
+                target_bns.add(cur_bn)
+            rc = getattr(cur_s, "_ltss_csra_resolved_cache", None)
+            if isinstance(rc, dict):
+                rc.clear()
+            fc = getattr(cur_s, "_fast_cache", None)
+            if isinstance(fc, dict):
+                fc.clear()
+            cur_s = getattr(cur_s, "parent_branch", None)
+        # Clear any derived-only cached periods across all instantiated LTSS
+        # holders (including intermediate medicaid_ltss_countable_income /
+        # countable_resources / mmmna / csra / eligibility outputs) and across
+        # both the active branch and its ancestor chain so nested branches and
+        # direct Holder mutations never read stale inherited derived caches.
+        dep_holders = {}
+        for s_obj in anc_sims:
+            for pop_obj in getattr(s_obj, "populations", {}).values():
+                for v_k, h_obj in getattr(pop_obj, "_holders", {}).items():
+                    if "medicaid_ltss" in v_k and h_obj is not None:
+                        dep_holders[id(h_obj)] = h_obj
         for dep_v in (
             "medicaid_ltss_csra",
             "medicaid_ltss_csra_resource_eligible",
             "medicaid_ltss_home_equity_eligible",
             "medicaid_ltss_financial_pathway",
+            "medicaid_ltss_countable_income",
+            "medicaid_ltss_individual_countable_income",
+            "medicaid_ltss_countable_resources",
+            "medicaid_ltss_mmmna",
             "is_medicaid_ltss_income_eligible",
             "is_medicaid_ltss_financial_threshold_eligible",
         ):
@@ -409,17 +429,42 @@ def _install_ltci_multidim_hook():
                 dh = sim_i.get_holder(dep_v)
             except Exception:
                 dh = None
-            if dh is None:
-                continue
+            if dh is not None:
+                dep_holders[id(dh)] = dh
+        for dh in dep_holders.values():
             for t_bn in target_bns:
                 try:
                     in_ps = set(dh.get_input_periods(branch_name=t_bn))
                     kn_ps = set(dh.get_known_periods(branch_name=t_bn))
                 except Exception:
                     continue
-                for p_d in kn_ps - in_ps:
+                to_del = kn_ps - in_ps
+                if not to_del:
+                    continue
+                # Snapshot explicit input arrays owned by t_bn that overlap any
+                # deleted derived period (e.g., deleting derived YEAR 2026 in
+                # Core's delete_arrays also removes child MONTH inputs in 2026)
+                # and restore them immediately afterward.
+                saved_inputs = []
+                for p_in in in_ps:
+                    if any(
+                        p_d.start <= p_in.stop and p_in.start <= p_d.stop
+                        for p_d in to_del
+                    ):
+                        try:
+                            arr_in = dh._get_array_from_storage(p_in, t_bn)
+                        except Exception:
+                            arr_in = None
+                        if arr_in is not None:
+                            saved_inputs.append((p_in, arr_in))
+                for p_d in to_del:
                     try:
                         orig_h_del(dh, p_d, branch_name=t_bn)
+                    except Exception:
+                        pass
+                for p_in, arr_in in saved_inputs:
+                    try:
+                        orig_h_set_input(dh, p_in, arr_in, branch_name=t_bn)
                     except Exception:
                         pass
 
@@ -2080,7 +2125,10 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                                     and _a_chk.get("name")
                                                     == "medicaid_ltss_va_aid_and_attendance_income"
                                                 ):
-                                                    _ap_chk = _a_chk.get("period")
+                                                    _ap_chk = (
+                                                        _a_chk.get("period")
+                                                        or default_period
+                                                    )
                                                     if _ap_chk is not None:
                                                         va_used_ps.add(str(_ap_chk))
                                     for _pd_chk in people.values():

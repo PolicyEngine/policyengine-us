@@ -15085,6 +15085,134 @@ def test_batch6_round47_regressions():
         assert _va_vals == pytest.approx([100.0, 100.0, 200.0, 200.0], abs=0.01)
         del _s1900
 
+    # Round-63 P2 #1-#3: nested-branch CSRA/eligibility invalidation, direct
+    # Holder write to intermediate medicaid_ltss_individual_countable_income,
+    # and default_input_period="1900-01" shadowed CSRA + VA axis preservation.
+    _s63_nb = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        PERIOD: 160_000.0
+                    },
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents": {
+                        PERIOD: 20_000_000
+                    },
+                    "medicaid_ltss_community_spouse_countable_resources": {
+                        PERIOD: 90_000.0
+                    },
+                    "medicaid_ltss_individual_countable_resources": {PERIOD: 1_000.0},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_000.0},
+                }
+            },
+            "marital_units": {"m1": {"members": ["p1"]}},
+            "households": {"h1": {"members": ["p1"], "state_code": {YEAR: "KY"}}},
+        }
+    )
+    _p63 = _s63_nb.get_branch("parent_r63")
+    assert float(_p63.calculate("medicaid_ltss_csra", PERIOD)[0]) == pytest.approx(
+        100_000.0
+    )
+    assert bool(_p63.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+    assert bool(
+        _p63.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    _c63 = _p63.get_branch("child_r63")
+    _c63.get_holder(
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents"
+    ).delete_arrays(PERIOD, branch_name="default")
+    assert float(_c63.calculate("medicaid_ltss_csra", PERIOD)[0]) == pytest.approx(
+        80_000.0
+    )
+    assert not bool(_c63.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+    assert not bool(
+        _c63.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    del _c63, _p63, _s63_nb
+
+    _s63_hi = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {YEAR: 75},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_individual_countable_resources": {PERIOD: 1_000.0},
+                }
+            },
+            "marital_units": {"m1": {"members": ["p1"]}},
+            "households": {"h1": {"members": ["p1"], "state_code": {YEAR: "KY"}}},
+        }
+    )
+    assert float(
+        _s63_hi.calculate("medicaid_ltss_countable_income", PERIOD)[0]
+    ) == pytest.approx(0.0)
+    assert bool(_s63_hi.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    _s63_hi.get_holder("medicaid_ltss_individual_countable_income").set_input(
+        PERIOD, [5_000.0]
+    )
+    assert float(
+        _s63_hi.calculate("medicaid_ltss_countable_income", PERIOD)[0]
+    ) == pytest.approx(5_000.0)
+    assert not bool(_s63_hi.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    assert not bool(
+        _s63_hi.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    del _s63_hi
+
+    for _va_first_63 in (True, False):
+        _ax_va63 = [
+            {
+                "name": "medicaid_ltss_va_aid_and_attendance_income",
+                "min": 100.0,
+                "max": 200.0,
+                "count": 2,
+            }
+        ]
+        _ax_csra63 = [
+            {
+                "name": "medicaid_ltss_csra",
+                "min": 40_000.0,
+                "max": 50_000.0,
+                "count": 2,
+                "period": YEAR,
+            }
+        ]
+        _s63_def = Simulation(
+            situation={
+                "people": {
+                    "p0": {
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                        "medicaid_ltss_csra": {
+                            f"{YEAR}-{m:02d}": 50_000.0 for m in range(1, 13)
+                        },
+                    }
+                },
+                "marital_units": {"m0": {"members": ["p0"]}},
+                "households": {"h0": {"members": ["p0"], "state_code": {YEAR: "KY"}}},
+                "axes": (
+                    [_ax_va63, _ax_csra63] if _va_first_63 else [_ax_csra63, _ax_va63]
+                ),
+            },
+            default_input_period="1900-01",
+        )
+        _va_exp63 = (
+            [100.0, 200.0, 100.0, 200.0]
+            if _va_first_63
+            else [100.0, 100.0, 200.0, 200.0]
+        )
+        assert [
+            float(x)
+            for x in _s63_def.calculate(
+                "medicaid_ltss_va_aid_and_attendance_income", "1900-01"
+            )
+        ] == pytest.approx(_va_exp63, abs=0.01)
+        del _s63_def
+
     del (
         sim_r61_ky_mn,
         sim_r61_del,
