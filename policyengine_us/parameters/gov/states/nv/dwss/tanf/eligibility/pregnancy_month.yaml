@@ -1,0 +1,12 @@
+description: Nevada starts TANF cash assistance based on pregnancy alone in this month of pregnancy.
+values:
+  2020-12-31: 6
+metadata:
+  unit: month
+  period: month
+  label: Nevada TANF first eligible pregnancy month
+  reference:
+    - title: Nevada Eligibility and Payments Manual, Section A-322
+      href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/chapter-a-300--household-determination-nov-2024-ada.pdf#page=5
+    - title: Nevada TANF State Plan, Benefits for Pregnant Women
+      href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/tanf/TANF_State_Plan_FINAL__Effective_12.31.20.pdf#page=13
