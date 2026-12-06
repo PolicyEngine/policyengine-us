@@ -1651,8 +1651,11 @@ def install_ltss_mn_input_hooks():
         @wraps(_orig_get_branch)
         def _wrapped_get_branch(self, *args, **kwargs):
             br = _orig_get_branch(self, *args, **kwargs)
-            if br is not None and not hasattr(br, "_ltss_rate_branch_seq"):
-                br._ltss_rate_branch_seq = _LTSS_RATE_SEQ
+            if br is not None:
+                _br_nm = getattr(br, "branch_name", None)
+                if getattr(br, "_ltss_rate_branch_owner", None) != _br_nm:
+                    br._ltss_rate_branch_seq = _LTSS_RATE_SEQ
+                    br._ltss_rate_branch_owner = _br_nm
             return br
 
         _wrapped_get_branch._stamps_ltss_rate_seq = True

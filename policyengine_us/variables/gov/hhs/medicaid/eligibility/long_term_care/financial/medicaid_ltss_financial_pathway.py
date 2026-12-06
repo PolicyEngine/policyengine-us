@@ -2748,6 +2748,27 @@ class medicaid_ltss_financial_pathway(Variable):
                     _he = np.zeros(person.count, dtype=bool)
                     _nh_sim_pw = getattr(person, "simulation", None)
                     _nh_bn_pw = getattr(_nh_sim_pw, "branch_name", "default")
+
+                    def _nh_pw_rec_cents(arr_in):
+                        a32 = np.asarray(arr_in, dtype=np.float32)
+                        a64 = a32.astype(np.float64)
+                        r2 = np.round(a64, 2)
+                        hulp = 0.5 * np.spacing(np.abs(a32)).astype(np.float64)
+                        return np.where(
+                            (hulp < 0.005) & (np.abs(a64 - r2) <= hulp * 1.01),
+                            r2,
+                            a64,
+                        )
+
+                    def _nh_pw_with_res(v_n, r_n, p_o):
+                        raw_v = np.asarray(person(v_n, p_o), dtype=np.float32)
+                        raw_r = np.asarray(person(r_n, p_o), dtype=np.float32)
+                        return np.where(
+                            raw_r != 0.0,
+                            raw_v.astype(np.float64) + raw_r.astype(np.float64),
+                            _nh_pw_rec_cents(raw_v),
+                        )
+
                     for _k in range(_nh_ov + 1):
                         _kp = _nh_ws.offset(_k, "month")
                         _ru = np.asarray(
@@ -2766,14 +2787,50 @@ class medicaid_ltss_financial_pathway(Variable):
                             person("medicaid_ltss_gross_earned_income_override", _kp),
                             dtype=np.float64,
                         )
-                        _gu = np.asarray(
-                            person("medicaid_ltss_gross_unearned_income", _kp),
-                            dtype=np.float64,
+                        _gu = np.maximum(
+                            _nh_pw_rec_cents(
+                                person("medicaid_ltss_gross_unearned_income", _kp)
+                            ),
+                            0.0,
                         )
-                        _ge = np.asarray(
-                            person("medicaid_ltss_gross_earned_income", _kp),
-                            dtype=np.float64,
+                        _ge = np.maximum(
+                            _nh_pw_rec_cents(
+                                person("medicaid_ltss_gross_earned_income", _kp)
+                            ),
+                            0.0,
                         )
+                        if np.any(_gu_ov >= 0.0):
+                            _gu_ov_64 = _nh_pw_with_res(
+                                "medicaid_ltss_gross_unearned_income_override",
+                                "medicaid_ltss_gross_unearned_income_override_precision_residual",
+                                _kp,
+                            )
+                            _gu = np.where(
+                                _gu_ov >= 0.0, np.maximum(_gu_ov_64, 0.0), _gu
+                            )
+                        elif np.any(_ru != -1.0):
+                            _ru_64 = _nh_pw_with_res(
+                                "medicaid_ltss_reported_gross_unearned_income",
+                                "medicaid_ltss_reported_gross_unearned_income_precision_residual",
+                                _kp,
+                            )
+                            _gu = np.where(_ru != -1.0, np.maximum(_ru_64, 0.0), _gu)
+                        if np.any(_ge_ov >= 0.0):
+                            _ge_ov_64 = _nh_pw_with_res(
+                                "medicaid_ltss_gross_earned_income_override",
+                                "medicaid_ltss_gross_earned_income_override_precision_residual",
+                                _kp,
+                            )
+                            _ge = np.where(
+                                _ge_ov >= 0.0, np.maximum(_ge_ov_64, 0.0), _ge
+                            )
+                        elif np.any(_re != -1.0):
+                            _re_64 = _nh_pw_with_res(
+                                "medicaid_ltss_reported_gross_earned_income",
+                                "medicaid_ltss_reported_gross_earned_income_precision_residual",
+                                _kp,
+                            )
+                            _ge = np.where(_re != -1.0, np.maximum(_re_64, 0.0), _ge)
                         # Batch 15 R6 P1 #2: Track aggregate countable-income
                         # inputs and overrides at every month `_kp` in the
                         # 6-month window so an August $2,500 aggregate update
@@ -2793,13 +2850,15 @@ class medicaid_ltss_financial_pathway(Variable):
                             dtype=np.float64,
                         )
                         if _nh_sim_pw is not None:
-                            for _v_agk, _mk_agk in (
+                            for _v_agk, _r_agk, _mk_agk in (
                                 (
                                     "medicaid_ltss_individual_countable_income",
+                                    "medicaid_ltss_individual_countable_income_precision_residual",
                                     "medicaid_ltss_individual_countable_income_explicit_marker",
                                 ),
                                 (
                                     "medicaid_ltss_countable_income",
+                                    "medicaid_ltss_countable_income_precision_residual",
                                     "medicaid_ltss_countable_income_explicit_marker",
                                 ),
                             ):
@@ -2816,9 +2875,7 @@ class medicaid_ltss_financial_pathway(Variable):
                                         else np.ones(person.count, dtype=bool)
                                     )
                                     _v_agk_arr = np.maximum(
-                                        np.asarray(
-                                            person(_v_agk, _kp), dtype=np.float64
-                                        ),
+                                        _nh_pw_with_res(_v_agk, _r_agk, _kp),
                                         0.0,
                                     )
                                     _agg_k_val = np.where(
@@ -2826,37 +2883,81 @@ class medicaid_ltss_financial_pathway(Variable):
                                     )
                                     _agg_k_has = _agg_k_has | _use_agk
                         if np.any(_ind_ov_k >= 0.0):
+                            _ind_ov_64 = _nh_pw_with_res(
+                                "medicaid_ltss_individual_countable_income_override",
+                                "medicaid_ltss_individual_countable_income_precision_residual",
+                                _kp,
+                            )
                             _agg_k_val = np.where(
-                                _ind_ov_k >= 0.0, np.maximum(_ind_ov_k, 0.0), _agg_k_val
+                                _ind_ov_k >= 0.0,
+                                np.maximum(_ind_ov_64, 0.0),
+                                _agg_k_val,
                             )
                             _agg_k_has = _agg_k_has | (_ind_ov_k >= 0.0)
                         if np.any(_ci_ov_k >= 0.0):
+                            _ci_ov_64 = _nh_pw_with_res(
+                                "medicaid_ltss_countable_income_override",
+                                "medicaid_ltss_countable_income_override_precision_residual",
+                                _kp,
+                            )
                             _agg_k_val = np.where(
-                                _ci_ov_k >= 0.0, np.maximum(_ci_ov_k, 0.0), _agg_k_val
+                                _ci_ov_k >= 0.0,
+                                np.maximum(_ci_ov_64, 0.0),
+                                _agg_k_val,
                             )
                             _agg_k_has = _agg_k_has | (_ci_ov_k >= 0.0)
                         _ku = (_ru != -1.0) | (_gu_ov >= 0.0)
                         _ke = (_re != -1.0) | (_ge_ov >= 0.0)
-                        # Batch 15 R7 P1 #2: When an aggregate override and
+                        # Batch 15 R7/R8 P1 #2: When an aggregate override and
                         # explicit stream(s) coexist in the same month, split
-                        # the aggregate across unearned and earned instead of
-                        # collapsing both into _lu so a later month updating
-                        # one stream never double-counts earnings.
+                        # the aggregate across unearned and earned: if earned is
+                        # explicit, keep min(_ge, agg) as earned; else if
+                        # unearned is explicit, keep min(_gu, agg) as unearned
+                        # and carry the residual (e.g. annual wages) as earned.
                         _agg_u = np.where(
                             _ke,
                             np.maximum(_agg_k_val - _ge, 0.0),
-                            _agg_k_val,
+                            np.where(
+                                _ku,
+                                np.minimum(_gu, _agg_k_val),
+                                _agg_k_val,
+                            ),
                         )
                         _agg_e = np.where(
                             _ke,
                             np.minimum(_ge, _agg_k_val),
-                            0.0,
+                            np.where(
+                                _ku,
+                                np.maximum(_agg_k_val - _gu, 0.0),
+                                0.0,
+                            ),
                         )
                         _lu = np.where(_agg_k_has, _agg_u, np.where(_ku, _gu, _lu))
                         _hu = _hu | _ku | _agg_k_has
                         _le = np.where(_agg_k_has, _agg_e, np.where(_ke, _ge, _le))
                         _he = _he | _ke | _agg_k_has
-                    _nh_eff_gross = np.where(_hu, _lu, 0.0) + np.where(_he, _le, 0.0)
+                    # Batch 15 R8 P1 #4: Deduct federally excluded non-income
+                    # receipts (Pub. L. 103-286, 38 U.S.C. § 5503(d)) and VA
+                    # Aid & Attendance in the projected month when carrying
+                    # prior gross unearned income.
+                    _nh_cur_excl_u = _nh_pw_rec_cents(
+                        max_(person("medicaid_ltss_excluded_non_income", period), 0)
+                    ) + _nh_pw_rec_cents(
+                        max_(
+                            person(
+                                "medicaid_ltss_va_aid_and_attendance_income", period
+                            ),
+                            0,
+                        )
+                    )
+                    _nh_eff_u = np.where(
+                        _hu,
+                        np.maximum(
+                            _lu - np.where(_agg_k_has, 0.0, _nh_cur_excl_u), 0.0
+                        ),
+                        0.0,
+                    )
+                    _nh_eff_gross = _nh_eff_u + np.where(_he, _le, 0.0)
                     _nh_has_cur_agg = _agg_k_has
                     _nh_missing_cur = (~_nh_has_cur_agg) & ((~_ku & _hu) | (~_ke & _he))
                     pathway_income64 = np.where(

@@ -80,11 +80,16 @@ def _resolve_couple_ind_and_joint_resources64(person, period, branch_name="defau
         and period in cr_mk_h.get_input_periods(branch_name=branch_name)
         else np.zeros(person.count, dtype=bool)
     )
-    # Also check input_situation for explicit per-person individual resources
-    # (including explicit 0 alongside an aggregate countable_resources input).
+    # Also check situation_input (and legacy input_situation / builder input)
+    # for explicit per-person individual resources (including explicit $0
+    # alongside an aggregate countable_resources input — Batch 15 R8 P1 #6).
     ind_exp_sit = np.zeros(person.count, dtype=bool)
     if has_ind_res and sim is not None:
-        sit_r = getattr(sim, "input_situation", None)
+        sit_r = (
+            getattr(sim, "situation_input", None)
+            or getattr(sim, "input_situation", None)
+            or getattr(sim, "_ltss_builder_input", None)
+        )
         ppl_r = sit_r.get("people") if isinstance(sit_r, dict) else None
         if isinstance(ppl_r, dict) and len(ppl_r) > 0:
             pids_r = list(ppl_r.keys())
@@ -109,15 +114,17 @@ def _resolve_couple_ind_and_joint_resources64(person, period, branch_name="defau
                 )
                 ind_exp_sit = np.repeat(base_e, person.count // len(pids_r))
     # If either spouse in the marital unit supplied individual resources, honor
-    # individual resources for BOTH spouses (preserving explicit $0 own assets)
-    # even when the joint/aggregate couple total was supplied in exact cents.
-    # Never let an unrelated applicant's individual resource input overwrite a
-    # couple's aggregate exact-cents or explicit aggregate input, and broadcast
-    # one-sided aggregate inputs symmetrically to both spouses in the couple.
+    # individual resources for the reporting spouse (preserving explicit $0 own
+    # assets); if the other spouse omitted individual resources while an
+    # aggregate/joint couple total is present, attribute the unexplained
+    # remainder (joint_res64 - partner_ind_sum) to the omitted spouse so an
+    # explicit $0 for one spouse never zeroes out the other spouse's share of
+    # the joint pool.
     mu_has_agg_cents = np.asarray(person.marital_unit.any(has_cr_cents), dtype=bool)
     mu_has_agg_exp = np.asarray(person.marital_unit.any(cr_row_exp), dtype=bool)
+    row_has_ind = has_ind_res & (ind_exp_sit | (ind_res64 > 0.0))
     mu_has_ind = has_ind_res & np.asarray(
-        person.marital_unit.any(ind_exp_sit | (ind_res64 > 0.0)),
+        person.marital_unit.any(row_has_ind),
         dtype=bool,
     )
     joint_from_ind = np.asarray(person.marital_unit.sum(ind_res64), dtype=np.float64)
@@ -137,7 +144,20 @@ def _resolve_couple_ind_and_joint_resources64(person, period, branch_name="defau
             np.where(mu_has_ind, joint_from_ind, joint_agg_any),
         ),
     )
-    own_res64 = np.where(mu_has_ind, ind_res64, joint_res64)
+    partner_ind_sum = np.asarray(
+        person.marital_unit.sum(np.where(row_has_ind, ind_res64, 0.0)),
+        dtype=np.float64,
+    )
+    unexplained_res64 = np.maximum(joint_res64 - partner_ind_sum, 0.0)
+    own_res64 = np.where(
+        row_has_ind,
+        ind_res64,
+        np.where(
+            mu_has_ind & (mu_has_agg_cents | mu_has_agg_exp),
+            unexplained_res64,
+            np.where(mu_has_ind, ind_res64, joint_res64),
+        ),
+    )
     return own_res64, joint_res64
 
 
@@ -490,15 +510,54 @@ def compute_hi_ltss_net_and_ocn64(
         dtype=np.float64,
     )
     cpl_any_sep_dir = np.asarray(person.marital_unit.any(direct_sep_mask), dtype=bool)
-    # Batch 15 R7 P1 #5: When a same-room couple supplies ONLY a whole-couple
-    # countable income total without separate individual income or gross
-    # streams, never evaluate separate budgets at inferred $0 income.
-    cpl_shared_only_no_sep = (
-        is_cpl & cpl_any_shared & (~cpl_any_sep_dir) & (cpl_u == 0.0) & (cpl_e == 0.0)
+    # Batch 15 R7 P1 #5 & R8 P1 #7: When a same-room couple supplies a whole-
+    # couple countable income total and one or both spouses omit separate own
+    # income inputs, never evaluate a missing spouse's separate budget at
+    # inferred $0 — attribute the unexplained remainder of the shared couple
+    # total (or the full shared total when neither spouse reports own income).
+    hi_row_has_own_inc = (
+        direct_sep_mask
+        | (
+            np.asarray(
+                person("medicaid_ltss_reported_gross_unearned_income", period),
+                dtype=np.float64,
+            )
+            != -1.0
+        )
+        | (
+            np.asarray(
+                person("medicaid_ltss_reported_gross_earned_income", period),
+                dtype=np.float64,
+            )
+            != -1.0
+        )
+        | (
+            np.asarray(
+                person("medicaid_ltss_gross_unearned_income_override", period),
+                dtype=np.float64,
+            )
+            >= 0.0
+        )
+        | (
+            np.asarray(
+                person("medicaid_ltss_gross_earned_income_override", period),
+                dtype=np.float64,
+            )
+            >= 0.0
+        )
+        | (gross_unearned_eff64 > 0.0)
+        | (gross_earned64 > 0.0)
+    )
+    hi_partner_own_inc = np.asarray(
+        person.marital_unit.sum(np.where(hi_row_has_own_inc, hi_net_sep64, 0.0)),
+        dtype=np.float64,
+    )
+    hi_unexplained_rem = np.maximum(
+        np.floor(np.round(cpl_shared_val, 6)) - hi_partner_own_inc, 0.0
     )
     hi_net_sep64 = np.where(
-        cpl_shared_only_no_sep,
-        np.floor(np.round(cpl_shared_val, 6)),
+        is_cpl & cpl_any_shared & (~hi_row_has_own_inc),
+        hi_unexplained_rem,
         hi_net_sep64,
     )
     cpl_dir_sum = np.asarray(
@@ -615,6 +674,12 @@ def compute_hi_ltss_net_and_ocn64(
                 "medicaid_ltss_cost_of_care_explicit_marker",
             ),
         )
+        hi_inc_fac_own = _hi_single_month_with_res64(
+            "medicaid_ltss_incurred_facility_care_expenses",
+            "medicaid_ltss_incurred_facility_care_expenses_precision_residual",
+            "medicaid_ltss_incurred_facility_care_expenses_explicit_marker",
+        )
+        hi_coc_own = np.where(hi_inc_fac_own > 0.0, hi_inc_fac_own, hi_coc_own)
         hi_exp_own = _hi_single_month_with_res64(
             "medicaid_ltss_medically_needy_expenses",
             "medicaid_ltss_medically_needy_expenses_precision_residual",
@@ -1088,6 +1153,14 @@ def compute_vt_couple_budgets64(person, period, parameters, include_mmmna=True):
             "medicaid_ltss_cost_of_care_explicit_marker",
         ),
     )
+    # VT HBEE § 29.14(g)(2) (Batch 15 R8 P1 #8): actual incurred facility bills
+    # replace projected facility cost when supplied for the spenddown month.
+    vt_inc_fac = _vt_single_month_val(
+        "medicaid_ltss_incurred_facility_care_expenses",
+        "medicaid_ltss_incurred_facility_care_expenses_precision_residual",
+        "medicaid_ltss_incurred_facility_care_expenses_explicit_marker",
+    )
+    vt_coc = np.where(vt_inc_fac > 0.0, vt_inc_fac, vt_coc)
     vt_exp = _vt_single_month_val(
         "medicaid_ltss_medically_needy_expenses",
         "medicaid_ltss_medically_needy_expenses_precision_residual",
@@ -5854,7 +5927,29 @@ class is_medicaid_ltss_income_eligible(Variable):
                     has_exp_u, has_exp_e = _nh_explicit_income_streams(tp)
                     carry_u_m = (~has_exp_u) & c_has_u
                     t_net_u = np.where(carry_u_m, c_u, t_net_u)
-                    t_nb_cnt = np.where(carry_u_m & (t_nb_raw == 0.0), c_nb, t_nb_cnt)
+                    # Batch 15 R8 P1 #5: Only carry prior needs-based
+                    # classification when `tp` does NOT explicitly report
+                    # needs-based income (including an explicit $0 override).
+                    _nb_exp_tp = np.zeros(person.count, dtype=bool)
+                    if _nh_sim is not None:
+                        for _nb_vn in (
+                            "medicaid_ltss_qit_adjusted_needs_based_income",
+                            "medicaid_ltss_needs_based_income",
+                            "medicaid_ltss_state_local_needs_based_assistance",
+                        ):
+                            _nb_h = person.get_holder(_nb_vn)
+                            if _nb_h is not None and tp in _nb_h.get_input_periods(
+                                branch_name=_nh_bn
+                            ):
+                                _nb_rm = _nh_row_explicit_in_sit(_nb_vn, tp)
+                                _nb_exp_tp = _nb_exp_tp | (
+                                    _nb_rm
+                                    if _nb_rm is not None
+                                    else np.ones(person.count, dtype=bool)
+                                )
+                    t_nb_cnt = np.where(
+                        carry_u_m & (~_nb_exp_tp) & (t_nb_raw == 0.0), c_nb, t_nb_cnt
+                    )
                     t_earned = np.where((~has_exp_e) & c_has_e, c_e, t_earned)
                 t_blind = np.asarray(person("is_blind", tp.this_year), dtype=bool)
                 t_ebase = np.where(t_blind, 85.0, 65.0)
@@ -6117,6 +6212,33 @@ class is_medicaid_ltss_income_eligible(Variable):
         hi_ocn_ok = np.zeros(person.count, dtype=bool)
         if np.any((state == states.HI) & (setting == settings.INSTITUTIONAL)):
             hi_coc64 = np.where(nc_is_hosp_cur, 0.0, cur_coc64)
+            # HI approved SPA HI-19-0001 p. 24 (Batch 15 R8 P1 #8): actual
+            # incurred facility care bills replace projected care cost when
+            # supplied for the spenddown month.
+            _hi_inc_fac_h = (
+                person.get_holder("medicaid_ltss_incurred_facility_care_expenses")
+                if getattr(person, "simulation", None) is not None
+                else None
+            )
+            _hi_inc_fac_in = (
+                _hi_inc_fac_h is not None
+                and period in _hi_inc_fac_h.get_input_periods(branch_name=branch_name)
+            )
+            _hi_inc_fac64 = np.where(
+                _hi_inc_fac_in,
+                _with_residual64(
+                    max_(
+                        person("medicaid_ltss_incurred_facility_care_expenses", period),
+                        0,
+                    ),
+                    person(
+                        "medicaid_ltss_incurred_facility_care_expenses_precision_residual",
+                        period,
+                    ),
+                ),
+                0.0,
+            )
+            hi_coc64 = np.where(_hi_inc_fac64 > 0.0, _hi_inc_fac64, hi_coc64)
             _hi_res = compute_hi_ltss_net_and_ocn64(person, period, parameters)
             hi_ocn_ok = _hi_res["hi_ocn_ok"]
             _hi_eff_cpl = (_hi_res["hi_au_size"] == 2) & (~_hi_res["hi_use_sep"])

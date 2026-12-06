@@ -13315,4 +13315,25 @@ def test_batch15_nh_vt_hi_invariants():
     assert list(
         sim_nh_r7.calculate("is_medicaid_ltss_income_eligible", "2026-08").astype(bool)
     ) == [True, True]
-    del br_nh_r7_nest, br_nh_r7, sim_nh_r7
+    # Batch 15 R8 P1 #1: Nested branch forked from br1 after br1 writes
+    # [0, 8000] retains br1's pre-fork [0, 8000] array even after br1 is
+    # overwritten with [8000, 8000].
+    br_nh_r8_1 = sim_nh_r7.get_branch("br_nh_r8_1")
+    br_nh_r8_1.set_input(
+        "nh_medicaid_ltss_monthly_facility_rate",
+        "2026-08",
+        np.array([0.0, 8_000.0], dtype=np.float32),
+    )
+    br_nh_r8_2 = br_nh_r8_1.get_branch("br_nh_r8_2")
+    br_nh_r8_1.set_input(
+        "nh_medicaid_ltss_monthly_facility_rate",
+        "2026-08",
+        np.array([8_000.0, 8_000.0], dtype=np.float32),
+    )
+    assert list(
+        br_nh_r8_2.calculate("is_medicaid_ltss_income_eligible", "2026-08").astype(bool)
+    ) == [False, True]
+    assert list(
+        br_nh_r8_1.calculate("is_medicaid_ltss_income_eligible", "2026-08").astype(bool)
+    ) == [True, True]
+    del br_nh_r8_2, br_nh_r8_1, br_nh_r7_nest, br_nh_r7, sim_nh_r7
