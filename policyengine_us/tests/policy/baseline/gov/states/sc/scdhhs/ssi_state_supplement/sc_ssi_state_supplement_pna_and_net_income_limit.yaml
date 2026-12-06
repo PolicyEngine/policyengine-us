@@ -1,0 +1,43 @@
+- name: A disregarded pension still counts as other income for the personal needs allowance
+  period: 2026-01
+  input:
+    age:
+      2026: 70
+    state_code:
+      2026: SC
+    is_in_residential_care_facility: true
+    ssi: 994
+    pension_income:
+      2026: 120
+  output:
+    # The $120 annual pension is $10 per month and the $20 exclusion
+    # reduces countable income to $0. The pension qualifies for the $105 tier.
+    ssi_countable_income_monthly: 0
+    # The supplement is $1,804 - $994 - $0 = $810.
+    sc_ssi_state_supplement: 810
+    sc_ssi_state_supplement_pna: 105
+
+- name: The Optional State Supplementation net income limit increases in July 2022
+  period: 2022-06
+  input:
+    age:
+      2022: 70
+    state_code:
+      2022: SC
+    is_in_residential_care_facility:
+      2022-06: true
+      2022-07: true
+    ssi:
+      2022-06: 0
+      2022-07: 0
+    pension_income:
+      2022: 12_000
+  output:
+    # Countable monthly income is $12,000 / 12 - $20 = $980.
+    ssi_countable_income_monthly:
+      2022-06: 980
+      2022-07: 980
+    sc_ssi_state_supplement:
+      # June: $1,526 - $980 = $546. July: $1,626 - $980 = $646.
+      2022-06: 546
+      2022-07: 646
