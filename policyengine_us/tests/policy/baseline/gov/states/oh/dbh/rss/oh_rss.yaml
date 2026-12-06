@@ -393,3 +393,39 @@
   output:
     oh_rss_countable_income: [240, 240, 380]
     oh_rss: [1560, 1560, 1420]
+
+- name: Ohio RSS facility fee changes on July 1, 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    medicaid_enrolled: true
+    oh_rss_certified:
+      2023-06: true
+      2023-07: true
+  output:
+    ssi:
+      2023-06: 914
+      2023-07: 914
+    oh_rss:
+      # June: 1,100 facility fee + 200 personal needs allowance - 914 SSI.
+      2023-06: 386
+      # July: 1,600 facility fee + 200 personal needs allowance - 914 SSI.
+      2023-07: 886
+
+- name: Ohio adult group home at the January 2016 fee transition
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2015: OH, 2016: OH}
+    age: {2015: 65, 2016: 66}
+    medicaid_enrolled: {2015: true, 2016: true}
+    oh_rss_certified: {2015-12: true, 2016-01: true}
+  output:
+    ssi: {2015-12: 733, 2016-01: 733}
+    oh_rss:
+      # December: 877 facility fee + (927 income standard - 877 fee) - 733 SSI.
+      2015-12: 194
+      # January: 1,100 facility fee + 200 personal needs allowance - 733 SSI.
+      2016-01: 567
