@@ -1,0 +1,35 @@
+description: The District of Columbia allows these federal deductions as additional deductions from gross income in computing net income.
+values:
+  # D.C. Code 47-1803.04(d)(6) to (9) deny all four for taxable years
+  # beginning before January 1, 2026.
+  2021-01-01: []
+  # D.C. Code 47-1803.04(e)(3) to (6) allow each "for taxable years beginning
+  # after December 31, 2025", to any individual, whether the filer takes the
+  # standard deduction or itemizes, with no end date of their own. Each is the
+  # deduction allowed under its federal section, so dc_additional_deductions
+  # counts a listed deduction only when the federal taxable income list for
+  # the filer's election takes it. Under current federal law that list drops
+  # the car loan and senior deductions from 2029 (IRC 163(h)(4)(A) and
+  # 151(d)(5)(C)(i)), and the tips and overtime in_effect parameters zero
+  # those two from 2029 (IRC 224(h) and 225(g)); a reform that extends any of
+  # the four also reaches DC.
+  2026-01-01:
+    - tip_income_deduction
+    - overtime_income_deduction
+    - auto_loan_interest_deduction
+    - additional_senior_deduction
+metadata:
+  unit: list
+  period: year
+  label: DC additional deductions from federal Schedule 1-A
+  reference:
+    - title: D.C. Law 26-189, Fiscal Year 2027 Budget Support Act of 2026, sec. 7112(e) (new D.C. Code 47-1803.04(d) and (e))
+      href: https://code.dccouncil.gov/us/dc/council/laws/26-189#%C2%A77112(e)
+    - title: "CFO fiscal impact statement, Fiscal Year 2027 Budget Support Act of 2026, Subtitle VII(I) #page 105-106"
+      href: https://app.cfo.dc.gov/services/fiscal_impact/pdf/spring09/FIS%20Fiscal%20Year%202027%20Budget%20Support%20Act%20of%202026.pdf#page=105
+    - title: 26 U.S.C. 151(d)(5)(C)(i), senior deduction for taxable years beginning before January 1, 2029
+      href: https://uscode.house.gov/us/usc/t26/s151/#d-5-C-i
+    - title: 26 U.S.C. 163(h)(4)(A), qualified passenger vehicle loan interest for taxable years beginning before January 1, 2029
+      href: https://uscode.house.gov/us/usc/t26/s163/#h-4-A
+    - title: 2025 DC D-40 Booklet, federal Schedule 1-A additional deductions not allowed for 2025
+      href: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf#page=4
