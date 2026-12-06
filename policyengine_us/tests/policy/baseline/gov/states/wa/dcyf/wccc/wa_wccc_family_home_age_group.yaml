@@ -74,3 +74,37 @@
     state_code: WA
   output:
     wa_wccc_family_home_age_group: SCHOOL_AGE
+
+- name: Kindergarten qualifies at age five.
+  period: 2026-10
+  input:
+    people:
+      kindergartener:
+        age:
+          2026: 5
+        is_in_k12_school:
+          2026: true
+      preschooler:
+        age:
+          2026: 5
+        is_in_k12_school:
+          2026: false
+      younger_child:
+        age:
+          2026: 4
+        is_in_k12_school:
+          2026: true
+      older_child:
+        age:
+          2026: 6
+        is_in_k12_school:
+          2026: false
+    households:
+      household:
+        members: [kindergartener, preschooler, younger_child, older_child]
+        state_code:
+          2026: WA
+  output:
+    # WAC 110-15-0205(2) places children in the school-age band from age 5 if in school.
+    # Age 4 < 5, and the model keeps the school-age rate from age 6.
+    wa_wccc_family_home_age_group: [SCHOOL_AGE, PRESCHOOL, PRESCHOOL, SCHOOL_AGE]

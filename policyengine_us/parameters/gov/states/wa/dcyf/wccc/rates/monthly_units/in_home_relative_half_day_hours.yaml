@@ -1,0 +1,11 @@
+description: Washington sets this number of hours per month for full-time care under five hours per day with in-home and relative providers under the Working Connections Child Care program.
+values:
+  2023-07-01: 115
+
+metadata:
+  unit: hour
+  period: month
+  label: Washington WCCC monthly half-day hours for in-home and relative providers
+  reference:
+    - title: WAC 110-15-0190(8)(b), WCCC benefit calculations
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0190
