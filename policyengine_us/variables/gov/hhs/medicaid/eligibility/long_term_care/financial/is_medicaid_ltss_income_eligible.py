@@ -36,7 +36,8 @@ def _mo_pre2026_month_qual_and_surplus(person, p_m, parameters, branch_name="def
         z_b = np.zeros(person.count, dtype=bool)
         return z_b, np.full(person.count, np.inf, dtype=np.float64), z_b
 
-    p_ref = parameters("2026-01").gov.hhs.medicaid.eligibility.long_term_care.financial
+    p_ltc_m = parameters(p_m).gov.hhs.medicaid.eligibility.long_term_care
+    p_ref = p_ltc_m.financial
     is_dis_m = (
         np.asarray(person("is_ssi_disabled", p_m.this_year), dtype=bool)
         | ssdi_active_in_period(person, p_m)
@@ -60,8 +61,10 @@ def _mo_pre2026_month_qual_and_surplus(person, p_m, parameters, branch_name="def
         | (abd_exp_m & (age_m >= 18) & (~mo_blind_disq_m))
     )
 
-    # Resources: FY 2026 statutory individual limit $6,129.70 (inclusive <=);
-    # cent-recover float32 inputs so exact $6,129.70 passes without ULP noise.
+    # Resources: period-dated RSMo § 208.010.2(7) statutory CPI-U individual
+    # limit (e.g., $5,957.25 in FY 2025 / June 2025; $6,129.70 in FY 2026 /
+    # Jul 2025-Jun 2026, inclusive <=); cent-recover float32 inputs so exact
+    # boundaries pass without ULP noise (Batch 13 R14 P1 #7).
     def _mo_hist_rec_cents(v_in):
         a32 = np.asarray(v_in, dtype=np.float32)
         a64 = a32.astype(np.float64)
@@ -86,7 +89,7 @@ def _mo_pre2026_month_qual_and_surplus(person, p_m, parameters, branch_name="def
             dtype=bool,
         )
     )
-    # Home equity: $730,000 federal 2025 minimum (acute hospital exempt).
+    # Home equity: period-dated federal minimum limit (acute hospital exempt).
     hosp_m = np.asarray(person("medicaid_ltss_is_hospital_inpatient", p_m), dtype=bool)
     hmv = np.maximum(
         np.asarray(person("medicaid_ltss_home_market_value", p_m), dtype=np.float64),
@@ -101,8 +104,11 @@ def _mo_pre2026_month_qual_and_surplus(person, p_m, parameters, branch_name="def
         0.0,
         1.0,
     )
-    he_ok_m = hosp_m | (np.maximum(hmv - henc, 0.0) * hshr <= 730_000.0 + 1e-6)
-    # Income & vendor surplus using MO FY 2026 rules ($50 PNA).
+    he_lim_m = float(p_ltc_m.home_equity.minimum_limit)
+    he_ok_m = hosp_m | (np.maximum(hmv - henc, 0.0) * hshr <= he_lim_m + 1e-6)
+    # Income & vendor surplus using MO DSS § 0805.015.10 & § 0815.030.05 rules
+    # ($50 PNA; exclude verified VA Aid & Attendance and federal non-income
+    # exclusions — Batch 13 R14 P1 #7).
     ci_ov_m = np.asarray(
         person("medicaid_ltss_countable_income_override", p_m), dtype=np.float64
     )
@@ -112,6 +118,12 @@ def _mo_pre2026_month_qual_and_surplus(person, p_m, parameters, branch_name="def
     rep_e_m = np.asarray(
         person("medicaid_ltss_reported_gross_earned_income", p_m), dtype=np.float64
     )
+    ov_u_m = np.asarray(
+        person("medicaid_ltss_gross_unearned_income_override", p_m), dtype=np.float64
+    )
+    ov_e_m = np.asarray(
+        person("medicaid_ltss_gross_earned_income_override", p_m), dtype=np.float64
+    )
     ann_u_m = np.maximum(
         np.asarray(person("ssi_unearned_income", p_m.this_year), dtype=np.float64),
         0.0,
@@ -120,13 +132,46 @@ def _mo_pre2026_month_qual_and_surplus(person, p_m, parameters, branch_name="def
         np.asarray(person("ssi_earned_income", p_m.this_year), dtype=np.float64),
         0.0,
     ) / float(MONTHS_IN_YEAR)
-    u_m = np.where(rep_u_m >= 0.0, rep_u_m, ann_u_m)
-    e_m = np.where(rep_e_m >= 0.0, rep_e_m, ann_e_m)
-    excl_ni_m = np.maximum(
-        np.asarray(person("medicaid_ltss_excluded_non_income", p_m), dtype=np.float64),
-        0.0,
+    u_m = np.where(
+        ov_u_m >= 0.0,
+        _mo_hist_rec_cents(np.maximum(ov_u_m, 0.0)),
+        np.where(
+            rep_u_m >= 0.0,
+            _mo_hist_rec_cents(np.maximum(rep_u_m, 0.0)),
+            ann_u_m,
+        ),
     )
-    gross_m = np.where(ci_ov_m >= 0.0, ci_ov_m, np.maximum(u_m + e_m - excl_ni_m, 0.0))
+    e_m = np.where(
+        ov_e_m >= 0.0,
+        _mo_hist_rec_cents(np.maximum(ov_e_m, 0.0)),
+        np.where(
+            rep_e_m >= 0.0,
+            _mo_hist_rec_cents(np.maximum(rep_e_m, 0.0)),
+            ann_e_m,
+        ),
+    )
+    excl_ni_m = _mo_hist_rec_cents(
+        np.maximum(
+            np.asarray(
+                person("medicaid_ltss_excluded_non_income", p_m), dtype=np.float64
+            ),
+            0.0,
+        )
+    )
+    va_aa_m = _mo_hist_rec_cents(
+        np.maximum(
+            np.asarray(
+                person("medicaid_ltss_va_aid_and_attendance_income", p_m),
+                dtype=np.float64,
+            ),
+            0.0,
+        )
+    )
+    gross_m = np.where(
+        ci_ov_m >= 0.0,
+        _mo_hist_rec_cents(np.maximum(ci_ov_m, 0.0)),
+        np.maximum(u_m + e_m - excl_ni_m - va_aa_m, 0.0),
+    )
     ssi_m = np.where(
         ci_ov_m >= 0.0,
         0.0,
@@ -4337,13 +4382,32 @@ class is_medicaid_ltss_income_eligible(Variable):
                 _recover_cents(person("sstb_self_employment_income", p_eval.this_year)),
                 0.0,
             )
-            emp_ann = np.maximum(
+            emp_raw_ann = np.maximum(
                 np.asarray(
                     person("employment_income", p_eval.this_year), dtype=np.float64
                 ),
                 0.0,
             )
-            emp_mo = emp_ann / float(MONTHS_IN_YEAR)
+            # 26 U.S.C. § 3121(a): FICA wages exclude qualified Section 125
+            # pretax health insurance premiums, HSA payroll contributions, and
+            # dependent care benefits (computed by `payroll_tax_gross_wages`).
+            fica_wages_ann = np.maximum(
+                np.asarray(
+                    person("payroll_tax_gross_wages", p_eval.this_year),
+                    dtype=np.float64,
+                ),
+                0.0,
+            )
+            fica_pretax_ann = np.maximum(
+                np.asarray(
+                    person("fica_pre_tax_contributions", p_eval.this_year),
+                    dtype=np.float64,
+                ),
+                0.0,
+            )
+            emp_raw_mo = emp_raw_ann / float(MONTHS_IN_YEAR)
+            fica_wages_mo = fica_wages_ann / float(MONTHS_IN_YEAR)
+            fica_pretax_mo = fica_pretax_ann / float(MONTHS_IN_YEAR)
             se_mo = se_ann / float(MONTHS_IN_YEAR)
             rep_e_p = np.asarray(
                 person("medicaid_ltss_reported_gross_earned_income", p_eval),
@@ -4358,16 +4422,23 @@ class is_medicaid_ltss_income_eligible(Variable):
             )
             rep_se_p = np.asarray(rep_se_raw, dtype=np.float64)
             is_explicit_e = (rep_e_p >= 0.0) | (ov_e_p >= 0.0)
-            explicit_wages = np.where(
-                rep_se_p >= 0.0,
-                np.maximum(earned_eff64 - _recover_cents(max_(rep_se_raw, 0)), 0.0),
-                earned_eff64,
+            explicit_wages = np.maximum(
+                np.where(
+                    rep_se_p >= 0.0,
+                    np.maximum(earned_eff64 - _recover_cents(max_(rep_se_raw, 0)), 0.0),
+                    earned_eff64,
+                )
+                - fica_pretax_mo,
+                0.0,
             )
-            # 26 U.S.C. § 3102(a): FICA employee payroll withholding applies to
-            # employee wages (employment_income) and is never reduced by a
-            # Schedule C self-employment business loss netted inside ssi_earned_income.
+            # 26 U.S.C. § 3102(a) & § 3121(a): FICA employee payroll withholding
+            # applies to FICA-taxable employee wages (`payroll_tax_gross_wages`)
+            # and is never reduced by a Schedule C self-employment business loss
+            # netted inside ssi_earned_income.
             fallback_wages = np.where(
-                emp_mo > 0.0, emp_mo, np.maximum(earned_eff64 - se_mo, 0.0)
+                emp_raw_mo > 0.0,
+                fica_wages_mo,
+                np.maximum(earned_eff64 - se_mo - fica_pretax_mo, 0.0),
             )
             return np.where(
                 is_explicit_e,
@@ -4594,6 +4665,39 @@ class is_medicaid_ltss_income_eligible(Variable):
             _mn_is_tu_parent = np.asarray(
                 person("is_tax_unit_head", period.this_year), dtype=bool
             ) | np.asarray(person("is_tax_unit_spouse", period.this_year), dtype=bool)
+            # Respect _parent_links.py's person_id contract and 38 U.S.C.
+            # § 101(4)(A): do NOT let `own_children_in_household` override the
+            # VA child definition when co-resident children are already linked
+            # (e.g., a linked healthy 30-year-old with own_children_in_household=1
+            # is NOT a qualifying VA child — Batch 13 R14 P1 #5). Only fall back
+            # to `own_children_in_household` for unlinked children exceeding the
+            # linked co-resident count when either unenumerated children exist
+            # outside the household member array or an unlinked co-resident
+            # member satisfies `_mn_va_child`.
+            from policyengine_us.variables.household.demographic.person._parent_links import (
+                _parent_indices as _mn_parent_indices,
+                has_parent_ids as _mn_has_parent_ids,
+            )
+
+            _mn_linked_all = linked_child_count(person, period.this_year)
+            _mn_own_ch = np.asarray(
+                person("own_children_in_household", period.this_year),
+                dtype=np.float64,
+            )
+            _mn_unlinked_own = _mn_own_ch > _mn_linked_all
+            _mn_unlinked_va_flag = _mn_va_child & (
+                ~_mn_has_parent_ids(person, period.this_year)
+            )
+            _mn_unlinked_va_other = (
+                person.household.sum(_mn_unlinked_va_flag)
+                - _mn_unlinked_va_flag.astype(np.int64)
+            ) > 0
+            _mn_other_hh_members = np.maximum(
+                np.asarray(person.household.nb_persons(), dtype=np.int64) - 1, 0
+            )
+            _mn_own_ch_qual = _mn_unlinked_own & (
+                _mn_unlinked_va_other | (_mn_own_ch > _mn_other_hh_members)
+            )
             mn_has_dep_child = (
                 (
                     _mn_is_tu_parent
@@ -4604,21 +4708,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                     linked_child_count(person, period.this_year, children=_mn_va_child)
                     > 0
                 )
-                | (
-                    np.asarray(
-                        person("own_children_in_household", period.this_year),
-                        dtype=np.float64,
-                    )
-                    > 0
-                )
-            )
-            # Respect _parent_links.py's person_id contract: resolve links
-            # within tax units first, and only resolve cross-household parent
-            # IDs when the parent's person_id is globally unique across the
-            # simulation (never matching reused local IDs across independent
-            # households).
-            from policyengine_us.variables.household.demographic.person._parent_links import (
-                _parent_indices as _mn_parent_indices,
+                | _mn_own_ch_qual
             )
 
             _tu_p1_idx, _tu_p2_idx = _mn_parent_indices(

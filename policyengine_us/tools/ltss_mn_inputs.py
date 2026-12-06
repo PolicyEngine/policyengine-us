@@ -528,8 +528,8 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
     # Check calculated annual SSDI so calendar-year rows honor Social Security
     # benefit reforms (parameter or formula reforms, e.g., 25% benefit increase)
     # rather than pinning to raw pre-reform situation values.
-    ann_calc_mo = _rec_cents(person("social_security_disability", year)) / 12.0
     if np.any(cal_mask):
+        ann_calc_mo = _rec_cents(person("social_security_disability", year)) / 12.0
         cal_val = np.where(cal_mask, ann_calc_mo, cal_val)
 
     # 2. Overlay post-build set_input exact-period records. Forked branches
@@ -636,7 +636,26 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
     # calendar-year input. Preserve independent annual
     # social_security_disability_reported for `year` (even if another year or a
     # deleted single month had a public SSDI override — Batch 13 R12 P1 #1),
-    # while still suppressing auto-copied constructor monthly-only leaks.
+    # while suppressing both auto-copied constructor monthly-only leaks AND
+    # cross-year auto-carry-over/uprating of synthetic runtime monthly physical
+    # slots (e.g., an October 2026 write stored on `year:2026-10` must NEVER
+    # uprate/carry over into 2027 months — Batch 13 R14 P1 #1).
+    _in_ps_ssdi = set(ssdi_h.get_input_periods(branch_name=branch_name))
+    _non_mo_phys_le_yr = [
+        p_in
+        for p_in in _in_ps_ssdi
+        if p_in not in mo_phys_slots_vis
+        and p_in not in deleted_ssdi_ps
+        and p_in.start <= year.stop
+    ]
+    _mo_phys_le_yr = [mp for mp in mo_phys_slots_vis if mp.start <= year.stop]
+    _latest_non_mo_start = (
+        max(p_in.start for p_in in _non_mo_phys_le_yr) if _non_mo_phys_le_yr else None
+    )
+    _mo_phys_blocks_fb = bool(_mo_phys_le_yr) and (
+        _latest_non_mo_start is None
+        or max(mp.start for mp in _mo_phys_le_yr) >= _latest_non_mo_start
+    )
     has_indep_rep_this_yr = np.zeros(n_p, dtype=bool)
     sit_ppl_rep = (
         (getattr(sim, "situation_input", None) or {}).get("people", {})
@@ -679,15 +698,12 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
                     break
     suppress_fb = (
         has_sit_monthly_only & (~has_sit_cal_this_yr) & (~has_indep_rep_this_yr)
-    ) | (
-        ((year in deleted_ssdi_ps) | (year in mo_phys_slots_vis))
-        & (~has_indep_rep_this_yr)
-    )
+    ) | (((year in deleted_ssdi_ps) | _mo_phys_blocks_fb) & (~has_indep_rep_this_yr))
     need_fallback = ~month_mask & ~roll_mask & ~cal_mask & ~suppress_fb
     if np.any(need_fallback):
         _fb_var = (
             "social_security_disability_reported"
-            if year in mo_phys_slots_vis
+            if _mo_phys_blocks_fb
             else "social_security_disability"
         )
         ann_fb = np.where(
@@ -943,12 +959,48 @@ def compute_ltss_month_age(
             )
         else:
             row_has_ma = ma_arr > 0
-        # Batch 13 R13 P1 #10: under calendar-month attainment (e.g., MO SPA
-        # MO-24-0001 § B.1 19th-birthday-month CEC cutoff), a known birth month
-        # (has_bm) governs attainment in the calendar month rather than a
-        # first-of-month `monthly_age` input.
-        use_ma_row = row_has_ma & (~(calendar_month_attainment & has_bm))
-        eff_age = np.where(use_ma_row, ma_arr, ann_age)
+        # Batch 13 R14 P1 #8: under calendar-month attainment (e.g., MO SPA
+        # MO-24-0001 § B.1 19th-birthday-month CEC cutoff, MI aged attainment),
+        # NEVER discard a valid reported `monthly_age` in favor of the default
+        # age 40 when neither `birth_year` nor `age` was supplied. Only prefer
+        # `ann_age` over `ma_arr` when `row_has_by` or `row_has_age` is known
+        # (so `ann_age` is an actual supplied annual/DOB age), AND when neither
+        # is supplied, bump a first-of-month pre-birthday `monthly_age` by +1
+        # in the birth month (`cur_mo == bm_arr`) if either the next month's
+        # `monthly_age` steps up by +1 or the prior month's `monthly_age` equals
+        # `ma_arr` with an explicit mid-month birthday (`bd_arr > 1`).
+        has_supplied_ann = row_has_by | row_has_age
+        ma_cal_arr = ma_arr
+        if calendar_month_attainment and np.any(
+            row_has_ma & (~has_supplied_ann) & has_bm & (cur_mo == bm_arr)
+        ):
+            ma_in_ps_set = set(ma_h.get_input_periods(branch_name=branch_name))
+            p_next_ma = period.offset(1, "month")
+            p_prev_ma = period.offset(-1, "month")
+            next_steps_up = np.zeros(n_p, dtype=bool)
+            if p_next_ma in ma_in_ps_set:
+                next_ma_raw = ma_h.get_array(p_next_ma, branch_name=branch_name)
+                if next_ma_raw is not None:
+                    next_ma64 = np.asarray(next_ma_raw, dtype=np.float64)
+                    next_steps_up = next_ma64 == (ma_arr + 1.0)
+            prev_same_midmonth = np.zeros(n_p, dtype=bool)
+            if p_prev_ma in ma_in_ps_set:
+                prev_ma_raw = ma_h.get_array(p_prev_ma, branch_name=branch_name)
+                if prev_ma_raw is not None:
+                    prev_ma64 = np.asarray(prev_ma_raw, dtype=np.float64)
+                    prev_same_midmonth = (prev_ma64 == ma_arr) & (bd_arr > 1)
+            bump_ma = (
+                row_has_ma
+                & (~has_supplied_ann)
+                & has_bm
+                & (cur_mo == bm_arr)
+                & (next_steps_up | prev_same_midmonth)
+            )
+            ma_cal_arr = np.where(bump_ma, ma_arr + 1.0, ma_arr)
+        use_ma_row = row_has_ma & (
+            ~(calendar_month_attainment & has_bm & has_supplied_ann)
+        )
+        eff_age = np.where(use_ma_row, ma_cal_arr, ann_age)
     else:
         row_has_ma = np.zeros(n_p, dtype=bool)
         eff_age = ann_age
@@ -2577,14 +2629,52 @@ def install_ltss_mn_input_hooks():
                     )
                     holder._to_array(_arr_chk_mo, validate_nan=True)
                 else:
-                    if _existing_store_mo and (branch_name, _p_store_mo) in _mo_slots:
-                        raw_delete_arrays_orig(holder, _p_store_mo, branch_name)
-                    result_mo = set_input(
-                        holder,
-                        period,
-                        _val_mo_arg,
-                        branch_name,
+                    # Batch 13 R14 P1 #2: validate the replacement array BEFORE
+                    # deleting any existing physical slot (and restore the old
+                    # physical slot if set_input still raises) so a rejected
+                    # write (e.g. NaN) never erases the last valid public input.
+                    _arr_chk_mo = (
+                        _val_mo_arg
+                        if isinstance(_val_mo_arg, np.ndarray)
+                        else np.array(_val_mo_arg)
                     )
+                    holder._to_array(_arr_chk_mo, validate_nan=True)
+                    _prev_stored_mo = None
+                    if _existing_store_mo and (branch_name, _p_store_mo) in _mo_slots:
+                        try:
+                            from policyengine_core.holders.helpers import (
+                                get_stored_input as _get_stored_in_mo2,
+                            )
+
+                            _prev_stored_mo = _get_stored_in_mo2(
+                                holder, _p_store_mo, branch_name
+                            )
+                        except Exception:
+                            _prev_stored_mo = holder.get_array(
+                                _p_store_mo, branch_name=branch_name
+                            )
+                        if _prev_stored_mo is not None:
+                            _prev_stored_mo = np.array(_prev_stored_mo, copy=True)
+                        raw_delete_arrays_orig(holder, _p_store_mo, branch_name)
+                    try:
+                        result_mo = set_input(
+                            holder,
+                            period,
+                            _val_mo_arg,
+                            branch_name,
+                        )
+                    except Exception:
+                        if _prev_stored_mo is not None:
+                            try:
+                                set_input(
+                                    holder,
+                                    _p_store_mo,
+                                    _prev_stored_mo,
+                                    branch_name,
+                                )
+                            except Exception:
+                                pass
+                        raise
                     _post_in_ps_mo = set(
                         holder.get_input_periods(branch_name=branch_name)
                     )
@@ -3039,45 +3129,113 @@ def install_ltss_mn_input_hooks():
                             if (
                                 p_del_norm is not None
                                 and p_del_norm.unit == pe_periods.MONTH
-                                and p_del_norm.start != p_del_norm.this_year.start
                             ):
                                 p_store_del = pe_periods.Period(
                                     (pe_periods.YEAR, p_del_norm.start, 1)
                                 )
-                                gen_roll = getattr(
-                                    sim, "_ltss_ssdi_genuine_rolling", None
+                                _mo_slots_del = getattr(
+                                    sim, "_ltss_ssdi_monthly_phys_slots", None
                                 )
-                                is_genuine_roll = (
-                                    isinstance(gen_roll, set)
-                                    and (bn, p_store_del) in gen_roll
+                                _is_tracked_mo_slot = (
+                                    isinstance(_mo_slots_del, set)
+                                    and (bn, p_store_del) in _mo_slots_del
                                 )
-                                if not is_genuine_roll:
-                                    _sit_g = getattr(sim, "situation_input", None)
-                                    _sit_gp = (
-                                        _sit_g.get("people", {})
-                                        if isinstance(_sit_g, dict)
-                                        else {}
-                                    )
-                                    for _pd_g in _sit_gp.values():
-                                        if not isinstance(_pd_g, dict):
-                                            continue
-                                        _sv_g = _pd_g.get("social_security_disability")
-                                        if isinstance(_sv_g, dict):
-                                            for _kg in _sv_g:
-                                                try:
-                                                    _pkg = pe_periods.period(str(_kg))
-                                                except Exception:
+                                is_genuine_year_slot = False
+                                if p_del_norm.start == p_del_norm.this_year.start:
+                                    # Batch 13 R14 P1 #3: clean up January-only
+                                    # physical slot `year:YYYY` when it came
+                                    # from a monthly write (not a genuine
+                                    # annual calendar-year input).
+                                    if not _is_tracked_mo_slot:
+                                        _ss_set_chk = getattr(
+                                            sim, "_ltss_ss_set_inputs", None
+                                        )
+                                        if (
+                                            isinstance(_ss_set_chk, set)
+                                            and (
+                                                bn,
+                                                "social_security_disability",
+                                                p_store_del,
+                                            )
+                                            in _ss_set_chk
+                                        ):
+                                            is_genuine_year_slot = True
+                                        else:
+                                            _sit_g = getattr(
+                                                sim, "situation_input", None
+                                            )
+                                            _sit_gp = (
+                                                _sit_g.get("people", {})
+                                                if isinstance(_sit_g, dict)
+                                                else {}
+                                            )
+                                            for _pd_g in _sit_gp.values():
+                                                if not isinstance(_pd_g, dict):
                                                     continue
-                                                if (
-                                                    _pkg.unit == pe_periods.YEAR
-                                                    and _pkg == p_store_del
-                                                ):
-                                                    is_genuine_roll = True
+                                                _sv_g = _pd_g.get(
+                                                    "social_security_disability"
+                                                )
+                                                if isinstance(_sv_g, dict):
+                                                    for _kg in _sv_g:
+                                                        try:
+                                                            _pkg = pe_periods.period(
+                                                                str(_kg)
+                                                            )
+                                                        except Exception:
+                                                            continue
+                                                        if (
+                                                            _pkg.unit == pe_periods.YEAR
+                                                            and _pkg == p_store_del
+                                                        ):
+                                                            is_genuine_year_slot = True
+                                                            break
+                                                if is_genuine_year_slot:
                                                     break
-                                        if is_genuine_roll:
-                                            break
-                                if not is_genuine_roll:
+                                else:
+                                    gen_roll = getattr(
+                                        sim, "_ltss_ssdi_genuine_rolling", None
+                                    )
+                                    is_genuine_year_slot = (
+                                        isinstance(gen_roll, set)
+                                        and (bn, p_store_del) in gen_roll
+                                    )
+                                    if not is_genuine_year_slot:
+                                        _sit_g = getattr(sim, "situation_input", None)
+                                        _sit_gp = (
+                                            _sit_g.get("people", {})
+                                            if isinstance(_sit_g, dict)
+                                            else {}
+                                        )
+                                        for _pd_g in _sit_gp.values():
+                                            if not isinstance(_pd_g, dict):
+                                                continue
+                                            _sv_g = _pd_g.get(
+                                                "social_security_disability"
+                                            )
+                                            if isinstance(_sv_g, dict):
+                                                for _kg in _sv_g:
+                                                    try:
+                                                        _pkg = pe_periods.period(
+                                                            str(_kg)
+                                                        )
+                                                    except Exception:
+                                                        continue
+                                                    if (
+                                                        _pkg.unit == pe_periods.YEAR
+                                                        and _pkg == p_store_del
+                                                    ):
+                                                        is_genuine_year_slot = True
+                                                        break
+                                            if is_genuine_year_slot:
+                                                break
+                                if not is_genuine_year_slot:
                                     delete_arrays(holder, p_store_del, *args, **kwargs)
+                                    if isinstance(
+                                        _mo_slots_del, set
+                                    ) and p_store_del not in set(
+                                        holder.get_input_periods(branch_name=bn)
+                                    ):
+                                        _mo_slots_del.discard((bn, p_store_del))
                                     # Batch 13 R11 P1 #4: NEVER erase an independently
                                     # supplied social_security_disability_reported input!
                                     if (

@@ -13483,7 +13483,97 @@ def test_batch13_ma_mn_mo_invariants():
             "medicaid_ltss_csra_resource_eligible", "2026-07"
         ).astype(bool)
     ) == [False, False]
-    del sim_r13_rew, sim_r13_mo_old
+    # Round-14 P1 #6: Superseded compound write month:2026-05:3 covering July
+    # must ALSO NOT verify spouse B's omitted July inventory when 2026-07 exists.
+    sim_r13_mo_old.set_input(
+        "medicaid_ltss_individual_countable_resources",
+        "month:2026-05:3",
+        [0.0, 7_000.0],
+    )
+    assert list(
+        sim_r13_mo_old.calculate(
+            "medicaid_ltss_csra_resource_eligible", "2026-07"
+        ).astype(bool)
+    ) == [False, False]
+
+    # Round-14 P1 #1, #2, #3:
+    # (1) October SSDI write must NOT leak into 2027 (Jan/Sep/Oct 2027 == $0).
+    # (2) Rejected NaN overwrite on same month preserves Holder's valid $2,000.
+    # (3) Deleting January-only SSDI removes Holder's stale `2026` physical slot.
+    sim_r14_ssdi = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 55, 2027: 56},
+                    "is_ssi_disabled": {YEAR: True, 2027: True},
+                    "medicaid_ltss_setting": {
+                        "2026-01": "INSTITUTIONAL",
+                        "2026-10": "INSTITUTIONAL",
+                        "2027-01": "INSTITUTIONAL",
+                        "2027-09": "INSTITUTIONAL",
+                        "2027-10": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {
+                        "2026-01": "NONE",
+                        "2026-10": "NONE",
+                        "2027-01": "NONE",
+                        "2027-09": "NONE",
+                        "2027-10": "NONE",
+                    },
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-01": 1,
+                        "2026-10": 1,
+                        "2027-01": 1,
+                        "2027-09": 1,
+                        "2027-10": 1,
+                    },
+                }
+            },
+            "households": {
+                "h": {"members": ["a"], "state_code": {YEAR: "MA", 2027: "MA"}}
+            },
+        }
+    )
+    sim_r14_ssdi.set_input("social_security_disability", "2026-10", [2_000.0])
+    assert float(
+        sim_r14_ssdi.calculate("medicaid_ltss_gross_unearned_income", "2026-10")[0]
+    ) == pytest.approx(2_000.0, abs=0.01)
+    for _p_chk in ("2026-09", "2026-11", "2027-01", "2027-09", "2027-10"):
+        assert float(
+            sim_r14_ssdi.calculate("medicaid_ltss_gross_unearned_income", _p_chk)[0]
+        ) == pytest.approx(0.0, abs=0.01)
+    # P1 #2: rejected NaN write keeps Holder's valid `year:2026-10` entry intact.
+    with pytest.raises(ValueError):
+        sim_r14_ssdi.set_input("social_security_disability", "2026-10", [float("nan")])
+    h_r14 = sim_r14_ssdi.get_holder("social_security_disability")
+    assert float(h_r14.get_array("year:2026-10")[0]) == pytest.approx(2_000.0, abs=0.01)
+    assert float(
+        sim_r14_ssdi.calculate("medicaid_ltss_gross_unearned_income", "2026-10")[0]
+    ) == pytest.approx(2_000.0, abs=0.01)
+    # P1 #3: January-only SSDI write followed by delete_arrays("2026-01") clears
+    # Holder's `2026` physical slot completely.
+    sim_r14_jan = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 55},
+                    "is_ssi_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-01": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-01": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-01": 1},
+                }
+            },
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "MA"}}},
+        }
+    )
+    sim_r14_jan.set_input("social_security_disability", "2026-01", [2_000.0])
+    h_r14_jan = sim_r14_jan.get_holder("social_security_disability")
+    h_r14_jan.delete_arrays("2026-01")
+    assert h_r14_jan.get_array("2026") is None
+    assert float(
+        sim_r14_jan.calculate("medicaid_ltss_gross_unearned_income", "2026-01")[0]
+    ) == pytest.approx(0.0, abs=0.01)
+    del sim_r13_rew, sim_r13_mo_old, sim_r14_ssdi, sim_r14_jan
 
     import gc
 

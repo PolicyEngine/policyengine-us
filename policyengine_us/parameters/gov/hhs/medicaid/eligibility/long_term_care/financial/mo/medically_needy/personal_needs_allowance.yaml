@@ -1,6 +1,6 @@
 description: Monthly personal needs allowance deducted in Missouri MO HealthNet institutional vendor surplus computation (MO DSS MHABD Manual § 0815.030.10.05).
 values:
-  2025-01-01: 50
+  2020-07-01: 50
 metadata:
   unit: currency-USD
   period: month

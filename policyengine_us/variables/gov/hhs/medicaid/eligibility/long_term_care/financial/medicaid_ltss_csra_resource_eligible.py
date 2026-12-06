@@ -1477,20 +1477,24 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 if ind_h_mo is not None
                 else set()
             )
-            _covering_ind_ps = [
-                ip
-                for ip in ind_in_ps_mo
-                if ip.start <= period.start and ip.stop >= period.stop
-            ]
-            if _covering_ind_ps:
-                _eff_ind_ps = set(_covering_ind_ps)
+            # Batch 13 R14 P1 #6: match Core's exact governing input-period
+            # precedence (`Simulation._calculate_variable`): if exact `period`
+            # is stored in `ind_in_ps_mo`, ONLY `{period}` governs (a wider
+            # superseded compound write like `month:2026-05:3` is ignored by
+            # Core and must NOT mark omitted rows in `period` as verified).
+            # Otherwise, under auto-carry-over, select the single latest prior
+            # input period using Core's `(ip.unit == MONTH, ip.start, ip.stop)`
+            # tie-breaker.
+            if period in ind_in_ps_mo:
+                _eff_ind_ps = {period}
             elif _mo_auto_co:
                 _prior_ind_ps = [ip for ip in ind_in_ps_mo if ip.start <= period.start]
                 if _prior_ind_ps:
-                    _max_prior_start = max(ip.start for ip in _prior_ind_ps)
-                    _eff_ind_ps = {
-                        ip for ip in _prior_ind_ps if ip.start == _max_prior_start
-                    }
+                    _gov_ind_p = max(
+                        _prior_ind_ps,
+                        key=lambda ip: (ip.unit == MONTH, ip.start, ip.stop),
+                    )
+                    _eff_ind_ps = {_gov_ind_p}
                 else:
                     _eff_ind_ps = set()
             else:

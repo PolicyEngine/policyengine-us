@@ -2094,3 +2094,105 @@
   output:
     is_medicaid_ltss_financial_threshold_eligible: [true, false, true, true, false, false, true]
     medicaid_ltss_countable_income: [5000, 1410, 1370, 1350, 1450, 0, 1450]
+
+- name: Batch 13 Round-14 — MA Section 125 pretax health FICA exclusion, MN linked healthy 30yo with own_children_in_household=1, MO June 2025 historical FY 2025 resource limit ($5,957.25) and Dec 2025 VA Aid & Attendance CEC start, and MO/MI monthly_age preservation without birth_year.
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ma_r14_pretax_health_fica_fail:
+        # P1 #4: $120k wages incl. $12k qualified pretax health premiums -> FICA on $9k/mo ($688.50, not $765) -> PPA $8,227.70 > $8,200 care -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        employment_income: {2026: 120_000}
+        pre_tax_health_insurance_premiums: {2026: 12_000}
+        ma_medicaid_ltss_prior_ytd_same_employer_wages: {2026-07: 0}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_cost_of_care: {2026-07: 8_200}
+      mn_r14_vet_healthy30_own_ch1_pass:
+        # P1 #5: Linked healthy 30yo with own_children_in_household=1 is NOT a 38 U.S.C. § 101(4)(A) VA child -> veteran keeps $850 Veterans Home allowance -> $600 <= $1,000 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        person_id: {2026: 21}
+        own_children_in_household: {2026: 1}
+        mn_medicaid_ltss_is_state_veterans_home: {2026-07: true}
+        mn_medicaid_ltss_improved_va_pension: {2026-07: 850}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_450}
+        medicaid_ltss_cost_of_care: {2026-07: 1_000}
+      mn_r14_healthy30_child:
+        age: {2026: 30}
+        parent_1_id: {2026: 21}
+      mo_r14_jun2025_over_5957_25_fail:
+        # P1 #7a: June 2025 MO FY 2025 resource limit was $5,957.25 (NOT Jan 2026's $6,129.70) -> $6,000 in Jun 2025 fails to start CEC -> Jan 2026 at $10,000 FAIL.
+        age: {2025: 15, 2026: 16}
+        is_ssi_disabled: {2025: true, 2026: true}
+        medicaid_ltss_setting: {2025-06: INSTITUTIONAL, 2025-07: INSTITUTIONAL, 2025-08: INSTITUTIONAL, 2025-09: INSTITUTIONAL, 2025-10: INSTITUTIONAL, 2025-11: INSTITUTIONAL, 2025-12: INSTITUTIONAL, 2026-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2025-06: NONE, 2025-07: NONE, 2025-08: NONE, 2025-09: NONE, 2025-10: NONE, 2025-11: NONE, 2025-12: NONE, 2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2025-06: 1, 2026-01: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2025-06: 500, 2026-01: 500}
+        medicaid_ltss_cost_of_care: {2025-06: 6_000, 2026-01: 6_000}
+        medicaid_ltss_countable_resources: {2025-06: 6_000, 2025-07: 10_000, 2025-12: 10_000, 2026-01: 10_000}
+      mo_r14_dec2025_va_aa_cec_pass:
+        # P1 #7b: Dec 2025 $6,140 gross incl. $100 VA Aid & Attendance - $50 PNA = $5,990 <= $6,000 care -> starts CEC -> Jan 2026 protected at $10,000 assets -> PASS.
+        age: {2025: 15, 2026: 16}
+        is_ssi_disabled: {2025: true, 2026: true}
+        medicaid_ltss_setting: {2025-12: INSTITUTIONAL, 2026-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2025-12: NONE, 2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2025-12: 1, 2026-01: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2025-12: 6_140, 2026-01: 500}
+        medicaid_ltss_va_aid_and_attendance_income: {2025-12: 100}
+        medicaid_ltss_cost_of_care: {2025-12: 6_000, 2026-01: 6_000}
+        medicaid_ltss_countable_resources: {2025-12: 1_000, 2026-01: 10_000}
+      mo_r14_bday19_jul15_no_birth_year:
+        # P1 #8a: Same July 15 19th-birthday fixture with birth_year omitted -> monthly_age [18, 18, 19] preserved with July calendar-month attainment -> Jun True, Jul True, Aug False.
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 15}
+        monthly_age: {2026-06: 18, 2026-07: 18, 2026-08: 19}
+        is_ssi_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 500, 2026-07: 500, 2026-08: 500}
+        medicaid_ltss_cost_of_care: {2026-06: 6_000, 2026-07: 6_000, 2026-08: 6_000}
+        medicaid_ltss_countable_resources: {2026-06: 1_000, 2026-07: 10_000, 2026-08: 10_000}
+      mi_r14_monthly_age_66_with_bm_pass:
+        # P1 #8b: Preexisting Michigan path with birth_month=7 and monthly_age=66 (no age/birth_year) stays aged 66 (not regressed to default 40) -> PASS.
+        social_security_birth_month: {2026: 7}
+        monthly_age: {2026-07: 66}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_000}
+        medicaid_ltss_cost_of_care: {2026-07: 6_000}
+        medicaid_ltss_countable_resources: {2026-07: 1_000}
+    tax_units:
+      t1: {members: [ma_r14_pretax_health_fica_fail]}
+      t2: {members: [mn_r14_vet_healthy30_own_ch1_pass]}
+      t3: {members: [mn_r14_healthy30_child]}
+      t4: {members: [mo_r14_jun2025_over_5957_25_fail]}
+      t5: {members: [mo_r14_dec2025_va_aa_cec_pass]}
+      t6: {members: [mo_r14_bday19_jul15_no_birth_year]}
+      t7: {members: [mi_r14_monthly_age_66_with_bm_pass]}
+    marital_units:
+      m1: {members: [ma_r14_pretax_health_fica_fail]}
+      m2: {members: [mn_r14_vet_healthy30_own_ch1_pass]}
+      m3: {members: [mn_r14_healthy30_child]}
+      m4: {members: [mo_r14_jun2025_over_5957_25_fail]}
+      m5: {members: [mo_r14_dec2025_va_aa_cec_pass]}
+      m6: {members: [mo_r14_bday19_jul15_no_birth_year]}
+      m7: {members: [mi_r14_monthly_age_66_with_bm_pass]}
+    households:
+      h_ma: {members: [ma_r14_pretax_health_fica_fail], state_code: {2026: MA}}
+      h_mn: {members: [mn_r14_vet_healthy30_own_ch1_pass, mn_r14_healthy30_child], state_code: {2026: MN}}
+      h_mo: {members: [mo_r14_jun2025_over_5957_25_fail, mo_r14_dec2025_va_aa_cec_pass, mo_r14_bday19_jul15_no_birth_year], state_code: {2025: MO, 2026: MO}}
+      h_mi: {members: [mi_r14_monthly_age_66_with_bm_pass], state_code: {2026: MI}}
+  output:
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-01: [false, false, false, false, true, false, false]
+      2026-06: [false, false, false, false, false, true, false]
+      2026-07: [false, true, false, false, false, true, true]
+      2026-08: [false, false, false, false, false, false, false]

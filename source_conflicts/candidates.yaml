@@ -22819,3 +22819,29 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11808
   state: ruled
   note: Statutory Minn. Stat. sections 256B.0575 subd. 1(a)(1) and 256B.35 subd. 1(c)-(d) (max(PNA + statutory garnishments, full improved VA pension received when outside 38 U.S.C. section 5503(d)'s $90 nursing-facility reduction)) govern over MN DHS EPM section 2.4.2.5.1's $90-only summary and separate-deduction layout.
+- id: us-mo:medicaid-ltss-cec-19th-birthday-cutoff
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: When does Missouri Continuous Eligibility for Children (CEC) terminate when an enrolled child turns 19 — on the last day of the calendar month in which the child turns 19 (Approved Medicaid State Plan Amendment MO-24-0001 section B.1, p. 8, implementing 42 U.S.C. section 1396a(e)(12) and 42 C.F.R. section 435.926), or at 11:59 pm the day before the child's 19th birthday (MO DSS Family MO HealthNet MAGI Manual section 1805.070.00)?
+  sources:
+  - kind: plan
+    citation: Approved Missouri Medicaid State Plan Amendment MO-24-0001 section B.1 (p. 8, eff. Jan. 1, 2024, implementing 42 U.S.C. section 1396a(e)(12) and 42 C.F.R. section 435.926)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/MO-24-0001.pdf#page=8
+  - kind: manual
+    citation: MO DSS Family MO HealthNet MAGI Manual section 1805.070.00 (IM-22, April 11, 2024)
+    url: https://dssmanuals.mo.gov/family-mo-healthnet-magi/1805-000-00/1805-070-00/
+  readings:
+    statute: Approved SPA MO-24-0001 section B.1 (p. 8) extends a child's 12-month Continuous Eligibility for Children period through the last day of the calendar month in which the child turns 19 (ending protection on August 1 for a July 15 19th birthday).
+    other: MO DSS Family MO HealthNet MAGI Manual section 1805.070.00 states that a child's CEC period ends at 11:59 pm the day before the child's 19th birthday (terminating protection mid-month on July 14 for a July 15 birthday).
+  example: A disabled Missouri institutional child born July 15, 2007 who qualifies in June 2026 with $1,000 assets and has $10,000 assets in July and August 2026 remains CEC-protected throughout July 2026 and loses CEC in August 2026 (June True, July True, August False) under Approved SPA MO-24-0001 section B.1, whereas MO DSS Manual section 1805.070.00 would end CEC on July 14.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11808
+  state: ruled
+  note: CMS-approved Medicaid State Plan Amendment MO-24-0001 section B.1 (p. 8, ending CEC on the last day of the 19th-birthday month) governs over the conflicting sub-regulatory sentence in MO DSS Manual section 1805.070.00 (ending CEC at 11:59 pm the day before the 19th birthday).
