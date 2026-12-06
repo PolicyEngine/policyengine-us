@@ -2717,11 +2717,12 @@
         medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000, 2026-08: 2_000}
         medicaid_ltss_countable_resources: {2026-07: 1_500, 2026-08: 1_500}
       ky_r57_sr_sp1_fail:
-        # P1 #6: Ongoing same-room KY spouses with annual age 64 and monthly_age 65 -> both ABD -> fail closed UNMODELED / false.
+        # P1 #6: Ongoing same-room KY spouses (initial=false, joint-service=true) with annual age 64 and monthly_age 65 -> both ABD -> fail closed UNMODELED / false.
         age: {2026: 64}
         monthly_age: {2026-07: 65}
         medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
         medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false}
         medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
         medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
         medicaid_ltss_countable_resources: {2026-07: 1_500}
@@ -2730,6 +2731,27 @@
         monthly_age: {2026-07: 65}
         medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
         medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_countable_resources: {2026-07: 1_500}
+      ky_r58_sr_magi_sp1_pass:
+        # P2 #3 control: Same ongoing shared-room KY couple, but spouse 2 receives explicit monthly MAGI Medicaid -> ABD+MAGI mixed couple budgeted individually -> SPECIAL_INCOME / true.
+        age: {2026: 64}
+        monthly_age: {2026-07: 65}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_countable_resources: {2026-07: 1_500}
+      ky_r58_sr_magi_sp2_pass:
+        age: {2026: 64}
+        monthly_age: {2026-07: 65}
+        ky_medicaid_ltss_receives_magi_medicaid: {2026-07: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false}
         medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
         medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
         medicaid_ltss_countable_resources: {2026-07: 1_500}
@@ -2749,6 +2771,7 @@
       t2: {members: [ky_r57_other_parent, ky_r57_other_child8]}
       t3: {members: [ky_r57_preg_jul_only_aug_fail]}
       t4: {members: [ky_r57_sr_sp1_fail, ky_r57_sr_sp2_fail]}
+      t4b: {members: [ky_r58_sr_magi_sp1_pass, ky_r58_sr_magi_sp2_pass]}
       t5: {members: [ok_r57_sga_age64_fail]}
     marital_units:
       m1: {members: [ky_r57_linked22_parent_fail]}
@@ -2759,16 +2782,21 @@
       m6:
         members: [ky_r57_sr_sp1_fail, ky_r57_sr_sp2_fail]
         ky_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: {2026-07: true}
+      m6b:
+        members: [ky_r58_sr_magi_sp1_pass, ky_r58_sr_magi_sp2_pass]
+        ky_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: {2026-07: true}
       m7: {members: [ok_r57_sga_age64_fail]}
     households:
       h_ky1: {members: [ky_r57_linked22_parent_fail, ky_r57_child22, ky_r57_other_parent, ky_r57_other_child8], state_code: {2026: KY}}
       h_ky2: {members: [ky_r57_preg_jul_only_aug_fail], state_code: {2026: KY}}
-      h_ky3: {members: [ky_r57_sr_sp1_fail, ky_r57_sr_sp2_fail], state_code: {2026: KY}}
+      h_ky3: {members: [ky_r57_sr_sp1_fail, ky_r57_sr_sp2_fail, ky_r58_sr_magi_sp1_pass, ky_r58_sr_magi_sp2_pass], state_code: {2026: KY}}
       h_ok: {members: [ok_r57_sga_age64_fail], state_code: {2026: OK}}
   output:
     medicaid_ltss_financial_pathway:
-      2026-07: [UNMODELED, UNMODELED, UNMODELED, UNMODELED, SPECIAL_INCOME, UNMODELED, UNMODELED, UNMODELED]
-      2026-08: [UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED]
+      2026-07: [UNMODELED, UNMODELED, UNMODELED, UNMODELED, SPECIAL_INCOME, UNMODELED, UNMODELED, SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED]
+      2026-08: [UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED]
     is_medicaid_ltss_financial_threshold_eligible:
-      2026-07: [false, false, false, false, true, false, false, false]
-      2026-08: [false, false, false, false, false, false, false, false]
+      2026-07: [false, false, false, false, true, false, false, true, true, false]
+      2026-08: [false, false, false, false, false, false, false, false, false, false]

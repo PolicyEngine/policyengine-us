@@ -16,7 +16,7 @@ class ky_medicaid_ltss_spouses_share_same_room(Variable):
         "apply at different times; "
         "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility "
         "and is_ssi_aged_blind_disabled without MAGI-only coverage via "
-        "ky_medicaid_ltss_receives_magi_medicaid / MAGI pregnancy) and share "
+        "ky_medicaid_ltss_receives_magi_medicaid) and share "
         "a room; continuing spouses in separate rooms, single-applicant "
         "shared-room stays, and ABD+MAGI mixed couples are budgeted individually."
     )

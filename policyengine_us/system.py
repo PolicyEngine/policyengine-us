@@ -298,6 +298,45 @@ def _install_ltci_multidim_hook():
         wrapped_get_array._ltss_csra_resolved_cache = True
         Holder.get_array = wrapped_get_array
 
+    def _invalidate_csra_sim_caches(holder_obj, branch_name="default"):
+        sim_i = getattr(holder_obj, "simulation", None)
+        if sim_i is None:
+            return
+        rc = getattr(sim_i, "_ltss_csra_resolved_cache", None)
+        if isinstance(rc, dict):
+            rc.clear()
+        fc = getattr(sim_i, "_fast_cache", None)
+        if isinstance(fc, dict):
+            fc.clear()
+        # Clear any derived-only cached periods on medicaid_ltss_csra and its
+        # direct LTSS dependents so direct holder writes/deletes never leave
+        # stale derived results on warmed simulations.
+        for dep_v in (
+            "medicaid_ltss_csra",
+            "medicaid_ltss_csra_resource_eligible",
+            "is_medicaid_ltss_financial_threshold_eligible",
+        ):
+            try:
+                dh = (
+                    holder_obj
+                    if dep_v == "medicaid_ltss_csra"
+                    else sim_i.get_holder(dep_v)
+                )
+            except Exception:
+                dh = None
+            if dh is None:
+                continue
+            try:
+                in_ps = set(dh.get_input_periods(branch_name=branch_name))
+                kn_ps = set(dh.get_known_periods(branch_name=branch_name))
+            except Exception:
+                continue
+            for p_d in kn_ps - in_ps:
+                try:
+                    orig_h_del(dh, p_d, branch_name=branch_name)
+                except Exception:
+                    pass
+
     orig_h_set_input = Holder.set_input
     if not getattr(orig_h_set_input, "_ltss_csra_cache_inv", False):
 
@@ -305,14 +344,7 @@ def _install_ltci_multidim_hook():
         def wrapped_h_set_input(self, period, array, branch_name="default"):
             res = orig_h_set_input(self, period, array, branch_name=branch_name)
             if getattr(self.variable, "name", None) == "medicaid_ltss_csra":
-                sim_s = getattr(self, "simulation", None)
-                rc = (
-                    getattr(sim_s, "_ltss_csra_resolved_cache", None)
-                    if sim_s is not None
-                    else None
-                )
-                if isinstance(rc, dict):
-                    rc.clear()
+                _invalidate_csra_sim_caches(self, branch_name=branch_name)
             return res
 
         wrapped_h_set_input._ltss_csra_cache_inv = True
@@ -325,18 +357,55 @@ def _install_ltci_multidim_hook():
         def wrapped_h_del(self, period=None, *args, **kwargs):
             res = orig_h_del(self, period, *args, **kwargs)
             if getattr(self.variable, "name", None) == "medicaid_ltss_csra":
-                sim_d = getattr(self, "simulation", None)
-                rc = (
-                    getattr(sim_d, "_ltss_csra_resolved_cache", None)
-                    if sim_d is not None
-                    else None
-                )
-                if isinstance(rc, dict):
-                    rc.clear()
+                bn_d = kwargs.get("branch_name", "default")
+                _invalidate_csra_sim_caches(self, branch_name=bn_d)
             return res
 
         wrapped_h_del._ltss_csra_cache_inv = True
         Holder.delete_arrays = wrapped_h_del
+
+    from policyengine_core.simulations.simulation import Simulation as CoreSimClone
+
+    orig_sim_clone = CoreSimClone.clone
+    if not getattr(orig_sim_clone, "_clones_ltss_csra_resolved_cache", False):
+
+        @wraps(orig_sim_clone)
+        def wrapped_sim_clone(self, *args, **kwargs):
+            cloned = orig_sim_clone(self, *args, **kwargs)
+            src_rc = getattr(self, "_ltss_csra_resolved_cache", None)
+            new_rc = {}
+            if isinstance(src_rc, dict) and src_rc:
+                src_h = None
+                dst_h = None
+                try:
+                    src_h = self.get_holder("medicaid_ltss_csra")
+                    dst_h = cloned.get_holder("medicaid_ltss_csra")
+                except Exception:
+                    pass
+                if src_h is not None and dst_h is not None:
+                    src_hid = id(src_h)
+                    dst_hid = id(dst_h)
+                    dst_epoch = (
+                        getattr(cloned, "_input_epoch", None),
+                        getattr(cloned, "_inputs_set", None),
+                    )
+                    bs_dst = getattr(dst_h, "_branch_storing", None)
+                    for (hid, bn_c, pk_c), (_, _, arr_c) in src_rc.items():
+                        if hid == src_hid:
+                            import numpy as _np_csra
+
+                            arr_cp = _np_csra.array(arr_c, copy=True)
+                            arr_cp.setflags(write=False)
+                            new_rc[(dst_hid, bn_c, pk_c)] = (
+                                dst_epoch,
+                                bs_dst(pk_c, bn_c) if callable(bs_dst) else None,
+                                arr_cp,
+                            )
+            cloned._ltss_csra_resolved_cache = new_rc
+            return cloned
+
+        wrapped_sim_clone._clones_ltss_csra_resolved_cache = True
+        CoreSimClone.clone = wrapped_sim_clone
 
     orig_expand = SimulationBuilder.expand_axes
     if getattr(orig_expand, "_reconciles_ltci_multidim", False):
@@ -1576,7 +1645,13 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                 def_cp_str = str(pe_periods.period(str(default_period)))
                             except Exception:
                                 def_cp_str = str(default_period)
-                        for pid_c, p_data_c in people.items():
+                        people_keys_c = list(people.keys())
+                        # Track the narrowest fixed-input span (dur_days, -start_ord)
+                        # per (person_index, month_str) so broader CSRA axes never
+                        # overwrite narrower fixed awards on the same person.
+                        fixed_best_span = {}
+                        for p_idx_c, pid_c in enumerate(people_keys_c):
+                            p_data_c = people.get(pid_c)
                             if not isinstance(p_data_c, dict):
                                 continue
                             if var_key not in p_data_c:
@@ -1614,16 +1689,72 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                             # latest start wins ties); canonical month keys everywhere.
                             resolved_items.sort(key=lambda it: (it[0], it[1]))
                             new_vc = dict(unparsed_vc)
-                            for _, _, ck_o, rv_c in resolved_items:
+                            for dur_d, neg_so, ck_o, rv_c in resolved_items:
+                                span_key = (dur_d, neg_so)
                                 if ck_o.unit == "month" and ck_o.size == 1:
-                                    new_vc.setdefault(str(ck_o), rv_c)
+                                    m_s = str(ck_o)
+                                    if m_s not in new_vc:
+                                        new_vc[m_s] = rv_c
+                                        fixed_best_span[(p_idx_c, m_s)] = span_key
                                 else:
                                     for m_obj in _ltci_period_months(ck_o):
-                                        new_vc.setdefault(str(m_obj), rv_c)
+                                        m_s = str(m_obj)
+                                        if m_s not in new_vc:
+                                            new_vc[m_s] = rv_c
+                                            fixed_best_span[(p_idx_c, m_s)] = span_key
                             p_data_c[var_key] = new_vc
                         if multi_strs_to_drop and axes_list is not None:
+                            # Precompute the winning CSRA axis span per
+                            # (person_index, month_str) across ALL dimensions so
+                            # parallel/overlapping axes resolve narrowest-first
+                            # independently of declaration order and never
+                            # overwrite a narrower fixed input on the same person.
+                            ax_best_rank = {}
+                            ax_seq = 0
+                            for dim_c in axes_list:
+                                if not isinstance(dim_c, list):
+                                    continue
+                                for ax_c in dim_c:
+                                    if (
+                                        isinstance(ax_c, dict)
+                                        and ax_c.get("name") == var_key
+                                    ):
+                                        ax_seq += 1
+                                        ax_p_c = ax_c.get("period") or default_period
+                                        try:
+                                            ax_po_c = pe_periods.period(str(ax_p_c))
+                                        except Exception:
+                                            continue
+                                        ax_dur = (
+                                            (
+                                                ax_po_c.stop.date - ax_po_c.start.date
+                                            ).days
+                                            if hasattr(ax_po_c.stop, "date")
+                                            and hasattr(ax_po_c.start, "date")
+                                            else 9999
+                                        )
+                                        ax_so = (
+                                            ax_po_c.start.year * 12
+                                            + ax_po_c.start.month
+                                        )
+                                        ax_idx_c = int(ax_c.get("index", 0))
+                                        ax_rank = (ax_dur, -ax_so, -ax_seq)
+                                        ms_ax = (
+                                            [ax_po_c]
+                                            if (
+                                                ax_po_c.unit == "month"
+                                                and ax_po_c.size == 1
+                                            )
+                                            else _ltci_period_months(ax_po_c)
+                                        )
+                                        for m_obj in ms_ax:
+                                            k_am = (ax_idx_c, str(m_obj))
+                                            cur_r = ax_best_rank.get(k_am)
+                                            if cur_r is None or ax_rank < cur_r:
+                                                ax_best_rank[k_am] = ax_rank
                             new_csra_axes = []
                             csra_ax_changed = False
+                            ax_seq = 0
                             for dim_c in axes_list:
                                 if not isinstance(dim_c, list):
                                     new_csra_axes.append(dim_c)
@@ -1634,6 +1765,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                         isinstance(ax_c, dict)
                                         and ax_c.get("name") == var_key
                                     ):
+                                        ax_seq += 1
                                         ax_p_c = ax_c.get("period") or default_period
                                         try:
                                             ax_po_c = pe_periods.period(str(ax_p_c))
@@ -1645,9 +1777,35 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                             ax_po_c is not None
                                             and ax_cp_c in multi_strs_to_drop
                                         ):
+                                            ax_dur = (
+                                                (
+                                                    ax_po_c.stop.date
+                                                    - ax_po_c.start.date
+                                                ).days
+                                                if hasattr(ax_po_c.stop, "date")
+                                                and hasattr(ax_po_c.start, "date")
+                                                else 9999
+                                            )
+                                            ax_so = (
+                                                ax_po_c.start.year * 12
+                                                + ax_po_c.start.month
+                                            )
+                                            ax_idx_c = int(ax_c.get("index", 0))
+                                            ax_span = (ax_dur, -ax_so)
+                                            ax_rank = (ax_dur, -ax_so, -ax_seq)
                                             for m_obj in _ltci_period_months(ax_po_c):
+                                                m_s = str(m_obj)
+                                                k_am = (ax_idx_c, m_s)
+                                                fix_sp = fixed_best_span.get(k_am)
+                                                if (
+                                                    fix_sp is not None
+                                                    and fix_sp < ax_span
+                                                ):
+                                                    continue
+                                                if ax_best_rank.get(k_am) != ax_rank:
+                                                    continue
                                                 ax_copy = dict(ax_c)
-                                                ax_copy["period"] = str(m_obj)
+                                                ax_copy["period"] = m_s
                                                 new_dim_c.append(ax_copy)
                                             csra_ax_changed = True
                                             continue

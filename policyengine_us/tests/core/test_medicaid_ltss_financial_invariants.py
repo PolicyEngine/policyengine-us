@@ -13541,6 +13541,7 @@ def test_batch6_round47_regressions():
             "medicaid_ltss_csra_resource_eligible", "2026-03"
         )
     ] == [True, True, True]
+    del sim_r55_mix_nf
 
     # R56 P1 #2b: Runtime set_input("current_pregnancy_month", "2026-07", [0])
     # overrides annual is_pregnant=True even with no pregnancy-month key in situation.
@@ -13745,6 +13746,238 @@ def test_batch6_round47_regressions():
     assert list(
         sim_r57_clone.get_holder("medicaid_ltss_csra").get_array("2026-03")
     ) == pytest.approx([50_000.0, 300.0], abs=0.01)
+    del sim_r57_orig, sim_r57_clone
 
-    del sim_r55_mix_nf, sim_r56_preg_rt, sim_r57_orig, sim_r57_clone
+    # R58 P1 #1: Annual CSRA axis must NOT overwrite a narrower fixed February
+    # award on the same person, and two parallel CSRA axes (annual vs 2-month)
+    # on the same person must be order-independent (narrower 2-month wins Feb).
+    sim_r58_fix_ax = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 85},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_csra": {"2026-02": 50_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "OK"}}},
+            "axes": [
+                [
+                    {
+                        "name": "medicaid_ltss_csra",
+                        "period": "2026",
+                        "min": 80_000,
+                        "max": 100_000,
+                        "count": 2,
+                    }
+                ]
+            ],
+        }
+    )
+    assert list(
+        sim_r58_fix_ax.calculate("medicaid_ltss_csra", "2026-02")
+    ) == pytest.approx([50_000.0, 50_000.0], abs=0.01)
+    assert list(
+        sim_r58_fix_ax.calculate("medicaid_ltss_csra", "2026-03")
+    ) == pytest.approx([80_000.0, 100_000.0], abs=0.01)
+    del sim_r58_fix_ax
+
+    _ax_ann = {
+        "name": "medicaid_ltss_csra",
+        "period": "2026",
+        "min": 80_000,
+        "max": 100_000,
+        "count": 2,
+    }
+    _ax_2m = {
+        "name": "medicaid_ltss_csra",
+        "period": "month:2026-01:2",
+        "min": 40_000,
+        "max": 60_000,
+        "count": 2,
+    }
+    for _ax_pair in ([_ax_ann, _ax_2m], [_ax_2m, _ax_ann]):
+        sim_r58_par = Simulation(
+            situation={
+                "people": {
+                    "p": {
+                        "age": {YEAR: 85},
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                    }
+                },
+                "marital_units": {"m": {"members": ["p"]}},
+                "households": {"h": {"members": ["p"], "state_code": {YEAR: "OK"}}},
+                "axes": [_ax_pair],
+            }
+        )
+        assert list(
+            sim_r58_par.calculate("medicaid_ltss_csra", "2026-02")
+        ) == pytest.approx([40_000.0, 60_000.0], abs=0.01)
+        assert list(
+            sim_r58_par.calculate("medicaid_ltss_csra", "2026-03")
+        ) == pytest.approx([80_000.0, 100_000.0], abs=0.01)
+        del sim_r58_par
+
+    # R58 P1 #2: Index-scoped pregnancy / ABD axes must NOT disqualify untargeted
+    # applicants in the same simulation.
+    sim_r58_preg_ax = Simulation(
+        situation={
+            "people": {
+                "p_swept": {
+                    "age": {YEAR: 30},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 2_000.0
+                    },
+                },
+                "p_other": {
+                    "age": {YEAR: 30},
+                    "is_pregnant": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 2_000.0
+                    },
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["p_swept"]},
+                "m2": {"members": ["p_other"]},
+            },
+            "households": {
+                "h1": {"members": ["p_swept"], "state_code": {YEAR: "KY"}},
+                "h2": {"members": ["p_other"], "state_code": {YEAR: "KY"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "current_pregnancy_month",
+                        "period": "2026-07",
+                        "index": 0,
+                        "min": 0,
+                        "max": 9,
+                        "count": 2,
+                    }
+                ]
+            ],
+        }
+    )
+    assert list(
+        sim_r58_preg_ax.calculate(
+            "medicaid_ltss_financial_pathway", "2026-07"
+        ).decode_to_str()
+    ) == ["UNMODELED", "SPECIAL_INCOME", "SPECIAL_INCOME", "SPECIAL_INCOME"]
+    del sim_r58_preg_ax
+
+    sim_r58_abd_ax = Simulation(
+        situation={
+            "people": {
+                "p_turns65": {
+                    "age": {YEAR: 64},
+                    "monthly_age": {"2026-07": 65},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 2_000.0
+                    },
+                },
+                "p_swept_abd": {
+                    "age": {YEAR: 45},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 2_000.0
+                    },
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["p_turns65"]},
+                "m2": {"members": ["p_swept_abd"]},
+            },
+            "households": {
+                "h1": {"members": ["p_turns65"], "state_code": {YEAR: "OK"}},
+                "h2": {"members": ["p_swept_abd"], "state_code": {YEAR: "OK"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "is_ssi_aged_blind_disabled",
+                        "period": "2026",
+                        "index": 1,
+                        "min": 0,
+                        "max": 1,
+                        "count": 2,
+                    }
+                ]
+            ],
+        }
+    )
+    assert list(
+        sim_r58_abd_ax.calculate(
+            "medicaid_ltss_financial_pathway", "2026-07"
+        ).decode_to_str()
+    ) == ["SPECIAL_INCOME", "UNMODELED", "SPECIAL_INCOME", "SPECIAL_INCOME"]
+    del sim_r58_abd_ax
+
+    # R58 P2 #1: Warmed clone keeps isolated CSRA resolved cache (clone-only
+    # writes/deletes never corrupt original), and direct holder writes on a
+    # warmed original invalidate both calculate() and get_array().
+    sim_r58_warm = Simulation(
+        reform=_CsraR53NoFormula,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {YEAR: 85},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_csra": {"2026-03": 50_000.0},
+                },
+                "p2": {
+                    "age": {YEAR: 85},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_csra": {"2026-01": 100.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+            "households": {
+                "h1": {"members": ["p1"], "state_code": {YEAR: "OK"}},
+                "h2": {"members": ["p2"], "state_code": {YEAR: "OK"}},
+            },
+        },
+    )
+    assert list(
+        sim_r58_warm.calculate("medicaid_ltss_csra", "2026-03")
+    ) == pytest.approx([50_000.0, 100.0], abs=0.01)
+    sim_r58_wclone = sim_r58_warm.clone()
+    assert list(
+        sim_r58_wclone.get_holder("medicaid_ltss_csra").get_array("2026-03")
+    ) == pytest.approx([50_000.0, 100.0], abs=0.01)
+    sim_r58_wclone.get_holder("medicaid_ltss_csra").set_input(
+        "2026-01", np.array([0.0, 300.0], dtype=np.float32)
+    )
+    assert list(
+        sim_r58_warm.get_holder("medicaid_ltss_csra").get_array("2026-03")
+    ) == pytest.approx([50_000.0, 100.0], abs=0.01)
+    assert list(
+        sim_r58_wclone.calculate("medicaid_ltss_csra", "2026-03")
+    ) == pytest.approx([50_000.0, 300.0], abs=0.01)
+    assert list(
+        sim_r58_wclone.get_holder("medicaid_ltss_csra").get_array("2026-03")
+    ) == pytest.approx([50_000.0, 300.0], abs=0.01)
+    sim_r58_warm.get_holder("medicaid_ltss_csra").set_input(
+        "2026-01", np.array([0.0, 250.0], dtype=np.float32)
+    )
+    assert list(
+        sim_r58_warm.calculate("medicaid_ltss_csra", "2026-03")
+    ) == pytest.approx([50_000.0, 250.0], abs=0.01)
+    assert list(
+        sim_r58_warm.get_holder("medicaid_ltss_csra").get_array("2026-03")
+    ) == pytest.approx([50_000.0, 250.0], abs=0.01)
+
+    del sim_r56_preg_rt, sim_r58_warm, sim_r58_wclone
     gc.collect()

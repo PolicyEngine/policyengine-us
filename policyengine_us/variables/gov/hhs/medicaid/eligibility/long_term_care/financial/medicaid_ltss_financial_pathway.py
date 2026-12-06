@@ -257,13 +257,6 @@ class medicaid_ltss_financial_pathway(Variable):
                         b6_axes = (
                             b6_sit.get("axes") if isinstance(b6_sit, dict) else None
                         )
-                        b6_axis_sweeps_abd = isinstance(b6_axes, list) and any(
-                            isinstance(ax, dict)
-                            and ax.get("name") == "is_ssi_aged_blind_disabled"
-                            for dim in b6_axes
-                            if isinstance(dim, list)
-                            for ax in dim
-                        )
                         b6_pids = list(getattr(person, "ids", ()))
                         b6_rec = getattr(b6_abd_h, "_ltss_set_inputs", None)
                         b6_anc_bns = {b6_bn, "default"}
@@ -298,7 +291,7 @@ class medicaid_ltss_financial_pathway(Variable):
                             and b6_ppl
                             and (b6_is_ax or all(pid in b6_ppl for pid in b6_pids))
                         )
-                        if b6_has_rt or b6_axis_sweeps_abd or not b6_can_map:
+                        if b6_has_rt or not b6_can_map:
                             b6_abd_exp[:] = True
                         else:
                             for i_b6, pid_b6 in enumerate(b6_pids):
@@ -327,6 +320,33 @@ class medicaid_ltss_financial_pathway(Variable):
                                     or b6_def_p.contains(period.this_year)
                                 ):
                                     b6_abd_exp[i_b6] = True
+                            if isinstance(b6_axes, list) and b6_nb > 0:
+                                for dim_b6 in b6_axes:
+                                    if not isinstance(dim_b6, list):
+                                        continue
+                                    for ax_b6 in dim_b6:
+                                        if (
+                                            isinstance(ax_b6, dict)
+                                            and ax_b6.get("name")
+                                            == "is_ssi_aged_blind_disabled"
+                                        ):
+                                            ax_p_raw = ax_b6.get("period") or b6_raw_def
+                                            try:
+                                                ax_p_b6 = (
+                                                    pe_periods.period(str(ax_p_raw))
+                                                    if ax_p_raw is not None
+                                                    else None
+                                                )
+                                            except Exception:
+                                                ax_p_b6 = None
+                                            if ax_p_b6 is None or (
+                                                ax_p_b6 == period.this_year
+                                                or ax_p_b6.contains(period.this_year)
+                                                or period.this_year.contains(ax_p_b6)
+                                            ):
+                                                ai_b6 = int(ax_b6.get("index", 0))
+                                                if 0 <= ai_b6 < b6_nb:
+                                                    b6_abd_exp[ai_b6::b6_nb] = True
                 b6_turned_65 = (
                     b6_ma_diff
                     & (b6_ma >= 65)
@@ -897,13 +917,6 @@ class medicaid_ltss_financial_pathway(Variable):
                         pm_axes = (
                             sit_pm.get("axes") if isinstance(sit_pm, dict) else None
                         )
-                        pm_axis_sweeps = isinstance(pm_axes, list) and any(
-                            isinstance(ax, dict)
-                            and ax.get("name") == "current_pregnancy_month"
-                            for dim in pm_axes
-                            if isinstance(dim, list)
-                            for ax in dim
-                        )
                         pids_pm = list(getattr(person, "ids", ()))
                         pm_bkeys = (
                             list(ppl_pm.keys()) if isinstance(ppl_pm, dict) else []
@@ -920,8 +933,7 @@ class medicaid_ltss_financial_pathway(Variable):
                             )
                         )
                         pm_can_map = (
-                            not pm_axis_sweeps
-                            and len(pids_pm) == person.count
+                            len(pids_pm) == person.count
                             and ppl_pm
                             and (pm_is_ax or all(pid in ppl_pm for pid in pids_pm))
                         )
@@ -952,6 +964,35 @@ class medicaid_ltss_financial_pathway(Variable):
                                 ):
                                     ky_has_mo_preg[i_pm] = True
                                     any_pm_key = True
+                            if isinstance(pm_axes, list) and pm_nb > 0:
+                                for dim_pm in pm_axes:
+                                    if not isinstance(dim_pm, list):
+                                        continue
+                                    for ax_pm in dim_pm:
+                                        if (
+                                            isinstance(ax_pm, dict)
+                                            and ax_pm.get("name")
+                                            == "current_pregnancy_month"
+                                        ):
+                                            ax_p_raw_pm = (
+                                                ax_pm.get("period") or raw_def_pm
+                                            )
+                                            try:
+                                                ax_p_pm = (
+                                                    pe_periods.period(str(ax_p_raw_pm))
+                                                    if ax_p_raw_pm is not None
+                                                    else None
+                                                )
+                                            except Exception:
+                                                ax_p_pm = None
+                                            if ax_p_pm is None or (
+                                                ax_p_pm == period
+                                                or ax_p_pm.contains(period)
+                                            ):
+                                                ai_pm = int(ax_pm.get("index", 0))
+                                                if 0 <= ai_pm < pm_nb:
+                                                    ky_has_mo_preg[ai_pm::pm_nb] = True
+                                                    any_pm_key = True
                             if not any_pm_key:
                                 ky_has_mo_preg[:] = True
                         else:
