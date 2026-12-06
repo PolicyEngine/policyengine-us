@@ -34,23 +34,32 @@ class is_parent_for_medicaid_nfc(Variable):
         # A dependent child is under the state's age limit (the 42 CFR
         # 435.4 under-18 floor; Georgia and Kansas operate under-19 rules)
         # or, in states electing the 42 CFR 435.4 student option per their
-        # state plan S25 page or manual, an 18-year-old full-time student
-        # under the student age limit. The is_full_time_student proxy is
-        # broader than the regulation's "full-time student in a secondary
-        # school (or ... vocational or technical training)" - it also
-        # captures full-time college students. It is not gated on
-        # is_in_secondary_school because nothing populates that input (no
-        # formula, no dataset mapping), so the gate would deny the option
-        # in any household that does not set an input most users never
-        # see; at age 18 only college enrollment carries microdata
-        # signal, so even this proxy fires on the wrong group there -
-        # both resolve once the dataset maps CPS secondary enrollment.
+        # state plan S25 page or manual, an 18-year-old "full-time student
+        # in a secondary school (or equivalent vocational or technical
+        # training)" under the student age limit. The student must be
+        # full time (is_full_time_student), and college enrollment alone
+        # does not qualify: a full-time student counts when
+        # is_in_secondary_school is set or when the student is not a
+        # full-time college student, so callers who set only the generic
+        # is_full_time_student (or is_in_k12_school) still reach the
+        # option. Enrollment under the age limit stands in for the
+        # expectation of finishing before 19.
+        # NOTE: At 18, is_full_time_student is false unless the caller
+        # sets it or is_in_k12_school, so is_in_secondary_school alone
+        # does not reach the option. A formula cannot tell an unset
+        # is_full_time_student from an explicit false, and an 18-year-old
+        # who attends part time must not qualify.
         age = person("age", period)
         dc = p.dependent_child
-        is_student = person("is_full_time_student", period)
+        in_secondary_school = person("is_in_secondary_school", period)
+        is_full_time_student = person("is_full_time_student", period)
+        is_college_student = person("is_full_time_college_student", period)
+        is_qualifying_student = is_full_time_student & (
+            in_secondary_school | ~is_college_student
+        )
         elects_student_option = dc.student_option[state].astype(bool)
         age_qualifies = (age < dc.age_limit[state]) | (
-            elects_student_option & is_student & (age < dc.student_age_limit)
+            elects_student_option & is_qualifying_student & (age < dc.student_age_limit)
         )
         # The caretaker relationship, including the treatment of foster
         # children, is shared with the adult group's child coverage
