@@ -15,17 +15,23 @@ class marketplace_csr_category(Variable):
     entity = TaxUnit
     label = "Marketplace cost-sharing reduction category"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/45/155.305#g_2"
+    reference = (
+        "https://www.ecfr.gov/current/title-45/section-155.305#p-155.305(g)(2)",
+        "https://www.ecfr.gov/current/title-45/section-156.420#p-156.420(a)",
+    )
 
     def formula(tax_unit, period, parameters):
         eligible = tax_unit("marketplace_csr_eligible", period)
-        magi_fraction = tax_unit("aca_magi_fraction", period)
+        magi = max_(tax_unit("aca_magi", period), 0)
+        guideline = tax_unit("aca_fpg", period).astype(np.float64)
+        # A float32 ratio can round income just above an inclusive limit
+        # down to that limit. Compare against dollar cutoffs in float64.
         p = parameters(period).gov.aca.csr.income_threshold
         return select(
             [
-                eligible & (magi_fraction <= p.highest_av_maximum),
-                eligible & (magi_fraction <= p.middle_av_maximum),
-                eligible & (magi_fraction <= p.maximum),
+                eligible & (magi <= guideline * p.highest_av_maximum),
+                eligible & (magi <= guideline * p.middle_av_maximum),
+                eligible & (magi <= guideline * p.maximum),
             ],
             [
                 MarketplaceCSRCategory.AV_94,

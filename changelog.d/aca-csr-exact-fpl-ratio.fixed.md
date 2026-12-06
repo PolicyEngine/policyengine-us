@@ -1,0 +1,1 @@
+Apply inclusive dollar limits for ordinary Marketplace cost-sharing reductions to stored ACA household income. Use the prior year's poverty guideline for the coverage-year tax family and residence and require a positive guideline.
