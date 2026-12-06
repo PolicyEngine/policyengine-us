@@ -1958,53 +1958,50 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 | (np.round(il_res_ex_cs, 6) <= np.round(il_rem_exp_r, 6)),
                 community_spouse_eligible,
             )
-        # Vermont HBEE § 29.04(d)(4): optional group-of-2 couple budget reverts
-        # to group-of-1 individual $2,000 resource limit when more advantageous.
+        # Vermont HBEE § 29.04(d)(4): optional group-of-2 couple budget uses
+        # symmetric couple resources ($3,000) or reverts to group-of-1 ($2,000)
+        # when more advantageous.
         if np.any((state == states.VT) & (assistance_unit_size == 2)):
             from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.is_medicaid_ltss_income_eligible import (
                 compute_vt_couple_budgets64,
             )
 
             _vt_res_dec = compute_vt_couple_budgets64(person, period, parameters)
-            _vt_use_ind_r = (
-                (state == states.VT)
-                & (assistance_unit_size == 2)
-                & _vt_res_dec["vt_choose_ind"]
+            _vt_cpl_mask = (state == states.VT) & (assistance_unit_size == 2)
+            _vt_use_ind_r = _vt_cpl_mask & _vt_res_dec["vt_choose_ind"]
+            _vt_ind_ok = np.round(_vt_res_dec["vt_own_res64"], 6) <= np.round(
+                float(p.vt.resources.individual), 6
             )
-            if np.any(_vt_use_ind_r):
-                _vt_own_r64 = _vt_res_dec["vt_own_res64"]
-                _vt_ind_ok = np.round(_vt_own_r64, 6) <= np.round(
-                    float(p.vt.resources.individual), 6
-                )
-                no_community_spouse_eligible = where(
-                    _vt_use_ind_r,
-                    _vt_ind_ok,
-                    no_community_spouse_eligible,
-                )
+            _vt_cpl_ok = np.round(_vt_res_dec["vt_joint_res64"], 6) <= np.round(
+                float(p.vt.resources.couple), 6
+            )
+            no_community_spouse_eligible = where(
+                _vt_cpl_mask,
+                where(_vt_use_ind_r, _vt_ind_ok, _vt_cpl_ok),
+                no_community_spouse_eligible,
+            )
         # Approved SPA HI-19-0001 p. 12: for a Hawaii same-room couple
         # (assistance_unit_size == 2), apply the MORE ADVANTAGEOUS of joint
-        # ($3,000 couple) vs. separate ($2,000 individual per spouse) treatment.
+        # ($3,000 couple, symmetric across spouses) vs. separate ($2,000 each).
         if np.any((state == states.HI) & (assistance_unit_size == 2)):
             from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.is_medicaid_ltss_income_eligible import (
                 compute_hi_ltss_net_and_ocn64,
             )
 
             _hi_res_dec = compute_hi_ltss_net_and_ocn64(person, period, parameters)
-            _hi_use_sep_r = (
-                (state == states.HI)
-                & (assistance_unit_size == 2)
-                & _hi_res_dec["hi_use_sep"]
+            _hi_cpl_mask = (state == states.HI) & (assistance_unit_size == 2)
+            _hi_use_sep_r = _hi_cpl_mask & _hi_res_dec["hi_use_sep"]
+            _hi_ind_ok = np.round(_hi_res_dec["hi_own_res64"], 6) <= np.round(
+                float(p.hi.resources.individual), 6
             )
-            if np.any(_hi_use_sep_r):
-                _hi_own_r64 = _hi_res_dec["hi_own_res64"]
-                _hi_ind_ok = np.round(_hi_own_r64, 6) <= np.round(
-                    float(p.hi.resources.individual), 6
-                )
-                no_community_spouse_eligible = where(
-                    _hi_use_sep_r,
-                    _hi_ind_ok,
-                    no_community_spouse_eligible,
-                )
+            _hi_cpl_ok = np.round(_hi_res_dec["hi_joint_res64"], 6) <= np.round(
+                float(p.hi.resources.couple), 6
+            )
+            no_community_spouse_eligible = where(
+                _hi_cpl_mask,
+                where(_hi_use_sep_r, _hi_ind_ok, _hi_cpl_ok),
+                no_community_spouse_eligible,
+            )
         modeled_pathway = pathway != pathways.UNMODELED
         return modeled_pathway & where(
             has_community_spouse,

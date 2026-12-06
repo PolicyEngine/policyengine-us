@@ -60,3 +60,14 @@ b. Standard income allocation. (Maintenance income standard) This is 150 percent
 c.  Shelter standard.  This is 30 percent of the maintenance income standard in paragraph b, above.
  Effective 1/1/26  Effective 1/1/25 – 12/31/25
          $813        $ 794"
+
+=== 13-001-005 Code Vt. R. § 29.13(b)(4) (HBEE Part 5: $20 Unearned Income Exclusion, verbatim via Cornell LII) ===
+"(4) The first $ 20 per month of any unearned income unless all of the unearned income is from a source that gives assistance based on financial need."
+
+=== CMS-Approved Vermont State Plan Amendment VT-24-0010 (Approval Date 03/14/2025, Effective 04/01/2024, p. 51, verbatim) ===
+"C. Financial Methodologies
+1. The state uses the same financial methodology for all individuals covered. Yes
+2. The financial methodology used is:
+a. SSI methodologies. Please refer as necessary to Non-MAGI Methodologies, completed by the state.
+b. Less restrictive methodologies are used in calculating countable income. Yes"
+[Note: Listed less-restrictive income methodologies on pp. 51-52 are solely: COLA Forecast, Infrequent/irregular cash contributions or gifts, Vermont Tax Credit, Workforce Recruitment & Retention Program, Business Depreciation, In Kind Assistance, and Medically Needy CPI-U; no less-restrictive exception overrides federal SSI's 42 U.S.C. § 1382a(b)(2)(A) / 20 C.F.R. § 416.1124(c)(12) rule barring the $20 general exclusion against needs-based income.]

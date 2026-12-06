@@ -11,6 +11,7 @@ from policyengine_core.simulations.simulation_builder import SimulationBuilder
 
 _IN_BUILDER_LOAD = ContextVar("ltss_mn_in_builder_load", default=False)
 _IN_INVALIDATION = ContextVar("ltss_mn_in_invalidation", default=False)
+_LTSS_RATE_SEQ = 0
 
 PRECISION_RESIDUAL_MAP = {
     "medicaid_ltss_reported_gross_unearned_income": (
@@ -1640,6 +1641,23 @@ def preprocess_ltss_mn_situation(
 
 def install_ltss_mn_input_hooks():
     """Capture float64-minus-float32 precision residuals on post-build set_input calls."""
+    from policyengine_core.simulations import Simulation as _CoreSimBr
+
+    _orig_get_branch = getattr(_CoreSimBr, "get_branch", None)
+    if callable(_orig_get_branch) and not getattr(
+        _orig_get_branch, "_stamps_ltss_rate_seq", False
+    ):
+
+        @wraps(_orig_get_branch)
+        def _wrapped_get_branch(self, *args, **kwargs):
+            br = _orig_get_branch(self, *args, **kwargs)
+            if br is not None and not hasattr(br, "_ltss_rate_branch_seq"):
+                br._ltss_rate_branch_seq = _LTSS_RATE_SEQ
+            return br
+
+        _wrapped_get_branch._stamps_ltss_rate_seq = True
+        _CoreSimBr.get_branch = _wrapped_get_branch
+
     build_from_entities = SimulationBuilder.build_from_entities
     if not getattr(build_from_entities, "_tracks_ltss_mn_builder_load", False):
 
@@ -1900,13 +1918,15 @@ def install_ltss_mn_input_hooks():
                     if isinstance(period, pe_periods.Period)
                     else pe_periods.period(period)
                 )
-                # Store copy-on-write on the simulation (not shared across
-                # cloned holders) keyed by (branch_name, period) so parent
-                # runtime writes never leak into pre-existing branches/clones.
+                # Store copy-on-write on the simulation keyed by (branch_name, period)
+                # mapped to a monotonic write sequence so parent runtime writes made
+                # AFTER a branch was created never leak into pre-existing branches.
+                global _LTSS_RATE_SEQ
+                _LTSS_RATE_SEQ += 1
                 _prev_rt = getattr(sim, "_ltss_runtime_rate_periods", None)
-                sim._ltss_runtime_rate_periods = (
-                    frozenset(_prev_rt) if _prev_rt else frozenset()
-                ) | {(branch_name, _p_rt)}
+                _new_rt = dict(_prev_rt) if isinstance(_prev_rt, dict) else {}
+                _new_rt[(branch_name, _p_rt)] = _LTSS_RATE_SEQ
+                sim._ltss_runtime_rate_periods = _new_rt
             except Exception:
                 pass
         ltss_active = (

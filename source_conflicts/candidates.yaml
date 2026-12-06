@@ -23197,7 +23197,7 @@ candidates:
     citation: Social Security Administration 2026 2.8% COLA announcement (Oct. 24, 2025)
     url: https://www.ssa.gov/news/en/press/releases/2025-10-24.html
   readings:
-    statute: Laws of 2024, Ch. 95 (HB 1236) and Adopted He-W 858.04(c) mandate an annual July 1 adjustment to Table 800 ($939 base eff. Jul. 1, 2025) equal to the January 1 SSA COLA (2.8% in 2026; ceil($939 * 1.028) = $966 effective July 1, 2026, consistent with prior 2024 [$887 * 1.032 -> $916] and 2025 [$916 * 1.025 -> $939] whole-dollar ceiling adjustments).
+    statute: Laws of 2024, Ch. 95 (HB 1236) and Adopted He-W 858.04(c) mandate an annual July 1 adjustment to Table 800 ($939 base eff. Jul. 1, 2025) equal to the January 1 SSA COLA (2.8% in 2026; ceil($939 * 1.028) = $966 effective July 1, 2026). Published NH history used nearest-dollar rounding in January 2025 from the $888 2024 base ($888 * 1.032 = $916.416 -> $916, SPA NH-25-0012 p. 7) and whole-dollar ceiling rounding in July 2025 (ceil($916 * 1.025) = $939, SPA NH-25-0019 p. 7), independently supporting the July 2026 ceiling convention ($966).
     other: CMS-approved SPA NH-25-0019 p. 7 prints only the fixed July 1, 2025 $939 table without an embedded 2026 COLA row.
   example: A New Hampshire nursing facility applicant in July 2026 with $8,950 net income and $8,000 care passes 1-month in-and-out spenddown under the $966 PIL ($8,950 - $966 = $7,984 <= $8,000), whereas the static $939 SPA table would deny ($8,950 - $939 = $8,011 > $8,000).
   pe_us:
@@ -23231,6 +23231,36 @@ candidates:
     statute: Although Hawaii is a section 209(b) state (42 U.S.C. section 1396a(f)), CMS-approved SPA HI-19-0001 elects federal SSI income methodologies as the default (p. 11) and lists no more-restrictive 209(b) BWE exception on pp. 17-18. Under federal SSI methodology (42 U.S.C. section 1382a(b)(4)(A), 20 C.F.R. section 416.1112(c)(8), and 42 U.S.C. section 1396a(r)(2)(A)), BWE is deducted AFTER halving remaining earned income (capped at the blind recipient's own post-halving earned income), giving full dollar-for-dollar relief rather than half-dollar relief.
     other: Haw. Code R. section 17-1724.1-56(6)-(7) lists BWE at step (6) before the 1/2 earned-income deduction at step (7), which reduces countable income by only $0.50 per $1.00 of BWE and is more restrictive than both SSI and Hawaii's approved State Plan.
   example: A blind disabled Hawaii institutional applicant (age 60) with $3,485 monthly earned income, $0 unearned income, and $200 BWE has $1,500 net income under federal post-halving order (0.5 * ($3,485 - $20 - $65) - $200 = $1,500 <= $1,530 OCN -> PASS), whereas HAR pre-halving order yields $1,600 (0.5 * ($3,485 - $20 - $65 - $200) = $1,600 > $1,530 -> FAIL).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11810
+  state: ruled
+- id: us-vt:medicaid-ltss-needs-based-income-general-exclusion
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Vermont MABD institutional medically needy budgeting, when unearned income combines countable needs-based income (e.g., $4,995) with a smaller amount of non-needs-based unearned income (e.g., $5), is the $20 general income exclusion limited to the non-needs-based portion under federal SSI methodology elected in CMS-approved SPA VT-24-0010 pp. 51-52 (42 U.S.C. section 1382a(b)(2)(A), 20 C.F.R. section 416.1124(c)(12)), or does the full $20 exclusion apply whenever not "all" unearned income is needs-based under adopted 13-001-005 Code Vt. R. section 29.13(b)(4) (HBEE §§ 29.13-29.14)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1382a(b)(2)(A) and 42 U.S.C. section 1396a(a)(10)(C)(i)(III) (federal SSI $20 general exclusion excludes needs-based income)
+    url: https://uscode.house.gov/us/usc/119-136/t42/s1382a/
+  - kind: plan
+    citation: CMS-Approved Vermont State Plan Amendment VT-24-0010 pp. 51-52 (eff. Apr. 1, 2024; elects federal SSI methodologies with no less-restrictive needs-based $20 exception)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/VT-24-0010.pdf#page=51
+  - kind: regulation
+    citation: 20 C.F.R. section 416.1124(c)(12) (SSI $20 general exclusion does not apply to income based on need)
+    url: https://www.ssa.gov/OP_Home/cfr20/416/416-1124.htm
+  - kind: regulation
+    citation: 13-001-005 Code Vt. R. section 29.13(b)(4) (Vermont HBEE Part 5 §§ 29.13-29.14; excludes first $20 "unless all of the unearned income is from a source that gives assistance based on financial need")
+    url: https://www.law.cornell.edu/regulations/vermont/13-005-Code-Vt-R-13-001-005-X
+  readings:
+    statute: CMS-approved SPA VT-24-0010 pp. 51-52 elects federal SSI methodologies for MABD medically needy coverage and does not list any 42 U.S.C. section 1396a(r)(2) less-restrictive exception expanding the $20 general exclusion to needs-based income. Under 42 U.S.C. section 1382a(b)(2)(A) and 20 C.F.R. section 416.1124(c)(12), the $20 exclusion applies only to non-needs-based unearned income (leaving $4,995 countable from $5,000 gross containing $4,995 needs-based + $5 non-needs-based).
+    other: Literal wording of adopted 13-001-005 Code Vt. R. section 29.13(b)(4) grants the full $20 exclusion unless "all" of the unearned income is based on financial need, which would reduce $5,000 gross ($4,995 needs-based + $5 non-needs-based) to $4,980 countable ($15 lower spenddown).
+  example: A single Vermont non-Chittenden institutional applicant with $5,000 unearned income including $4,995 countable needs-based income ($79.93 PNA, $1,375 PIL) requires $3,540.07 in care under federal SSI / SPA VT-24-0010 ($4,995 - $79.93 - $1,375 = $3,540.07 -> PASS at $3,540.07, FAIL at $3,525.07), whereas literal HBEE section 29.13(b)(4) wording would require only $3,525.07 ($4,980 - $79.93 - $1,375 = $3,525.07).
   pe_us:
     follows: statute
     code:

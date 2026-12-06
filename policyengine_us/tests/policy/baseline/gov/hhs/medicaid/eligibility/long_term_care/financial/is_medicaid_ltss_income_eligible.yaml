@@ -12225,3 +12225,203 @@
     is_medicaid_ltss_financial_threshold_eligible:
       2026-07: [false, false, true, true, false, false, true, true, false, true, true, true, true, false, true, false, true, true, false, true]
       2026-08: [true, true, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false]
+
+- name: Batch 15 Round-6 NH, VT, and HI policy regressions (NH #2-#4, VT #7/#9, HI #11/#12/#15 VA A&A & joint income)
+  input:
+    people:
+      nh_r6_routing_sep:
+        # NH #2: July $8,000, Aug $2,500 aggregate override -> SPECIAL_INCOME in Aug AND Sep (not reverted by peer's Sep input).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1, 2026-09: 1}
+        nh_medicaid_ltss_elects_six_month_in_and_out: {2026-07: true, 2026-08: true, 2026-09: true}
+        nh_medicaid_ltss_in_and_out_budget_start_offset: {2026-07: 0, 2026-08: 1, 2026-09: 2}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 8_000}
+        medicaid_ltss_countable_income: {2026-08: 2_500}
+      nh_r6_routing_peer:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-09: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-09: 500}
+      nh_r6_1m_no_double_fail:
+        # NH #3 (1-month): $9,000 gross ($8,034 spenddown), $5,000 projected care + $4,000 incurred facility -> incurred replaces projected ($4,000 < $8,034) -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 9_000}
+        medicaid_ltss_cost_of_care: {2026-07: 5_000}
+        medicaid_ltss_incurred_facility_care_expenses: {2026-07: 4_000}
+      nh_r6_6m_no_double_fail:
+        # NH #3 (6-month): 6 * $8,034 = $48,204; $5,000 projected + $4,000 incurred in Jul + $43,000 prior debt = $47,000 < $48,204 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        nh_medicaid_ltss_elects_six_month_in_and_out: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 9_000}
+        medicaid_ltss_cost_of_care: {2026-07: 5_000}
+        medicaid_ltss_incurred_facility_care_expenses: {2026-07: 4_000}
+        nh_medicaid_ltss_prior_unused_medical_expenses: {2026-07: 43_000}
+      nh_r6_unused20_nb_pass:
+        # NH #4: $4,000 wages + $20 countable needs-based VA pension -> unused $20 spills to earned -> $20 + 0.5*($4,000 - $20 - $65) = $1,977.50 <= $1,980 rate -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 4_000}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 20}
+        medicaid_ltss_qit_adjusted_needs_based_income: {2026-07: 20}
+        nh_medicaid_ltss_monthly_facility_rate: {2026-07: 1_980}
+      vt_r6_agg_4500_s1_fail:
+        # VT #7: One-sided $4,500 aggregate resources on s1 fails BOTH spouses even when unrelated applicant supplies $100 individual resources.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_countable_resources: {2026-07: 4_500}
+      vt_r6_agg_4500_s2_fail:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+      vt_r6_unrel_100_pass:
+        age: {2026: 76}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_individual_countable_resources: {2026-07: 100}
+      vt_r6_nb_3525_fail:
+        # VT #9 (us-vt:medicaid-ltss-needs-based-income-general-exclusion): $5,000 unearned incl. $4,995 needs-based -> federal SSI caps general exclusion at $5 -> $3,540.07 spenddown > $3,525.07 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 5_000}
+        medicaid_ltss_qit_adjusted_needs_based_income: {2026-07: 4_995}
+        medicaid_ltss_cost_of_care: {2026-07: 3_525.07}
+      vt_r6_nb_3540_07_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 5_000}
+        medicaid_ltss_qit_adjusted_needs_based_income: {2026-07: 4_995}
+        medicaid_ltss_cost_of_care: {2026-07: 3_540.07}
+      hi_r6_sga_is_disabled_fail:
+        # HI #11: is_disabled=true does NOT bypass SGA or is_ssi_disabled=false -> routes to MN and fails at $0 care.
+        age: {2026: 50}
+        is_blind: {2026: true}
+        is_disabled: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        is_ssi_disabled: {2026: false}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_engaged_in_sga: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_020}
+      hi_r6_agg_4500_s1_fail:
+        # HI #12: One-sided $4,500 aggregate resources fails BOTH spouses even when unrelated applicant supplies $100 individual resources.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_countable_resources: {2026-07: 4_500}
+      hi_r6_agg_4500_s2_fail:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+      hi_r6_unrel_100_pass:
+        age: {2026: 76}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_individual_countable_resources: {2026-07: 100}
+      hi_r6_va_aa_1300_fail:
+        # HI #15 VA A&A: $2,000 gross incl. $300 VA A&A -> counted in HI 209(b) MN -> $1,511 spenddown > $1,300 care -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_va_aid_and_attendance_income: {2026-07: 300}
+        medicaid_ltss_cost_of_care: {2026-07: 1_300}
+      hi_r6_va_aa_1511_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_va_aid_and_attendance_income: {2026-07: 300}
+        medicaid_ltss_cost_of_care: {2026-07: 1_511}
+      hi_r6_joint_inc_s1_pass:
+        # HI duplicated joint income: $2,000 shared countable + $1,000 separate each + $2,500/$500 own resources -> joint $2,000 <= $2,075 OCN & $3,000 <= $3,000 -> BOTH PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_countable_income: {2026-07: 2_000}
+        medicaid_ltss_individual_countable_income: {2026-07: 1_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 2_500}
+      hi_r6_joint_inc_s2_pass:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 2}
+        medicaid_ltss_countable_income: {2026-07: 2_000}
+        medicaid_ltss_individual_countable_income: {2026-07: 1_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 500}
+    marital_units:
+      m1: {members: [nh_r6_routing_sep]}
+      m2: {members: [nh_r6_routing_peer]}
+      m3: {members: [nh_r6_1m_no_double_fail]}
+      m4: {members: [nh_r6_6m_no_double_fail]}
+      m5: {members: [nh_r6_unused20_nb_pass]}
+      m6: {members: [vt_r6_agg_4500_s1_fail, vt_r6_agg_4500_s2_fail]}
+      m7: {members: [vt_r6_unrel_100_pass]}
+      m8: {members: [vt_r6_nb_3525_fail]}
+      m9: {members: [vt_r6_nb_3540_07_pass]}
+      m10: {members: [hi_r6_sga_is_disabled_fail]}
+      m11: {members: [hi_r6_agg_4500_s1_fail, hi_r6_agg_4500_s2_fail]}
+      m12: {members: [hi_r6_unrel_100_pass]}
+      m13: {members: [hi_r6_va_aa_1300_fail]}
+      m14: {members: [hi_r6_va_aa_1511_pass]}
+      m15: {members: [hi_r6_joint_inc_s1_pass, hi_r6_joint_inc_s2_pass]}
+    households:
+      h_nh:
+        members: [nh_r6_routing_sep, nh_r6_routing_peer, nh_r6_1m_no_double_fail, nh_r6_6m_no_double_fail, nh_r6_unused20_nb_pass]
+        state_code: {2026: NH}
+      h_vt:
+        members: [vt_r6_agg_4500_s1_fail, vt_r6_agg_4500_s2_fail, vt_r6_unrel_100_pass, vt_r6_nb_3525_fail, vt_r6_nb_3540_07_pass]
+        state_code: {2026: VT}
+      h_hi:
+        members: [hi_r6_sga_is_disabled_fail, hi_r6_agg_4500_s1_fail, hi_r6_agg_4500_s2_fail, hi_r6_unrel_100_pass, hi_r6_va_aa_1300_fail, hi_r6_va_aa_1511_pass, hi_r6_joint_inc_s1_pass, hi_r6_joint_inc_s2_pass]
+        state_code: {2026: HI}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-08: [SPECIAL_INCOME, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED]
+      2026-09: [SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-07: [false, false, false, false, true, false, false, true, false, true, false, false, false, true, false, true, true, true]
+      2026-09: [true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]

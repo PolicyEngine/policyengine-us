@@ -2746,6 +2746,8 @@ class medicaid_ltss_financial_pathway(Variable):
                     _hu = np.zeros(person.count, dtype=bool)
                     _le = np.zeros(person.count, dtype=np.float64)
                     _he = np.zeros(person.count, dtype=bool)
+                    _nh_sim_pw = getattr(person, "simulation", None)
+                    _nh_bn_pw = getattr(_nh_sim_pw, "branch_name", "default")
                     for _k in range(_nh_ov + 1):
                         _kp = _nh_ws.offset(_k, "month")
                         _ru = np.asarray(
@@ -2772,57 +2774,75 @@ class medicaid_ltss_financial_pathway(Variable):
                             person("medicaid_ltss_gross_earned_income", _kp),
                             dtype=np.float64,
                         )
-                        _ku = (_ru != -1.0) | (_gu_ov >= 0.0)
-                        _ke = (_re != -1.0) | (_ge_ov >= 0.0)
-                        _lu = np.where(_ku, _gu, _lu)
-                        _hu = _hu | _ku
-                        _le = np.where(_ke, _ge, _le)
-                        _he = _he | _ke
-                    _nh_eff_gross = np.where(_hu, _lu, 0.0) + np.where(_he, _le, 0.0)
-                    # Batch 15 R5 P1 #2: never overwrite an explicit current-month
-                    # aggregate countable-income update/override with carried
-                    # prior-month gross income when a peer supplies August income.
-                    _nh_has_cur_agg = (
-                        np.asarray(
-                            person("medicaid_ltss_countable_income_override", period),
-                            dtype=np.float64,
-                        )
-                        >= 0.0
-                    ) | (
-                        np.asarray(
+                        # Batch 15 R6 P1 #2: Track aggregate countable-income
+                        # inputs and overrides at every month `_kp` in the
+                        # 6-month window so an August $2,500 aggregate update
+                        # carries forward into September instead of reverting
+                        # to July's $8,000 when a peer reports September income.
+                        _agg_k_has = np.zeros(person.count, dtype=bool)
+                        _agg_k_val = np.zeros(person.count, dtype=np.float64)
+                        _ind_ov_k = np.asarray(
                             person(
                                 "medicaid_ltss_individual_countable_income_override",
-                                period,
+                                _kp,
                             ),
                             dtype=np.float64,
                         )
-                        >= 0.0
-                    )
-                    _nh_sim_pw = getattr(person, "simulation", None)
-                    _nh_bn_pw = getattr(_nh_sim_pw, "branch_name", "default")
-                    if _nh_sim_pw is not None:
-                        for _v_ag, _mk_ag in (
-                            (
-                                "medicaid_ltss_countable_income",
-                                "medicaid_ltss_countable_income_explicit_marker",
-                            ),
-                            (
-                                "medicaid_ltss_individual_countable_income",
-                                "medicaid_ltss_individual_countable_income_explicit_marker",
-                            ),
-                        ):
-                            _vh_ag = person.get_holder(_v_ag)
-                            if (
-                                _vh_ag is not None
-                                and period
-                                in _vh_ag.get_input_periods(branch_name=_nh_bn_pw)
+                        _ci_ov_k = np.asarray(
+                            person("medicaid_ltss_countable_income_override", _kp),
+                            dtype=np.float64,
+                        )
+                        if _nh_sim_pw is not None:
+                            for _v_agk, _mk_agk in (
+                                (
+                                    "medicaid_ltss_individual_countable_income",
+                                    "medicaid_ltss_individual_countable_income_explicit_marker",
+                                ),
+                                (
+                                    "medicaid_ltss_countable_income",
+                                    "medicaid_ltss_countable_income_explicit_marker",
+                                ),
                             ):
-                                _mka = np.asarray(person(_mk_ag, period), dtype=bool)
-                                _nh_has_cur_agg = _nh_has_cur_agg | (
-                                    _mka
-                                    if np.any(_mka)
-                                    else np.ones(person.count, dtype=bool)
-                                )
+                                _vh_agk = person.get_holder(_v_agk)
+                                if (
+                                    _vh_agk is not None
+                                    and _kp
+                                    in _vh_agk.get_input_periods(branch_name=_nh_bn_pw)
+                                ):
+                                    _mkak = np.asarray(person(_mk_agk, _kp), dtype=bool)
+                                    _use_agk = (
+                                        _mkak
+                                        if np.any(_mkak)
+                                        else np.ones(person.count, dtype=bool)
+                                    )
+                                    _v_agk_arr = np.maximum(
+                                        np.asarray(
+                                            person(_v_agk, _kp), dtype=np.float64
+                                        ),
+                                        0.0,
+                                    )
+                                    _agg_k_val = np.where(
+                                        _use_agk, _v_agk_arr, _agg_k_val
+                                    )
+                                    _agg_k_has = _agg_k_has | _use_agk
+                        if np.any(_ind_ov_k >= 0.0):
+                            _agg_k_val = np.where(
+                                _ind_ov_k >= 0.0, np.maximum(_ind_ov_k, 0.0), _agg_k_val
+                            )
+                            _agg_k_has = _agg_k_has | (_ind_ov_k >= 0.0)
+                        if np.any(_ci_ov_k >= 0.0):
+                            _agg_k_val = np.where(
+                                _ci_ov_k >= 0.0, np.maximum(_ci_ov_k, 0.0), _agg_k_val
+                            )
+                            _agg_k_has = _agg_k_has | (_ci_ov_k >= 0.0)
+                        _ku = (_ru != -1.0) | (_gu_ov >= 0.0)
+                        _ke = (_re != -1.0) | (_ge_ov >= 0.0)
+                        _lu = np.where(_agg_k_has, _agg_k_val, np.where(_ku, _gu, _lu))
+                        _hu = _hu | _ku | _agg_k_has
+                        _le = np.where(_agg_k_has, 0.0, np.where(_ke, _ge, _le))
+                        _he = _he | _ke | _agg_k_has
+                    _nh_eff_gross = np.where(_hu, _lu, 0.0) + np.where(_he, _le, 0.0)
+                    _nh_has_cur_agg = _agg_k_has
                     _nh_missing_cur = (~_nh_has_cur_agg) & ((~_ku & _hu) | (~_ke & _he))
                     pathway_income64 = np.where(
                         _nh_om & _nh_missing_cur, _nh_eff_gross, pathway_income64
