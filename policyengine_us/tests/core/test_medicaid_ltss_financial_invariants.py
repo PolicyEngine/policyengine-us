@@ -13801,16 +13801,20 @@ def test_batch8_round33_regressions():
             _ltss_set_r44(rest_r45_u.populations["person"], _p6_r44).decode_to_str()
         ) == ["UNKNOWN", "HCBS"]
 
-    # Round-46 P2 #3: Dated March-only premium formula reverted by April (at $3,180
-    # July balance requiring BOTH March $400 premium & June $400 bill) -> Jul True, Aug False.
+    # Round-46/47 P2 #3: Dated March-only premium formula reusing the EXACT
+    # baseline formula from April (at $3,180 July balance with $2,200 July care,
+    # requiring BOTH March $400 premium & June $400 bill -> Jul True, Aug False).
     class _PaDatedMarOnlyPremR46(Reform):
         def apply(self):
+            _base_prem_fn = self.variables[
+                "pa_medicaid_ltss_mno_health_insurance_premiums"
+            ].get_formula("2026-01")
+
             class pa_medicaid_ltss_mno_health_insurance_premiums(Variable):
                 def formula_2026_03_01(person, period, parameters):
                     return person.empty_array() + 400.0
 
-                def formula_2026_04_01(person, period, parameters):
-                    return person.empty_array()
+                formula_2026_04_01 = _base_prem_fn
 
             self.update_variable(pa_medicaid_ltss_mno_health_insurance_premiums)
 
@@ -13839,7 +13843,7 @@ def test_batch8_round33_regressions():
                         "2026-08": 3_000.0,
                     },
                     "medicaid_ltss_cost_of_care": {
-                        "2026-07": 2_450.0,
+                        "2026-07": 2_200.0,
                         "2026-08": 2_500.0,
                     },
                     "medicaid_ltss_medically_needy_expenses": {"2026-06": 400.0},
@@ -13856,14 +13860,16 @@ def test_batch8_round33_regressions():
         sim_r46_dated_prem.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0]
     )
 
-    # Round-46 P2 #6: Deleting June settings on mutable parent must NOT fail with
-    # ReadOnlySimulationError when a child branch is read-only.
+    # Round-46/47 P2 #6: Deleting June setting or hospital flag on mutable parent
+    # must NOT fail with ReadOnlySimulationError when a child branch is read-only
+    # (including when the child owns a local setting/bitmask).
     sim_r46_ro_par = Simulation(
         situation={
             "people": {
                 "p": {
                     "age": {YEAR: 75},
                     "medicaid_ltss_setting": {"2026-06": "INSTITUTIONAL"},
+                    "medicaid_ltss_is_hospital_inpatient": {"2026-06": True},
                     "medicaid_ltss_waiver": {"2026-06": "NONE"},
                     "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-06": 1},
                 }
@@ -13873,8 +13879,12 @@ def test_batch8_round33_regressions():
         }
     )
     ch_r46_ro = sim_r46_ro_par.get_branch("ch_r46_ro")
+    ch_r46_ro.set_input("medicaid_ltss_setting", "2026-06", ["INSTITUTIONAL"])
     ch_r46_ro.make_read_only()
     sim_r46_ro_par.get_holder("medicaid_ltss_setting").delete_arrays(
+        "2026-06", branch_name="default"
+    )
+    sim_r46_ro_par.get_holder("medicaid_ltss_is_hospital_inpatient").delete_arrays(
         "2026-06", branch_name="default"
     )
     assert list(

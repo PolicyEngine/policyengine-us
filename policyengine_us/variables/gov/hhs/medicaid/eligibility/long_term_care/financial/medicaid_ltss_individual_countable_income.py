@@ -635,8 +635,9 @@ class medicaid_ltss_individual_countable_income(Variable):
                     )
                 )
             ) & ltss_is_hospital_inpatient_at(person, period, parameters)
-            wy_hospice_no_qit_e = (state == states.WY) & person(
-                "wy_medicaid_ltss_is_hospice", period
+            wy_hospice_no_qit_e = (state == states.WY) & (
+                person("wy_medicaid_ltss_is_hospice", period)
+                | person("wy_medicaid_ltss_is_state_hospital_inpatient", period)
             )
             e_no_qit = (
                 person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
@@ -799,8 +800,9 @@ class medicaid_ltss_individual_countable_income(Variable):
             nv_mixed_earned_qit_invalid = (state == states.NV) & (
                 person("medicaid_ltss_earned_income_deposited_to_qit", period) > 0
             )
-            wy_hospice_no_qit_u = (state == states.WY) & person(
-                "wy_medicaid_ltss_is_hospice", period
+            wy_hospice_no_qit_u = (state == states.WY) & (
+                person("wy_medicaid_ltss_is_hospice", period)
+                | person("wy_medicaid_ltss_is_state_hospital_inpatient", period)
             )
             u_no_qit = (
                 person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)

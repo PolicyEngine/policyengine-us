@@ -3106,12 +3106,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                         )
                         _q_months = []
                         _q_cur = _scan_start
-                        while _q_cur.start <= win_start_period.start:
-                            if (
-                                _q_cur == win_start_period
-                                and _q_cur.start >= period.start
-                            ):
-                                break
+                        while _q_cur.start < period.start:
                             _q_upper_bound = period.start
                             if _pa_set_has_formula or any(
                                 pp.contains(_q_cur.offset(_sk, "month"))
@@ -3458,6 +3453,25 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     _qm_a = _q_p.offset(_qk_a, "month")
                                     if _qm_a.start >= period.start:
                                         break
+                                    _qm_short = np.asarray(
+                                        person(
+                                            "pa_medicaid_ltss_mno_shortened_budget_permitted",
+                                            _qm_a,
+                                        ),
+                                        dtype=bool,
+                                    )
+                                    _qm_raw_len = np.clip(
+                                        np.asarray(
+                                            person(
+                                                "pa_medicaid_ltss_mno_budget_months",
+                                                _qm_a,
+                                            ),
+                                            dtype=np.int32,
+                                        ),
+                                        1,
+                                        6,
+                                    )
+                                    _qm_blen = np.where(_qm_short, _qm_raw_len, 6)
                                     _qm_b_off = np.clip(
                                         np.asarray(
                                             person(
@@ -3467,7 +3481,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                                             dtype=np.int32,
                                         ),
                                         0,
-                                        5,
+                                        np.maximum(_qm_blen - 1, 0),
                                     )
                                     _qm_a_off = np.asarray(
                                         person(

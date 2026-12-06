@@ -2138,10 +2138,13 @@ def install_ltss_mn_input_hooks():
                                         st_h.extend(brs_h.values())
 
                             def _reconcile_hosp_branch(br_sim_r, br_nm_r):
-                                if getattr(
-                                    getattr(mask_h_hosp, "simulation", None),
-                                    "read_only",
-                                    False,
+                                # Never mutate or evict caches on a read-only
+                                # descendant branch during parent-deletion
+                                # propagation (still reconcile the caller's own
+                                # explicitly targeted eff_bn, and continue BFS
+                                # to mutable grandchildren below).
+                                if br_nm_r != eff_bn and getattr(
+                                    br_sim_r, "read_only", False
                                 ):
                                     return
                                 if br_nm_r == "default":
@@ -2234,7 +2237,9 @@ def install_ltss_mn_input_hooks():
                                         orig_delete_arrays(
                                             mask_h_hosp, cp_h, branch_name=br_nm_r
                                         )
-                                        if br_sim_r is not None:
+                                        if br_sim_r is not None and not getattr(
+                                            br_sim_r, "read_only", False
+                                        ):
                                             _evict_fast_cache(
                                                 br_sim_r, CARRY_SYNTH_BITMASK_VAR, cp_h
                                             )
@@ -2245,7 +2250,9 @@ def install_ltss_mn_input_hooks():
                                             rest_hm.astype(mask_h_hosp.variable.dtype),
                                             br_nm_r,
                                         )
-                                        if br_sim_r is not None:
+                                        if br_sim_r is not None and not getattr(
+                                            br_sim_r, "read_only", False
+                                        ):
                                             _evict_fast_cache(
                                                 br_sim_r, CARRY_SYNTH_BITMASK_VAR, cp_h
                                             )

@@ -226,6 +226,7 @@ class medicaid_ltss_financial_pathway(Variable):
         )
         _pa_eff_age = np.asarray(person("age", period.this_year), dtype=np.float64)
         _wy_jan1_dec = np.zeros(person.count, dtype=bool)
+        _wy_day1_prev_mo = np.zeros(person.count, dtype=bool)
         if np.any(b8_age_state):
             _pa_yr = period.this_year
             _pa_bm = person("social_security_birth_month", _pa_yr)
@@ -261,10 +262,16 @@ class medicaid_ltss_financial_pathway(Variable):
                 _pa_eff_age = np.where(
                     _pa_has_bm & _pa_bef_a, _pa_eff_age - 1, _pa_eff_age
                 )
-            # 20 C.F.R. § 416.120(c)(4) & WY full-month election: a January 1
-            # birthday attains the next year's age on December 31 of the prior
-            # calendar year (qualifying for all of December).
+            # 20 C.F.R. § 416.120(c)(4) & WY full-month election: a 1st-of-month
+            # birthday attains the next age on the last day of the prior month
+            # (e.g., Jan 1 on Dec 31; Jul 1 on Jun 30), qualifying for the full
+            # prior month for age-65 attainment and retaining age-21 IMD
+            # continuation for the qualifying prior partial month (days 1..end-1).
             _wy_jan1_dec = _wy_day1_shift & (_pa_bm == 1) & (_pa_cm == 12)
+            _wy_day1_prev_mo = _wy_day1_shift & (
+                ((_pa_bm == 1) & (_pa_cm == 12))
+                | ((_pa_bm > 1) & (_pa_cm == _pa_bm - 1))
+            )
             if np.any(_wy_jan1_dec):
                 _pa_eff_age = np.where(_wy_jan1_dec, _pa_eff_age + 1, _pa_eff_age)
             _pa_sim = getattr(person, "simulation", None)
@@ -849,7 +856,7 @@ class medicaid_ltss_financial_pathway(Variable):
         # qualifying December 1-30 partial month (cutoff applies from attainment).
         wy_imd_age_21_continuation = (
             (_pa_eff_age >= 21)
-            & ((_pa_eff_age < 22) | ((_pa_eff_age == 22) & _wy_jan1_dec))
+            & ((_pa_eff_age < 22) | ((_pa_eff_age == 22) & _wy_day1_prev_mo))
             & person("wy_medicaid_ltss_imd_continuing_from_before_age_21", period)
         )
         wy_state_hosp_imd_bar = (
