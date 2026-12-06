@@ -59,16 +59,33 @@ def _mo_pre2026_month_qual_and_surplus(person, p_m, parameters, branch_name="def
         | ((age_m >= 18) & is_blind_m & (~mo_blind_disq_m))
         | (abd_exp_m & (age_m >= 18) & (~mo_blind_disq_m))
     )
-    # Resources: FY 2026 statutory individual limit $6,129.70 (inclusive <=).
+
+    # Resources: FY 2026 statutory individual limit $6,129.70 (inclusive <=);
+    # cent-recover float32 inputs so exact $6,129.70 passes without ULP noise.
+    def _mo_hist_rec_cents(v_in):
+        a32 = np.asarray(v_in, dtype=np.float32)
+        a64 = a32.astype(np.float64)
+        r2 = np.round(a64, 2)
+        hulp = 0.5 * np.spacing(np.abs(a32)).astype(np.float64)
+        return np.where((hulp < 0.005) & (np.abs(a64 - r2) <= hulp * 1.01), r2, a64)
+
     res_lim_m = float(p_ref.mo.resources.individual)
-    raw_cr = np.asarray(
-        person("medicaid_ltss_countable_resources", p_m), dtype=np.float64
-    )
-    raw_ir = np.asarray(
-        person("medicaid_ltss_individual_countable_resources", p_m), dtype=np.float64
+    raw_cr = _mo_hist_rec_cents(person("medicaid_ltss_countable_resources", p_m))
+    raw_ir = _mo_hist_rec_cents(
+        person("medicaid_ltss_individual_countable_resources", p_m)
     )
     res_val = np.where(raw_cr > 0.0, raw_cr, np.maximum(raw_ir, 0.0))
     res_ok_m = np.round(res_val, 6) <= np.round(res_lim_m, 6)
+    # MO DSS § 0815.065.00: short institutional stays <= 30 days remain
+    # subject to parental deeming and fail closed rather than starting CEC.
+    mo_short_deem_m = (
+        (age_m < 18)
+        & (person.marital_unit.nb_persons() == 1)
+        & np.asarray(
+            person("mo_medicaid_ltss_minor_treated_as_living_with_parents", p_m),
+            dtype=bool,
+        )
+    )
     # Home equity: $730,000 federal 2025 minimum (acute hospital exempt).
     hosp_m = np.asarray(person("medicaid_ltss_is_hospital_inpatient", p_m), dtype=bool)
     hmv = np.maximum(
@@ -191,6 +208,7 @@ def _mo_pre2026_month_qual_and_surplus(person, p_m, parameters, branch_name="def
     qual_m = (
         in_mo_child
         & cat_ok_m
+        & (~mo_short_deem_m)
         & res_ok_m
         & he_ok_m
         & (np.round(eff_s_m, 6) <= np.round(coc_m, 6))
@@ -4319,6 +4337,13 @@ class is_medicaid_ltss_income_eligible(Variable):
                 _recover_cents(person("sstb_self_employment_income", p_eval.this_year)),
                 0.0,
             )
+            emp_ann = np.maximum(
+                np.asarray(
+                    person("employment_income", p_eval.this_year), dtype=np.float64
+                ),
+                0.0,
+            )
+            emp_mo = emp_ann / float(MONTHS_IN_YEAR)
             se_mo = se_ann / float(MONTHS_IN_YEAR)
             rep_e_p = np.asarray(
                 person("medicaid_ltss_reported_gross_earned_income", p_eval),
@@ -4338,10 +4363,16 @@ class is_medicaid_ltss_income_eligible(Variable):
                 np.maximum(earned_eff64 - _recover_cents(max_(rep_se_raw, 0)), 0.0),
                 earned_eff64,
             )
+            # 26 U.S.C. § 3102(a): FICA employee payroll withholding applies to
+            # employee wages (employment_income) and is never reduced by a
+            # Schedule C self-employment business loss netted inside ssi_earned_income.
+            fallback_wages = np.where(
+                emp_mo > 0.0, emp_mo, np.maximum(earned_eff64 - se_mo, 0.0)
+            )
             return np.where(
                 is_explicit_e,
                 explicit_wages,
-                np.maximum(earned_eff64 - se_mo, 0.0),
+                fallback_wages,
             )
 
         ma_cur_emp_wages64 = _ma_employer_wages_at(period, cur_mn_earned64)
@@ -4532,9 +4563,9 @@ class is_medicaid_ltss_income_eligible(Variable):
             _mn_m_age, _ = compute_ltss_month_age(
                 person, period, branch_name=branch_name
             )
-            # 38 U.S.C. § 101(4)(A): VA "child" is unmarried and either < 18,
-            # or age 18-22 (< 23) pursuing education/training at an approved
-            # institution.
+            # 38 U.S.C. § 101(4)(A)(i)-(iii): VA "child" is unmarried and either
+            # < 18, age 18-22 (< 23) pursuing education/training at an approved
+            # institution, or permanently incapable of self-support before 18.
             _mn_unmarried = person.marital_unit.nb_persons() == 1
             _mn_enrolled = (
                 np.asarray(person("is_full_time_student", period.this_year), dtype=bool)
@@ -4547,8 +4578,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                     dtype=bool,
                 )
             )
+            _mn_helpless = np.asarray(
+                person("mn_medicaid_ltss_va_child_incapable_before_age_18", period),
+                dtype=bool,
+            )
             _mn_va_child = _mn_unmarried & (
-                (_mn_m_age < 18) | ((_mn_m_age < 23) & _mn_enrolled)
+                (_mn_m_age < 18) | ((_mn_m_age < 23) & _mn_enrolled) | _mn_helpless
             )
             _mn_tu_dep_child = (
                 np.asarray(
@@ -4577,18 +4612,46 @@ class is_medicaid_ltss_income_eligible(Variable):
                     > 0
                 )
             )
-            # Also honor person-level person_id / parent_1_id / parent_2_id
-            # links across tax units and households (e.g., veteran in a State
-            # Veterans Home whose VA child lives in a separate tax unit or home).
+            # Respect _parent_links.py's person_id contract: resolve links
+            # within tax units first, and only resolve cross-household parent
+            # IDs when the parent's person_id is globally unique across the
+            # simulation (never matching reused local IDs across independent
+            # households).
+            from policyengine_us.variables.household.demographic.person._parent_links import (
+                _parent_indices as _mn_parent_indices,
+            )
+
+            _tu_p1_idx, _tu_p2_idx = _mn_parent_indices(
+                person, period.this_year, person.tax_unit
+            )
+            for _tu_pidx in (_tu_p1_idx, _tu_p2_idx):
+                _tu_valid = _mn_va_child & (_tu_pidx >= 0)
+                if np.any(_tu_valid):
+                    mn_has_dep_child[_tu_pidx[_tu_valid]] = True
+            _hh_p1_idx, _hh_p2_idx = _mn_parent_indices(
+                person, period.this_year, person.household
+            )
             _mn_pid = np.asarray(person("person_id", period.this_year), dtype=np.int64)
             _mn_p1 = np.asarray(person("parent_1_id", period.this_year), dtype=np.int64)
             _mn_p2 = np.asarray(person("parent_2_id", period.this_year), dtype=np.int64)
-            _mn_child_parent_ids = set(
-                int(x) for x in _mn_p1[_mn_va_child] if int(x) > 0
-            ) | set(int(x) for x in _mn_p2[_mn_va_child] if int(x) > 0)
-            if _mn_child_parent_ids:
+            _pid_counts = {}
+            for _pv in _mn_pid:
+                _pvi = int(_pv)
+                if _pvi > 0:
+                    _pid_counts[_pvi] = _pid_counts.get(_pvi, 0) + 1
+            _mn_unres_parent_ids = set()
+            for _ci_mn in np.flatnonzero(_mn_va_child):
+                if _hh_p1_idx[_ci_mn] < 0 and _tu_p1_idx[_ci_mn] < 0:
+                    _v1 = int(_mn_p1[_ci_mn])
+                    if _v1 > 0 and _pid_counts.get(_v1, 0) == 1:
+                        _mn_unres_parent_ids.add(_v1)
+                if _hh_p2_idx[_ci_mn] < 0 and _tu_p2_idx[_ci_mn] < 0:
+                    _v2 = int(_mn_p2[_ci_mn])
+                    if _v2 > 0 and _pid_counts.get(_v2, 0) == 1:
+                        _mn_unres_parent_ids.add(_v2)
+            if _mn_unres_parent_ids:
                 for _pi_mn in range(person.count):
-                    if int(_mn_pid[_pi_mn]) in _mn_child_parent_ids:
+                    if int(_mn_pid[_pi_mn]) in _mn_unres_parent_ids:
                         mn_has_dep_child[_pi_mn] = True
         mn_no_sp_or_dep = (
             (
@@ -4929,6 +4992,11 @@ class is_medicaid_ltss_income_eligible(Variable):
                 _int_ovl = np.where(
                     _raw_ovl >= 0.0, np.minimum(_raw_ovl, int_div_v), int_div_v
                 )
+                # Minn. Stat. § 256B.056 & 20 C.F.R. § 416.1124(c)(2), (6):
+                # include state/local needs-based assistance (which MN excludes)
+                # in the overlap guard, and omit VA Aid & Attendance (which MN
+                # counts rather than excludes) so qualifying irregular VA
+                # payments are not wrongly stripped of the $60/qtr exclusion.
                 _other_u_excl = (
                     _recover_cents(max_(person("medicaid_ltss_ssi_income", p_chk), 0))
                     + _recover_cents(
@@ -4936,7 +5004,10 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                     + _recover_cents(
                         max_(
-                            person("medicaid_ltss_va_aid_and_attendance_income", p_chk),
+                            person(
+                                "medicaid_ltss_state_local_needs_based_assistance",
+                                p_chk,
+                            ),
                             0,
                         )
                     )

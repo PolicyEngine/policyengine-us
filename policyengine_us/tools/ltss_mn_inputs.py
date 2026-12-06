@@ -541,7 +541,23 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
         if getattr(sim, "_ltss_ssdi_fork_initialized", False)
         else list(reversed(anc_chain))
     )
+    mo_phys_slots_vis = set()
     for s_obj in _exact_src_objs:
+        # Mark any physical rolling-year slots created by runtime single-month
+        # SSDI writes as already classified so step 3 never leaks an October
+        # monthly write into November-September as a rolling-year $X/12 input.
+        mo_phys_slots = getattr(s_obj, "_ltss_ssdi_monthly_phys_slots", None)
+        if isinstance(mo_phys_slots, set):
+            for mp_bn, mp_store in mo_phys_slots:
+                if (
+                    not getattr(sim, "_ltss_ssdi_fork_initialized", False)
+                    and mp_bn in vis_bns
+                ) or (
+                    getattr(sim, "_ltss_ssdi_fork_initialized", False)
+                    and mp_bn == branch_name
+                ):
+                    classified_phys.add(mp_store)
+                    mo_phys_slots_vis.add(mp_store)
         rec_map = getattr(s_obj, "_ltss_ssdi_exact_inputs", None)
         if not isinstance(rec_map, dict):
             continue
@@ -663,12 +679,20 @@ def resolve_ssdi_monthly_amount64(person, period, branch_name="default"):
                     break
     suppress_fb = (
         has_sit_monthly_only & (~has_sit_cal_this_yr) & (~has_indep_rep_this_yr)
-    ) | ((year in deleted_ssdi_ps) & (~has_indep_rep_this_yr))
+    ) | (
+        ((year in deleted_ssdi_ps) | (year in mo_phys_slots_vis))
+        & (~has_indep_rep_this_yr)
+    )
     need_fallback = ~month_mask & ~roll_mask & ~cal_mask & ~suppress_fb
     if np.any(need_fallback):
+        _fb_var = (
+            "social_security_disability_reported"
+            if year in mo_phys_slots_vis
+            else "social_security_disability"
+        )
         ann_fb = np.where(
             need_fallback,
-            _rec_cents(person("social_security_disability", year)) / 12.0,
+            _rec_cents(person(_fb_var, year)) / 12.0,
             0.0,
         )
     else:
@@ -919,7 +943,12 @@ def compute_ltss_month_age(
             )
         else:
             row_has_ma = ma_arr > 0
-        eff_age = np.where(row_has_ma, ma_arr, ann_age)
+        # Batch 13 R13 P1 #10: under calendar-month attainment (e.g., MO SPA
+        # MO-24-0001 § B.1 19th-birthday-month CEC cutoff), a known birth month
+        # (has_bm) governs attainment in the calendar month rather than a
+        # first-of-month `monthly_age` input.
+        use_ma_row = row_has_ma & (~(calendar_month_attainment & has_bm))
+        eff_age = np.where(use_ma_row, ma_arr, ann_age)
     else:
         row_has_ma = np.zeros(n_p, dtype=bool)
         eff_age = ann_age
@@ -2508,15 +2537,63 @@ def install_ltss_mn_input_hooks():
                     from policyengine_core import tools as _pe_tools
 
                     array = _pe_tools.eval_expression(array)
-                if hasattr(holder, "_raise_if_input_contains_nan"):
-                    holder._raise_if_input_contains_nan(np.asarray(array))
-                else:
-                    _chk_nan = _to_float64_array(array)
-                    if _chk_nan is not None and np.isnan(_chk_nan).any():
-                        raise ValueError(
-                            'Unable to set value for variable "social_security_disability", as the input contains NaN values.'
+                # Batch 13 R13 P1 #2: perform the normal Core Holder write so
+                # public Holder.get_input_periods() / get_array("year:2026-10")
+                # preserve exact Core visibility outside LTSS, while recording
+                # the exact monthly override + physical slot for LTSS scoping.
+                # If the physical YEAR slot is already occupied by a genuine
+                # annual/rolling input (e.g., year:2026 before a 2026-01
+                # monthly override), keep the annual Holder input intact and
+                # still validate via holder._to_array(..., validate_nan=True).
+                _p_store_mo = _p_mo_ssdi.start.period(pe_periods.YEAR)
+                _pre_in_ps_mo = set(holder.get_input_periods(branch_name=branch_name))
+                _existing_store_mo = _p_store_mo in _pre_in_ps_mo
+                if not _existing_store_mo:
+                    try:
+                        from policyengine_core.holders.helpers import (
+                            get_stored_input as _get_stored_in_mo,
                         )
-                holder._to_array(array)
+
+                        _existing_store_mo = (
+                            _get_stored_in_mo(holder, _p_store_mo, branch_name)
+                            is not None
+                        )
+                    except Exception:
+                        _existing_store_mo = (
+                            holder.get_array(_p_store_mo, branch_name=branch_name)
+                            is not None
+                        )
+                _mo_slots = getattr(sim, "_ltss_ssdi_monthly_phys_slots", None)
+                if not isinstance(_mo_slots, set):
+                    _mo_slots = set()
+                    sim._ltss_ssdi_monthly_phys_slots = _mo_slots
+                _val_mo_arg = norm_scalar_arr if norm_scalar_arr is not None else array
+                result_mo = None
+                if _existing_store_mo and (branch_name, _p_store_mo) not in _mo_slots:
+                    _arr_chk_mo = (
+                        _val_mo_arg
+                        if isinstance(_val_mo_arg, np.ndarray)
+                        else np.array(_val_mo_arg)
+                    )
+                    holder._to_array(_arr_chk_mo, validate_nan=True)
+                else:
+                    if _existing_store_mo and (branch_name, _p_store_mo) in _mo_slots:
+                        raw_delete_arrays_orig(holder, _p_store_mo, branch_name)
+                    result_mo = set_input(
+                        holder,
+                        period,
+                        _val_mo_arg,
+                        branch_name,
+                    )
+                    _post_in_ps_mo = set(
+                        holder.get_input_periods(branch_name=branch_name)
+                    )
+                    _added_phys_mo = _post_in_ps_mo - _pre_in_ps_mo
+                    if _added_phys_mo:
+                        for _ap_mo in _added_phys_mo:
+                            _mo_slots.add((branch_name, _ap_mo))
+                    else:
+                        _mo_slots.add((branch_name, _p_store_mo))
                 _arr64_mo = _to_float64_array(array)
                 if _arr64_mo is not None:
                     _n_mo = holder.population.count
@@ -2534,14 +2611,12 @@ def install_ltss_mn_input_hooks():
                         _ss_set_mo = set()
                         sim._ltss_ss_set_inputs = _ss_set_mo
                     _ss_set_mo.add((branch_name, var_name, _p_mo_ssdi))
-                    sim.macro_cache_read = False
-                    sim._drop_values_that_may_depend_on(var_name, _p_mo_ssdi)
                     if _needs_ltss_invalidation(sim, branch_name=branch_name):
                         _tok_ss_i = _IN_INVALIDATION.set(True)
                         try:
                             _invalidate_ltss_downstream(
                                 sim,
-                                Holder.delete_arrays,
+                                raw_delete_arrays_orig,
                                 set_input,
                                 exclude_var=var_name,
                                 period=None,
@@ -2549,11 +2624,10 @@ def install_ltss_mn_input_hooks():
                             )
                         finally:
                             _IN_INVALIDATION.reset(_tok_ss_i)
-                    sim._inputs_set = getattr(sim, "_inputs_set", 0) + 1
                     _fc_mo = getattr(sim, "_fast_cache", None)
                     if isinstance(_fc_mo, dict):
                         _fc_mo.clear()
-                    return None
+                return result_mo
         # Record genuine runtime rolling-year SSDI inputs so deleting a single
         # month ("2026-10") never deletes an unrelated genuine year:2026-10:1
         # input (P1-03).
@@ -2571,6 +2645,9 @@ def install_ltss_mn_input_hooks():
                 _gen_roll = set()
                 sim._ltss_ssdi_genuine_rolling = _gen_roll
             _gen_roll.add((branch_name, _p_mo_ssdi))
+            _mo_slots_clr = getattr(sim, "_ltss_ssdi_monthly_phys_slots", None)
+            if isinstance(_mo_slots_clr, set):
+                _mo_slots_clr.discard((branch_name, _p_mo_ssdi))
         result = set_input(
             holder,
             period,
@@ -2761,17 +2838,6 @@ def install_ltss_mn_input_hooks():
                             ss_set_rec = set()
                             sim._ltss_ss_set_inputs = ss_set_rec
                         ss_set_rec.add((branch_name, var_name, p_ss_rec))
-                        if var_name == "medicaid_ltss_individual_countable_resources":
-                            # Batch 13 R11 P1 #13: clear runtime resource-verification
-                            # markers when individual countable resources are deleted.
-                            _ind_rt_del = getattr(sim, "_ltss_ind_res_set_inputs", None)
-                            if isinstance(_ind_rt_del, set):
-                                if p_del_norm is None:
-                                    _ind_rt_del.difference_update(
-                                        {it for it in _ind_rt_del if it[0] == bn}
-                                    )
-                                else:
-                                    _ind_rt_del.discard((bn, p_del_norm))
                         if var_name == "social_security_disability":
                             try:
                                 from policyengine_us.tools.social_security_inputs import (
@@ -2799,6 +2865,32 @@ def install_ltss_mn_input_hooks():
                                     ssdi_rec[(branch_name, p_orig_ssdi)] = (
                                         _to_float64_array(array).copy()
                                     )
+                                    # Batch 13 R13 P1 #1: rewriting annual or
+                                    # rolling-year SSDI after a delete must
+                                    # clear the stale deletion record so LTSS
+                                    # honors the new value instead of $0.
+                                    _ssdi_del_w = getattr(
+                                        sim, "_ltss_ssdi_deleted_periods", None
+                                    )
+                                    if isinstance(_ssdi_del_w, set):
+                                        _ssdi_del_w.discard((branch_name, p_orig_ssdi))
+                                        if p_orig_ssdi.unit == pe_periods.YEAR:
+                                            _ssdi_del_w.difference_update(
+                                                {
+                                                    it
+                                                    for it in _ssdi_del_w
+                                                    if it[0] == branch_name
+                                                    and (
+                                                        it[1] == p_orig_ssdi
+                                                        or (
+                                                            it[1].start
+                                                            >= p_orig_ssdi.start
+                                                            and it[1].stop
+                                                            <= p_orig_ssdi.stop
+                                                        )
+                                                    )
+                                                }
+                                            )
                                 except Exception:
                                     pass
                         try:
@@ -3230,6 +3322,9 @@ def install_ltss_mn_input_hooks():
             src_ssdi_del = getattr(self, "_ltss_ssdi_deleted_periods", None)
             if isinstance(src_ssdi_del, set):
                 cloned._ltss_ssdi_deleted_periods = set(src_ssdi_del)
+            src_mo_slots = getattr(self, "_ltss_ssdi_monthly_phys_slots", None)
+            if isinstance(src_mo_slots, set):
+                cloned._ltss_ssdi_monthly_phys_slots = set(src_mo_slots)
             src_gen_roll = getattr(self, "_ltss_ssdi_genuine_rolling", None)
             if isinstance(src_gen_roll, set):
                 cloned._ltss_ssdi_genuine_rolling = set(src_gen_roll)
@@ -3259,6 +3354,7 @@ def install_ltss_mn_input_hooks():
                 snap_exact = {}
                 snap_del = set()
                 snap_ind = set()
+                snap_mo_slots = set()
                 anc = []
                 cur_a = self
                 seen_a = set()
@@ -3283,6 +3379,11 @@ def install_ltss_mn_input_hooks():
                             if rb == a_bn or rb == "default":
                                 snap_del.add((child_bn, pk))
                                 snap_exact.pop((child_bn, pk), None)
+                    a_mo_sl = getattr(a_obj, "_ltss_ssdi_monthly_phys_slots", None)
+                    if isinstance(a_mo_sl, set):
+                        for rb, pk in a_mo_sl:
+                            if rb == a_bn or rb == "default":
+                                snap_mo_slots.add((child_bn, pk))
                     a_ind = getattr(a_obj, "_ltss_ind_res_set_inputs", None)
                     if isinstance(a_ind, set):
                         for rb, pk in a_ind:
@@ -3290,6 +3391,8 @@ def install_ltss_mn_input_hooks():
                                 snap_ind.add((child_bn, pk))
                 child._ltss_ssdi_exact_inputs = snap_exact
                 child._ltss_ssdi_deleted_periods = snap_del
+                if snap_mo_slots:
+                    child._ltss_ssdi_monthly_phys_slots = snap_mo_slots
                 if snap_ind:
                     child._ltss_ind_res_set_inputs = snap_ind
                 child._ltss_ssdi_fork_initialized = True

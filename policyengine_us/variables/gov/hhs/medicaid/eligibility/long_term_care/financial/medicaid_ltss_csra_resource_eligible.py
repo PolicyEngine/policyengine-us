@@ -1477,15 +1477,29 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 if ind_h_mo is not None
                 else set()
             )
-            has_eff_ind_period = any(
-                (ip.start <= period.start and ip.stop >= period.stop)
-                or (_mo_auto_co and ip.start <= period.start)
+            _covering_ind_ps = [
+                ip
                 for ip in ind_in_ps_mo
-            )
-            if has_eff_ind_period:
-                # Check whether a runtime set_input call supplied the full
-                # array (including explicit zeros for rows absent from
-                # situation_input) at period or a carried-over prior period.
+                if ip.start <= period.start and ip.stop >= period.stop
+            ]
+            if _covering_ind_ps:
+                _eff_ind_ps = set(_covering_ind_ps)
+            elif _mo_auto_co:
+                _prior_ind_ps = [ip for ip in ind_in_ps_mo if ip.start <= period.start]
+                if _prior_ind_ps:
+                    _max_prior_start = max(ip.start for ip in _prior_ind_ps)
+                    _eff_ind_ps = {
+                        ip for ip in _prior_ind_ps if ip.start == _max_prior_start
+                    }
+                else:
+                    _eff_ind_ps = set()
+            else:
+                _eff_ind_ps = set()
+            if _eff_ind_ps:
+                # Batch 13 R13 P1 #8: only treat a runtime set_input call as
+                # verifying all rows when its period is the actual governing
+                # effective period for `period` (never letting a superseded May
+                # write verify a missing July inventory).
                 _rt_ind_all = False
                 cur_mo_s = sim_mo_res
                 seen_mo_s = set()
@@ -1494,17 +1508,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     _rt_set = getattr(cur_mo_s, "_ltss_ind_res_set_inputs", None)
                     if isinstance(_rt_set, set):
                         for _rbn, _rp in _rt_set:
-                            if (
-                                _rbn in (bn_mo_res, "default")
-                                and _rp in ind_in_ps_mo
-                                and (
-                                    (
-                                        _rp.start <= period.start
-                                        and _rp.stop >= period.stop
-                                    )
-                                    or (_mo_auto_co and _rp.start <= period.start)
-                                )
-                            ):
+                            if _rbn in (bn_mo_res, "default") and _rp in _eff_ind_ps:
                                 _rt_ind_all = True
                                 break
                     if _rt_ind_all or getattr(

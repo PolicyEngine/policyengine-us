@@ -13413,6 +13413,77 @@ def test_batch13_ma_mn_mo_invariants():
     assert float(
         sim_r12_expr.calculate("medicaid_ltss_gross_unearned_income", "2026-10")[0]
     ) == pytest.approx(2_000.0, abs=0.01)
+    # Round-13 P1 #2: Public Holder must still expose year:2026-10 input & array.
+    _h_r13_expr = sim_r12_expr.get_holder("social_security_disability")
+    assert any(str(p) == "year:2026-10" for p in _h_r13_expr.get_input_periods())
+    assert float(_h_r13_expr.get_array("year:2026-10")[0]) == pytest.approx(
+        2_000.0, abs=0.01
+    )
+
+    # Round-13 P1 #1: Deleting and rewriting annual SSDI ("2026": 12k -> del -> 24k)
+    # must update LTSS October unearned income to $2,000 (not stale $0).
+    sim_r13_rew = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {2026: 75},
+                    "is_ssi_aged_blind_disabled": {2026: True},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {2026: "MN"}}},
+        }
+    )
+    sim_r13_rew.set_input("social_security_disability", "2026", [12_000.0])
+    sim_r13_rew.get_holder("social_security_disability").delete_arrays("2026")
+    sim_r13_rew.set_input("social_security_disability", "2026", [24_000.0])
+    assert float(
+        sim_r13_rew.calculate("medicaid_ltss_gross_unearned_income", "2026-10")[0]
+    ) == pytest.approx(2_000.0, abs=0.01)
+
+    # Round-13 P1 #8: Older May individual resource write [0, 7000] must NOT mark
+    # spouse B's omitted July inventory as verified when July itself has an input.
+    sim_r13_mo_old = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 2},
+                    "medicaid_ltss_countable_resources": {"2026-07": 12_600.0},
+                    "medicaid_ltss_individual_countable_resources": {
+                        "2026-07": 12_600.0
+                    },
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 2},
+                    "medicaid_ltss_countable_resources": {"2026-07": 12_600.0},
+                },
+            },
+            "marital_units": {
+                "m": {
+                    "members": ["a", "b"],
+                    "mo_medicaid_ltss_spouses_share_same_room": {"2026-07": True},
+                }
+            },
+            "households": {"h": {"members": ["a", "b"], "state_code": {YEAR: "MO"}}},
+        }
+    )
+    sim_r13_mo_old.set_input(
+        "medicaid_ltss_individual_countable_resources", "2026-05", [0.0, 7_000.0]
+    )
+    assert list(
+        sim_r13_mo_old.calculate(
+            "medicaid_ltss_csra_resource_eligible", "2026-07"
+        ).astype(bool)
+    ) == [False, False]
+    del sim_r13_rew, sim_r13_mo_old
 
     import gc
 
