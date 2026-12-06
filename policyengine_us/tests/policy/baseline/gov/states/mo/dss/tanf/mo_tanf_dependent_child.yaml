@@ -14,6 +14,8 @@
     age: 18
     is_tax_unit_dependent: true
     is_in_secondary_school: true
+    is_full_time_student: true
+    mo_tanf_expected_to_complete_secondary_school_before_19: true
   output:
     mo_tanf_dependent_child: true
 
@@ -34,6 +36,8 @@
     age: 19
     is_tax_unit_dependent: true
     is_in_secondary_school: true
+    is_full_time_student: true
+    mo_tanf_expected_to_complete_secondary_school_before_19: true
   output:
     mo_tanf_dependent_child: false
 
@@ -53,3 +57,297 @@
     age: 30
   output:
     mo_tanf_dependent_child: false
+
+- name: An unclaimed 18-year-old secondary student counts when living with a parent
+  period: 2026-01
+  input:
+    people:
+      parent:
+        person_id: 11
+        age: 39
+      student:
+        person_id: 22
+        age: 18
+        parent_1_id: 11
+        mo_tanf_parent_1_is_verified: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+        mo_tanf_expected_to_complete_secondary_school_before_19: true
+        is_tax_unit_dependent: false
+      mother:
+        person_id: 33
+        age: 18
+        parent_1_id: 99
+        is_in_secondary_school: true
+        is_full_time_student: true
+        mo_tanf_expected_to_complete_secondary_school_before_19: true
+        is_tax_unit_dependent: false
+      baby:
+        person_id: 44
+        age: 0
+        parent_1_id: 33
+        mo_tanf_parent_1_is_verified: true
+        is_tax_unit_dependent: true
+    tax_units:
+      student_family:
+        members: [parent, student]
+      young_parent_family:
+        members: [mother, baby]
+    spm_units:
+      student_family:
+        members: [parent, student]
+      young_parent_family:
+        members: [mother, baby]
+    households:
+      student_home:
+        members: [parent, student]
+        state_code: MO
+      young_parent_home:
+        members: [mother, baby]
+        state_code: MO
+  output:
+    # The first student is under 19, attends secondary school full-time,
+    # and is expected to finish before 19. She and her parent make 2 members.
+    # The other student has no parent in her home and heads her baby's unit.
+    # With $0 countable income, Appendix B pays each size-2 unit $234.
+    mo_tanf_dependent_child: [false, true, false, true]
+    is_tax_unit_head: [true, false, true, false]
+    mo_tanf_is_assistance_unit_member: [true, true, true, true]
+    mo_tanf_assistance_unit_size: [2, 2]
+    mo_tanf: [234, 234]
+
+- name: An unclaimed 18-year-old in secondary school less than half time is ineligible
+  period: 2026-01
+  input:
+    people:
+      parent:
+        person_id: 11
+        age: 39
+      student:
+        person_id: 22
+        age: 18
+        parent_1_id: 11
+        is_in_secondary_school: true
+        is_tax_unit_dependent: false
+        is_full_time_student: false
+        mo_tanf_parent_1_is_verified: true
+        mo_tanf_expected_to_complete_secondary_school_before_19: true
+    tax_units:
+      t0:
+        members: [parent, student]
+    spm_units:
+      s0:
+        members: [parent, student]
+    households:
+      home:
+        members: [parent, student]
+        state_code: MO
+  output:
+    # No qualifying child means no grant despite $0 countable income.
+    mo_tanf_dependent_child: [false, false]
+    mo_tanf: 0
+
+- name: A half-time secondary student needs a work or verified disability exception
+  period: 2026-01
+  input:
+    people:
+      parent:
+        person_id: 11
+        age: 39
+      student:
+        person_id: 22
+        age: 18
+        parent_1_id: 11
+        is_in_secondary_school: true
+        is_tax_unit_dependent: false
+        is_full_time_student: false
+        mo_tanf_parent_1_is_verified: true
+        mo_tanf_expected_to_complete_secondary_school_before_19: true
+        mo_tanf_attends_secondary_school_at_least_half_time: true
+    tax_units:
+      t0:
+        members: [parent, student]
+    spm_units:
+      s0:
+        members: [parent, student]
+    households:
+      home:
+        members: [parent, student]
+        state_code: MO
+  output:
+    # Half-time study alone leaves zero eligible children and a $0 grant.
+    mo_tanf_dependent_child: [false, false]
+    mo_tanf: 0
+
+- name: A half-time secondary student who works part time counts
+  period: 2026-01
+  input:
+    people:
+      parent:
+        person_id: 11
+        age: 39
+      student:
+        person_id: 22
+        age: 18
+        parent_1_id: 11
+        is_in_secondary_school: true
+        is_tax_unit_dependent: false
+        is_full_time_student: false
+        mo_tanf_parent_1_is_verified: true
+        mo_tanf_expected_to_complete_secondary_school_before_19: true
+        mo_tanf_attends_secondary_school_at_least_half_time: true
+        mo_tanf_half_time_student_meets_work_condition: true
+    tax_units:
+      t0:
+        members: [parent, student]
+    spm_units:
+      s0:
+        members: [parent, student]
+    households:
+      home:
+        members: [parent, student]
+        state_code: MO
+  output:
+    # The qualifying half-time student and parent make two members. At
+    # $0 countable income the two-person payment standard gives $234.
+    mo_tanf_dependent_child: [false, true]
+    mo_tanf_assistance_unit_size: 2
+    mo_tanf: 234
+
+- name: A half-time secondary student with a verified disability barrier counts
+  period: 2026-01
+  input:
+    people:
+      parent:
+        person_id: 11
+        age: 39
+      student:
+        person_id: 22
+        age: 18
+        parent_1_id: 11
+        is_in_secondary_school: true
+        is_tax_unit_dependent: false
+        is_full_time_student: false
+        mo_tanf_parent_1_is_verified: true
+        mo_tanf_expected_to_complete_secondary_school_before_19: true
+        mo_tanf_attends_secondary_school_at_least_half_time: true
+        mo_tanf_half_time_student_has_verified_disability_barrier: true
+    tax_units:
+      t0:
+        members: [parent, student]
+    spm_units:
+      s0:
+        members: [parent, student]
+    households:
+      home:
+        members: [parent, student]
+        state_code: MO
+  output:
+    # The qualifying half-time student and parent make two members. At
+    # $0 countable income the two-person payment standard gives $234.
+    mo_tanf_dependent_child: [false, true]
+    mo_tanf_assistance_unit_size: 2
+    mo_tanf: 234
+
+- name: An 18-year-old expected to finish secondary school at 19 is ineligible
+  period: 2026-01
+  input:
+    people:
+      parent:
+        person_id: 11
+        age: 39
+      student:
+        person_id: 22
+        age: 18
+        parent_1_id: 11
+        is_in_secondary_school: true
+        is_tax_unit_dependent: false
+        is_full_time_student: true
+        mo_tanf_parent_1_is_verified: true
+        mo_tanf_expected_to_complete_secondary_school_before_19: false
+    tax_units:
+      t0:
+        members: [parent, student]
+    spm_units:
+      s0:
+        members: [parent, student]
+    households:
+      home:
+        members: [parent, student]
+        state_code: MO
+  output:
+    # Completion at age 19 fails the strict cutoff. With no eligible child, the grant is $0.
+    mo_tanf_dependent_child: [false, false]
+    mo_tanf: 0
+
+- name: An unclaimed qualifying 18-year-old student living with her caretaker grandmother counts
+  period: 2026-01
+  input:
+    people:
+      grandma:
+        person_id: 11
+        age: 55
+        mo_tanf_is_non_parent_caretaker: true
+      student:
+        person_id: 22
+        age: 18
+        parent_1_id: 99
+        is_in_secondary_school: true
+        is_tax_unit_dependent: false
+        is_full_time_student: true
+        mo_tanf_expected_to_complete_secondary_school_before_19: true
+    tax_units:
+      t0:
+        members: [grandma, student]
+    spm_units:
+      s0:
+        members: [grandma, student]
+    households:
+      home:
+        members: [grandma, student]
+        state_code: MO
+  output:
+    # The student and her needy caretaker grandmother make two members.
+    # Appendix B gives $234 for two people at $0 countable income.
+    mo_tanf_dependent_child: [false, true]
+    mo_tanf_is_assistance_unit_member: [true, true]
+    mo_tanf: 234
+
+- name: The secondary school age extension ends when the monthly age reaches 19
+  period: 2026-01
+  input:
+    people:
+      grandma:
+        person_id: 11
+        age: 55
+        mo_tanf_is_non_parent_caretaker: true
+      student:
+        person_id: 22
+        age: 18
+        parent_1_id: 99
+        is_in_secondary_school: true
+        is_tax_unit_dependent: false
+        is_full_time_student: true
+        mo_tanf_expected_to_complete_secondary_school_before_19: true
+        monthly_age:
+          2026-01: 18
+          2026-02: 19
+    tax_units:
+      t0:
+        members: [grandma, student]
+    spm_units:
+      s0:
+        members: [grandma, student]
+    households:
+      home:
+        members: [grandma, student]
+        state_code: MO
+  output:
+    # At monthly age 18, two members get $234 - $0. At 19, the age
+    # test excludes the only child and the grant falls to $0.
+    mo_tanf_dependent_child:
+      2026-01: [false, true]
+      2026-02: [false, false]
+    mo_tanf:
+      2026-01: 234
+      2026-02: 0
