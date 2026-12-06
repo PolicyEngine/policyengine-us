@@ -1,0 +1,16 @@
+description: Colorado extends eligibility to claimants of any age with a disability if this is true under the Property Tax/Rent/Heat Rebate program.
+values:
+  2023-01-01: true
+  # HB24-1268 limits disability-based eligibility to years before 2025.
+  2025-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Colorado PTC rebate disability eligibility
+  reference:
+    - title: C.R.S. 39-31-101(1)(c)(I), as amended by HB24-1268
+      href: https://content.leg.colorado.gov/sites/default/files/documents/2024A/bills/sl/2024a_sl_475.pdf#page=2
+    - title: 2024 Colorado Property Tax/Rent/Heat Rebate Filing Guide, Step 3
+      href: https://taxsim.nber.org/historical_state_tax_forms/CO/2024/Book_104PTC_2024.pdf#page=3
+    - title: 2025 Colorado Property Tax/Rent/Heat Rebate Filing Guide, eligibility
+      href: https://tax.colorado.gov/sites/default/files/documents/Book104PTC_2025.pdf#page=3

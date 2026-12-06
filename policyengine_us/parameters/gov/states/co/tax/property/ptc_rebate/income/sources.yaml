@@ -1,0 +1,43 @@
+description: Colorado counts these income sources of the claimant and spouse as total income from all sources under the Property Tax/Rent/Heat Rebate program.
+values:
+  2023-01-01:
+    # Federal gross income: wages, self-employment, interest, dividends,
+    # taxable pensions and retirement distributions, capital gains, rental and
+    # farm income, gambling winnings and other taxable income (Lines 5-7).
+    # Losses do not offset other income, consistent with the exclusion of
+    # capital losses.
+    - irs_gross_income
+    # Line 2: Social Security in full; taxable_social_security is subtracted
+    # so irs_gross_income does not count the taxable part twice.
+    - social_security
+    # Line 7: alimony in full; taxable_alimony_income is subtracted.
+    - alimony_income
+    - tax_exempt_unemployment_compensation
+    # Line 6: interest, taxable and nontaxable.
+    - tax_exempt_interest_income
+    # Line 4: private or VA pension payments, gross amount.
+    - tax_exempt_pension_income
+    - tax_exempt_retirement_distributions
+    # Line 7: disability payments and disability insurance settlements.
+    - tax_exempt_disability_benefits
+    # Line 2: SSI and Aid to the Needy Disabled.
+    - ssi
+    - co_state_supplement
+    # Line 3: Colorado Old Age Pension.
+    - co_oap
+    # Line 7: TANF, workers' compensation, veterans benefits and life
+    # insurance distributions. Permanent service-connected disability
+    # compensation is excluded, but veterans_benefits does not separate it.
+    - tanf_person
+    - workers_compensation
+    - veterans_benefits
+    - life_insurance_benefits
+metadata:
+  unit: list
+  period: year
+  label: Colorado PTC rebate income sources
+  reference:
+    - title: C.R.S. 39-31-101(3)(b), income from all sources
+      href: https://colorado.public.law/statutes/crs_39-31-101
+    - title: "2025 Colorado Property Tax/Rent/Heat Rebate Filing Guide, Lines 1-7 #page 9-10"
+      href: https://tax.colorado.gov/sites/default/files/documents/Book104PTC_2025.pdf#page=9
