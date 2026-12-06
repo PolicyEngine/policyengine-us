@@ -16,9 +16,10 @@ class medicaid_ltss_financial_pathway(Variable):
     definition_period = MONTH
     documentation = (
         "Identifies the modeled financial pathway for the opt-in Medicaid "
-        "long-term services and supports threshold screen. Except in Ohio, "
-        "modeled routes are SSI-related, so a person who is not aged, blind, "
-        "or disabled is unmodeled (42 CFR 435.236; 42 CFR 435.1005); Ohio's "
+        "long-term services and supports threshold screen. Except in Ohio and "
+        "Kentucky, modeled routes are SSI-related, so a person who is not "
+        "aged, blind, or disabled is unmodeled (42 CFR 435.236; 42 CFR "
+        "435.1005); Ohio's "
         "special income level pathway covers institutional applicants "
         "regardless of age, blindness, or disability status when excess "
         "income prevents base Medicaid eligibility (Ohio Admin. Code "
@@ -421,9 +422,14 @@ class medicaid_ltss_financial_pathway(Variable):
             "ok_medicaid_ltss_is_month_of_separation_from_parents",
             "ok_medicaid_ltss_minor_separation_explicit_marker",
         )
+        _raw_ma_ok_ky = person("monthly_age", period)
+        _ann_age_ok_ky = person("age", period.this_year)
+        _eff_ma_ok_ky = where(
+            (_raw_ma_ok_ky == 0) & (_ann_age_ok_ky > 0), _ann_age_ok_ky, _raw_ma_ok_ky
+        )
         ok_unmodeled_entry_month_minor = (
             (state == states.OK)
-            & (person("monthly_age", period) < 18)
+            & (_eff_ma_ok_ky < 18)
             & (person.marital_unit.nb_persons() == 1)
             & ok_minor_sep_month
         )
@@ -436,7 +442,7 @@ class medicaid_ltss_financial_pathway(Variable):
         )
         ky_unmodeled_entry_month_minor = (
             (state == states.KY)
-            & (person("monthly_age", period) < 18)
+            & (_eff_ma_ok_ky < 18)
             & (person.marital_unit.nb_persons() == 1)
             & ky_minor_sep_month
         )
@@ -593,19 +599,65 @@ class medicaid_ltss_financial_pathway(Variable):
             & person("medicaid_ltss_is_initial_eligibility_determination", period)
             & person("id_medicaid_ltss_applying_in_separation_month", period)
         )
+        ky_eff_age = np.zeros(person.count, dtype=np.float32)
+        ky_parent_qualifies = np.zeros(person.count, dtype=bool)
+        if np.any(state == states.KY):
+            ky_raw_ma = person("monthly_age", period)
+            ky_ann_age = person("age", period.this_year)
+            ky_eff_age = where(
+                (ky_raw_ma == 0) & (ky_ann_age > 0), ky_ann_age, ky_raw_ma
+            )
+            ky_parent_base = np.asarray(
+                person("is_parent_for_medicaid_nfc", period.this_year), dtype=bool
+            )
+            if np.any(ky_parent_base):
+                ky_p_parent = parameters(
+                    period.this_year
+                ).gov.hhs.medicaid.eligibility.categories.parent
+                ky_dc = ky_p_parent.dependent_child
+                ky_st_str = person.household("state_code_str", period.this_year)
+                ky_child_age = ky_eff_age
+                ky_child_age_ok = (ky_child_age < ky_dc.age_limit[ky_st_str]) | (
+                    ky_dc.student_option[ky_st_str].astype(bool)
+                    & person("is_full_time_student", period.this_year)
+                    & (ky_child_age < ky_dc.student_age_limit)
+                )
+                ky_dep_child = (
+                    np.asarray(
+                        person("is_child_of_medicaid_caretaker", period.this_year),
+                        dtype=bool,
+                    )
+                    & ky_child_age_ok
+                )
+                ky_hh_ids = np.asarray(
+                    person.household.reference_entity.members_entity_id
+                )
+                ky_tu_ids = np.asarray(
+                    person.tax_unit.reference_entity.members_entity_id
+                )
+                ky_child_pairs = set(
+                    zip(
+                        ky_hh_ids[ky_dep_child].tolist(),
+                        ky_tu_ids[ky_dep_child].tolist(),
+                    )
+                )
+                ky_lives_with_child = np.array(
+                    [
+                        (h_id, t_id) in ky_child_pairs
+                        for h_id, t_id in zip(ky_hh_ids.tolist(), ky_tu_ids.tolist())
+                    ],
+                    dtype=bool,
+                )
+                ky_parent_qualifies = ky_parent_base & ky_lives_with_child
         ky_section_1905a_category = (
             aged_blind_disabled
-            | (person("age", period.this_year) < 21)
+            | ((ky_eff_age < 21) if np.any(state == states.KY) else False)
             | (
-                person("is_pregnant_for_medicaid_nfc", period.this_year)
+                person("is_pregnant", period.this_year)
                 if np.any(state == states.KY)
                 else False
             )
-            | (
-                person("is_parent_for_medicaid_nfc", period.this_year)
-                if np.any(state == states.KY)
-                else False
-            )
+            | ky_parent_qualifies
         )
         individual_income_cap_institutional = (
             institutional

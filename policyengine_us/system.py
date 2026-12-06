@@ -3029,16 +3029,23 @@ def _install_sparse_initial_flag_hook():
                         > 0
                     )
 
+                def _exp_mask_c(cp_i, shape_c):
+                    if cp_i in mk_csra_in_ps:
+                        m_a = mk_csra_h.get_array(cp_i, branch_name=bn)
+                        if m_a is not None:
+                            return np.asarray(m_a, dtype=bool)
+                    if (
+                        getattr(cp_i, "unit", None) == "year"
+                        and cp_i.first_month in mk_csra_in_ps
+                    ):
+                        m_a = mk_csra_h.get_array(cp_i.first_month, branch_name=bn)
+                        if m_a is not None:
+                            return np.asarray(m_a, dtype=bool)
+                    return np.ones(shape_c, dtype=bool)
+
                 def _reconstruct_csra_carry(up_to_p, shape_c, default_c):
                     out_c = np.full(shape_c, default_c, dtype=np.float64)
                     found_c = np.zeros(shape_c, dtype=bool)
-
-                    def _exp_mask_c(cp_i):
-                        if cp_i in mk_csra_in_ps:
-                            m_a = mk_csra_h.get_array(cp_i, branch_name=bn)
-                            if m_a is not None:
-                                return np.asarray(m_a, dtype=bool)
-                        return np.ones(shape_c, dtype=bool)
 
                     if csra_v.uprating is not None:
                         if hasattr(csra_v, "check_uprating_value_type"):
@@ -3065,7 +3072,7 @@ def _install_sparse_initial_flag_hook():
                             c_arr = csra_h.get_array(cp, branch_name=bn)
                             if c_arr is None:
                                 continue
-                            take_c = (~found_c) & _exp_mask_c(cp)
+                            take_c = (~found_c) & _exp_mask_c(cp, shape_c)
                             if np.any(take_c):
                                 val_last = _csra_uprating_val(upr_param, cp.start)
                                 if val_last is None or val_cur is None or val_last == 0:
@@ -3074,7 +3081,10 @@ def _install_sparse_initial_flag_hook():
                                     u_fac = float(val_cur) / float(val_last)
                                 out_c = np.where(
                                     take_c,
-                                    np.asarray(c_arr, dtype=np.float64) * u_fac,
+                                    (
+                                        np.asarray(c_arr, dtype=np.float32)
+                                        * np.float32(u_fac)
+                                    ).astype(np.float64),
                                     out_c,
                                 )
                                 found_c = found_c | take_c
@@ -3106,7 +3116,7 @@ def _install_sparse_initial_flag_hook():
                             c_arr = csra_h.get_array(cp, branch_name=bn)
                             if c_arr is None:
                                 continue
-                            take_c = (~found_c) & _exp_mask_c(cp)
+                            take_c = (~found_c) & _exp_mask_c(cp, shape_c)
                             if np.any(take_c):
                                 out_c = np.where(
                                     take_c,
@@ -3177,18 +3187,15 @@ def _install_sparse_initial_flag_hook():
                     earlier_in = [
                         cp
                         for cp in csra_in_ps
-                        if cp.unit == "month" and cp.start < period.start
+                        if cp.start <= period.start
+                        and (cp != period or cp.unit != csra_v.definition_period)
                     ]
                     if earlier_in:
-                        latest_p = max(earlier_in, key=lambda cp: cp.start)
-                        lat_mk = (
-                            mk_csra_h.get_array(latest_p, branch_name=bn)
-                            if latest_p in mk_csra_in_ps
-                            else None
+                        has_sparse_prior = any(
+                            not np.all(_exp_mask_c(cp, result.shape))
+                            for cp in earlier_in
                         )
-                        if lat_mk is not None and not np.all(
-                            np.asarray(lat_mk, dtype=bool)
-                        ):
+                        if has_sparse_prior:
                             df_mask = _csra_defined_for_mask()
                             resolved64 = _reconstruct_csra_carry(
                                 period,
