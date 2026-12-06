@@ -1,0 +1,24 @@
+- name: FTB rates apply to their published tax years
+  period: 2024
+  reforms: policyengine_us.tests.policy.baseline.gov.states.ca.tax.income.income_tax_indexing_fixtures.check_ca_published_income_tax_indexing
+  input:
+    state_code: CA
+  absolute_error_margin: 0.000001
+  output:
+    ca_published_income_tax_indexing:
+      # FTB percentages divided by 100.
+      2024: 0.033
+      2025: 0.030
+      2026: 0.034
+
+- name: The parameter has no rate outside its sourced years
+  period: 2027
+  reforms: policyengine_us.tests.policy.baseline.gov.states.ca.tax.income.income_tax_indexing_fixtures.check_ca_published_income_tax_indexing
+  input:
+    state_code: CA
+  output:
+    ca_published_income_tax_indexing:
+      # The test variable reports -1 when the parameter has no value.
+      2023: -1
+      2027: -1
+      2028: -1
