@@ -1,0 +1,7 @@
+Source: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=10
+Retrieved: 2026-12-01
+SHA-256 of source PDF: d39786a5251d92c256817523e73352988275c1ee83947f0585df581466404485
+Method: Extracted with pdftotext and joined line breaks.
+Citation: Vermont CCFAP Regulations, section II B 2(7), PDF page 10
+
+Wage, salary or other earned income of a person under age 18 living in the household who is not the primary caretaker;
