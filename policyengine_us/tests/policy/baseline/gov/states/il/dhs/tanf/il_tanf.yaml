@@ -150,9 +150,10 @@
     il_tanf_countable_income_for_initial_eligibility: 119.83
     il_tanf_eligible: true
     il_tanf_assistance_unit_fpg: 1_525.83
-    il_tanf_payment_level_for_grant_calculation: 343.31
+    # WAG 25-06-02, October 2022 schedule: round($458 x 75%) = $344.
+    il_tanf_payment_level_for_grant_calculation: 344
     il_tanf_countable_income_for_grant_calculation: 106.25
-    # Benefit = 343.31 - 106.25 = 237.06, rounded down to the nearest dollar.
+    # Benefit = $344 - $106.25 = $237.75, rounded down to $237.
     il_tanf: 237
 
 - name: Integration test 3, only parent eligible for payment.
@@ -235,3 +236,62 @@
     il_tanf_payment_level_for_grant_calculation: 109.81
     # Regular monthly benefit rounded down to the nearest whole dollar.
     il_tanf: 34
+
+- name: Illinois TANF counts $750 in wages from a parent within the LPR wait
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &recent_lpr_parent
+        age: {2026: 30}
+        is_tax_unit_head_or_spouse: {2026: true}
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 1}
+        il_tanf_lpr_admission_date: {2026: '2025-10-01'}
+        employment_income: {2026: 9000}
+      older_child: &citizen_child
+        age: {2026: 7}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+      younger_child:
+        <<: *citizen_child
+        age: {2026: 3}
+    households:
+      household:
+        members: &three [parent, older_child, younger_child]
+        state_code: &illinois {2026: IL}
+    spm_units:
+      unit:
+        members: *three
+    tax_units:
+      unit:
+        members: *three
+  output:
+    # 2 children qualify. No 75% disregard. $750 - $797 / 3 = $484.33.
+    # Countable wages exceed the $473 child-only payment level by $11.33.
+    il_tanf_assistance_unit_size: 2
+    il_tanf_countable_earned_income_for_grant_calculation: 484.33
+    il_tanf: 0
+
+- name: Illinois TANF diverts a share of $500 in wages to a parent within the LPR wait
+  period: 2026-10
+  input:
+    people:
+      parent:
+        <<: *recent_lpr_parent
+        employment_income: {2026: 6000}
+      child: *citizen_child
+    households:
+      household:
+        members: &two [parent, child]
+        state_code: *illinois
+    spm_units:
+      unit:
+        members: *two
+    tax_units:
+      unit:
+        members: *two
+  output:
+    # No 75% disregard. $500 - $631 / 2 = $184.50. Floor($350 - $184.50) = $165.
+    il_tanf_countable_earned_income_for_grant_calculation: 184.5
+    il_tanf: 165
