@@ -951,11 +951,13 @@ class medicaid_ltss_financial_pathway(Variable):
                                 def_p_canon = str(_pe_wy.period(_wy_def_p))
                             except Exception:
                                 def_p_canon = _wy_def_p
-                        ax_exp_pids = set()
+                        ax_exp_mask = np.zeros(person.count, dtype=bool)
                         _ax_w = _wy_sit.get("axes")
-                        if isinstance(_ax_w, list):
+                        if isinstance(_ax_w, (list, tuple)):
+                            import operator as _op_wy
+
                             for _dg in _ax_w:
-                                if not isinstance(_dg, list):
+                                if not isinstance(_dg, (list, tuple)):
                                     continue
                                 for _ai in _dg:
                                     if (
@@ -973,18 +975,13 @@ class medicaid_ltss_financial_pathway(Variable):
                                     except Exception:
                                         _ap_s = str(_ap_raw)
                                     if _ap_s in ("", ps_w, ys_w):
-                                        _a_idx = _ai.get("index")
-                                        if isinstance(
-                                            _a_idx, int
-                                        ) and 0 <= _a_idx < len(pids_w):
-                                            ax_exp_pids.add(pids_w[_a_idx])
-                                        else:
-                                            ax_exp_pids.add(pids_w[0])
+                                        try:
+                                            _a_idx = _op_wy.index(_ai.get("index", 0))
+                                        except TypeError:
+                                            _a_idx = 0
+                                        ax_exp_mask[_a_idx :: len(pids_w)] = True
                         fl_w = []
                         for pid_w in pids_w:
-                            if pid_w in ax_exp_pids:
-                                fl_w.append(True)
-                                continue
                             pd_w = _wy_sit["people"].get(pid_w)
                             vm_w = pd_w.get(vn) if isinstance(pd_w, dict) else None
                             if isinstance(vm_w, dict):
@@ -1012,7 +1009,9 @@ class medicaid_ltss_financial_pathway(Variable):
                                 fl_w.append(False)
                         bm_w = np.asarray(fl_w, dtype=bool)
                         rep_w = person.count // len(pids_w)
-                        return np.tile(bm_w, rep_w) if rep_w > 1 else bm_w
+                        return (
+                            np.tile(bm_w, rep_w) if rep_w > 1 else bm_w
+                        ) | ax_exp_mask
                 return np.ones(person.count, dtype=bool)
 
             _wy_pre21_explicit = _wy_row_exp_at(

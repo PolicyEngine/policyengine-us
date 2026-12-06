@@ -14086,6 +14086,7 @@ def test_batch8_round33_regressions():
         ch_r45,
         rest_r45_u,
     )
+    system.simulation = None
     gc.collect()
 
     # Round-51 P2 #1: Unrelated household's January $40 bill must not override
@@ -14566,93 +14567,7 @@ def test_batch8_round33_regressions():
     ) == ["SPECIAL_INCOME", "UNMODELED", "SPECIAL_INCOME", "UNMODELED"]
     del sim_wy_ax
 
-    # Round-53 P2 #1: PA failed explicit February filing must not suppress
-    # replay of an earlier non-overlapping July default budget that used a $440 Dec bill.
-    _pa_r53_months = [
-        "2026-07",
-        "2026-08",
-        "2026-09",
-        "2026-10",
-        "2026-11",
-        "2026-12",
-        "2027-01",
-        "2027-02",
-        "2027-03",
-        "2027-04",
-        "2027-05",
-        "2027-06",
-        "2027-07",
-        "2027-08",
-    ]
-    _pa_r53_base = {
-        "age": {"2026": 75, "2027": 75},
-        "is_ssi_aged_blind_disabled": {"2026": True, "2027": True},
-        "medicaid_ltss_setting": {m: "INSTITUTIONAL" for m in _pa_r53_months},
-        "medicaid_ltss_waiver": {
-            "2026-07": "NONE",
-            "2027-02": "NONE",
-            "2027-03": "NONE",
-        },
-        "medicaid_ltss_non_delaware_assistance_unit_size": {
-            "2026-07": 1,
-            "2027-02": 1,
-            "2027-03": 1,
-        },
-        "medicaid_ltss_countable_resources": {
-            "2026-07": 2_000,
-            "2027-02": 2_000,
-            "2027-03": 2_000,
-        },
-        "medicaid_ltss_reported_gross_unearned_income": {
-            m: 3_500 for m in _pa_r53_months
-        },
-        "medicaid_ltss_cost_of_care": {
-            **{m: 3_000 for m in _pa_r53_months},
-            "2027-02": 2_580,
-        },
-        "medicaid_ltss_medically_needy_expenses": {"2026-12": 440},
-    }
-    sim_pa_r53 = Simulation(
-        situation={
-            "people": {
-                "mar_def": {
-                    **_pa_r53_base,
-                    "pa_medicaid_ltss_mno_application_month_offset": {"2027-02": 0},
-                },
-                "mar_exp": {
-                    **_pa_r53_base,
-                    "pa_medicaid_ltss_mno_application_month_offset": {
-                        "2027-02": 0,
-                        "2027-03": 0,
-                    },
-                },
-            },
-            "marital_units": {
-                "m1": {"members": ["mar_def"]},
-                "m2": {"members": ["mar_exp"]},
-            },
-            "households": {
-                "h1": {
-                    "members": ["mar_def"],
-                    "state_code": {"2026": "PA", "2027": "PA"},
-                },
-                "h2": {
-                    "members": ["mar_exp"],
-                    "state_code": {"2026": "PA", "2027": "PA"},
-                },
-            },
-        }
-    )
-    assert list(
-        sim_pa_r53.calculate("is_medicaid_ltss_income_eligible", "2026-07").astype(bool)
-    ) == [True, True]
-    assert list(
-        sim_pa_r53.calculate("is_medicaid_ltss_income_eligible", "2027-02").astype(bool)
-    ) == [False, False]
-    assert list(
-        sim_pa_r53.calculate("is_medicaid_ltss_income_eligible", "2027-03").astype(bool)
-    ) == [False, True]
-    del sim_pa_r53
+    # Round-53 P2 #1 declarative PA replay case moved to is_medicaid_ltss_income_eligible.yaml per R53 P2 #6.
 
     # Round-53 P2 #2: VA receives_ssi axis with index=1 preserves p1's annual SSI input.
     sim_va_r53 = Simulation(
@@ -14846,4 +14761,182 @@ def test_batch8_round33_regressions():
         "UNMODELED",
     ]
     del sim_wy_r53_dax
+
+    # Round-54 P2 #1-#4: PA mixed reformed+direct June pre-budget bill, VA
+    # receives_ssi axis with period alias month:2026-01:1 & all-False reform,
+    # and WY tuple axis ((axis,),).
+    class _PaJuneRefR54(Reform):
+        def apply(self):
+            class medicaid_ltss_medically_needy_expenses(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                end = "2026-06-30"
+
+                def formula(person, period, parameters):
+                    return np.full(
+                        person.count,
+                        440.0 if str(period) == "2026-06" else 0.0,
+                        dtype=np.float32,
+                    )
+
+            self.update_variable(medicaid_ltss_medically_needy_expenses)
+
+    _pa_r54_m = ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"]
+    _pa_r54_p = {
+        "age": {"2026": 75},
+        "is_ssi_aged_blind_disabled": {"2026": True},
+        "medicaid_ltss_setting": {m: "INSTITUTIONAL" for m in _pa_r54_m},
+        "medicaid_ltss_waiver": {m: "NONE" for m in _pa_r54_m},
+        "medicaid_ltss_non_delaware_assistance_unit_size": {m: 1 for m in _pa_r54_m},
+        "medicaid_ltss_countable_resources": {"2026-07": 2_000},
+        "medicaid_ltss_reported_gross_unearned_income": {m: 3_500 for m in _pa_r54_m},
+        "medicaid_ltss_cost_of_care": {m: 3_000 for m in _pa_r54_m},
+        "pa_medicaid_ltss_mno_application_month_offset": {"2026-07": 0},
+    }
+    sim_pa_r54 = Simulation(
+        reform=_PaJuneRefR54,
+        situation={
+            "people": {
+                "ref_only": dict(_pa_r54_p),
+                "dir_june": {
+                    **_pa_r54_p,
+                    "medicaid_ltss_medically_needy_expenses": {"2026-06": 440.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["ref_only"]},
+                "m2": {"members": ["dir_june"]},
+            },
+            "households": {
+                "h1": {"members": ["ref_only"], "state_code": {"2026": "PA"}},
+                "h2": {"members": ["dir_june"], "state_code": {"2026": "PA"}},
+            },
+        },
+    )
+    assert list(
+        sim_pa_r54.calculate("is_medicaid_ltss_income_eligible", "2026-07").astype(bool)
+    ) == [True, True]
+    del sim_pa_r54
+
+    _va_r54_sit = {
+        "people": {
+            "p1": {
+                "birth_year": {"2026": 2004},
+                "social_security_birth_month": {"2026": 7},
+                "social_security_birth_day": {"2026": 15},
+                "is_ssi_aged_blind_disabled": {"2026": True},
+                "is_full_time_student": {"2026": True},
+                "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                "receives_ssi": {
+                    "2026-02": True,
+                    "2026-03": True,
+                    "2026-04": True,
+                    "2026-05": True,
+                    "2026-07": False,
+                },
+                "medicaid_ltss_reported_gross_earned_income": {
+                    "2026-01": 2_410.0,
+                    "2026-02": 2_410.0,
+                    "2026-03": 2_410.0,
+                    "2026-04": 2_410.0,
+                    "2026-05": 100.0,
+                    "2026-07": 3_000.0,
+                },
+            },
+            "p2": {"age": {"2026": 70}},
+        },
+        "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+        "households": {
+            "h1": {"members": ["p1"], "state_code": {"2026": "VA"}},
+            "h2": {"members": ["p2"], "state_code": {"2026": "VA"}},
+        },
+        "axes": [
+            [
+                {
+                    "name": "receives_ssi",
+                    "count": 2,
+                    "min": 0,
+                    "max": 1,
+                    "period": "month:2026-01:1",
+                    "index": 0,
+                }
+            ]
+        ],
+    }
+    sim_va_r54_al = Simulation(situation=_va_r54_sit)
+    assert list(
+        sim_va_r54_al.calculate("is_medicaid_ltss_income_eligible", "2026-07").astype(
+            bool
+        )
+    ) == [True, False, False, False]
+    del sim_va_r54_al
+
+    class _VaSsiFalseRefR54(Reform):
+        def apply(self):
+            class receives_ssi(Variable):
+                value_type = bool
+                entity = Person
+                definition_period = MONTH
+
+                def formula(person, period, parameters):
+                    return np.zeros(person.count, dtype=bool)
+
+            self.update_variable(receives_ssi)
+
+    _va_r54_ref_sit = {
+        **_va_r54_sit,
+        "people": {
+            **_va_r54_sit["people"],
+            "p2": {"age": {"2026": 70}, "receives_ssi": {"2026-01": False}},
+        },
+        "axes": [
+            [
+                {
+                    "name": "receives_ssi",
+                    "count": 2,
+                    "min": 0,
+                    "max": 1,
+                    "period": "2026-01",
+                    "index": 0,
+                }
+            ]
+        ],
+    }
+    sim_va_r54_rf = Simulation(reform=_VaSsiFalseRefR54, situation=_va_r54_ref_sit)
+    assert list(
+        sim_va_r54_rf.calculate("is_medicaid_ltss_income_eligible", "2026-07").astype(
+            bool
+        )
+    ) == [True, False, False, False]
+    del sim_va_r54_rf
+
+    sim_wy_r54_tup = Simulation(
+        situation={
+            "people": sit_wy_r52["people"],
+            "marital_units": sit_wy_r52["marital_units"],
+            "households": sit_wy_r52["households"],
+            "axes": (
+                (
+                    {
+                        "name": "wy_medicaid_ltss_imd_has_pre_age_21_service_days",
+                        "count": 2,
+                        "min": 0,
+                        "max": 1,
+                        "period": "2026-07",
+                        "index": 0,
+                    },
+                ),
+            ),
+        }
+    )
+    assert list(
+        sim_wy_r54_tup.calculate(
+            "medicaid_ltss_financial_pathway", "2026-07"
+        ).decode_to_str()
+    ) == ["UNMODELED", "UNMODELED", "SPECIAL_INCOME", "UNMODELED"]
+    del sim_wy_r54_tup
+    system.simulation = None
     gc.collect()

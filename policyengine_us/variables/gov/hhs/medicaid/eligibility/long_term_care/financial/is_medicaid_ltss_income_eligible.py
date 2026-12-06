@@ -2304,16 +2304,103 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 period_obj=prev_p.this_year,
                             )
                         )
+                        _post_build_touched = False
+                        _cur_s = sim_s
+                        _seen_s = set()
+                        _raw_b_in = None
+                        _va_def_p_str = ""
+                        while _cur_s is not None and id(_cur_s) not in _seen_s:
+                            _seen_s.add(id(_cur_s))
+                            _pb_set = getattr(_cur_s, "_ltss_post_build_rec_ssi", None)
+                            if _pb_set and (
+                                (branch_name, str(prev_p)) in _pb_set
+                                or ("default", str(prev_p)) in _pb_set
+                                or (branch_name, str(prev_p.this_year)) in _pb_set
+                                or ("default", str(prev_p.this_year)) in _pb_set
+                            ):
+                                _post_build_touched = True
+                            if not _va_def_p_str:
+                                _va_dp_c = getattr(
+                                    _cur_s, "_ltss_builder_default_period", None
+                                )
+                                if _va_dp_c:
+                                    _va_def_p_str = str(_va_dp_c)
+                            if _raw_b_in is None:
+                                _cand_in = getattr(
+                                    _cur_s, "_ltss_builder_input", None
+                                ) or getattr(_cur_s, "situation_input", None)
+                                if isinstance(_cand_in, dict) and isinstance(
+                                    _cand_in.get("people"), dict
+                                ):
+                                    _raw_b_in = _cand_in
+                            _cur_s = getattr(_cur_s, "parent_branch", None) or getattr(
+                                _cur_s, "default_branch", None
+                            )
+                        _axis_rec_ssi_mask = np.zeros(person.count, dtype=bool)
+                        _axis_rec_ssi_all = False
+                        if isinstance(_raw_b_in, dict) and isinstance(
+                            _raw_b_in.get("axes"), (list, tuple)
+                        ):
+                            import operator as _op_va
+                            from policyengine_core import periods as _pe_va_ax
+
+                            _p_str_ax = str(prev_p)
+                            _yr_str_ax = str(prev_p.this_year)
+                            _raw_p_keys_ax = (
+                                list(_raw_b_in["people"].keys())
+                                if isinstance(_raw_b_in.get("people"), dict)
+                                else []
+                            )
+                            _n_base_va = len(_raw_p_keys_ax)
+                            for _ax_grp in _raw_b_in["axes"]:
+                                if not isinstance(_ax_grp, (list, tuple)):
+                                    continue
+                                for _ax_item in _ax_grp:
+                                    if not isinstance(_ax_item, dict):
+                                        continue
+                                    if _ax_item.get("name") != "receives_ssi":
+                                        continue
+                                    _ax_p_raw = _ax_item.get("period") or _va_def_p_str
+                                    if _ax_p_raw:
+                                        try:
+                                            _ax_p = str(_pe_va_ax.period(_ax_p_raw))
+                                        except Exception:
+                                            _ax_p = str(_ax_p_raw)
+                                    else:
+                                        _ax_p = ""
+                                    if _ax_p in ("", _p_str_ax, _yr_str_ax):
+                                        if _n_base_va > 0 and (
+                                            person.count % _n_base_va == 0
+                                        ):
+                                            try:
+                                                _ax_idx = _op_va.index(
+                                                    _ax_item.get("index", 0)
+                                                )
+                                            except TypeError:
+                                                _ax_idx = 0
+                                            _axis_rec_ssi_mask[_ax_idx::_n_base_va] = (
+                                                True
+                                            )
+                                        else:
+                                            _axis_rec_ssi_all = True
                         if _rec_ssi_ref_p:
                             _rec_ssi_raw = np.asarray(
                                 person("receives_ssi", prev_p), dtype=bool
                             )
                             if prev_p in rec_ssi_input_ps:
-                                _rec_dir_m = _b8_row_explicit_at(
-                                    person,
-                                    prev_p,
-                                    "receives_ssi",
-                                    branch_name=branch_name,
+                                _rec_dir_m = (
+                                    _b8_row_explicit_at(
+                                        person,
+                                        prev_p,
+                                        "receives_ssi",
+                                        branch_name=branch_name,
+                                    )
+                                    | _axis_rec_ssi_mask
+                                    | (
+                                        np.ones(person.count, dtype=bool)
+                                        if _axis_rec_ssi_all
+                                        else False
+                                    )
                                 )
                                 if not np.all(_rec_dir_m):
                                     _rec_v_obj = sim_s.tax_benefit_system.variables.get(
@@ -2349,68 +2436,6 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 prev_p in rec_ssi_input_ps
                                 or prev_p.this_year in rec_ssi_input_ps
                             )
-                            _post_build_touched = False
-                            _cur_s = sim_s
-                            _seen_s = set()
-                            _raw_b_in = None
-                            while _cur_s is not None and id(_cur_s) not in _seen_s:
-                                _seen_s.add(id(_cur_s))
-                                _pb_set = getattr(
-                                    _cur_s, "_ltss_post_build_rec_ssi", None
-                                )
-                                if _pb_set and (
-                                    (branch_name, str(prev_p)) in _pb_set
-                                    or ("default", str(prev_p)) in _pb_set
-                                    or (branch_name, str(prev_p.this_year)) in _pb_set
-                                    or ("default", str(prev_p.this_year)) in _pb_set
-                                ):
-                                    _post_build_touched = True
-                                if _raw_b_in is None:
-                                    _cand_in = getattr(
-                                        _cur_s, "_ltss_builder_input", None
-                                    ) or getattr(_cur_s, "situation_input", None)
-                                    if isinstance(_cand_in, dict) and isinstance(
-                                        _cand_in.get("people"), dict
-                                    ):
-                                        _raw_b_in = _cand_in
-                                _cur_s = getattr(
-                                    _cur_s, "parent_branch", None
-                                ) or getattr(_cur_s, "default_branch", None)
-                            _axis_rec_ssi_targets = set()
-                            _axis_rec_ssi_all = False
-                            if isinstance(_raw_b_in, dict) and isinstance(
-                                _raw_b_in.get("axes"), list
-                            ):
-                                _p_str_ax = str(prev_p)
-                                _yr_str_ax = str(prev_p.this_year)
-                                _raw_p_keys_ax = (
-                                    list(_raw_b_in["people"].keys())
-                                    if isinstance(_raw_b_in.get("people"), dict)
-                                    else []
-                                )
-                                for _ax_grp in _raw_b_in["axes"]:
-                                    if not isinstance(_ax_grp, list):
-                                        continue
-                                    for _ax_item in _ax_grp:
-                                        if not isinstance(_ax_item, dict):
-                                            continue
-                                        if _ax_item.get("name") != "receives_ssi":
-                                            continue
-                                        _ax_p = str(_ax_item.get("period", ""))
-                                        if _ax_p in ("", _p_str_ax, _yr_str_ax):
-                                            _ax_idx = _ax_item.get("index")
-                                            if isinstance(
-                                                _ax_idx, int
-                                            ) and 0 <= _ax_idx < len(_raw_p_keys_ax):
-                                                _axis_rec_ssi_targets.add(
-                                                    str(_raw_p_keys_ax[_ax_idx])
-                                                )
-                                            elif _raw_p_keys_ax:
-                                                _axis_rec_ssi_targets.add(
-                                                    str(_raw_p_keys_ax[0])
-                                                )
-                                            else:
-                                                _axis_rec_ssi_all = True
                             if (
                                 _has_prev_rec_in
                                 and not _post_build_touched
@@ -2426,10 +2451,18 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     np.asarray(
                                         person("receives_ssi", prev_p), dtype=bool
                                     )
-                                    if _axis_rec_ssi_targets
+                                    if np.any(_axis_rec_ssi_mask)
                                     else None
                                 )
                                 for _idx_r in range(person.count):
+                                    if (
+                                        _axis_vals_p is not None
+                                        and _axis_rec_ssi_mask[_idx_r]
+                                    ):
+                                        _row_rec_ssi[_idx_r] = bool(
+                                            _axis_vals_p[_idx_r]
+                                        )
+                                        continue
                                     _pid_r = (
                                         str(_p_ids[_idx_r])
                                         if _idx_r < len(_p_ids)
@@ -2444,14 +2477,6 @@ class is_medicaid_ltss_income_eligible(Variable):
                                             else None
                                         )
                                     )
-                                    if (
-                                        _axis_vals_p is not None
-                                        and _base_key in _axis_rec_ssi_targets
-                                    ):
-                                        _row_rec_ssi[_idx_r] = bool(
-                                            _axis_vals_p[_idx_r]
-                                        )
-                                        continue
                                     _p_obj_r = (
                                         _raw_people.get(_base_key)
                                         if _base_key is not None
@@ -3393,6 +3418,11 @@ class is_medicaid_ltss_income_eligible(Variable):
                     _pre_noncov_candidates = []
                     _pre_prem_candidates = []
                     for _pre_p in sorted(_cand_month_set, key=lambda _p: _p.start):
+                        _pre_is_ref = pa_tbs is not None and _is_var_reformed(
+                            pa_tbs,
+                            "medicaid_ltss_medically_needy_expenses",
+                            period_obj=_pre_p,
+                        )
                         if _pre_p in _pa_exp_mk_ps:
                             _pre_exp_m = np.asarray(
                                 person(
@@ -3401,14 +3431,9 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 ),
                                 dtype=bool,
                             )
-                        elif (
-                            pa_tbs is not None
-                            and _is_var_reformed(
-                                pa_tbs,
-                                "medicaid_ltss_medically_needy_expenses",
-                                period_obj=_pre_p,
-                            )
-                        ) or any(_ep.contains(_pre_p) for _ep in _pa_exp_in_ps):
+                        elif _pre_is_ref or any(
+                            _ep.contains(_pre_p) for _ep in _pa_exp_in_ps
+                        ):
                             _pre_exp_m = np.ones(person.count, dtype=bool)
                         else:
                             _pre_exp_m = np.zeros(person.count, dtype=bool)
@@ -3428,6 +3453,35 @@ class is_medicaid_ltss_income_eligible(Variable):
                             ),
                             0.0,
                         )
+                        # Batch 8 R54 P2 #1: When one applicant supplies a direct
+                        # pre-budget bill alongside a reformed expense formula,
+                        # evaluate the formula fallback for non-direct rows.
+                        if _pre_is_ref and not np.all(_pre_exp_m):
+                            _pa_sim_ref = getattr(person, "simulation", None)
+                            _pa_exp_vobj = (
+                                pa_tbs.variables.get(
+                                    "medicaid_ltss_medically_needy_expenses"
+                                )
+                                if pa_tbs is not None
+                                else None
+                            )
+                            _ref_pre_arr = (
+                                _b8_run_formula_gated(
+                                    _pa_sim_ref,
+                                    _pa_exp_vobj,
+                                    person,
+                                    _pre_p,
+                                    dtype=np.float64,
+                                )
+                                if _pa_sim_ref is not None and _pa_exp_vobj is not None
+                                else None
+                            )
+                            if _ref_pre_arr is not None:
+                                _pre_exp_val = np.where(
+                                    _pre_exp_m,
+                                    _pre_exp_val,
+                                    np.maximum(_ref_pre_arr, 0.0),
+                                )
                         if np.any(_pre_exp_val > 0.0):
                             _pre_candidates.append((_pre_p, _pre_exp_val))
                         _pre_nc_val = _recover_cents(
