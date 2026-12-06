@@ -1,1 +1,0 @@
-Count health insurance premiums withheld from Social Security benefits in the Missouri health insurance premium subtraction at the taxable share of benefits (Form 5695 lines 1-5), and base the subtraction on the full medical premium aggregate.
