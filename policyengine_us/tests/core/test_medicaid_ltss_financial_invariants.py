@@ -13626,35 +13626,10 @@ def test_batch13_ma_mn_mo_invariants():
             ) == pytest.approx(_r15_base27, abs=0.02)
         del sim_r15_ann
 
-    # Round-16 P1 #1-#4: Constructor annual+monthly SSDI carryover, reported
-    # SSDI benefit-factor reform with runtime monthly override, and snapshot
-    # export/reload for constructor-only monthly SSDI and independent rolling-
-    # year reported SSDI.
-    sim_r16_ctor = Simulation(
-        situation={
-            "people": {
-                "p1": {
-                    "age": {2026: 60},
-                    "social_security_disability": {2026: 12_000.0, "2026-10": 2_000.0},
-                }
-            },
-            "marital_units": {"m1": {"members": ["p1"]}},
-            "households": {"h1": {"members": ["p1"], "state_code": {2026: "MN"}}},
-        }
-    )
-    assert float(
-        sim_r16_ctor.calculate("medicaid_ltss_individual_countable_income", "2026-10")[
-            0
-        ]
-    ) == pytest.approx(2_000.0, abs=0.01)
-    for _r16_m in ("2027-01", "2027-09", "2027-10"):
-        assert float(
-            sim_r16_ctor.calculate("medicaid_ltss_individual_countable_income", _r16_m)[
-                0
-            ]
-        ) == pytest.approx(_r15_base27, abs=0.02)
-    del sim_r16_ctor
-
+    # Round-16 P1 #2-#4: Reported SSDI benefit-factor reform with runtime
+    # monthly override, and snapshot export/reload for constructor-only
+    # monthly SSDI and independent rolling-year reported SSDI. (Static
+    # constructor annual+monthly SSDI carryover migrated to YAML in R22.)
     ref_r16_bf = Reform.from_dict(
         {
             "gov.contrib.ssa.benefit_levers.across_the_board.rate": {
@@ -13854,46 +13829,9 @@ def test_batch13_ma_mn_mo_invariants():
         )[0]
     ) == pytest.approx(0.0, abs=0.01)
 
-    # Round-17 P1 #4: standalone reported rolling-year SSDI (year:2026-10) works
-    # in Oct & Nov, AND combining annual SSDI + Oct set_input + -0.5 benefit lever
-    # yields $527.93 in Jan 2027 both pre- and post-reload.
-    sim_r17_roll = Simulation(
-        situation={
-            "people": {
-                "p1": {
-                    "age": {"2026": 70, "2027": 71},
-                    "social_security_disability_reported": {"year:2026-10": 12_000},
-                    "medicaid_ltss_setting": {
-                        "2026-10": "INSTITUTIONAL",
-                        "2026-11": "INSTITUTIONAL",
-                        "2027-01": "INSTITUTIONAL",
-                    },
-                    "medicaid_ltss_waiver": {
-                        "2026-10": "NONE",
-                        "2026-11": "NONE",
-                        "2027-01": "NONE",
-                    },
-                }
-            },
-            "households": {
-                "h1": {
-                    "members": ["p1"],
-                    "state_code": {"2026": "MA", "2027": "MA"},
-                }
-            },
-        }
-    )
-    assert float(
-        sim_r17_roll.calculate("medicaid_ltss_individual_countable_income", "2026-10")[
-            0
-        ]
-    ) == pytest.approx(1_000.0, abs=0.02)
-    assert float(
-        sim_r17_roll.calculate("medicaid_ltss_individual_countable_income", "2026-11")[
-            0
-        ]
-    ) == pytest.approx(1_000.0, abs=0.02)
-
+    # Round-17 P1 #4: Combining annual SSDI + Oct set_input + -0.5 benefit
+    # lever yields $527.93 in Jan 2027 both pre- and post-reload. (Static
+    # standalone rolling-year reported SSDI migrated to YAML in R22.)
     from policyengine_core.reforms import Reform as _ReformR17
 
     _ref_r17_ssdi = _ReformR17.from_dict(
@@ -13953,7 +13891,6 @@ def test_batch13_ma_mn_mo_invariants():
         sim_r17_expr_rel,
         sim_r17_del,
         sim_r17_del_rel,
-        sim_r17_roll,
         sim_r17_lev,
         sim_r17_lev_rel,
     )
@@ -14348,6 +14285,123 @@ def test_batch13_ma_mn_mo_invariants():
         }
     )
     assert not bool(_s21_mn.calculate("is_medicaid_ltss_income_eligible", "2026-07")[2])
+    # Round-22 P1 #3: Exporting & reloading a multi-household MN simulation with
+    # sparse constructor `is_child_of_tax_head=False` must NOT mark an unrelated
+    # household's omitted 12yo dependent as non-child (both July gates stay False).
+    _s22_mn_iso = Simulation(
+        situation={
+            "people": {
+                "v1": {
+                    "age": {2026: 75},
+                    "is_ssi_aged_blind_disabled": {2026: True},
+                    "is_tax_unit_head": {2026: True},
+                    "own_children_in_household": {2026: 0},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 1_450.0
+                    },
+                    "mn_medicaid_ltss_improved_va_pension": {"2026-07": 850.0},
+                    "medicaid_ltss_cost_of_care": {"2026-07": 1_000.0},
+                },
+                "c12": {
+                    "age": {2026: 12},
+                    "is_tax_unit_dependent": {2026: True},
+                },
+                "v2": {
+                    "age": {2026: 75},
+                    "is_ssi_aged_blind_disabled": {2026: True},
+                    "is_tax_unit_head": {2026: True},
+                    "own_children_in_household": {2026: 0},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 1_450.0
+                    },
+                    "mn_medicaid_ltss_improved_va_pension": {"2026-07": 850.0},
+                    "medicaid_ltss_cost_of_care": {"2026-07": 1_000.0},
+                },
+                "n12": {
+                    "age": {2026: 12},
+                    "is_tax_unit_dependent": {2026: True},
+                    "is_child_of_tax_head": {2026: False},
+                },
+            },
+            "tax_units": {
+                "t1": {"members": ["v1", "c12"]},
+                "t2": {"members": ["v2", "n12"]},
+            },
+            "marital_units": {
+                "m1": {"members": ["v1"]},
+                "m2": {"members": ["c12"]},
+                "m3": {"members": ["v2"]},
+                "m4": {"members": ["n12"]},
+            },
+            "households": {
+                "h1": {"members": ["v1", "c12"], "state_code": {2026: "MN"}},
+                "h2": {"members": ["v2", "n12"], "state_code": {2026: "MN"}},
+            },
+        }
+    )
+    assert not bool(
+        _s22_mn_iso.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0]
+    )
+    assert bool(_s22_mn_iso.calculate("is_medicaid_ltss_income_eligible", "2026-07")[2])
+    _s22_mn_iso_rel = reload_source_inputs(export_source_inputs(_s22_mn_iso))
+    assert not bool(
+        _s22_mn_iso_rel.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0]
+    )
+    assert not bool(
+        _s22_mn_iso_rel.calculate(
+            "is_medicaid_ltss_financial_threshold_eligible", "2026-07"
+        )[0]
+    )
+    assert bool(
+        _s22_mn_iso_rel.calculate("is_medicaid_ltss_income_eligible", "2026-07")[2]
+    )
+    del _s22_mn_iso, _s22_mn_iso_rel
+
+    # Round-22 P1 #1: SimulationBuilder.build_from_entities replay preserves
+    # per-person public rolling SSDI explicit $0 via _ltss_builder_input.
+    from policyengine_core.simulations import SimulationBuilder as _SB_R22
+
+    _sb22 = _SB_R22()
+    _s22_bld = _sb22.build_from_entities(
+        _s21_mn.tax_benefit_system,
+        {
+            "people": {
+                "p0": {
+                    "age": {2026: 50, 2027: 51},
+                    "is_ssi_aged_blind_disabled": {2026: True, 2027: True},
+                    "social_security_disability": {
+                        "year:2026-10": 12_000.0,
+                        "year:2026-11": 0.0,
+                    },
+                },
+                "p1": {
+                    "age": {2026: 50, 2027: 51},
+                    "is_ssi_aged_blind_disabled": {2026: True, 2027: True},
+                    "social_security_disability": {"year:2026-10": 12_000.0},
+                },
+            },
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"], "state_code": {2026: "MN", 2027: "MN"}},
+                "h1": {"members": ["p1"], "state_code": {2026: "MN", 2027: "MN"}},
+            },
+        },
+    )
+    assert list(
+        _s22_bld.calculate("medicaid_ltss_gross_unearned_income", "2026-11")
+    ) == pytest.approx([0.0, 1_000.0], abs=0.01)
+    _s22_bld_rel = reload_source_inputs(export_source_inputs(_s22_bld))
+    assert list(
+        _s22_bld_rel.calculate("medicaid_ltss_gross_unearned_income", "2026-11")
+    ) == pytest.approx([0.0, 1_000.0], abs=0.01)
+    del _s22_bld, _s22_bld_rel
+
     _s21_mn.set_input("is_child_of_tax_head", "2026", [False, False, False, False])
     assert bool(_s21_mn.calculate("is_medicaid_ltss_income_eligible", "2026-07")[2])
     del _s21_mn

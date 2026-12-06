@@ -1355,7 +1355,9 @@ def export_source_inputs(simulation):
     _ctor_rep_by_period = {}  # period_obj -> set(person_name)
     _ctor_pub_by_period = {}  # period_obj -> set(person_name)
     _sit_exp_in = getattr(simulation, "situation_input", None)
-    if _sit_exp_in is None:
+    if not isinstance(_sit_exp_in, dict):
+        _sit_exp_in = getattr(simulation, "_ltss_builder_input", None)
+    if not isinstance(_sit_exp_in, dict):
         _anc_sit = getattr(simulation, "parent_branch", None) or getattr(
             simulation, "parent", None
         )
@@ -1363,6 +1365,8 @@ def export_source_inputs(simulation):
         while _anc_sit is not None and id(_anc_sit) not in _seen_sit:
             _seen_sit.add(id(_anc_sit))
             _cand_sit = getattr(_anc_sit, "situation_input", None)
+            if not isinstance(_cand_sit, dict):
+                _cand_sit = getattr(_anc_sit, "_ltss_builder_input", None)
             if isinstance(_cand_sit, dict):
                 _sit_exp_in = _cand_sit
                 break
@@ -1512,7 +1516,64 @@ def export_source_inputs(simulation):
                     source = sources[variable.entity.plural][entity_name]
                     source.setdefault(name, {})[str(period)] = values[index]
             else:
-                overrides.setdefault(name, {})[str(period)] = values
+                _exported_sparse_override = False
+                if (
+                    name == "is_child_of_tax_head"
+                    and variable.entity.key == "person"
+                    and isinstance(_sit_exp_in, dict)
+                    and isinstance(_sit_exp_in.get("people"), dict)
+                    and len(names["person"]) == len(_sit_exp_in["people"])
+                    and set(names["person"]) == set(_sit_exp_in["people"].keys())
+                ):
+                    _icth_h = simulation.populations["person"].get_holder(name)
+                    _icth_rec = getattr(_icth_h, "_ltss_set_inputs", None)
+                    _icth_bns = {
+                        getattr(simulation, "branch_name", "default"),
+                        "default",
+                    }
+                    _icth_cur = simulation
+                    _icth_seen = set()
+                    while _icth_cur is not None and id(_icth_cur) not in _icth_seen:
+                        _icth_seen.add(id(_icth_cur))
+                        _icth_bns.add(getattr(_icth_cur, "branch_name", "default"))
+                        _icth_cur = getattr(_icth_cur, "parent_branch", None)
+                    _icth_is_rt = isinstance(_icth_rec, (set, frozenset)) and any(
+                        _bn_r in _icth_bns and (_p_r == period or _p_r.contains(period))
+                        for _bn_r, _p_r in _icth_rec
+                    )
+                    if not _icth_is_rt:
+                        from policyengine_core import periods as _icth_exp_p
+
+                        _icth_ctor_names = set()
+                        for _ep_ic, _ed_ic in _sit_exp_in["people"].items():
+                            if not isinstance(_ed_ic, dict):
+                                continue
+                            _vm_ic = _ed_ic.get(name)
+                            if isinstance(_vm_ic, dict):
+                                for _k_ic, _v_ic in _vm_ic.items():
+                                    if _v_ic is None:
+                                        continue
+                                    try:
+                                        if _icth_exp_p.period(str(_k_ic)).contains(
+                                            period
+                                        ):
+                                            _icth_ctor_names.add(_ep_ic)
+                                            break
+                                    except Exception:
+                                        pass
+                            elif _vm_ic is not None:
+                                _icth_ctor_names.add(_ep_ic)
+                        if 0 < len(_icth_ctor_names) < len(names["person"]):
+                            for index, entity_name in enumerate(names["person"]):
+                                if entity_name not in _icth_ctor_names:
+                                    continue
+                                source = sources["people"][entity_name]
+                                source.setdefault(name, {})[str(period)] = bool(
+                                    values[index]
+                                )
+                            _exported_sparse_override = True
+                if not _exported_sparse_override:
+                    overrides.setdefault(name, {})[str(period)] = values
     # Re-export constructor-supplied monthly (and any coexisting constructor
     # annual/rolling-year) SSDI inputs per-person into `sources["people"]`
     # (unless covered by a deletion such as delete_arrays(..., "2026")) so

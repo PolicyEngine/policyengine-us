@@ -83,3 +83,53 @@
     medicaid_ltss_gross_unearned_income:
       2026-10: 2_000
       2027-01: 1_000
+
+- name: "Batch 13 Round-22 — Static constructor rolling-year reported SSDI (year:2026-10) works in Oct & Nov (migrated from Python)."
+  absolute_error_margin: 0.05
+  input:
+    people:
+      p_roll_rep:
+        age: {2026: 70, 2027: 71}
+        social_security_disability_reported: {"year:2026-10": 12_000}
+        medicaid_ltss_setting:
+          2026-10: INSTITUTIONAL
+          2026-11: INSTITUTIONAL
+          2027-01: INSTITUTIONAL
+        medicaid_ltss_waiver:
+          2026-10: NONE
+          2026-11: NONE
+          2027-01: NONE
+    marital_units:
+      m1: {members: [p_roll_rep]}
+    households:
+      h1: {members: [p_roll_rep], state_code: {2026: MA, 2027: MA}}
+  output:
+    medicaid_ltss_individual_countable_income:
+      2026-10: 1_000
+      2026-11: 1_000
+
+- name: "Batch 13 Round-22 — Static constructor annual+monthly public SSDI carryover to 2027 (migrated from Python)."
+  absolute_error_margin: 0.05
+  input:
+    people:
+      p_ann_plus_oct:
+        age: {2026: 60, 2027: 61}
+        social_security_disability:
+          2026: 12_000
+          2026-10: 2_000
+      p_ann_only:
+        age: {2026: 60, 2027: 61}
+        social_security_disability:
+          2026: 12_000
+    marital_units:
+      m2: {members: [p_ann_plus_oct]}
+      m3: {members: [p_ann_only]}
+    households:
+      h2: {members: [p_ann_plus_oct], state_code: {2026: MN, 2027: MN}}
+      h3: {members: [p_ann_only], state_code: {2026: MN, 2027: MN}}
+  output:
+    medicaid_ltss_individual_countable_income:
+      2026-10: [2_000, 1_000]
+      2027-01: [1_055.86, 1_055.86]
+      2027-09: [1_055.86, 1_055.86]
+      2027-10: [1_055.86, 1_055.86]

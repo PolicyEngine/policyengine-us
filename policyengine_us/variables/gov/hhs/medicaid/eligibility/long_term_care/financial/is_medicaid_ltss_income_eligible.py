@@ -588,6 +588,7 @@ def _mo_cec_age_eligible(person, period, branch_name="default"):
     # monthly_age), omitting monthly_age in a later month cannot revert them
     # below 19 and restore continuous eligibility.
     already_19_prior = np.zeros(person.count, dtype=bool)
+    proj_prev_under_19 = np.zeros(person.count, dtype=bool)
     for _mp_prev in ma_in_ps:
         if _mp_prev.stop < period.start:
             _mp_exp = _ma_row_explicit(_mp_prev)
@@ -596,15 +597,16 @@ def _mo_cec_age_eligible(person, period, branch_name="default"):
                 _months_to_prev = (prev_p.start.year - _mp_prev.start.year) * 12 + (
                     prev_p.start.month - _mp_prev.start.month
                 )
-                already_19_prior |= _mp_exp & (
-                    (_mp_arr + (_months_to_prev / 12.0)) >= (19.0 - 1e-5)
-                )
+                _proj_prev_age = _mp_arr + (_months_to_prev / 12.0)
+                already_19_prior |= _mp_exp & (_proj_prev_age >= (19.0 - 1e-5))
+                proj_prev_under_19 |= _mp_exp & (_proj_prev_age < (19.0 - 1e-5))
     turned_19_this_mo = (
         (~already_19_prior)
         & (cur_age >= 19.0)
         & (cur_age < 20.0)
         & (
             ((prev_age < 19.0) & ((~cur_ma_exp) | prev_ma_exp))
+            | (proj_prev_under_19 & (~cur_ma_exp))
             | (
                 cur_ma_exp
                 & (~prev_ma_exp)
@@ -5064,6 +5066,15 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 dtype=np.float64,
                             )
                             _has_pb |= _pb_in & (_pb_v > 0.0)
+                        if _pb_p in _ma_ded_start_ps:
+                            _pb_st = np.asarray(
+                                person(
+                                    "ma_medicaid_ltss_is_deductible_period_start",
+                                    _pb_p,
+                                ),
+                                dtype=bool,
+                            )
+                            _has_pb |= _pb_in & _pb_st
                     return _has_pb
 
                 def _ma_explicit_init_true(_p_chk):
