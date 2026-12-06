@@ -591,11 +591,18 @@ def install_ltss_input_sync():
 
         @wraps(orig_run_formula)
         def run_formula_with_ltss_snap_record(self, variable, population, period):
+            is_snap = getattr(
+                variable, "name", None
+            ) == _SNAP_VAR_NAME and _ltss_enabled(self)
+            pre_seq = getattr(self, "_inputs_set", 0) if is_snap else 0
+            pre_drop_gen = getattr(self, "_ltss_drop_gen", 0) if is_snap else 0
             res = orig_run_formula(self, variable, population, period)
-            if getattr(variable, "name", None) == _SNAP_VAR_NAME and _ltss_enabled(
-                self
-            ):
+            if is_snap:
                 try:
+                    post_seq = getattr(self, "_inputs_set", 0)
+                    post_drop_gen = getattr(self, "_ltss_drop_gen", 0)
+                    if post_seq != pre_seq or post_drop_gen != pre_drop_gen:
+                        return res
                     from policyengine_core.simulations.simulation import _untraced
 
                     h = population.get_holder(_SNAP_VAR_NAME)
@@ -603,8 +610,8 @@ def install_ltss_input_sync():
                         if not isinstance(getattr(h, "_ltss_probe_cache", None), dict):
                             h._ltss_probe_cache = {}
                         bn = getattr(self, "branch_name", "default")
-                        seq = getattr(self, "_inputs_set", 0)
-                        drop_gen = getattr(self, "_ltss_drop_gen", 0)
+                        seq = post_seq
+                        drop_gen = post_drop_gen
                         params_at = _untraced(self.tax_benefit_system.parameters)(
                             period
                         )

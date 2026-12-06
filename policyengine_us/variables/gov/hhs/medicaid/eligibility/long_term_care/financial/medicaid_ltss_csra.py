@@ -1365,6 +1365,28 @@ def _resolve_snapshot_exact64(
                 and snap_h.get_array(target_period, branch_name=branch_name) is not None
                 else None
             )
+            _mk_var_name = (
+                "medicaid_ltss_couple_countable_resources_at_first_institutionalization"
+                "_explicit_marker"
+            )
+            _mk_h_probe = (
+                person.get_holder(_mk_var_name)
+                if sim is not None and _mk_var_name in sim.tax_benefit_system.variables
+                else None
+            )
+            pre_mk_arr = (
+                np.array(
+                    _mk_h_probe.get_array(target_period, branch_name=branch_name),
+                    dtype=bool,
+                    copy=True,
+                )
+                if _mk_h_probe is not None
+                and target_period
+                in _mk_h_probe.get_known_periods(branch_name=branch_name)
+                and _mk_h_probe.get_array(target_period, branch_name=branch_name)
+                is not None
+                else None
+            )
             pre_seq = getattr(sim, "_inputs_set", 0)
             pre_drop_gen = getattr(sim, "_ltss_drop_gen", 0)
             n_args = len(inspect.signature(snap_fn).parameters)
@@ -1385,21 +1407,36 @@ def _resolve_snapshot_exact64(
             if (
                 probe_mutated
                 and not probe_errored
-                and probe_val is not None
                 and snap_h is not None
                 and target_period in snap_h.get_input_periods(branch_name=branch_name)
             ):
                 _post_chk = snap_h.get_array(target_period, branch_name=branch_name)
+                _post_mk_chk = (
+                    np.asarray(
+                        _mk_h_probe.get_array(target_period, branch_name=branch_name),
+                        dtype=bool,
+                    )
+                    if _mk_h_probe is not None
+                    and target_period
+                    in _mk_h_probe.get_known_periods(branch_name=branch_name)
+                    and _mk_h_probe.get_array(target_period, branch_name=branch_name)
+                    is not None
+                    else None
+                )
+                _mk_changed_pre = (_post_mk_chk is not None) != (
+                    pre_mk_arr is not None
+                ) or (
+                    _post_mk_chk is not None
+                    and pre_mk_arr is not None
+                    and not np.array_equal(pre_mk_arr, _post_mk_chk)
+                )
                 if _post_chk is not None and (
-                    pre_in_arr is None or not np.array_equal(pre_in_arr, _post_chk)
+                    pre_in_arr is None
+                    or not np.array_equal(pre_in_arr, _post_chk)
+                    or _mk_changed_pre
                 ):
                     wrote_same_period_input_pre = True
-            if (
-                probe_mutated
-                and not probe_errored
-                and probe_val is not None
-                and not wrote_same_period_input_pre
-            ):
+            if probe_mutated and not probe_errored and not wrote_same_period_input_pre:
                 retry_pre_seq = post_seq
                 retry_pre_drop = post_drop_gen
                 try:
@@ -1439,9 +1476,41 @@ def _resolve_snapshot_exact64(
                     post_in_raw = snap_h.get_array(
                         target_period, branch_name=branch_name
                     )
+                    post_mk_raw = (
+                        np.broadcast_to(
+                            np.asarray(
+                                _mk_h_probe.get_array(
+                                    target_period, branch_name=branch_name
+                                ),
+                                dtype=bool,
+                            ),
+                            shape,
+                        )
+                        if _mk_h_probe is not None
+                        and target_period
+                        in _mk_h_probe.get_known_periods(branch_name=branch_name)
+                        and _mk_h_probe.get_array(
+                            target_period, branch_name=branch_name
+                        )
+                        is not None
+                        else None
+                    )
+                    pre_mk_b = (
+                        np.broadcast_to(pre_mk_arr, shape)
+                        if pre_mk_arr is not None
+                        else None
+                    )
+                    mk_changed_post = (post_mk_raw is not None) != (
+                        pre_mk_b is not None
+                    ) or (
+                        post_mk_raw is not None
+                        and pre_mk_b is not None
+                        and not np.array_equal(pre_mk_b, post_mk_raw)
+                    )
                     if post_in_raw is not None and (
                         pre_in_arr is None
                         or not np.array_equal(pre_in_arr, post_in_raw)
+                        or mk_changed_post
                     ):
                         wrote_same_period_input = True
                         post_in32 = np.broadcast_to(
@@ -1493,9 +1562,21 @@ def _resolve_snapshot_exact64(
                             pre_in32 = np.broadcast_to(
                                 np.asarray(pre_in_arr, dtype=np.float32), shape
                             )
+                            row_changed = post_in32 != pre_in32
+                            if mk_changed_post:
+                                if post_mk_raw is not None and pre_mk_b is not None:
+                                    row_changed = row_changed | (
+                                        post_mk_raw != pre_mk_b
+                                    )
+                                elif post_mk_raw is not None:
+                                    row_changed = row_changed | post_mk_raw
+                                else:
+                                    row_changed = np.ones(shape, dtype=bool)
                             probe_exact64 = np.where(
-                                post_in32 != pre_in32, post_in64, probe_exact64
+                                row_changed, post_in64, probe_exact64
                             )
+                        if mk_changed_post:
+                            _scan_snap_periods([target_period])
                 probe_arr32 = probe_exact64.astype(np.float32)
                 cache_arr32 = (
                     np.where(
@@ -1721,7 +1802,7 @@ def _resolve_snapshot_exact64(
                         and cross_period_fb
                         and getattr(sim, "parent_branch", None) is None
                     )
-                    if not leave_uncached:
+                    if not leave_uncached and not probe_mutated:
                         try:
                             snap_h.put_in_cache(
                                 fb_cache32,
@@ -1750,33 +1831,34 @@ def _resolve_snapshot_exact64(
                         else None
                     )
                 )
-                snap_h._ltss_probe_cache[
-                    (
-                        id(sim),
-                        branch_name,
-                        target_period,
-                        post_seq,
-                        getattr(sim, "_ltss_drop_gen", 0),
-                        id(snap_v),
+                if not probe_mutated:
+                    snap_h._ltss_probe_cache[
+                        (
+                            id(sim),
+                            branch_name,
+                            target_period,
+                            post_seq,
+                            getattr(sim, "_ltss_drop_gen", 0),
+                            id(snap_v),
+                            id(snap_fn),
+                        )
+                    ] = (
+                        True,
+                        None,
+                        wrote_same_in_none,
+                        stored_fb32,
+                        post_params_at,
+                    )
+                    b_map_n = getattr(snap_h, "_ltss_bound_exact64", None)
+                    if not isinstance(b_map_n, dict):
+                        b_map_n = {}
+                        snap_h._ltss_bound_exact64 = b_map_n
+                    b_map_n[target_period] = (
+                        True,
+                        None,
+                        None if stored_fb32 is None else stored_fb32.copy(),
                         id(snap_fn),
                     )
-                ] = (
-                    True,
-                    None,
-                    wrote_same_in_none,
-                    stored_fb32,
-                    post_params_at,
-                )
-                b_map_n = getattr(snap_h, "_ltss_bound_exact64", None)
-                if not isinstance(b_map_n, dict):
-                    b_map_n = {}
-                    snap_h._ltss_bound_exact64 = b_map_n
-                b_map_n[target_period] = (
-                    True,
-                    None,
-                    None if stored_fb32 is None else stored_fb32.copy(),
-                    id(snap_fn),
-                )
     if snap_has_calc:
         if np.any(need_calc_mask):
             if probe_exact64 is not None:

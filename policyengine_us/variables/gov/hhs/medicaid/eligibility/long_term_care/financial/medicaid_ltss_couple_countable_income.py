@@ -164,14 +164,50 @@ class medicaid_ltss_couple_countable_income(Variable):
                 "medicaid_ltss_qit_adjusted_unearned_income", period
             )
         )
+
+        def _b4_rep_scoped(var_name, raw_values):
+            sim_c = getattr(person, "simulation", None)
+            if sim_c is not None:
+                v_obj = sim_c.tax_benefit_system.variables.get(var_name)
+                if v_obj is not None and (
+                    v_obj.get_formula(period) is not None
+                    or getattr(v_obj, "adds", None) is not None
+                    or getattr(v_obj, "subtracts", None) is not None
+                ):
+                    return raw_values
+            h_c = person.get_holder(var_name) if sim_c is not None else None
+            in_ps = (
+                h_c.get_input_periods(branch_name=branch_name)
+                if h_c is not None
+                else ()
+            )
+            if period in in_ps or period.this_year in in_ps:
+                return raw_values
+            b4_c = (state == states.AZ) | (state == states.TN) | (state == states.NM)
+            return where(
+                b4_c, np.full_like(raw_values, -1.0, dtype=np.float64), raw_values
+            )
+
         used_annual_earned = (
             (state != states.DE)
-            & (person("medicaid_ltss_reported_gross_earned_income", period) == -1)
+            & (
+                _b4_rep_scoped(
+                    "medicaid_ltss_reported_gross_earned_income",
+                    person("medicaid_ltss_reported_gross_earned_income", period),
+                )
+                == -1
+            )
             & (not direct_earned_override)
         )
         used_annual_unearned = (
             (state != states.DE)
-            & (person("medicaid_ltss_reported_gross_unearned_income", period) == -1)
+            & (
+                _b4_rep_scoped(
+                    "medicaid_ltss_reported_gross_unearned_income",
+                    person("medicaid_ltss_reported_gross_unearned_income", period),
+                )
+                == -1
+            )
             & (not direct_unearned_override)
         )
         if np.any(used_annual_earned):

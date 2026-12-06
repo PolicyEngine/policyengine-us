@@ -421,7 +421,17 @@ class medicaid_ltss_financial_pathway(Variable):
             | person("medicaid_ltss_is_temporary_hospitalization_from_hospice", period)
             | (
                 person("medicaid_ltss_is_temporary_hospitalization_from_imd", period)
-                & ((person_age < 21) | (person_age >= 65))
+                & (
+                    (person_age < 21)
+                    | (
+                        (person_age < 22)
+                        & person(
+                            "az_medicaid_ltss_imd_continuing_from_before_age_21",
+                            period,
+                        )
+                    )
+                    | (person_age >= 65)
+                )
             )
         )
         unmodeled_hospital_inpatient = (

@@ -1101,11 +1101,13 @@ def get_cms_spousal_impoverishment_multiplier(
             str(get_projected_cpi_u_for_month(cpi.cpi_u, instant(anchor_date)))
         )
         current = anchor * projected_current / projected_anchor
-    change = 100 * (current / base - 1)
-    rounded_change = (change / rounding_interval).quantize(
-        Decimal(1), rounding=ROUND_HALF_UP
-    ) * rounding_interval
-    return float(1 + max(rounded_change, 0) / 100)
+    if rounding_interval > 0:
+        change = 100 * (current / base - 1)
+        rounded_change = (change / rounding_interval).quantize(
+            Decimal(1), rounding=ROUND_HALF_UP
+        ) * rounding_interval
+        return float(1 + max(rounded_change, 0) / 100)
+    return float(max(current / base, Decimal(1)))
 
 
 def extend_medicaid_spousal_impoverishment_standards(
@@ -1114,7 +1116,7 @@ def extend_medicaid_spousal_impoverishment_standards(
     """Project federal CSRA bounds and the MMMNA maximum under 1396r-5(g).
 
     Each unpublished year's standards apply the cumulative CPI-U multiplier
-    to the statutory dollar bases, effective January 1. CMS-published values
+    to the statutory dollar bases, effective January 1. Explicit values
     encoded in YAML take precedence for their years. July's minimum MMMNA
     follows the separate poverty-guideline schedule and is not changed here.
 
@@ -1136,9 +1138,14 @@ def extend_medicaid_spousal_impoverishment_standards(
                 multipliers[year] = get_cms_spousal_impoverishment_multiplier(
                     parameters, year
                 )
+            rounding_interval = Decimal(
+                str(federal.indexing.percentage_rounding_interval(f"{year}-01-01"))
+            )
             value = Decimal(str(statutory_base(f"{year}-01-01"))) * Decimal(
                 str(multipliers[year])
             )
+            if rounding_interval == 0:
+                value = value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
             parameter.update(period=f"year:{year}-01-01:1", value=float(value))
         parameter.update(
             start=instant(f"{end_year}-01-01"),
