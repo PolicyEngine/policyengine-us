@@ -130,3 +130,65 @@
     tanf: 3_000
   output:
     meets_snap_categorical_eligibility: true
+
+# Removing broad-based categorical eligibility, as USDA's proposed rule
+# (91 FR 72454, November 10, 2026) would, leaves [ssi, tanf] in the list.
+# January 2026 uses FY2026 standards: the federal gross limit for three people
+# is $2,888 (130% of the guideline). Texas confers broad-based categorical
+# eligibility up to 165% of the guideline ($3,664.38 for three people).
+- name: Family eligible only through broad-based categorical eligibility keeps SNAP under current law.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income_before_lsr: 40_000
+      person2:
+        age: 33
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # $40,000 / 12 = $3,333.33, above the federal gross limit and below the
+    # Texas limit.
+    meets_snap_gross_income_test: false
+    is_tanf_non_cash_eligible: true
+    meets_snap_categorical_eligibility: true
+    is_snap_eligible: true
+    # $3,333.33 - $666.67 (20%) - $209 = $2,457.67, rounded to $2,458.
+    # 30% of $2,458 = $737.40, rounded up to $738; $785 - $738 = $47.
+    snap: 47
+
+- name: The same family loses SNAP when the list drops non-cash TANF.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    gov.usda.snap.categorical_eligibility: [ssi, tanf]
+    people:
+      person1:
+        age: 35
+        employment_income_before_lsr: 40_000
+      person2:
+        age: 33
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    meets_snap_gross_income_test: false
+    is_tanf_non_cash_eligible: true
+    meets_snap_categorical_eligibility: false
+    is_snap_eligible: false
+    snap: 0
