@@ -1114,3 +1114,355 @@
         state_code: {2026: TX}
   output:
     medicaid_ltss_home_equity_eligible: [true]
+
+- name: Case 20, Arizona, Tennessee, and New Mexico enforce the $752,000 federal-minimum home-equity limit.
+  period: 2026-01
+  input:
+    people:
+      az_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      az_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      az_exact_share_epsilon_passes:
+        # ($4,689,844 - $100,000.25) * 0.16384 = exact $752,000 -> passes.
+        medicaid_ltss_home_market_value: 4_689_844
+        medicaid_ltss_home_encumbrances: 100_000.25
+        medicaid_ltss_home_ownership_share_numerator: 512
+        medicaid_ltss_home_ownership_share_denominator: 3_125
+      az_one_eleventh_share_exact_passes:
+        # 1/11 * $8,272,000 = exact $752,000 -> passes via exact rational share inputs.
+        medicaid_ltss_home_market_value: 8_272_000
+        medicaid_ltss_home_ownership_share_numerator: 1
+        medicaid_ltss_home_ownership_share_denominator: 11
+      az_grandfathered_pre_2006_passes:
+        # DRA § 6014(b) (P.L. 109-171) & AHCCCS EPM MA705K.2: continuing beneficiary who applied
+        # before January 1, 2006 is exempt from the $752,000 home-equity limit ($800,000 passes).
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_grandfathered_pre_2006_home_equity: true
+        medicaid_ltss_home_market_value: 800_000
+        medicaid_ltss_home_ownership_share: 1
+      tn_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      tn_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      tn_hospital_exempt_passes:
+        # 42 USC 1396p(f)(1)(A) & TennCare Policy 115.015: Institutional Medicaid
+        # Hospital provides no LTSS, so the home-equity bar does not apply.
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      tn_grandfathered_pre_2006_passes:
+        # Federal DRA § 6014(b) (P.L. 109-171): pre-2006 application exemption applies nationally.
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_grandfathered_pre_2006_home_equity: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+      nm_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      nm_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      nm_grandfathered_pre_2006_passes:
+        # Federal DRA § 6014(b) (P.L. 109-171): pre-2006 application exemption applies in NM
+        # even above NM-18-001's $858,000 limit ($900,000 passes).
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_grandfathered_pre_2006_home_equity: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+      nm_grandfathered_pre_march_2018_passes:
+        # CMS-approved SPA NM-18-0001 (eff. 3/1/2018): continuing beneficiaries eligible
+        # on 2/28/2018 remain grandfathered at the fixed $858,000 prior limit.
+        medicaid_ltss_is_initial_eligibility_determination: false
+        nm_medicaid_ltss_grandfathered_pre_march_2018_home_equity: true
+        medicaid_ltss_home_market_value: 858_000
+        medicaid_ltss_home_ownership_share: 1
+      nm_grandfathered_over_858k_fails:
+        # SPA NM-18-0001 does not index the grandfathered $858,000 limit ($900,000 fails).
+        medicaid_ltss_is_initial_eligibility_determination: false
+        nm_medicaid_ltss_grandfathered_pre_march_2018_home_equity: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+      nm_acute_hospital_exempt_passes:
+        # 42 USC 1396p(f)(1)(A) & 8.281.400.10 NMAC: acute-care hospital stays provide
+        # no LTSS, so the substantial home-equity bar does not apply.
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [az_pass]}
+      m2: {members: [az_fail]}
+      m2b: {members: [az_exact_share_epsilon_passes]}
+      m2c: {members: [az_one_eleventh_share_exact_passes]}
+      m2d: {members: [az_grandfathered_pre_2006_passes]}
+      m3: {members: [tn_pass]}
+      m4: {members: [tn_fail]}
+      m4b: {members: [tn_hospital_exempt_passes]}
+      m4c: {members: [tn_grandfathered_pre_2006_passes]}
+      m5: {members: [nm_pass]}
+      m6: {members: [nm_fail]}
+      m6a: {members: [nm_grandfathered_pre_2006_passes]}
+      m6b: {members: [nm_grandfathered_pre_march_2018_passes]}
+      m6b2: {members: [nm_grandfathered_over_858k_fails]}
+      m6c: {members: [nm_acute_hospital_exempt_passes]}
+    households:
+      h_az: {members: [az_pass, az_fail, az_exact_share_epsilon_passes, az_one_eleventh_share_exact_passes, az_grandfathered_pre_2006_passes], state_code: {2026: AZ}}
+      h_tn: {members: [tn_pass, tn_fail, tn_hospital_exempt_passes, tn_grandfathered_pre_2006_passes], state_code: {2026: TN}}
+      h_nm: {members: [nm_pass, nm_fail, nm_grandfathered_pre_2006_passes, nm_grandfathered_pre_march_2018_passes, nm_grandfathered_over_858k_fails, nm_acute_hospital_exempt_passes], state_code: {2026: NM}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, true, true, true, false, true, true, true, false, true, true, false, true]
+
+- name: Case 21, Round-17 AZ, TN, and NM exact-cent home equity fails one cent over the $752,000 federal floor and NM grandfathered $858,000.01 fails.
+  period: 2026-07
+  input:
+    people:
+      az_one_cent_over_fails:
+        medicaid_ltss_home_market_value: 852_000
+        medicaid_ltss_home_encumbrances: 99_999.99
+        medicaid_ltss_home_ownership_share: 1
+      tn_one_cent_over_fails:
+        medicaid_ltss_home_market_value: 852_000
+        medicaid_ltss_home_encumbrances: 99_999.99
+        medicaid_ltss_home_ownership_share: 1
+      nm_one_cent_over_fails:
+        medicaid_ltss_home_market_value: 852_000
+        medicaid_ltss_home_encumbrances: 99_999.99
+        medicaid_ltss_home_ownership_share: 1
+      nm_grandfathered_one_cent_over_fails:
+        medicaid_ltss_is_initial_eligibility_determination: false
+        nm_medicaid_ltss_grandfathered_pre_march_2018_home_equity: true
+        medicaid_ltss_home_market_value: 958_000
+        medicaid_ltss_home_encumbrances: 99_999.99
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [az_one_cent_over_fails]}
+      m2: {members: [tn_one_cent_over_fails]}
+      m3: {members: [nm_one_cent_over_fails]}
+      m4: {members: [nm_grandfathered_one_cent_over_fails]}
+    households:
+      h_az: {members: [az_one_cent_over_fails], state_code: {2026: AZ}}
+      h_tn: {members: [tn_one_cent_over_fails], state_code: {2026: TN}}
+      h_nm:
+        members: [nm_one_cent_over_fails, nm_grandfathered_one_cent_over_fails]
+        state_code: {2026: NM}
+  output:
+    medicaid_ltss_home_equity_eligible: [false, false, false, false]
+
+- name: Case 22, Round-17 New Mexico grandfathered home-equity limit honors the projected federal floor in 2032 ($868,000 > $858,000).
+  period: 2032-07
+  input:
+    people:
+      nm_new_applicant_2032_passes:
+        medicaid_ltss_home_market_value: 860_000
+        medicaid_ltss_home_ownership_share: 1
+      nm_grandfathered_2032_passes:
+        medicaid_ltss_is_initial_eligibility_determination: false
+        nm_medicaid_ltss_grandfathered_pre_march_2018_home_equity: true
+        medicaid_ltss_home_market_value: 860_000
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [nm_new_applicant_2032_passes]}
+      m2: {members: [nm_grandfathered_2032_passes]}
+    households:
+      h_nm:
+        members: [nm_new_applicant_2032_passes, nm_grandfathered_2032_passes]
+        state_code: {2032: NM}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, true]
+
+- name: Case 23, Round-19 TN/NM temporary NF hospitalization retains home-equity bar and AZ/TN/NM unique-cent lien recovery above $131k ($1,300,000 - $231,368.42) * 19/27 > $752,000 fails.
+  period: 2026-07
+  input:
+    people:
+      tn_temp_hosp_nf_equity_fails:
+        # CHOICES Group 1 NF resident temporarily hospitalized remains subject to $752,000 home-equity bar.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_nursing_facility: true
+        medicaid_ltss_home_market_value: 800_000
+        medicaid_ltss_home_ownership_share: 1
+      nm_temp_hosp_nf_equity_fails:
+        # NM 8.312.2.16 NMAC: NF bed-hold / temporary hospitalization remains subject to $752,000 home-equity bar.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_nursing_facility: true
+        medicaid_ltss_home_market_value: 800_000
+        medicaid_ltss_home_ownership_share: 1
+      az_high_lien_cent_over_fails:
+        # ($1,300,000 - $231,368.42) * 19/27 = $752,000 + $0.02/27 -> fails.
+        medicaid_ltss_home_market_value: 1_300_000
+        medicaid_ltss_home_encumbrances: 231_368.42
+        medicaid_ltss_home_ownership_share_numerator: 19
+        medicaid_ltss_home_ownership_share_denominator: 27
+      tn_high_lien_cent_over_fails:
+        medicaid_ltss_home_market_value: 1_300_000
+        medicaid_ltss_home_encumbrances: 231_368.42
+        medicaid_ltss_home_ownership_share_numerator: 19
+        medicaid_ltss_home_ownership_share_denominator: 27
+      nm_high_lien_cent_over_fails:
+        medicaid_ltss_home_market_value: 1_300_000
+        medicaid_ltss_home_encumbrances: 231_368.42
+        medicaid_ltss_home_ownership_share_numerator: 19
+        medicaid_ltss_home_ownership_share_denominator: 27
+    marital_units:
+      m1: {members: [tn_temp_hosp_nf_equity_fails]}
+      m2: {members: [nm_temp_hosp_nf_equity_fails]}
+      m3: {members: [az_high_lien_cent_over_fails]}
+      m4: {members: [tn_high_lien_cent_over_fails]}
+      m5: {members: [nm_high_lien_cent_over_fails]}
+    households:
+      h_tn: {members: [tn_temp_hosp_nf_equity_fails, tn_high_lien_cent_over_fails], state_code: {2026: TN}}
+      h_nm: {members: [nm_temp_hosp_nf_equity_fails, nm_high_lien_cent_over_fails], state_code: {2026: NM}}
+      h_az: {members: [az_high_lien_cent_over_fails], state_code: {2026: AZ}}
+  output:
+    medicaid_ltss_home_equity_eligible: [false, false, false, false, false]
+
+
+- name: Case 24, Round-20 TN and NM temporary hospitalization from ICF/IID retains $752,000 home-equity bar ($800,000 fails).
+  period: 2026-07
+  input:
+    people:
+      tn_icf_iid_bed_hold_fails:
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_icf_iid: true
+        medicaid_ltss_home_market_value: 800_000
+        medicaid_ltss_home_ownership_share: 1
+      nm_icf_iid_bed_hold_fails:
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_icf_iid: true
+        medicaid_ltss_home_market_value: 800_000
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [tn_icf_iid_bed_hold_fails]}
+      m2: {members: [nm_icf_iid_bed_hold_fails]}
+    households:
+      h_tn: {members: [tn_icf_iid_bed_hold_fails], state_code: {2026: TN}}
+      h_nm: {members: [nm_icf_iid_bed_hold_fails], state_code: {2026: NM}}
+  output:
+    medicaid_ltss_home_equity_eligible: [false, false]
+
+- name: Case 25, Round-25 exact one-cent home-equity over-cap fails ($752,000.01 in AZ/TN/NM and $858,000.01 grandfathered NM) while exact caps pass.
+  period: 2026-07
+  input:
+    people:
+      az_at_cap:
+        medicaid_ltss_home_market_value: 752_000.00
+        medicaid_ltss_home_ownership_share: 1
+      az_over_1c:
+        medicaid_ltss_home_market_value: 752_000.01
+        medicaid_ltss_home_ownership_share: 1
+      tn_over_1c:
+        medicaid_ltss_home_market_value: 752_000.01
+        medicaid_ltss_home_ownership_share: 1
+      nm_over_1c:
+        medicaid_ltss_home_market_value: 752_000.01
+        medicaid_ltss_home_ownership_share: 1
+      nm_gf_at_cap:
+        medicaid_ltss_is_initial_eligibility_determination: false
+        nm_medicaid_ltss_grandfathered_pre_march_2018_home_equity: true
+        medicaid_ltss_home_market_value: 858_000.00
+        medicaid_ltss_home_ownership_share: 1
+      nm_gf_over_1c:
+        medicaid_ltss_is_initial_eligibility_determination: false
+        nm_medicaid_ltss_grandfathered_pre_march_2018_home_equity: true
+        medicaid_ltss_home_market_value: 858_000.01
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [az_at_cap]}
+      m2: {members: [az_over_1c]}
+      m3: {members: [tn_over_1c]}
+      m4: {members: [nm_over_1c]}
+      m5: {members: [nm_gf_at_cap]}
+      m6: {members: [nm_gf_over_1c]}
+    households:
+      h_az: {members: [az_at_cap, az_over_1c], state_code: {2026: AZ}}
+      h_tn: {members: [tn_over_1c], state_code: {2026: TN}}
+      h_nm: {members: [nm_over_1c, nm_gf_at_cap, nm_gf_over_1c], state_code: {2026: NM}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, false, false, true, false]
+
+- name: Case 29, Round-37 exact float32 home encumbrance ($904,000.11 - $152,000.109375 = $752,000.000625 > $752,000) fails in AZ, TN, and NM.
+  period: 2026-01
+  input:
+    people:
+      az_exact_lien_fail:
+        medicaid_ltss_home_market_value: 904_000.11
+        medicaid_ltss_home_encumbrances: 152_000.109375
+        medicaid_ltss_home_ownership_share: 1
+      tn_exact_lien_fail:
+        medicaid_ltss_home_market_value: 904_000.11
+        medicaid_ltss_home_encumbrances: 152_000.109375
+        medicaid_ltss_home_ownership_share: 1
+      nm_exact_lien_fail:
+        medicaid_ltss_home_market_value: 904_000.11
+        medicaid_ltss_home_encumbrances: 152_000.109375
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [az_exact_lien_fail]}
+      m2: {members: [tn_exact_lien_fail]}
+      m3: {members: [nm_exact_lien_fail]}
+    households:
+      h_az: {members: [az_exact_lien_fail], state_code: {2026: AZ}}
+      h_tn: {members: [tn_exact_lien_fail], state_code: {2026: TN}}
+      h_nm: {members: [nm_exact_lien_fail], state_code: {2026: NM}}
+  output:
+    medicaid_ltss_home_equity_eligible: [false, false, false]
+
+- name: Case 30, Round-49 Florida DRA 2005 section 6014(b) home-equity grandfathering cutoff (us-fl:medicaid-ltss-home-equity-grandfathering-cutoff — May 2006 FL applicant with $900,000 equity is ineligible under federal pre-Jan 1, 2006 rule vs pre-Jan 1, 2006 grandfathered applicant eligible).
+  period: 2026-07
+  input:
+    people:
+      fl_may_2006_applicant_fail:
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+        medicaid_ltss_grandfathered_pre_2006_home_equity: false
+      fl_pre_2006_grandfathered_pass:
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+        medicaid_ltss_grandfathered_pre_2006_home_equity: true
+    marital_units:
+      m1: {members: [fl_may_2006_applicant_fail]}
+      m2: {members: [fl_pre_2006_grandfathered_pass]}
+    households:
+      h_fl: {members: [fl_may_2006_applicant_fail, fl_pre_2006_grandfathered_pass], state_code: {2026: FL}}
+  output:
+    medicaid_ltss_home_equity_eligible: [false, true]
+
+- name: Case 31, 2027 Colorado home-equity maximum boundary ($1,170,000 passes; $1,171,500 fails).
+  period: 2027-01
+  input:
+    people:
+      co_at:
+        age: {2027: 75}
+        is_ssi_aged_blind_disabled: {2027: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_home_ownership_share: 1
+        medicaid_ltss_home_market_value: 1_170_000
+      co_over:
+        age: {2027: 75}
+        is_ssi_aged_blind_disabled: {2027: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_home_ownership_share: 1
+        medicaid_ltss_home_market_value: 1_171_500
+    marital_units:
+      m1: {members: [co_at]}
+      m2: {members: [co_over]}
+    households:
+      h1: {members: [co_at], state_code: {2027: CO}}
+      h2: {members: [co_over], state_code: {2027: CO}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false]

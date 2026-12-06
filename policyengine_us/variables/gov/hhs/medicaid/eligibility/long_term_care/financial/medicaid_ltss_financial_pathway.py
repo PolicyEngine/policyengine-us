@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.ltss_inputs import (
+    ltss_formula_returned_none as _ltss_formula_returned_none,
+)
 
 
 class MedicaidLTSSFinancialPathway(Enum):
@@ -69,7 +72,57 @@ class medicaid_ltss_financial_pathway(Variable):
         "false; Idaho's PAARR disability "
         "deeming for skilled-nursing residents (§ 720.05) and 6-month "
         "same-room couple election (§ 720.01) are unmodeled (assistance "
-        "unit size 2 fails closed). For New Jersey and Colorado, "
+        "unit size 2 fails closed). Arizona qualifying ALTCS institutional "
+        "residents under A.R.S. § 36-2934(A)(4), A.A.C. R9-28-406(A)(1) "
+        "(NF, age-limited IMD under 21, age 21 for individuals who were "
+        "receiving qualifying inpatient psychiatric services immediately before "
+        "turning 21 and continue to require them — ending when those services "
+        "are no longer required or at age 22, whichever is earlier, under "
+        "42 U.S.C. § 1396d(h)(1)(C), requiring BOTH "
+        "medicaid_ltss_is_temporary_hospitalization_from_imd=True and "
+        "az_medicaid_ltss_imd_continuing_from_before_age_21=True during "
+        "temporary acute hospitalization — or age 65+, ICF/IID, qualifying "
+        "hospice, or qualifying LTC bed in a hospital where "
+        "medicaid_ltss_is_hospital_inpatient is false; acute-care-only "
+        "hospital stays use the pre-admission setting under AHCCCS EPM "
+        "MA521.C and fail closed when medicaid_ltss_is_hospital_inpatient "
+        "is true, and refused-HCBS 100%-net living arrangements in "
+        "R9-28-406(B) are outside the modeled setting), and CMS § 1115 "
+        "expenditure authorities 7(b) and 10 (permitting qualifying "
+        "non-ABD under-65 PAS-eligible applicants without requiring "
+        "is_ssi_aged_blind_disabled), Tennessee aged, blind, or disabled "
+        "Institutional Medicaid residents under Tenn. Comp. R. & Regs. "
+        "1200-13-20-.08(5)(c) and (e) (non-ABD child/pregnant hospital "
+        "pathways are unmodeled; short-stay hospice and early-death "
+        "exceptions are caller-resolved; acute-care-only Institutional "
+        "Medicaid Hospital—when medicaid_ltss_is_hospital_inpatient=True and "
+        "both medicaid_ltss_is_temporary_hospitalization_from_nursing_facility "
+        "and medicaid_ltss_is_temporary_hospitalization_from_icf_iid are "
+        "False—provides no LTSS so it disallows QITs and is exempt from the "
+        "42 USC 1396p(f) home-equity bar, whereas temporary hospitalizations "
+        "from a nursing facility or ICF/IID retain QIT eligibility and the "
+        "home-equity bar), and New Mexico "
+        "aged, blind, or disabled Institutional Care Medicaid residents "
+        "under N.M. Admin. Code §§ 8.281.400.10, 8.281.500.17, and "
+        "8.281.500.18 (nursing facility, ICF/IID, and acute-care hospital "
+        ">= 30 days, with acute-care-only hospital inpatients exempt from the "
+        "42 USC 1396p(f)(1)(A) LTSS home-equity bar only when "
+        "medicaid_ltss_is_hospital_inpatient=True and both "
+        "medicaid_ltss_is_temporary_hospitalization_from_nursing_facility and "
+        "medicaid_ltss_is_temporary_hospitalization_from_icf_iid are False; "
+        "temporary hospitalizations from a nursing facility under 8.312.2.16 "
+        "NMAC or an ICF/IID under 8.313.2.20 NMAC remain subject to the "
+        "$752,000 home-equity bar; lower 100% "
+        "SSI-FBR route for stays under 30 days is unmodeled, and "
+        "entry-month parental income and resource deeming for blind or "
+        "disabled minors under age 18 entering an institution from a "
+        "parental household under N.M. Admin. Code §§ 8.281.500.16 and "
+        ".20 is outside modeled scope—callers must use this screen only "
+        "for adults or for minors not subject to entry-month parental "
+        "deeming (minors not entering from a parental household, or "
+        "minors after the initial month of institutional entry)) route to "
+        "SPECIAL_INCOME for individual "
+        "budgets. For New Jersey and Colorado, "
         "setting models nursing-facility residents only: acute general and "
         "Class A special hospitals excluded from New Jersey's cap under "
         "N.J.A.C. 10:71-3.14 and hospital stays outside Colorado's over-cap "
@@ -116,6 +169,10 @@ class medicaid_ltss_financial_pathway(Variable):
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5",
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1-1",
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=47",
+        "https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R9-28-406",
+        "https://www.medicaid.gov/sites/default/files/2022-10/az-hccc-ca-10142022.pdf#page=22",
+        "https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.08",
+        "https://www.srca.nm.gov/parts/title08/08.281.0500.html",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -166,22 +223,37 @@ class medicaid_ltss_financial_pathway(Variable):
             else None
         )
         hosp_has_formula = hosp_var is not None and (
-            hosp_var.get_formula(period) is not None
-            or getattr(hosp_var, "adds", None) is not None
-            or getattr(hosp_var, "subtracts", None) is not None
+            (
+                hosp_var.get_formula(period) is not None
+                and not _ltss_formula_returned_none(
+                    getattr(person, "simulation", None), hosp_holder, period
+                )
+            )
+            or (
+                hosp_var.get_formula(period) is None
+                and (
+                    bool(getattr(hosp_var, "adds", None))
+                    or bool(getattr(hosp_var, "subtracts", None))
+                )
+            )
         )
         hosp_has_period_input = (
             hosp_has_formula
             or period in hosp_input_periods
             or period.this_year in hosp_input_periods
         )
-        batch3_state = (
-            (state == states.GA) | (state == states.IN) | (state == states.ID)
+        batch3_4_state = (
+            (state == states.GA)
+            | (state == states.IN)
+            | (state == states.ID)
+            | (state == states.AZ)
+            | (state == states.TN)
+            | (state == states.NM)
         )
         effective_hospital = (
             raw_hospital
             if hosp_has_period_input
-            else where(batch3_state, False, raw_hospital)
+            else where(batch3_4_state, False, raw_hospital)
         )
 
         # Preserve exact float64 individual countable income for sub-cent
@@ -316,7 +388,43 @@ class medicaid_ltss_financial_pathway(Variable):
         # of the month (social_security_birth_day == 1); under p. 67, parental
         # resources are exempt beginning in the month of birth if an infant
         # remains institutionalized/hospitalized in the following month.
-        monthly_age = person("monthly_age", period)
+        _raw_monthly_age = person("monthly_age", period)
+        _annual_age = person("age", period.this_year)
+        _sim_ma = getattr(person, "simulation", None)
+        _ma_h = person.get_holder("monthly_age") if _sim_ma is not None else None
+        _ma_bn = getattr(_sim_ma, "branch_name", "default")
+        _ma_has_in = _ma_h is not None and bool(
+            _ma_h.get_input_periods(branch_name=_ma_bn)
+        )
+        if _ma_has_in:
+            from policyengine_us.tools.ltss_inputs import (
+                ltss_monthly_age_explicit_mask,
+            )
+
+            _ma_row_exp = ltss_monthly_age_explicit_mask(_sim_ma, _ma_h, period)
+            if _ma_row_exp is not None and _ma_row_exp.shape == _raw_monthly_age.shape:
+                monthly_age = where(_ma_row_exp, _raw_monthly_age, _annual_age)
+            else:
+                _age_h = person.get_holder("age")
+                _by_h = person.get_holder("birth_year")
+                _has_explicit_annual = (
+                    _age_h is not None
+                    and bool(_age_h.get_input_periods(branch_name=_ma_bn))
+                ) or (
+                    _by_h is not None
+                    and bool(_by_h.get_input_periods(branch_name=_ma_bn))
+                )
+                monthly_age = (
+                    where(
+                        (_raw_monthly_age == 0) & (_annual_age > 0),
+                        _annual_age,
+                        _raw_monthly_age,
+                    )
+                    if _has_explicit_annual
+                    else _raw_monthly_age
+                )
+        else:
+            monthly_age = _raw_monthly_age
         in_birth_month_exempt = (
             (state == states.IN)
             & (monthly_age == 0)
@@ -345,9 +453,57 @@ class medicaid_ltss_financial_pathway(Variable):
             & has_deemable_parent_in_admission
             & (~in_birth_month_exempt)
         )
+        # AHCCCS MA521.C: Arizona evaluates a hospitalized applicant using the
+        # living arrangement immediately before hospital admission — anyone
+        # transferring from a qualifying nursing facility, ICF/IID, qualifying
+        # hospital LTC bed, qualifying hospice, or age-eligible IMD (under 21,
+        # age 21 for individuals who were receiving qualifying inpatient
+        # psychiatric services immediately before turning 21 and continue to
+        # require them up to age 22, with BOTH
+        # medicaid_ltss_is_temporary_hospitalization_from_imd and
+        # az_medicaid_ltss_imd_continuing_from_before_age_21 set to True per
+        # 42 U.S.C. § 1396d(h)(1)(C), or 65+ per 42 U.S.C. § 1396d(a)(B) and
+        # A.A.C. R9-28-406) retains LTSS institutional setting (SPECIAL_INCOME),
+        # while acute-only hospital admissions (and non-continuing 21-64 IMD
+        # transfers) remain unmodeled.
+        is_temp_hosp_from_ltss_facility = person(
+            "medicaid_ltss_is_temporary_hospitalization_from_nursing_facility",
+            period,
+        ) | person(
+            "medicaid_ltss_is_temporary_hospitalization_from_icf_iid",
+            period,
+        )
+        person_age = monthly_age
+        az_temp_hosp_from_qualifying_ltss_setting = (
+            is_temp_hosp_from_ltss_facility
+            | person(
+                "medicaid_ltss_is_temporary_hospitalization_from_hospital_ltc_bed",
+                period,
+            )
+            | person("medicaid_ltss_is_temporary_hospitalization_from_hospice", period)
+            | (
+                person("medicaid_ltss_is_temporary_hospitalization_from_imd", period)
+                & (
+                    (person_age < 21)
+                    | (
+                        (person_age < 22)
+                        & person(
+                            "az_medicaid_ltss_imd_continuing_from_before_age_21",
+                            period,
+                        )
+                    )
+                    | (person_age >= 65)
+                )
+            )
+        )
         unmodeled_hospital_inpatient = (
-            (state == states.NJ) | (state == states.GA) | (state == states.ID)
-        ) & effective_hospital
+            ((state == states.NJ) | (state == states.GA) | (state == states.ID))
+            & effective_hospital
+        ) | (
+            (state == states.AZ)
+            & (~az_temp_hosp_from_qualifying_ltss_setting)
+            & effective_hospital
+        )
         # IDAPA 16.03.05.762: for a non-FSI married couple (no community
         # spouse) where either spouse receives SSI/AABD cash or has an
         # approved SSI/AABD application, income and resources are mutually
@@ -470,9 +626,12 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.GA)
                         | (state == states.IN)
                         | (state == states.ID)
+                        | (state == states.TN)
+                        | (state == states.NM)
                     )
                 )
                 | (state == states.OH)
+                | (state == states.AZ)
             )
             & ~same_facility_unmodeled_couple
             & ~ga_in_unmodeled_admission_month_minor
