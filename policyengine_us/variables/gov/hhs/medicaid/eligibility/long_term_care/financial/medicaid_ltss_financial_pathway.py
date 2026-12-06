@@ -894,7 +894,6 @@ class medicaid_ltss_financial_pathway(Variable):
         # False) OR explicitly marked `period` as an initial determination
         # (a new July admission rather than a continuation of the June stay).
         _wy_pre21_explicit = np.zeros_like(aged_blind_disabled, dtype=bool)
-        _wy_new_init_explicit = np.zeros_like(aged_blind_disabled, dtype=bool)
         _wy_sim = getattr(person, "simulation", None)
         _wy_bn = (
             getattr(_wy_sim, "branch_name", "default")
@@ -921,7 +920,10 @@ class medicaid_ltss_financial_pathway(Variable):
                     return np.zeros(person.count, dtype=bool)
                 rec_w = getattr(h_w, "_ltss_set_inputs", None)
                 if rec_w and any(
-                    isinstance(bp, tuple) and len(bp) >= 2 and bp[1] == period
+                    isinstance(bp, tuple)
+                    and len(bp) >= 2
+                    and bp[0] == _wy_bn
+                    and bp[1] == period
                     for bp in rec_w
                 ):
                     return np.ones(person.count, dtype=bool)
@@ -948,17 +950,11 @@ class medicaid_ltss_financial_pathway(Variable):
                                 fl_w.append(False)
                         bm_w = np.asarray(fl_w, dtype=bool)
                         rep_w = person.count // len(pids_w)
-                        return np.repeat(bm_w, rep_w) if rep_w > 1 else bm_w
+                        return np.tile(bm_w, rep_w) if rep_w > 1 else bm_w
                 return np.ones(person.count, dtype=bool)
 
             _wy_pre21_explicit = _wy_row_exp_at(
                 "wy_medicaid_ltss_imd_has_pre_age_21_service_days"
-            )
-            _wy_new_init_explicit = _wy_row_exp_at(
-                "medicaid_ltss_is_initial_eligibility_determination"
-            ) & np.asarray(
-                person("medicaid_ltss_is_initial_eligibility_determination", period),
-                dtype=bool,
             )
         _wy_prev_mo_imd = np.zeros_like(aged_blind_disabled, dtype=bool)
         if np.any(
@@ -967,17 +963,12 @@ class medicaid_ltss_financial_pathway(Variable):
             & (_wy_day1_prev_mo | _wy_attains_mid_month)
             & (~_wy_pre21_flag)
             & (~_wy_pre21_explicit)
-            & (~_wy_new_init_explicit)
         ):
             _wy_p_prev = period.offset(-1, "month")
-            _wy_prev_mo_imd = (
-                np.asarray(
-                    person("wy_medicaid_ltss_is_state_hospital_inpatient", _wy_p_prev),
-                    dtype=bool,
-                )
-                & (~_wy_pre21_explicit)
-                & (~_wy_new_init_explicit)
-            )
+            _wy_prev_mo_imd = np.asarray(
+                person("wy_medicaid_ltss_is_state_hospital_inpatient", _wy_p_prev),
+                dtype=bool,
+            ) & (~_wy_pre21_explicit)
         wy_imd_under_21_partial_month = (
             (_pa_eff_age == 21)
             & (_wy_day1_prev_mo | _wy_attains_mid_month)

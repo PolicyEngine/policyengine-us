@@ -52,8 +52,35 @@ def _b8_row_explicit_at(person, tp, var_name, branch_name="default"):
                     flags.append(False)
             bm = np.asarray(flags, dtype=bool)
             rep = person.count // len(pids)
-            return np.repeat(bm, rep) if rep > 1 else bm
+            return np.tile(bm, rep) if rep > 1 else bm
     return np.ones(person.count, dtype=bool)
+
+
+def _b8_run_formula_gated(sim, v_obj, person, tp, dtype=np.float64):
+    """Run ``v_obj``'s active formula/adds/subtracts at ``tp`` while honoring
+    ``v_obj.end`` and ``v_obj.defined_for`` (matching Core's ``calculate``)."""
+    end_d = getattr(v_obj, "end", None)
+    def_v = getattr(v_obj, "default_value", 0)
+    if end_d is not None and tp.start > end_d:
+        return np.full(person.count, def_v, dtype=dtype)
+    df_name = getattr(v_obj, "defined_for", None)
+    df_mask = None
+    if df_name is not None:
+        df_mask = np.asarray(
+            sim.calculate(df_name, tp, map_to=v_obj.entity.key) > 0, dtype=bool
+        )
+        if not np.any(df_mask):
+            return np.full(person.count, def_v, dtype=dtype)
+    try:
+        f_val = sim._run_formula(v_obj, person, tp)
+    except Exception:
+        return None
+    if f_val is None:
+        return None
+    f_arr = np.broadcast_to(np.asarray(f_val, dtype=dtype), (person.count,))
+    if df_mask is not None:
+        f_arr = np.where(df_mask, f_arr, np.full(person.count, def_v, dtype=dtype))
+    return f_arr
 
 
 def _b8_eval_reformed_for_non_direct(
@@ -61,7 +88,8 @@ def _b8_eval_reformed_for_non_direct(
 ):
     """When ``var_name`` has a dated formula/adds/subtracts reform at ``tp``
     AND another household supplied a direct input at ``tp``, preserve direct
-    rows' inputs while evaluating the dated formula for non-direct rows."""
+    rows' inputs while evaluating the dated formula (with ``defined_for`` and
+    ``end`` gating) for non-direct rows."""
     sim = getattr(person, "simulation", None)
     if sim is None:
         return raw_val, res_val
@@ -79,13 +107,9 @@ def _b8_eval_reformed_for_non_direct(
     v_obj = tbs.variables.get(var_name)
     if v_obj is None:
         return raw_val, res_val
-    try:
-        f_val = sim._run_formula(v_obj, person, tp)
-    except Exception:
-        f_val = None
-    if f_val is None:
+    f_arr = _b8_run_formula_gated(sim, v_obj, person, tp, dtype=np.float64)
+    if f_arr is None:
         return raw_val, res_val
-    f_arr = np.broadcast_to(np.asarray(f_val, dtype=np.float64), (person.count,))
     raw_arr = np.asarray(raw_val, dtype=np.float64)
     res_arr = np.asarray(res_val, dtype=np.float64)
     blended_val = np.where(direct_m, raw_arr, f_arr)
@@ -2281,9 +2305,44 @@ class is_medicaid_ltss_income_eligible(Variable):
                             )
                         )
                         if _rec_ssi_ref_p:
-                            prev_fed_ssi = prev_fed_ssi | np.asarray(
+                            _rec_ssi_raw = np.asarray(
                                 person("receives_ssi", prev_p), dtype=bool
                             )
+                            if prev_p in rec_ssi_input_ps:
+                                _rec_dir_m = _b8_row_explicit_at(
+                                    person,
+                                    prev_p,
+                                    "receives_ssi",
+                                    branch_name=branch_name,
+                                )
+                                if not np.all(_rec_dir_m):
+                                    _rec_v_obj = sim_s.tax_benefit_system.variables.get(
+                                        "receives_ssi"
+                                    )
+                                    _rec_tp_eval = (
+                                        prev_p
+                                        if (
+                                            _rec_v_obj is not None
+                                            and _rec_v_obj.definition_period == MONTH
+                                        )
+                                        else prev_p.this_year
+                                    )
+                                    _rec_f_arr = (
+                                        _b8_run_formula_gated(
+                                            sim_s,
+                                            _rec_v_obj,
+                                            person,
+                                            _rec_tp_eval,
+                                            dtype=bool,
+                                        )
+                                        if _rec_v_obj is not None
+                                        else None
+                                    )
+                                    if _rec_f_arr is not None:
+                                        _rec_ssi_raw = np.where(
+                                            _rec_dir_m, _rec_ssi_raw, _rec_f_arr
+                                        )
+                            prev_fed_ssi = prev_fed_ssi | _rec_ssi_raw
                         else:
                             _row_rec_ssi = np.zeros(person.count, dtype=bool)
                             _has_prev_rec_in = (
@@ -2317,9 +2376,32 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 _cur_s = getattr(
                                     _cur_s, "parent_branch", None
                                 ) or getattr(_cur_s, "default_branch", None)
+                            _axis_rec_ssi_targets = set()
+                            _axis_rec_ssi_all = False
+                            if isinstance(_raw_b_in, dict) and isinstance(
+                                _raw_b_in.get("axes"), list
+                            ):
+                                _p_str_ax = str(prev_p)
+                                _yr_str_ax = str(prev_p.this_year)
+                                for _ax_grp in _raw_b_in["axes"]:
+                                    if not isinstance(_ax_grp, list):
+                                        continue
+                                    for _ax_item in _ax_grp:
+                                        if not isinstance(_ax_item, dict):
+                                            continue
+                                        if _ax_item.get("name") != "receives_ssi":
+                                            continue
+                                        _ax_p = str(_ax_item.get("period", ""))
+                                        if _ax_p in ("", _p_str_ax, _yr_str_ax):
+                                            _ax_tgt = _ax_item.get("target")
+                                            if _ax_tgt is None:
+                                                _axis_rec_ssi_all = True
+                                            else:
+                                                _axis_rec_ssi_targets.add(str(_ax_tgt))
                             if (
                                 _has_prev_rec_in
                                 and not _post_build_touched
+                                and not _axis_rec_ssi_all
                                 and _raw_b_in is not None
                             ):
                                 _raw_people = _raw_b_in["people"]
@@ -2327,22 +2409,40 @@ class is_medicaid_ltss_income_eligible(Variable):
                                 _p_ids = list(getattr(person, "ids", ()))
                                 _p_str = str(prev_p)
                                 _yr_str = str(prev_p.this_year)
+                                _axis_vals_p = (
+                                    np.asarray(
+                                        person("receives_ssi", prev_p), dtype=bool
+                                    )
+                                    if _axis_rec_ssi_targets
+                                    else None
+                                )
                                 for _idx_r in range(person.count):
                                     _pid_r = (
                                         str(_p_ids[_idx_r])
                                         if _idx_r < len(_p_ids)
                                         else None
                                     )
-                                    _p_obj_r = (
-                                        _raw_people.get(_pid_r)
+                                    _base_key = (
+                                        _pid_r
                                         if _pid_r in _raw_people
                                         else (
-                                            _raw_people[
-                                                _raw_keys[_idx_r % len(_raw_keys)]
-                                            ]
+                                            _raw_keys[_idx_r % len(_raw_keys)]
                                             if _raw_keys
                                             else None
                                         )
+                                    )
+                                    if (
+                                        _axis_vals_p is not None
+                                        and _base_key in _axis_rec_ssi_targets
+                                    ):
+                                        _row_rec_ssi[_idx_r] = bool(
+                                            _axis_vals_p[_idx_r]
+                                        )
+                                        continue
+                                    _p_obj_r = (
+                                        _raw_people.get(_base_key)
+                                        if _base_key is not None
+                                        else None
                                     )
                                     if not isinstance(_p_obj_r, dict):
                                         continue
@@ -3620,115 +3720,101 @@ class is_medicaid_ltss_income_eligible(Variable):
                             }:
                                 _q_row_m = _q_is_start & (_q_lens == _q_len)
                                 _q_end_p = _q_p.offset(_q_len, "month")
-                                # Batch 8 R44 P2 #2 / R45 P2 #3 / R49 P2 #1:
-                                # Whenever the current application month is
-                                # declared (_raw_app_off >= 0, including
-                                # reevaluations at offset >= 1) OR when
-                                # _q_p == win_start_period (distinct earlier
-                                # filing sharing the same budget start month),
-                                # require a strictly earlier prior Medicaid
-                                # application filed before the current budget's
-                                # application month (_cur_app_ord_pa) whose
-                                # budget started at _q_p.
-                                if _q_same_start or np.any(_raw_app_off >= 0):
-                                    _q_had_prior_app = np.zeros(
-                                        person.count, dtype=bool
+                                # Batch 8 R44 P2 #2 / R45 P2 #3 / R49 P2 #1 / R52 P2 #1:
+                                # Always resolve any prior Medicaid application
+                                # filing month inside [_q_p, _q_end_p) preceding
+                                # _cur_app_ord_pa (even when the current month
+                                # relies on the documented default offset -1) so
+                                # replay ordering always uses filing month before
+                                # budget start. Enforce _q_had_prior_app whenever
+                                # _q_same_start or _raw_app_off >= 0.
+                                _q_had_prior_app = np.zeros(person.count, dtype=bool)
+                                _q_filing_ord_vec = np.full(
+                                    person.count, 10**9, dtype=np.int64
+                                )
+                                for _qk_pa in range(_q_len):
+                                    _qm_pa = _q_p.offset(_qk_pa, "month")
+                                    if _qm_pa.start >= period.start:
+                                        break
+                                    _qm_pa_ao = np.asarray(
+                                        person(
+                                            "pa_medicaid_ltss_mno_application_month_offset",
+                                            _qm_pa,
+                                        ),
+                                        dtype=np.int32,
                                     )
-                                    _q_filing_ord_vec = np.full(
-                                        person.count, 10**9, dtype=np.int64
+                                    _qm_pa_ord = _qm_pa.start.year * 12 + (
+                                        _qm_pa.start.month - 1
                                     )
-                                    for _qk_pa in range(_q_len):
-                                        _qm_pa = _q_p.offset(_qk_pa, "month")
-                                        if _qm_pa.start >= period.start:
-                                            break
-                                        _qm_pa_ao = np.asarray(
+                                    _qm_pa_prior_filing = (_qm_pa_ao >= 0) & (
+                                        (_qm_pa_ord - _qm_pa_ao) < _cur_app_ord_pa
+                                    )
+                                    if np.any(_qm_pa_prior_filing):
+                                        _qm_pa_sh = np.asarray(
                                             person(
-                                                "pa_medicaid_ltss_mno_application_month_offset",
+                                                "pa_medicaid_ltss_mno_shortened_budget_permitted",
                                                 _qm_pa,
                                             ),
-                                            dtype=np.int32,
+                                            dtype=bool,
                                         )
-                                        _qm_pa_ord = _qm_pa.start.year * 12 + (
-                                            _qm_pa.start.month - 1
-                                        )
-                                        _qm_pa_prior_filing = (_qm_pa_ao >= 0) & (
-                                            (_qm_pa_ord - _qm_pa_ao) < _cur_app_ord_pa
-                                        )
-                                        if np.any(_qm_pa_prior_filing):
-                                            _qm_pa_sh = np.asarray(
+                                        _qm_pa_rl = np.clip(
+                                            np.asarray(
                                                 person(
-                                                    "pa_medicaid_ltss_mno_shortened_budget_permitted",
+                                                    "pa_medicaid_ltss_mno_budget_months",
                                                     _qm_pa,
                                                 ),
-                                                dtype=bool,
-                                            )
-                                            _qm_pa_rl = np.clip(
-                                                np.asarray(
-                                                    person(
-                                                        "pa_medicaid_ltss_mno_budget_months",
-                                                        _qm_pa,
-                                                    ),
-                                                    dtype=np.int32,
-                                                ),
-                                                1,
-                                                6,
-                                            )
-                                            _qm_pa_bl = np.where(
-                                                _qm_pa_sh, _qm_pa_rl, 6
-                                            )
-                                            _qm_pa_so = np.clip(
-                                                np.asarray(
-                                                    person(
-                                                        "pa_medicaid_ltss_mno_budget_start_offset",
-                                                        _qm_pa,
-                                                    ),
-                                                    dtype=np.int32,
-                                                ),
-                                                0,
-                                                np.maximum(_qm_pa_bl - 1, 0),
-                                            )
-                                            for _pav in sorted(
-                                                {
-                                                    int(v)
-                                                    for v in _qm_pa_ao[_qm_pa_ao >= 0]
-                                                }
-                                            ):
-                                                _pap = _qm_pa.offset(-_pav, "month")
-                                                _pam = int(
-                                                    parameters(
-                                                        _pap
-                                                    ).gov.hhs.medicaid.eligibility.long_term_care.financial.pa.medically_needy.retroactive_coverage_months
-                                                )
-                                                _qm_pa_so = np.where(
-                                                    _qm_pa_ao == _pav,
-                                                    np.minimum(_qm_pa_so, _pav + _pam),
-                                                    _qm_pa_so,
-                                                )
-                                            _qm_hit_app = _qm_pa_prior_filing & (
-                                                _qm_pa_so == _qk_pa
-                                            )
-                                            _q_had_prior_app = (
-                                                _q_had_prior_app | _qm_hit_app
-                                            )
-                                            _q_filing_ord_vec = np.where(
-                                                _qm_hit_app,
-                                                np.minimum(
-                                                    _q_filing_ord_vec,
-                                                    (_qm_pa_ord - _qm_pa_ao).astype(
-                                                        np.int64
-                                                    ),
-                                                ),
-                                                _q_filing_ord_vec,
-                                            )
-                                    if _q_same_start:
-                                        _q_row_m = _q_row_m & _q_had_prior_app
-                                    else:
-                                        _q_row_m = _q_row_m & (
-                                            (_raw_app_off < 0) | _q_had_prior_app
+                                                dtype=np.int32,
+                                            ),
+                                            1,
+                                            6,
                                         )
-                                else:
-                                    _q_filing_ord_vec = np.full(
-                                        person.count, 10**9, dtype=np.int64
+                                        _qm_pa_bl = np.where(_qm_pa_sh, _qm_pa_rl, 6)
+                                        _qm_pa_so = np.clip(
+                                            np.asarray(
+                                                person(
+                                                    "pa_medicaid_ltss_mno_budget_start_offset",
+                                                    _qm_pa,
+                                                ),
+                                                dtype=np.int32,
+                                            ),
+                                            0,
+                                            np.maximum(_qm_pa_bl - 1, 0),
+                                        )
+                                        for _pav in sorted(
+                                            {int(v) for v in _qm_pa_ao[_qm_pa_ao >= 0]}
+                                        ):
+                                            _pap = _qm_pa.offset(-_pav, "month")
+                                            _pam = int(
+                                                parameters(
+                                                    _pap
+                                                ).gov.hhs.medicaid.eligibility.long_term_care.financial.pa.medically_needy.retroactive_coverage_months
+                                            )
+                                            _qm_pa_so = np.where(
+                                                _qm_pa_ao == _pav,
+                                                np.minimum(_qm_pa_so, _pav + _pam),
+                                                _qm_pa_so,
+                                            )
+                                        _qm_hit_app = _qm_pa_prior_filing & (
+                                            _qm_pa_so == _qk_pa
+                                        )
+                                        _q_had_prior_app = (
+                                            _q_had_prior_app | _qm_hit_app
+                                        )
+                                        _q_filing_ord_vec = np.where(
+                                            _qm_hit_app,
+                                            np.minimum(
+                                                _q_filing_ord_vec,
+                                                (_qm_pa_ord - _qm_pa_ao).astype(
+                                                    np.int64
+                                                ),
+                                            ),
+                                            _q_filing_ord_vec,
+                                        )
+                                if _q_same_start:
+                                    _q_row_m = _q_row_m & _q_had_prior_app
+                                elif np.any(_raw_app_off >= 0):
+                                    _q_row_m = _q_row_m & (
+                                        (_raw_app_off < 0) | _q_had_prior_app
                                     )
                                 if not np.any(_q_row_m):
                                     continue
@@ -3754,8 +3840,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                                             _q_len,
                                             _q_row_m & (_q_sort_ord == _ord_v),
                                             dict(_q_qual_month_for_ac),
+                                            _q_had_prior_app.copy(),
                                         )
                                     )
+                        _any_explicit_prior_app_row = np.zeros(person.count, dtype=bool)
+                        for _rq_it in _q_replay_queue:
+                            _any_explicit_prior_app_row |= _rq_it[4] & _rq_it[6]
                         for (
                             _,
                             _,
@@ -3763,7 +3853,11 @@ class is_medicaid_ltss_income_eligible(Variable):
                             _q_len,
                             _q_row_m,
                             _q_qual_month_for_ac,
+                            _q_had_app_m,
                         ) in sorted(_q_replay_queue, key=lambda _it: (_it[0], _it[1])):
+                            _q_row_m = _q_row_m & (
+                                (~_any_explicit_prior_app_row) | _q_had_app_m
+                            )
                             if np.any(_q_row_m):
                                 _q_end_p = _q_p.offset(_q_len, "month")
                                 # A prior budget could only have been authorized

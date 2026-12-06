@@ -14044,6 +14044,49 @@ def test_batch8_round33_regressions():
         sim_r50_pa.calculate("is_medicaid_ltss_income_eligible", "2026-10")[0]
     )
     del sim_r50_pa
+    # Release earlier Round 40-48 simulations before constructing Round 51-52 reform cases.
+    del (
+        sim_r48_pa,
+        sim_r46_dated_prem,
+        sim_r46_ro_par,
+        ch_r46_ro,
+        sim_r40_span,
+        sim_r40_cl,
+        sim_r40_end,
+        sim_r42_ax,
+        sim_r42_db,
+        sim_r42_si,
+        sim_r41_br,
+        child_r41,
+        rest_r41,
+        sim_r42_br2,
+        child_r42_b,
+        rest_r42,
+        sim_r43_col,
+        sim_r43_abd_dr,
+        rest_r43_abd,
+        sim_r43_nest,
+        mid_r43,
+        leaf_r43,
+        rest_r43_nest,
+        sim_r43_fset,
+        sim_r44_fprem,
+        sim_r44_neut,
+        sim_r44_ax1,
+        sim_r45_mar_prem,
+        sim_r44_leaf_del,
+        mid_r44,
+        leaf_r44,
+        rest_r44_leaf,
+        sim_r45_span_hosp,
+        mid_r45,
+        leaf_r45,
+        rest_r45_h,
+        sim_r45_ch_unk,
+        ch_r45,
+        rest_r45_u,
+    )
+    gc.collect()
 
     # Round-51 P2 #1: Unrelated household's January $40 bill must not override
     # first applicant's dated Jan $440 formula (both $2,580 and $2,520 Jan care).
@@ -14192,112 +14235,11 @@ def test_batch8_round33_regressions():
         False,
     ]
     del sim_r51_pa1
+    # (Static PA filing-order Sep/Oct/Mar replay cases moved to is_medicaid_ltss_income_eligible.yaml.)
 
-    # Round-51 P2 #2: PA replay orders prior authorizations by filing month before
-    # budget start (Sep filing Sep-Feb consumes Sep & Feb bills before Oct filing Jul-Dec,
-    # leaving Mar filing without the Feb bill -> Mar fails at $2,880).
-    sim_r51_pa2 = Simulation(
-        situation={
-            "people": {
-                "p": {
-                    "age": {"2026": 75, "2027": 75},
-                    "is_ssi_aged_blind_disabled": {"2026": True, "2027": True},
-                    "medicaid_ltss_setting": {
-                        "2026-07": "INSTITUTIONAL",
-                        "2026-08": "INSTITUTIONAL",
-                        "2026-09": "INSTITUTIONAL",
-                        "2026-10": "INSTITUTIONAL",
-                        "2026-11": "INSTITUTIONAL",
-                        "2026-12": "INSTITUTIONAL",
-                        "2027-01": "INSTITUTIONAL",
-                        "2027-02": "INSTITUTIONAL",
-                        "2027-03": "INSTITUTIONAL",
-                        "2027-04": "INSTITUTIONAL",
-                        "2027-05": "INSTITUTIONAL",
-                        "2027-06": "INSTITUTIONAL",
-                        "2027-07": "INSTITUTIONAL",
-                        "2027-08": "INSTITUTIONAL",
-                    },
-                    "medicaid_ltss_waiver": {
-                        "2026-07": "NONE",
-                        "2026-09": "NONE",
-                        "2026-10": "NONE",
-                        "2027-03": "NONE",
-                    },
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {
-                        "2026-07": 1,
-                        "2026-09": 1,
-                        "2026-10": 1,
-                        "2027-03": 1,
-                    },
-                    "medicaid_ltss_countable_resources": {
-                        "2026-07": 2_000.0,
-                        "2026-09": 2_000.0,
-                        "2026-10": 2_000.0,
-                        "2027-03": 2_000.0,
-                    },
-                    "pa_medicaid_ltss_mno_application_month_offset": {
-                        "2026-09": 0,
-                        "2026-10": 0,
-                        "2027-03": 0,
-                    },
-                    "pa_medicaid_ltss_mno_budget_start_offset": {
-                        "2026-09": 0,
-                        "2026-10": 3,
-                        "2027-03": 0,
-                    },
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-07": 3_500.0,
-                        "2026-08": 3_500.0,
-                        "2026-09": 3_500.0,
-                        "2026-10": 3_500.0,
-                        "2026-11": 3_500.0,
-                        "2026-12": 3_500.0,
-                        "2027-01": 3_500.0,
-                        "2027-02": 3_500.0,
-                        "2027-03": 3_500.0,
-                        "2027-04": 3_500.0,
-                        "2027-05": 3_500.0,
-                        "2027-06": 3_500.0,
-                        "2027-07": 3_500.0,
-                        "2027-08": 3_500.0,
-                    },
-                    "medicaid_ltss_cost_of_care": {
-                        "2026-07": 3_000.0,
-                        "2026-08": 3_000.0,
-                        "2026-09": 3_000.0,
-                        "2026-10": 3_000.0,
-                        "2026-11": 3_000.0,
-                        "2026-12": 3_000.0,
-                        "2027-01": 3_000.0,
-                        "2027-02": 2_580.0,
-                        "2027-03": 3_000.0,
-                        "2027-04": 3_000.0,
-                        "2027-05": 3_000.0,
-                        "2027-06": 3_000.0,
-                        "2027-07": 3_000.0,
-                        "2027-08": 3_000.0,
-                    },
-                    "medicaid_ltss_medically_needy_expenses": {
-                        "2026-09": 400.0,
-                        "2027-02": 440.0,
-                    },
-                }
-            },
-            "marital_units": {"m": {"members": ["p"]}},
-            "households": {
-                "h": {"members": ["p"], "state_code": {"2026": "PA", "2027": "PA"}}
-            },
-        },
-    )
-    assert bool(sim_r51_pa2.calculate("is_medicaid_ltss_income_eligible", "2026-09")[0])
-    assert not bool(
-        sim_r51_pa2.calculate("is_medicaid_ltss_income_eligible", "2027-03")[0]
-    )
-    del sim_r51_pa2
-
-    # Round-51 P2 #3 & #4: VA student-cap lookback honors dated receives_ssi formulas
-    # AND isolates annual receives_ssi=True from an unrelated applicant's Jan False.
+    # Round-51/52 P2: VA student-cap lookback honors dated receives_ssi formulas
+    # even alongside another applicant's Jan False, isolates annual receives_ssi=True,
+    # and respects January receives_ssi simulation axes.
     class _VaDatedSsiR51(Reform):
         def apply(self):
             class receives_ssi(Variable):
@@ -14334,16 +14276,76 @@ def test_batch8_round33_regressions():
                         "2026-05": 100.0,
                         "2026-07": 3_000.0,
                     },
-                }
+                },
+                "p2": {
+                    "age": {"2026": 70},
+                    "receives_ssi": {"2026-01": False},
+                },
             },
-            "marital_units": {"m1": {"members": ["p1"]}},
-            "households": {"h1": {"members": ["p1"], "state_code": {"2026": "VA"}}},
+            "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+            "households": {
+                "h1": {"members": ["p1"], "state_code": {"2026": "VA"}},
+                "h2": {"members": ["p2"], "state_code": {"2026": "VA"}},
+            },
         },
     )
     assert not bool(
         sim_r51_va3.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0]
     )
     del sim_r51_va3
+
+    sim_r52_va_ax = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "birth_year": {"2026": 2004},
+                    "social_security_birth_month": {"2026": 7},
+                    "social_security_birth_day": {"2026": 15},
+                    "is_ssi_aged_blind_disabled": {"2026": True},
+                    "is_full_time_student": {"2026": True},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "receives_ssi": {"2026": True, "2026-07": False},
+                    "medicaid_ltss_reported_gross_earned_income": {
+                        "2026-01": 2_410.0,
+                        "2026-02": 2_410.0,
+                        "2026-03": 2_410.0,
+                        "2026-04": 2_410.0,
+                        "2026-05": 100.0,
+                        "2026-07": 3_000.0,
+                    },
+                },
+                "p2": {
+                    "age": {"2026": 70},
+                    "receives_ssi": {"2026-01": False},
+                },
+            },
+            "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+            "households": {
+                "h1": {"members": ["p1"], "state_code": {"2026": "VA"}},
+                "h2": {"members": ["p2"], "state_code": {"2026": "VA"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "receives_ssi",
+                        "count": 2,
+                        "min": 0,
+                        "max": 1,
+                        "period": "2026-01",
+                        "target": "p1",
+                    }
+                ]
+            ],
+        }
+    )
+    assert list(
+        sim_r52_va_ax.calculate("is_medicaid_ltss_income_eligible", "2026-07").astype(
+            bool
+        )
+    ) == [True, False, False, False]
+    del sim_r52_va_ax
 
     sim_r51_va4 = Simulation(
         situation={
@@ -14428,45 +14430,139 @@ def test_batch8_round33_regressions():
     assert bool(sim_r51_va5.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0])
     del sim_r51_va5
 
-    del (
-        sim_r48_pa,
-        sim_r46_dated_prem,
-        sim_r46_ro_par,
-        ch_r46_ro,
-        sim_r40_span,
-        sim_r40_cl,
-        sim_r40_end,
-        sim_r42_ax,
-        sim_r42_db,
-        sim_r42_si,
-        sim_r41_br,
-        child_r41,
-        rest_r41,
-        sim_r42_br2,
-        child_r42_b,
-        rest_r42,
-        sim_r43_col,
-        sim_r43_abd_dr,
-        rest_r43_abd,
-        sim_r43_nest,
-        mid_r43,
-        leaf_r43,
-        rest_r43_nest,
-        sim_r43_fset,
-        sim_r44_fprem,
-        sim_r44_neut,
-        sim_r44_ax1,
-        sim_r45_mar_prem,
-        sim_r44_leaf_del,
-        mid_r44,
-        leaf_r44,
-        rest_r44_leaf,
-        sim_r45_span_hosp,
-        mid_r45,
-        leaf_r45,
-        rest_r45_h,
-        sim_r45_ch_unk,
-        ch_r45,
-        rest_r45_u,
+    # Round-52 P2 #4: PA/VA expense formula helper honors defined_for gate.
+    class _VaDefinedForBillR52(Reform):
+        def apply(self):
+            class va_medicaid_ltss_prior_period_unpaid_medical_bills(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                defined_for = "is_disabled"
+                label = "Gated VA prior unpaid bills R52"
+
+                def formula_2026_07_01(person, period, parameters):
+                    return np.full(person.count, 100.0, dtype=np.float32)
+
+            self.update_variable(va_medicaid_ltss_prior_period_unpaid_medical_bills)
+
+    sim_r52_va_df = Simulation(
+        reform=_VaDefinedForBillR52,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {"2026": 70},
+                    "is_disabled": {"2026": False},
+                    "is_ssi_aged_blind_disabled": {"2026": True},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "va_medicaid_ltss_incurred_institutional_expenses": {
+                        "2026-07": 2_500.0
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 3_000.0
+                    },
+                },
+                "p2": {
+                    "age": {"2026": 70},
+                    "va_medicaid_ltss_prior_period_unpaid_medical_bills": {
+                        "2026-07": 10.0
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+            "households": {
+                "h1": {"members": ["p1"], "state_code": {"2026": "VA"}},
+                "h2": {"members": ["p2"], "state_code": {"2026": "VA"}},
+            },
+        },
     )
+    assert not bool(
+        sim_r52_va_df.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0]
+    )
+    del sim_r52_va_df
+
+    # Round-52 P2 #5 & #6: WY axis tiling (np.tile) and post-build set_input False.
+    sit_wy_r52 = {
+        "people": {
+            "cont": {
+                "birth_year": {"2026": 2005},
+                "social_security_birth_month": {"2026": 7},
+                "social_security_birth_day": {"2026": 15},
+                "is_ssi_aged_blind_disabled": {"2026": True},
+                "medicaid_ltss_setting": {
+                    "2026-06": "INSTITUTIONAL",
+                    "2026-07": "INSTITUTIONAL",
+                },
+                "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                "wy_medicaid_ltss_is_state_hospital_inpatient": {
+                    "2026-06": True,
+                    "2026-07": True,
+                },
+            },
+            "readm": {
+                "birth_year": {"2026": 2005},
+                "social_security_birth_month": {"2026": 7},
+                "social_security_birth_day": {"2026": 15},
+                "is_ssi_aged_blind_disabled": {"2026": True},
+                "medicaid_ltss_setting": {
+                    "2026-06": "INSTITUTIONAL",
+                    "2026-07": "INSTITUTIONAL",
+                },
+                "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                "wy_medicaid_ltss_is_state_hospital_inpatient": {
+                    "2026-06": True,
+                    "2026-07": True,
+                },
+                "wy_medicaid_ltss_imd_has_pre_age_21_service_days": {"2026-07": False},
+            },
+        },
+        "marital_units": {"m1": {"members": ["cont"]}, "m2": {"members": ["readm"]}},
+        "households": {
+            "h1": {"members": ["cont"], "state_code": {"2026": "WY"}},
+            "h2": {"members": ["readm"], "state_code": {"2026": "WY"}},
+        },
+    }
+    sim_wy_pb = Simulation(situation=sit_wy_r52)
+    assert list(
+        sim_wy_pb.calculate(
+            "medicaid_ltss_financial_pathway", "2026-07"
+        ).decode_to_str()
+    ) == ["SPECIAL_INCOME", "UNMODELED"]
+    sim_wy_pb.set_input(
+        "wy_medicaid_ltss_imd_has_pre_age_21_service_days", "2026-07", [False, False]
+    )
+    assert list(
+        sim_wy_pb.calculate(
+            "medicaid_ltss_financial_pathway", "2026-07"
+        ).decode_to_str()
+    ) == ["UNMODELED", "UNMODELED"]
+    del sim_wy_pb
+
+    sim_wy_ax = Simulation(
+        situation={
+            **sit_wy_r52,
+            "axes": [
+                [
+                    {
+                        "name": "medicaid_ltss_reported_gross_unearned_income",
+                        "count": 2,
+                        "min": 1_000,
+                        "max": 2_000,
+                        "period": "2026-07",
+                        "target": "cont",
+                    }
+                ]
+            ],
+        }
+    )
+    assert list(
+        sim_wy_ax.calculate(
+            "medicaid_ltss_financial_pathway", "2026-07"
+        ).decode_to_str()
+    ) == ["SPECIAL_INCOME", "UNMODELED", "SPECIAL_INCOME", "UNMODELED"]
+    del sim_wy_ax
     gc.collect()

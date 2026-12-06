@@ -1668,6 +1668,12 @@ def install_ltss_mn_input_hooks():
                         branch_name,
                         HOSP_EXPLICIT_BIT,
                     )
+            if var_name == "wy_medicaid_ltss_imd_has_pre_age_21_service_days":
+                rec_wy = getattr(holder, "_ltss_set_inputs", None)
+                if not isinstance(rec_wy, set):
+                    rec_wy = set()
+                    holder._ltss_set_inputs = rec_wy
+                rec_wy.add((branch_name, period_obj))
             if var_name == "medicaid_ltss_setting":
                 rec_s = getattr(holder, "_ltss_set_inputs", None)
                 if not isinstance(rec_s, set):
@@ -2590,6 +2596,14 @@ def install_ltss_mn_input_hooks():
                                     k_pb[1], p_obj
                                 ):
                                     pb_del.discard(k_pb)
+                    if var_name == "wy_medicaid_ltss_imd_has_pre_age_21_service_days":
+                        rec_wy_del = getattr(holder, "_ltss_set_inputs", None)
+                        if isinstance(rec_wy_del, set):
+                            for k_rec in list(rec_wy_del):
+                                if k_rec[0] == eff_bn and _period_matches_delete(
+                                    k_rec[1], p_obj
+                                ):
+                                    rec_wy_del.discard(k_rec)
                     if var_name == "medicaid_ltss_setting":
                         rec_del = getattr(holder, "_ltss_set_inputs", None)
                         if isinstance(rec_del, set):

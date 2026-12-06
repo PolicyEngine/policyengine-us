@@ -2218,6 +2218,20 @@
         medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
         medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
         medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+      wy_r52_jul15_2005_delayed_initial_det_pass:
+        # Round-52 P2 #7 (42 U.S.C. § 1396d(h)(1)(C)): Continuing June 1-July 12 stay
+        # with July 15 birthday retains qualifying July pre-21 service days even when
+        # July is marked as a delayed initial financial determination.
+        birth_year: {2026: 2005}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 15}
+        is_ssi_disabled: {2026: true}
+        wy_medicaid_ltss_is_state_hospital_inpatient: {2026-06: true, 2026-07: true}
+        wy_medicaid_ltss_imd_continuing_from_before_age_21: {2026-06: false, 2026-07: false}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
     marital_units:
       m1: {members: [wy_jul15_2004_age22_cont]}
       m2: {members: [wy_jul1_2004_age22_cont]}
@@ -2225,6 +2239,7 @@
       m4: {members: [wy_r50_jul15_2005_first_admitted_jul20_unmodeled]}
       m5: {members: [wy_r50_jul15_2005_admitted_jul1_pre21_flag_pass]}
       m6: {members: [wy_r51_jul15_2005_sep_june_stay_jul20_readmission_unmodeled]}
+      m7: {members: [wy_r52_jul15_2005_delayed_initial_det_pass]}
     households:
       h_wy:
         members:
@@ -2234,9 +2249,10 @@
           - wy_r50_jul15_2005_first_admitted_jul20_unmodeled
           - wy_r50_jul15_2005_admitted_jul1_pre21_flag_pass
           - wy_r51_jul15_2005_sep_june_stay_jul20_readmission_unmodeled
+          - wy_r52_jul15_2005_delayed_initial_det_pass
         state_code: {2026: WY}
   output:
     medicaid_ltss_financial_pathway:
-      2026-06: [UNMODELED, SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED, UNMODELED, SPECIAL_INCOME]
-      2026-07: [SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME, UNMODELED]
-      2026-08: [UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED]
+      2026-06: [UNMODELED, SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED, UNMODELED, SPECIAL_INCOME, SPECIAL_INCOME]
+      2026-07: [SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME]
+      2026-08: [UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED]
