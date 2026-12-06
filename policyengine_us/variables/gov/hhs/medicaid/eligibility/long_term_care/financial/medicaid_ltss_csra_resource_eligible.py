@@ -2296,41 +2296,14 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         if np.any(dc_couple_res):
             dc_mu_2_res = dc_couple_res & (person.marital_unit.nb_persons() == 2)
             dc_res_chosen = dc_comb_res_ok_gate | dc_sep_res_ok_gate
-            if np.any(dc_mu_2_res) and res_sim is not None:
-                _ = person("is_medicaid_ltss_income_eligible", period)
-                _dc_ec_key = (
-                    res_branch,
-                    str(period),
-                    getattr(res_sim, "_inputs_set", 0),
+            if np.any(dc_mu_2_res):
+                from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.is_medicaid_ltss_income_eligible import (
+                    compute_dc_same_room_couple_election,
                 )
-                _dc_ec_map = getattr(res_sim, "_ltss_dc_couple_elect_comb", None)
-                _dc_elect_arr = (
-                    _dc_ec_map.get(_dc_ec_key) if isinstance(_dc_ec_map, dict) else None
+
+                _, _dc_elect_arr, _ = compute_dc_same_room_couple_election(
+                    person, period, parameters
                 )
-                if _dc_elect_arr is None:
-                    # Forked branches may inherit a cached parent array for
-                    # is_medicaid_ltss_income_eligible without running its
-                    # formula on this branch; evaluate the active formula on
-                    # this branch's isolated state so the DC couple election
-                    # matches this branch even if the parent later mutates.
-                    _inc_var_dc = res_sim.tax_benefit_system.variables.get(
-                        "is_medicaid_ltss_income_eligible"
-                    )
-                    _inc_fn_dc = (
-                        _inc_var_dc.get_formula(period)
-                        if _inc_var_dc is not None
-                        else None
-                    )
-                    if callable(_inc_fn_dc):
-                        _inc_fn_dc(person, period, parameters)
-                        _dc_ec_map = getattr(
-                            res_sim, "_ltss_dc_couple_elect_comb", None
-                        )
-                        _dc_elect_arr = (
-                            _dc_ec_map.get(_dc_ec_key)
-                            if isinstance(_dc_ec_map, dict)
-                            else None
-                        )
                 if _dc_elect_arr is not None and len(_dc_elect_arr) == person.count:
                     dc_res_chosen = where(
                         dc_mu_2_res,

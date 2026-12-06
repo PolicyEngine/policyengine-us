@@ -8475,14 +8475,6 @@ class is_medicaid_ltss_income_eligible(Variable):
                 dc_elect_comb = (dc_comb_cnt > dc_sep_cnt) | (
                     (dc_comb_cnt == dc_sep_cnt) & (dc_comb_cnt > 0)
                 )
-                if dc_sim is not None:
-                    _dc_ec = getattr(dc_sim, "_ltss_dc_couple_elect_comb", None)
-                    if not isinstance(_dc_ec, dict):
-                        _dc_ec = {}
-                        dc_sim._ltss_dc_couple_elect_comb = _dc_ec
-                    _dc_ec[
-                        (branch_name, str(period), getattr(dc_sim, "_inputs_set", 0))
-                    ] = dc_elect_comb.copy()
                 dc_final_couple_ok = np.where(
                     dc_mu_couple,
                     np.where(dc_elect_comb, dc_eff_comb_inc_ok, dc_eff_sep_inc_ok),
@@ -9248,3 +9240,378 @@ class is_medicaid_ltss_income_eligible(Variable):
                 | dc_institutional_mn_eligible
             )
         )
+
+
+def compute_dc_same_room_couple_election(person, period, parameters):
+    """Compute the coherent DC same-room couple combined-vs-separate election
+    (CMS-approved SPA DC-22-0014 p. 10) directly from `person`'s current branch
+    state — without any shared simulation-level cache or public income-formula
+    invocation — so nested same-named branches never leak elections, 2-arg
+    income reforms never raise TypeError, and pathway/income/resource gates
+    agree identically."""
+    from policyengine_us.tools.ltss_mn_inputs import (
+        compute_medicaid_ltss_gross_earned_effective64,
+        receives_ssi_for_period,
+    )
+
+    def _recover_cents(values):
+        arr32 = np.asarray(values, dtype=np.float32)
+        arr64 = arr32.astype(np.float64)
+        rounded = np.round(arr64, 2)
+        half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
+        return np.where(
+            (half_ulp < 0.005) & (np.abs(arr64 - rounded) <= half_ulp * 1.01),
+            rounded,
+            arr64,
+        )
+
+    state = person.household("state_code", period)
+    states = state.possible_values
+    setting = person("medicaid_ltss_setting", period)
+    settings = setting.possible_values
+    dc_au_size = person("medicaid_ltss_non_delaware_assistance_unit_size", period)
+    dc_is_couple = dc_au_size == 2
+    dc_mu_couple = (
+        (state == states.DC)
+        & (setting == settings.INSTITUTIONAL)
+        & dc_is_couple
+        & (person.marital_unit.nb_persons() == 2)
+        & (
+            ~np.asarray(
+                person("medicaid_ltss_has_community_spouse", period), dtype=bool
+            )
+        )
+    )
+    if not np.any(dc_mu_couple):
+        z_b = np.zeros(person.count, dtype=bool)
+        z_f = np.zeros(person.count, dtype=np.float64)
+        return dc_mu_couple, z_b, z_f
+
+    dc_sim = getattr(person, "simulation", None)
+    branch_name = getattr(dc_sim, "branch_name", "default")
+    p = parameters(period).gov.hhs.medicaid.eligibility.long_term_care.financial
+    dc_mos = int(float(p.dc.medically_needy.budget_months))
+    dc_off_in = np.asarray(
+        person("dc_medicaid_ltss_spenddown_budget_start_offset", period),
+        dtype=np.int64,
+    )
+    dc_set_h = (
+        person.get_holder("medicaid_ltss_setting") if dc_sim is not None else None
+    )
+    dc_set_in_ps = (
+        set(dc_set_h.get_input_periods(branch_name=branch_name))
+        if dc_set_h is not None
+        else set()
+    )
+    dc_exp_h = (
+        person.get_holder("medicaid_ltss_medically_needy_expenses")
+        if dc_sim is not None
+        else None
+    )
+    dc_exp_in_ps = (
+        set(dc_exp_h.get_input_periods(branch_name=branch_name))
+        if dc_exp_h is not None
+        else set()
+    )
+
+    dc_total_cont = np.zeros(person.count, dtype=np.int64)
+    dc_anchor_back = np.full(person.count, -1, dtype=np.int64)
+    still_cont = np.ones(person.count, dtype=bool)
+    dc_max_scan = 0
+    if dc_set_in_ps:
+        earliest_set = min(p_s.start for p_s in dc_set_in_ps)
+        dc_max_scan = max(
+            0,
+            (period.start.year - earliest_set.year) * 12
+            + (period.start.month - earliest_set.month),
+        )
+    for back in range(1, dc_max_scan + 1):
+        if not np.any(still_cont):
+            break
+        pm = period.offset(-back, "month")
+        if not any(pp.contains(pm) for pp in dc_set_in_ps):
+            break
+        pm_set = person("medicaid_ltss_setting", pm)
+        pm_inst = pm_set == pm_set.possible_values.INSTITUTIONAL
+        still_cont = still_cont & pm_inst
+        dc_total_cont = np.where(still_cont, back, dc_total_cont)
+        pm_off = np.asarray(
+            person("dc_medicaid_ltss_spenddown_budget_start_offset", pm),
+            dtype=np.int64,
+        )
+        has_anchor = (
+            still_cont & (dc_anchor_back < 0) & (pm_off >= 0) & (pm_off < dc_mos)
+        )
+        dc_anchor_back = np.where(has_anchor, back + pm_off, dc_anchor_back)
+    dc_auto_off = np.where(
+        dc_anchor_back >= 0, dc_anchor_back % dc_mos, dc_total_cont % dc_mos
+    )
+    dc_start_off = np.where(
+        (dc_off_in >= 0) & (dc_off_in < dc_mos), dc_off_in, dc_auto_off
+    )
+
+    def _dc_month_parts(mp):
+        ssi_ex = parameters(mp).gov.ssa.ssi.income.exclusions
+        ge_eff64, ge_is_ref = compute_medicaid_ltss_gross_earned_effective64(
+            person, mp, parameters, branch_name=branch_name
+        )
+        qit_e = person("medicaid_ltss_qit_adjusted_earned_income", mp)
+        qit_u = person("medicaid_ltss_qit_adjusted_unearned_income", mp)
+        mn_e = (
+            np.maximum(ge_eff64, 0.0) if ge_is_ref else _recover_cents(max_(qit_e, 0))
+        )
+        mn_u_gross = _recover_cents(max_(qit_u, 0))
+        mn_va_aa = _recover_cents(
+            max_(person("medicaid_ltss_va_aid_and_attendance_income", mp), 0)
+        )
+        mn_non_inc = _recover_cents(
+            max_(person("medicaid_ltss_excluded_non_income", mp), 0)
+        )
+        raw_id = _recover_cents(
+            max_(person("medicaid_ltss_interest_income", mp), 0)
+        ) + _recover_cents(max_(person("medicaid_ltss_dividend_income", mp), 0))
+        cnt_id = _recover_cents(
+            max_(person("medicaid_ltss_countable_interest_and_dividend_income", mp), 0)
+        )
+        int_div_ex = np.maximum(raw_id - cnt_id, 0.0)
+        mn_ssi = _recover_cents(max_(person("medicaid_ltss_ssi_income", mp), 0))
+        mn_nb_bar = _recover_cents(
+            max_(person("medicaid_ltss_qit_adjusted_needs_based_income", mp), 0)
+        )
+        mn_u_net = np.maximum(
+            mn_u_gross - mn_va_aa - mn_non_inc - int_div_ex - mn_ssi, 0.0
+        )
+        mn_irwe = _recover_cents(
+            max_(
+                person("medicaid_ltss_excluded_impairment_related_work_expenses", mp),
+                0,
+            )
+        )
+        mn_bwe = _recover_cents(
+            max_(person("medicaid_ltss_blind_work_expenses", mp), 0)
+        )
+        gen_u = np.minimum(np.maximum(mn_u_net - mn_nb_bar, 0.0), float(ssi_ex.general))
+        rem_gen = np.maximum(float(ssi_ex.general) - gen_u, 0.0)
+        ind_ce = np.maximum(
+            np.maximum(mn_e - rem_gen - float(ssi_ex.earned) - mn_irwe, 0.0)
+            * (1.0 - float(ssi_ex.earned_share))
+            - mn_bwe,
+            0.0,
+        )
+        ind_abd_ci = np.maximum(mn_u_net - gen_u, 0.0) + ind_ce
+        ov_v = _recover_cents(person("medicaid_ltss_countable_income_override", mp))
+        ci_mk = np.asarray(
+            person("medicaid_ltss_countable_income_explicit_marker", mp), dtype=bool
+        )
+        has_ov = (ov_v >= 0.0) | ci_mk
+        ci_direct = _recover_cents(
+            max_(person("medicaid_ltss_countable_income", mp), 0)
+        )
+        ind_ci = np.where(ov_v >= 0.0, ov_v, np.where(ci_mk, ci_direct, ind_abd_ci))
+        comb_un = np.asarray(person.marital_unit.sum(mn_u_net), dtype=np.float64)
+        comb_nb = np.asarray(person.marital_unit.sum(mn_nb_bar), dtype=np.float64)
+        comb_ea = np.asarray(person.marital_unit.sum(mn_e), dtype=np.float64)
+        comb_irwe = np.asarray(person.marital_unit.sum(mn_irwe), dtype=np.float64)
+        comb_bwe = np.asarray(person.marital_unit.sum(mn_bwe), dtype=np.float64)
+        c_gen_u = np.minimum(np.maximum(comb_un - comb_nb, 0.0), float(ssi_ex.general))
+        c_rem_gen = np.maximum(float(ssi_ex.general) - c_gen_u, 0.0)
+        c_ce = np.maximum(
+            np.maximum(comb_ea - c_rem_gen - float(ssi_ex.earned) - comb_irwe, 0.0)
+            * (1.0 - float(ssi_ex.earned_share))
+            - comb_bwe,
+            0.0,
+        )
+        any_ov = np.asarray(person.marital_unit.any(has_ov), dtype=bool)
+        comb_ci = np.where(
+            any_ov,
+            np.asarray(person.marital_unit.sum(ind_ci), dtype=np.float64),
+            np.maximum(comb_un - c_gen_u, 0.0) + c_ce,
+        )
+        coc = _recover_cents(max_(person("medicaid_ltss_cost_of_care", mp), 0))
+        hosp = np.asarray(person("medicaid_ltss_is_hospital_inpatient", mp), dtype=bool)
+        coc_eff = np.where(hosp, 0.0, coc)
+        exp_eff = _recover_cents(
+            max_(person("medicaid_ltss_medically_needy_expenses", mp), 0)
+        )
+        return ind_ci, comb_ci, coc_eff, exp_eff
+
+    cur_ind_ci, cur_comb_ci, cur_coc, cur_exp = _dc_month_parts(period)
+    cur_comb_coc = np.asarray(person.marital_unit.sum(cur_coc), dtype=np.float64)
+    cur_comb_exp = np.asarray(person.marital_unit.sum(cur_exp), dtype=np.float64)
+    prior_ex = np.zeros(person.count, dtype=np.float64)
+    prior_coc = np.zeros(person.count, dtype=np.float64)
+    prior_bills = np.zeros(person.count, dtype=np.float64)
+    prior_ind_ex = np.zeros(person.count, dtype=np.float64)
+    prior_ind_coc = np.zeros(person.count, dtype=np.float64)
+    prior_ind_bills = np.zeros(person.count, dtype=np.float64)
+    max_back = int(np.max(dc_start_off)) if person.count else 0
+    for back in range(1, max_back + 1):
+        in_win = dc_start_off >= back
+        if not np.any(in_win):
+            continue
+        pm = period.offset(-back, "month")
+        pm_ind_ci, pm_comb_ci, pm_coc, pm_exp = _dc_month_parts(pm)
+        pm_exp_eff = (
+            pm_exp if pm in dc_exp_in_ps else np.zeros(person.count, dtype=np.float64)
+        )
+        pm_p_dc = parameters(
+            pm
+        ).gov.hhs.medicaid.eligibility.long_term_care.financial.dc
+        pm_mnil_ind = float(pm_p_dc.medically_needy.income_level.individual)
+        pm_mnil_cpl = float(pm_p_dc.medically_needy.income_level.couple)
+        prior_ex = np.where(
+            in_win, prior_ex + np.maximum(pm_comb_ci - pm_mnil_cpl, 0.0), prior_ex
+        )
+        prior_coc = np.where(
+            in_win,
+            prior_coc + np.asarray(person.marital_unit.sum(pm_coc), dtype=np.float64),
+            prior_coc,
+        )
+        prior_bills = np.where(
+            in_win,
+            prior_bills
+            + np.asarray(person.marital_unit.sum(pm_exp_eff), dtype=np.float64),
+            prior_bills,
+        )
+        prior_ind_ex = np.where(
+            in_win,
+            prior_ind_ex + np.maximum(pm_ind_ci - pm_mnil_ind, 0.0),
+            prior_ind_ex,
+        )
+        prior_ind_coc = np.where(in_win, prior_ind_coc + pm_coc, prior_ind_coc)
+        prior_ind_bills = np.where(
+            in_win, prior_ind_bills + pm_exp_eff, prior_ind_bills
+        )
+    rem_mos = (dc_mos - dc_start_off).astype(np.float64)
+    rem_ex = np.zeros(person.count, dtype=np.float64)
+    rem_ind_ex = np.zeros(person.count, dtype=np.float64)
+    for fwd in range(dc_mos):
+        in_rem = (dc_mos - dc_start_off) > fwd
+        if not np.any(in_rem):
+            continue
+        pf = period.offset(fwd, "month") if fwd > 0 else period
+        pf_p_dc = parameters(
+            pf
+        ).gov.hhs.medicaid.eligibility.long_term_care.financial.dc
+        pf_mnil_ind = float(pf_p_dc.medically_needy.income_level.individual)
+        pf_mnil_cpl = float(pf_p_dc.medically_needy.income_level.couple)
+        rem_ex = np.where(
+            in_rem, rem_ex + np.maximum(cur_comb_ci - pf_mnil_cpl, 0.0), rem_ex
+        )
+        rem_ind_ex = np.where(
+            in_rem,
+            rem_ind_ex + np.maximum(cur_ind_ci - pf_mnil_ind, 0.0),
+            rem_ind_ex,
+        )
+    cur_exp_once = np.where(period in dc_exp_in_ps, cur_comb_exp, 0.0)
+    cur_ind_exp_once = np.where(period in dc_exp_in_ps, cur_exp, 0.0)
+    dc_combined_ok = np.round(prior_ex + rem_ex, 6) <= np.round(
+        prior_coc + rem_mos * cur_comb_coc + prior_bills + cur_exp_once, 6
+    )
+    dc_separate_ok = np.round(prior_ind_ex + rem_ind_ex, 6) <= np.round(
+        prior_ind_coc + rem_mos * cur_coc + prior_ind_bills + cur_ind_exp_once, 6
+    )
+
+    dc_ind_r_f32 = np.asarray(
+        max_(person("medicaid_ltss_individual_countable_resources", period), 0),
+        dtype=np.float32,
+    )
+    dc_ind_r_res = np.asarray(
+        person(
+            "medicaid_ltss_individual_countable_resources_precision_residual", period
+        ),
+        dtype=np.float32,
+    )
+    dc_ind_r64 = np.where(
+        dc_ind_r_res != 0.0,
+        dc_ind_r_f32.astype(np.float64) + dc_ind_r_res.astype(np.float64),
+        _recover_cents(dc_ind_r_f32),
+    )
+    dc_cr_cents = person("medicaid_ltss_countable_resources_cents", period)
+    dc_cr_f32 = np.asarray(
+        max_(person("medicaid_ltss_countable_resources", period), 0), dtype=np.float32
+    )
+    dc_cr_res = np.asarray(
+        person("medicaid_ltss_countable_resources_precision_residual", period),
+        dtype=np.float32,
+    )
+    dc_agg_r64 = np.where(
+        dc_cr_cents >= 0,
+        dc_cr_cents.astype(np.float64) / 100.0,
+        np.where(
+            dc_cr_res != 0.0,
+            dc_cr_f32.astype(np.float64) + dc_cr_res.astype(np.float64),
+            _recover_cents(dc_cr_f32),
+        ),
+    )
+    dc_cr_row_exp = _row_explicit_input_in_sim(
+        person, period, "medicaid_ltss_countable_resources", branch_name=branch_name
+    )
+    dc_ind_row_exp = _row_explicit_input_in_sim(
+        person,
+        period,
+        "medicaid_ltss_individual_countable_resources",
+        branch_name=branch_name,
+    )
+    dc_mu_has_ind_r = np.asarray(
+        person.marital_unit.any(dc_ind_row_exp | (dc_ind_r64 > 0.0)), dtype=bool
+    )
+    dc_mu_has_agg_r = np.asarray(
+        person.marital_unit.any(dc_cr_row_exp | (dc_cr_cents >= 0)), dtype=bool
+    )
+    dc_mu_max_agg_r64 = np.asarray(
+        person.marital_unit.max(
+            np.where(dc_cr_row_exp | (dc_cr_cents >= 0), dc_agg_r64, 0.0)
+        ),
+        dtype=np.float64,
+    )
+    dc_ind_res_eff64 = np.where(
+        dc_mu_has_ind_r,
+        dc_ind_r64,
+        np.where(dc_mu_has_agg_r, dc_mu_max_agg_r64, dc_ind_r64),
+    )
+    dc_cpl_res_eff64 = np.where(
+        dc_mu_has_ind_r,
+        np.asarray(person.marital_unit.sum(dc_ind_r64), dtype=np.float64),
+        np.where(
+            dc_mu_has_agg_r,
+            dc_mu_max_agg_r64,
+            np.asarray(person.marital_unit.sum(dc_ind_r64), dtype=np.float64),
+        ),
+    )
+    dc_ssi_ex = (
+        (person("medicaid_ltss_ssi_income", period) > 0)
+        | receives_ssi_for_period(person, period, branch_name=branch_name)
+        | np.asarray(
+            person("medicaid_ltss_has_section_1619b_ssi_status", period), dtype=bool
+        )
+    )
+    dc_comb_res_ok = dc_ssi_ex | (
+        np.round(dc_cpl_res_eff64, 6) <= np.round(float(p.dc.resources.couple), 6)
+    )
+    dc_sep_res_ok = dc_ssi_ex | (
+        np.round(dc_ind_res_eff64, 6) <= np.round(float(p.dc.resources.individual), 6)
+    )
+    dc_si_lim64 = _recover_cents(person("medicaid_ltss_special_income_limit", period))
+    dc_ind_ci_si64 = _recover_cents(
+        person("medicaid_ltss_individual_countable_income", period)
+    )
+    dc_comb_ci_si64 = np.asarray(
+        person.marital_unit.sum(dc_ind_ci_si64), dtype=np.float64
+    )
+    dc_si_comb_ok = dc_ssi_ex | (
+        np.round(dc_comb_ci_si64, 6) <= np.round(dc_si_lim64, 6)
+    )
+    dc_si_sep_ok = dc_ssi_ex | (np.round(dc_ind_ci_si64, 6) <= np.round(dc_si_lim64, 6))
+    dc_eff_comb_inc_ok = dc_si_comb_ok | dc_combined_ok | dc_ssi_ex
+    dc_eff_sep_inc_ok = dc_si_sep_ok | dc_separate_ok | dc_ssi_ex
+    dc_comb_cnt = np.asarray(
+        person.marital_unit.sum(dc_eff_comb_inc_ok & dc_comb_res_ok), dtype=np.int64
+    )
+    dc_sep_cnt = np.asarray(
+        person.marital_unit.sum(dc_eff_sep_inc_ok & dc_sep_res_ok), dtype=np.int64
+    )
+    dc_elect_comb = (dc_comb_cnt > dc_sep_cnt) | (
+        (dc_comb_cnt == dc_sep_cnt) & (dc_comb_cnt > 0)
+    )
+    return dc_mu_couple, dc_elect_comb, dc_comb_ci_si64

@@ -3127,13 +3127,33 @@ class medicaid_ltss_financial_pathway(Variable):
             me_pw_b = compute_me_same_room_budgets64(person, period, parameters)
             me_pw_choose_ind = me_pw_b["me_choose_ind"]
             me_pw_cpl_gross = me_pw_b["me_cpl_gross64"]
+        dc_couple_au = (
+            (state == states.DC)
+            & (assistance_unit_size == 2)
+            & (~mo_has_cs)
+            & (person.marital_unit.nb_persons() == 2)
+        )
+        dc_pw_elect_comb = np.zeros(person.count, dtype=bool)
+        dc_pw_cpl_ci = np.zeros(person.count, dtype=np.float64)
+        if np.any(dc_couple_au):
+            from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.is_medicaid_ltss_income_eligible import (
+                compute_dc_same_room_couple_election,
+            )
+
+            _, dc_pw_elect_comb, dc_pw_cpl_ci = compute_dc_same_room_couple_election(
+                person, period, parameters
+            )
         eff_pathway_income64 = np.where(
             ct_couple_au & ~ct_pw_choose_ind,
             person.marital_unit.sum(pathway_income64),
             np.where(
                 me_couple_au & ~me_pw_choose_ind,
                 me_pw_cpl_gross,
-                pathway_income64,
+                np.where(
+                    dc_couple_au & dc_pw_elect_comb,
+                    dc_pw_cpl_ci,
+                    pathway_income64,
+                ),
             ),
         )
         eff_special_limit64 = special_limit64
