@@ -601,10 +601,46 @@ def install_ltss_input_sync():
 
     @wraps(orig_build_from_entities)
     def wrapped_build_from_entities(self, tax_benefit_system, input_dict, *args, **kw):
+        _load_dict = input_dict
+        if isinstance(input_dict, dict) and isinstance(input_dict.get("people"), dict):
+            _new_people = None
+            for _pid_c, _pd_c in input_dict["people"].items():
+                if not isinstance(_pd_c, dict):
+                    continue
+                _new_pd = None
+                for _vk_c, _vv_c in _pd_c.items():
+                    if "1989" not in str(_vk_c) or not isinstance(_vv_c, dict):
+                        continue
+                    _needs_norm = False
+                    for _pk_c in _vv_c:
+                        try:
+                            if str(pe_periods.period(_pk_c)) != str(_pk_c):
+                                _needs_norm = True
+                                break
+                        except Exception:
+                            pass
+                    if _needs_norm:
+                        _norm_v = {}
+                        for _pk_c, _pv_c in _vv_c.items():
+                            try:
+                                _ck_c = str(pe_periods.period(_pk_c))
+                            except Exception:
+                                _ck_c = str(_pk_c)
+                            _norm_v[_ck_c] = _pv_c
+                        if _new_pd is None:
+                            _new_pd = dict(_pd_c)
+                        _new_pd[_vk_c] = _norm_v
+                if _new_pd is not None:
+                    if _new_people is None:
+                        _new_people = dict(input_dict["people"])
+                    _new_people[_pid_c] = _new_pd
+            if _new_people is not None:
+                _load_dict = dict(input_dict)
+                _load_dict["people"] = _new_people
         token = _IN_BUILDER_LOAD.set(True)
         try:
             sim_built = orig_build_from_entities(
-                self, tax_benefit_system, input_dict, *args, **kw
+                self, tax_benefit_system, _load_dict, *args, **kw
             )
         finally:
             _IN_BUILDER_LOAD.reset(token)
@@ -636,7 +672,9 @@ def install_ltss_input_sync():
                                             _ps_b.add(str(_pk_b))
                                     _pm_b[_vk_b] = _ps_b
                                 elif _vv_b is not None:
-                                    _pm_b[_vk_b] = True
+                                    _pm_b[_vk_b] = (
+                                        {_def_p_canon} if _def_p_canon else True
+                                    )
                     _pre_snap_mut[str(_pid_b)] = _pm_b
                 _ax_b = input_dict.get("axes")
                 if isinstance(_ax_b, list) and _pids_b:
@@ -652,11 +690,6 @@ def install_ltss_input_sync():
                             _ax_idx = _ax_item.get("index")
                             if isinstance(_ax_idx, int) and 0 <= _ax_idx < len(_pids_b):
                                 _t_pid = _pids_b[_ax_idx]
-                            elif (
-                                isinstance(_ax_item.get("target"), str)
-                                and _ax_item["target"] in _pre_snap_mut
-                            ):
-                                _t_pid = _ax_item["target"]
                             else:
                                 _t_pid = _pids_b[0]
                             _ax_p_raw = _ax_item.get("period") or _def_p_canon
@@ -1743,6 +1776,7 @@ def install_ltss_input_sync():
             "medicaid_ltss_home_equity_eligible",
             "is_medicaid_ltss_financial_threshold_eligible",
         )
+        _bns_evict = {branch_name, getattr(_sim_del, "branch_name", "default")}
         for _dv in _dep_vars_1989:
             try:
                 _dh = _sim_del.get_holder(_dv)
@@ -1751,32 +1785,37 @@ def install_ltss_input_sync():
             if _dh is None:
                 continue
             try:
-                _in_ps = set(_dh.get_input_periods(branch_name=branch_name))
-                _kn_ps = list(_dh.get_known_periods(branch_name=branch_name))
-                _to_drop = [kp for kp in _kn_ps if kp not in _in_ps]
-                if _to_drop:
-                    _mem = getattr(_dh, "_memory_storage", None)
-                    _arrs = getattr(_mem, "_arrays", None) if _mem is not None else None
-                    if isinstance(_arrs, dict):
-                        _stop_sh = getattr(_mem, "_stop_sharing", None)
-                        if callable(_stop_sh):
-                            try:
-                                _stop_sh()
-                            except Exception:
-                                pass
-                        for kp in _to_drop:
-                            _arrs.pop(f"{branch_name}:{kp}", None)
-                        for _fn_n in (
-                            "_stop_sharing_dropped_keys",
-                            "_unmark_dropped_keys",
-                            "_forget_dropped_numbers",
-                        ):
-                            _fn = getattr(_mem, _fn_n, None)
-                            if callable(_fn):
+                _all_in_ps = set()
+                for _bn_e in _bns_evict:
+                    _in_ps = set(_dh.get_input_periods(branch_name=_bn_e))
+                    _all_in_ps.update(_in_ps)
+                    _kn_ps = list(_dh.get_known_periods(branch_name=_bn_e))
+                    _to_drop = [kp for kp in _kn_ps if kp not in _in_ps]
+                    if _to_drop:
+                        _mem = getattr(_dh, "_memory_storage", None)
+                        _arrs = (
+                            getattr(_mem, "_arrays", None) if _mem is not None else None
+                        )
+                        if isinstance(_arrs, dict):
+                            _stop_sh = getattr(_mem, "_stop_sharing", None)
+                            if callable(_stop_sh):
                                 try:
-                                    _fn()
+                                    _stop_sh()
                                 except Exception:
                                     pass
+                            for kp in _to_drop:
+                                _arrs.pop(f"{_bn_e}:{kp}", None)
+                            for _fn_n in (
+                                "_stop_sharing_dropped_keys",
+                                "_unmark_dropped_keys",
+                                "_forget_dropped_numbers",
+                            ):
+                                _fn = getattr(_mem, _fn_n, None)
+                                if callable(_fn):
+                                    try:
+                                        _fn()
+                                    except Exception:
+                                        pass
                 if isinstance(_fc_del, dict):
                     for _ck in [
                         ck
@@ -1784,7 +1823,7 @@ def install_ltss_input_sync():
                         if isinstance(ck, tuple)
                         and len(ck) >= 2
                         and ck[0] == _dv
-                        and ck[1] not in _in_ps
+                        and ck[1] not in _all_in_ps
                     ]:
                         _fc_del.pop(_ck, None)
             except Exception:
