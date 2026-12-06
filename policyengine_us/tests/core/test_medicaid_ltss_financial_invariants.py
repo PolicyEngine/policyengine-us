@@ -4911,22 +4911,44 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
             c.children[key] = raw
             if hasattr(c, "__dict__") and key in c.__dict__:
                 c.__dict__[key] = raw
+            cps = object.__getattribute__(owner, "_child_proxies")
+            old_p = cps.get(key)
+            if isinstance(old_p, _CowParamProxy) and old_p is not value:
+                object.__setattr__(old_p, "_parent", None)
+                object.__setattr__(old_p, "_key", None)
+                _cl_old = object.__getattribute__(old_p, "_cloned")
+                if _cl_old is not None and hasattr(_cl_old, "parent"):
+                    _cl_old.parent = None
             if (
                 isinstance(value, _CowParamProxy)
                 and object.__getattribute__(value, "_parent") is None
             ):
                 object.__setattr__(value, "_parent", owner)
                 object.__setattr__(value, "_key", key)
+                _cl_v = object.__getattribute__(value, "_cloned")
+                if _cl_v is not None and hasattr(_cl_v, "parent"):
+                    _cl_v.parent = c
                 proxy = value
             elif (
                 isinstance(value, _CowParamProxy)
                 and object.__getattribute__(value, "_parent") is owner
                 and object.__getattribute__(value, "_key") == key
             ):
+                _cl_v = object.__getattribute__(value, "_cloned")
+                if _cl_v is not None and hasattr(_cl_v, "parent"):
+                    _cl_v.parent = c
                 proxy = value
             else:
+                if (
+                    not isinstance(value, _CowParamProxy)
+                    and hasattr(raw, "parent")
+                    and getattr(raw, "parent", None) is None
+                ):
+                    raw.parent = c
                 proxy = _CowParamProxy(raw, owner, key)
-            object.__getattribute__(owner, "_child_proxies")[key] = proxy
+            if hasattr(c, "set_modified"):
+                c.set_modified()
+            cps[key] = proxy
             super().__setitem__(key, proxy)
 
         def __delitem__(self, key):
@@ -4937,24 +4959,35 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
             if isinstance(removed, _CowParamProxy):
                 object.__setattr__(removed, "_parent", None)
                 object.__setattr__(removed, "_key", None)
+                _cl_rm = object.__getattribute__(removed, "_cloned")
+                if _cl_rm is not None and hasattr(_cl_rm, "parent"):
+                    _cl_rm.parent = None
             if hasattr(c, "__dict__") and key in c.__dict__:
                 delattr(c, key)
+            if hasattr(c, "set_modified"):
+                c.set_modified()
             super().__delitem__(key)
 
         def pop(self, key, *args):
+            present = key in self
             owner = object.__getattribute__(self, "_owner")
+            res = super().pop(key, *args)
+            if not present:
+                return res
             c = owner._materialize()
             c.children.pop(key, None)
             removed = object.__getattribute__(owner, "_child_proxies").pop(key, None)
-            if isinstance(removed, _CowParamProxy):
-                object.__setattr__(removed, "_parent", None)
-                object.__setattr__(removed, "_key", None)
+            for _dp in (removed, res):
+                if isinstance(_dp, _CowParamProxy):
+                    object.__setattr__(_dp, "_parent", None)
+                    object.__setattr__(_dp, "_key", None)
+                    _cl_dp = object.__getattribute__(_dp, "_cloned")
+                    if _cl_dp is not None and hasattr(_cl_dp, "parent"):
+                        _cl_dp.parent = None
             if hasattr(c, "__dict__") and key in c.__dict__:
                 delattr(c, key)
-            res = super().pop(key, *args)
-            if isinstance(res, _CowParamProxy):
-                object.__setattr__(res, "_parent", None)
-                object.__setattr__(res, "_key", None)
+            if hasattr(c, "set_modified"):
+                c.set_modified()
             return res
 
     class _CowParamProxy(ParameterNode):
@@ -5086,6 +5119,8 @@ def _batch4_sim(situation=None, reform=None, **kwargs):
                     c.parent = pc
                 if hasattr(pc, "__dict__") and key in pc.__dict__:
                     pc.__dict__[key] = c
+            elif hasattr(c, "parent"):
+                c.parent = None
             return c
 
         def _child(self, name):
@@ -18803,6 +18838,69 @@ def test_batch4_round79_regressions():
     assert float(
         _eitc88.children["moved_max"]("2026-01-01").calc(np.array([0]))[0]
     ) == pytest.approx(778.0, abs=0.01)
+    assert float(
+        system.parameters.gov.irs.credits.eitc.max("2026-01-01").calc(np.array([0]))[0]
+    ) == pytest.approx(_orig_2026_b0, abs=0.01)
+
+    # Round-89 regressions:
+    # (1) Missing-key pop() with an attached proxy default must NOT detach default.
+    class _CowMissingPopR89(Reform):
+        def apply(self):
+            eitc_ch = self.parameters.gov.irs.credits.eitc.children
+            kept = eitc_ch.pop("missing_r89_key", eitc_ch["max"])
+            kept.brackets[0].amount.update(period="2026", value=778)
+
+    _s89_mp = _batch4_sim(
+        reform=_CowMissingPopR89,
+        situation={
+            "people": {"p": {"age": {YEAR: 70}}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert float(
+        _s89_mp.tax_benefit_system.parameters.gov.irs.credits.eitc.max(
+            "2026-01-01"
+        ).calc(np.array([0]))[0]
+    ) == pytest.approx(778.0, abs=0.01)
+    assert float(
+        system.parameters.gov.irs.credits.eitc.max("2026-01-01").calc(np.array([0]))[0]
+    ) == pytest.approx(_orig_2026_b0, abs=0.01)
+
+    # (2) Detach -> edit while detached -> rebind -> warm owner cache -> edit
+    #     retained handle invalidates owner cache; detached ParameterNode edit
+    #     never mutates global ancestor change_count or cache.
+    _credits_orig = system.parameters.gov.irs.credits
+    _ = _credits_orig("2026-01-01")
+    _orig_cc = getattr(_credits_orig, "_change_count", 0)
+    _orig_cache_len = len(getattr(_credits_orig, "_at_instant_cache", {}))
+
+    class _CowDetachRebindParentR89(Reform):
+        def apply(self):
+            eitc = self.parameters.gov.irs.credits.eitc
+            eitc_ch = eitc.children
+            moved = eitc_ch.pop("max")
+            moved.brackets[0].amount.update(period="2026", value=777)
+            eitc_ch["moved_max"] = moved
+            _ = eitc("2026-01-01")
+            moved.brackets[0].amount.update(period="2026", value=778)
+            assert float(
+                eitc("2026-01-01").moved_max.calc(np.array([0]))[0]
+            ) == pytest.approx(778.0, abs=0.01)
+
+            credits_ch = self.parameters.gov.irs.credits.children
+            detached_sub = credits_ch.pop("eitc")
+            detached_sub.moved_max.brackets[0].amount.update(period="2026", value=779)
+
+    _s89_dr = _batch4_sim(
+        reform=_CowDetachRebindParentR89,
+        situation={
+            "people": {"p": {"age": {YEAR: 70}}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert "eitc" not in _s89_dr.tax_benefit_system.parameters.gov.irs.credits.children
+    assert getattr(_credits_orig, "_change_count", 0) == _orig_cc
+    assert len(getattr(_credits_orig, "_at_instant_cache", {})) >= _orig_cache_len
     assert float(
         system.parameters.gov.irs.credits.eitc.max("2026-01-01").calc(np.array([0]))[0]
     ) == pytest.approx(_orig_2026_b0, abs=0.01)
