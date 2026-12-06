@@ -1,4 +1,60 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.alaska_pfd_inputs import (
+    STATE_INPUTS,
+    STATE_INPUT_SOURCE,
+    STATUS_INPUTS,
+    STATUS_INPUT_SOURCE,
+    supplied_alaska_pfd_inputs,
+)
+from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    has_parent_ids,
+)
+
+
+def _alaska_residence(person, period, fallback):
+    household = person.household
+    in_alaska = fallback
+    for alias, rows in supplied_alaska_pfd_inputs(
+        household, period, STATE_INPUTS, STATE_INPUT_SOURCE
+    ):
+        state = household(alias, period)
+        if alias == "state_fips":
+            is_alaska = state == 2
+        elif alias == "state_code_str":
+            is_alaska = state == StateCode.AK.name
+        else:
+            is_alaska = state.decode_to_str() == StateCode.AK.name
+        in_alaska = where(rows, is_alaska, in_alaska)
+    return in_alaska
+
+
+def _eligible_status(person, period, eligible_statuses, fallback):
+    eligible = fallback
+    for alias, rows in supplied_alaska_pfd_inputs(
+        person, period, STATUS_INPUTS, STATUS_INPUT_SOURCE
+    ):
+        status = person(alias, period).decode_to_str()
+        eligible = where(rows, np.isin(status, eligible_statuses), eligible)
+    return eligible
+
+
+def _with_eligible_parent(person, period, eligible, eligible_through_parent):
+    if not eligible_through_parent.any():
+        return eligible
+
+    first, second = co_resident_parent_indices(person, period)
+    # Follow linked parents until no more children qualify. A chain of links
+    # must start with a person who is independently eligible.
+    while True:
+        parent_eligible = ((first >= 0) & eligible[first]) | (
+            (second >= 0) & eligible[second]
+        )
+        newly_eligible = eligible_through_parent & parent_eligible & ~eligible
+        if not newly_eligible.any():
+            return eligible
+        eligible = eligible | newly_eligible
 
 
 class ak_permanent_fund_dividend_eligible(Variable):
@@ -6,26 +62,78 @@ class ak_permanent_fund_dividend_eligible(Variable):
     entity = Person
     label = "Alaska Permanent Fund Dividend eligible"
     documentation = (
-        "Applies the immigration status test in AS 43.23.005(a)(5). "
-        "PolicyEngine cannot resolve the statute's other tests from its inputs: an "
-        "application, residence on the application date and during all of "
-        "the qualifying year, 72 consecutive hours of presence in the prior "
-        "two years, allowable absences, Selective Service compliance, a "
-        "felony sentence or conviction-based incarceration during that "
-        "year, a child's birth during the dividend year, or, for a child "
-        "born during the qualifying year, a parent's eligibility (AS "
-        "43.23.005(c)). To model a person who fails one of those, set "
-        "takes_up_ak_permanent_fund_dividend_if_eligible to false. See "
-        "docs/validation/alaska-pfd.md."
+        "Requires Alaska residence and eligible immigration status in the "
+        "dividend year. From 2026, supplied annual residence and immigration "
+        "history also apply to each applicant. When a row omits that history, "
+        "the dividend-year tests apply. A supplied birth year after the "
+        "qualifying year disqualifies a child. With supplied parent IDs, "
+        "a child born in the qualifying year needs an eligible linked parent. "
+        "For a child adopted by an eligible linked parent in either prior "
+        "year, the qualifying-year immigration timing restriction is waived. "
+        "Use takes_up_ak_permanent_fund_dividend_if_eligible for requirements "
+        "such as applying, full-year residence, and allowable absences. "
+        "See docs/validation/alaska-pfd.md."
     )
     definition_period = YEAR
-    reference = "https://www.akleg.gov/basis/statutes.asp#43.23.005"
-    defined_for = StateCode.AK
+    reference = (
+        "https://www.akleg.gov/basis/statutes.asp#43.23.005",
+        "https://www.akleg.gov/basis/aac.asp#15.23.154",
+        "https://pfd.alaska.gov/eligibility/eligibility-requirements",
+        "https://pfd.alaska.gov/eligibility/immigration",
+        "https://pfd.alaska.gov/application/applying-for-a-child",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ak.dor
-        immigration_status = person("immigration_status", period)
-        return np.isin(
-            immigration_status.decode_to_str(),
-            p.permanent_fund_dividend_eligible_immigration_statuses,
+        status = person("immigration_status", period).decode_to_str()
+        return person.household("AK", period) & np.isin(
+            status, p.permanent_fund_dividend_eligible_immigration_statuses
+        )
+
+    def formula_2026(person, period, parameters):
+        simulation = person.simulation
+        resident = person.household("AK", period)
+        if not has_input_for_period(simulation, "AK", period):
+            resident = _alaska_residence(person, period, resident)
+        if not resident.any():
+            return resident
+
+        p = parameters(period).gov.states.ak.dor
+        statuses = p.permanent_fund_dividend_eligible_immigration_statuses
+        status = person("immigration_status", period).decode_to_str()
+        current_status = _eligible_status(
+            person, period, statuses, np.isin(status, statuses)
+        )
+        qualifying_year = period.last_year
+        resident_in_qualifying_year = _alaska_residence(person, qualifying_year, True)
+        status_in_qualifying_year = _eligible_status(
+            person, qualifying_year, statuses, True
+        )
+
+        # Age alone may place an infant in either calendar year.
+        birth_year = (
+            person("birth_year", period)
+            if has_input_for_period(simulation, "birth_year", period)
+            else 0
+        )
+        born_in_time = birth_year <= qualifying_year.start.year
+        born_in_qualifying_year = birth_year == qualifying_year.start.year
+        needs_eligible_parent = born_in_qualifying_year & has_parent_ids(person, period)
+
+        eligible_base = (
+            resident & current_status & resident_in_qualifying_year & born_in_time
+        )
+        ordinary = eligible_base & status_in_qualifying_year
+        adopted = np.zeros(person.count, dtype=bool)
+        for year in (qualifying_year, qualifying_year.last_year):
+            if has_input_for_period(simulation, "adopted_this_year", year):
+                adopted |= person("adopted_this_year", year)
+        # Recent adoption can waive 15 AAC 23.154's timing test. The child
+        # still needs a current status under AS 43.23.005(a)(5).
+        adopted_child = adopted & person("is_child", period)
+        return _with_eligible_parent(
+            person,
+            period,
+            ordinary & ~needs_eligible_parent,
+            (ordinary & needs_eligible_parent) | (eligible_base & adopted_child),
         )
