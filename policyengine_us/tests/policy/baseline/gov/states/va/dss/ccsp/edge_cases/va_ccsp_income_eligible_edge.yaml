@@ -267,7 +267,7 @@
 
 # === YOUNG CHILD SMI EXCEPTION BOUNDARY ===
 
-- name: Case 10, young child age 5 triggers SMI exception.
+- name: Case 10, age 5 before kindergarten triggers the SMI exception.
   period: 2024-01
   input:
     people:
@@ -275,6 +275,7 @@
         employment_income: 48_000
       person2:
         age: 5
+        is_in_k12_school: false
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
     tax_units:
@@ -290,7 +291,7 @@
         state_code: VA
   output:
     # Group I: 150% FPG = 30,660
-    # Young child (age 5 < 6): also check 85% SMI = 70,013.14
+    # Young child (age 5 and before kindergarten): also check 85% SMI = 70,013.14
     # Use max(30,660, 70,013.14) = 70,013.14
     # 48,000 <= 70,013.14 -> eligible
     va_ccsp_income_eligible: true
@@ -381,7 +382,7 @@
 
 # === TANF CATEGORICAL ELIGIBILITY ===
 
-- name: Case 14, TANF-enrolled household waives income test.
+- name: Case 14, TANF household above 85% SMI.
   period: 2024-01
   input:
     people:
@@ -404,8 +405,8 @@
         members: [person1, person2]
         state_code: VA
   output:
-    # Income far above any threshold but TANF -> waived
-    va_ccsp_income_eligible: true
+    # $200,000 exceeds the size-two 85% SMI ceiling of $70,013.14.
+    va_ccsp_income_eligible: false
 
 # === FAIRFAX/ALEXANDRIA EXCEPTION (250% FPG capped at 85% SMI) ===
 
@@ -518,7 +519,7 @@
 
 # === MEDICAID/WIC INCOME WAIVER ===
 
-- name: Case 19, Medicaid recipient waives income test.
+- name: Case 19, Medicaid household above 85% SMI.
   period: 2024-01
   input:
     people:
@@ -540,10 +541,10 @@
         members: [person1, person2]
         state_code: VA
   output:
-    # Income far above any threshold but Medicaid -> waived
-    va_ccsp_income_eligible: true
+    # $200,000 exceeds the size-two 85% SMI ceiling of $70,013.14.
+    va_ccsp_income_eligible: false
 
-- name: Case 20, WIC recipient waives income test.
+- name: Case 20, WIC household above 85% SMI.
   period: 2024-01
   input:
     people:
@@ -565,5 +566,5 @@
         members: [person1, person2]
         state_code: VA
   output:
-    # Child on WIC -> income test waived for unit
-    va_ccsp_income_eligible: true
+    # $200,000 exceeds the size-two 85% SMI ceiling of $70,013.14.
+    va_ccsp_income_eligible: false
