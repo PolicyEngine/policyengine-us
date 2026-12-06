@@ -17,7 +17,8 @@ class medicaid_ltss_financial_pathway(Variable):
     documentation = (
         "Identifies the modeled financial pathway for the opt-in Medicaid "
         "long-term services and supports threshold screen. Except in Ohio, "
-        "Arizona (CMS § 1115 ALTCS demonstration, approval letter p. 13), and "
+        "Arizona (CMS § 1115 ALTCS demonstration, approval letter PDF p. 23, "
+        "expenditure authority 10), and "
         "Kentucky (42 U.S.C. §§ 1396a(a)(10)(A)(ii)(V) and 1396d(a); SPA "
         "KY-25-0001 p. 69), modeled routes are SSI-related, so a person who is "
         "not aged, blind, or disabled is unmodeled (42 CFR 435.236; 42 CFR "
@@ -214,6 +215,126 @@ class medicaid_ltss_financial_pathway(Variable):
         income = person("medicaid_ltss_individual_countable_income", period)
         special_income_limit = person("medicaid_ltss_special_income_limit", period)
         aged_blind_disabled = person("is_ssi_aged_blind_disabled", period.this_year)
+        # 42 U.S.C. § 1396d(a)(iii) & 42 CFR § 435.236: honor explicit
+        # monthly_age at the age-65 threshold in OK, KY, and AR when monthly_age
+        # differs from annual age (e.g. annual age 64 with October monthly_age
+        # 65 qualifies; annual age 65 with March monthly_age 64 does not qualify
+        # as aged unless otherwise blind/disabled or explicitly marked ABD).
+        b6_age_state = (
+            (state == states.OK) | (state == states.KY) | (state == states.AR)
+        )
+        if np.any(b6_age_state):
+            b6_ma = np.asarray(person("monthly_age", period), dtype=np.float64)
+            b6_ann_age = np.asarray(person("age", period.this_year), dtype=np.float64)
+            b6_ma_diff = b6_age_state & (b6_ma > 0) & (b6_ma != b6_ann_age)
+            if np.any(b6_ma_diff):
+                b6_abd_arr = np.asarray(aged_blind_disabled, dtype=bool)
+                b6_abd_exp = np.zeros(person.count, dtype=bool)
+                b6_sim = getattr(person, "simulation", None)
+                if b6_sim is not None:
+                    b6_bn = getattr(b6_sim, "branch_name", "default")
+                    b6_abd_h = person.get_holder("is_ssi_aged_blind_disabled")
+                    if b6_abd_h is not None and period.this_year in set(
+                        b6_abd_h.get_input_periods(branch_name=b6_bn)
+                    ):
+                        from policyengine_core import periods as pe_periods
+
+                        b6_sit = getattr(b6_sim, "situation_input", None) or getattr(
+                            b6_sim, "_ltss_builder_input", None
+                        )
+                        b6_ppl = (
+                            b6_sit.get("people", {}) if isinstance(b6_sit, dict) else {}
+                        )
+                        b6_raw_def = getattr(
+                            b6_sim, "default_input_period", None
+                        ) or getattr(b6_sim, "_ltss_builder_default_period", None)
+                        b6_def_p = None
+                        if b6_raw_def is not None:
+                            try:
+                                b6_def_p = pe_periods.period(str(b6_raw_def))
+                            except Exception:
+                                b6_def_p = None
+                        b6_axes = (
+                            b6_sit.get("axes") if isinstance(b6_sit, dict) else None
+                        )
+                        b6_axis_sweeps_abd = isinstance(b6_axes, list) and any(
+                            isinstance(ax, dict)
+                            and ax.get("name") == "is_ssi_aged_blind_disabled"
+                            for dim in b6_axes
+                            if isinstance(dim, list)
+                            for ax in dim
+                        )
+                        b6_pids = list(getattr(person, "ids", ()))
+                        b6_rec = getattr(b6_abd_h, "_ltss_set_inputs", None)
+                        b6_has_rt = isinstance(b6_rec, set) and any(
+                            p_r == period.this_year or p_r.contains(period.this_year)
+                            for _, p_r in b6_rec
+                        )
+                        if (
+                            b6_has_rt
+                            or b6_axis_sweeps_abd
+                            or not (
+                                len(b6_pids) == person.count
+                                and b6_ppl
+                                and all(pid in b6_ppl for pid in b6_pids)
+                            )
+                        ):
+                            b6_abd_exp[:] = True
+                        else:
+                            for i_b6, pid_b6 in enumerate(b6_pids):
+                                pd_b6 = b6_ppl.get(pid_b6)
+                                if not isinstance(pd_b6, dict):
+                                    continue
+                                v_b6 = pd_b6.get("is_ssi_aged_blind_disabled")
+                                if v_b6 is None:
+                                    continue
+                                if isinstance(v_b6, dict):
+                                    for k_b6, kv_b6 in v_b6.items():
+                                        if kv_b6 is None:
+                                            continue
+                                        try:
+                                            pk_b6 = pe_periods.period(str(k_b6))
+                                        except Exception:
+                                            continue
+                                        if pk_b6 == period.this_year or pk_b6.contains(
+                                            period.this_year
+                                        ):
+                                            b6_abd_exp[i_b6] = True
+                                            break
+                                elif b6_def_p is not None and (
+                                    b6_def_p == period.this_year
+                                    or b6_def_p.contains(period.this_year)
+                                ):
+                                    b6_abd_exp[i_b6] = True
+                b6_turned_65 = (
+                    b6_ma_diff
+                    & (b6_ma >= 65)
+                    & (b6_ann_age < 65)
+                    & (~(b6_abd_exp & (~b6_abd_arr)))
+                )
+                b6_not_yet_65 = (
+                    b6_ma_diff
+                    & (b6_ma < 65)
+                    & (b6_ann_age >= 65)
+                    & (~(b6_abd_exp & b6_abd_arr))
+                    & (~np.asarray(person("is_blind", period.this_year), dtype=bool))
+                    & (
+                        ~np.asarray(
+                            person("is_ssi_disabled", period.this_year), dtype=bool
+                        )
+                    )
+                    & (
+                        ~np.asarray(
+                            person("meets_ssi_disability_criteria", period.this_year),
+                            dtype=bool,
+                        )
+                    )
+                )
+                aged_blind_disabled = where(
+                    b6_turned_65,
+                    True,
+                    where(b6_not_yet_65, False, aged_blind_disabled),
+                )
 
         institutional = (setting == settings.INSTITUTIONAL) & (waiver == waivers.NONE)
         washington_hcbs = (setting == settings.HCBS) & (
@@ -627,23 +748,22 @@ class medicaid_ltss_financial_pathway(Variable):
             ky_linked_parent = (
                 linked_child_count(person, period.this_year, ky_child_age_ok) > 0
             )
-            ky_unlinked_dep_child = (
+            ky_dep_child = (
                 np.asarray(
                     person("is_child_of_medicaid_caretaker", period.this_year),
                     dtype=bool,
                 )
                 & ky_child_age_ok
-                & (~has_parent_ids(person, period.this_year))
             )
             ky_hh_ids = np.asarray(person.household.reference_entity.members_entity_id)
             ky_tu_ids = np.asarray(person.tax_unit.reference_entity.members_entity_id)
             ky_child_pairs = set(
                 zip(
-                    ky_hh_ids[ky_unlinked_dep_child].tolist(),
-                    ky_tu_ids[ky_unlinked_dep_child].tolist(),
+                    ky_hh_ids[ky_dep_child].tolist(),
+                    ky_tu_ids[ky_dep_child].tolist(),
                 )
             )
-            ky_lives_with_unlinked_child = np.array(
+            ky_lives_with_tu_child = np.array(
                 [
                     (h_id, t_id) in ky_child_pairs
                     for h_id, t_id in zip(ky_hh_ids.tolist(), ky_tu_ids.tolist())
@@ -657,18 +777,43 @@ class medicaid_ltss_financial_pathway(Variable):
                     person("is_tax_unit_dependent", period.this_year), dtype=bool
                 )
             )
+            # Also honor explicit own_children_in_household > 0 for a co-resident
+            # parent whose qualifying child is claimed in another tax unit when
+            # no parent IDs were supplied (still checking age eligibility if any
+            # child exists in the household).
+            ky_qual_child_hhs = set(ky_hh_ids[ky_dep_child].tolist())
+            ky_any_child_mask = np.asarray(
+                person("is_child_of_medicaid_caretaker", period.this_year), dtype=bool
+            ) | (ky_eff_age < 26)
+            ky_any_child_hhs = set(ky_hh_ids[ky_any_child_mask].tolist())
+            ky_hh_has_qual_child = np.array(
+                [h_id in ky_qual_child_hhs for h_id in ky_hh_ids.tolist()], dtype=bool
+            )
+            ky_hh_has_any_child = np.array(
+                [h_id in ky_any_child_hhs for h_id in ky_hh_ids.tolist()], dtype=bool
+            )
+            ky_own_child_parent = (
+                np.asarray(
+                    person("own_children_in_household", period.this_year),
+                    dtype=np.int32,
+                )
+                > 0
+            ) & (ky_hh_has_qual_child | (~ky_hh_has_any_child))
             ky_meets_deprivation = ~ky_p_parent.requires_deprivation[ky_st_str].astype(
                 bool
             ) | np.asarray(
                 person("is_single_parent_household", period.this_year), dtype=bool
             )
             ky_parent_qualifies = (
-                ky_linked_parent | (ky_is_tu_caretaker & ky_lives_with_unlinked_child)
+                ky_linked_parent
+                | (ky_is_tu_caretaker & ky_lives_with_tu_child)
+                | ky_own_child_parent
             ) & ky_meets_deprivation
 
             # 42 U.S.C. § 1396d(a)(viii): honor monthly pregnancy progression
-            # (current_pregnancy_month) per person when supplied so a pregnancy
-            # ending before the queried month does not carry annual is_pregnant.
+            # (current_pregnancy_month) per person for the queried month only so
+            # a later-month entry never suppresses annual is_pregnant in an
+            # earlier month, while runtime set_input overrides cleanly.
             ky_ann_preg = np.asarray(
                 person("is_pregnant", period.this_year), dtype=bool
             )
@@ -683,27 +828,80 @@ class medicaid_ltss_financial_pathway(Variable):
                     if pm_h is not None
                     else set()
                 )
-                if pm_in_ps:
-                    sit_pm = getattr(sim_mc, "situation_input", None)
-                    ppl_pm = (
-                        sit_pm.get("people", {}) if isinstance(sit_pm, dict) else {}
+                cov_pm_ps = [
+                    pp for pp in pm_in_ps if pp == period or pp.contains(period)
+                ]
+                if cov_pm_ps:
+                    pm_rec = getattr(pm_h, "_ltss_set_inputs", None)
+                    pm_has_rt = isinstance(pm_rec, set) and any(
+                        p_r == period or p_r.contains(period) for _, p_r in pm_rec
                     )
-                    pids_pm = list(getattr(person, "ids", ()))
-                    if len(pids_pm) == person.count and ppl_pm:
-                        any_pm_key = False
-                        for i_pm, pid_pm in enumerate(pids_pm):
-                            pd_pm = ppl_pm.get(pid_pm)
-                            if (
-                                isinstance(pd_pm, dict)
-                                and "current_pregnancy_month" in pd_pm
-                                and pd_pm.get("current_pregnancy_month") is not None
-                            ):
-                                ky_has_mo_preg[i_pm] = True
-                                any_pm_key = True
-                        if not any_pm_key:
-                            ky_has_mo_preg[:] = True
-                    else:
+                    if pm_has_rt:
                         ky_has_mo_preg[:] = True
+                    else:
+                        from policyengine_core import periods as pe_periods
+
+                        sit_pm = getattr(sim_mc, "situation_input", None) or getattr(
+                            sim_mc, "_ltss_builder_input", None
+                        )
+                        ppl_pm = (
+                            sit_pm.get("people", {}) if isinstance(sit_pm, dict) else {}
+                        )
+                        raw_def_pm = getattr(
+                            sim_mc, "default_input_period", None
+                        ) or getattr(sim_mc, "_ltss_builder_default_period", None)
+                        def_pm = None
+                        if raw_def_pm is not None:
+                            try:
+                                def_pm = pe_periods.period(str(raw_def_pm))
+                            except Exception:
+                                def_pm = None
+                        pm_axes = (
+                            sit_pm.get("axes") if isinstance(sit_pm, dict) else None
+                        )
+                        pm_axis_sweeps = isinstance(pm_axes, list) and any(
+                            isinstance(ax, dict)
+                            and ax.get("name") == "current_pregnancy_month"
+                            for dim in pm_axes
+                            if isinstance(dim, list)
+                            for ax in dim
+                        )
+                        pids_pm = list(getattr(person, "ids", ()))
+                        if (
+                            not pm_axis_sweeps
+                            and len(pids_pm) == person.count
+                            and ppl_pm
+                            and all(pid in ppl_pm for pid in pids_pm)
+                        ):
+                            any_pm_key = False
+                            for i_pm, pid_pm in enumerate(pids_pm):
+                                pd_pm = ppl_pm.get(pid_pm)
+                                if not isinstance(pd_pm, dict):
+                                    continue
+                                val_pm = pd_pm.get("current_pregnancy_month")
+                                if val_pm is None:
+                                    continue
+                                if isinstance(val_pm, dict):
+                                    for k_pm, v_pm in val_pm.items():
+                                        if v_pm is None:
+                                            continue
+                                        try:
+                                            pk_pm = pe_periods.period(str(k_pm))
+                                        except Exception:
+                                            continue
+                                        if pk_pm == period or pk_pm.contains(period):
+                                            ky_has_mo_preg[i_pm] = True
+                                            any_pm_key = True
+                                            break
+                                elif def_pm is not None and (
+                                    def_pm == period or def_pm.contains(period)
+                                ):
+                                    ky_has_mo_preg[i_pm] = True
+                                    any_pm_key = True
+                            if not any_pm_key:
+                                ky_has_mo_preg[:] = True
+                        else:
+                            ky_has_mo_preg[:] = True
             ky_is_pregnant_month = np.where(
                 ky_has_mo_preg | (ky_preg_mo > 0),
                 ky_preg_mo > 0,

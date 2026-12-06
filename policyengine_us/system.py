@@ -234,13 +234,64 @@ def _install_ltci_multidim_hook():
 
         @wraps(orig_build)
         def wrapped_build_from_entities(self, *args, **kwargs):
+            raw_input = args[1] if len(args) > 1 else kwargs.get("input_dict")
             try:
-                return orig_build(self, *args, **kwargs)
+                sim = orig_build(self, *args, **kwargs)
             finally:
                 _PENDING_LTCI_MULTIDIM.set(None)
+            if sim is not None and isinstance(raw_input, dict):
+                try:
+                    import copy
+
+                    sim._ltss_builder_input = copy.deepcopy(raw_input)
+                    sim._ltss_builder_default_period = getattr(
+                        self, "default_period", None
+                    )
+                except Exception:
+                    pass
+            return sim
 
         wrapped_build_from_entities._clears_ltci_multidim = True
         SimulationBuilder.build_from_entities = wrapped_build_from_entities
+
+    from policyengine_core.holders.holder import Holder
+
+    orig_get_array = Holder.get_array
+    if not getattr(orig_get_array, "_ltss_csra_resolved_cache", False):
+
+        @wraps(orig_get_array)
+        def wrapped_get_array(self, period, branch_name="default"):
+            if (
+                not self.variable.is_neutralized
+                and getattr(self.variable, "name", None) == "medicaid_ltss_csra"
+            ):
+                rcache = getattr(self, "_ltss_resolved_cache", None)
+                if isinstance(rcache, dict) and rcache:
+                    from policyengine_core import periods as pe_periods
+
+                    p_key = (
+                        pe_periods.period(period)
+                        if not isinstance(period, pe_periods.Period)
+                        else period
+                    )
+                    entry = rcache.get((branch_name, p_key))
+                    if entry is not None:
+                        cached_epoch, cached_branch, cached_arr = entry
+                        cur_epoch = (
+                            getattr(self.simulation, "_input_epoch", None),
+                            getattr(self.simulation, "_inputs_set", None),
+                        )
+                        bs_fn = getattr(self, "_branch_storing", None)
+                        cur_branch = (
+                            bs_fn(p_key, branch_name) if callable(bs_fn) else None
+                        )
+                        if cached_epoch == cur_epoch and cur_branch == cached_branch:
+                            return cached_arr
+                        rcache.pop((branch_name, p_key), None)
+            return orig_get_array(self, period, branch_name=branch_name)
+
+        wrapped_get_array._ltss_csra_resolved_cache = True
+        Holder.get_array = wrapped_get_array
 
     orig_expand = SimulationBuilder.expand_axes
     if getattr(orig_expand, "_reconciles_ltci_multidim", False):
@@ -1482,39 +1533,103 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                             expanded_periods.add(str(m_obj))
                         if multi_strs_to_drop:
                             expanded_periods -= multi_strs_to_drop
-                            csra_res_key = "medicaid_ltss_csra_precision_residual"
+                            def_cp_str = None
+                            if default_period is not None:
+                                try:
+                                    def_cp_str = str(
+                                        pe_periods.period(str(default_period))
+                                    )
+                                except Exception:
+                                    def_cp_str = str(default_period)
                             for pid_c, p_data_c in people.items():
                                 if not isinstance(p_data_c, dict):
                                     continue
-                                for v_exp_k in (var_key, csra_res_key):
-                                    raw_vc = p_data_c.get(v_exp_k)
-                                    if not isinstance(raw_vc, dict):
+                                if var_key not in p_data_c:
+                                    continue
+                                raw_vc = p_data_c.get(var_key)
+                                if raw_vc is None:
+                                    continue
+                                if not isinstance(raw_vc, dict):
+                                    if def_cp_str is not None:
+                                        raw_vc = {def_cp_str: raw_vc}
+                                    else:
                                         continue
-                                    new_vc = {}
-                                    # Keep explicit monthly/non-dropped keys first
-                                    # so a person's own monthly override wins over
-                                    # their own annual value.
-                                    for rk_c, rv_c in raw_vc.items():
-                                        try:
-                                            ck_c = str(pe_periods.period(str(rk_c)))
-                                        except Exception:
-                                            ck_c = str(rk_c)
-                                        if ck_c not in multi_strs_to_drop:
-                                            new_vc[rk_c] = rv_c
-                                    for rk_c, rv_c in raw_vc.items():
-                                        if rv_c is None:
-                                            continue
-                                        try:
-                                            ck_o = pe_periods.period(str(rk_c))
-                                            ck_c = str(ck_o)
-                                        except Exception:
-                                            continue
-                                        if ck_c in multi_strs_to_drop:
-                                            for m_obj in _ltci_period_months(ck_o):
-                                                m_s = str(m_obj)
-                                                if m_s not in new_vc:
-                                                    new_vc[m_s] = rv_c
-                                    p_data_c[v_exp_k] = new_vc
+                                new_vc = {}
+                                # Keep explicit non-dropped (narrowest/monthly)
+                                # keys first so a person's own monthly override
+                                # wins over any broader span.
+                                dropped_items = []
+                                for rk_c, rv_c in raw_vc.items():
+                                    try:
+                                        ck_o = pe_periods.period(str(rk_c))
+                                        ck_c = str(ck_o)
+                                    except Exception:
+                                        ck_o = None
+                                        ck_c = str(rk_c)
+                                    if ck_c not in multi_strs_to_drop:
+                                        new_vc[rk_c] = rv_c
+                                    elif rv_c is not None and ck_o is not None:
+                                        dur_days = (
+                                            (ck_o.stop.date - ck_o.start.date).days
+                                            if hasattr(ck_o.stop, "date")
+                                            and hasattr(ck_o.start, "date")
+                                            else 9999
+                                        )
+                                        start_ord = (
+                                            ck_o.start.year * 12 + ck_o.start.month
+                                        )
+                                        dropped_items.append(
+                                            (dur_days, -start_ord, ck_o, rv_c)
+                                        )
+                                # Expand dropped multi-month/annual keys from
+                                # narrowest to widest (latest start first on
+                                # ties) so dict key order never changes results.
+                                dropped_items.sort(key=lambda it: (it[0], it[1]))
+                                for _, _, ck_o, rv_c in dropped_items:
+                                    for m_obj in _ltci_period_months(ck_o):
+                                        m_s = str(m_obj)
+                                        if m_s not in new_vc:
+                                            new_vc[m_s] = rv_c
+                                p_data_c[var_key] = new_vc
+                            if axes_list is not None:
+                                new_csra_axes = []
+                                csra_ax_changed = False
+                                for dim_c in axes_list:
+                                    if not isinstance(dim_c, list):
+                                        new_csra_axes.append(dim_c)
+                                        continue
+                                    new_dim_c = []
+                                    for ax_c in dim_c:
+                                        if (
+                                            isinstance(ax_c, dict)
+                                            and ax_c.get("name") == var_key
+                                        ):
+                                            ax_p_c = (
+                                                ax_c.get("period") or default_period
+                                            )
+                                            try:
+                                                ax_po_c = pe_periods.period(str(ax_p_c))
+                                                ax_cp_c = str(ax_po_c)
+                                            except Exception:
+                                                ax_po_c = None
+                                                ax_cp_c = str(ax_p_c)
+                                            if (
+                                                ax_po_c is not None
+                                                and ax_cp_c in multi_strs_to_drop
+                                            ):
+                                                for m_obj in _ltci_period_months(
+                                                    ax_po_c
+                                                ):
+                                                    ax_copy = dict(ax_c)
+                                                    ax_copy["period"] = str(m_obj)
+                                                    new_dim_c.append(ax_copy)
+                                                csra_ax_changed = True
+                                                continue
+                                        new_dim_c.append(ax_c)
+                                    new_csra_axes.append(new_dim_c)
+                                if csra_ax_changed:
+                                    axes_list = new_csra_axes
+                                    axes_changed = True
                     for pid, p_data in people.items():
                         if not isinstance(p_data, dict):
                             continue
@@ -3237,6 +3352,28 @@ def _install_sparse_initial_flag_hook():
                         ).astype(result.dtype)
                         resolved = np.array(resolved, copy=True)
                         resolved.setflags(write=False)
+                        if (
+                            csra_v.get_formula(period) is None
+                            and not getattr(csra_v, "adds", None)
+                            and not getattr(csra_v, "subtracts", None)
+                        ):
+                            try:
+                                csra_h.put_in_cache(resolved, period, bn, derived=True)
+                            except Exception:
+                                pass
+                        rcache = getattr(csra_h, "_ltss_resolved_cache", None)
+                        if not isinstance(rcache, dict):
+                            rcache = {}
+                            csra_h._ltss_resolved_cache = rcache
+                        bs_fn_c = getattr(csra_h, "_branch_storing", None)
+                        rcache[(bn, period)] = (
+                            (
+                                getattr(self, "_input_epoch", None),
+                                getattr(self, "_inputs_set", None),
+                            ),
+                            bs_fn_c(period, bn) if callable(bs_fn_c) else None,
+                            resolved,
+                        )
                         fc = getattr(self, "_fast_cache", None)
                         if isinstance(fc, dict):
                             fc[(variable_name, period)] = resolved

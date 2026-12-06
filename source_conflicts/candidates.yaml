@@ -21305,3 +21305,28 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11766
   state: ruled
   note: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and section 1396d(a) (SSA sections 1902(a)(10)(A)(ii)(V) and 1905(a)), implemented by CMS-approved SPA KY-25-0001 section B.1 (p. 69), govern over narrower SSI/ABD-only framing in 907 KAR 20:005 section 1(3)(c)1 and 42 C.F.R. section 435.236.
+- id: us-ok:medicaid-ltss-onset-year-csra-cap
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For an Oklahoma couple whose continuous institutionalization began in a prior calendar year (e.g., 2025), does a 2026 SoonerCare nursing-facility application cap the community spouse's protected resource share at the service/application-year federal indexed maximum under 42 U.S.C. section 1396r-5(c)(2), (f)(2)(A), and (g) ($162,660 in 2026) or freeze the dollar maximum at the year of nursing-facility entry under OAC 317:35-19-21(a)(3)(B)(ii) and (viii) ($157,920 for a 2025 entry)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(2), (f)(2)(A), and (g) (SSA section 1924)
+    url: https://www.ssa.gov/OP_Home/ssact/title19/1924.htm
+  - kind: regulation
+    citation: Oklahoma Administrative Code 317:35-19-21(a)(3)(B)(ii) and (viii)
+    url: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-for-care-in-nursing-facility.html
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(2), (f)(2)(A), and (g) apply the CPI-U-indexed federal CSRA minimum and maximum for the calendar year of the initial eligibility determination ($32,532 to $162,660 in 2026).
+    other: OAC 317:35-19-21(a)(3)(B)(ii) and (viii) cap the protected spousal share at entry into the nursing facility and reuse that fixed entry-year dollar amount for all subsequent SoonerCare applications ($31,584 to $157,920 for a 2025 entry).
+  example: For a $400,000 resource snapshot taken upon 2025 nursing-facility entry and $162,000 in current combined countable resources at a 2026 SoonerCare application, the couple passes under the 2026 federal combined-resource ceiling ($162,660 + $2,000 = $164,660) versus failing under Oklahoma's entry-year frozen ceiling ($157,920 + $2,000 = $159,920).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: Federal statute-first rule applies. The screen applies the service/application-year federally indexed CSRA bounds under 42 U.S.C. section 1396r-5(c)(2), (f)(2)(A), and (g) over OAC 317:35-19-21(a)(3)(B)(ii) and (viii)'s entry-year frozen dollar cap.

@@ -2388,3 +2388,296 @@
     is_medicaid_ltss_financial_threshold_eligible:
       2026-06: [false, true, false, false, false, true, false, true, false, false, false, false]
       2026-07: [false, false, false, true, false, false, false, false, false, false, false, false]
+
+- name: Case 46, Batch 6 Round-56 KY co-resident caretaker fallback with single parent_1_id and own_children_in_household, July-only current_pregnancy_month preserving June annual is_pregnant, OK/KY/AR monthly_age age-65 threshold, OK 2026 federal CSRA cap conflict, and migrated KY shared-room MAGI tests
+  input:
+    people:
+      ky_shared_tu_linked_p1:
+        # P1 #1a: Shared tax unit where only parent 1 is linked via parent_1_id -> BOTH caretakers qualify.
+        age: {2026: 40}
+        person_id: {2026: 101}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+      ky_shared_tu_unlinked_p2:
+        age: {2026: 42}
+        person_id: {2026: 102}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+      ky_shared_tu_child:
+        age: {2026: 10}
+        person_id: {2026: 103}
+        parent_1_id: {2026: 101}
+      ky_own_child_other_tu_parent:
+        # P1 #1b: Sole co-resident parent with own_children_in_household=1 while child is claimed in another tax unit (no parent_id).
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+      ky_own_child_other_tu_kid:
+        age: {2026: 8}
+      ky_jul_only_preg_mo_jun_pass:
+        # P1 #2a: July-only current_pregnancy_month=9 must NOT suppress annual is_pregnant=true in June.
+        age: {2026: 30}
+        is_pregnant: {2026: true}
+        current_pregnancy_month: {2026-07: 9}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 2_000, 2026-07: 2_000}
+      ok_age64_oct65_pass:
+        # P1 #4: Annual age 64, October monthly_age 65 -> SPECIAL_INCOME / true in Oct.
+        age: {2026: 64}
+        monthly_age: {2026-10: 65}
+        medicaid_ltss_setting: {2026-10: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-10: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-10: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-10: 2_000}
+      ky_age64_oct65_pass:
+        age: {2026: 64}
+        monthly_age: {2026-10: 65}
+        medicaid_ltss_setting: {2026-10: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-10: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-10: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-10: 2_000}
+      ar_age64_oct65_pass:
+        age: {2026: 64}
+        monthly_age: {2026-10: 65}
+        medicaid_ltss_setting: {2026-10: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-10: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-10: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-10: 2_000}
+      ok_age65_mar64_fail:
+        # P1 #4: Annual age 65, March monthly_age 64 -> UNMODELED / false in Mar.
+        age: {2026: 65}
+        monthly_age: {2026-03: 64}
+        medicaid_ltss_setting: {2026-03: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-03: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-03: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-03: 2_000}
+      ky_age65_mar64_fail:
+        age: {2026: 65}
+        monthly_age: {2026-03: 64}
+        medicaid_ltss_setting: {2026-03: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-03: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-03: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-03: 2_000}
+      ar_age65_mar64_fail:
+        age: {2026: 65}
+        monthly_age: {2026-03: 64}
+        medicaid_ltss_setting: {2026-03: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-03: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-03: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-03: 2_000}
+      ky_sr_magi_true_app:
+        # P2 #4 (migrated from sim_r38_1): ABD resident sharing room with MAGI-enrolled spouse passes.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: false}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_500}
+      ky_sr_magi_true_sp:
+        age: {2026: 35}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_has_community_spouse: {2026-07: false}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false}
+        ky_medicaid_ltss_receives_magi_medicaid: {2026-07: true}
+      ky_sr_cat_preg_app:
+        # P2 #4 (migrated from sim_r38_1): spouse has explicit annual medicaid_category=PREGNANT.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: false}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 1_500}
+      ky_sr_cat_preg_sp:
+        age: {2026: 35}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_has_community_spouse: {2026-07: false}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false}
+        medicaid_category: {2026: PREGNANT}
+      ky_sr_hi_inc_preg_a:
+        # P2 #4 (migrated from sim_r41_4): high-income ($100k) pregnant shared-room spouse without MAGI enrollment -> UNMODELED.
+        age: {2026: 35}
+        is_ssi_aged_blind_disabled: {2026: true}
+        employment_income: {2026: 100_000}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+      ky_sr_hi_inc_preg_b:
+        age: {2026: 32}
+        is_ssi_aged_blind_disabled: {2026: true}
+        is_pregnant: {2026: true}
+        ky_medicaid_ltss_is_month_of_institutional_separation: {2026-07: false}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+      ok_2025_onset_2026_cap_pass:
+        # P2 #6 (us-ok:medicaid-ltss-onset-year-csra-cap): $400k 2025 snapshot + $162k combined in 2026 passes 2026 federal cap ($164,660) vs OAC 317:35-19-21 ($159,920).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 400_000}
+        medicaid_ltss_individual_countable_resources: {2026-07: 2_000}
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: {2026-07: 160_000}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000}
+    tax_units:
+      tu1: {members: [ky_shared_tu_linked_p1, ky_shared_tu_unlinked_p2, ky_shared_tu_child]}
+      tu2a: {members: [ky_own_child_other_tu_parent]}
+      tu2b: {members: [ky_own_child_other_tu_kid]}
+      tu3: {members: [ky_jul_only_preg_mo_jun_pass]}
+      tu4: {members: [ok_age64_oct65_pass]}
+      tu5: {members: [ky_age64_oct65_pass]}
+      tu6: {members: [ar_age64_oct65_pass]}
+      tu7: {members: [ok_age65_mar64_fail]}
+      tu8: {members: [ky_age65_mar64_fail]}
+      tu9: {members: [ar_age65_mar64_fail]}
+      tu10: {members: [ky_sr_magi_true_app, ky_sr_magi_true_sp]}
+      tu11: {members: [ky_sr_cat_preg_app, ky_sr_cat_preg_sp]}
+      tu12: {members: [ky_sr_hi_inc_preg_a, ky_sr_hi_inc_preg_b]}
+      tu13: {members: [ok_2025_onset_2026_cap_pass]}
+    marital_units:
+      m1: {members: [ky_shared_tu_linked_p1, ky_shared_tu_unlinked_p2]}
+      m1c: {members: [ky_shared_tu_child]}
+      m2a: {members: [ky_own_child_other_tu_parent]}
+      m2b: {members: [ky_own_child_other_tu_kid]}
+      m3: {members: [ky_jul_only_preg_mo_jun_pass]}
+      m4: {members: [ok_age64_oct65_pass]}
+      m5: {members: [ky_age64_oct65_pass]}
+      m6: {members: [ar_age64_oct65_pass]}
+      m7: {members: [ok_age65_mar64_fail]}
+      m8: {members: [ky_age65_mar64_fail]}
+      m9: {members: [ar_age65_mar64_fail]}
+      m10:
+        members: [ky_sr_magi_true_app, ky_sr_magi_true_sp]
+        ky_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: {2026-07: true}
+      m11:
+        members: [ky_sr_cat_preg_app, ky_sr_cat_preg_sp]
+        ky_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: {2026-07: true}
+      m12:
+        members: [ky_sr_hi_inc_preg_a, ky_sr_hi_inc_preg_b]
+        ky_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: {2026-07: true}
+      m13: {members: [ok_2025_onset_2026_cap_pass]}
+    households:
+      h1: {members: [ky_shared_tu_linked_p1, ky_shared_tu_unlinked_p2, ky_shared_tu_child], state_code: {2026: KY}}
+      h2: {members: [ky_own_child_other_tu_parent, ky_own_child_other_tu_kid], state_code: {2026: KY}}
+      h3: {members: [ky_jul_only_preg_mo_jun_pass], state_code: {2026: KY}}
+      h4: {members: [ok_age64_oct65_pass, ok_age65_mar64_fail, ok_2025_onset_2026_cap_pass], state_code: {2026: OK}}
+      h5: {members: [ky_age64_oct65_pass, ky_age65_mar64_fail], state_code: {2026: KY}}
+      h6: {members: [ar_age64_oct65_pass, ar_age65_mar64_fail], state_code: {2026: AR}}
+      h7: {members: [ky_sr_magi_true_app, ky_sr_magi_true_sp], state_code: {2026: KY}}
+      h8: {members: [ky_sr_cat_preg_app, ky_sr_cat_preg_sp], state_code: {2026: KY}}
+      h9: {members: [ky_sr_hi_inc_preg_a, ky_sr_hi_inc_preg_b], state_code: {2026: KY}}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-03:
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+      2026-06:
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - SPECIAL_INCOME
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+      2026-07:
+        - SPECIAL_INCOME
+        - SPECIAL_INCOME
+        - UNMODELED
+        - SPECIAL_INCOME
+        - UNMODELED
+        - SPECIAL_INCOME
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - SPECIAL_INCOME
+        - UNMODELED
+        - SPECIAL_INCOME
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - SPECIAL_INCOME
+      2026-10:
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - SPECIAL_INCOME
+        - SPECIAL_INCOME
+        - SPECIAL_INCOME
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+        - UNMODELED
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-03: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+      2026-06: [false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false]
+      2026-07: [true, true, false, true, false, true, false, false, false, false, false, false, true, false, true, false, false, false, true]
+      2026-10: [false, false, false, false, false, false, true, true, true, false, false, false, false, false, false, false, false, false, false]
