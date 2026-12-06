@@ -7,13 +7,22 @@ class ne_aabd_standard_of_need(Variable):
     label = "Nebraska AABD standard of need"
     unit = USD
     definition_period = MONTH
-    defined_for = "ne_aabd_eligible"
+    defined_for = StateCode.NE
     reference = (
+        "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/469%20NAC%203%20%2806-06-2022%29.pdf#page=9",
         "https://dhhs.ne.gov/Documents/469-000-211.pdf",
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ne.pdf#page=2",
     )
 
     def formula(person, period, parameters):
+        return where(
+            person("ne_aabd_eligible", period),
+            ne_aabd_standard_of_need.formula_2022_06_06(person, period, parameters),
+            0,
+        )
+
+    def formula_2022_06_06(person, period, parameters):
+        # The standard is part of the state income test.
         p = parameters(period).gov.states.ne.dhhs.aabd
         living_arrangement = person("ne_aabd_living_arrangement", period)
         LA = living_arrangement.possible_values
