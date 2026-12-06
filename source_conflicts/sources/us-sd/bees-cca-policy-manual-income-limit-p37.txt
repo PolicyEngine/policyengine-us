@@ -1,0 +1,6 @@
+Source: https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf#page=37
+Retrieved: 2026-11-30
+Extraction: pdftotext -layout, PDF page 37 (printed page 30), section 8.2 excerpt.
+Source SHA-256: fcd369bb9f7a86d2793b8ab0108041c086ac5d89f2228155267284dcb8202400
+
+Household gross income must fall below 209% of the Federal Poverty Level for initial eligibility.
