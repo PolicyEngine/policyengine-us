@@ -6121,21 +6121,80 @@ class is_medicaid_ltss_income_eligible(Variable):
                         if md_tbs is not None
                         else False
                     )
-                    if gu_ref_mp:
+                    gu_ref_has_int = False
+                    gu_ref_has_div = False
+                    if gu_ref_mp and md_tbs is not None:
+                        _gu_v = md_tbs.variables.get(
+                            "medicaid_ltss_gross_unearned_income"
+                        )
+                        if _gu_v is not None:
+                            _gu_adds = getattr(_gu_v, "adds", None) or ()
+                            if isinstance(_gu_adds, (list, tuple, set)):
+                                _gu_add_s = {str(x) for x in _gu_adds}
+                                if _gu_add_s & {
+                                    "medicaid_ltss_interest_income",
+                                    "interest_income",
+                                    "taxable_interest_income",
+                                    "tax_exempt_interest_income",
+                                    "ssi_unearned_income",
+                                }:
+                                    gu_ref_has_int = True
+                                if _gu_add_s & {
+                                    "medicaid_ltss_dividend_income",
+                                    "dividend_income",
+                                    "ordinary_dividend_income",
+                                    "ssi_unearned_income",
+                                }:
+                                    gu_ref_has_div = True
+                            _gu_fn = _gu_v.get_formula(mp)
+                            if _gu_fn is not None:
+
+                                def _md_code_str_consts(code_obj):
+                                    out_s = set()
+                                    if code_obj is None:
+                                        return out_s
+                                    for c_item in getattr(code_obj, "co_consts", ()):
+                                        if isinstance(c_item, str):
+                                            out_s.add(c_item)
+                                        elif hasattr(c_item, "co_consts"):
+                                            out_s.update(_md_code_str_consts(c_item))
+                                    return out_s
+
+                                _gu_consts = _md_code_str_consts(
+                                    getattr(_gu_fn, "__code__", None)
+                                )
+                                if _gu_consts & {
+                                    "medicaid_ltss_interest_income",
+                                    "interest_income",
+                                    "taxable_interest_income",
+                                    "tax_exempt_interest_income",
+                                    "ssi_unearned_income",
+                                }:
+                                    gu_ref_has_int = True
+                                if _gu_consts & {
+                                    "medicaid_ltss_dividend_income",
+                                    "dividend_income",
+                                    "ordinary_dividend_income",
+                                    "ssi_unearned_income",
+                                }:
+                                    gu_ref_has_div = True
+                    if gu_ref_mp and not gu_ref_has_int:
                         raw_i = _recover_cents(
                             max_(
                                 person("medicaid_ltss_reported_interest_income", mp), 0
-                            )
-                        )
-                        raw_d = _recover_cents(
-                            max_(
-                                person("medicaid_ltss_reported_dividend_income", mp), 0
                             )
                         )
                     else:
                         raw_i = _recover_cents(
                             max_(person("medicaid_ltss_interest_income", mp), 0)
                         )
+                    if gu_ref_mp and not gu_ref_has_div:
+                        raw_d = _recover_cents(
+                            max_(
+                                person("medicaid_ltss_reported_dividend_income", mp), 0
+                            )
+                        )
+                    else:
                         raw_d = _recover_cents(
                             max_(person("medicaid_ltss_dividend_income", mp), 0)
                         )

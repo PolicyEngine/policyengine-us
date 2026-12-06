@@ -10517,3 +10517,61 @@
       h_md: {members: [md_hosp_span_fail, md_non_hosp_pass], state_code: {2026: MD}}
   output:
     is_medicaid_ltss_income_eligible: [false, true, false, true, false, true]
+
+- name: Batch 10 Round-34 — Maryland independent bank interest (COMAR 10.09.24.07J(26) / MD-09-03 item 5) and federally excluded non-bank bond interest (42 U.S.C. § 1382a(b)(23)) both exclude without double-counting all-bank interest (2026-07).
+  period: 2026-07
+  input:
+    people:
+      md_indep_bank_bond_fail_2670_99:
+        age: {2026: 70}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000}
+        medicaid_ltss_interest_income: {2026-07: 200}
+        medicaid_ltss_countable_interest_and_dividend_income: {2026-07: 100}
+        md_medicaid_ltss_excluded_bank_interest: {2026-07: 100}
+        md_medicaid_ltss_excluded_bank_interest_overlapping_federal_exclusion: {2026-07: 0}
+        medicaid_ltss_cost_of_care: {2026-07: 2_670.99}
+      md_indep_bank_bond_pass_2671_00:
+        age: {2026: 70}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000}
+        medicaid_ltss_interest_income: {2026-07: 200}
+        medicaid_ltss_countable_interest_and_dividend_income: {2026-07: 100}
+        md_medicaid_ltss_excluded_bank_interest: {2026-07: 100}
+        md_medicaid_ltss_excluded_bank_interest_overlapping_federal_exclusion: {2026-07: 0}
+        medicaid_ltss_cost_of_care: {2026-07: 2_671.00}
+      md_all_bank_single_excl_fail_2750:
+        age: {2026: 70}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000}
+        medicaid_ltss_interest_income: {2026-07: 100}
+        medicaid_ltss_countable_interest_and_dividend_income: {2026-07: 0}
+        md_medicaid_ltss_excluded_bank_interest: {2026-07: 100}
+        medicaid_ltss_cost_of_care: {2026-07: 2_750.00}
+      md_all_bank_single_excl_pass_2771:
+        age: {2026: 70}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000}
+        medicaid_ltss_interest_income: {2026-07: 100}
+        medicaid_ltss_countable_interest_and_dividend_income: {2026-07: 0}
+        md_medicaid_ltss_excluded_bank_interest: {2026-07: 100}
+        medicaid_ltss_cost_of_care: {2026-07: 2_771.00}
+    marital_units:
+      m1: {members: [md_indep_bank_bond_fail_2670_99]}
+      m2: {members: [md_indep_bank_bond_pass_2671_00]}
+      m3: {members: [md_all_bank_single_excl_fail_2750]}
+      m4: {members: [md_all_bank_single_excl_pass_2771]}
+    households:
+      h_md:
+        members:
+          - md_indep_bank_bond_fail_2670_99
+          - md_indep_bank_bond_pass_2671_00
+          - md_all_bank_single_excl_fail_2750
+          - md_all_bank_single_excl_pass_2771
+        state_code: {2026: MD}
+  output:
+    is_medicaid_ltss_income_eligible: [false, true, false, true]
