@@ -56,7 +56,7 @@
         # last age inside the 19-64 adult range, and 22,000 / 15,960 =
         # 1.378 FPL < 1.38 (the identical household is ineligible in the
         # TX baseline). Single enrollee: medicaid = IL per capita 10,042.09.
-        medicaid: 10_042.09
+        medicaid: 9_637.95
         is_medicaid_eligible: true
         medicaid_category: 4  # ADULT
         chip: 0.0
@@ -123,7 +123,7 @@
         # 10,460 < 15,960 (IL 1.00 FPL limit), and $5,000 resources pass
         # IL's $17,500 asset limit (they would fail TX's $2,000).
         # Single enrollee: medicaid = IL per capita 10,042.09.
-        medicaid: 10_042.09
+        medicaid: 5_792.14
         is_medicaid_eligible: true
         medicaid_category: 8  # SENIOR_OR_DISABLED
         chip: 0.0

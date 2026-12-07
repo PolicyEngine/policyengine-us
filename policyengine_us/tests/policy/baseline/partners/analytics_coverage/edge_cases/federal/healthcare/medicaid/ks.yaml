@@ -73,7 +73,7 @@
         # (TX baseline limit 0.19 would reject this income).
         # Household avg SLCSP index = (666.12 + 417.00) / 2 = 541.56;
         # 13,184.36 x 666.12 / 541.56 = 16,216.75.
-        medicaid: 16_216.75
+        medicaid: 8_154.75
         is_medicaid_eligible: true
         medicaid_category: 5  # PARENT
         chip: 0.0
@@ -86,7 +86,7 @@
         msp_eligible: false
         # 0.370 FPL < KS young child limit 1.54:
         # 13,184.36 x 417.00 / 541.56 = 10,151.97.
-        medicaid: 10_151.97
+        medicaid: 4_857.83
         is_medicaid_eligible: true
         medicaid_category: 1  # YOUNG_CHILD
         chip: 0.0
@@ -201,7 +201,7 @@
         # The child is unaffected by the parents' deprivation failure:
         # household avg index = (666.12 + 653.02 + 417.00) / 3 = 578.71;
         # 13,184.36 x 417.00 / 578.71 = 9,500.19.
-        medicaid: 9_500.19
+        medicaid: 4_857.83
         is_medicaid_eligible: true
         medicaid_category: 1  # YOUNG_CHILD
         chip: 0.0

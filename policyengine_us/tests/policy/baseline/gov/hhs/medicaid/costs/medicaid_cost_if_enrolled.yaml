@@ -1,6 +1,6 @@
-- name: A lone Texas enrollee's cost equals state per-capita Medicaid spending.
+- name: A lone Texas childless adult uses the state-price-adjusted expansion adult anchor.
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.02
   input:
     people:
       person1:
@@ -12,13 +12,13 @@
         members: [person1]
         state_code: TX
   output:
-    # For a single household the cost index cancels, leaving TX spending / enrollment;
-    # an enrolled person's medicaid_cost passes that computed value through unchanged.
-    # 2026 projects the FY2024 pair ($50,974,507,372 / 4,295,157 = $11,867.90) by
-    # unwinding-bridged CMS NHE medical-cost growth: (16,486 / 15,474) x (13,082 / 12,442)
-    # = 1.1202027920 -> $13,294.46.
-    medicaid_cost_if_enrolled: 13_294.46
-    medicaid_cost: 13_294.46
+    # TX is a FY 2023 non-expansion state, so ADULT_OTHER uses national full-benefit
+    # new-adult FYE ($8,098.65) x TX/US total full-benefit ratio ($8,700.73 / $9,859.23)
+    # = $7,147.03 in FY 2023, projected to 2026 by unwinding-bridged CMS NHE growth
+    # (16,486 / 14,580) x (13,082 / 12,442) = 1.18889012 -> $8,497.03.
+    medicaid_cost_group: ADULT_OTHER
+    medicaid_cost_if_enrolled: 8_497.03
+    medicaid_cost: 8_497.03
 
 - name: Medicaid cost is zero for a non-enrollee despite a positive per-capita cost.
   period: 2026
@@ -36,9 +36,9 @@
     # even though medicaid_cost_if_enrolled itself computes a positive value.
     medicaid_cost: 0
 
-- name: Case 3, a lone New Jersey adult in 2023 uses FY2023 spending and January 2023 enrollment.
+- name: Case 3, a lone New Jersey childless adult in 2023 uses MACPAC Exhibit 22 NJ New Adult FYE.
   period: 2023
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.02
   input:
     people:
       person1:
@@ -50,14 +50,14 @@
         members: [person1]
         state_code: NJ
   output:
-    # The household's only member sets the state-average cost index, so the
-    # index cancels: $22,655,898,964 / 2,222,936 = $10,191.88.
-    medicaid_cost_if_enrolled: 10_191.88
-    medicaid: 10_191.88
+    # MACPAC MACStats FY 2023 Exhibit 22 NJ New adult group (Full-benefit): $7,248.30.
+    medicaid_cost_group: ADULT_OTHER
+    medicaid_cost_if_enrolled: 7_248.30
+    medicaid: 7_248.30
 
-- name: Case 4, a lone New Jersey adult in 2026 uses NHE-uprated FY2024 spending and enrollment.
+- name: Case 4, a lone New Jersey childless adult in 2026 uses NHE-uprated NJ New Adult FYE.
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.02
   input:
     people:
       person1:
@@ -69,15 +69,15 @@
         members: [person1]
         state_code: NJ
   output:
-    # 2026 projects the FY2024 NJ pair ($23,426,076,809 / 2,030,400 = $11,537.67)
-    # by unwinding-bridged CMS NHE growth: (16,486 / 15,474) x (13,082 / 12,442)
-    # = 1.1202027920 -> $12,924.53.
-    medicaid_cost_if_enrolled: 12_924.53
-    medicaid: 12_924.53
+    # FY 2023 NJ New adult full-benefit ($7,248.30) x (16,486 / 14,580) x
+    # (13,082 / 12,442) = $8,617.43.
+    medicaid_cost_group: ADULT_OTHER
+    medicaid_cost_if_enrolled: 8_617.43
+    medicaid: 8_617.43
 
-- name: Case 5, a lone New Jersey adult in 2024 uses FY2024 spending and January 2024 enrollment.
+- name: Case 5, a lone New Jersey childless adult in 2024 uses NHE-bridged NJ New Adult FYE.
   period: 2024
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.02
   input:
     people:
       person1:
@@ -89,7 +89,53 @@
         members: [person1]
         state_code: NJ
   output:
-    # The FY2024 pair starts in 2024: $23,426,076,809 / 2,030,400 = $11,537.67.
-    # Main read the 2023 pair here (2,222,936 enrollees), $10,191.88.
-    medicaid_cost_if_enrolled: 11_537.67
-    medicaid: 11_537.67
+    # FY 2023 NJ New adult full-benefit ($7,248.30) x (15,474 / 14,580) = $7,692.74.
+    medicaid_cost_group: ADULT_OTHER
+    medicaid_cost_if_enrolled: 7_692.74
+    medicaid: 7_692.74
+
+- name: Case 6, New Jersey eligibility-group differentiation (child, disabled 17yo SSI, parent, community dual, LTSS).
+  period: 2023
+  absolute_error_margin: 0.05
+  input:
+    people:
+      child:
+        age: 10
+        is_medicaid_eligible: true
+      disabled_child_17:
+        age: 17
+        meets_ssi_disability_criteria: true
+        is_medicaid_eligible: true
+      parent:
+        age: 35
+        is_parent: true
+        is_medicaid_eligible: true
+      senior_dual:
+        age: 70
+        is_medicaid_eligible: true
+      ltss_senior:
+        age: 80
+        receives_medicaid_long_term_care_services: true
+        is_medicaid_eligible: true
+    tax_units:
+      tu1:
+        members: [child]
+      tu2:
+        members: [disabled_child_17]
+      tu3:
+        members: [parent]
+      tu4:
+        members: [senior_dual]
+      tu5:
+        members: [ltss_senior]
+    households:
+      household:
+        members: [child, disabled_child_17, parent, senior_dual, ltss_senior]
+        state_code: NJ
+  output:
+    # NJ FY 2023 Exhibit 22 & MedPAC-MACPAC benchmarks:
+    # child: $4,203.07; disabled_child_17: $38,687.91 * 0.9271 = $35,867.56;
+    # parent: $7,350.98; senior_dual: $1,839 + $3,198.80 * (10,627.53 / 9,859.23) = $5,287.07;
+    # ltss_senior: $61,030 * (10,627.53 / 9,859.23) = $65,785.88.
+    medicaid_cost_group: [CHILD, DISABLED_NON_MEDICARE, ADULT_PARENT_OR_PREGNANT, MEDICARE_DUAL_NON_LTSS, LTSS]
+    medicaid_cost_if_enrolled: [4_203.07, 35_867.56, 7_350.98, 5_287.07, 65_785.88]

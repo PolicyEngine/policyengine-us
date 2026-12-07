@@ -50,7 +50,7 @@
         msp_eligible: false
         # Expansion state: 22,000 / 15,960 = 1.378 FPL < 1.38 -> ADULT.
         # Single enrollee: medicaid = NC per capita 12,031.85.
-        medicaid: 12_031.85
+        medicaid: 8_797.69
         is_medicaid_eligible: true
         medicaid_category: 4  # ADULT
         chip: 0.0

@@ -148,6 +148,7 @@ GUARDED = sorted(_POPULATION_AGGREGATES)
 
 def test_guard_covers_known_population_formulas():
     assert set(GUARDED) == {
+        "medicaid_slcsp_group_average_cost_index",
         "medicaid_slcsp_state_average_cost_index",
         "medicaid_slcsp_state_denominator",
         "household_income_decile",
@@ -287,6 +288,9 @@ def guarded_simulations():
     stored = Microsimulation(dataset=USMultiYearDataset(datasets=[single]))
     stored.set_input("spm_unit_income_decile", YEAR, np.asarray([3, 8]))
     stored.set_input("medicaid_slcsp_state_denominator", YEAR, np.asarray([2.5, 4.0]))
+    stored.set_input(
+        "medicaid_slcsp_group_average_cost_index", YEAR, np.asarray([150.0, 225.0])
+    )
     _guard(simulation)
     _guard(stored)
     yield simulation, stored
@@ -341,6 +345,12 @@ def test_guarded_variable_with_stored_value_returns_it(guarded_simulations):
     np.testing.assert_array_equal(
         stored.calculate("medicaid_slcsp_state_denominator", YEAR, use_weights=False),
         [2.5, 4.0],
+    )
+    np.testing.assert_array_equal(
+        stored.calculate(
+            "medicaid_slcsp_group_average_cost_index", YEAR, use_weights=False
+        ),
+        [150.0, 225.0],
     )
     _rejects(lambda: stored.calculate("household_income_decile", YEAR))
 

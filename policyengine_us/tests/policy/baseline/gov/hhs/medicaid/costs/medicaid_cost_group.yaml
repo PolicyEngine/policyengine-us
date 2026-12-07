@@ -1,0 +1,118 @@
+- name: Policy-invariant trait precedence across all six Medicaid cost groups.
+  period: 2026
+  input:
+    people:
+      ltss_resident:
+        age: 75
+        is_disabled: true
+        is_in_medicaid_facility: true
+      senior_dual:
+        age: 68
+        is_disabled: true
+      ssdi_dual:
+        age: 45
+        is_disabled: true
+        social_security_disability: 18_000
+        months_receiving_social_security_disability: 30
+      disabled_teen:
+        age: 17
+        meets_ssi_disability_criteria: true
+      blind_adult:
+        age: 40
+        is_blind: true
+      healthy_child:
+        age: 12
+      pregnant_adult:
+        age: 26
+        is_pregnant: true
+      caretaker_parent:
+        age: 35
+      dependent_child:
+        age: 8
+      childless_adult:
+        age: 40
+    tax_units:
+      tu1:
+        members: [ltss_resident]
+      tu2:
+        members: [senior_dual]
+      tu3:
+        members: [ssdi_dual]
+      tu4:
+        members: [disabled_teen]
+      tu5:
+        members: [blind_adult]
+      tu6:
+        members: [healthy_child]
+      tu7:
+        members: [pregnant_adult]
+      tu8:
+        members: [caretaker_parent, dependent_child]
+      tu9:
+        members: [childless_adult]
+    households:
+      household:
+        members:
+          - ltss_resident
+          - senior_dual
+          - ssdi_dual
+          - disabled_teen
+          - blind_adult
+          - healthy_child
+          - pregnant_adult
+          - caretaker_parent
+          - dependent_child
+          - childless_adult
+        state_code: NJ
+  output:
+    medicaid_cost_group:
+      - LTSS
+      - MEDICARE_DUAL_NON_LTSS
+      - MEDICARE_DUAL_NON_LTSS
+      - DISABLED_NON_MEDICARE
+      - DISABLED_NON_MEDICARE
+      - CHILD
+      - ADULT_PARENT_OR_PREGNANT
+      - ADULT_PARENT_OR_PREGNANT
+      - CHILD
+      - ADULT_OTHER
+
+- name: Legal pathway inputs do not alter medicaid_cost_group (#8497).
+  period: 2026
+  input:
+    people:
+      adult_magi:
+        age: 40
+        is_medicaid_eligible: true
+      adult_ssi_pathway:
+        age: 40
+        is_medicaid_eligible: true
+        is_ssi_recipient_for_medicaid: true
+      disabled_magi:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_medicaid_eligible: true
+      disabled_ssi:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_medicaid_eligible: true
+        is_ssi_recipient_for_medicaid: true
+    tax_units:
+      tu1:
+        members: [adult_magi]
+      tu2:
+        members: [adult_ssi_pathway]
+      tu3:
+        members: [disabled_magi]
+      tu4:
+        members: [disabled_ssi]
+    households:
+      household:
+        members: [adult_magi, adult_ssi_pathway, disabled_magi, disabled_ssi]
+        state_code: NC
+  output:
+    medicaid_cost_group:
+      - ADULT_OTHER
+      - ADULT_OTHER
+      - DISABLED_NON_MEDICARE
+      - DISABLED_NON_MEDICARE

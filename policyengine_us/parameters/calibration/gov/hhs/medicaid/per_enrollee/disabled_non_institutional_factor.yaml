@@ -1,0 +1,18 @@
+description: Ratio of Medicaid benefit spending per non-institutionalized disabled enrollee under age 65 to spending per all disabled enrollees under age 65, removing institutional LTSS residents excluded from the civilian non-institutionalized CPS frame.
+metadata:
+  unit: /1
+  label: Non-institutional scaling factor for disabled Medicaid enrollees
+  reference:
+  # MedPAC and MACPAC Data Book: Beneficiaries Dually Eligible for Medicare and
+  # Medicaid (December 2025), Exhibit 16 (CY 2022), file page 38 (printed
+  # page 30), sha256
+  # a76b1cdc5a92462d0965dc98613530e0c6ae0b4410a037a1d42f93c6f0161388.
+  # Among full-benefit FFS non-dually eligible disabled Medicaid beneficiaries
+  # under age 65, 4% use institutional LTSS and account for 11% of total
+  # Medicaid spending. Removing institutionalized beneficiaries from both the
+  # spending numerator and beneficiary denominator yields
+  # (1 - 0.11) / (1 - 0.04) = 89 / 96 = 0.927083..., rounded to 0.9271.
+  - title: Data Book - Beneficiaries Dually Eligible for Medicare and Medicaid (December 2025), Exhibit 16 | MedPAC and MACPAC
+    href: https://www.macpac.gov/wp-content/uploads/2026/10/Dec25_MedPAC_MACPAC_DualsDataBook-WEB508-FINAL.pdf#page=38
+values:
+  2013-01-01: 0.9271

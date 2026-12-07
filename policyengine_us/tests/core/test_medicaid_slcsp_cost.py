@@ -212,12 +212,21 @@ def test_medicaid_cost_if_enrolled_is_not_pathway_dependent():
     assert costs[0] > 0
 
 
-def test_household_medicaid_cost_uses_state_enrollment_denominator():
+def test_household_medicaid_cost_is_isolated_across_households():
+    # In household mode, the normalized within-group SLCSP index is 1.0, so two
+    # separate households in the same state and cost group receive identical
+    # MACPAC state-group per-enrollee values regardless of their SLCSP indices.
     simulation = Simulation(
         situation={
             "people": {
-                "person_1": {"medicaid_slcsp_cost_index": {"2026": 100}},
-                "person_2": {"medicaid_slcsp_cost_index": {"2026": 200}},
+                "person_1": {
+                    "age": {"2026": 35},
+                    "medicaid_slcsp_cost_index": {"2026": 100},
+                },
+                "person_2": {
+                    "age": {"2026": 35},
+                    "medicaid_slcsp_cost_index": {"2026": 200},
+                },
             },
             "tax_units": {
                 "tax_unit_1": {"members": ["person_1"]},
@@ -246,7 +255,7 @@ def test_household_medicaid_cost_uses_state_enrollment_denominator():
 
     costs = simulation.calculate("medicaid_cost_if_enrolled", 2026)
 
-    assert costs[1] == pytest.approx(costs[0] * 2)
+    assert costs[1] == pytest.approx(costs[0])
     assert costs[0] > 0
     assert costs[1] < 50_000
 
@@ -298,17 +307,31 @@ def test_reform_medicaid_denominator_uses_baseline_enrollment():
         simulation.calculate("medicaid_slcsp_state_denominator", 2026),
         [300, 300],
     )
+    np.testing.assert_allclose(
+        simulation.calculate("medicaid_slcsp_group_average_cost_index", 2026),
+        [150, 150],
+    )
 
 
-def test_medicaid_cost_allocation_recovers_state_spending():
-    # The point of the allocation: over a dataset, the weighted sum of
-    # per-enrollee costs in a state must recover that state's total spending.
+def test_medicaid_cost_allocation_recovers_state_group_per_enrollee_anchor():
+    # Over a dataset, within each (state, medicaid_cost_group) cell, the
+    # enrollment-weighted mean of medicaid_cost_if_enrolled recovers that
+    # cell's MACPAC/NHE per-enrollee anchor while allocating relative to SLCSP.
     simulation = Simulation(
         situation={
             "people": {
-                "person_1": {"medicaid_slcsp_cost_index": {"2026": 100}},
-                "person_2": {"medicaid_slcsp_cost_index": {"2026": 200}},
-                "person_3": {"medicaid_slcsp_cost_index": {"2026": 300}},
+                "person_1": {
+                    "age": {"2026": 30},
+                    "medicaid_slcsp_cost_index": {"2026": 100},
+                },
+                "person_2": {
+                    "age": {"2026": 40},
+                    "medicaid_slcsp_cost_index": {"2026": 200},
+                },
+                "person_3": {
+                    "age": {"2026": 50},
+                    "medicaid_slcsp_cost_index": {"2026": 300},
+                },
             },
             "tax_units": {
                 "tax_unit_1": {"members": ["person_1"]},
@@ -348,23 +371,36 @@ def test_medicaid_cost_allocation_recovers_state_spending():
     weight = simulation.calculate("person_weight", 2026)
     enrolled = simulation.calculate("medicaid_enrolled", 2026)
     cost = simulation.calculate("medicaid_cost_if_enrolled", 2026)
-    total_allocated = np.sum(weight * enrolled * cost)
+    weighted_mean = np.sum(weight * enrolled * cost) / np.sum(weight * enrolled)
 
-    spending_tx = simulation.tax_benefit_system.parameters(
+    p = simulation.tax_benefit_system.parameters(
         "2026-01-01"
-    ).calibration.gov.hhs.medicaid.totals.spending.TX
+    ).calibration.gov.hhs.medicaid.per_enrollee
+    # TX is a FY 2023 non-expansion state, so ADULT_OTHER uses the state-total
+    # price-adjusted national new-adult anchor.
+    expected_tx_adult = p.national.new_adult * (p.total.TX / p.national.total)
 
-    assert total_allocated == pytest.approx(spending_tx, rel=1e-6)
+    assert weighted_mean == pytest.approx(expected_tx_adult, rel=1e-6)
+    assert cost[1] == pytest.approx(cost[0] * 2, rel=1e-6)
+    assert cost[2] == pytest.approx(cost[0] * 3, rel=1e-6)
 
 
-def test_medicaid_cost_if_enrolled_is_zero_when_denominator_is_zero():
-    # With no enrollees in the state the over-dataset denominator is 0; the
-    # guard must return 0 rather than NaN/inf.
+def test_medicaid_cost_if_enrolled_falls_back_to_unit_ratio_when_cell_has_no_enrollees():
+    # With no baseline enrollees in the (TX, ADULT_OTHER) cell,
+    # medicaid_slcsp_state_denominator is 0, while medicaid_cost_if_enrolled
+    # falls back cleanly to a relative index of 1.0 (avoiding NaN/inf or $0
+    # for newly eligible reform enrollees) and medicaid_cost stays 0.
     simulation = Simulation(
         situation={
             "people": {
-                "person_1": {"medicaid_slcsp_cost_index": {"2026": 100}},
-                "person_2": {"medicaid_slcsp_cost_index": {"2026": 200}},
+                "person_1": {
+                    "age": {"2026": 30},
+                    "medicaid_slcsp_cost_index": {"2026": 100},
+                },
+                "person_2": {
+                    "age": {"2026": 50},
+                    "medicaid_slcsp_cost_index": {"2026": 200},
+                },
             },
             "tax_units": {
                 "tax_unit_1": {"members": ["person_1"]},
@@ -395,7 +431,16 @@ def test_medicaid_cost_if_enrolled_is_zero_when_denominator_is_zero():
     simulation.set_input("medicaid_enrolled", 2026, [False, False])
 
     denominator = simulation.calculate("medicaid_slcsp_state_denominator", 2026)
-    cost = simulation.calculate("medicaid_cost_if_enrolled", 2026)
+    cost_if_enrolled = simulation.calculate("medicaid_cost_if_enrolled", 2026)
+    cost = simulation.calculate("medicaid_cost", 2026)
+
+    p = simulation.tax_benefit_system.parameters(
+        "2026-01-01"
+    ).calibration.gov.hhs.medicaid.per_enrollee
+    expected_tx_adult = p.national.new_adult * (p.total.TX / p.national.total)
 
     np.testing.assert_allclose(denominator, [0, 0])
+    np.testing.assert_allclose(
+        cost_if_enrolled, [expected_tx_adult, expected_tx_adult], rtol=1e-6
+    )
     np.testing.assert_allclose(cost, [0, 0])

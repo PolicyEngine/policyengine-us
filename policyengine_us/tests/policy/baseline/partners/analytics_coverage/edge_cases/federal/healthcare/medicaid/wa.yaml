@@ -54,7 +54,7 @@
         # alone would be 1.88 FPL and ineligible). The benefit stays at the
         # flat per-capita amount - the loss does not inflate it.
         # Single enrollee: medicaid = WA per capita 12,596.62.
-        medicaid: 12_596.62
+        medicaid: 15_751.17
         is_medicaid_eligible: true
         medicaid_category: 4  # ADULT
         chip: 0.0

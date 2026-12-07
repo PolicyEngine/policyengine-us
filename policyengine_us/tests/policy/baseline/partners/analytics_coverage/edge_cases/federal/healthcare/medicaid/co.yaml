@@ -53,7 +53,7 @@
         # Expansion state: 22,000 / 15,960 = 1.378 FPL < 1.38 -> ADULT
         # (the identical household is ineligible in the TX baseline).
         # Single enrollee: medicaid = CO per capita 11,251.05.
-        medicaid: 11_251.05
+        medicaid: 6_660.88
         is_medicaid_eligible: true
         medicaid_category: 4  # ADULT
         chip: 0.0

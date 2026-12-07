@@ -123,7 +123,7 @@
         # Dollar value = 2026 NHE-uprated TX Medicaid spending (calibration
         # .gov.hhs.medicaid.totals.spending) allocated by the person's SLCSP-age-rated
         # cost index / state denominator (medicaid_cost_if_enrolled) = 13,294.46.
-        medicaid: 13_294.46
+        medicaid: 5_542.52
         is_medicaid_eligible: true
         chip: 0.0
         # Medicare/Medicaid coverage: not PTC-eligible.
@@ -186,7 +186,7 @@
         msp_eligible: false
         # SSI recipient -> categorically Medicaid-eligible (TX 1634 state); same
         # calibration allocation as the aged case (AGED_DISABLED group) = 13,294.46.
-        medicaid: 13_294.46
+        medicaid: 33_015.87
         is_medicaid_eligible: true
         chip: 0.0
         is_aca_ptc_eligible: false
@@ -288,7 +288,7 @@
         # Children at 75.1% FPL are below the TX child Medicaid limits: eligible.
         # Dollar value = 2026 NHE-uprated TX Medicaid spending allocated by the child's
         # SLCSP-based cost index (medicaid_cost_if_enrolled) = 11,448.57 per child.
-        medicaid: 11_448.57
+        medicaid: 5_110.69
         is_medicaid_eligible: true
         chip: 0.0
         is_aca_ptc_eligible: false
@@ -298,7 +298,7 @@
         is_ssi_aged: false
         msp: 0.0
         msp_eligible: false
-        medicaid: 11_448.57
+        medicaid: 5_110.69
         is_medicaid_eligible: true
         chip: 0.0
         is_aca_ptc_eligible: false
