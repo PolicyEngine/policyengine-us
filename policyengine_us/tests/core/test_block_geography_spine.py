@@ -4042,3 +4042,155 @@ def test_us_round32_regressions():
 
     with pytest.raises(GeographyConflictError):
         resolve_block_geoid({"state_code": "AS"})
+
+
+def test_us_round33_regressions():
+    """Round-33 regressions:
+    1. Dataset reconciliation rejects unsupported territory ZIP 96799, float county_fips 60010.0,
+       and conflicting territory+continental pairs (GU + Manhattan ZIP 10001).
+    2. three_digit_zip_code='752' dataset move leaves Manhattan for Texas ($0 NY/NYC tax).
+    3. ZIP-only dataset without prior block (2025 '10001' -> 2026 '75201') resolves NY -> TX
+       and keeps 2026 TX after a 2025 block edit.
+    4. Dataset rejects invalid explicit block_geoid='999999999999999'.
+    5. Carrying a neighboring household's county_fips preserves float county_fips=18097.0
+       so SPM still raises SPMInputError on the float row.
+    6. Military (AA/AE/AP) household to_input_dict() reloads cleanly via Simulation(situation=...).
+    """
+    import numpy as np
+    import pandas as pd
+    from spm_calculator.errors import SPMInputError
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+
+    def _year(y: int, **geo):
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["household"] = frames["household"].assign(household_weight=[1.0], **geo)
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [35.0],
+                "employment_income": [60_000.0],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=y, person=person, **frames)
+
+    nyc_bg = resolve_block_geoid({"zip_code": "10001"}).block_geoid
+
+    # 1. Dataset territory validation (AS ZIP 96799, float 60010.0, GU + Manhattan 10001)
+    for bad_2026 in (
+        {"zip_code": ["96799"]},
+        {"county_fips": [60010.0]},
+        {"state_code": ["GU"], "zip_code": ["10001"]},
+    ):
+        with pytest.raises(GeographyConflictError):
+            Microsimulation(
+                dataset=USMultiYearDataset(
+                    datasets=[
+                        _year(2025, block_geoid=[nyc_bg]),
+                        _year(2026, **bad_2026),
+                    ]
+                )
+            )
+
+    # 2. three_digit_zip_code='752' dataset move leaves Manhattan for Texas
+    ms_zip3 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, block_geoid=[nyc_bg]),
+                _year(2026, three_digit_zip_code=["752"]),
+            ]
+        )
+    )
+    assert ms_zip3.calculate("state_code_str", 2026).tolist() == ["TX"]
+    assert float(ms_zip3.calculate("ny_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+    assert float(ms_zip3.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(
+        0.0
+    )
+
+    # 3. ZIP-only dataset without prior block (2025 '10001' -> 2026 '75201')
+    ms_zonly = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, zip_code=["10001"]),
+                _year(2026, zip_code=["75201"]),
+            ]
+        )
+    )
+    assert ms_zonly.calculate("state_code_str", 2025).tolist() == ["NY"]
+    assert ms_zonly.calculate("state_code_str", 2026).tolist() == ["TX"]
+    assert float(ms_zonly.calculate("state_income_tax", 2026).iloc[0]) == pytest.approx(
+        0.0
+    )
+    ms_zonly.set_input("block_geoid", 2025, np.array([nyc_bg]))
+    assert ms_zonly.calculate("state_code_str", 2026).tolist() == ["TX"]
+    assert float(ms_zonly.calculate("state_income_tax", 2026).iloc[0]) == pytest.approx(
+        0.0
+    )
+
+    # 4. Invalid explicit block_geoid rejected in dataset
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(dataset=_year(2026, block_geoid=["999999999999999"]))
+
+    # 5. Neighboring HH carry preserves float county_fips=18097.0 for SPM rejection
+    def _two_hh_year(y: int, county_fips_vals: list):
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1, 2]}) for u in units}
+        frames["household"] = pd.DataFrame(
+            {
+                "household_id": [1, 2],
+                "household_weight": [1.0, 1.0],
+                "state_fips": [18, 18],
+                "county_fips": pd.Series(county_fips_vals, dtype=object),
+            }
+        )
+        person = pd.DataFrame(
+            {
+                "person_id": [1, 2],
+                "age": [35.0, 40.0],
+                "employment_income": [60_000.0, 50_000.0],
+                **{f"person_{u}_id": [1, 2] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=y, person=person, **frames)
+
+    ms_float_pair = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _two_hh_year(2025, ["18097", "18089"]),
+                _two_hh_year(2026, [18097.0, None]),
+            ]
+        )
+    )
+    assert ms_float_pair.calculate("county_str", 2026).tolist() == [
+        "MARION_COUNTY_IN",
+        "LAKE_COUNTY_IN",
+    ]
+    with pytest.raises(SPMInputError):
+        ms_float_pair.calculate("spm_unit_spm_threshold", 2026)
+
+    # 6. Military (AA/AE/AP) to_input_dict() reloads cleanly
+    for code in ("AA", "AE", "AP"):
+        sim_mil = Simulation(
+            situation={
+                "people": {
+                    "p": {"age": {2026: 35}, "employment_income": {2026: 50_000}}
+                },
+                "families": {"f": {"members": ["p"]}},
+                "marital_units": {"m": {"members": ["p"]}},
+                "tax_units": {"t": {"members": ["p"]}},
+                "spm_units": {"s": {"members": ["p"]}},
+                "households": {"h": {"members": ["p"], "state_name": {2026: code}}},
+            }
+        )
+        reloaded_mil = Simulation(situation=sim_mil.to_input_dict())
+        assert (
+            str(reloaded_mil.calculate("state_code", 2026).decode_to_str()[0]) == code
+        )
+        assert float(reloaded_mil.calculate("income_tax", 2026)[0]) == pytest.approx(
+            3_820.0, abs=1.0
+        )
+        assert float(
+            reloaded_mil.calculate("state_income_tax", 2026)[0]
+        ) == pytest.approx(0.0)
