@@ -13,19 +13,28 @@ from policyengine_us.tools.geography.county_helpers import (
 )
 
 
-def latest_readable_county(simulation: Simulation):
-    """The county this simulation can read for its latest known period.
+def latest_readable_county(simulation: Simulation, max_period=None):
+    """The latest stored ``county`` INPUT this simulation can read (never a calculated cache).
 
     The holder lists the periods of every array in its storage, whichever
     branch stored them. A branch reused for a later year holds its own values
     for earlier years, which only a read with its branch name finds, so read
     each period as this simulation would (its own value, then its ancestors',
     then the default branch's), latest start first. Returns ``None`` when no
-    known period is readable.
+    stored input period is readable.
     """
+    from policyengine_us.tools.period_branch import _input_keys
+
     holder = simulation.get_holder("county")
+    input_keys = _input_keys(simulation)
+    is_input_fn = getattr(holder, "_is_input", None)
+    visible_branches = simulation._get_visible_branch_names()
     known_periods = sorted(
-        set(holder.get_known_periods()),
+        (
+            kp
+            for kp in set(holder.get_known_periods())
+            if max_period is None or kp.start <= max_period.start
+        ),
         key=lambda known_period: (
             known_period.start,
             known_period.stop,
@@ -34,9 +43,15 @@ def latest_readable_county(simulation: Simulation):
         reverse=True,
     )
     for known_period in known_periods:
-        array = holder.get_array(known_period, simulation.branch_name)
-        if array is not None:
-            return array
+        for branch in visible_branches:
+            array = holder._get_array_from_storage(known_period, branch)
+            if array is None:
+                continue
+            if ("county", branch, known_period) in input_keys and (
+                is_input_fn is None or is_input_fn(known_period, branch)
+            ):
+                return array
+            break
     return None
 
 
@@ -51,12 +66,14 @@ class county(Variable):
     def formula(household, period, parameters):
         simulation: Simulation = household.simulation
 
-        # When running over a dataset, use stored county data if available
-        # (geographic variables like county are time-invariant for households)
+        # When running over a legacy dataset without block_geoid, use stored
+        # county INPUT data if available (never calculated caches).
         if simulation.is_over_dataset:
-            stored_county = latest_readable_county(simulation)
-            if stored_county is not None:
-                return stored_county
+            block_arr = np.asarray(household("block_geoid", period)).astype(str)
+            if not np.any(np.char.strip(block_arr) != ""):
+                stored_county = latest_readable_county(simulation, max_period=period)
+                if stored_county is not None:
+                    return stored_county
 
         raw_fips_arr = np.asarray(household("county_fips", period)).astype(str)
         state_fips_arr = np.asarray(household("state_fips", period), dtype=np.int64)

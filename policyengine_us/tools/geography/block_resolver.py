@@ -990,7 +990,12 @@ def reconcile_dataset_geography(simulation) -> None:
         return
     bg_holder = simulation.get_holder("block_geoid")
     bg_periods = list(bg_holder.get_known_periods())
-    if not bg_periods:
+    cf_periods_early = (
+        list(simulation.get_holder("county_fips").get_known_periods())
+        if "county_fips" in simulation.tax_benefit_system.variables
+        else []
+    )
+    if not bg_periods and len(cf_periods_early) < 2:
         return
 
     # Reject synthetic unsupported-territory block_geoid prefixes (e.g. AS '60...').
@@ -1031,6 +1036,18 @@ def reconcile_dataset_geography(simulation) -> None:
 
     n_hh = simulation.household.count
     prev_bg_by_hh: list[str] = [""] * n_hh
+    prev_sf_by_hh: list[int] = [0] * n_hh
+    prev_cf_by_hh: list[str] = [""] * n_hh
+    sf_holder = (
+        simulation.get_holder("state_fips")
+        if "state_fips" in simulation.tax_benefit_system.variables
+        else None
+    )
+    cf_holder = (
+        simulation.get_holder("county_fips")
+        if "county_fips" in simulation.tax_benefit_system.variables
+        else None
+    )
     inferred_slots: dict[str, set[int]] = dict(
         getattr(simulation, "_inferred_geo_slots", None) or {}
     )
@@ -1044,20 +1061,107 @@ def reconcile_dataset_geography(simulation) -> None:
         else:
             cur_bg_strs = [""] * n_hh
 
+        sf_arr = sf_holder.get_array(p) if sf_holder is not None else None
+        explicit_sf: list[int | None] = [None] * n_hh
+        if sf_arr is not None:
+            for i, v in enumerate(np.asarray(sf_arr).tolist()[:n_hh]):
+                try:
+                    iv = int(v)
+                    if iv > 0:
+                        explicit_sf[i] = iv
+                except (TypeError, ValueError):
+                    pass
+
+        cf_arr = cf_holder.get_array(p) if cf_holder is not None else None
+        explicit_cf_raw: list[str] = [""] * n_hh
+        if cf_arr is not None:
+            for i, v in enumerate(np.asarray(cf_arr).tolist()[:n_hh]):
+                if v is not None:
+                    s = (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
+                    if s and s not in ("0", "000", "00000", "nan", "None"):
+                        explicit_cf_raw[i] = s
+
         y_str = _period_to_year_str(p) or str(p)
         effective_bg = list(cur_bg_strs)
         carried_any = False
         for i in range(n_hh):
             if not effective_bg[i] and prev_bg_by_hh[i]:
-                effective_bg[i] = prev_bg_by_hh[i]
-                inferred_slots.setdefault(y_str, set()).add(i)
-                carried_any = True
+                cf_s = explicit_cf_raw[i]
+                cf_sf = (
+                    int(cf_s[:2])
+                    if len(cf_s) == 5 and cf_s.isascii() and cf_s.isdigit()
+                    else None
+                )
+                moved_to_territory = (
+                    explicit_sf[i] in OUTLYING_TERRITORY_STATE_FIPS
+                    or cf_sf in OUTLYING_TERRITORY_STATE_FIPS
+                )
+                if moved_to_territory:
+                    prev_bg_by_hh[i] = ""
+                else:
+                    effective_bg[i] = prev_bg_by_hh[i]
+                    inferred_slots.setdefault(y_str, set()).add(i)
+                    carried_any = True
 
         attrs = lookup_blocks(np.array(effective_bg, dtype=str))
         matched = attrs.matched
+
+        # Track state_fips & carry forward legacy county_fips into blank slots of
+        # a stored county_fips array when block_geoid is unanchored and state is unchanged.
+        updated_cf_list: list[str] | None = None
+        cf_carried_any = False
+        if cf_arr is not None:
+            updated_cf_list = [
+                (
+                    ""
+                    if v is None
+                    else (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
+                )
+                for v in np.asarray(cf_arr).tolist()[:n_hh]
+            ]
+
         for i in range(n_hh):
             if matched[i]:
                 prev_bg_by_hh[i] = effective_bg[i]
+                prev_sf_by_hh[i] = int(effective_bg[i][:2])
+                prev_cf_by_hh[i] = effective_bg[i][:5]
+                continue
+            eff_sf_i = (
+                explicit_sf[i] if explicit_sf[i] is not None else prev_sf_by_hh[i]
+            )
+            if eff_sf_i != prev_sf_by_hh[i]:
+                prev_cf_by_hh[i] = ""
+            raw_cf = explicit_cf_raw[i]
+            norm_cf = ""
+            if (
+                len(raw_cf) == 5
+                and raw_cf.isascii()
+                and raw_cf.isdigit()
+                and (eff_sf_i <= 0 or int(raw_cf[:2]) == eff_sf_i)
+            ):
+                norm_cf = raw_cf
+            elif (
+                1 <= len(raw_cf) <= 3
+                and raw_cf.isascii()
+                and raw_cf.isdigit()
+                and int(raw_cf) > 0
+                and 1 <= eff_sf_i <= 99
+            ):
+                norm_cf = f"{eff_sf_i:02d}{int(raw_cf):03d}"
+            if norm_cf:
+                prev_cf_by_hh[i] = norm_cf
+            elif (
+                updated_cf_list is not None
+                and not raw_cf
+                and prev_cf_by_hh[i]
+                and (eff_sf_i <= 0 or int(prev_cf_by_hh[i][:2]) == eff_sf_i)
+            ):
+                updated_cf_list[i] = prev_cf_by_hh[i]
+                cf_carried_any = True
+            prev_sf_by_hh[i] = eff_sf_i
+
+        if cf_carried_any and updated_cf_list is not None:
+            simulation.set_input("county_fips", p, np.array(updated_cf_list, dtype=str))
 
         if not matched.any():
             continue
@@ -1485,11 +1589,7 @@ def prepare_post_init_geography_input(
                 continue
             except GeographyConflictError:
                 pass
-        if (
-            not cur_bg
-            and variable_name != "county_fips"
-            and cur_cf in OUTLYING_TERRITORY_COUNTY_FIPS
-        ):
+        if variable_name != "county_fips" and cur_cf in OUTLYING_TERRITORY_COUNTY_FIPS:
             try:
                 resolved_list.append(
                     resolve_block_geoid({"county_fips": cur_cf, variable_name: v})

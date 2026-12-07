@@ -1837,3 +1837,106 @@ def test_us_round11_legacy_gu_to_ny_carry_prealloc_us_spm_and_flat_null_in_nyc()
         assert float(
             ms_tx.calculate("hud_fair_market_rent", 2026).values[0]
         ) == pytest.approx(13_404.0, abs=10.0)
+
+    # 5. Round-14: MD county cache read-order isolation, 1-2 digit CPS county_fips carry,
+    #    multi-hh partial blank carry, no NY resurrection across TX, GU re-apply & CA->GU move
+    def _mk_md(yr: int, fips: str, cname: str) -> USSingleYearDataset:
+        blk = resolve_block_geoid({"county_fips": fips}).block_geoid
+        return _mk_legacy(
+            yr,
+            {
+                "state_fips": [24],
+                "county_fips": [fips],
+                "county": [cname],
+                "block_geoid": [blk],
+            },
+        )
+
+    for warm in (False, True):
+        ms_md = Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    _mk_md(2025, "24001", "ALLEGANY_COUNTY_MD"),
+                    _mk_md(2026, "24031", "MONTGOMERY_COUNTY_MD"),
+                ]
+            )
+        )
+        if warm:
+            ms_md.calculate("county_str", 2025)
+        assert (
+            str(ms_md.calculate("county_str", 2026).values[0]) == "MONTGOMERY_COUNTY_MD"
+        )
+        assert float(
+            ms_md.calculate("md_flat_rate_county_tax", 2026).values[0]
+        ) == pytest.approx(1_708.80, abs=2.0)
+
+    for short_cf in ("61", 61):
+        ms_short = Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    _mk_legacy(2024, {"state_fips": [66], "county_fips": ["66010"]}),
+                    _mk_legacy(2025, {"state_fips": [36], "county_fips": [short_cf]}),
+                    _mk_legacy(2026, {}),
+                ]
+            )
+        )
+        assert str(ms_short.calculate("county_fips", 2026).values[0]) == "36061"
+
+    ms_ny_tx_ny = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_legacy(2024, {"state_fips": [36], "county_fips": ["36061"]}),
+                _mk_legacy(2025, {"state_fips": [48]}),
+                _mk_legacy(2026, {"state_fips": [36]}),
+            ]
+        )
+    )
+    assert str(ms_ny_tx_ny.calculate("county_fips", 2026).values[0]) == "36001"
+
+    s_gu = Simulation(
+        situation={
+            "people": {"p": {"age": {2025: 35, 2026: 35}}},
+            "tax_units": {"t": {"members": ["p"]}},
+            "families": {"f": {"members": ["p"]}},
+            "spm_units": {"spm": {"members": ["p"]}},
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "bedrooms": {2026: 2},
+                    "state_code": {2025: "CA", 2026: "GU"},
+                    "county_fips": {2026: "66010"},
+                }
+            },
+        }
+    )
+    s_gu.set_input("state_code", 2026, "GU")
+    assert s_gu.calculate("county_fips", 2026).tolist() == ["66010"]
+    assert float(s_gu.calculate("hud_fair_market_rent", 2026)[0]) == 19_068.0
+
+    ms_ca_gu = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_tx_legacy(
+                    2025,
+                    {
+                        "block_geoid": ["060014001001009"],
+                        "state_fips": [6],
+                        "county_fips": ["06001"],
+                    },
+                ),
+                _mk_tx_legacy(
+                    2026,
+                    {
+                        "block_geoid": [""],
+                        "state_fips": [66],
+                        "county_fips": ["66010"],
+                    },
+                ),
+            ]
+        )
+    )
+    assert str(ms_ca_gu.calculate("block_geoid", 2026).values[0]) == ""
+    assert int(ms_ca_gu.calculate("state_fips", 2026).values[0]) == 66
+    assert str(ms_ca_gu.calculate("county_fips", 2026).values[0]) == "66010"
+    assert float(ms_ca_gu.calculate("hud_fair_market_rent", 2026).values[0]) == 19_068.0

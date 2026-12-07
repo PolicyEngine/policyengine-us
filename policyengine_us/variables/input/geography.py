@@ -178,18 +178,34 @@ class county_fips(Variable):
         cur_sf = np.asarray(household("state_fips", period), dtype=np.int64)
         # If block_geoid is empty (outlying territory or legacy dataset without
         # block_geoid), carry forward the most recent prior-period explicit
-        # county_fips matching this period's state_fips (including 3-digit CPS
-        # county codes like "061" paired with matching prior state_fips).
+        # county_fips matching this period's state_fips (including 1-3 digit CPS
+        # county codes like "061"/"61"/61 paired with matching prior state_fips),
+        # stopping for any row whose state_fips changed in an intervening year.
         cf_holder = simulation.get_holder("county_fips")
-        prior_cf_periods = sorted(
-            (kp for kp in cf_holder.get_known_periods() if kp.start < period.start),
+        sf_holder = simulation.get_holder("state_fips")
+        prior_periods = sorted(
+            {
+                kp
+                for kp in (
+                    set(cf_holder.get_known_periods())
+                    | set(sf_holder.get_known_periods())
+                )
+                if kp.start < period.start
+            },
             key=lambda kp: kp.start,
             reverse=True,
         )
-        if prior_cf_periods:
+        if prior_periods:
             cf_is_input_fn = getattr(cf_holder, "_is_input", None)
             blocked_rows: set[int] = set()
-            for kp in prior_cf_periods:
+            for kp in prior_periods:
+                kp_sf = np.asarray(household("state_fips", kp), dtype=np.int64)
+                for idx in np.flatnonzero(missing).tolist():
+                    if idx in blocked_rows:
+                        continue
+                    kp_sf_i = int(kp_sf[idx]) if idx < len(kp_sf) else -1
+                    if kp_sf_i != int(cur_sf[idx]):
+                        blocked_rows.add(idx)
                 cf_arr = None
                 for branch in simulation._get_visible_branch_names():
                     arr = cf_holder._get_array_from_storage(kp, branch)
@@ -202,7 +218,6 @@ class county_fips(Variable):
                     break
                 if cf_arr is None:
                     continue
-                kp_sf = np.asarray(household("state_fips", kp), dtype=np.int64)
                 cf_list = np.asarray(cf_arr).tolist()
                 updated = from_block.tolist()
                 any_set = False
@@ -210,10 +225,6 @@ class county_fips(Variable):
                     if idx in blocked_rows or idx >= len(cf_list):
                         continue
                     sf_i = int(cur_sf[idx])
-                    kp_sf_i = int(kp_sf[idx]) if idx < len(kp_sf) else -1
-                    if kp_sf_i != sf_i:
-                        blocked_rows.add(idx)
-                        continue
                     raw = cf_list[idx]
                     if raw is None:
                         continue
@@ -229,13 +240,13 @@ class county_fips(Variable):
                         updated[idx] = text
                         any_set = True
                     elif (
-                        len(text) == 3
+                        1 <= len(text) <= 3
                         and text.isascii()
                         and text.isdigit()
-                        and text != "000"
+                        and int(text) > 0
                         and 1 <= sf_i <= 99
                     ):
-                        updated[idx] = f"{sf_i:02d}{text}"
+                        updated[idx] = f"{sf_i:02d}{int(text):03d}"
                         any_set = True
                 if any_set:
                     from_block = np.array(updated, dtype=str)
