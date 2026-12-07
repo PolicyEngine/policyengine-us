@@ -1,0 +1,15 @@
+description: The Department of Education counts these taxes as income tax paid (Form 1040 line 24) in the allowances against income under the Student Aid Index formula.
+values:
+  2024-01-01:
+    - income_tax_before_refundable_credits # 1040 line 22, plus the net investment income tax.
+    - self_employment_tax # Schedule 2 line 4.
+    - additional_medicare_tax # Schedule 2 line 11.
+metadata:
+  unit: list
+  period: year
+  label: Pell Grant income tax paid sources
+  reference:
+    - title: 20 U.S.C. 1087oo(c)(1)(A) - Federal income taxes
+      href: https://www.law.cornell.edu/uscode/text/20/1087oo#c_1_A
+    - title: 2026-27 Application and Verification Guide, Chapter 2, Income tax paid
+      href: https://fsapartners.ed.gov/sites/default/files/2026-2027/2026-2027_Federal_Student_Aid_Handbook/_knowledge-center_fsa-handbook_2026-2027_application-and-verification-guide_ch2-filling-out-fafsa-form.pdf#page=27

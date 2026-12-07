@@ -43,32 +43,36 @@
   output:
     pell_grant: 7_395
 
-- name: Pell Grant min eligible
+- name: Pell Grant minimum group with an SAI above the maximum gets the minimum award
   period: 2024
   input:
     pell_grant_eligibility_type: MINIMUM
     pell_grant_sai: 10_000
     cost_of_attending_college: 15_000
   output:
-    pell_grant: 5_000
+    # 20 U.S.C. 1070a(b)(1)(B) needs an SAI below the 7,395 maximum, so (C)
+    # guarantees the 740 minimum award.
+    pell_grant: 740
 
-- name: Pell Grant min eligible with cap
+- name: Pell Grant calculated award is the maximum less the SAI, rounded to $5
   period: 2024
   input:
     pell_grant_eligibility_type: MINIMUM
-    pell_grant_sai: 10_000
+    pell_grant_sai: 3_002
     cost_of_attending_college: 30_000
   output:
-    pell_grant: 7_395
+    # 7,395 - 3,002 = 4,393, rounded to the nearest 5 = 4,395.
+    pell_grant: 4_395
 
-- name: Pell Grant min eligible with floor
+- name: Pell Grant calculated award below the minimum falls back to the guaranteed minimum
   period: 2024
   input:
     pell_grant_eligibility_type: MINIMUM
-    pell_grant_sai: 10_000
-    cost_of_attending_college: 10_739
+    pell_grant_sai: 6_800
+    cost_of_attending_college: 30_000
   output:
-    pell_grant: 0
+    # 7,395 - 6,800 = 595 < 740, so (B) pays nothing and (C) pays 740.
+    pell_grant: 740
 
 - name: Pell Grant max eligible with no cost of attending
   period: 2024
@@ -78,3 +82,129 @@
     cost_of_attending_college: 0
   output:
     pell_grant: 0
+
+- name: Pell Grant calculated award outside the minimum-award income group
+  period: 2024
+  input:
+    pell_grant_eligibility_type: INELIGIBLE
+    pell_grant_sai: 3_000
+    cost_of_attending_college: 30_000
+  output:
+    # 7,395 - 3,000 = 4,395.
+    pell_grant: 4_395
+
+- name: Pell Grant calculated award below the minimum outside the minimum-award income group
+  period: 2024
+  input:
+    pell_grant_eligibility_type: INELIGIBLE
+    pell_grant_sai: 6_800
+    cost_of_attending_college: 30_000
+  output:
+    # 7,395 - 6,800 = 595 < 740, and (C) does not apply.
+    pell_grant: 0
+
+- name: Pell Grant negative SAI counts as zero in the calculated award
+  period: 2024
+  input:
+    pell_grant_eligibility_type: INELIGIBLE
+    pell_grant_sai: -1_500
+    cost_of_attending_college: 30_000
+  output:
+    # 7,395 - max(-1,500, 0) = 7,395.
+    pell_grant: 7_395
+
+- name: Pell Grant calculated award limited to the cost of attendance
+  period: 2024
+  input:
+    pell_grant_eligibility_type: INELIGIBLE
+    pell_grant_sai: 3_000
+    cost_of_attending_college: 2_000
+  output:
+    # min(4,395, 2,000) under 20 U.S.C. 1070a(b)(3).
+    pell_grant: 2_000
+
+- name: Pell Grant high-SAI ineligibility from 2026-27
+  period: 2026
+  input:
+    pell_grant_eligibility_type: MINIMUM
+    pell_grant_sai: 14_790
+    cost_of_attending_college: 30_000
+  output:
+    # 2 x 7,395 = 14,790; an SAI at or above it bars any award, even (C).
+    pell_grant: 0
+
+- name: Pell Grant SAI just below the high-SAI limit keeps the minimum award
+  period: 2026
+  input:
+    pell_grant_eligibility_type: MINIMUM
+    pell_grant_sai: 14_785
+    cost_of_attending_college: 30_000
+  output:
+    pell_grant: 740
+
+- name: Pell Grant high-SAI ineligibility does not apply before 2026-27
+  period: 2025
+  input:
+    pell_grant_eligibility_type: MINIMUM
+    pell_grant_sai: 14_790
+    cost_of_attending_college: 30_000
+  output:
+    pell_grant: 740
+
+- name: Pell Grant from wages through the Student Aid Index, dependent student
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 60_000
+      student:
+        age: 19
+        employment_income: 20_000
+        is_full_time_college_student: true
+        cost_of_attending_college: 12_000
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    spm_units:
+      spm_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    # Parent, head of household: taxable income 60,000 - 23,625 = 36,375;
+    # tax 1,700 + 12% x 19,375 = 4,025, less the 500 credit for other
+    # dependents = 3,525 income tax paid.
+    pell_grant_head_income_tax_paid: 3_525
+    # 60,000 x (1.45% + 6.2%) = 4,590.
+    pell_grant_head_payroll_tax_allowance: 4_590
+    # The parent's own row uses Formula C (Table C3, unmarried, family of 2:
+    # 53,710); the student's row uses Formula A (Table A2, family of 2: 28,530).
+    # Employment expense allowance: min(35% x 60,000, 4,890).
+    pell_grant_head_income_protection_allowance: [53_710, 28_530]
+    pell_grant_head_employment_expense_allowance: [4_890, 4_890]
+    # Student: 3,525 + 4,590 + 28,530 + 4,890 = 41,535.
+    # Parent: 3,525 + 4,590 + 53,710 + 4,890 = 66,715.
+    pell_grant_head_allowances: [66_715, 41_535]
+    # 60,000 - 66,715 = -6,715 and 60,000 - 41,535 = 18,465.
+    pell_grant_head_available_income: [-6_715, 18_465]
+    # Parent: max(22% x -6,715, -1,500) = -1,477.30.
+    # Student: Table A5, 22% x 18,465 = 4,062.30.
+    pell_grant_head_contribution: [-1_477.3, 4_062.3]
+    # Student: 20,000 x (1.45% + 6.2%) = 1,530 payroll tax allowance.
+    pell_grant_dependent_other_allowances: [0, 1_530]
+    # Student: 11,510 income protection allowance + 1,530 = 13,040.
+    # Parent row: 11,510 + 6,715 from negative available income = 18,225.
+    pell_grant_dependent_allowances: [18_225, 13_040]
+    # (20,000 - 13,040) x 50% = 3,480; parent row (0 - 18,225) x 50%.
+    pell_grant_dependent_contribution: [-9_112.5, 3_480]
+    # Student: 4,062.30 + 3,480 = 7,542.30. Parent (Formula C): -1,477.30.
+    pell_grant_sai: [-1_477.3, 7_542.3]
+    # 60,000 / 19,720 (2023 guideline, family of 2) = 304% of poverty:
+    # above 225%, at or below 325% for a single parent.
+    pell_grant_eligibility_type: [MINIMUM, MINIMUM]
+    # SAI 7,542.30 >= 7,395, so (B) pays nothing; (C) pays 740.
+    pell_grant: [0, 740]

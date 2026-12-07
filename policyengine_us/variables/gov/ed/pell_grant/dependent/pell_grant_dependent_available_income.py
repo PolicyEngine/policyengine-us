@@ -13,7 +13,9 @@ class pell_grant_dependent_available_income(Variable):
         "A student claimed as a dependent cannot claim education credits, and "
         "the model has no inputs for taxable college grant and scholarship aid "
         "or Federal Work-Study earnings, so no excludable income is "
-        "subtracted. Before the Student Aid Index applies, it is an input."
+        "subtracted. The model also has no input for the student's foreign "
+        "income exclusion (Formula A line f). Before the Student Aid Index "
+        "applies, it is an input."
     )
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"

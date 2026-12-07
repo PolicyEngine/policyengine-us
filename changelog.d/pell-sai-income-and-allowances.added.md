@@ -1,1 +1,1 @@
-Compute Pell Grant parent, independent-student and dependent-student total income under the Student Aid Index formula.
+Compute Pell Grant total income and allowances (income tax paid, payroll tax, income protection and employment expense allowances) under the Student Aid Index formula, and pay the award under 20 U.S.C. 1070a(b)(1): the maximum less the SAI, the guaranteed minimum award, and the high-SAI limit from 2026-27.

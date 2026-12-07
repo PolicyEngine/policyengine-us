@@ -1,0 +1,18 @@
+description: The Department of Education multiplies the Social Security contribution and benefit base by this factor for a joint return when computing the payroll tax allowance under the Student Aid Index formula.
+values:
+  2024-01-01: 2
+metadata:
+  unit: /1
+  period: year
+  label: Pell Grant payroll tax allowance joint-return OASDI base multiple
+  reference:
+    - title: 20 U.S.C. 1087oo(c) - Parents' available income
+      href: https://www.law.cornell.edu/uscode/text/20/1087oo#c
+    - title: 2024-25 FAFSA Pell Eligibility and SAI Guide, Table A1 Step 2
+      href: https://fsapartners.ed.gov/sites/default/files/2024-01/20242025FAFSAPellEligibilityandSAIGuide.pdf#page=16
+    - title: 2025-26 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Table A1 Step 2
+      href: https://fsapartners.ed.gov/sites/default/files/2024-08/20252026StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=15
+    - title: 2026-27 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Table A1 Step 2
+      href: https://fsapartners.ed.gov/sites/default/files/2025-06/202627StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=15
+    - title: 2027-28 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Table A1 Step 2
+      href: https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=16

@@ -1,0 +1,26 @@
+- name: Case 1, allowances sum income tax, payroll tax, income protection and employment expense.
+  period: 2025
+  input:
+    pell_grant_head_income_tax_paid: 3_525
+    pell_grant_head_payroll_tax_allowance: 4_590
+    pell_grant_head_income_protection_allowance: 28_530
+    pell_grant_head_employment_expense_allowance: 4_890
+  output:
+    pell_grant_head_allowances: 41_535
+
+- name: Case 2, allowances stay an input before the Student Aid Index applies.
+  period: 2023
+  input:
+    pell_grant_head_income_tax_paid: 3_525
+    pell_grant_head_payroll_tax_allowance: 4_590
+  output:
+    pell_grant_head_allowances: 0
+
+- name: Case 3, income tax paid adds self-employment tax and floors at zero.
+  period: 2025
+  input:
+    income_tax_before_refundable_credits: 1_000
+    self_employment_tax: 2_000
+    additional_medicare_tax: 0
+  output:
+    pell_grant_head_income_tax_paid: 3_000

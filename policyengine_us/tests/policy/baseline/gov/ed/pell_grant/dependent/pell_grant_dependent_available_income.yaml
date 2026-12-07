@@ -16,6 +16,9 @@
         dependent_adjusted_gross_income: 8_000
         traditional_ira_deduction: 500
         tax_exempt_interest_income: 200
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
   output:
     # The head is not a dependent student; the student has 8,000 + 500 + 200.
     pell_grant_dependent_available_income: [0, 8_700]
@@ -36,6 +39,9 @@
         is_tax_unit_dependent: true
         dependent_adjusted_gross_income: -2_000
         tax_exempt_pension_income: 500
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
   output:
     # -2,000 + 500
     pell_grant_dependent_available_income: [0, -1_500]
@@ -55,5 +61,8 @@
         is_tax_unit_spouse: false
         is_tax_unit_dependent: true
         dependent_adjusted_gross_income: 8_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
   output:
     pell_grant_dependent_available_income: [0, 0]
