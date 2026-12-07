@@ -865,8 +865,10 @@ metadata:
     - title: BLS | CPI-U, U.S. city average, all items less food and energy, not seasonally adjusted (CUUR0000SA0L1E), monthly values through October 2026
       href: https://data.bls.gov/timeseries/CUUR0000SA0L1E
     - title: CBO | Economic Projections | February 2026
-      # Sheet "2. Calendar Year", row "CPI-U, excluding food and energy",
-      # 1982-84=100. cbo.gov refuses automated downloads; the values match
-      # CBO's data repository, variable core_cpiu in
+      # Sheet "2. Calendar Year", row 55: "CPI-U, excluding food and energy",
+      # 1982-84=100. cbo.gov refuses automated downloads; the copy read is the
+      # Wayback capture of 2026-09-22 (sha256
+      # ae8f4920702fabf8fb3136bc94a42c53466cff5e890dec22396d8dc49dc2f776),
+      # whose values match CBO's data repository, variable core_cpiu in
       # https://github.com/US-CBO/cbo-data/blob/284a95665f9f2f74ed1f482feb629b43fce323da/data/economic/economic_projections/calendar_2026-02.csv
       href: https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx
