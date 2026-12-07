@@ -12,15 +12,19 @@ class medicaid_ltss_mmmna(Variable):
         "Calculates the community spouse minimum monthly maintenance needs "
         "allowance standard for the modeled states. Texas (TX Appendix XXXI; "
         "MEPD J-7200), Georgia (GA DHS Medicaid Policy Manual § 2554 and "
-        "Appendix A1 Chart A1.10), and New Mexico (Approved New Mexico "
+        "Appendix A1 Chart A1.10), New Mexico (Approved New Mexico "
         "Medicaid State Plan Attachment 2.6-A, Page 4b, TN 00-10, approved "
         "Dec. 14, 2000, eff. July 1, 2000, published at State Plan PDF "
         "p. 102, electing the federal maximum permitted under 42 USC "
         "1396r-5(d)(3)(A) and (C) with no superseding CMS-approved SPA; "
         "see us-nm:medicaid-ltss-mmmna-flat-max-vs-shelter-formula for the "
-        "divergent shelter formula in N.M. Admin. Code § 8.200.510.12) pay "
-        "the federal maximum as a flat spousal "
-        "allowance. Delaware, New Jersey (N.J.A.C. 10:71-5.7(c); DMAHS "
+        "divergent shelter formula in N.M. Admin. Code § 8.200.510.12), "
+        "Louisiana (Approved LA State Plan Attachment 2.6-A p. 4b & Manual "
+        "Z-800), and West Virginia (Approved WV State Plan Attachment 2.6-A "
+        "p. 5a, TN 90-8, governing over WV IMM § 24.7.3.A.2 per "
+        "us-wv:medicaid-ltss-mmmna-state-plan-maximum-vs-manual-shelter-formula) "
+        "pay the federal maximum as a flat spousal allowance. "
+        "Delaware, New Jersey (N.J.A.C. 10:71-5.7(c); DMAHS "
         "Medicaid Communication No. 26-05), Florida (Fla. Admin. Code Ann. "
         "R. 65A-1.716(5)(c)2-5), Colorado (10 CCR 2505-10 § 8.100.7.Q), "
         "Ohio (Ohio Admin. Code 5160:1-6-01.1 and 5160:1-6-07(I)(4)), "
@@ -34,10 +38,11 @@ class medicaid_ltss_mmmna(Variable):
         "income), Arizona (A.A.C. R9-28-410(C)(4), following exact "
         "federal arithmetic rather than rounded manual shelter figures), "
         "Tennessee (Tenn. Comp. R. & Regs. 1200-13-20-.08(5)(m)3, "
-        "formerly (l)3), and South Dakota (S.D. Admin. R. 67:46:07:12; "
+        "formerly (l)3), South Dakota (S.D. Admin. R. 67:46:07:12; "
         "federal 42 USC 1396r-5(d)(3)(C) cap of $4,066.50 governs from "
         "January 1, 2026 and is codified in 52 SDR 125 effective July 1, "
-        "2026) "
+        "2026), and Maryland (COMAR 10.09.24.10D(2)(d) & .10-1C(5)-(7), "
+        "following exact federal shelter-formula arithmetic) "
         "use the federal statutory arithmetic (150% FPL minimum and 30% "
         "shelter threshold under 42 USC 1396r-5(d)(3)-(4); Ohio follows the "
         "federal statutory minimum on actual qualifying shelter expenses "
@@ -47,11 +52,13 @@ class medicaid_ltss_mmmna(Variable):
         "shelter expenses above the shelter threshold to the minimum in "
         "effect for the month (adjusted each July 1), capped at the federal "
         "maximum (adjusted each January 1) (DSSM 20910.4 "
-        "through 20910.6; WAC 182-513-1385(3)(a) and (4)). It is a "
-        "post-eligibility spousal protection standard, not an applicant "
-        "income-eligibility deduction, so no eligibility screen reads it; "
-        "the WAC 182-513-1385(3)(b) offset for the community spouse's own "
-        "income belongs to the allocation, which is unmodeled. Texas "
+        "through 20910.6; WAC 182-513-1385(3)(a) and (4)). In most modeled "
+        "states it is a post-eligibility spousal protection standard not read "
+        "by the eligibility screen; Maryland uniquely applies its "
+        "available-income deduction (including CSMA derived from MMMNA under "
+        "COMAR 10.09.24.10D(2)(d), .10D(6), and .10-1C(5)-(7)) during "
+        "institutional income "
+        "eligibility determination. Texas "
         "Appendix XXXI labels this $4,066.50 figure the minimum monthly "
         "maintenance needs allowance, but it equals the federal maximum. "
         "Washington's published minimum and shelter threshold are $2,644 "
@@ -74,6 +81,8 @@ class medicaid_ltss_mmmna(Variable):
         "https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20260101.pdf#page=3",
         "https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20260701.pdf#page=3",
         "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-71-5-7",
+        "https://regs.maryland.gov/us/md/exec/comar/10.09.24.10",
+        "https://regs.maryland.gov/us/md/exec/comar/10.09.24.10-1",
         "https://www.nj.gov/humanservices/dmahs/documents/providers-stakeholders/resources/medicaid/2026/26-05_Community_Spousal_Maintenance_Updates.pdf#page=1",
         "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-716",
         "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
@@ -96,6 +105,7 @@ class medicaid_ltss_mmmna(Variable):
         "https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-for-care-in-nursing-facility.html",
         "https://www.law.cornell.edu/regulations/kentucky/907-KAR-20-035",
         "https://humanservices.arkansas.gov/rules/medical-services-policy-manual/",
+        "https://bms.wv.gov/media/34766/download?inline=#page=3",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -135,12 +145,16 @@ class medicaid_ltss_mmmna(Variable):
             | (state == states.IA)
             | (state == states.NV)
             | (state == states.SC)
-            | (state == states.WY),
+            | (state == states.WY)
+            | (state == states.LA)
+            | (state == states.WV),
             p.federal.mmmna.maximum,
             formula_mmmna,
         )
-        return where(
+        modeled_mmmna = where(
             (pathway != pathways.UNMODELED) & has_community_spouse,
             mmmna,
             0,
         )
+        mmmna_ov = person("medicaid_ltss_mmmna_override", period)
+        return where(mmmna_ov >= 0, mmmna_ov, modeled_mmmna)

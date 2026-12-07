@@ -882,3 +882,40 @@
     medicaid_ltss_mmmna:
       2026-06: [2_850.625, 3_525, 3_725, 4_066.78, 2_850.625]
       2026-07: [2_893.50, 3_606.66, 3_806.66, 4_066.78, 2_893.50]
+
+- name: Case 23, Batch 10 Louisiana and West Virginia flat federal-maximum MMMNA ($4,066.78 in both June and July per LA Attachment 2.6-A p. 4b & Z-800 and WV Approved State Plan Attachment 2.6-A p. 5a, TN 90-8, overriding WV IMM § 24.7.3.A.2) and Maryland exact federal shelter-formula MMMNA ($2,850.625 Jan-Jun -> $2,893.50 Jul-Dec 2026 at $1,000 shelter).
+  input:
+    people:
+      la_shelter:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_shelter_expenses: {2026-06: 1_000, 2026-07: 1_000}
+      wv_shelter:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_shelter_expenses: {2026-06: 1_000, 2026-07: 1_000}
+      md_shelter:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_shelter_expenses: {2026-06: 1_000, 2026-07: 1_000}
+    marital_units:
+      m1: {members: [la_shelter]}
+      m2: {members: [wv_shelter]}
+      m3: {members: [md_shelter]}
+    households:
+      h_la: {members: [la_shelter], state_code: {2026: LA}}
+      h_wv: {members: [wv_shelter], state_code: {2026: WV}}
+      h_md: {members: [md_shelter], state_code: {2026: MD}}
+  output:
+    medicaid_ltss_mmmna:
+      2026-06: [4_066.78, 4_066.78, 2_850.625]
+      2026-07: [4_066.78, 4_066.78, 2_893.50]

@@ -2697,6 +2697,9 @@ class medicaid_ltss_csra(Variable):
         michigan = state == states.MI
         wisconsin = state == states.WI
         rhode_island = state == states.RI
+        louisiana = state == states.LA
+        west_virginia = state == states.WV
+        maryland = state == states.MD
         floor = select(
             [
                 (state == states.TX)
@@ -2717,7 +2720,9 @@ class medicaid_ltss_csra(Variable):
                 | virginia
                 | pennsylvania
                 | michigan
-                | rhode_island,
+                | rhode_island
+                | west_virginia
+                | maryland,
                 state == states.DE,
                 washington,
                 south_carolina,
@@ -2782,6 +2787,15 @@ class medicaid_ltss_csra(Variable):
         ri_pre_1989 = rhode_island & person(
             "ri_medicaid_ltss_first_institutionalized_before_oct_1989", period
         )
+        la_pre_1989 = louisiana & person(
+            "la_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        wv_pre_1989 = west_virginia & person(
+            "wv_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        md_pre_1989 = maryland & person(
+            "md_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
         # 8.281.500.15(B)(1)(h) and (3)-(5) NMAC (NM), AHCCCS EPM MA0707 (AZ),
         # and TennCare Resource Assessment § 7.b (TN): an assessed CSRA
         # persists across calendar-year boundaries on continuing cases absent a
@@ -2819,6 +2833,9 @@ class medicaid_ltss_csra(Variable):
             | mi_pre_1989
             | wi_pre_1989
             | ri_pre_1989
+            | la_pre_1989
+            | wv_pre_1989
+            | md_pre_1989
         )
         if np.any(need_first_snapshot):
             _reused_uncached_snap = None
@@ -3054,7 +3071,6 @@ class medicaid_ltss_csra(Variable):
             min_(current_couple_resources, p.federal.csra.maximum),
             where(co_prior_award >= 0, co_prior_award, 0),
         )
-
         start_year = person(
             "wa_medicaid_ltss_most_recent_institutionalization_start_year", period
         )
@@ -3065,6 +3081,7 @@ class medicaid_ltss_csra(Variable):
         # WAC 182-513-1355(2)(a), (3)(a), and (3)(b). Both statutory
         # boundaries are the first day of the month, so year/month suffices.
         nv_prior_award = person("nv_medicaid_ltss_prior_csra_award", period)
+        la_prior_award = person("la_medicaid_ltss_prior_csra_award", period)
         nv_allowance = where(
             ~is_initial & (nv_prior_award >= 0),
             nv_prior_award,
@@ -3089,8 +3106,12 @@ class medicaid_ltss_csra(Variable):
                 | pa_pre_1989
                 | mi_pre_1989
                 | wi_pre_1989
-                | ri_pre_1989,
+                | ri_pre_1989
+                | la_pre_1989
+                | wv_pre_1989
+                | md_pre_1989,
                 florida | georgia | alaska | mississippi | wyoming,
+                louisiana,
                 nevada,
                 colorado,
                 batch4_preserve,
@@ -3100,6 +3121,11 @@ class medicaid_ltss_csra(Variable):
                 p.federal.csra.maximum,
                 0,
                 p.federal.csra.maximum,
+                where(
+                    ~is_initial & (la_prior_award >= 0),
+                    la_prior_award,
+                    p.federal.csra.maximum,
+                ),
                 nv_allowance,
                 colorado_allowance,
                 batch4_allowance,
@@ -3137,6 +3163,9 @@ class medicaid_ltss_csra(Variable):
             | michigan
             | wisconsin
             | rhode_island
+            | louisiana
+            | west_virginia
+            | maryland
         )
         valid_onset = (
             (start_year >= 1)

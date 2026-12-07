@@ -1,0 +1,15 @@
+description: Louisiana sets the monthly Medically Needy Income Eligibility Standard (MNIES) for a single individual residing in an urban parish within an OMB-delineated Metropolitan Statistical Area (CMS-approved SPA LA-23-0002 pp. 8-9; OMB Bulletin No. 23-01 List 2) at this amount.
+values:
+  2026-01-01: 100
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Louisiana Medicaid LTSS urban monthly MNIES
+  reference:
+    - title: CMS-approved Louisiana State Plan Amendment LA-23-0002 (pp. 8-9)
+      href: https://www.medicaid.gov/medicaid/spa/downloads/LA-23-0002.pdf#page=8
+    - title: OMB Bulletin No. 23-01 (List 2 Metropolitan Statistical Areas)
+      href: https://www.whitehouse.gov/wp-content/uploads/2023/07/OMB-Bulletin-23-01.pdf#page=48
+    - title: La. Admin. Code tit. 50, § III-2313 - Medically Needy Program (LTC Spend-Down MNP)
+      href: https://www.law.cornell.edu/regulations/louisiana/La-Admin-Code-tit-50-SS-III-2313

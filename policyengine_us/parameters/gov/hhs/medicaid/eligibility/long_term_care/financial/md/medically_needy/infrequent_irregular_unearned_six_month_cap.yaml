@@ -1,0 +1,12 @@
+description: Maryland maximum infrequent or irregular unearned income excluded over a 6-month medically needy budget period under COMAR 10.09.24.07J(15) and Approved State Plan Amendment MD-09-03 (Supplement 8a to Attachment 2.6-A, p. 6, Item 8).
+values:
+  2008-10-01: 200
+metadata:
+  unit: currency-USD
+  period: month
+  label: Maryland Medicaid LTSS 6-month infrequent or irregular unearned income exclusion cap
+  reference:
+    - title: COMAR 10.09.24.07J(15) — Infrequent or Irregular Unearned Income
+      href: https://regs.maryland.gov/us/md/exec/comar/10.09.24.07
+    - title: Approved Maryland Medicaid State Plan Amendment MD-09-03 (Supplement 8a to Attachment 2.6-A, p. 6, eff. Oct. 1, 2008)
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MD/MD-09-03-Att.pdf#page=2
