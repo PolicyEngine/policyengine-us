@@ -1151,18 +1151,43 @@ def reconcile_dataset_geography(simulation) -> None:
                 for v in np.asarray(cf_arr).tolist()[:n_hh]
             ]
 
+        sf_raw_ints: list[int] | None = None
+        if sf_arr is not None:
+            sf_raw_ints = []
+            for v in np.asarray(sf_arr).tolist()[:n_hh]:
+                try:
+                    sf_raw_ints.append(int(v))
+                except (TypeError, ValueError):
+                    sf_raw_ints.append(0)
+
+        eff_sf_list: list[int] = [6] * n_hh
+        eff_cf_list: list[str] = [""] * n_hh
+        need_territory_sf = False
+        need_territory_cf = False
+
         for i in range(n_hh):
             if matched[i]:
                 prev_bg_by_hh[i] = effective_bg[i]
                 prev_sf_by_hh[i] = int(effective_bg[i][:2])
                 prev_cf_by_hh[i] = effective_bg[i][:5]
+                eff_sf_list[i] = prev_sf_by_hh[i]
+                eff_cf_list[i] = prev_cf_by_hh[i]
                 continue
+            raw_cf = explicit_cf_raw[i]
+            cf_sf_inferred = (
+                int(raw_cf[:2])
+                if len(raw_cf) == 5 and raw_cf.isascii() and raw_cf.isdigit()
+                else None
+            )
             eff_sf_i = (
-                explicit_sf[i] if explicit_sf[i] is not None else prev_sf_by_hh[i]
+                explicit_sf[i]
+                if explicit_sf[i] is not None
+                else (
+                    cf_sf_inferred if cf_sf_inferred is not None else prev_sf_by_hh[i]
+                )
             )
             if eff_sf_i != prev_sf_by_hh[i]:
                 prev_cf_by_hh[i] = ""
-            raw_cf = explicit_cf_raw[i]
             norm_cf = ""
             if (
                 len(raw_cf) == 5
@@ -1190,9 +1215,29 @@ def reconcile_dataset_geography(simulation) -> None:
                 updated_cf_list[i] = prev_cf_by_hh[i]
                 cf_carried_any = True
             prev_sf_by_hh[i] = eff_sf_i
+            eff_sf_list[i] = eff_sf_i if eff_sf_i > 0 else 6
+            eff_cf_list[i] = norm_cf or (
+                prev_cf_by_hh[i]
+                if (
+                    not raw_cf
+                    and prev_cf_by_hh[i]
+                    and (eff_sf_i <= 0 or int(prev_cf_by_hh[i][:2]) == eff_sf_i)
+                )
+                else ""
+            )
+            if eff_sf_i in OUTLYING_TERRITORY_STATE_FIPS:
+                if sf_raw_ints is None or sf_raw_ints[i] != eff_sf_i:
+                    need_territory_sf = True
+                if eff_cf_list[i] and cf_arr is None:
+                    need_territory_cf = True
 
         if cf_carried_any and updated_cf_list is not None:
             simulation.set_input("county_fips", p, np.array(updated_cf_list, dtype=str))
+        elif need_territory_cf and cf_holder is not None:
+            simulation.set_input("county_fips", p, np.array(eff_cf_list, dtype=str))
+
+        if need_territory_sf and sf_holder is not None:
+            simulation.set_input("state_fips", p, np.array(eff_sf_list, dtype=np.int32))
 
         if cleared_territory_bg and bg_arr is None:
             simulation.set_input("block_geoid", p, np.array(effective_bg, dtype=str))
@@ -2184,48 +2229,72 @@ def install_geography_spine_sync() -> None:
                 isolated_tbs.simulation = simulation
                 simulation.tax_benefit_system = isolated_tbs
                 build_tbs = isolated_tbs
+        prev_ready = (
+            getattr(simulation, "_us_geo_post_init_ready", False)
+            if simulation is not None
+            else False
+        )
+        prev_inferred_slots = (
+            getattr(simulation, "_inferred_geo_slots", None)
+            if simulation is not None
+            else None
+        )
         if simulation is not None:
             simulation._us_geo_post_init_ready = False
-        sim = original_build_from_variables(self, build_tbs, call_input, simulation)
-        if getattr(tax_benefit_system, "_us_geography_spine", False):
-            resolve_simulation_geography(
-                sim,
-                default_period=self.default_period,
-                blank_flat_slots=blank_flat_slots or None,
+            if getattr(tax_benefit_system, "_us_geography_spine", False):
+                simulation._inferred_geo_slots = {}
+        try:
+            sim = original_build_from_variables(
+                self, build_tbs, call_input, simulation
             )
-            # Direct SimulationBuilder.build_from_variables builds a CoreSimulation
-            # without SPMSimulationMixin.__init__, so record any non-text county_fips
-            # inputs on a simulation-private SPM provider snapshot (never mutating a
-            # caller-shared tax_benefit_system.spm_forecast_provider).
-            provider = getattr(tax_benefit_system, "spm_forecast_provider", None)
-            if provider is not None and "county_fips" in tax_benefit_system.variables:
-                cf_holder = sim.get_holder("county_fips")
-                non_text_entries = []
-                for kp in dict.fromkeys(cf_holder.get_known_periods()):
-                    cf_arr = cf_holder.get_array(kp, sim.branch_name)
-                    if cf_arr is not None and cf_arr.dtype.kind not in "SU":
-                        non_text_entries.append((kp, cf_arr))
-                if non_text_entries:
-                    # Isolate sim's SPM provider whenever sim shares the caller's
-                    # tax_benefit_system.spm_forecast_provider (covers simulation=None,
-                    # preallocated CoreSimulation, and preallocated country Simulation).
-                    if hasattr(provider, "snapshot"):
-                        from copy import copy as shallow_copy
+            if getattr(tax_benefit_system, "_us_geography_spine", False):
+                resolve_simulation_geography(
+                    sim,
+                    default_period=self.default_period,
+                    blank_flat_slots=blank_flat_slots or None,
+                )
+                # Direct SimulationBuilder.build_from_variables builds a CoreSimulation
+                # without SPMSimulationMixin.__init__, so record any non-text county_fips
+                # inputs on a simulation-private SPM provider snapshot (never mutating a
+                # caller-shared tax_benefit_system.spm_forecast_provider).
+                provider = getattr(tax_benefit_system, "spm_forecast_provider", None)
+                if provider is not None and "county_fips" in tax_benefit_system.variables:
+                    cf_holder = sim.get_holder("county_fips")
+                    non_text_entries = []
+                    for kp in dict.fromkeys(cf_holder.get_known_periods()):
+                        cf_arr = cf_holder.get_array(kp, sim.branch_name)
+                        if cf_arr is not None and cf_arr.dtype.kind not in "SU":
+                            non_text_entries.append((kp, cf_arr))
+                    if non_text_entries:
+                        # Isolate sim's SPM provider whenever sim shares the caller's
+                        # tax_benefit_system.spm_forecast_provider (covers simulation=None,
+                        # preallocated CoreSimulation, and preallocated country Simulation).
+                        if hasattr(provider, "snapshot"):
+                            from copy import copy as shallow_copy
 
-                        isolated_tbs = shallow_copy(sim.tax_benefit_system)
-                        isolated_tbs.spm_forecast_provider = provider.snapshot(
-                            copy_receipts=False
+                            isolated_tbs = shallow_copy(sim.tax_benefit_system)
+                            isolated_tbs.spm_forecast_provider = provider.snapshot(
+                                copy_receipts=False
+                            )
+                            isolated_tbs.simulation = sim
+                            sim.tax_benefit_system = isolated_tbs
+                            sim._spm_provider_isolated = True
+                            target_provider = isolated_tbs.spm_forecast_provider
+                        else:
+                            target_provider = provider
+                        record = getattr(
+                            target_provider, "record_county_input_types", None
                         )
-                        isolated_tbs.simulation = sim
-                        sim.tax_benefit_system = isolated_tbs
-                        target_provider = isolated_tbs.spm_forecast_provider
-                    else:
-                        target_provider = provider
-                    record = getattr(target_provider, "record_county_input_types", None)
-                    if record is not None:
-                        for kp, cf_arr in non_text_entries:
-                            record(int(kp.start.year), cf_arr)
-            sim._us_geo_post_init_ready = True
+                        if record is not None:
+                            for kp, cf_arr in non_text_entries:
+                                record(int(kp.start.year), cf_arr)
+                sim._us_geo_post_init_ready = True
+        except Exception:
+            if simulation is not None:
+                simulation._us_geo_post_init_ready = prev_ready
+                if prev_inferred_slots is not None:
+                    simulation._inferred_geo_slots = prev_inferred_slots
+            raise
         return sim
 
     def wrapped_build_from_entities(
@@ -2257,52 +2326,102 @@ def install_geography_spine_sync() -> None:
                     inferred_slots_out=local_inferred_slots,
                     post_supplied_out=local_post_supplied,
                 )
+        prev_ready = (
+            getattr(simulation, "_us_geo_post_init_ready", False)
+            if simulation is not None
+            else False
+        )
+        prev_inferred_slots = (
+            getattr(simulation, "_inferred_geo_slots", None)
+            if simulation is not None
+            else None
+        )
         if simulation is not None:
             simulation._us_geo_post_init_ready = False
-        sim = original_build_from_entities(
-            self, tax_benefit_system, call_input, simulation
-        )
-        if is_us:
-            if local_inferred_slots is not None:
-                n_hh = sim.household.count
-                if (
-                    proto_hh_count
-                    and proto_hh_count > 0
-                    and n_hh > proto_hh_count
-                    and n_hh % proto_hh_count == 0
-                ):
-                    copies = n_hh // proto_hh_count
-                    sim._inferred_geo_slots = {
-                        k: {c * proto_hh_count + i for c in range(copies) for i in v}
-                        for k, v in local_inferred_slots.items()
-                    }
-                else:
-                    sim._inferred_geo_slots = {
-                        k: set(v) for k, v in local_inferred_slots.items()
-                    }
-            if axis_targets_by_var_year or axis_targets_any_year:
-                resolve_simulation_geography(
-                    sim,
-                    axis_targets_by_var_year=axis_targets_by_var_year or None,
-                    axis_targets_any_year=axis_targets_any_year or None,
-                    proto_hh_count=proto_hh_count,
-                    proto_supplied_var_years=(
-                        local_post_supplied
-                        if local_post_supplied is not None
-                        else (proto_supplied_var_years or None)
-                    ),
-                    default_period=self.default_period,
-                )
-            sim._us_geo_post_init_ready = True
+            if is_us and local_inferred_slots is not None:
+                simulation._inferred_geo_slots = {}
+        try:
+            sim = original_build_from_entities(
+                self, tax_benefit_system, call_input, simulation
+            )
+            if is_us:
+                if local_inferred_slots is not None:
+                    n_hh = sim.household.count
+                    if (
+                        proto_hh_count
+                        and proto_hh_count > 0
+                        and n_hh > proto_hh_count
+                        and n_hh % proto_hh_count == 0
+                    ):
+                        copies = n_hh // proto_hh_count
+                        sim._inferred_geo_slots = {
+                            k: {
+                                c * proto_hh_count + i
+                                for c in range(copies)
+                                for i in v
+                            }
+                            for k, v in local_inferred_slots.items()
+                        }
+                    else:
+                        sim._inferred_geo_slots = {
+                            k: set(v) for k, v in local_inferred_slots.items()
+                        }
+                if axis_targets_by_var_year or axis_targets_any_year:
+                    resolve_simulation_geography(
+                        sim,
+                        axis_targets_by_var_year=axis_targets_by_var_year or None,
+                        axis_targets_any_year=axis_targets_any_year or None,
+                        proto_hh_count=proto_hh_count,
+                        proto_supplied_var_years=(
+                            local_post_supplied
+                            if local_post_supplied is not None
+                            else (proto_supplied_var_years or None)
+                        ),
+                        default_period=self.default_period,
+                    )
+                sim._us_geo_post_init_ready = True
+        except Exception:
+            if simulation is not None:
+                simulation._us_geo_post_init_ready = prev_ready
+                if prev_inferred_slots is not None:
+                    simulation._inferred_geo_slots = prev_inferred_slots
+            raise
         return sim
 
     from policyengine_core.simulations.simulation import Simulation as CoreSimulation
 
     original_core_set_input = CoreSimulation.set_input
 
+    def _record_core_non_text_county_fips(sim, p_obj) -> None:
+        provider = getattr(sim.tax_benefit_system, "spm_forecast_provider", None)
+        if provider is None or "county_fips" not in sim.tax_benefit_system.variables:
+            return
+        cf_holder = sim.get_holder("county_fips")
+        cf_arr = cf_holder.get_array(p_obj, sim.branch_name)
+        if cf_arr is None or cf_arr.dtype.kind in "SU":
+            return
+        target_provider = provider
+        if not getattr(sim, "_spm_provider_isolated", False) and hasattr(
+            provider, "snapshot"
+        ):
+            from copy import copy as shallow_copy
+
+            isolated_tbs = shallow_copy(sim.tax_benefit_system)
+            isolated_tbs.spm_forecast_provider = provider.snapshot(
+                copy_receipts=False
+            )
+            isolated_tbs.simulation = sim
+            sim.tax_benefit_system = isolated_tbs
+            sim._spm_provider_isolated = True
+            target_provider = isolated_tbs.spm_forecast_provider
+        record = getattr(target_provider, "record_county_input_types", None)
+        if record is not None:
+            record(int(p_obj.start.year), cf_arr)
+
     def wrapped_core_set_input(self, variable_name, period, value):
         if (
             getattr(self, "_us_geo_post_init_ready", False)
+            and not getattr(self, "_ltss_init_done", False)
             and getattr(self.tax_benefit_system, "_us_geography_spine", False)
             and not getattr(self, "_syncing_geo_input", False)
             and not getattr(self, "_loading_dataset", False)
@@ -2312,6 +2431,14 @@ def install_geography_spine_sync() -> None:
                 self, variable_name, period, value
             )
             if prepared is not None:
+                if prepared.get("preserve_county_fips"):
+                    store_value = (
+                        np.array(value, dtype=object)
+                        if isinstance(value, (list, tuple))
+                        else value
+                    )
+                    original_core_set_input(self, variable_name, period, store_value)
+                    _record_core_non_text_county_fips(self, prepared["period"])
                 apply_post_init_geography_input(
                     self,
                     lambda vn, p, v: original_core_set_input(self, vn, p, v),

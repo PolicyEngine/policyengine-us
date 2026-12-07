@@ -2040,3 +2040,106 @@ def test_us_round11_legacy_gu_to_ny_carry_prealloc_us_spm_and_flat_null_in_nyc()
         ms_sales.calculate("combined_sales_tax_rate", 2026).values[0]
     ) == pytest.approx(0.08, abs=1e-4)
     assert str(ms_sales.calculate("local_sales_tax_table", 2026).values[0]) == "B"
+
+
+def test_us_round17_core_numeric_county_dataset_territory_alias_and_builder_reuse():
+    from policyengine_core.errors import VariableNotFoundError
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+    from policyengine_us.system import system
+
+    def _build(data, reuse=None):
+        return SimulationBuilder().build_from_dict(system, data, simulation=reuse)
+
+    # 1. Direct CoreSimulation numeric county_fips=66010 preserves Guam county & $15,468 HA
+    renter = {
+        "people": {
+            "p": {
+                "age": {2026: 35},
+                "employment_income": {2026: 12_000},
+                "pre_subsidy_rent": {2026: 24_000},
+            }
+        },
+        "spm_units": {
+            "u": {"members": ["p"], "receives_housing_assistance": {2026: True}}
+        },
+        "households": {
+            "h": {
+                "members": ["p"],
+                "block_geoid": {2026: "481130005021008"},
+                "bedrooms": {2026: 2},
+                "tenant_pays_utilities": {2026: False},
+            }
+        },
+    }
+    for val in (66010, "66010"):
+        sim = _build(renter)
+        sim.set_input("county_fips", 2026, val)
+        assert str(sim.calculate("county_fips", 2026)[0]) == "66010"
+        assert float(sim.calculate("housing_assistance", 2026)[0]) == pytest.approx(
+            15_468.0, abs=1.0
+        )
+
+    # 2. Dataset territory move via aliases (state_code="GU", county="GUAM_GU") keeps Guam in 2026 & 2027
+    def _mk_ds(year, **geo):
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({u + "_id": [1]}) for u in units}
+        frames["spm_unit"]["receives_housing_assistance"] = True
+        frames["household"] = frames["household"].assign(
+            household_weight=1.0, bedrooms=2, tenant_pays_utilities=False, **geo
+        )
+        person = pd.DataFrame(
+            dict(
+                person_id=[1],
+                age=[35.0],
+                employment_income=[12_000.0],
+                pre_subsidy_rent=[24_000.0],
+                **{"person_" + u + "_id": [1] for u in units},
+            )
+        )
+        return USSingleYearDataset(time_period=year, person=person, **frames)
+
+    ms_gu = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_ds(2025, state_fips=[48], block_geoid=["481130005021008"]),
+                _mk_ds(2026, state_code=["GU"], county=["GUAM_GU"]),
+                _mk_ds(2027),
+            ]
+        )
+    )
+    for year in (2026, 2027):
+        assert str(ms_gu.calculate("state_code_str", year).values[0]) == "GU"
+        assert int(ms_gu.calculate("state_fips", year).values[0]) == 66
+        assert str(ms_gu.calculate("county_fips", year).values[0]) == "66010"
+        assert float(
+            ms_gu.calculate("housing_assistance", year).values[0]
+        ) == pytest.approx(15_468.0, abs=1.0)
+
+    # 3. Builder reuse clears stale _inferred_geo_slots so explicit 2026 Manhattan survives 2025 edit
+    data = {
+        "age": {2025: 35, 2026: 36},
+        "employment_income": {2026: 60_000},
+        "block_geoid": {2025: "481130005021008", 2026: "360610001001000"},
+    }
+    sim_reused = _build(data, _build({"age": {2026: 99}}))
+    sim_reused.set_input("state_code", 2025, "CA")
+    assert str(sim_reused.calculate("block_geoid", 2026)[0]) == "360610001001000"
+    assert float(sim_reused.calculate("nyc_income_tax", 2026)[0]) == pytest.approx(
+        1_715.49, abs=1.0
+    )
+
+    # 4. Failed builder reuse restores _us_geo_post_init_ready so later edits still sync
+    sim_fail = _build(
+        {
+            "age": {2026: 35},
+            "employment_income": {2026: 50_000},
+            "block_geoid": {2026: "360610001001000"},
+        }
+    )
+    assert float(sim_fail.calculate("nyc_income_tax", 2026)[0]) > 1_000.0
+    with pytest.raises(VariableNotFoundError):
+        _build({"not_a_real_variable": {2026: 1}}, sim_fail)
+    sim_fail.set_input("state_code", 2026, "CA")
+    assert str(sim_fail.calculate("block_geoid", 2026)[0]).startswith("06")
+    assert float(sim_fail.calculate("nyc_income_tax", 2026)[0]) == 0.0
