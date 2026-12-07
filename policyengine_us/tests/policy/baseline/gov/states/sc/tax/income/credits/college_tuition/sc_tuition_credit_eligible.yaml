@@ -21,3 +21,21 @@
     state_code: NC
   output:
     sc_tuition_credit_eligible: false
+
+- name: Case 4, full-time student with a felony drug conviction is ineligible.
+  period: 2025
+  input:
+    is_full_time_college_student: true
+    has_felony_drug_conviction: true
+    state_code: SC
+  output:
+    sc_tuition_credit_eligible: false
+
+- name: Case 5, full-time student past the first four years of postsecondary education is ineligible.
+  period: 2025
+  input:
+    is_full_time_college_student: true
+    has_completed_first_four_years_of_postsecondary_education: true
+    state_code: SC
+  output:
+    sc_tuition_credit_eligible: false

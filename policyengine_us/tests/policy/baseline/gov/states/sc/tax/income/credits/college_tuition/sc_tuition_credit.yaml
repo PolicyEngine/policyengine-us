@@ -76,6 +76,19 @@
     tax_units:
       tax_unit:
         members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    families:
+      family:
+        members: [person1, person2, person3]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
     households:
       household:
         members: [person1, person2, person3]
@@ -86,3 +99,81 @@
     sc_tuition_credit: [0, 1_500, 750]
     # One I-319 per student, combined on SC1040 line 21: 1,500 + 750 = 2,250.
     sc_refundable_credits: 2_250
+
+- name: Case 8, before 2018 a four-year student is capped at 850.
+  period: 2017
+  input:
+    is_full_time_college_student: true
+    four_year_college_student: true
+    qualified_tuition_expenses: 6_000
+    state_code: SC
+  output:
+    # S.C. Code 12-6-3385(A)(1) before Act No. 40 of 2017:
+    # min(6,000 * 25% = 1,500, 850) = 850.
+    sc_tuition_credit: 850
+
+- name: Case 9, before 2018 a two-year student is capped at 350.
+  period: 2017
+  input:
+    is_full_time_college_student: true
+    four_year_college_student: false
+    qualified_tuition_expenses: 4_000
+    state_code: SC
+  output:
+    # min(4,000 * 25% = 1,000, 350) = 350.
+    sc_tuition_credit: 350
+
+- name: Case 10, before 2018 a four-year student below the cap earns a quarter of tuition.
+  period: 2017
+  input:
+    is_full_time_college_student: true
+    four_year_college_student: true
+    qualified_tuition_expenses: 2_000
+    state_code: SC
+  output:
+    # min(2,000 * 25% = 500, 850) = 500.
+    sc_tuition_credit: 500
+
+- name: Case 11, in 2015 a two-year student below the cap earns a quarter of tuition.
+  period: 2015
+  input:
+    is_full_time_college_student: true
+    four_year_college_student: false
+    qualified_tuition_expenses: 1_000
+    state_code: SC
+  output:
+    # min(1,000 * 25% = 250, 350) = 250.
+    sc_tuition_credit: 250
+
+- name: Case 12, from 2018 a four-year student has the same 1,500 cap.
+  period: 2025
+  input:
+    is_full_time_college_student: true
+    four_year_college_student: true
+    qualified_tuition_expenses: 12_000
+    state_code: SC
+  output:
+    # min(12,000 * 50% = 6,000, 1,500) = 1,500.
+    sc_tuition_credit: 1_500
+
+- name: Case 13, student with a felony drug conviction gets no credit.
+  period: 2025
+  input:
+    is_full_time_college_student: true
+    has_felony_drug_conviction: true
+    qualified_tuition_expenses: 2_000
+    state_code: SC
+  output:
+    # S.C. Code 12-6-3385(B)(3)(e) excludes students convicted of a felony.
+    sc_tuition_credit: 0
+
+- name: Case 14, student past the first four years of postsecondary education gets no credit.
+  period: 2025
+  input:
+    is_full_time_college_student: true
+    has_completed_first_four_years_of_postsecondary_education: true
+    qualified_tuition_expenses: 2_000
+    state_code: SC
+  output:
+    # S.C. Code 12-6-3385(A)(2)(a): no more than four consecutive years.
+    sc_tuition_credit: 0

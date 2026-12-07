@@ -1,5 +1,6 @@
 description: South Carolina provides this share of qualified tuition as the tuition tax credit.
 values:
+  2015-01-01: 0.25
   2018-01-01: 0.5
 
 metadata:
@@ -7,6 +8,10 @@ metadata:
   period: year
   label: South Carolina tuition tax credit rate
   reference:
+    - title: S.C. Code § 12-6-3385(A)(1) (2015 Code of Laws archive)
+      href: https://www.scstatehouse.gov/Archives/CodeofLaws2015/t12c006.php
+    - title: S.C. Code § 12-6-3385(A)(1) (2016 Code of Laws archive)
+      href: https://www.scstatehouse.gov/Archives/CodeofLaws2016/t12c006.php
     - title: S.C. Code § 12-6-3385(A)(1)(a)
       href: https://www.scstatehouse.gov/code/t12c006.php
     - title: South Carolina Act No. 40 of 2017, Section 18
