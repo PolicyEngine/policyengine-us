@@ -1,3 +1,10 @@
+## [2.177.3] - 2026-12-07
+
+### Fixed
+
+- Made Massachusetts LIHEAP income band cutoffs inclusive at the whole dollar starting in FY2026.
+
+
 ## [2.177.2] - 2026-12-07
 
 ### Changed
