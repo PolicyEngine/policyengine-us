@@ -1089,15 +1089,23 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
 
     def set_input(self, variable_name, period, value):
         prepared_geo = None
+        skip_raw_super_set = False
         if getattr(self, "_ltss_init_done", False):
             from policyengine_us.tools.geography.block_resolver import (
+                REDUNDANT_DERIVED_GEOGRAPHY_INPUTS,
                 prepare_post_init_geography_input,
             )
 
             prepared_geo = prepare_post_init_geography_input(
                 self, variable_name, period, value
             )
-        super().set_input(variable_name, period, value)
+            if (
+                prepared_geo is not None
+                and variable_name in REDUNDANT_DERIVED_GEOGRAPHY_INPUTS
+            ):
+                skip_raw_super_set = True
+        if not skip_raw_super_set:
+            super().set_input(variable_name, period, value)
         if getattr(self, "_ltss_init_done", False) or (
             getattr(self, "parent_branch", None) is not None
         ):

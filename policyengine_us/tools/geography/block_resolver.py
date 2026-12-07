@@ -233,27 +233,39 @@ def resolve_situation_geography(
 
     fallback_year = _situation_default_year(situation, default_period)
 
-    all_situation_years: set[str] = set()
-    for entity_key in ("households", "people", "tax_units", "spm_units", "families"):
-        entities = situation.get(entity_key)
-        if not isinstance(entities, dict):
-            continue
-        for entity_data in entities.values():
-            if not isinstance(entity_data, dict):
-                continue
-            for var_name, val in entity_data.items():
-                if var_name == "members" or not isinstance(val, dict):
-                    continue
-                for p_key in val:
-                    y_str = _period_to_year_str(p_key)
-                    if y_str is not None:
-                        all_situation_years.add(y_str)
-    sorted_years = sorted(all_situation_years)
-
+    # Collect ONLY years where at least one household explicitly supplies a
+    # geography constraint. Do NOT include years that only supply non-geography
+    # variables (e.g. employment_income), otherwise a single household's
+    # implicitly carried future year gets frozen as an explicit input and won't
+    # update on post-init set_input edits.
+    explicit_geo_years: set[str] = set()
     for hh_data in households.values():
         if not isinstance(hh_data, dict):
             continue
-        if axis_geo_vars:
+        for k, raw_val in hh_data.items():
+            if k not in GEOGRAPHY_CONSTRAINT_VARIABLES or k in axis_geo_vars:
+                continue
+            if isinstance(raw_val, dict):
+                for p_key in raw_val:
+                    y_str = _period_to_year_str(p_key)
+                    if y_str is not None:
+                        explicit_geo_years.add(y_str)
+    sorted_geo_years = sorted(explicit_geo_years)
+
+    if axis_geo_vars:
+        return situation
+
+    # Pass 1: resolve every household's per-year constraints so cross-household
+    # territory/non-territory interactions in the same year can be aligned.
+    hh_plans: list[dict[str, Any]] = []
+    territory_sf_years: set[str] = set()
+    territory_cf_years: set[str] = set()
+    non_territory_years: set[str] = set()
+    any_scalar_territory = False
+    any_scalar_non_territory = False
+
+    for hh_data in households.values():
+        if not isinstance(hh_data, dict):
             continue
         supplied_geo_keys = [
             k
@@ -261,11 +273,27 @@ def resolve_situation_geography(
             if k in GEOGRAPHY_CONSTRAINT_VARIABLES and k not in axis_geo_vars
         ]
         if not supplied_geo_keys:
-            if sorted_years:
-                default_bg = default_ca_block_geoid()
-                hh_data["block_geoid"] = {y: default_bg for y in sorted_years}
-            elif fallback_year is not None:
-                hh_data["block_geoid"] = {fallback_year: default_ca_block_geoid()}
+            default_bg = default_ca_block_geoid()
+            default_years = (
+                sorted_geo_years
+                if sorted_geo_years
+                else ([fallback_year] if fallback_year is not None else [])
+            )
+            if default_years:
+                non_territory_years.update(default_years)
+                hh_plans.append(
+                    {
+                        "hh_data": hh_data,
+                        "supplied_geo_keys": [],
+                        "resolved_blocks": {y: default_bg for y in default_years},
+                        "resolved_state_fips": {y: 6 for y in default_years},
+                        "resolved_county_fips": {y: "06001" for y in default_years},
+                        "any_territory": False,
+                        "any_territory_county": False,
+                        "all_outlying": False,
+                        "non_text_county_fips_periods": set(),
+                    }
+                )
             continue
 
         period_constraints: dict[str, dict[str, Any]] = {}
@@ -327,36 +355,91 @@ def resolve_situation_geography(
             resolved_county_fips[p_str] = resolved.county_fips
             if resolved.is_outlying_territory:
                 any_territory = True
+                if p_str == "__scalar__":
+                    any_scalar_territory = True
+                else:
+                    territory_sf_years.add(p_str)
                 if resolved.county_fips:
                     any_territory_county = True
+                    if p_str != "__scalar__":
+                        territory_cf_years.add(p_str)
                 resolved_blocks[p_str] = ""
             else:
                 all_outlying = False
+                if p_str == "__scalar__":
+                    any_scalar_non_territory = True
+                else:
+                    non_territory_years.add(p_str)
                 resolved_blocks[p_str] = resolved.block_geoid
 
-        if all_outlying:
+        # Carry forward each household's latest prior-year geography into later
+        # years where ANOTHER household explicitly supplied geography.
+        if "__scalar__" not in resolved_blocks and sorted_geo_years and resolved_blocks:
+            last_bg: str | None = None
+            last_sf: int | None = None
+            last_cf: str | None = None
+            for y in sorted_geo_years:
+                if y in resolved_blocks:
+                    last_bg = resolved_blocks[y]
+                    last_sf = resolved_state_fips.get(y)
+                    last_cf = resolved_county_fips.get(y)
+                elif last_bg is not None:
+                    resolved_blocks[y] = last_bg
+                    if last_sf is not None:
+                        resolved_state_fips[y] = last_sf
+                        if not last_bg:
+                            territory_sf_years.add(y)
+                    if last_cf is not None:
+                        resolved_county_fips[y] = last_cf
+                        if not last_bg and last_cf:
+                            territory_cf_years.add(y)
+                    if last_bg:
+                        non_territory_years.add(y)
+
+        hh_plans.append(
+            {
+                "hh_data": hh_data,
+                "supplied_geo_keys": supplied_geo_keys,
+                "resolved_blocks": resolved_blocks,
+                "resolved_state_fips": resolved_state_fips,
+                "resolved_county_fips": resolved_county_fips,
+                "any_territory": any_territory,
+                "any_territory_county": any_territory_county,
+                "all_outlying": all_outlying,
+                "non_text_county_fips_periods": non_text_county_fips_periods,
+            }
+        )
+
+    # Pass 2: emit aligned block_geoid / state_fips / county_fips across households.
+    for plan in hh_plans:
+        hh_data = plan["hh_data"]
+        supplied_geo_keys = plan["supplied_geo_keys"]
+        resolved_blocks = plan["resolved_blocks"]
+        resolved_state_fips = plan["resolved_state_fips"]
+        resolved_county_fips = plan["resolved_county_fips"]
+        any_territory = plan["any_territory"]
+        any_territory_county = plan["any_territory_county"]
+        all_outlying = plan["all_outlying"]
+        non_text_county_fips_periods = plan["non_text_county_fips_periods"]
+
+        needs_state_fips = any_territory or bool(
+            territory_sf_years & set(resolved_state_fips)
+        )
+        needs_county_fips = any_territory_county or bool(
+            territory_cf_years & set(resolved_county_fips)
+        )
+        needs_block_geoid = (
+            not all_outlying
+            or any_scalar_non_territory
+            or bool(non_territory_years & set(resolved_blocks))
+        )
+
+        if all_outlying and not needs_block_geoid:
             if resolved_state_fips:
                 if "__scalar__" in resolved_state_fips:
                     hh_data["state_fips"] = resolved_state_fips["__scalar__"]
                 else:
-                    existing_sf = hh_data.get("state_fips")
-                    merged_sf = (
-                        {
-                            (_period_to_year_str(k) or str(k)): v
-                            for k, v in existing_sf.items()
-                        }
-                        if isinstance(existing_sf, dict)
-                        else {}
-                    )
-                    merged_sf.update(resolved_state_fips)
-                    if sorted_years and merged_sf:
-                        last_sf: int | None = None
-                        for y in sorted_years:
-                            if y in merged_sf:
-                                last_sf = merged_sf[y]
-                            elif last_sf is not None:
-                                merged_sf[y] = last_sf
-                    hh_data["state_fips"] = merged_sf
+                    hh_data["state_fips"] = resolved_state_fips
             for alias_key in ("state_code", "state_name", "state_code_str"):
                 hh_data.pop(alias_key, None)
             continue
@@ -371,53 +454,30 @@ def resolve_situation_geography(
                     for k, v in existing_blocks.items()
                 }
                 merged_blocks.update(resolved_blocks)
+                hh_data["block_geoid"] = merged_blocks
             else:
-                merged_blocks = dict(resolved_blocks)
-            # Carry forward each household's latest prior-year geography into
-            # later years present in the situation so an unrelated second
-            # household adding a later year never resets this household to "".
-            if sorted_years and merged_blocks:
-                last_bg: str | None = None
-                last_sf: int | None = None
-                last_cf: str | None = None
-                for y in sorted_years:
-                    if y in merged_blocks:
-                        last_bg = merged_blocks[y]
-                        if y in resolved_state_fips:
-                            last_sf = resolved_state_fips[y]
-                        if y in resolved_county_fips:
-                            last_cf = resolved_county_fips[y]
-                    elif last_bg is not None:
-                        merged_blocks[y] = last_bg
-                        if any_territory and last_sf is not None:
-                            resolved_state_fips[y] = last_sf
-                        if any_territory_county and last_cf is not None:
-                            resolved_county_fips[y] = last_cf
-            hh_data["block_geoid"] = merged_blocks
+                hh_data["block_geoid"] = resolved_blocks
 
-        if any_territory:
-            # Mixed 50-state/PR + outlying territory years (e.g. CA -> GU -> NY):
-            # write explicit state_fips for every year alongside empty block_geoid
-            # on territory years so territory years never inherit prior state blocks.
+        if needs_state_fips or any_scalar_territory:
             hh_data["state_fips"] = (
                 resolved_state_fips["__scalar__"]
                 if "__scalar__" in resolved_state_fips
                 else resolved_state_fips
             )
-            if any_territory_county and not non_text_county_fips_periods:
-                hh_data["county_fips"] = (
-                    resolved_county_fips["__scalar__"]
-                    if "__scalar__" in resolved_county_fips
-                    else resolved_county_fips
-                )
+        if needs_county_fips and not non_text_county_fips_periods:
+            hh_data["county_fips"] = (
+                resolved_county_fips["__scalar__"]
+                if "__scalar__" in resolved_county_fips
+                else resolved_county_fips
+            )
 
         for key in supplied_geo_keys:
             if key == "block_geoid":
                 continue
-            if key == "state_fips" and any_territory:
+            if key == "state_fips" and (needs_state_fips or any_scalar_territory):
                 continue
             if key == "county_fips":
-                if not non_text_county_fips_periods and not any_territory_county:
+                if not non_text_county_fips_periods and not needs_county_fips:
                     hh_data.pop(key, None)
                 continue
             if key in REDUNDANT_DERIVED_GEOGRAPHY_INPUTS:
@@ -427,13 +487,32 @@ def resolve_situation_geography(
 
 
 def reconcile_dataset_geography(simulation) -> None:
-    """Ensure valid ``block_geoid`` anchors govern over stale dataset columns.
-
-    When a loaded microdata/synthetic dataset includes ``block_geoid`` alongside
-    stale independently imputed columns (e.g. ``state_code``, ``county``,
-    ``zip_code``), delete or patch those redundant columns for anchored rows so
-    every derived geography variable agrees with ``block_geoid``.
+    """Ensure valid ``block_geoid`` anchors govern over stale dataset columns
+    and reject unsupported territory FIPS (e.g. AS = 60) at dataset load.
     """
+    # Validate state_fips on ALL datasets (even legacy datasets without block_geoid)
+    # so unsupported territories like American Samoa (60) fail at construction.
+    if "state_fips" in simulation.tax_benefit_system.variables:
+        sf_holder_check = simulation.get_holder("state_fips")
+        for p in list(sf_holder_check.get_known_periods()):
+            sf_arr = sf_holder_check.get_array(p)
+            if sf_arr is None:
+                continue
+            unsupported = (
+                OUTLYING_TERRITORY_STATE_FIPS - SUPPORTED_OUTLYING_TERRITORY_STATE_FIPS
+            )
+            for val in np.unique(np.asarray(sf_arr)).tolist():
+                try:
+                    iv = int(val)
+                except (TypeError, ValueError):
+                    continue
+                if iv in unsupported:
+                    raise GeographyConflictError(
+                        f"Unsupported US territory state_fips={iv!r} "
+                        f"({STATE_FIPS_TO_CODE.get(iv)!r}); policyengine-us models "
+                        "the 50 states, DC, PR, GU, MP, and VI."
+                    )
+
     if "block_geoid" not in simulation.tax_benefit_system.variables:
         return
     bg_holder = simulation.get_holder("block_geoid")
@@ -448,6 +527,10 @@ def reconcile_dataset_geography(simulation) -> None:
         for v in GEOGRAPHY_CONSTRAINT_VARIABLES
         if v != "block_geoid" and v in simulation.tax_benefit_system.variables
     ]
+    _, _, idx_to_fips = _county_lookup_tables()
+    fips_to_county_idx: dict[str, int] = {}
+    for c_idx, c_fips in idx_to_fips.items():
+        fips_to_county_idx.setdefault(c_fips, c_idx)
 
     for p in bg_periods:
         bg_arr = bg_holder.get_array(p)
@@ -464,29 +547,36 @@ def reconcile_dataset_geography(simulation) -> None:
                     delete_input_values(holder, p)
             continue
 
-        # Partial batch (mixed anchored + unanchored rows): patch anchored rows
-        # in each loaded derived column while preserving unanchored legacy rows.
+        # Partial batch (mixed anchored + unanchored rows): patch ONLY matched
+        # rows in EVERY loaded derived column (string, int, Enum, boolean) so
+        # unanchored legacy rows keep all of their supplied geography intact!
         bg_strs = [
             (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
             for v in np.asarray(bg_arr).tolist()
         ]
         sf_from_bg = np.array(
             [
-                int(b[:2]) if m and len(b) == 15 and b[:2].isdigit() else 0
+                int(b[:2])
+                if m and len(b) == 15 and b[:2].isascii() and b[:2].isdigit()
+                else 0
                 for b, m in zip(bg_strs, matched.tolist())
             ],
             dtype=np.int32,
         )
         cf_from_bg = np.array(
             [
-                b[:5] if m and len(b) == 15 and b[:5].isdigit() else ""
+                b[:5]
+                if m and len(b) == 15 and b[:5].isascii() and b[:5].isdigit()
+                else ""
                 for b, m in zip(bg_strs, matched.tolist())
             ],
             dtype=str,
         )
         tract_from_bg = np.array(
             [
-                b[:11] if m and len(b) == 15 and b[:11].isdigit() else ""
+                b[:11]
+                if m and len(b) == 15 and b[:11].isascii() and b[:11].isdigit()
+                else ""
                 for b, m in zip(bg_strs, matched.tolist())
             ],
             dtype=str,
@@ -494,6 +584,10 @@ def reconcile_dataset_geography(simulation) -> None:
         zcta_arr = attrs.zcta
         zip3_arr = np.array(
             [z[:3] if len(z) >= 3 else "" for z in zcta_arr.tolist()], dtype=str
+        )
+        state_code_from_bg = np.array(
+            [STATE_FIPS_TO_CODE.get(int(sf), "") for sf in sf_from_bg.tolist()],
+            dtype=str,
         )
         str_overrides = {
             "county_fips": cf_from_bg,
@@ -508,9 +602,8 @@ def reconcile_dataset_geography(simulation) -> None:
             "sldl": attrs.sldl,
             "puma": attrs.puma,
             "school_district": attrs.school_district,
+            "state_code_str": state_code_from_bg,
         }
-        # Reconcile state_fips first (creating it from legacy state_code/name if
-        # needed for unanchored rows) so state-derived formulas work cleanly.
         sf_holder = simulation.get_holder("state_fips")
         if sf_holder.get_array(p) is not None:
             legacy_sf = np.asarray(sf_holder.get_array(p), dtype=np.int32)
@@ -529,7 +622,10 @@ def reconcile_dataset_geography(simulation) -> None:
                 existing_arr = np.asarray(existing)
                 if existing_arr.dtype.kind in ("i", "u"):
                     override_int = np.array(
-                        [int(v) if v and v.isdigit() else 0 for v in override.tolist()],
+                        [
+                            int(v) if v and v.isascii() and v.isdigit() else 0
+                            for v in override.tolist()
+                        ],
                         dtype=existing_arr.dtype,
                     )
                     simulation.set_input(
@@ -546,10 +642,77 @@ def reconcile_dataset_geography(simulation) -> None:
                     simulation.set_input(
                         var_name, p, np.where(matched, override, legacy_str)
                     )
-            else:
-                # Enum / boolean derived columns (state_code, state_name, county,
-                # in_nyc, etc.) re-derive from block_geoid + reconciled state_fips.
-                delete_input_values(holder, p)
+            elif var_name in ("state_code", "state_name"):
+                enum_cls = holder.variable.possible_values
+                legacy_names = (
+                    existing.decode_to_str()
+                    if hasattr(existing, "decode_to_str")
+                    else np.asarray(existing).astype(str)
+                )
+                patched = np.where(matched, state_code_from_bg, legacy_names)
+                simulation.set_input(var_name, p, enum_cls.encode(patched))
+            elif var_name == "county":
+                enum_cls = holder.variable.possible_values
+                legacy_names = (
+                    existing.decode_to_str()
+                    if hasattr(existing, "decode_to_str")
+                    else np.asarray(existing).astype(str)
+                )
+                county_names_bg = np.array(
+                    [
+                        enum_cls._member_names_[fips_to_county_idx.get(cf, 0)]
+                        for cf in cf_from_bg.tolist()
+                    ],
+                    dtype=str,
+                )
+                patched = np.where(matched, county_names_bg, legacy_names)
+                simulation.set_input(var_name, p, enum_cls.encode(patched))
+            elif var_name == "county_str":
+                from policyengine_us.variables.household.demographic.geographic.county.county_enum import (
+                    County,
+                )
+
+                legacy_str = np.array(
+                    [
+                        v.decode("utf-8") if isinstance(v, bytes) else str(v)
+                        for v in np.asarray(existing).tolist()
+                    ],
+                    dtype=str,
+                )
+                county_names_bg = np.array(
+                    [
+                        County._member_names_[fips_to_county_idx.get(cf, 0)]
+                        for cf in cf_from_bg.tolist()
+                    ],
+                    dtype=str,
+                )
+                simulation.set_input(
+                    var_name, p, np.where(matched, county_names_bg, legacy_str)
+                )
+            elif var_name in PLACE_FLAG_CONDITIONS:
+                req_sf, req_pl = PLACE_FLAG_CONDITIONS[var_name]
+                flag_bg = (sf_from_bg == req_sf) & (attrs.place_fips == f"{req_pl:05d}")
+                simulation.set_input(
+                    var_name,
+                    p,
+                    np.where(matched, flag_bg, np.asarray(existing, dtype=bool)),
+                )
+            elif var_name in COUNTY_FLAG_CONDITIONS:
+                req_cf = f"{COUNTY_FLAG_CONDITIONS[var_name]:05d}"
+                flag_bg = cf_from_bg == req_cf
+                simulation.set_input(
+                    var_name,
+                    p,
+                    np.where(matched, flag_bg, np.asarray(existing, dtype=bool)),
+                )
+            elif var_name in STATE_FLAG_CONDITIONS:
+                req_sf = STATE_FLAG_CONDITIONS[var_name]
+                flag_bg = sf_from_bg == req_sf
+                simulation.set_input(
+                    var_name,
+                    p,
+                    np.where(matched, flag_bg, np.asarray(existing, dtype=bool)),
+                )
 
 
 def resolve_simulation_geography(simulation) -> None:
@@ -634,6 +797,14 @@ def resolve_simulation_geography(simulation) -> None:
                 any_non_territory = True
             resolved_results.append(res)
         if not any_non_territory:
+            # Explicitly clear block_geoid for territory-only years so a later
+            # territory year (e.g. 2025 CA -> 2026 VI) never inherits an earlier
+            # state's block_geoid!
+            simulation.set_input(
+                "block_geoid",
+                y_str,
+                np.array([""] * len(resolved_results), dtype=str),
+            )
             has_sf_for_year = any(
                 _period_to_year_str(p) == y_str
                 for p in known_by_var.get("state_fips", ())
@@ -720,8 +891,9 @@ def prepare_post_init_geography_input(
     if len(vals) < n_hh:
         vals = vals + [vals[-1]] * (n_hh - len(vals)) if vals else [""] * n_hh
 
-    # Check existing block_geoid so setting a compatible coarser constraint
-    # (e.g. setting state_code="CA" on an LA household) preserves the existing block.
+    # Check existing block_geoid (and territory county_fips) so setting a
+    # compatible coarser constraint (e.g. state_code="CA" on an LA household,
+    # or state_code="GU" on a Guam 66010 household) preserves the finer anchor.
     existing_blocks: list[str] = [""] * n_hh
     bg_holder = simulation.get_holder("block_geoid")
     bg_candidates = sorted(
@@ -738,13 +910,44 @@ def prepare_post_init_geography_input(
             ]
             break
 
+    existing_county_fips: list[str] = [""] * n_hh
+    cf_holder = simulation.get_holder("county_fips")
+    cf_candidates = sorted(
+        (kp for kp in cf_holder.get_known_periods() if kp.start <= p_obj.start),
+        key=lambda kp: kp.start,
+        reverse=True,
+    )
+    for kp in cf_candidates:
+        cf_arr = cf_holder.get_array(kp, simulation.branch_name)
+        if cf_arr is not None:
+            existing_county_fips = [
+                (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip().zfill(5)
+                if str(v).strip()
+                else ""
+                for v in np.asarray(cf_arr).tolist()[:n_hh]
+            ]
+            break
+
     resolved_list: list[ResolvedGeography] = []
     for idx, v in enumerate(vals[:n_hh]):
         cur_bg = existing_blocks[idx] if idx < len(existing_blocks) else ""
+        cur_cf = existing_county_fips[idx] if idx < len(existing_county_fips) else ""
         if variable_name != "block_geoid" and cur_bg:
             try:
                 resolved_list.append(
                     resolve_block_geoid({"block_geoid": cur_bg, variable_name: v})
+                )
+                continue
+            except GeographyConflictError:
+                pass
+        if (
+            not cur_bg
+            and variable_name != "county_fips"
+            and cur_cf in OUTLYING_TERRITORY_COUNTY_FIPS
+        ):
+            try:
+                resolved_list.append(
+                    resolve_block_geoid({"county_fips": cur_cf, variable_name: v})
                 )
                 continue
             except GeographyConflictError:
@@ -866,6 +1069,34 @@ def install_geography_spine_sync() -> None:
     def wrapped_build_from_variables(
         self, tax_benefit_system, input_dict, simulation=None
     ):
+        if getattr(tax_benefit_system, "_us_geography_spine", False) and isinstance(
+            input_dict, Mapping
+        ):
+            # Pre-validate supplied geography values before Core's Enum.encode
+            # so unsupported values (e.g. state_code="AS" or "¹0001") raise
+            # GeographyConflictError rather than a bare Enum ValueError.
+            for key, raw_val in input_dict.items():
+                if key not in GEOGRAPHY_CONSTRAINT_VARIABLES:
+                    continue
+                if isinstance(raw_val, Mapping):
+                    for p_val in raw_val.values():
+                        vals = (
+                            list(p_val)
+                            if isinstance(p_val, (list, tuple, np.ndarray))
+                            else [p_val]
+                        )
+                        for v in vals:
+                            if v is not None:
+                                resolve_block_geoid({key: v})
+                else:
+                    vals = (
+                        list(raw_val)
+                        if isinstance(raw_val, (list, tuple, np.ndarray))
+                        else [raw_val]
+                    )
+                    for v in vals:
+                        if v is not None:
+                            resolve_block_geoid({key: v})
         sim = original_build_from_variables(
             self, tax_benefit_system, input_dict, simulation
         )

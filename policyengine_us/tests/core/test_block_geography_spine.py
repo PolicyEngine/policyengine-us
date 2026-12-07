@@ -629,3 +629,160 @@ def test_us_round3_territories_branches_multi_household_and_dataset_reconciliati
     msim = Microsimulation(dataset=SyntheticDallasDataset())
     assert float(msim.calculate("state_income_tax", 2025).values[0]) == 0.0
     assert float(msim.calculate("hud_fair_market_rent", 2025).values[0]) == 22_608.0
+
+
+def test_us_round4_carry_mixed_datasets_territories_oxford_and_aliases(tmp_path):
+    from policyengine_core.data import Dataset
+    from policyengine_core.simulations import SimulationBuilder
+    from policyengine_us import Microsimulation
+    from policyengine_us.system import system
+
+    # 1. Implicitly carried 2026 updates when 2025 state is edited NY -> TX
+    sim_carry = Simulation(
+        situation={
+            "people": {
+                "p": {"age": {2025: 30, 2026: 30}, "employment_income": {2026: 60_000}}
+            },
+            "households": {"h": {"members": ["p"], "state_code": {2025: "NY"}}},
+            "families": {"f": {"members": ["p"]}},
+            "tax_units": {"t": {"members": ["p"]}},
+            "spm_units": {"s": {"members": ["p"]}},
+        }
+    )
+    assert float(sim_carry.calculate("state_income_tax", 2026)[0]) > 0.0
+    sim_carry.set_input("state_code", 2025, "TX")
+    assert sim_carry.calculate("state_code_str", 2025)[0] == "TX"
+    assert sim_carry.calculate("state_code_str", 2026)[0] == "TX"
+    assert float(sim_carry.calculate("state_income_tax", 2026)[0]) == 0.0
+
+    # 2. Mixed dataset: unanchored NYC row preserves NYC county/tax/FMR alongside anchored Dallas row
+    class MixedNYCDallasDataset(Dataset):
+        name = "mixed_nyc_dallas_geo_test"
+        label = "Mixed NYC Dallas"
+        data_format = Dataset.TIME_PERIOD_ARRAYS
+        time_period = 2025
+        file_path = tmp_path / "mixed_nyc_dallas.h5"
+
+        def load(self):
+            return {
+                "person_id": {2025: np.array([1, 2])},
+                "person_household_id": {2025: np.array([1, 2])},
+                "person_family_id": {2025: np.array([1, 2])},
+                "person_tax_unit_id": {2025: np.array([1, 2])},
+                "person_spm_unit_id": {2025: np.array([1, 2])},
+                "person_marital_unit_id": {2025: np.array([1, 2])},
+                "household_id": {2025: np.array([1, 2])},
+                "family_id": {2025: np.array([1, 2])},
+                "tax_unit_id": {2025: np.array([1, 2])},
+                "spm_unit_id": {2025: np.array([1, 2])},
+                "marital_unit_id": {2025: np.array([1, 2])},
+                "age": {2025: np.array([30, 30])},
+                "employment_income": {2025: np.array([60_000.0, 60_000.0])},
+                "bedrooms": {2025: np.array([2, 2])},
+                "household_weight": {2025: np.array([1.0, 1.0])},
+                "block_geoid": {2025: np.array(["", "481130005021008"])},
+                "state_fips": {2025: np.array([36, 6], dtype=np.int32)},
+                "county": {2025: np.array(["NEW_YORK_COUNTY_NY", "ALAMEDA_COUNTY_CA"])},
+                "zip_code": {2025: np.array(["10001", "94601"])},
+                "in_nyc": {2025: np.array([True, False])},
+            }
+
+    msim_mixed = Microsimulation(dataset=MixedNYCDallasDataset())
+    assert msim_mixed.calculate("county_fips", 2025).values.tolist() == [
+        "36061",
+        "48113",
+    ]
+    assert msim_mixed.calculate("in_nyc", 2025).values.tolist() == [True, False]
+    assert (
+        float(msim_mixed.calculate("hud_fair_market_rent", 2025).values[0]) == 30_960.0
+    )
+    assert (
+        float(msim_mixed.calculate("hud_fair_market_rent", 2025).values[1]) == 22_608.0
+    )
+
+    # 3a. Mixed 2-household 2025 situation: Chicago ZIP 60601 + Guam county 66010
+    sim_chi_gu = Simulation(
+        situation={
+            "people": {"p0": {"age": {2025: 30}}, "p1": {"age": {2025: 30}}},
+            "households": {
+                "h0": {"members": ["p0"], "zip_code": {2025: "60601"}},
+                "h1": {
+                    "members": ["p1"],
+                    "county_fips": {2025: "66010"},
+                    "bedrooms": {2025: 2},
+                },
+            },
+            "families": {"f0": {"members": ["p0"]}, "f1": {"members": ["p1"]}},
+            "tax_units": {"t0": {"members": ["p0"]}, "t1": {"members": ["p1"]}},
+            "spm_units": {"s0": {"members": ["p0"]}, "s1": {"members": ["p1"]}},
+        }
+    )
+    assert sim_chi_gu.calculate("state_code_str", 2025).tolist() == ["IL", "GU"]
+    assert float(sim_chi_gu.calculate("hud_fair_market_rent", 2025)[1]) == 21_180.0
+
+    # 3b. Flat CA 2025 -> VI 2026 clears Alameda block in 2026
+    flat_ca_vi = SimulationBuilder().build_from_variables(
+        system,
+        {
+            "state_code": {2025: "CA", 2026: "VI"},
+            "age": {2025: 30, 2026: 30},
+            "bedrooms": {2025: 2, 2026: 2},
+        },
+    )
+    assert flat_ca_vi.calculate("state_code_str", 2026)[0] == "VI"
+    assert flat_ca_vi.calculate("block_geoid", 2026)[0] == ""
+    assert flat_ca_vi.calculate("county_fips", 2026)[0] == ""
+
+    # 3c. Post-init reapplying compatible state_code="GU" preserves Guam county 66010 FMR
+    sim_gu_re = Simulation(
+        situation=_single_household(
+            2025, state_code="GU", county_fips="66010", bedrooms=2
+        )
+    )
+    sim_gu_re.set_input("state_code", 2025, "GU")
+    assert sim_gu_re.calculate("county_fips", 2025)[0] == "66010"
+    assert float(sim_gu_re.calculate("hud_fair_market_rent", 2025)[0]) == 21_180.0
+
+    # 3d. Legacy dataset with state_fips=60 (AS) and no block column rejected at construction
+    class LegacyASDataset(Dataset):
+        name = "legacy_as_geo_test"
+        label = "Legacy AS"
+        data_format = Dataset.TIME_PERIOD_ARRAYS
+        time_period = 2025
+        file_path = tmp_path / "legacy_as.h5"
+
+        def load(self):
+            return {
+                "person_id": {2025: np.array([1])},
+                "person_household_id": {2025: np.array([1])},
+                "person_family_id": {2025: np.array([1])},
+                "person_tax_unit_id": {2025: np.array([1])},
+                "person_spm_unit_id": {2025: np.array([1])},
+                "person_marital_unit_id": {2025: np.array([1])},
+                "household_id": {2025: np.array([1])},
+                "family_id": {2025: np.array([1])},
+                "tax_unit_id": {2025: np.array([1])},
+                "spm_unit_id": {2025: np.array([1])},
+                "marital_unit_id": {2025: np.array([1])},
+                "age": {2025: np.array([30])},
+                "household_weight": {2025: np.array([1.0])},
+                "state_fips": {2025: np.array([60], dtype=np.int32)},
+            }
+
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(dataset=LegacyASDataset())
+
+    # 4. Exact CT town-level FMR: Oxford 090093461011001 FY2026 4BR = $34,368 ($2,864/mo)
+    sim_oxford = Simulation(
+        situation=_single_household(2026, block_geoid="090093461011001", bedrooms=4)
+    )
+    assert float(sim_oxford.calculate("hud_fair_market_rent", 2026)[0]) == 34_368.0
+
+    # 5. Flat state_code="AS" raises GeographyConflictError; post-init "California" alias works
+    with pytest.raises(GeographyConflictError):
+        SimulationBuilder().build_from_variables(
+            system, {"age": {2025: 30}, "state_code": {2025: "AS"}}
+        )
+    sim_alias = Simulation(situation=_single_household(2025, state_code="TX"))
+    sim_alias.set_input("state_code", 2025, "California")
+    assert sim_alias.calculate("state_code_str", 2025)[0] == "CA"

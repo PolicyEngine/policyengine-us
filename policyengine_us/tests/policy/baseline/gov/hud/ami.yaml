@@ -12,9 +12,9 @@
   output:
     ami: 140_100
 
-- name: Counties absent from FY2025 use their latest prior HUD income-limit row.
+- name: Legacy Connecticut county FIPS 09001 resolves via Western CT planning region 09190 in FY2025.
   period: 2025
   input:
     county_fips: "09001"
   output:
-    ami: 147_700
+    ami: 148_900

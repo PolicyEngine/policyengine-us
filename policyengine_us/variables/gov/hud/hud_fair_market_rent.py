@@ -3,11 +3,18 @@ from policyengine_us.parameters.gov.hud.fmr import (
     available_fmr_years,
     fair_market_rents,
     nearest_fmr_year,
+    raw_fair_market_rents,
 )
 
 
 EXTRA_BEDROOM_FMR_INCREMENT = 0.15
 FMR_LOOKUP = fair_market_rents.astype({"county_fips": str, "bedrooms": int})
+RAW_AREA_FMR_LOOKUP = raw_fair_market_rents.assign(
+    area10=raw_fair_market_rents["hud_fmr_area_code"].astype(str).str.zfill(10),
+    bedrooms=raw_fair_market_rents["bedrooms"].astype(int),
+)[["area10", "bedrooms", "year", "value"]].drop_duplicates(
+    ["area10", "bedrooms", "year"], keep="last"
+)
 # Alaska's Chugach (02063) and Copper River (02066) Census Areas split from
 # Valdez-Cordova Census Area (02261) in 2019; HUD adopted the split in FY2023.
 HISTORICAL_COUNTY_FIPS_FALLBACK = {
@@ -45,36 +52,66 @@ class hud_fair_market_rent(Variable):
             how="left",
         )
         monthly_fmr = matched["value"].copy()
-        # Same-year Connecticut 2022 planning-region lookup (HUD switched CT
-        # from legacy counties 09001-09015 to planning regions 09110-09190 in
-        # FY2026) before falling back across years.
+        # Same-year Connecticut town-level FMR lookup (HUD switched CT from
+        # legacy counties 09001-09015 to town-level FMR areas keyed by 2022
+        # planning region + COUSUB in FY2026), falling back to planning region.
         missing = monthly_fmr.isna()
         if missing.any() and df.loc[missing, "county_fips"].str.startswith("09").any():
-            from microcosm.geo.countries.us import ct_tract_to_planning_region_map
+            from microcosm.geo.countries.us import (
+                ct_hud_fmr_area_for_block,
+                ct_tract_to_planning_region_map,
+            )
 
-            tract_to_pr = ct_tract_to_planning_region_map()
             blocks = np.asarray(household("block_geoid", period))
-            ct_rows = df.loc[missing, ["row_id", "county_fips", "bedrooms"]].copy()
-            ct_pr_fips = []
-            for row_id in ct_rows["row_id"].to_numpy():
+            ct_town_rows = df.loc[missing, ["row_id", "county_fips", "bedrooms"]].copy()
+            town_areas = []
+            for row_id in ct_town_rows["row_id"].to_numpy():
                 raw_bg = blocks[row_id]
                 bg_str = (
                     raw_bg.decode("utf-8") if isinstance(raw_bg, bytes) else str(raw_bg)
                 ).strip()
-                ct_pr_fips.append(
-                    tract_to_pr.get(bg_str[:11]) if len(bg_str) >= 11 else None
-                )
-            ct_rows["county_fips"] = ct_pr_fips
-            ct_rows = ct_rows.dropna(subset=["county_fips"]).assign(year=year)
-            if not ct_rows.empty:
-                ct_matched = ct_rows.merge(
-                    FMR_LOOKUP,
-                    on=["county_fips", "bedrooms", "year"],
+                town_areas.append(ct_hud_fmr_area_for_block(bg_str))
+            ct_town_rows["area10"] = town_areas
+            ct_town_rows = ct_town_rows.dropna(subset=["area10"]).assign(year=year)
+            if not ct_town_rows.empty:
+                town_matched = ct_town_rows.merge(
+                    RAW_AREA_FMR_LOOKUP,
+                    on=["area10", "bedrooms", "year"],
                     how="left",
                 ).dropna(subset=["value"])
-                monthly_fmr.iloc[ct_matched["row_id"].to_numpy()] = ct_matched[
+                monthly_fmr.iloc[town_matched["row_id"].to_numpy()] = town_matched[
                     "value"
                 ].to_numpy()
+
+            missing = monthly_fmr.isna()
+            if (
+                missing.any()
+                and df.loc[missing, "county_fips"].str.startswith("09").any()
+            ):
+                tract_to_pr = ct_tract_to_planning_region_map()
+                ct_rows = df.loc[missing, ["row_id", "county_fips", "bedrooms"]].copy()
+                ct_pr_fips = []
+                for row_id in ct_rows["row_id"].to_numpy():
+                    raw_bg = blocks[row_id]
+                    bg_str = (
+                        raw_bg.decode("utf-8")
+                        if isinstance(raw_bg, bytes)
+                        else str(raw_bg)
+                    ).strip()
+                    ct_pr_fips.append(
+                        tract_to_pr.get(bg_str[:11]) if len(bg_str) >= 11 else None
+                    )
+                ct_rows["county_fips"] = ct_pr_fips
+                ct_rows = ct_rows.dropna(subset=["county_fips"]).assign(year=year)
+                if not ct_rows.empty:
+                    ct_matched = ct_rows.merge(
+                        FMR_LOOKUP,
+                        on=["county_fips", "bedrooms", "year"],
+                        how="left",
+                    ).dropna(subset=["value"])
+                    monthly_fmr.iloc[ct_matched["row_id"].to_numpy()] = ct_matched[
+                        "value"
+                    ].to_numpy()
         # Same-year historical predecessor county lookup (e.g. Chugach 02063 ->
         # Valdez-Cordova 02261 for FY2022) before falling back across years.
         missing = monthly_fmr.isna()
