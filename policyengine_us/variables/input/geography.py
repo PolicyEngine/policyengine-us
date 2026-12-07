@@ -174,9 +174,12 @@ class county_fips(Variable):
         from policyengine_us.tools.period_branch import _input_keys
 
         simulation = household.simulation
+        input_keys = _input_keys(simulation)
+        cur_sf = np.asarray(household("state_fips", period), dtype=np.int64)
         # If block_geoid is empty (outlying territory or legacy dataset without
         # block_geoid), carry forward the most recent prior-period explicit
-        # county_fips matching this period's state_fips.
+        # county_fips matching this period's state_fips (including 3-digit CPS
+        # county codes like "061" paired with matching prior state_fips).
         cf_holder = simulation.get_holder("county_fips")
         prior_cf_periods = sorted(
             (kp for kp in cf_holder.get_known_periods() if kp.start < period.start),
@@ -184,19 +187,36 @@ class county_fips(Variable):
             reverse=True,
         )
         if prior_cf_periods:
-            cur_sf = np.asarray(household("state_fips", period), dtype=np.int64)
+            cf_is_input_fn = getattr(cf_holder, "_is_input", None)
+            blocked_rows: set[int] = set()
             for kp in prior_cf_periods:
-                cf_arr = cf_holder.get_array(kp, simulation.branch_name)
+                cf_arr = None
+                for branch in simulation._get_visible_branch_names():
+                    arr = cf_holder._get_array_from_storage(kp, branch)
+                    if arr is None:
+                        continue
+                    if ("county_fips", branch, kp) in input_keys and (
+                        cf_is_input_fn is None or cf_is_input_fn(kp, branch)
+                    ):
+                        cf_arr = arr
+                    break
                 if cf_arr is None:
                     continue
+                kp_sf = np.asarray(household("state_fips", kp), dtype=np.int64)
                 cf_list = np.asarray(cf_arr).tolist()
                 updated = from_block.tolist()
                 any_set = False
                 for idx in np.flatnonzero(missing).tolist():
-                    if idx >= len(cf_list) or cf_list[idx] is None:
+                    if idx in blocked_rows or idx >= len(cf_list):
                         continue
                     sf_i = int(cur_sf[idx])
+                    kp_sf_i = int(kp_sf[idx]) if idx < len(kp_sf) else -1
+                    if kp_sf_i != sf_i:
+                        blocked_rows.add(idx)
+                        continue
                     raw = cf_list[idx]
+                    if raw is None:
+                        continue
                     text = (
                         raw.decode("utf-8") if isinstance(raw, bytes) else str(raw)
                     ).strip()
@@ -208,45 +228,69 @@ class county_fips(Variable):
                     ):
                         updated[idx] = text
                         any_set = True
+                    elif (
+                        len(text) == 3
+                        and text.isascii()
+                        and text.isdigit()
+                        and text != "000"
+                        and 1 <= sf_i <= 99
+                    ):
+                        updated[idx] = f"{sf_i:02d}{text}"
+                        any_set = True
                 if any_set:
                     from_block = np.array(updated, dtype=str)
                     missing = from_block == ""
                     if not missing.any():
                         return from_block
         county_holder = simulation.get_holder("county")
-        input_keys = _input_keys(simulation)
         known_periods = county_holder.get_known_periods()
         if known_periods:
-            county_vals = None
-            for branch in simulation._get_visible_branch_names():
-                arr = county_holder._get_array_from_storage(period, branch)
-                if arr is None:
-                    continue
-                is_input_fn = getattr(county_holder, "_is_input", None)
-                if ("county", branch, period) in input_keys and (
-                    is_input_fn is None or is_input_fn(period, branch)
-                ):
-                    county_vals = arr
-                break
-            if county_vals is None and simulation.is_over_dataset:
-                for p in sorted(
-                    set(known_periods),
-                    key=lambda kp: (kp.start, kp.stop, str(kp)),
-                    reverse=True,
-                ):
-                    county_vals = county_holder.get_array(p, simulation.branch_name)
-                    if county_vals is not None:
-                        break
+            is_input_fn = getattr(county_holder, "_is_input", None)
+
+            def _stored_county_input(target_period):
+                for branch in simulation._get_visible_branch_names():
+                    arr = county_holder._get_array_from_storage(target_period, branch)
+                    if arr is None:
+                        continue
+                    if ("county", branch, target_period) in input_keys and (
+                        is_input_fn is None or is_input_fn(target_period, branch)
+                    ):
+                        return arr
+                    break
+                return None
+
+            county_vals = _stored_county_input(period)
             if county_vals is not None:
                 from_county = county_enum_to_fips(np.asarray(county_vals))
                 from_block = where(missing, from_county, from_block)
                 missing = from_block == ""
                 if not missing.any():
                     return from_block
+            elif simulation.is_over_dataset:
+                for p in sorted(
+                    (kp for kp in set(known_periods) if kp.start < period.start),
+                    key=lambda kp: (kp.start, kp.stop, str(kp)),
+                    reverse=True,
+                ):
+                    county_vals = _stored_county_input(p)
+                    if county_vals is None:
+                        continue
+                    from_county = county_enum_to_fips(np.asarray(county_vals))
+                    same_state = np.array(
+                        [
+                            len(cf) == 5 and cf.isdigit() and int(cf[:2]) == int(sf_i)
+                            for cf, sf_i in zip(from_county.tolist(), cur_sf.tolist())
+                        ],
+                        dtype=bool,
+                    )
+                    from_block = where(missing & same_state, from_county, from_block)
+                    missing = from_block == ""
+                    if not missing.any():
+                        return from_block
         # Final deterministic fallback (e.g. legacy datasets storing only
         # state_fips without block_geoid or county_fips): first populated
         # block's county_fips for each state in the 50-state+DC+PR spine.
-        state_fips_arr = np.asarray(household("state_fips", period), dtype=np.int64)
+        state_fips_arr = cur_sf
         fallback = from_block.copy()
         for sf in np.unique(state_fips_arr[missing]).tolist():
             if sf in OUTLYING_TERRITORY_STATE_FIPS or sf <= 0:

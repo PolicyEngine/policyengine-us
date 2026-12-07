@@ -1801,3 +1801,39 @@ def test_us_round11_legacy_gu_to_ny_carry_prealloc_us_spm_and_flat_null_in_nyc()
         assert float(s_nyc.calculate("nyc_income_tax", 2025)[0]) == pytest.approx(
             1_715.49, abs=1.0
         )
+
+    # 4. Round-13: 3-digit CPS county_fips ("061") carries forward to 2026 Manhattan,
+    #    and reading 2024 county_str on a Guam->NY->TX dataset does NOT corrupt 2026 TX county/FMR.
+    ds_cps3 = USMultiYearDataset(
+        datasets=[
+            _mk_legacy(2024, {"state_fips": [66], "county_fips": ["66010"]}),
+            _mk_legacy(2025, {"state_fips": [36], "county_fips": ["061"]}),
+            _mk_legacy(2026, {}),
+        ]
+    )
+    ms_cps3 = Microsimulation(dataset=ds_cps3)
+    assert str(ms_cps3.calculate("county_fips", 2026).values[0]) == "36061"
+    assert float(ms_cps3.calculate("nyc_income_tax", 2026).values[0]) == pytest.approx(
+        1_715.49, abs=5.0
+    )
+
+    def _mk_tx_legacy(year: int, hh_extra: dict) -> USSingleYearDataset:
+        return _mk_legacy(year, {"bedrooms": [2], **hh_extra})
+
+    for warm in (False, True):
+        ms_tx = Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    _mk_tx_legacy(2024, {"state_fips": [66], "county_fips": ["66010"]}),
+                    _mk_tx_legacy(2025, {"state_fips": [36], "county_fips": ["36061"]}),
+                    _mk_tx_legacy(2026, {"state_fips": [48]}),
+                ]
+            )
+        )
+        if warm:
+            ms_tx.calculate("county_str", 2024)
+        assert int(ms_tx.calculate("state_fips", 2026).values[0]) == 48
+        assert str(ms_tx.calculate("county_fips", 2026).values[0]) == "48001"
+        assert float(
+            ms_tx.calculate("hud_fair_market_rent", 2026).values[0]
+        ) == pytest.approx(13_404.0, abs=10.0)
