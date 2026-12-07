@@ -14,15 +14,50 @@ class charitable_deduction_for_non_itemizers(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/170#p",
-        "https://www.irs.gov/newsroom/expanded-tax-benefits-help-individuals-and-businesses-give-to-charity-during-2021-deductions-up-to-600-available-for-cash-donations-by-non-itemizers",
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapB-partVI-sec170.htm",
+        "https://www.irs.gov/pub/irs-prior/i1040gi--2021.pdf#page=32",
+        "https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=165",
     )
 
     def formula(tax_unit, period, parameters):
-        p = parameters(period).gov.irs.deductions.itemized.charity
-        # § 170(p) only allows cash contributions to § 170(b)(1)(A) organizations.
-        # Known limitation: gifts to 509(a)(3) supporting orgs and donor-advised
-        # funds cannot be separated with current inputs.
-        cash_50 = add(tax_unit, period, ["resolved_charitable_cash_donations_50_pct"])
-        filing_status = tax_unit("filing_status", period)
-        return min_(p.non_itemizers_amount[filing_status], cash_50)
+        return non_itemizer_charitable_deduction(
+            tax_unit, period, parameters, "positive_agi"
+        )
+
+
+def non_itemizer_charitable_deduction(tax_unit, period, parameters, agi_variable):
+    p = parameters(period).gov.irs.deductions.itemized.charity
+    filing_status = tax_unit("filing_status", period)
+    dollar_cap = p.non_itemizers_amount[filing_status]
+    if not dollar_cap.any():
+        return dollar_cap
+
+    person = tax_unit.members
+    head = person("is_tax_unit_head", period)
+    joint = filing_status == filing_status.possible_values.JOINT
+    joint_spouse = tax_unit.project(joint) & person("is_tax_unit_spouse", period)
+    dependent = person("is_tax_unit_dependent", period)
+    one_person = tax_unit.nb_persons() == 1
+    eligible = ((head | joint_spouse) & ~dependent) | tax_unit.project(one_person)
+    missing_head = ~tax_unit.any(head) & ~one_person
+    if missing_head.any():
+        # Adult-based role inference can leave a minor filer without a head.
+        # Rank the oldest available member, excluding any supplied dependents.
+        candidates = tax_unit.project(missing_head) & ~joint_spouse
+        simulation = person.simulation
+        holder = simulation.get_holder("is_tax_unit_dependent")
+        if not holder.is_derived(period, simulation.branch_name):
+            candidates &= ~dependent
+        eligible |= person.get_rank(tax_unit, -person("age", period), candidates) == 0
+
+    # Section 170(p) covers current-year cash gifts to section 170(b)(1)(A)
+    # organizations. The inputs cannot distinguish supporting organizations
+    # or donor-advised funds, which the statute excludes.
+    cash = person("resolved_charitable_cash_donations_50_pct", period)
+    eligible_cash = tax_unit.sum(where(eligible, cash, 0))
+    # Candidate: us:2021-non-itemizer-charity-cash-ceiling
+    # Candidate: us:non-itemizer-charity-cash-ceiling
+    # The 2021 rate assumes the temporary election for qualified cash.
+    # Section 170(p) excludes the itemized floor and carryovers.
+    contribution_base = max_(0, tax_unit(agi_variable, period))
+    return min_(min_(dollar_cap, eligible_cash), p.ceiling.all * contribution_base)

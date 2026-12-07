@@ -9,12 +9,16 @@
         qualified_dividend_income: 95.39
         rent: 7_957.51
         taxable_interest_income: 328.40
+        # A TAXSIM record holds tax inputs only, so SSI is 0, as snap and tanf
+        # are below; SSI counts in fairness credit income.
+        ssi: 0
         is_tax_unit_head: true
       person2:
         age: 77
         employment_income: 0.0
         qualified_dividend_income: 95.39
         taxable_interest_income: 328.40
+        ssi: 0
         is_tax_unit_spouse: true
     tax_units:
       tax_unit:
@@ -49,7 +53,7 @@
     # Surcharge: 2% * (1,200,000 - 1,000,000) = 4,000
     me_income_tax_surcharge: 4_000
     # AGI subtraction includes the reported affordability payment in 2026
-    me_agi_subtractions: 300
+    me_subtractions: 300
 
 - name: Maine 2026 joint household with one spouse age 65+ keeps the $2,000 senior PTFC cap.
   period: 2026

@@ -2,7 +2,9 @@
 
 import math
 from decimal import ROUND_HALF_UP, Decimal
-from typing import Dict, Optional, Tuple
+from fractions import Fraction
+from types import MappingProxyType
+from typing import Dict, Mapping, Optional, Tuple
 
 from policyengine_us.model_api import *
 from policyengine_core.periods import Instant, instant
@@ -30,10 +32,13 @@ LONG_RUN_CBO_INCOME_BY_SOURCE_PARAMETERS = (
 # period and the rate at the start of the last 50 years (file pages 24 and
 # 180), and the long-range rates then decline gradually from 2050 to 2100
 # (file pages 23 and 173). They publish only the 2050 and 2100 rates, so the
-# path between those two knots is linear here. That is an approximation: the
-# Trustees' own path is not a straight line, as their income-technology
-# elasticity declines at a slowing pace and their price elasticity follows a
-# non-linear path between 2050 and 2100 (file page 175).
+# glide runs in a straight line between those two knots. The Trustees' own
+# path bends, as their income-technology elasticity declines at a slowing
+# pace and their price elasticity follows a non-linear path between 2050 and
+# 2100 (file page 175). Each series also starts its glide at its own last
+# projected year, which for CMS's 2034 projections comes a year before the
+# Trustees' 2035 start, from the growth rate measured over a pair of its
+# projected years. MappingProxyType keeps importers from changing the knots.
 #
 # Per capita overall health spending grows at GDP plus 0.7 percent (4.3
 # percent) in 2050, declining gradually to GDP plus 0.4 percent (4.1 percent)
@@ -41,12 +46,44 @@ LONG_RUN_CBO_INCOME_BY_SOURCE_PARAMETERS = (
 # out-of-pocket spending or private insurance (Table V.B5, file page 200,
 # stops private health insurance in 2035), so this rate serves those series:
 # the factors model behind it holds insurance coverage unchanged (file page
-# 175), and the Trustees see only a small likelihood that one part of the
-# health sector grows indefinitely at significantly faster rates than the
-# others (file page 177). The Trustees extend CMS's national health
+# 175), and the Trustees expect "the drivers of health spending will be
+# similar for the overall health sector and for the Medicare program" over
+# the long range (file page 176). The Trustees extend CMS's national health
 # expenditure projections past 2033 by the same long-range methods (Table
 # V.B5, note 1, file page 200).
-HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH = {2050: 0.043, 2100: 0.041}
+HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH = MappingProxyType(
+    {2050: 0.043, 2100: 0.041}
+)
+
+# Long-range annual excess of per capita health spending growth over per capita
+# GDP growth from the 2026 Medicare Trustees Report (file page 173): per capita
+# overall health spending grows at GDP plus 0.7 percentage points (4.3%) in
+# 2050 and GDP plus 0.4 percentage points (4.1%) in 2100, implying per capita
+# GDP growth of 3.6% in 2050 and 3.7% in 2100. Because 26 U.S.C.
+# 36B(b)(3)(A)(ii) and Rev. Proc. 2014-37 sections 3-4 compound the
+# multiplicative quotient of premium growth over income growth, store the
+# exact rational ratio growth rates (1 + health) / (1 + gdp) - 1 so the glide
+# preserves exact half-up rounding without intermediate float truncation.
+ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH = MappingProxyType(
+    {
+        2050: (
+            1
+            + Fraction(
+                Decimal(repr(HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH[2050]))
+            )
+        )
+        / (1 + Fraction(Decimal("0.036")))
+        - 1,
+        2100: (
+            1
+            + Fraction(
+                Decimal(repr(HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH[2100]))
+            )
+        )
+        / (1 + Fraction(Decimal("0.037")))
+        - 1,
+    }
+)
 
 # The Trustees' Medicare cost growth rates exclude the effects of the aging of
 # the population and of changes in the sex and time-to-death mix of
@@ -56,14 +93,18 @@ HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH = {2050: 0.043, 2100: 0.041}
 MEDICARE_LONG_RANGE_DEMOGRAPHIC_MIX = -0.001
 
 
-def with_medicare_demographic_mix(cost_growth: Dict[int, float]) -> Dict[int, float]:
+def with_medicare_demographic_mix(
+    cost_growth: Mapping[int, float],
+) -> Mapping[int, float]:
     """Medicare spending per enrollee growth: the Trustees' cost growth rate
     (excluding demographic impacts) compounded with the long-range
     demographic mix."""
-    return {
-        year: (1 + rate) * (1 + MEDICARE_LONG_RANGE_DEMOGRAPHIC_MIX) - 1
-        for year, rate in cost_growth.items()
-    }
+    return MappingProxyType(
+        {
+            year: (1 + rate) * (1 + MEDICARE_LONG_RANGE_DEMOGRAPHIC_MIX) - 1
+            for year, rate in cost_growth.items()
+        }
+    )
 
 
 # Parts A, B and D combined: 3.8 percent in 2050, declining to 3.7 percent by
@@ -83,22 +124,12 @@ MEDICARE_PART_D_PER_ENROLLEE_LONG_RANGE_GROWTH = with_medicare_demographic_mix(
 )
 
 
-def get_irs_cpi(parameters: ParameterNode, year: int) -> float:
-    """Average chained CPI-U from August of ``year - 1`` through July of ``year``.
-
-    26 U.S.C. 1(f) uses the 12 months ending August; #9105 tracks the
-    one-month offset.
-    """
-    cpi = parameters.gov.bls.cpi.c_cpi_u
-    end = instant(f"{year}-08-01")
-    start = end.offset(-MONTHS_IN_YEAR, MONTH)
-    monthly_cpi_values = []
-    for month in range(MONTHS_IN_YEAR):
-        monthly_cpi_values += [cpi(start.offset(month, MONTH))]
-    return sum(monthly_cpi_values) / MONTHS_IN_YEAR
-
-
-def get_average_for_12_months_ending_august(cpi: Parameter, year: int) -> float:
+def get_average_for_12_months_ending_august(
+    cpi: Parameter,
+    year: int,
+    projection: Parameter,
+    splice_on_growth: bool = True,
+) -> float:
     """Average a monthly price index over the 12 months ending August 31.
 
     Covers September of ``year - 1`` through August of ``year``: the
@@ -106,14 +137,38 @@ def get_average_for_12_months_ending_august(cpi: Parameter, year: int) -> float:
     ORS 315.273(5).
 
     The BLS index series hold monthly observations through the latest BLS
-    release, then annual projection points at February instants; a monthly
-    refresh that reaches a February replaces that instant's projection with
-    the observed value. Windows with observed months average them, carrying
-    the last observation flat through any unobserved tail; windows with no
-    observed month read the year's annual projection point, whose
-    February instant necessarily lies beyond the last observation and so
-    can only hold a projection. No branch reads an instant a refresh could
-    have turned from projection into observation.
+    release, then CBO's calendar-year averages at February instants; a
+    monthly refresh that reaches a February replaces that instant's
+    projection with the observed value. ``projection`` holds CBO's
+    projection of this 12-month average, keyed by the tax year it indexes
+    (``year + 1``); a calendar-year average would run about four months of
+    inflation high.
+
+    Windows with observed months average them, and complete any month
+    without an observation with the latest value published before it. Those
+    completed months are estimates, not observations, and the model's
+    completion policy rather than a statutory or agency rule:
+
+    - a month BLS did not publish inside the observed range takes the prior
+      month's value (October 2025, lost to the 2025 lapse in
+      appropriations, takes September 2025's);
+    - each month after the last observation takes the last observation, so
+      the unobserved tail of the latest window is held flat.
+
+    Windows with no observed month splice ``projection`` onto the
+    observations by growth. The base is the last window that holds an
+    observed month, averaged as above. Each later window multiplies that
+    base by the ratio of its own projection to the base window's
+    projection, so the index grows from year to year at the rate CBO
+    projects, whatever level CBO's vintage gave the base window.
+    ``projection`` must hold a value for the tax year the base window
+    indexes. With ``splice_on_growth=False`` a window with no observed month
+    takes its projection as a level.
+
+    The levels averaged are those in the parameter file, one vintage per
+    month. Where BLS revises a series after first publication (the C-CPI-U
+    moves from initial to interim to final estimates), that vintage need not
+    be the one a statute reads; see ``get_irs_cpi``.
     """
     # February instants can hold annual projections, so only non-February
     # instants identify the end of the observed monthly series (one month
@@ -124,27 +179,66 @@ def get_average_for_12_months_ending_august(cpi: Parameter, year: int) -> float:
         if not value.instant_str.endswith("-02-01")
     )
     window_start = instant(f"{year - 1}-09-01")
+    if window_start > last_observation:
+        projected = projection(f"{year + 1}-01-01")
+        if not splice_on_growth:
+            return projected
+        # Windows start in September, so the last window with an observed
+        # month ends in the August on or after the last observation.
+        base_year = last_observation.year + int(last_observation.month >= 9)
+        projected_base = projection(f"{base_year + 1}-01-01")
+        if projected_base is None:
+            raise ValueError(
+                f"{projection.name} holds no value for tax year "
+                f"{base_year + 1}, which the last window with an observed "
+                "month indexes; later windows grow from that value."
+            )
+        base = get_average_for_12_months_ending_august(cpi, base_year, projection)
+        return base * projected / projected_base
     window_months = [
         window_start.offset(month, MONTH) for month in range(MONTHS_IN_YEAR)
     ]
-    observed = [month for month in window_months if month <= last_observation]
-    if not observed:
-        # Since #7394 the projection points cite CBO's calendar-year
-        # averages, which run about 0.7% above the 12-months-ending-August
-        # averages this window stands for, so projected windows read slightly
-        # high until that series is fixed (#9608).
-        return cpi(f"{year}-02-01")
-    unobserved_tail = MONTHS_IN_YEAR - len(observed)
+    # A parameter lookup returns the latest value dated on or before the
+    # month, which is the completion policy above for a month inside the
+    # observed range; capping the month at the last observation extends it
+    # to the tail.
     return (
-        sum(cpi(month) for month in observed) + cpi(observed[-1]) * unobserved_tail
-    ) / MONTHS_IN_YEAR
+        sum(cpi(min(month, last_observation)) for month in window_months)
+        / MONTHS_IN_YEAR
+    )
+
+
+def get_irs_cpi(parameters: ParameterNode, year: int) -> float:
+    """The C-CPI-U for a calendar year under 26 U.S.C. 1(f)(6)(B).
+
+    The average over the 12 months ending August 31 of ``year``, which
+    indexes tax parameters for ``year + 1``.
+
+    1(f)(6)(A) fixes the vintage: the C-CPI-U values to use are the latest
+    ones as of the date BLS publishes the initial August value for ``year``.
+    c_cpi_u.yaml holds one vintage per month, whichever was current when the
+    month was entered, and BLS revises C-CPI-U values after first
+    publication (August 2025 is 179.656 in the file and was 179.839 in the
+    BLS data API on 2026-10-06). So for a past year this reconstructs the
+    statutory index from the file's vintages, not necessarily from the
+    statutory vintage. Amounts the IRS has published are encoded in the
+    parameter files and take precedence for their own years; this index
+    only extends them.
+    """
+    cpi = parameters.gov.bls.cpi
+    return get_average_for_12_months_ending_august(
+        cpi.c_cpi_u, year, cpi.tax_year_projection.c_cpi_u
+    )
 
 
 def get_cpi_u_average_for_12_months_ending_august(
     parameters: ParameterNode, year: int
 ) -> float:
     """Average the CPI-U series over the 12 months ending August 31."""
-    return get_average_for_12_months_ending_august(parameters.gov.bls.cpi.cpi_u, year)
+    cpi = parameters.gov.bls.cpi
+    return get_average_for_12_months_ending_august(
+        cpi.cpi_u, year, cpi.tax_year_projection.cpi_u
+    )
 
 
 def get_ar_cpi(parameters: ParameterNode, calendar_year: int) -> float:
@@ -270,9 +364,7 @@ def get_or_ctc_cola(parameters: ParameterNode, tax_year: int) -> float:
     ending August 31 of the prior calendar year exceeds the monthly averaged
     index for the second quarter of calendar year 2022.
     """
-    window = get_average_for_12_months_ending_august(
-        parameters.gov.bls.cpi.cpi_u, tax_year - 1
-    )
+    window = get_cpi_u_average_for_12_months_ending_august(parameters, tax_year - 1)
     return max(window / get_or_ctc_cpi_base(parameters) - 1, 0)
 
 
@@ -290,13 +382,14 @@ def get_irs_cola_denominator(parameters: ParameterNode, base_year: int) -> float
             "1(f)(3)(C) replaces this denominator with the C-CPI-U for base "
             f"years after 2016; got {base_year}."
         )
-    cpi = parameters.gov.bls.cpi.cpi_u
-    chained_2016 = get_average_for_12_months_ending_august(
-        parameters.gov.bls.cpi.c_cpi_u, 2016
+    cpi = parameters.gov.bls.cpi
+    cpi_2016, cpi_base_year = (
+        get_average_for_12_months_ending_august(
+            cpi.cpi_u, year, cpi.tax_year_projection.cpi_u
+        )
+        for year in (2016, base_year)
     )
-    cpi_2016 = get_average_for_12_months_ending_august(cpi, 2016)
-    cpi_base_year = get_average_for_12_months_ending_august(cpi, base_year)
-    return cpi_base_year * chained_2016 / cpi_2016
+    return cpi_base_year * get_irs_cpi(parameters, 2016) / cpi_2016
 
 
 def get_irs_cola(
@@ -310,9 +403,7 @@ def get_irs_cola(
     preceding ``tax_year`` exceeds the denominator for ``base_year``; see
     ``get_irs_cola_denominator``.
     """
-    chained = get_average_for_12_months_ending_august(
-        parameters.gov.bls.cpi.c_cpi_u, tax_year - 1
-    )
+    chained = get_irs_cpi(parameters, tax_year - 1)
     return max(chained / get_irs_cola_denominator(parameters, base_year) - 1, 0)
 
 
@@ -353,8 +444,10 @@ def get_hsa_cola_denominator(parameters: ParameterNode) -> float:
     """
     cpi = parameters.gov.bls.cpi
     ratio_2016 = get_average_for_12_months_ending_august(
-        cpi.c_cpi_u, 2016
-    ) / get_average_for_12_months_ending_august(cpi.cpi_u, 2016)
+        cpi.c_cpi_u, 2016, cpi.tax_year_projection.c_cpi_u
+    ) / get_average_for_12_months_ending_august(
+        cpi.cpi_u, 2016, cpi.tax_year_projection.cpi_u
+    )
     return (
         get_average_for_12_months_ending_march(
             cpi.cpi_u, HSA_CONTRIBUTION_LIMIT_BASE_YEAR
@@ -446,14 +539,11 @@ def set_irs_c_cpi_u_index(parameters: ParameterNode, end_year: int) -> None:
     ratio it used.
     """
     index = parameters.gov.irs.indexing.c_cpi_u
-    chained = parameters.gov.bls.cpi.c_cpi_u
     values = {}
     for year in range(_first_index_year(index), end_year + 1):
         calendar_year = year - 1
         if calendar_year >= 2016:
-            values[year] = get_average_for_12_months_ending_august(
-                chained, calendar_year
-            )
+            values[year] = get_irs_cpi(parameters, calendar_year)
         else:
             values[year] = get_irs_cola_denominator(parameters, calendar_year)
     _set_annual_index(index, values, end_year)
@@ -583,18 +673,35 @@ def set_nyc_income_tax_elimination_credit_cpi(
     _set_annual_index(index, values, end_year)
 
 
+def set_ut_taxpayer_credit_cpi(parameters: ParameterNode, end_year: int) -> None:
+    """Fill the Utah taxpayer credit index, Utah Code 59-10-1018(5) and (6).
+
+    For tax year Y, the CPI for calendar year Y - 1, which (5)(d) and (6)(c)
+    take from 26 U.S.C. 1(f)(4) and (5): the unchained CPI-U averaged over the
+    12 months ending August 31 of Y - 1, not the C-CPI-U of 1(f)(6). The 2021
+    value, the base for the statutory amounts, is the calendar year 2020
+    index. So index(Y) / index(2021) is one plus the percentage change that
+    (5)(a) and (6)(a) apply to the $15,095, $22,643 and $1,750 amounts.
+    """
+    index = parameters.gov.states.ut.tax.income.credits.taxpayer.cpi
+    values = {
+        year: get_cpi_u_average_for_12_months_ending_august(parameters, year - 1)
+        for year in range(_first_index_year(index), end_year + 1)
+    }
+    _set_annual_index(index, values, end_year)
+
+
 def get_projected_cpi_u_for_month(cpi: Parameter, month: Instant) -> float:
     """CPI-U for a month, interpolated toward CBO's projections if unobserved.
 
     The model's CPI-U series holds BLS monthly observations, then CBO's
     calendar-year averages as projection points at February instants (see
-    ``get_average_for_12_months_ending_august`` and #9608; the "# YYYY
-    value" comments in cpi_u.yaml label the tax year a point feeds, not its
-    calendar year). A calendar-year average sits halfway between June and
-    July of its year. So an unobserved month is interpolated geometrically,
-    by month, between the last observation and the next projection point
-    placed there, or between two such points; past the last point the index
-    holds flat.
+    ``get_average_for_12_months_ending_august`` and #9608; the comments in
+    cpi_u.yaml name each point's calendar year). A calendar-year average
+    sits halfway between June and July of its year. So an unobserved month
+    is interpolated geometrically, by month, between the last observation
+    and the next projection point placed there, or between two such points;
+    past the last point the index holds flat.
 
     As in ``get_average_for_12_months_ending_august``, only non-February
     instants identify the end of the observed series, and no branch reads
@@ -628,6 +735,144 @@ def get_projected_cpi_u_for_month(cpi: Parameter, month: Instant) -> float:
             share = (target - start) / (end - start)
             return start_level * (end_level / start_level) ** share
     return anchors[-1][1]
+
+
+def extend_nsa_cpi_u_projections(parameters: ParameterNode) -> None:
+    """Append calendar-year CPI-U forecast points to the independent NSA series.
+
+    BLS CUUR0000SA0 observations take precedence. After the last observation,
+    use the existing CBO calendar-year CPI-U forecast and monthly interpolation
+    policy as a proxy for future NSA months; CBO does not forecast individual
+    August observations. These appended February points are forecasts, not BLS
+    observations. Vermont uses the separate CBO tax-year averages instead.
+    """
+    cpi = parameters.gov.bls.cpi
+    nsa = cpi.cpi_u_nsa
+    last_observation = max(instant(value.instant_str) for value in nsa.values_list)
+    for value in sorted(cpi.cpi_u.values_list, key=lambda value: value.instant_str):
+        date = instant(value.instant_str)
+        if date > last_observation and value.instant_str.endswith("-02-01"):
+            nsa.update(start=date, value=value.value)
+
+
+def get_vt_cpi(parameters: ParameterNode, tax_year: int) -> float:
+    """Vermont's unchained NSA CPI-U average under 32 V.S.A. 5811 and 5822.
+
+    A window with no observed month takes CBO's projected level of the
+    national CPI-U average for that window.
+    """
+    cpi = parameters.gov.bls.cpi
+    return get_average_for_12_months_ending_august(
+        cpi.cpi_u_nsa,
+        tax_year - 1,
+        cpi.tax_year_projection.cpi_u,
+        splice_on_growth=False,
+    )
+
+
+def extend_vt_cpi_u_indexed_amounts(parameters: ParameterNode, end_year: int) -> None:
+    """Extend Vermont amounts from statutory bases, preserving published anchors.
+
+    32 V.S.A. 5811(21)(C)-(D) and 5822(a)-(b) substitute unchained CPI-U
+    in the federal September-August window. The 2017 base window is inferred
+    from agency amounts, not expressly specified in the statute. That window
+    and rounding reproduce published 2021-2025 deductions and 2024-2026
+    brackets. Earlier agency rounding differs in some years, so historical
+    anchors are retained.
+    The 2026 bracket anchors are explicitly labelled preliminary in the YAML;
+    2026 deductions and exemptions are calculated estimates pending publication.
+    """
+    tax = parameters.gov.states.vt.tax.income
+    standard = tax.deductions.standard
+    amounts = [(standard.additional, 1_000, 50), (tax.exemption.personal, 4_150, 50)]
+    for status, base in (
+        ("SINGLE", 6_000),
+        ("SEPARATE", 6_000),
+        ("HEAD_OF_HOUSEHOLD", 9_000),
+        ("JOINT", 12_000),
+        ("SURVIVING_SPOUSE", 12_000),
+    ):
+        amounts.append((standard.base.children[status], base, 50))
+    for status, bases in (
+        ("single", (38_700, 93_700, 195_450)),
+        ("head_of_household", (51_850, 133_850, 216_700)),
+        ("joint", (64_600, 156_150, 237_950)),
+        ("surviving_spouse", (64_600, 156_150, 237_950)),
+        ("separate", (32_300, 78_075, 118_975)),
+    ):
+        scale = getattr(tax.rates, status)
+        for bracket, base in zip(scale.brackets[1:], bases):
+            amounts.append(
+                (bracket.threshold, base, 25 if status == "separate" else 50)
+            )
+    denominator = get_vt_cpi(parameters, 2018)
+    for parameter, base, interval in amounts:
+        first_year = 1 + max(
+            int(value.instant_str[:4]) for value in parameter.values_list
+        )
+        for year in range(first_year, end_year + 1):
+            cola = max(get_vt_cpi(parameters, year) / denominator - 1, 0)
+            value = base + math.floor(base * cola / interval) * interval
+            parameter.update(start=instant(f"{year}-01-01"), value=float(value))
+
+
+def round_wi_amount(amount: float) -> float:
+    """Wis. Stat. 71.05(22)(dt), 71.06(2e)(c): nearest $10, $5 ties upward."""
+    return float(
+        (Decimal(str(amount)) / 10).quantize(Decimal(1), rounding=ROUND_HALF_UP) * 10
+    )
+
+
+def get_wi_august_cpi(parameters: ParameterNode, tax_year: int) -> float:
+    """Prior-August NSA CPI-U; unobserved August levels are forecast proxies."""
+    return get_projected_cpi_u_for_month(
+        parameters.gov.bls.cpi.cpi_u_nsa, instant(f"{tax_year - 1}-08-01")
+    )
+
+
+def extend_wi_cpi_u_indexed_amounts(parameters: ParameterNode, end_year: int) -> None:
+    """Apply Wisconsin's statutory bases, August index, rounding and no decrease.
+
+    71.05(22)(dp)-(dt) uses August 1999 for single/head amounts and August
+    2015 for joint/separate amounts. 71.06(2e)(bm) indexes the Act 15 bracket
+    bases against August 2024. Only years beyond each published anchor are
+    generated. The dependent limitation in 71.05(22)(f) uses federal indexing
+    and is outside this helper.
+    """
+    tax = parameters.gov.states.wi.tax.income
+    for parameter in tax.get_descendants():
+        if not isinstance(parameter, Parameter):
+            continue
+        rule = parameter.metadata.get("wisconsin_indexing")
+        if not rule or "base" not in rule:
+            continue
+        first_year = 1 + max(
+            int(value.instant_str[:4]) for value in parameter.values_list
+        )
+        base_index = parameters.gov.bls.cpi.cpi_u_nsa(f"{rule['base_year']}-08-01")
+        for year in range(first_year, end_year + 1):
+            unrounded = (
+                Decimal(str(rule["base"]))
+                * Decimal(str(get_wi_august_cpi(parameters, year)))
+                / Decimal(str(base_index))
+            )
+            value = max(parameter(f"{year - 1}-01-01"), round_wi_amount(unrounded))
+            parameter.update(start=instant(f"{year}-01-01"), value=value)
+
+    standard = tax.deductions.standard
+    crossover = standard.phase_out.head_of_household.brackets[2].threshold
+    first_year = 1 + max(int(value.instant_str[:4]) for value in crossover.values_list)
+    for year in range(first_year, end_year + 1):
+        date = f"{year}-01-01"
+        difference = standard.max.HEAD_OF_HOUSEHOLD(date) - standard.max.SINGLE(date)
+        rate_difference = standard.phase_out.head_of_household.brackets[1].rate(
+            date
+        ) - standard.phase_out.single.brackets[1].rate(date)
+        value = (
+            standard.phase_out.single.brackets[1].threshold(date)
+            + difference / rate_difference
+        )
+        crossover.update(start=instant(date), value=float(math.floor(value + 0.5)))
 
 
 def get_la_cpi_u_percentage_increase(cpi: ParameterNode, year: int) -> float:
@@ -781,6 +1026,28 @@ def get_cms_cpi_u_percentage_increase(cpi: ParameterNode, year: int) -> float:
     return float(max(percentage, 0))
 
 
+def get_statutory_home_equity_cpi_u_multiplier(
+    cpi: ParameterNode, year: int
+) -> Decimal:
+    """Direct 42 USC 1396p(f)(1)(C) year-to-year CPI-U multiplier without 0.1% rounding.
+
+    42 USC 1396p(f)(1)(C) increases the home equity limits from year to year
+    based on the percentage increase in CPI-U (all items; U.S. city average),
+    rounded to the nearest $1,000, without intermediate 0.1% rounding. A fall
+    in the index is not an increase, so the multiplier is floored at 1.
+    """
+    september = cpi.cpi_u_nsa_september
+    published = {int(value.instant_str[:4]) for value in september.values_list}
+    if {year - 2, year - 1} <= published:
+        current = september(f"{year - 1}-09-01")
+        prior = september(f"{year - 2}-09-01")
+    else:
+        current = get_projected_cpi_u_for_month(cpi.cpi_u, instant(f"{year - 1}-09-01"))
+        prior = get_projected_cpi_u_for_month(cpi.cpi_u, instant(f"{year - 2}-09-01"))
+    ratio = Decimal(repr(current)) / Decimal(repr(prior))
+    return max(ratio, Decimal(1))
+
+
 def adjust_home_equity_limit_for_inflation(
     prior_amount: float, percentage: float
 ) -> float:
@@ -790,9 +1057,54 @@ def adjust_home_equity_limit_for_inflation(
     return float(thousands * 1_000)
 
 
+def adjust_home_equity_limit_by_multiplier(
+    prior_amount: float, multiplier: Decimal
+) -> float:
+    """Apply a direct unrounded 42 USC 1396p(f)(1)(C) CPI-U ratio, rounded to $1,000."""
+    adjusted = Decimal(str(prior_amount)) * multiplier
+    thousands = (adjusted / 1_000).quantize(Decimal(1), rounding=ROUND_HALF_UP)
+    return float(thousands * 1_000)
+
+
+# 42 U.S.C. § 1396p(f)(1)(A)-(C): statutory home equity bases ($500,000 minimum,
+# $750,000 state-option maximum / agricultural) indexed from September 2009
+# CPI-U beginning in 2011, rounded once to the nearest $1,000.
+STATUTORY_HOME_EQUITY_MINIMUM_BASE = Decimal(500_000)
+STATUTORY_HOME_EQUITY_MAXIMUM_BASE = Decimal(750_000)
+STATUTORY_HOME_EQUITY_CPI_BASE_YEAR = 2009
+
 # P.L. 119-21 section 71108(c): the $1,000,000 cap on non-agricultural homes
 # applies beginning January 1, 2028.
 HOME_EQUITY_NON_AGRICULTURAL_CAP_START_YEAR = 2028
+
+
+def get_statutory_home_equity_cumulative_cpi_u_multiplier(
+    cpi: ParameterNode, year: int
+) -> Decimal:
+    """Cumulative 42 USC 1396p(f)(1)(C) CPI-U multiplier from September 2009.
+
+    Matches RuleSpec (``us/statutes/42/1396p/f.yaml``) by applying one common
+    cumulative CPI-U factor to the statutory $500,000 and $750,000 bases,
+    using published BLS September NSA CPI-U where available and chaining
+    projected CPI-U growth from the last published September thereafter.
+    """
+    september = cpi.cpi_u_nsa_september
+    published = {int(value.instant_str[:4]) for value in september.values_list}
+    base_val = Decimal(repr(september(f"{STATUTORY_HOME_EQUITY_CPI_BASE_YEAR}-09-01")))
+    ref_year = year - 1
+    if ref_year in published:
+        current = Decimal(repr(september(f"{ref_year}-09-01")))
+    else:
+        last_pub = max(published)
+        last_pub_val = Decimal(repr(september(f"{last_pub}-09-01")))
+        proj_ref = Decimal(
+            repr(get_projected_cpi_u_for_month(cpi.cpi_u, instant(f"{ref_year}-09-01")))
+        )
+        proj_last = Decimal(
+            repr(get_projected_cpi_u_for_month(cpi.cpi_u, instant(f"{last_pub}-09-01")))
+        )
+        current = last_pub_val * (proj_ref / proj_last)
+    return max(current / base_val, Decimal(1))
 
 
 def extend_medicaid_home_equity_limits(
@@ -800,15 +1112,20 @@ def extend_medicaid_home_equity_limits(
 ) -> None:
     """Project the CPI-indexed Medicaid long-term care home equity limits.
 
-    Each year after their last CMS-published values, the minimum and
-    agricultural home equity limits become their prior year's limit increased
-    by that year's CPI-U percentage (see ``get_cms_cpi_u_percentage_increase``), rounded to
-    the nearest $1,000, effective January 1. Before P.L. 119-21 section 71108
-    caps other homes at $1,000,000 beginning in 2028, the agricultural and
-    non-agricultural limits are the same indexed maximum, so each year before
-    the cap with no non-agricultural value in the YAML takes the agricultural
-    projection. Amounts encoded in the YAML take precedence for their own
-    years.
+    Under 42 U.S.C. section 1396p(f)(1)(A)-(C) and RuleSpec
+    (``us/statutes/42/1396p/f.yaml``), years after each limit's encoded
+    historical values apply one common cumulative CPI-U multiplier from the
+    September 2009 statutory base directly to the $500,000 (minimum) and
+    $750,000 (maximum / agricultural) statutory bases, rounded once to the
+    nearest $1,000 effective January 1 (no intermediate 0.1% CPI rounding and
+    no year-by-year intermediate $1,000 rounding; conflict
+    ``us:medicaid-ltss-home-equity-indexing-cms-vs-statute``). When a synthetic
+    parameter tree omits September 2009 CPI-U, falls back to cumulative
+    unrounded compounding from the last encoded year's limit. Before P.L.
+    119-21 section 71108 caps non-agricultural homes at $1,000,000 beginning in
+    2028, each year before the cap with no non-agricultural value in the YAML
+    takes the agricultural projection. Amounts encoded in the YAML take
+    precedence for their own years.
 
     Like the other projections in this module, the values are fixed when the
     parameter tree is built.
@@ -816,19 +1133,39 @@ def extend_medicaid_home_equity_limits(
     home_equity = parameters.gov.hhs.medicaid.eligibility.long_term_care.home_equity
     cpi = parameters.gov.bls.cpi
     agricultural = home_equity.agricultural_limit
-    percentages = {}
-    for parameter in (home_equity.minimum_limit, agricultural):
-        first_projected_year = 1 + max(
-            int(value.instant_str[:4]) for value in parameter.values_list
-        )
-        for year in range(first_projected_year, end_year + 1):
-            if year not in percentages:
-                percentages[year] = get_cms_cpi_u_percentage_increase(cpi, year)
+    september = cpi.cpi_u_nsa_september
+    published_years = {int(value.instant_str[:4]) for value in september.values_list}
+    use_statutory_base = STATUTORY_HOME_EQUITY_CPI_BASE_YEAR in published_years
+    multipliers = {}
+    cum_multipliers = {}
+    for parameter, statutory_base in (
+        (home_equity.minimum_limit, STATUTORY_HOME_EQUITY_MINIMUM_BASE),
+        (agricultural, STATUTORY_HOME_EQUITY_MAXIMUM_BASE),
+    ):
+        base_year = max(int(value.instant_str[:4]) for value in parameter.values_list)
+        base_amount = parameter(f"{base_year}-01-01")
+        cum_multiplier = Decimal(1)
+        for year in range(base_year + 1, end_year + 1):
+            if use_statutory_base:
+                if year not in cum_multipliers:
+                    cum_multipliers[year] = (
+                        get_statutory_home_equity_cumulative_cpi_u_multiplier(cpi, year)
+                    )
+                projected = adjust_home_equity_limit_by_multiplier(
+                    statutory_base, cum_multipliers[year]
+                )
+            else:
+                if year not in multipliers:
+                    multipliers[year] = get_statutory_home_equity_cpi_u_multiplier(
+                        cpi, year
+                    )
+                cum_multiplier *= multipliers[year]
+                projected = adjust_home_equity_limit_by_multiplier(
+                    base_amount, cum_multiplier
+                )
             parameter.update(
                 period=f"year:{year}-01-01:1",
-                value=adjust_home_equity_limit_for_inflation(
-                    parameter(f"{year - 1}-01-01"), percentages[year]
-                ),
+                value=projected,
             )
         parameter.update(
             start=instant(f"{end_year}-01-01"),
@@ -887,11 +1224,13 @@ def get_cms_spousal_impoverishment_multiplier(
             str(get_projected_cpi_u_for_month(cpi.cpi_u, instant(anchor_date)))
         )
         current = anchor * projected_current / projected_anchor
-    change = 100 * (current / base - 1)
-    rounded_change = (change / rounding_interval).quantize(
-        Decimal(1), rounding=ROUND_HALF_UP
-    ) * rounding_interval
-    return float(1 + max(rounded_change, 0) / 100)
+    if rounding_interval > 0:
+        change = 100 * (current / base - 1)
+        rounded_change = (change / rounding_interval).quantize(
+            Decimal(1), rounding=ROUND_HALF_UP
+        ) * rounding_interval
+        return float(1 + max(rounded_change, 0) / 100)
+    return float(max(current / base, Decimal(1)))
 
 
 def extend_medicaid_spousal_impoverishment_standards(
@@ -900,7 +1239,7 @@ def extend_medicaid_spousal_impoverishment_standards(
     """Project federal CSRA bounds and the MMMNA maximum under 1396r-5(g).
 
     Each unpublished year's standards apply the cumulative CPI-U multiplier
-    to the statutory dollar bases, effective January 1. CMS-published values
+    to the statutory dollar bases, effective January 1. Explicit values
     encoded in YAML take precedence for their years. July's minimum MMMNA
     follows the separate poverty-guideline schedule and is not changed here.
 
@@ -922,9 +1261,14 @@ def extend_medicaid_spousal_impoverishment_standards(
                 multipliers[year] = get_cms_spousal_impoverishment_multiplier(
                     parameters, year
                 )
+            rounding_interval = Decimal(
+                str(federal.indexing.percentage_rounding_interval(f"{year}-01-01"))
+            )
             value = Decimal(str(statutory_base(f"{year}-01-01"))) * Decimal(
                 str(multipliers[year])
             )
+            if rounding_interval == 0:
+                value = value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
             parameter.update(period=f"year:{year}-01-01:1", value=float(value))
         parameter.update(
             start=instant(f"{end_year}-01-01"),
@@ -1275,7 +1619,7 @@ def long_range_growth_rate(
     year: int,
     last_projected_year: int,
     short_range_growth: float,
-    long_range_growth: Dict[int, float],
+    long_range_growth: Mapping[int, float],
 ) -> float:
     """Annual growth rate for a year after the last projected year, on a path
     that glides from the short-range rate to long-range rates.
@@ -1283,11 +1627,16 @@ def long_range_growth_rate(
     The knots are (last_projected_year, short_range_growth) and each
     (year, rate) in long_range_growth. The Medicare Trustees interpolate
     between their short-range and long-range rates; this path is linear
-    between adjacent knots, and holds the last knot's rate after it.
+    between adjacent knots, and holds the last knot's rate after it. It
+    rejects a NaN or infinite rate and any rate at or below -1, which would
+    make a year's growth factor zero or negative.
     """
     knots = sorted(long_range_growth.items())
     if not knots or knots[0][0] <= last_projected_year:
         raise ValueError("Long-range growth knots must follow the last projected year.")
+    rates = [short_range_growth, *(rate for _, rate in knots)]
+    if not all(math.isfinite(rate) and rate > -1 for rate in rates):
+        raise ValueError(f"Growth rates must exceed -1 and stay finite; got {rates}.")
     if year <= last_projected_year:
         raise ValueError(
             "Long-range growth applies only after the last projected year."
@@ -1310,7 +1659,7 @@ def extend_parameter_values(
     period_month: int = 1,
     period_day: int = 1,
     growth_years: Optional[Tuple[int, int]] = None,
-    long_range_growth: Optional[Dict[int, float]] = None,
+    long_range_growth: Optional[Mapping[int, float]] = None,
 ) -> None:
     """
     Extend a parameter's values from last_projected_year to end_year. The
@@ -1325,24 +1674,36 @@ def extend_parameter_values(
         end_year: The year to extend values through
         period_month: The month for the period (default 1 for January)
         period_day: The day for the period (default 1)
-        growth_years: Optional (earlier, later) pair to measure the growth
-            rate between, instead of the last two projected years — used
-            when the final actual embeds a one-off level shift that should
-            not compound in the long-run extension.
-        long_range_growth: Optional {year: annual growth rate} knots. When
-            given, growth moves from the measured short-range rate, placed
-            at last_projected_year, through the knots (see
+        growth_years: Optional (earlier, later) pair of consecutive years, no
+            later than last_projected_year, to measure the short-range rate
+            between, instead of the last two projected years. Callers pass
+            it when the final actual embeds a one-off level shift that
+            should not compound in the long-run extension.
+        long_range_growth: Optional {year: annual growth rate} knots. With
+            knots, growth moves from the measured short-range rate in
+            last_projected_year through the knots (see
             long_range_growth_rate) instead of repeating the short-range
-            rate in every year.
+            rate every year.
     """
     # Measure the short-range growth rate between growth_years
     date_format = f"-{period_month:02d}-{period_day:02d}"
     if growth_years is None:
         growth_years = (last_projected_year - 1, last_projected_year)
     earlier_year, later_year = growth_years
-    second_to_last_value = parameter(f"{earlier_year}{date_format}")
-    last_value = parameter(f"{later_year}{date_format}")
-    growth_rate = last_value / second_to_last_value
+    if later_year != earlier_year + 1 or later_year > last_projected_year:
+        raise ValueError(
+            "growth_years must name consecutive years ending no later than "
+            f"{last_projected_year}; got {growth_years}."
+        )
+    earlier_date = f"{earlier_year}{date_format}"
+    earlier_value = parameter(earlier_date)
+    if earlier_value == 0:
+        raise ValueError(
+            f"{parameter.name} value on {earlier_date} is zero and cannot be used "
+            "to measure growth."
+        )
+    later_value = parameter(f"{later_year}{date_format}")
+    growth_rate = later_value / earlier_value
 
     # Apply growth rate for years beyond projections
     for year in range(last_projected_year + 1, end_year + 1):
@@ -1377,6 +1738,21 @@ def round_social_security_amount(amount: float, increment: int) -> float:
     if fractional < 0.5:
         return floored * increment
     return (floored + 1) * increment
+
+
+# Copies of the payroll cap that ``system.py`` takes after building current law
+# and before applying reforms, so policy reforms leave them at current law.
+# Each has its own reader, so a policy that edits one copy leaves the others
+# alone. A scenario reform that extends the cap on other economic assumptions
+# extends each copy too, from the copy's own values.
+CURRENT_LAW_PAYROLL_CAP_COPIES = {
+    "gov.contrib.ssa.owners_draw.current_law_cap": (
+        "Current-law OASDI cap preserved for owners' draw"
+    ),
+    "gov.simulation.employer_payroll_tax_incidence.current_law_cap": (
+        "Current-law OASDI cap the employer payroll tax response holds cost at"
+    ),
+}
 
 
 def extend_social_security_payroll_cap(
@@ -1542,6 +1918,217 @@ def extend_social_security_wage_indexed_parameters(
         )
 
 
+def _exact_long_range_growth_rate(
+    year: int,
+    last_projected_year: int,
+    short_range_growth: Fraction,
+    long_range_growth: Mapping[int, Fraction],
+) -> Fraction:
+    """Exact rational counterpart to ``long_range_growth_rate`` so piecewise-
+    linear glide interpolation stays exact through statutory half-up rounding."""
+    knots = sorted(long_range_growth.items())
+    if not knots or knots[0][0] <= last_projected_year:
+        raise ValueError("Long-range growth knots must follow the last projected year.")
+    rates = [short_range_growth, *(rate for _, rate in knots)]
+    if not all(rate > -1 for rate in rates):
+        raise ValueError(f"Growth rates must exceed -1; got {rates}.")
+    if year <= last_projected_year:
+        raise ValueError(
+            "Long-range growth applies only after the last projected year."
+        )
+    previous_year, previous_rate = last_projected_year, short_range_growth
+    for knot_year, knot_rate in knots:
+        if year == knot_year:
+            return knot_rate
+        if year < knot_year:
+            share = Fraction(year - previous_year, knot_year - previous_year)
+            return previous_rate + share * (knot_rate - previous_rate)
+        previous_year, previous_rate = knot_year, knot_rate
+    return previous_rate
+
+
+def _round_aca_applicable_percentage(rate: Fraction) -> float:
+    """Round a non-negative rational ACA applicable percentage to the nearest
+    0.01 percentage point (0.0001), half-up, per Rev. Proc. 2014-37 section 4.
+
+    Using exact ``Fraction`` arithmetic avoids intermediate decimal/float
+    truncation on repeating denominators (e.g. GDP = 39) that could shift an
+    exact 0.00005 tie downward.
+    """
+    scaled = rate * 10_000
+    rounded_bps = (2 * scaled.numerator + scaled.denominator) // (
+        2 * scaled.denominator
+    )
+    return rounded_bps / 10_000
+
+
+def extend_aca_required_contribution_percentage(
+    parameters: ParameterNode, end_year: int = 2100
+) -> None:
+    """Project ACA applicable percentage tables after the last IRS-published year.
+
+    Under 26 U.S.C. 36B(b)(3)(A)(ii), Rev. Proc. 2014-37 sections 3-4,
+    90 FR 27074 (June 25, 2025, final adoption at 90 FR 27169), and Rev. Proc.
+    2026-26 section 2, each tax year's applicable percentages are indexed by
+    the multiplicative quotient of private health insurance spending per
+    enrollee (excluding Medigap) growth over per-capita GDP growth for the
+    preceding calendar year, rounded to the nearest 0.01 percentage point
+    (0.0001) half-up.
+
+    Forecast assumptions:
+    - Cumulative splicing: Rev. Proc. 2014-37 section 4 describes multiplying
+      the preceding year's calculated table and rounding the annual result
+      while allowing annual NHEA data revisions (no single multiplier on the
+      rounded 2026 table reproduces every published 2027 rate). On a fixed CMS
+      projection vintage, this projection splices cumulatively onto the last
+      IRS-published table to avoid multi-year rounding drift (chaining rounded
+      annual projections would yield a 10.48% top rate in 2029 vs. 10.47%).
+    - Failsafe exception: 26 U.S.C. 36B(b)(3)(A)(ii)(II)-(III) tests aggregate
+      PTC plus CSR outlays against 0.504% of GDP annually. Treasury and IRS
+      determined the failsafe exception applied for 2026 (Rev. Proc. 2025-25
+      section 1) and 2027 (Rev. Proc. 2026-26 section 1); this baseline
+      projection assumes the additional CPI adjustment continues not to apply
+      after 2027.
+
+    All IRS-published tables encoded in initial.yaml and final.yaml take
+    precedence for their own years. For each year after the last published
+    year through ``last_cms_year + 1`` (2035 under CMS NHE Projections
+    2025-2034), each bracket rate is spliced cumulatively from the last
+    published year using exact rational CMS NHE Table 17 (PHI excluding
+    Medigap) and Table 1 (GDP per capita) ratios. For subsequent years through
+    ``end_year``, the annual excess health-over-GDP ratio growth glides
+    linearly from the last CMS NHE projected excess rate (2033-2034) to the
+    2026 Medicare Trustees' multiplicative long-range excess growth rates
+    (1.043/1.036 - 1 in calendar year 2050, 1.041/1.037 - 1 in calendar year
+    2100), applied to the unrounded cumulative ratio before rounding half-up
+    to 0.0001. Years after ``end_year`` hold ``end_year``'s values.
+    """
+    rcp = parameters.gov.aca.required_contribution_percentage
+    cms = parameters.calibration.gov.hhs.cms
+    phi = cms.phi_excluding_medigap_per_enrollee
+    gdp = cms.gdp_per_capita
+
+    def last_year_of(parameter: Parameter) -> int:
+        if not parameter.values_list:
+            raise ValueError(f"{parameter.name} holds no dated values.")
+        return max(int(value.instant_str[:4]) for value in parameter.values_list)
+
+    def explicit_january_values(parameter: Parameter) -> Dict[int, float]:
+        return {
+            int(value.instant_str[:4]): value.value
+            for value in parameter.values_list
+            if value.instant_str.endswith("-01-01")
+        }
+
+    def positive_fraction(
+        parameter: Parameter, values_by_year: Mapping[int, float], year: int
+    ) -> Fraction:
+        period = f"{year}-01-01"
+        if year not in values_by_year:
+            raise ValueError(
+                f"{parameter.name} is missing an explicit observation on {period}."
+            )
+        raw = values_by_year[year]
+        if (
+            raw is None
+            or isinstance(raw, bool)
+            or not isinstance(raw, (int, float))
+            or not math.isfinite(raw)
+            or raw <= 0
+        ):
+            raise ValueError(
+                f"{parameter.name} on {period} must be positive and finite; "
+                f"got {raw!r}."
+            )
+        return Fraction(Decimal(repr(raw)))
+
+    targets = (rcp.initial, rcp.final)
+    target_years = []
+    for param in targets:
+        last_year = last_year_of(param)
+        anchor_year = getattr(param, "_aca_published_anchor_year", None) or last_year
+        target_years.append((param, last_year, anchor_year))
+    active_targets = [
+        (param, last_year, anchor_year)
+        for param, last_year, anchor_year in target_years
+        if last_year < end_year
+    ]
+    if not active_targets:
+        return
+
+    # Validate both active rate arrays before computing or writing either target.
+    validated_bases = []
+    for parameter, last_year, anchor_year in active_targets:
+        raw_base_rates = parameter(f"{anchor_year}-01-01")
+        if not isinstance(raw_base_rates, (list, tuple)) or not raw_base_rates:
+            raise ValueError(
+                f"{parameter.name} on {anchor_year}-01-01 must be a non-empty "
+                f"sequence of rates; got {raw_base_rates!r}."
+            )
+        base_rates = []
+        for rate in raw_base_rates:
+            if (
+                isinstance(rate, bool)
+                or not isinstance(rate, (int, float))
+                or not math.isfinite(rate)
+                or rate < 0
+            ):
+                raise ValueError(
+                    f"{parameter.name} on {anchor_year}-01-01 contains an invalid "
+                    f"rate: {rate!r}."
+                )
+            base_rates.append(Fraction(Decimal(repr(rate))))
+        validated_bases.append((parameter, last_year, anchor_year, base_rates))
+
+    phi_values = explicit_january_values(phi)
+    gdp_values = explicit_january_values(gdp)
+    last_cms_year = min(last_year_of(phi), last_year_of(gdp))
+    min_ref_year = min(anchor_year - 1 for _, _, anchor_year in active_targets)
+    max_ref_year = end_year - 1
+    needs_glide = max_ref_year > last_cms_year
+
+    cms_start = min(min_ref_year, last_cms_year - 1) if needs_glide else min_ref_year
+    cms_end = last_cms_year if needs_glide else max_ref_year
+
+    excess_index: Dict[int, Fraction] = {}
+    for ref_year in range(cms_start, cms_end + 1):
+        excess_index[ref_year] = positive_fraction(
+            phi, phi_values, ref_year
+        ) / positive_fraction(gdp, gdp_values, ref_year)
+
+    if needs_glide:
+        short_excess_growth = (
+            excess_index[last_cms_year] / excess_index[last_cms_year - 1] - 1
+        )
+        for ref_year in range(last_cms_year + 1, max_ref_year + 1):
+            excess_growth = _exact_long_range_growth_rate(
+                ref_year,
+                last_cms_year,
+                short_excess_growth,
+                ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH,
+            )
+            excess_index[ref_year] = excess_index[ref_year - 1] * (1 + excess_growth)
+
+    for parameter, last_year, anchor_year, base_rates in validated_bases:
+        # Preserve the original IRS-published anchor year so extending the same
+        # tree further (to a later end_year) splices from the published anchor
+        # rather than a prior rounded projection, while only writing years
+        # strictly after the parameter's existing last dated entry so shorter
+        # re-extensions or future reform overrides are never overwritten.
+        parameter._aca_published_anchor_year = anchor_year
+        base_index = excess_index[anchor_year - 1]
+        for year in range(last_year + 1, end_year + 1):
+            ratio = excess_index[year - 1] / base_index
+            projected = [
+                _round_aca_applicable_percentage(rate * ratio) for rate in base_rates
+            ]
+            parameter.update(period=f"year:{year}-01-01:1", value=projected)
+        parameter.update(
+            start=instant(f"{end_year}-01-01"),
+            value=parameter(f"{end_year}-01-01"),
+        )
+
+
 def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     """
     Extend all uprating parameters through 2100.
@@ -1555,27 +2142,27 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     """
     END_YEAR = 2100
 
-    # IRS uprating - special case that computes from CPI
+    # CBO's tax-year CPI projections (January values, last projection year
+    # 2036) cover 12-month windows with no BLS observation. Extend them first
+    # so every IRS uprating year below has a window average.
+    for projection in (
+        parameters.gov.bls.cpi.tax_year_projection.c_cpi_u,
+        parameters.gov.bls.cpi.tax_year_projection.cpi_u,
+    ):
+        extend_parameter_values(
+            projection,
+            last_projected_year=2036,
+            end_year=END_YEAR,
+            period_month=1,
+            period_day=1,
+        )
+
+    # IRS uprating: the 26 U.S.C. 1(f)(6)(B) C-CPI-U for the calendar year
+    # before each tax year.
     IRS_UPRATING_START_YEAR = 2010
-    # 2036 averages chained CPI-U from August 2034 to July 2035 (see #9105);
-    # the 2035 instant holds CBO's February 2026 calendar-2035 point.
-    IRS_LAST_PROJECTED_YEAR = 2036
-
     uprating_index = parameters.gov.irs.uprating
-
-    # Calculate the growth rate from the last two years of CPI projections
-    cpi_second_to_last = get_irs_cpi(parameters, IRS_LAST_PROJECTED_YEAR - 2)
-    cpi_last = get_irs_cpi(parameters, IRS_LAST_PROJECTED_YEAR - 1)
-    growth_rate = cpi_last / cpi_second_to_last
-
-    # Apply IRS uprating
     for year in range(IRS_UPRATING_START_YEAR, END_YEAR + 1):
-        if year <= IRS_LAST_PROJECTED_YEAR:
-            # Use actual CPI values through the last projected year
-            irs_cpi = get_irs_cpi(parameters, year - 1)
-        else:
-            # For all years after LAST_PROJECTED_YEAR, apply the constant growth rate
-            irs_cpi = uprating_index(f"{year - 1}-01-01") * growth_rate
+        irs_cpi = get_irs_cpi(parameters, year - 1)
         uprating_index.update(period=f"year:{year}-01-01:1", value=irs_cpi)
     uprating_index.update(start=instant(f"{END_YEAR}-01-01"), value=irs_cpi)
 
@@ -1645,9 +2232,8 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     )
 
     # CPI-U (February values, last projection year 2036). Each February
-    # instant holds CBO's February 2026 calendar-year average for that year
-    # (the "# YYYY value" comments name the tax year it feeds), so CBO's last
-    # point, calendar 2036, sits at the 2036 instant.
+    # instant holds CBO's February 2026 calendar-year average for that year,
+    # so CBO's last point, calendar 2036, sits at the 2036 instant.
     extend_parameter_values(
         parameters.gov.bls.cpi.cpi_u,
         last_projected_year=2036,
@@ -1750,15 +2336,29 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
         long_range_growth=HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH,
     )
 
+    # ACA applicable percentage tables (26 U.S.C. 36B(b)(3)(A)(ii), Rev. Proc.
+    # 2014-37 sections 3-4, 90 FR 27074, Rev. Proc. 2026-26 section 2). Years
+    # after the last IRS-published table (2027) are indexed by CMS NHE Table 17
+    # (PHI excluding Medigap per enrollee) over Table 1 (GDP per capita)
+    # through 2035, then glide to the 2026 Medicare Trustees' long-range excess
+    # health cost growth through 2100.
+    extend_aca_required_contribution_percentage(parameters, end_year=END_YEAR)
+
     # Medicare Part B standard monthly premium (January values, last Trustees
     # projection year 2035). Reported Part B premium inputs use this as their
-    # uprater.
+    # uprater. The Secretary of Health and Human Services sets the standard
+    # premium to cover about 25 percent of average expenditures for
+    # beneficiaries aged 65 and over (42 U.S.C. 1395r(a); 2026 Medicare
+    # Trustees Report, file page 97), so growth glides from the 2034-2035 rate
+    # to the Trustees' long-range growth in Part B spending per enrollee, and
+    # later years hold the 2100 value.
     extend_parameter_values(
         parameters.calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee,
         last_projected_year=2035,
         end_year=END_YEAR,
         period_month=1,
         period_day=1,
+        long_range_growth=MEDICARE_PART_B_PER_ENROLLEE_LONG_RANGE_GROWTH,
     )
 
     # Medicare Part A standard premium and inpatient hospital deductible, and
@@ -1824,8 +2424,9 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     # Medicare Trustees Report, file page 209); its end lifts 2033 and 2034
     # growth, and the Trustees' per-beneficiary growth falls from 6.6
     # percent in 2034 to 5.4 percent in 2035 (Table V.D1, file page 210).
-    # So each year from 2035 to 2100 grows at the 2031-2032 rate, and later
-    # years hold the 2100 value.
+    # So growth glides from the 2031-2032 rate in 2034 to the Trustees'
+    # long-range growth in Medicare spending per enrollee, and later years hold
+    # the 2100 value.
     extend_parameter_values(
         parameters.calibration.gov.hhs.medicare.per_capita_cost,
         last_projected_year=2034,
@@ -1833,6 +2434,7 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
         period_month=1,
         period_day=1,
         growth_years=(2031, 2032),
+        long_range_growth=MEDICARE_PER_ENROLLEE_LONG_RANGE_GROWTH,
     )
 
     # Medicare Part D premiums per Part D enrollee (January values, last
@@ -1864,8 +2466,15 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     # The Oregon Kids' Credit index under ORS 315.273(5) (unchained CPI-U
     # over a 2022 Q2 base), which the credit amount and phase-out start
     # follow from their statutory bases in base mode. Must run after the
-    # CPI-U extension above so projected windows are available.
+    # tax-year CPI projection extension above so projected windows are
+    # available.
     set_or_ctc_cpi(parameters, end_year=END_YEAR)
+
+    # Independent state schedules use unchained NSA observations and keep
+    # published anchors; future monthly NSA values are explicitly forecasts.
+    extend_nsa_cpi_u_projections(parameters)
+    extend_vt_cpi_u_indexed_amounts(parameters, end_year=END_YEAR)
+    extend_wi_cpi_u_indexed_amounts(parameters, end_year=END_YEAR)
 
     # Louisiana's standard deduction and age-65 retirement income exemption
     # follow R.S. 47:294(B) and 47:44.1(A): the prior year's amount times the
@@ -1883,7 +2492,7 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     # The 26 U.S.C. 1(f)(3) index, which the limits on a dependent's standard
     # deduction (63(c)(4), 1987 and 1997 bases) and the educator expense cap
     # (62(d)(3), 2014 base) follow from their statutory bases in base mode.
-    # Must run after the Chained CPI-U and CPI-U extensions above so
+    # Must run after the tax-year CPI projection extension above so
     # projected windows are available.
     set_irs_c_cpi_u_index(parameters, end_year=END_YEAR)
 
@@ -1901,8 +2510,16 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     # The NYC income tax elimination credit index under Tax Law
     # § 1310(h)(1)(B)(iii) (CPI-U for the 12 months ending August 31 over the
     # 2024 index), which the thresholds follow from the statutory 2025
-    # amounts. Must run after the CPI-U extension above so projected windows
-    # are available.
+    # amounts. Must run after the tax-year CPI projection extension above so
+    # projected windows are available.
     set_nyc_income_tax_elimination_credit_cpi(parameters, end_year=END_YEAR)
+
+    # The Utah taxpayer credit index under Utah Code 59-10-1018(5)(d) and
+    # (6)(c) (the 26 U.S.C. 1(f)(4)-(5) CPI-U for the 12 months ending August
+    # 31 over the calendar year 2020 index), which the personal exemption and
+    # phase-out thresholds follow from their statutory amounts. Must run after
+    # the tax-year CPI projection extension above so projected windows are
+    # available.
+    set_ut_taxpayer_credit_cpi(parameters, end_year=END_YEAR)
 
     return parameters

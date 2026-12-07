@@ -1175,10 +1175,11 @@
     spm_unit_fpg: [15_960, 15_960]
     school_meal_tier: [FREE, PAID]
 
-# The territories have a $0 guideline in the model, so the federal limits fall
-# back to the unrounded ratios: 1.3 is FREE, 1.85 is REDUCED and 1.8501 is
-# PAID.
-- name: Puerto Rico's zero guideline keeps the unrounded federal ratio limits in 2026.
+# HHS defines no guideline for the territories, so spm_unit_fpg is $0, but
+# USDA applies the 48-state guideline there (91 FR 17934): $15,960 for one
+# person in 2026. 1.3 * 15,960 = 20,748 and 1.85 * 15,960 = 29,526 are whole
+# dollars, so 1.3 is FREE, 1.85 is REDUCED and 1.8501 is PAID.
+- name: Puerto Rico's federal ratio limits use the 48-state guideline in 2026.
   period: 2026
   input:
     state_code: [PR, PR, PR]
@@ -1186,4 +1187,38 @@
     meets_school_meal_categorical_eligibility: [false, false, false]
   output:
     spm_unit_fpg: [0, 0, 0]
+    school_meal_fpg: [15_960, 15_960, 15_960]
     school_meal_tier: [FREE, REDUCED, PAID]
+
+# USDA's SY 2026-27 income eligibility guidelines apply the 48-state table to
+# Guam and the territories (91 FR 17932, 17934). One person: free-meal limit
+# 1.30 * 15,960 = 20,748; reduced-price limit 1.85 * 15,960 = 29,526. With no
+# categorical eligibility, $0 and $20,748 are FREE, $20,749 and $29,526 are
+# REDUCED and $29,527 is PAID. Puerto Rico supplies categorical eligibility
+# as an input because the model computes no SNAP there.
+- name: Guam one-person households at zero income and around the published free and reduced-price limits in 2026.
+  period: 2026
+  input:
+    state_code: [GU, GU, GU, GU, GU]
+    school_meal_countable_income: [0, 20_748, 20_749, 29_526, 29_527]
+    meets_school_meal_categorical_eligibility: [false, false, false, false, false]
+  output:
+    school_meal_tier: [FREE, FREE, REDUCED, REDUCED, PAID]
+
+- name: Virgin Islands one-person households at zero income and around the published free and reduced-price limits in 2026.
+  period: 2026
+  input:
+    state_code: [VI, VI, VI, VI, VI]
+    school_meal_countable_income: [0, 20_748, 20_749, 29_526, 29_527]
+    meets_school_meal_categorical_eligibility: [false, false, false, false, false]
+  output:
+    school_meal_tier: [FREE, FREE, REDUCED, REDUCED, PAID]
+
+- name: Puerto Rico one-person households at zero income and around the published free and reduced-price limits in 2026.
+  period: 2026
+  input:
+    state_code: [PR, PR, PR, PR, PR]
+    school_meal_countable_income: [0, 20_748, 20_749, 29_526, 29_527]
+    meets_school_meal_categorical_eligibility: [false, false, false, false, false]
+  output:
+    school_meal_tier: [FREE, FREE, REDUCED, REDUCED, PAID]

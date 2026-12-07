@@ -10,10 +10,15 @@ class medicaid_ltss_couple_countable_resources_at_first_institutionalization(Var
     definition_period = MONTH
     default_value = 0
     documentation = (
-        "Trusted historical snapshot for Texas and Delaware of the couple's total countable "
+        "Trusted historical snapshot for Texas, Delaware, New Jersey, Ohio, "
+        "Oregon, Alabama, Indiana, Idaho, Arizona, Tennessee, New Mexico, "
+        "and South Dakota (ARSD 67:46:07:02; SDCL § 28-6-17) of the couple's "
+        "total countable "
         "resources at the beginning of the first continuous period of "
-        "institutionalization. The same snapshot should be supplied in each "
-        "modeled month. Washington instead uses "
+        "institutionalization (42 USC 1396r-5(c)(1)(A) and (f)(2)). The same "
+        "snapshot should be supplied in each modeled month; omitting it "
+        "defaults to zero and yields the applicable CSRA floor. Washington "
+        "instead uses "
         "wa_medicaid_ltss_couple_countable_resources_at_most_recent_institutionalization, "
         "measured for the most recent continuous period. The model does not "
         "reconstruct or adjudicate the snapshot."
