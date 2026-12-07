@@ -1,23 +1,30 @@
-description: Share of Medicaid benefit spending for full-benefit aged enrollees (age 65 and older) attributable to non-institutional services, removing institutional LTSS services for community enrollees without Medicare.
+description: Share of Medicaid benefit spending for full-benefit aged enrollees (age 65 and older) attributable to non-institutional services, applied as a proxy scaling factor to state Exhibit 22 aged per-enrollee anchors for community aged enrollees without Medicare.
 metadata:
   unit: /1
   label: Non-institutional scaling factor for aged Medicaid enrollees
   reference:
   # MedPAC and MACPAC Data Book: Beneficiaries Dually Eligible for Medicare and
-  # Medicaid (December 2025), Exhibit 17 (CY 2022), file page 39 (printed
-  # page 31), sha256
+  # Medicaid (December 2025), Exhibit 17 (CY 2022, file page 39 / printed
+  # page 31) and Exhibit 28 (CY 2022, file page 63 / printed page 55), sha256
   # a76b1cdc5a92462d0965dc98613530e0c6ae0b4410a037a1d42f93c6f0161388.
-  # Because MACPAC Exhibit 22 does not publish a separate state table for the
-  # small (~3%) non-Medicare age-65+ Medicaid cohort, non-LTSS aged enrollees
-  # without Medicare are anchored to each state's Exhibit 22 Aged
+  # Neither MACPAC Exhibit 22 nor the MedPAC-MACPAC Data Book publishes state
+  # per-enrollee spending separately for the small (~3%) age-65+ Medicaid
+  # cohort without Medicare coverage. As a state-varying proxy, community
+  # non-LTSS aged enrollees without Medicare use each state's Exhibit 22 Aged
   # (full-benefit) FYE spending multiplied by the non-institutional spending
-  # share. In Exhibit 17 (full-benefit FFS beneficiaries ages 65 and older),
-  # institutional LTSS accounts for 48% of total Medicaid spending; stripping
-  # the institutional LTSS service share yields 1 - 0.48 = 0.52 (parallel to
-  # disabled_non_institutional_factor = 1 - 0.11 = 0.89 from Exhibit 16, and
-  # cross-checked against 1 - 0.36 = 0.64 in comprehensive managed care
-  # Exhibit 28 and CMS Medicare per-enrollee spending).
-  - title: "Data Book - Beneficiaries Dually Eligible for Medicare and Medicaid (December 2025), Exhibit 17 | MedPAC and MACPAC #page 39,63"
+  # share from Exhibit 17 (full-benefit FFS beneficiaries ages 65 and older:
+  # 48% institutional LTSS -> 1 - 0.48 = 0.52, parallel to Exhibit 16's
+  # 1 - 0.11 = 0.89 for disabled enrollees).
+  # Proxy scope: Exhibit 17 measures FFS Medicare duals (excluding Medicare
+  # premiums) and strips the institutional service share while retaining the
+  # full beneficiary denominator (exact under equal per-capita non-LTSS
+  # spending). Applied nationally to Exhibit 22 Aged ($26,484.00 x 0.52 =
+  # $13,771.68 in FY 2023 / $16,373.01 in 2026), it aligns closely with
+  # primary-payer senior acute spending benchmarks (CMS NHE Table 17 Medicare
+  # per-enrollee cost of $15,919 in 2023 / $18,521 in 2026, reflecting lower
+  # Medicaid fee schedules plus community wraparound; cross-checked against
+  # Exhibit 28 comprehensive managed-care 65+ non-institutional share of 0.64).
+  - title: "Data Book - Beneficiaries Dually Eligible for Medicare and Medicaid (December 2025), Exhibits 17 and 28 | MedPAC and MACPAC #page 39,63"
     href: https://www.macpac.gov/wp-content/uploads/2026/10/Dec25_MedPAC_MACPAC_DualsDataBook-WEB508-FINAL.pdf#page=39
 values:
   2013-01-01: 0.52

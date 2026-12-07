@@ -1,4 +1,4 @@
-- name: Policy-invariant trait precedence across all six Medicaid cost groups.
+- name: Policy-invariant trait precedence across all seven Medicaid cost groups.
   period: 2026
   input:
     people:
@@ -6,6 +6,10 @@
         age: 75
         is_disabled: true
         is_in_medicaid_facility: true
+      hcbs_enrollee:
+        age: 72
+        medicaid_ltss_setting:
+          2026-01: HCBS
       senior:
         age: 68
         is_disabled: true
@@ -34,6 +38,8 @@
     tax_units:
       tu1:
         members: [ltss_resident]
+      tu_hcbs:
+        members: [hcbs_enrollee]
       tu2:
         members: [senior]
       tu3:
@@ -54,6 +60,7 @@
       household:
         members:
           - ltss_resident
+          - hcbs_enrollee
           - senior
           - ssdi_disabled_adult
           - disabled_teen
@@ -67,6 +74,7 @@
   output:
     medicaid_cost_group:
       - LTSS
+      - HCBS_LTSS
       - AGED
       - DISABLED
       - DISABLED

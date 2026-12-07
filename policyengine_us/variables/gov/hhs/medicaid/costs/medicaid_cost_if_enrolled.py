@@ -10,10 +10,11 @@ class medicaid_cost_if_enrolled(Variable):
     documentation = (
         "Annual full-benefit Medicaid cost if enrolled, anchored to state-by-"
         "cost-group MACPAC FY 2023 full-year equivalent (FYE) per-enrollee "
-        "spending (Exhibit 22), MedPAC-MACPAC non-institutional and non-LTSS "
+        "spending (Exhibit 22), MACStats Exhibit 20 institutional and HCBS "
+        "LTSS benchmarks, MedPAC-MACPAC non-institutional and non-LTSS "
         "Medicare dual wraparound benchmarks (Exhibits 16, 17, 18, and 29; "
-        "MACStats Exhibits 19 and 20), and unwinding-bridged CMS NHE "
-        "medical-cost growth. Primary-payer group anchors follow the strictly "
+        "MACStats Exhibit 19), and unwinding-bridged CMS NHE medical-cost "
+        "growth. Primary-payer group anchors follow the strictly "
         "policy-invariant trait group (medicaid_cost_group), so Medicaid, SSI, "
         "and tax reforms never change expected medical cost via pathway "
         "reclassification (#8497). For non-LTSS enrollees enrolled in Medicare "
@@ -70,10 +71,12 @@ class medicaid_cost_if_enrolled(Variable):
             + p.medicare_dual_non_ltss.acute_wraparound * state_ratio
         )
         ltss_cost = p.institutional_ltss * state_ratio
+        hcbs_ltss_cost = p.hcbs_ltss * state_ratio
 
         primary_per_enrollee = select(
             [
                 cost_group == groups.LTSS,
+                cost_group == groups.HCBS_LTSS,
                 cost_group == groups.AGED,
                 cost_group == groups.DISABLED,
                 cost_group == groups.CHILD,
@@ -82,6 +85,7 @@ class medicaid_cost_if_enrolled(Variable):
             ],
             [
                 ltss_cost,
+                hcbs_ltss_cost,
                 aged_non_medicare_cost,
                 disabled_cost,
                 child_cost,
@@ -91,9 +95,8 @@ class medicaid_cost_if_enrolled(Variable):
             default=other_adult_cost,
         )
 
-        is_dual_non_ltss = (cost_group != groups.LTSS) & person(
-            "medicare_enrolled", period
-        )
+        is_any_ltss = (cost_group == groups.LTSS) | (cost_group == groups.HCBS_LTSS)
+        is_dual_non_ltss = ~is_any_ltss & person("medicare_enrolled", period)
         base_per_enrollee = where(
             is_dual_non_ltss, medicare_dual_cost, primary_per_enrollee
         )

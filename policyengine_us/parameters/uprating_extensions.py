@@ -2456,7 +2456,9 @@ def extend_medicaid_per_enrollee(
     overrides) are preserved untouched, and all inputs and projected values are
     validated before mutating any parameter. Callers must extend
     ``medicaid_spending_per_enrollee`` (and ``nhe_per_capita`` if bridging past
-    2034) through ``end_year`` first.
+    2034) through ``max(end_year, earliest_authored_year)`` across all extended
+    per-enrollee parameters first (backfilling before a future-dated anchor
+    reads growth through that anchor's year).
     """
     if start_year > end_year:
         raise ValueError(
@@ -2546,6 +2548,7 @@ def extend_medicaid_per_enrollee(
     dollar_params.append(per_enrollee.medicare_dual_non_ltss.medicare_premiums)
     dollar_params.append(per_enrollee.medicare_dual_non_ltss.acute_wraparound)
     dollar_params.append(per_enrollee.institutional_ltss)
+    dollar_params.append(per_enrollee.hcbs_ltss)
 
     parsed_entries = [(param, parse_entries(param)) for param in dollar_params]
 

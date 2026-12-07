@@ -53,7 +53,7 @@
         # TX is a Section 1634 state: positive SSI confers Medicaid
         # (SSI_RECIPIENT category). Valuation uses MACPAC FY 2023 Exhibit 22
         # state-by-cost-group full-benefit anchors uprated via bridged CMS NHE
-        # growth: TX DISABLED ($29,953.72 x 0.89 x 1.18889012 = $31,694.66) for
+        # growth: TX DISABLED ($29,953.97 x 0.89 x 1.18889012 = $31,694.66) for
         # disabled under-65 cases and TX AGED non-Medicare ($24,874.14 x 0.52 x
         # 1.18889012 = $15,377.76) for aged 65+ non-Medicare cases below.
         medicaid: 31_694.66
@@ -697,7 +697,7 @@
         msp_eligible: false
         # TX is a Section 1634 state: the child's positive SSI confers
         # Medicaid (SSI_RECIPIENT category). Valuation uses the 2026 TX
-        # DISABLED non-institutional anchor ($29,953.72 x 0.89 x 1.18889012
+        # DISABLED non-institutional anchor ($29,953.97 x 0.89 x 1.18889012
         # = $31,694.66).
         medicaid: 31_694.66
         is_medicaid_eligible: true

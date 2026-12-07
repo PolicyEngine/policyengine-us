@@ -60,7 +60,12 @@ from policyengine_us.parameters.uprating_extensions import (
     extend_medicaid_per_enrollee,
 )
 from policyengine_us.system import system
-from policyengine_us.tools.calculate_chunked import calculate_chunked
+from policyengine_us.tools.calculate_chunked import (
+    BASELINE_BRANCH_READER_VARIABLES,
+    POPULATION_AGGREGATE_VARIABLES,
+    STATE_AGGREGATE_VARIABLES,
+    calculate_chunked,
+)
 from policyengine_us.variables.gov.hhs.medicaid.costs.state_aggregate_helpers import (
     sum_by_state_and_group,
 )
@@ -213,6 +218,7 @@ def test_primary_source_fy2023_benchmarks_match_macpac_and_medpac():
         "2023-01-01"
     ) == pytest.approx(expected_2023_acute, rel=1e-6)
     assert PER_ENROLLEE.institutional_ltss("2023-01-01") == pytest.approx(61_030.0)
+    assert PER_ENROLLEE.hcbs_ltss("2023-01-01") == pytest.approx(53_526.0)
 
 
 @pytest.mark.parametrize(
@@ -238,6 +244,9 @@ def test_per_enrollee_parameters_follow_bridged_nhe_path_across_all_years(year):
     ) == pytest.approx(expected_2023_acute * factor, rel=1e-6)
     assert PER_ENROLLEE.institutional_ltss(f"{year}-01-01") == pytest.approx(
         61_030.0 * factor, rel=1e-6
+    )
+    assert PER_ENROLLEE.hcbs_ltss(f"{year}-01-01") == pytest.approx(
+        53_526.0 * factor, rel=1e-6
     )
     # Non-expansion state raw zero stays 0 across all years (preserving fallback).
     assert PER_ENROLLEE.new_adult.TX(f"{year}-01-01") == 0.0
@@ -471,6 +480,132 @@ def test_group_and_non_ltss_dual_differentiation_in_nj():
     assert costs[7] > 60_000
 
 
+def test_hcbs_ltss_dual_valued_at_hcbs_benchmark_with_or_without_annual_receipt():
+    """Home- and community-based LTSS (medicaid_ltss_setting == HCBS) classifies
+    as HCBS_LTSS and receives the Exhibit 20 HCBS benchmark whether or not
+    receives_medicaid_long_term_care_services is explicitly supplied, while an
+    institutional facility stay still takes precedence as LTSS."""
+    sim = Simulation(
+        situation={
+            "people": {
+                "hcbs_with_receipt": {
+                    "age": {2026: 72},
+                    "is_medicaid_eligible": {2026: True},
+                    "medicaid_ltss_setting": {"2026-01": "HCBS"},
+                    "receives_medicaid_long_term_care_services": {2026: True},
+                },
+                "hcbs_without_receipt": {
+                    "age": {2026: 72},
+                    "is_medicaid_eligible": {2026: True},
+                    "medicaid_ltss_setting": {"2026-04": "HCBS"},
+                },
+                "both_facility_and_hcbs": {
+                    "age": {2026: 72},
+                    "is_medicaid_eligible": {2026: True},
+                    "medicaid_ltss_setting": {"2026-01": "HCBS"},
+                    "is_in_medicaid_facility": {"2026-06": True},
+                },
+            },
+            "tax_units": {
+                "tu1": {"members": ["hcbs_with_receipt"]},
+                "tu2": {"members": ["hcbs_without_receipt"]},
+                "tu3": {"members": ["both_facility_and_hcbs"]},
+            },
+            "families": {
+                "f1": {"members": ["hcbs_with_receipt"]},
+                "f2": {"members": ["hcbs_without_receipt"]},
+                "f3": {"members": ["both_facility_and_hcbs"]},
+            },
+            "spm_units": {
+                "s1": {"members": ["hcbs_with_receipt"]},
+                "s2": {"members": ["hcbs_without_receipt"]},
+                "s3": {"members": ["both_facility_and_hcbs"]},
+            },
+            "households": {
+                "h": {
+                    "members": [
+                        "hcbs_with_receipt",
+                        "hcbs_without_receipt",
+                        "both_facility_and_hcbs",
+                    ],
+                    "state_code": {2026: "TX"},
+                }
+            },
+        }
+    )
+    groups = [
+        str(g) for g in sim.calculate("medicaid_cost_group", 2026, decode_enums=True)
+    ]
+    costs = sim.calculate("medicaid_cost_if_enrolled", 2026)
+
+    assert groups == ["HCBS_LTSS", "HCBS_LTSS", "LTSS"]
+    tx_ratio = PER_ENROLLEE.total.TX("2026-01-01") / PER_ENROLLEE.national.total(
+        "2026-01-01"
+    )
+    expected_hcbs = PER_ENROLLEE.hcbs_ltss("2026-01-01") * tx_ratio
+    expected_inst = PER_ENROLLEE.institutional_ltss("2026-01-01") * tx_ratio
+    assert float(costs[0]) == pytest.approx(expected_hcbs, rel=1e-5)
+    assert float(costs[1]) == pytest.approx(expected_hcbs, rel=1e-5)
+    assert float(costs[2]) == pytest.approx(expected_inst, rel=1e-5)
+
+
+def test_nonresident_parent_id_preserves_resident_caretaker():
+    """A nonresident parent_1_id on a minor living with an aunt must NOT erase
+    the resident aunt's ADULT_PARENT_OR_PREGNANT classification, whereas a
+    co-resident parent_1_id assigns caretaker status only to the linked parent."""
+    sim = Simulation(
+        situation={
+            "people": {
+                "aunt_caretaker": {"person_id": {2026: 1}, "age": {2026: 35}},
+                "niece_nonres_parent": {
+                    "person_id": {2026: 2},
+                    "age": {2026: 8},
+                    "parent_1_id": {2026: 999},
+                },
+                "mother": {"person_id": {2026: 10}, "age": {2026: 34}},
+                "aunt_other": {"person_id": {2026: 11}, "age": {2026: 40}},
+                "child_with_mother": {
+                    "person_id": {2026: 12},
+                    "age": {2026: 8},
+                    "parent_1_id": {2026: 10},
+                },
+            },
+            "tax_units": {
+                "tu_aunt": {"members": ["aunt_caretaker", "niece_nonres_parent"]},
+                "tu_mother": {"members": ["mother", "aunt_other", "child_with_mother"]},
+            },
+            "families": {
+                "f1": {"members": ["aunt_caretaker", "niece_nonres_parent"]},
+                "f2": {"members": ["mother", "aunt_other", "child_with_mother"]},
+            },
+            "spm_units": {
+                "s1": {"members": ["aunt_caretaker", "niece_nonres_parent"]},
+                "s2": {"members": ["mother", "aunt_other", "child_with_mother"]},
+            },
+            "households": {
+                "h1": {
+                    "members": ["aunt_caretaker", "niece_nonres_parent"],
+                    "state_code": {2026: "TX"},
+                },
+                "h2": {
+                    "members": ["mother", "aunt_other", "child_with_mother"],
+                    "state_code": {2026: "TX"},
+                },
+            },
+        }
+    )
+    groups = [
+        str(g) for g in sim.calculate("medicaid_cost_group", 2026, decode_enums=True)
+    ]
+    assert groups == [
+        "ADULT_PARENT_OR_PREGNANT",
+        "CHILD",
+        "ADULT_PARENT_OR_PREGNANT",
+        "ADULT_OTHER",
+        "CHILD",
+    ]
+
+
 # --- 4. Non-expansion states & Vermont fallback ---
 
 
@@ -636,6 +771,83 @@ def test_dataset_mode_reform_expansion_freezes_baseline_relative_index():
 
     assert float(ref_costs[0]) == pytest.approx(float(base_costs[0]), rel=1e-6)
     assert float(ref_costs[1]) == pytest.approx(float(base_costs[0]) * 3.0, rel=1e-6)
+
+
+def test_named_reform_branch_freezes_relative_index_for_incumbents():
+    """Named branches created via get_branch(..., clone_system=True) + apply_reform
+    have parent_branch rather than simulation.baseline and must still freeze the
+    incumbent's baseline relative index (1.0, not 0.5)."""
+    situation = {
+        "people": {
+            "incumbent": {
+                "age": {2026: 30},
+                "employment_income": {2026: 10_000},
+                "medicaid_slcsp_cost_index": {2026: 100.0},
+            },
+            "new_enrollee": {
+                "age": {2026: 55},
+                "employment_income": {2026: 30_000},
+                "medicaid_slcsp_cost_index": {2026: 300.0},
+            },
+        },
+        "tax_units": {
+            "tu1": {"members": ["incumbent"]},
+            "tu2": {"members": ["new_enrollee"]},
+        },
+        "families": {
+            "f1": {"members": ["incumbent"]},
+            "f2": {"members": ["new_enrollee"]},
+        },
+        "spm_units": {
+            "s1": {"members": ["incumbent"]},
+            "s2": {"members": ["new_enrollee"]},
+        },
+        "households": {
+            "h1": {
+                "members": ["incumbent"],
+                "state_code": {2026: "CA"},
+                "household_weight": {2026: 1_000.0},
+            },
+            "h2": {
+                "members": ["new_enrollee"],
+                "state_code": {2026: "CA"},
+                "household_weight": {2026: 1_000.0},
+            },
+        },
+    }
+    reform = Reform.from_dict(
+        {
+            "gov.hhs.medicaid.eligibility.categories.adult.income_limit.CA": {
+                "2026-01-01.2026-12-31": 2.5
+            }
+        },
+        country_id="us",
+    )
+
+    base = Simulation(situation=situation)
+    base.is_over_dataset = True
+
+    branch = base.get_branch("named_reform", clone_system=True)
+    branch.is_over_dataset = True
+    branch.apply_reform(reform)
+
+    assert branch.baseline is None
+    assert branch.parent_branch is base
+    assert list(base.calculate("medicaid_enrolled", 2026)) == [True, False]
+    assert list(branch.calculate("medicaid_enrolled", 2026)) == [True, True]
+
+    base_cost = float(base.calculate("medicaid_cost", 2026)[0])
+    branch_rel = branch.calculate("medicaid_slcsp_relative_cost_index", 2026)
+    branch_costs = branch.calculate("medicaid_cost", 2026)
+    np.testing.assert_allclose(branch_rel, [1.0, 3.0], rtol=1e-6)
+    assert float(branch_costs[0]) == pytest.approx(base_cost, rel=1e-6)
+    assert float(branch_costs[1]) == pytest.approx(base_cost * 3.0, rel=1e-6)
+
+
+def test_calculate_chunked_exports_medicaid_aggregate_and_baseline_reader_contracts():
+    assert "medicaid_slcsp_relative_cost_index" in POPULATION_AGGREGATE_VARIABLES
+    assert "medicaid_slcsp_relative_cost_index" in STATE_AGGREGATE_VARIABLES
+    assert "medicaid_slcsp_relative_cost_index" in BASELINE_BRANCH_READER_VARIABLES
 
 
 @pytest.mark.parametrize("state", ["NY", "VT"])
@@ -903,6 +1115,7 @@ def _minimal_per_enrollee_tree(
                                 "institutional_ltss": {
                                     "values": {"2023-01-01": 61_030.0}
                                 },
+                                "hcbs_ltss": {"values": {"2023-01-01": 53_526.0}},
                             }
                         },
                     }

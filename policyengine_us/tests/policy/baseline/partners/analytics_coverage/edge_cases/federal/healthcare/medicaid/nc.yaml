@@ -1,7 +1,7 @@
 # North Carolina Medicaid expansion case (output differs from the
 # federal.yaml TX non-expansion baseline; NC adopted the expansion on
 # 2023-12-01, so this also pins the newest expansion state in the suite).
-# NC Medicaid 2026 ADULT_OTHER anchor: national FY 2023 New Adult ($8,098.65) x NC/US total ratio ($9,011.27 / $9,859.23) x bridged CMS NHE 1.18889012 = $8,797.69.
+# NC Medicaid 2026 ADULT_OTHER anchor: national FY 2023 New Adult ($8,098.65) x NC/US total ratio ($9,008.60 / $9,859.23) x bridged CMS NHE 1.18889012 = $8,797.69.
 - name: medicaid_adult_below_138pct_fpl_expansion (nc)
   period: 2026
   absolute_error_margin: 0.1

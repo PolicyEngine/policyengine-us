@@ -4,6 +4,33 @@ from policyengine_us.variables.gov.hhs.medicaid.costs.state_aggregate_helpers im
 )
 
 
+def _baseline_simulation(simulation):
+    """Return the baseline simulation for any reform branch, or None on baseline.
+
+    Handles both constructor reforms (``Simulation(reform=...)``, which exposes
+    ``simulation.baseline``) and cloned named branches created via
+    ``get_branch(..., clone_system=True)`` followed by ``apply_reform`` (which
+    sets ``parent_branch`` rather than ``baseline``).
+    """
+    if simulation.branch_name == "baseline":
+        return None
+    if simulation.baseline is not None:
+        return simulation.baseline
+    parent = getattr(simulation, "parent_branch", None)
+    if parent is None:
+        return None
+    seen = {id(simulation)}
+    while parent is not None and id(parent) not in seen:
+        seen.add(id(parent))
+        if parent.baseline is not None and parent.branch_name != "baseline":
+            return parent.baseline
+        next_parent = getattr(parent, "parent_branch", None)
+        if next_parent is None or id(next_parent) in seen:
+            return parent
+        parent = next_parent
+    return None
+
+
 class medicaid_slcsp_relative_cost_index(Variable):
     value_type = float
     entity = Person
@@ -22,12 +49,14 @@ class medicaid_slcsp_relative_cost_index(Variable):
         "from the cell mean and receive 1.0, the enrollment-weighted mean of "
         "this index within every non-empty cell is identically 1.0 without "
         "reading the weight-dependent medicaid_slcsp_state_average_cost_index "
-        "fallback. On reform branches, returns the frozen baseline array so "
-        "neither enrollment-sensitive family-tier numerators (NY/VT) nor "
-        "cell-mean denominators drift under eligibility reforms. Storing this "
-        "single variable on a dataset makes medicaid_cost_if_enrolled strictly "
-        "household-local and linear in weights (#8669). Outside dataset mode, "
-        "returns 1.0 for every person, preserving household isolation (#10835)."
+        "fallback. On reform branches (both constructor reforms via "
+        "simulation.baseline and named get_branch clones via parent_branch), "
+        "returns the frozen baseline array so neither enrollment-sensitive "
+        "family-tier numerators (NY/VT) nor cell-mean denominators drift under "
+        "eligibility reforms. Storing this single variable on a dataset makes "
+        "medicaid_cost_if_enrolled strictly household-local and linear in "
+        "weights (#8669). Outside dataset mode, returns 1.0 for every person, "
+        "preserving household isolation (#10835)."
     )
 
     def formula(person, period, parameters):
@@ -35,16 +64,16 @@ class medicaid_slcsp_relative_cost_index(Variable):
         if not simulation.is_over_dataset:
             return np.ones(person.count, dtype=float)
 
-        if simulation.baseline is not None and simulation.branch_name != "baseline":
-            baseline_person = simulation.baseline.populations["person"]
+        baseline_sim = _baseline_simulation(simulation)
+        if baseline_sim is not None:
+            baseline_person = baseline_sim.populations["person"]
             return baseline_person("medicaid_slcsp_relative_cost_index", period)
 
         state = person.household("state_code_str", period)
         cost_group = person("medicaid_cost_group", period)
         groups = cost_group.possible_values
-        is_dual_non_ltss = (cost_group != groups.LTSS) & person(
-            "medicare_enrolled", period
-        )
+        is_any_ltss = (cost_group == groups.LTSS) | (cost_group == groups.HCBS_LTSS)
+        is_dual_non_ltss = ~is_any_ltss & person("medicare_enrolled", period)
         cell = np.where(
             is_dual_non_ltss,
             "MEDICARE_DUAL_NON_LTSS",

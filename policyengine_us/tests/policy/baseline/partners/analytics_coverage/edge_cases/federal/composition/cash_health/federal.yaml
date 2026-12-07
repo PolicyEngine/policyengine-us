@@ -184,7 +184,7 @@
         msp: 0.0
         msp_eligible: false
         # SSI recipient -> categorically Medicaid-eligible (TX 1634 state);
-        # 2026 TX DISABLED non-institutional anchor ($29,953.72 x 0.89 x 1.18889012) = 31,694.66.
+        # 2026 TX DISABLED non-institutional anchor ($29,953.97 x 0.89 x 1.18889012) = 31,694.66.
         medicaid: 31_694.66
         is_medicaid_eligible: true
         chip: 0.0
