@@ -1084,6 +1084,7 @@ def reconcile_dataset_geography(simulation) -> None:
         y_str = _period_to_year_str(p) or str(p)
         effective_bg = list(cur_bg_strs)
         carried_any = False
+        cleared_territory_bg = False
         for i in range(n_hh):
             if not effective_bg[i] and prev_bg_by_hh[i]:
                 cf_s = explicit_cf_raw[i]
@@ -1098,6 +1099,7 @@ def reconcile_dataset_geography(simulation) -> None:
                 )
                 if moved_to_territory:
                     prev_bg_by_hh[i] = ""
+                    cleared_territory_bg = True
                 else:
                     effective_bg[i] = prev_bg_by_hh[i]
                     inferred_slots.setdefault(y_str, set()).add(i)
@@ -1162,6 +1164,9 @@ def reconcile_dataset_geography(simulation) -> None:
 
         if cf_carried_any and updated_cf_list is not None:
             simulation.set_input("county_fips", p, np.array(updated_cf_list, dtype=str))
+
+        if cleared_territory_bg and bg_arr is None:
+            simulation.set_input("block_geoid", p, np.array(effective_bg, dtype=str))
 
         if not matched.any():
             continue
@@ -1532,26 +1537,62 @@ def prepare_post_init_geography_input(
     )
 
     # Check existing block_geoid (and territory county_fips) per row across
-    # periods <= p_obj (skipping blank "" entries so carried anchors survive).
+    # periods <= p_obj (skipping blank "" entries so carried anchors survive,
+    # while stopping if an intervening period moved to an unanchored outlying
+    # territory GU/MP/VI so a prior mainland block is never resurrected).
     existing_blocks: list[str] = [""] * n_hh
+    blocked_bg_rows: set[int] = set()
     bg_holder = simulation.get_holder("block_geoid")
+    sf_holder = (
+        simulation.get_holder("state_fips")
+        if "state_fips" in simulation.tax_benefit_system.variables
+        else None
+    )
     bg_candidates = sorted(
-        (kp for kp in bg_holder.get_known_periods() if kp.start <= p_obj.start),
+        {
+            kp
+            for kp in (
+                set(bg_holder.get_known_periods())
+                | (
+                    set(sf_holder.get_known_periods())
+                    if sf_holder is not None
+                    else set()
+                )
+            )
+            if kp.start <= p_obj.start
+        },
         key=lambda kp: kp.start,
         reverse=True,
     )
     for kp in bg_candidates:
         bg_arr = bg_holder.get_array(kp, simulation.branch_name)
-        if bg_arr is None:
-            continue
-        row_strs = [
-            (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
-            for v in np.asarray(bg_arr).tolist()[:n_hh]
-        ]
-        for idx, s in enumerate(row_strs):
-            if not existing_blocks[idx] and s:
+        sf_arr = (
+            sf_holder.get_array(kp, simulation.branch_name)
+            if sf_holder is not None
+            else None
+        )
+        row_strs = (
+            [
+                (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
+                for v in np.asarray(bg_arr).tolist()[:n_hh]
+            ]
+            if bg_arr is not None
+            else [""] * n_hh
+        )
+        row_sfs = np.asarray(sf_arr).tolist()[:n_hh] if sf_arr is not None else []
+        for idx in range(n_hh):
+            if existing_blocks[idx] or idx in blocked_bg_rows:
+                continue
+            s = row_strs[idx] if idx < len(row_strs) else ""
+            if s:
                 existing_blocks[idx] = s
-        if all(existing_blocks):
+            elif idx < len(row_sfs):
+                try:
+                    if int(row_sfs[idx]) in OUTLYING_TERRITORY_STATE_FIPS:
+                        blocked_bg_rows.add(idx)
+                except (TypeError, ValueError):
+                    pass
+        if all(existing_blocks[i] or i in blocked_bg_rows for i in range(n_hh)):
             break
 
     existing_county_fips: list[str] = [""] * n_hh

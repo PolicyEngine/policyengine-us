@@ -1940,3 +1940,47 @@ def test_us_round11_legacy_gu_to_ny_carry_prealloc_us_spm_and_flat_null_in_nyc()
     assert int(ms_ca_gu.calculate("state_fips", 2026).values[0]) == 66
     assert str(ms_ca_gu.calculate("county_fips", 2026).values[0]) == "66010"
     assert float(ms_ca_gu.calculate("hud_fair_market_rent", 2026).values[0]) == 19_068.0
+
+    # 6. Round-15: Dallas->Guam move without 2026 block_geoid column stops carrying Dallas block,
+    #    and Manhattan->Guam->post-init NY does not resurrect 2024 Manhattan block
+    def _mk_ha_ds(yr: int, **geo) -> USSingleYearDataset:
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["spm_unit"]["receives_housing_assistance"] = True
+        frames["household"] = frames["household"].assign(
+            household_weight=1.0, bedrooms=2, tenant_pays_utilities=False, **geo
+        )
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [35.0],
+                "employment_income": [12_000.0],
+                "pre_subsidy_rent": [24_000.0],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=yr, person=person, **frames)
+
+    ms_dal_gu = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_ha_ds(2025, state_fips=[48], block_geoid=["481130005021008"]),
+                _mk_ha_ds(2026, state_fips=[66], county_fips=["66010"]),
+            ]
+        )
+    )
+    assert float(
+        ms_dal_gu.calculate("housing_assistance", 2026).values[0]
+    ) == pytest.approx(15_468.0, abs=1.0)
+
+    s_ny_gu_ny = Simulation(
+        situation={
+            "age": {2024: 35, 2025: 36, 2026: 37},
+            "employment_income": {2026: 60_000},
+            "block_geoid": {2024: "360610001001000"},
+            "state_code": {2025: "GU"},
+            "county_fips": {2025: "66010"},
+        }
+    )
+    s_ny_gu_ny.set_input("state_code", 2026, "NY")
+    assert float(s_ny_gu_ny.calculate("nyc_income_tax", 2026)[0]) == 0.0
