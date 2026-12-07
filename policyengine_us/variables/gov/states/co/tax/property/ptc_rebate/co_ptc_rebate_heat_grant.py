@@ -8,10 +8,9 @@ class co_ptc_rebate_heat_grant(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        # PDF page 3, C.R.S. 39-31-101(2.1)
+        # PDF pages 3, 5
+        # C.R.S. 39-31-101(2.1) and 39-31-102(6): no more than heat expenses paid
         "https://content.leg.colorado.gov/sites/default/files/documents/2024A/bills/sl/2024a_sl_475.pdf#page=3",
-        # PDF page 5, C.R.S. 39-31-102(6): no more than heat expenses paid
-        "https://content.leg.colorado.gov/sites/default/files/documents/2024A/bills/sl/2024a_sl_475.pdf#page=5",
     )
     defined_for = "co_ptc_rebate_eligible"
 

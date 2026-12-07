@@ -35,4 +35,6 @@ class co_ptc_rebate_eligible(Variable):
         married = tax_unit("tax_unit_married", period)
         income_limit = where(married, p.income_limit.spouses, p.income_limit.individual)
         income = tax_unit("co_ptc_rebate_income", period)
+        # Income must be less than the limit, C.R.S. 39-31-101(3)(b).
+        # Candidate: us-co:ptc-rebate-income-limit-boundary until registered.
         return demographic_eligible & (income < income_limit)

@@ -78,3 +78,26 @@
         state_code: CO
   output:
     co_ptc_rebate_income: 5_000
+
+- name: Case 4, Railroad Retirement annuities count in full.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        railroad_benefits: 14_000
+        taxable_interest_income: 500
+        ssi: 0
+        co_oap: 0
+        co_state_supplement: 0
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    # Line 7 lists Tier 1 and Tier 2 Railroad Retirement: 14_000 + 500 = 14_500.
+    co_ptc_rebate_income: 14_500

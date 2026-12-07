@@ -345,3 +345,28 @@
     co_ptc_rebate_heat_grant: 254
     co_ptc_rebate: 1_178
     state_property_tax_refunds: 1_178
+
+- name: Case 15, a Railroad Retirement annuity above the income limit makes a homeowner ineligible.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        railroad_benefits: 20_000
+        real_estate_taxes: 2_000
+        ssi: 0
+        co_oap: 0
+        co_state_supplement: 0
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    # The 20_000 annuity counts in full and is not less than the 19_094 limit.
+    co_ptc_rebate_income: 20_000
+    co_ptc_rebate_eligible: false
+    co_ptc_rebate: 0

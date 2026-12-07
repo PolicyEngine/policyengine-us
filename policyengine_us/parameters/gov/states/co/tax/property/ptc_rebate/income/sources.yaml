@@ -4,8 +4,10 @@ values:
     # Federal gross income: wages, self-employment, interest, dividends,
     # taxable pensions and retirement distributions, capital gains, rental and
     # farm income, gambling winnings and other taxable income (Lines 5-7).
-    # Losses do not offset other income, consistent with the exclusion of
-    # capital losses.
+    # irs_gross_income floors each source at zero. Line 7 counts rental and
+    # farm income or loss net of expenses but not of depreciation, while the
+    # model's rental and farm income are net of depreciation, so the floor
+    # keeps depreciation-driven losses from reducing income.
     - irs_gross_income
     # Line 2: Social Security in full; taxable_social_security is subtracted
     # so irs_gross_income does not count the taxable part twice.
@@ -25,6 +27,9 @@ values:
     - co_state_supplement
     # Line 3: Colorado Old Age Pension.
     - co_oap
+    # Line 7: Tier 1 and Tier 2 Railroad Retirement, in full. These benefits
+    # are not part of irs_gross_income or social_security.
+    - railroad_benefits
     # Line 7: TANF, workers' compensation, veterans benefits and life
     # insurance distributions. Permanent service-connected disability
     # compensation is excluded, but veterans_benefits does not separate it.

@@ -25,6 +25,11 @@ class co_ptc_rebate_heat_expenses(Variable):
         # heating_expense is the SPM unit's bill. A shared bill does not
         # identify each claimant's share, so it is assigned only when the SPM
         # unit contains one tax unit; claimants report their own share.
+        # The tax-unit heating_expenses variable applies the same rule, but it
+        # holds the Michigan claimant's November-October costs and falls back
+        # to the deprecated heating_expense_person input when heating_type is
+        # UNSPECIFIED (issue #9284). Line 10 counts heat paid in the calendar
+        # year, so this reads the SPM unit's bill directly.
         heating_bill = max_(spm_unit("heating_expense", period), 0)
         tax_units_in_spm_unit = add(spm_unit, period, ["is_tax_unit_head"])
         own_bill = where(tax_units_in_spm_unit == 1, heating_bill, 0)
