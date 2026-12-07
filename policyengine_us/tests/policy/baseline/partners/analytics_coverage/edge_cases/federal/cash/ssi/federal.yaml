@@ -51,12 +51,12 @@
         msp: 0
         msp_eligible: false
         # TX is a Section 1634 state: positive SSI confers Medicaid
-        # (SSI_RECIPIENT category). $13,294.46 is the NHE-uprated 2026
-        # TX adult per-capita cost (FY2024 $11,867.90 x 1.1202027920;
-        # calibration/gov/hhs/medicaid/totals/spending[TX] scaled by the
-        # person's cost index); the same value recurs in every TX adult
-        # enrollee case below.
-        medicaid: 13_294.46
+        # (SSI_RECIPIENT category). Valuation uses MACPAC FY 2023 Exhibit 22
+        # state-by-cost-group full-benefit anchors uprated via bridged CMS NHE
+        # growth: TX DISABLED ($29,953.97 x 0.89 x 1.18889012 = $31,694.66) for
+        # disabled under-65 cases and TX AGED non-Medicare ($24,874.14 x 0.52 x
+        # 1.18889012 = $15,377.76) for aged 65+ non-Medicare cases below.
+        medicaid: 31_694.66
         is_medicaid_eligible: true
         chip: 0
         is_aca_ptc_eligible: false
@@ -110,7 +110,7 @@
         meets_ssi_disability_criteria: false
         msp: 0
         msp_eligible: false
-        medicaid: 13_294.46
+        medicaid: 15_377.76
         is_medicaid_eligible: true
         chip: 0
         is_aca_ptc_eligible: false
@@ -169,7 +169,7 @@
         ssi_countable_income: 0
         msp: 0
         msp_eligible: false
-        medicaid: 13_294.46
+        medicaid: 31_694.66
         is_medicaid_eligible: true
         chip: 0
         is_aca_ptc_eligible: false
@@ -226,7 +226,7 @@
         is_ssi_aged: true
         msp: 0
         msp_eligible: false
-        medicaid: 13_294.46
+        medicaid: 15_377.76
         is_medicaid_eligible: true
         chip: 0
         is_aca_ptc_eligible: false
@@ -348,7 +348,7 @@
         is_ssi_aged: true
         msp: 0
         msp_eligible: false
-        medicaid: 13_294.46
+        medicaid: 15_377.76
         is_medicaid_eligible: true
         chip: 0
         is_aca_ptc_eligible: false
@@ -407,7 +407,7 @@
         is_ssi_aged: true
         msp: 0
         msp_eligible: false
-        medicaid: 13_294.46
+        medicaid: 15_377.76
         is_medicaid_eligible: true
         chip: 0
         is_aca_ptc_eligible: false
@@ -461,7 +461,7 @@
         is_ssi_aged: true
         msp: 0
         msp_eligible: false
-        medicaid: 13_294.46
+        medicaid: 15_377.76
         is_medicaid_eligible: true
         chip: 0
         is_aca_ptc_eligible: false
@@ -581,7 +581,7 @@
         is_ssi_aged: true
         msp: 0
         msp_eligible: false
-        medicaid: 13_294.46
+        medicaid: 15_377.76
         is_medicaid_eligible: true
         chip: 0
         is_aca_ptc_eligible: false
@@ -591,7 +591,7 @@
         is_ssi_aged: true
         msp: 0
         msp_eligible: false
-        medicaid: 13_294.46
+        medicaid: 15_377.76
         is_medicaid_eligible: true
         chip: 0
         is_aca_ptc_eligible: false
@@ -696,10 +696,10 @@
         msp: 0
         msp_eligible: false
         # TX is a Section 1634 state: the child's positive SSI confers
-        # Medicaid (SSI_RECIPIENT category). Calibration-derived 2026 TX child
-        # per-capita cost: NHE-uprated TX per capita ($13,294.46) x cost index
-        # 414 / household average 574.55 = $9,579.52.
-        medicaid: 9_579.52
+        # Medicaid (SSI_RECIPIENT category). Valuation uses the 2026 TX
+        # DISABLED non-institutional anchor ($29,953.97 x 0.89 x 1.18889012
+        # = $31,694.66).
+        medicaid: 31_694.66
         is_medicaid_eligible: true
         # Medicaid-eligible child is not CHIP-eligible.
         chip: 0
@@ -863,7 +863,7 @@
         is_ssi_aged: true
         msp: 0
         msp_eligible: false
-        medicaid: 13_294.46
+        medicaid: 15_377.76
         is_medicaid_eligible: true
         chip: 0
         is_aca_ptc_eligible: false
