@@ -9,10 +9,14 @@ metadata:
   #   parties—expressly including ERISA group health plans (29 U.S.C.
   #   1167(1))—making Medicaid the payer of last resort.
   # - 42 CFR 433.139(b)(1) mandates third-party liability (TPL) cost avoidance
-  #   and limits Medicaid's secondary payment on claims with established third-
-  #   party liability to the amount by which payment allowed under the
+  #   when probable third-party liability is established and limits Medicaid's
+  #   secondary payment to the amount by which payment allowed under the
   #   agency's payment schedule exceeds the third party's payment ("lesser-of"
-  #   cost-sharing cap).
+  #   cap). Statutory exceptions in 42 CFR 433.139(b)(3) require pay-and-chase
+  #   (full Medicaid payment followed by recovery) for preventive pediatric
+  #   services (including EPSDT, subject to the optional 90-day cost-effective
+  #   wait) and services for individuals under Title IV-D child support
+  #   enforcement.
   # - 42 U.S.C. 1396e (Section 1906, Health Insurance Premium Payment / HIPP)
   #   authorizes states to enroll Medicaid beneficiaries in cost-effective
   #   group health plans, pay enrollee premiums and excess cost sharing, and
@@ -20,41 +24,53 @@ metadata:
   #   1396a(a)(25) (summarized in MACPAC's September 2018 Premium Assistance
   #   fact sheet and MACPAC's Third Party Liability topic brief).
   #
-  # Empirical calibration (0.22 central wraparound estimate):
-  # - Large employer-sponsored plans cover roughly 85%-86% of enrollees'
-  #   in-network medical expenses (Peterson-KFF Health System Tracker, 2003-2017),
-  #   leaving ~14%-15% in enrollee cost sharing (deductibles, copayments, and
-  #   coinsurance).
-  # - Under 42 CFR 433.139(b)(1)'s lesser-of cap, Medicaid's residual acute
-  #   cost-sharing payment is frequently $0 on routine claims where the
-  #   commercial plan's payment already exceeds the Medicaid fee schedule, and
-  #   positive primarily during deductible phases or high cost-sharing claims.
-  # - Adding Medicaid wraparound benefits excluded or limited by commercial
-  #   ESI (e.g., dental, vision, non-emergency medical transportation, EPSDT
-  #   for children, specialty behavioral health) and occasional HIPP premium
-  #   payments (42 U.S.C. 1396e) puts pure concurrent-ESI secondary-payer
-  #   Medicaid spending in the ~20%-25% range of primary-payer acute Medicaid
-  #   spending; 0.22 is the central estimate.
+  # Calibration note (0.22 modeling assumption):
+  # - Public administrative tables (CMS NHE, MACStats) do not publish a direct
+  #   national Medicaid-as-secondary-payer expenditure share for concurrent-ESI
+  #   enrollees. The 0.22 default is a calibrated modeling assumption informed
+  #   by three mechanisms:
+  #   (1) Large employer-sponsored plans cover roughly 85%-86% of enrollees'
+  #       in-network commercial medical expenses (Peterson-KFF Health System
+  #       Tracker, 2003-2017; commercial-expense denominator), leaving ~14%-15%
+  #       in enrollee cost sharing (deductibles, copayments, coinsurance).
+  #   (2) Under 42 CFR 433.139(b)(1)'s lesser-of cap, Medicaid's residual
+  #       liability on commercial-covered claims is capped at the Medicaid
+  #       payment schedule minus the primary commercial payment (often $0 on
+  #       routine claims where commercial payment exceeds Medicaid rates, and
+  #       positive mainly during deductible phases or high cost-sharing claims).
+  #   (3) Medicaid also covers wraparound services excluded or limited by
+  #       typical commercial ESI (e.g., dental, vision, non-emergency medical
+  #       transportation, EPSDT for children, specialty behavioral health) and
+  #       occasional HIPP premium payments (42 U.S.C. 1396e).
+  # - Exposed as a simulation parameter so analysts can override it for
+  #   sensitivity bands (e.g., 0.50 reduced-form blended crowd-out/wraparound
+  #   or 1.0 legacy primary-payer parity) without modifying code.
   #
-  # Scope and modeling notes:
+  # Scope, anchor, and microdata notes:
   # - Applied in medicaid_cost_if_enrolled only when has_esi is True AND the
   #   enrollee is neither an institutional/HCBS LTSS user (LTSS / HCBS_LTSS,
   #   since commercial ESI generally excludes custodial LTSS and Medicaid
   #   remains primary) nor enrolled in Medicare (medicare_enrolled, already
   #   valued at secondary-payer acute wraparound in medicare_dual_non_ltss).
-  # - Exposed as a simulation parameter so analysts can run sensitivity bands
-  #   (e.g., 0.50 reduced-form blended crowd-out/wraparound or 1.0 legacy
-  #   primary-payer parity) without modifying code.
+  # - Community AGED and DISABLED non-Medicare anchors retain embedded
+  #   community HCBS outlays when explicit receives_medicaid_long_term_care_services
+  #   and medicaid_ltss_setting == HCBS inputs are absent (as in default CPS
+  #   microdata); for those unflagged community enrollees with has_esi=True,
+  #   this multiplier scales the full mixed community anchor, whereas
+  #   identified HCBS_LTSS and LTSS recipients remain at 1.0x.
   # - MACPAC Exhibit 22 anchors are unconditional averages across full-benefit
-  #   FYE enrollees (including the ~13% overlapping private-coverage cohort
-  #   cited in GAO-15-208 / MACPAC). Applying 0.22 to has_esi=True enrollees
-  #   without inflating has_esi=False anchors preserves published MACPAC
-  #   Exhibit 22 primary-payer benchmarks in household mode while slightly
-  #   reducing weighted dataset baseline totals by roughly s_esi * (1 - 0.22)
-  #   on non-LTSS, non-Medicare cells.
+  #   FYE enrollees (which already include enrollees with concurrent private
+  #   coverage). Within each affected non-LTSS, non-Medicare cell, applying
+  #   this multiplier reduces prior modeled baseline spending assigned to
+  #   has_esi=True enrollees by (1 - esi_cost_multiplier) (78% at default
+  #   0.22), so the dataset-level baseline reduction depends on the weights
+  #   and relative SLCSP indices of has_esi=True enrollees rather than an
+  #   unweighted overlap headcount. In default survey microdata, has_esi is an
+  #   annual boolean derived from interview-time/survey-reported ESI coverage
+  #   and is applied to the full year's Medicaid valuation when True.
   - title: "42 U.S.C. § 1396a(a)(25) — State plans for medical assistance (third-party liability)"
     href: https://www.law.cornell.edu/uscode/text/42/1396a#a_25
-  - title: "42 CFR § 433.139(b)(1) — Payment of claims (third-party liability cost avoidance)"
+  - title: "42 CFR § 433.139 — Payment of claims (third-party liability cost avoidance and exceptions)"
     href: https://www.ecfr.gov/current/title-42/section-433.139#p-433.139(b)(1)
   - title: "42 U.S.C. § 1396e — Enrollment of individuals under group health plans (HIPP)"
     href: https://www.law.cornell.edu/uscode/text/42/1396e

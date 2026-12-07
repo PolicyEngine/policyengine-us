@@ -27,17 +27,23 @@ class medicaid_cost_if_enrolled(Variable):
         "reconciliation, while identified LTSS/HCBS_LTSS recipients receive "
         "Exhibit 20 benchmarks). For non-LTSS, non-Medicare enrollees who "
         "concurrently hold employer-sponsored insurance (has_esi), applies "
-        "the statutory third-party liability (TPL) secondary-payer multiplier "
+        "the third-party liability (TPL) secondary-payer multiplier "
         "(calibration.gov.hhs.medicaid.secondary_payer.esi_cost_multiplier, "
-        "default 0.22; 42 U.S.C. 1396a(a)(25), 42 CFR 433.139(b)(1), "
-        "42 U.S.C. 1396e), excluding LTSS/HCBS_LTSS (where private ESI "
-        "generally does not cover custodial long-term care) and Medicare "
-        "duals (already valued at secondary-payer wraparound). Multiplies by "
-        "medicaid_slcsp_relative_cost_index (1.0 in household mode for full "
-        "household isolation #10835; within-cell normalized and baseline-"
-        "frozen in dataset mode for #8669 weight-linearity, with has_esi "
-        "applied outside the cell partition so stored-input linearity and "
-        "cell sample sizes are preserved)."
+        "calibrated modeling assumption default 0.22; 42 U.S.C. 1396a(a)(25), "
+        "42 CFR 433.139(b)(1) and (b)(3), 42 U.S.C. 1396e), excluding "
+        "identified LTSS/HCBS_LTSS recipients (where private ESI generally "
+        "does not cover custodial long-term care) and Medicare duals "
+        "(already valued at secondary-payer wraparound). Unflagged community "
+        "AGED and DISABLED non-Medicare anchors retain embedded community "
+        "HCBS outlays when LTSS receipt/setting inputs are absent, so the "
+        "multiplier scales the full mixed community anchor for those "
+        "unflagged enrollees while identified HCBS_LTSS/LTSS recipients stay "
+        "at 1.0x. Multiplies by "
+        "medicaid_slcsp_relative_cost_index (1.0 in household mode for "
+        "trait-fixed household isolation #10835; within-cell normalized and "
+        "baseline-frozen in dataset mode for #8669 weight-linearity, with "
+        "has_esi applied outside the cell partition so stored-input linearity "
+        "and cell sample sizes are preserved)."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396a#a_25",
@@ -117,12 +123,16 @@ class medicaid_cost_if_enrolled(Variable):
             is_dual_non_ltss, medicare_dual_cost, primary_per_enrollee
         )
 
-        # Third-party liability (42 U.S.C. 1396a(a)(25), 42 CFR 433.139(b)(1),
-        # 42 U.S.C. 1396e): when an enrollee holds employer-sponsored insurance
-        # (has_esi), ESI pays primary for acute care and Medicaid pays
-        # secondary wraparound. Exclude LTSS/HCBS_LTSS (private ESI generally
-        # excludes custodial LTSS, leaving Medicaid primary) and Medicare duals
-        # (already priced at secondary-payer acute wraparound above).
+        # Third-party liability (42 U.S.C. 1396a(a)(25), 42 CFR 433.139(b)(1)
+        # and (b)(3), 42 U.S.C. 1396e): when an enrollee holds employer-sponsored
+        # insurance (has_esi), ESI pays primary for acute care and Medicaid pays
+        # secondary wraparound. Exclude identified LTSS/HCBS_LTSS recipients
+        # (private ESI generally excludes custodial LTSS, leaving Medicaid
+        # primary) and Medicare duals (already priced at secondary-payer acute
+        # wraparound above). For unflagged community AGED/DISABLED non-Medicare
+        # enrollees (whose mixed anchors retain embedded community HCBS when
+        # LTSS receipt/setting inputs are absent), the multiplier scales the
+        # full mixed community anchor.
         esi_secondary_applies = (
             person("has_esi", period) & ~is_any_ltss & ~medicare_enrolled
         )
