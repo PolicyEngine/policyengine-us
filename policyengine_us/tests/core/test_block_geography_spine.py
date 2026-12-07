@@ -2143,3 +2143,124 @@ def test_us_round17_core_numeric_county_dataset_territory_alias_and_builder_reus
     sim_fail.set_input("state_code", 2026, "CA")
     assert str(sim_fail.calculate("block_geoid", 2026)[0]).startswith("06")
     assert float(sim_fail.calculate("nyc_income_tax", 2026)[0]) == 0.0
+
+
+def test_us_round18_dataset_county_str_guam_ny_cd_int_branch_spm_and_rejected_reuse():
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+    from policyengine_us.system import system
+    from spm_calculator.errors import SPMInputError
+
+    def _mk_ds(year, **geo):
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({u + "_id": [1]}) for u in units}
+        frames["spm_unit"]["receives_housing_assistance"] = True
+        frames["household"] = frames["household"].assign(
+            household_weight=1.0, bedrooms=2, tenant_pays_utilities=False, **geo
+        )
+        person = pd.DataFrame(
+            dict(
+                person_id=[1],
+                age=[35.0],
+                employment_income=[12_000.0],
+                pre_subsidy_rent=[24_000.0],
+                **{"person_" + u + "_id": [1] for u in units},
+            )
+        )
+        return USSingleYearDataset(time_period=year, person=person, **frames)
+
+    # 1a. Dallas -> Guam via county_str="GUAM_GU" moves both 2026 & 2027 to Guam ($15,468)
+    ms_gu = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_ds(2025, state_fips=[48], block_geoid=["481130005021008"]),
+                _mk_ds(2026, county_str=["GUAM_GU"]),
+                _mk_ds(2027),
+            ]
+        )
+    )
+    for y in (2026, 2027):
+        assert str(ms_gu.calculate("state_code_str", y).values[0]) == "GU"
+        assert int(ms_gu.calculate("state_fips", y).values[0]) == 66
+        assert str(ms_gu.calculate("county_fips", y).values[0]) == "66010"
+        assert float(ms_gu.calculate("housing_assistance", y).values[0]) == pytest.approx(
+            15_468.0, abs=1.0
+        )
+
+    # 1b. Guam -> Manhattan via state_code="NY", county="NEW_YORK_COUNTY_NY" keeps NY through 2027
+    ms_ny = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_ds(2025, state_fips=[66], county_fips=["66010"], block_geoid=[""]),
+                _mk_ds(2026, state_code=["NY"], county=["NEW_YORK_COUNTY_NY"]),
+                _mk_ds(2027),
+            ]
+        )
+    )
+    for y in (2026, 2027):
+        assert str(ms_ny.calculate("state_code_str", y).values[0]) == "NY"
+        assert int(ms_ny.calculate("state_fips", y).values[0]) == 36
+        assert str(ms_ny.calculate("county_fips", y).values[0]) == "36061"
+        assert float(ms_ny.calculate("housing_assistance", y).values[0]) == pytest.approx(
+            20_400.0, abs=1.0
+        )
+
+    # 2. Mixed block coverage with integer congressional_district_geoid
+    units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+    ids = [1, 2]
+    frames = {u: pd.DataFrame({f"{u}_id": ids}) for u in units}
+    frames["household"] = frames["household"].assign(
+        household_weight=1.0,
+        state_fips=[48, 6],
+        block_geoid=["481130005021008", ""],
+        congressional_district_geoid=[4801, 603],
+    )
+    people = pd.DataFrame(
+        {"person_id": ids, "age": [35, 36], **{f"person_{u}_id": ids for u in units}}
+    )
+    ms_cd = Microsimulation(
+        dataset=USSingleYearDataset(time_period=2026, person=people, **frames)
+    )
+    assert ms_cd.calculate("congressional_district_geoid", 2026).tolist() == [4830, 603]
+
+    # 3. Core child branch SPM receipts are isolated from parent in both directions
+    data = {
+        "age": {2024: [35, 35], 2025: [36, 36]},
+        "state_code": {2024: ["NY", "TX"], 2025: ["NY", "TX"]},
+        "county_fips": {2024: [36061, "48113"], 2025: ["36061", "48113"]},
+    }
+    parent = SimulationBuilder().build_from_dict(system, data)
+    child = parent.get_branch("child")
+    child.set_input("county_fips", 2025, [36061, "48113"])
+    parent_2025 = parent.calculate("spm_unit_spm_threshold", 2025)
+    assert float(parent_2025[0]) == pytest.approx(22_090.94, abs=5.0)
+    with pytest.raises(SPMInputError):
+        child.calculate("spm_unit_spm_threshold", 2025)
+    child2 = parent.get_branch("child2")
+    child2.set_input("county_fips", 2024, ["36061", "48113"])
+    assert len(child2.calculate("spm_unit_spm_threshold", 2024)) == 2
+    with pytest.raises(SPMInputError):
+        parent.calculate("spm_unit_spm_threshold", 2024)
+
+    # 4. Rejected flat builder reuse does not mutate the existing simulation
+    sim = SimulationBuilder().build_from_dict(
+        system,
+        {
+            "age": {2026: 35},
+            "employment_income": {2026: 60_000},
+            "block_geoid": {2026: "360610001001000"},
+        },
+    )
+    sim.calculate("nyc_income_tax", 2026)
+    with pytest.raises(GeographyConflictError):
+        SimulationBuilder().build_from_dict(
+            system,
+            {
+                "age": {2026: 35},
+                "block_geoid": {2026: "481130005021008"},
+                "state_code": {2026: "CA"},
+            },
+            simulation=sim,
+        )
+    assert str(sim.calculate("block_geoid", 2026)[0]) == "360610001001000"
+    assert str(sim.calculate("state_code_str", 2026)[0]) == "NY"
