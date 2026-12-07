@@ -1123,10 +1123,54 @@ class SPMSimulationMixin:
             yield from branch._simulation_family()
 
     def subsample(self, *args, **kwargs):
+        pre_slots = getattr(self, "_inferred_geo_slots", None)
+        saved_inferred_blocks = {}
+        bg_holder = (
+            self.get_holder("block_geoid")
+            if pre_slots and "block_geoid" in self.tax_benefit_system.variables
+            else None
+        )
         prev_loading = getattr(self, "_loading_dataset", False)
         self._loading_dataset = True
         try:
-            result = super().subsample(*args, **kwargs)
+            # Temporarily revert inferred carry-forward block_geoid slots to ""
+            # so Core's subsample exports the true underlying blank slots, then
+            # reconcile_dataset_geography re-derives carries & _inferred_geo_slots
+            # on the exact retained rows regardless of ID renumbering.
+            if bg_holder is not None:
+                import numpy as np
+
+                for y_str, old_idxs in pre_slots.items():
+                    if not old_idxs:
+                        continue
+                    p_obj = periods_.period(y_str)
+                    arr = bg_holder.get_array(p_obj, self.branch_name)
+                    if arr is None:
+                        continue
+                    arr_copy = np.asarray(arr).copy()
+                    saved_inferred_blocks[p_obj] = arr_copy
+                    reverted = [
+                        "" if idx in old_idxs else v
+                        for idx, v in enumerate(arr_copy.tolist())
+                    ]
+                    bg_holder._set(
+                        p_obj, np.array(reverted, dtype=str), self.branch_name
+                    )
+                self._inferred_geo_slots = {}
+            try:
+                result = super().subsample(*args, **kwargs)
+            except Exception:
+                if bg_holder is not None:
+                    for p_obj, orig_arr in saved_inferred_blocks.items():
+                        bg_holder._set(p_obj, orig_arr, self.branch_name)
+                    self._inferred_geo_slots = pre_slots
+                raise
+            if saved_inferred_blocks:
+                from policyengine_us.tools.geography.block_resolver import (
+                    reconcile_dataset_geography,
+                )
+
+                reconcile_dataset_geography(self)
         finally:
             self._loading_dataset = prev_loading
         baseline = self.branches.get("baseline")

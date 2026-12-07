@@ -975,3 +975,306 @@ def test_us_round5_multi_hh_carry_scalar_axis_dataset_and_aliases():
         assert sim_flat.calculate("state_code", 2026).decode_to_str()[0] == "CA"
     with pytest.raises(ValueError, match="Expected 1 value"):
         sim_scalar.set_input("state_code", 2025, ["NY", "TX"])
+
+
+def test_us_round6_axes_subsample_blank_intervening_null_branch_and_territories():
+    import pandas as pd
+
+    from policyengine_us import Microsimulation
+    from policyengine_us.data.dataset_schema import (
+        USMultiYearDataset,
+        USSingleYearDataset,
+    )
+
+    def _us_2hh(year, hh_cols, weights=None):
+        return USSingleYearDataset(
+            time_period=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1, 2],
+                    "person_household_id": [1, 2],
+                    "person_tax_unit_id": [1, 2],
+                    "person_family_id": [1, 2],
+                    "person_spm_unit_id": [1, 2],
+                    "person_marital_unit_id": [1, 2],
+                    "age": [35, 35],
+                    "employment_income": [60_000.0, 60_000.0],
+                }
+            ),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1, 2],
+                    "household_weight": weights or [0.0, 1.0],
+                    "bedrooms": [2, 2],
+                    **hh_cols,
+                }
+            ),
+            tax_unit=pd.DataFrame({"tax_unit_id": [1, 2]}),
+            family=pd.DataFrame({"family_id": [1, 2]}),
+            spm_unit=pd.DataFrame({"spm_unit_id": [1, 2]}),
+            marital_unit=pd.DataFrame({"marital_unit_id": [1, 2]}),
+        )
+
+    # 1. Earnings axis expands inferred carry slots across all copies
+    s_ax = Simulation(
+        situation={
+            "people": {
+                "p0": {
+                    "age": {2025: 35, 2026: 35},
+                    "employment_income": {2025: 60_000, 2026: 60_000},
+                },
+                "p1": {
+                    "age": {2025: 35, 2026: 35},
+                    "employment_income": {2025: 60_000, 2026: 60_000},
+                },
+            },
+            "tax_units": {"t0": {"members": ["p0"]}, "t1": {"members": ["p1"]}},
+            "families": {"f0": {"members": ["p0"]}, "f1": {"members": ["p1"]}},
+            "spm_units": {"s0": {"members": ["p0"]}, "s1": {"members": ["p1"]}},
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+            "households": {
+                "h0": {
+                    "members": ["p0"],
+                    "state_code": {2025: "NY"},
+                    "bedrooms": {2025: 2, 2026: 2},
+                },
+                "h1": {
+                    "members": ["p1"],
+                    "state_code": {2025: "IL", 2026: "CA"},
+                    "bedrooms": {2025: 2, 2026: 2},
+                },
+            },
+            "axes": [
+                [
+                    {
+                        "name": "employment_income",
+                        "period": 2025,
+                        "count": 2,
+                        "min": 60_000,
+                        "max": 61_000,
+                    }
+                ]
+            ],
+        }
+    )
+    _ = s_ax.calculate("state_income_tax", 2026)
+    s_ax.set_input("state_code", 2025, ["TX", "IL", "TX", "IL"])
+    t_ax = s_ax.calculate("state_income_tax", 2026)
+    fmr_ax = s_ax.calculate("hud_fair_market_rent", 2026)
+    assert float(t_ax[0]) == 0.0 and float(t_ax[2]) == 0.0
+    assert float(fmr_ax[0]) == pytest.approx(float(fmr_ax[2]))
+
+    # 2. Subsampling preserves inferred carry slot on retained row
+    d25_s = _us_2hh(2025, {"block_geoid": ["481130005021008", "360610058001000"]})
+    d26_s = _us_2hh(2026, {"block_geoid": ["060371011101000", ""]})
+    ms_sub = Microsimulation(dataset=USMultiYearDataset(datasets=[d25_s, d26_s]))
+    _ = ms_sub.calculate("state_income_tax", 2026)
+    ms_sub.subsample(1)
+    ms_sub.set_input("block_geoid", 2025, ["481130005021008"])
+    assert float(ms_sub.calculate("state_income_tax", 2026).values[0]) == 0.0
+    assert float(ms_sub.calculate("nyc_income_tax", 2026).values[0]) == 0.0
+    assert float(ms_sub.calculate("hud_fair_market_rent", 2026).values[0]) == 23_172.0
+
+    # 3. Blank intervening year (2026) carries 2025 edit while stopping at explicit 2027 NY
+    s_blank = Simulation(
+        situation={
+            "people": {
+                "p0": {
+                    "age": {2025: 35, 2026: 35, 2027: 35},
+                    "employment_income": {2025: 60_000, 2026: 60_000, 2027: 60_000},
+                },
+                "p1": {
+                    "age": {2025: 35, 2026: 35, 2027: 35},
+                    "employment_income": {2025: 60_000, 2026: 60_000, 2027: 60_000},
+                },
+            },
+            "tax_units": {"t0": {"members": ["p0"]}, "t1": {"members": ["p1"]}},
+            "families": {"f0": {"members": ["p0"]}, "f1": {"members": ["p1"]}},
+            "spm_units": {"s0": {"members": ["p0"]}, "s1": {"members": ["p1"]}},
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"], "state_code": {2027: "NY"}},
+                "h1": {"members": ["p1"], "state_code": {2025: "CA", 2026: "IL"}},
+            },
+        }
+    )
+    _ = s_blank.calculate("state_income_tax", 2026)
+    s_blank.set_input("state_code", 2025, ["TX", "CA"])
+    assert float(s_blank.calculate("state_income_tax", 2026)[0]) == 0.0
+    assert s_blank.calculate("state_code", 2027).decode_to_str()[0] == "NY"
+
+    # 4. Null/NaN/NA in 2026 block_geoid still carries 2025 Dallas block over stale NY cols
+    for null_val in (None, float("nan"), pd.NA):
+        d25_n = USSingleYearDataset(
+            time_period=2025,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "person_household_id": [1],
+                    "person_tax_unit_id": [1],
+                    "person_family_id": [1],
+                    "person_spm_unit_id": [1],
+                    "person_marital_unit_id": [1],
+                    "age": [35],
+                    "employment_income": [60_000.0],
+                }
+            ),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "household_weight": [1.0],
+                    "block_geoid": ["481130005021008"],
+                    "bedrooms": [2],
+                }
+            ),
+            tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
+            family=pd.DataFrame({"family_id": [1]}),
+            spm_unit=pd.DataFrame({"spm_unit_id": [1]}),
+            marital_unit=pd.DataFrame({"marital_unit_id": [1]}),
+        )
+        d26_n = USSingleYearDataset(
+            time_period=2026,
+            person=d25_n.person.copy(),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "household_weight": [1.0],
+                    "block_geoid": pd.Series([null_val], dtype=object),
+                    "state_fips": [36],
+                    "zip_code": ["10001"],
+                    "in_nyc": [True],
+                    "bedrooms": [2],
+                }
+            ),
+            tax_unit=d25_n.tax_unit.copy(),
+            family=d25_n.family.copy(),
+            spm_unit=d25_n.spm_unit.copy(),
+            marital_unit=d25_n.marital_unit.copy(),
+        )
+        ms_n = Microsimulation(dataset=USMultiYearDataset(datasets=[d25_n, d26_n]))
+        assert float(ms_n.calculate("state_income_tax", 2026).values[0]) == 0.0
+        assert float(ms_n.calculate("nyc_income_tax", 2026).values[0]) == 0.0
+
+    # 5. Child branch shadows parent zip_code & in_nyc without mutating parent
+    d25_br = _us_2hh(
+        2025,
+        {
+            "block_geoid": ["", "481130005021008"],
+            "state_fips": [36, 48],
+            "zip_code": ["10001", "75201"],
+            "in_nyc": [True, False],
+        },
+        weights=[1.0, 1.0],
+    )
+    ms_br = Microsimulation(dataset=d25_br)
+    br = ms_br.get_branch("dallas")
+    br.set_input("block_geoid", 2025, ["481130005021008", "481130005021008"])
+    assert br.calculate("zip_code", 2025).values[0] == "75201"
+    assert float(br.calculate("nyc_income_tax", 2025).values[0]) == 0.0
+    assert bool(ms_br.calculate("in_nyc", 2025).values[0]) is True
+
+    # 6. County-only territory datasets derive state_fips; AS block_geoid rejected;
+    #    GU survives 2026 state_fips axis & warmed NY->GU carry edit
+    d_gu = USSingleYearDataset(
+        time_period=2025,
+        person=d25_n.person.copy(),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "county_fips": ["66010"],
+                "bedrooms": [2],
+            }
+        ),
+        tax_unit=d25_n.tax_unit.copy(),
+        family=d25_n.family.copy(),
+        spm_unit=d25_n.spm_unit.copy(),
+        marital_unit=d25_n.marital_unit.copy(),
+    )
+    ms_gu = Microsimulation(dataset=d_gu)
+    assert float(ms_gu.calculate("state_income_tax", 2025).values[0]) == 0.0
+    assert float(ms_gu.calculate("hud_fair_market_rent", 2025).values[0]) == 21_180.0
+
+    d_as_blk = USSingleYearDataset(
+        time_period=2025,
+        person=d25_n.person.copy(),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "block_geoid": ["600100001001000"],
+                "bedrooms": [2],
+            }
+        ),
+        tax_unit=d25_n.tax_unit.copy(),
+        family=d25_n.family.copy(),
+        spm_unit=d25_n.spm_unit.copy(),
+        marital_unit=d25_n.marital_unit.copy(),
+    )
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(dataset=d_as_blk)
+
+    s_gu_ax = Simulation(
+        situation={
+            "people": {
+                "p0": {
+                    "age": {2025: 35, 2026: 35},
+                    "employment_income": {2025: 60_000, 2026: 60_000},
+                },
+                "p1": {
+                    "age": {2025: 35, 2026: 35},
+                    "employment_income": {2025: 60_000, 2026: 60_000},
+                },
+            },
+            "tax_units": {"t0": {"members": ["p0"]}, "t1": {"members": ["p1"]}},
+            "families": {"f0": {"members": ["p0"]}, "f1": {"members": ["p1"]}},
+            "spm_units": {"s0": {"members": ["p0"]}, "s1": {"members": ["p1"]}},
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"]},
+                "h1": {"members": ["p1"], "state_code": {2025: "GU"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "state_fips",
+                        "period": 2026,
+                        "count": 2,
+                        "min": 36,
+                        "max": 48,
+                    }
+                ]
+            ],
+        }
+    )
+    gu_taxes = s_gu_ax.calculate("state_income_tax", 2025)
+    assert float(gu_taxes[1]) == 0.0 and float(gu_taxes[3]) == 0.0
+
+    for warm in (False, True):
+        s_ng = Simulation(
+            situation={
+                "people": {
+                    "p0": {
+                        "age": {2025: 35, 2026: 35},
+                        "employment_income": {2025: 60_000, 2026: 60_000},
+                    },
+                    "p1": {
+                        "age": {2025: 35, 2026: 35},
+                        "employment_income": {2025: 60_000, 2026: 60_000},
+                    },
+                },
+                "tax_units": {"t0": {"members": ["p0"]}, "t1": {"members": ["p1"]}},
+                "families": {"f0": {"members": ["p0"]}, "f1": {"members": ["p1"]}},
+                "spm_units": {"s0": {"members": ["p0"]}, "s1": {"members": ["p1"]}},
+                "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+                "households": {
+                    "h0": {"members": ["p0"], "state_code": {2025: "NY"}},
+                    "h1": {"members": ["p1"], "state_code": {2025: "IL", 2026: "CA"}},
+                },
+            }
+        )
+        if warm:
+            _ = s_ng.calculate("state_income_tax", 2026)
+        s_ng.set_input("state_code", 2025, ["GU", "IL"])
+        t26 = s_ng.calculate("state_income_tax", 2026)
+        assert float(t26[0]) == 0.0 and float(t26[1]) > 1_000.0

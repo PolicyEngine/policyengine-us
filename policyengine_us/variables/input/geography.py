@@ -231,10 +231,51 @@ class state_fips(Variable):
     def formula(household, period, parameters):
         block = household("block_geoid", period)
         prefix = _block_prefix_str(block, length=2)
-        return np.array(
-            [int(p) if p else 6 for p in prefix.tolist()],
+        out = np.array(
+            [int(p) if p else 0 for p in prefix.tolist()],
             dtype=np.int64,
         )
+        missing = out == 0
+        if missing.any():
+            # If block_geoid is absent (e.g. county-only territory dataset such
+            # as Guam 66010, PR 72xxx, MP 69xxx, VI 78xxx), derive state_fips
+            # from an explicit 5-digit county_fips input before defaulting to CA.
+            simulation = household.simulation
+            cf_holder = simulation.get_holder("county_fips")
+            cf_arr = cf_holder.get_array(period, simulation.branch_name)
+            if cf_arr is None:
+                prior_periods = sorted(
+                    (
+                        kp
+                        for kp in cf_holder.get_known_periods()
+                        if kp.start < period.start
+                    ),
+                    key=lambda kp: kp.start,
+                    reverse=True,
+                )
+                for kp in prior_periods:
+                    cf_arr = cf_holder.get_array(kp, simulation.branch_name)
+                    if cf_arr is not None:
+                        break
+            if cf_arr is not None:
+                from policyengine_us.tools.geography.block_resolver import (
+                    STATE_FIPS_TO_CODE,
+                )
+
+                cf_list = np.asarray(cf_arr).tolist()
+                for idx in np.flatnonzero(missing).tolist():
+                    if idx >= len(cf_list) or cf_list[idx] is None:
+                        continue
+                    raw = cf_list[idx]
+                    text = (
+                        raw.decode("utf-8") if isinstance(raw, bytes) else str(raw)
+                    ).strip()
+                    if len(text) == 5 and text.isascii() and text.isdigit():
+                        sf = int(text[:2])
+                        if sf in STATE_FIPS_TO_CODE:
+                            out[idx] = sf
+        out = where(out == 0, 6, out)
+        return out
 
 
 class congressional_district_geoid(Variable):

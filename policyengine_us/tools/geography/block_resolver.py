@@ -594,6 +594,22 @@ def resolve_situation_geography(
     return situation
 
 
+def _clean_geo_str(v: Any) -> str:
+    """Convert a cell value to a stripped string, treating None/NaN/NA as ''."""
+    if v is None:
+        return ""
+    if isinstance(v, bytes):
+        return v.decode("utf-8").strip()
+    if isinstance(v, (float, np.floating)) and np.isnan(v):
+        return ""
+    if type(v).__name__ in ("NAType", "NaTType"):
+        return ""
+    text = str(v).strip()
+    if text.lower() in ("nan", "none", "<na>", "nat"):
+        return ""
+    return text
+
+
 def _patch_us_derived_columns_for_rows(
     simulation,
     period,
@@ -604,6 +620,10 @@ def _patch_us_derived_columns_for_rows(
     fips_to_county_idx: dict[str, int],
     attrs: BlockAttributes | None = None,
     super_set_input=None,
+    explicit_sf: np.ndarray | None = None,
+    explicit_cf: np.ndarray | None = None,
+    input_keys: set | None = None,
+    visible_branches: set[str] | None = None,
 ) -> None:
     """Patch ``matched_mask`` rows of all loaded derived US geography columns."""
     set_fn = super_set_input if super_set_input is not None else simulation.set_input
@@ -613,15 +633,25 @@ def _patch_us_derived_columns_for_rows(
         [
             int(b[:2])
             if m and len(b) == 15 and b[:2].isascii() and b[:2].isdigit()
-            else 0
-            for b, m in zip(bg_strs, matched_mask.tolist())
+            else (
+                int(explicit_sf[i])
+                if m and explicit_sf is not None and i < len(explicit_sf)
+                else 0
+            )
+            for i, (b, m) in enumerate(zip(bg_strs, matched_mask.tolist()))
         ],
         dtype=np.int32,
     )
     cf_from_bg = np.array(
         [
-            b[:5] if m and len(b) == 15 and b[:5].isascii() and b[:5].isdigit() else ""
-            for b, m in zip(bg_strs, matched_mask.tolist())
+            b[:5]
+            if m and len(b) == 15 and b[:5].isascii() and b[:5].isdigit()
+            else (
+                str(explicit_cf[i])
+                if m and explicit_cf is not None and i < len(explicit_cf)
+                else ""
+            )
+            for i, (b, m) in enumerate(zip(bg_strs, matched_mask.tolist()))
         ],
         dtype=str,
     )
@@ -639,7 +669,7 @@ def _patch_us_derived_columns_for_rows(
         [z[:3] if len(z) >= 3 else "" for z in zcta_arr.tolist()], dtype=str
     )
     state_code_from_bg = np.array(
-        [STATE_FIPS_TO_CODE.get(int(sf), "") for sf in sf_from_bg.tolist()],
+        [STATE_FIPS_TO_CODE.get(int(sf), "CA") for sf in sf_from_bg.tolist()],
         dtype=str,
     )
     str_overrides = {
@@ -658,13 +688,21 @@ def _patch_us_derived_columns_for_rows(
         "state_code_str": state_code_from_bg,
     }
     branch = getattr(simulation, "branch_name", "default")
+
+    def _is_active_input(vname: str) -> bool:
+        if input_keys is None or visible_branches is None:
+            return True
+        return any((vname, kb, period) in input_keys for kb in visible_branches)
+
     sf_holder = simulation.get_holder("state_fips")
     existing_sf = sf_holder.get_array(period, branch)
-    if existing_sf is not None:
+    if existing_sf is not None and _is_active_input("state_fips"):
         legacy_sf = np.asarray(existing_sf, dtype=np.int32)
         set_fn("state_fips", period, np.where(matched_mask, sf_from_bg, legacy_sf))
     for var_name in derived_vars:
         if var_name == "state_fips":
+            continue
+        if not _is_active_input(var_name):
             continue
         holder = simulation.get_holder(var_name)
         existing = holder.get_array(period, branch)
@@ -870,6 +908,22 @@ def reconcile_dataset_geography(simulation) -> None:
     if not bg_periods:
         return
 
+    # Reject synthetic unsupported-territory block_geoid prefixes (e.g. AS '60...').
+    for p in bg_periods:
+        bg_check = bg_holder.get_array(p)
+        if bg_check is None:
+            continue
+        for raw in np.asarray(bg_check).tolist():
+            text = _clean_geo_str(raw)
+            if len(text) >= 2 and text[:2].isascii() and text[:2].isdigit():
+                sf = int(text[:2])
+                if sf in unsupported:
+                    raise GeographyConflictError(
+                        f"Unsupported US territory block_geoid={text!r} "
+                        f"({STATE_FIPS_TO_CODE.get(sf)!r}); policyengine-us models "
+                        "the 50 states, DC, PR, GU, MP, and VI."
+                    )
+
     from policyengine_us.tools.period_branch import delete_input_values
 
     derived_vars = [
@@ -900,8 +954,7 @@ def reconcile_dataset_geography(simulation) -> None:
         bg_arr = bg_holder.get_array(p)
         if bg_arr is not None:
             cur_bg_strs = [
-                (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
-                for v in np.asarray(bg_arr).tolist()[:n_hh]
+                _clean_geo_str(v) for v in np.asarray(bg_arr).tolist()[:n_hh]
             ]
         else:
             cur_bg_strs = [""] * n_hh
@@ -1020,22 +1073,30 @@ def resolve_simulation_geography(
             )
             for idx in range(min(n_households, len(vals))):
                 if has_axis_context and proto_hh_count:
-                    proto_idx = idx % proto_hh_count
-                    targeted = (
-                        proto_idx
-                        in (axis_targets_by_var_year or {}).get((var_name, y_str), ())
-                    ) or (proto_idx in (axis_targets_any_year or {}).get(var_name, ()))
-                    explicitly_supplied = proto_supplied_var_years is not None and (
-                        var_name,
-                        y_str,
-                    ) in proto_supplied_var_years.get(proto_idx, ())
-                    if not targeted and not explicitly_supplied:
-                        # Skip Core-filled defaults on untargeted axis rows.
-                        if (
-                            var_name in REDUNDANT_DERIVED_GEOGRAPHY_INPUTS
-                            or not str(vals[idx]).strip()
-                        ):
-                            continue
+                    var_has_axis_this_year = bool(
+                        (axis_targets_by_var_year or {}).get((var_name, y_str))
+                    ) or bool((axis_targets_any_year or {}).get(var_name))
+                    if var_has_axis_this_year:
+                        proto_idx = idx % proto_hh_count
+                        targeted = (
+                            proto_idx
+                            in (axis_targets_by_var_year or {}).get(
+                                (var_name, y_str), ()
+                            )
+                        ) or (
+                            proto_idx in (axis_targets_any_year or {}).get(var_name, ())
+                        )
+                        explicitly_supplied = proto_supplied_var_years is not None and (
+                            var_name,
+                            y_str,
+                        ) in proto_supplied_var_years.get(proto_idx, ())
+                        if not targeted and not explicitly_supplied:
+                            # Skip Core-filled defaults on untargeted axis rows.
+                            if (
+                                var_name in REDUNDANT_DERIVED_GEOGRAPHY_INPUTS
+                                or not _clean_geo_str(vals[idx])
+                            ):
+                                continue
                 if var_name in rows[idx] and _canonical_single_us_constraint(
                     var_name, rows[idx][var_name]
                 ) != _canonical_single_us_constraint(var_name, vals[idx]):
@@ -1303,6 +1364,17 @@ def apply_post_init_geography_input(
                 else set()
             )
         )
+        derived_vars = [
+            v
+            for v in GEOGRAPHY_CONSTRAINT_VARIABLES
+            if v != "block_geoid" and v in simulation.tax_benefit_system.variables
+        ]
+        _, _, idx_to_fips = _county_lookup_tables()
+        fips_to_county_idx: dict[str, int] = {}
+        for c_idx, c_fips in idx_to_fips.items():
+            fips_to_county_idx.setdefault(c_fips, c_idx)
+
+        shadow_vars: list[str] = []
         for var_to_clear in GEOGRAPHY_CONSTRAINT_VARIABLES:
             if var_to_clear in keep:
                 continue
@@ -1311,94 +1383,168 @@ def apply_post_init_geography_input(
             holder = simulation.get_holder(var_to_clear)
             # Only delete inputs on THIS branch — never mutate parent branches!
             delete_input_values(holder, p_obj, branch_name=branch)
-            # If a parent branch holds an explicit input for county_fips or
-            # state_fips at p_obj, shadow it on THIS branch with the resolved
-            # value so parent stays untouched while this branch reads its own!
+            # If an ancestor branch holds an explicit input for this derived
+            # variable at p_obj, shadow it on THIS branch so parent stays
+            # untouched while this branch reads its updated geography!
             if ancestor_branches and any(
                 holder._get_array_from_storage(p_obj, ab) is not None
                 for ab in ancestor_branches
             ):
-                if var_to_clear == "county_fips":
-                    super_set_input("county_fips", y_str, cf_vals)
-                    keep.add("county_fips")
-                elif var_to_clear == "state_fips":
-                    super_set_input("state_fips", y_str, sf_vals)
-                    keep.add("state_fips")
+                shadow_vars.append(var_to_clear)
+        if shadow_vars:
+            _patch_us_derived_columns_for_rows(
+                simulation,
+                p_obj,
+                blocks.tolist(),
+                np.ones(n_hh, dtype=bool),
+                derived_vars=shadow_vars,
+                fips_to_county_idx=fips_to_county_idx,
+                super_set_input=super_set_input,
+                explicit_sf=sf_vals,
+                explicit_cf=cf_vals,
+            )
+            keep.update(shadow_vars)
 
         # Propagate edited rows into future years whose anchors were inferred
-        # by carry-forward (without touching rows that supplied explicit future
-        # geography, e.g. HH1's explicit 2026 CA!).
-        raw_slots = getattr(simulation, "_inferred_geo_slots", None)
-        if raw_slots:
-            inferred_slots = {k: set(v) for k, v in raw_slots.items()}
-            inferred_slots.pop(y_str, None)
-            simulation._inferred_geo_slots = inferred_slots
-            bg_holder = simulation.get_holder("block_geoid")
-            future_years = sorted(
-                {
-                    _period_to_year_str(kp)
-                    for kp in bg_holder.get_known_periods()
-                    if kp.start > p_obj.start and _period_to_year_str(kp) is not None
-                }
-                | {fy for fy in inferred_slots if fy > y_str}
-            )
-            active_rows = set(range(n_hh))
-            derived_vars = [
-                v
-                for v in GEOGRAPHY_CONSTRAINT_VARIABLES
-                if v != "block_geoid" and v in simulation.tax_benefit_system.variables
-            ]
-            _, _, idx_to_fips = _county_lookup_tables()
-            fips_to_county_idx: dict[str, int] = {}
-            for c_idx, c_fips in idx_to_fips.items():
-                fips_to_county_idx.setdefault(c_fips, c_idx)
+        # by carry-forward OR left blank "" while another household supplied
+        # that year, stopping at any explicit non-empty future input (and never
+        # treating a calculated cache as an explicit input!).
+        input_keys_now = _input_keys(simulation)
+        raw_slots = getattr(simulation, "_inferred_geo_slots", None) or {}
+        inferred_slots = {k: set(v) for k, v in raw_slots.items()}
+        inferred_slots.pop(y_str, None)
+        simulation._inferred_geo_slots = inferred_slots
+        bg_holder = simulation.get_holder("block_geoid")
+        sf_holder = simulation.get_holder("state_fips")
+        future_years = sorted(
+            {
+                _period_to_year_str(kp)
+                for kp in bg_holder.get_known_periods()
+                if kp.start > p_obj.start and _period_to_year_str(kp) is not None
+            }
+            | {
+                _period_to_year_str(kp)
+                for kp in sf_holder.get_known_periods()
+                if kp.start > p_obj.start and _period_to_year_str(kp) is not None
+            }
+            | {fy for fy in inferred_slots if fy > y_str}
+        )
+        active_rows = set(range(n_hh))
 
-            for fy in future_years:
-                if not active_rows:
-                    break
-                fy_period = pe_periods.period(fy)
-                inferred_in_fy = inferred_slots.get(fy, set())
-                carry_rows = active_rows & inferred_in_fy
-                bg_fy_arr = bg_holder.get_array(fy_period, branch)
-                # Rows with an explicit non-inferred anchor at fy stop carrying
-                # from y_str for fy and all subsequent years.
-                if bg_fy_arr is not None:
-                    explicit_in_fy = active_rows - inferred_in_fy
-                    active_rows -= explicit_in_fy
-                if not carry_rows:
-                    continue
-                if bg_fy_arr is not None:
-                    cur_fy_bgs = [
-                        (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
-                        for v in np.asarray(bg_fy_arr).tolist()[:n_hh]
-                    ]
-                else:
-                    cur_fy_bgs = [""] * n_hh
-                for idx in carry_rows:
-                    cur_fy_bgs[idx] = resolved_list[idx].block_geoid
-                super_set_input("block_geoid", fy, np.array(cur_fy_bgs, dtype=str))
-                carry_mask = np.array(
-                    [i in carry_rows for i in range(n_hh)], dtype=bool
-                )
-                # Patch or clear any stale derived geo inputs at fy for carried rows.
-                any_fy_territory = any(
-                    resolved_list[i].is_outlying_territory for i in carry_rows
-                )
-                if not any_fy_territory and carry_mask.all():
-                    for dv in derived_vars:
-                        delete_input_values(
-                            simulation.get_holder(dv), fy_period, branch_name=branch
-                        )
-                else:
-                    _patch_us_derived_columns_for_rows(
-                        simulation,
-                        fy_period,
-                        cur_fy_bgs,
-                        carry_mask,
-                        derived_vars=derived_vars,
-                        fips_to_county_idx=fips_to_county_idx,
-                        super_set_input=super_set_input,
+        for fy in future_years:
+            if not active_rows:
+                break
+            fy_period = pe_periods.period(fy)
+            inferred_in_fy = inferred_slots.get(fy, set())
+            is_bg_input = any(
+                ("block_geoid", kb, fy_period) in input_keys_now
+                for kb in visible_branches
+            )
+            is_sf_input = any(
+                ("state_fips", kb, fy_period) in input_keys_now
+                for kb in visible_branches
+            )
+            bg_fy_arr = bg_holder.get_array(fy_period, branch) if is_bg_input else None
+            sf_fy_arr = sf_holder.get_array(fy_period, branch) if is_sf_input else None
+            if bg_fy_arr is not None:
+                cur_fy_bgs = [
+                    _clean_geo_str(v) for v in np.asarray(bg_fy_arr).tolist()[:n_hh]
+                ]
+            else:
+                cur_fy_bgs = [""] * n_hh
+
+            carry_rows: set[int] = set()
+            for idx in list(active_rows):
+                if idx in inferred_in_fy:
+                    carry_rows.add(idx)
+                elif is_bg_input and bg_fy_arr is not None and bool(cur_fy_bgs[idx]):
+                    # Explicit non-empty block anchor at fy stops carry for idx.
+                    active_rows.discard(idx)
+                elif is_sf_input and sf_fy_arr is not None:
+                    # Explicit non-inferred state_fips input (e.g. territory) stops carry.
+                    active_rows.discard(idx)
+                elif is_bg_input and bg_fy_arr is not None and not cur_fy_bgs[idx]:
+                    # Blank "" slot at fy (another HH supplied fy) inherits carry!
+                    carry_rows.add(idx)
+                    inferred_slots.setdefault(fy, set()).add(idx)
+                # Otherwise fy has only a calculated cache (not an input): keep carrying!
+
+            if not carry_rows:
+                continue
+            for idx in carry_rows:
+                cur_fy_bgs[idx] = resolved_list[idx].block_geoid
+            super_set_input("block_geoid", fy, np.array(cur_fy_bgs, dtype=str))
+            carry_mask = np.array([i in carry_rows for i in range(n_hh)], dtype=bool)
+            any_fy_territory = any(
+                resolved_list[i].is_outlying_territory for i in carry_rows
+            )
+            any_fy_territory_county = any(
+                resolved_list[i].is_outlying_territory
+                and bool(resolved_list[i].county_fips)
+                for i in carry_rows
+            )
+            existing_fy_sf = (
+                np.asarray(sf_fy_arr, dtype=np.int32).tolist()[:n_hh]
+                if sf_fy_arr is not None
+                else None
+            )
+            fy_sf = np.array(
+                [
+                    (
+                        resolved_list[i].state_fips
+                        if resolved_list[i].state_fips is not None
+                        else 6
                     )
+                    if i in carry_rows
+                    else (
+                        int(cur_fy_bgs[i][:2])
+                        if len(cur_fy_bgs[i]) == 15
+                        and cur_fy_bgs[i][:2].isascii()
+                        and cur_fy_bgs[i][:2].isdigit()
+                        else (existing_fy_sf[i] if existing_fy_sf is not None else 6)
+                    )
+                    for i in range(n_hh)
+                ],
+                dtype=np.int32,
+            )
+            fy_cf = np.array(
+                [
+                    resolved_list[i].county_fips
+                    if i in carry_rows
+                    else (
+                        cur_fy_bgs[i][:5]
+                        if len(cur_fy_bgs[i]) == 15
+                        and cur_fy_bgs[i][:5].isascii()
+                        and cur_fy_bgs[i][:5].isdigit()
+                        else ""
+                    )
+                    for i in range(n_hh)
+                ],
+                dtype=str,
+            )
+            if any_fy_territory:
+                super_set_input("state_fips", fy, fy_sf)
+                if any_fy_territory_county:
+                    super_set_input("county_fips", fy, fy_cf)
+            if not any_fy_territory and carry_mask.all():
+                for dv in derived_vars:
+                    delete_input_values(
+                        simulation.get_holder(dv), fy_period, branch_name=branch
+                    )
+            else:
+                _patch_us_derived_columns_for_rows(
+                    simulation,
+                    fy_period,
+                    cur_fy_bgs,
+                    carry_mask,
+                    derived_vars=derived_vars,
+                    fips_to_county_idx=fips_to_county_idx,
+                    super_set_input=super_set_input,
+                    explicit_sf=fy_sf,
+                    explicit_cf=fy_cf,
+                    input_keys=input_keys_now,
+                    visible_branches=visible_branches,
+                )
 
         # Invalidate all non-input calculated caches at or after the edited period
         # on THIS branch so warmed taxes/benefits recompute under the new geography.
@@ -1550,7 +1696,20 @@ def install_geography_spine_sync() -> None:
                 "_last_inferred_geo_slots", None
             )
             if last_slots is not None:
-                sim._inferred_geo_slots = {k: set(v) for k, v in last_slots.items()}
+                n_hh = sim.household.count
+                if (
+                    proto_hh_count
+                    and proto_hh_count > 0
+                    and n_hh > proto_hh_count
+                    and n_hh % proto_hh_count == 0
+                ):
+                    copies = n_hh // proto_hh_count
+                    sim._inferred_geo_slots = {
+                        k: {c * proto_hh_count + i for c in range(copies) for i in v}
+                        for k, v in last_slots.items()
+                    }
+                else:
+                    sim._inferred_geo_slots = {k: set(v) for k, v in last_slots.items()}
             if axis_targets_by_var_year or axis_targets_any_year:
                 resolve_simulation_geography(
                     sim,
