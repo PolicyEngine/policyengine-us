@@ -1,7 +1,7 @@
-- name: CBSA code defaults to empty string
+- name: CBSA code derives from deterministic state anchor
   period: 2024
   input:
     state_fips: 36
   output:
     cbsa_code:
-      - ""
+      - "10580"

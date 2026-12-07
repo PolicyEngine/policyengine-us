@@ -187,20 +187,14 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         import math
         import numpy as np
         from policyengine_us.tools.geography.block_resolver import (
+            _PreprocessedUSSituation,
             resolve_situation_geography,
         )
 
+        already_resolved = isinstance(situation, _PreprocessedUSSituation)
         situation = infer_missing_marital_units(situation, default_period, self)
-        inferred_slots: dict[str, set[int]] = {}
-        post_supplied: dict[int, set[tuple[str, str]]] = {}
-        situation = resolve_situation_geography(
-            situation,
-            default_period,
-            inferred_slots_out=inferred_slots,
-            post_supplied_out=post_supplied,
-        )
-        self._last_inferred_geo_slots = inferred_slots
-        self._last_post_supplied_var_years = post_supplied
+        if not already_resolved:
+            situation = resolve_situation_geography(situation, default_period)
         people = situation.get("people")
         if isinstance(people, dict):
             from policyengine_core import periods as pe_periods

@@ -1513,3 +1513,84 @@ def test_us_round8_territory_axis_carry_and_flat_mixed_county():
         }
     )
     assert s_blank_bg.calculate("state_code_str", 2026).tolist() == ["NY", "TX"]
+
+
+def test_us_round9_entity_blank_carry_flat_no_geo_and_direct_spm_isolation():
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_us.system import CountryTaxBenefitSystem
+    from spm_calculator.errors import SPMInputError
+
+    # 1. Entity blank/None later year carries prior TX (not California 06001)
+    for blank_val in ("", None):
+        sit_blank = {
+            "people": {
+                "p": {
+                    "age": {2025: 35, 2026: 35},
+                    "employment_income": {2026: 60_000},
+                }
+            },
+            "tax_units": {"t": {"members": ["p"]}},
+            "families": {"f": {"members": ["p"]}},
+            "spm_units": {"s": {"members": ["p"]}},
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "bedrooms": {2026: 2},
+                    "state_code": {2025: "TX", 2026: blank_val},
+                }
+            },
+        }
+        s_ent = Simulation(situation=sit_blank)
+        assert s_ent.calculate("county_fips", 2026)[0] == "48001"
+        assert float(s_ent.calculate("state_income_tax", 2026)[0]) == 0.0
+        assert float(s_ent.calculate("hud_fair_market_rent", 2026)[0]) == pytest.approx(
+            13_404.0, abs=10.0
+        )
+
+        sb_ent = SimulationBuilder().build_from_entities(
+            CountryTaxBenefitSystem(), sit_blank
+        )
+        assert sb_ent.calculate("county_fips", 2026)[0] == "48001"
+        assert float(sb_ent.calculate("state_income_tax", 2026)[0]) == 0.0
+
+    # 2. Direct flat build with non-text county_fips does NOT pollute shared system
+    shared_tbs = CountryTaxBenefitSystem()
+    text_input = {
+        "age": {2025: [35, 35]},
+        "state_code": {2025: ["NY", "TX"]},
+        "county_fips": {2025: ["36061", "48113"]},
+    }
+    bad_input = {
+        "age": {2025: [35, 35]},
+        "state_code": {2025: ["NY", "TX"]},
+        "county_fips": {2025: [36061, "48113"]},
+    }
+    sim_pre = SimulationBuilder().build_from_variables(shared_tbs, text_input)
+    sim_bad = SimulationBuilder().build_from_variables(shared_tbs, bad_input)
+    sim_post = SimulationBuilder().build_from_variables(shared_tbs, text_input)
+
+    with pytest.raises(SPMInputError) as bad_err:
+        sim_bad.calculate("spm_unit_spm_threshold", 2025)
+    assert bad_err.value.code == "SPM_GEOGRAPHY_REQUIRED"
+
+    pre_vals = sim_pre.calculate("spm_unit_spm_threshold", 2025)
+    post_vals = sim_post.calculate("spm_unit_spm_threshold", 2025)
+    assert float(pre_vals[0]) == pytest.approx(22_090.94, abs=5.0)
+    assert float(pre_vals[1]) == pytest.approx(20_728.90, abs=5.0)
+    assert float(post_vals[0]) == pytest.approx(22_090.94, abs=5.0)
+    assert float(post_vals[1]) == pytest.approx(20_728.90, abs=5.0)
+
+    # 3. Flat US household without geography anchors to default CA block
+    flat_no_geo = {"age": {2025: 35}}
+    s_flat = Simulation(situation=flat_no_geo)
+    assert s_flat.calculate("block_geoid", 2025)[0] == "060014001001009"
+    assert s_flat.calculate("zcta", 2025)[0] == "94704"
+    assert s_flat.calculate("place_fips", 2025)[0] == "53000"
+    assert s_flat.calculate("school_district", 2025)[0] == "0628050"
+
+    sb_flat = SimulationBuilder().build_from_variables(
+        CountryTaxBenefitSystem(), flat_no_geo
+    )
+    assert sb_flat.calculate("block_geoid", 2025)[0] == "060014001001009"
+    assert sb_flat.calculate("zcta", 2025)[0] == "94704"

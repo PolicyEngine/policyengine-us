@@ -287,6 +287,10 @@ def _extract_us_axis_context(
     )
 
 
+class _PreprocessedUSSituation(dict):
+    """Marker dict subclass preventing double geography resolution on one build."""
+
+
 def resolve_situation_geography(
     situation: dict[str, Any],
     default_period: Any = None,
@@ -295,8 +299,15 @@ def resolve_situation_geography(
     post_supplied_out: dict[int, set[tuple[str, str]]] | None = None,
 ) -> dict[str, Any]:
     """Resolve household geographic inputs in a situation dict to ``block_geoid``."""
+    import copy
+
+    situation = _PreprocessedUSSituation(copy.deepcopy(situation))
     households = situation.get("households")
     if not isinstance(households, dict) or not households:
+        if inferred_slots_out is not None:
+            inferred_slots_out.clear()
+        if post_supplied_out is not None:
+            post_supplied_out.clear()
         return situation
 
     axis_vars_by_hh: dict[int, set[str]] = {}
@@ -315,8 +326,11 @@ def resolve_situation_geography(
 
     fallback_year = _situation_default_year(situation, default_period)
 
+    def _is_blank_us_geo_val(val: Any) -> bool:
+        return val is None or (isinstance(val, str) and not val.strip())
+
     # Collect ONLY years where at least one household explicitly supplies a
-    # geography constraint (including scalar constraints mapped to fallback_year).
+    # non-blank geography constraint (including scalar constraints mapped to fallback_year).
     # Do NOT include years that only supply non-geography variables.
     explicit_geo_years: set[str] = set()
     for hh_idx, hh_data in enumerate(households.values()):
@@ -327,11 +341,13 @@ def resolve_situation_geography(
             if k not in GEOGRAPHY_CONSTRAINT_VARIABLES or k in hh_axis_vars:
                 continue
             if isinstance(raw_val, dict):
-                for p_key in raw_val:
+                for p_key, p_val in raw_val.items():
+                    if _is_blank_us_geo_val(p_val):
+                        continue
                     y_str = _period_to_year_str(p_key)
                     if y_str is not None:
                         explicit_geo_years.add(y_str)
-            elif fallback_year is not None:
+            elif not _is_blank_us_geo_val(raw_val) and fallback_year is not None:
                 explicit_geo_years.add(fallback_year)
     sorted_geo_years = sorted(explicit_geo_years)
 
@@ -400,6 +416,8 @@ def resolve_situation_geography(
             raw_val = hh_data[key]
             if isinstance(raw_val, dict):
                 for p_key, p_val in raw_val.items():
+                    if _is_blank_us_geo_val(p_val):
+                        continue
                     y_str = _period_to_year_str(p_key) or str(p_key)
                     if (
                         key == "county_fips"
@@ -416,7 +434,7 @@ def resolve_situation_geography(
                             f"{year_dict[key]!r} vs {p_val!r}."
                         )
                     year_dict[key] = p_val
-            else:
+            elif not _is_blank_us_geo_val(raw_val):
                 if (
                     key == "county_fips"
                     and raw_val is not None
@@ -442,6 +460,28 @@ def resolve_situation_geography(
             scalar_constraints = {}
 
         if not period_constraints:
+            default_bg = default_ca_block_geoid()
+            default_years = sorted(
+                set(sorted_geo_years)
+                | ({fallback_year} if fallback_year is not None else set())
+            )
+            if default_years:
+                non_territory_years.update(default_years)
+                for y in default_years:
+                    inferred_carry_slots.setdefault(y, set()).add(hh_idx)
+                hh_plans.append(
+                    {
+                        "hh_data": hh_data,
+                        "supplied_geo_keys": supplied_geo_keys,
+                        "resolved_blocks": {y: default_bg for y in default_years},
+                        "resolved_state_fips": {y: 6 for y in default_years},
+                        "resolved_county_fips": {y: "06001" for y in default_years},
+                        "any_territory": False,
+                        "any_territory_county": False,
+                        "all_outlying": False,
+                        "non_text_county_fips_periods": set(),
+                    }
+                )
             continue
 
         resolved_blocks: dict[str, str] = {}
@@ -1100,7 +1140,43 @@ def _resolve_simulation_geography_impl(
         if periods:
             known_by_var[var_name] = periods
 
+    def _earliest_sim_year() -> str | None:
+        years: list[str] = []
+        for pop in simulation.populations.values():
+            for h in pop._holders.values():
+                for kp in h.get_known_periods():
+                    cand = _period_to_year_str(kp)
+                    if cand is not None:
+                        years.append(cand)
+        if years:
+            return min(years)
+        dp = (
+            default_period
+            if default_period is not None
+            else getattr(simulation, "default_input_period", None)
+        )
+        return _period_to_year_str(dp) if dp is not None else None
+
     if not known_by_var:
+        # Unconstrained flat US household: anchor at earliest simulation year
+        # to the default CA block and mark it inferred so later edits carry.
+        y_str = _earliest_sim_year()
+        if (
+            y_str is not None
+            and simulation.household.count > 0
+            and "block_geoid" in simulation.tax_benefit_system.variables
+        ):
+            simulation.set_input(
+                "block_geoid",
+                y_str,
+                np.array(
+                    [default_ca_block_geoid()] * simulation.household.count,
+                    dtype=str,
+                ),
+            )
+            slots = dict(getattr(simulation, "_inferred_geo_slots", None) or {})
+            slots.setdefault(y_str, set()).update(range(simulation.household.count))
+            simulation._inferred_geo_slots = slots
         return
 
     if set(known_by_var) == {"block_geoid"}:
@@ -1845,18 +1921,33 @@ def install_geography_spine_sync() -> None:
             )
             # Direct SimulationBuilder.build_from_variables builds a CoreSimulation
             # without SPMSimulationMixin.__init__, so record any non-text county_fips
-            # inputs on the system's SPM provider here as well.
+            # inputs on a simulation-private SPM provider snapshot (never mutating a
+            # caller-shared tax_benefit_system.spm_forecast_provider).
             provider = getattr(tax_benefit_system, "spm_forecast_provider", None)
-            record = getattr(provider, "record_county_input_types", None)
-            if record is not None and "county_fips" in tax_benefit_system.variables:
+            if provider is not None and "county_fips" in tax_benefit_system.variables:
                 cf_holder = sim.get_holder("county_fips")
+                non_text_entries = []
                 for kp in dict.fromkeys(cf_holder.get_known_periods()):
                     cf_arr = cf_holder.get_array(kp, sim.branch_name)
-                    if cf_arr is not None:
-                        record(
-                            int(kp.start.year),
-                            () if cf_arr.dtype.kind in "SU" else cf_arr,
+                    if cf_arr is not None and cf_arr.dtype.kind not in "SU":
+                        non_text_entries.append((kp, cf_arr))
+                if non_text_entries:
+                    if simulation is None and hasattr(provider, "snapshot"):
+                        from copy import copy as shallow_copy
+
+                        isolated_tbs = shallow_copy(tax_benefit_system)
+                        isolated_tbs.spm_forecast_provider = provider.snapshot(
+                            copy_receipts=False
                         )
+                        isolated_tbs.simulation = sim
+                        sim.tax_benefit_system = isolated_tbs
+                        target_provider = isolated_tbs.spm_forecast_provider
+                    else:
+                        target_provider = provider
+                    record = getattr(target_provider, "record_county_input_types", None)
+                    if record is not None:
+                        for kp, cf_arr in non_text_entries:
+                            record(int(kp.start.year), cf_arr)
         return sim
 
     def wrapped_build_from_entities(
@@ -1867,6 +1958,9 @@ def install_geography_spine_sync() -> None:
         axis_targets_any_year = {}
         proto_hh_count = None
         proto_supplied_var_years = {}
+        call_input = input_dict
+        local_inferred_slots: dict[str, set[int]] | None = None
+        local_post_supplied: dict[int, set[tuple[str, str]]] | None = None
         if is_us:
             (
                 axis_targets_by_var_year,
@@ -1874,17 +1968,22 @@ def install_geography_spine_sync() -> None:
                 proto_hh_count,
                 proto_supplied_var_years,
             ) = _extract_us_axis_context(input_dict, default_period=self.default_period)
+            if isinstance(input_dict, Mapping) and not isinstance(
+                input_dict, _PreprocessedUSSituation
+            ):
+                local_inferred_slots = {}
+                local_post_supplied = {}
+                call_input = resolve_situation_geography(
+                    input_dict,
+                    default_period=self.default_period,
+                    inferred_slots_out=local_inferred_slots,
+                    post_supplied_out=local_post_supplied,
+                )
         sim = original_build_from_entities(
-            self, tax_benefit_system, input_dict, simulation
+            self, tax_benefit_system, call_input, simulation
         )
         if is_us:
-            last_slots = tax_benefit_system.__dict__.pop(
-                "_last_inferred_geo_slots", None
-            )
-            post_supplied = tax_benefit_system.__dict__.pop(
-                "_last_post_supplied_var_years", None
-            )
-            if last_slots is not None:
+            if local_inferred_slots is not None:
                 n_hh = sim.household.count
                 if (
                     proto_hh_count
@@ -1895,10 +1994,12 @@ def install_geography_spine_sync() -> None:
                     copies = n_hh // proto_hh_count
                     sim._inferred_geo_slots = {
                         k: {c * proto_hh_count + i for c in range(copies) for i in v}
-                        for k, v in last_slots.items()
+                        for k, v in local_inferred_slots.items()
                     }
                 else:
-                    sim._inferred_geo_slots = {k: set(v) for k, v in last_slots.items()}
+                    sim._inferred_geo_slots = {
+                        k: set(v) for k, v in local_inferred_slots.items()
+                    }
             if axis_targets_by_var_year or axis_targets_any_year:
                 resolve_simulation_geography(
                     sim,
@@ -1906,8 +2007,8 @@ def install_geography_spine_sync() -> None:
                     axis_targets_any_year=axis_targets_any_year or None,
                     proto_hh_count=proto_hh_count,
                     proto_supplied_var_years=(
-                        post_supplied
-                        if post_supplied is not None
+                        local_post_supplied
+                        if local_post_supplied is not None
                         else (proto_supplied_var_years or None)
                     ),
                     default_period=self.default_period,
