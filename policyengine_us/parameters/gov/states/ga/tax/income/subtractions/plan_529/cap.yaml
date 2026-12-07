@@ -7,9 +7,9 @@ metadata:
   breakdown:
     - filing_status
   reference:
-    - title: O.C.G.A. § 48-7-27(a)(11.1), as amended by Georgia HB 266 (2019), Section 1
+    - title: O.C.G.A. § 48-7-27(a)(11.1), as amended by Georgia HB 266 (2019), Sections 1-2 #page 1-2
       href: https://gov.georgia.gov/document/signed-legislation/hb-266pdf/download#page=1
-    - title: Ga. Comp. R. & Regs. 560-7-4-.04(4)-(5)
+    - title: Ga. Comp. R. & Regs. 560-7-4-.04(1)(d), (3)-(5)
       href: https://www.law.cornell.edu/regulations/georgia/Ga-Comp-R-Regs-R-560-7-4-.04
     - title: 2025 IT-511 Individual Income Tax Booklet, Georgia subtractions, item 15
       href: https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download#page=23
@@ -21,17 +21,22 @@ metadata:
       href: https://dor.georgia.gov/document/document/2022-it-511-individual-income-tax-booklet/download#page=16
 
 SINGLE:
+  2007-01-01: 2_000
   2016-01-01: 2_000
   2020-01-01: 4_000
 SEPARATE:
+  2007-01-01: 2_000
   2016-01-01: 2_000
   2020-01-01: 4_000
 HEAD_OF_HOUSEHOLD:
+  2007-01-01: 2_000
   2016-01-01: 2_000
   2020-01-01: 4_000
 SURVIVING_SPOUSE:
+  2007-01-01: 2_000
   2016-01-01: 2_000
   2020-01-01: 4_000
 JOINT:
+  2007-01-01: 2_000
   2016-01-01: 4_000
   2020-01-01: 8_000

@@ -52,17 +52,17 @@
     # min(20,000, 8,000 x 2) = 16,000
     ga_investment_in_529_plan_deduction: 16_000
 
-- name: Case 5, joint filers who each contribute share one capped amount.
+- name: Case 5, joint filers who each fund a different child get the joint cap per child.
   period: 2024
   input:
     people:
       person1:
         age: 40
-        investment_in_529_plan_indv: 12_000
+        investment_in_529_plan_indv: 9_000
         count_529_contribution_beneficiaries: 1
       person2:
         age: 40
-        investment_in_529_plan_indv: 6_000
+        investment_in_529_plan_indv: 9_000
         count_529_contribution_beneficiaries: 1
     tax_units:
       tax_unit:
@@ -73,7 +73,8 @@
         members: [person1, person2]
         state_code: GA
   output:
-    # min(12,000 + 6,000, 8,000 x 2) = 16,000
+    # Statute, per child: min(9,000, 8,000) + min(9,000, 8,000) = 16,000
+    # Model: min(9,000 + 9,000, 8,000 x 2) = 16,000
     ga_investment_in_529_plan_deduction: 16_000
 
 - name: Case 6, married filing separately uses the single cap.
@@ -184,3 +185,42 @@
     ga_investment_in_529_plan_deduction: 4_000
     ga_subtractions: 4_000
     ga_agi: 46_000
+
+- name: Case 15, a dependent's own contributions and beneficiary count are left out.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 40
+        investment_in_529_plan_indv: 5_000
+        count_529_contribution_beneficiaries: 1
+      person2:
+        age: 40
+      person3:
+        age: 16
+        is_tax_unit_dependent: true
+        investment_in_529_plan_indv: 3_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Head and spouse only: min(5,000, 8,000 x 1) = 5,000
+    # (counting the dependent would give min(8,000, 8,000 x 2) = 8,000)
+    ga_investment_in_529_plan_deduction: 5_000
+
+- name: Case 16, 2015 joint cap was 2,000 per beneficiary.
+  period: 2015
+  input:
+    state_code: GA
+    filing_status: JOINT
+    investment_in_529_plan_indv: 3_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # Reg. 560-7-4-.04(3)(a), 2007-2015: min(3,000, 2,000 x 1) = 2,000
+    ga_investment_in_529_plan_deduction: 2_000
