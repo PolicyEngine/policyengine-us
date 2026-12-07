@@ -15,6 +15,8 @@ metadata:
       href: https://www.irs.gov/pub/irs-prior/f940sa--2014.pdf
     - title: Schedule A (Form 940) for 2023 (credit-reduction jurisdictions listed in the instructions)
       href: https://www.irs.gov/pub/irs-prior/f940sa--2023.pdf#page=2
+    - title: Schedule A (Form 940) for 2026 (instructions name California as the only credit-reduction state, at 0.015)
+      href: https://www.irs.gov/pub/irs-pdf/f940sa.pdf#page=2
 AA:
   0000-01-01: 0
 AE:
@@ -49,6 +51,7 @@ CA:
   2023-01-01: 0.006
   2024-01-01: 0.009
   2025-01-01: 0.012
+  2026-01-01: 0.015
 CO:
   0000-01-01: 0
 CT:
@@ -234,6 +237,7 @@ VI:
   2023-01-01: 0.039
   2024-01-01: 0.042
   2025-01-01: 0.045
+  2026-01-01: 0
 VT:
   0000-01-01: 0
   2012-01-01: 0.003
