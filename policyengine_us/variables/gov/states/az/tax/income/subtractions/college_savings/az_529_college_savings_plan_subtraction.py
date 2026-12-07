@@ -23,44 +23,15 @@ class az_529_college_savings_plan_subtraction(Variable):
         contributions_529 = tax_unit("investment_in_529_plan", period)
 
         cap_per_beneficiary = p.cap[filing_status]
+        # count_529_contribution_beneficiaries counts the beneficiaries of each
+        # person's own contributions, so a couple's beneficiaries are the sum
+        # of both spouses' counts, on a joint return or on separate returns.
+        # A.R.S. 43-1022(19) lets either spouse filing separately take the
+        # whole subtraction but limits the couple to $4,000 per beneficiary in
+        # total. Capping each separate return at $4,000 times its own count
+        # keeps the couple within $4,000 times the summed count, so the
+        # combined limit needs no separate step.
         beneficiaries = add(tax_unit, period, ["count_529_contribution_beneficiaries"])
-        capped = min_(contributions_529, cap_per_beneficiary * beneficiaries)
+        cap = cap_per_beneficiary * beneficiaries
 
-        # A.R.S. 43-1022(19): "In the case of a husband and wife who file
-        # separate returns, the subtraction may be taken by either taxpayer
-        # or may be divided between them, but the total subtractions allowed
-        # both husband and wife may not exceed $4,000 per beneficiary." Each
-        # return keeps the full separate amount per beneficiary, since either
-        # spouse may take the whole subtraction. A spouse filing separately
-        # heads another tax unit; reach them through the marital unit only
-        # when it holds exactly two people who each head a separate return:
-        # without explicit marital units, everyone shares one default unit.
-        separate = filing_status == filing_status.possible_values.SEPARATE
-        person = tax_unit.members
-        separate_head = person("is_tax_unit_head", period) & tax_unit.project(separate)
-        couple = (person.marital_unit.nb_persons() == 2) & (
-            person.marital_unit.sum(separate_head) == 2
-        )
-        own_capped = separate_head * tax_unit.project(capped)
-        combined = person.marital_unit.sum(own_capped)
-        # Each spouse reports the beneficiaries of their own contributions.
-        # The shared limit covers beneficiaries both spouses fund, so the
-        # couple's beneficiaries are the larger of the two counts.
-        shared_beneficiaries = person.marital_unit.max(
-            separate_head * tax_unit.project(beneficiaries)
-        )
-        combined_cap = tax_unit.project(cap_per_beneficiary) * shared_beneficiaries
-        # Above the shared limit, divide it in proportion to the amount each
-        # spouse could subtract on their own return.
-        share = np.divide(
-            own_capped,
-            combined,
-            out=np.zeros_like(own_capped),
-            where=combined > 0,
-        )
-        prorated = separate_head & couple & (combined > combined_cap)
-        return where(
-            tax_unit.any(prorated),
-            tax_unit.sum(where(prorated, share * combined_cap, 0)),
-            capped,
-        )
+        return min_(contributions_529, cap)

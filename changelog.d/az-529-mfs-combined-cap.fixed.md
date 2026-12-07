@@ -1,1 +1,1 @@
-Enforce Arizona's combined $4,000-per-beneficiary 529 subtraction limit across the returns of spouses filing separately.
+Cite A.R.S. 43-1022(19) for Arizona's 529 college savings subtraction cap and test the cap for spouses filing separately.
