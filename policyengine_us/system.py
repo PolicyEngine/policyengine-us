@@ -3069,7 +3069,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         p_data[marker_key] = m_dict
             if axes_changed and axes_list is not None:
                 situation["axes"] = axes_list
-        return situation
+        return _mark_ltss_explicit_marital_separation_inputs(situation, default_period)
 
     def __init__(
         self,
@@ -3478,6 +3478,553 @@ def _backfill_state_code_from_str(simulation):
         state_code_str.delete_arrays(known_period)
 
 
+def _mark_ltss_explicit_marital_separation_inputs(situation, default_period=None):
+    """Mark persons/periods where sparse LTSS inputs (marital_separation,
+    monthly_age) were explicitly provided.
+
+    Without explicit-input markers, passing
+    ``medicaid_ltss_is_month_of_marital_separation=False`` for one couple pads
+    other couples with ``False``, and passing ``monthly_age`` for one person
+    pads omitted adults with ``0`` while explicit ``monthly_age=0`` infants
+    must not be overwritten by annual ``age``'s default of ``40``.
+    """
+    if not isinstance(situation, dict):
+        return situation
+    people = situation.get("people")
+    if not isinstance(people, dict):
+        return situation
+    sparse_pairs = (
+        (
+            "medicaid_ltss_is_month_of_marital_separation",
+            "medicaid_ltss_marital_separation_explicit_marker",
+        ),
+        (
+            "monthly_age",
+            "medicaid_ltss_monthly_age_explicit_marker",
+        ),
+    )
+    axes = situation.get("axes")
+    active_pairs = []
+    for src_var, marker_var in sparse_pairs:
+        has_axis = isinstance(axes, (list, tuple)) and any(
+            isinstance(ax, dict) and ax.get("name") == src_var
+            for dim in axes
+            if isinstance(dim, (list, tuple))
+            for ax in dim
+        )
+        has_input = any(
+            isinstance(person_data, dict) and src_var in person_data
+            for person_data in people.values()
+        )
+        if has_axis or has_input:
+            active_pairs.append((src_var, marker_var, has_axis))
+    if not active_pairs:
+        return situation
+    situation = deepcopy(situation)
+    person_keys = list(situation["people"].keys())
+    for src_var, marker_var, has_axis in active_pairs:
+        for person_data in situation["people"].values():
+            if not isinstance(person_data, dict) or src_var not in person_data:
+                continue
+            raw_val = person_data[src_var]
+            if raw_val is None:
+                continue
+            if isinstance(raw_val, dict):
+                non_null_keys = [k for k, v in raw_val.items() if v is not None]
+                if not non_null_keys:
+                    continue
+                marker_map = person_data.get(marker_var)
+                if not isinstance(marker_map, dict):
+                    marker_map = {}
+                    person_data[marker_var] = marker_map
+                for pkey in non_null_keys:
+                    marker_map[pkey] = True
+            elif default_period is not None:
+                person_data[marker_var] = {str(default_period): True}
+            else:
+                person_data[marker_var] = True
+        if has_axis:
+            import numbers
+
+            for dim in situation["axes"]:
+                if not isinstance(dim, (list, tuple)):
+                    continue
+                for ax in dim:
+                    if not isinstance(ax, dict) or ax.get("name") != src_var:
+                        continue
+                    ax_idx = ax.get("index", 0)
+                    if ax_idx is None:
+                        ax_idx = 0
+                    ax_p = ax.get("period") or default_period
+                    if (
+                        isinstance(ax_idx, numbers.Integral)
+                        and not isinstance(ax_idx, bool)
+                        and 0 <= int(ax_idx) < len(person_keys)
+                    ):
+                        p_data = situation["people"][person_keys[int(ax_idx)]]
+                        if isinstance(p_data, dict):
+                            if ax_p is not None:
+                                marker_map = p_data.get(marker_var)
+                                if not isinstance(marker_map, dict):
+                                    marker_map = {}
+                                    p_data[marker_var] = marker_map
+                                marker_map[str(ax_p)] = True
+                            else:
+                                p_data[marker_var] = True
+    return situation
+
+
+_LTSS_SEP_INVALIDATION_VARS = (
+    "medicaid_ltss_va_aid_and_attendance_income",
+    "medicaid_ltss_excluded_impairment_related_work_expenses",
+    "medicaid_ltss_gross_earned_income",
+    "medicaid_ltss_gross_unearned_income",
+    "medicaid_ltss_qit_adjusted_earned_income",
+    "medicaid_ltss_qit_adjusted_unearned_income",
+    "medicaid_ltss_qit_adjusted_needs_based_income",
+    "medicaid_ltss_qit_adjusted_income",
+    "ia_medicaid_ltss_mait_invalid",
+    "ok_medicaid_ltss_income_trust_invalid",
+    "co_medicaid_ltss_income_trust_invalid",
+    "or_medicaid_ltss_income_trust_invalid",
+    "medicaid_ltss_special_income_limit",
+    "medicaid_ltss_financial_pathway",
+    "medicaid_ltss_assistance_unit_size",
+    "medicaid_ltss_individual_countable_income",
+    "medicaid_ltss_couple_countable_income",
+    "medicaid_ltss_countable_income",
+    "is_medicaid_ltss_income_eligible",
+    "medicaid_ltss_countable_resources",
+    "medicaid_ltss_community_spouse_countable_resources",
+    "medicaid_ltss_csra",
+    "medicaid_ltss_csra_resource_eligible",
+    "medicaid_ltss_home_equity_eligible",
+    "medicaid_ltss_mmmna",
+    "is_medicaid_ltss_financial_threshold_eligible",
+)
+
+from contextvars import ContextVar as _LtssContextVar
+
+_IN_LTSS_INVALIDATION = _LtssContextVar("_in_ltss_invalidation", default=False)
+
+
+def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
+    if _IN_LTSS_INVALIDATION.get():
+        return
+    inv_tok = _IN_LTSS_INVALIDATION.set(True)
+    try:
+        from policyengine_core import periods as pe_periods
+
+        period_obj = None
+        if period is not None:
+            try:
+                period_obj = pe_periods.period(period)
+            except Exception:
+                period_obj = period
+        branch_name = getattr(simulation, "branch_name", "default")
+        get_vis = getattr(simulation, "_get_visible_branch_names", None)
+        visible_branches = list(get_vis()) if callable(get_vis) else [branch_name]
+        _fast_cache = getattr(simulation, "_fast_cache", None)
+        # Clear carried-over and spanning non-input arrays (including annual
+        # aggregates and earlier same-year months reading the annual aggregate)
+        # on exclude_var itself (e.g., deleting July LTCI or resources). For
+        # lifetime (ETERNITY) inputs (e.g., disability before age 65), clear
+        # every cached year regardless of the dated mutation period.
+        excl_var_obj = (
+            simulation.tax_benefit_system.variables.get(exclude_var)
+            if exclude_var is not None
+            else None
+        )
+        if (
+            period_obj is None
+            or getattr(excl_var_obj, "definition_period", None) == pe_periods.ETERNITY
+            or getattr(period_obj, "unit", None) == pe_periods.ETERNITY
+        ):
+            cutoff_start = None
+        else:
+            cutoff_start = period_obj.this_year.start
+
+        # O(1) fast path for non-LTSS households: if this simulation explicitly
+        # recorded false for both LTSS flags (fresh simulations initialize both
+        # to False; legacy pickled simulations without these attributes fall
+        # through to scan existing holders), skip holder scanning completely.
+        if (
+            hasattr(simulation, "_ltss_ever_computed")
+            and hasattr(simulation, "_ltss_has_any_input")
+            and not (simulation._ltss_ever_computed or simulation._ltss_has_any_input)
+        ):
+            return
+
+        # Only inspect already-instantiated LTSS holders on this simulation
+        # (never scan all 8,000+ tax_benefit_system.variables when no LTSS
+        # holder has been touched — keeps non-LTSS counterfactuals O(1)).
+        ltss_holders = []
+        for pop in getattr(simulation, "populations", {}).values():
+            holders_map = getattr(pop, "_holders", None)
+            if not isinstance(holders_map, dict):
+                continue
+            for v_name, h_obj in list(holders_map.items()):
+                if (
+                    "medicaid_ltss" in v_name
+                    and v_name != exclude_var
+                    and not v_name.endswith("_explicit_marker")
+                ):
+                    ltss_holders.append((v_name, h_obj))
+        has_any_ltss_holder = bool(ltss_holders)
+        if not has_any_ltss_holder and (
+            exclude_var is None
+            or all(
+                exclude_var not in (getattr(p, "_holders", None) or {})
+                for p in getattr(simulation, "populations", {}).values()
+            )
+        ):
+            return
+
+        def _is_recorded_user_input(h_obj, inp_p, vis_b, storage_name=None):
+            var_name = h_obj.variable.name
+            sp_fn = getattr(h_obj, "_storage_period", None)
+            st_p = sp_fn(inp_p) if callable(sp_fn) else inp_p
+            # Use ONLY this simulation/branch's own replay snapshot (copied at
+            # get_branch time) so post-branch writes on a live parent never
+            # promote a child's older raw disk cache into a replayable input.
+            uik = getattr(simulation, "_user_input_keys", None)
+            if uik is None or (
+                (var_name, vis_b, st_p) not in uik
+                and (var_name, vis_b, inp_p) not in uik
+            ):
+                return False
+            stores_ui = getattr(h_obj, "_stores_user_input", None)
+            if callable(stores_ui):
+                return bool(stores_ui(inp_p, vis_b, storage_name=storage_name))
+            return True
+
+        def _is_shadowing_ancestor_disk_input(h_obj, inp_p, vis_b):
+            mem = getattr(h_obj, "_memory_storage", None)
+            disk = getattr(h_obj, "_disk_storage", None)
+            if mem is None and disk is None:
+                return False
+            if _is_recorded_user_input(
+                h_obj, inp_p, vis_b, storage_name="memory"
+            ) or _is_recorded_user_input(h_obj, inp_p, vis_b, storage_name="disk"):
+                return False
+            has_raw_here = any(
+                st is not None
+                and st.has(inp_p, vis_b)
+                and not st.is_derived(inp_p, vis_b)
+                for st in (mem, disk)
+            )
+            if not has_raw_here:
+                return False
+            try:
+                start_i = visible_branches.index(vis_b) + 1
+            except ValueError:
+                start_i = 0
+            return any(
+                _is_recorded_user_input(h_obj, inp_p, anc_b, storage_name="disk")
+                or _is_recorded_user_input(h_obj, inp_p, anc_b, storage_name="memory")
+                for anc_b in visible_branches[start_i:]
+            )
+
+        def _get_saved_slot(h_obj, inp_p, vis_b):
+            """Return (arr, is_user_input) preferring genuine user inputs over raw caches."""
+            if _is_shadowing_ancestor_disk_input(h_obj, inp_p, vis_b):
+                return None, False
+            get_stored = getattr(h_obj, "get_stored_input", None)
+            if _is_recorded_user_input(h_obj, inp_p, vis_b):
+                if callable(get_stored):
+                    val = get_stored(inp_p, vis_b)
+                    if val is not None:
+                        return val, True
+                for loc, st_obj in (
+                    ("memory", getattr(h_obj, "_memory_storage", None)),
+                    ("disk", getattr(h_obj, "_disk_storage", None)),
+                ):
+                    if st_obj is not None and _is_recorded_user_input(
+                        h_obj, inp_p, vis_b, storage_name=loc
+                    ):
+                        val = st_obj.get(inp_p, vis_b)
+                        if val is not None:
+                            return val, True
+            for st_obj in (
+                getattr(h_obj, "_memory_storage", None),
+                getattr(h_obj, "_disk_storage", None),
+            ):
+                if (
+                    st_obj is not None
+                    and st_obj.has(inp_p, vis_b)
+                    and not st_obj.is_derived(inp_p, vis_b)
+                ):
+                    val = st_obj.get(inp_p, vis_b)
+                    if val is not None:
+                        return val, False
+            return None, False
+
+        def _get_all_stored_input_periods(h_obj, vis_b):
+            periods = set(h_obj.get_input_periods(branch_name=vis_b))
+            for loc, st_obj in (
+                ("memory", getattr(h_obj, "_memory_storage", None)),
+                ("disk", getattr(h_obj, "_disk_storage", None)),
+            ):
+                if st_obj is None:
+                    continue
+                known_bp = getattr(st_obj, "get_known_branch_periods", None)
+                if callable(known_bp):
+                    cand_ps = [p_s for sb, p_s in known_bp() if sb == vis_b]
+                else:
+                    cand_ps = list(st_obj.get_known_periods(vis_b))
+                for p_s in cand_ps:
+                    if p_s in periods:
+                        continue
+                    if _is_recorded_user_input(h_obj, p_s, vis_b, storage_name=loc):
+                        periods.add(p_s)
+                    elif st_obj.has(p_s, vis_b) and not st_obj.is_derived(p_s, vis_b):
+                        periods.add(p_s)
+            return periods
+
+        def _has_shadowing_memory_cache(h_obj, inp_p, vis_b):
+            if _is_shadowing_ancestor_disk_input(h_obj, inp_p, vis_b):
+                return True
+            mem = getattr(h_obj, "_memory_storage", None)
+            disk = getattr(h_obj, "_disk_storage", None)
+            if mem is None or disk is None:
+                return False
+            return (
+                mem.has(inp_p, vis_b)
+                and not mem.is_derived(inp_p, vis_b)
+                and not _is_recorded_user_input(
+                    h_obj, inp_p, vis_b, storage_name="memory"
+                )
+                and _is_recorded_user_input(h_obj, inp_p, vis_b, storage_name="disk")
+            )
+
+        def _restore_saved_slots(h_obj, saved_slots, vis_b):
+            for inp_p, (arr_c, is_ui) in saved_slots.items():
+                if is_ui:
+                    h_obj.set_input(inp_p, arr_c, branch_name=vis_b)
+                else:
+                    h_obj.put_in_cache(arr_c, inp_p, branch_name=vis_b, derived=False)
+
+        if (
+            exclude_var is not None
+            and period_obj is not None
+            and exclude_var in simulation.tax_benefit_system.variables
+        ):
+            self_h = simulation.get_holder(exclude_var)
+            if self_h is not None:
+                self_inputs = set(self_h.get_input_periods(branch_name=branch_name))
+                if isinstance(_fast_cache, dict):
+                    for k in [
+                        ck
+                        for ck in list(_fast_cache.keys())
+                        if isinstance(ck, tuple)
+                        and len(ck) >= 2
+                        and ck[0] == exclude_var
+                        and ck[1] not in self_inputs
+                        and (cutoff_start is None or ck[1].stop >= cutoff_start)
+                    ]:
+                        _fast_cache.pop(k, None)
+                for vis_branch in visible_branches:
+                    vis_self_in = set(self_h.get_input_periods(branch_name=vis_branch))
+                    all_self_in = _get_all_stored_input_periods(self_h, vis_branch)
+                    self_to_del = [
+                        p_k
+                        for p_k in list(
+                            self_h.get_known_periods(branch_name=vis_branch)
+                        )
+                        if (
+                            p_k not in vis_self_in
+                            or _has_shadowing_memory_cache(self_h, p_k, vis_branch)
+                        )
+                        and (cutoff_start is None or p_k.stop >= cutoff_start)
+                    ]
+                    if not self_to_del:
+                        continue
+                    saved_self_in = {}
+                    for inp_p in all_self_in:
+                        if any(
+                            inp_p.start <= td.stop and td.start <= inp_p.stop
+                            for td in self_to_del
+                        ):
+                            arr_c, is_ui = _get_saved_slot(self_h, inp_p, vis_branch)
+                            if arr_c is not None:
+                                saved_self_in[inp_p] = (arr_c.copy(), is_ui)
+                    for kp in self_to_del:
+                        self_h.delete_arrays(kp, branch_name=vis_branch)
+                    _restore_saved_slots(self_h, saved_self_in, vis_branch)
+        if not ltss_holders:
+            return
+        for dep_var, holder in ltss_holders:
+            if holder is None:
+                continue
+            input_periods = set(holder.get_input_periods(branch_name=branch_name))
+            if isinstance(_fast_cache, dict):
+                for k in [
+                    ck
+                    for ck in list(_fast_cache.keys())
+                    if isinstance(ck, tuple)
+                    and len(ck) >= 2
+                    and ck[0] == dep_var
+                    and ck[1] not in input_periods
+                    and (cutoff_start is None or ck[1].stop >= cutoff_start)
+                ]:
+                    _fast_cache.pop(k, None)
+            for vis_branch in visible_branches:
+                vis_inputs = set(holder.get_input_periods(branch_name=vis_branch))
+                all_vis_inputs = _get_all_stored_input_periods(holder, vis_branch)
+                to_delete = [
+                    kp
+                    for kp in list(holder.get_known_periods(branch_name=vis_branch))
+                    if (
+                        kp not in vis_inputs
+                        or _has_shadowing_memory_cache(holder, kp, vis_branch)
+                    )
+                    and (cutoff_start is None or kp.stop >= cutoff_start)
+                ]
+                if not to_delete:
+                    continue
+                saved_inputs = {}
+                for inp_p in all_vis_inputs:
+                    if any(
+                        inp_p.start <= td.stop and td.start <= inp_p.stop
+                        for td in to_delete
+                    ):
+                        arr, is_ui = _get_saved_slot(holder, inp_p, vis_branch)
+                        if arr is not None:
+                            saved_inputs[inp_p] = (arr.copy(), is_ui)
+                for td in to_delete:
+                    holder.delete_arrays(td, branch_name=vis_branch)
+                _restore_saved_slots(holder, saved_inputs, vis_branch)
+    finally:
+        _IN_LTSS_INVALIDATION.reset(inv_tok)
+
+
+_LTSS_EXPLICIT_MARKER_MAP = {
+    "medicaid_ltss_is_month_of_marital_separation": (
+        "medicaid_ltss_marital_separation_explicit_marker"
+    ),
+    "monthly_age": "medicaid_ltss_monthly_age_explicit_marker",
+}
+
+
+def _sync_ltss_marital_separation_set_input(
+    simulation, variable_name, period, value, raw_set_input=None
+):
+    if _IN_LTSS_INVALIDATION.get():
+        return
+    if isinstance(variable_name, str) and "medicaid_ltss" in variable_name:
+        simulation._ltss_has_any_input = True
+    marker_var = (
+        _LTSS_EXPLICIT_MARKER_MAP.get(variable_name)
+        if isinstance(variable_name, str)
+        else None
+    )
+    if marker_var is not None:
+        import numpy as np
+
+        arr = np.asarray(value)
+        marker_val = np.ones(arr.shape, dtype=bool) if arr.ndim > 0 else True
+        if marker_var in simulation.tax_benefit_system.variables:
+            mk_tok = _IN_LTSS_INVALIDATION.set(True)
+            try:
+                simulation.set_input(marker_var, period, marker_val)
+            finally:
+                _IN_LTSS_INVALIDATION.reset(mk_tok)
+            input_variables = getattr(simulation, "input_variables", None)
+            if input_variables is not None:
+                added = [
+                    vn
+                    for vn in (variable_name, marker_var)
+                    if vn not in input_variables
+                ]
+                if added:
+                    simulation.input_variables = [*input_variables, *added]
+        fc = getattr(simulation, "_fast_cache", None)
+        if isinstance(fc, dict):
+            for ck in [
+                k
+                for k in list(fc.keys())
+                if isinstance(k, tuple)
+                and len(k) >= 2
+                and k[0] in (variable_name, marker_var)
+            ]:
+                fc.pop(ck, None)
+        _invalidate_ltss_sep_dependents(simulation, period, exclude_var=variable_name)
+    elif isinstance(variable_name, str) and "medicaid_ltss" in variable_name:
+        _invalidate_ltss_sep_dependents(simulation, period, exclude_var=variable_name)
+
+
+def _sync_ltss_marital_separation_delete_arrays(simulation, variable_name, period=None):
+    if not isinstance(variable_name, str):
+        return
+    marker_var = _LTSS_EXPLICIT_MARKER_MAP.get(variable_name)
+    if marker_var is None and "medicaid_ltss" not in variable_name:
+        return
+    from policyengine_core import periods as pe_periods
+
+    if marker_var is not None:
+        if marker_var in simulation.tax_benefit_system.variables:
+            marker_holder = simulation.get_holder(marker_var)
+            if marker_holder is not None:
+                get_vis = getattr(simulation, "_get_visible_branch_names", None)
+                vis_branches = (
+                    list(get_vis())
+                    if callable(get_vis)
+                    else [getattr(simulation, "branch_name", "default")]
+                )
+                if period is None:
+                    for vis_b in vis_branches:
+                        marker_holder.delete_arrays(branch_name=vis_b)
+                else:
+                    try:
+                        p_obj = pe_periods.period(period)
+                    except Exception:
+                        p_obj = period
+                    for vis_b in vis_branches:
+                        marker_holder.delete_arrays(p_obj, branch_name=vis_b)
+            _fast_cache = getattr(simulation, "_fast_cache", None)
+            if isinstance(_fast_cache, dict):
+                p_obj = None
+                if period is not None:
+                    try:
+                        p_obj = pe_periods.period(period)
+                    except Exception:
+                        p_obj = period
+                for k in [
+                    ck
+                    for ck in list(_fast_cache.keys())
+                    if isinstance(ck, tuple)
+                    and len(ck) >= 2
+                    and ck[0] in (variable_name, marker_var)
+                    and (
+                        p_obj is None
+                        or (ck[1].start <= p_obj.stop and p_obj.start <= ck[1].stop)
+                    )
+                ]:
+                    _fast_cache.pop(k, None)
+    else:
+        _fast_cache = getattr(simulation, "_fast_cache", None)
+        if isinstance(_fast_cache, dict):
+            p_obj = None
+            if period is not None:
+                try:
+                    p_obj = pe_periods.period(period)
+                except Exception:
+                    p_obj = period
+            for k in [
+                ck
+                for ck in list(_fast_cache.keys())
+                if isinstance(ck, tuple)
+                and len(ck) >= 2
+                and ck[0] == variable_name
+                and (
+                    p_obj is None
+                    or (ck[1].start <= p_obj.stop and p_obj.start <= ck[1].stop)
+                )
+            ]:
+                _fast_cache.pop(k, None)
+    _invalidate_ltss_sep_dependents(simulation, period, exclude_var=variable_name)
+
+
 class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
     """
     A simulation of the tax-benefit system for the United States,
@@ -3501,6 +4048,8 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
     default_input_period = CURRENT_YEAR
 
     def __init__(self, *args, **kwargs):
+        self._ltss_ever_computed = False
+        self._ltss_has_any_input = False
         start_instant: Annotated[str, "ISO date format YYYY-MM-DD"] = kwargs.pop(
             "start_instant", DEFAULT_START_DATE
         )
@@ -3639,6 +4188,7 @@ def _is_noop_ltss_sim_set_input(simulation, variable_name, period, value):
         for mk_nm in (
             _LTSS_EXPLICIT_MARKERS.get(variable_name),
             _LTSS_EM_NOOP.get(variable_name),
+            _LTSS_EXPLICIT_MARKER_MAP.get(variable_name),
         ):
             if mk_nm is not None and mk_nm in simulation.tax_benefit_system.variables:
                 mk_h = simulation.get_holder(mk_nm)
@@ -5430,6 +5980,8 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
     default_input_period = _DEFAULT_TIME_PERIOD
 
     def __init__(self, *args, **kwargs):
+        self._ltss_ever_computed = False
+        self._ltss_has_any_input = False
         start_instant: Annotated[str, "ISO date format YYYY-MM-DD"] = kwargs.pop(
             "start_instant", DEFAULT_START_DATE
         )
@@ -5538,6 +6090,209 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
                 pass
         _sync_ltss_set_input(self, super().set_input, variable_name, period, value)
         _after_ltss_set_input(self, super().set_input, variable_name, period)
+
+
+def _install_ltss_core_delete_hook():
+    from functools import wraps
+    from policyengine_core.holders import Holder
+
+    orig_put_in_cache = Holder.put_in_cache
+    if not getattr(orig_put_in_cache, "_tracks_ltss_sep_computed", False):
+
+        @wraps(orig_put_in_cache)
+        def _put_in_cache_tracking_ltss_sep(
+            holder, value, period, branch_name="default", derived=False
+        ):
+            if "medicaid_ltss" in holder.variable.name:
+                sim = getattr(holder, "simulation", None)
+                if sim is not None:
+                    if derived:
+                        sim._ltss_ever_computed = True
+                    else:
+                        sim._ltss_has_any_input = True
+            return orig_put_in_cache(
+                holder, value, period, branch_name=branch_name, derived=derived
+            )
+
+        _put_in_cache_tracking_ltss_sep._tracks_ltss_sep_computed = True
+        Holder.put_in_cache = _put_in_cache_tracking_ltss_sep
+
+    orig_holder_set = Holder._set
+    if not getattr(orig_holder_set, "_tracks_ltss_sep_computed", False):
+
+        @wraps(orig_holder_set)
+        def _holder_set_tracking_ltss_sep(holder, *args, **kwargs):
+            if "medicaid_ltss" in holder.variable.name:
+                sim = getattr(holder, "simulation", None)
+                if sim is not None:
+                    derived = kwargs.get("derived", False)
+                    if not derived and len(args) >= 4:
+                        derived = bool(args[3])
+                    if derived:
+                        sim._ltss_ever_computed = True
+                    else:
+                        sim._ltss_has_any_input = True
+            return orig_holder_set(holder, *args, **kwargs)
+
+        _holder_set_tracking_ltss_sep._tracks_ltss_sep_computed = True
+        Holder._set = _holder_set_tracking_ltss_sep
+
+    orig_get_branch = CoreSimulation.get_branch
+    if not getattr(orig_get_branch, "_copies_ltss_sep_flags", False):
+
+        @wraps(orig_get_branch)
+        def _get_branch_copying_ltss_sep(self, *args, **kwargs):
+            br = orig_get_branch(self, *args, **kwargs)
+            if hasattr(self, "_ltss_ever_computed"):
+                br._ltss_ever_computed = bool(
+                    getattr(br, "_ltss_ever_computed", False)
+                    or self._ltss_ever_computed
+                )
+            if hasattr(self, "_ltss_has_any_input"):
+                br._ltss_has_any_input = bool(
+                    getattr(br, "_ltss_has_any_input", False)
+                    or self._ltss_has_any_input
+                )
+            return br
+
+        _get_branch_copying_ltss_sep._copies_ltss_sep_flags = True
+        CoreSimulation.get_branch = _get_branch_copying_ltss_sep
+
+    orig_set = CoreSimulation.set_input
+    if not getattr(orig_set, "_syncs_ltss_marital_sep", False):
+
+        @wraps(orig_set)
+        def _set_input_with_ltss_sync(self, variable_name, period, value):
+            _is_ignored = _is_ignored_ltss_set_input(self, variable_name, period)
+            _is_noop = (not _is_ignored) and _is_noop_ltss_sim_set_input(
+                self, variable_name, period, value
+            )
+            result = orig_set(self, variable_name, period, value)
+            if not _is_ignored and not _is_noop:
+                _sync_ltss_marital_separation_set_input(
+                    self, variable_name, period, value, raw_set_input=orig_set
+                )
+            return result
+
+        _set_input_with_ltss_sync._syncs_ltss_marital_sep = True
+        CoreSimulation.set_input = _set_input_with_ltss_sync
+
+    orig_del = CoreSimulation.delete_arrays
+    if not getattr(orig_del, "_invalidates_ltss_dependents", False):
+
+        @wraps(orig_del)
+        def _delete_arrays_with_ltss_sync(self, variable, period=None):
+            result = orig_del(self, variable, period)
+            _sync_ltss_marital_separation_delete_arrays(self, variable, period)
+            return result
+
+        _delete_arrays_with_ltss_sync._invalidates_ltss_dependents = True
+        CoreSimulation.delete_arrays = _delete_arrays_with_ltss_sync
+
+    orig_calc = CoreSimulation._calculate
+    if not getattr(orig_calc, "_resolves_ltss_sparse_marital_sep", False):
+
+        @wraps(orig_calc)
+        def _calculate_with_ltss_sparse_marital_sep(self, variable_name, period=None):
+            result = orig_calc(self, variable_name, period)
+            if (
+                variable_name != "medicaid_ltss_is_month_of_marital_separation"
+                or period is None
+                or str(getattr(period, "unit", "")) != "month"
+                or "medicaid_ltss_marital_separation_explicit_marker"
+                not in self.tax_benefit_system.variables
+            ):
+                return result
+            var_obj = self.tax_benefit_system.variables.get(variable_name)
+            if (
+                var_obj is None
+                or getattr(var_obj, "is_neutralized", False)
+                or getattr(var_obj, "is_deleted", False)
+            ):
+                return result
+            try:
+                ab = self.tax_benefit_system.parameters(period).gov.abolitions
+                if variable_name in ab and bool(ab[variable_name]):
+                    return result
+            except Exception:
+                pass
+            base_var = system.variables.get(variable_name)
+            defined_for_mask = None
+            if base_var is not None:
+                var_end = getattr(var_obj, "end", None)
+                if var_end is not None and period.start.date > var_end:
+                    import numpy as np
+
+                    def_val = bool(getattr(var_obj, "default_value", False))
+                    exp_res = np.full(np.asarray(result).shape, def_val, dtype=bool)
+                    exp_res.setflags(write=False)
+                    fc = getattr(self, "_fast_cache", None)
+                    if isinstance(fc, dict) and (variable_name, period) in fc:
+                        fc[(variable_name, period)] = exp_res
+                    return exp_res
+                if getattr(var_obj, "adds", None) != getattr(
+                    base_var, "adds", None
+                ) or getattr(var_obj, "subtracts", None) != getattr(
+                    base_var, "subtracts", None
+                ):
+                    return result
+                v_fn = var_obj.get_formula(period)
+                b_fn = base_var.get_formula(period)
+                if v_fn is not b_fn and (
+                    v_fn is None
+                    or b_fn is None
+                    or getattr(v_fn, "__code__", None)
+                    != getattr(b_fn, "__code__", None)
+                ):
+                    return result
+            import numpy as np
+
+            bn = getattr(self, "branch_name", "default")
+            mk_h = self.get_holder("medicaid_ltss_marital_separation_explicit_marker")
+            if mk_h is None or not mk_h.get_input_periods(branch_name=bn):
+                return result
+            exp_mask = np.asarray(
+                self.calculate(
+                    "medicaid_ltss_marital_separation_explicit_marker", period
+                ),
+                dtype=bool,
+            )
+            if np.all(exp_mask):
+                return result
+            # Only evaluate `defined_for` when omitted rows actually need fallback.
+            defined_for = getattr(var_obj, "defined_for", None)
+            if defined_for is not None:
+                defined_for_mask = np.asarray(
+                    self.calculate(defined_for, period, map_to=var_obj.entity.key) > 0,
+                    dtype=bool,
+                )
+            # Mixed sparse batch: omitted rows default to institutional admission month,
+            # applying any active `defined_for` mask to omitted rows while preserving
+            # Core's direct-input precedence on explicit rows.
+            fallback = np.asarray(
+                self.calculate(
+                    "medicaid_ltss_is_month_of_institutional_admission", period
+                ),
+                dtype=bool,
+            )
+            if defined_for_mask is not None:
+                fallback = np.where(
+                    defined_for_mask,
+                    fallback,
+                    bool(getattr(var_obj, "default_value", False)),
+                )
+            resolved = np.where(exp_mask, np.asarray(result, dtype=bool), fallback)
+            resolved.setflags(write=False)
+            fc = getattr(self, "_fast_cache", None)
+            if isinstance(fc, dict) and (variable_name, period) in fc:
+                fc[(variable_name, period)] = resolved
+            return resolved
+
+        _calculate_with_ltss_sparse_marital_sep._resolves_ltss_sparse_marital_sep = True
+        CoreSimulation._calculate = _calculate_with_ltss_sparse_marital_sep
+
+
+_install_ltss_core_delete_hook()
 
 
 class IndividualSim(CoreIndividualSim):  # Deprecated

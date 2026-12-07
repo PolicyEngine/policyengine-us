@@ -84,6 +84,9 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
             | (state == states.OK)
             | (state == states.KY)
             | (state == states.AR)
+            | (state == states.IA)
+            | (state == states.NV)
+            | (state == states.SC)
         )
         branch_name = getattr(person.simulation, "branch_name", "default")
 
@@ -180,6 +183,7 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         )
         or_invalid_trust = person("or_medicaid_ltss_income_trust_invalid", period)
         ok_invalid_trust = person("ok_medicaid_ltss_income_trust_invalid", period)
+        ia_invalid_trust = person("ia_medicaid_ltss_mait_invalid", period)
         state = person.household("state_code", period)
         states = state.possible_values
         base_net = income - deposits
@@ -190,25 +194,39 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
             "medicaid_ltss_is_temporary_hospitalization_from_icf_iid",
             period,
         )
+        # SC MPPM 304.05.03 Ex. 1 & 304.19.01 disallow Income Trusts for acute
+        # hospital inpatients. Nevada follows 42 U.S.C. § 1396p(d)(4)(B) and
+        # CMS State Medicaid Manual § 3259.7(C) allowing any income (including
+        # earned income) in a qualifying Miller Trust over NV MAM F-520.6(a)(2)
+        # (see us-nv:medicaid-ltss-qit-earned-income-restriction).
         hospital_no_qit = (
-            (state == states.TN)
-            & (
-                _month_scoped_batch3(
-                    "medicaid_ltss_is_hospital_inpatient",
-                    person("medicaid_ltss_is_hospital_inpatient", period),
+            (
+                (state == states.TN)
+                & (
+                    _month_scoped_batch3(
+                        "medicaid_ltss_is_hospital_inpatient",
+                        person("medicaid_ltss_is_hospital_inpatient", period),
+                    )
+                    > 0
                 )
-                > 0
+                & (~is_temp_hosp_from_ltss_facility)
             )
-            & (~is_temp_hosp_from_ltss_facility)
-        ) | (
-            (state == states.MS)
-            & person("ms_medicaid_ltss_is_acute_care_only_hospital_stay", period)
-            & person("medicaid_ltss_is_hospital_inpatient", period)
+            | (
+                (state == states.MS)
+                & person("ms_medicaid_ltss_is_acute_care_only_hospital_stay", period)
+                & person("medicaid_ltss_is_hospital_inpatient", period)
+            )
+            | (
+                (state == states.SC)
+                & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
+                & person("medicaid_ltss_is_hospital_inpatient", period)
+            )
         )
         return where(
             invalid_opening_deposit
             | or_invalid_trust
             | ok_invalid_trust
+            | ia_invalid_trust
             | hospital_no_qit
             | (state == states.WA)
             | (state == states.CO),

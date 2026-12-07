@@ -64,6 +64,9 @@ class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
             | (state == states.OK)
             | (state == states.KY)
             | (state == states.AR)
+            | (state == states.IA)
+            | (state == states.NV)
+            | (state == states.SC)
         )
         branch_name = getattr(person.simulation, "branch_name", "default")
 
