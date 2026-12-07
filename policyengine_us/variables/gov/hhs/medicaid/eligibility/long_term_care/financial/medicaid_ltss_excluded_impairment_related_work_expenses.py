@@ -27,13 +27,43 @@ class medicaid_ltss_excluded_impairment_related_work_expenses(Variable):
         "https://www.ssa.gov/OP_Home/cfr20/416/416-0976.htm",
     )
 
-    def formula_2026_01_01(person, period, parameters):
+    def formula(person, period, parameters):
         disabled = person("meets_ssi_disability_criteria", period.this_year)
         blind = person("is_blind", period.this_year)
         aged_threshold = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
-        below_aged_threshold = person("age", period.this_year) < aged_threshold
+        yr = period.this_year
+        eff_age = person("age", yr)
+        age_exp = np.asarray(
+            person("medicaid_ltss_age_explicit_marker", yr), dtype=bool
+        )
+        by_exp = np.asarray(
+            person("medicaid_ltss_birth_year_explicit_marker", yr), dtype=bool
+        )
+        bm = person("social_security_birth_month", yr)
+        bd = person("social_security_birth_day", yr)
+        cur_m = period.start.month
+        if np.any(by_exp & ~age_exp):
+            by = person("birth_year", yr)
+            use_by = by_exp & ~age_exp & (by > 0)
+            raw_by_age = np.where(use_by, period.start.year - by, eff_age)
+            eff_bm = np.where(bm > 0, bm, 7)
+            eff_bd = np.where(bm > 0, np.where(bd > 0, bd, 15), 1)
+            before_bday = (cur_m < eff_bm) | ((cur_m == eff_bm) & (eff_bd > 2))
+            eff_age = np.where(use_by & before_bday, raw_by_age - 1, raw_by_age)
+        # When explicit birth month/day is supplied alongside explicit annual age,
+        # derive the same month-specific age regardless of whether age or birth_year was entered.
+        if np.any(age_exp & (bm > 0)):
+            use_bm_on_age = age_exp & (bm > 0)
+            eff_bd_a = np.where(bd > 0, bd, 15)
+            before_bday_a = (cur_m < bm) | ((cur_m == bm) & (eff_bd_a > 2))
+            eff_age = np.where(use_bm_on_age & before_bday_a, eff_age - 1, eff_age)
+        below_aged_threshold = eff_age < aged_threshold
+        state = person.household("state_code", period)
         qualifying_prior_receipt = person(
             "medicaid_ltss_received_disability_payments_before_age_65", period
+        ) | (
+            (state == state.possible_values.PA)
+            & person("pa_medicaid_ltss_prior_disability_medicaid_before_age_65", period)
         )
         eligible = disabled & ~blind & (below_aged_threshold | qualifying_prior_receipt)
         expenses = max_(

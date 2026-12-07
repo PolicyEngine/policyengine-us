@@ -183,7 +183,21 @@ class medicaid_ltss_financial_pathway(Variable):
         "SC MPPM 304.19; entry-month dual-institutional couples and "
         "entry-month unmarried minors through their 18th-birthday attainment "
         "month under 20 CFR 416.120(c)(4) and SSA POMS SI 01310.115 fail "
-        "closed) route to SPECIAL_INCOME for individual budgets. For New "
+        "closed), Wyoming aged, blind, or disabled NF/ICF-IID/hospice/"
+        "inpatient hospital residents (Wyo. Rules & Regs. 048.0037.2 § 6(b) / "
+        "§ 7; WY EOM M1001D; acute-care hospital and hospice residents cannot "
+        "use a Miller Trust), Virginia aged, blind, or disabled NF/ICF-IID "
+        "and qualifying acute-hospital inpatient residents and non-ABD "
+        "Families and Children institutional applicants "
+        "(12VAC30-40-220, 12VAC30-110-1080, Virginia DMAS M03/M07/M08; "
+        "hybrid 300% special income cap and medically needy spenddown with "
+        "locality Groups I-III; acute hospital stays use incurred-only "
+        "spenddown without care projection), "
+        "and Pennsylvania aged, blind, or disabled NF/ICF-IID residents "
+        "(55 Pa. Code §§ 181.71, 181.14, 181.281; hybrid 300% special income "
+        "cap and 6-month MNO spenddown; acute hospital inpatient stays fail "
+        "closed) route to SPECIAL_INCOME (or INSTITUTIONAL_MEDICALLY_NEEDY "
+        "for over-cap medically needy states) for individual budgets. For New "
         "Jersey and Colorado, "
         "setting models nursing-facility residents only: acute general and "
         "Class A special hospitals excluded from New Jersey's cap under "
@@ -261,9 +275,14 @@ class medicaid_ltss_financial_pathway(Variable):
 
     def formula_2026_01_01(person, period, parameters):
         p = parameters(period).gov.hhs.medicaid.eligibility.long_term_care.financial
+        from policyengine_us.tools.ltss_mn_inputs import (
+            ltss_is_hospital_inpatient_at,
+            ltss_setting_at,
+        )
+
         state = person.household("state_code", period)
         states = state.possible_values
-        setting = person("medicaid_ltss_setting", period)
+        setting = ltss_setting_at(person, period)
         settings = setting.possible_values
         waiver = person("medicaid_ltss_waiver", period)
         waivers = waiver.possible_values
@@ -436,6 +455,295 @@ class medicaid_ltss_financial_pathway(Variable):
                     where(b6_not_yet_65, False, aged_blind_disabled),
                 )
 
+        # 42 U.S.C. § 1382c(a)(1)(A), Wyoming Medicaid Rules ch. 18 § 8(a)(i),
+        # Virginia DMAS M0310.105, and 55 Pa. Code §§ 141.81(c)(3)(i), 181.41-.42:
+        # SSI-related aged categories in WY, VA, and PA attain age 65 on the
+        # first day of the calendar month of the 65th birthday. Only suppress
+        # aged inference when annual age >= 65 (or birth_year-only) has not yet
+        # reached 65 in the queried month — never clearing explicit
+        # is_ssi_aged_blind_disabled=True for applicants under age 65.
+        b8_age_state = (
+            (state == states.PA) | (state == states.WY) | (state == states.VA)
+        )
+        _pa_eff_age = np.asarray(person("age", period.this_year), dtype=np.float64)
+        _wy_jan1_dec = np.zeros(person.count, dtype=bool)
+        _wy_day1_prev_mo = np.zeros(person.count, dtype=bool)
+        _wy_attains_mid_month = np.zeros(person.count, dtype=bool)
+        if np.any(b8_age_state):
+            _pa_yr = period.this_year
+            _pa_bm = person("social_security_birth_month", _pa_yr)
+            _pa_bd = person("social_security_birth_day", _pa_yr)
+            _pa_age_yr = person("age", _pa_yr)
+            _pa_by_exp = np.asarray(
+                person("medicaid_ltss_birth_year_explicit_marker", _pa_yr), dtype=bool
+            )
+            _pa_age_exp = np.asarray(
+                person("medicaid_ltss_age_explicit_marker", _pa_yr), dtype=bool
+            )
+            _pa_eff_age = np.asarray(_pa_age_yr, dtype=np.float64)
+            _pa_ann_eff_age = np.asarray(_pa_age_yr, dtype=np.float64)
+            _pa_cm = period.start.month
+            _pa_only_by = _pa_by_exp & ~_pa_age_exp
+            # 20 C.F.R. § 416.120(c)(4) & WY State Plan Att. 2.6-A p. 41:
+            # in Wyoming, a birthday on the 1st of a month attains age 65 on
+            # the last day of the prior calendar month (qualifying for the full
+            # prior calendar month under WY's full-month election).
+            _wy_day1_shift = (state == states.WY) & (_pa_bm > 0) & (_pa_bd == 1)
+            _pa_att_bm = np.where(_wy_day1_shift, _pa_bm - 1, _pa_bm)
+            if np.any(_pa_only_by):
+                _pa_by = person("birth_year", _pa_yr)
+                _pa_use_by = _pa_only_by & (_pa_by > 0)
+                _pa_raw = np.where(_pa_use_by, period.start.year - _pa_by, _pa_eff_age)
+                _pa_ann_eff_age = np.where(_pa_use_by, _pa_raw, _pa_ann_eff_age)
+                _pa_ebm = np.where(_pa_bm > 0, _pa_att_bm, 7)
+                _pa_bef = _pa_cm < _pa_ebm
+                _pa_eff_age = np.where(_pa_use_by & _pa_bef, _pa_raw - 1, _pa_raw)
+            if np.any(_pa_bm > 0):
+                _pa_has_bm = (_pa_bm > 0) & ~_pa_only_by
+                _pa_bef_a = _pa_cm < _pa_att_bm
+                _pa_eff_age = np.where(
+                    _pa_has_bm & _pa_bef_a, _pa_eff_age - 1, _pa_eff_age
+                )
+            # 20 C.F.R. § 416.120(c)(4) & WY full-month election: a 1st-of-month
+            # birthday attains the next age on the last day of the prior month
+            # (e.g., Jan 1 on Dec 31; Jul 1 on Jun 30), qualifying for the full
+            # prior month for age-65 attainment and retaining age-21 IMD
+            # continuation for the qualifying prior partial month (days 1..end-1).
+            _wy_jan1_dec = _wy_day1_shift & (_pa_bm == 1) & (_pa_cm == 12)
+            _wy_day1_prev_mo = _wy_day1_shift & (
+                ((_pa_bm == 1) & (_pa_cm == 12))
+                | ((_pa_bm > 1) & (_pa_cm == _pa_bm - 1))
+            )
+            # 42 U.S.C. § 1396d(h)(1)(C) & WY full-month ABD election (State
+            # Plan Att. 2.6-A p. 41): a continuing IMD resident born on day >= 3
+            # of the queried month attains age 22 on day (bd - 1) >= 2 and has
+            # qualifying under-22 service days 1..(bd - 2) in that month.
+            _wy_eff_bd = np.where(_pa_bd > 0, _pa_bd, 15)
+            _wy_attains_mid_month = (
+                (state == states.WY)
+                & (_pa_bm > 0)
+                & (_pa_cm == _pa_bm)
+                & (_wy_eff_bd >= 3)
+            )
+            if np.any(_wy_jan1_dec):
+                _pa_eff_age = np.where(_wy_jan1_dec, _pa_eff_age + 1, _pa_eff_age)
+            _pa_sim = getattr(person, "simulation", None)
+            _pa_bn = (
+                getattr(_pa_sim, "branch_name", "default")
+                if _pa_sim is not None
+                else "default"
+            )
+            _pa_abd_h = (
+                person.get_holder("is_ssi_aged_blind_disabled")
+                if _pa_sim is not None
+                else None
+            )
+            _pa_abd_neutralized = bool(
+                _pa_abd_h is not None
+                and getattr(_pa_abd_h.variable, "is_neutralized", False)
+            )
+            _pa_abd_has_in = (
+                (not _pa_abd_neutralized)
+                and _pa_abd_h is not None
+                and _pa_yr
+                in (
+                    set(_pa_abd_h.get_input_periods(branch_name=_pa_bn))
+                    & set(_pa_abd_h.get_known_periods(branch_name=_pa_bn))
+                )
+            )
+            _pa_mk_h = (
+                person.get_holder("medicaid_ltss_abd_explicit_marker")
+                if _pa_sim is not None
+                else None
+            )
+            _pa_has_mk_in = (
+                _pa_abd_has_in
+                and _pa_mk_h is not None
+                and _pa_yr
+                in (
+                    set(_pa_mk_h.get_input_periods(branch_name=_pa_bn))
+                    & set(_pa_mk_h.get_known_periods(branch_name=_pa_bn))
+                )
+            )
+            _pa_abd_exp_mk = (
+                np.asarray(
+                    person("medicaid_ltss_abd_explicit_marker", _pa_yr), dtype=bool
+                )
+                if _pa_has_mk_in
+                else np.zeros(person.count, dtype=bool)
+            )
+            _pa_is_blind = np.asarray(person("is_blind", _pa_yr), dtype=bool)
+            _pa_is_ssi_dis = np.asarray(person("is_ssi_disabled", _pa_yr), dtype=bool)
+            # Resolve per-row explicit ABD provenance BEFORE the pre-65 age
+            # gate so neutralizing medicaid_ltss_abd_explicit_marker never
+            # strips an explicit under-65 is_ssi_aged_blind_disabled=True row.
+            _pa_abd_row_exp = np.zeros(person.count, dtype=bool)
+            if _pa_abd_has_in:
+                if _pa_has_mk_in:
+                    _pa_abd_row_exp = _pa_abd_exp_mk
+                else:
+                    _pa_sit = getattr(_pa_sim, "situation_input", None)
+                    if not isinstance(_pa_sit, dict):
+                        _pa_sit = getattr(_pa_sim, "_ltss_builder_input", None)
+                    _pa_sit_ppl = (
+                        _pa_sit.get("people", {}) if isinstance(_pa_sit, dict) else {}
+                    )
+                    _pa_pids = list(getattr(person, "ids", ()))
+                    if len(_pa_pids) == person.count and _pa_sit_ppl:
+                        from policyengine_core import periods as pe_periods
+
+                        _pa_has_abd_in = np.zeros(person.count, dtype=bool)
+                        _pa_any_key = False
+                        _pa_raw_def = (
+                            getattr(_pa_sim, "default_input_period", None)
+                            or getattr(_pa_sim, "_ltss_builder_default_period", None)
+                            or getattr(_pa_sim, "default_calculation_period", None)
+                        )
+                        try:
+                            _pa_def_p = (
+                                pe_periods.period(str(_pa_raw_def))
+                                if _pa_raw_def is not None
+                                else None
+                            )
+                        except Exception:
+                            _pa_def_p = None
+                        _pa_nb = int(
+                            getattr(_pa_sim, "_ltss_base_person_count", 0) or 0
+                        )
+                        _pa_sit_vals = list(_pa_sit_ppl.values())
+                        _pa_axes = (
+                            _pa_sit.get("axes") if isinstance(_pa_sit, dict) else None
+                        )
+                        _pa_has_axes = bool(
+                            isinstance(_pa_axes, (list, tuple)) and len(_pa_axes) > 0
+                        )
+                        _pa_use_mod = (
+                            _pa_nb > 0
+                            and _pa_nb == len(_pa_sit_vals)
+                            and person.count % _pa_nb == 0
+                        )
+                        for _i_p, _pid_p in enumerate(_pa_pids):
+                            if _pa_use_mod and (person.count > _pa_nb or _pa_has_axes):
+                                _pd_p = _pa_sit_vals[_i_p % _pa_nb]
+                            else:
+                                _pd_p = _pa_sit_ppl.get(_pid_p)
+                                if _pd_p is None and _pa_use_mod:
+                                    _pd_p = _pa_sit_vals[_i_p % _pa_nb]
+                            if (
+                                not isinstance(_pd_p, dict)
+                                or "is_ssi_aged_blind_disabled" not in _pd_p
+                            ):
+                                continue
+                            _raw_abd = _pd_p.get("is_ssi_aged_blind_disabled")
+                            if _raw_abd is None:
+                                continue
+                            if isinstance(_raw_abd, dict):
+                                for _ka, _va in _raw_abd.items():
+                                    if _va is None:
+                                        continue
+                                    try:
+                                        _kp = pe_periods.period(str(_ka))
+                                    except Exception:
+                                        continue
+                                    if (
+                                        _kp == _pa_yr
+                                        or _kp.contains(_pa_yr)
+                                        or _pa_yr.contains(_kp)
+                                    ):
+                                        _pa_has_abd_in[_i_p] = True
+                                        _pa_any_key = True
+                                        break
+                            elif _pa_def_p is None or (
+                                _pa_def_p == _pa_yr
+                                or _pa_def_p.contains(_pa_yr)
+                                or _pa_yr.contains(_pa_def_p)
+                            ):
+                                _pa_has_abd_in[_i_p] = True
+                                _pa_any_key = True
+                        if isinstance(_pa_axes, (list, tuple)) and _pa_nb > 0:
+                            for _ax_g in _pa_axes:
+                                if not isinstance(_ax_g, (list, tuple)):
+                                    continue
+                                for _ax in _ax_g:
+                                    if (
+                                        isinstance(_ax, dict)
+                                        and _ax.get("name")
+                                        == "is_ssi_aged_blind_disabled"
+                                    ):
+                                        try:
+                                            _ax_p = pe_periods.period(
+                                                str(_ax.get("period") or _pa_raw_def)
+                                            )
+                                        except Exception:
+                                            _ax_p = None
+                                        if _ax_p is not None and (
+                                            _ax_p == _pa_yr
+                                            or _ax_p.contains(_pa_yr)
+                                            or _pa_yr.contains(_ax_p)
+                                        ):
+                                            _ai = int(_ax.get("index", 0))
+                                            if 0 <= _ai < _pa_nb:
+                                                _pa_has_abd_in[_ai::_pa_nb] = True
+                                                _pa_any_key = True
+                        _pa_pb_anc = _pa_sim
+                        _pa_pb_seen = set()
+                        _pa_pb_bns = []
+                        while (
+                            _pa_pb_anc is not None and id(_pa_pb_anc) not in _pa_pb_seen
+                        ):
+                            _pa_pb_seen.add(id(_pa_pb_anc))
+                            _pa_pb_bns.append(
+                                getattr(_pa_pb_anc, "branch_name", "default")
+                            )
+                            _pa_pb_anc = getattr(
+                                _pa_pb_anc, "parent_branch", None
+                            ) or getattr(_pa_pb_anc, "parent_simulation", None)
+                        if "default" not in _pa_pb_bns:
+                            _pa_pb_bns.append("default")
+                        _pa_pb_rec = getattr(_pa_abd_h, "_ltss_post_build_inputs", None)
+                        if isinstance(_pa_pb_rec, set):
+                            for _pb_bn, _pb_p in _pa_pb_rec:
+                                if _pb_bn in _pa_pb_bns and (
+                                    _pb_p == _pa_yr
+                                    or _pb_p.contains(_pa_yr)
+                                    or _pa_yr.contains(_pb_p)
+                                ):
+                                    _pa_has_abd_in[:] = True
+                                    _pa_any_key = True
+                                    break
+                        _pa_abd_row_exp = (
+                            _pa_has_abd_in
+                            if _pa_any_key
+                            else np.ones(person.count, dtype=bool)
+                        )
+                    else:
+                        _pa_abd_row_exp = np.ones(person.count, dtype=bool)
+            _pa_not_yet_65 = (
+                b8_age_state
+                & ((_pa_bm > 0) | _pa_only_by)
+                & (_pa_eff_age < 65)
+                & ((_pa_ann_eff_age >= 65) | _pa_only_by)
+                & (~(_pa_abd_row_exp & aged_blind_disabled & (_pa_ann_eff_age < 65)))
+                & (~_pa_is_blind)
+                & (~_pa_is_ssi_dis)
+            )
+            aged_blind_disabled = where(_pa_not_yet_65, False, aged_blind_disabled)
+            _pa_need_restore = b8_age_state & (
+                (_pa_only_by & (_pa_eff_age >= 65))
+                | (_wy_jan1_dec & (_pa_eff_age >= 65))
+                | (
+                    _pa_abd_has_in
+                    & ((_pa_eff_age >= 65) | _pa_is_blind | _pa_is_ssi_dis)
+                )
+            )
+            if np.any(_pa_need_restore):
+                _pa_abd_exp_false = _pa_abd_row_exp & (~aged_blind_disabled)
+                aged_blind_disabled = where(
+                    _pa_need_restore & (~_pa_abd_exp_false),
+                    True,
+                    aged_blind_disabled,
+                )
+
         institutional = (setting == settings.INSTITUTIONAL) & (waiver == waivers.NONE)
         washington_hcbs = (setting == settings.HCBS) & (
             ((waiver == waivers.WA_COPES) & p.wa.waivers.copes.enabled)
@@ -452,7 +760,7 @@ class medicaid_ltss_financial_pathway(Variable):
         branch_name = getattr(person.simulation, "branch_name", "default")
         # Preserve Batch 2 carry-forward on medicaid_ltss_is_hospital_inpatient
         # for NJ/CO while scoping it to the input month for Batch 3 (GA/IN/ID).
-        raw_hospital = person("medicaid_ltss_is_hospital_inpatient", period)
+        raw_hospital = ltss_is_hospital_inpatient_at(person, period, parameters)
         hosp_holder = (
             person.get_holder("medicaid_ltss_is_hospital_inpatient")
             if getattr(person, "simulation", None) is not None
@@ -991,7 +1299,7 @@ class medicaid_ltss_financial_pathway(Variable):
             (person.marital_unit.nb_persons() == 2)
             & (
                 (
-                    (state == states.NJ)
+                    ((state == states.NJ) | (state == states.WY) | (state == states.PA))
                     & person.marital_unit(
                         "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
                         period,
@@ -1268,8 +1576,13 @@ class medicaid_ltss_financial_pathway(Variable):
                 & effective_hospital
             )
             | (
-                ((state == states.OK) | (state == states.AR) | (state == states.IA))
-                & person("medicaid_ltss_is_hospital_inpatient", period)
+                (
+                    (state == states.OK)
+                    | (state == states.AR)
+                    | (state == states.IA)
+                    | (state == states.PA)
+                )
+                & raw_hospital
             )
         )
         # IDAPA 16.03.05.762: for a non-FSI married couple (no community
@@ -1379,6 +1692,231 @@ class medicaid_ltss_financial_pathway(Variable):
             & (person.marital_unit.nb_persons() == 2)
             & person("medicaid_ltss_is_initial_eligibility_determination", period)
             & person("id_medicaid_ltss_applying_in_separation_month", period)
+        )
+        # WY Medicaid Rule ch. 18 § 8(c)(ii) & 20 CFR § 416.1165 / POL M901 #14:
+        # Wyoming considers available parental income through the calendar month
+        # of institutional separation for unmarried minors under age 18—including
+        # the calendar month the applicant turns 18 (subject to 20 CFR
+        # 416.120(c)(4) 1st-of-month attainment; unmodeled -> UNMODELED). Check
+        # birth_year alongside monthly_age so callers supplying birth_year
+        # without explicit age still fail closed.
+        wy_minor_age = nv_sc_minor_deemable_age
+        if np.any(state == states.WY):
+            wy_by_exp = np.asarray(
+                person("medicaid_ltss_birth_year_explicit_marker", period.this_year),
+                dtype=bool,
+            )
+            if np.any(wy_by_exp):
+                wy_by = person("birth_year", period.this_year)
+                wy_has_by = wy_by_exp & (wy_by > 0)
+                wy_yr_age = period.start.year - wy_by
+                wy_bm = person("social_security_birth_month", period.this_year)
+                wy_bd = person("social_security_birth_day", period.this_year)
+                wy_cur_m = period.start.month
+                wy_first_of_m = (wy_bm == wy_cur_m) & (wy_bd == 1)
+                wy_by_minor = (wy_yr_age < 18) | (
+                    (wy_yr_age == 18)
+                    & (
+                        (wy_bm == 0)
+                        | (wy_bm > wy_cur_m)
+                        | ((wy_bm == wy_cur_m) & ~wy_first_of_m)
+                    )
+                )
+                wy_minor_age = np.where(wy_has_by, wy_by_minor, wy_minor_age)
+        # Wyoming EOM M901 § 14 exempts minors actively receiving SSI while
+        # institutionalized (explicit monthly `ssi` > 0 for the institutional
+        # month, never auto-simulated community SSI or prior-admission annual
+        # `ssi_reported`) from entry-month parental income deeming.
+        wy_ssi_explicit = np.zeros_like(aged_blind_disabled, dtype=bool)
+        if np.any(state == states.WY):
+            _wy_sim_ssi = getattr(person, "simulation", None)
+            _wy_bn_ssi = getattr(_wy_sim_ssi, "branch_name", "default")
+            if _wy_sim_ssi is not None:
+                _ssi_h = person.get_holder("ssi")
+                _ssi_in_ps = (
+                    set(_ssi_h.get_input_periods(branch_name=_wy_bn_ssi))
+                    if _ssi_h is not None
+                    else set()
+                )
+                if period in _ssi_in_ps:
+                    wy_ssi_explicit = wy_ssi_explicit | (person("ssi", period) > 0)
+        wy_unmodeled_entry_month_minor = (
+            (state == states.WY)
+            & wy_minor_age
+            & (~wy_ssi_explicit)
+            & (person.marital_unit.nb_persons() == 1)
+            & person("medicaid_ltss_is_initial_eligibility_determination", period)
+            & person("wy_medicaid_ltss_is_month_of_separation_from_parents", period)
+        )
+        # Wyoming State Hospital (IMD) inpatient psychiatric coverage under
+        # 42 U.S.C. § 1396d(a)(14), (16), (B), (h)(1)(C) and Wyoming State
+        # Plan Attachment 3.1-A Item 16 / S13 applies to ages < 21 (plus age
+        # 21 continuing qualifying treatment begun before age 21 until age 22)
+        # or >= 65; other ages 21-64 fail closed as UNMODELED.
+        wy_imd_age_21_continuation = (
+            (_pa_eff_age >= 21)
+            & (
+                (_pa_eff_age < 22)
+                | ((_pa_eff_age == 22) & (_wy_day1_prev_mo | _wy_attains_mid_month))
+            )
+            & person("wy_medicaid_ltss_imd_continuing_from_before_age_21", period)
+        )
+        _wy_pre21_flag = np.asarray(
+            person("wy_medicaid_ltss_imd_has_pre_age_21_service_days", period),
+            dtype=bool,
+        )
+        _wy_pre21_explicit = np.zeros_like(aged_blind_disabled, dtype=bool)
+        _wy_sim = getattr(person, "simulation", None)
+        _wy_bn = (
+            getattr(_wy_sim, "branch_name", "default")
+            if _wy_sim is not None
+            else "default"
+        )
+        if _wy_sim is not None:
+            _wy_sit = getattr(_wy_sim, "situation_input", None) or getattr(
+                _wy_sim, "_ltss_builder_input", None
+            )
+            _wy_vis_bns = {_wy_bn}
+            _wy_def_p = str(getattr(_wy_sim, "_ltss_builder_default_period", "") or "")
+            _wy_anc = getattr(_wy_sim, "parent_branch", None)
+            _wy_seen = {id(_wy_sim)}
+            while _wy_anc is not None and id(_wy_anc) not in _wy_seen:
+                _wy_seen.add(id(_wy_anc))
+                _wy_vis_bns.add(getattr(_wy_anc, "branch_name", "default"))
+                if not _wy_def_p:
+                    _wy_def_p = str(
+                        getattr(_wy_anc, "_ltss_builder_default_period", "") or ""
+                    )
+                if _wy_sit is None:
+                    _wy_sit = getattr(_wy_anc, "situation_input", None) or getattr(
+                        _wy_anc, "_ltss_builder_input", None
+                    )
+                _wy_anc = getattr(_wy_anc, "parent_branch", None)
+
+            def _wy_row_exp_at(vn):
+                from policyengine_core import periods as _pe_wy
+
+                h_w = person.get_holder(vn)
+                if h_w is None or period not in h_w.get_input_periods(
+                    branch_name=_wy_bn
+                ):
+                    return np.zeros(person.count, dtype=bool)
+                rec_w = getattr(h_w, "_ltss_set_inputs", None)
+                if rec_w and any(
+                    isinstance(bp, tuple)
+                    and len(bp) >= 2
+                    and bp[0] in _wy_vis_bns
+                    and bp[1] == period
+                    for bp in rec_w
+                ):
+                    return np.ones(person.count, dtype=bool)
+                if isinstance(_wy_sit, dict) and isinstance(
+                    _wy_sit.get("people"), dict
+                ):
+                    pids_w = list(_wy_sit["people"].keys())
+                    if pids_w and (person.count % len(pids_w)) == 0:
+                        ps_w = str(period)
+                        ys_w = str(period.start.year)
+                        def_p_canon = ""
+                        if _wy_def_p:
+                            try:
+                                def_p_canon = str(_pe_wy.period(_wy_def_p))
+                            except Exception:
+                                def_p_canon = _wy_def_p
+                        ax_exp_mask = np.zeros(person.count, dtype=bool)
+                        _ax_w = _wy_sit.get("axes")
+                        if isinstance(_ax_w, (list, tuple)):
+                            import operator as _op_wy
+
+                            for _dg in _ax_w:
+                                if not isinstance(_dg, (list, tuple)):
+                                    continue
+                                for _ai in _dg:
+                                    if (
+                                        not isinstance(_ai, dict)
+                                        or _ai.get("name") != vn
+                                    ):
+                                        continue
+                                    _ap_raw = _ai.get("period") or def_p_canon
+                                    try:
+                                        _ap_s = (
+                                            str(_pe_wy.period(_ap_raw))
+                                            if _ap_raw
+                                            else ""
+                                        )
+                                    except Exception:
+                                        _ap_s = str(_ap_raw)
+                                    if _ap_s in ("", ps_w, ys_w):
+                                        try:
+                                            _a_idx = _op_wy.index(_ai.get("index", 0))
+                                        except TypeError:
+                                            _a_idx = 0
+                                        ax_exp_mask[_a_idx :: len(pids_w)] = True
+                        fl_w = []
+                        for pid_w in pids_w:
+                            pd_w = _wy_sit["people"].get(pid_w)
+                            vm_w = pd_w.get(vn) if isinstance(pd_w, dict) else None
+                            if isinstance(vm_w, dict):
+                                _hit_w = False
+                                for _k_w, _v_w in vm_w.items():
+                                    if _v_w is None:
+                                        continue
+                                    try:
+                                        _kp_w = str(_pe_wy.period(_k_w))
+                                    except Exception:
+                                        _kp_w = str(_k_w)
+                                    if _kp_w == ps_w or (
+                                        period.unit == "year" and _kp_w == ys_w
+                                    ):
+                                        _hit_w = True
+                                        break
+                                fl_w.append(_hit_w)
+                            elif vm_w is not None:
+                                fl_w.append(
+                                    not def_p_canon
+                                    or def_p_canon == ps_w
+                                    or def_p_canon == ys_w
+                                )
+                            else:
+                                fl_w.append(False)
+                        bm_w = np.asarray(fl_w, dtype=bool)
+                        rep_w = person.count // len(pids_w)
+                        return (
+                            np.tile(bm_w, rep_w) if rep_w > 1 else bm_w
+                        ) | ax_exp_mask
+                return np.ones(person.count, dtype=bool)
+
+            _wy_pre21_explicit = _wy_row_exp_at(
+                "wy_medicaid_ltss_imd_has_pre_age_21_service_days"
+            )
+        _wy_prev_mo_imd = np.zeros_like(aged_blind_disabled, dtype=bool)
+        if np.any(
+            (state == states.WY)
+            & (_pa_eff_age == 21)
+            & (_wy_day1_prev_mo | _wy_attains_mid_month)
+            & (~_wy_pre21_flag)
+            & (~_wy_pre21_explicit)
+        ):
+            _wy_p_prev = period.offset(-1, "month")
+            _wy_prev_mo_imd = np.asarray(
+                person("wy_medicaid_ltss_is_state_hospital_inpatient", _wy_p_prev),
+                dtype=bool,
+            ) & (~_wy_pre21_explicit)
+        wy_imd_under_21_partial_month = (
+            (_pa_eff_age == 21)
+            & (_wy_day1_prev_mo | _wy_attains_mid_month)
+            & (_wy_pre21_flag | _wy_prev_mo_imd)
+        )
+        wy_state_hosp_imd_bar = (
+            (state == states.WY)
+            & person("wy_medicaid_ltss_is_state_hospital_inpatient", period)
+            & (_pa_eff_age >= 21)
+            & (_pa_eff_age < 65)
+            & (~wy_imd_age_21_continuation)
+            & (~wy_imd_under_21_partial_month)
+        )
+        wy_institutional_category = (
+            (state == states.WY) & aged_blind_disabled & (~wy_state_hosp_imd_bar)
         )
         ky_eff_age = np.zeros(person.count, dtype=np.float32)
         ky_parent_qualifies = np.zeros(person.count, dtype=bool)
@@ -1777,6 +2315,7 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.SC)
                     )
                 )
+                | wy_institutional_category
                 | (state == states.OH)
                 | (state == states.AZ)
                 | ((state == states.KY) & ky_section_1905a_category)
@@ -1786,6 +2325,7 @@ class medicaid_ltss_financial_pathway(Variable):
             & ~ar_entry_month_unmodeled_couple
             & ~ok_unmodeled_entry_month_minor
             & ~ky_unmodeled_entry_month_minor
+            & ~wy_unmodeled_entry_month_minor
             & ~ky_unmodeled_icf_iid
             & ~sd_same_month_unmodeled_couple
             & ~sd_unmodeled_entry_month_minor
@@ -1795,25 +2335,130 @@ class medicaid_ltss_financial_pathway(Variable):
             & ~id_unmodeled_separation_month_couple
             & (assistance_unit_size == 1)
         )
-        washington_modeled_setting = (
-            (state == states.WA)
-            & aged_blind_disabled
-            & (institutional | washington_hcbs)
+        # Washington (WAC 182-513-1317, 182-513-1395), Virginia (DMAS M1460.611,
+        # M1460.710; 12VAC30-10-150 excludes ICF/IID from medically needy), and
+        # Pennsylvania (55 Pa. Code § 181.11(c), PA LTC Handbook 468.21-468.22)
+        # use 300% SSI SPECIAL_INCOME at or below the special income limit and
+        # route over-cap applicants to INSTITUTIONAL_MEDICALLY_NEEDY spenddown
+        # (no Miller Trust).
+        ci_override = person("medicaid_ltss_countable_income_override", period)
+        ci_override_res = person(
+            "medicaid_ltss_countable_income_override_precision_residual", period
+        )
+        ci_direct_res = person(
+            "medicaid_ltss_countable_income_precision_residual", period
+        )
+        pathway_income64 = np.where(
+            ci_override >= 0,
+            np.asarray(ci_override, dtype=np.float32).astype(np.float64)
+            + np.asarray(ci_override_res, dtype=np.float32).astype(np.float64),
+            income_exact64,
+        )
+        countable_h = (
+            person.get_holder("medicaid_ltss_countable_income")
+            if getattr(person, "simulation", None) is not None
+            else None
+        )
+        ci_direct_input = (
+            countable_h is not None
+            and period in countable_h.get_input_periods(branch_name=branch_name)
+        )
+        ci_reformed_path = False
+        if getattr(person, "simulation", None) is not None:
+            from policyengine_us.tools.ltss_mn_inputs import _is_var_reformed
+
+            ci_reformed_path = _is_var_reformed(
+                person.simulation.tax_benefit_system,
+                "medicaid_ltss_countable_income",
+                period_obj=period,
+            )
+        if ci_direct_input or ci_reformed_path:
+            direct_ci = np.asarray(
+                person("medicaid_ltss_countable_income", period), dtype=np.float32
+            ).astype(np.float64)
+            if ci_direct_input:
+                direct_ci = direct_ci + np.asarray(
+                    ci_direct_res, dtype=np.float32
+                ).astype(np.float64)
+            if ci_reformed_path:
+                pathway_income64 = direct_ci
+            else:
+                pathway_income64 = np.where(
+                    ci_override < 0,
+                    direct_ci,
+                    pathway_income64,
+                )
+        # Virginia Families & Children institutional group (DMAS M1460.200,
+        # M0330.501, & M0310.105): non-ABD children under age 18 qualify in
+        # both NF and ICF/IID with no resource test; unmarried non-ABD
+        # individuals ages 18-20 qualify ONLY in an ICF/IID or qualifying
+        # foster care / adoption assistance (NOT ordinary NF on age alone)
+        # with a $1,000 resource limit.
+        va_fc_under_21 = np.zeros_like(aged_blind_disabled, dtype=bool)
+        if np.any(state == states.VA):
+            va_age = person("age", period.this_year)
+            va_has_age_input = np.asarray(
+                person("medicaid_ltss_age_explicit_marker", period.this_year),
+                dtype=bool,
+            )
+            va_by_exp = np.asarray(
+                person("medicaid_ltss_birth_year_explicit_marker", period.this_year),
+                dtype=bool,
+            )
+            va_has_by_row = np.zeros_like(aged_blind_disabled, dtype=bool)
+            if np.any(va_by_exp):
+                va_by = person("birth_year", period.this_year)
+                va_has_by_row = va_by_exp & (va_by > 0)
+                va_age = np.where(va_has_by_row, period.start.year - va_by, va_age)
+            va_valid_age = (va_age > 0) | va_has_age_input | va_has_by_row
+            va_bm = person("social_security_birth_month", period.this_year)
+            va_bd = person("social_security_birth_day", period.this_year)
+            va_has_bm = (va_bm > 0) | va_has_by_row
+            va_eff_bm = np.where(va_bm > 0, va_bm, 7)
+            va_eff_bd = np.where(va_bm > 0, np.where(va_bd > 0, va_bd, 2), 1)
+            cur_m = period.start.month
+            va_before_age_out = (cur_m < va_eff_bm) | (
+                (cur_m == va_eff_bm) & (va_eff_bd > 1)
+            )
+            va_eff_age = np.where(va_has_bm & va_before_age_out, va_age - 1, va_age)
+            va_18_to_20_category = person("va_medicaid_ltss_is_icf_iid", period) | (
+                person("va_medicaid_ltss_is_qualifying_foster_care_18_to_20", period)
+            )
+            va_fc_under_21 = (
+                (state == states.VA)
+                & va_valid_age
+                & (va_eff_age < 21)
+                & ((va_eff_age < 18) | va_18_to_20_category)
+            )
+        medically_needy_modeled_setting = (
+            (aged_blind_disabled | va_fc_under_21)
             & (assistance_unit_size == 1)
+            & ~same_facility_unmodeled_couple
+            & ~unmodeled_hospital_inpatient
+            & (
+                ((state == states.WA) & (institutional | washington_hcbs))
+                | (((state == states.VA) | (state == states.PA)) & institutional)
+            )
         )
-        washington_special_income = washington_modeled_setting & (
-            np.round(income_exact64, 9) <= np.round(sil_exact64, 9)
+        va_unmodeled_mn_icf_iid = (state == states.VA) & person(
+            "va_medicaid_ltss_is_icf_iid", period
         )
-        washington_medically_needy = washington_modeled_setting & (
-            np.round(income_exact64, 9) > np.round(sil_exact64, 9)
+        mn_special_income = medically_needy_modeled_setting & (
+            np.round(pathway_income64, 9) <= np.round(sil_exact64, 9)
+        )
+        mn_medically_needy = (
+            medically_needy_modeled_setting
+            & aged_blind_disabled
+            & ~va_unmodeled_mn_icf_iid
+            & (np.round(pathway_income64, 9) > np.round(sil_exact64, 9))
         )
 
         return select(
             [
                 texas_or_delaware_institutional,
                 individual_income_cap_institutional,
-                washington_special_income,
-                washington_medically_needy,
+                mn_special_income,
+                mn_medically_needy,
             ],
             [
                 MedicaidLTSSFinancialPathway.SPECIAL_INCOME,

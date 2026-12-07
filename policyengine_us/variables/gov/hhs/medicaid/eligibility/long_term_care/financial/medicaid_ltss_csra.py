@@ -2691,6 +2691,9 @@ class medicaid_ltss_csra(Variable):
         iowa = state == states.IA
         nevada = state == states.NV
         south_carolina = state == states.SC
+        wyoming = state == states.WY
+        virginia = state == states.VA
+        pennsylvania = state == states.PA
         floor = select(
             [
                 (state == states.TX)
@@ -2707,7 +2710,9 @@ class medicaid_ltss_csra(Variable):
                 | oklahoma
                 | kentucky
                 | arkansas
-                | iowa,
+                | iowa
+                | virginia
+                | pennsylvania,
                 state == states.DE,
                 washington,
                 south_carolina,
@@ -2752,6 +2757,15 @@ class medicaid_ltss_csra(Variable):
         sc_pre_1989 = south_carolina & person(
             "sc_medicaid_ltss_first_institutionalized_before_oct_1989", period
         )
+        wy_pre_1989 = wyoming & person(
+            "wy_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        va_pre_1989 = virginia & person(
+            "va_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        pa_pre_1989 = pennsylvania & person(
+            "pa_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
         # 8.281.500.15(B)(1)(h) and (3)-(5) NMAC (NM), AHCCCS EPM MA0707 (AZ),
         # and TennCare Resource Assessment § 7.b (TN): an assessed CSRA
         # persists across calendar-year boundaries on continuing cases absent a
@@ -2783,6 +2797,9 @@ class medicaid_ltss_csra(Variable):
             | ia_pre_1989
             | nv_pre_1989
             | sc_pre_1989
+            | wy_pre_1989
+            | va_pre_1989
+            | pa_pre_1989
         )
         if np.any(need_first_snapshot):
             _reused_uncached_snap = None
@@ -3047,8 +3064,11 @@ class medicaid_ltss_csra(Variable):
                 | ar_pre_1989
                 | ia_pre_1989
                 | nv_pre_1989
-                | sc_pre_1989,
-                florida | georgia | alaska | mississippi,
+                | sc_pre_1989
+                | wy_pre_1989
+                | va_pre_1989
+                | pa_pre_1989,
+                florida | georgia | alaska | mississippi | wyoming,
                 nevada,
                 colorado,
                 batch4_preserve,
@@ -3089,6 +3109,9 @@ class medicaid_ltss_csra(Variable):
             | iowa
             | nevada
             | south_carolina
+            | wyoming
+            | virginia
+            | pennsylvania
         )
         valid_onset = (
             (start_year >= 1)

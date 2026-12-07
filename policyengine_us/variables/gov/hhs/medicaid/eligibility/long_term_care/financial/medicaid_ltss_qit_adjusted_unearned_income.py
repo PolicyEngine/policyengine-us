@@ -140,6 +140,9 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
             | (state == states.IA)
             | (state == states.NV)
             | (state == states.SC)
+            | (state == states.WY)
+            | (state == states.VA)
+            | (state == states.PA)
         )
         branch_name = getattr(person.simulation, "branch_name", "default")
 
@@ -209,7 +212,93 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
             return np.where(unique_cent, rounded, arr64)
 
         income = _recover_unique_cent(raw_income_f32)
-        raw_deposits = _recover_unique_cent(raw_dep_f32)
+        rep_res = np.asarray(
+            person(
+                "medicaid_ltss_reported_gross_unearned_income_precision_residual",
+                period,
+            ),
+            dtype=np.float32,
+        )
+        ov_u = person("medicaid_ltss_gross_unearned_income_override", period)
+        ov_res = np.asarray(
+            person(
+                "medicaid_ltss_gross_unearned_income_override_precision_residual",
+                period,
+            ),
+            dtype=np.float32,
+        )
+        rep_u = person("medicaid_ltss_reported_gross_unearned_income", period)
+        sim_q = getattr(person, "simulation", None)
+        bn_q = (
+            getattr(sim_q, "branch_name", "default") if sim_q is not None else "default"
+        )
+        gu_h_q = (
+            person.get_holder("medicaid_ltss_gross_unearned_income")
+            if sim_q is not None
+            else None
+        )
+        gross_u_direct = gu_h_q is not None and period in gu_h_q.get_input_periods(
+            branch_name=bn_q
+        )
+        gross_u_reformed = False
+        if sim_q is not None:
+            from policyengine_us.tools.ltss_mn_inputs import _is_var_reformed
+
+            gross_u_reformed = _is_var_reformed(
+                sim_q.tax_benefit_system,
+                "medicaid_ltss_gross_unearned_income",
+                period_obj=period,
+            )
+        direct_res = np.asarray(
+            person("medicaid_ltss_gross_unearned_income_precision_residual", period),
+            dtype=np.float32,
+        )
+        use_direct_res = (
+            gross_u_direct
+            & (direct_res != 0)
+            & (np.abs(direct_res) <= 0.51 * np.spacing(np.abs(raw_income_f32)))
+        )
+        use_ov_res = (
+            (not gross_u_direct)
+            & (not gross_u_reformed)
+            & (ov_res != 0)
+            & (ov_u >= 0)
+            & (raw_income_f32 == np.asarray(ov_u, dtype=np.float32))
+        )
+        use_rep_res = (
+            (not gross_u_reformed)
+            & (not gross_u_direct)
+            & (ov_u < 0)
+            & (rep_res != 0)
+            & (raw_income_f32 == np.asarray(rep_u, dtype=np.float32))
+        )
+        income_res = np.where(
+            use_direct_res,
+            direct_res,
+            np.where(use_ov_res, ov_res, np.where(use_rep_res, rep_res, 0.0)),
+        )
+        income = np.where(
+            income_res != 0.0,
+            np.maximum(
+                raw_income_f32.astype(np.float64) + income_res.astype(np.float64), 0.0
+            ),
+            income,
+        )
+        dep_res = np.asarray(
+            person(
+                "medicaid_ltss_unearned_income_deposited_to_qit_precision_residual",
+                period,
+            ),
+            dtype=np.float32,
+        )
+        raw_deposits = np.where(
+            dep_res != 0.0,
+            np.maximum(
+                raw_dep_f32.astype(np.float64) + dep_res.astype(np.float64),
+                0.0,
+            ),
+            _recover_unique_cent(raw_dep_f32),
+        )
         exempt_deposits = _recover_unique_cent(exempt_dep_f32)
         deposits = np.minimum(np.maximum(raw_deposits - exempt_deposits, 0.0), income)
         covered = np.minimum(
@@ -250,6 +339,8 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
             "medicaid_ltss_is_temporary_hospitalization_from_icf_iid",
             period,
         )
+        from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
+
         hospital_no_qit = (
             (
                 (state == state.possible_values.TN)
@@ -272,6 +363,16 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
                 & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
                 & person("medicaid_ltss_is_hospital_inpatient", period)
             )
+            | (
+                (state == state.possible_values.WY)
+                & (
+                    ltss_is_hospital_inpatient_at(person, period, parameters)
+                    | person("wy_medicaid_ltss_is_state_hospital_inpatient", period)
+                )
+            )
+        )
+        wy_hospice_no_qit = (state == state.possible_values.WY) & person(
+            "wy_medicaid_ltss_is_hospice", period
         )
         # Nevada follows 42 U.S.C. § 1396p(d)(4)(B) and CMS State Medicaid
         # Manual § 3259.7(C) allowing both earned and unearned income in a
@@ -284,7 +385,10 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
             | ok_invalid_trust
             | ia_invalid_trust
             | hospital_no_qit
-            | (state == state.possible_values.WA),
+            | wy_hospice_no_qit
+            | (state == state.possible_values.WA)
+            | (state == state.possible_values.VA)
+            | (state == state.possible_values.PA),
             income,
             np.maximum(base_net - additional_exclusion, 0.0),
         )

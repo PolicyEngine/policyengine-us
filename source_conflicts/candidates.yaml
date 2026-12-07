@@ -22345,3 +22345,606 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
   note: Federal statute-first rule applies. PolicyEngine US applies 42 U.S.C. section 1396a(r)(1)(B)(i)-(ii) once State-plan Medicaid eligibility is established (~is_initial or medicaid_ltss_has_prior_state_plan_medicaid_eligibility) for unmarried, childless residents and excludes only the VA pension excess above $90/month (net of overlapping VA A&A/UME), counting the first $90/month against the 300% cap under 42 U.S.C. section 1396b(f)(4)(C) over NV MAM E-300's unqualified full exclusion.
+- id: us-wy:medicaid-ltss-short-stay-death-deemed-30-days
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does a Wyoming institutional applicant who dies before completing 30 consecutive days of institutionalization qualify for the 300% special income limit under Wyoming EOM POL M1001A #4 and M1001D #3, or require 30 consecutive days under 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.236?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.236
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#a_10_A_ii_V
+  - kind: manual
+    citation: Wyoming Medicaid Eligibility Online Manual POL M1001A #4 and POL M1001D #3
+    url: https://sites.google.com/wyo.gov/ecom/m1000-aged-blind-or-disabled-program/m1001-institutional-related/m1001a-nursing-homeswing-bed
+  readings:
+    statute: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.236 condition the 300% special income group on being in a medical institution for not less than 30 consecutive days.
+    other: Wyoming EOM POL M1001A #4 and M1001D #3 treat an individual who dies prior to completing 30 days in an institution as meeting the 30-day requirement.
+  example: A Wyoming nursing-facility resident with $2,500 monthly income who dies on day 12 is outside the 30-consecutive-day institutional setting (setting=UNKNOWN -> UNMODELED) under the federal statute versus deemed eligible under POL M1001A #4.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute-first rule applies. Callers set medicaid_ltss_setting=INSTITUTIONAL only when the federal 30-consecutive-day institutionalization requirement is satisfied.
+- id: us-va:medicaid-ltss-pre-2006-home-equity-approval-vs-application
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does pre-2006 home-equity grandfathering in Virginia cover beneficiaries who filed an LTSS application before January 1, 2006 under DRA 2005 section 6014(b), or require approval prior to January 1, 2006 per Virginia DMAS M1460.150(A)?
+  sources:
+  - kind: statute
+    citation: Deficit Reduction Act of 2005, Pub. L. 109-171, section 6014(b), 120 Stat. 65
+    url: https://www.govinfo.gov/content/pkg/PLAW-109publ171/pdf/PLAW-109publ171.pdf#page=63
+  - kind: manual
+    citation: Virginia DMAS Medical Assistance Eligibility Manual M1460.150(A) (Rev. Jan. 2026)
+    url: https://www.dmas.virginia.gov/media/6482/m14-long-term-care.pdf
+  readings:
+    statute: DRA 2005 section 6014(b) makes 42 U.S.C. section 1396p(f) effective only for individuals determined eligible based on an application filed on or after January 1, 2006.
+    other: Virginia DMAS M1460.150(A) exempts only recipients who were approved for LTSS prior to January 1, 2006 and maintain continuous Medicaid eligibility.
+  example: A Virginia beneficiary who filed an LTSS application in December 2005, was approved in January 2006, and has $900,000 home equity is exempt under DRA section 6014(b) versus disqualified under M1460.150(A).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_grandfathered_pre_2006_home_equity.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute-first rule applies. The shared medicaid_ltss_grandfathered_pre_2006_home_equity input follows DRA section 6014(b)'s application-filing date test.
+- id: us-va:medicaid-ltss-home-equity-child-dependency
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Virginia's home-equity exemption for a resident child under age 21 apply to any child of the applicant under age 21 lawfully residing in the home per 42 U.S.C. section 1396p(f)(2)(B), or require the child to be a dependent child per Virginia DMAS M1460.150(B)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(2)(B)
+    url: https://www.law.cornell.edu/uscode/text/42/1396p#f_2
+  - kind: manual
+    citation: Virginia DMAS Medical Assistance Eligibility Manual M1460.150(B) (Rev. Jan. 2026)
+    url: https://www.dmas.virginia.gov/media/6482/m14-long-term-care.pdf
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(2)(B) exempts the home whenever a child of the individual who is under age 21 lawfully resides in the home, with no dependency prerequisite.
+    other: Virginia DMAS M1460.150(B) restricts the under-21 occupancy exemption to a dependent child under age 21 years.
+  example: A Virginia LTSS applicant with $900,000 home equity whose non-dependent 19-year-old child lawfully resides in the home passes under 42 U.S.C. section 1396p(f)(2)(B) versus failing under M1460.150(B).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute-first rule applies. Any resident child under age 21 (medicaid_ltss_home_occupied_by_child_under_21) exempts excess home equity.
+- id: us-wy:medicaid-ltss-home-equity-statutory-baseline-and-resident-exceptions
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Wyoming's substantial home-equity payment bar follow federal 42 U.S.C. section 1396p(f) and approved SPA WY-26-0004 ($752,000 Jan-Jun 2026; $1,000,000 eff. July 1, 2026; exempting any resident spouse, any child under 21, or any blind/disabled child), or Wyo. Stat. section 42-2-405(a)-(c) ($500,000 July-indexed baseline and resident-spouse/child exception limited to blind or disabled residents)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(1)-(2) and CMS-approved SPA WY-26-0004 (approved June 12, 2026, eff. July 1, 2026)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/WY-26-0004.pdf
+  - kind: statute
+    citation: Wyo. Stat. section 42-2-405(a)-(c)
+    url: https://www.wyoleg.gov/statutes/compress/title42.pdf#page=34
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(1)-(2) exempts any home occupied by a spouse, a child under age 21, or a blind/disabled child of any age, and CMS-approved SPA WY-26-0004 raises Wyoming's home-equity limit from the $752,000 CPI-indexed floor to $1,000,000 effective July 1, 2026.
+    other: Wyo. Stat. section 42-2-405(a)-(b) states a $500,000 baseline indexed on July 1, and section 42-2-405(c) exempts a home only when the resident spouse or child under 21 is blind or disabled under 42 U.S.C. section 1382c.
+  example: In July 2026, a Wyoming applicant with $950,000 home equity (or $1,200,000 equity with a non-disabled resident spouse) passes under 42 U.S.C. section 1396p(f) and approved SPA WY-26-0004 versus failing under Wyo. Stat. section 42-2-405.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/wy/home_equity/limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute-first rule and approved SPA WY-26-0004 govern over unamended Wyo. Stat. section 42-2-405.
+- id: us-wy:medicaid-ltss-service-connected-disability-exclusion
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Wyoming exclude monthly VA service-connected disability compensation up to 100% FPL for the 300% special-income institutional group under Wyo. Stat. section 42-4-106(d), or count it under 42 U.S.C. section 1396b(f)(4)(C) and approved WY State Plan Attachment 2.6-A Supplement 8a p. 3 (TN 05-004)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C) and approved WY State Plan Attachment 2.6-A Supplement 8a p. 3 (TN 05-004)
+    url: https://health.wyo.gov/wp-content/uploads/2018/04/ATT-2.6-A-SUP-1.pdf#page=28
+  - kind: statute
+    citation: Wyo. Stat. section 42-4-106(d)
+    url: https://www.wyoleg.gov/statutes/compress/title42.pdf#page=47
+  readings:
+    statute: Under 42 U.S.C. section 1396b(f)(4)(C), the 300% special-income institutional group (section 1902(a)(10)(A)(ii)(V)) evaluates gross income without section 1382a(b) disregards, and approved WY State Plan Attachment 2.6-A Supplement 8a p. 3 (TN 05-004) restricts Wyoming's section 1902(r)(2) VA service-connected disability disregard (at or below 100% FPL) to enumerated non-300%-cap eligibility groups (omitting section 1902(a)(10)(A)(ii)(V)).
+    other: Wyo. Stat. section 42-4-106(d) broadly states that in any assistance program under Title 42 Chapter 4, compensation received for a veteran's service-connected disability shall not be counted if on an annual basis it is not more than the federal poverty level (while WY EOM POL M901 cross-references Table 2 for program-specific income treatment).
+  example: A Wyoming nursing-facility applicant with $2,200 Social Security plus $1,000 monthly VA service-connected disability compensation ($12,000/yr <= 2026 FPL; $3,200 total gross, no QIT) fails under 42 U.S.C. section 1396b(f)(4)(C) and Supplement 8a p. 3 versus passing at $2,200 under Wyo. Stat. section 42-4-106(d).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute-first rule (42 U.S.C. section 1396b(f)(4)(C)) and CMS-approved State Plan Supplement 8a p. 3 govern over unapproved state-statute breadth in Wyo. Stat. section 42-4-106(d); ordinary VA service-connected disability compensation remains countable toward Wyoming's 300% special income cap (only federally excluded VA Aid & Attendance/UME is excluded).
+- id: us-wy:medicaid-ltss-special-income-limit-strict-vs-inclusive
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For Wyoming's 300% special-income institutional Medicaid group, must countable monthly income be strictly less than 300% of the SSI federal benefit rate ($2,982 in 2026) under approved WY State Plan Attachment 2.6-A Supplement 1 p. 6a, or may it equal $2,982 under WY EOM POL M1001A and Table 1A?
+  sources:
+  - kind: plan
+    citation: Approved Wyoming Medicaid State Plan Attachment 2.6-A, Supplement 1, Page 6a (435.231)
+    url: https://health.wyo.gov/wp-content/uploads/2018/04/ATT-2.6-A-SUP-1.pdf#page=7
+  - kind: manual
+    citation: Wyoming Medicaid Eligibility Online Manual POL M1001A and Table 1A
+    url: https://ecom.wyo.gov/m1000-aged-blind-or-disabled-program/m1001-institutional-related/m1001a-nursing-homeswing-bed
+  readings:
+    statute: Approved Wyoming State Plan Attachment 2.6-A Supplement 1 p. 6a covers aged, blind, and disabled institutionalized individuals "if their income is less than 300 percent of the SSI payment level" (strict inequality <).
+    other: Wyoming EOM Table 1A and POL M1001A treat $2,982.00 as an inclusive maximum income standard (<=).
+  example: A Wyoming nursing-facility applicant with exactly $2,982.00 in monthly countable income (and no QIT) is ineligible under approved State Plan Supplement 1 p. 6a (strict < $2,982.00) versus eligible under EOM M1001A (<= $2,982.00).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Approved State Plan text (strict less than 300% SSI) governs over informal agency manual wording in WY EOM M1001A/Table 1A.
+- id: us-va:medicaid-ltss-first-of-month-csra-snapshot
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is Virginia's spousal resource snapshot valued as of the beginning of the first continuous period of institutionalization under 42 U.S.C. section 1396r-5(c)(1)(A), or as of the first day of the first calendar month of institutionalization under 12VAC30-110-720 and 12VAC30-110-831(A)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(1)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_1_A
+  - kind: regulation
+    citation: 12VAC30-110-720 and 12VAC30-110-831(A)
+    url: https://law.lis.virginia.gov/admincode/title12/agency30/chapter110/section720/
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A) computes the spousal share as one-half of combined countable resources as of the beginning of the first continuous period of institutionalization.
+    other: 12VAC30-110-720 defines "first continuous period of institutionalization" as the first day of the first month of the first continuous period of institutionalization (and 12VAC30-110-831(A) values resources owned on that first day).
+  example: For a July 20, 2026 Virginia admission where the couple held $100,000 on July 1 and $200,000 on July 20, the federal start-of-stay snapshot produces a $100,000 CSRA versus $50,000 under Virginia's first-of-month agency rule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_couple_countable_resources_at_first_institutionalization.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute-first rule applies. Callers supply combined countable resources as of the actual start of the first continuous period of institutionalization per 42 U.S.C. section 1396r-5(c)(1)(A).
+- id: us-va:medicaid-ltss-spousal-refusal-36-month-separation
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Virginia's spousal refusal / undue-hardship exception under 42 U.S.C. section 1396r-5(c)(3) apply whenever the statutory support-assignment or undue-hardship conditions are met, or require 36 months of uninterrupted physical separation per 12VAC30-110-831 and Virginia DMAS M1480.225?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(3)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_3
+  - kind: regulation
+    citation: 12VAC30-110-831(B) and Virginia DMAS Medical Assistance Eligibility Manual M1480.225 (Rev. Oct. 2024)
+    url: https://law.lis.virginia.gov/admincode/title12/agency30/chapter110/section831/
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(3) bars denial based on community-spouse resources when the institutionalized spouse assigns support rights, lacks capacity to assign, or denial would work an undue hardship, without a 36-month separation prerequisite.
+    other: 12VAC30-110-831(B) and Virginia DMAS M1480.225 state that absent extraordinary circumstances the undue-hardship / inability-to-complete-assessment exception cannot be met unless the spouses have lived separate and apart without cohabitation for at least 36 uninterrupted months.
+  example: A Virginia institutionalized spouse with $1,500 in own resources who lived with their spouse until admission and assigns support rights while the community spouse refuses to contribute $200,000 passes under 42 U.S.C. section 1396r-5(c)(3) versus failing under 12VAC30-110-831(B) and M1480.225's 36-month separation rule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute-first rule applies. The screen honors the federal 42 U.S.C. section 1396r-5(c)(3) refusal exception without importing the 12VAC30-110-831(B) / M1480.225 36-month separation bar.
+- id: us-va:medicaid-ltss-first-half-excess-shelter-rounding
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In January through June 2026, is Virginia's 30% excess shelter standard for MMMNA equal to the exact federal statutory value ($793.125 = 30% of $2,643.75 under 42 U.S.C. section 1396r-5(d)(4)) or rounded up to $793.13 per Virginia DMAS M1480.410(D)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)-(4)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#d_4
+  - kind: manual
+    citation: Virginia DMAS Medical Assistance Eligibility Manual M1480.410(D) (Rev. Oct. 2026)
+    url: https://www.dmas.virginia.gov/media/6482/m14-long-term-care.pdf
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(4) defines the excess shelter threshold as exactly 30% of the 150%-FPL minimum MMMNA ($2,643.75 * 0.30 = $793.125 in Jan-Jun 2026).
+    other: Virginia DMAS M1480.410(D) prints a rounded-up excess shelter standard of $793.13 for 7/1/25-6/30/26.
+  example: With $1,000 in January 2026 shelter expenses, exact 30% produces $2,643.75 + ($1,000 - $793.125) = $2,850.625 versus $2,850.62 under M1480.410(D).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute-first rule applies. The screen computes the exact statutory 30% shelter threshold from the federal minimum MMMNA parameter.
+- id: us-pa:medicaid-ltss-mmmna-rounded-standards
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Pennsylvania's shelter-formula MMMNA use the exact federal statutory minimum base and 30% shelter threshold ($2,643.75 and $793.125 in Jan-Jun 2026; $2,705.00 and $811.50 from July 1, 2026 under 42 U.S.C. section 1396r-5(d)(3)-(4)) or whole-dollar rounded manual figures ($2,644 / $794 Jan-Jun; $2,705 / $812 eff. July 1, 2026) per PA LTC Handbook Chapter 468 Appendix A?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)-(4)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#d_3
+  - kind: manual
+    citation: Pennsylvania DHS Long-Term Care Handbook Chapter 468 Appendix A (Updated Dec. 1, 2026)
+    url: null
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(3)-(4) sets exact statutory minimum MMMNA ($2,643.75 Jan-Jun / $2,705.00 Jul-Dec 2026) and exact 30% shelter threshold ($793.125 Jan-Jun / $811.50 Jul-Dec 2026).
+    other: PA LTC Handbook Chapter 468 Appendix A rounds the standards up to whole dollars ($2,644 base and $794 shelter Jan-Jun 2026; $2,705 base and $812 shelter eff. July 1, 2026).
+  example: With $1,000 in July 2026 shelter expenses, exact federal statutory standards yield $2,705.00 + ($1,000 - $811.50) = $2,893.50 versus $2,893.00 under Chapter 468 Appendix A's rounded $812 shelter threshold.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute-first rule applies. The screen computes Pennsylvania's MMMNA from the exact federal statutory minimum base and 30% shelter threshold.
+- id: us-pa:medicaid-ltss-home-equity-march-2007-grandfather-date
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Pennsylvania's home-equity grandfathering exempt beneficiaries who applied before January 1, 2006 under DRA 2005 section 6014(b), or also beneficiaries who applied between January 1, 2006 and March 2/4, 2007 per 55 Pa. Code section 178.62a and PA LTC Handbook Chapter 440.422?
+  sources:
+  - kind: statute
+    citation: Deficit Reduction Act of 2005, Pub. L. 109-171, section 6014(b), 120 Stat. 65
+    url: https://www.govinfo.gov/content/pkg/PLAW-109publ171/pdf/PLAW-109publ171.pdf#page=63
+  - kind: regulation
+    citation: 55 Pa. Code section 178.62a (eff. March 3, 2007) and PA LTC Handbook Chapter 440.422
+    url: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter178/s178.62a.html
+  readings:
+    statute: DRA 2005 section 6014(b) mandates that 42 U.S.C. section 1396p(f) apply to individuals determined eligible based on an application filed on or after January 1, 2006.
+    other: 55 Pa. Code section 178.62a applies the substantial home-equity bar only to applications made on or after March 3, 2007 (and PA LTC Handbook Chapter 440.422 cites March 5, 2007).
+  example: A Pennsylvania beneficiary who filed an LTSS application in June 2006 with $900,000 home equity is subject to the $752,000 home-equity bar (ineligible) under DRA section 6014(b) versus grandfathered under 55 Pa. Code section 178.62a and PA Handbook Chapter 440.422.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_grandfathered_pre_2006_home_equity.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute-first rule applies. The shared medicaid_ltss_grandfathered_pre_2006_home_equity input follows DRA section 6014(b)'s January 1, 2006 federal cutoff over 55 Pa. Code section 178.62a.
+- id: us-pa:medicaid-ltss-mno-six-month-income-limit
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is Pennsylvania's six-month Medically Needy Only (MNO) income limit for a 1-person institutional assistance unit $2,550 ($425/month) as published by PA DHS under CMS-approved State Plan Supplement 1 to Attachment 2.6-A (TN No. 90-01, which sets a 96% ratio to the $2,650 two-person MNIL — $2,544 unrounded — and was retained by SPA PA-14-0012), or $2,450 under un-updated 55 Pa. Code Chapter 181 Appendix F (matching older 1988 TN No. 88-05's 92% ratio)?
+  sources:
+  - kind: plan
+    citation: Pennsylvania Medicaid State Plan, Supplement 1 to Attachment 2.6-A, Page 3 (TN No. 90-01, Approved Aug. 10, 1998, eff. Jan. 1, 1990; retained by SPA PA-14-0012) and 42 C.F.R. section 435.814
+    url: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/2023-medicaid-state-plan/0011-attachment-2-6.pdf#page=56
+  - kind: guidance
+    citation: Pennsylvania DHS Medicaid for Older People and People with Disabilities income schedule and LTC Handbook Chapter 468 Appendix A
+    url: https://www.pa.gov/agencies/dhs/resources/aging-physical-disabilities/medicaid-older-people-and-people-with-disabilities
+  - kind: regulation
+    citation: 55 Pa. Code section 181.14 and Chapter 181 Appendix F (Six-Month Period MNIL - 1 Person)
+    url: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/055_0181.pdf#page=84
+  readings:
+    statute: Under 42 C.F.R. section 435.814, a state's federally approved Medicaid State Plan governs its medically needy income standards. CMS-approved Pennsylvania State Plan Supplement 1 to Attachment 2.6-A Page 3 (TN No. 90-01, eff. Jan. 1, 1990, superseding TN No. 88-08 and retained for medically needy groups in SPA PA-14-0012) raises the 1-person MNIL ratio from 92% to 96% of the 2-person MNIL ($2,650, or $2,544 unrounded), which PA DHS operationalizes in its published schedule as $2,550 per six months ($425/month).
+    other: Un-updated 55 Pa. Code Chapter 181 Appendix F still lists $2,450 for 1 person (matching the superseded 1988 State Plan TN No. 88-05 92% ratio, $2,438 unrounded).
+  example: A Pennsylvania nursing-facility MNO applicant with a six-month net spenddown balance of $2,505 is eligible under the CMS-approved State Plan TN No. 90-01 / PA DHS $2,550 six-month limit ($425/month) versus ineligible under un-updated 55 Pa. Code Chapter 181 Appendix F ($2,450 six-month limit).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/pa/medically_needy/income_level.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Approved State Plan (42 C.F.R. section 435.814; PA State Plan Supplement 1 to Attachment 2.6-A Page 3, TN No. 90-01) governs over un-updated 1988 state regulation Appendix F. The parameter uses $425/month ($2,550 six-month MNIL).
+- id: us-pa:medicaid-ltss-projected-cost-of-care-rate
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Pennsylvania's MNO institutional spenddown budget, are projected institutional care expenses valued at the Medicaid reimbursement rate under 42 C.F.R. section 435.831(g)(1), or at the facility's private rate under 55 Pa. Code section 181.14(e)(7)?
+  sources:
+  - kind: regulation
+    citation: 42 C.F.R. section 435.831(g)(1)
+    url: https://www.ecfr.gov/current/title-42/section-435.831
+  - kind: regulation
+    citation: 55 Pa. Code section 181.14(e)(7)
+    url: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.14.html
+  readings:
+    statute: 42 C.F.R. section 435.831(g)(1) authorizes projecting institutional expenses at the Medicaid reimbursement rate for the facility level of care.
+    other: 55 Pa. Code section 181.14(e)(7) projects skilled nursing or intermediate care costs for up to 6 months "at the private rate for the appropriate level of care anticipated to be received".
+  example: For a Pennsylvania nursing-facility applicant with $5,000 monthly countable income where the facility's Medicaid reimbursement rate is $4,400/month and private rate is $9,000/month, projecting at the Medicaid rate leaves a $600/month ($3,600 six-month) balance above the $2,550 MNIL versus $0 balance at the private rate.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_cost_of_care.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal regulation-first rule applies. The medicaid_ltss_cost_of_care caller contract specifies supplying the projected Medicaid reimbursement rate under 42 C.F.R. section 435.831(g)(1) rather than the private rate in 55 Pa. Code section 181.14(e)(7).
+- id: us-pa:medicaid-ltss-state-local-needs-based-aid
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Pennsylvania's SSI-related MNO institutional spenddown budget, is assistance based on need funded wholly by the State or a political subdivision excluded in full under 42 U.S.C. section 1382a(b)(6) and 20 C.F.R. section 416.1124(c)(2), or treated as countable unearned income eligible only for the $20 general disregard under 55 Pa. Code section 181.131(b)(2)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1382a(b)(6) and 20 C.F.R. section 416.1124(c)(2) (applied via 42 U.S.C. section 1396a(a)(10)(C)(i)(III))
+    url: https://www.ecfr.gov/current/title-20/section-416.1124
+  - kind: regulation
+    citation: 55 Pa. Code section 181.131(b)(2)
+    url: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.131.html
+  readings:
+    statute: Under federal SSI methodology (42 U.S.C. section 1382a(b)(6) and 20 C.F.R. section 416.1124(c)(2)), assistance based on need furnished by a State or political subdivision is excluded in full from countable unearned income (and states may not use a more restrictive methodology for medically needy groups under 42 U.S.C. section 1396a(a)(10)(C)(i)(III)).
+    other: 55 Pa. Code section 181.131(b)(2) treats income based on need funded wholly by the State as countable unearned income subject to the $20 monthly general disregard rather than excluded in full.
+  example: A Pennsylvania MNO applicant with $3,500 gross unearned income including $500 of wholly state-funded needs-based assistance and $2,600 monthly cost of care has $380/month ($2,280 six-month <= $2,550) countable balance under 20 C.F.R. section 416.1124(c)(2) versus $880/month ($5,280 > $2,550) under 55 Pa. Code section 181.131(b)(2).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_state_local_needs_based_assistance.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute/regulation-first rule (42 U.S.C. section 1396a(a)(10)(C)(i)(III) and 20 C.F.R. section 416.1124(c)(2)) governs over more restrictive state code text in 55 Pa. Code section 181.131(b)(2); wholly state- or locally-funded needs-based assistance is excluded in full in PA MNO spenddown budgeting.
+- id: us-wy:medicaid-ltss-hospice-abd-requirement
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Under Wyoming's 300% Special Income institutional hospice pathway, must a hospice applicant independently satisfy an institutional Medicaid covered-group categorical requirement (such as aged, blind, or disabled under 42 U.S.C. section 1396a(a)(10)(A)(ii)(VII) and Wyoming State Plan Section 2), or does Wyoming EOM POL M1001C waive the aged/blind/disabled factor for non-ABD hospice applicants?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(a)(10)(A)(ii)(VII)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm
+  - kind: plan
+    citation: Wyoming Medicaid State Plan Section 2, Item 5 (1902(a)(10)(A)(ii)(VII) Hospice Group)
+    url: https://health.wyo.gov/wp-content/uploads/2025/03/2-State-Plan-Section-2-Printable-PDF.pdf
+  - kind: regulation
+    citation: Wyoming Medicaid Rules Chapter 18, Section 8(a)(iv) (Special Income Level / Hospice)
+    url: https://health.wyo.gov/wp-content/uploads/2025/12/Chapter-18-1.pdf#page=8
+  - kind: manual
+    citation: Wyoming Medicaid Eligibility Online Manual (EOM) POL M1001C Hospice Care (eff. June 1, 2022)
+    url: https://sites.google.com/wyo.gov/ecom/m1000-aged-blind-or-disabled-program/m1001-institutional-related/m1001c-hospice-care
+  readings:
+    statute: 42 U.S.C. section 1396a(a)(10)(A)(ii)(VII) and Wyoming State Plan Section 2 cover terminally ill individuals electing hospice only if they "would be eligible for Medicaid under the plan if they were in a medical institution," requiring an independent institutional categorical eligibility basis (e.g. ABD under the 300% special-income group).
+    other: Wyoming Medicaid Rules Chapter 18 section 8(a)(iv) lists qualifying hospice election as an alternative category alongside aged, blind, or disabled status, and Wyoming EOM POL M1001C explicitly waives the aged, blind, or disabled (ABD) categorical factor for hospice care (creating a broader state hospice eligibility rule outside the 300% ABD institutional pathway).
+  example: A 50-year-old non-ABD Wyoming institutional hospice applicant with $2,500 monthly income fails closed as UNMODELED in the modeled 300% ABD institutional screen under 42 U.S.C. section 1396a(a)(10)(A)(ii)(VII) and Wyoming State Plan Section 2, versus qualifying under Wyoming EOM POL M1001C's explicit waiver of the ABD factor.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute and approved State Plan govern the modeled 300% ABD institutional route; Wyoming EOM POL M1001C's explicit ABD waiver for hospice care is outside this ABD institutional screen, so non-ABD Wyoming hospice applicants fail closed as UNMODELED.
+- id: us-pa:medicaid-ltss-interest-income-exclusion
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Pennsylvania's aged, blind, and disabled (ABD) institutional medically needy spenddown, are interest and dividends earned on countable resources excluded from unearned income under federal SSI methodology (42 U.S.C. section 1382a(b)(23), 20 C.F.R. section 416.1124(c)(22), and 42 C.F.R. section 435.831(b)(2)), or counted as unearned income under 55 Pa. Code section 181.101?
+  sources:
+  - kind: statute
+    citation: Social Security Act section 1612(b)(23) (42 U.S.C. section 1382a(b)(23)), 20 C.F.R. section 416.1124(c)(22), and 42 C.F.R. section 435.831(b)(2)
+    url: https://www.ssa.gov/OP_Home/ssact/title16b/1612.htm
+  - kind: regulation
+    citation: 55 Pa. Code section 181.101 (Benefits, dividends and interest)
+    url: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter181/s181.101.html&d=reduce
+  readings:
+    statute: Under 42 U.S.C. section 1382a(b)(23) (Social Security Act section 1612(b)(23)), 20 C.F.R. section 416.1124(c)(22), and 42 C.F.R. section 435.831(b)(2), interest and dividends earned on countable resources and on resources excluded under federal statutes other than section 1613(a) of the Social Security Act are excluded from unearned income under the federal SSI income methodology governing ABD medically needy spenddown, whereas interest and dividends on resources excluded under Social Security Act section 1613(a) remain countable unless another income exclusion applies (such as burial-fund interest left to accumulate under 20 C.F.R. section 416.1124(c)(9)) via medicaid_ltss_countable_interest_and_dividend_income.
+    other: 55 Pa. Code section 181.101 states that "dividends, interest and royalties are counted as unearned income" for the aged, blind, and disabled categories.
+  example: A Pennsylvania institutional medically needy applicant with $3,003/month gross unearned income (above the $2,982 special income cap, including $3/month countable-resource savings interest) and $2,556/month nursing-facility care has $424/month ($2,544 over 6 months <= $2,550 State Plan TN 90-01 MNIL, eligible) after excluding $3/month interest and the $20 SSI general disregard under federal SSI methodology, versus $427/month ($2,562 over 6 months > $2,550 MNIL, ineligible) under 55 Pa. Code section 181.101.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_interest_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_dividend_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_countable_interest_and_dividend_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute-first rule applies. Pennsylvania's ABD medically needy spenddown excludes interest and dividends earned on countable resources and on resources excluded under federal statutes other than section 1613(a) of the Social Security Act per 42 U.S.C. section 1382a(b)(23), 20 C.F.R. section 416.1124(c)(22), and 42 C.F.R. section 435.831(b)(2) over 55 Pa. Code section 181.101, while keeping interest and dividends on resources excluded under Social Security Act section 1613(a) countable (unless another income exclusion such as 20 C.F.R. section 416.1124(c)(9) burial-fund interest applies) via medicaid_ltss_countable_interest_and_dividend_income.
+- id: us-va:medicaid-ltss-interest-and-dividend-income-exclusion
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Virginia's aged, blind, and disabled (ABD) institutional medically needy spenddown, are interest and dividends earned on countable resources excluded from unearned income under SSI methodology adopted by 12VAC30-40-100 and approved Virginia Medicaid State Plans VA-23-0004 and VA-24-0004 (superseding TN No. 03-14) per 42 U.S.C. section 1382a(b)(23), or counted as unearned income under Virginia DMAS Eligibility Manual M0830.500?
+  sources:
+  - kind: statute
+    citation: Social Security Act section 1612(b)(23) (42 U.S.C. section 1382a(b)(23)) and 20 C.F.R. section 416.1124(c)(22)
+    url: https://www.ssa.gov/OP_Home/ssact/title16b/1612.htm
+  - kind: regulation
+    citation: 12VAC30-40-100 (Methods of determining income)
+    url: https://law.lis.virginia.gov/admincode/title12/agency30/chapter40/section100/
+  - kind: plan
+    citation: Virginia Medicaid State Plan SPA VA-23-0004 (section 209(b) methodology unit, PDF p. 9, superseding historical Attachment 2.6-A TN No. 03-14)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/VA-23-0004.pdf#page=9
+  - kind: plan
+    citation: Virginia Medicaid State Plan SPA VA-24-0004 (ABD medically needy methodology unit, CMS copy PDF p. 38)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/VA-24-0004.pdf#page=38
+  - kind: plan
+    citation: Virginia Medicaid State Plan SPA VA-24-0004 (ABD medically needy methodology unit, DMAS approval-letter copy PDF p. 50)
+    url: https://www.dmas.virginia.gov/media/fhdfntyb/spa-24-004_cms-approval-letter_02.pdf#page=50
+  - kind: manual
+    citation: Virginia DMAS Medical Assistance Eligibility Manual, M0830.500 (Dividends and Interest, rev. Nov. 1995, pp. 62-63)
+    url: https://www.dmas.virginia.gov/media/bzbpogf5/m08-1-1-26.pdf#page=186
+  readings:
+    statute: 12VAC30-40-100 and currently operative approved Virginia State Plans VA-23-0004 (section 209(b) unit) and VA-24-0004 (ABD medically needy unit, superseding historical Attachment 2.6-A TN No. 03-14) adopt federal SSI income methodologies for aged, blind, and disabled individuals, which exclude interest and dividends earned on countable resources and on resources excluded under federal statutes other than section 1613(a) of the Social Security Act under 42 U.S.C. section 1382a(b)(23) and 20 C.F.R. section 416.1124(c)(22), while keeping interest and dividends on resources excluded under Social Security Act section 1613(a) countable (unless another income exclusion such as 20 C.F.R. section 416.1124(c)(9) burial-fund interest applies) via medicaid_ltss_countable_interest_and_dividend_income.
+    other: Virginia DMAS Eligibility Manual M0830.500 (last revised Nov. 1995, predating the 2004 SSI interest/dividend exclusion) states that when a financial institution credits interest or dividends to a customer account, "the interest is income."
+  example: A July 2026 Virginia Group I institutional medically needy applicant with $3,005/month gross unearned income (including $5/month countable-resource savings interest) and $2,559/month projected care has $421/month balance (<= $421.94 Group I MNIL, eligible) after excluding the $5 interest and $20 general disregard under federal SSI methodology, versus $426/month (> $421.94, ineligible) under DMAS M0830.500.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_interest_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_dividend_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_countable_interest_and_dividend_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute, state regulation (12VAC30-40-100), and currently operative approved State Plans VA-23-0004 and VA-24-0004 (superseding TN No. 03-14) govern over pre-2004 DMAS manual text M0830.500; Virginia ABD medically needy spenddown excludes interest and dividends earned on countable resources and on resources excluded under federal statutes other than section 1613(a) of the Social Security Act per 20 C.F.R. section 416.1124(c)(22), while retaining interest and dividends on resources excluded under Social Security Act section 1613(a) as countable unless another income exclusion such as 20 C.F.R. section 416.1124(c)(9) applies.
+- id: us-va:medicaid-ltss-projection-combined-expenses-and-old-bills
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Virginia's institutional medically needy spenddown when projected Medicaid per diem care alone is less than spenddown liability, may qualifying prior-period unpaid medical bills, actual incurred institutional charges, and other incurred medical expenses (such as Medicare coinsurance or health premiums) be combined with projected non-acute institutional Medicaid per diem expenses to meet spenddown under 12VAC30-110-1050, 12VAC30-110-1080, and 42 C.F.R. section 435.831, or does DMAS M1460.710(F) bar prospective projection and force a retrospective-only determination?
+  sources:
+  - kind: statute
+    citation: 42 C.F.R. section 435.831(d)-(g) (Medically needy income eligibility — incurred and projected expenses)
+    url: https://www.ecfr.gov/current/title-42/section-435.831
+  - kind: regulation
+    citation: 12VAC30-110-1050 (Deduction of incurred medical expenses)
+    url: https://law.lis.virginia.gov/admincode/title12/agency30/chapter110/section1050/
+  - kind: regulation
+    citation: 12VAC30-110-1080 (Projection of institutional care expenses)
+    url: https://law.lis.virginia.gov/admincode/title12/agency30/chapter110/section1080/
+  - kind: manual
+    citation: Virginia DMAS Medical Assistance Eligibility Manual, M1460.710(F) (TN DMAS-36, eff. Oct. 1, 2025, p. 44)
+    url: https://www.dmas.virginia.gov/media/ah5dmq3g/tn-dmas-36-eff-10-1-25-final.pdf#page=21
+  readings:
+    statute: 12VAC30-110-1050, 12VAC30-110-1080, and 42 C.F.R. section 435.831 mandate projecting non-acute institutional care expenses at the Medicaid per diem rate and expressly state that projection "does not preclude deduction of actually incurred expenses and in some instances requires the use of a combination of actually incurred expenses and projected expenses" (including incurred institutional charges, qualifying prior-period unpaid medical bills, and other incurred medical expenses such as Medicare coinsurance or premiums).
+    other: Virginia DMAS M1460.710(F) states that if spenddown liability is greater than the projected Medicaid rate alone, the individual is not prospectively income eligible and must meet spenddown monthly and retrospectively after the month has passed using actually incurred expenses.
+  example: A July 2026 Virginia Group I institutional medically needy applicant with $10,000/month gross income ($9,558.06 spenddown liability), $9,000 projected non-acute Medicaid per diem care, and $600 incurred Medicare coinsurance (combined $9,600 >= $9,558.06, leaving $380 <= $421.94 Group I MNIL; or $1,000 incurred institutional + $1,600 projected + $10 old bills against $2,558.06 liability) is income-eligible under 12VAC30-110-1050 and 12VAC30-110-1080 versus ineligible prospectively under DMAS M1460.710(F).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/va_medicaid_ltss_incurred_institutional_expenses.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/va_medicaid_ltss_prior_period_unpaid_medical_bills.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Codified Virginia regulations 12VAC30-110-1050 and 12VAC30-110-1080 and 42 C.F.R. section 435.831 govern over manual text DMAS M1460.710(F); Virginia institutional medically needy spenddown combines projected non-acute Medicaid per diem care with actual incurred institutional charges, qualifying prior-period unpaid medical bills, and other incurred medical expenses (such as Medicare coinsurance or private health insurance premiums).
+- id: us-va:medicaid-ltss-post65-blind-work-expenses-ssi-history
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a blind Virginia ABD institutional medically needy applicant age 65 or older, does prior receipt of blindness-based SSI payments for the month before age 65 qualify the applicant for post-65 Blind Work Expenses (BWE) under 42 U.S.C. section 1382a(b)(4)(A), 42 C.F.R. section 435.831(b), 12VAC30-40-100, and approved State Plans VA-23-0004 and VA-24-0004, or does Virginia DMAS Manual S0820.535 restrict post-65 BWE solely to prior blind Medicaid or former State plan aid to the blind?
+  sources:
+  - kind: statute
+    citation: Social Security Act section 1612(b)(4)(A) (42 U.S.C. section 1382a(b)(4)(A)) and 20 C.F.R. section 416.1112(c)(8)
+    url: https://www.ssa.gov/OP_Home/cfr20/416/416-1112.htm
+  - kind: plan
+    citation: Virginia Medicaid State Plan SPA VA-23-0004 (section 209(b) methodology unit, PDF p. 9)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/VA-23-0004.pdf#page=9
+  - kind: plan
+    citation: Virginia Medicaid State Plan SPA VA-24-0004 (ABD medically needy SSI income methodology, CMS copy PDF p. 38) and 12VAC30-40-100
+    url: https://www.medicaid.gov/medicaid/spa/downloads/VA-24-0004.pdf#page=38
+  - kind: plan
+    citation: Virginia Medicaid State Plan SPA VA-24-0004 (ABD medically needy SSI income methodology, DMAS approval-letter copy PDF p. 50)
+    url: https://www.dmas.virginia.gov/media/fhdfntyb/spa-24-004_cms-approval-letter_02.pdf#page=50
+  - kind: manual
+    citation: Virginia DMAS Medical Assistance Eligibility Manual, S0820.535 (Blind Work Expenses, p. 96)
+    url: https://www.dmas.virginia.gov/media/bzbpogf5/m08-1-1-26.pdf#page=96
+  readings:
+    statute: Under 42 U.S.C. section 1382a(b)(4)(A), 20 C.F.R. section 416.1112(c)(8), 42 C.F.R. section 435.831(b), 12VAC30-40-100, and approved Virginia State Plans VA-23-0004 and VA-24-0004, SSI methodology allows post-65 Blind Work Expenses whenever a blind individual received blindness-based SSI payments (or approved state-plan aid to the blind) for the month before attaining age 65.
+    other: Virginia DMAS Eligibility Manual S0820.535 lists prior blind Medicaid or former State plan aid to the blind without including blindness-based SSI-only payment history.
+  example: A 66-year-old blind Virginia Group I institutional medically needy applicant who received blindness-based SSI for the month before age 65 (medicaid_ltss_received_blind_payments_before_age_65=true) with $3,000 monthly wages, $400 BWE, and $800 projected care has $257.50 countable balance (<= $421.94, eligible) under federal SSI methodology, versus $657.50 (> $421.94, ineligible) under DMAS S0820.535 alone.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_received_blind_payments_before_age_65.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute (42 U.S.C. section 1382a(b)(4)(A)), 42 C.F.R. section 435.831(b), 12VAC30-40-100, and approved Virginia State Plans VA-23-0004 and VA-24-0004 govern over manual text DMAS S0820.535; Virginia honors both medicaid_ltss_received_blind_payments_before_age_65 and va_medicaid_ltss_prior_blind_medicaid_or_state_plan_month_before_age_65 for post-65 BWE.
+- id: us-pa:medicaid-ltss-post65-blind-work-expenses-ssi-history
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a blind Pennsylvania MNO institutional medically needy applicant age 65 or older, does prior receipt of blindness-based SSI payments for the month before age 65 qualify the applicant for post-65 Blind Work Expenses (BWE) under 42 U.S.C. section 1382a(b)(4)(A) and 42 C.F.R. section 435.831(b), or does 55 Pa. Code section 181.132(5) restrict post-65 BWE solely to prior blind Medical Assistance within 12 months (or erroneous denial within 24 months) before age 65?
+  sources:
+  - kind: statute
+    citation: Social Security Act section 1612(b)(4)(A) (42 U.S.C. section 1382a(b)(4)(A)) and 42 C.F.R. section 435.831(b)
+    url: https://www.ssa.gov/OP_Home/cfr20/416/416-1112.htm
+  - kind: regulation
+    citation: 55 Pa. Code section 181.132(5) (Earned income deductions — blind work expenses)
+    url: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.132.html
+  readings:
+    statute: Under 42 U.S.C. section 1382a(b)(4)(A), 20 C.F.R. section 416.1112(c)(8), and 42 C.F.R. section 435.831(b), federal SSI income methodology for ABD medically needy groups cannot be more restrictive than SSI and grants post-65 Blind Work Expenses to a blind individual who received blindness-based SSI for the month before attaining age 65.
+    other: 55 Pa. Code section 181.132(5) lists blind MA receipt within 12 months before age 65 (or erroneous denial within 24 months before age 65) without listing blindness-based SSI payment history.
+  example: A 66-year-old blind Pennsylvania MNO applicant who received blindness-based SSI for the month before age 65 (medicaid_ltss_received_blind_payments_before_age_65=true) with $3,000 monthly wages, $400 BWE, and $800 projected care has a 6-month balance of $1,545 (<= $2,550, eligible) under federal SSI methodology, versus $3,945 (> $2,550, ineligible) under 55 Pa. Code section 181.132(5) alone.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_received_blind_payments_before_age_65.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute (42 U.S.C. section 1382a(b)(4)(A)) and 42 C.F.R. section 435.831(b) govern where state regulation 55 Pa. Code section 181.132(5) would be more restrictive than SSI; Pennsylvania honors medicaid_ltss_received_blind_payments_before_age_65 alongside its supplemental blind-MA prior-receipt flags.
+- id: us-pa:medicaid-ltss-prior-medical-expenses-three-month-cutoff
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Pennsylvania MNO institutional medically needy spenddown, are unpaid pre-budget medical expenses restricted to expenses incurred on or after the first day of the third month before the month of application per 62 P.S. section 441.3 (Act 42 of 2005), or may older unpaid bills prior to that three-month pre-application cutoff still be deducted under unamended 55 Pa. Code section 181.14(d)(1)?
+  sources:
+  - kind: statute
+    citation: 62 P.S. section 441.3 (Human Services Code, added July 7, 2005, P.L. 177, No. 42)
+    url: https://www.legis.state.pa.us/WU01/LI/LI/US/PDF/1967/0/0021..PDF#page=74
+  - kind: regulation
+    citation: 55 Pa. Code section 181.14(d)(1) (Eligibility under MNO-MA spend-down)
+    url: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.14.html
+  readings:
+    statute: 62 P.S. section 441.3 mandates that, notwithstanding any other provision of law, only medical expenses incurred on or after the first day of the third month before the month of application (and not previously deducted for MA eligibility or subject to third-party payment) may be deducted from countable income for retroactive or prospective MA eligibility.
+    other: Unamended 55 Pa. Code section 181.14(d)(1) allows deduction of unpaid medical expenses without stating the statutory three-month pre-application cutoff.
+  example: For an October 2026 application with a retroactive July-December 2026 MNO budget (start offset 3 months), the third month before application is July 2026; a $400 June 2026 bill is excluded under 62 P.S. section 441.3 (leaving a $2,880 balance > $2,550 MNIL, ineligible), whereas deducting it under 55 Pa. Code section 181.14(d)(1) would yield $2,480 <= $2,550.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Pennsylvania statute 62 P.S. section 441.3 (enacted 2005 with explicit 'Notwithstanding any other provision of law' clause) governs over older unamended 55 Pa. Code section 181.14(d)(1); PolicyEngine US credits unused pre-budget unpaid bills only when incurred on or after the first day of the third month before the month of application.
+- id: us-pa:medicaid-ltss-retroactive-coverage-months-2027
+  program: medicaid-ltss
+  years:
+    from: 2027
+    type: calendar
+  question: For Pennsylvania non-expansion institutional MNO-MA applications filed on or after January 1, 2027, does federal statute P.L. 119-21 section 71112 (amending 42 U.S.C. sections 1396a(a)(34) and 1396d(a)) cap retroactive Medicaid coverage at 2 months preceding the month of application, or does unamended 55 Pa. Code section 181.12(a) still allow a 3-month retroactive coverage start?
+  sources:
+  - kind: statute
+    citation: P.L. 119-21 section 71112 (139 Stat. 299), amending 42 U.S.C. sections 1396a(a)(34)(B) and 1396d(a)
+    url: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
+  - kind: regulation
+    citation: 55 Pa. Code section 181.12(a) (Retroactive eligibility)
+    url: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.12.html
+  readings:
+    statute: Effective for applications made on or after January 1, 2027, P.L. 119-21 section 71112 amends 42 U.S.C. sections 1396a(a)(34)(B) and 1396d(a) to limit retroactive Medicaid coverage for non-expansion groups (including aged, blind, and disabled institutional applicants) to care furnished in or after the second month before the month of application (2 months maximum).
+    other: Unamended 55 Pa. Code section 181.12(a) states that the earliest possible date for retroactive MA benefits to begin is the first day of the third month preceding the month of application (3 months).
+  example: For an April 2027 institutional MNO-MA application requesting a 3-month retroactive budget start (January 2027), the 2-month federal statutory cap under P.L. 119-21 section 71112 clamps the budget start to February 2027 (Feb-Jul 2027), excluding January 2027 projected care and failing spend-down at $2,880 > $2,550 MNIL where a 3-month January-June 2027 budget under 55 Pa. Code section 181.12(a) would have passed.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/pa/medically_needy/retroactive_coverage_months.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute P.L. 119-21 section 71112 (effective January 1, 2027) supersedes unamended 55 Pa. Code section 181.12(a); PolicyEngine US encodes the dated 3 -> 2 month transition in pa.medically_needy.retroactive_coverage_months.
