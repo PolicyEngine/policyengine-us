@@ -4188,6 +4188,7 @@ def _is_noop_ltss_sim_set_input(simulation, variable_name, period, value):
         for mk_nm in (
             _LTSS_EXPLICIT_MARKERS.get(variable_name),
             _LTSS_EM_NOOP.get(variable_name),
+            _LTSS_EXPLICIT_MARKER_MAP.get(variable_name),
         ):
             if mk_nm is not None and mk_nm in simulation.tax_benefit_system.variables:
                 mk_h = simulation.get_holder(mk_nm)
@@ -6162,10 +6163,15 @@ def _install_ltss_core_delete_hook():
 
         @wraps(orig_set)
         def _set_input_with_ltss_sync(self, variable_name, period, value):
-            result = orig_set(self, variable_name, period, value)
-            _sync_ltss_marital_separation_set_input(
-                self, variable_name, period, value, raw_set_input=orig_set
+            _is_ignored = _is_ignored_ltss_set_input(self, variable_name, period)
+            _is_noop = (not _is_ignored) and _is_noop_ltss_sim_set_input(
+                self, variable_name, period, value
             )
+            result = orig_set(self, variable_name, period, value)
+            if not _is_ignored and not _is_noop:
+                _sync_ltss_marital_separation_set_input(
+                    self, variable_name, period, value, raw_set_input=orig_set
+                )
             return result
 
         _set_input_with_ltss_sync._syncs_ltss_marital_sep = True
