@@ -20,9 +20,8 @@ class ny_supplemental_tax_high_agi(Variable):
     definition_period = YEAR
     reference = (
         "https://www.nysenate.gov/legislation/laws/TAX/601",
-        "https://www.tax.ny.gov/pdf/current_forms/it/it201i.pdf#page=35",
-        "https://www.tax.ny.gov/pdf/current_forms/it/it201i.pdf#page=37",
-        "https://www.tax.ny.gov/pdf/current_forms/it/it201i.pdf#page=39",
+        # PDF pages 35, 37, 39
+        "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf#page=35",
     )
     defined_for = StateCode.NY
 

@@ -105,3 +105,16 @@
   output:
     # AGI 100,000 is below the 107,650 floor, so no phase-in.
     ny_supplemental_tax_phase_in_fraction: 0
+
+- name: Case 10, joint filer whose fraction is not rounded to four decimal places.
+  period: 2025
+  absolute_error_margin: 0.000001
+  input:
+    state_code: NY
+    filing_status: JOINT
+    ny_agi: 110_001
+    ny_taxable_income: 90_000
+  output:
+    # Worksheet 1: (110,001 - 107,650) / 50,000 = 2,351 / 50,000 = 0.04702.
+    # The statute's fraction has no rounding; worksheet line 7 would round it to 0.0470.
+    ny_supplemental_tax_phase_in_fraction: 0.04702
