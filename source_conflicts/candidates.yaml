@@ -23810,6 +23810,9 @@ candidates:
   - kind: manual
     citation: Maryland TCA Manual, Section 1004 (rev. November 2022)
     url: https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/1000-Non-Compliance/1004%20Child%20Support%20Sanctions%20rev%2011.22.doc
+  - kind: guidance
+    citation: FIA Action Transmittal 21-19 (amended December 14, 2021), page 4
+    url: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2021/21-19%20AT%20-%20Amended%20TCA%20Sanction%20(HB1313).pdf#page=4
   readings:
     statute: '"The local department shall impose a 25% reduction of the entire grant amount if an adult member or
       minor parent is found to be in noncompliance without adequate reason or good cause with child support
@@ -23822,7 +23825,9 @@ candidates:
   pe_us:
     follows: statute
     code:
+    - policyengine_us/parameters/gov/states/md/tca/child_support/sanction/in_effect.yaml
     - policyengine_us/parameters/gov/states/md/tca/child_support/sanction/rate.yaml
+    - policyengine_us/variables/gov/states/md/tca/child_support/md_tca_child_support_eligible.py
     - policyengine_us/variables/gov/states/md/tca/child_support/md_tca_child_support_sanction_rate.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11750

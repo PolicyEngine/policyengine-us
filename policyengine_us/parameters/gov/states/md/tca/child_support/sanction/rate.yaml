@@ -1,10 +1,8 @@
 description: Maryland reduces the entire grant by this share when an assistance unit does not cooperate with child support requirements without good cause or adequate reason under the Temporary Cash Assistance program.
 
 values:
-  # Before Chapter 457 of 2020, noncooperation made the entire assistance
-  # unit ineligible (COMAR 07.03.03.10 D). Dated to the start of the
-  # Maryland TCA grant standard.
-  2017-10-01: 1
+  # Before July 2021 noncooperation made the entire assistance unit
+  # ineligible instead (see in_effect.yaml).
   2021-07-01: 0.25
 
 metadata:
@@ -14,9 +12,9 @@ metadata:
   reference:
     - title: Md. Code, Human Services § 5-312(e)(2)
       href: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghu&section=5-312&enactments=false
-    - title: "Chapter 457 of the 2020 Laws of Maryland (HB 1313), § 5-312(e)(2) and Section 2 #page 9,11"
+    - title: Chapter 457 of the 2020 Laws of Maryland (HB 1313), § 5-312(e)(2)
       href: https://mgaleg.maryland.gov/2020RS/Chapters_noln/CH_457_hb1313e.pdf#page=9
-    - title: COMAR 07.03.03.10 D - Child Support Requirements
-      href: https://dsd.maryland.gov/regulations/Pages/07.03.03.10.aspx
+    - title: FIA Action Transmittal 21-19, Non-compliance with Child Support requirements
+      href: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2021/21-19%20AT%20-%20Amended%20TCA%20Sanction%20(HB1313).pdf#page=4
     - title: Maryland TCA Manual, Section 1004 - Non-Compliance with Child Support Requirements (rev. November 2022)
       href: https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/1000-Non-Compliance/1004%20Child%20Support%20Sanctions%20rev%2011.22.doc

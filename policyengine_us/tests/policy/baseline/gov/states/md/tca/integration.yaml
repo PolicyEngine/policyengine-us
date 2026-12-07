@@ -306,3 +306,54 @@
     md_tca_child_support_sanction_rate: 0.25
     # Benefit = $575 * (1 - 0.25) = $431.25
     md_tca: 431.25
+
+- name: Case 9, applicant parent who does not cooperate with child support.
+  period: 2024-01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        is_tanf_enrolled: false
+        md_tca_child_support_noncooperation: true
+    households:
+      household:
+        state_code: MD
+  output:
+    md_tca_countable_income: 0
+    md_tca_maximum_benefit: 575
+    # The application is denied (COMAR 07.03.03.10 A).
+    md_tca_child_support_eligible: false
+    md_tca_eligible: false
+    md_tca_child_support_sanction_rate: 0
+    md_tca: 0
+
+- name: Case 10, enrolled parent who does not cooperate before July 2021.
+  period: 2021-06
+  input:
+    people:
+      person1:
+        age:
+          2021: 30
+      person2:
+        age:
+          2021: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        is_tanf_enrolled: true
+        md_tca_child_support_noncooperation: true
+    households:
+      household:
+        state_code:
+          2021: MD
+  output:
+    # The entire assistance unit was ineligible before Chapter 457 of 2020
+    # took effect (COMAR 07.03.03.10 D).
+    md_tca_child_support_eligible: false
+    md_tca_eligible: false
+    md_tca: 0
