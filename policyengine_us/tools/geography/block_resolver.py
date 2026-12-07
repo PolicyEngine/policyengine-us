@@ -1167,6 +1167,8 @@ def reconcile_dataset_geography(
     *,
     preserve_barriers: Mapping[str, set[int]] | None = None,
     preserve_explicit_moves: Mapping[str, set[int]] | None = None,
+    preserve_dataset_constraints: Mapping[str, Mapping[int, Mapping[str, Any]]]
+    | None = None,
 ) -> None:
     """Ensure valid ``block_geoid`` anchors govern over stale dataset columns
     (including across multi-year carry) and reject unsupported territories
@@ -1262,6 +1264,28 @@ def reconcile_dataset_geography(
                             "the 50 states, DC, PR, GU, MP, and VI."
                         )
 
+    def _normalize_integral_str_cell(raw_val: Any) -> str:
+        if raw_val is None or isinstance(raw_val, bool):
+            return ""
+        if isinstance(raw_val, (float, np.floating)):
+            if np.isnan(raw_val):
+                return ""
+            if float(raw_val).is_integer():
+                raw_val = int(raw_val)
+        s = _clean_geo_str(raw_val)
+        if not s or s.lower() in ("nan", "none", "<na>", "unknown"):
+            return ""
+        if "." in s:
+            lead_f, _, frac_f = s.partition(".")
+            if (
+                lead_f.isascii()
+                and lead_f.isdigit()
+                and frac_f
+                and set(frac_f) == {"0"}
+            ):
+                s = lead_f
+        return s
+
     def _normalize_zip5_cell(raw_val: Any) -> str:
         if raw_val is None or isinstance(raw_val, bool):
             return ""
@@ -1351,6 +1375,14 @@ def reconcile_dataset_geography(
     all_periods_set = set(bg_periods)
     for var_name in derived_vars:
         all_periods_set.update(simulation.get_holder(var_name).get_known_periods())
+    if preserve_dataset_constraints:
+        from policyengine_core import periods as pe_periods
+
+        for y_c in preserve_dataset_constraints:
+            try:
+                all_periods_set.add(pe_periods.period(y_c))
+            except Exception:
+                pass
     if not all_periods_set:
         return
 
@@ -1374,7 +1406,39 @@ def reconcile_dataset_geography(
     prev_explicit_place_by_hh: list[str] = [""] * n_hh
     prev_explicit_tract_by_hh: list[str] = [""] * n_hh
     prev_explicit_zip_by_hh: list[str] = [""] * n_hh
+    prev_explicit_zcta_by_hh: list[str] = [""] * n_hh
     prev_explicit_zip3_by_hh: list[str] = [""] * n_hh
+    prev_explicit_districts_by_hh: list[dict[str, Any]] = [{} for _ in range(n_hh)]
+    _US_EXTRA_DISTRICT_VARS = (
+        "school_district",
+        "congressional_district_geoid",
+        "cbsa_code",
+        "puma",
+        "sldu",
+        "sldl",
+    )
+    extra_district_holders = {
+        dv: simulation.get_holder(dv)
+        for dv in _US_EXTRA_DISTRICT_VARS
+        if dv in simulation.tax_benefit_system.variables
+    }
+    ds_resolve_cache: dict[tuple[tuple[str, Any], ...], Any] = {}
+
+    def _resolve_ds_cached(constraints: Mapping[str, Any]):
+        key = tuple(sorted(constraints.items()))
+        if key in ds_resolve_cache:
+            res_or_exc = ds_resolve_cache[key]
+            if isinstance(res_or_exc, Exception):
+                raise res_or_exc
+            return res_or_exc
+        try:
+            res = resolve_block_geoid(constraints)
+            ds_resolve_cache[key] = res
+            return res
+        except GeographyConflictError as exc:
+            ds_resolve_cache[key] = exc
+            raise
+
     tract_holder = (
         simulation.get_holder("tract_geoid")
         if "tract_geoid" in simulation.tax_benefit_system.variables
@@ -1437,6 +1501,14 @@ def reconcile_dataset_geography(
     )
     explicit_move_slots: dict[str, set[int]] = {
         k: set(v) for k, v in raw_explicit_moves.items() if v
+    }
+    raw_ds_constraints = (
+        preserve_dataset_constraints if preserve_dataset_constraints is not None else {}
+    )
+    dataset_year_geo_constraints: dict[str, dict[int, dict[str, Any]]] = {
+        k: {int(rk): dict(rv) for rk, rv in v.items() if rv}
+        for k, v in raw_ds_constraints.items()
+        if v
     }
 
     for p in all_periods:
@@ -1530,37 +1602,33 @@ def reconcile_dataset_geography(
         explicit_place_raw: list[str] = [""] * n_hh
         if place_arr is not None:
             for i, v in enumerate(np.asarray(place_arr).tolist()[:n_hh]):
-                if v is not None:
-                    s = (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
-                    if (
-                        s
-                        and s.lower()
-                        not in ("0", "00000", "nan", "none", "<na>", "unknown")
-                        and set(s) != {"0"}
-                    ):
-                        explicit_place_raw[i] = s
+                s = _normalize_integral_str_cell(v)
+                if s and set(s) != {"0"}:
+                    explicit_place_raw[i] = s
 
         explicit_zip_raw: list[str] = [""] * n_hh
-        for zh in (zip_holder, zcta_holder):
-            if zh is None:
-                continue
-            z_arr = zh.get_array(p)
-            if z_arr is None:
-                continue
-            for i, v in enumerate(np.asarray(z_arr).tolist()[:n_hh]):
-                if explicit_zip_raw[i] or v is None:
-                    continue
-                norm_z = _normalize_zip5_cell(v)
-                if norm_z:
-                    explicit_zip_raw[i] = norm_z
+        if zip_holder is not None:
+            z_arr = zip_holder.get_array(p)
+            if z_arr is not None:
+                for i, v in enumerate(np.asarray(z_arr).tolist()[:n_hh]):
+                    norm_z = _normalize_zip5_cell(v)
+                    if norm_z:
+                        explicit_zip_raw[i] = norm_z
+
+        explicit_zcta_raw: list[str] = [""] * n_hh
+        if zcta_holder is not None:
+            zc_arr = zcta_holder.get_array(p)
+            if zc_arr is not None:
+                for i, v in enumerate(np.asarray(zc_arr).tolist()[:n_hh]):
+                    norm_zc = _normalize_zip5_cell(v)
+                    if norm_zc:
+                        explicit_zcta_raw[i] = norm_zc
 
         zip3_arr = zip3_holder.get_array(p) if zip3_holder is not None else None
         explicit_zip3_raw: list[str] = [""] * n_hh
         if zip3_arr is not None:
             for i, v in enumerate(np.asarray(zip3_arr).tolist()[:n_hh]):
-                if v is None:
-                    continue
-                z3s = _clean_geo_str(v)
+                z3s = _normalize_integral_str_cell(v)
                 if z3s and z3s.isascii() and z3s.isdigit() and 1 <= int(z3s) <= 999:
                     explicit_zip3_raw[i] = z3s.zfill(3)
 
@@ -1568,14 +1636,27 @@ def reconcile_dataset_geography(
         tract_arr = tract_holder.get_array(p) if tract_holder is not None else None
         if tract_arr is not None:
             for i, v in enumerate(np.asarray(tract_arr).tolist()[:n_hh]):
-                if v is None:
-                    continue
-                ts = _clean_geo_str(v)
-                if ts and ts.upper() != "UNKNOWN" and ts.isascii() and ts.isdigit():
+                ts = _normalize_integral_str_cell(v)
+                if ts and ts.isascii() and ts.isdigit():
                     if len(ts) == 10:
                         ts = ts.zfill(11)
                     if len(ts) == 11:
                         explicit_tract_raw[i] = ts
+
+        explicit_districts_raw: list[dict[str, Any]] = [{} for _ in range(n_hh)]
+        for dv_name, dv_holder in extra_district_holders.items():
+            dv_arr = dv_holder.get_array(p)
+            if dv_arr is None:
+                continue
+            for i, v in enumerate(np.asarray(dv_arr).tolist()[:n_hh]):
+                ds_val = _normalize_integral_str_cell(v)
+                if not ds_val or set(ds_val) == {"0"}:
+                    continue
+                if dv_name == "congressional_district_geoid":
+                    if ds_val.isascii() and ds_val.isdigit() and int(ds_val) > 0:
+                        explicit_districts_raw[i][dv_name] = int(ds_val)
+                else:
+                    explicit_districts_raw[i][dv_name] = ds_val
 
         y_str = _period_to_year_str(p) or str(p)
         barred_at_y = (preserve_barriers or {}).get(y_str, set())
@@ -1584,8 +1665,8 @@ def reconcile_dataset_geography(
         moved_resolved_any = False
         cleared_territory_bg = False
         # Symmetric same-period validation for territory / Armed Forces conflicts
-        # (e.g. NY + Guam ZIP 96910, GU + Manhattan county 36061, AE + NY).
-        # Skip rows that already carry an authoritative explicit block_geoid.
+        # (e.g. NY + Guam ZIP 96910, GU + Manhattan county 36061, GU + Manhattan tract,
+        # AE + NY). Skip rows that already carry an authoritative explicit block_geoid.
         for i in range(n_hh):
             if effective_bg[i]:
                 continue
@@ -1595,7 +1676,14 @@ def reconcile_dataset_geography(
                 if len(cf_s_v) == 5 and cf_s_v.isascii() and cf_s_v.isdigit()
                 else None
             )
+            tract_s_v = explicit_tract_raw[i]
+            tract_sf_v = (
+                int(tract_s_v[:2])
+                if len(tract_s_v) == 11 and tract_s_v.isascii() and tract_s_v.isdigit()
+                else None
+            )
             zip_s_v = explicit_zip_raw[i]
+            zcta_s_v = explicit_zcta_raw[i]
             zip_terr_sf_v = (
                 _territory_state_for_zip(int(zip_s_v))
                 if zip_s_v and zip_s_v.isdigit()
@@ -1604,6 +1692,16 @@ def reconcile_dataset_geography(
             zip_mil_v = (
                 _military_state_for_zip(int(zip_s_v))
                 if zip_s_v and zip_s_v.isdigit()
+                else None
+            )
+            zcta_terr_sf_v = (
+                _territory_state_for_zip(int(zcta_s_v))
+                if zcta_s_v and zcta_s_v.isdigit()
+                else None
+            )
+            zcta_mil_v = (
+                _military_state_for_zip(int(zcta_s_v))
+                if zcta_s_v and zcta_s_v.isdigit()
                 else None
             )
             if (
@@ -1620,60 +1718,149 @@ def reconcile_dataset_geography(
                     f"and county_fips={cf_s_v!r}."
                 )
             if (
-                zip_terr_sf_v is not None
-                and explicit_sf[i] is not None
-                and explicit_sf[i] != zip_terr_sf_v
+                explicit_sf[i] is not None
+                and tract_sf_v is not None
+                and explicit_sf[i] != tract_sf_v
+                and (
+                    explicit_sf[i] in OUTLYING_TERRITORY_STATE_FIPS
+                    or tract_sf_v in OUTLYING_TERRITORY_STATE_FIPS
+                )
             ):
                 raise GeographyConflictError(
                     f"Conflicting dataset territory geography: state_fips={explicit_sf[i]} "
-                    f"and zip_code={zip_s_v!r}."
+                    f"and tract_geoid={tract_s_v!r}."
                 )
             if (
-                zip_terr_sf_v is not None
-                and cf_sf_v is not None
-                and cf_sf_v != zip_terr_sf_v
+                cf_sf_v is not None
+                and tract_sf_v is not None
+                and cf_sf_v != tract_sf_v
+                and (
+                    cf_sf_v in OUTLYING_TERRITORY_STATE_FIPS
+                    or tract_sf_v in OUTLYING_TERRITORY_STATE_FIPS
+                )
             ):
                 raise GeographyConflictError(
                     f"Conflicting dataset territory geography: county_fips={cf_s_v!r} "
-                    f"and zip_code={zip_s_v!r}."
+                    f"and tract_geoid={tract_s_v!r}."
+                )
+            for p_label, p_val, p_terr_sf, p_mil in (
+                ("zip_code", zip_s_v, zip_terr_sf_v, zip_mil_v),
+                ("zcta", zcta_s_v, zcta_terr_sf_v, zcta_mil_v),
+            ):
+                if (
+                    p_terr_sf is not None
+                    and explicit_sf[i] is not None
+                    and explicit_sf[i] != p_terr_sf
+                ):
+                    raise GeographyConflictError(
+                        f"Conflicting dataset territory geography: state_fips={explicit_sf[i]} "
+                        f"and {p_label}={p_val!r}."
+                    )
+                if (
+                    p_terr_sf is not None
+                    and cf_sf_v is not None
+                    and cf_sf_v != p_terr_sf
+                ):
+                    raise GeographyConflictError(
+                        f"Conflicting dataset territory geography: county_fips={cf_s_v!r} "
+                        f"and {p_label}={p_val!r}."
+                    )
+                if (
+                    p_terr_sf is not None
+                    and tract_sf_v is not None
+                    and tract_sf_v != p_terr_sf
+                ):
+                    raise GeographyConflictError(
+                        f"Conflicting dataset territory geography: tract_geoid={tract_s_v!r} "
+                        f"and {p_label}={p_val!r}."
+                    )
+                if p_mil and (
+                    explicit_sf[i] is not None
+                    or cf_sf_v is not None
+                    or tract_sf_v is not None
+                    or zip_terr_sf_v is not None
+                    or zcta_terr_sf_v is not None
+                    or bool(explicit_districts_raw[i])
+                    or (explicit_mil_code[i] and explicit_mil_code[i] != p_mil)
+                ):
+                    raise GeographyConflictError(
+                        f"Conflicting dataset Armed Forces geography: {p_label}={p_val!r} "
+                        "conflicts with supplied state/county/district constraint."
+                    )
+                if (
+                    explicit_sf[i] in OUTLYING_TERRITORY_STATE_FIPS
+                    and p_val
+                    and p_terr_sf != explicit_sf[i]
+                ):
+                    raise GeographyConflictError(
+                        f"Conflicting dataset territory geography: {p_label}={p_val!r} does not "
+                        f"belong to {STATE_FIPS_TO_CODE.get(explicit_sf[i])!r}."
+                    )
+                if (
+                    cf_sf_v in OUTLYING_TERRITORY_STATE_FIPS
+                    and p_val
+                    and p_terr_sf != cf_sf_v
+                ):
+                    raise GeographyConflictError(
+                        f"Conflicting dataset territory geography: {p_label}={p_val!r} does not "
+                        f"belong to {STATE_FIPS_TO_CODE.get(cf_sf_v)!r}."
+                    )
+            if (
+                zip_terr_sf_v is not None
+                and zcta_terr_sf_v is not None
+                and zip_terr_sf_v != zcta_terr_sf_v
+            ):
+                raise GeographyConflictError(
+                    f"Conflicting dataset territory geography: zip_code={zip_s_v!r} "
+                    f"and zcta={zcta_s_v!r}."
                 )
             if explicit_mil_code[i] and (
                 explicit_sf[i] is not None
                 or cf_sf_v is not None
+                or tract_sf_v is not None
                 or zip_terr_sf_v is not None
+                or zcta_terr_sf_v is not None
+                or bool(explicit_districts_raw[i])
             ):
                 raise GeographyConflictError(
                     f"Conflicting dataset Armed Forces geography: {explicit_mil_code[i]!r} "
-                    "cannot be paired with a state/county/territory constraint."
+                    "cannot be paired with a state/county/territory/district constraint."
                 )
-            if zip_mil_v and (
-                explicit_sf[i] is not None
-                or cf_sf_v is not None
-                or zip_terr_sf_v is not None
-                or (explicit_mil_code[i] and explicit_mil_code[i] != zip_mil_v)
-            ):
-                raise GeographyConflictError(
-                    f"Conflicting dataset Armed Forces geography: zip_code={zip_s_v!r} "
-                    "conflicts with supplied state/county constraint."
+            terr_sf_row = (
+                explicit_sf[i]
+                if explicit_sf[i] in OUTLYING_TERRITORY_STATE_FIPS
+                else (
+                    cf_sf_v
+                    if cf_sf_v in OUTLYING_TERRITORY_STATE_FIPS
+                    else (
+                        zip_terr_sf_v
+                        if zip_terr_sf_v in OUTLYING_TERRITORY_STATE_FIPS
+                        else zcta_terr_sf_v
+                    )
                 )
+            )
             if (
-                explicit_sf[i] in OUTLYING_TERRITORY_STATE_FIPS
-                and zip_s_v
-                and zip_terr_sf_v != explicit_sf[i]
+                terr_sf_row in OUTLYING_TERRITORY_STATE_FIPS
+                and explicit_districts_raw[i]
             ):
-                raise GeographyConflictError(
-                    f"Conflicting dataset territory geography: zip_code={zip_s_v!r} does not "
-                    f"belong to {STATE_FIPS_TO_CODE.get(explicit_sf[i])!r}."
-                )
-            if (
-                cf_sf_v in OUTLYING_TERRITORY_STATE_FIPS
-                and zip_s_v
-                and zip_terr_sf_v != cf_sf_v
-            ):
-                raise GeographyConflictError(
-                    f"Conflicting dataset territory geography: zip_code={zip_s_v!r} does not "
-                    f"belong to {STATE_FIPS_TO_CODE.get(cf_sf_v)!r}."
-                )
+                for dk, dv in explicit_districts_raw[i].items():
+                    if (
+                        dk == "school_district"
+                        and len(str(dv)) >= 2
+                        and str(dv)[:2].isdigit()
+                    ):
+                        if int(str(dv)[:2]) != terr_sf_row:
+                            raise GeographyConflictError(
+                                f"Conflicting dataset territory geography: "
+                                f"state_fips={terr_sf_row} and {dk}={dv!r}."
+                            )
+                    elif dk == "congressional_district_geoid":
+                        cd_sf = int(dv) // 100
+                        if cd_sf != terr_sf_row:
+                            raise GeographyConflictError(
+                                f"Conflicting dataset territory geography: "
+                                f"state_fips={terr_sf_row} and {dk}={dv!r}."
+                            )
         for i in range(n_hh):
             if i in barred_at_y and not effective_bg[i]:
                 prev_bg_by_hh[i] = ""
@@ -1703,7 +1890,9 @@ def reconcile_dataset_geography(
                     )
                 )
                 zip_s = explicit_zip_raw[i]
+                zcta_s = explicit_zcta_raw[i]
                 zip3_s = explicit_zip3_raw[i]
+                dist_c = explicit_districts_raw[i]
                 zip_terr_sf = (
                     _territory_state_for_zip(int(zip_s))
                     if zip_s and zip_s.isdigit()
@@ -1714,12 +1903,24 @@ def reconcile_dataset_geography(
                     if zip_s and zip_s.isdigit()
                     else None
                 )
+                zcta_terr_sf = (
+                    _territory_state_for_zip(int(zcta_s))
+                    if zcta_s and zcta_s.isdigit()
+                    else None
+                )
+                zcta_mil_code = (
+                    _military_state_for_zip(int(zcta_s))
+                    if zcta_s and zcta_s.isdigit()
+                    else None
+                )
                 moved_to_territory = (
                     explicit_sf[i] in OUTLYING_TERRITORY_STATE_FIPS
                     or cf_sf in OUTLYING_TERRITORY_STATE_FIPS
                     or zip_terr_sf in OUTLYING_TERRITORY_STATE_FIPS
+                    or zcta_terr_sf in OUTLYING_TERRITORY_STATE_FIPS
                     or bool(explicit_mil_code[i])
                     or bool(zip_mil_code)
+                    or bool(zcta_mil_code)
                 )
                 place_s = explicit_place_raw[i]
                 place_disagrees = False
@@ -1752,6 +1953,7 @@ def reconcile_dataset_geography(
                     and explicit_sf[i] == prev_explicit_sf_by_hh[i]
                     and explicit_sf[i] != prev_sf
                 )
+                zip_zcta_mismatch = bool(zip_s and zcta_s and zip_s != zcta_s)
                 zip_moved = (
                     bool(zip_s)
                     and not stale_state_repeated
@@ -1761,10 +1963,23 @@ def reconcile_dataset_geography(
                         or zip_s != prev_explicit_zip_by_hh[i]
                     )
                 )
-                zip3_conflicts_zip = bool(zip_s and zip3_s and zip_s[:3] != zip3_s)
+                zcta_moved = zip_zcta_mismatch or (
+                    bool(zcta_s)
+                    and not stale_state_repeated
+                    and zcta_s != prev_zip_by_hh[i]
+                    and (
+                        not prev_explicit_zcta_by_hh[i]
+                        or zcta_s != prev_explicit_zcta_by_hh[i]
+                    )
+                )
+                zip3_conflicts_zip = bool(
+                    (zip_s and zip3_s and zip_s[:3] != zip3_s)
+                    or (zcta_s and zip3_s and zcta_s[:3] != zip3_s)
+                )
                 zip3_moved = zip3_conflicts_zip or (
                     bool(zip3_s)
                     and not zip_s
+                    and not zcta_s
                     and not stale_state_repeated
                     and zip3_s != prev_zip3_by_hh[i]
                     and (
@@ -1781,6 +1996,16 @@ def reconcile_dataset_geography(
                         or tract_s != prev_explicit_tract_by_hh[i]
                     )
                 )
+                dist_moved = False
+                if dist_c and not stale_state_repeated:
+                    if not prev_explicit_districts_by_hh[i] or any(
+                        prev_explicit_districts_by_hh[i].get(dk) != dv
+                        for dk, dv in dist_c.items()
+                    ):
+                        try:
+                            _resolve_ds_cached({"block_geoid": prev_bg, **dist_c})
+                        except GeographyConflictError:
+                            dist_moved = True
                 moved_away = (
                     (
                         explicit_sf[i] is not None
@@ -1808,7 +2033,9 @@ def reconcile_dataset_geography(
                     )
                     or tract_moved
                     or zip_moved
+                    or zcta_moved
                     or zip3_moved
+                    or dist_moved
                 )
                 if moved_to_territory:
                     prev_bg_by_hh[i] = ""
@@ -1826,16 +2053,20 @@ def reconcile_dataset_geography(
                         move_constraints["tract_geoid"] = tract_s
                     if zip_s:
                         move_constraints["zip_code"] = zip_s
+                    if zcta_s:
+                        move_constraints["zcta"] = zcta_s
                     if zip3_s:
                         move_constraints["three_digit_zip_code"] = zip3_s
+                    if dist_c:
+                        move_constraints.update(dist_c)
                     try:
-                        moved_res = resolve_block_geoid(move_constraints)
+                        moved_res = _resolve_ds_cached(move_constraints)
                         effective_bg[i] = moved_res.block_geoid
                         carried_any = True
                         moved_resolved_any = True
                         explicit_move_slots.setdefault(y_str, set()).add(i)
                     except GeographyConflictError:
-                        if zip_s or zip3_s or tract_s:
+                        if zip_s or zcta_s or zip3_s or tract_s or dist_c:
                             raise
                         prev_bg_by_hh[i] = ""
                         cleared_territory_bg = True
@@ -1843,12 +2074,36 @@ def reconcile_dataset_geography(
                     effective_bg[i] = prev_bg_by_hh[i]
                     inferred_slots.setdefault(y_str, set()).add(i)
                     carried_any = True
+                    if not stale_state_repeated:
+                        row_ds_c: dict[str, Any] = {}
+                        if explicit_sf[i] is not None and explicit_sf[i] == prev_sf:
+                            row_ds_c["state_fips"] = explicit_sf[i]
+                        if norm_explicit_cf and norm_explicit_cf == prev_cf:
+                            row_ds_c["county_fips"] = norm_explicit_cf
+                        if place_s and not place_disagrees:
+                            row_ds_c["place_fips"] = place_s
+                        if tract_s and tract_s == prev_bg[:11]:
+                            row_ds_c["tract_geoid"] = tract_s
+                        if zip_s:
+                            row_ds_c["zip_code"] = zip_s
+                        if zcta_s:
+                            row_ds_c["zcta"] = zcta_s
+                        if zip3_s:
+                            row_ds_c["three_digit_zip_code"] = zip3_s
+                        if dist_c:
+                            row_ds_c.update(dist_c)
+                        if row_ds_c:
+                            dataset_year_geo_constraints.setdefault(y_str, {})[i] = (
+                                row_ds_c
+                            )
             elif not effective_bg[i] and not prev_bg_by_hh[i]:
                 zip_s = explicit_zip_raw[i]
+                zcta_s = explicit_zcta_raw[i]
                 zip3_s = explicit_zip3_raw[i]
                 tract_s = explicit_tract_raw[i]
                 place_s_un = explicit_place_raw[i]
                 cf_s = explicit_cf_raw[i]
+                dist_c = explicit_districts_raw[i]
                 cf_sf = (
                     int(cf_s[:2])
                     if len(cf_s) == 5 and cf_s.isascii() and cf_s.isdigit()
@@ -1864,31 +2119,59 @@ def reconcile_dataset_geography(
                     if zip_s and zip_s.isdigit()
                     else None
                 )
+                zcta_terr_sf = (
+                    _territory_state_for_zip(int(zcta_s))
+                    if zcta_s and zcta_s.isdigit()
+                    else None
+                )
+                zcta_mil_code = (
+                    _military_state_for_zip(int(zcta_s))
+                    if zcta_s and zcta_s.isdigit()
+                    else None
+                )
                 has_postal_continental = (
-                    bool(zip_s) and zip_terr_sf is None and zip_mil_code is None
-                ) or (bool(zip3_s) and not zip_s)
+                    (bool(zip_s) and zip_terr_sf is None and zip_mil_code is None)
+                    or (bool(zcta_s) and zcta_terr_sf is None and zcta_mil_code is None)
+                    or (bool(zip3_s) and not zip_s and not zcta_s)
+                )
                 has_standalone_place = (
                     bool(place_s_un)
                     and explicit_sf[i] is None
                     and not cf_s
                     and not zip_s
+                    and not zcta_s
                     and not zip3_s
                     and prev_sf_by_hh[i] == 0
                 )
+                has_district = bool(dist_c)
                 resolve_by_postal = (
-                    (has_postal_continental or bool(tract_s) or has_standalone_place)
+                    (
+                        has_postal_continental
+                        or bool(tract_s)
+                        or has_standalone_place
+                        or has_district
+                    )
                     and explicit_sf[i] not in OUTLYING_TERRITORY_STATE_FIPS
                     and cf_sf not in OUTLYING_TERRITORY_STATE_FIPS
                     and not explicit_mil_code[i]
                     and (
                         bool(tract_s)
                         or has_standalone_place
+                        or has_district
                         or prev_sf_by_hh[i] == 0
                         or prev_sf_by_hh[i] in OUTLYING_TERRITORY_STATE_FIPS
                         or bool(prev_mil_code_by_hh[i])
+                        or (bool(zip_s) and bool(zcta_s))
                         or (bool(zip_s) and zip_s != prev_zip_by_hh[i])
+                        or (bool(zcta_s) and zcta_s != prev_zip_by_hh[i])
                         or (bool(zip_s) and bool(zip3_s) and zip_s[:3] != zip3_s)
-                        or (bool(zip3_s) and not zip_s and zip3_s != prev_zip3_by_hh[i])
+                        or (bool(zcta_s) and bool(zip3_s) and zcta_s[:3] != zip3_s)
+                        or (
+                            bool(zip3_s)
+                            and not zip_s
+                            and not zcta_s
+                            and zip3_s != prev_zip3_by_hh[i]
+                        )
                     )
                 )
                 if resolve_by_postal:
@@ -1897,6 +2180,8 @@ def reconcile_dataset_geography(
                         move_constraints_z["tract_geoid"] = tract_s
                     if zip_s:
                         move_constraints_z["zip_code"] = zip_s
+                    if zcta_s:
+                        move_constraints_z["zcta"] = zcta_s
                     if zip3_s:
                         move_constraints_z["three_digit_zip_code"] = zip3_s
                     if explicit_sf[i] is not None:
@@ -1905,15 +2190,17 @@ def reconcile_dataset_geography(
                         move_constraints_z["county_fips"] = cf_s
                     if place_s_un:
                         move_constraints_z["place_fips"] = place_s_un
+                    if dist_c:
+                        move_constraints_z.update(dist_c)
                     try:
-                        moved_res_z = resolve_block_geoid(move_constraints_z)
+                        moved_res_z = _resolve_ds_cached(move_constraints_z)
                         if moved_res_z.block_geoid:
                             effective_bg[i] = moved_res_z.block_geoid
                             carried_any = True
                             moved_resolved_any = True
                             explicit_move_slots.setdefault(y_str, set()).add(i)
                     except GeographyConflictError:
-                        if zip_s or zip3_s or tract_s:
+                        if zip_s or zcta_s or zip3_s or tract_s or dist_c:
                             raise
                         pass
 
@@ -2046,8 +2333,12 @@ def reconcile_dataset_geography(
                     prev_explicit_tract_by_hh[i] = explicit_tract_raw[i]
                 if explicit_zip_raw[i]:
                     prev_explicit_zip_by_hh[i] = explicit_zip_raw[i]
+                if explicit_zcta_raw[i]:
+                    prev_explicit_zcta_by_hh[i] = explicit_zcta_raw[i]
                 if explicit_zip3_raw[i]:
                     prev_explicit_zip3_by_hh[i] = explicit_zip3_raw[i]
+                if explicit_districts_raw[i]:
+                    prev_explicit_districts_by_hh[i] = dict(explicit_districts_raw[i])
                 continue
             prev_sf_before = prev_sf_by_hh[i]
             prev_mil_before = prev_mil_code_by_hh[i]
@@ -2056,7 +2347,7 @@ def reconcile_dataset_geography(
             prev_zip_before = prev_zip_by_hh[i]
             raw_cf = explicit_cf_raw[i]
             raw_place = explicit_place_raw[i]
-            raw_zip = explicit_zip_raw[i]
+            raw_zip = explicit_zip_raw[i] or explicit_zcta_raw[i]
             raw_zip3 = explicit_zip3_raw[i]
             cf_sf_inferred = (
                 int(raw_cf[:2])
@@ -2402,7 +2693,11 @@ def reconcile_dataset_geography(
         # carried valid blocks from an earlier year — or resolved a new block
         # after an explicit move away from the prior year's block — populate
         # block_geoid so Core never reads blank "" or a stale prior block.
-        if (bg_arr is not None and carried_any) or moved_resolved_any:
+        if (
+            (bg_arr is not None and carried_any)
+            or moved_resolved_any
+            or bool(dataset_year_geo_constraints.get(y_str))
+        ):
             simulation.set_input("block_geoid", p, np.array(effective_bg, dtype=str))
 
         # Detect compatible non-ZCTA postal ZIP codes (e.g. HUD SAFMR 66036)
@@ -2484,6 +2779,11 @@ def reconcile_dataset_geography(
     )
     simulation._explicit_move_slots = {
         k: set(v) for k, v in explicit_move_slots.items() if v
+    }
+    simulation._dataset_year_geo_constraints = {
+        k: {rk: dict(rv) for rk, rv in v.items() if rv}
+        for k, v in dataset_year_geo_constraints.items()
+        if v
     }
     simulation._inferred_cf_slots = {}
     if hasattr(simulation, "_record_county_input_types"):
@@ -3925,6 +4225,18 @@ def apply_post_init_geography_input(
         simulation._inferred_geo_slots = inferred_slots
         simulation._geo_barrier_slots = barrier_slots
         simulation._explicit_move_slots = explicit_move_slots
+        if edited_indices:
+            raw_ds_c = getattr(simulation, "_dataset_year_geo_constraints", None) or {}
+            if y_str in raw_ds_c:
+                ds_c_copy = {
+                    k: {rk: dict(rv) for rk, rv in v.items()}
+                    for k, v in raw_ds_c.items()
+                }
+                for idx in edited_indices:
+                    ds_c_copy[y_str].pop(idx, None)
+                if not ds_c_copy[y_str]:
+                    ds_c_copy.pop(y_str, None)
+                simulation._dataset_year_geo_constraints = ds_c_copy
         future_kp_sources = []
         for fut_var in (
             "block_geoid",
@@ -4099,6 +4411,35 @@ def apply_post_init_geography_input(
                     if is_bg_input and bg_fy_arr is not None and not cur_fy_bgs[idx]:
                         mixed_newly_barred.add(idx)
                 elif idx in inferred_in_fy:
+                    req_c = (
+                        (
+                            getattr(simulation, "_dataset_year_geo_constraints", None)
+                            or {}
+                        )
+                        .get(fy, {})
+                        .get(idx)
+                    )
+                    if req_c:
+                        cand_res = resolved_list[idx]
+                        cand_bg = cand_res.block_geoid
+                        conflict_req = False
+                        if cand_bg:
+                            try:
+                                resolve_block_geoid({"block_geoid": cand_bg, **req_c})
+                            except GeographyConflictError:
+                                conflict_req = True
+                        elif (
+                            set(req_c) == {"state_fips"}
+                            and cand_res.state_fips == req_c["state_fips"]
+                        ):
+                            conflict_req = False
+                        else:
+                            conflict_req = True
+                        if conflict_req:
+                            active_rows.discard(idx)
+                            stopped_cf_rows.add(idx)
+                            stopped_here.add(idx)
+                            continue
                     carry_rows.add(idx)
                 elif is_bg_input and bg_fy_arr is not None and bool(cur_fy_bgs[idx]):
                     # Explicit non-empty block anchor at fy stops carry for idx.
@@ -4735,6 +5076,9 @@ def _commit_staged_us_simulation(target, staging) -> None:
     target._inferred_geo_slots = getattr(staging, "_inferred_geo_slots", {})
     target._geo_barrier_slots = getattr(staging, "_geo_barrier_slots", {})
     target._explicit_move_slots = getattr(staging, "_explicit_move_slots", {})
+    target._dataset_year_geo_constraints = getattr(
+        staging, "_dataset_year_geo_constraints", {}
+    )
     target._inferred_cf_slots = getattr(staging, "_inferred_cf_slots", {})
     if getattr(staging, "_spm_provider_owner_id", None) == id(staging):
         target.tax_benefit_system = staging.tax_benefit_system

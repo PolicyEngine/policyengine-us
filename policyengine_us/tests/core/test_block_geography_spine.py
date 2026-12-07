@@ -4548,3 +4548,134 @@ def test_us_round37_regressions():
     )
     assert ms2.calculate("state_code_str", 2026).tolist() == ["TX"]
     assert float(ms2.calculate("state_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+
+
+def test_us_round38_regressions():
+    """Round 38 US regressions (#2-#4)."""
+    import numpy as np
+    import pandas as pd
+    from policyengine_us import Microsimulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+
+    def _year(y: int, n: int = 1, weights=None, **geo):
+        ids = list(range(1, n + 1))
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": ids}) for u in units}
+        frames["household"] = frames["household"].assign(
+            household_weight=weights if weights is not None else [1.0] * n, **geo
+        )
+        person = pd.DataFrame(
+            {
+                "person_id": ids,
+                "age": [35.0] * n,
+                "employment_income": [60_000.0] * n,
+                **{f"person_{u}_id": ids for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=y, person=person, **frames)
+
+    # 2. Nullable numeric tract_geoid column [36061005800.0, NaN] resolves row 0 to Manhattan ($1,715.49)
+    ms2 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, n=2, block_geoid=["481130005021008", "481130005021008"]),
+                _year(2026, n=2, tract_geoid=[36061005800.0, float("nan")]),
+            ]
+        )
+    )
+    assert ms2.calculate("state_code_str", 2026).tolist() == ["NY", "TX"]
+    assert float(ms2.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(
+        1_715.49, abs=5.0
+    )
+    assert float(ms2.calculate("nyc_income_tax", 2026).iloc[1]) == pytest.approx(0.0)
+
+    # 3a. Standalone NYC school_district="3620580" and congressional_district_geoid=3612 resolve NYC ($1,715.49)
+    for kw in (
+        {"school_district": ["3620580"]},
+        {"congressional_district_geoid": [3612]},
+    ):
+        ms3 = Microsimulation(dataset=_year(2026, **kw))
+        assert ms3.calculate("state_code_str", 2026).tolist() == ["NY"]
+        assert float(ms3.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(
+            1_715.49, abs=5.0
+        )
+
+    # 3b. NYC ZIP 10001 + Dallas ZCTA 75201 raises GeographyConflictError
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(dataset=_year(2026, zip_code=["10001"], zcta=["75201"]))
+
+    # 3c. Guam + Manhattan tract raises GeographyConflictError
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(
+            dataset=_year(2026, state_code=["GU"], tract_geoid=["36061005800"])
+        )
+
+    # 4. Historical 2025 block edit to Dallas does NOT overwrite explicit 2026 state_code="NY" ($2,643)
+    ms4 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, block_geoid=["360610058001000"], state_code=["NY"]),
+                _year(2026, state_code=["NY"]),
+            ]
+        )
+    )
+    ms4.set_input("block_geoid", 2025, np.array(["481130005021008"]))
+    assert ms4.calculate("state_code_str", 2025).tolist() == ["TX"]
+    assert ms4.calculate("state_code_str", 2026).tolist() == ["NY"]
+    assert float(ms4.calculate("state_income_tax", 2026).iloc[0]) == pytest.approx(
+        2_643.0, abs=10.0
+    )
+
+    # 4b. DataFrame export & reload preserves explicit 2026 state constraint across 2025 Dallas edit
+    ms4_src = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, block_geoid=["360610058001000"], state_code=["NY"]),
+                _year(2026, state_code=["NY"]),
+            ]
+        )
+    )
+    df4 = ms4_src.to_input_dataframe().copy()
+    for y_suf in ("2025", "2026"):
+        for id_col in (
+            "person_id",
+            "household_id",
+            "family_id",
+            "tax_unit_id",
+            "spm_unit_id",
+            "marital_unit_id",
+            "person_household_id",
+            "person_family_id",
+            "person_tax_unit_id",
+            "person_spm_unit_id",
+            "person_marital_unit_id",
+        ):
+            df4[f"{id_col}__{y_suf}"] = [1]
+    reloaded4 = Microsimulation(dataset=df4)
+    reloaded4.set_input("block_geoid", 2025, np.array(["481130005021008"]))
+    assert reloaded4.calculate("state_code_str", 2026).tolist() == ["NY"]
+    assert float(
+        reloaded4.calculate("state_income_tax", 2026).iloc[0]
+    ) == pytest.approx(2_643.0, abs=10.0)
+
+    # 4c. Subsampling remaps _dataset_year_geo_constraints cleanly
+    ms4_sub = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(
+                    2025,
+                    n=2,
+                    weights=[0.0, 1.0],
+                    block_geoid=["360610058001000", "360610058001000"],
+                    state_code=["NY", "NY"],
+                ),
+                _year(2026, n=2, weights=[0.0, 1.0], state_code=["NY", "NY"]),
+            ]
+        )
+    )
+    ms4_sub.subsample(1)
+    ms4_sub.set_input("block_geoid", 2025, np.array(["481130005021008"]))
+    assert ms4_sub.calculate("state_code_str", 2026).tolist() == ["NY"]
+    assert float(ms4_sub.calculate("state_income_tax", 2026).iloc[0]) == pytest.approx(
+        2_643.0, abs=10.0
+    )

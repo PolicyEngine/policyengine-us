@@ -1143,16 +1143,20 @@ class SPMSimulationMixin:
         pre_slots = getattr(self, "_inferred_geo_slots", None)
         pre_barriers = getattr(self, "_geo_barrier_slots", None)
         pre_explicit_moves = getattr(self, "_explicit_move_slots", None)
+        pre_ds_constraints = getattr(self, "_dataset_year_geo_constraints", None)
         saved_inferred_blocks = {}
         barrier_hh_ids = {}
         explicit_move_hh_ids = {}
+        ds_constraint_hh_ids = {}
         hh_id_holder = (
             self.get_holder("household_id")
-            if (pre_barriers or pre_explicit_moves)
+            if (pre_barriers or pre_explicit_moves or pre_ds_constraints)
             and "household_id" in self.tax_benefit_system.variables
             else None
         )
-        if (pre_barriers or pre_explicit_moves) and hh_id_holder is not None:
+        if (
+            pre_barriers or pre_explicit_moves or pre_ds_constraints
+        ) and hh_id_holder is not None:
             import numpy as np
 
             known_hh_ps = sorted(
@@ -1180,6 +1184,23 @@ class SPMSimulationMixin:
 
             barrier_hh_ids = _capture_slot_hh_ids(pre_barriers)
             explicit_move_hh_ids = _capture_slot_hh_ids(pre_explicit_moves)
+            for y_str, row_map in (pre_ds_constraints or {}).items():
+                if not row_map:
+                    continue
+                p_obj = periods_.period(y_str)
+                hh_arr = hh_id_holder.get_array(p_obj, self.branch_name)
+                if hh_arr is None and known_hh_ps:
+                    hh_arr = hh_id_holder.get_array(known_hh_ps[0], self.branch_name)
+                if hh_arr is None:
+                    continue
+                hh_list = np.asarray(hh_arr).tolist()
+                cap_y = {
+                    hh_list[i]: dict(c_dict)
+                    for i, c_dict in row_map.items()
+                    if 0 <= i < len(hh_list) and c_dict
+                }
+                if cap_y:
+                    ds_constraint_hh_ids[y_str] = cap_y
         bg_holder = (
             self.get_holder("block_geoid")
             if pre_slots and "block_geoid" in self.tax_benefit_system.variables
@@ -1224,11 +1245,14 @@ class SPMSimulationMixin:
                     self._geo_barrier_slots = pre_barriers
                 if pre_explicit_moves is not None:
                     self._explicit_move_slots = pre_explicit_moves
+                if pre_ds_constraints is not None:
+                    self._dataset_year_geo_constraints = pre_ds_constraints
                 raise
             remapped_barriers = {}
             remapped_explicit_moves = {}
+            remapped_ds_constraints = {}
             if (
-                barrier_hh_ids or explicit_move_hh_ids
+                barrier_hh_ids or explicit_move_hh_ids or ds_constraint_hh_ids
             ) and "household_id" in self.tax_benefit_system.variables:
                 import numpy as np
 
@@ -1259,9 +1283,31 @@ class SPMSimulationMixin:
 
                 remapped_barriers = _remap_slot_hh_ids(barrier_hh_ids)
                 remapped_explicit_moves = _remap_slot_hh_ids(explicit_move_hh_ids)
+                for y_str, cap_y in ds_constraint_hh_ids.items():
+                    p_obj = periods_.period(y_str)
+                    new_arr = new_hh_holder.get_array(p_obj, self.branch_name)
+                    if new_arr is None and new_hh_ps:
+                        new_arr = new_hh_holder.get_array(
+                            new_hh_ps[0], self.branch_name
+                        )
+                    if new_arr is None:
+                        continue
+                    new_map = {
+                        i: dict(cap_y[hid])
+                        for i, hid in enumerate(np.asarray(new_arr).tolist())
+                        if hid in cap_y
+                    }
+                    if new_map:
+                        remapped_ds_constraints[y_str] = new_map
             self._geo_barrier_slots = remapped_barriers
             self._explicit_move_slots = remapped_explicit_moves
-            if saved_inferred_blocks or remapped_barriers or remapped_explicit_moves:
+            self._dataset_year_geo_constraints = remapped_ds_constraints
+            if (
+                saved_inferred_blocks
+                or remapped_barriers
+                or remapped_explicit_moves
+                or remapped_ds_constraints
+            ):
                 from policyengine_us.tools.geography.block_resolver import (
                     reconcile_dataset_geography,
                 )
@@ -1270,6 +1316,7 @@ class SPMSimulationMixin:
                     self,
                     preserve_barriers=remapped_barriers,
                     preserve_explicit_moves=remapped_explicit_moves,
+                    preserve_dataset_constraints=remapped_ds_constraints,
                 )
                 reconciled_geo = True
         finally:
@@ -1308,6 +1355,12 @@ class SPMSimulationMixin:
                         getattr(self, "_explicit_move_slots", None) or {}
                     ).items()
                 }
+                baseline._dataset_year_geo_constraints = {
+                    k: {rk: dict(rv) for rk, rv in v.items()}
+                    for k, v in (
+                        getattr(self, "_dataset_year_geo_constraints", None) or {}
+                    ).items()
+                }
                 if getattr(self, "baseline", None) is not None:
                     self.baseline = baseline
             baseline.baseline = None
@@ -1338,7 +1391,10 @@ class SPMSimulationMixin:
         if include_computed_variables:
             return frame
         inferred_slots = getattr(self, "_inferred_geo_slots", None) or {}
-        if not inferred_slots or "household" not in self.populations:
+        ds_constraints = getattr(self, "_dataset_year_geo_constraints", None) or {}
+        if (
+            not inferred_slots and not ds_constraints
+        ) or "household" not in self.populations:
             return frame
         geo_prefixes = (
             "block_geoid__",
@@ -1357,39 +1413,67 @@ class SPMSimulationMixin:
                 and len(str(col).split("__", 1)[1]) >= 4
             }
         )
-        if len(geo_years) < 2:
-            return frame
-        earliest_geo_y = geo_years[0]
         hh_idx_per_person = self.populations["household"].members_entity_id
         hh_idx_list = hh_idx_per_person.tolist()
-        for col in list(frame.columns):
-            col_s = str(col)
-            if not any(col_s.startswith(pref) for pref in geo_prefixes):
-                continue
-            y_str = col_s.split("__", 1)[1][:4]
-            if y_str <= earliest_geo_y:
-                continue
-            inf_idxs = inferred_slots.get(y_str)
-            if not inf_idxs:
-                continue
-            if col_s.startswith("state_fips__"):
-                vals = frame[col].to_numpy().copy()
-                changed = False
-                for p_i, hh_i in enumerate(hh_idx_list):
-                    if hh_i in inf_idxs and vals[p_i] != 0:
-                        vals[p_i] = 0
-                        changed = True
-                if changed:
-                    frame[col] = vals
-            else:
-                vals = frame[col].to_numpy(dtype=object).copy()
-                changed = False
-                for p_i, hh_i in enumerate(hh_idx_list):
-                    if hh_i in inf_idxs and vals[p_i]:
-                        vals[p_i] = ""
-                        changed = True
-                if changed:
-                    frame[col] = vals
+        if len(geo_years) >= 2 and inferred_slots:
+            earliest_geo_y = geo_years[0]
+            for col in list(frame.columns):
+                col_s = str(col)
+                if not any(col_s.startswith(pref) for pref in geo_prefixes):
+                    continue
+                y_str = col_s.split("__", 1)[1][:4]
+                if y_str <= earliest_geo_y:
+                    continue
+                inf_idxs = inferred_slots.get(y_str)
+                if not inf_idxs:
+                    continue
+                if col_s.startswith("state_fips__"):
+                    vals = frame[col].to_numpy().copy()
+                    changed = False
+                    for p_i, hh_i in enumerate(hh_idx_list):
+                        if hh_i in inf_idxs and vals[p_i] != 0:
+                            vals[p_i] = 0
+                            changed = True
+                    if changed:
+                        frame[col] = vals
+                else:
+                    vals = frame[col].to_numpy(dtype=object).copy()
+                    changed = False
+                    for p_i, hh_i in enumerate(hh_idx_list):
+                        if hh_i in inf_idxs and vals[p_i]:
+                            vals[p_i] = ""
+                            changed = True
+                    if changed:
+                        frame[col] = vals
+        if ds_constraints:
+            import numpy as np
+
+            for y_str, row_map in sorted(ds_constraints.items()):
+                if not row_map:
+                    continue
+                c_vars = sorted({k for c_dict in row_map.values() for k in c_dict})
+                for c_var in c_vars:
+                    if c_var not in self.tax_benefit_system.variables:
+                        continue
+                    col_name = f"{c_var}__{y_str}"
+                    is_int_var = c_var in ("state_fips", "congressional_district_geoid")
+                    if col_name in frame.columns:
+                        vals = (
+                            frame[col_name].to_numpy().copy()
+                            if is_int_var
+                            else frame[col_name].to_numpy(dtype=object).copy()
+                        )
+                    else:
+                        vals = (
+                            np.zeros(len(frame), dtype=np.int64)
+                            if is_int_var
+                            else np.full(len(frame), "", dtype=object)
+                        )
+                    for p_i, hh_i in enumerate(hh_idx_list):
+                        row_c = row_map.get(hh_i)
+                        if row_c and c_var in row_c:
+                            vals[p_i] = row_c[c_var]
+                    frame[col_name] = vals
         return frame
 
     def set_input(self, variable_name, period, value):
