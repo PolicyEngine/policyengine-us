@@ -26,7 +26,7 @@ from policyengine_us.data.dataset_schema import (
 # calculations made in branches, and readers such as income_decile.
 _POPULATION_AGGREGATES = frozenset(
     (
-        "medicaid_slcsp_group_average_cost_index",
+        "medicaid_slcsp_relative_cost_index",
         "medicaid_slcsp_state_average_cost_index",
         "medicaid_slcsp_state_denominator",
         "household_income_decile",

@@ -6,10 +6,10 @@
         age: 75
         is_disabled: true
         is_in_medicaid_facility: true
-      senior_dual:
+      senior:
         age: 68
         is_disabled: true
-      ssdi_dual:
+      ssdi_disabled_adult:
         age: 45
         is_disabled: true
         social_security_disability: 18_000
@@ -35,9 +35,9 @@
       tu1:
         members: [ltss_resident]
       tu2:
-        members: [senior_dual]
+        members: [senior]
       tu3:
-        members: [ssdi_dual]
+        members: [ssdi_disabled_adult]
       tu4:
         members: [disabled_teen]
       tu5:
@@ -54,8 +54,8 @@
       household:
         members:
           - ltss_resident
-          - senior_dual
-          - ssdi_dual
+          - senior
+          - ssdi_disabled_adult
           - disabled_teen
           - blind_adult
           - healthy_child
@@ -67,10 +67,10 @@
   output:
     medicaid_cost_group:
       - LTSS
-      - MEDICARE_DUAL_NON_LTSS
-      - MEDICARE_DUAL_NON_LTSS
-      - DISABLED_NON_MEDICARE
-      - DISABLED_NON_MEDICARE
+      - AGED
+      - DISABLED
+      - DISABLED
+      - DISABLED
       - CHILD
       - ADULT_PARENT_OR_PREGNANT
       - ADULT_PARENT_OR_PREGNANT
@@ -114,5 +114,5 @@
     medicaid_cost_group:
       - ADULT_OTHER
       - ADULT_OTHER
-      - DISABLED_NON_MEDICARE
-      - DISABLED_NON_MEDICARE
+      - DISABLED
+      - DISABLED

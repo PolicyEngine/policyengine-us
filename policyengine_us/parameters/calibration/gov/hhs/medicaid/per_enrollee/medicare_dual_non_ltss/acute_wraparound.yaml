@@ -1,26 +1,30 @@
-description: National average annual Medicaid non-LTSS acute wraparound and Medicare cost-sharing spending (excluding Medicare premiums) per community non-LTSS Medicare-Medicaid dual enrollee.
+description: National average annual Medicaid non-LTSS acute wraparound and Medicare cost-sharing spending (excluding Medicare premiums) per community non-LTSS full-benefit Medicare-Medicaid dual enrollee.
 metadata:
   unit: currency-USD
   period: year
   label: Medicaid acute wraparound per community non-LTSS Medicare dual enrollee
   reference:
-  # Derived from MACPAC MACStats (Feb 2026), Exhibit 19 (FY 2023, Aged column,
-  # file page 64, sha256
-  # bcf8e0528d708aa2a9c89712ff06a34ea26d32bbca34d87363f86239e6c0be30) and the
-  # MedPAC-MACPAC Data Book (December 2025), Exhibit 29 (CY 2022, file
-  # page 64, sha256
-  # a76b1cdc5a92462d0965dc98613530e0c6ae0b4410a037a1d42f93c6f0161388):
-  # FFS inpatient/outpatient hospital ($693) + non-hospital acute ($1,048) +
-  # drugs ($109) + 15% non-LTSS share of managed care ($8,992 * 0.15 =
-  # $1,348.80) = $3,198.80 in FY 2023. Added to $1,839 Medicare premiums,
-  # total FY 2023 national non-LTSS Medicare dual wraparound is $5,037.80
-  # (cross-checked against MedPAC-MACPAC Exhibit 29 comprehensive MMC non-LTSS
-  # $3,460 + premiums and Exhibit 16 FFS acute-only $2,530 + premiums).
-  # Projected backward (2013-2022) and forward (2024-2100) in
-  # uprating_extensions.py via unwinding-bridged CMS NHE medical-cost growth.
-  - title: EXHIBIT 19. Medicaid Benefit Spending Per Full-Year Equivalent (FYE) Enrollee by Eligibility Group and Service Category, FY 2023 | MACPAC
-    href: https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=64
-  - title: Data Book - Beneficiaries Dually Eligible for Medicare and Medicaid (December 2025), Exhibit 29 | MedPAC and MACPAC
-    href: https://www.macpac.gov/wp-content/uploads/2026/10/Dec25_MedPAC_MACPAC_DualsDataBook-WEB508-FINAL.pdf#page=64
+  # Derived directly from MedPAC and MACPAC Data Book: Beneficiaries Dually
+  # Eligible for Medicare and Medicaid (December 2025), Exhibit 18 (FFS
+  # full-benefit duals, CY 2022, file page 43 / printed page 35) and Exhibit 29
+  # (comprehensive Medicaid managed care full-benefit duals, CY 2022, file page
+  # 64 / printed page 56), sha256
+  # a76b1cdc5a92462d0965dc98613530e0c6ae0b4410a037a1d42f93c6f0161388:
+  # - Exhibit 18 (FFS): 57% of 2.0M beneficiaries (1.140M) used no Medicaid
+  #   LTSS and accounted for 14% of $58.3B Medicaid spending ($8.162B, or
+  #   $7,159.65 per beneficiary, excluding Medicare premiums and admin).
+  # - Exhibit 29 (comprehensive MMC): 67% of 4.6M beneficiaries (3.082M) used
+  #   no Medicaid LTSS and accounted for 15% of $71.1B Medicaid spending
+  #   ($10.665B, or $3,460.42 per beneficiary, excluding Medicare premiums and
+  #   admin).
+  # Enrollment-weighted CY 2022 national non-LTSS acute wraparound across both
+  # full-benefit cohorts: ($8.162B + $10.665B) / (1.140M + 3.082M) =
+  # $18.827B / 4.222M = $4,459.2610..., rounded to $4,459.26.
+  # Projected backward (2013-2021) and forward (2023-2100) in
+  # uprating_extensions.py via unwinding-bridged CMS NHE medical-cost growth
+  # (yielding $4,749.51 in FY 2023, which added to $1,839 Medicare premiums
+  # gives $6,588.51 total FY 2023 national non-LTSS Medicare dual wraparound).
+  - title: "Data Book - Beneficiaries Dually Eligible for Medicare and Medicaid (December 2025), Exhibits 18 and 29 | MedPAC and MACPAC #page 43,64"
+    href: https://www.macpac.gov/wp-content/uploads/2026/10/Dec25_MedPAC_MACPAC_DualsDataBook-WEB508-FINAL.pdf#page=43
 values:
-  2023-01-01: 3_198.80
+  2022-01-01: 4_459.26

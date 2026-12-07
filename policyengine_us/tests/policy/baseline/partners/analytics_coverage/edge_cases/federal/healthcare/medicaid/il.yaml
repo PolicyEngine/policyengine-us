@@ -5,7 +5,8 @@
 # - At 65 the adult category ends and IL's optional senior pathway takes
 #   over (income limit 1.00 FPL with a $25/month disregard; asset limit
 #   $17,500 since 2024 vs $2,000 in most states).
-# IL Medicaid per capita (2026): FY2024 ($32,546,202,125 / 3,630,553 = $8,964.53) x CMS NHE 1.1202027920 = $10,042.09.
+# IL Medicaid 2026 anchors (MACPAC FY 2023 Exhibit 22 / MedPAC-MACPAC uprated via bridged CMS NHE 1.18889012):
+# ADULT_OTHER = $9,637.95; community non-LTSS Medicare dual wraparound = $7,540.14.
 - name: medicaid_adult_age_64_last_adult_age_expansion (il)
   period: 2026
   absolute_error_margin: 0.1
@@ -55,7 +56,7 @@
         # Expansion state at the adult age upper boundary: age 64 is the
         # last age inside the 19-64 adult range, and 22,000 / 15,960 =
         # 1.378 FPL < 1.38 (the identical household is ineligible in the
-        # TX baseline). Single enrollee: medicaid = IL per capita 10,042.09.
+        # TX baseline). Single enrollee: medicaid = 2026 IL ADULT_OTHER anchor 9,637.95.
         medicaid: 9_637.95
         is_medicaid_eligible: true
         medicaid_category: 4  # ADULT
@@ -122,8 +123,8 @@
         # (22,000 - 300 IL disregard - 780 earned-income exclusion) / 2 =
         # 10,460 < 15,960 (IL 1.00 FPL limit), and $5,000 resources pass
         # IL's $17,500 asset limit (they would fail TX's $2,000).
-        # Single enrollee: medicaid = IL per capita 10,042.09.
-        medicaid: 5_792.14
+        # Community non-LTSS Medicare dual wraparound: medicaid = 7,540.14.
+        medicaid: 7_540.14
         is_medicaid_eligible: true
         medicaid_category: 8  # SENIOR_OR_DISABLED
         chip: 0.0

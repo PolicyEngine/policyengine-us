@@ -4,7 +4,8 @@
 #   elsewhere; infant/age_range/in_ca.yaml) with a 2.66 FPL limit.
 # - CA keeps a high senior/disabled asset limit in 2026 ($130,000 vs $2,000
 #   in most states) and a 1.38 FPL income limit for the optional pathway.
-# CA Medicaid per capita (2026): FY2024 ($150,413,664,949 / 13,836,944 = $10,870.44) x CMS NHE 1.1202027920 = $12,177.10.
+# CA Medicaid 2026 anchors (MACPAC FY 2023 Exhibit 22 / MedPAC-MACPAC uprated via bridged CMS NHE 1.18889012):
+# CHILD = $4,395.45; community non-LTSS Medicare dual wraparound = $7,361.51.
 - name: medicaid_ca_infant_age_1_extended_age_range (ca)
   period: 2026
   absolute_error_margin: 0.1
@@ -106,8 +107,7 @@
         msp_eligible: false
         # CA-only INFANT at age 1: 2.01 FPL < CA infant limit 2.66 with the
         # extended age < 2 range (in TX this age/income would be over the
-        # 1.49 young child limit). 12,177.10 x (child SLCSP index 275.00 /
-        # household avg 381.645) = 8,774.39.
+        # 1.49 young child limit). Valuation = 2026 CA CHILD anchor $4,395.45.
         medicaid: 4_395.45
         is_medicaid_eligible: true
         medicaid_category: 0  # INFANT
@@ -173,9 +173,9 @@
         msp_eligible: true
         # CA-only optional senior/disabled pathway: $50,000 resources are
         # under CA's $130,000 2026 asset limit (vs $2,000 in most states)
-        # and income is under CA's 1.38 FPL limit. Single enrollee:
-        # medicaid = CA per capita 12,177.10.
-        medicaid: 5_671.84
+        # and income is under CA's 1.38 FPL limit. Community non-LTSS
+        # Medicare dual wraparound = 7,361.51.
+        medicaid: 7_361.51
         is_medicaid_eligible: true
         medicaid_category: 8  # SENIOR_OR_DISABLED
         chip: 0.0

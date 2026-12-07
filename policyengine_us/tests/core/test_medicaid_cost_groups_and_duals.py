@@ -6,48 +6,61 @@ isolation):
 
 - Exact transcription and completeness of MACPAC MACStats FY 2023 Exhibit 22
   full-benefit FYE per-enrollee tables across all 51 jurisdictions plus national
-  benchmarks, and MedPAC-MACPAC non-institutional / non-LTSS dual / institutional
-  LTSS parameters.
+  benchmarks (child, other_adult, new_adult, disabled, aged, total), and
+  MedPAC-MACPAC non-institutional / non-LTSS dual / institutional LTSS parameters.
 - Backward (2013-2022) and forward (2024-2100) projection of
   ``calibration.gov.hhs.medicaid.per_enrollee`` in ``extend_medicaid_per_enrollee``,
-  preserving authored/mid-year overrides and atomic validation guards.
-- Policy-invariance (#8497): reclassifying an already-enrolled disabled adult
-  across legal Medicaid pathways (e.g., ``ADULT`` -> ``SSI_RECIPIENT`` via an
-  SSI asset-limit reform) changes ``medicaid_cost`` by exactly $0.00.
+  preserving authored/mid-year overrides, custom projection horizons without
+  out-of-range writes or None gaps, and atomic validation guards.
+- Policy-invariance (#8497):
+  - Reclassifying an already-enrolled disabled adult across legal Medicaid
+    pathways (``ADULT`` -> ``SSI_RECIPIENT`` via an SSI asset-limit reform)
+    changes ``medicaid_cost`` by exactly $0.00.
+  - Reforming IRS dependent age limits (``gov.irs.dependent.ineligible_age``)
+    leaves ``medicaid_cost_group`` and ``medicaid_cost`` unchanged ($0.00).
+  - Reforming Medicare eligibility age leaves ``medicaid_cost_group`` strictly
+    unchanged (``AGED``) while properly switching ``medicaid_cost_if_enrolled``
+    between secondary Medicare wraparound and primary-payer aged Medicaid under
+    42 U.S.C. 1396a(a)(25).
 - Eligibility-group & dual differentiation (#10778): children, parents/pregnant
-  adults, childless adults, non-Medicare disabled enrollees (including a 17-year-old
-  SSI child), community non-LTSS Medicare duals (65+ and <65 24-month SSDI), and
-  institutional LTSS residents receive distinct primary-source-grounded costs.
+  adults, childless adults, aged without Medicare, non-Medicare disabled
+  enrollees (including a 17-year-old SSI child), community non-LTSS Medicare
+  duals (65+ and <65 24-month SSDI), and institutional LTSS residents receive
+  distinct primary-source-grounded costs.
 - Non-expansion states (all 11 FY 2023 non-expansion states plus suppressed VT):
   ``ADULT_OTHER`` produces strictly positive, state-price-adjusted adult costs
   with zero NaN / divide-by-zero failures.
 - Household isolation (#10835): adding household members or separate households
   leaves every individual's ``medicaid_cost_if_enrolled`` unchanged.
 - Dataset mode (#8669): within-cell SLCSP allocation recovers each
-  ``(state, medicaid_cost_group)`` anchor, reform-branch eligibility expansion
-  freezes baseline cell averages so existing enrollees' costs never shrink, and
-  stored ``medicaid_slcsp_group_average_cost_index`` makes costs invariant to
-  arbitrary ``person_weight`` reweighting.
+  ``(state, valuation cell)`` anchor exactly (including with zero-index
+  enrollees), reform-branch eligibility expansion freezes both numerator and
+  denominator (including NY/VT family-tier shares), and storing
+  ``medicaid_slcsp_relative_cost_index`` makes ``medicaid_cost`` strictly
+  linear in weights and exact under ``calculate_chunked``.
 
 Why Python: exercises multi-branch reforms, ``is_over_dataset`` population
-aggregation, stored-input weight-reweighting linearity, atomic parameter
-extension guards on minimal trees, and exhaustive 51-state parameter integrity
-that single-household YAML tests cannot represent.
+aggregation, ``calculate_chunked``, stored-input weight-reweighting linearity,
+atomic parameter extension guards on minimal trees, and exhaustive 51-state
+parameter integrity that single-household YAML tests cannot represent.
 """
 
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 import yaml
 from policyengine_core.parameters import ParameterNode
 from policyengine_core.reforms import Reform
 
-from policyengine_us import Simulation
+from policyengine_us import Microsimulation, Simulation
+from policyengine_us.data.dataset_schema import US_ENTITIES, USSingleYearDataset
 from policyengine_us.parameters.uprating_extensions import (
     extend_medicaid_per_enrollee,
 )
 from policyengine_us.system import system
+from policyengine_us.tools.calculate_chunked import calculate_chunked
 from policyengine_us.variables.gov.hhs.medicaid.costs.state_aggregate_helpers import (
     sum_by_state_and_group,
 )
@@ -141,7 +154,7 @@ def _independent_factor_from_2023(year: int) -> float:
 
 
 def test_per_enrollee_state_tables_cover_all_51_jurisdictions():
-    for table in ("child", "other_adult", "new_adult", "disabled", "total"):
+    for table in ("child", "other_adult", "new_adult", "disabled", "aged", "total"):
         raw = yaml.safe_load((PER_ENROLLEE_DIR / f"{table}.yaml").read_text())
         states = {k for k in raw if len(k) == 2 and k.isupper()}
         assert states == ALL_51_JURISDICTIONS, table
@@ -163,29 +176,42 @@ def test_primary_source_fy2023_benchmarks_match_macpac_and_medpac():
     assert PER_ENROLLEE.national.other_adult("2023-01-01") == pytest.approx(6_816.81)
     assert PER_ENROLLEE.national.new_adult("2023-01-01") == pytest.approx(8_098.65)
     assert PER_ENROLLEE.national.disabled("2023-01-01") == pytest.approx(30_435.65)
+    assert PER_ENROLLEE.national.aged("2023-01-01") == pytest.approx(26_484.00)
     assert PER_ENROLLEE.national.total("2023-01-01") == pytest.approx(9_859.23)
 
     # New Jersey Exhibit 22 anchors cited in #10778.
     assert PER_ENROLLEE.child.NJ("2023-01-01") == pytest.approx(4_203.07)
     assert PER_ENROLLEE.disabled.NJ("2023-01-01") == pytest.approx(38_687.91)
+    assert PER_ENROLLEE.aged.NJ("2023-01-01") == pytest.approx(28_649.62)
 
-    # MedPAC-MACPAC Dec 2025 Exhibit 16 non-institutional disabled factor
-    # (1 - 0.11) / (1 - 0.04) = 0.927083..., stored as 0.9271.
+    # MedPAC-MACPAC Dec 2025 Exhibits 16 & 17 non-institutional shares:
+    # Disabled (Exhibit 16): 1 - 0.11 = 0.89; Aged (Exhibit 17): 1 - 0.48 = 0.52.
     assert PER_ENROLLEE.disabled_non_institutional_factor(
         "2023-01-01"
-    ) == pytest.approx(0.9271)
+    ) == pytest.approx(0.89)
     assert PER_ENROLLEE.disabled_non_institutional_factor(
         "2034-01-01"
-    ) == pytest.approx(0.9271)
+    ) == pytest.approx(0.89)
+    assert PER_ENROLLEE.aged_non_institutional_factor("2023-01-01") == pytest.approx(
+        0.52
+    )
+    assert PER_ENROLLEE.aged_non_institutional_factor("2034-01-01") == pytest.approx(
+        0.52
+    )
 
-    # MACStats Exhibit 19 + MedPAC-MACPAC Exhibit 29 non-LTSS Medicare dual
-    # wraparound: $1,839 Medicare premiums + $3,198.80 acute wraparound = $5,037.80.
+    # MACStats Exhibit 19 ($1,839 FY 2023 Medicare premiums) + MedPAC-MACPAC
+    # Exhibits 18 & 29 enrollment-weighted CY 2022 non-LTSS dual acute wraparound
+    # ($18.827B / 4.222M = $4,459.26).
     assert PER_ENROLLEE.medicare_dual_non_ltss.medicare_premiums(
         "2023-01-01"
     ) == pytest.approx(1_839.0)
     assert PER_ENROLLEE.medicare_dual_non_ltss.acute_wraparound(
+        "2022-01-01"
+    ) == pytest.approx(4_459.26)
+    expected_2023_acute = 4_459.26 * (14_580.0 / 13_689.0)
+    assert PER_ENROLLEE.medicare_dual_non_ltss.acute_wraparound(
         "2023-01-01"
-    ) == pytest.approx(3_198.80)
+    ) == pytest.approx(expected_2023_acute, rel=1e-6)
     assert PER_ENROLLEE.institutional_ltss("2023-01-01") == pytest.approx(61_030.0)
 
 
@@ -197,15 +223,19 @@ def test_per_enrollee_parameters_follow_bridged_nhe_path_across_all_years(year):
     assert PER_ENROLLEE.child.NJ(f"{year}-01-01") == pytest.approx(
         4_203.07 * factor, rel=1e-6
     )
+    assert PER_ENROLLEE.aged.TX(f"{year}-01-01") == pytest.approx(
+        24_874.14 * factor, rel=1e-6
+    )
     assert PER_ENROLLEE.national.new_adult(f"{year}-01-01") == pytest.approx(
         8_098.65 * factor, rel=1e-6
     )
     assert PER_ENROLLEE.medicare_dual_non_ltss.medicare_premiums(
         f"{year}-01-01"
     ) == pytest.approx(1_839.0 * factor, rel=1e-6)
+    expected_2023_acute = 4_459.26 * (14_580.0 / 13_689.0)
     assert PER_ENROLLEE.medicare_dual_non_ltss.acute_wraparound(
         f"{year}-01-01"
-    ) == pytest.approx(3_198.80 * factor, rel=1e-6)
+    ) == pytest.approx(expected_2023_acute * factor, rel=1e-6)
     assert PER_ENROLLEE.institutional_ltss(f"{year}-01-01") == pytest.approx(
         61_030.0 * factor, rel=1e-6
     )
@@ -213,7 +243,7 @@ def test_per_enrollee_parameters_follow_bridged_nhe_path_across_all_years(year):
     assert PER_ENROLLEE.new_adult.TX(f"{year}-01-01") == 0.0
 
 
-# --- 2. Issue #8497: Policy-pathway invariance ---
+# --- 2. Issue #8497: Policy-pathway & tax-parameter invariance ---
 
 
 def test_pathway_reclassification_from_adult_to_ssi_changes_cost_by_zero():
@@ -232,9 +262,6 @@ def test_pathway_reclassification_from_adult_to_ssi_changes_cost_by_zero():
         },
         "households": {"household": {"members": ["adult"], "state_code": {2026: "NC"}}},
     }
-    # Reform raises the single SSI resource limit from $2,000 to $10,000,
-    # moving this adult into SSI_RECIPIENT Medicaid while keeping enrollment
-    # and traits identical.
     reform = Reform.from_dict(
         {
             "gov.ssa.ssi.eligibility.resources.limit.individual": {
@@ -255,11 +282,11 @@ def test_pathway_reclassification_from_adult_to_ssi_changes_cost_by_zero():
 
     assert (
         str(baseline.calculate("medicaid_cost_group", 2026, decode_enums=True)[0])
-        == "DISABLED_NON_MEDICARE"
+        == "DISABLED"
     )
     assert (
         str(reformed.calculate("medicaid_cost_group", 2026, decode_enums=True)[0])
-        == "DISABLED_NON_MEDICARE"
+        == "DISABLED"
     )
     base_cost = float(baseline.calculate("medicaid_cost", 2026)[0])
     ref_cost = float(reformed.calculate("medicaid_cost", 2026)[0])
@@ -267,17 +294,114 @@ def test_pathway_reclassification_from_adult_to_ssi_changes_cost_by_zero():
     assert ref_cost - base_cost == pytest.approx(0.0, abs=1e-6)
 
 
+def test_irs_dependent_age_reform_leaves_cost_group_and_cost_unchanged():
+    """Lowering the IRS dependent non-student age limit from 19 to 18 must NOT
+    flip a caretaker adult with an 18-year-old minor out of ADULT_PARENT_OR_PREGNANT."""
+    situation = {
+        "people": {
+            "adult": {
+                "age": {2026: 40},
+                "is_medicaid_eligible": {2026: True},
+            },
+            "teen_18": {
+                "age": {2026: 18},
+                "is_medicaid_eligible": {2026: True},
+            },
+        },
+        "tax_units": {"tu": {"members": ["adult", "teen_18"]}},
+        "families": {"f": {"members": ["adult", "teen_18"]}},
+        "spm_units": {"s": {"members": ["adult", "teen_18"]}},
+        "households": {
+            "h": {"members": ["adult", "teen_18"], "state_code": {2026: "NY"}}
+        },
+    }
+    reform = Reform.from_dict(
+        {"gov.irs.dependent.ineligible_age.non_student": {"2026-01-01.2026-12-31": 18}},
+        country_id="us",
+    )
+    baseline = Simulation(situation=situation)
+    reformed = Simulation(situation=situation, reform=reform)
+
+    # Confirm the IRS reform actually altered inferred tax-unit roles while
+    # medicaid_cost_group and medicaid_cost stayed strictly invariant.
+    assert baseline.calculate("is_tax_unit_dependent", 2026)[1]
+    assert not reformed.calculate("is_tax_unit_dependent", 2026)[1]
+
+    base_groups = [
+        str(g)
+        for g in baseline.calculate("medicaid_cost_group", 2026, decode_enums=True)
+    ]
+    ref_groups = [
+        str(g)
+        for g in reformed.calculate("medicaid_cost_group", 2026, decode_enums=True)
+    ]
+    assert base_groups == ["ADULT_PARENT_OR_PREGNANT", "CHILD"]
+    assert ref_groups == base_groups
+
+    base_cost = baseline.calculate("medicaid_cost", 2026)
+    ref_cost = reformed.calculate("medicaid_cost", 2026)
+    np.testing.assert_allclose(ref_cost, base_cost, rtol=0, atol=1e-6)
+
+
+def test_medicare_eligibility_reform_preserves_cost_group_and_switches_payer():
+    """Raising Medicare eligibility age keeps medicaid_cost_group strictly
+    invariant (AGED) while switching Medicaid from secondary Medicare wraparound
+    to primary-payer aged coverage under 42 U.S.C. 1396a(a)(25)."""
+    situation = {
+        "people": {
+            "senior_65": {
+                "age": {2026: 65},
+                "is_medicaid_eligible": {2026: True},
+            }
+        },
+        "households": {"h": {"members": ["senior_65"], "state_code": {2026: "TX"}}},
+    }
+    reform = Reform.from_dict(
+        {"gov.hhs.medicare.eligibility.min_age": {"2026-01-01.2026-12-31": 67}},
+        country_id="us",
+    )
+    baseline = Simulation(situation=situation)
+    reformed = Simulation(situation=situation, reform=reform)
+
+    assert (
+        str(baseline.calculate("medicaid_cost_group", 2026, decode_enums=True)[0])
+        == "AGED"
+    )
+    assert (
+        str(reformed.calculate("medicaid_cost_group", 2026, decode_enums=True)[0])
+        == "AGED"
+    )
+    assert baseline.calculate("medicare_enrolled", 2026)[0]
+    assert not reformed.calculate("medicare_enrolled", 2026)[0]
+
+    base_cost = float(baseline.calculate("medicaid_cost", 2026)[0])
+    ref_cost = float(reformed.calculate("medicaid_cost", 2026)[0])
+    expected_dual = PER_ENROLLEE.medicare_dual_non_ltss.medicare_premiums(
+        "2026-01-01"
+    ) + PER_ENROLLEE.medicare_dual_non_ltss.acute_wraparound("2026-01-01") * (
+        PER_ENROLLEE.total.TX("2026-01-01") / PER_ENROLLEE.national.total("2026-01-01")
+    )
+    expected_aged_primary = PER_ENROLLEE.aged.TX(
+        "2026-01-01"
+    ) * PER_ENROLLEE.aged_non_institutional_factor("2026-01-01")
+    assert base_cost == pytest.approx(expected_dual, rel=1e-6)
+    assert ref_cost == pytest.approx(expected_aged_primary, rel=1e-6)
+    assert ref_cost > base_cost
+
+
 # --- 3. Issue #10778: Eligibility-group & non-LTSS Medicare dual differentiation ---
 
 
 def test_group_and_non_ltss_dual_differentiation_in_nj():
     """Issue #10778: child, parent, childless adult, disabled 17yo SSI child,
-    community non-LTSS Medicare duals (65+ and <65 SSDI), and LTSS resident."""
+    aged without Medicare, community non-LTSS Medicare duals (65+ and <65 SSDI),
+    and institutional LTSS resident."""
     names = [
         "child_10",
         "disabled_17_ssi",
         "parent_35",
         "adult_40",
+        "aged_non_medicare_70",
         "senior_dual_70",
         "ssdi_dual_45",
         "ltss_80",
@@ -292,6 +416,12 @@ def test_group_and_non_ltss_dual_differentiation_in_nj():
                 },
                 "parent_35": {"age": {2023: 35}, "is_parent": {2023: True}},
                 "adult_40": {"age": {2023: 40}},
+                "aged_non_medicare_70": {
+                    "age": {2023: 70},
+                    "immigration_status_str": {2023: "LEGAL_PERMANENT_RESIDENT"},
+                    "years_since_us_entry": {2023: 2},
+                    "medicare_quarters_of_coverage": {2023: 0},
+                },
                 "senior_dual_70": {"age": {2023: 70}},
                 "ssdi_dual_45": {
                     "age": {2023: 45},
@@ -317,25 +447,28 @@ def test_group_and_non_ltss_dual_differentiation_in_nj():
 
     assert groups == [
         "CHILD",
-        "DISABLED_NON_MEDICARE",
+        "DISABLED",
         "ADULT_PARENT_OR_PREGNANT",
         "ADULT_OTHER",
-        "MEDICARE_DUAL_NON_LTSS",
-        "MEDICARE_DUAL_NON_LTSS",
+        "AGED",
+        "AGED",
+        "DISABLED",
         "LTSS",
     ]
     # NJ FY 2023 primary-source bounds & exact differentiation.
-    assert 4_000 < costs[0] < 4_500  # NJ child ($4,203.07)
-    assert costs[1] == pytest.approx(
-        38_687.91 * 0.9271, rel=1e-5
-    )  # NJ disabled non-inst
-    assert 6_500 < costs[2] < 8_000  # NJ parent ($7,350.98)
-    assert 6_500 < costs[3] < 8_000  # NJ expansion adult ($7,248.30)
-    # Community non-LTSS Medicare duals (~$5,287 in FY 2023 NJ, NOT $15k-$25k!)
-    assert 3_500 < costs[4] < 5_600
-    assert costs[5] == pytest.approx(costs[4], rel=1e-6)
+    assert costs[0] == pytest.approx(4_203.07, rel=1e-5)  # NJ child
+    assert costs[1] == pytest.approx(38_687.91 * 0.89, rel=1e-5)  # NJ disabled non-inst
+    assert costs[2] == pytest.approx(7_350.98, rel=1e-5)  # NJ parent
+    assert costs[3] == pytest.approx(7_248.30, rel=1e-5)  # NJ expansion adult
+    assert costs[4] == pytest.approx(28_649.62 * 0.52, rel=1e-5)  # NJ aged non-Medicare
+    # Community non-LTSS Medicare duals (~$6,959 in FY 2023 NJ, NOT $20k-$28k!).
+    expected_nj_dual = 1_839.0 + (4_459.26 * (14_580.0 / 13_689.0)) * (
+        10_627.53 / 9_859.23
+    )
+    assert costs[5] == pytest.approx(expected_nj_dual, rel=1e-5)
+    assert costs[6] == pytest.approx(costs[5], rel=1e-6)
     # Institutional LTSS resident gets institutional rate (~$65.8k in FY 2023 NJ).
-    assert costs[6] > 60_000
+    assert costs[7] > 60_000
 
 
 # --- 4. Non-expansion states & Vermont fallback ---
@@ -349,17 +482,30 @@ def test_non_expansion_states_and_vermont_produce_valid_positive_adult_costs(sta
                 "child": {"age": {2026: 10}},
                 "adult": {"age": {2026: 40}},
                 "disabled": {"age": {2026: 40}, "is_disabled": {2026: True}},
+                "aged_non_medicare": {
+                    "age": {2026: 70},
+                    "immigration_status_str": {2026: "LEGAL_PERMANENT_RESIDENT"},
+                    "years_since_us_entry": {2026: 2},
+                    "medicare_quarters_of_coverage": {2026: 0},
+                },
                 "dual": {"age": {2026: 70}},
             },
             "tax_units": {
                 "tu1": {"members": ["child"]},
                 "tu2": {"members": ["adult"]},
                 "tu3": {"members": ["disabled"]},
-                "tu4": {"members": ["dual"]},
+                "tu4": {"members": ["aged_non_medicare"]},
+                "tu5": {"members": ["dual"]},
             },
             "households": {
                 "h": {
-                    "members": ["child", "adult", "disabled", "dual"],
+                    "members": [
+                        "child",
+                        "adult",
+                        "disabled",
+                        "aged_non_medicare",
+                        "dual",
+                    ],
                     "state_code": {2026: state},
                 }
             },
@@ -431,10 +577,10 @@ def test_household_isolation_lone_vs_multi_member_and_multi_household():
     assert float(combined_costs[2]) == pytest.approx(c_adult_lone, rel=1e-6)
 
 
-# --- 6. Issue #8669: Dataset mode, reform freezing, & stored-input weight linearity ---
+# --- 6. Issue #8669: Dataset mode, NY/VT freezing, zero-index & chunking ---
 
 
-def test_dataset_mode_reform_expansion_freezes_baseline_group_averages():
+def test_dataset_mode_reform_expansion_freezes_baseline_relative_index():
     """Expanding Medicaid eligibility on a reform branch must NOT shrink existing
     enrollees' per-person Medicaid cost."""
     situation = {
@@ -485,54 +631,181 @@ def test_dataset_mode_reform_expansion_freezes_baseline_group_averages():
     reformed.baseline.is_over_dataset = True
 
     base_costs = reformed.baseline.calculate("medicaid_cost", 2026)
-    # Expand Medicaid enrollment to the older (SLCSP=300) adult on the reform branch.
     reformed.set_input("medicaid_enrolled", 2026, [True, True])
     ref_costs = reformed.calculate("medicaid_cost", 2026)
 
-    # Baseline enrollee keeps exact same Medicaid cost; newly enrolled older adult
-    # receives 3x the baseline enrollee's cost (frozen baseline mean = 100).
     assert float(ref_costs[0]) == pytest.approx(float(base_costs[0]), rel=1e-6)
     assert float(ref_costs[1]) == pytest.approx(float(base_costs[0]) * 3.0, rel=1e-6)
 
 
-def test_stored_group_average_index_preserves_populace_weight_linearity():
-    """Issue #8669: storing medicaid_slcsp_group_average_cost_index on a dataset
-    keeps per-person medicaid_cost_if_enrolled invariant when person_weight is
-    reweighted."""
+@pytest.mark.parametrize("state", ["NY", "VT"])
+def test_ny_and_vt_enrollment_reform_freezes_family_tier_numerator(state):
+    """In NY and VT, medicaid_slcsp_family_tier_person_share depends on
+    medicaid_enrolled count in the tax unit. Freezing medicaid_slcsp_relative_cost_index
+    on reform branches keeps an already-enrolled parent's cost invariant and gives
+    a newly enrolled empty-cell child an exact 1.0x relative index."""
     situation = {
         "people": {
-            "p1": {
-                "age": {2026: 30},
-                "medicaid_slcsp_cost_index": {2026: 100.0},
-                "medicaid_enrolled": {2026: True},
+            "parent": {
+                "age": {2026: 35},
+                "is_medicaid_eligible": {2026: True},
             },
-            "p2": {
-                "age": {2026: 55},
-                "medicaid_slcsp_cost_index": {2026: 250.0},
-                "medicaid_enrolled": {2026: True},
+            "child": {
+                "age": {2026: 8},
+                "is_medicaid_eligible": {2026: False},
             },
         },
-        "tax_units": {"tu1": {"members": ["p1"]}, "tu2": {"members": ["p2"]}},
-        "families": {"f1": {"members": ["p1"]}, "f2": {"members": ["p2"]}},
-        "spm_units": {"s1": {"members": ["p1"]}, "s2": {"members": ["p2"]}},
+        "tax_units": {"tu": {"members": ["parent", "child"]}},
+        "families": {"f": {"members": ["parent", "child"]}},
+        "spm_units": {"s": {"members": ["parent", "child"]}},
         "households": {
-            "h1": {"members": ["p1"], "state_code": {2026: "CA"}},
-            "h2": {"members": ["p2"], "state_code": {2026: "CA"}},
+            "h": {
+                "members": ["parent", "child"],
+                "state_code": {2026: state},
+                "household_weight": {2026: 1_000.0},
+            }
+        },
+    }
+
+    class NoOpReform(Reform):
+        def apply(self):
+            pass
+
+    reformed = Simulation(situation=situation, reform=NoOpReform)
+    reformed.is_over_dataset = True
+    reformed.baseline.is_over_dataset = True
+
+    base_parent_cost = float(reformed.baseline.calculate("medicaid_cost", 2026)[0])
+    reformed.set_input("medicaid_enrolled", 2026, [True, True])
+    ref_rel = reformed.calculate("medicaid_slcsp_relative_cost_index", 2026)
+    ref_costs = reformed.calculate("medicaid_cost", 2026)
+
+    np.testing.assert_allclose(ref_rel, [1.0, 1.0], rtol=1e-6)
+    assert float(ref_costs[0]) == pytest.approx(base_parent_cost, rel=1e-6)
+    # Child cell had zero baseline enrollees, so newly enrolled child gets 1.0x anchor.
+    p = PER_ENROLLEE
+    state_child = getattr(p.child, state)("2026-01-01")
+    expected_child = (
+        state_child
+        if state_child > 0
+        else p.national.child("2026-01-01")
+        * (getattr(p.total, state)("2026-01-01") / p.national.total("2026-01-01"))
+    )
+    assert float(ref_costs[1]) == pytest.approx(expected_child, rel=1e-6)
+
+
+@pytest.mark.parametrize(
+    "indices,expected_rel",
+    [
+        ([0.0, 100.0], [1.0, 1.0]),
+        ([0.0, 100.0, 300.0], [1.0, 0.5, 1.5]),
+        ([0.0, 0.0], [1.0, 1.0]),
+    ],
+)
+def test_zero_slcsp_index_recovers_exact_anchor_and_preserves_weight_linearity(
+    indices, expected_rel
+):
+    """Zero-index enrollees receive relative index 1.0 and are excluded from the
+    positive-index cell mean so weighted mean cost equals the exact anchor. When
+    medicaid_slcsp_relative_cost_index is stored, reweighting peers changes
+    missing-index enrollees' costs by $0.00 (#8669)."""
+    n = len(indices)
+    names = [f"p{i}" for i in range(n)]
+    situation = {
+        "people": {
+            name: {
+                "age": {2026: 35},
+                "medicaid_slcsp_cost_index": {2026: idx},
+                "medicaid_enrolled": {2026: True},
+            }
+            for name, idx in zip(names, indices)
+        },
+        "tax_units": {f"tu{i}": {"members": [name]} for i, name in enumerate(names)},
+        "families": {f"f{i}": {"members": [name]} for i, name in enumerate(names)},
+        "spm_units": {f"s{i}": {"members": [name]} for i, name in enumerate(names)},
+        "households": {
+            f"h{i}": {"members": [name], "state_code": {2026: "CA"}}
+            for i, name in enumerate(names)
         },
     }
     sim_a = Simulation(situation=situation)
     sim_a.is_over_dataset = True
-    sim_a.set_input("person_weight", 2026, [1_000.0, 1_000.0])
-    stored_avg = sim_a.calculate("medicaid_slcsp_group_average_cost_index", 2026)
+    sim_a.set_input("person_weight", 2026, [1_000.0] * n)
+    stored_rel = sim_a.calculate("medicaid_slcsp_relative_cost_index", 2026)
     costs_a = sim_a.calculate("medicaid_cost_if_enrolled", 2026)
 
+    np.testing.assert_allclose(stored_rel, expected_rel, rtol=1e-6)
+    # Weighted mean across all enrollees (including zero-index) equals exact anchor.
+    expected_ca_adult = PER_ENROLLEE.new_adult.CA("2026-01-01")
+    assert float(np.mean(costs_a)) == pytest.approx(expected_ca_adult, rel=1e-6)
+
+    # Reweight peers drastically with stored medicaid_slcsp_relative_cost_index:
+    # every enrollee (including raw index == 0) keeps exact same cost.
     sim_b = Simulation(situation=situation)
     sim_b.is_over_dataset = True
-    sim_b.set_input("person_weight", 2026, [5_000.0, 200.0])
-    sim_b.set_input("medicaid_slcsp_group_average_cost_index", 2026, stored_avg)
+    new_weights = [5_000.0 if i == 0 else 100.0 * (i + 1) for i in range(n)]
+    sim_b.set_input("person_weight", 2026, new_weights)
+    sim_b.set_input("medicaid_slcsp_relative_cost_index", 2026, stored_rel)
     costs_b = sim_b.calculate("medicaid_cost_if_enrolled", 2026)
+    np.testing.assert_allclose(costs_b, costs_a, rtol=0, atol=1e-6)
 
-    np.testing.assert_allclose(costs_b, costs_a, rtol=1e-6)
+
+def test_calculate_chunked_rejects_unstored_and_matches_full_dataset_when_stored():
+    """End-to-end #8669 contract: calculate_chunked rejects unstored
+    medicaid_slcsp_relative_cost_index and reproduces full-dataset medicaid_cost
+    bit-for-bit once medicaid_slcsp_relative_cost_index is stored on the dataset."""
+    hh_ids = np.asarray([10, 20])
+    mu_ids = np.asarray([101, 102, 201, 202])
+    person = pd.DataFrame(
+        {
+            "person_id": [1, 2, 3, 4],
+            "age": [30, 50, 35, 55],
+            "medicaid_slcsp_cost_index": [0.0, 100.0, 200.0, 300.0],
+            "medicaid_enrolled": [True, True, True, True],
+            "person_marital_unit_id": mu_ids,
+        }
+    )
+    for entity in US_ENTITIES:
+        if entity not in ("person", "marital_unit"):
+            person[f"person_{entity}_id"] = np.repeat(hh_ids, 2)
+    tables = {"person": person}
+    for entity in US_ENTITIES:
+        if entity not in ("person", "marital_unit"):
+            tables[entity] = pd.DataFrame({f"{entity}_id": hh_ids})
+    tables["marital_unit"] = pd.DataFrame({"marital_unit_id": mu_ids})
+    tables["household"]["household_weight"] = [1_000.0, 2_000.0]
+    tables["household"]["state_fips"] = [6, 6]
+    ds = USSingleYearDataset(**tables, time_period=2026)
+
+    with pytest.raises(ValueError, match="medicaid_slcsp_relative_cost_index"):
+        calculate_chunked(
+            lambda chunk: Microsimulation(dataset=chunk),
+            ["medicaid_cost"],
+            2026,
+            2,
+            dataset=ds,
+        )
+
+    full = Microsimulation(dataset=ds)
+    rel = np.asarray(
+        full.calculate("medicaid_slcsp_relative_cost_index", 2026, use_weights=False)
+    )
+    full_cost = np.asarray(full.calculate("medicaid_cost", 2026, use_weights=False))
+    full_sum = float(full.calculate("medicaid_cost", 2026).sum())
+
+    ds_stored = ds.copy()
+    ds_stored.person["medicaid_slcsp_relative_cost_index"] = rel
+    chunked = calculate_chunked(
+        lambda chunk: Microsimulation(dataset=chunk),
+        ["medicaid_cost"],
+        2026,
+        2,
+        dataset=ds_stored,
+    )
+    np.testing.assert_allclose(
+        chunked.entities["person"]["medicaid_cost"].to_numpy(), full_cost, rtol=1e-12
+    )
+    assert chunked.weighted_sums["medicaid_cost"] == pytest.approx(full_sum, rel=1e-12)
 
 
 def test_sum_by_state_and_group_isolates_cells_and_handles_empty():
@@ -547,7 +820,7 @@ def test_sum_by_state_and_group_isolates_cells_and_handles_empty():
     assert empty.size == 0
 
 
-# --- 7. extend_medicaid_per_enrollee override preservation & atomic guards ---
+# --- 7. extend_medicaid_per_enrollee override preservation, horizons & atomic guards ---
 
 
 def _minimal_per_enrollee_tree(
@@ -571,6 +844,7 @@ def _minimal_per_enrollee_tree(
                                     "2025-01-01": 12_442.0,
                                     "2026-01-01": 13_082.0,
                                     "2027-01-01": 13_730.0,
+                                    "2028-01-01": 14_266.0,
                                 }
                             },
                             "nhe_per_capita": {
@@ -582,6 +856,7 @@ def _minimal_per_enrollee_tree(
                                     "2025-01-01": 16_486.0,
                                     "2026-01-01": 17_496.0,
                                     "2027-01-01": 18_295.0,
+                                    "2028-01-01": 19_129.0,
                                 }
                             },
                         },
@@ -601,23 +876,28 @@ def _minimal_per_enrollee_tree(
                                 "disabled": {
                                     "NJ": {"values": {"2023-01-01": 38_700.0}}
                                 },
+                                "aged": {"NJ": {"values": {"2023-01-01": 28_650.0}}},
                                 "total": {"NJ": {"values": {"2023-01-01": 10_600.0}}},
                                 "national": {
                                     "child": {"values": {"2023-01-01": 4_057.0}},
                                     "other_adult": {"values": {"2023-01-01": 6_817.0}},
                                     "new_adult": {"values": {"2023-01-01": 8_099.0}},
                                     "disabled": {"values": {"2023-01-01": 30_436.0}},
+                                    "aged": {"values": {"2023-01-01": 26_484.0}},
                                     "total": {"values": {"2023-01-01": 9_859.0}},
                                 },
                                 "disabled_non_institutional_factor": {
-                                    "values": {"2022-01-01": 0.9271}
+                                    "values": {"2022-01-01": 0.89}
+                                },
+                                "aged_non_institutional_factor": {
+                                    "values": {"2022-01-01": 0.52}
                                 },
                                 "medicare_dual_non_ltss": {
                                     "medicare_premiums": {
                                         "values": {"2023-01-01": 1_839.0}
                                     },
                                     "acute_wraparound": {
-                                        "values": {"2023-01-01": 3_199.0}
+                                        "values": {"2022-01-01": 4_459.26}
                                     },
                                 },
                                 "institutional_ltss": {
@@ -644,20 +924,48 @@ def test_extend_medicaid_per_enrollee_preserves_overrides_and_backfills():
     assert ch("2025-01-01") == pytest.approx(4_200.0 * (16_486.0 / 14_580.0))
     assert ch("2026-01-01") == 6_000.0
     assert ch("2027-01-01") == pytest.approx(6_000.0 * (13_730.0 / 13_082.0))
-    # Dimensionless factor untouched.
+    # Dimensionless factors untouched.
     assert (
         tree.calibration.gov.hhs.medicaid.per_enrollee.disabled_non_institutional_factor(
             "2027-01-01"
         )
-        == 0.9271
+        == 0.89
     )
+    assert (
+        tree.calibration.gov.hhs.medicaid.per_enrollee.aged_non_institutional_factor(
+            "2027-01-01"
+        )
+        == 0.52
+    )
+
+
+def test_extend_medicaid_per_enrollee_custom_horizons_do_not_write_outside_or_gap():
+    # Case 1: start_year=2025 with 2023 anchor must NOT write a 2024 entry.
+    tree_late = _minimal_per_enrollee_tree(child_nj={"2023-01-01": 4_200.0})
+    extend_medicaid_per_enrollee(tree_late, start_year=2025, end_year=2027)
+    ch_late = tree_late.calibration.gov.hhs.medicaid.per_enrollee.child.NJ
+    written_dates = {v.instant_str for v in ch_late.values_list}
+    assert "2024-01-01" not in written_dates
+    assert {"2023-01-01", "2025-01-01", "2026-01-01", "2027-01-01"} <= written_dates
+    assert ch_late("2025-01-01") == pytest.approx(4_200.0 * (16_486.0 / 14_580.0))
+
+    # Case 2: end_year=2026 with earliest authored entry on 2027-07-01 must NOT
+    # insert a 2027-01-01 None gap, and a subsequent extension through 2028 succeeds.
+    tree_future = _minimal_per_enrollee_tree(child_nj={"2027-07-01": 5_000.0})
+    extend_medicaid_per_enrollee(tree_future, start_year=2024, end_year=2026)
+    ch_future = tree_future.calibration.gov.hhs.medicaid.per_enrollee.child.NJ
+    assert all(v.value is not None for v in ch_future.values_list)
+    assert ch_future("2027-01-01") == pytest.approx(ch_future("2026-01-01"))
+    assert ch_future("2027-07-01") == 5_000.0
+    # Re-extending to 2028 succeeds cleanly with zero None errors.
+    extend_medicaid_per_enrollee(tree_future, start_year=2024, end_year=2028)
+    assert ch_future("2028-01-01") == pytest.approx(5_000.0 * (14_266.0 / 13_730.0))
 
 
 def test_extend_medicaid_per_enrollee_is_atomic_on_invalid_input():
     tree = _minimal_per_enrollee_tree(child_nj={"2023-01-01": -100.0})
     with pytest.raises(ValueError, match="non-negative"):
         extend_medicaid_per_enrollee(tree, start_year=2022, end_year=2027)
-    # Neither other_adult nor institutional_ltss was mutated before validation failed.
     assert (
         len(tree.calibration.gov.hhs.medicaid.per_enrollee.other_adult.NJ.values_list)
         == 1

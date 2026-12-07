@@ -2450,7 +2450,8 @@ def extend_medicaid_per_enrollee(
       2035-2100 Medicare Trustees long-range health spending glide):
       ``medicaid_spending_per_enrollee`` growth.
 
-    Dimensionless ratio parameters (``disabled_non_institutional_factor``) are
+    Dimensionless ratio parameters (``aged_non_institutional_factor``,
+    ``disabled_non_institutional_factor``) are
     left unchanged. All existing authored entries (including future or mid-year
     overrides) are preserved untouched, and all inputs and projected values are
     validated before mutating any parameter. Callers must extend
@@ -2511,13 +2512,21 @@ def extend_medicaid_per_enrollee(
             for instant_str, raw in entries
         ]
 
+    state_group_names = (
+        "child",
+        "other_adult",
+        "new_adult",
+        "disabled",
+        "aged",
+        "total",
+    )
     state_tables = {
         group_name: {
             state: child
             for state, child in getattr(per_enrollee, group_name).children.items()
             if isinstance(child, Parameter)
         }
-        for group_name in ("child", "other_adult", "new_adult", "disabled", "total")
+        for group_name in state_group_names
     }
     reference_states = set(state_tables["total"])
     if not reference_states or any(
@@ -2525,14 +2534,14 @@ def extend_medicaid_per_enrollee(
     ):
         raise ValueError(
             "Medicaid per_enrollee state tables (child, other_adult, new_adult, "
-            "disabled, total) must define the same non-empty set of states."
+            "disabled, aged, total) must define the same non-empty set of states."
         )
 
     dollar_params: list[Parameter] = []
-    for group_name in ("child", "other_adult", "new_adult", "disabled", "total"):
+    for group_name in state_group_names:
         for state in sorted(reference_states):
             dollar_params.append(state_tables[group_name][state])
-    for group_name in ("child", "other_adult", "new_adult", "disabled", "total"):
+    for group_name in state_group_names:
         dollar_params.append(getattr(per_enrollee.national, group_name))
     dollar_params.append(per_enrollee.medicare_dual_non_ltss.medicare_premiums)
     dollar_params.append(per_enrollee.medicare_dual_non_ltss.acute_wraparound)
@@ -2597,7 +2606,15 @@ def extend_medicaid_per_enrollee(
                     f"Projected {param.name} on {year}-01-01 must be finite and "
                     f"non-negative; got {projected!r}."
                 )
-            planned_writes.append((param, f"{year}-01-01", f"{year}-12-31", projected))
+            if year == end_year:
+                # first_year > end_year: hold the final projected year up to the
+                # day before the earliest authored entry so no None gap is
+                # inserted before a mid-year future entry.
+                first_date = datetime.date.fromisoformat(first_date_str)
+                backfill_stop = (first_date - datetime.timedelta(days=1)).isoformat()
+            else:
+                backfill_stop = f"{year}-12-31"
+            planned_writes.append((param, f"{year}-01-01", backfill_stop, projected))
 
         # If the earliest authored entry is mid-year and within [start_year, end_year],
         # populate its January 1st through the day before the mid-year entry.
@@ -2614,30 +2631,31 @@ def extend_medicaid_per_enrollee(
             mid_year_entries = [(d, v) for d, v in year_entries if d != jan_str]
 
             if year not in existing_jan:
-                projected = anchor_val * (
-                    per_enrollee_index[year] / per_enrollee_index[anchor_year]
-                )
-                if not math.isfinite(projected) or projected < 0:
-                    raise ValueError(
-                        f"Projected {param.name} on {jan_str} must be finite and "
-                        f"non-negative; got {projected!r}."
+                if year >= start_year:
+                    projected = anchor_val * (
+                        per_enrollee_index[year] / per_enrollee_index[anchor_year]
                     )
-                if mid_year_entries:
-                    first_mid = datetime.date.fromisoformat(mid_year_entries[0][0])
-                    stop_str: Optional[str] = (
-                        first_mid - datetime.timedelta(days=1)
-                    ).isoformat()
-                elif year == end_year:
-                    if future_entries:
-                        next_future = datetime.date.fromisoformat(future_entries[0])
-                        stop_str = (
-                            next_future - datetime.timedelta(days=1)
+                    if not math.isfinite(projected) or projected < 0:
+                        raise ValueError(
+                            f"Projected {param.name} on {jan_str} must be finite and "
+                            f"non-negative; got {projected!r}."
+                        )
+                    if mid_year_entries:
+                        first_mid = datetime.date.fromisoformat(mid_year_entries[0][0])
+                        stop_str: Optional[str] = (
+                            first_mid - datetime.timedelta(days=1)
                         ).isoformat()
+                    elif year == end_year:
+                        if future_entries:
+                            next_future = datetime.date.fromisoformat(future_entries[0])
+                            stop_str = (
+                                next_future - datetime.timedelta(days=1)
+                            ).isoformat()
+                        else:
+                            stop_str = None
                     else:
-                        stop_str = None
-                else:
-                    stop_str = f"{year}-12-31"
-                planned_writes.append((param, jan_str, stop_str, projected))
+                        stop_str = f"{year}-12-31"
+                    planned_writes.append((param, jan_str, stop_str, projected))
             else:
                 jan_val = next(v for d, v in year_entries if d == jan_str)
                 anchor_year = year

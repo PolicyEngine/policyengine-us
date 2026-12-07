@@ -3,7 +3,7 @@
 This module provides shared aggregation logic used by:
 - medicaid_slcsp_state_average_cost_index (state-average cost index)
 - medicaid_slcsp_state_denominator (state allocation denominator)
-- medicaid_slcsp_group_average_cost_index (state-by-cost-group average index)
+- medicaid_slcsp_relative_cost_index (state-by-cell relative SLCSP index)
 """
 
 from policyengine_us.model_api import *

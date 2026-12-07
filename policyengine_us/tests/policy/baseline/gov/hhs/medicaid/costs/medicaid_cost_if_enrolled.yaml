@@ -94,7 +94,7 @@
     medicaid_cost_if_enrolled: 7_692.74
     medicaid: 7_692.74
 
-- name: Case 6, New Jersey eligibility-group differentiation (child, disabled 17yo SSI, parent, community dual, LTSS).
+- name: Case 6, New Jersey eligibility-group differentiation (child, disabled 17yo SSI, parent, community dual, aged non-Medicare, LTSS).
   period: 2023
   absolute_error_margin: 0.05
   input:
@@ -113,6 +113,12 @@
       senior_dual:
         age: 70
         is_medicaid_eligible: true
+      aged_non_medicare:
+        age: 70
+        immigration_status_str: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        medicare_quarters_of_coverage: 0
+        is_medicaid_eligible: true
       ltss_senior:
         age: 80
         receives_medicaid_long_term_care_services: true
@@ -127,15 +133,19 @@
       tu4:
         members: [senior_dual]
       tu5:
+        members: [aged_non_medicare]
+      tu6:
         members: [ltss_senior]
     households:
       household:
-        members: [child, disabled_child_17, parent, senior_dual, ltss_senior]
+        members: [child, disabled_child_17, parent, senior_dual, aged_non_medicare, ltss_senior]
         state_code: NJ
   output:
     # NJ FY 2023 Exhibit 22 & MedPAC-MACPAC benchmarks:
-    # child: $4,203.07; disabled_child_17: $38,687.91 * 0.9271 = $35,867.56;
-    # parent: $7,350.98; senior_dual: $1,839 + $3,198.80 * (10,627.53 / 9,859.23) = $5,287.07;
+    # child: $4,203.07; disabled_child_17: $38,687.91 * 0.89 = $34,432.24;
+    # parent: $7,350.98;
+    # senior_dual: $1,839 + ($4,459.26 * 14,580 / 13,689) * (10,627.53 / 9,859.23) = $6,958.62;
+    # aged_non_medicare: $28,649.62 * 0.52 = $14,897.80;
     # ltss_senior: $61,030 * (10,627.53 / 9,859.23) = $65,785.88.
-    medicaid_cost_group: [CHILD, DISABLED_NON_MEDICARE, ADULT_PARENT_OR_PREGNANT, MEDICARE_DUAL_NON_LTSS, LTSS]
-    medicaid_cost_if_enrolled: [4_203.07, 35_867.56, 7_350.98, 5_287.07, 65_785.88]
+    medicaid_cost_group: [CHILD, DISABLED, ADULT_PARENT_OR_PREGNANT, AGED, AGED, LTSS]
+    medicaid_cost_if_enrolled: [4_203.07, 34_432.24, 7_350.98, 6_958.62, 14_897.80, 65_785.88]

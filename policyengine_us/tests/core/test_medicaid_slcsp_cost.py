@@ -308,8 +308,8 @@ def test_reform_medicaid_denominator_uses_baseline_enrollment():
         [300, 300],
     )
     np.testing.assert_allclose(
-        simulation.calculate("medicaid_slcsp_group_average_cost_index", 2026),
-        [150, 150],
+        simulation.calculate("medicaid_slcsp_relative_cost_index", 2026),
+        [100 / 150, 200 / 150],
     )
 
 

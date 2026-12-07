@@ -1,8 +1,9 @@
 # Federal Medicaid edge cases, run in TX (non-expansion baseline state).
-# Dollar pins derive from the calibration per-capita model:
-#   medicaid_person = (state spending / state enrollment)
-#                     x (person SLCSP age index / household average index)
-# TX per capita (2026): FY2024 ($50,974,507,372 / 4,295,157 = $11,867.90) x CMS NHE 1.1202027920 = $13,294.46.
+# Dollar pins derive from MACPAC FY 2023 Exhibit 22 state-by-cost-group
+# full-benefit anchors uprated via bridged CMS NHE growth (1.18889012 to 2026),
+# isolated per person in household mode (medicaid_slcsp_relative_cost_index = 1):
+#   TX 2026: CHILD $5,110.69; ADULT_PARENT_OR_PREGNANT $10,426.02;
+#            DISABLED (non-inst, x 0.89) $31,694.66.
 # 2026 contiguous-US FPG: 1p $15,960; 2p $21,640; 3p $27,320 (gov/hhs/fpg.yaml).
 - name: medicaid_pregnant_adult (federal)
   period: 2026
@@ -52,7 +53,7 @@
         msp_eligible: false
         # Pregnancy adds the unborn child to the Medicaid household:
         # 20,000 / 21,640 (2p FPG) = 0.92 FPL < TX pregnant limit 2.03 -> eligible.
-        # Single enrollee, so index ratio = 1: medicaid = TX per capita 13,294.46.
+        # 2026 TX ADULT_PARENT_OR_PREGNANT anchor = 10,426.02.
         medicaid: 10_426.02
         is_medicaid_eligible: true
         medicaid_category: 6  # PREGNANT
@@ -187,8 +188,7 @@
         msp: 0.0
         msp_eligible: false
         # Zero income (0.00 FPL <= TX parent limit 0.19) -> PARENT.
-        # Household avg SLCSP index = (661.32 + 648.32 + 4 x 414.00) / 6 = 494.27;
-        # 13,294.46 x 661.32 / 494.27 = 17,787.56.
+        # 2026 TX ADULT_PARENT_OR_PREGNANT anchor = 10,426.02.
         medicaid: 10_426.02
         is_medicaid_eligible: true
         medicaid_category: 5  # PARENT
@@ -200,7 +200,7 @@
         is_ssi_aged: false
         msp: 0.0
         msp_eligible: false
-        # 13,294.46 x 648.32 / 494.27 = 17,437.91.
+        # 2026 TX ADULT_PARENT_OR_PREGNANT anchor = 10,426.02.
         medicaid: 10_426.02
         is_medicaid_eligible: true
         medicaid_category: 5  # PARENT
@@ -213,7 +213,7 @@
         msp: 0.0
         msp_eligible: false
         # Age 0 < infant age bound 1 (age_range/other) -> INFANT.
-        # 13,294.46 x 414.00 / 494.27 = 11,135.32.
+        # 2026 TX CHILD anchor = 5,110.69.
         medicaid: 5_110.69
         is_medicaid_eligible: true
         medicaid_category: 0  # INFANT
@@ -355,8 +355,7 @@
         is_ssi_aged: false
         msp: 0.0
         msp_eligible: false
-        # Household avg index = (661.32 + 648.32 + 494.11 + 509.26) / 4 = 578.25;
-        # 13,294.46 x 661.32 / 578.25 = 15,204.27.
+        # 2026 TX ADULT_PARENT_OR_PREGNANT anchor = 10,426.02.
         medicaid: 10_426.02
         is_medicaid_eligible: true
         medicaid_category: 5  # PARENT
@@ -368,7 +367,7 @@
         is_ssi_aged: false
         msp: 0.0
         msp_eligible: false
-        # 13,294.46 x 648.32 / 578.25 = 14,905.40.
+        # 2026 TX ADULT_PARENT_OR_PREGNANT anchor = 10,426.02.
         medicaid: 10_426.02
         is_medicaid_eligible: true
         medicaid_category: 5  # PARENT
@@ -380,7 +379,7 @@
         is_ssi_aged: false
         msp: 0.0
         msp_eligible: false
-        # Age 18 is the last older child age: 13,294.46 x 494.11 / 578.25 = 11,359.90.
+        # Age 18 is the last older child age: 2026 TX CHILD anchor = 5,110.69.
         medicaid: 5_110.69
         is_medicaid_eligible: true
         medicaid_category: 2  # OLDER_CHILD
@@ -481,8 +480,7 @@
         is_ssi_aged: false
         msp: 0.0
         msp_eligible: false
-        # 0.185 FPL < TX young child limit 1.49:
-        # 13,294.46 x 414.00 / 537.66 = 10,236.74.
+        # 0.185 FPL < TX young child limit 1.49: 2026 TX CHILD anchor = 5,110.69.
         medicaid: 5_110.69
         is_medicaid_eligible: true
         medicaid_category: 1  # YOUNG_CHILD
@@ -555,8 +553,7 @@
         msp: 0.0
         msp_eligible: false
         # 3,000 / 21,640 (2p FPG) = 0.139 FPL <= TX parent limit 0.151 -> PARENT.
-        # Household avg index = (661.32 + 414.00) / 2 = 537.66; per-capita cost
-        # 13,294.46 x 661.32 / 537.66 = 16,352.17.
+        # 2026 TX ADULT_PARENT_OR_PREGNANT anchor = 10,426.02.
         medicaid: 10_426.02
         is_medicaid_eligible: true
         medicaid_category: 5  # PARENT
@@ -568,8 +565,7 @@
         is_ssi_aged: false
         msp: 0.0
         msp_eligible: false
-        # 0.139 FPL < TX young child limit 1.49:
-        # 13,294.46 x 414.00 / 537.66 = 10,236.74.
+        # 0.139 FPL < TX young child limit 1.49: 2026 TX CHILD anchor = 5,110.69.
         medicaid: 5_110.69
         is_medicaid_eligible: true
         medicaid_category: 1  # YOUNG_CHILD
@@ -654,9 +650,8 @@
         is_ssi_aged: false
         msp: 0.0
         msp_eligible: false
-        # Child amount is unchanged from the below-limit case because the
-        # allocation denominator averages over all household members:
-        # 13,294.46 x 414.00 / 537.66 = 10,236.74.
+        # Child amount is isolated per person in household mode:
+        # 2026 TX CHILD anchor = 5,110.69.
         medicaid: 5_110.69
         is_medicaid_eligible: true
         medicaid_category: 1  # YOUNG_CHILD
@@ -776,8 +771,8 @@
         msp_eligible: false
         # TX is a Section 1634 state, so SSI receipt confers Medicaid
         # automatically; SSI_RECIPIENT tops the 42 CFR 435 hierarchy.
-        # Single enrollee: medicaid = TX per capita 13,294.46.
-        medicaid: 33_015.87
+        # 2026 TX DISABLED non-institutional anchor = 31,694.66.
+        medicaid: 31_694.66
         is_medicaid_eligible: true
         medicaid_category: 7  # SSI_RECIPIENT
         chip: 0.0

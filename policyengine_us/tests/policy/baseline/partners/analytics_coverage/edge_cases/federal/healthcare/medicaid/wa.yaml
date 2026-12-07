@@ -1,7 +1,7 @@
 # Washington Medicaid expansion case with a negative-income robustness pin
 # (output differs from the federal.yaml TX non-expansion baseline: the
 # identical household is ineligible in TX at any of these income levels).
-# WA Medicaid per capita (2026): FY2024 ($21,500,482,060 / 1,912,013 = $11,244.95) x CMS NHE 1.1202027920 = $12,596.62.
+# WA Medicaid 2026 ADULT_OTHER anchor: FY 2023 Exhibit 22 New Adult ($13,248.63) x bridged CMS NHE 1.18889012 = $15,751.17.
 - name: medicaid_adult_negative_self_employment_income_magi (wa)
   period: 2026
   absolute_error_margin: 0.1
@@ -53,7 +53,7 @@
         # (30,000 - 12,000) / 15,960 = 1.128 FPL < 1.38 -> ADULT (wages
         # alone would be 1.88 FPL and ineligible). The benefit stays at the
         # flat per-capita amount - the loss does not inflate it.
-        # Single enrollee: medicaid = WA per capita 12,596.62.
+        # Single enrollee: medicaid = 2026 WA ADULT_OTHER anchor 15,751.17.
         medicaid: 15_751.17
         is_medicaid_eligible: true
         medicaid_category: 4  # ADULT

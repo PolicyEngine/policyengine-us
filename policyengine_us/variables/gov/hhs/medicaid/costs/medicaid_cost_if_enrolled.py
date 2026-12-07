@@ -11,21 +11,25 @@ class medicaid_cost_if_enrolled(Variable):
         "Annual full-benefit Medicaid cost if enrolled, anchored to state-by-"
         "cost-group MACPAC FY 2023 full-year equivalent (FYE) per-enrollee "
         "spending (Exhibit 22), MedPAC-MACPAC non-institutional and non-LTSS "
-        "Medicare dual wraparound benchmarks (Exhibits 16, 18, 19, and 29; "
+        "Medicare dual wraparound benchmarks (Exhibits 16, 17, 18, and 29; "
         "MACStats Exhibits 19 and 20), and unwinding-bridged CMS NHE "
-        "medical-cost growth. Assigned by policy-invariant trait group "
-        "(medicaid_cost_group) so legal pathway reclassification never "
-        "changes expected medical cost. In dataset mode, allocates each "
-        "(state, cost_group) anchor across ages and rating areas using "
-        "medicaid_slcsp_cost_index_filled normalized by the frozen baseline "
-        "cell mean (medicaid_slcsp_group_average_cost_index); in household "
-        "mode, the normalized index is 1.0, isolating each person's valuation."
+        "medical-cost growth. Primary-payer group anchors follow the strictly "
+        "policy-invariant trait group (medicaid_cost_group), so Medicaid, SSI, "
+        "and tax reforms never change expected medical cost via pathway "
+        "reclassification (#8497). For non-LTSS enrollees enrolled in Medicare "
+        "(medicare_enrolled), applies statutory secondary-payer wraparound "
+        "pricing (42 U.S.C. 1396a(a)(25)), so Medicare eligibility reforms "
+        "properly switch affected enrollees between primary-payer Medicaid "
+        "and secondary Medicare wraparound. Multiplies by "
+        "medicaid_slcsp_relative_cost_index (1.0 in household mode for full "
+        "household isolation #10835; within-cell normalized and baseline-"
+        "frozen in dataset mode for #8669 weight-linearity)."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396a#a_25",
         # PDF pages 64-65, 69-71
         "https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=64",
-        # PDF pages 38, 43-44, 64
+        # PDF pages 38-39, 43, 64
         "https://www.macpac.gov/wp-content/uploads/2026/10/Dec25_MedPAC_MACPAC_DualsDataBook-WEB508-FINAL.pdf#page=38",
     )
 
@@ -57,24 +61,28 @@ class medicaid_cost_if_enrolled(Variable):
             state_or_scaled_national(p.disabled, p.national.disabled)
             * p.disabled_non_institutional_factor
         )
+        aged_non_medicare_cost = (
+            state_or_scaled_national(p.aged, p.national.aged)
+            * p.aged_non_institutional_factor
+        )
         medicare_dual_cost = (
             p.medicare_dual_non_ltss.medicare_premiums
             + p.medicare_dual_non_ltss.acute_wraparound * state_ratio
         )
         ltss_cost = p.institutional_ltss * state_ratio
 
-        base_per_enrollee = select(
+        primary_per_enrollee = select(
             [
                 cost_group == groups.LTSS,
-                cost_group == groups.MEDICARE_DUAL_NON_LTSS,
-                cost_group == groups.DISABLED_NON_MEDICARE,
+                cost_group == groups.AGED,
+                cost_group == groups.DISABLED,
                 cost_group == groups.CHILD,
                 cost_group == groups.ADULT_PARENT_OR_PREGNANT,
                 cost_group == groups.ADULT_OTHER,
             ],
             [
                 ltss_cost,
-                medicare_dual_cost,
+                aged_non_medicare_cost,
                 disabled_cost,
                 child_cost,
                 parent_or_pregnant_cost,
@@ -83,12 +91,12 @@ class medicaid_cost_if_enrolled(Variable):
             default=other_adult_cost,
         )
 
-        cost_index = person("medicaid_slcsp_cost_index_filled", period)
-        group_average_index = person("medicaid_slcsp_group_average_cost_index", period)
-        relative_index = np.divide(
-            cost_index,
-            group_average_index,
-            out=np.ones_like(cost_index, dtype=float),
-            where=(group_average_index > 0) & (cost_index > 0),
+        is_dual_non_ltss = (cost_group != groups.LTSS) & person(
+            "medicare_enrolled", period
         )
+        base_per_enrollee = where(
+            is_dual_non_ltss, medicare_dual_cost, primary_per_enrollee
+        )
+
+        relative_index = person("medicaid_slcsp_relative_cost_index", period)
         return base_per_enrollee * relative_index
