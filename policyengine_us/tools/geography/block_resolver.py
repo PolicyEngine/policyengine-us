@@ -2172,6 +2172,17 @@ def reconcile_dataset_geography(
                         move_constraints_z["state_fips"] = explicit_sf[i]
                     if len(cf_s) == 5 and cf_s.isascii() and cf_s.isdigit():
                         move_constraints_z["county_fips"] = cf_s
+                    elif (
+                        1 <= len(cf_s) <= 3
+                        and cf_s.isascii()
+                        and cf_s.isdigit()
+                        and int(cf_s) > 0
+                        and explicit_sf[i] is not None
+                        and explicit_sf[i] > 0
+                    ):
+                        move_constraints_z["county_fips"] = (
+                            f"{explicit_sf[i]:02d}{int(cf_s):03d}"
+                        )
                     if place_s_un:
                         move_constraints_z["place_fips"] = place_s_un
                     if dist_c:
@@ -2184,7 +2195,7 @@ def reconcile_dataset_geography(
                             moved_resolved_any = True
                             explicit_move_slots.setdefault(y_str, set()).add(i)
                     except GeographyConflictError:
-                        if zip_s or zcta_s or zip3_s or tract_s or dist_c:
+                        if zip_s or zcta_s or zip3_s or tract_s or dist_c or place_s_un:
                             raise
                         pass
 

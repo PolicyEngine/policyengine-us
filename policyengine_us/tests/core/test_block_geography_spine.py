@@ -4876,3 +4876,45 @@ def test_us_round40_regressions():
     assert float(ms2.calculate("housing_assistance", 2026).iloc[0]) == pytest.approx(
         22_632.0, abs=10.0
     )
+
+
+def test_us_round41_regressions():
+    """Round 41 US regressions (#2): 3-digit county_fips + place_fips and conflicting county+place."""
+    import pandas as pd
+    from policyengine_us import Microsimulation
+    from policyengine_us.data import USSingleYearDataset
+
+    def _hud_ds(county_fips_val, place_fips_val, state_code_val="IL"):
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["spm_unit"]["receives_housing_assistance"] = [True]
+        frames["household"] = frames["household"].assign(
+            household_weight=[1.0],
+            state_code=[state_code_val],
+            county_fips=[county_fips_val],
+            place_fips=[place_fips_val],
+            bedrooms=[2],
+            tenant_pays_utilities=[False],
+        )
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [35.0],
+                "employment_income": [25_000.0],
+                "pre_subsidy_rent": [34_000.0],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=2026, person=person, **frames)
+
+    # 3-digit county_fips="099" + IL + Millington place "1749308" anchors in LaSalle (17099), not Kendall
+    ms_3 = Microsimulation(dataset=_hud_ds("099", "1749308"))
+    ms_5 = Microsimulation(dataset=_hud_ds("17099", "1749308"))
+    assert str(ms_3.calculate("county_fips", 2026).iloc[0]) == "17099"
+    assert float(ms_3.calculate("housing_assistance", 2026).iloc[0]) == pytest.approx(
+        float(ms_5.calculate("housing_assistance", 2026).iloc[0]), abs=1.0
+    )
+
+    # Conflicting 5-digit county_fips + place_fips raises GeographyConflictError
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(dataset=_hud_ds("17031", "1749308"))
