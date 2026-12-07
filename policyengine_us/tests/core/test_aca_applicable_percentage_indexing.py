@@ -422,6 +422,20 @@ def test_reextending_already_projected_tree_preserves_published_anchor():
         assert s_rcp.final(f"{year}-01-01") == d_rcp.final(f"{year}-01-01")
     assert s_rcp.final("2029-01-01")[-1] == 0.1047
 
+    # Calling with an earlier end_year does not truncate existing later projections.
+    extend_aca_required_contribution_percentage(stepwise, end_year=2028)
+    assert s_rcp.final("2029-01-01")[-1] == 0.1047
+
+    # Calling again on a clone with a bounded 2029 reform leaves the reform intact.
+    reformed_clone = stepwise.clone()
+    c_rcp = reformed_clone.gov.aca.required_contribution_percentage
+    c_rcp.final.update(
+        period="year:2029-01-01:1",
+        value=[0.0, 0.02, 0.04, 0.06, 0.085, 0.085],
+    )
+    extend_aca_required_contribution_percentage(reformed_clone, end_year=2029)
+    assert c_rcp.final("2029-01-01")[-1] == 0.085
+
 
 def test_newly_published_year_takes_precedence_and_reanchors_later_years():
     # Adding a published 2028 table keeps 2028 untouched and splices 2029 from

@@ -1944,24 +1944,22 @@ def extend_aca_required_contribution_percentage(
         return Fraction(Decimal(repr(raw)))
 
     targets = (rcp.initial, rcp.final)
-    target_anchor_years = [
-        (
-            param,
-            getattr(param, "_aca_published_anchor_year", None) or last_year_of(param),
-        )
-        for param in targets
-    ]
+    target_years = []
+    for param in targets:
+        last_year = last_year_of(param)
+        anchor_year = getattr(param, "_aca_published_anchor_year", None) or last_year
+        target_years.append((param, last_year, anchor_year))
     active_targets = [
-        (param, anchor_year)
-        for param, anchor_year in target_anchor_years
-        if anchor_year < end_year
+        (param, last_year, anchor_year)
+        for param, last_year, anchor_year in target_years
+        if last_year < end_year
     ]
     if not active_targets:
         return
 
     # Validate both active rate arrays before computing or writing either target.
     validated_bases = []
-    for parameter, anchor_year in active_targets:
+    for parameter, last_year, anchor_year in active_targets:
         raw_base_rates = parameter(f"{anchor_year}-01-01")
         if not isinstance(raw_base_rates, (list, tuple)) or not raw_base_rates:
             raise ValueError(
@@ -1981,12 +1979,12 @@ def extend_aca_required_contribution_percentage(
                     f"rate: {rate!r}."
                 )
             base_rates.append(Fraction(Decimal(repr(rate))))
-        validated_bases.append((parameter, anchor_year, base_rates))
+        validated_bases.append((parameter, last_year, anchor_year, base_rates))
 
     phi_values = explicit_january_values(phi)
     gdp_values = explicit_january_values(gdp)
     last_cms_year = min(last_year_of(phi), last_year_of(gdp))
-    min_ref_year = min(anchor_year - 1 for _, anchor_year in active_targets)
+    min_ref_year = min(anchor_year - 1 for _, _, anchor_year in active_targets)
     max_ref_year = end_year - 1
     needs_glide = max_ref_year > last_cms_year
 
@@ -2012,13 +2010,15 @@ def extend_aca_required_contribution_percentage(
             )
             excess_index[ref_year] = excess_index[ref_year - 1] * (1 + excess_growth)
 
-    for parameter, anchor_year, base_rates in validated_bases:
+    for parameter, last_year, anchor_year, base_rates in validated_bases:
         # Preserve the original IRS-published anchor year so extending the same
-        # tree again (e.g., to a later end_year or after a scenario change)
-        # splices from the published anchor rather than a prior rounded projection.
+        # tree further (to a later end_year) splices from the published anchor
+        # rather than a prior rounded projection, while only writing years
+        # strictly after the parameter's existing last dated entry so shorter
+        # re-extensions or future reform overrides are never overwritten.
         parameter._aca_published_anchor_year = anchor_year
         base_index = excess_index[anchor_year - 1]
-        for year in range(anchor_year + 1, end_year + 1):
+        for year in range(last_year + 1, end_year + 1):
             ratio = excess_index[year - 1] / base_index
             projected = [
                 _round_aca_applicable_percentage(rate * ratio) for rate in base_rates
