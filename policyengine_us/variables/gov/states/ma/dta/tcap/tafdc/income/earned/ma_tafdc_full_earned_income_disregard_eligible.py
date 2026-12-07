@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
 class ma_tafdc_full_earned_income_disregard_eligible(Variable):
@@ -25,6 +26,18 @@ class ma_tafdc_full_earned_income_disregard_eligible(Variable):
             "ma_tafdc_applicable_income_for_financial_eligibility", period
         )
 
-        fpg = person.spm_unit("spm_unit_fpg", period)
-        income_limit = fpg * p.fpg_limit
+        # The poverty level is for the assistance unit. A teen parent's parents
+        # and their other dependents are not in the teen parent's own unit
+        # (106 CMR 704.236 and 704.320(B)(1)), so they are left out of its size.
+        excluded = person("ma_tafdc_excluded_from_teen_parent_unit", period)
+        excluded_count = person.spm_unit.sum(excluded)
+        unit_size = person.spm_unit("spm_unit_size", period) - excluded_count
+        state_group = person.household("state_group_str", period)
+        teen_parent_unit_fpg = fpg(unit_size, state_group, period, parameters)
+        unit_fpg = where(
+            excluded_count > 0,
+            teen_parent_unit_fpg,
+            person.spm_unit("spm_unit_fpg", period),
+        )
+        income_limit = unit_fpg * p.fpg_limit
         return gross_income < income_limit

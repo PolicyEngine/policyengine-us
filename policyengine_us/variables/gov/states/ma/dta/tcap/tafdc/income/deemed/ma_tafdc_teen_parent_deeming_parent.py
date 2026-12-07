@@ -15,7 +15,9 @@ class ma_tafdc_teen_parent_deeming_parent(Variable):
     def formula(person, period, parameters):
         # A parent, named by a teen parent's parent_1_id or parent_2_id, who lives in
         # the teen parent's SPM unit. Per 106 CMR 704.236(A)(3), a stepparent's income
-        # is excluded, so only the parents the ids name are deemed.
+        # is excluded, so only the parents the ids name are deemed. The ids can also
+        # name a stepparent (see parent_1_id), and a stepparent named that way is
+        # deemed like a parent; leave a stepparent out of the ids to exclude them.
         teen_parent = person("ma_tafdc_teen_parent_living_with_parents", period)
         spm_unit = person.spm_unit.reference_entity.members_entity_id
         first, second = co_resident_parent_indices(person, period)

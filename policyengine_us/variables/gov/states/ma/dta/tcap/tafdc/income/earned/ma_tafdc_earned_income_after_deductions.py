@@ -25,6 +25,11 @@ class ma_tafdc_earned_income_after_deductions(Variable):
         work_related_expense_deduction = person(
             "ma_tafdc_work_related_expense_deduction", period, options=[ADD]
         )
+        # Per 106 CMR 704.275(A), the dependent or incapacitated individual must
+        # be a member of the assistance unit. The deduction for each person
+        # (ma_tafdc_dependent_care_deduction_person) is already zero for anyone
+        # left out of a teen parent's unit, so the unit total covers only its
+        # members.
         dependent_care_deduction = add(
             spm_unit, period, ["ma_tafdc_dependent_care_deduction"]
         )

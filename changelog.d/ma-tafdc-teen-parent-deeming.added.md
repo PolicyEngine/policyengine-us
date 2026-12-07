@@ -1,1 +1,1 @@
-Deem the income of a Massachusetts TAFDC teen parent's parents above 200% of the federal poverty guidelines to the teen parent's filing unit, and leave the parents and their other dependents out of that unit.
+Deem the income of a Massachusetts TAFDC teen parent's parents above 200% of the federal poverty guidelines to the teen parent's own assistance unit, choose between that unit and the parents' unit as 106 CMR 704.320(B) allows, and limit the unit's dependent care deduction to its members.
