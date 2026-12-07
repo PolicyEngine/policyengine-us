@@ -190,7 +190,7 @@
         members: [parent, child_1, child_2]
         state_code: AK
   output:
-    # Each child has NUI = $1,000 -> total NUI = $2,000 stacked on parent's $68,100 TI:
+    # Each child has NUI = $1,000 -> total NUI = $2,000 stacked on parent's $68,650 TI:
     # first $1,000 at 12% ($120) + next $1,000 at 22% ($220) = $340 allocable parental tax.
     # Pro-rata 50% each = $170 + $140 (10% on $1,400) = $310 per child.
     dependent_net_unearned_income: [0, 1_000, 1_000]
@@ -343,3 +343,30 @@
     dependent_adjusted_gross_income: [0, 3_800]
     dependent_net_unearned_income: [0, 1_000]
     dependent_income_tax: [0, 360]
+
+- name: Dependent mutual-fund capital gain distributions receive preferential LTCG rates
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 150_000
+        is_tax_unit_head: true
+      child:
+        age: 10
+        non_sch_d_capital_gains: 5_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    # Child AGI = $5,000, std ded = $1,400 -> TI = $3,600, NUI = $2,200 (100% LTCG).
+    # Parent TI ~$125k -> 15% LTCG bracket: $2,200 * 15% = $330; child's remaining $1,400 LTCG at 0% = $0.
+    dependent_adjusted_gross_income: [0, 5_000]
+    dependent_taxable_income: [0, 3_600]
+    dependent_net_unearned_income: [0, 2_200]
+    dependent_income_tax: [0, 330]

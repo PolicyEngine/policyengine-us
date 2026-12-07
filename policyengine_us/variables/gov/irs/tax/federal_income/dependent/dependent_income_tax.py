@@ -51,7 +51,9 @@ class dependent_income_tax(Variable):
         "deduction, Single (or Married Filing Separately) regular and "
         "preferential capital gains brackets, and stacks all Kiddie-Tax "
         "dependents' net unearned income onto the claimant tax unit's taxable "
-        "income with pro-rata allocation under IRC 1(g)(3)."
+        "income with pro-rata allocation under IRC 1(g)(3) (for 2018-2019, "
+        "applies the SECURE Act parent-rate election rather than former "
+        "IRC 1(j)(4) estate/trust brackets)."
     )
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
@@ -76,8 +78,11 @@ class dependent_income_tax(Variable):
         dep_nui = person("dependent_net_unearned_income", period)
 
         # Dependent's adjusted net capital gain (qualified dividends plus net
-        # long-term capital gain after short-term losses, IRC 1(h)(3) & 1222(11)).
-        dep_ltcg = person("long_term_capital_gains", period)
+        # long-term capital gain including mutual-fund capital gain
+        # distributions after short-term losses, IRC 1(h)(3), 852(b)(3), 1222(11)).
+        dep_ltcg = person("long_term_capital_gains", period) + max_(
+            0, person("non_sch_d_capital_gains", period)
+        )
         dep_stcg = person("short_term_capital_gains", period)
         dep_net_cg = max_(0, dep_ltcg + min_(0, dep_stcg))
         dep_qdiv = max_(0, person("qualified_dividend_income", period))
