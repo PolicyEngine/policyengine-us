@@ -1124,7 +1124,33 @@ class SPMSimulationMixin:
 
     def subsample(self, *args, **kwargs):
         pre_slots = getattr(self, "_inferred_geo_slots", None)
+        pre_barriers = getattr(self, "_geo_barrier_slots", None)
         saved_inferred_blocks = {}
+        barrier_hh_ids = {}
+        hh_id_holder = (
+            self.get_holder("household_id")
+            if pre_barriers and "household_id" in self.tax_benefit_system.variables
+            else None
+        )
+        if pre_barriers and hh_id_holder is not None:
+            import numpy as np
+
+            known_hh_ps = sorted(
+                hh_id_holder.get_known_periods(), key=lambda p: p.start
+            )
+            for y_str, old_idxs in pre_barriers.items():
+                if not old_idxs:
+                    continue
+                p_obj = periods_.period(y_str)
+                hh_arr = hh_id_holder.get_array(p_obj, self.branch_name)
+                if hh_arr is None and known_hh_ps:
+                    hh_arr = hh_id_holder.get_array(known_hh_ps[0], self.branch_name)
+                if hh_arr is None:
+                    continue
+                hh_list = np.asarray(hh_arr).tolist()
+                ids_at_y = {hh_list[i] for i in old_idxs if 0 <= i < len(hh_list)}
+                if ids_at_y:
+                    barrier_hh_ids[y_str] = ids_at_y
         bg_holder = (
             self.get_holder("block_geoid")
             if pre_slots and "block_geoid" in self.tax_benefit_system.variables
@@ -1164,13 +1190,39 @@ class SPMSimulationMixin:
                     for p_obj, orig_arr in saved_inferred_blocks.items():
                         bg_holder._set(p_obj, orig_arr, self.branch_name)
                     self._inferred_geo_slots = pre_slots
+                if pre_barriers is not None:
+                    self._geo_barrier_slots = pre_barriers
                 raise
-            if saved_inferred_blocks:
+            remapped_barriers = {}
+            if barrier_hh_ids and "household_id" in self.tax_benefit_system.variables:
+                import numpy as np
+
+                new_hh_holder = self.get_holder("household_id")
+                new_hh_ps = sorted(
+                    new_hh_holder.get_known_periods(), key=lambda p: p.start
+                )
+                for y_str, ids_at_y in barrier_hh_ids.items():
+                    p_obj = periods_.period(y_str)
+                    new_arr = new_hh_holder.get_array(p_obj, self.branch_name)
+                    if new_arr is None and new_hh_ps:
+                        new_arr = new_hh_holder.get_array(
+                            new_hh_ps[0], self.branch_name
+                        )
+                    if new_arr is None:
+                        continue
+                    new_idxs = {
+                        i
+                        for i, hid in enumerate(np.asarray(new_arr).tolist())
+                        if hid in ids_at_y
+                    }
+                    if new_idxs:
+                        remapped_barriers[y_str] = new_idxs
+            if saved_inferred_blocks or remapped_barriers:
                 from policyengine_us.tools.geography.block_resolver import (
                     reconcile_dataset_geography,
                 )
 
-                reconcile_dataset_geography(self)
+                reconcile_dataset_geography(self, preserve_barriers=remapped_barriers)
         finally:
             self._loading_dataset = prev_loading
         baseline = self.branches.get("baseline")

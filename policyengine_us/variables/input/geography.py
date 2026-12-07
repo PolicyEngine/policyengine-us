@@ -208,11 +208,12 @@ class county_fips(Variable):
             return None
 
         name_to_fips = None
+        value_to_fips = None
 
         def _county_str_to_fips_array(arr):
-            nonlocal name_to_fips
-            if name_to_fips is None:
-                name_to_fips, _, _ = _county_lookup_tables()
+            nonlocal name_to_fips, value_to_fips
+            if name_to_fips is None or value_to_fips is None:
+                name_to_fips, value_to_fips, _ = _county_lookup_tables()
             out_cs = []
             for raw in np.asarray(arr).tolist():
                 if raw is None:
@@ -223,7 +224,9 @@ class county_fips(Variable):
                     .strip()
                     .upper()
                 )
-                out_cs.append(str(name_to_fips.get(text, "")))
+                out_cs.append(
+                    str(name_to_fips.get(text) or value_to_fips.get(text) or "")
+                )
             return np.array(out_cs, dtype=str)
 
         # 1. Check ALL explicit current-period county inputs (county enum and
@@ -293,6 +296,13 @@ class county_fips(Variable):
                         text = (
                             raw.decode("utf-8") if isinstance(raw, bytes) else str(raw)
                         ).strip()
+                        if (
+                            len(text) == 4
+                            and text.isascii()
+                            and text.isdigit()
+                            and text[0] != "0"
+                        ):
+                            text = f"0{text}"
                         if (
                             len(text) == 5
                             and text.isascii()
@@ -516,6 +526,13 @@ class state_fips(Variable):
                         text = (
                             raw.decode("utf-8") if isinstance(raw, bytes) else str(raw)
                         ).strip()
+                        if (
+                            len(text) == 4
+                            and text.isascii()
+                            and text.isdigit()
+                            and text[0] != "0"
+                        ):
+                            text = f"0{text}"
                         if len(text) == 5 and text.isascii() and text.isdigit():
                             sf_val = int(text[:2])
                             if sf_val in STATE_FIPS_TO_CODE:

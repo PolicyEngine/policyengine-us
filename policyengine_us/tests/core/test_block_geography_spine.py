@@ -3291,3 +3291,130 @@ def test_us_round27_regressions():
     assert sim7.calculate("state_code", 2026).decode_to_str()[0] == "GU"
     assert sim7.calculate("zip_code", 2026)[0] == "96910"
     assert sim7.calculate("three_digit_zip_code", 2026)[0] == "969"
+
+
+def test_us_round28_regressions():
+    """Round 28 regression suite covering US1-US5."""
+    import pandas as pd
+
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data.dataset_schema import (
+        USMultiYearDataset,
+        USSingleYearDataset,
+    )
+
+    units = ("household", "family", "tax_unit", "spm_unit", "marital_unit")
+
+    def _year2(y: int, weights=None, **hh_cols):
+        n = len(next(iter(hh_cols.values()))) if hh_cols else 2
+        ids = list(range(1, n + 1))
+        hh_df = pd.DataFrame(
+            {
+                "household_id": ids,
+                "household_weight": weights if weights is not None else [1.0] * n,
+                **hh_cols,
+            }
+        )
+        frames = {
+            u: (hh_df if u == "household" else pd.DataFrame({f"{u}_id": ids}))
+            for u in units
+        }
+        person = pd.DataFrame(
+            {
+                "person_id": ids,
+                "age": [35.0] * n,
+                "employment_income": [60_000.0] * n,
+                **{f"person_{u}_id": ids for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=y, person=person, **frames)
+
+    # US1: Mixed block column in 2026 does not let 2025 edit overwrite 2026 Dallas move
+    ms1 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year2(2025, county_fips=["36061", "36061"]),
+                _year2(
+                    2026,
+                    county_fips=["48113", "48113"],
+                    block_geoid=["", "481130001001001"],
+                ),
+            ]
+        )
+    )
+    ms1.set_input("county_fips", 2025, ["36047", None])
+    assert ms1.calculate("county_fips", 2026).tolist() == ["48113", "48113"]
+    assert float(ms1.calculate("ny_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+    assert float(ms1.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+
+    # US2: Subsampling preserves recorded move barriers so retained HH stays in Dallas
+    ms2 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year2(2025, weights=[0.0, 1.0], county_fips=["36061", "36061"]),
+                _year2(2026, weights=[0.0, 1.0], county_fips=["36061", "48113"]),
+            ]
+        )
+    )
+    ms2.set_input("county_fips", 2025, ["36061", "36047"])
+    ms2.subsample(1)
+    assert ms2.calculate("county_fips", 2026).tolist() == ["48113"]
+    assert float(ms2.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+
+    # US3: Unpadded 4-digit numeric county_fips (4013 -> 04013 Maricopa AZ) matches padded
+    ms3 = Microsimulation(
+        dataset=_year2(2026, county_fips=np.array([4013, "04013"], dtype=object))
+    )
+    assert ms3.calculate("state_fips", 2026).tolist() == [4, 4]
+    az_taxes = ms3.calculate("az_income_tax", 2026).tolist()
+    ca_taxes = ms3.calculate("ca_income_tax", 2026).tolist()
+    assert az_taxes[0] == pytest.approx(az_taxes[1], abs=1e-4)
+    assert ca_taxes == [pytest.approx(0.0), pytest.approx(0.0)]
+
+    # US4: Legacy county_str display name ("New York County, NY") matches enum name
+    ms4 = Microsimulation(
+        dataset=_year2(2026, county_str=["New York County, NY", "NEW_YORK_COUNTY_NY"])
+    )
+    assert ms4.calculate("county_fips", 2026).tolist() == ["36061", "36061"]
+    nyc_taxes = ms4.calculate("nyc_income_tax", 2026).tolist()
+    assert nyc_taxes[0] > 1_000.0
+    assert nyc_taxes[0] == pytest.approx(nyc_taxes[1], abs=1e-4)
+
+    # US5a: Territory household preserves supplied zip_code & zip3 across same-territory edit
+    sim5a = Simulation(
+        situation={
+            "people": {"p": {"age": {"2026": 35}}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "state_code": {"2026": "GU"},
+                    "zip_code": {"2026": "96910"},
+                }
+            },
+        }
+    )
+    sim5a.set_input("state_code", 2026, "GU")
+    assert sim5a.calculate("zip_code", 2026)[0] == "96910"
+    assert sim5a.calculate("three_digit_zip_code", 2026)[0] == "969"
+
+    # US5b: Guam three_digit_zip_code='969' survives alongside a CA household
+    sim5b = Simulation(
+        situation={
+            "people": {
+                "p1": {"age": {"2026": 35}},
+                "p2": {"age": {"2026": 35}},
+            },
+            "households": {
+                "h1": {
+                    "members": ["p1"],
+                    "state_code": {"2026": "GU"},
+                    "three_digit_zip_code": {"2026": "969"},
+                },
+                "h2": {
+                    "members": ["p2"],
+                    "zip_code": {"2026": "94601"},
+                },
+            },
+        }
+    )
+    assert sim5b.calculate("three_digit_zip_code", 2026).tolist() == ["969", "946"]

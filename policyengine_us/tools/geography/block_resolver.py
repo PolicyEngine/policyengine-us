@@ -55,6 +55,7 @@ class ResolvedGeography:
     county_fips: str = ""
     is_outlying_territory: bool = False
     preserved_zip_code: str = ""
+    preserved_zip3_code: str = ""
 
 
 @lru_cache(maxsize=1)
@@ -207,12 +208,19 @@ def resolve_block_geoid(constraints: Mapping[str, Any]) -> ResolvedGeography:
     preserved_zip_code = (
         resolved_zip if (resolved_zip and resolved_zip != resolved_zcta) else ""
     )
+    resolved_zip3 = str(res.attributes.get("three_digit_zip_code", "") or "")
+    preserved_zip3_code = (
+        resolved_zip3
+        if (res.is_passthrough and resolved_zip3 and not preserved_zip_code)
+        else ""
+    )
     return ResolvedGeography(
         block_geoid=res.anchor,
         state_fips=state_fips,
         county_fips=str(res.attributes.get("county_fips", "")),
         is_outlying_territory=res.is_passthrough,
         preserved_zip_code=preserved_zip_code,
+        preserved_zip3_code=preserved_zip3_code,
     )
 
 
@@ -452,6 +460,7 @@ def resolve_situation_geography(
                         "resolved_state_fips": {y: 6 for y in default_years},
                         "resolved_county_fips": {y: "06001" for y in default_years},
                         "resolved_zip_codes": {},
+                        "resolved_zip3_codes": {},
                         "any_territory": False,
                         "any_territory_county": False,
                         "all_outlying": False,
@@ -529,6 +538,7 @@ def resolve_situation_geography(
                         "resolved_state_fips": {y: 6 for y in default_years},
                         "resolved_county_fips": {y: "06001" for y in default_years},
                         "resolved_zip_codes": {},
+                        "resolved_zip3_codes": {},
                         "any_territory": False,
                         "any_territory_county": False,
                         "all_outlying": False,
@@ -541,6 +551,7 @@ def resolve_situation_geography(
         resolved_state_fips: dict[str, int] = {}
         resolved_county_fips: dict[str, str] = {}
         resolved_zip_codes: dict[str, str] = {}
+        resolved_zip3_codes: dict[str, str] = {}
         any_territory = False
         any_territory_county = False
         all_outlying = True
@@ -551,6 +562,8 @@ def resolve_situation_geography(
             resolved_county_fips[p_str] = resolved.county_fips
             if resolved.preserved_zip_code:
                 resolved_zip_codes[p_str] = resolved.preserved_zip_code
+            if resolved.preserved_zip3_code:
+                resolved_zip3_codes[p_str] = resolved.preserved_zip3_code
             if resolved.is_outlying_territory:
                 any_territory = True
                 if p_str == "__scalar__":
@@ -578,12 +591,14 @@ def resolve_situation_geography(
             last_sf: int | None = None
             last_cf: str | None = None
             last_pz: str | None = None
+            last_pz3: str | None = None
             for y in sorted_geo_years:
                 if y in resolved_blocks:
                     last_bg = resolved_blocks[y]
                     last_sf = resolved_state_fips.get(y)
                     last_cf = resolved_county_fips.get(y)
                     last_pz = resolved_zip_codes.get(y)
+                    last_pz3 = resolved_zip3_codes.get(y)
                 elif last_bg is not None:
                     resolved_blocks[y] = last_bg
                     inferred_carry_slots.setdefault(y, set()).add(hh_idx)
@@ -597,6 +612,8 @@ def resolve_situation_geography(
                             territory_cf_years.add(y)
                     if last_pz:
                         resolved_zip_codes[y] = last_pz
+                    if last_pz3:
+                        resolved_zip3_codes[y] = last_pz3
                     if last_bg:
                         non_territory_years.add(y)
 
@@ -608,6 +625,7 @@ def resolve_situation_geography(
                 "resolved_state_fips": resolved_state_fips,
                 "resolved_county_fips": resolved_county_fips,
                 "resolved_zip_codes": resolved_zip_codes,
+                "resolved_zip3_codes": resolved_zip3_codes,
                 "any_territory": any_territory,
                 "any_territory_county": any_territory_county,
                 "all_outlying": all_outlying,
@@ -618,12 +636,19 @@ def resolve_situation_geography(
     # Pass 2: emit aligned block_geoid / state_fips / county_fips across households.
     preserved_zip_years: set[str] = set()
     any_scalar_preserved_zip = False
+    preserved_zip3_years: set[str] = set()
+    any_scalar_preserved_zip3 = False
     for plan in hh_plans:
         for p_k in plan["resolved_zip_codes"]:
             if p_k == "__scalar__":
                 any_scalar_preserved_zip = True
             else:
                 preserved_zip_years.add(p_k)
+        for p_k in plan["resolved_zip3_codes"]:
+            if p_k == "__scalar__":
+                any_scalar_preserved_zip3 = True
+            else:
+                preserved_zip3_years.add(p_k)
     for plan in hh_plans:
         hh_data = plan["hh_data"]
         supplied_geo_keys = plan["supplied_geo_keys"]
@@ -631,6 +656,7 @@ def resolve_situation_geography(
         resolved_state_fips = plan["resolved_state_fips"]
         resolved_county_fips = plan["resolved_county_fips"]
         resolved_zip_codes = plan["resolved_zip_codes"]
+        resolved_zip3_codes = plan["resolved_zip3_codes"]
         any_territory = plan["any_territory"]
         any_territory_county = plan["any_territory_county"]
         all_outlying = plan["all_outlying"]
@@ -659,6 +685,18 @@ def resolve_situation_geography(
                     resolved_county_fips["__scalar__"]
                     if "__scalar__" in resolved_county_fips
                     else resolved_county_fips
+                )
+            if resolved_zip_codes:
+                hh_data["zip_code"] = (
+                    resolved_zip_codes["__scalar__"]
+                    if "__scalar__" in resolved_zip_codes
+                    else resolved_zip_codes
+                )
+            if resolved_zip3_codes:
+                hh_data["three_digit_zip_code"] = (
+                    resolved_zip3_codes["__scalar__"]
+                    if "__scalar__" in resolved_zip3_codes
+                    else resolved_zip3_codes
                 )
             for alias_key in ("state_code", "state_name", "state_code_str"):
                 hh_data.pop(alias_key, None)
@@ -721,6 +759,37 @@ def resolve_situation_geography(
                 if z_map:
                     hh_data["zip_code"] = z_map
 
+        needs_zip3_code = (
+            bool(resolved_zip3_codes)
+            or any_scalar_preserved_zip3
+            or bool(preserved_zip3_years & set(resolved_blocks))
+        )
+        if needs_zip3_code:
+            if "__scalar__" in resolved_zip3_codes:
+                hh_data["three_digit_zip_code"] = resolved_zip3_codes["__scalar__"]
+            elif "__scalar__" in resolved_blocks:
+                bg_s = resolved_blocks["__scalar__"]
+                z_s = resolved_zip_codes.get("__scalar__") or (
+                    str(lookup_blocks(np.array([bg_s], dtype=str)).zcta[0])
+                    if bg_s
+                    else ""
+                )
+                hh_data["three_digit_zip_code"] = z_s[:3] if len(z_s) >= 3 else ""
+            else:
+                z3_map: dict[str, str] = {}
+                for p_k, bg_v in resolved_blocks.items():
+                    if p_k in resolved_zip3_codes:
+                        z3_map[p_k] = resolved_zip3_codes[p_k]
+                    elif p_k in preserved_zip3_years:
+                        z_s = resolved_zip_codes.get(p_k) or (
+                            str(lookup_blocks(np.array([bg_v], dtype=str)).zcta[0])
+                            if bg_v
+                            else ""
+                        )
+                        z3_map[p_k] = z_s[:3] if len(z_s) >= 3 else ""
+                if z3_map:
+                    hh_data["three_digit_zip_code"] = z3_map
+
         for key in supplied_geo_keys:
             if key == "block_geoid":
                 continue
@@ -731,6 +800,8 @@ def resolve_situation_geography(
                     hh_data.pop(key, None)
                 continue
             if key == "zip_code" and needs_zip_code:
+                continue
+            if key == "three_digit_zip_code" and needs_zip3_code:
                 continue
             if key in REDUNDANT_DERIVED_GEOGRAPHY_INPUTS:
                 hh_data.pop(key, None)
@@ -1016,7 +1087,11 @@ def _patch_us_derived_columns_for_rows(
             )
 
 
-def reconcile_dataset_geography(simulation) -> None:
+def reconcile_dataset_geography(
+    simulation,
+    *,
+    preserve_barriers: Mapping[str, set[int]] | None = None,
+) -> None:
     """Ensure valid ``block_geoid`` anchors govern over stale dataset columns
     (including across multi-year carry) and reject unsupported territories
     (e.g. AS = 60 / county_fips='60010') at dataset load.
@@ -1254,7 +1329,7 @@ def reconcile_dataset_geography(simulation) -> None:
         if "county_str" in simulation.tax_benefit_system.variables:
             cs_arr = simulation.get_holder("county_str").get_array(p)
             if cs_arr is not None:
-                name_to_fips, _, _ = _county_lookup_tables()
+                name_to_fips, value_to_fips, _ = _county_lookup_tables()
                 for i, raw_cs in enumerate(np.asarray(cs_arr).tolist()[:n_hh]):
                     if explicit_cf_raw[i] or raw_cs is None:
                         continue
@@ -1267,7 +1342,7 @@ def reconcile_dataset_geography(simulation) -> None:
                         .strip()
                         .upper()
                     )
-                    cf_v = name_to_fips.get(cs_s)
+                    cf_v = name_to_fips.get(cs_s) or value_to_fips.get(cs_s)
                     if cf_v:
                         explicit_cf_raw[i] = str(cf_v)
 
@@ -1281,11 +1356,16 @@ def reconcile_dataset_geography(simulation) -> None:
                         explicit_place_raw[i] = s
 
         y_str = _period_to_year_str(p) or str(p)
+        barred_at_y = (preserve_barriers or {}).get(y_str, set())
         effective_bg = list(cur_bg_strs)
         carried_any = False
         moved_resolved_any = False
         cleared_territory_bg = False
         for i in range(n_hh):
+            if i in barred_at_y and not effective_bg[i]:
+                prev_bg_by_hh[i] = ""
+                cleared_territory_bg = True
+                continue
             if not effective_bg[i] and prev_bg_by_hh[i]:
                 prev_bg = prev_bg_by_hh[i]
                 prev_sf = int(prev_bg[:2])
@@ -1703,7 +1783,11 @@ def reconcile_dataset_geography(simulation) -> None:
         )
 
     simulation._inferred_geo_slots = inferred_slots
-    simulation._geo_barrier_slots = {}
+    simulation._geo_barrier_slots = (
+        {k: set(v) for k, v in preserve_barriers.items() if v}
+        if preserve_barriers
+        else {}
+    )
     simulation._inferred_cf_slots = {}
     if hasattr(simulation, "_record_county_input_types"):
         simulation._record_county_input_types()
@@ -1962,6 +2046,26 @@ def _resolve_simulation_geography_impl(
                             [r.preserved_zip_code for r in resolved_results], dtype=str
                         ),
                     )
+                if any(
+                    bool(r.preserved_zip3_code) and not r.preserved_zip_code
+                    for r in resolved_results
+                ):
+                    simulation.set_input(
+                        "three_digit_zip_code",
+                        y_str,
+                        np.array(
+                            [
+                                r.preserved_zip3_code
+                                or (
+                                    r.preserved_zip_code[:3]
+                                    if len(r.preserved_zip_code) >= 3
+                                    else ""
+                                )
+                                for r in resolved_results
+                            ],
+                            dtype=str,
+                        ),
+                    )
             for alias_var in ("state_code", "state_name", "state_code_str"):
                 if alias_var in known_by_var:
                     holder = simulation.get_holder(alias_var)
@@ -2002,6 +2106,30 @@ def _resolve_simulation_geography_impl(
                     dtype=str,
                 ),
             )
+        any_preserved_zip3 = any(
+            bool(r.preserved_zip3_code) and not r.preserved_zip_code
+            for r in resolved_results
+        )
+        if any_preserved_zip3:
+            zctas_res3 = lookup_blocks(
+                np.array([r.block_geoid for r in resolved_results], dtype=str)
+            ).zcta.tolist()
+            simulation.set_input(
+                "three_digit_zip_code",
+                y_str,
+                np.array(
+                    [
+                        r.preserved_zip3_code
+                        or (
+                            (r.preserved_zip_code or str(z or ""))[:3]
+                            if len(r.preserved_zip_code or str(z or "")) >= 3
+                            else ""
+                        )
+                        for r, z in zip(resolved_results, zctas_res3)
+                    ],
+                    dtype=str,
+                ),
+            )
         for var_name, periods in known_by_var.items():
             if var_name == "block_geoid":
                 continue
@@ -2012,6 +2140,8 @@ def _resolve_simulation_geography_impl(
             ):
                 continue
             if var_name == "zip_code" and any_preserved_zip:
+                continue
+            if var_name == "three_digit_zip_code" and any_preserved_zip3:
                 continue
             if (
                 var_name in REDUNDANT_DERIVED_GEOGRAPHY_INPUTS
@@ -2258,7 +2388,7 @@ def prepare_post_init_geography_input(
     cs_is_input = (
         getattr(cs_holder, "_is_input", None) if cs_holder is not None else None
     )
-    name_to_fips_pre, _, _ = _county_lookup_tables()
+    name_to_fips_pre, value_to_fips_pre, _ = _county_lookup_tables()
     blocked_county_rows: set[int] = set()
     for kp in county_cands:
         kp_sfs = state_at_period_by_kp.get(kp)
@@ -2337,7 +2467,9 @@ def prepare_post_init_geography_input(
                         .strip()
                         .upper()
                     )
-                    cf_mapped = name_to_fips_pre.get(cs_s)
+                    cf_mapped = name_to_fips_pre.get(cs_s) or value_to_fips_pre.get(
+                        cs_s
+                    )
                     if cf_mapped and _cf_state_ok(idx, str(cf_mapped)):
                         existing_county_fips[idx] = str(cf_mapped)
 
@@ -2348,11 +2480,16 @@ def prepare_post_init_geography_input(
             break
 
     existing_preserved_zips: list[str] = [""] * n_hh
-    if "zip_code" in simulation.tax_benefit_system.variables and any(existing_blocks):
+    existing_preserved_zip3s: list[str] = [""] * n_hh
+    has_bg_or_terr = any(existing_blocks) or any(existing_territory_sf)
+    if "zip_code" in simulation.tax_benefit_system.variables and has_bg_or_terr:
         zc_holder = simulation.get_holder("zip_code")
         zc_is_input = getattr(zc_holder, "_is_input", None)
         cur_bg_zctas = lookup_blocks(np.array(existing_blocks, dtype=str)).zcta.tolist()
-        zip_search_done: list[bool] = [not bool(b) for b in existing_blocks]
+        zip_search_done: list[bool] = [
+            not (bool(existing_blocks[i]) or bool(existing_territory_sf[i]))
+            for i in range(n_hh)
+        ]
         for kp in sorted(
             (kp for kp in zc_holder.get_known_periods() if kp.start <= p_obj.start),
             key=lambda kp: kp.start,
@@ -2387,19 +2524,57 @@ def prepare_post_init_geography_input(
                     z_pad = z_s.zfill(5)
                     bg_zcta = str(cur_bg_zctas[idx] or "")
                     zip_search_done[idx] = True
-                    if z_pad != bg_zcta and (not bg_zcta or z_pad[:3] == bg_zcta[:3]):
+                    if existing_blocks[idx]:
+                        if z_pad != bg_zcta and (
+                            not bg_zcta or z_pad[:3] == bg_zcta[:3]
+                        ):
+                            existing_preserved_zips[idx] = z_pad
+                    elif existing_territory_sf[idx]:
                         existing_preserved_zips[idx] = z_pad
             if all(zip_search_done):
                 break
+    if "three_digit_zip_code" in simulation.tax_benefit_system.variables and any(
+        existing_territory_sf
+    ):
+        z3_holder = simulation.get_holder("three_digit_zip_code")
+        z3_is_input = getattr(z3_holder, "_is_input", None)
+        z3_done: list[bool] = [
+            not bool(existing_territory_sf[i]) or bool(existing_preserved_zips[i])
+            for i in range(n_hh)
+        ]
+        for kp in sorted(
+            (kp for kp in z3_holder.get_known_periods() if kp.start <= p_obj.start),
+            key=lambda kp: kp.start,
+            reverse=True,
+        ):
+            if all(z3_done):
+                break
+            z3_arr = None
+            for vb in simulation._get_visible_branch_names():
+                cand = z3_holder._get_array_from_storage(kp, vb)
+                if cand is None:
+                    continue
+                if ("three_digit_zip_code", vb, kp) in input_keys_pre and (
+                    z3_is_input is None or z3_is_input(kp, vb)
+                ):
+                    z3_arr = cand
+                break
+            if z3_arr is None:
+                continue
+            for idx, raw_z3 in enumerate(np.asarray(z3_arr).tolist()[:n_hh]):
+                if z3_done[idx]:
+                    continue
+                z3_s = _clean_geo_str(raw_z3)
+                if z3_s and z3_s.isascii() and z3_s.isdigit() and 1 <= int(z3_s) <= 999:
+                    existing_preserved_zip3s[idx] = z3_s.zfill(3)
+                    z3_done[idx] = True
 
     has_explicit_bg_at_p = any(
         ("block_geoid", kb, p_obj) in input_keys_pre for kb in visible_branches_now
     )
     resolved_list: list[ResolvedGeography] = []
     inferred_indices: set[int] = set()
-    _STATE_FIELDS = frozenset(
-        {"state_fips", "state_code", "state_name", "state_code_str"}
-    )
+    edited_indices: set[int] = set()
     for idx, v in enumerate(vals):
         cur_bg = existing_blocks[idx] if idx < len(existing_blocks) else ""
         cur_cf = existing_county_fips[idx] if idx < len(existing_county_fips) else ""
@@ -2410,6 +2585,22 @@ def prepare_post_init_geography_input(
         cur_pz = (
             existing_preserved_zips[idx] if idx < len(existing_preserved_zips) else ""
         )
+        cur_pz3 = (
+            existing_preserved_zip3s[idx] if idx < len(existing_preserved_zip3s) else ""
+        )
+
+        def _postal_extras() -> dict[str, Any]:
+            extras: dict[str, Any] = {}
+            if cur_pz and variable_name not in ("zip_code", "zcta"):
+                extras["zip_code"] = cur_pz
+            elif (
+                cur_pz3
+                and not cur_pz
+                and variable_name not in ("zip_code", "zcta", "three_digit_zip_code")
+            ):
+                extras["three_digit_zip_code"] = cur_pz3
+            return extras
+
         if v is None:
             if idx in prev_inferred_y or not has_explicit_bg_at_p:
                 inferred_indices.add(idx)
@@ -2426,10 +2617,28 @@ def prepare_post_init_geography_input(
                 resolved_list.append(res_keep)
                 continue
             if cur_cf in OUTLYING_TERRITORY_COUNTY_FIPS:
-                resolved_list.append(resolve_block_geoid({"county_fips": cur_cf}))
+                terr_c: dict[str, Any] = {"county_fips": cur_cf}
+                if cur_pz:
+                    terr_c["zip_code"] = cur_pz
+                elif cur_pz3:
+                    terr_c["three_digit_zip_code"] = cur_pz3
+                try:
+                    resolved_list.append(resolve_block_geoid(terr_c))
+                except GeographyConflictError:
+                    resolved_list.append(resolve_block_geoid({"county_fips": cur_cf}))
                 continue
             if cur_terr_sf in OUTLYING_TERRITORY_STATE_FIPS:
-                resolved_list.append(resolve_block_geoid({"state_fips": cur_terr_sf}))
+                terr_s: dict[str, Any] = {"state_fips": cur_terr_sf}
+                if cur_pz:
+                    terr_s["zip_code"] = cur_pz
+                elif cur_pz3:
+                    terr_s["three_digit_zip_code"] = cur_pz3
+                try:
+                    resolved_list.append(resolve_block_geoid(terr_s))
+                except GeographyConflictError:
+                    resolved_list.append(
+                        resolve_block_geoid({"state_fips": cur_terr_sf})
+                    )
                 continue
             if cur_cf:
                 if (
@@ -2445,6 +2654,8 @@ def prepare_post_init_geography_input(
             if cur_sf:
                 resolved_list.append(resolve_block_geoid({"state_fips": cur_sf}))
                 continue
+        else:
+            edited_indices.add(idx)
         if variable_name != "block_geoid" and cur_bg:
             try:
                 compat_constraints: dict[str, Any] = {
@@ -2479,31 +2690,48 @@ def prepare_post_init_geography_input(
                 try:
                     resolved_list.append(
                         resolve_block_geoid(
-                            {"county_fips": norm_cur_cf, variable_name: v}
+                            {
+                                "county_fips": norm_cur_cf,
+                                variable_name: v,
+                                **_postal_extras(),
+                            }
                         )
                     )
                     continue
                 except GeographyConflictError:
-                    pass
-        if variable_name != "county_fips" and cur_cf in OUTLYING_TERRITORY_COUNTY_FIPS:
+                    if _postal_extras():
+                        try:
+                            resolved_list.append(
+                                resolve_block_geoid(
+                                    {"county_fips": norm_cur_cf, variable_name: v}
+                                )
+                            )
+                            continue
+                        except GeographyConflictError:
+                            pass
+        if cur_terr_sf in OUTLYING_TERRITORY_STATE_FIPS:
             try:
                 resolved_list.append(
-                    resolve_block_geoid({"county_fips": cur_cf, variable_name: v})
+                    resolve_block_geoid(
+                        {
+                            "state_fips": cur_terr_sf,
+                            variable_name: v,
+                            **_postal_extras(),
+                        }
+                    )
                 )
                 continue
             except GeographyConflictError:
-                pass
-        if (
-            variable_name not in _STATE_FIELDS
-            and cur_terr_sf in OUTLYING_TERRITORY_STATE_FIPS
-        ):
-            try:
-                resolved_list.append(
-                    resolve_block_geoid({"state_fips": cur_terr_sf, variable_name: v})
-                )
-                continue
-            except GeographyConflictError:
-                pass
+                if _postal_extras():
+                    try:
+                        resolved_list.append(
+                            resolve_block_geoid(
+                                {"state_fips": cur_terr_sf, variable_name: v}
+                            )
+                        )
+                        continue
+                    except GeographyConflictError:
+                        pass
         resolved_list.append(resolve_block_geoid({variable_name: v}))
 
     preserved_county_fips_values = (
@@ -2520,6 +2748,7 @@ def prepare_post_init_geography_input(
         "period": p_obj,
         "resolved_list": resolved_list,
         "inferred_indices": inferred_indices,
+        "edited_indices": edited_indices,
         "preserve_county_fips": preserve_county_fips,
         "preserved_county_fips_values": preserved_county_fips_values,
     }
@@ -2566,14 +2795,45 @@ def apply_post_init_geography_input(
             if any_territory_county and not preserve_county_fips:
                 super_set_input("county_fips", y_str, cf_vals)
         any_preserved_zip = any(bool(r.preserved_zip_code) for r in resolved_list)
-        if any_preserved_zip:
-            zctas_post = lookup_blocks(blocks).zcta.tolist()
+        zctas_post = (
+            lookup_blocks(blocks).zcta.tolist()
+            if (
+                any_preserved_zip
+                or any(
+                    bool(r.preserved_zip3_code) and not r.preserved_zip_code
+                    for r in resolved_list
+                )
+            )
+            else None
+        )
+        if any_preserved_zip and zctas_post is not None:
             super_set_input(
                 "zip_code",
                 y_str,
                 np.array(
                     [
                         r.preserved_zip_code or str(z or "")
+                        for r, z in zip(resolved_list, zctas_post)
+                    ],
+                    dtype=str,
+                ),
+            )
+        any_preserved_zip3 = any(
+            bool(r.preserved_zip3_code) and not r.preserved_zip_code
+            for r in resolved_list
+        )
+        if any_preserved_zip3 and zctas_post is not None:
+            super_set_input(
+                "three_digit_zip_code",
+                y_str,
+                np.array(
+                    [
+                        r.preserved_zip3_code
+                        or (
+                            (r.preserved_zip_code or str(z or ""))[:3]
+                            if len(r.preserved_zip_code or str(z or "")) >= 3
+                            else ""
+                        )
                         for r, z in zip(resolved_list, zctas_post)
                     ],
                     dtype=str,
@@ -2588,6 +2848,7 @@ def apply_post_init_geography_input(
                 else set()
             )
             | ({"zip_code"} if any_preserved_zip else set())
+            | ({"three_digit_zip_code"} if any_preserved_zip3 else set())
         )
         derived_vars = [
             v
@@ -2662,7 +2923,17 @@ def apply_post_init_geography_input(
         inferred_slots = {k: set(v) for k, v in raw_slots.items()}
         raw_barriers = getattr(simulation, "_geo_barrier_slots", None) or {}
         barrier_slots = {k: set(v) for k, v in raw_barriers.items()}
-        barrier_slots.pop(y_str, None)
+        edited_indices: set[int] = set(
+            prepared.get("edited_indices")
+            if prepared.get("edited_indices") is not None
+            else range(n_hh)
+        )
+        if y_str in barrier_slots:
+            remaining_barriers_y = barrier_slots[y_str] - edited_indices
+            if remaining_barriers_y:
+                barrier_slots[y_str] = remaining_barriers_y
+            else:
+                barrier_slots.pop(y_str, None)
         inferred_indices: set[int] = set(prepared.get("inferred_indices") or ())
         if inferred_indices:
             inferred_slots[y_str] = inferred_indices
@@ -2714,13 +2985,129 @@ def apply_post_init_geography_input(
             else:
                 cur_fy_bgs = [""] * n_hh
 
+            # Always inspect explicit future legacy state/county inputs at fy
+            # BEFORE carrying into any blank/inferred block slot (even when
+            # another household supplied an explicit block_geoid in a mixed
+            # column!) so an earlier edit never overwrites a later move.
+            sf_fy_list = (
+                np.asarray(sf_fy_arr).tolist()[:n_hh] if sf_fy_arr is not None else None
+            )
+            cf_fy_h = (
+                simulation.get_holder("county_fips")
+                if "county_fips" in simulation.tax_benefit_system.variables
+                else None
+            )
+            cf_fy_raw = _explicit_input_array("county_fips", fy_period)
+            cf_fy_list = (
+                [
+                    _clean_county_fips_cell(v)
+                    for v in np.asarray(cf_fy_raw).tolist()[:n_hh]
+                ]
+                if cf_fy_raw is not None
+                else None
+            )
+            inferred_cf_slots = dict(
+                getattr(simulation, "_inferred_cf_slots", None) or {}
+            )
+            fy_inf_cf = set(inferred_cf_slots.get(fy, set()))
+
+            def _sf_matches_row(row_i: int) -> bool:
+                if sf_fy_list is None or row_i >= len(sf_fy_list):
+                    return True
+                return resolved_list[row_i].state_fips is not None and int(
+                    sf_fy_list[row_i]
+                ) == int(resolved_list[row_i].state_fips)
+
+            fy_explicit_cf_alt: list[str] = [""] * n_hh
+            c_fy_arr = _explicit_input_array("county", fy_period)
+            if c_fy_arr is not None:
+                for i_c, cf_v in enumerate(
+                    county_enum_to_fips(np.asarray(c_fy_arr)).tolist()[:n_hh]
+                ):
+                    if cf_v:
+                        fy_explicit_cf_alt[i_c] = str(cf_v)
+            cs_fy_arr = _explicit_input_array("county_str", fy_period)
+            if cs_fy_arr is not None:
+                n2f_fy, v2f_fy, _ = _county_lookup_tables()
+                for i_c, raw_cs in enumerate(np.asarray(cs_fy_arr).tolist()[:n_hh]):
+                    if fy_explicit_cf_alt[i_c] or raw_cs is None:
+                        continue
+                    cs_s = (
+                        (
+                            raw_cs.decode("utf-8")
+                            if isinstance(raw_cs, bytes)
+                            else str(raw_cs)
+                        )
+                        .strip()
+                        .upper()
+                    )
+                    cf_m = n2f_fy.get(cs_s) or v2f_fy.get(cs_s)
+                    if cf_m:
+                        fy_explicit_cf_alt[i_c] = str(cf_m)
+            fy_explicit_sf_alt: list[int] = [0] * n_hh
+            from microcosm.geo.countries.us import STATE_FULL_NAME_TO_FIPS
+
+            for sa_v in ("state_code", "state_name", "state_code_str"):
+                sa_fy_arr = _explicit_input_array(sa_v, fy_period)
+                if sa_fy_arr is None:
+                    continue
+                sa_fy_vals = (
+                    sa_fy_arr.decode_to_str().tolist()
+                    if hasattr(sa_fy_arr, "decode_to_str")
+                    else np.asarray(sa_fy_arr).tolist()
+                )
+                for i_s, v_sa in enumerate(sa_fy_vals[:n_hh]):
+                    if fy_explicit_sf_alt[i_s] or v_sa is None:
+                        continue
+                    c_s = (
+                        (v_sa.decode("utf-8") if isinstance(v_sa, bytes) else str(v_sa))
+                        .strip()
+                        .upper()
+                    )
+                    sf_m = STATE_CODE_TO_FIPS.get(c_s) or STATE_FULL_NAME_TO_FIPS.get(
+                        c_s
+                    )
+                    if sf_m is not None:
+                        fy_explicit_sf_alt[i_s] = sf_m
+
+            def _row_has_conflicting_future_move(row_i: int) -> bool:
+                if not _sf_matches_row(row_i):
+                    return True
+                if (
+                    fy_explicit_sf_alt[row_i]
+                    and resolved_list[row_i].state_fips is not None
+                    and fy_explicit_sf_alt[row_i]
+                    != int(resolved_list[row_i].state_fips)
+                ):
+                    return True
+                eff_fy_cf = (
+                    cf_fy_list[row_i]
+                    if (
+                        cf_fy_list is not None
+                        and row_i < len(cf_fy_list)
+                        and cf_fy_list[row_i]
+                        and row_i not in fy_inf_cf
+                    )
+                    else fy_explicit_cf_alt[row_i]
+                )
+                if (
+                    eff_fy_cf
+                    and resolved_list[row_i].county_fips
+                    and eff_fy_cf != resolved_list[row_i].county_fips
+                ):
+                    return True
+                return False
+
             carry_rows: set[int] = set()
+            mixed_newly_barred: set[int] = set()
             for idx in list(active_rows):
                 if idx in barrier_in_fy:
                     # Explicit move barrier at fy stops carry on every edit.
                     active_rows.discard(idx)
                     stopped_cf_rows.add(idx)
-                elif idx in inferred_in_fy:
+                elif idx in inferred_in_fy and (
+                    not is_bg_input or bool(cur_fy_bgs[idx])
+                ):
                     carry_rows.add(idx)
                 elif is_bg_input and bg_fy_arr is not None and bool(cur_fy_bgs[idx]):
                     # Explicit non-empty block anchor at fy stops carry for idx.
@@ -2729,10 +3116,20 @@ def apply_post_init_geography_input(
                     # Explicit non-inferred state_fips input (e.g. territory) stops carry.
                     active_rows.discard(idx)
                 elif is_bg_input and bg_fy_arr is not None and not cur_fy_bgs[idx]:
-                    # Blank "" slot at fy (another HH supplied fy) inherits carry!
-                    carry_rows.add(idx)
-                    inferred_slots.setdefault(fy, set()).add(idx)
+                    # Blank "" slot in a mixed block_geoid column: check explicit
+                    # future legacy state/county move before inheriting carry!
+                    if _row_has_conflicting_future_move(idx):
+                        active_rows.discard(idx)
+                        stopped_cf_rows.add(idx)
+                        mixed_newly_barred.add(idx)
+                    else:
+                        carry_rows.add(idx)
+                        inferred_slots.setdefault(fy, set()).add(idx)
                 # Otherwise fy has only a calculated cache (not an input): keep carrying!
+
+            if mixed_newly_barred:
+                barrier_slots.setdefault(fy, set()).update(mixed_newly_barred)
+                simulation._geo_barrier_slots = barrier_slots
 
             if not carry_rows:
                 # If a legacy extended or multi-year dataset stored blank
@@ -2747,128 +3144,11 @@ def apply_post_init_geography_input(
                 # the edited earlier block (and its place_fips/in_nyc) past the
                 # move into later years!
                 if not is_bg_input:
-                    sf_fy_list = (
-                        np.asarray(sf_fy_arr).tolist()[:n_hh]
-                        if sf_fy_arr is not None
-                        else None
-                    )
-                    cf_fy_h = (
-                        simulation.get_holder("county_fips")
-                        if "county_fips" in simulation.tax_benefit_system.variables
-                        else None
-                    )
-                    cf_fy_raw = _explicit_input_array("county_fips", fy_period)
-                    cf_fy_list = (
-                        [
-                            _clean_county_fips_cell(v)
-                            for v in np.asarray(cf_fy_raw).tolist()[:n_hh]
-                        ]
-                        if cf_fy_raw is not None
-                        else None
-                    )
-                    inferred_cf_slots = dict(
-                        getattr(simulation, "_inferred_cf_slots", None) or {}
-                    )
-                    fy_inf_cf = set(inferred_cf_slots.get(fy, set()))
-
-                    def _sf_matches_row(row_i: int) -> bool:
-                        if sf_fy_list is None or row_i >= len(sf_fy_list):
-                            return True
-                        return resolved_list[row_i].state_fips is not None and int(
-                            sf_fy_list[row_i]
-                        ) == int(resolved_list[row_i].state_fips)
-
                     newly_stopped: set[int] = set()
-                    # Also check future explicit state aliases and county/county_str
-                    # inputs so datasets without state_fips/block_geoid still erect
-                    # a block barrier at an explicit future move (e.g. 36061 -> 48113).
-                    fy_explicit_cf_alt: list[str] = [""] * n_hh
-                    c_fy_arr = _explicit_input_array("county", fy_period)
-                    if c_fy_arr is not None:
-                        for i_c, cf_v in enumerate(
-                            county_enum_to_fips(np.asarray(c_fy_arr)).tolist()[:n_hh]
-                        ):
-                            if cf_v:
-                                fy_explicit_cf_alt[i_c] = str(cf_v)
-                    cs_fy_arr = _explicit_input_array("county_str", fy_period)
-                    if cs_fy_arr is not None:
-                        n2f_fy, v2f_fy, _ = _county_lookup_tables()
-                        for i_c, raw_cs in enumerate(
-                            np.asarray(cs_fy_arr).tolist()[:n_hh]
-                        ):
-                            if fy_explicit_cf_alt[i_c] or raw_cs is None:
-                                continue
-                            cs_s = (
-                                (
-                                    raw_cs.decode("utf-8")
-                                    if isinstance(raw_cs, bytes)
-                                    else str(raw_cs)
-                                )
-                                .strip()
-                                .upper()
-                            )
-                            cf_m = n2f_fy.get(cs_s) or v2f_fy.get(cs_s)
-                            if cf_m:
-                                fy_explicit_cf_alt[i_c] = str(cf_m)
-                    fy_explicit_sf_alt: list[int] = [0] * n_hh
-                    from microcosm.geo.countries.us import STATE_FULL_NAME_TO_FIPS
-
-                    for sa_v in ("state_code", "state_name", "state_code_str"):
-                        sa_fy_arr = _explicit_input_array(sa_v, fy_period)
-                        if sa_fy_arr is None:
-                            continue
-                        sa_fy_vals = (
-                            sa_fy_arr.decode_to_str().tolist()
-                            if hasattr(sa_fy_arr, "decode_to_str")
-                            else np.asarray(sa_fy_arr).tolist()
-                        )
-                        for i_s, v_sa in enumerate(sa_fy_vals[:n_hh]):
-                            if fy_explicit_sf_alt[i_s] or v_sa is None:
-                                continue
-                            c_s = (
-                                (
-                                    v_sa.decode("utf-8")
-                                    if isinstance(v_sa, bytes)
-                                    else str(v_sa)
-                                )
-                                .strip()
-                                .upper()
-                            )
-                            sf_m = STATE_CODE_TO_FIPS.get(
-                                c_s
-                            ) or STATE_FULL_NAME_TO_FIPS.get(c_s)
-                            if sf_m is not None:
-                                fy_explicit_sf_alt[i_s] = sf_m
-
                     for i in range(n_hh):
                         if i in stopped_cf_rows:
                             continue
-                        if not _sf_matches_row(i):
-                            newly_stopped.add(i)
-                            continue
-                        if (
-                            fy_explicit_sf_alt[i]
-                            and resolved_list[i].state_fips is not None
-                            and fy_explicit_sf_alt[i]
-                            != int(resolved_list[i].state_fips)
-                        ):
-                            newly_stopped.add(i)
-                            continue
-                        eff_fy_cf = (
-                            cf_fy_list[i]
-                            if (
-                                cf_fy_list is not None
-                                and i < len(cf_fy_list)
-                                and cf_fy_list[i]
-                                and i not in fy_inf_cf
-                            )
-                            else fy_explicit_cf_alt[i]
-                        )
-                        if (
-                            eff_fy_cf
-                            and resolved_list[i].county_fips
-                            and eff_fy_cf != resolved_list[i].county_fips
-                        ):
+                        if _row_has_conflicting_future_move(i):
                             newly_stopped.add(i)
                     if newly_stopped:
                         stopped_cf_rows.update(newly_stopped)
