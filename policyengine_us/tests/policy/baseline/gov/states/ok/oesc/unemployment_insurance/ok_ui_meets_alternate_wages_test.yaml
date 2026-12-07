@@ -126,3 +126,41 @@
       person1:
         # Total $24,999 >= $24,200 (2026 wage base under Senate Bill 911) -> passes prong 2.
         ok_ui_meets_alternate_wages_test: true
+
+- name: Case 7, 2027 total wages exactly at $24,400 wage base - passes Test B.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 35
+        ok_ui_high_quarter_taxable_wages: 20_000
+        ok_ui_base_period_taxable_wages: 2_000
+        ok_ui_base_period_total_wages: 24_400
+    households:
+      household:
+        members: [person1]
+        state_code: OK
+  output:
+    people:
+      person1:
+        # Taxable $2,000 > $0 AND total $24,400 >= $24,400 (2027 wage base) -> passes (>=).
+        ok_ui_meets_alternate_wages_test: true
+
+- name: Case 8, 2027 total wages of $24,399, one dollar below the 2027 wage base - fails Test B.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 35
+        ok_ui_high_quarter_taxable_wages: 20_000
+        ok_ui_base_period_taxable_wages: 2_000
+        ok_ui_base_period_total_wages: 24_399
+    households:
+      household:
+        members: [person1]
+        state_code: OK
+  output:
+    people:
+      person1:
+        # $24,399 < $24,400 (2027 wage base) -> fails.
+        ok_ui_meets_alternate_wages_test: false
