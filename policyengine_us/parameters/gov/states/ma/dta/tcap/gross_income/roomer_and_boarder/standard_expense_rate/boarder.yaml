@@ -1,6 +1,6 @@
 description: Massachusetts deducts this share of income from boarders as a standard business expense under the Transitional Cash Assistance Program.
 values:
-  2022-01-04: 0.75
+  2018-03-01: 0.75
 
 metadata:
   unit: /1
@@ -9,3 +9,5 @@ metadata:
   reference:
     - title: 106 CMR, § 704.210 - Types of Countable Income (F)(1)(b)
       href: https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-210
+    - title: 106 CMR 704.000, Transitional Cash Assistance Programs, Financial Eligibility (Trans. by S.L. 1392, 3/2018), § 704.210(F)(1)(b)
+      href: https://www.mass.gov/files/documents/2018/02/26/704.pdf#page=26

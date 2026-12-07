@@ -461,3 +461,78 @@
     # Net roomer income: $800 x 75% = $600 a month.
     # $600 - $200 = $400; $400 x 50% = $200 a month; $200 x 12 = $2,400.
     ma_tafdc_partially_disregarded_earned_income: 2_400
+
+# 106 CMR 704.275(B)(3): the dependent care deduction is not applied to income
+# from a renter, roomer, or boarder. It reduces only the payer's other earned
+# income after the $200 work expense deduction and the 50% disregard.
+
+- name: Roomer income with child care costs, the dependent care deduction does not apply
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        roomer_income: 9_600
+      child:
+        age: 1
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 3_600
+    households:
+      household:
+        members: [parent, child]
+        state_code: MA
+  output:
+    # No hours worked: the child under 2 gets the lowest-tier $50 a month,
+    # below the $300 a month of care, so $600 for the year.
+    ma_tafdc_dependent_care_deduction: 600
+    # Net roomer income: $800 x 75% = $600 a month.
+    # $600 - $200 = $400; $400 x 50% = $200 a month.
+    # The parent has no other earned income, so none of the $50 applies.
+    # $200 x 12 = $2,400.
+    ma_tafdc_partially_disregarded_earned_income: [2_400, 0]
+    # 100% disregard for the first 6 months, then $200 x 6 = $1,200.
+    ma_tafdc_countable_earned_income: [1_200, 0]
+    # Payment standard for 2: $688 x 3 + $753 x 9 = $8,841.
+    # $8,841 - $1,200 = $7,641, plus the $500 clothing allowance.
+    ma_tafdc: 8_141
+
+- name: Wages and roomer income with child care costs, the deduction is limited to the wages
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 6_000
+        weekly_hours_worked_before_lsr: 40
+        roomer_income: 9_600
+      child:
+        age: 1
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 3_600
+    households:
+      household:
+        members: [parent, child]
+        state_code: MA
+  output:
+    # Full-time care for a child under 2: $200 a month, below the $300 cost.
+    ma_tafdc_dependent_care_deduction: 2_400
+    # Gross earned income: $500 wages + $800 x 75% = $1,100 a month.
+    # $1,100 - $200 = $900; $900 x 50% = $450 a month.
+    # Wages after the same steps: ($500 - $200) x 50% = $150, so only $150
+    # of the $200 deduction applies: $450 - $150 = $300 a month.
+    # $300 x 12 = $3,600.
+    ma_tafdc_partially_disregarded_earned_income: [3_600, 0]
