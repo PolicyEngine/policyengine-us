@@ -191,7 +191,11 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         )
 
         situation = infer_missing_marital_units(situation, default_period, self)
-        situation = resolve_situation_geography(situation, default_period)
+        inferred_slots: dict[str, set[int]] = {}
+        situation = resolve_situation_geography(
+            situation, default_period, inferred_slots_out=inferred_slots
+        )
+        self._last_inferred_geo_slots = inferred_slots
         people = situation.get("people")
         if isinstance(people, dict):
             from policyengine_core import periods as pe_periods
@@ -1341,33 +1345,54 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         # USMultiYearDataset instances are already extended and pass
         # through to core unchanged.
 
-        super().__init__(*args, **kwargs)
+        self._loading_dataset = True
+        try:
+            super().__init__(*args, **kwargs)
 
-        reform = create_structural_reforms_from_parameters(
-            self.tax_benefit_system.parameters, start_instant
-        )
-        if reform is not None:
-            self.apply_reform(reform)
+            reform = create_structural_reforms_from_parameters(
+                self.tax_benefit_system.parameters, start_instant
+            )
+            if reform is not None:
+                self.apply_reform(reform)
 
-        migrate_social_security_inputs(self)
-        _move_inputs_to_pre_response_variables(self)
-        # Reconcile dataset geography when block_geoid is present so stale
-        # independently imputed columns cannot override valid block anchors.
-        from policyengine_us.tools.geography.block_resolver import (
-            reconcile_dataset_geography,
-        )
+            migrate_social_security_inputs(self)
+            _move_inputs_to_pre_response_variables(self)
+            # Reconcile dataset geography when block_geoid is present so stale
+            # independently imputed columns cannot override valid block anchors.
+            from policyengine_us.tools.geography.block_resolver import (
+                reconcile_dataset_geography,
+            )
 
-        reconcile_dataset_geography(self)
-        # Geography backfill: state_code_str-only input -> state_code enum.
-        # Datasets carry state_fips, so this only fires for situations that
-        # explicitly supply state_code_str.
-        _backfill_state_code_from_str(self)
-        _sync_input_variables(self)
-        _rebuild_baseline_branch(self)
+            reconcile_dataset_geography(self)
+            # Geography backfill: state_code_str-only input -> state_code enum.
+            # Datasets carry state_fips, so this only fires for situations that
+            # explicitly supply state_code_str.
+            _backfill_state_code_from_str(self)
+            _sync_input_variables(self)
+            _rebuild_baseline_branch(self)
+        finally:
+            self._loading_dataset = False
         self._ltss_init_done = True
 
     def set_input(self, variable_name, period, value):
-        super().set_input(variable_name, period, value)
+        prepared_geo = None
+        skip_raw_super_set = False
+        if getattr(self, "_ltss_init_done", False):
+            from policyengine_us.tools.geography.block_resolver import (
+                REDUNDANT_DERIVED_GEOGRAPHY_INPUTS,
+                prepare_post_init_geography_input,
+            )
+
+            prepared_geo = prepare_post_init_geography_input(
+                self, variable_name, period, value
+            )
+            if (
+                prepared_geo is not None
+                and variable_name in REDUNDANT_DERIVED_GEOGRAPHY_INPUTS
+            ):
+                skip_raw_super_set = True
+        if not skip_raw_super_set:
+            super().set_input(variable_name, period, value)
         if getattr(self, "_ltss_init_done", False) or (
             getattr(self, "parent_branch", None) is not None
         ):
@@ -1383,6 +1408,12 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
             except Exception:
                 pass
         _sync_ltss_set_input(self, super().set_input, variable_name, period, value)
+        if prepared_geo is not None:
+            from policyengine_us.tools.geography.block_resolver import (
+                apply_post_init_geography_input,
+            )
+
+            apply_post_init_geography_input(self, super().set_input, prepared_geo)
 
 
 class IndividualSim(CoreIndividualSim):  # Deprecated

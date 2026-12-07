@@ -1123,7 +1123,12 @@ class SPMSimulationMixin:
             yield from branch._simulation_family()
 
     def subsample(self, *args, **kwargs):
-        result = super().subsample(*args, **kwargs)
+        prev_loading = getattr(self, "_loading_dataset", False)
+        self._loading_dataset = True
+        try:
+            result = super().subsample(*args, **kwargs)
+        finally:
+            self._loading_dataset = prev_loading
         baseline = self.branches.get("baseline")
         if baseline is not None:
             # Core rebuilds the baseline arm by branching this simulation, so

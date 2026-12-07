@@ -786,3 +786,192 @@ def test_us_round4_carry_mixed_datasets_territories_oxford_and_aliases(tmp_path)
     sim_alias = Simulation(situation=_single_household(2025, state_code="TX"))
     sim_alias.set_input("state_code", 2025, "California")
     assert sim_alias.calculate("state_code_str", 2025)[0] == "CA"
+
+
+def test_us_round5_multi_hh_carry_scalar_axis_dataset_and_aliases():
+    import pandas as pd
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from spm_calculator.errors import SPMInputError
+
+    from policyengine_us import CountryTaxBenefitSystem, Microsimulation
+    from policyengine_us.data.dataset_schema import (
+        USMultiYearDataset,
+        USSingleYearDataset,
+    )
+
+    # 1. Multi-HH inferred carry updates on post-init set_input while preserving explicit HH1 2026
+    sim_carry = Simulation(
+        situation={
+            "people": {
+                "p0": {
+                    "age": {2025: 35, 2026: 35},
+                    "employment_income": {2025: 60_000, 2026: 60_000},
+                },
+                "p1": {
+                    "age": {2025: 35, 2026: 35},
+                    "employment_income": {2025: 60_000, 2026: 60_000},
+                },
+            },
+            "tax_units": {"t0": {"members": ["p0"]}, "t1": {"members": ["p1"]}},
+            "families": {"f0": {"members": ["p0"]}, "f1": {"members": ["p1"]}},
+            "spm_units": {"s0": {"members": ["p0"]}, "s1": {"members": ["p1"]}},
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"], "state_code": {2025: "NY"}},
+                "h1": {"members": ["p1"], "state_code": {2025: "IL", 2026: "CA"}},
+            },
+        }
+    )
+    before_2026 = sim_carry.calculate("state_income_tax", 2026).copy()
+    sim_carry.set_input("state_code", 2025, ["TX", "IL"])
+    after_2026 = sim_carry.calculate("state_income_tax", 2026)
+    assert float(after_2026[0]) == 0.0
+    assert float(after_2026[1]) == pytest.approx(float(before_2026[1]))
+
+    # 2. Scalar geography applies to default_period (2025), NOT merged into explicit 2026
+    sim_scalar = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {2025: 35, 2026: 35},
+                    "employment_income": {2025: 60_000, 2026: 60_000},
+                }
+            },
+            "tax_units": {"t": {"members": ["p"]}},
+            "families": {"f": {"members": ["p"]}},
+            "spm_units": {"s": {"members": ["p"]}},
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "state_code": "NY",
+                    "zip_code": {2026: "10001"},
+                }
+            },
+        },
+        default_input_period=2025,
+    )
+    assert sim_scalar.calculate("state_code", 2025).decode_to_str()[0] == "NY"
+    assert float(sim_scalar.calculate("state_income_tax", 2025)[0]) == pytest.approx(
+        2695.0, abs=5.0
+    )
+
+    # 3. Direct SimulationBuilder.build_from_dict with conflicting block + state_fips axis
+    with pytest.raises(GeographyConflictError):
+        SimulationBuilder().build_from_dict(
+            CountryTaxBenefitSystem(),
+            {
+                "people": {
+                    "p": {"age": {2025: 35}, "employment_income": {2025: 60_000}}
+                },
+                "tax_units": {"t": {"members": ["p"]}},
+                "families": {"f": {"members": ["p"]}},
+                "spm_units": {"s": {"members": ["p"]}},
+                "marital_units": {"m": {"members": ["p"]}},
+                "households": {
+                    "h": {"members": ["p"], "block_geoid": {2025: "060371011101000"}}
+                },
+                "axes": [
+                    [
+                        {
+                            "name": "state_fips",
+                            "period": 2025,
+                            "count": 2,
+                            "min": 36,
+                            "max": 48,
+                        }
+                    ]
+                ],
+            },
+        )
+
+    # 4. Multi-year US dataset carries Dallas block over stale 2026 NY cols, and
+    #    warmed Microsimulation.set_input("block_geoid", ...) refreshes county/FMR/NYC tax
+    def _single_ds(year, hh_cols):
+        return USSingleYearDataset(
+            time_period=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "person_household_id": [1],
+                    "person_tax_unit_id": [1],
+                    "person_family_id": [1],
+                    "person_spm_unit_id": [1],
+                    "person_marital_unit_id": [1],
+                    "age": [35],
+                    "employment_income": [60_000.0],
+                }
+            ),
+            household=pd.DataFrame(
+                {"household_id": [1], "household_weight": [1.0], **hh_cols}
+            ),
+            tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
+            family=pd.DataFrame({"family_id": [1]}),
+            spm_unit=pd.DataFrame({"spm_unit_id": [1]}),
+            marital_unit=pd.DataFrame({"marital_unit_id": [1]}),
+        )
+
+    d25 = _single_ds(2025, {"block_geoid": ["481130005021008"], "bedrooms": [2]})
+    d26 = _single_ds(
+        2026,
+        {"state_fips": [36], "zip_code": ["10001"], "in_nyc": [True], "bedrooms": [2]},
+    )
+    ms_multi = Microsimulation(dataset=USMultiYearDataset(datasets=[d25, d26]))
+    assert float(ms_multi.calculate("state_income_tax", 2026).values[0]) == 0.0
+    assert float(ms_multi.calculate("nyc_income_tax", 2026).values[0]) == 0.0
+
+    ms_warm = Microsimulation(dataset=d25)
+    fmr_dallas = float(ms_warm.calculate("hud_fair_market_rent", 2025).values[0])
+    ms_warm.set_input("block_geoid", 2025, "360610058001000")
+    assert ms_warm.calculate("county_fips", 2025).values[0] == "36061"
+    assert float(ms_warm.calculate("hud_fair_market_rent", 2025).values[0]) > fmr_dallas
+    assert float(ms_warm.calculate("nyc_income_tax", 2025).values[0]) > 1_000.0
+
+    # 5. County-only American Samoa dataset rejected at construction
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(dataset=_single_ds(2025, {"county_fips": ["60010"]}))
+
+    # 6. Mixed dataset preserves non-text int county_fips=36061 on unanchored row for SPM check
+    d_mix = USSingleYearDataset(
+        time_period=2025,
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2],
+                "person_household_id": [1, 2],
+                "person_tax_unit_id": [1, 2],
+                "person_family_id": [1, 2],
+                "person_spm_unit_id": [1, 2],
+                "person_marital_unit_id": [1, 2],
+                "age": [35, 35],
+                "employment_income": [60_000.0, 60_000.0],
+            }
+        ),
+        household=pd.DataFrame(
+            {
+                "household_id": [1, 2],
+                "household_weight": [1.0, 1.0],
+                "block_geoid": ["", "481130005021008"],
+                "county_fips": pd.Series([36061, "06037"], dtype=object),
+            }
+        ),
+        tax_unit=pd.DataFrame({"tax_unit_id": [1, 2]}),
+        family=pd.DataFrame({"family_id": [1, 2]}),
+        spm_unit=pd.DataFrame({"spm_unit_id": [1, 2]}),
+        marital_unit=pd.DataFrame({"marital_unit_id": [1, 2]}),
+    )
+    ms_mix = Microsimulation(dataset=d_mix)
+    assert ms_mix.calculate("county_fips", 2025).values[0] == 36061
+    assert ms_mix.calculate("county_fips", 2025).values[1] == "48113"
+    with pytest.raises(SPMInputError) as spm_err:
+        ms_mix.calculate("spm_unit_spm_threshold", 2025)
+    assert spm_err.value.code == "SPM_GEOGRAPHY_REQUIRED"
+
+    # 7. Flat state aliases ("California", "ca") succeed and mismatched set_input array raises ValueError
+    sys = CountryTaxBenefitSystem()
+    for alias in ("California", "ca"):
+        sim_flat = SimulationBuilder().build_from_variables(
+            sys, {"state_code": {2026: alias}, "age": {2026: 35}}
+        )
+        assert sim_flat.calculate("state_code", 2026).decode_to_str()[0] == "CA"
+    with pytest.raises(ValueError, match="Expected 1 value"):
+        sim_scalar.set_input("state_code", 2025, ["NY", "TX"])

@@ -105,33 +105,40 @@ def test_published_national_reference_is_exact_before_storage_cast():
     assert result["reference_threshold"] == 39_219.893902
 
 
-@pytest.mark.parametrize(
-    "county,code",
-    [
-        (None, "SPM_GEOGRAPHY_REQUIRED"),
-        ("", "SPM_GEOGRAPHY_REQUIRED"),
-        # County FIPS is a string input, so every non-string value reaches the
-        # forecast as a string. A CPS within-state code, a FIPS code that lost
-        # its leading zero to an integer column and a missing value are absent
-        # counties, not unavailable ones.
-        (5, "SPM_GEOGRAPHY_REQUIRED"),
-        (6037, "SPM_GEOGRAPHY_REQUIRED"),
-        ("6037", "SPM_GEOGRAPHY_REQUIRED"),
-        (float("nan"), "SPM_GEOGRAPHY_REQUIRED"),
-        ("99999", "SPM_GEOGRAPHY_UNAVAILABLE"),
-    ],
-)
-def test_state_only_or_unknown_county_never_selects_national(county, code):
-    simulation = Simulation(situation=household(county=county))
+def test_state_only_resolves_to_deterministic_county_anchor_never_national():
+    # Under the unified Census block geography spine, a state-only (or blank
+    # county_fips) household deterministically resolves to the state's first
+    # populated Census block (Alameda County 06001 for CA) rather than falling
+    # back to national SPM thresholds.
+    forecast = load_forecast()
+    expected = canonical(forecast, 2025, "RENTER", county="06001")
+    for county in (None, ""):
+        simulation = Simulation(situation=household(county=county))
+        assert simulation.spm_config["geography_kind"] == "county"
+        assert simulation.calculate("county_fips", 2025)[0] == "06001"
+        result = simulation.calculate("spm_unit_spm_threshold", 2025)
+        assert result[0] == np.asarray(expected["threshold"], dtype=result.dtype)
+
+
+@pytest.mark.parametrize("county", [5, float("nan"), "99999"])
+def test_conflicting_or_unknown_county_fails_fast_at_construction(county):
+    from policyengine_us.tools.geography.block_resolver import GeographyConflictError
+
+    with pytest.raises(GeographyConflictError):
+        Simulation(situation=household(county=county))
+
+
+def test_integer_county_fips_rejected_as_non_text_for_spm():
+    # County FIPS must be supplied as a five-digit string; an integer county
+    # (which drops leading zeros) still raises SPM_GEOGRAPHY_REQUIRED.
+    simulation = Simulation(situation=household(county=6037))
     with pytest.raises(SPMInputError) as error:
-        simulation.calculate("spm_unit_spm_threshold", 2025)
-    assert error.value.to_dict()["code"] == code
+        simulation.calculate("spm_unit_spm_threshold", 2024)
+    assert error.value.to_dict()["code"] == "SPM_GEOGRAPHY_REQUIRED"
     assert simulation.spm_config["geography_kind"] == "county"
-    if code == "SPM_GEOGRAPHY_REQUIRED":
-        # The message has to name the caller's fix, not the artifact.
-        message = str(error.value)
-        assert "five-digit string" in message
-        assert 'geography_kind="national"' in message
+    message = str(error.value)
+    assert "five-digit string" in message
+    assert 'geography_kind="national"' in message
 
 
 def test_explicit_national_and_serialized_round_trip():
