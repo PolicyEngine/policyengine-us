@@ -1252,9 +1252,11 @@ def reconcile_dataset_geography(
     prev_sf_by_hh: list[int] = [0] * n_hh
     prev_cf_by_hh: list[str] = [""] * n_hh
     prev_place_by_hh: list[str] = [""] * n_hh
+    prev_zip_by_hh: list[str] = [""] * n_hh
     prev_explicit_sf_by_hh: list[int | None] = [None] * n_hh
     prev_explicit_cf_by_hh: list[str] = [""] * n_hh
     prev_explicit_place_by_hh: list[str] = [""] * n_hh
+    prev_explicit_zip_by_hh: list[str] = [""] * n_hh
     sf_holder = (
         simulation.get_holder("state_fips")
         if "state_fips" in simulation.tax_benefit_system.variables
@@ -1268,6 +1270,16 @@ def reconcile_dataset_geography(
     place_holder = (
         simulation.get_holder("place_fips")
         if "place_fips" in simulation.tax_benefit_system.variables
+        else None
+    )
+    zip_holder = (
+        simulation.get_holder("zip_code")
+        if "zip_code" in simulation.tax_benefit_system.variables
+        else None
+    )
+    zcta_holder = (
+        simulation.get_holder("zcta")
+        if "zcta" in simulation.tax_benefit_system.variables
         else None
     )
     in_nyc_holder = (
@@ -1376,6 +1388,20 @@ def reconcile_dataset_geography(
                     if s and s not in ("0", "00000", "nan", "None"):
                         explicit_place_raw[i] = s
 
+        explicit_zip_raw: list[str] = [""] * n_hh
+        for zh in (zip_holder, zcta_holder):
+            if zh is None:
+                continue
+            z_arr = zh.get_array(p)
+            if z_arr is None:
+                continue
+            for i, v in enumerate(np.asarray(z_arr).tolist()[:n_hh]):
+                if explicit_zip_raw[i] or v is None:
+                    continue
+                zs = _clean_geo_str(v)
+                if zs and zs.isascii() and zs.isdigit() and 1 <= int(zs) <= 99950:
+                    explicit_zip_raw[i] = zs.zfill(5)
+
         y_str = _period_to_year_str(p) or str(p)
         barred_at_y = (preserve_barriers or {}).get(y_str, set())
         effective_bg = list(cur_bg_strs)
@@ -1410,9 +1436,18 @@ def reconcile_dataset_geography(
                         else ""
                     )
                 )
+                from microcosm.geo.countries.us import _territory_state_for_zip
+
+                zip_s = explicit_zip_raw[i]
+                zip_terr_sf = (
+                    _territory_state_for_zip(int(zip_s))
+                    if zip_s and zip_s.isdigit()
+                    else None
+                )
                 moved_to_territory = (
                     explicit_sf[i] in OUTLYING_TERRITORY_STATE_FIPS
                     or cf_sf in OUTLYING_TERRITORY_STATE_FIPS
+                    or zip_terr_sf in OUTLYING_TERRITORY_STATE_FIPS
                 )
                 place_s = explicit_place_raw[i]
                 place_disagrees = False
@@ -1440,6 +1475,20 @@ def reconcile_dataset_geography(
                             prev_pl = prev_pl[2:]
                         if norm_place != prev_pl:
                             place_disagrees = True
+                stale_state_repeated = (
+                    prev_explicit_sf_by_hh[i] is not None
+                    and explicit_sf[i] == prev_explicit_sf_by_hh[i]
+                    and explicit_sf[i] != prev_sf
+                )
+                zip_moved = (
+                    bool(zip_s)
+                    and not stale_state_repeated
+                    and zip_s != prev_zip_by_hh[i]
+                    and (
+                        not prev_explicit_zip_by_hh[i]
+                        or zip_s != prev_explicit_zip_by_hh[i]
+                    )
+                )
                 moved_away = (
                     (
                         explicit_sf[i] is not None
@@ -1465,6 +1514,7 @@ def reconcile_dataset_geography(
                             or place_s != prev_explicit_place_by_hh[i]
                         )
                     )
+                    or zip_moved
                 )
                 if moved_to_territory:
                     prev_bg_by_hh[i] = ""
@@ -1478,6 +1528,8 @@ def reconcile_dataset_geography(
                         move_constraints["county_fips"] = norm_explicit_cf
                     if place_s:
                         move_constraints["place_fips"] = place_s
+                    if zip_s:
+                        move_constraints["zip_code"] = zip_s
                     try:
                         moved_res = resolve_block_geoid(move_constraints)
                         effective_bg[i] = moved_res.block_geoid
@@ -1555,6 +1607,7 @@ def reconcile_dataset_geography(
                     attrs.place_fips[i] or ""
                 )
                 prev_place_by_hh[i] = eff_place_list[i]
+                prev_zip_by_hh[i] = str(attrs.zcta[i] or "")
                 eff_in_nyc_list[i] = eff_cf_list[i] in _NYC_COUNTIES
                 eff_in_yonkers_list[i] = eff_cf_list[i] == "36119" and eff_place_list[
                     i
@@ -1576,6 +1629,8 @@ def reconcile_dataset_geography(
                         )
                 if explicit_place_raw[i]:
                     prev_explicit_place_by_hh[i] = explicit_place_raw[i]
+                if explicit_zip_raw[i]:
+                    prev_explicit_zip_by_hh[i] = explicit_zip_raw[i]
                 continue
             prev_sf_before = prev_sf_by_hh[i]
             prev_cf_before = prev_cf_by_hh[i]
@@ -1780,9 +1835,13 @@ def reconcile_dataset_geography(
             zc_h_ds = simulation.get_holder("zip_code")
             zc_arr_ds = zc_h_ds.get_array(p)
             if zc_arr_ds is not None:
-                from microcosm.geo.countries.us import _known_zcta_set
+                from microcosm.geo.countries.us import (
+                    _known_zcta_set,
+                    _unpopulated_zcta_jurisdictions,
+                )
 
                 known_zctas_ds = _known_zcta_set(_us_resolver()._spine_path)
+                unpop_ds = _unpopulated_zcta_jurisdictions(_us_resolver()._spine_path)
                 zcta_ds_list = attrs.zcta.tolist()
                 for i, raw_z in enumerate(np.asarray(zc_arr_ds).tolist()[:n_hh]):
                     if not matched[i]:
@@ -1793,8 +1852,17 @@ def reconcile_dataset_geography(
                         if 1 <= z_int <= 99950 and z_int not in known_zctas_ds:
                             z_pad = f"{z_int:05d}"
                             bg_zcta = str(zcta_ds_list[i] or "")
+                            bg_cf_i = (
+                                int(effective_bg[i][:5])
+                                if len(effective_bg[i]) >= 5
+                                and effective_bg[i][:5].isdigit()
+                                else 0
+                            )
+                            unpop_cfs = unpop_ds.get(z_int, ((), ()))[0]
                             if z_pad != bg_zcta and (
-                                not bg_zcta or z_pad[:3] == bg_zcta[:3]
+                                not bg_zcta
+                                or z_pad[:3] == bg_zcta[:3]
+                                or (bg_cf_i > 0 and bg_cf_i in unpop_cfs)
                             ):
                                 dataset_preserved_zips[i] = z_pad
         any_ds_preserved_zip = any(dataset_preserved_zips)
@@ -2254,6 +2322,30 @@ def prepare_post_init_geography_input(
         v is not None and not isinstance(v, (str, bytes)) for v in vals
     )
 
+    from policyengine_us.tools.period_branch import _input_keys
+
+    prev_inferred_y = set(
+        (getattr(simulation, "_inferred_geo_slots", None) or {}).get(y_str, set())
+    )
+    visible_branches_now = set(simulation._get_visible_branch_names())
+    visible_branch_order_pre = list(simulation._get_visible_branch_names())
+    input_keys_pre = _input_keys(simulation)
+
+    def _explicit_pre_array(var_name: str, holder, kp):
+        if holder is None:
+            return None
+        h_is_inp = getattr(holder, "_is_input", None)
+        for vb in visible_branch_order_pre:
+            cand = holder._get_array_from_storage(kp, vb)
+            if cand is None:
+                continue
+            if (var_name, vb, kp) in input_keys_pre and (
+                h_is_inp is None or h_is_inp(kp, vb)
+            ):
+                return cand
+            break
+        return None
+
     # Check existing block_geoid (and territory county_fips) per row across
     # periods <= p_obj (skipping blank "" entries so carried anchors survive,
     # while stopping if an intervening period moved to an unanchored outlying
@@ -2293,11 +2385,7 @@ def prepare_post_init_geography_input(
         kp_barriers = all_barrier_slots.get(kp_y, set()) if kp_y else set()
         kp_inferred = all_inferred_slots.get(kp_y, set()) if kp_y else set()
         bg_arr = bg_holder.get_array(kp, simulation.branch_name)
-        sf_arr = (
-            sf_holder.get_array(kp, simulation.branch_name)
-            if sf_holder is not None
-            else None
-        )
+        sf_arr = _explicit_pre_array("state_fips", sf_holder, kp)
         row_strs = (
             [
                 (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
@@ -2343,16 +2431,9 @@ def prepare_post_init_geography_input(
         ):
             break
 
-    from policyengine_us.tools.period_branch import _input_keys
-
-    prev_inferred_y = set(
-        (getattr(simulation, "_inferred_geo_slots", None) or {}).get(y_str, set())
-    )
-    visible_branches_now = set(simulation._get_visible_branch_names())
-    input_keys_pre = _input_keys(simulation)
-
-    # Determine each row's current state_fips FIRST so prior-year county fallbacks
-    # never cross state boundaries when a household moved states.
+    # Determine each row's current state_fips FIRST (from explicit inputs ONLY,
+    # never cached formula outputs!) so prior-year county fallbacks never cross
+    # state boundaries and calculating state_fips never changes edit behavior.
     existing_state_fips: list[int] = [0] * n_hh
     state_at_period_by_kp: dict[Any, list[int]] = {}
     alias_holders_pre = [
@@ -2360,7 +2441,7 @@ def prepare_post_init_geography_input(
         for alias in ("state_code", "state_name", "state_code_str")
         if alias in simulation.tax_benefit_system.variables
     ]
-    sf_kp_sources = list(sf_holder.get_known_periods())
+    sf_kp_sources = list(sf_holder.get_known_periods()) if sf_holder is not None else []
     for _, ah in alias_holders_pre:
         sf_kp_sources.extend(ah.get_known_periods())
     sf_cands = sorted(
@@ -2370,7 +2451,7 @@ def prepare_post_init_geography_input(
     )
     for kp in sf_cands:
         kp_sfs = [0] * n_hh
-        sf_arr = sf_holder.get_array(kp, simulation.branch_name)
+        sf_arr = _explicit_pre_array("state_fips", sf_holder, kp)
         if sf_arr is not None:
             for idx, v_sf in enumerate(np.asarray(sf_arr).tolist()[:n_hh]):
                 try:
@@ -2463,7 +2544,7 @@ def prepare_post_init_geography_input(
                 )
             return True
 
-        cf_arr = cf_holder.get_array(kp, simulation.branch_name)
+        cf_arr = _explicit_pre_array("county_fips", cf_holder, kp)
         if cf_arr is not None:
             row_cfs = [
                 _clean_county_fips_cell(v) for v in np.asarray(cf_arr).tolist()[:n_hh]
@@ -2973,10 +3054,30 @@ def prepare_post_init_geography_input(
                 continue
         resolved_list.append(resolve_block_geoid({variable_name: v}))
 
+    # Capture raw non-text county_fips inputs on UNTOUCHED rows at p_obj so a
+    # partial county/block edit (e.g. ["04013", None] on [4013, 48113]) clears
+    # only the edited row's SPM type restriction without clearing untouched rows.
+    raw_cf_at_p_arr = _explicit_pre_array("county_fips", cf_holder, p_obj)
+    untouched_non_text_cf: dict[int, Any] = {}
+    if raw_cf_at_p_arr is not None and raw_cf_at_p_arr.dtype.kind not in "SU":
+        for idx, raw_existing in enumerate(np.asarray(raw_cf_at_p_arr).tolist()[:n_hh]):
+            if (
+                idx not in edited_indices
+                and raw_existing is not None
+                and not isinstance(raw_existing, (str, bytes))
+            ):
+                untouched_non_text_cf[idx] = raw_existing
+    if variable_name == "county_fips" and untouched_non_text_cf:
+        preserve_county_fips = True
+
     preserved_county_fips_values = (
         [
-            (r.county_fips if raw_v is None else raw_v)
-            for raw_v, r in zip(vals, resolved_list)
+            (
+                untouched_non_text_cf[i]
+                if (raw_v is None and i in untouched_non_text_cf)
+                else (r.county_fips if raw_v is None else raw_v)
+            )
+            for i, (raw_v, r) in enumerate(zip(vals, resolved_list))
         ]
         if preserve_county_fips
         else None
@@ -2990,6 +3091,7 @@ def prepare_post_init_geography_input(
         "edited_indices": edited_indices,
         "preserve_county_fips": preserve_county_fips,
         "preserved_county_fips_values": preserved_county_fips_values,
+        "untouched_non_text_cf": untouched_non_text_cf,
     }
 
 
@@ -3632,7 +3734,28 @@ def apply_post_init_geography_input(
             provider = _ensure_private_spm_provider(simulation, copy_receipts=True)
             record = getattr(provider, "record_county_input_types", None)
             if record is not None and y_str.isdigit():
-                record(int(y_str), ())
+                year_int = int(y_str)
+                if len(edited_indices) >= n_hh:
+                    record(year_int, ())
+                else:
+                    untyped = getattr(provider, "_untyped_counties", None)
+                    if isinstance(untyped, dict):
+                        untouched_cfs = {
+                            resolved_list[i].county_fips
+                            for i in range(n_hh)
+                            if i not in edited_indices and resolved_list[i].county_fips
+                        }
+                        for k in list(untyped.keys()):
+                            if k[0] != year_int:
+                                continue
+                            norm_k = _clean_county_fips_cell(k[1])
+                            if norm_k not in untouched_cfs:
+                                del untyped[k]
+                    untouched_cf_vals = tuple(
+                        (prepared.get("untouched_non_text_cf") or {}).values()
+                    )
+                    if untouched_cf_vals:
+                        record(year_int, untouched_cf_vals)
         if hasattr(simulation, "_record_own_county_input_types"):
             simulation._record_own_county_input_types(y_str)
     finally:

@@ -3684,3 +3684,192 @@ def test_us_round30_regressions():
     # Explicitly correcting county_fips to text clears the SPM rejection
     ms_spm.set_input("county_fips", 2026, ["04013", "04013"])
     assert float(ms_spm.calculate("spm_unit_spm_threshold", 2026).iloc[0]) > 0.0
+
+
+def test_us_round31_regressions():
+    import numpy as np
+    import pandas as pd
+    from microcosm.geo import GeographyConflictError
+    from spm_calculator.errors import SPMInputError
+
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data.dataset_schema import (
+        USMultiYearDataset,
+        USSingleYearDataset,
+    )
+
+    def _year_ds(y, **hh_cols):
+        n = len(next(iter(hh_cols.values())))
+        ids = list(range(1, n + 1))
+        units = ["household", "family", "tax_unit", "spm_unit", "marital_unit"]
+        hh_df = pd.DataFrame(
+            {"household_id": ids, "household_weight": [1.0] * n, **hh_cols}
+        )
+        frames = {
+            u: (hh_df if u == "household" else pd.DataFrame({f"{u}_id": ids}))
+            for u in units
+        }
+        person = pd.DataFrame(
+            {
+                "person_id": ids,
+                "age": [35.0] * n,
+                "employment_income": [60_000.0] * n,
+                **{f"person_{u}_id": ids for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=y, person=person, **frames)
+
+    # R31 #1: Populated cross-state ZIP 02861 paired with its own prefix 028 succeeds in US Simulation
+    sim_02861 = Simulation(
+        situation={
+            "people": {"p": {"age": {"2026": 35}}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "zip_code": {"2026": "02861"},
+                    "three_digit_zip_code": {"2026": "028"},
+                }
+            },
+        }
+    )
+    assert sim_02861.calculate("zip_code", 2026)[0] == "02861"
+    assert sim_02861.calculate("three_digit_zip_code", 2026)[0] == "028"
+
+    # R31 #2: Dataset moves honor destination zip_code 75201 (both ZIP-only and with TX+48113)
+    ms_z1 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year_ds(2025, block_geoid=["360610001001000"]),
+                _year_ds(2026, zip_code=["75201"]),
+            ]
+        )
+    )
+    assert ms_z1.calculate("zip_code", 2026).tolist() == ["75201"]
+    assert ms_z1.calculate("county_fips", 2026).tolist() == ["48113"]
+    assert float(ms_z1.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+
+    ms_z2 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year_ds(2025, block_geoid=["360610001001000"]),
+                _year_ds(
+                    2026,
+                    state_fips=[48],
+                    county_fips=["48113"],
+                    zip_code=["75201"],
+                ),
+            ]
+        )
+    )
+    assert ms_z2.calculate("zip_code", 2026).tolist() == ["75201"]
+    assert ms_z2.calculate("county_fips", 2026).tolist() == ["48113"]
+
+    # R31 #3: Calculating state_fips on an unlocated household does not turn cached CA into an input
+    sim_unloc = Simulation(
+        situation={
+            "people": {
+                "p": {"age": {"2026": 35}, "employment_income": {"2026": 60_000}}
+            },
+            "households": {"h": {"members": ["p"]}},
+        }
+    )
+    _ = sim_unloc.calculate("state_fips", 2026)
+    with pytest.raises(GeographyConflictError):
+        sim_unloc.set_input("three_digit_zip_code", 2026, "890")
+
+    # R31 #4a: Float county_fips=48113.0 keeps SPM_GEOGRAPHY_REQUIRED after reapplying TX
+    ms_f = Microsimulation(
+        dataset=_year_ds(2026, county_fips=np.array([48113.0], dtype=object))
+    )
+    with pytest.raises(SPMInputError):
+        ms_f.calculate("spm_unit_spm_threshold", 2026)
+    ms_f.set_input("state_code", 2026, ["TX"])
+    with pytest.raises(SPMInputError):
+        ms_f.calculate("spm_unit_spm_threshold", 2026)
+
+    # R31 #4b: Correcting row 0's county_fips in a 2-HH dataset keeps row 1's type restriction
+    ms_2h = Microsimulation(
+        dataset=_year_ds(2026, county_fips=np.array([4013, 48113], dtype=object))
+    )
+    ms_2h.set_input("county_fips", 2026, ["04013", None])
+    with pytest.raises(SPMInputError):
+        ms_2h.calculate("spm_unit_spm_threshold", 2026)
+    ms_2h.set_input("county_fips", 2026, [None, "48113"])
+    assert (ms_2h.calculate("spm_unit_spm_threshold", 2026).values > 0).all()
+
+    # R31 #5: to_input_dataframe() export & reload preserves postal ZIP 66036 and Guam territory
+    sim_ks = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {"2026": 35},
+                    "employment_income": {"2026": 12_000},
+                    "pre_subsidy_rent": {"2026": 18_000},
+                }
+            },
+            "spm_units": {
+                "s": {"members": ["p"], "receives_housing_assistance": {"2026": True}}
+            },
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "zip_code": {"2026": "66036"},
+                    "bedrooms": {"2026": 2},
+                }
+            },
+        }
+    )
+    ha_ks = float(sim_ks.calculate("housing_assistance", 2026)[0])
+    df_ks = sim_ks.to_input_dataframe()
+    assert df_ks["zip_code__2026"].tolist() == ["66036"]
+    df_ks_reload = df_ks.copy()
+    for id_col in (
+        "person_id",
+        "household_id",
+        "family_id",
+        "tax_unit_id",
+        "spm_unit_id",
+        "marital_unit_id",
+        "person_household_id",
+        "person_family_id",
+        "person_tax_unit_id",
+        "person_spm_unit_id",
+        "person_marital_unit_id",
+    ):
+        df_ks_reload[f"{id_col}__2026"] = [1]
+    reloaded_ks = Microsimulation(dataset=df_ks_reload)
+    assert reloaded_ks.calculate("zip_code", 2026).tolist() == ["66036"]
+    assert float(
+        reloaded_ks.calculate("housing_assistance", 2026).iloc[0]
+    ) == pytest.approx(ha_ks, abs=0.01)
+
+    sim_gu = Simulation(
+        situation={
+            "people": {
+                "p": {"age": {"2026": 35}, "employment_income": {"2026": 60_000}}
+            },
+            "households": {"h": {"members": ["p"], "state_code": {"2026": "GU"}}},
+        }
+    )
+    df_gu = sim_gu.to_input_dataframe()
+    assert df_gu["state_fips__2026"].tolist() == [66]
+    df_gu_reload = df_gu.copy()
+    for id_col in (
+        "person_id",
+        "household_id",
+        "family_id",
+        "tax_unit_id",
+        "spm_unit_id",
+        "marital_unit_id",
+        "person_household_id",
+        "person_family_id",
+        "person_tax_unit_id",
+        "person_spm_unit_id",
+        "person_marital_unit_id",
+    ):
+        df_gu_reload[f"{id_col}__2026"] = [1]
+    reloaded_gu = Microsimulation(dataset=df_gu_reload)
+    assert reloaded_gu.calculate("state_code_str", 2026).tolist() == ["GU"]
+    assert float(
+        reloaded_gu.calculate("state_income_tax", 2026).iloc[0]
+    ) == pytest.approx(0.0)

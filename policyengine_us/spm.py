@@ -185,7 +185,9 @@ class CountyRequiringSPMProvider(PolicyEngineSPMProvider):
                         fval = None
                     if fval is not None and fval == fval and fval.is_integer():
                         text = str(int(fval))
-                if (
+                if len(text) == 5 and text.isascii() and text.isdigit():
+                    untyped[(year, text)] = repr(value)
+                elif (
                     len(text) == 4
                     and text.isascii()
                     and text.isdigit()
@@ -1317,6 +1319,50 @@ class SPMSimulationMixin:
         # Record what every simulation in the family reads now.
         self._record_county_input_types()
         return result
+
+    def _is_exportable_input_variable(self, variable_name: str) -> bool:
+        if super()._is_exportable_input_variable(variable_name):
+            return True
+        from policyengine_us.tools.geography.block_resolver import (
+            GEOGRAPHY_CONSTRAINT_VARIABLES,
+        )
+
+        if variable_name in GEOGRAPHY_CONSTRAINT_VARIABLES:
+            return len(self._get_set_input_periods(variable_name)) > 0
+        return False
+
+    def to_input_dataframe(self, include_computed_variables: bool = False):
+        frame = super().to_input_dataframe(
+            include_computed_variables=include_computed_variables
+        )
+        if include_computed_variables:
+            return frame
+        inferred_slots = getattr(self, "_inferred_geo_slots", None) or {}
+        if not inferred_slots or "household" not in self.populations:
+            return frame
+        bg_cols = sorted(
+            str(col) for col in frame.columns if str(col).startswith("block_geoid__")
+        )
+        if len(bg_cols) < 2:
+            return frame
+        earliest_bg_y = bg_cols[0].split("__", 1)[1][:4]
+        hh_idx_per_person = self.populations["household"].members_entity_id
+        for col in bg_cols:
+            y_str = col.split("__", 1)[1][:4]
+            if y_str <= earliest_bg_y:
+                continue
+            inf_idxs = inferred_slots.get(y_str)
+            if not inf_idxs:
+                continue
+            vals = frame[col].to_numpy(dtype=object).copy()
+            changed = False
+            for p_i, hh_i in enumerate(hh_idx_per_person.tolist()):
+                if hh_i in inf_idxs and vals[p_i]:
+                    vals[p_i] = ""
+                    changed = True
+            if changed:
+                frame[col] = vals
+        return frame
 
     def set_input(self, variable_name, period, value):
         # Core's loader calls set_input for every dataset format. Reject saved
