@@ -985,29 +985,57 @@ def test_calculate_chunked_exports_medicaid_aggregate_and_baseline_reader_contra
 @pytest.mark.parametrize("state", ["NY", "VT"])
 def test_ny_and_vt_enrollment_reform_freezes_family_tier_numerator(state):
     """In NY and VT, medicaid_slcsp_family_tier_person_share depends on
-    medicaid_enrolled count in the tax unit. Freezing medicaid_slcsp_relative_cost_index
-    on reform branches keeps an already-enrolled parent's cost invariant and gives
-    a newly enrolled empty-cell child an exact 1.0x relative index."""
+    medicaid_enrolled count in the tax unit. With two parents in the same
+    (state, ADULT_PARENT_OR_PREGNANT) cell having distinct baseline family-tier
+    shares (so baseline relative indices are != 1.0), enrolling parent1's child
+    on a reform branch lowers parent1's raw medicaid_slcsp_cost_index; freezing
+    medicaid_slcsp_relative_cost_index keeps both parents' non-unit relative
+    indices and costs strictly invariant and gives the newly enrolled empty-cell
+    child an exact 1.0x relative index."""
     situation = {
         "people": {
-            "parent": {
+            "parent1": {
                 "age": {2026: 35},
                 "is_medicaid_eligible": {2026: True},
             },
-            "child": {
+            "child1": {
                 "age": {2026: 8},
                 "is_medicaid_eligible": {2026: False},
             },
+            "parent2": {
+                "age": {2026: 35},
+                "is_pregnant": {2026: True},
+                "is_medicaid_eligible": {2026: True},
+            },
+            "spouse2": {
+                "age": {2026: 35},
+                "is_pregnant": {2026: True},
+                "is_medicaid_eligible": {2026: True},
+            },
         },
-        "tax_units": {"tu": {"members": ["parent", "child"]}},
-        "families": {"f": {"members": ["parent", "child"]}},
-        "spm_units": {"s": {"members": ["parent", "child"]}},
+        "tax_units": {
+            "tu1": {"members": ["parent1", "child1"]},
+            "tu2": {"members": ["parent2", "spouse2"]},
+        },
+        "families": {
+            "f1": {"members": ["parent1", "child1"]},
+            "f2": {"members": ["parent2", "spouse2"]},
+        },
+        "spm_units": {
+            "s1": {"members": ["parent1", "child1"]},
+            "s2": {"members": ["parent2", "spouse2"]},
+        },
         "households": {
-            "h": {
-                "members": ["parent", "child"],
+            "h1": {
+                "members": ["parent1", "child1"],
                 "state_code": {2026: state},
                 "household_weight": {2026: 1_000.0},
-            }
+            },
+            "h2": {
+                "members": ["parent2", "spouse2"],
+                "state_code": {2026: state},
+                "household_weight": {2026: 1_000.0},
+            },
         },
     }
 
@@ -1019,14 +1047,31 @@ def test_ny_and_vt_enrollment_reform_freezes_family_tier_numerator(state):
     reformed.is_over_dataset = True
     reformed.baseline.is_over_dataset = True
 
-    base_parent_cost = float(reformed.baseline.calculate("medicaid_cost", 2026)[0])
-    reformed.set_input("medicaid_enrolled", 2026, [True, True])
-    ref_rel = reformed.calculate("medicaid_slcsp_relative_cost_index", 2026)
-    ref_costs = reformed.calculate("medicaid_cost", 2026)
+    base_raw = np.asarray(
+        reformed.baseline.calculate("medicaid_slcsp_cost_index", 2026)
+    )
+    base_rel = np.asarray(
+        reformed.baseline.calculate("medicaid_slcsp_relative_cost_index", 2026)
+    )
+    base_costs = np.asarray(reformed.baseline.calculate("medicaid_cost", 2026))
+    # Verify non-trivial baseline dispersion in NY/VT: parent1 is solo (1.0 share)
+    # while parent2/spouse2 share a couple tier; wait -- NY/VT couple tier is 2x
+    # individual, so also verify parent1's raw index changes when child1 enrolls.
+    reformed.set_input("medicaid_enrolled", 2026, [True, True, True, True])
+    ref_raw = np.asarray(reformed.calculate("medicaid_slcsp_cost_index", 2026))
+    ref_rel = np.asarray(reformed.calculate("medicaid_slcsp_relative_cost_index", 2026))
+    ref_costs = np.asarray(reformed.calculate("medicaid_cost", 2026))
 
-    np.testing.assert_allclose(ref_rel, [1.0, 1.0], rtol=1e-6)
-    assert float(ref_costs[0]) == pytest.approx(base_parent_cost, rel=1e-6)
+    # Confirm the reform genuinely changes parent1's raw family-tier index
+    # (NY parent+child tier drops share by 15%; VT drops share by 3.5%), so an
+    # unfrozen relative index would shift parent1 downward and parent2 upward,
+    # failing the equality assertions below.
+    assert ref_raw[0] < base_raw[0] * 0.98
+    np.testing.assert_allclose(ref_rel, base_rel, rtol=1e-6)
+    assert float(ref_costs[0]) == pytest.approx(float(base_costs[0]), rel=1e-6)
+    assert float(ref_costs[2]) == pytest.approx(float(base_costs[2]), rel=1e-6)
     # Child cell had zero baseline enrollees, so newly enrolled child gets 1.0x anchor.
+    assert float(ref_rel[1]) == pytest.approx(1.0, rel=1e-6)
     p = PER_ENROLLEE
     state_child = getattr(p.child, state)("2026-01-01")
     expected_child = (
@@ -1321,3 +1366,274 @@ def test_extend_medicaid_per_enrollee_is_atomic_on_invalid_input():
         )
         == 1
     )
+
+
+def test_reform_branch_cannot_mutate_or_lock_baseline_relative_index():
+    """Returning a copy from _align_baseline_values isolates the baseline's
+    cached relative-index array from in-place branch writes and read-only locks."""
+    situation = {
+        "people": {
+            "young": {
+                "age": {2026: 25},
+                "is_medicaid_eligible": {2026: True},
+                "medicaid_slcsp_cost_index": {2026: 100.0},
+            },
+            "older": {
+                "age": {2026: 55},
+                "is_medicaid_eligible": {2026: True},
+                "medicaid_slcsp_cost_index": {2026: 300.0},
+            },
+        },
+        "tax_units": {"tu1": {"members": ["young"]}, "tu2": {"members": ["older"]}},
+        "families": {"f1": {"members": ["young"]}, "f2": {"members": ["older"]}},
+        "spm_units": {"s1": {"members": ["young"]}, "s2": {"members": ["older"]}},
+        "households": {
+            "h1": {
+                "members": ["young"],
+                "state_code": {2026: "CA"},
+                "household_weight": {2026: 100.0},
+            },
+            "h2": {
+                "members": ["older"],
+                "state_code": {2026: "CA"},
+                "household_weight": {2026: 100.0},
+            },
+        },
+    }
+    base = Simulation(situation=situation)
+    base.is_over_dataset = True
+    base_arr = base.calculate("medicaid_slcsp_relative_cost_index", 2026)
+    np.testing.assert_allclose(base_arr, [0.5, 1.5], rtol=1e-6)
+
+    branch = base.get_branch("reform", clone_system=True)
+    branch_arr = branch.calculate("medicaid_slcsp_relative_cost_index", 2026)
+    assert branch_arr is not base_arr
+    assert not np.shares_memory(branch_arr, base_arr)
+
+    branch_arr[0] = 999.0
+    np.testing.assert_allclose(
+        base.calculate("medicaid_slcsp_relative_cost_index", 2026),
+        [0.5, 1.5],
+        rtol=1e-6,
+    )
+
+    branch2 = base.get_branch("reform_ro", clone_system=True)
+    branch2.calculate("medicaid_slcsp_relative_cost_index", 2026)
+    branch2.make_read_only()
+    assert base.get_array("medicaid_slcsp_relative_cost_index", 2026).flags.writeable
+
+
+@pytest.mark.parametrize("trace", [False, True])
+def test_nested_branch_reusing_default_name_does_not_raise_cycle_error(trace):
+    """A nested branch named 'default' under a traced root with a cold index
+    must resolve the baseline index without raising CycleError."""
+    situation = {
+        "people": {
+            "young": {
+                "age": {2026: 25},
+                "is_medicaid_eligible": {2026: True},
+                "medicaid_slcsp_cost_index": {2026: 100.0},
+            },
+            "older": {
+                "age": {2026: 55},
+                "is_medicaid_eligible": {2026: True},
+                "medicaid_slcsp_cost_index": {2026: 300.0},
+            },
+        },
+        "tax_units": {"tu1": {"members": ["young"]}, "tu2": {"members": ["older"]}},
+        "families": {"f1": {"members": ["young"]}, "f2": {"members": ["older"]}},
+        "spm_units": {"s1": {"members": ["young"]}, "s2": {"members": ["older"]}},
+        "households": {
+            "h1": {
+                "members": ["young"],
+                "state_code": {2026: "CA"},
+                "household_weight": {2026: 100.0},
+            },
+            "h2": {
+                "members": ["older"],
+                "state_code": {2026: "CA"},
+                "household_weight": {2026: 100.0},
+            },
+        },
+    }
+    root = Simulation(situation=situation, trace=trace)
+    root.is_over_dataset = True
+    child = root.get_branch("reform", clone_system=True)
+    nested_default = child.get_branch("default", clone_system=True)
+
+    rel = nested_default.calculate("medicaid_slcsp_relative_cost_index", 2026)
+    np.testing.assert_allclose(rel, [0.5, 1.5], rtol=1e-6)
+    assert root.tracer is nested_default.tracer if trace else True
+
+
+def test_extend_single_year_dataset_drops_stored_relative_index_in_projected_years():
+    """Stored medicaid_slcsp_relative_cost_index is exact-year and must stay
+    in the base year while being dropped from projected years so future years
+    recompute rather than carrying stale base-year indices forward."""
+    import pandas as pd
+    from types import SimpleNamespace
+    from policyengine_us.data import USSingleYearDataset
+    from policyengine_us.data.economic_assumptions import extend_single_year_dataset
+
+    source = USSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2],
+                "person_household_id": [1, 2],
+                "person_tax_unit_id": [1, 2],
+                "person_family_id": [1, 2],
+                "person_spm_unit_id": [1, 2],
+                "person_marital_unit_id": [1, 2],
+                "age": [25, 55],
+                "medicaid_slcsp_relative_cost_index": [1.0, 3.0],
+            }
+        ),
+        household=pd.DataFrame(
+            {
+                "household_id": [1, 2],
+                "household_weight": [100.0, 100.0],
+                "state_fips": [6, 6],
+            }
+        ),
+        tax_unit=pd.DataFrame({"tax_unit_id": [1, 2]}),
+        family=pd.DataFrame({"family_id": [1, 2]}),
+        spm_unit=pd.DataFrame({"spm_unit_id": [1, 2]}),
+        marital_unit=pd.DataFrame({"marital_unit_id": [1, 2]}),
+        time_period=2026,
+    )
+    extended = extend_single_year_dataset(
+        source, end_year=2027, system=SimpleNamespace(variables={})
+    )
+
+    # Original and base year retain stored column intact.
+    assert "medicaid_slcsp_relative_cost_index" in source.person.columns
+    assert "medicaid_slcsp_relative_cost_index" in extended[2026].person.columns
+    np.testing.assert_allclose(
+        extended[2026].person["medicaid_slcsp_relative_cost_index"].values,
+        [1.0, 3.0],
+    )
+    # Projected year drops it from both DataFrame and flattened .load().
+    assert "medicaid_slcsp_relative_cost_index" not in extended[2027].person.columns
+    assert "medicaid_slcsp_relative_cost_index" not in extended[2027].load()
+
+
+def test_caretaker_fallback_respects_household_boundary_and_supplied_role_booleans():
+    """Caretaker fallback must stay within the same household as the unlinked
+    minor and honor explicitly supplied is_tax_unit_dependent / is_tax_unit_spouse
+    inputs without ever reading formula-computed (parameter-dependent) caches."""
+    # 1. Cross-household tax unit: unlinked minor lives in hh2, adult in hh1.
+    cross_hh_sit = {
+        "people": {
+            "adult_hh1": {"age": {2026: 35}, "is_medicaid_eligible": {2026: True}},
+            "minor_hh2": {"age": {2026: 10}, "is_medicaid_eligible": {2026: True}},
+        },
+        "tax_units": {"tu": {"members": ["adult_hh1", "minor_hh2"]}},
+        "families": {
+            "f1": {"members": ["adult_hh1"]},
+            "f2": {"members": ["minor_hh2"]},
+        },
+        "spm_units": {
+            "s1": {"members": ["adult_hh1"]},
+            "s2": {"members": ["minor_hh2"]},
+        },
+        "households": {
+            "hh1": {"members": ["adult_hh1"], "state_code": {2026: "CA"}},
+            "hh2": {"members": ["minor_hh2"], "state_code": {2026: "CA"}},
+        },
+    }
+    sim_cross = Simulation(situation=cross_hh_sit)
+    groups_cross = list(
+        sim_cross.calculate("medicaid_cost_group", 2026, decode_enums=True)
+    )
+    assert groups_cross == ["ADULT_OTHER", "CHILD"]
+    # Adult in hh1 gets CA ADULT_OTHER ($8,322.23), not caretaker ($7,124.16).
+    assert float(sim_cross.calculate("medicaid_cost", 2026)[0]) == pytest.approx(
+        float(PER_ENROLLEE.new_adult.CA("2026-01-01")), rel=1e-6
+    )
+
+    # 2. Within one household: 60yo adult supplied as is_tax_unit_dependent must
+    # NOT displace 30yo supplied is_tax_unit_spouse despite older age.
+    supplied_roles_sit = {
+        "people": {
+            "head": {
+                "age": {2026: 35},
+                "is_tax_unit_dependent": {2026: False},
+                "is_tax_unit_spouse": {2026: False},
+            },
+            "spouse": {
+                "age": {2026: 30},
+                "is_tax_unit_spouse": {2026: True},
+                "is_tax_unit_dependent": {2026: False},
+            },
+            "elder_dep": {
+                "age": {2026: 60},
+                "is_tax_unit_dependent": {2026: True},
+                "is_tax_unit_spouse": {2026: False},
+            },
+            "minor": {
+                "age": {2026: 8},
+                "is_tax_unit_dependent": {2026: True},
+                "is_tax_unit_spouse": {2026: False},
+            },
+        },
+        "tax_units": {"tu": {"members": ["head", "spouse", "elder_dep", "minor"]}},
+        "families": {"f": {"members": ["head", "spouse", "elder_dep", "minor"]}},
+        "spm_units": {"s": {"members": ["head", "spouse", "elder_dep", "minor"]}},
+        "households": {
+            "h": {
+                "members": ["head", "spouse", "elder_dep", "minor"],
+                "state_code": {2026: "CA"},
+            }
+        },
+    }
+    sim_roles = Simulation(situation=supplied_roles_sit)
+    assert list(
+        sim_roles.calculate("medicaid_cost_group", 2026, decode_enums=True)
+    ) == [
+        "ADULT_PARENT_OR_PREGNANT",
+        "ADULT_PARENT_OR_PREGNANT",
+        "ADULT_OTHER",
+        "CHILD",
+    ]
+
+    # 3. Order-independence & policy-invariance when role booleans are NOT
+    # supplied: pre-computing is_tax_unit_spouse under an IRS dependent-age
+    # reform must NOT leak derived caches into medicaid_cost_group.
+    unmarked_sit = {
+        "people": {
+            "adult": {"age": {2026: 45}},
+            "student": {"age": {2026: 22}, "is_full_time_student": {2026: True}},
+            "minor": {"age": {2026: 8}},
+        },
+        "tax_units": {"tu": {"members": ["adult", "student", "minor"]}},
+        "families": {"f": {"members": ["adult", "student", "minor"]}},
+        "spm_units": {"s": {"members": ["adult", "student", "minor"]}},
+        "households": {
+            "h": {
+                "members": ["adult", "student", "minor"],
+                "state_code": {2026: "CA"},
+            }
+        },
+    }
+
+    lower_student_age_reform = Reform.from_dict(
+        {"gov.irs.dependent.ineligible_age.student": {"2026-01-01.2100-12-31": 21}},
+        country_id="us",
+    )
+
+    sim_cold = Simulation(situation=unmarked_sit, reform=lower_student_age_reform)
+    cold_groups = list(
+        sim_cold.calculate("medicaid_cost_group", 2026, decode_enums=True)
+    )
+
+    sim_warm = Simulation(situation=unmarked_sit, reform=lower_student_age_reform)
+    # Pre-compute IRS-parameter-dependent role variables before medicaid_cost_group.
+    sim_warm.calculate("is_tax_unit_head", 2026)
+    sim_warm.calculate("is_tax_unit_spouse", 2026)
+    sim_warm.calculate("is_tax_unit_dependent", 2026)
+    warm_groups = list(
+        sim_warm.calculate("medicaid_cost_group", 2026, decode_enums=True)
+    )
+
+    assert cold_groups == ["ADULT_PARENT_OR_PREGNANT", "ADULT_OTHER", "CHILD"]
+    assert warm_groups == cold_groups

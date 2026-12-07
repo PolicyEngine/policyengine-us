@@ -27,9 +27,10 @@ metadata:
   # Design scope: by design (matching the non-LTSS Medicare-dual wraparound
   # specification for #10778), Medicare duals without explicit LTSS service
   # receipt are valued at this non-LTSS acute wraparound benchmark rather than
-  # blending clinical-level-of-care HCBS waiver outlays (~29% of community
-  # duals / $65.5B in Exhibits 18 and 29, which would inflate marginal
-  # non-LTSS income/asset-eligibility duals to ~$17k-$20k/yr). Unmodeled
+  # blending state-plan and waiver HCBS outlays (~29% of community full-benefit
+  # duals, accounting for $65.5B in total Medicaid spending excluding Medicare
+  # premiums and administration in Exhibits 18 and 29, which would inflate
+  # marginal non-LTSS income/asset-eligibility duals to ~$17k-$20k/yr). Unmodeled
   # survey-frame dual LTSS (both institutional and HCBS, since default CPS
   # datasets lack LTSS receipt fields) is tracked separately in macro
   # reconciliation scorecards, while identified HCBS or institutional LTSS

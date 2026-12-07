@@ -41,7 +41,7 @@ def _align_baseline_values(baseline_sim, simulation, baseline_values):
     if baseline_values.shape == (len(branch_ids),) and np.array_equal(
         base_ids, branch_ids
     ):
-        return baseline_values
+        return np.array(baseline_values, copy=True)
     if len(base_ids) != len(baseline_values):
         return None
     unique_ids, unique_indices = np.unique(base_ids, return_index=True)
@@ -94,9 +94,30 @@ class medicaid_slcsp_relative_cost_index(Variable):
         baseline_sim = _baseline_simulation(simulation)
         if baseline_sim is not None:
             baseline_person = baseline_sim.populations["person"]
-            baseline_values = baseline_person(
-                "medicaid_slcsp_relative_cost_index", period
+            # A nested branch that reuses the root's branch name (e.g.
+            # "default") shares the root's tracer when trace=True. Isolate the
+            # root evaluation on a fresh tracer if its index is cold so Core's
+            # (variable, period, branch_name) cycle check does not mistake the
+            # cross-simulation baseline lookup for a self-cycle.
+            shares_branch_frame = (
+                baseline_sim.tracer is simulation.tracer
+                and baseline_sim.branch_name == simulation.branch_name
+                and baseline_sim.get_array("medicaid_slcsp_relative_cost_index", period)
+                is None
             )
+            if shares_branch_frame:
+                saved_tracer = baseline_sim.tracer
+                baseline_sim.tracer = type(saved_tracer)()
+                try:
+                    baseline_values = baseline_person(
+                        "medicaid_slcsp_relative_cost_index", period
+                    )
+                finally:
+                    baseline_sim.tracer = saved_tracer
+            else:
+                baseline_values = baseline_person(
+                    "medicaid_slcsp_relative_cost_index", period
+                )
             aligned = _align_baseline_values(baseline_sim, simulation, baseline_values)
             if aligned is not None:
                 return aligned

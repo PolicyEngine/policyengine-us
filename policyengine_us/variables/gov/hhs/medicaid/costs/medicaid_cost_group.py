@@ -1,7 +1,25 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    group_member_indices,
 )
+
+
+def _supplied_bool_input(person, variable_name, period):
+    """Return a boolean array only when supplied as an input for period.
+
+    Checks ``holder.is_derived`` so formula-computed caches (which may depend
+    on IRS policy parameters) are never read and results stay strictly
+    policy-invariant and independent of calculation order.
+    """
+    holder = person.simulation.get_holder(variable_name)
+    branch_name = person.simulation.branch_name
+    if holder.is_derived(period, branch_name):
+        return None
+    arr = holder.get_array(period, branch_name)
+    if arr is None:
+        return None
+    return np.asarray(arr, dtype=bool)
 
 
 class MedicaidCostGroup(Enum):
@@ -41,10 +59,11 @@ class medicaid_cost_group(Variable):
         "before the SSI SGA screen); "
         "(5) CHILD for non-disabled individuals under age 19; "
         "(6) ADULT_PARENT_OR_PREGNANT for pregnant adults, parents "
-        "(is_parent), or demographic adult caretakers of a minor under age 19 "
-        "in their tax unit who has no co-resident linked parent (computed "
-        "strictly from demographic inputs without IRS dependent-age rules or "
-        "inferred marital units); "
+        "(is_parent), or co-resident demographic adult caretakers of a minor "
+        "under age 19 in the same tax unit and household who has no "
+        "co-resident linked parent (computed strictly from demographic and "
+        "supplied-role inputs without IRS dependent-age rules or inferred "
+        "marital units); "
         "(7) ADULT_OTHER for all other non-disabled adults ages 19 to 64. "
         "Statutory Medicare secondary-payer wraparound (42 U.S.C. "
         "1396a(a)(25)) is applied separately in medicaid_cost_if_enrolled "
@@ -89,7 +108,10 @@ class medicaid_cost_group(Variable):
 
         # Pure demographic caretaker identification: reads zero tax or benefit
         # policy parameters and avoids inferred marital units / IRS role
-        # formulas whose dependent age limits can be reformed.
+        # formulas whose dependent age limits can be reformed. Scope caretaker
+        # inference strictly to co-resident tax-unit members (same tax unit AND
+        # same household) so a minor in another household cannot trigger
+        # caretaker pricing across household boundaries.
         tax_unit = person.tax_unit
         role = person("tax_unit_role_input", period)
         roles = role.possible_values
@@ -99,31 +121,108 @@ class medicaid_cost_group(Variable):
         home_p1, home_p2 = co_resident_parent_indices(person, period)
         is_linked_child = (home_p1 >= 0) | (home_p2 >= 0)
 
-        # Only minors without a co-resident linked parent trigger tax-unit
-        # caretaker fallback (for both supplied and inferred roles). A minor
-        # linked to a co-resident parent already marks that parent via
-        # is_parent, while a nonresident parent ID still allows a resident
+        own_hh = person.household.reference_entity.members_entity_id
+        own_idx = np.arange(person.count)
+        tu_members = list(group_member_indices(tax_unit))
+
+        def any_in_coresident_tax_unit(mask):
+            out = np.zeros(person.count, dtype=bool)
+            for member in tu_members:
+                valid = member >= 0
+                same_hh = valid & (own_hh[member] == own_hh)
+                out |= same_hh & mask[member]
+            return out
+
+        def max_in_coresident_tax_unit(values, mask):
+            out = np.zeros(person.count, dtype=values.dtype)
+            for member in tu_members:
+                valid = member >= 0
+                same_hh = valid & (own_hh[member] == own_hh) & mask[member]
+                out = where(same_hh & (values[member] > out), values[member], out)
+            return out
+
+        def oldest_in_coresident_tax_unit(candidate):
+            higher_count = np.zeros(person.count, dtype=int)
+            for member in tu_members:
+                valid = member >= 0
+                same_hh = valid & (own_hh[member] == own_hh)
+                cand_m = same_hh & candidate[member]
+                higher = cand_m & (
+                    (age[member] > age) | ((age[member] == age) & (member < own_idx))
+                )
+                higher_count += higher
+            return candidate & (higher_count == 0)
+
+        # Only co-resident minors without a co-resident linked parent trigger
+        # tax-unit caretaker fallback (for both supplied and inferred roles). A
+        # minor linked to a co-resident parent already marks that parent via
+        # is_parent, while a nonresident parent ID still allows a co-resident
         # caretaker (e.g., an aunt or grandparent claiming the child).
-        has_unlinked_minor = tax_unit.any(is_minor & ~is_linked_child)
+        has_coresident_unlinked_minor = any_in_coresident_tax_unit(
+            is_minor & ~is_linked_child
+        )
+
+        # Respect explicitly supplied role booleans (never formula-computed
+        # caches) so an adult supplied as a dependent cannot displace a
+        # supplied head or spouse.
+        input_head = _supplied_bool_input(person, "is_tax_unit_head", period)
+        input_spouse = _supplied_bool_input(person, "is_tax_unit_spouse", period)
+        input_dependent = _supplied_bool_input(person, "is_tax_unit_dependent", period)
 
         adult_candidate = ~is_minor & ~is_linked_child
-        has_unlinked_adult = tax_unit.any(adult_candidate)
+        has_unlinked_adult = any_in_coresident_tax_unit(adult_candidate)
         adult_candidate = where(has_unlinked_adult, adult_candidate, ~is_minor)
 
-        caretaker_1 = person.get_rank(tax_unit, -age, adult_candidate) == 0
-        caretaker_1_age = tax_unit.max(where(caretaker_1, age, 0))
+        if input_dependent is not None:
+            non_dep_adult = adult_candidate & ~input_dependent
+            has_non_dep_adult = any_in_coresident_tax_unit(non_dep_adult)
+            adult_candidate = where(has_non_dep_adult, non_dep_adult, adult_candidate)
+
+        if input_head is not None:
+            supplied_head_adult = input_head & ~is_minor
+            has_supplied_head = any_in_coresident_tax_unit(supplied_head_adult)
+        else:
+            supplied_head_adult = np.zeros(person.count, dtype=bool)
+            has_supplied_head = np.zeros(person.count, dtype=bool)
+
+        if input_spouse is not None:
+            supplied_spouse_adult = input_spouse & ~is_minor
+            has_supplied_spouse = any_in_coresident_tax_unit(supplied_spouse_adult)
+        else:
+            supplied_spouse_adult = np.zeros(person.count, dtype=bool)
+            has_supplied_spouse = np.zeros(person.count, dtype=bool)
+
+        slot1_candidate = adult_candidate
+        if input_spouse is not None:
+            non_spouse_candidate = adult_candidate & ~supplied_spouse_adult
+            has_non_spouse = any_in_coresident_tax_unit(non_spouse_candidate)
+            slot1_candidate = where(
+                has_non_spouse, non_spouse_candidate, adult_candidate
+            )
+
+        caretaker_1 = where(
+            has_supplied_head,
+            supplied_head_adult,
+            oldest_in_coresident_tax_unit(slot1_candidate),
+        )
+        caretaker_1_age = max_in_coresident_tax_unit(age, caretaker_1)
         is_young_student = (
             (age < 24)
             & person("is_full_time_student", period)
             & (age < caretaker_1_age)
         )
         caretaker_2_candidate = adult_candidate & ~caretaker_1 & ~is_young_student
-        caretaker_2 = person.get_rank(tax_unit, -age, caretaker_2_candidate) == 0
+        inferred_caretaker_2 = oldest_in_coresident_tax_unit(caretaker_2_candidate)
+        caretaker_2 = where(
+            has_supplied_spouse,
+            supplied_spouse_adult & ~caretaker_1,
+            inferred_caretaker_2,
+        )
         inferred_caretaker = caretaker_1 | caretaker_2
 
         is_tax_unit_caretaker = (
             ~is_minor
-            & has_unlinked_minor
+            & has_coresident_unlinked_minor
             & where(roles_supplied, supplied_caretaker, inferred_caretaker)
         )
         is_parent_or_pregnant = (
