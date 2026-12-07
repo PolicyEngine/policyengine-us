@@ -470,3 +470,162 @@ def test_nonexistent_gap_block_rejected_and_ct_planning_region_supported():
         )
     )
     assert float(sim_chugach.calculate("hud_fair_market_rent", 2022)[0]) == 13_800.0
+
+    # Chugach (02063) in 2022 uses FY2022 Valdez-Cordova (02261) income limit ($61,750), not FY2023 ($62,650)
+    sim_chugach_il = Simulation(
+        situation={
+            "people": {"p": {"age": {2022: 30}, "employment_income": {2022: 62_000}}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "county_fips": {2022: "02063"},
+                    "bedrooms": {2022: 2},
+                }
+            },
+            "families": {"f": {"members": ["p"]}},
+            "tax_units": {"t": {"members": ["p"]}},
+            "spm_units": {
+                "s": {"members": ["p"], "spm_unit_tenure_type": {2022: "RENTER"}}
+            },
+        }
+    )
+    assert float(sim_chugach_il.calculate("hud_low_income_limit", 2022)[0]) == 61_750.0
+    assert (
+        bool(sim_chugach_il.calculate("is_eligible_for_housing_assistance", 2022)[0])
+        is False
+    )
+
+    # Coventry Capitol block 090138501001000 uses FY2026 Capitol planning region 09110 FMR ($22,380)
+    sim_coventry = Simulation(
+        situation=_single_household(2026, block_geoid="090138501001000", bedrooms=2)
+    )
+    assert float(sim_coventry.calculate("hud_fair_market_rent", 2026)[0]) == 22_380.0
+
+
+def test_us_round3_territories_branches_multi_household_and_dataset_reconciliation(
+    tmp_path,
+):
+    from policyengine_core.data import Dataset
+    from policyengine_core.simulations import SimulationBuilder
+    from policyengine_us import Microsimulation
+    from policyengine_us.system import system
+
+    # Flat territory transition: state_fips={2025: 66} + state_code={2026: "VI"}
+    flat_terr = SimulationBuilder().build_from_variables(
+        system,
+        {
+            "state_fips": {2025: 66},
+            "state_code": {2026: "VI"},
+            "age": {2025: 30, 2026: 30},
+            "bedrooms": {2025: 2, 2026: 2},
+        },
+    )
+    assert int(flat_terr.calculate("state_fips", 2025)[0]) == 66
+    assert flat_terr.calculate("state_code", 2025).decode_to_str()[0] == "GU"
+    assert int(flat_terr.calculate("state_fips", 2026)[0]) == 78
+    assert flat_terr.calculate("state_code", 2026).decode_to_str()[0] == "VI"
+
+    # Post-init territory county_fips="66010" preserves Guam county FMR ($21,180)
+    sim_guam = Simulation(
+        situation=_single_household(2025, state_code="CA", bedrooms=2)
+    )
+    sim_guam.set_input("county_fips", 2025, "66010")
+    assert float(sim_guam.calculate("hud_fair_market_rent", 2025)[0]) == 21_180.0
+
+    # Unsupported territory AS raises GeographyConflictError cleanly at construction
+    with pytest.raises(GeographyConflictError):
+        Simulation(situation=_single_household(2025, state_code="AS"))
+
+    # Named branch post-init geography edits keep inherited wages/bedrooms and clear state_code_str
+    sim_branch = Simulation(
+        situation={
+            "people": {"p": {"age": {2025: 30}, "employment_income": {2025: 60_000}}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "state_code": {2025: "CA"},
+                    "bedrooms": {2025: 2},
+                }
+            },
+            "families": {"f": {"members": ["p"]}},
+            "tax_units": {"t": {"members": ["p"]}},
+            "spm_units": {"s": {"members": ["p"]}},
+        }
+    )
+    branch = sim_branch.get_branch("geo_edit")
+    _ = branch.calculate("state_income_tax", 2025)
+    _ = branch.calculate("hud_fair_market_rent", 2025)
+    _ = branch.calculate("state_code_str", 2025)
+    branch.set_input("state_code", 2025, "TX")
+    assert float(branch.calculate("employment_income", 2025)[0]) == 60_000.0
+    assert float(branch.calculate("bedrooms", 2025)[0]) == 2.0
+    assert float(branch.calculate("state_income_tax", 2025)[0]) == 0.0
+    assert branch.calculate("state_code_str", 2025)[0] == "TX"
+    branch.set_input("county_fips", 2025, "06037")
+    assert float(branch.calculate("employment_income", 2025)[0]) == 60_000.0
+    assert branch.calculate("state_code_str", 2025)[0] == "CA"
+    assert branch.calculate("county_fips", 2025)[0] == "06037"
+    assert sim_branch.calculate("state_code_str", 2025)[0] == "CA"
+
+    # Unrelated second household setting 2026 geography must not break HH0's carried 2025 NYC geography
+    sim_multi = Simulation(
+        situation={
+            "people": {
+                "p0": {
+                    "age": {2025: 30, 2026: 30},
+                    "employment_income": {2026: 60_000},
+                },
+                "p1": {
+                    "age": {2025: 30, 2026: 30},
+                    "employment_income": {2026: 60_000},
+                },
+            },
+            "households": {
+                "h0": {"members": ["p0"], "zip_code": {2025: "10001"}},
+                "h1": {"members": ["p1"], "state_code": {2026: "TX"}},
+            },
+            "families": {"f0": {"members": ["p0"]}, "f1": {"members": ["p1"]}},
+            "tax_units": {"t0": {"members": ["p0"]}, "t1": {"members": ["p1"]}},
+            "spm_units": {"s0": {"members": ["p0"]}, "s1": {"members": ["p1"]}},
+        }
+    )
+    assert sim_multi.calculate("state_code", 2026).decode_to_str().tolist() == [
+        "NY",
+        "TX",
+    ]
+    assert sim_multi.calculate("in_nyc", 2026).tolist() == [True, False]
+
+    # Dataset with valid Dallas block_geoid must override stale CA state/county/zip columns
+    class SyntheticDallasDataset(Dataset):
+        name = "synthetic_dallas_geo_test"
+        label = "Synthetic Dallas"
+        data_format = Dataset.TIME_PERIOD_ARRAYS
+        time_period = 2025
+        file_path = tmp_path / "synthetic_dallas.h5"
+
+        def load(self):
+            return {
+                "person_id": {2025: np.array([1])},
+                "person_household_id": {2025: np.array([1])},
+                "person_family_id": {2025: np.array([1])},
+                "person_tax_unit_id": {2025: np.array([1])},
+                "person_spm_unit_id": {2025: np.array([1])},
+                "person_marital_unit_id": {2025: np.array([1])},
+                "household_id": {2025: np.array([1])},
+                "family_id": {2025: np.array([1])},
+                "tax_unit_id": {2025: np.array([1])},
+                "spm_unit_id": {2025: np.array([1])},
+                "marital_unit_id": {2025: np.array([1])},
+                "age": {2025: np.array([30])},
+                "employment_income": {2025: np.array([60_000.0])},
+                "bedrooms": {2025: np.array([2])},
+                "household_weight": {2025: np.array([1.0])},
+                "block_geoid": {2025: np.array(["481130005021008"])},
+                "state_code": {2025: np.array(["CA"])},
+                "county": {2025: np.array(["ALAMEDA_COUNTY_CA"])},
+                "zip_code": {2025: np.array(["94601"])},
+            }
+
+    msim = Microsimulation(dataset=SyntheticDallasDataset())
+    assert float(msim.calculate("state_income_tax", 2025).values[0]) == 0.0
+    assert float(msim.calculate("hud_fair_market_rent", 2025).values[0]) == 22_608.0

@@ -11,8 +11,10 @@ class ami(Variable):
 
     def formula(household, period, parameters):
         county_fips = household("county_fips", period)
+        block_geoid = household("block_geoid", period)
         return lookup_income_limit(
             county_fips,
             period.start.year,
             "ami",
+            block_geoid=block_geoid,
         )

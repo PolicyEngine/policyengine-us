@@ -1343,6 +1343,13 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
 
         migrate_social_security_inputs(self)
         _move_inputs_to_pre_response_variables(self)
+        # Reconcile dataset geography when block_geoid is present so stale
+        # independently imputed columns cannot override valid block anchors.
+        from policyengine_us.tools.geography.block_resolver import (
+            reconcile_dataset_geography,
+        )
+
+        reconcile_dataset_geography(self)
         # Geography backfill: state_code_str-only input -> state_code enum.
         # Datasets carry state_fips, so this only fires for situations that
         # explicitly supply state_code_str.

@@ -45,6 +45,36 @@ class hud_fair_market_rent(Variable):
             how="left",
         )
         monthly_fmr = matched["value"].copy()
+        # Same-year Connecticut 2022 planning-region lookup (HUD switched CT
+        # from legacy counties 09001-09015 to planning regions 09110-09190 in
+        # FY2026) before falling back across years.
+        missing = monthly_fmr.isna()
+        if missing.any() and df.loc[missing, "county_fips"].str.startswith("09").any():
+            from microcosm.geo.countries.us import ct_tract_to_planning_region_map
+
+            tract_to_pr = ct_tract_to_planning_region_map()
+            blocks = np.asarray(household("block_geoid", period))
+            ct_rows = df.loc[missing, ["row_id", "county_fips", "bedrooms"]].copy()
+            ct_pr_fips = []
+            for row_id in ct_rows["row_id"].to_numpy():
+                raw_bg = blocks[row_id]
+                bg_str = (
+                    raw_bg.decode("utf-8") if isinstance(raw_bg, bytes) else str(raw_bg)
+                ).strip()
+                ct_pr_fips.append(
+                    tract_to_pr.get(bg_str[:11]) if len(bg_str) >= 11 else None
+                )
+            ct_rows["county_fips"] = ct_pr_fips
+            ct_rows = ct_rows.dropna(subset=["county_fips"]).assign(year=year)
+            if not ct_rows.empty:
+                ct_matched = ct_rows.merge(
+                    FMR_LOOKUP,
+                    on=["county_fips", "bedrooms", "year"],
+                    how="left",
+                ).dropna(subset=["value"])
+                monthly_fmr.iloc[ct_matched["row_id"].to_numpy()] = ct_matched[
+                    "value"
+                ].to_numpy()
         # Same-year historical predecessor county lookup (e.g. Chugach 02063 ->
         # Valdez-Cordova 02261 for FY2022) before falling back across years.
         missing = monthly_fmr.isna()

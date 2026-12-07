@@ -145,12 +145,22 @@ def lookup_blocks(block_geoids: np.ndarray) -> USBlockAttributes:
     return _us_resolver().lookup(block_geoids)
 
 
+SUPPORTED_OUTLYING_TERRITORY_STATE_FIPS: frozenset[int] = frozenset({66, 69, 78})
+
+
 def resolve_block_geoid(constraints: Mapping[str, Any]) -> ResolvedGeography:
     """Resolve any compatible subset of household geographic inputs to one block."""
     res = _us_resolver().resolve(constraints)
+    state_fips = res.attributes.get("state_fips")
+    if res.is_passthrough and state_fips not in SUPPORTED_OUTLYING_TERRITORY_STATE_FIPS:
+        raise GeographyConflictError(
+            f"Unsupported US territory state_fips={state_fips!r} "
+            f"({res.attributes.get('state_code')!r}); policyengine-us models "
+            "the 50 states, DC, PR, GU, MP, and VI."
+        )
     return ResolvedGeography(
         block_geoid=res.anchor,
-        state_fips=res.attributes.get("state_fips"),
+        state_fips=state_fips,
         county_fips=str(res.attributes.get("county_fips", "")),
         is_outlying_territory=res.is_passthrough,
     )
@@ -223,6 +233,23 @@ def resolve_situation_geography(
 
     fallback_year = _situation_default_year(situation, default_period)
 
+    all_situation_years: set[str] = set()
+    for entity_key in ("households", "people", "tax_units", "spm_units", "families"):
+        entities = situation.get(entity_key)
+        if not isinstance(entities, dict):
+            continue
+        for entity_data in entities.values():
+            if not isinstance(entity_data, dict):
+                continue
+            for var_name, val in entity_data.items():
+                if var_name == "members" or not isinstance(val, dict):
+                    continue
+                for p_key in val:
+                    y_str = _period_to_year_str(p_key)
+                    if y_str is not None:
+                        all_situation_years.add(y_str)
+    sorted_years = sorted(all_situation_years)
+
     for hh_data in households.values():
         if not isinstance(hh_data, dict):
             continue
@@ -234,7 +261,10 @@ def resolve_situation_geography(
             if k in GEOGRAPHY_CONSTRAINT_VARIABLES and k not in axis_geo_vars
         ]
         if not supplied_geo_keys:
-            if fallback_year is not None:
+            if sorted_years:
+                default_bg = default_ca_block_geoid()
+                hh_data["block_geoid"] = {y: default_bg for y in sorted_years}
+            elif fallback_year is not None:
                 hh_data["block_geoid"] = {fallback_year: default_ca_block_geoid()}
             continue
 
@@ -319,6 +349,13 @@ def resolve_situation_geography(
                         else {}
                     )
                     merged_sf.update(resolved_state_fips)
+                    if sorted_years and merged_sf:
+                        last_sf: int | None = None
+                        for y in sorted_years:
+                            if y in merged_sf:
+                                last_sf = merged_sf[y]
+                            elif last_sf is not None:
+                                merged_sf[y] = last_sf
                     hh_data["state_fips"] = merged_sf
             for alias_key in ("state_code", "state_name", "state_code_str"):
                 hh_data.pop(alias_key, None)
@@ -334,9 +371,29 @@ def resolve_situation_geography(
                     for k, v in existing_blocks.items()
                 }
                 merged_blocks.update(resolved_blocks)
-                hh_data["block_geoid"] = merged_blocks
             else:
-                hh_data["block_geoid"] = resolved_blocks
+                merged_blocks = dict(resolved_blocks)
+            # Carry forward each household's latest prior-year geography into
+            # later years present in the situation so an unrelated second
+            # household adding a later year never resets this household to "".
+            if sorted_years and merged_blocks:
+                last_bg: str | None = None
+                last_sf: int | None = None
+                last_cf: str | None = None
+                for y in sorted_years:
+                    if y in merged_blocks:
+                        last_bg = merged_blocks[y]
+                        if y in resolved_state_fips:
+                            last_sf = resolved_state_fips[y]
+                        if y in resolved_county_fips:
+                            last_cf = resolved_county_fips[y]
+                    elif last_bg is not None:
+                        merged_blocks[y] = last_bg
+                        if any_territory and last_sf is not None:
+                            resolved_state_fips[y] = last_sf
+                        if any_territory_county and last_cf is not None:
+                            resolved_county_fips[y] = last_cf
+            hh_data["block_geoid"] = merged_blocks
 
         if any_territory:
             # Mixed 50-state/PR + outlying territory years (e.g. CA -> GU -> NY):
@@ -369,9 +426,136 @@ def resolve_situation_geography(
     return situation
 
 
+def reconcile_dataset_geography(simulation) -> None:
+    """Ensure valid ``block_geoid`` anchors govern over stale dataset columns.
+
+    When a loaded microdata/synthetic dataset includes ``block_geoid`` alongside
+    stale independently imputed columns (e.g. ``state_code``, ``county``,
+    ``zip_code``), delete or patch those redundant columns for anchored rows so
+    every derived geography variable agrees with ``block_geoid``.
+    """
+    if "block_geoid" not in simulation.tax_benefit_system.variables:
+        return
+    bg_holder = simulation.get_holder("block_geoid")
+    bg_periods = list(bg_holder.get_known_periods())
+    if not bg_periods:
+        return
+
+    from policyengine_us.tools.period_branch import delete_input_values
+
+    derived_vars = [
+        v
+        for v in GEOGRAPHY_CONSTRAINT_VARIABLES
+        if v != "block_geoid" and v in simulation.tax_benefit_system.variables
+    ]
+
+    for p in bg_periods:
+        bg_arr = bg_holder.get_array(p)
+        if bg_arr is None:
+            continue
+        attrs = lookup_blocks(bg_arr)
+        matched = attrs.matched
+        if not matched.any():
+            continue
+        if matched.all():
+            for var_name in derived_vars:
+                holder = simulation.get_holder(var_name)
+                if holder.get_array(p) is not None:
+                    delete_input_values(holder, p)
+            continue
+
+        # Partial batch (mixed anchored + unanchored rows): patch anchored rows
+        # in each loaded derived column while preserving unanchored legacy rows.
+        bg_strs = [
+            (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
+            for v in np.asarray(bg_arr).tolist()
+        ]
+        sf_from_bg = np.array(
+            [
+                int(b[:2]) if m and len(b) == 15 and b[:2].isdigit() else 0
+                for b, m in zip(bg_strs, matched.tolist())
+            ],
+            dtype=np.int32,
+        )
+        cf_from_bg = np.array(
+            [
+                b[:5] if m and len(b) == 15 and b[:5].isdigit() else ""
+                for b, m in zip(bg_strs, matched.tolist())
+            ],
+            dtype=str,
+        )
+        tract_from_bg = np.array(
+            [
+                b[:11] if m and len(b) == 15 and b[:11].isdigit() else ""
+                for b, m in zip(bg_strs, matched.tolist())
+            ],
+            dtype=str,
+        )
+        zcta_arr = attrs.zcta
+        zip3_arr = np.array(
+            [z[:3] if len(z) >= 3 else "" for z in zcta_arr.tolist()], dtype=str
+        )
+        str_overrides = {
+            "county_fips": cf_from_bg,
+            "tract_geoid": tract_from_bg,
+            "zcta": zcta_arr,
+            "zip_code": zcta_arr,
+            "three_digit_zip_code": zip3_arr,
+            "place_fips": attrs.place_fips,
+            "cbsa_code": attrs.cbsa_code,
+            "congressional_district_geoid": attrs.congressional_district_geoid,
+            "sldu": attrs.sldu,
+            "sldl": attrs.sldl,
+            "puma": attrs.puma,
+            "school_district": attrs.school_district,
+        }
+        # Reconcile state_fips first (creating it from legacy state_code/name if
+        # needed for unanchored rows) so state-derived formulas work cleanly.
+        sf_holder = simulation.get_holder("state_fips")
+        if sf_holder.get_array(p) is not None:
+            legacy_sf = np.asarray(sf_holder.get_array(p), dtype=np.int32)
+            simulation.set_input(
+                "state_fips", p, np.where(matched, sf_from_bg, legacy_sf)
+            )
+        for var_name in derived_vars:
+            if var_name == "state_fips":
+                continue
+            holder = simulation.get_holder(var_name)
+            existing = holder.get_array(p)
+            if existing is None:
+                continue
+            if var_name in str_overrides:
+                override = str_overrides[var_name]
+                existing_arr = np.asarray(existing)
+                if existing_arr.dtype.kind in ("i", "u"):
+                    override_int = np.array(
+                        [int(v) if v and v.isdigit() else 0 for v in override.tolist()],
+                        dtype=existing_arr.dtype,
+                    )
+                    simulation.set_input(
+                        var_name, p, np.where(matched, override_int, existing_arr)
+                    )
+                else:
+                    legacy_str = np.array(
+                        [
+                            v.decode("utf-8") if isinstance(v, bytes) else str(v)
+                            for v in existing_arr.tolist()
+                        ],
+                        dtype=str,
+                    )
+                    simulation.set_input(
+                        var_name, p, np.where(matched, override, legacy_str)
+                    )
+            else:
+                # Enum / boolean derived columns (state_code, state_name, county,
+                # in_nyc, etc.) re-derive from block_geoid + reconciled state_fips.
+                delete_input_values(holder, p)
+
+
 def resolve_simulation_geography(simulation) -> None:
     """Resolve flat (build_from_variables) simulation geography inputs to block_geoid."""
     if getattr(simulation, "is_over_dataset", False):
+        reconcile_dataset_geography(simulation)
         return
 
     from policyengine_us.tools.period_branch import delete_input_values
@@ -450,7 +634,11 @@ def resolve_simulation_geography(simulation) -> None:
                 any_non_territory = True
             resolved_results.append(res)
         if not any_non_territory:
-            if any_territory and "state_fips" not in known_by_var:
+            has_sf_for_year = any(
+                _period_to_year_str(p) == y_str
+                for p in known_by_var.get("state_fips", ())
+            )
+            if any_territory and not has_sf_for_year:
                 sf_vals = [
                     r.state_fips if r.state_fips is not None else 6
                     for r in resolved_results
@@ -458,6 +646,12 @@ def resolve_simulation_geography(simulation) -> None:
                 simulation.set_input(
                     "state_fips", y_str, np.array(sf_vals, dtype=np.int32)
                 )
+            for alias_var in ("state_code", "state_name", "state_code_str"):
+                if alias_var in known_by_var:
+                    holder = simulation.get_holder(alias_var)
+                    for p in known_by_var[alias_var]:
+                        if _period_to_year_str(p) == y_str:
+                            delete_input_values(holder, p)
             continue
         simulation.set_input(
             "block_geoid",
@@ -573,17 +767,23 @@ def apply_post_init_geography_input(
     """Apply resolved anchor and invalidate stale calculated caches >= period."""
     if prepared is None:
         return
+    from policyengine_core.periods import ETERNITY
     from policyengine_us.tools.period_branch import _input_keys, delete_input_values
 
     y_str = prepared["year_str"]
     p_obj = prepared["period"]
     resolved_list: list[ResolvedGeography] = prepared["resolved_list"]
+    branch = simulation.branch_name
+    visible_branches = set(simulation._get_visible_branch_names())
 
     simulation._syncing_geo_input = True
     try:
         blocks = np.array([r.block_geoid for r in resolved_list], dtype=str)
         super_set_input("block_geoid", y_str, blocks)
         any_territory = any(r.is_outlying_territory for r in resolved_list)
+        any_territory_county = any(
+            r.is_outlying_territory and bool(r.county_fips) for r in resolved_list
+        )
         if any_territory:
             sf_vals = np.array(
                 [
@@ -593,34 +793,60 @@ def apply_post_init_geography_input(
                 dtype=np.int32,
             )
             super_set_input("state_fips", y_str, sf_vals)
-        keep = {"block_geoid"} | ({"state_fips"} if any_territory else set())
+            if any_territory_county:
+                cf_vals = np.array(
+                    [r.county_fips for r in resolved_list],
+                    dtype=str,
+                )
+                super_set_input("county_fips", y_str, cf_vals)
+        keep = (
+            {"block_geoid"}
+            | ({"state_fips"} if any_territory else set())
+            | ({"county_fips"} if any_territory_county else set())
+        )
         for var_to_clear in GEOGRAPHY_CONSTRAINT_VARIABLES:
             if var_to_clear in keep:
                 continue
             if var_to_clear not in simulation.tax_benefit_system.variables:
                 continue
             holder = simulation.get_holder(var_to_clear)
-            delete_input_values(holder, p_obj)
-            holder.delete_arrays(p_obj)
+            for kb in visible_branches:
+                delete_input_values(holder, p_obj, branch_name=kb)
 
         # Invalidate all non-input calculated caches at or after the edited period
         # so warmed taxes/benefits (e.g. state_income_tax, hud_fair_market_rent)
-        # and carried-over future years recompute under the new geography.
+        # and carried-over future years recompute under the new geography, without
+        # erasing inherited branch inputs (e.g. employment_income, bedrooms).
         input_keys = _input_keys(simulation)
-        branch = simulation.branch_name
+        eternal_inputs = {(n, b) for n, b, _ in input_keys}
         for pop in simulation.populations.values():
             for var_name, holder in pop._holders.items():
-                is_input_fn = getattr(holder, "_is_input", None)
-                for kp in list(holder.get_known_periods()):
-                    if kp.start < p_obj.start:
+                var = holder.variable
+                is_formula_var = bool(var.formulas or var.adds or var.subtracts)
+                if (
+                    not is_formula_var
+                    and var_name not in GEOGRAPHY_CONSTRAINT_VARIABLES
+                ):
+                    continue
+                eternal = var.definition_period == ETERNITY
+                for kb, kp in list(holder.get_known_branch_periods()):
+                    if kb not in visible_branches:
                         continue
-                    if var_name in keep and kp.start == p_obj.start:
+                    if not eternal and kp.start < p_obj.start:
                         continue
-                    is_inp = (var_name, branch, kp) in input_keys and (
-                        is_input_fn is None or is_input_fn(kp, branch)
+                    if var_name in keep and kp.start == p_obj.start and kb == branch:
+                        continue
+                    is_inp = (
+                        (var_name, kb) in eternal_inputs
+                        if eternal
+                        else (var_name, kb, kp) in input_keys
                     )
-                    if not is_inp:
-                        holder.delete_arrays(kp)
+                    if is_inp:
+                        continue
+                    holder._memory_storage._arrays.pop(f"{kb}:{kp}", None)
+                    if holder._disk_storage is not None:
+                        holder._disk_storage._files.pop(f"{kb}_{kp}", None)
+        simulation._fast_cache = {}
     finally:
         simulation._syncing_geo_input = False
 
