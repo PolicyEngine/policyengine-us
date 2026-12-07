@@ -221,6 +221,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.UT)
             | (state == states.MT)
             | (state == states.ND)
+            | (state == states.MA)
+            | (state == states.MN)
+            | (state == states.MO)
         )
         individual_ssi_resource_state = texas_or_delaware | (
             transfer_window_state
@@ -235,6 +238,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & (state != states.UT)
             & (state != states.MT)
             & (state != states.ND)
+            & (state != states.MA)
+            & (state != states.MN)
+            & (state != states.MO)
         )
         # Virginia Families & Children institutional group (DMAS M1460.200,
         # M1460.500, M0330.501, & M0310.105): children under age 18 (including
@@ -373,6 +379,30 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 (state == states.UT) & (assistance_unit_size == 1),
                 (state == states.MT) & (assistance_unit_size == 1),
                 (state == states.ND) & (assistance_unit_size == 1),
+                (state == states.MA) & (assistance_unit_size == 1),
+                (state == states.MA) & (assistance_unit_size == 2),
+                (state == states.MN) & (assistance_unit_size == 1),
+                (state == states.MN) & (assistance_unit_size == 2),
+                (state == states.MO) & (assistance_unit_size == 1),
+                (state == states.MO)
+                & (assistance_unit_size == 2)
+                & (person.marital_unit.nb_persons() == 2)
+                & person.marital_unit(
+                    "mo_medicaid_ltss_spouses_share_same_room", period
+                )
+                & (
+                    person.marital_unit.sum(
+                        (
+                            person("medicaid_ltss_setting", period)
+                            == person(
+                                "medicaid_ltss_setting", period
+                            ).possible_values.INSTITUTIONAL
+                        )
+                        & (pathway != pathways.UNMODELED)
+                    )
+                    == 2
+                ),
+                (state == states.MO) & (assistance_unit_size == 2),
             ],
             [
                 p.va.resources.families_and_children_18_to_20_unmarried,
@@ -393,6 +423,13 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 p.ut.resources.individual,
                 p.mt.resources.individual,
                 p.nd.resources.individual,
+                p.ma.resources.individual,
+                p.ma.resources.couple,
+                p.mn.resources.individual,
+                p.mn.resources.couple,
+                p.mo.resources.individual,
+                p.mo.resources.couple,
+                p.mo.resources.individual,
             ],
             default=0,
         )
@@ -885,6 +922,31 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             period,
         )
         has_snapshot_cents = first_snapshot_cents >= 0
+        first_snapshot_f32 = np.asarray(
+            person(
+                "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
+                period,
+            ),
+            dtype=np.float32,
+        )
+        first_snapshot_res = np.asarray(
+            person(
+                "medicaid_ltss_couple_countable_resources_at_first_institutionalization_precision_residual",
+                period,
+            ),
+            dtype=np.float32,
+        )
+        has_snapshot_res = (first_snapshot_res != 0.0) & (
+            np.abs(first_snapshot_res.astype(np.float64))
+            <= 16.0 * np.spacing(np.abs(first_snapshot_f32)).astype(np.float64)
+        )
+        exact_snapshot_val64 = np.where(
+            has_snapshot_cents,
+            first_snapshot_cents.astype(np.float64) / 100.0,
+            first_snapshot_f32.astype(np.float64)
+            + first_snapshot_res.astype(np.float64),
+        )
+        has_exact_snapshot = has_snapshot_cents | has_snapshot_res
         federal_range_snapshot_state = (
             (state == states.TX)
             | (state == states.DE)
@@ -916,6 +978,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.UT)
             | (state == states.MT)
             | (state == states.ND)
+            | (state == states.MO)
         )
         csra_floor64 = select(
             [state == states.DE, state == states.SC, state == states.WI],
@@ -926,13 +989,20 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             ],
             default=float(p.federal.csra.minimum),
         )
-        exact_snapshot_csra64 = np.minimum(
-            np.maximum(
-                (first_snapshot_cents.astype(np.float64) / 100.0)
-                * float(p.federal.csra.snapshot_share),
-                csra_floor64,
+        exact_snapshot_csra64 = where(
+            state == states.MA,
+            np.clip(
+                exact_snapshot_val64,
+                float(p.federal.csra.minimum),
+                float(p.federal.csra.maximum),
             ),
-            float(p.federal.csra.maximum),
+            np.minimum(
+                np.maximum(
+                    exact_snapshot_val64 * float(p.federal.csra.snapshot_share),
+                    csra_floor64,
+                ),
+                float(p.federal.csra.maximum),
+            ),
         )
         nj_pre_1989 = (state == states.NJ) & person(
             "nj_medicaid_ltss_pre_october_1989_institutionalization", period
@@ -1010,9 +1080,18 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         nd_pre_1989 = (state == states.ND) & person(
             "nd_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
         )
+        ma_pre_1989 = (state == states.MA) & person(
+            "ma_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        mn_pre_1989 = (state == states.MN) & person(
+            "mn_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        mo_pre_1989 = (state == states.MO) & person(
+            "mo_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
         exact_snapshot_active = (
-            has_snapshot_cents
-            & federal_range_snapshot_state
+            has_exact_snapshot
+            & (federal_range_snapshot_state | (state == states.MA))
             & ~nj_pre_1989
             & ~sd_pre_1989
             & ~ok_pre_1989
@@ -1036,6 +1115,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & ~ut_pre_1989
             & ~mt_pre_1989
             & ~nd_pre_1989
+            & ~ma_pre_1989
+            & ~mn_pre_1989
+            & ~mo_pre_1989
             & ~has_csra_cents
             & ~direct_csra_override_mask
             & (not csra_reformed)
@@ -2078,6 +2160,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.UT)
             | (state == states.MT)
             | (state == states.ND)
+            | (state == states.MA)
+            | (state == states.MN)
+            | (state == states.MO)
         )
         raw_refusal = np.asarray(
             person("medicaid_ltss_community_spouse_refusal_exception", period),
@@ -2102,6 +2187,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.UT)
             | (state == states.MT)
             | (state == states.ND)
+            | (state == states.MA)
+            | (state == states.MN)
+            | (state == states.MO)
         )
         if np.any(no_carryforward_refusal_state & raw_refusal):
             sim_ref = getattr(person, "simulation", None)
@@ -2415,7 +2503,10 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | ne_pre_1989
             | ut_pre_1989
             | mt_pre_1989
-            | nd_pre_1989,
+            | nd_pre_1989
+            | ma_pre_1989
+            | mn_pre_1989
+            | mo_pre_1989,
             (assistance_unit_size == 1) & no_community_spouse_eligible,
             community_spouse_eligible,
         )
@@ -2460,9 +2551,255 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             ne_both_inst_ok,
             no_community_spouse_eligible,
         )
+        # 42 C.F.R. § 435.602(a)(2)(iv) & CMS MACPro Non-MAGI Implementation
+        # Guide p. 5: where Missouri uses the federal same-room couple option
+        # (mo_medicaid_ltss_spouses_share_same_room) for two categorically
+        # eligible ABD institutional spouses, preserve the more advantageous
+        # 42 C.F.R. § 435.602(a)(2)(iv) & CMS MACPro Non-MAGI Implementation
+        # Guide p. 5: where Missouri uses the federal same-room couple option
+        # (mo_medicaid_ltss_spouses_share_same_room) for TWO categorically
+        # eligible institutionalized ABD spouses, evaluate the pooled couple
+        # total symmetrically across both spouses and preserve the more
+        # advantageous individual resource budget ($6,295.50) ONLY when
+        # individual balances are explicitly verified/consistent with the
+        # pooled total (never treating omitted individual inventories as $0).
+        # Where only one spouse is categorically eligible, evaluate that
+        # eligible spouse individually using their own verified individual
+        # balance when supplied (falling back to resources64 only when omitted).
+        mo_both_elig_inst = (
+            person.marital_unit.sum(
+                (ne_setting_res == ne_setting_res.possible_values.INSTITUTIONAL)
+                & (pathway != pathways.UNMODELED)
+            )
+            == 2
+        )
+        mo_same_room_cpl_mask = (
+            (state == states.MO)
+            & (assistance_unit_size == 2)
+            & (person.marital_unit.nb_persons() == 2)
+            & (~has_community_spouse)
+            & person.marital_unit("mo_medicaid_ltss_spouses_share_same_room", period)
+            & mo_both_elig_inst
+        )
+        mo_ind_f32 = np.asarray(
+            person("medicaid_ltss_individual_countable_resources", period),
+            dtype=np.float32,
+        )
+        mo_ind_res = np.asarray(
+            person(
+                "medicaid_ltss_individual_countable_resources_precision_residual",
+                period,
+            ),
+            dtype=np.float32,
+        )
+        mo_ind_res_valid = (mo_ind_res != 0.0) & (
+            np.abs(mo_ind_res.astype(np.float64))
+            <= 16.0 * np.spacing(np.abs(mo_ind_f32)).astype(np.float64)
+        )
+        ind_res64 = np.where(
+            mo_ind_res_valid,
+            mo_ind_f32.astype(np.float64) + mo_ind_res.astype(np.float64),
+            np.where(
+                np.abs(mo_ind_f32) <= 131072.0,
+                np.round(mo_ind_f32.astype(np.float64), 2),
+                mo_ind_f32.astype(np.float64),
+            ),
+        )
+        couple_ind_sum64 = person.marital_unit.sum(ind_res64)
+        mo_has_own_ind = ind_res64 > 0.0
+        sim_mo_res = getattr(person, "simulation", None)
+        if sim_mo_res is not None and np.any(state == states.MO):
+            bn_mo_res = getattr(sim_mo_res, "branch_name", "default")
+            ind_h_mo = person.get_holder("medicaid_ltss_individual_countable_resources")
+            _mo_auto_co = bool(
+                getattr(
+                    sim_mo_res.tax_benefit_system,
+                    "auto_carry_over_input_variables",
+                    True,
+                )
+            )
+            ind_in_ps_mo = (
+                set(ind_h_mo.get_input_periods(branch_name=bn_mo_res))
+                if ind_h_mo is not None
+                else set()
+            )
+            # Batch 13 R14 P1 #6: match Core's exact governing input-period
+            # precedence (`Simulation._calculate_variable`): if exact `period`
+            # is stored in `ind_in_ps_mo`, ONLY `{period}` governs (a wider
+            # superseded compound write like `month:2026-05:3` is ignored by
+            # Core and must NOT mark omitted rows in `period` as verified).
+            # Otherwise, under auto-carry-over, select the single latest prior
+            # input period using Core's `(ip.unit == MONTH, ip.start, ip.stop)`
+            # tie-breaker.
+            if period in ind_in_ps_mo:
+                _eff_ind_ps = {period}
+            elif _mo_auto_co:
+                _prior_ind_ps = [ip for ip in ind_in_ps_mo if ip.start <= period.start]
+                if _prior_ind_ps:
+                    _gov_ind_p = max(
+                        _prior_ind_ps,
+                        key=lambda ip: (ip.unit == MONTH, ip.start, ip.stop),
+                    )
+                    _eff_ind_ps = {_gov_ind_p}
+                else:
+                    _eff_ind_ps = set()
+            else:
+                _eff_ind_ps = set()
+            if _eff_ind_ps:
+                # Batch 13 R13 P1 #8: only treat a runtime set_input call as
+                # verifying all rows when its period is the actual governing
+                # effective period for `period` (never letting a superseded May
+                # write verify a missing July inventory).
+                _rt_ind_all = False
+                cur_mo_s = sim_mo_res
+                seen_mo_s = set()
+                while cur_mo_s is not None and id(cur_mo_s) not in seen_mo_s:
+                    seen_mo_s.add(id(cur_mo_s))
+                    _rt_set = getattr(cur_mo_s, "_ltss_ind_res_set_inputs", None)
+                    if isinstance(_rt_set, set):
+                        for _rbn, _rp in _rt_set:
+                            if _rbn in (bn_mo_res, "default") and _rp in _eff_ind_ps:
+                                _rt_ind_all = True
+                                break
+                    if _rt_ind_all or getattr(
+                        cur_mo_s, "_ltss_ssdi_fork_initialized", False
+                    ):
+                        break
+                    cur_mo_s = getattr(cur_mo_s, "parent_branch", None)
+                if _rt_ind_all:
+                    mo_has_own_ind = np.ones(person.count, dtype=bool)
+                else:
+                    sit_mo = getattr(sim_mo_res, "situation_input", None)
+                    sit_ppl_mo = (
+                        sit_mo.get("people", {}) if isinstance(sit_mo, dict) else {}
+                    )
+                    bldr_ind_map = getattr(
+                        sim_mo_res, "_ltss_builder_ind_res_input", None
+                    )
+                    if not sit_ppl_mo and isinstance(bldr_ind_map, dict):
+                        sit_ppl_mo = {
+                            pid: {"medicaid_ltss_individual_countable_resources": val}
+                            for pid, val in bldr_ind_map.items()
+                        }
+                    pids_mo = list(getattr(person, "ids", ()))
+                    if sit_ppl_mo and len(pids_mo) == person.count:
+                        from policyengine_core import periods as _pe_mo_p
+
+                        _mo_del_ind_ps = set()
+                        _mo_del_all = False
+                        _cur_md_s = sim_mo_res
+                        _seen_md_s = set()
+                        while _cur_md_s is not None and id(_cur_md_s) not in _seen_md_s:
+                            _seen_md_s.add(id(_cur_md_s))
+                            _md_set = getattr(
+                                _cur_md_s, "_ltss_ind_res_deleted_periods", None
+                            )
+                            if isinstance(_md_set, set):
+                                for _d_bn, _d_p in _md_set:
+                                    if _d_bn in (bn_mo_res, "default"):
+                                        if _d_p is None:
+                                            _mo_del_all = True
+                                        else:
+                                            _mo_del_ind_ps.add(_d_p)
+                            if getattr(_cur_md_s, "_ltss_ssdi_fork_initialized", False):
+                                break
+                            _cur_md_s = getattr(_cur_md_s, "parent_branch", None)
+                        exp_ind_m = np.zeros(person.count, dtype=bool)
+                        for _idx_m, _pid_m in enumerate(pids_mo):
+                            if _mo_del_all:
+                                continue
+                            _pd_m = sit_ppl_mo.get(_pid_m)
+                            if not isinstance(_pd_m, dict):
+                                continue
+                            _raw_ind_v = _pd_m.get(
+                                "medicaid_ltss_individual_countable_resources"
+                            )
+                            if _raw_ind_v is None:
+                                continue
+                            if isinstance(_raw_ind_v, dict):
+                                _best_p = None
+                                _best_v = None
+                                _has_exact_p = False
+                                for _pk_s, _pv_s in _raw_ind_v.items():
+                                    if _pv_s is None:
+                                        continue
+                                    try:
+                                        _pk_o = _pe_mo_p.period(_pk_s)
+                                    except Exception:
+                                        continue
+                                    if (
+                                        _pk_o in _mo_del_ind_ps
+                                        or _pk_o not in ind_in_ps_mo
+                                    ):
+                                        continue
+                                    if (
+                                        _pk_o.start <= period.start
+                                        and _pk_o.stop >= period.stop
+                                    ):
+                                        exp_ind_m[_idx_m] = True
+                                        _has_exact_p = True
+                                        break
+                                    elif _mo_auto_co and _pk_o.start <= period.start:
+                                        exp_ind_m[_idx_m] = True
+                                        if (
+                                            _best_p is None
+                                            or _pk_o.start > _best_p.start
+                                        ):
+                                            _best_p = _pk_o
+                                            _best_v = _pv_s
+                                if (
+                                    not _has_exact_p
+                                    and _best_p is not None
+                                    and _best_v is not None
+                                ):
+                                    try:
+                                        ind_res64 = ind_res64.copy()
+                                        ind_res64[_idx_m] = max(float(_best_v), 0.0)
+                                    except Exception:
+                                        pass
+                            else:
+                                exp_ind_m[_idx_m] = True
+                        mo_has_own_ind = mo_has_own_ind | exp_ind_m
+                        couple_ind_sum64 = person.marital_unit.sum(ind_res64)
+                    else:
+                        mo_has_own_ind = np.ones(person.count, dtype=bool)
+        mo_pooled_res64 = np.maximum(
+            person.marital_unit.max(resources64), couple_ind_sum64
+        )
+        mo_cpl_pooled_ok = np.round(mo_pooled_res64, 6) <= np.round(resource_limit64, 6)
+        mo_ind_res_verified = mo_has_own_ind & (
+            np.round(couple_ind_sum64, 6) >= np.round(mo_pooled_res64, 6)
+        )
+        mo_ind_res_ok = mo_ind_res_verified & (
+            np.round(ind_res64, 6) <= np.round(float(p.mo.resources.individual), 6)
+        )
+        no_community_spouse_eligible = where(
+            mo_same_room_cpl_mask,
+            mo_cpl_pooled_ok | mo_ind_res_ok,
+            no_community_spouse_eligible,
+        )
+        # Single eligible ABD spouse paired with a categorically ineligible
+        # same-room spouse (assistance_unit_size == 2): evaluate the eligible
+        # spouse individually using their own verified individual balance when
+        # present (falling back to resources64 only when omitted).
+        mo_single_elig_in_cpl = (
+            (state == states.MO)
+            & (assistance_unit_size == 2)
+            & (person.marital_unit.nb_persons() == 2)
+            & (~has_community_spouse)
+            & (~mo_both_elig_inst)
+            & (pathway != pathways.UNMODELED)
+        )
+        mo_single_tested_res64 = where(mo_has_own_ind, ind_res64, resources64)
+        no_community_spouse_eligible = where(
+            mo_single_elig_in_cpl,
+            np.round(mo_single_tested_res64, 6)
+            <= np.round(float(p.mo.resources.individual), 6),
+            no_community_spouse_eligible,
+        )
         modeled_pathway = pathway != pathways.UNMODELED
 
-        return modeled_pathway & (
+        res_elig = modeled_pathway & (
             va_non_abd_under_18
             | where(
                 has_community_spouse,
@@ -2470,3 +2807,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 no_community_spouse_eligible,
             )
         )
+        if np.any(state == states.MO):
+            from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.is_medicaid_ltss_income_eligible import (
+                mo_child_has_active_cec,
+            )
+
+            res_elig = res_elig | (
+                modeled_pathway & mo_child_has_active_cec(person, period, parameters)
+            )
+        return res_elig

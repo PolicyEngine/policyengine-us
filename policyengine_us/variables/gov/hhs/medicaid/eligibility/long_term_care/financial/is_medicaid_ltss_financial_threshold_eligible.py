@@ -20,9 +20,19 @@ class is_medicaid_ltss_financial_threshold_eligible(Variable):
     def formula_2026_01_01(person, period, parameters):
         pathway = person("medicaid_ltss_financial_pathway", period)
         pathways = pathway.possible_values
-        return (
-            (pathway != pathways.UNMODELED)
-            & person("is_medicaid_ltss_income_eligible", period)
-            & person("medicaid_ltss_csra_resource_eligible", period)
-            & person("medicaid_ltss_home_equity_eligible", period)
-        )
+        inc_ok = person("is_medicaid_ltss_income_eligible", period)
+        res_ok = person("medicaid_ltss_csra_resource_eligible", period)
+        he_ok = person("medicaid_ltss_home_equity_eligible", period)
+        # 42 C.F.R. § 435.926(d) & MO DSS § 0815.030.20: an ordinary increase
+        # in countable resources during an established 12-month continuous
+        # eligibility period for a child under 19 cannot terminate protected
+        # Medicaid eligibility (home-equity statutory bar still applies).
+        state = person.household("state_code", period)
+        if np.any(state == state.possible_values.MO):
+            from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.is_medicaid_ltss_income_eligible import (
+                mo_child_has_active_cec,
+            )
+
+            mo_cec_prot = mo_child_has_active_cec(person, period, parameters)
+            res_ok = res_ok | mo_cec_prot
+        return (pathway != pathways.UNMODELED) & inc_ok & res_ok & he_ok

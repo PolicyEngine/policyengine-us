@@ -144,6 +144,8 @@ class medicaid_ltss_mmmna(Variable):
         # Candidate: us-ut:medicaid-ltss-mmmna-shelter-standard-rounding
         # Candidate: us-mt:medicaid-ltss-mmmna-rounding
         # Candidate: us-nd:medicaid-ltss-mmmna-excess-shelter-omission
+        # Candidate: us-ma:medicaid-ltss-mmmna-unindexed-regulation
+        # Candidate: us-mo:medicaid-ltss-mmmna-appendix-b-stale-and-rounded
         minimum = select(
             [state == states.WA, state == states.WI],
             [p.wa.mmmna.minimum, p.wi.mmmna.base],

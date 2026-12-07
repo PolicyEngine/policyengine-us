@@ -1,0 +1,57 @@
+- name: Batch 13 Round-10 — Massachusetts public countable income excludes tagged SSI, verified ssi, verified ma_eaedc (130 CMR 520.015(A)), and VA Aid and Attendance (130 CMR 520.015(E)).
+  period: 2026-07
+  input:
+    people:
+      ma_tagged_ssi:
+        age: {2026: 55}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_ssi_income: 750
+        medicaid_ltss_reported_gross_unearned_income: 750
+      ma_explicit_ssi:
+        # P1-06: explicit July ssi=$100 zeroes public countable income and routes to INSTITUTIONAL_MEDICALLY_NEEDY.
+        age: {2026: 55}
+        is_ssi_aged_blind_disabled: {2026: false}
+        ssi: 100
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 750
+      ma_explicit_eaedc:
+        # P1-06: verified July ma_eaedc=$42.80 (SPMUnit) zeroes public countable income.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 30
+      ma_va_aa:
+        # P1-07: $1,000 gross unearned including $500 tagged VA Aid & Attendance -> $500 public countable income.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_va_aid_and_attendance_income: 500
+    spm_units:
+      s1: {members: [ma_tagged_ssi]}
+      s2: {members: [ma_explicit_ssi]}
+      s3: {members: [ma_explicit_eaedc], ma_eaedc: 42.80}
+      s4: {members: [ma_va_aa]}
+    marital_units:
+      m1: {members: [ma_tagged_ssi]}
+      m2: {members: [ma_explicit_ssi]}
+      m3: {members: [ma_explicit_eaedc]}
+      m4: {members: [ma_va_aa]}
+    households:
+      h1: {members: [ma_tagged_ssi, ma_explicit_ssi, ma_explicit_eaedc, ma_va_aa], state_code: {2026: MA}}
+  output:
+    medicaid_ltss_countable_income: [0, 0, 0, 500]
+    medicaid_ltss_financial_pathway:
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY

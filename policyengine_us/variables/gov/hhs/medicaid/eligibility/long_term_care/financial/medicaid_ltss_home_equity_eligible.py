@@ -169,8 +169,12 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 "nm_medicaid_ltss_grandfathered_pre_march_2018_home_equity", period
             )
         )
+        # Minn. Stat. § 256B.056 subd. 2a(a) & 42 U.S.C. § 1396p(f)(1)(C): $752,000 federal-minimum home-equity cap in 2026
         elects_federal_maximum = (
-            (state == states.WA) | (state == states.NJ) | (state == states.CO)
+            (state == states.WA)
+            | (state == states.NJ)
+            | (state == states.CO)
+            | (state == states.MA)
         )
         federal_floor_limit = min_(p.home_equity.minimum_limit, p.home_equity.limit)
         # 42 U.S.C. § 1396p(f)(1)(B)-(C) & P.L. 119-21: New Mexico's fixed
@@ -841,6 +845,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | use_va_tax
             | has_hv_res
             | has_enc_res
+            | (state == states.MO)
         )
         if np.any(use_exact_fraction):
             from fractions import Fraction
@@ -1163,6 +1168,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | ((state == states.UT) & raw_hosp)
             | ((state == states.MT) & raw_hosp)
             | ((state == states.ND) & raw_hosp)
+            | ((state == states.MA) & raw_hosp)
+            | ((state == states.MN) & raw_hosp)
+            | ((state == states.MO) & raw_hosp)
             | (
                 (state == states.NV)
                 & ~person(

@@ -1,0 +1,12 @@
+description: Monthly home-maintenance allowance (100% federal poverty level for one person) for single Massachusetts MassHealth long-term-care residents certified likely to return home within six months (130 CMR 520.026(D)(2); 130 CMR 520.009(B)).
+values:
+  2025-01-01: 1_255
+  2025-03-01: 1_305
+  2026-03-01: 1_330
+metadata:
+  unit: currency-USD
+  period: month
+  label: Massachusetts Medicaid LTSS short-term home maintenance allowance
+  reference:
+    - title: 130 CMR 520.026(D)(2) — Deductions for Maintenance of a Former Home (100% FPL for 1 person)
+      href: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-520-026

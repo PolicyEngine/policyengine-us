@@ -1,0 +1,19 @@
+description: Missouri MO HealthNet institutional ABD married couple countable resource limit under RSMo § 208.010.2(7) (July-over-July CPI-U indexing with annual nickel rounding from the FY 2021 $10,000 statutory base, governing over MO DSS Appendix K).
+values:
+  2020-07-01: 10000.00
+  2021-07-01: 10098.60
+  2022-07-01: 10640.45
+  2023-07-01: 11547.55
+  2024-07-01: 11914.50
+  2025-07-01: 12259.40
+  2026-07-01: 12591.00
+  2027-07-01: 13014.65
+metadata:
+  unit: currency-USD
+  period: month
+  label: Missouri Medicaid LTSS couple resource limit
+  reference:
+    - title: Mo. Rev. Stat. § 208.010.2(7) (CPI-U resource limit indexing & nickel rounding)
+      href: https://revisor.mo.gov/main/OneSection.aspx?section=208.010
+    - title: MO DSS MHABD Manual Appendix K (July 2026 standards; conflict us-mo:medicaid-ltss-resource-limit-cpi-u-formula)
+      href: https://dssmanuals.mo.gov/wp-content/uploads/2018/10/appendix_k.pdf#page=4

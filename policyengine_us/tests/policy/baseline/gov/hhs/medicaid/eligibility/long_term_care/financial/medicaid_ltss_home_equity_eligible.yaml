@@ -2308,3 +2308,40 @@
   output:
     medicaid_ltss_home_equity_eligible:
       - true
+
+- name: Batch 13 — Massachusetts $1,130,000 federal maximum home equity (130 CMR 520.007(G)(3)) vs Minnesota & Missouri $752,000 federal minimum, plus DRA pre-2006 grandfathering and acute-hospital exemption.
+  period: 2026-07
+  input:
+    people:
+      ma_1130k_pass:
+        medicaid_ltss_home_market_value: 1_130_000
+        medicaid_ltss_home_ownership_share: 1.0
+      ma_over_1130k_fail:
+        medicaid_ltss_home_market_value_cents: 113_000_001
+        medicaid_ltss_home_ownership_share: 1.0
+      mn_752k_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      mn_over_752k_fail:
+        medicaid_ltss_home_market_value_cents: 75_200_001
+        medicaid_ltss_home_ownership_share: 1.0
+      mo_752k_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      mo_hosp_exempt_pass:
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 1_500_000
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m1: {members: [ma_1130k_pass]}
+      m2: {members: [ma_over_1130k_fail]}
+      m3: {members: [mn_752k_pass]}
+      m4: {members: [mn_over_752k_fail]}
+      m5: {members: [mo_752k_pass]}
+      m6: {members: [mo_hosp_exempt_pass]}
+    households:
+      h_ma: {members: [ma_1130k_pass, ma_over_1130k_fail], state_code: {2026: MA}}
+      h_mn: {members: [mn_752k_pass, mn_over_752k_fail], state_code: {2026: MN}}
+      h_mo: {members: [mo_752k_pass, mo_hosp_exempt_pass], state_code: {2026: MO}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, false, true, true]

@@ -1,0 +1,10 @@
+description: Six-month deductible period for Massachusetts MassHealth long-term-care residents whose patient-paid amount exceeds the public facility rate (130 CMR 520.028(C); 130 CMR 520.030).
+values:
+  2025-01-01: 6
+metadata:
+  unit: /1
+  period: month
+  label: Massachusetts Medicaid LTSS deductible period in months
+  reference:
+    - title: 130 CMR 520.028(C) & 520.030 — MassHealth Long-Term-Care Deductible Calculation
+      href: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-520-030

@@ -1030,3 +1030,42 @@
     medicaid_ltss_mmmna:
       2026-06: [2850.625, 2850.625, 4066.78, 2850.625, 4066.78]
       2026-07: [2893.50, 2893.50, 4066.78, 2893.50, 4066.78]
+
+- name: Batch 13 — Massachusetts, Minnesota, and Missouri exact federal shelter-formula MMMNA ($2,893.50 at $1,000 shelter in Jul 2026, overriding MA unindexed $1,822/$547 and MO stale Appendix B $2,555/$767).
+  period: 2026-07
+  input:
+    people:
+      ma_cs:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+      mn_cs:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+      mo_cs:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+    marital_units:
+      m1: {members: [ma_cs]}
+      m2: {members: [mn_cs]}
+      m3: {members: [mo_cs]}
+    households:
+      h1: {members: [ma_cs], state_code: {2026: MA}}
+      h2: {members: [mn_cs], state_code: {2026: MN}}
+      h3: {members: [mo_cs], state_code: {2026: MO}}
+  output:
+    medicaid_ltss_mmmna: [2_893.50, 2_893.50, 2_893.50]
